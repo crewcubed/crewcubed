@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { boxOfItem, fileMetaOf, filesOfBox, pagesOfBox, type BrainFiling } from '@/lib/brain/items'
 import { BRAIN_PAGE_ICONS } from '@/lib/brain/page-icons'
 import { isCardType } from '@/lib/brain/labels'
-import { humanizeTableName } from '@/lib/data/table-name'
+import { humanizeTableName } from '@rerun/contracts'
 import type { EngineDbTable } from '@/lib/engine/types'
 import { BoxIcon, BrainIcon, DatabaseIcon, FileIcon, FileTextIcon, FolderIcon, GlobeIcon, InboxIcon, LayersIcon, PlusIcon, SearchIcon, Share2Icon, TableIcon, UploadIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -80,6 +80,13 @@ export function BrainSidebar({ pages, skills = NO_SKILLS, skillsAvailable = fals
     const [productsExpanded, setProductsExpanded] = useState<boolean | null>(null)
     // A Box nobody folded or unfolded yet is open while it holds what is selected.
     const [boxesExpanded, setBoxesExpanded] = useState<Record<string, boolean>>({})
+    // A page started in a Box, from wherever, unfolds it once so its row shows, even if it was folded.
+    const draftBoxId = newPageDraft?.spaceId ?? null
+    const [unfoldedForDraft, setUnfoldedForDraft] = useState(draftBoxId)
+    if (draftBoxId !== unfoldedForDraft) {
+        setUnfoldedForDraft(draftBoxId)
+        if (draftBoxId) setBoxesExpanded(current => ({ ...current, [draftBoxId]: true }))
+    }
     const results = useMemo(() => {
         const needle = query.trim().toLowerCase()
         if (!needle) return null
