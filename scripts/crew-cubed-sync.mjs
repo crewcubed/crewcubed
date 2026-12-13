@@ -43,6 +43,7 @@ const BRAND_RULES = [
     ['apps/desktop-app/src/shared/messages.ts', /renameRerun\(/, "the desktop texts rename Rerun's leftover names (shared/crew-cubed-messages.ts)"],
     ['apps/mobile/src/i18n/messages.ts', /withCrewCubedTexts\('en'/, 'the mobile app carries the Crew Cubed texts (config/crew-cubed-messages.ts)'],
     ['apps/mobile/app.config.ts', /\.\/crew-cubed\/locales\//, 'the iOS permission prompts come from apps/mobile/crew-cubed/locales'],
+    ['apps/mobile/src/components/home/HomeScreen.tsx', /withChiefPinned\(usePinnedAgents\(\)/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
 ]
 
 // Crew Cubed's own copies of files Rerun ships with its name in them: none may say Rerun.

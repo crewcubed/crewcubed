@@ -27,6 +27,7 @@ import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
 import { usePinnedAgents } from '@/components/home/usePinnedAgents'
+import { chiefIdOf, withChiefPinned } from '@/config/crew-cubed-chief' // [CREW-CUBED] Chief
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { inboxCount } from '@/components/inbox/inbox'
 import { AppText } from '@/components/ui/AppText'
@@ -86,7 +87,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foreman = useForemanLast()
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
-    const pins = usePinnedAgents()
+    const pins = withChiefPinned(usePinnedAgents(), chiefIdOf(board.state === 'ready' ? board.coworkers : [])) // [CREW-CUBED] Chief
     const cell = usePinnedCell()
     const [reordering, setReordering] = useState(false)
     const foremanPinned = pins.pinned.includes(FOREMAN_AGENT_ID)
