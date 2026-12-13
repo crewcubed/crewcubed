@@ -6,6 +6,7 @@
 import { COWORKER_DOCK_FOREMAN_ID, isUuid, pendingApprovals, pendingQuestions, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
 import { CREW_SHELL_PAGES, type CrewShellPage, type IslandAsk } from '../../../shared/crew-shell/channels'
 import { LOCAL_ORIGIN, originOf, parseUrl } from '../../url-policy'
+import { pictureAddress } from '../../crew-blocks/pictures'
 
 const CREW_CUBED_DOMAIN = 'crewcubed.com'
 
@@ -83,4 +84,20 @@ export function replyBodyOf(request: ReadRequest, answer: string): ReplyBody | n
     }
     if (request.ask.kind === 'question' && request.options.includes(answer)) return { action: 'reply', toolCallId: request.toolCallId, text: answer }
     return null
+}
+
+// Each coworker's picture address on the published crew, made absolute against the hub; a coworker
+// whose look has no picture (or an address the hub could not have given) is left out.
+export function pictureAddressesOf(state: CoworkerDockState, hubOrigin: string): Map<string, string> {
+    const addresses = new Map<string, string>()
+    for (const coworker of state?.coworkers ?? []) {
+        // Field by field, as Crew Campus reads it: a look field added to the hub after this build
+        // fails the whole look's schema, and must not take the picture with it.
+        const look: unknown = coworker.look
+        const image = look && typeof look === 'object' ? (look as Record<string, unknown>).image : null
+        const url = image && typeof image === 'object' ? (image as Record<string, unknown>).url : null
+        const address = pictureAddress(typeof url === 'string' ? url.slice(0, 2000) : null, hubOrigin)
+        if (address) addresses.set(coworker.id, address)
+    }
+    return addresses
 }

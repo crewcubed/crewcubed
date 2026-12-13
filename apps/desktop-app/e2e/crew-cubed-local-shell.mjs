@@ -26,7 +26,7 @@ const SESSION = '3f2b8a1e-6c4d-4f1a-9b7e-2d5c8e9f0a1b'
 const NEW_SESSION = '9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a'
 const now = new Date().toISOString()
 const COWORKERS = [
-    { id: 'chief-1', name: 'Chief', mood: 'working', pending: 0, activity: { line: 'Planning the week', since: now } },
+    { id: 'chief-1', name: 'Chief', mood: 'working', pending: 0, look: { eyes: 'round', mouth: 'smile', color: '#3b82f6', image: { id: 'img-chief', url: '/coworker-images/chief.png' } }, activity: { line: 'Planning the week', since: now } },
     { id: 'ava-1', name: 'Ava', mood: 'waiting', pending: 1, activity: { line: 'Wants to send the invoice', since: now } },
     { id: 'max-1', name: 'Max', mood: 'idle', pending: 0 },
     { id: 'iris-1', name: 'Iris', mood: 'error', pending: 0, activity: { line: 'Could not reach the CRM', since: now } },
@@ -35,6 +35,7 @@ const DONE_NOTE = { id: 'n-done', agentId: 'max-1', status: 'done', title: 'Week
 const REQUEST_NOTE = { id: 'n-ask', agentId: 'ava-1', status: 'awaiting_approval', title: 'Send the invoice', text: 'Send invoice #1042 to Acme?', updatedAt: new Date(Date.now() + 1000).toISOString(), sessionId: SESSION, engineSessionId: 'e1' }
 
 const received = []
+const CHIEF_PICTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwJfIQKYzqiH8OITBAtxmnf11wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBmEmBD/LAop8AAAAASUVORK5CYII=', 'base64')
 const page = `<!doctype html><html><body><h1>Fake hub</h1><script>
 window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: ${JSON.stringify(COWORKERS)}, createBlockedReason: null, workspaceKey: '42', notes })
 window.opened = []
@@ -52,6 +53,10 @@ const server = createServer((request, response) => {
         if (url.pathname === '/api/desktop/config') {
             response.writeHead(200, { 'content-type': 'application/json' })
             return response.end(JSON.stringify({ app: 'rerun', apiVersion: 1, minShellVersion: '0.0.0' }))
+        }
+        if (url.pathname === '/coworker-images/chief.png') {
+            response.writeHead(200, { 'content-type': 'image/png', 'content-length': CHIEF_PICTURE.length })
+            return response.end(CHIEF_PICTURE)
         }
         if (url.pathname === '/api/chat' && request.method === 'POST') {
             response.writeHead(200, { 'content-type': 'text/event-stream', 'x-session-id': NEW_SESSION })
@@ -112,9 +117,36 @@ try {
     check(dockShown.some((entry) => entry.url.endsWith('/coworker-dock.html') && entry.visible), 'the dock window is shown')
     check(!dockShown.some((entry) => /\/(coworker-dock|notch-island|quick-ask)$/.test(entry.url)), 'no hub page for the three windows')
     if (dock) {
-        await dock.waitForSelector('button[aria-label="Ava needs you"]')
+        // The dev build reads the real app's saved placement before it switches to this data folder
+        // (Rerun's messages.ts reads settings on import): unfold a dock saved folded.
+        if ((await dock.evaluate(() => window.crewShell?.dock.get()))?.collapsed) await dock.click('button[aria-label="Show coworkers"]')
+        await dock.waitForSelector('button[aria-label="Ava needs you"]', { timeout: 15_000 })
         check((await dock.locator('button[aria-label^="Chief"]').count()) === 1, 'the dock shows the crew')
-        await dock.click('button[aria-label="Inbox"]')
+        // Crew Cubed's rule: a picture or initials, never Rerun's buddy.
+        const chiefPicture = await waitFor(() => dock.locator('button[aria-label^="Chief"] img').getAttribute('src').catch(() => null), (src) => !!src?.startsWith('data:image/'))
+        check(!!chiefPicture?.startsWith('data:image/'), 'Chief wears its picture in the dock')
+        check((await dock.locator('button[aria-label^="Max"]').innerText()).trim() === 'M', 'a coworker without a picture wears its initials')
+        check((await dock.locator('svg[viewBox]').count()) === (await dock.locator('svg.lucide').count()), 'no Rerun buddy is drawn in the dock')
+
+        // The grip moves the rail along the edge, and a double click folds it to its tab.
+        const before = (await dock.evaluate(() => window.crewShell.dock.get())).y
+        const grip = dock.locator('button[aria-label^="Move"]')
+        const box = await grip.boundingBox()
+        await dock.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await dock.mouse.down()
+        await dock.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 200, { steps: 8 })
+        await dock.mouse.up()
+        const moved = await waitFor(async () => (await dock.evaluate(() => window.crewShell.dock.get())).y, (y) => y > before)
+        check(moved > before, `the grip moves the dock down its edge (${before.toFixed(2)} → ${moved.toFixed(2)})`)
+        await dock.dblclick('button[aria-label^="Move"]')
+        await dock.waitForSelector('button[aria-label="Show coworkers"]')
+        await dock.screenshot({ path: join(outDir, 'dock-folded.png') })
+        check(true, 'a double click on the grip folds the dock to its tab')
+        await dock.click('button[aria-label="Show coworkers"]')
+        await dock.waitForSelector('button[aria-label="All notifications"]')
+        await dock.evaluate(() => window.crewShell.dock.move(0.5))
+
+        await dock.click('button[aria-label="All notifications"]')
         await dock.waitForSelector('text=Weekly report is ready')
         await dock.screenshot({ path: join(outDir, 'dock.png') })
     }
@@ -141,15 +173,30 @@ try {
         const island = await pageOf(app, '/notch-island.html')
         check(!!island, 'the island loads the shell’s own page')
         if (island) {
+            // Under the pointer: the crew at work, one line each, and the field that opens Quick Ask.
+            // The window lets the mouse through until it is over the island: the pointer is sent to the page.
+            await island.locator('[role="region"]').dispatchEvent('pointerover', { pointerType: 'mouse' })
+            await island.waitForSelector('text=Ask Chief', { timeout: 10_000 }).catch(async (error) => {
+                console.log('[e2e] island body:', (await island.content()).replace(/<head>[\s\S]*<\/head>/, '').slice(0, 2500))
+                throw error
+            })
+            await island.waitForTimeout(700)
+            await island.screenshot({ path: join(outDir, 'island-open.png') })
+            check((await island.getByText('Planning the week').count()) === 1, 'the open island shows what each coworker is doing')
+            await island.locator('[role="region"]').dispatchEvent('pointerout', { pointerType: 'mouse' })
+            await island.waitForTimeout(600)
             await hub.evaluate((notes) => {
                 window.notes = notes
                 window.published(notes)
             }, [DONE_NOTE, REQUEST_NOTE])
             await island.waitForSelector('text=Send invoice #1042 to Acme ($1,200)', { timeout: 15_000 })
+            await island.waitForTimeout(700)
             await island.screenshot({ path: join(outDir, 'island-request.png') })
-            await island.click('button:has-text("Approve")')
+            check((await island.locator('svg[viewBox]').count()) === (await island.locator('svg.lucide').count()), 'no Rerun buddy is drawn on the island')
+            check((await island.getByText('A', { exact: true }).count()) > 0, 'the island shows Ava by her initials')
+            await island.click('button:has-text("Allow")')
             const reply = await waitFor(() => received.find((entry) => entry.path.endsWith('/reply')), Boolean)
-            check(reply && JSON.stringify(JSON.parse(reply.body)) === JSON.stringify({ action: 'approve', toolCallId: 'call-42' }), 'Approve sends the tool call the shell read')
+            check(reply && JSON.stringify(JSON.parse(reply.body)) === JSON.stringify({ action: 'approve', toolCallId: 'call-42' }), 'Allow sends the tool call the shell read')
         }
     }
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`)

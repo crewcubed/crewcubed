@@ -25,3 +25,11 @@ Not changed: v1 leaves out the dock's chat card, drag to reorder or move, resize
 `crew-shell.ts`), the patch-surface marker names, the island pill counts stopped coworkers too, the
 island alert rules (notes already there, 7 s fold, read on dismiss), the dock's "+" button. No code
 change. Checks after: ts-check, 217/217 unit tests, build, sync check, e2e 12/12 green.
+
+## Drift check after the pictures and Rerun look (fresh reader)
+
+4 findings in the docs, all fixed, no code change: the patch-surface count (108: this change's
+`coworker-dock-state.ts` hook, and `HomeScreen.tsx` from a10c6aaad that never had a row), a stale
+"no remote pictures" line, the missing `coworker-dock-state.ts` marked line, and the right-click menu's
+"hide this coworker"; plus the island shortcuts working only under the pointer. Checks after:
+ts-check, 219/219 unit tests, build, sync check, e2e 20/20.

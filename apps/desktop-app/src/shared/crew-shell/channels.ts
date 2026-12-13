@@ -34,6 +34,8 @@ export const CREW_SHELL_IPC = {
     dockSetCollapsed: 'crew-shell:dock:set-collapsed',
     dockSetRegions: 'crew-shell:dock:set-regions',
     dockCreate: 'crew-shell:dock:create',
+    dockPictures: 'crew-shell:dock:pictures',
+    dockMove: 'crew-shell:dock:move',
     islandGet: 'crew-shell:island:get',
     islandSetInteractive: 'crew-shell:island:set-interactive',
     islandOpen: 'crew-shell:island:open',
@@ -42,6 +44,7 @@ export const CREW_SHELL_IPC = {
     islandAsk: 'crew-shell:island:ask',
     islandPeek: 'crew-shell:island:peek',
     islandAnswer: 'crew-shell:island:answer',
+    islandPictures: 'crew-shell:island:pictures',
 } as const
 
 export type QuickAskChief = { status: 'ready'; name: string } | { status: 'no-chief' } | { status: 'no-workspace' }
@@ -52,6 +55,8 @@ export type QuickAskSendResult = { status: 'sent' } | { status: 'no-chief' | 'no
 export type IslandAsk = { kind: 'approval'; text: string } | { kind: 'question'; text: string; options: string[] } | { kind: 'open' }
 
 export type IslandAnswerResult = 'sent' | 'answered' | 'signed-out' | 'failed'
+
+export type CrewPictures = Record<string, string>
 
 export type CrewShellApi = {
     quickAsk: {
@@ -73,6 +78,10 @@ export type CrewShellApi = {
         setCollapsed(collapsed: boolean): void
         setRegions(interactive: boolean, rects: CoworkerDockRect[]): void
         create(): void
+        // Where the grip left the rail: 0 at the top of the edge, 1 at the bottom.
+        move(y: number): void
+        // Each coworker's picture as a data: URL, by id; a coworker without one shows its initials.
+        pictures(): Promise<CrewPictures>
     }
     island: {
         get(): Promise<NotchIslandView | null>
@@ -84,5 +93,6 @@ export type CrewShellApi = {
         ask(): void
         peek(noteId: string): Promise<IslandAsk>
         answer(noteId: string, answer: string): Promise<IslandAnswerResult>
+        pictures(): Promise<CrewPictures>
     }
 }

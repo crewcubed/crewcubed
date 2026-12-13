@@ -38,6 +38,12 @@ export function allowPictures(addresses: Iterable<string>): void {
     allowed = new Set(addresses)
 }
 
+// The dock and the island add the pictures of the crew the main window publishes; Crew Campus's
+// next list replaces the set, and what was loaded stays cached.
+export function alsoAllowPictures(addresses: Iterable<string>): void {
+    for (const address of addresses) allowed.add(address)
+}
+
 // The library picture it wears is cut out of its background; one the person uploaded is shown flat.
 // An upload it wears is also its `image`, with the same id.
 export function pictureKindOf(imageId: string | null, uploadId: string | null): PictureKind {

@@ -1,5 +1,6 @@
 // [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 
+import './crew-shell.css'
 import { parseCoworkerLook, type CoworkerDockCoworker, type CoworkerLook } from '@rerun/contracts'
 import type { CrewShellApi } from '../../../shared/crew-shell/channels'
 

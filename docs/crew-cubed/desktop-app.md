@@ -152,7 +152,11 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   the coworker named Chief in a new conversation (`POST /api/chat`) and opens it; the island answers
   an approval or a one-choice question on the spot (`POST /api/v1/conversations/{id}/reply`) and
   opens anything else in the app; the dock shows the crew, their counts and an inbox of the notes.
-  Not there yet: Quick Ask by voice, the dock's chat card, dragging the dock or its buddies, resizing.
+  The island and the dock are drawn as Rerun's (its inbox card uses the kit's `InboxRow`), and every
+  coworker wears its picture or its initials, never Rerun's buddy. The dock's grip drags it along the
+  edge and folds it on a double click; hiding it and moving it to the other edge are on its right-click
+  menu. Not there yet: Quick Ask by voice, the dock's chat card, dragging buddies to reorder, dragging
+  the dock across to the other edge, resizing.
 - New Window (⌘⇧N): another window of the same session; each keeps its own workspace (the web
   holds it per tab).
 - Menus and tray in the language the person reads the app in (`locale.set`) and under the brand of the

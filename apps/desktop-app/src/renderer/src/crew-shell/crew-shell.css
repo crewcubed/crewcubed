@@ -1,0 +1,16 @@
+/* [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+   What the hub's pages get from apps/ui/app/globals.css and the desktop's styles.css does not: the
+   ink drawn on the brand colour (count pips), and the theme's border colour as every border's default. */
+:root {
+  --brand-ink: #fff;
+}
+.text-brand-ink {
+  color: var(--brand-ink);
+}
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}

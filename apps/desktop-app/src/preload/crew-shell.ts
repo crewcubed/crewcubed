@@ -6,7 +6,7 @@
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
-import { CREW_SHELL_IPC, crewShellPageOf, type CrewShellApi, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
+import { CREW_SHELL_IPC, crewShellPageOf, type CrewShellApi, type CrewPictures, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { LOCAL_ORIGIN } from '../main/url-policy'
 
@@ -47,6 +47,8 @@ const api: CrewShellApi = {
                 Array.isArray(rects) ? rects.map((rect) => ({ x: Number(rect.x), y: Number(rect.y), width: Number(rect.width), height: Number(rect.height) })) : [],
             ),
         create: () => void ipcRenderer.invoke(CREW_SHELL_IPC.dockCreate),
+        move: (y) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockMove, Number(y)),
+        pictures: () => ipcRenderer.invoke(CREW_SHELL_IPC.dockPictures) as Promise<CrewPictures>,
     },
     island: {
         get: () => ipcRenderer.invoke(CREW_SHELL_IPC.islandGet) as Promise<NotchIslandView | null>,
@@ -58,6 +60,7 @@ const api: CrewShellApi = {
         ask: () => void ipcRenderer.invoke(CREW_SHELL_IPC.islandAsk),
         peek: (noteId) => ipcRenderer.invoke(CREW_SHELL_IPC.islandPeek, String(noteId)) as Promise<IslandAsk>,
         answer: (noteId, answer) => ipcRenderer.invoke(CREW_SHELL_IPC.islandAnswer, String(noteId), String(answer)) as Promise<IslandAnswerResult>,
+        pictures: () => ipcRenderer.invoke(CREW_SHELL_IPC.islandPictures) as Promise<CrewPictures>,
     },
 }
 

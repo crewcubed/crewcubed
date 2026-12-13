@@ -4,16 +4,30 @@
 // what each is doing, and an inbox of the notes the main window publishes. Clicks open them in the
 // main window; the right-click menu is Rerun's own.
 
-import type { CoworkerDockCoworker, CoworkerDockNote, CoworkerDockRect, CoworkerDockView } from '@rerun/contracts'
+import { messagePreview, type CoworkerDockCoworker, type CoworkerDockNote, type CoworkerDockRect, type CoworkerDockView } from '@rerun/contracts'
+import { InboxRow, type InboxEntry } from '@rerun/ui/inbox'
 import { AgentBuddy, BuddyLooksProvider } from '@rerun/ui/iso-grid'
-import { CountPip } from '@rerun/ui/primitives'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { Button, CountPip } from '@rerun/ui/primitives'
+import { ArrowRight, ChevronLeft, ChevronRight, GripVertical, Inbox as InboxIcon, Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
+import { CrewPortraits } from './portraits'
 import { crewShell, looksOf } from './shell'
 
 const words = crewShellStrings().dock
 const MARGIN = 40
+const SURFACE = 'border border-border/60 bg-popover/90 text-popover-foreground shadow-xl backdrop-blur-xl'
+
+// Glued to the screen's edge: no border on that side, rounded on the other.
+const GLUED = {
+    xl: { right: 'rounded-l-xl border-r-0', left: 'rounded-r-xl border-l-0' },
+    '2xl': { right: 'rounded-l-2xl border-r-0', left: 'rounded-r-2xl border-l-0' },
+} as const
+
+function glued(side: 'left' | 'right', round: keyof typeof GLUED): string {
+    return GLUED[round][side]
+}
 
 function labelOf(coworker: CoworkerDockCoworker): string {
     const name = coworker.name
@@ -49,30 +63,35 @@ function Buddy({ coworker, side, onOpen, onMenu }: { coworker: CoworkerDockCowor
     )
 }
 
-function Inbox({ notes, names, onOpen, onRead }: { notes: CoworkerDockNote[]; names: Map<string, string>; onOpen: (id: string) => void; onRead: (id: string) => void }) {
+function entryOf(note: CoworkerDockNote, agentName: string): InboxEntry {
+    return { id: note.id, agentId: note.agentId, agentName, status: note.status, title: note.title, message: note.text ? messagePreview(note.text) || null : null, updatedAt: note.updatedAt, count: note.count }
+}
+
+// Rerun's "All coworkers" card: the notes newest first, a click opens one, and the app below.
+function Inbox({ notes, names, onOpen, onRead, onClose, onOpenApp }: { notes: CoworkerDockNote[]; names: Map<string, string>; onOpen: (id: string) => void; onRead: (id: string) => void; onClose: () => void; onOpenApp: () => void }) {
     return (
-        <div className="flex max-h-full flex-col overflow-hidden">
-            <p className="px-3 pt-3 pb-1 text-xs font-semibold text-muted-foreground">{words.inbox}</p>
-            {notes.length === 0 ? <p className="px-3 pb-3 text-sm text-muted-foreground">{words.inboxEmpty}</p> : null}
-            <ul className="min-h-0 overflow-y-auto px-1.5 pb-1.5">
-                {notes.map((note) => (
-                    <li key={note.id} className="group flex items-start gap-1 rounded-lg hover:bg-foreground/5">
-                        <button type="button" onClick={() => onOpen(note.id)} className="flex min-w-0 flex-1 items-start gap-2 p-2 text-start focus-visible:outline-none">
-                            <AgentBuddy agentId={note.agentId} size={24} facing="right" animated={false} />
-                            <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-1.5 text-xs">
-                                    <span className="truncate font-medium">{names.get(note.agentId) ?? ''}</span>
-                                    <span className={note.status === 'done' ? 'text-success' : note.status === 'error' ? 'text-destructive' : 'text-attention'}>{words.status[note.status] ?? ''}</span>
-                                </span>
-                                <span className="block truncate text-sm">{note.title}</span>
-                            </span>
-                        </button>
-                        <button type="button" aria-label={words.markRead} title={words.markRead} onClick={() => onRead(note.id)} className="m-1 rounded-md p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-foreground/10 focus-visible:opacity-100">
-                            ×
-                        </button>
-                    </li>
-                ))}
-            </ul>
+        <div className="flex max-h-full min-h-0 flex-col">
+            <div className="flex shrink-0 items-center gap-2 py-2 pe-2 ps-3.5">
+                <span className="flex-1 truncate text-sm font-medium">{words.allCoworkers}</span>
+                <Button size="icon-sm" variant="ghost" aria-label={words.close} title={words.close} onClick={onClose}>
+                    <X className="size-3.5" />
+                </Button>
+            </div>
+            {notes.length === 0 ? (
+                <p className="px-3 py-8 text-center text-sm text-muted-foreground">{words.nothingWaiting}</p>
+            ) : (
+                <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain p-1.5 pt-0">
+                    {notes.map((note) => (
+                        <InboxRow key={note.id} item={entryOf(note, names.get(note.agentId) ?? '')} onOpen={() => onOpen(note.id)} onMarkRead={() => onRead(note.id)} />
+                    ))}
+                </div>
+            )}
+            <div className="flex shrink-0 justify-end border-t px-3 py-2">
+                <Button size="sm" variant="ghost" onClick={onOpenApp}>
+                    {words.openInApp}
+                    <ArrowRight className="size-3.5" />
+                </Button>
+            </div>
         </div>
     )
 }
@@ -84,6 +103,9 @@ function Dock() {
     const [hovering, setHovering] = useState(false)
     const rail = useRef<HTMLDivElement>(null)
     const panel = useRef<HTMLDivElement>(null)
+    const area = useRef<HTMLDivElement>(null)
+    const [dragY, setDragY] = useState<number | null>(null)
+    const grab = useRef<{ startY: number; from: number; room: number } | null>(null)
 
     useEffect(() => {
         if (!shell) return
@@ -115,7 +137,23 @@ function Dock() {
 
     if (!view?.state) return null
     const side = view.edge
-    const position = { top: `${view.y * 100}%`, transform: `translateY(-${view.y * 100}%)`, maxHeight: view.maxHeight ?? undefined }
+    const y = dragY ?? view.y
+    const position = { top: `${y * 100}%`, transform: `translateY(-${y * 100}%)`, maxHeight: view.maxHeight ?? undefined }
+    const onGrab = (event: PointerEvent<HTMLButtonElement>) => {
+        const room = (area.current?.clientHeight ?? 0) - (rail.current?.offsetHeight ?? 0)
+        if (room <= 0) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        grab.current = { startY: event.clientY, from: y, room }
+    }
+    const onDrag = (event: PointerEvent) => {
+        const held = grab.current
+        if (held) setDragY(Math.min(1, Math.max(0, held.from + (event.clientY - held.startY) / held.room)))
+    }
+    const onDrop = () => {
+        if (grab.current && dragY !== null) shell?.dock.move(dragY)
+        grab.current = null
+        setDragY(null)
+    }
     const hover = { onPointerEnter: () => setHovering(true), onPointerLeave: () => setHovering(false) }
     const menu = (agentId?: string) => (event: MouseEvent) => {
         event.preventDefault()
@@ -124,36 +162,57 @@ function Dock() {
     }
 
     return (
+        <CrewPortraits coworkers={coworkers} load={shell ? shell.dock.pictures : null}>
         <BuddyLooksProvider looks={looks}>
-            <div className="absolute inset-x-0" style={{ top: MARGIN, bottom: MARGIN }}>
-                <div className={`absolute flex max-h-full items-start gap-2 ${side === 'right' ? 'right-2 flex-row-reverse' : 'left-2'}`} style={position}>
+            <div ref={area} className="absolute inset-x-0" style={{ top: MARGIN, bottom: MARGIN }}>
+                <div className={`absolute flex max-h-full items-start gap-2 ${side === 'right' ? 'right-0 flex-row-reverse' : 'left-0'}`} style={position}>
                     {view.collapsed ? (
                         <div ref={rail} {...hover}>
-                            <button type="button" aria-label={words.expand} title={words.expand} onClick={() => shell?.dock.setCollapsed(false)} onContextMenu={menu()} className="relative flex h-14 w-5 items-center justify-center rounded-full border border-border/60 bg-popover/85 text-muted-foreground shadow-lg backdrop-blur-xl hover:text-foreground">
-                                {side === 'right' ? '‹' : '›'}
-                                <CountPip count={pending} className="absolute -top-1.5" />
+                            <button type="button" aria-label={words.expand} title={words.expand} onClick={() => shell?.dock.setCollapsed(false)} onContextMenu={menu()} className={`flex w-6 flex-col items-center gap-1.5 py-3 text-muted-foreground hover:text-foreground ${SURFACE} ${glued(side, 'xl')}`}>
+                                {pending > 0 ? <CountPip count={pending} className="ring-0" /> : <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground/40" />}
+                                {side === 'right' ? <ChevronLeft aria-hidden className="size-3.5" /> : <ChevronRight aria-hidden className="size-3.5" />}
                             </button>
                         </div>
                     ) : (
                         <>
-                            <div ref={rail} {...hover} onContextMenu={menu()} className="flex max-h-full flex-col items-center gap-1 overflow-y-auto rounded-2xl border border-border/60 bg-popover/85 p-1.5 shadow-lg backdrop-blur-xl">
+                            <div ref={rail} {...hover} onContextMenu={menu()} className={`flex max-h-full min-h-0 flex-col items-center gap-1 px-1 pt-1 pb-1.5 ${SURFACE} ${glued(side, '2xl')}`}>
+                                <button type="button" aria-label={words.grip} title={words.grip} onPointerDown={onGrab} onPointerMove={onDrag} onPointerUp={onDrop} onPointerCancel={onDrop} onDoubleClick={() => shell?.dock.setCollapsed(true)} className="flex h-4 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground/60 hover:text-muted-foreground active:cursor-grabbing">
+                                    <GripVertical aria-hidden className="size-3.5 rotate-90" />
+                                </button>
+                                <button type="button" aria-label={words.inbox} aria-expanded={inboxOpen} title={words.inbox} onClick={() => setInboxOpen((open) => !open)} className={`relative flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${inboxOpen ? 'bg-accent text-foreground' : ''}`}>
+                                    <InboxIcon aria-hidden className="size-4" />
+                                    <CountPip count={pending} className="absolute -top-0.5 -end-0.5 h-3.5 min-w-3.5 text-[9px]" />
+                                </button>
+                                <span aria-hidden className="my-0.5 h-px w-7 bg-border" />
+                                <div className="flex min-h-0 flex-col items-center gap-1 overflow-y-auto overscroll-contain [scrollbar-width:none]">
                                 {coworkers.map((coworker) => (
                                     <Buddy key={coworker.id} coworker={coworker} side={side} onOpen={() => shell?.dock.open(coworker.id)} onMenu={menu(coworker.id)} />
                                 ))}
+                                </div>
                                 <span aria-hidden className="my-0.5 h-px w-7 bg-border" />
-                                <button type="button" aria-label={words.inbox} aria-expanded={inboxOpen} title={words.inbox} onClick={() => setInboxOpen((open) => !open)} className={`relative flex size-11 items-center justify-center rounded-xl text-lg hover:bg-foreground/10 ${inboxOpen ? 'bg-foreground/10' : ''}`}>
-                                    ✉︎
-                                    <CountPip count={notes.length} tone="error" className="absolute -top-0.5 -right-0.5" />
-                                </button>
                                 {view.state.createBlockedReason ? null : (
-                                    <button type="button" aria-label={words.add} title={words.add} onClick={() => shell?.dock.create()} className="flex size-11 items-center justify-center rounded-xl text-xl text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
-                                        +
+                                    <button type="button" aria-label={words.add} title={words.add} onClick={() => shell?.dock.create()} className="flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                                        <Plus aria-hidden className="size-4" />
                                     </button>
                                 )}
                             </div>
                             {inboxOpen ? (
-                                <div ref={panel} {...hover} className="flex max-h-[min(60vh,100%)] w-72 flex-col overflow-hidden rounded-2xl border border-border/60 bg-popover/95 text-popover-foreground shadow-xl backdrop-blur-xl">
-                                    <Inbox notes={notes} names={names} onOpen={(id) => shell?.dock.openNote(id)} onRead={(id) => shell?.dock.markRead(id)} />
+                                <div ref={panel} {...hover} className="flex max-h-[min(80vh,100%)] w-[22rem] flex-col overflow-hidden rounded-2xl border bg-popover/95 text-popover-foreground shadow-xl backdrop-blur">
+                                    <Inbox
+                                        notes={notes}
+                                        names={names}
+                                        onOpen={(id) => {
+                                            shell?.dock.openNote(id)
+                                            setInboxOpen(false)
+                                        }}
+                                        onRead={(id) => shell?.dock.markRead(id)}
+                                        onClose={() => setInboxOpen(false)}
+                                        onOpenApp={() => {
+                                            const first = notes[0]?.agentId ?? coworkers[0]?.id
+                                            if (first) shell?.dock.open(first)
+                                            setInboxOpen(false)
+                                        }}
+                                    />
                                 </div>
                             ) : null}
                         </>
@@ -161,6 +220,7 @@ function Dock() {
                 </div>
             </div>
         </BuddyLooksProvider>
+        </CrewPortraits>
     )
 }
 

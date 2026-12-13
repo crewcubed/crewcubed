@@ -2,7 +2,7 @@
 import { COWORKER_DOCK_FOREMAN_ID, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 import { askCoworker, readRequest, sendReply } from '../src/main/crew-cubed/local-shell/hub-calls'
-import { chiefOf, conversationPath, crewShellPageUrl, isCrewShellUrl, replyBodyOf, requestOf, wantsLocalShell, workspaceIdOf } from '../src/main/crew-cubed/local-shell/model'
+import { chiefOf, conversationPath, crewShellPageUrl, isCrewShellUrl, replyBodyOf, requestOf, wantsLocalShell, workspaceIdOf, pictureAddressesOf } from '../src/main/crew-cubed/local-shell/model'
 import type { HubFetch } from '../src/main/crew-cubed/hub-session'
 import { crewShellPageOf } from '../src/shared/crew-shell/channels'
 
@@ -137,5 +137,27 @@ describe('the hub calls', () => {
         expect(sent.calls[0].url).toBe(`https://h/api/v1/conversations/${SESSION}/reply`)
         expect(await sendReply(fakeHub(() => new Response(null, { status: 409 })).fetch, 'https://h', null, SESSION, body)).toBe('answered')
         expect(await sendReply(sent.fetch, 'https://h', null, '..%2f', body)).toBe('failed')
+    })
+})
+
+describe('pictureAddressesOf', () => {
+    const look = (url: string) => ({ eyes: 'round', mouth: 'smile', color: 'blue', image: { id: 'img-1', url } })
+    it('makes hub paths absolute and keeps https pictures, by coworker', () => {
+        const state = {
+            coworkers: [
+                { id: 'a', name: 'Chief', mood: 'idle', pending: 0, look: look('/coworker-images/chief.webp') },
+                { id: 'b', name: 'Max', mood: 'idle', pending: 0, look: look('https://cdn.example.com/max.png') },
+                { id: 'c', name: 'Ava', mood: 'idle', pending: 0 },
+            ],
+        } as unknown as CoworkerDockState
+        expect([...pictureAddressesOf(state, 'https://app.crewcubed.com')]).toEqual([
+            ['a', 'https://app.crewcubed.com/coworker-images/chief.webp'],
+            ['b', 'https://cdn.example.com/max.png'],
+        ])
+    })
+    it('leaves out an address the hub could not have given', () => {
+        const state = { coworkers: [{ id: 'a', name: 'Chief', mood: 'idle', pending: 0, look: look('http://evil.example.com/x.png') }] } as unknown as CoworkerDockState
+        expect(pictureAddressesOf(state, 'https://app.crewcubed.com').size).toBe(0)
+        expect(pictureAddressesOf(null, 'https://app.crewcubed.com').size).toBe(0)
     })
 })
