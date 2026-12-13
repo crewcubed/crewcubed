@@ -70,8 +70,8 @@ forces either: a developer override read at run time, not a feature switch.
     read; the `toolCallId` is the one it read, never one from the page. 409: already answered.
   - Ids are checked as UUIDs and encoded; the write helper allows those two POST shapes only.
 - `src/renderer/{quick-ask,notch-island,coworker-dock}.html`, `src/renderer/src/crew-shell/`:
-  React pages mounted through `mount.tsx`, buddies drawn by `@rerun/ui/iso-grid` from the published
-  looks (no remote pictures: the local CSP allows `self` and `data:` only). Words in
+  React pages mounted through `mount.tsx`. Each coworker is drawn as its picture (a `data:` URL from
+  the main process: the local CSP allows `self` and `data:` only) or its initials, see Faces. Words in
   `src/shared/crew-shell/strings.ts`, English only, like Crew Campus's.
 - Marked lines in Rerun files (listed in `patch-surface.md`):
   - `quick-ask.ts`, `notch-island.ts`, `coworker-dock.ts`: the `loadURL` line picks the local page.
@@ -79,6 +79,7 @@ forces either: a developer override read at run time, not a feature switch.
   - `preload/index.ts`: the import.
   - `electron.vite.config.ts`: the three pages as renderer inputs.
   - `index.ts`: `registerCrewShell()` next to `registerCrewBlocks()`.
+  - `coworker-dock-state.ts`: `cleanLook` keeps the coworker's picture (`lookPictureOf`), and its import.
 
 ### The island's alert
 
@@ -94,17 +95,30 @@ it marks it read. A dismissed request stays waiting in the app.
   is trimmed and cut at 4,000 characters; empty text sends nothing. The voice
   shortcut opens the same field (no recording in v1: a local page has no microphone grant). No Chief
   on the workspace: the window says so and offers to open the app.
-- Notch island (Mac): at rest a pill around the notch with the count of coworkers at work, waiting or
-  stopped; hovered, the crew with their activity lines; a new request or a finished run opens it on
-  its own. An approval gets Approve / Deny, a one-choice question its options, anything else
-  "Open". Quick Ask from the island.
-- Coworker dock: a rail on the screen edge with each coworker's buddy, mood and pending badge, and
-  an inbox of the published notes. A click opens the coworker (or the note) in the main window.
-  "+" (New coworker) goes to the main window (Rerun's `coworkerDock.create`), hidden when the
-  workspace says why it cannot add one (`createBlockedReason`).
-  The right-click menu (hide, show, collapse, move edge, hide dock) is Rerun's own native menu.
-  Not in v1: the chat card inside the dock, drag to reorder, drag to move, resize. Those stay
-  Rerun's only.
+- Notch island (Mac): drawn as Rerun's island (`apps/ui/components/desktop-shell/notch-island`),
+  with CSS springs in place of `motion`. At rest, the wings beside the notch: up to three faces of the
+  crew at work, waiting or stopped on the left, and the count of who waits (or a dot while someone
+  works) on the right. Under the pointer: one line per coworker (up to three, whoever waits first) with
+  what they are doing and for how long, and an "Ask Chief" field with the Quick Ask shortcut. A new
+  request or a finished run opens it on its own. An approval gets Deny (⌘N) / Allow (⌘Y), a
+  one-choice question its options (⌘1–⌘4), anything else "Open in Crew Cubed"; Esc or × folds it
+  away and the request stays waiting in the app. The shortcuts work only while the pointer is over
+  the request.
+- Coworker dock: glued to the screen edge, as Rerun's rail. A grip on top drags it along the edge
+  (Rerun's `coworkerDock.resize`, its height kept) and a double click folds it to a tab with the count
+  of what waits and an arrow. Under the grip, the inbox ("All notifications", the same count), then
+  each coworker with its mood and pending badge, then "+" (New coworker; hidden when the workspace
+  says why it cannot add one, `createBlockedReason`). The inbox opens Rerun's "All coworkers" card,
+  drawn with the kit's own `InboxRow`: a click opens the note in the main window, "Open in Crew
+  Cubed" opens the first note's coworker. The right-click menu (hide this coworker, show in dock,
+  collapse, move to the other edge, hide dock) is Rerun's own native menu.
+  Not in v1: the chat card inside the dock, drag to reorder, drag across to the other edge, resize,
+  the "N need you above / below" markers. Those stay Rerun's only.
+- Faces: on Crew Cubed a coworker wears its picture, or its initials, never Rerun's buddy (the web
+  app's white-label rule). The dock and the island sit under `CoworkerPortraitsProvider`; the main
+  process fetches each picture the web app published (`look.image`, kept in the dock state by one
+  marked line in `coworker-dock-state.ts`) through the main window's session and hands it over as a
+  128 px `data:` URL, cached with Crew Campus's (`crew-blocks/pictures.ts`).
 
 ## Checks
 

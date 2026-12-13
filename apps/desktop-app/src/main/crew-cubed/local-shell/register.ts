@@ -5,17 +5,20 @@
 // ones then go through Rerun's own handlers, which check the sender is their window. Called once
 // from index.ts (a marked line).
 
-import type { IpcMainInvokeEvent } from 'electron'
-import { CREW_SHELL_IPC, type CrewShellPage, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../../../shared/crew-shell/channels'
+import { session as electronSession, type IpcMainInvokeEvent } from 'electron'
+import { CREW_SHELL_IPC, type CrewPictures, type CrewShellPage, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../../../shared/crew-shell/channels'
 import { IPC_EVENTS } from '../../../shared/ipc-channels'
 import { coworkerDockHandlers, coworkerDockState, toMainWindow } from '../../coworker-dock'
 import { handle } from '../../ipc'
 import { currentServer, showMainWindow } from '../../main-window'
 import { notchIslandHandlers } from '../../notch-island'
 import { hideQuickAsk, holdQuickAsk, takePendingQuickAsk } from '../../quick-ask'
+import { alsoAllowPictures, cachedPicture, loadPicture } from '../../crew-blocks/pictures'
+import { partitionFor } from '../../server'
 import { hubSessionFetch } from '../hub-session'
+import { resizePicture } from '../picture-resize'
 import { askCoworker, readRequest, sendReply } from './hub-calls'
-import { chiefOf, isCrewShellUrl, replyBodyOf, workspaceIdOf, type ReadRequest } from './model'
+import { chiefOf, isCrewShellUrl, pictureAddressesOf, replyBodyOf, workspaceIdOf, type ReadRequest } from './model'
 
 const MAX_READ_REQUESTS = 50
 
@@ -41,6 +44,27 @@ function remember(noteId: string, sessionId: string, request: ReadRequest): void
     readRequests.delete(noteId)
     readRequests.set(noteId, { sessionId, request })
     while (readRequests.size > MAX_READ_REQUESTS) readRequests.delete(readRequests.keys().next().value as string)
+}
+
+const PICTURE_TIMEOUT_MS = 15_000
+
+// The crew's pictures as small data: URLs, fetched once through the main window's session (its
+// cookie only to the hub) and cached with Crew Campus's.
+async function crewPictures(): Promise<CrewPictures> {
+    const origin = currentServer()
+    if (!origin) return {}
+    const addresses = pictureAddressesOf(coworkerDockState(), origin)
+    alsoAllowPictures(addresses.values())
+    const session = electronSession.fromPartition(partitionFor(origin))
+    const fetchPicture = (url: string) => session.fetch(url, { credentials: new URL(url).origin === origin ? 'include' : 'omit', signal: AbortSignal.timeout(PICTURE_TIMEOUT_MS) })
+    const pictures: CrewPictures = {}
+    await Promise.all(
+        [...addresses].map(async ([id, address]) => {
+            const sized = cachedPicture(address) ?? (await loadPicture(address, fetchPicture, resizePicture))
+            if (sized) pictures[id] = sized.tile128
+        }),
+    )
+    return pictures
 }
 
 function quickAskChief(): QuickAskChief {
@@ -99,6 +123,12 @@ export function registerCrewShell(): void {
     })
 
     on(CREW_SHELL_IPC.dockGet, 'dock', null, (event) => coworkerDockHandlers.get(event))
+    on(CREW_SHELL_IPC.dockPictures, 'dock', {}, () => crewPictures())
+    // The height the rail may grow to stays as it is: only its place on the edge moves.
+    on(CREW_SHELL_IPC.dockMove, 'dock', undefined, (event, y: unknown) => {
+        const view = coworkerDockHandlers.get(event)
+        if (view) coworkerDockHandlers.resize(event, { y, maxHeight: view.maxHeight })
+    })
     on(CREW_SHELL_IPC.dockOpen, 'dock', undefined, (event, agentId: unknown) => coworkerDockHandlers.open(event, agentId))
     on(CREW_SHELL_IPC.dockOpenNote, 'dock', undefined, (event, noteId: unknown) => coworkerDockHandlers.openNote(event, noteId))
     on(CREW_SHELL_IPC.dockMarkRead, 'dock', undefined, (event, noteId: unknown) => coworkerDockHandlers.markRead(event, noteId))
@@ -108,6 +138,7 @@ export function registerCrewShell(): void {
     on(CREW_SHELL_IPC.dockCreate, 'dock', undefined, (event) => coworkerDockHandlers.create(event))
 
     on(CREW_SHELL_IPC.islandGet, 'island', null, (event) => notchIslandHandlers.get(event))
+    on(CREW_SHELL_IPC.islandPictures, 'island', {}, () => crewPictures())
     on(CREW_SHELL_IPC.islandSetInteractive, 'island', undefined, (event, interactive: unknown) => notchIslandHandlers.setInteractive(event, interactive))
     on(CREW_SHELL_IPC.islandOpen, 'island', undefined, (event, agentId: unknown) => notchIslandHandlers.open(event, agentId))
     on(CREW_SHELL_IPC.islandOpenNote, 'island', undefined, (event, noteId: unknown) => notchIslandHandlers.openNote(event, noteId))

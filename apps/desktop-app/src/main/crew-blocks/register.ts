@@ -3,7 +3,7 @@
 // Wires Crew Campus into the app: the Window menu item, the view inside the main window, its channels,
 // and the reads that keep its town current. Called once from index.ts (a marked line).
 
-import { session as electronSession, nativeImage, powerMonitor, type MenuItemConstructorOptions } from 'electron'
+import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState } from '../../shared/crew-blocks/types'
 import { IPC_EVENTS } from '../../shared/ipc-channels'
@@ -13,7 +13,8 @@ import { partitionFor } from '../server'
 import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher, type ListedAgent } from './data'
 import { HandoffTracker, readOverview } from './handoffs'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
-import { allowPictures, cachedPicture, forgetPictures, keptAsIs, loadPicture, type Resizer } from './pictures'
+import { allowPictures, cachedPicture, forgetPictures, loadPicture } from './pictures'
+import { resizePicture } from '../crew-cubed/picture-resize'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
 import { hubSessionFetch } from '../crew-cubed/hub-session'
@@ -31,11 +32,7 @@ let tracker = new HandoffTracker()
 let town = townClock()
 let overview = overviewClock()
 
-const resize: Resizer = (dataUrl, px) => {
-    const image = nativeImage.createFromDataURL(dataUrl)
-    if (image.isEmpty()) return keptAsIs(dataUrl)
-    return image.resize({ width: px, height: px, quality: 'best' }).toDataURL()
-}
+const resize = resizePicture
 
 function live(): CampusView | null {
     return campus && !campus.contents.isDestroyed() && !campus.main.isDestroyed() ? campus : null

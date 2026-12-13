@@ -17,6 +17,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the desktop build-variables step | **107** (8 more back to Rerun's) |
 | After the window-titles step | **103** (4 more back to Rerun's) |
 | After the local shell pages | **106** (3 newly hooked: `quick-ask.ts`, `notch-island.ts`, `preload/index.ts`) |
+| After the shell pictures | **108** (1 newly hooked: `coworker-dock-state.ts`; also counts `apps/mobile/src/components/home/HomeScreen.tsx`, hooked in a10c6aaad and listed below) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -87,6 +88,8 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/identity.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
 | `apps/desktop-app/src/main/index.ts` | c | Crew Campus (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/src/main/menu.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. |
+| `apps/desktop-app/src/main/coworker-dock-state.ts` | c | Local shell pages: `cleanLook` keeps the picture a coworker wears (`lookPictureOf`, crew-cubed/look-picture.ts) so the dock and island can show it; one marked line and its import, `// [CREW-CUBED] local shell pages`. |
 | `apps/desktop-app/src/main/notch-island.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own island on an organization's server, marked `// [CREW-CUBED] local shell pages` (docs/crew-cubed/local-shell-pages.md). One marked line per hook. |
 | `apps/desktop-app/src/main/quick-ask.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own Quick Ask on an organization's server, marked `// [CREW-CUBED] local shell pages`. One marked line per hook. |
 | `apps/desktop-app/src/main/remote-computer/index.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |

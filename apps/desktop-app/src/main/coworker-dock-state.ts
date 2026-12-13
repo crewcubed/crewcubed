@@ -1,4 +1,5 @@
 import { COWORKER_DOCK_MAX_NOTES, COWORKER_DOCK_MOODS, type CoworkerDockActivity, type CoworkerDockCoworker, type CoworkerDockMood, type CoworkerDockNote, type CoworkerDockRect, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
+import { lookPictureOf } from './crew-cubed/look-picture' // [CREW-CUBED] local shell pages
 
 // What the pages send the shell, read without Electron: anything a page publishes is bounded and
 // typed before the dock window sees it.
@@ -26,7 +27,7 @@ function cleanLook(raw: unknown): CoworkerLook | null {
     const part = (value: unknown) => typeof value === 'string' && LOOK_PART.test(value)
     if (!part(eyes) || !part(mouth) || typeof color !== 'string' || !LOOK_COLOR.test(color)) return null
     if (material !== undefined && !part(material)) return null
-    return { eyes, mouth, color: color.toLowerCase(), ...(material !== undefined ? { material } : {}) } as CoworkerLook
+    return { eyes, mouth, color: color.toLowerCase(), ...(material !== undefined ? { material } : {}), ...lookPictureOf(raw) } as CoworkerLook // [CREW-CUBED] local shell pages
 }
 
 function cleanActivity(raw: unknown): CoworkerDockActivity | null {
