@@ -14,13 +14,15 @@ const MAX_FACE_PIXELS = 192
 const SCREEN_SCALE = 3
 
 const mockDrawnAt: number[] = []
-const mockMoods: string[] = []
 const mockToDataURL = jest.fn((done: (base64: string) => void, _options: { width: number; height: number }) => done('iVBOR'))
-jest.mock('@/components/buddy/AgentBuddy', () => ({
-    AgentBuddy: ({ size, mood, svgRef }: { size: number; mood: string; svgRef: Ref<unknown> }) => {
+// [CREW-CUBED] The face is drawn by CubeFace (the coworker's picture or cube agent), loaded at once here.
+jest.mock('./CubeFace', () => ({
+    PICTURE_WAIT_MS: 4000,
+    CubeFace: ({ size, svgRef, onReady }: { size: number; svgRef: Ref<unknown>; onReady: () => void }) => {
+        const react = jest.requireActual('react')
         mockDrawnAt.push(size)
-        mockMoods.push(mood)
-        jest.requireActual('react').useImperativeHandle(svgRef, () => ({ toDataURL: mockToDataURL }))
+        react.useImperativeHandle(svgRef, () => ({ toDataURL: mockToDataURL }))
+        react.useEffect(() => onReady(), [onReady])
         return null
     },
 }))
@@ -86,7 +88,6 @@ describe('WidgetSync', () => {
     })
 
     it('sends the crew once its faces are drawn, then draws ahead the resting face the Live Activity closes on', async () => {
-        mockMoods.length = 0
         mockToDataURL.mockClear()
         jest.mocked(CrewWidget.updateSnapshot).mockClear()
         await render(<WidgetSync coworkers={[closer]} />)
@@ -98,8 +99,21 @@ describe('WidgetSync', () => {
         await act(async () => {
             jest.advanceTimersByTime(1000)
         })
-        expect([...new Set(mockMoods)]).toEqual(['waiting', 'idle'])
+        expect(mockToDataURL).toHaveBeenCalledTimes(2)
+        expect(mockOnDisk).toEqual([faceFileName('closer', 'waiting'), faceFileName('closer', 'done')])
         expect(CrewWidget.updateSnapshot).toHaveBeenCalledTimes(1)
+    })
+
+    it('[CREW-CUBED] draws again, as a cube, a face saved as a buddy, and deletes the buddy', async () => {
+        mockOnDisk.push('buddy-closer-waiting-0-64.png')
+        mockToDataURL.mockClear()
+        await render(<WidgetSync coworkers={[closer]} />)
+        await act(async () => {
+            jest.advanceTimersByTime(1000)
+        })
+        expect(mockToDataURL).toHaveBeenCalled()
+        expect(mockOnDisk).toContain(faceFileName('closer', 'waiting'))
+        expect(mockDeleted).toContain('buddy-closer-waiting-0-64.png')
     })
 
     it('deletes the faces an older version saved at another size, and nothing else', async () => {
@@ -108,8 +122,8 @@ describe('WidgetSync', () => {
         expect(mockDeleted).toEqual(['buddy-closer-waiting.png', 'buddy-closer-waiting-1.png'])
     })
 
-    it('draws a coworker again in the look it now wears, and deletes the face of the former one', async () => {
-        const look = { eyes: 'heart', mouth: 'cat', color: '#00b862', sticker: { kind: 'emoji', emoji: '🦊' } } as const
+    it('draws a coworker again in the picture it now wears, and deletes the face of the former one', async () => {
+        const look = { eyes: 'heart', mouth: 'cat', color: '#00b862', image: { id: 'img-1', url: 'https://pics.example/closer.png' } } as const
         mockOnDisk.push(faceFileName('closer', 'waiting'), faceFileName('closer', 'done'))
         mockToDataURL.mockClear()
         const view = await render(<WidgetSync coworkers={[closer]} />)

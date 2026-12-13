@@ -48,12 +48,12 @@ export const FACE_SIZE = 64
 
 type FaceLook = CoworkerLook | null | undefined
 
-// Everything of a look that shows in the drawing, in a few characters.
+// Everything of a look that shows in the drawing, in a few characters. [CREW-CUBED] The face is the picture
+// the coworker wears, else its cube agent (CubeFace): only the picture shows. `CUBE_FACES` renames every face
+// saved before, Rerun's buddies included, so a phone draws them again as cubes.
+const CUBE_FACES = 'c1'
 function faceMarkOf(look: FaceLook): string {
-    if (!look) return '0'
-    const { eyes, mouth, color, material = 'classic', sticker } = look
-    const printed = sticker ? [sticker.kind, sticker.kind === 'icon' ? sticker.icon : sticker.kind === 'emoji' ? sticker.emoji : sticker.src] : []
-    return digestOf([eyes, mouth, color, material, ...printed].join(' '))
+    return `${CUBE_FACES}${digestOf(look?.image?.url ?? '')}`
 }
 
 const faceIdOf = (agentId: string) => agentId.replace(/[^\w-]/g, '')

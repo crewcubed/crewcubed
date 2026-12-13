@@ -3,13 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image, PixelRatio, Platform, View } from 'react-native'
 import type Svg from 'react-native-svg'
 
-import { AgentBuddy } from '@/components/buddy/AgentBuddy'
 import type { HomeCoworker } from '@/components/home/board'
 import { useAnsweredStickerIcons } from '@/data/sticker-icons'
 import { useBrandName } from '@/data/useBrand'
 import { translatorFor } from '@/i18n/translator'
 
 import CrewWidget from './CrewWidget'
+import { CubeFace, PICTURE_WAIT_MS } from './CubeFace'
 import { facesDirectory, withDrawnFaces } from './activity-roster'
 import { crewWidgetPropsOf, FACE_SIZE, faceFileName, faceFilePrefix, isStaleFace, LOGO_FILE_NAME, type CrewWidgetMember, type CrewWidgetProps, type CrewWidgetState } from './crew-props'
 import { syncCrewActivity } from './live-activity'
@@ -22,9 +22,6 @@ const FACE_SETTLE_MS = 900
 const FACE_EXPORT_SIZE = Platform.OS === 'android' ? PixelRatio.getPixelSizeForLayoutSize(FACE_SIZE) : FACE_SIZE
 
 type Face = { id: string; state: CrewWidgetState; file: File }
-
-// A coworker that finished rests: the closing state of the Live Activity draws it idle.
-const MOOD_OF = { waiting: 'waiting', error: 'error', working: 'working', done: 'idle' } as const
 
 // The faces still to draw, for the states `statesOf` picks for each coworker: the ones with no picture of the
 // look it wears. A face that could not be saved is not drawn again until the next launch: the widget goes
@@ -68,11 +65,20 @@ async function copyLogo(): Promise<void> {
     else await new File(uri).copy(target)
 }
 
-// Draws one buddy off screen and keeps it as the picture a widget shows. A widget cannot draw the
-// buddy itself: it renders SwiftUI or Compose, not the app's SVG.
+// Draws one face off screen and keeps it as the picture a widget shows. A widget cannot draw it itself:
+// it renders SwiftUI or Compose, not the app's SVG. [CREW-CUBED] The face is the coworker's picture or
+// cube agent (CubeFace), not Rerun's buddy; it is saved once the picture has loaded.
 function FacePicture({ face, onDone }: { face: Face; onDone: (uri: string) => void }) {
     const svg = useRef<Svg>(null)
+    const [loaded, setLoaded] = useState(false)
+    const ready = useCallback(() => setLoaded(true), [])
+    // Saved anyway after the longest wait, so a picture that never says it loaded cannot hold the widgets back.
     useEffect(() => {
+        const timer = setTimeout(ready, PICTURE_WAIT_MS + FACE_SETTLE_MS)
+        return () => clearTimeout(timer)
+    }, [ready])
+    useEffect(() => {
+        if (!loaded) return
         const timer = setTimeout(() => {
             const drawing = svg.current
             if (!drawing) return onDone(face.file.uri)
@@ -88,8 +94,8 @@ function FacePicture({ face, onDone }: { face: Face; onDone: (uri: string) => vo
             )
         }, FACE_SETTLE_MS)
         return () => clearTimeout(timer)
-    }, [face, onDone])
-    return <AgentBuddy agentId={face.id} mood={MOOD_OF[face.state]} size={FACE_SIZE} animated={false} svgRef={svg} />
+    }, [face, onDone, loaded])
+    return <CubeFace agentId={face.id} size={FACE_SIZE} svgRef={svg} onReady={ready} />
 }
 
 function deleteStaleFaces() {
