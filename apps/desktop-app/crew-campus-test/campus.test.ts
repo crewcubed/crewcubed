@@ -51,8 +51,28 @@ describe('campusFrom', () => {
         const campus = campusFrom({ boxes: [box('h', ' Crew HQ ', 1), box('t', 'Test', 2)], agents: chiefOnly, chief: seat }, labels)
         expect(campus.buildings.map((building) => building.key)).toEqual(['t'])
         expect(campus.hq.chief?.agentId).toBe('c')
-        const withGuest = [...chiefOnly, { id: 'g', name: 'Guest', boxId: 'h', createdOrder: 1, status: 'idle' as StatusLook }]
-        expect(campusFrom({ boxes: [box('h', 'Crew HQ', 1)], agents: withGuest, chief: seat }, labels).buildings.map((building) => building.key)).toEqual(['h'])
+    })
+
+    it('[CREW-CUBED] seats the rest of the Crew HQ Box on the floor under Chief, with no second Crew HQ', () => {
+        const seat = { agentId: 'c', status: 'idle' as StatusLook }
+        const inHq = [
+            { id: 'g', name: 'Test Assistant', boxId: 'h', createdOrder: 0, status: 'idle' as StatusLook },
+            { id: 'c', name: 'Chief', boxId: 'h', createdOrder: 1, status: 'idle' as StatusLook },
+        ]
+        const campus = campusFrom({ boxes: [box('h', 'Crew HQ', 1), box('t', 'Sales', 2)], agents: inHq, chief: seat }, labels)
+        expect(campus.buildings.map((building) => building.key)).toEqual(['t'])
+        expect(campus.hq.chief?.agentId).toBe('c')
+        expect(campus.hq.floors.slice(-2)).toEqual(['team', 'chief'])
+        expect(campus.hq.team).toEqual([{ agentId: 'g', index: 0 }])
+        expect(campus.hq.teamOverflow).toEqual([])
+    })
+
+    it('[CREW-CUBED] seats four on the Crew HQ team floor and lists the rest unseated', () => {
+        const team = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, name: `T${i}`, boxId: 'h', createdOrder: i + 1, status: 'idle' as StatusLook }))
+        const campus = campusFrom({ boxes: [box('h', 'Crew HQ', 1)], agents: [{ id: 'c', name: 'Chief', boxId: 'h', createdOrder: 0, status: 'idle' as StatusLook }, ...team], chief: { agentId: 'c', status: 'idle' } }, labels)
+        expect(campus.buildings).toEqual([])
+        expect(campus.hq.team.map((s) => s.agentId)).toEqual(['t0', 't1', 't2', 't3'])
+        expect(campus.hq.teamOverflow).toEqual(['t4', 't5'])
     })
 
     it('[CREW-CUBED] builds Crew HQ without a top floor when nobody sits there', () => {

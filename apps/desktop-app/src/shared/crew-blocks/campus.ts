@@ -13,7 +13,7 @@ export const LOWER_FLOORS = 3
 export const BUILDING_SEATS = 1 + LOWER_FLOORS * FLOOR_SEATS
 const MAX_RINGS = 20
 
-type HqFloor = 'lobby' | 'mail' | 'lounge' | 'four' | 'chief'
+type HqFloor = 'lobby' | 'mail' | 'lounge' | 'four' | 'team' | 'chief'
 
 // `floor` 0 is the top floor (one seat), 1..3 the floors under it; `index` is the seat on its floor.
 export type Seat = { agentId: string; floor: number; index: number }
@@ -42,6 +42,11 @@ type HqBuilding = {
     // The four's seats on their floor, which stands `fourLevel` levels above the lobby (-1 when absent).
     four: { agentId: string; index: number }[]
     fourLevel: number
+    // [CREW-CUBED] The rest of the Crew HQ Box, on the floor under Chief (-1 when absent); `teamOverflow`
+    // are those past FLOOR_SEATS: listed under Crew HQ, not drawn.
+    team: { agentId: string; index: number }[]
+    teamLevel: number
+    teamOverflow: string[]
 }
 
 export type Campus = { hq: HqBuilding; buildings: CampusBuilding[]; ringCount: number }
@@ -115,9 +120,12 @@ export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agent
     const agents = snapshot.agents.filter((agent) => visible.has(agent.boxId))
     const four = agents.filter((agent) => isOfTheFour(agent, fourIds)).sort((a, b) => a.createdOrder - b.createdOrder)
     const inHq = new Set([...four.map((agent) => agent.id), ...(snapshot.chief ? [snapshot.chief.agentId] : [])])
-    // [CREW-CUBED] Chief's Box, named Crew HQ by the install, is Crew HQ itself: no second building
-    // while everyone in it already sits there.
-    const drawn = boxes.filter((box) => !(isCrewHqBox(box) && agents.every((agent) => agent.boxId !== box.id || inHq.has(agent.id))))
+    // [CREW-CUBED] Chief's Box, named Crew HQ by the install, is Crew HQ itself: never a second building.
+    // Whoever else is in it works on the team floor under Chief.
+    const hqBoxes = new Set(boxes.filter(isCrewHqBox).map((box) => box.id))
+    const team = agents.filter((agent) => hqBoxes.has(agent.boxId) && !inHq.has(agent.id)).sort((a, b) => a.createdOrder - b.createdOrder)
+    for (const agent of team) inHq.add(agent.id)
+    const drawn = boxes.filter((box) => !hqBoxes.has(box.id))
 
     const cells: { col: number; row: number }[] = []
     let ringCount = 0
@@ -142,7 +150,14 @@ export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agent
         }
     })
 
-    const floors: HqFloor[] = ['lobby', 'mail', 'lounge', ...(four.length > 0 ? (['four'] as const) : []), ...(snapshot.chief ? (['chief'] as const) : [])]
+    const floors: HqFloor[] = [
+        'lobby',
+        'mail',
+        'lounge',
+        ...(four.length > 0 ? (['four'] as const) : []),
+        ...(team.length > 0 ? (['team'] as const) : []),
+        ...(snapshot.chief ? (['chief'] as const) : []),
+    ]
     return {
         hq: {
             key: HQ_KEY,
@@ -150,6 +165,9 @@ export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agent
             chief: snapshot.chief,
             four: four.slice(0, FLOOR_SEATS).map((agent, index) => ({ agentId: agent.id, index })),
             fourLevel: floors.indexOf('four'),
+            team: team.slice(0, FLOOR_SEATS).map((agent, index) => ({ agentId: agent.id, index })),
+            teamLevel: floors.indexOf('team'),
+            teamOverflow: team.slice(FLOOR_SEATS).map((agent) => agent.id),
         },
         buildings,
         ringCount,

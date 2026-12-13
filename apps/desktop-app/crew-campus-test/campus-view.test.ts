@@ -40,6 +40,24 @@ describe('campusView', () => {
         expect(view.agents.get('ch')?.name).toBe('Chief')
     })
 
+    it('[CREW-CUBED] lists the rest of the Crew HQ Box on Crew HQ floor 1, under Chief, once each', () => {
+        const chief = agent('ch', 'h', 1, { name: 'Chief' })
+        const guest = agent('g', 'h', 0, { name: 'Test Assistant' })
+        const view = campusView({ ...snap([guest, chief], [{ id: 'h', name: 'Crew HQ', createdAt: '1' }]), chief: { agentId: 'ch', status: 'idle' } }, strings, 'chief.png')
+        expect(view.buildings.map((b) => b.label)).toEqual([strings.hq])
+        expect(view.buildings[0].floors.map((f) => [f.label, f.agents.map((a) => a.id)])).toEqual([
+            ['Top floor', ['ch']],
+            ['Floor 1', ['g']],
+        ])
+        expect(view.agents.get('g')?.boxLabel).toBe(strings.hq)
+        expect(view.model.buildingOf.get('g')).toBe(HQ_KEY)
+        const hq = view.model.scene.buildings.find((b) => b.key === HQ_KEY)
+        expect(hq?.seats.map((s) => [s.agentId, s.floor])).toEqual([
+            ['ch', 0],
+            ['g', 1],
+        ])
+    })
+
     it('words the sign of a full building and lists every agent', () => {
         const many = Array.from({ length: 16 }, (_, i) => agent(`a${i}`, 'b', i))
         const view = campusView(snap(many), strings, 'chief.png')
