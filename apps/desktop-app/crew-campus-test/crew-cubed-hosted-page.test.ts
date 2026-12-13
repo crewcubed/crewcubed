@@ -27,7 +27,13 @@ describe('Rerun named in the hosted desktop texts', () => {
         for (const text of ['In Rerun', 'Rerun 0.13.0 is ready', 'Open in Rerun']) expect(named(text)).toBe(true)
     })
 
+    // Rerun 0.13.0 writes the app's own name as {app}; the page fills it with Rerun when it does not get ours.
+    it('knows the texts that name the app', () => {
+        for (const text of ['Rerun starts with your Mac, in the menu bar.', 'Rerun 0.11.0', 'Rerun 0.13.0-beta.1', 'Sign in to Rerun']) expect(named(text)).toBe(true)
+        for (const text of ['Crew Cubed starts with your Mac, in the menu bar.', 'Crew Cubed 0.13.0']) expect(named(text)).toBe(false)
+    })
+
     it('leaves any other text alone', () => {
-        for (const text of ['Rerun', 'Rerun the last job', 'Ask Rerun support about it', 'In Rerun we trust']) expect(named(text)).toBe(false)
+        for (const text of ['Rerun', 'Rerun the last job', 'Rerun 2 times', 'Ask Rerun support about it', 'In Rerun we trust']) expect(named(text)).toBe(false)
     })
 })
