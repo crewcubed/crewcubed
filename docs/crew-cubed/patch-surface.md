@@ -15,6 +15,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | `origin/dev` at f3477f16 (Rerun 0.13.0, 14ad71f4) | **181** (87 apps/mobile, 47 packages/i18n, 42 apps/desktop-app, 5 other) |
 | After PR #47 | **115** (67 back to Rerun's, 1 newly hooked) |
 | After the desktop build-variables step | **107** (8 more back to Rerun's) |
+| After the window-titles step | **103** (4 more back to Rerun's) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -56,8 +57,10 @@ config changed, so the next phone release is probably a store build rather than 
    `resources/crew-cubed/icons/` with `scripts/crew-cubed-make-icons.mjs`. The app ids and executables
    did not change, so installed apps keep updating. Still to prove with the next desktop release:
    the installed app's name, icon and `app-update.yml` (a local package check was blocked by a full disk).
-2. **Desktop window titles (c→b).** The four `src/renderer/*.html` titles could be set from the main
-   process instead. Small gain (4 files), low risk.
+2. **Desktop window titles: DONE.** The four `src/renderer/*.html` files are Rerun's again. A build
+   plugin in the Crew Cubed-only `crew-cubed-vite-plugins.ts` (one marked line in
+   `electron.vite.config.ts`) writes the built app's name into `<title>Rerun</title>`, so no window
+   shows "Rerun" before `mount.tsx` sets the title. Test: `test/crew-cubed-page-titles.test.ts`.
 3. **`make-icons.mjs`: DONE** with step 1.
 4. **Ask Rerun for nothing.** Every step above uses what Rerun already ships; Crew Cubed never contacts Rerun.
 
@@ -69,7 +72,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/e2e/self-hosted.mjs` | c | E2E expectations of the Crew Cubed app name and button text. |
 | `apps/desktop-app/e2e/update-loop.mjs` | c | E2E expectations of the Crew Cubed app name and button text. |
 | `apps/desktop-app/electron-builder.config.ts` | c | Loads Crew Cubed's build variables; GitHub publish, icns/ico icons, mac artifact name without a space, helper binary name, Info.plist prompts, linux maintainer. Publish could be `RERUN_DESKTOP_UPDATE_URL`; GitHub upload and the prompts stay. |
-| `apps/desktop-app/electron.vite.config.ts` | c | Loads Crew Cubed's build variables (one marked import), plus the Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/electron.vite.config.ts` | c | Loads Crew Cubed's build variables and its page-title plugin (marked lines), plus the Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/native/mac/screen-helper.swift` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
 | `apps/desktop-app/native/win/smoke.mjs` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
 | `apps/desktop-app/resources/background.png` | c | Crew Cubed tray icon and installer background: loaded by fixed path, no setting for them. |
@@ -89,10 +92,6 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/remote-computer/screen/index.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/remote-computer/worker-host.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/updater.ts` | c | `packagedFeedPointsAtOfficialRerun`: refuses a feed on downloads.rerun.build. Must stay (constraint). |
-| `apps/desktop-app/src/renderer/find.html` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
-| `apps/desktop-app/src/renderer/offline.html` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
-| `apps/desktop-app/src/renderer/screen-overlay.html` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
-| `apps/desktop-app/src/renderer/server.html` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
 | `apps/desktop-app/src/renderer/src/offline.tsx` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
 | `apps/desktop-app/src/renderer/src/server.tsx` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
 | `apps/desktop-app/src/shared/messages.ts` | b | NEW in this PR: one marked line, `renameRerun`, replacing 13 desktopApp.json files and the i18n lock. |
