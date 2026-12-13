@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import './crew-cubed-build-env.apply' // [CREW-CUBED] Crew Cubed's build variables, before build-config reads them
 import { buildDefines } from './build-config'
-import { brandPageTitles } from './crew-cubed-vite-plugins' // [CREW-CUBED]
+import { brandPageTitles, crewShellPages } from './crew-cubed-vite-plugins' // [CREW-CUBED]
 
 // Three bundles: the main process (ESM), the preload (CommonJS, because a sandboxed preload is run as
 // a plain script that may only `require('electron')`), and the shell's own pages (React, served from
@@ -67,6 +67,7 @@ export default defineConfig(() => {
                         server: resolve(import.meta.dirname, 'src/renderer/server.html'),
                         'screen-overlay': resolve(import.meta.dirname, 'src/renderer/screen-overlay.html'),
                         'crew-blocks': resolve(import.meta.dirname, 'src/renderer/crew-blocks.html'), // [CREW-CUBED] Blocks
+                        ...crewShellPages(import.meta.dirname), // [CREW-CUBED] local shell pages
                     },
                 },
             },

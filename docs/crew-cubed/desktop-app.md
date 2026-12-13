@@ -143,6 +143,16 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   10 s (the offline page, sign-in) hides the dock. The edge, the position along it, how tall the rail
   may grow (`maxHeight`, dragged from the bars above and below it, `COWORKER_DOCK_MIN_HEIGHT` at least),
   the display and the folded state live in `settings.json`.
+- [CREW-CUBED] On an organization's server (Crew Cubed's app.crewcubed.com among them) the hub
+  answers 404 for `/quick-ask`, `/notch-island` and `/coworker-dock`, so those three windows load
+  the shell's own pages instead (`rerun-shell://app/quick-ask.html`, `notch-island.html`,
+  `coworker-dock.html`; `src/main/crew-cubed/local-shell/`, design in
+  [local-shell-pages.md](local-shell-pages.md)). They draw what the main window publishes for the
+  dock and open things in the main window through the dock's own events. Quick Ask sends the text to
+  the coworker named Chief in a new conversation (`POST /api/chat`) and opens it; the island answers
+  an approval or a one-choice question on the spot (`POST /api/v1/conversations/{id}/reply`) and
+  opens anything else in the app; the dock shows the crew, their counts and an inbox of the notes.
+  Not there yet: Quick Ask by voice, the dock's chat card, dragging the dock or its buddies, resizing.
 - New Window (⌘⇧N): another window of the same session; each keeps its own workspace (the web
   holds it per tab).
 - Menus and tray in the language the person reads the app in (`locale.set`) and under the brand of the

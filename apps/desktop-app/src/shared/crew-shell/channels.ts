@@ -1,0 +1,88 @@
+// [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The three windows the hub serves only on Rerun's own domain (Quick Ask, the notch island, the
+// coworker dock), drawn by the shell itself on an organization's server: their paths on
+// `rerun-shell://app/`, their channels and what crosses them.
+
+import type { CoworkerDockRect, CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
+
+export const CREW_SHELL_PAGES = {
+    quickAsk: '/quick-ask.html',
+    island: '/notch-island.html',
+    dock: '/coworker-dock.html',
+} as const
+
+export type CrewShellPage = keyof typeof CREW_SHELL_PAGES
+
+export function crewShellPageOf(pathname: string): CrewShellPage | null {
+    const found = (Object.keys(CREW_SHELL_PAGES) as CrewShellPage[]).find((page) => CREW_SHELL_PAGES[page] === pathname)
+    return found ?? null
+}
+
+export const CREW_SHELL_IPC = {
+    quickAskChief: 'crew-shell:quick-ask:chief',
+    quickAskSend: 'crew-shell:quick-ask:send',
+    quickAskClose: 'crew-shell:quick-ask:close',
+    quickAskHold: 'crew-shell:quick-ask:hold',
+    quickAskTakePending: 'crew-shell:quick-ask:take-pending',
+    quickAskOpenApp: 'crew-shell:quick-ask:open-app',
+    dockGet: 'crew-shell:dock:get',
+    dockOpen: 'crew-shell:dock:open',
+    dockOpenNote: 'crew-shell:dock:open-note',
+    dockMarkRead: 'crew-shell:dock:mark-read',
+    dockShowMenu: 'crew-shell:dock:show-menu',
+    dockSetCollapsed: 'crew-shell:dock:set-collapsed',
+    dockSetRegions: 'crew-shell:dock:set-regions',
+    dockCreate: 'crew-shell:dock:create',
+    islandGet: 'crew-shell:island:get',
+    islandSetInteractive: 'crew-shell:island:set-interactive',
+    islandOpen: 'crew-shell:island:open',
+    islandOpenNote: 'crew-shell:island:open-note',
+    islandMarkRead: 'crew-shell:island:mark-read',
+    islandAsk: 'crew-shell:island:ask',
+    islandPeek: 'crew-shell:island:peek',
+    islandAnswer: 'crew-shell:island:answer',
+} as const
+
+export type QuickAskChief = { status: 'ready'; name: string } | { status: 'no-chief' } | { status: 'no-workspace' }
+
+export type QuickAskSendResult = { status: 'sent' } | { status: 'no-chief' | 'no-workspace' | 'signed-out' | 'busy' | 'failed' | 'empty' }
+
+// What the island may do with a request on the spot. Anything else opens in the app.
+export type IslandAsk = { kind: 'approval'; text: string } | { kind: 'question'; text: string; options: string[] } | { kind: 'open' }
+
+export type IslandAnswerResult = 'sent' | 'answered' | 'signed-out' | 'failed'
+
+export type CrewShellApi = {
+    quickAsk: {
+        chief(): Promise<QuickAskChief>
+        send(text: string): Promise<QuickAskSendResult>
+        close(): void
+        hold(busy: boolean): void
+        openApp(): void
+        onShortcut(callback: (kind: QuickAskShortcutKind) => void): () => void
+        onHidden(callback: () => void): () => void
+    }
+    dock: {
+        get(): Promise<CoworkerDockView | null>
+        onChange(callback: (view: CoworkerDockView) => void): () => void
+        open(agentId: string): void
+        openNote(noteId: string): void
+        markRead(noteId: string): void
+        showMenu(agentId?: string): void
+        setCollapsed(collapsed: boolean): void
+        setRegions(interactive: boolean, rects: CoworkerDockRect[]): void
+        create(): void
+    }
+    island: {
+        get(): Promise<NotchIslandView | null>
+        onChange(callback: (view: NotchIslandView) => void): () => void
+        setInteractive(interactive: boolean): void
+        open(agentId: string): void
+        openNote(noteId: string): void
+        markRead(noteId: string): void
+        ask(): void
+        peek(noteId: string): Promise<IslandAsk>
+        answer(noteId: string, answer: string): Promise<IslandAnswerResult>
+    }
+}

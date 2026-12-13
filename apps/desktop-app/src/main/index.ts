@@ -12,6 +12,7 @@ import { hostsBrowser } from './in-app-browser'
 import { createMainWindow, getMainWindow, loadAppPath, openLink, openNewWindow, reloadApp, showIncompatiblePage, showMainWindow, showServerPicker } from './main-window'
 import { installMenu } from './menu'
 import { registerCrewBlocks } from './crew-blocks/register' // [CREW-CUBED] Blocks
+import { registerCrewShell } from './crew-cubed/local-shell/register' // [CREW-CUBED] local shell pages
 import { onMessagesChange } from './messages'
 import { partitionFor, serverOrigin } from './server'
 import { checkServer } from './server-check'
@@ -142,6 +143,7 @@ function start(): void {
     registerIpcHandlers()
     startNotchIsland()
     registerCrewBlocks() // [CREW-CUBED] Blocks
+    registerCrewShell() // [CREW-CUBED] local shell pages
     // Before the menu and the tray: both print the shortcuts.
     const settings = desktopSettings()
     restoreQuickAskShortcuts({ text: settings.quickAskShortcut ?? null, voice: settings.quickAskVoiceShortcut ?? null })
