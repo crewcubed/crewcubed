@@ -16,6 +16,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After PR #47 | **115** (67 back to Rerun's, 1 newly hooked) |
 | After the desktop build-variables step | **107** (8 more back to Rerun's) |
 | After the window-titles step | **103** (4 more back to Rerun's) |
+| After the local shell pages | **106** (3 newly hooked: `quick-ask.ts`, `notch-island.ts`, `preload/index.ts`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -72,7 +73,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/e2e/self-hosted.mjs` | c | E2E expectations of the Crew Cubed app name and button text. |
 | `apps/desktop-app/e2e/update-loop.mjs` | c | E2E expectations of the Crew Cubed app name and button text. |
 | `apps/desktop-app/electron-builder.config.ts` | c | Loads Crew Cubed's build variables; GitHub publish, icns/ico icons, mac artifact name without a space, helper binary name, Info.plist prompts, linux maintainer. Publish could be `RERUN_DESKTOP_UPDATE_URL`; GitHub upload and the prompts stay. |
-| `apps/desktop-app/electron.vite.config.ts` | c | Loads Crew Cubed's build variables and its page-title plugin (marked lines), plus the Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/electron.vite.config.ts` | c | Loads Crew Cubed's build variables and its page-title plugin (marked lines), the local shell pages' inputs (one marked line), plus the Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/native/mac/screen-helper.swift` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
 | `apps/desktop-app/native/win/smoke.mjs` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
 | `apps/desktop-app/resources/background.png` | c | Crew Cubed tray icon and installer background: loaded by fixed path, no setting for them. |
@@ -81,17 +82,20 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/resources/tray/trayTemplate.png` | c | Crew Cubed tray icon and installer background: loaded by fixed path, no setting for them. |
 | `apps/desktop-app/resources/tray/trayTemplate@2x.png` | c | Crew Cubed tray icon and installer background: loaded by fixed path, no setting for them. |
 | `apps/desktop-app/scripts/build-native.mjs` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
-| `apps/desktop-app/src/main/coworker-dock.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/src/main/coworker-dock.ts` | c | Crew Campus (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/src/main/deep-links.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
 | `apps/desktop-app/src/main/identity.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
-| `apps/desktop-app/src/main/index.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/src/main/index.ts` | c | Crew Campus (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/src/main/menu.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/src/main/notch-island.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own island on an organization's server, marked `// [CREW-CUBED] local shell pages` (docs/crew-cubed/local-shell-pages.md). One marked line per hook. |
+| `apps/desktop-app/src/main/quick-ask.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own Quick Ask on an organization's server, marked `// [CREW-CUBED] local shell pages`. One marked line per hook. |
 | `apps/desktop-app/src/main/remote-computer/index.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/remote-computer/screen/controller.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/remote-computer/screen/helper.ts` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
 | `apps/desktop-app/src/main/remote-computer/screen/index.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/remote-computer/worker-host.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/src/main/updater.ts` | c | `packagedFeedPointsAtOfficialRerun`: refuses a feed on downloads.rerun.build. Must stay (constraint). |
+| `apps/desktop-app/src/preload/index.ts` | c | Local shell pages: one marked import of `./crew-shell`, the bridge of the shell's own Quick Ask, island and dock pages (it must live in the same sandboxed preload bundle). |
 | `apps/desktop-app/src/renderer/src/offline.tsx` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
 | `apps/desktop-app/src/renderer/src/server.tsx` | c | Window titles and the offline/server pages' download link and placeholder: no setting for them. |
 | `apps/desktop-app/src/shared/messages.ts` | b | NEW in this PR: one marked line, `renameRerun`, replacing 13 desktopApp.json files and the i18n lock. |

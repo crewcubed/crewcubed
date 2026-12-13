@@ -10,6 +10,7 @@ import { t } from './messages'
 import { partitionFor } from './server'
 import { readSettings, updateSettings, type StoredCoworkerDock } from './settings'
 import { decideNavigation } from './url-policy'
+import { crewShellUrl, isCrewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
 
 // The coworkers on the edge of the screen, above every app: a transparent strip as tall as the
 // display, glued to an edge. The page draws the rail, the bubbles and the card; outside them, clicks
@@ -170,7 +171,7 @@ function createDockWindow(origin: string): BrowserWindow {
         pollTimer = null
         if (dockWindow === window) dockWindow = null
     })
-    void window.loadURL(new URL(COWORKER_DOCK_PATH, origin).toString())
+    void window.loadURL(crewShellUrl('dock', origin) ?? new URL(COWORKER_DOCK_PATH, origin).toString()) // [CREW-CUBED] local shell pages
     return window
 }
 
@@ -182,7 +183,7 @@ function showDock(): void {
     // Shown without taking the focus from the app the person works in. A page the server sent
     // elsewhere (a session that expired, on its way to sign in) is never spread over the screen edge.
     const reveal = () => {
-        if (!window.isDestroyed() && state && new URL(window.webContents.getURL()).pathname === COWORKER_DOCK_PATH) window.showInactive()
+        if (!window.isDestroyed() && state && (new URL(window.webContents.getURL()).pathname === COWORKER_DOCK_PATH || isCrewShellUrl(window.webContents.getURL(), 'dock'))) window.showInactive() // [CREW-CUBED] local shell pages
     }
     if (window.webContents.isLoading()) window.webContents.once('did-finish-load', reveal)
     else reveal()

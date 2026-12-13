@@ -6,6 +6,7 @@ import { appPageHasKeyboard, currentServer, getMainWindow, loadAppPath, openExte
 import { helperAvailable, ScreenHelper } from './remote-computer/screen/helper'
 import { partitionFor } from './server'
 import { decideNavigation } from './url-policy'
+import { crewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
 
 // A global shortcut opens a small window over whatever the person is doing, with one field: what to
 // ask the Chief of Staff. Sent, it closes and the main window opens on the conversation.
@@ -65,7 +66,7 @@ function createQuickWindow(origin: string): BrowserWindow {
     window.on('closed', () => {
         if (quickWindow === window) quickWindow = null
     })
-    void window.loadURL(new URL(QUICK_ASK_PATH, origin).toString())
+    void window.loadURL(crewShellUrl('quickAsk', origin) ?? new URL(QUICK_ASK_PATH, origin).toString()) // [CREW-CUBED] local shell pages
     return window
 }
 

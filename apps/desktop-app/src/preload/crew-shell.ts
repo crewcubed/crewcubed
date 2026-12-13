@@ -1,0 +1,64 @@
+// [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// `window.crewShell`, for the shell's own Quick Ask, notch island and coworker dock pages only.
+// Imported by one marked line of Rerun's preload; the main process checks the sender's page again
+// on every call.
+
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
+import { CREW_SHELL_IPC, crewShellPageOf, type CrewShellApi, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
+import { IPC_EVENTS } from '../shared/ipc-channels'
+import { LOCAL_ORIGIN } from '../main/url-policy'
+
+function listen<T>(channel: string, callback: (value: T) => void): () => void {
+    const listener = (_event: IpcRendererEvent, value: T) => callback(value)
+    ipcRenderer.on(channel, listener)
+    return () => ipcRenderer.removeListener(channel, listener)
+}
+
+const api: CrewShellApi = {
+    quickAsk: {
+        chief: () => ipcRenderer.invoke(CREW_SHELL_IPC.quickAskChief) as Promise<QuickAskChief>,
+        send: (text) => ipcRenderer.invoke(CREW_SHELL_IPC.quickAskSend, String(text)) as Promise<QuickAskSendResult>,
+        close: () => void ipcRenderer.invoke(CREW_SHELL_IPC.quickAskClose),
+        hold: (busy) => void ipcRenderer.invoke(CREW_SHELL_IPC.quickAskHold, busy === true),
+        openApp: () => void ipcRenderer.invoke(CREW_SHELL_IPC.quickAskOpenApp),
+        onShortcut: (callback) => {
+            const stop = listen<QuickAskShortcutKind>(IPC_EVENTS.quickAskShortcut, callback)
+            void (ipcRenderer.invoke(CREW_SHELL_IPC.quickAskTakePending) as Promise<QuickAskShortcutKind | null>).then((kind) => {
+                if (kind) callback(kind)
+            })
+            return stop
+        },
+        onHidden: (callback) => listen<void>(IPC_EVENTS.quickAskHidden, () => callback()),
+    },
+    dock: {
+        get: () => ipcRenderer.invoke(CREW_SHELL_IPC.dockGet) as Promise<CoworkerDockView | null>,
+        onChange: (callback) => listen<CoworkerDockView>(IPC_EVENTS.coworkerDockView, callback),
+        open: (agentId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockOpen, String(agentId)),
+        openNote: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockOpenNote, String(noteId)),
+        markRead: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockMarkRead, String(noteId)),
+        showMenu: (agentId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockShowMenu, typeof agentId === 'string' ? agentId : undefined),
+        setCollapsed: (collapsed) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockSetCollapsed, collapsed === true),
+        setRegions: (interactive, rects) =>
+            void ipcRenderer.invoke(
+                CREW_SHELL_IPC.dockSetRegions,
+                interactive === true,
+                Array.isArray(rects) ? rects.map((rect) => ({ x: Number(rect.x), y: Number(rect.y), width: Number(rect.width), height: Number(rect.height) })) : [],
+            ),
+        create: () => void ipcRenderer.invoke(CREW_SHELL_IPC.dockCreate),
+    },
+    island: {
+        get: () => ipcRenderer.invoke(CREW_SHELL_IPC.islandGet) as Promise<NotchIslandView | null>,
+        onChange: (callback) => listen<NotchIslandView>(IPC_EVENTS.notchIslandView, callback),
+        setInteractive: (interactive) => void ipcRenderer.invoke(CREW_SHELL_IPC.islandSetInteractive, interactive === true),
+        open: (agentId) => void ipcRenderer.invoke(CREW_SHELL_IPC.islandOpen, String(agentId)),
+        openNote: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.islandOpenNote, String(noteId)),
+        markRead: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.islandMarkRead, String(noteId)),
+        ask: () => void ipcRenderer.invoke(CREW_SHELL_IPC.islandAsk),
+        peek: (noteId) => ipcRenderer.invoke(CREW_SHELL_IPC.islandPeek, String(noteId)) as Promise<IslandAsk>,
+        answer: (noteId, answer) => ipcRenderer.invoke(CREW_SHELL_IPC.islandAnswer, String(noteId), String(answer)) as Promise<IslandAnswerResult>,
+    },
+}
+
+if (location.origin === LOCAL_ORIGIN && crewShellPageOf(location.pathname)) contextBridge.exposeInMainWorld('crewShell', api)

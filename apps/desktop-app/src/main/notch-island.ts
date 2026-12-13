@@ -9,6 +9,7 @@ import { helperAvailable, ScreenHelper } from './remote-computer/screen/helper'
 import { partitionFor } from './server'
 import { readSettings, updateSettings } from './settings'
 import { decideNavigation } from './url-policy'
+import { crewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
 
 // Rerun's island at the top of a Mac's screen, fused to the notch: a transparent window over the
 // menu bar, centred on the notch. The page draws the island; outside its shape, clicks go through to
@@ -120,7 +121,7 @@ function createIslandWindow(origin: string): BrowserWindow {
     window.on('closed', () => {
         if (islandWindow === window) islandWindow = null
     })
-    void window.loadURL(new URL(NOTCH_ISLAND_PATH, origin).toString())
+    void window.loadURL(crewShellUrl('island', origin) ?? new URL(NOTCH_ISLAND_PATH, origin).toString()) // [CREW-CUBED] local shell pages
     return window
 }
 

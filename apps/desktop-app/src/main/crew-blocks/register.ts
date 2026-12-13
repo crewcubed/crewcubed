@@ -16,6 +16,7 @@ import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
 import { allowPictures, cachedPicture, forgetPictures, keptAsIs, loadPicture, type Resizer } from './pictures'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
+import { hubSessionFetch } from '../crew-cubed/hub-session'
 
 let campus: CampusView | null = null
 let windowOrigin: string | null = null
@@ -59,8 +60,7 @@ function hideCampus(): void {
 const READ_TIMEOUT_MS = 15_000
 
 function fetcherFor(origin: string): HubFetcher {
-    const session = electronSession.fromPartition(partitionFor(origin))
-    return (url, init) => session.fetch(url, { ...init, headers: { ...init.headers, 'user-agent': session.getUserAgent() }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) })
+    return hubSessionFetch(origin)
 }
 
 // The snapshot as the window gets it: picture addresses swapped for the data: URLs already loaded,
