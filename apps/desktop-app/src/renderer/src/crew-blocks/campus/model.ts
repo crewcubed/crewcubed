@@ -59,16 +59,24 @@ export function campusView(snapshot: Snapshot, strings: BlocksStrings, chiefPict
     for (const agent of snapshot.agents) if (agent.pictureTile && agent.pictureKind !== 'buddy') tiles.push({ agentId: agent.id, dataUrl: agent.pictureTile, flat: agent.pictureKind === 'upload' })
 
     const listAgent = (agent: SnapshotAgent): ListAgent => ({ id: agent.id, name: agent.name, status: agent.status, picture: agent.pictureUrl, boxLabel: boxLabel.get(agent.boxId) ?? strings.unnamedBox, createdOrder: agent.createdOrder })
+    // [CREW-CUBED] The rest of the Crew HQ Box sits in Crew HQ, which is no Box building of its own.
+    const inHqTeam = new Set([...campus.hq.team.map((seat) => seat.agentId), ...campus.hq.teamOverflow])
     const listed = new Map<string, ListAgent>(rerunChief ? [[CHIEF_ID, { id: CHIEF_ID, name: strings.chief, status: rerunChief.status, picture: chiefPicture, boxLabel: strings.hq, createdOrder: -1 }]] : [])
     for (const agent of snapshot.agents) {
-        if (agent.id === snapshot.chief?.agentId) listed.set(agent.id, { ...listAgent(agent), boxLabel: boxLabel.get(agent.boxId) ?? strings.hq })
+        if (agent.id === snapshot.chief?.agentId || inHqTeam.has(agent.id)) listed.set(agent.id, { ...listAgent(agent), boxLabel: boxLabel.get(agent.boxId) ?? strings.hq })
         else if (boxLabel.has(agent.boxId)) listed.set(agent.id, listAgent(agent))
     }
     const chief = snapshot.chief ? listed.get(snapshot.chief.agentId) : undefined
 
     const pick = (ids: readonly string[]) => ids.map((id) => listed.get(id)).filter((agent): agent is ListAgent => !!agent)
     const floorLabel = (floor: number) => (floor === 0 ? strings.topFloor : fill(strings.floor, { n: floor }))
-    const list: ListBuilding[] = [{ key: HQ_KEY, label: strings.hq, floors: [...(chief ? [{ label: rerunChief ? strings.chief : strings.topFloor, agents: [chief] }] : []), ...(campus.hq.four.length > 0 ? [{ label: strings.coreCrew, agents: pick(campus.hq.four.map((seat) => seat.agentId)) }] : [])] }]
+    const hqFloors: ListFloor[] = [
+        ...(chief ? [{ label: rerunChief ? strings.chief : strings.topFloor, agents: [chief] }] : []),
+        ...(campus.hq.team.length > 0 ? [{ label: floorLabel(1), agents: pick(campus.hq.team.map((seat) => seat.agentId)) }] : []),
+        ...(campus.hq.teamOverflow.length > 0 ? [{ label: strings.notSeated, agents: pick(campus.hq.teamOverflow) }] : []),
+        ...(campus.hq.four.length > 0 ? [{ label: strings.coreCrew, agents: pick(campus.hq.four.map((seat) => seat.agentId)) }] : []),
+    ]
+    const list: ListBuilding[] = [{ key: HQ_KEY, label: strings.hq, floors: hqFloors }]
     for (const building of campus.buildings) {
         const floors: ListFloor[] = []
         const deepest = building.seats.reduce((top, seat) => Math.max(top, seat.floor), -1)
@@ -77,7 +85,7 @@ export function campusView(snapshot: Snapshot, strings: BlocksStrings, chiefPict
         list.push({ key: building.key, label: building.label, floors })
     }
 
-    const buildingOf = new Map<string, string>([...(campus.hq.chief ? [[campus.hq.chief.agentId, HQ_KEY] as [string, string]] : []), ...campus.hq.four.map((seat): [string, string] => [seat.agentId, HQ_KEY])])
+    const buildingOf = new Map<string, string>([...(campus.hq.chief ? [[campus.hq.chief.agentId, HQ_KEY] as [string, string]] : []), ...campus.hq.four.map((seat): [string, string] => [seat.agentId, HQ_KEY]), ...[...inHqTeam].map((id): [string, string] => [id, HQ_KEY])])
     for (const building of campus.buildings) for (const agentId of [...building.seats.map((seat) => seat.agentId), ...building.overflow]) buildingOf.set(agentId, building.key)
 
     return { campus, model: { scene, buildings, agents, buildingOf, pending: snapshot.pending }, tiles, buildings: list, agents: listed }

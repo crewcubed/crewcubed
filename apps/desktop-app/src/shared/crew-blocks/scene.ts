@@ -65,10 +65,12 @@ function placed(key: string, col: number, row: number, levels: number, seats: Sc
 }
 
 export function sceneFrom(campus: Campus): SceneSpec {
-    // HQ seats count floors from the top like every building: the Chief's floor is 0, the four's 1.
+    // HQ seats count floors from the top like every building: the Chief's floor is 0, then the team's, then the four's.
+    const fromTop = (level: number) => campus.hq.floors.length - 1 - level
     const hqSeats: SceneSeat[] = [
         ...(campus.hq.chief ? [{ agentId: campus.hq.chief.agentId, floor: 0, index: 0, desk: [0, (campus.hq.floors.length - 1) * FLOOR_H, 0.4] as Point }] : []),
-        ...campus.hq.four.map((seat) => ({ ...seat, floor: 1, desk: [SEAT_X[seat.index], campus.hq.fourLevel * FLOOR_H, 0.4] as Point })),
+        ...campus.hq.team.map((seat) => ({ ...seat, floor: fromTop(campus.hq.teamLevel), desk: [SEAT_X[seat.index], campus.hq.teamLevel * FLOOR_H, 0.4] as Point })),
+        ...campus.hq.four.map((seat) => ({ ...seat, floor: fromTop(campus.hq.fourLevel), desk: [SEAT_X[seat.index], campus.hq.fourLevel * FLOOR_H, 0.4] as Point })),
     ]
     const buildings: SceneBuilding[] = [placed(HQ_KEY, 0, 0, campus.hq.floors.length, hqSeats, true)]
 

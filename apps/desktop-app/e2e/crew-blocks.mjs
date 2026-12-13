@@ -43,9 +43,10 @@ function load(boxCount, agentCount) {
 }
 // An organization's workspace as Crew Cubed installs it: no Chief of Staff, the coworker Chief in the Crew HQ Box.
 const ORGANIZATION = {
-    boxes: [{ id: 'box-test', name: 'Test', createdAt: '2026-01-01T00:00:00Z' }, { id: 'box-front', name: 'Crew HQ', createdAt: '2026-01-02T00:00:00Z' }],
+    // Jason's workspace on 2026-12-13: Test Assistant moved into Crew HQ beside Chief, the Test Box deleted.
+    boxes: [{ id: 'box-front', name: 'Crew HQ', createdAt: '2026-01-02T00:00:00Z' }],
     agents: [
-        { id: 'agent-test', name: 'Test Assistant', spaceId: 'box-test', status: 'idle', disabledAt: null, templateId: null, look: null },
+        { id: 'agent-test', name: 'Test Assistant', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: null },
         { id: 'agent-chief', name: 'Chief', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: { eyes: 'dot', mouth: 'smile', color: '#4a35ec', image: { id: 'img-chief', url: '/coworker-images/chief.png' } } },
     ],
     chiefOfStaff: false,
@@ -289,7 +290,8 @@ try {
     console.log(`[e2e] GPU memory before ${JSON.stringify(before)}, after 100 snapshots ${JSON.stringify(after)}`)
     if (!before || before.geometries !== after.geometries || before.textures !== after.textures) failed = true
 
-    // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits on Crew HQ's top floor, listed once.
+    // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits on Crew HQ's top floor, listed once, and the
+    // rest of the Crew HQ Box on the floor under him: one Crew HQ, no second building.
     current = LOADS.ORGANIZATION
     await reopened.close()
     const organization = await openCampus(app, errors)
@@ -301,7 +303,8 @@ try {
     console.log(`[e2e] organization workspace rows: ${JSON.stringify(rows)}`)
     const signs = await organization.$$eval('.campus-list-scroll h2, .campus-list-scroll h3', (items) => items.map((item) => item.textContent ?? ''))
     console.log(`[e2e] organization workspace buildings: ${JSON.stringify(signs)}`)
-    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff') || signs.filter((sign) => sign.trim() === 'Crew HQ').length > 1) failed = true
+    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff') || signs.filter((sign) => sign.trim() === 'Crew HQ').length !== 1) failed = true
+    if (JSON.stringify(rows.map((name) => name.trim())) !== JSON.stringify(['Chief', 'Test Assistant'])) failed = true
     await organization.waitForTimeout(2000)
     await captures(app, organization, 'organization')
 } finally {
