@@ -306,7 +306,7 @@ function main() {
     if (!['master', 'dev'].includes(from)) throw new Error('--from takes master or dev')
     if (git('status', '--porcelain') !== '') throw new Error('The working tree has changes. Commit or stash them first.')
 
-    if (!gitOk('remote', 'get-url', 'upstream')) git('remote', 'add', 'upstream', UPSTREAM_URL)
+    if (!git('remote').split('\n').includes('upstream')) git('remote', 'add', 'upstream', UPSTREAM_URL)
     git('remote', 'set-url', '--push', 'upstream', 'no-push://crew-cubed-never-pushes-to-rerun')
     console.log(`Fetching Crew Cubed (${OUR_BRANCH}) and Rerun (${from})…`)
     git('fetch', '--quiet', 'origin', OUR_BRANCH)
