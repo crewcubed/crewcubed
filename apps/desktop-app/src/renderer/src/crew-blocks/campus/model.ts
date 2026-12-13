@@ -60,7 +60,10 @@ export function campusView(snapshot: Snapshot, strings: BlocksStrings, chiefPict
 
     const listAgent = (agent: SnapshotAgent): ListAgent => ({ id: agent.id, name: agent.name, status: agent.status, picture: agent.pictureUrl, boxLabel: boxLabel.get(agent.boxId) ?? strings.unnamedBox, createdOrder: agent.createdOrder })
     const listed = new Map<string, ListAgent>(rerunChief ? [[CHIEF_ID, { id: CHIEF_ID, name: strings.chief, status: rerunChief.status, picture: chiefPicture, boxLabel: strings.hq, createdOrder: -1 }]] : [])
-    for (const agent of snapshot.agents) if (boxLabel.has(agent.boxId)) listed.set(agent.id, listAgent(agent))
+    for (const agent of snapshot.agents) {
+        if (agent.id === snapshot.chief?.agentId) listed.set(agent.id, { ...listAgent(agent), boxLabel: boxLabel.get(agent.boxId) ?? strings.hq })
+        else if (boxLabel.has(agent.boxId)) listed.set(agent.id, listAgent(agent))
+    }
     const chief = snapshot.chief ? listed.get(snapshot.chief.agentId) : undefined
 
     const pick = (ids: readonly string[]) => ids.map((id) => listed.get(id)).filter((agent): agent is ListAgent => !!agent)
