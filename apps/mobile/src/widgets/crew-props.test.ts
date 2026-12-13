@@ -43,18 +43,19 @@ describe('crewWidgetPropsOf', () => {
     it('opens the conversation each coworker waits or works in, and points at its face for its state', () => {
         const [member] = crewWidgetPropsOf([coworker('closer', 'waiting_human', 'Approve 12 emails', '2026-11-19T11:59:00Z')], t, 'file:///group/widgets', 'Crew Cubed', NOW).members
         expect(member.url).toBe('crewcubed://chat/conv-closer?to=closer')
-        expect(member.face).toBe('file:///group/widgets/buddy-closer-waiting-0-64.png')
-        expect(faceFileName('closer', 'done')).toBe('buddy-closer-done-0-64.png')
+        expect(member.face).toBe('file:///group/widgets/buddy-closer-waiting-c145h-64.png')
+        expect(faceFileName('closer', 'done')).toBe('buddy-closer-done-c145h-64.png')
     })
 
-    it('names a face after the look it is drawn in, so another look is another face', () => {
+    // [CREW-CUBED] The face is the picture a coworker wears, else its cube agent: only the picture names it.
+    it('names a face after the picture it shows, so another picture is another face', () => {
         const look = { eyes: 'heart', mouth: 'cat', color: '#00b862' } as const
         const faceOf = (worn: HomeCoworker['look']) => crewWidgetPropsOf([coworker('closer', 'waiting_human', 'Approve 12 emails', '2026-11-19T11:59:00Z', { look: worn })], t, 'file:///group/widgets', 'Rerun', NOW).members[0].face
-        const faces = [null, look, { ...look, color: '#f0127f' }, { ...look, material: 'chrome' as const }, { ...look, sticker: { kind: 'icon' as const, icon: 'Rocket' } }, { ...look, sticker: { kind: 'emoji' as const, emoji: '🦊' } }].map(faceOf)
+        const pictured = (url: string) => ({ ...look, image: { id: url, url } })
+        const faces = [null, pictured('https://pics.example/a.png'), pictured('https://pics.example/b.png')].map(faceOf)
         expect(new Set(faces).size).toBe(faces.length)
-        for (const face of faces) expect(face).toMatch(/^file:\/\/\/group\/widgets\/buddy-closer-waiting-[0-9a-z]+-64\.png$/)
-        expect(faceOf({ ...look })).toBe(faceOf(look))
-        expect(faceOf({ ...look, material: 'classic' })).toBe(faceOf(look))
+        for (const face of faces) expect(face).toMatch(/^file:\/\/\/group\/widgets\/buddy-closer-waiting-c1[0-9a-z]+-64\.png$/)
+        expect(faceOf({ ...look, color: '#f0127f', material: 'chrome' })).toBe(faceOf(null))
         expect(isStaleFace(faceFileName('closer', 'waiting', look))).toBe(false)
     })
 
