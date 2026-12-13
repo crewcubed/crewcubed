@@ -45,6 +45,16 @@ describe('campusFrom', () => {
         expect(campus.buildings.find((building) => building.key === 't')?.seats.map((seat) => seat.agentId)).toEqual(['a'])
     })
 
+    it('[CREW-CUBED] draws no second building for the Crew HQ Box while everyone in it sits in Crew HQ', () => {
+        const chiefOnly = [{ id: 'c', name: 'Chief', boxId: 'h', createdOrder: 0, status: 'idle' as StatusLook }]
+        const seat = { agentId: 'c', status: 'idle' as StatusLook }
+        const campus = campusFrom({ boxes: [box('h', ' Crew HQ ', 1), box('t', 'Test', 2)], agents: chiefOnly, chief: seat }, labels)
+        expect(campus.buildings.map((building) => building.key)).toEqual(['t'])
+        expect(campus.hq.chief?.agentId).toBe('c')
+        const withGuest = [...chiefOnly, { id: 'g', name: 'Guest', boxId: 'h', createdOrder: 1, status: 'idle' as StatusLook }]
+        expect(campusFrom({ boxes: [box('h', 'Crew HQ', 1)], agents: withGuest, chief: seat }, labels).buildings.map((building) => building.key)).toEqual(['h'])
+    })
+
     it('[CREW-CUBED] builds Crew HQ without a top floor when nobody sits there', () => {
         const campus = campusFrom({ boxes: [box('t', 'Test', 1)], agents: [], chief: null }, labels)
         expect(campus.hq.chief).toBeNull()

@@ -103,21 +103,30 @@ function countsOf(agents: CampusAgent[]): BuildingCounts {
     return counts
 }
 
+// The Box Crew Cubed's install puts Chief in.
+const CREW_HQ_BOX = 'crew hq'
+function isCrewHqBox(box: { name: string | null }): boolean {
+    return box.name?.trim().toLowerCase() === CREW_HQ_BOX
+}
+
 export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agents: CampusAgent[] }, labels: CampusLabels, fourIds?: readonly string[]): Campus {
     const boxes = [...snapshot.boxes].sort(boxOrder)
     const visible = new Set(boxes.map((box) => box.id))
     const agents = snapshot.agents.filter((agent) => visible.has(agent.boxId))
     const four = agents.filter((agent) => isOfTheFour(agent, fourIds)).sort((a, b) => a.createdOrder - b.createdOrder)
     const inHq = new Set([...four.map((agent) => agent.id), ...(snapshot.chief ? [snapshot.chief.agentId] : [])])
+    // [CREW-CUBED] Chief's Box, named Crew HQ by the install, is Crew HQ itself: no second building
+    // while everyone in it already sits there.
+    const drawn = boxes.filter((box) => !(isCrewHqBox(box) && agents.every((agent) => agent.boxId !== box.id || inHq.has(agent.id))))
 
     const cells: { col: number; row: number }[] = []
     let ringCount = 0
-    for (let k = 1; k <= MAX_RINGS && cells.length < boxes.length; k++) {
+    for (let k = 1; k <= MAX_RINGS && cells.length < drawn.length; k++) {
         cells.push(...ringCells(k))
         ringCount = k
     }
 
-    const buildings: CampusBuilding[] = boxes.slice(0, cells.length).map((box, i) => {
+    const buildings: CampusBuilding[] = drawn.slice(0, cells.length).map((box, i) => {
         const own = agents.filter((agent) => agent.boxId === box.id)
         const here = own.filter((agent) => !inHq.has(agent.id))
         const { seats, overflow } = seatAgents(here)

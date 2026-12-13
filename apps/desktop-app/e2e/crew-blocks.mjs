@@ -41,9 +41,9 @@ function load(boxCount, agentCount) {
     }))
     return { boxes, agents }
 }
-// An organization's workspace as Crew Cubed installs it: no Chief of Staff, the coworker Chief in Front Office.
+// An organization's workspace as Crew Cubed installs it: no Chief of Staff, the coworker Chief in the Crew HQ Box.
 const ORGANIZATION = {
-    boxes: [{ id: 'box-test', name: 'Test', createdAt: '2026-01-01T00:00:00Z' }, { id: 'box-front', name: 'Front Office', createdAt: '2026-01-02T00:00:00Z' }],
+    boxes: [{ id: 'box-test', name: 'Test', createdAt: '2026-01-01T00:00:00Z' }, { id: 'box-front', name: 'Crew HQ', createdAt: '2026-01-02T00:00:00Z' }],
     agents: [
         { id: 'agent-test', name: 'Test Assistant', spaceId: 'box-test', status: 'idle', disabledAt: null, templateId: null, look: null },
         { id: 'agent-chief', name: 'Chief', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: { eyes: 'dot', mouth: 'smile', color: '#4a35ec', image: { id: 'img-chief', url: '/coworker-images/chief.png' } } },
@@ -295,11 +295,13 @@ try {
     const organization = await openCampus(app, errors)
     await organization.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
     await organization.waitForFunction(() => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === 2, null, { timeout: 20000 })
-    const rows = await organization.$$eval('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row', (items) => items.map((item) => item.textContent ?? ''))
-    const chiefRows = rows.filter((text) => /\bChief\b/.test(text) && !/Chief of Staff/.test(text))
+    const rows = await organization.$$eval('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row-name', (items) => items.map((item) => item.textContent ?? ''))
+    const chiefRows = rows.filter((name) => name.trim() === 'Chief')
     const list = await organization.textContent('.campus-list-scroll')
     console.log(`[e2e] organization workspace rows: ${JSON.stringify(rows)}`)
-    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff')) failed = true
+    const signs = await organization.$$eval('.campus-list-scroll h2, .campus-list-scroll h3', (items) => items.map((item) => item.textContent ?? ''))
+    console.log(`[e2e] organization workspace buildings: ${JSON.stringify(signs)}`)
+    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff') || signs.filter((sign) => sign.trim() === 'Crew HQ').length > 1) failed = true
     await organization.waitForTimeout(2000)
     await captures(app, organization, 'organization')
 } finally {
