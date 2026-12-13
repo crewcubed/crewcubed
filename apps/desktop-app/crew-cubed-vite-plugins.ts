@@ -1,0 +1,11 @@
+// [CREW-CUBED] Build plugins Crew Cubed adds to Rerun's electron.vite.config.ts. Added by Crew Cubed to its
+// fork of Rerun (AGPL-3.0-only); not part of Rerun.
+import type { Plugin } from 'vite'
+import { buildSettings } from './build-config'
+
+// Rerun's shell pages are titled "Rerun" until their script sets the app's name (mount.tsx). The built
+// pages carry the app's own name from the start, so no window shows "Rerun" for a moment.
+export function brandPageTitles(productName: string = buildSettings().identity.productName): Plugin {
+    const title = productName.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    return { name: 'crew-cubed-page-titles', transformIndexHtml: html => html.replace(/<title>Rerun<\/title>/g, `<title>${title}</title>`) }
+}

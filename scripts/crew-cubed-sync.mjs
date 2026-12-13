@@ -29,6 +29,7 @@ const BRAND_RULES = [
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /DEFAULT_SERVER_URL = 'https:\/\/app\.crewcubed\.com'/, 'the desktop app opens app.crewcubed.com'],
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /GITHUB_RELEASE = \{ owner: 'jayzizi', repo: 'crewcubed' \}/, 'desktop updates come from jayzizi/crewcubed'],
     ['apps/desktop-app/electron.vite.config.ts', /import '\.\/crew-cubed-build-env\.apply'/, 'the desktop bundles are built with Crew Cubed\'s build variables'],
+    ['apps/desktop-app/electron.vite.config.ts', /brandPageTitles\(\)/, 'the desktop windows are titled Crew Cubed from the first paint'],
     ['apps/desktop-app/electron-builder.config.ts', /import '\.\/crew-cubed-build-env\.apply'/, 'the desktop installers are packaged with Crew Cubed\'s build variables'],
     ['apps/desktop-app/electron-builder.config.ts', /from '\.\/src\/shared\/crew-cubed-brand'/, 'the desktop installers publish to Crew Cubed\'s releases'],
     ['apps/desktop-app/src/main/updater.ts', /OFFICIAL_RERUN_FEED/, "the desktop app refuses Rerun's own update feed"],

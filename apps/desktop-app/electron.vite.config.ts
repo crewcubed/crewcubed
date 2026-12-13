@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import './crew-cubed-build-env.apply' // [CREW-CUBED] Crew Cubed's build variables, before build-config reads them
 import { buildDefines } from './build-config'
+import { brandPageTitles } from './crew-cubed-vite-plugins' // [CREW-CUBED]
 
 // Three bundles: the main process (ESM), the preload (CommonJS, because a sandboxed preload is run as
 // a plain script that may only `require('electron')`), and the shell's own pages (React, served from
@@ -45,7 +46,7 @@ export default defineConfig(() => {
         },
         renderer: {
             define,
-            plugins: [react(), tailwindcss()],
+            plugins: [react(), tailwindcss(), brandPageTitles()], // [CREW-CUBED] brandPageTitles
             resolve: {
                 alias: [
                     { find: '@rerun/cloud/ui-icons', replacement: ICONS },
