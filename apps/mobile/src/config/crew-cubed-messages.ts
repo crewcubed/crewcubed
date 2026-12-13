@@ -22,6 +22,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, CrewCubedTexts> = {
     nl: { mobileCoworker: { look: { cubeHint: 'Elke collega draagt een van onze kubusagenten. Om een andere te geven, open je Crew Cubed op het web en daarna het Uiterlijk van deze collega.', openWeb: 'Openen op het web' } }, mobileSettings: { preferences: { sourceCode: 'Broncode' } } },
     vi: { mobileCoworker: { look: { cubeHint: 'Mỗi đồng nghiệp mang một trong các tác tử khối lập phương của chúng tôi. Để đổi sang khối khác, hãy mở Crew Cubed trên web, rồi vào Giao diện của đồng nghiệp này.', openWeb: 'Mở trên web' } }, mobileSettings: { preferences: { sourceCode: 'Mã nguồn' } } },
     ja: { mobileCoworker: { look: { cubeHint: '同僚はそれぞれ、私たちのキューブエージェントのひとつを身につけています。別のキューブにするには、ウェブで Crew Cubed を開き、この同僚の外観を開いてください。', openWeb: 'ウェブで開く' } }, mobileSettings: { preferences: { sourceCode: 'ソースコード' } } },
+    it: { mobileCoworker: { look: { cubeHint: "Ogni coworker indossa uno dei nostri agenti cubo. Per dargliene un altro, apri Crew Cubed sul web, poi l'Aspetto di questo coworker.", openWeb: 'Apri sul web' } }, mobileSettings: { preferences: { sourceCode: 'Codice sorgente' } } },
 }
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.

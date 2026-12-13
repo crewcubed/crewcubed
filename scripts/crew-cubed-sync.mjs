@@ -134,6 +134,11 @@ function brandProblems() {
         if (!existsSync(path)) problems.push(`${dir} is gone`)
         else for (const name of readdirSync(path)) if (/rerun/i.test(read(`${dir}/${name}`) ?? '')) problems.push(`${dir}/${name} names Rerun`)
     }
+    // A language Rerun adds to the phone app needs our copy of its permission prompts, or the iOS store build fails.
+    const appLanguages = read('apps/mobile/app.config.ts')?.match(/APP_LANGUAGES = \[([^\]]*)\]/)?.[1].match(/[\w-]+/g) ?? []
+    for (const language of appLanguages) {
+        if (!existsSync(join(ROOT, `apps/mobile/crew-cubed/locales/${language}.json`))) problems.push(`apps/mobile/crew-cubed/locales/${language}.json is missing: copy apps/mobile/locales/${language}.json with Rerun replaced by Crew Cubed`)
+    }
     // With Crew Campus taken out, no marked line may be left behind.
     const present = campusPresent()
     for (const [file, wired] of BLOCKS_MARKED_LINES) {
