@@ -8,7 +8,7 @@ import { CHIEF_ID, HQ_KEY, type Snapshot, type SnapshotAgent } from '../src/shar
 
 const strings = blocksStrings('en')
 const agent = (id: string, boxId: string, createdOrder: number, extra: Partial<SnapshotAgent> = {}): SnapshotAgent => ({ id, name: id.toUpperCase(), boxId, createdOrder, status: 'idle', disabled: false, pictureUrl: null, pictureTile: null, pictureKind: 'buddy', templateId: null, look: null, ...extra })
-const snap = (agents: SnapshotAgent[], boxes = [{ id: 'b', name: 'Sales', createdAt: '2026-01-01' }]): Snapshot => ({ workspaceId: '7', boxes, agents, chief: { status: 'working' }, pending: 0, fetchedAt: '', note: null })
+const snap = (agents: SnapshotAgent[], boxes = [{ id: 'b', name: 'Sales', createdAt: '2026-01-01' }]): Snapshot => ({ workspaceId: '7', boxes, agents, chief: { agentId: 'chief-of-staff', status: 'working' }, pending: 0, fetchedAt: '', note: null })
 
 describe('campusView', () => {
     it('lists Crew HQ with the Chief, then each Box by floor', () => {
@@ -19,6 +19,17 @@ describe('campusView', () => {
             ['Top floor', ['a']],
             ['Floor 1', ['c', 'd']],
         ])
+    })
+
+    it("[CREW-CUBED] lists the coworker named Chief once, on Crew HQ's top floor, with no Chief of Staff", () => {
+        const chief = agent('ch', 'f', 0, { name: 'Chief', pictureTile: 'data:ch', pictureKind: 'cutout' })
+        const view = campusView({ ...snap([chief, agent('a', 'b', 1)], [{ id: 'f', name: 'Front Office', createdAt: '1' }, { id: 'b', name: 'Sales', createdAt: '2' }]), chief: { agentId: 'ch', status: 'idle' } }, strings, 'chief.png')
+        const everyone = view.buildings.flatMap((b) => b.floors.flatMap((f) => f.agents.map((a) => a.id)))
+        expect(everyone.filter((id) => id === 'ch')).toHaveLength(1)
+        expect(everyone).not.toContain(CHIEF_ID)
+        expect(view.buildings[0].floors[0]).toMatchObject({ label: 'Top floor', agents: [{ id: 'ch', name: 'Chief' }] })
+        expect(view.model.buildingOf.get('ch')).toBe(HQ_KEY)
+        expect(view.tiles.map((tile) => tile.agentId)).toEqual(['ch'])
     })
 
     it('words the sign of a full building and lists every agent', () => {

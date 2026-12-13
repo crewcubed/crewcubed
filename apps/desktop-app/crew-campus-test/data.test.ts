@@ -1,7 +1,7 @@
 // [CREW-CUBED] Blocks. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { hubGet, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher } from '../src/main/crew-blocks/data'
+import { hasChiefOfStaff, hubGet, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher } from '../src/main/crew-blocks/data'
 import { allowPictures, forgetPictures, keptAsIs, loadPicture, MAX_PICTURE_BYTES, pictureAddress, pictureKindOf } from '../src/main/crew-blocks/pictures'
 
 const sizeTag = (data: string, px: number) => `${px}:${data}`
@@ -71,10 +71,40 @@ describe('reading the hub', () => {
         const first = snapshotFrom('7', [], listed, null, 'https://hub', 3)
         expect(first.pending).toBe(3)
         expect(first.agents[0].status).toBe('idle')
-        expect(first.chief.status).toBe('idle')
+        expect(first.chief?.status).toBe('idle')
         const live = withMoods(first, listed, { coworkers: [{ id: 'a', name: 'A', mood: 'waiting', pending: 1 }, { id: 'chief-of-staff', name: 'C', mood: 'working', pending: 0 }] })
         expect(live.agents[0].status).toBe('waiting')
-        expect(live.chief.status).toBe('working')
+        expect(live.chief?.status).toBe('working')
+    })
+})
+
+// [CREW-CUBED] Rerun has no Chief of Staff in an organization's workspace: Chief takes his floor.
+describe("Crew HQ's top floor", () => {
+    const listed = readAgents([
+        { id: 'a', name: 'Front Desk', spaceId: 'b', status: 'idle', disabledAt: null },
+        { id: 'c', name: ' Chief ', spaceId: 'f', status: 'working', disabledAt: null },
+    ])
+
+    it('reads the setting from /api/v1/me, keeping him when the hub does not say', () => {
+        expect(hasChiefOfStaff({ workspace: { chiefOfStaff: false } })).toBe(false)
+        expect(hasChiefOfStaff({ workspace: { chiefOfStaff: true } })).toBe(true)
+        expect(hasChiefOfStaff({ workspace: {} })).toBe(true)
+        expect(hasChiefOfStaff(null)).toBe(true)
+    })
+
+    it("seats Rerun's Chief of Staff where the workspace has one", () => {
+        expect(snapshotFrom('7', [], listed, null, 'https://hub', 0, true).chief).toEqual({ agentId: 'chief-of-staff', status: 'idle' })
+    })
+
+    it('seats the coworker named Chief where it has none, and keeps him there as moods change', () => {
+        const first = snapshotFrom('7', [], listed, null, 'https://hub', 0, false)
+        expect(first.chief).toEqual({ agentId: 'c', status: 'working' })
+        const live = withMoods(first, listed, { coworkers: [{ id: 'c', name: 'Chief', mood: 'waiting', pending: 1 }, { id: 'chief-of-staff', name: 'C', mood: 'working', pending: 0 }] })
+        expect(live.chief).toEqual({ agentId: 'c', status: 'waiting' })
+    })
+
+    it('leaves the floor empty with neither', () => {
+        expect(snapshotFrom('7', [], listed.slice(0, 1), null, 'https://hub', 0, false).chief).toBeNull()
     })
 })
 

@@ -41,7 +41,16 @@ function load(boxCount, agentCount) {
     }))
     return { boxes, agents }
 }
-const LOADS = { A: load(12, 45), B: load(40, 500) }
+// An organization's workspace as Crew Cubed installs it: no Chief of Staff, the coworker Chief in Front Office.
+const ORGANIZATION = {
+    boxes: [{ id: 'box-test', name: 'Test', createdAt: '2026-01-01T00:00:00Z' }, { id: 'box-front', name: 'Front Office', createdAt: '2026-01-02T00:00:00Z' }],
+    agents: [
+        { id: 'agent-test', name: 'Test Assistant', spaceId: 'box-test', status: 'idle', disabledAt: null, templateId: null, look: null },
+        { id: 'agent-chief', name: 'Chief', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: { eyes: 'dot', mouth: 'smile', color: '#4a35ec', image: { id: 'img-chief', url: '/coworker-images/chief.png' } } },
+    ],
+    chiefOfStaff: false,
+}
+const LOADS = { A: load(12, 45), B: load(40, 500), ORGANIZATION }
 let current = LOADS.A
 let overview = []
 const row = (agentId, sessionId, origin, pending) => {
@@ -63,6 +72,7 @@ const server = createServer((request, response) => {
     if (url === '/api/v1/boxes') return json(current.boxes)
     if (url === '/api/v1/agents') return json(current.agents)
     if (url === '/api/v1/agents/conversations') return json(overview)
+    if (url === '/api/v1/me') return json({ workspace: { id: 7, ...(current.chiefOfStaff === false ? { chiefOfStaff: false } : {}) } })
     if (url.startsWith('/api/')) return void response.writeHead(404).end()
     response.writeHead(200, { 'content-type': 'text/html' }).end(HUB_PAGE)
 })
@@ -278,6 +288,20 @@ try {
     const after = await reopened.evaluate(() => window.crewCampusDebug?.memory())
     console.log(`[e2e] GPU memory before ${JSON.stringify(before)}, after 100 snapshots ${JSON.stringify(after)}`)
     if (!before || before.geometries !== after.geometries || before.textures !== after.textures) failed = true
+
+    // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits on Crew HQ's top floor, listed once.
+    current = LOADS.ORGANIZATION
+    await reopened.close()
+    const organization = await openCampus(app, errors)
+    await organization.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
+    await organization.waitForFunction(() => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === 2, null, { timeout: 20000 })
+    const rows = await organization.$$eval('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row', (items) => items.map((item) => item.textContent ?? ''))
+    const chiefRows = rows.filter((text) => /\bChief\b/.test(text) && !/Chief of Staff/.test(text))
+    const list = await organization.textContent('.campus-list-scroll')
+    console.log(`[e2e] organization workspace rows: ${JSON.stringify(rows)}`)
+    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff')) failed = true
+    await organization.waitForTimeout(2000)
+    await captures(app, organization, 'organization')
 } finally {
     await app.close()
 }

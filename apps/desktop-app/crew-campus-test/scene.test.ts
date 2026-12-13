@@ -9,7 +9,7 @@ const campusOf = (boxCount: number) =>
         {
             boxes: Array.from({ length: boxCount }, (_, i) => ({ id: `b${i}`, name: `B${i}`, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })),
             agents: Array.from({ length: boxCount * 3 }, (_, i) => ({ id: `a${i}`, name: `A${i}`, boxId: `b${i % boxCount}`, createdOrder: i, status: 'idle' as const })),
-            chief: { status: 'idle' },
+            chief: { agentId: 'chief-of-staff', status: 'idle' },
         },
         { untitledBox: 'Untitled Box' },
     )
