@@ -6,7 +6,7 @@
 
 import { COWORKER_DOCK_FOREMAN_ID, parseCoworkerLook, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
 import { chiefLookOf, lookOf } from '../../shared/crew-blocks/looks'
-import type { PictureKind, Snapshot, SnapshotAgent, SnapshotBox } from '../../shared/crew-blocks/types'
+import { CHIEF_ID, type ChiefSeat, type PictureKind, type Snapshot, type SnapshotAgent, type SnapshotBox } from '../../shared/crew-blocks/types'
 import { pictureAddress, pictureKindOf } from './pictures'
 
 export type HubFetcher = (url: string, init: { method: 'GET'; headers: Record<string, string>; credentials: 'include' }) => Promise<Response>
@@ -97,9 +97,23 @@ export function resolveWorkspace(dockKey: string | null | undefined, workspaces:
     return list.length === 1 ? String(list[0].id) : null
 }
 
+// Whether the workspace has Rerun's Chief of Staff, from /api/v1/me. An organization's workspace has
+// none; an answer without the field, or no answer, keeps him, as the main app does.
+export function hasChiefOfStaff(me: unknown): boolean {
+    const workspace = me && typeof me === 'object' ? (me as Record<string, unknown>).workspace : null
+    return !(workspace && typeof workspace === 'object' && (workspace as Record<string, unknown>).chiefOfStaff === false)
+}
+
+// Without Rerun's Chief of Staff, the coworker named Chief (Crew Cubed's install) takes Crew HQ's top floor.
+export function chiefSeatOf(withChiefOfStaff: boolean, agents: readonly SnapshotAgent[], foremanMood: string | undefined): ChiefSeat | null {
+    if (withChiefOfStaff) return { agentId: CHIEF_ID, status: chiefLookOf(foremanMood) }
+    const chief = agents.find((agent) => agent.name.trim().toLowerCase() === 'chief')
+    return chief ? { agentId: chief.id, status: chief.status } : null
+}
+
 // The snapshot, with the dock's live moods merged in. Picture addresses are absolute and still
 // http(s): the main process swaps them for data: URLs before they reach the window.
-export function snapshotFrom(workspaceId: string, boxes: SnapshotBox[], agents: ListedAgent[], dock: CoworkerDockState, hubOrigin: string, pending: number, now = new Date()): Snapshot {
+export function snapshotFrom(workspaceId: string, boxes: SnapshotBox[], agents: ListedAgent[], dock: CoworkerDockState, hubOrigin: string, pending: number, withChiefOfStaff = true, now = new Date()): Snapshot {
     const moods = new Map((dock?.coworkers ?? []).map((coworker) => [coworker.id, coworker.mood as string]))
     const shown: SnapshotAgent[] = agents.map((agent, index) => ({
         id: agent.id,
@@ -114,17 +128,14 @@ export function snapshotFrom(workspaceId: string, boxes: SnapshotBox[], agents: 
         templateId: agent.templateId,
         look: agent.look,
     }))
-    return { workspaceId, boxes, agents: shown, chief: { status: chiefLookOf(moods.get(COWORKER_DOCK_FOREMAN_ID)) }, pending, fetchedAt: now.toISOString(), note: null }
+    return { workspaceId, boxes, agents: shown, chief: chiefSeatOf(withChiefOfStaff, shown, moods.get(COWORKER_DOCK_FOREMAN_ID)), pending, fetchedAt: now.toISOString(), note: null }
 }
 
 export function withMoods(snapshot: Snapshot, agents: ListedAgent[], dock: CoworkerDockState): Snapshot {
     const moods = new Map((dock?.coworkers ?? []).map((coworker) => [coworker.id, coworker.mood as string]))
     const byId = new Map(agents.map((agent) => [agent.id, agent]))
-    return {
-        ...snapshot,
-        agents: snapshot.agents.map((agent) => ({ ...agent, status: lookOf(byId.get(agent.id)?.status, moods.get(agent.id), agent.disabled) })),
-        chief: { status: chiefLookOf(moods.get(COWORKER_DOCK_FOREMAN_ID)) },
-    }
+    const shown = snapshot.agents.map((agent) => ({ ...agent, status: lookOf(byId.get(agent.id)?.status, moods.get(agent.id), agent.disabled) }))
+    return { ...snapshot, agents: shown, chief: snapshot.chief ? chiefSeatOf(snapshot.chief.agentId === CHIEF_ID, shown, moods.get(COWORKER_DOCK_FOREMAN_ID)) : null }
 }
 
 // The dock data, as the main window last published it. Called from coworker-dock.ts (a marked line)

@@ -5,7 +5,7 @@
 // requests, no layout store. Replaces layout.ts, which goes with the flat town.
 
 import { isOfTheFour } from './hires'
-import { CHIEF_ID, HQ_KEY, type Snapshot, type SnapshotAgent, type StatusLook } from './types'
+import { HQ_KEY, type ChiefSeat, type Snapshot, type SnapshotAgent, type StatusLook } from './types'
 
 export const FLOOR_SEATS = 4
 export const LOWER_FLOORS = 3
@@ -38,7 +38,7 @@ type HqBuilding = {
     key: typeof HQ_KEY
     // Bottom to top. 'four' only when at least one of the four is hired.
     floors: HqFloor[]
-    chief: { agentId: typeof CHIEF_ID; status: StatusLook }
+    chief: ChiefSeat | null
     // The four's seats on their floor, which stands `fourLevel` levels above the lobby (-1 when absent).
     four: { agentId: string; index: number }[]
     fourLevel: number
@@ -108,7 +108,7 @@ export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agent
     const visible = new Set(boxes.map((box) => box.id))
     const agents = snapshot.agents.filter((agent) => visible.has(agent.boxId))
     const four = agents.filter((agent) => isOfTheFour(agent, fourIds)).sort((a, b) => a.createdOrder - b.createdOrder)
-    const inHq = new Set(four.map((agent) => agent.id))
+    const inHq = new Set([...four.map((agent) => agent.id), ...(snapshot.chief ? [snapshot.chief.agentId] : [])])
 
     const cells: { col: number; row: number }[] = []
     let ringCount = 0
@@ -133,12 +133,12 @@ export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agent
         }
     })
 
-    const floors: HqFloor[] = ['lobby', 'mail', 'lounge', ...(four.length > 0 ? (['four'] as const) : []), 'chief']
+    const floors: HqFloor[] = ['lobby', 'mail', 'lounge', ...(four.length > 0 ? (['four'] as const) : []), ...(snapshot.chief ? (['chief'] as const) : [])]
     return {
         hq: {
             key: HQ_KEY,
             floors,
-            chief: { agentId: CHIEF_ID, status: snapshot.chief.status },
+            chief: snapshot.chief,
             four: four.slice(0, FLOOR_SEATS).map((agent, index) => ({ agentId: agent.id, index })),
             fourLevel: floors.indexOf('four'),
         },

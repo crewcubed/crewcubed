@@ -31,7 +31,27 @@ describe('seatAgents', () => {
 })
 
 describe('campusFrom', () => {
-    const chief = { status: 'working' as StatusLook }
+    it('[CREW-CUBED] moves the coworker named Chief out of his Box to the top floor of Crew HQ', () => {
+        const agents = [
+            { id: 'c', name: 'Chief', boxId: 'f', createdOrder: 0, status: 'idle' as StatusLook },
+            { id: 'a', name: 'Desk', boxId: 't', createdOrder: 1, status: 'idle' as StatusLook },
+        ]
+        const campus = campusFrom({ boxes: [box('f', 'Front Office', 1), box('t', 'Test', 2)], agents, chief: { agentId: 'c', status: 'idle' } }, labels)
+        expect(campus.hq.chief?.agentId).toBe('c')
+        expect(campus.hq.floors.at(-1)).toBe('chief')
+        const frontOffice = campus.buildings.find((building) => building.key === 'f')
+        expect(frontOffice?.seats).toEqual([])
+        expect(frontOffice?.inHq).toEqual(['Chief'])
+        expect(campus.buildings.find((building) => building.key === 't')?.seats.map((seat) => seat.agentId)).toEqual(['a'])
+    })
+
+    it('[CREW-CUBED] builds Crew HQ without a top floor when nobody sits there', () => {
+        const campus = campusFrom({ boxes: [box('t', 'Test', 1)], agents: [], chief: null }, labels)
+        expect(campus.hq.chief).toBeNull()
+        expect(campus.hq.floors).not.toContain('chief')
+    })
+
+    const chief = { agentId: 'chief-of-staff', status: 'working' as StatusLook }
 
     it('places Boxes in creation order on ring cells and names them after their Box', () => {
         const campus = campusFrom({ boxes: [box('b2', 'Sales', 2), box('b1', null, 1)], agents: [], chief }, labels)

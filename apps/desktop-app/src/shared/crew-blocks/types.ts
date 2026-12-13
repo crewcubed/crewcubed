@@ -41,7 +41,9 @@ export type Snapshot = {
     workspaceId: string
     boxes: SnapshotBox[]
     agents: SnapshotAgent[]
-    chief: { status: StatusLook }
+    // Who sits on Crew HQ's top floor: Rerun's Chief of Staff (CHIEF_ID) where the workspace has one,
+    // else the coworker named Chief that Crew Cubed installs. null when there is neither.
+    chief: ChiefSeat | null
     // Requests waiting on a person across the workspace, from the conversations overview.
     pending: number
     fetchedAt: string
@@ -54,6 +56,8 @@ export const HQ_KEY = 'hq'
 
 // The Chief of Staff's id in the town: the same one the dock data gives him.
 export const CHIEF_ID = 'chief-of-staff'
+
+export type ChiefSeat = { agentId: string; status: StatusLook }
 
 // One agent calling another, read from the origin the hub records on the conversation it opened.
 // `fromAgentId` is null when the hub names the caller without an id the town knows (the Chief, an

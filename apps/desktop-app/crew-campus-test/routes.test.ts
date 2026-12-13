@@ -9,7 +9,7 @@ const scene = sceneFrom(
         {
             boxes: Array.from({ length: 9 }, (_, i) => ({ id: `b${i}`, name: `B${i}`, createdAt: `2026-01-0${i + 1}T00:00:00Z` })),
             agents: Array.from({ length: 9 * 15 }, (_, i) => ({ id: `a${i}`, name: `A${i}`, boxId: `b${i % 9}`, createdOrder: i, status: 'idle' as const })),
-            chief: { status: 'idle' },
+            chief: { agentId: 'chief-of-staff', status: 'idle' },
         },
         { untitledBox: 'Untitled Box' },
     ),

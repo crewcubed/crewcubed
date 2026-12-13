@@ -11,7 +11,7 @@ function town(boxes: number, perBox: number): SceneSpec {
     const snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agents: { id: string; name: string; boxId: string; createdOrder: number; status: 'idle' }[] } = {
         boxes: Array.from({ length: boxes }, (_, b) => ({ id: `b${b}`, name: `Box ${b}`, createdAt: `2026-01-01T00:00:${String(b).padStart(2, '0')}Z` })),
         agents: Array.from({ length: boxes * perBox }, (_, i) => ({ id: `a${i}`, name: `A${i}`, boxId: `b${i % boxes}`, createdOrder: i, status: 'idle' })),
-        chief: { status: 'idle' },
+        chief: { agentId: 'chief-of-staff', status: 'idle' },
     }
     return sceneFrom(campusFrom(snapshot, { untitledBox: 'Untitled Box' }))
 }

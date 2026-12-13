@@ -10,7 +10,7 @@ import { IPC_EVENTS } from '../../shared/ipc-channels'
 import { currentServer, getMainWindow, showMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
 import { partitionFor } from '../server'
-import { hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher, type ListedAgent } from './data'
+import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher, type ListedAgent } from './data'
 import { HandoffTracker, readOverview } from './handoffs'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
 import { allowPictures, cachedPicture, forgetPictures, keptAsIs, loadPicture, type Resizer } from './pictures'
@@ -94,7 +94,7 @@ function pushWindowStatus(): void {
 }
 
 function withNote(note: Snapshot['note']): false {
-    snapshot = snapshot && note === 'unreachable' ? { ...snapshot, note } : { workspaceId: workspaceId ?? '', boxes: [], agents: [], chief: { status: 'idle' }, pending: 0, fetchedAt: new Date().toISOString(), note }
+    snapshot = snapshot && note === 'unreachable' ? { ...snapshot, note } : { workspaceId: workspaceId ?? '', boxes: [], agents: [], chief: null, pending: 0, fetchedAt: new Date().toISOString(), note }
     push()
     return false
 }
@@ -133,11 +133,11 @@ async function readTownOnce(): Promise<boolean> {
         pending = 0
     }
     workspaceId = id
-    const [boxes, agents] = await Promise.all([hubGet(fetcher, origin, '/api/v1/boxes', id), hubGet(fetcher, origin, '/api/v1/agents', id)])
+    const [boxes, agents, me] = await Promise.all([hubGet(fetcher, origin, '/api/v1/boxes', id), hubGet(fetcher, origin, '/api/v1/agents', id), hubGet(fetcher, origin, '/api/v1/me', id)])
     if (boxes.status === 'signed-out' || agents.status === 'signed-out') return withNote('signed-out')
     if (boxes.status !== 'ok' || agents.status !== 'ok') return withNote('unreachable')
     listed = readAgents(agents.body)
-    snapshot = snapshotFrom(id, readBoxes(boxes.body), listed, dock, origin, pending)
+    snapshot = snapshotFrom(id, readBoxes(boxes.body), listed, dock, origin, pending, hasChiefOfStaff(me.status === 'ok' ? me.body : null))
     push()
     void loadPictures(origin)
     return true
