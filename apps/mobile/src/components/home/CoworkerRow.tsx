@@ -40,6 +40,7 @@ type CoworkerRowProps = {
     onPressIn?: () => void
     // A swipe to the left pins the row to the top of the list, or unpins it.
     pin?: PinControl
+    onLongPress?: () => void // [CREW-CUBED] row menu
 }
 
 export function PinSwipe({ pin, children }: { pin: PinControl; children: ReactNode }) {
@@ -74,7 +75,7 @@ export function PinSwipe({ pin, children }: { pin: PinControl; children: ReactNo
     )
 }
 
-export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = false, onPress, onPressIn, pin }: CoworkerRowProps) {
+export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = false, onPress, onPressIn, pin, onLongPress }: CoworkerRowProps) { // [CREW-CUBED] row menu
     const theme = useTheme()
     const timeAgo = useTimeAgo()
     const t = useTranslations('mobileHome')
@@ -82,6 +83,7 @@ export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = fal
         <Pressable
             onPress={onPress}
             onPressIn={onPressIn}
+            onLongPress={onLongPress} // [CREW-CUBED] row menu
             unstable_pressDelay={80}
             accessibilityRole="button"
             accessibilityLabel={line.text ? t('row.label', { name: coworker.name, line: line.text }) : coworker.name}
