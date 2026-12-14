@@ -6,6 +6,7 @@
 import type { CoworkerLook } from '@rerun/contracts'
 import type { TakeMeThere } from './actions'
 import type { WindowState } from './motion'
+import type { CrewView, ViewStatus } from './views'
 
 export type { WindowState }
 
@@ -75,4 +76,10 @@ export type CrewBlocksApi = {
     openAgent(agentId: string): void
     takeMeThere(destination: TakeMeThere): void
     locale(): Promise<string>
+    // Conversation view or Crew Campus view of the main window; for Crew Campus and the bar above the page.
+    view(): Promise<ViewStatus>
+    onView(callback: (status: ViewStatus) => void): () => void
+    setView(view: CrewView): void
+    // The divider between the chat and Crew Campus, dragged to this screen x; `done` saves it.
+    dragDivider(screenX: number, done: boolean): void
 }

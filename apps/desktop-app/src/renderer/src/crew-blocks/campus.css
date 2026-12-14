@@ -73,3 +73,10 @@
 
 .campus-card-inline { padding: 8px; border-top: 1px solid var(--border); }
 .campus-card-inline .campus-card { position: static; width: auto; max-width: none; box-shadow: none; }
+
+/* Crew Campus view: the edge shared with the chat, dragged to resize the two. */
+.campus-divider { position: absolute; inset: 0 auto 0 0; z-index: 5; width: 6px; cursor: col-resize; touch-action: none; border-left: 1px solid var(--border); }
+.campus-divider:hover, .campus-divider:active { background: color-mix(in oklab, var(--brand) 30%, transparent); }
+/* Beside the chat the town has the whole view; its hint moves clear of the switch above the page. */
+.campus.town-only { grid-template-columns: minmax(0, 1fr); }
+.campus.town-only .campus-hint { top: auto; bottom: 12px; }

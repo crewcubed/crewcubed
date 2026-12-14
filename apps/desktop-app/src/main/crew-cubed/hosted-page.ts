@@ -1,6 +1,9 @@
+import { bestEffort } from '@rerun/contracts'
 import { app, type WebContents } from 'electron'
+import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'
 import { isSameOrigin } from '../url-policy'
+import { tellPageWhoIsChief } from './chief-pin'
 import { hostedPageScript } from './hosted-page-script'
 
 // [CREW-CUBED] What Crew Cubed adds to the hosted app's pages inside the desktop app. The pages are
@@ -13,7 +16,12 @@ function addToHostedPage(contents: WebContents): void {
     const origin = serverOrigin()
     if (!origin || !isSameOrigin(contents.getURL(), origin)) return
     script ??= hostedPageScript()
-    contents.executeJavaScript(script, true).catch(() => undefined)
+    bestEffort(
+        contents.executeJavaScript(script, true).then(() => {
+            if (getMainWindow()?.webContents === contents) tellPageWhoIsChief(contents)
+        }),
+        'crew-cubed hosted page',
+    )
 }
 
 app.on('web-contents-created', (_event, contents) => {

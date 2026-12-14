@@ -143,6 +143,12 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   10 s (the offline page, sign-in) hides the dock. The edge, the position along it, how tall the rail
   may grow (`maxHeight`, dragged from the bars above and below it, `COWORKER_DOCK_MIN_HEIGHT` at least),
   the display and the folded state live in `settings.json`.
+- [CREW-CUBED] Two views of the main window, with a switch in the title bar: Conversation view (the
+  app as it is) and Crew Campus view, the chat on the left and Crew Campus on the right with a divider to
+  drag (Window → Crew Campus, ⌘⇧B). A click on a cube opens that coworker's chat beside the town. The
+  view and the divider are remembered per server. In a window under 680 px wide Crew Campus lies over
+  the chat instead. Chief is always pinned first on the Home, as on the phone, and Crew HQ comes first
+  in the list by Box. Design and what is built: [two-views.md](two-views.md).
 - [CREW-CUBED] On an organization's server (Crew Cubed's app.crewcubed.com among them) the hub
   answers 404 for `/quick-ask`, `/notch-island` and `/coworker-dock`, so those three windows load
   the shell's own pages instead (`rerun-shell://app/quick-ask.html`, `notch-island.html`,

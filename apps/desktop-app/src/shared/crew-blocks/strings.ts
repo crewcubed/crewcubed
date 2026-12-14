@@ -44,6 +44,10 @@ const en = {
     cancel: 'Cancel',
     inMainApp: 'In the main app',
     backToChat: 'Back to chat',
+    viewSwitch: 'View',
+    viewConversation: 'Conversation',
+    viewCampus: 'Crew Campus',
+    divider: 'Resize the chat and Crew Campus',
 }
 
 export type BlocksStrings = typeof en

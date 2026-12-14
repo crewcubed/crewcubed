@@ -124,6 +124,7 @@ export * from './desktop-shell-shortcut.js'
 export * from './double-tap.js'
 export * from './vault.js'
 export * from './coworker-line.js'
+export * from './crew-cubed-chief.js' // [CREW-CUBED] Chief pinned first
 export * from './coworker-look.js'
 export * from './sticker-catalog.js'
 export * from './organization-images.js'

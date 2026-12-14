@@ -18,6 +18,8 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the window-titles step | **103** (4 more back to Rerun's) |
 | After the local shell pages | **106** (3 newly hooked: `quick-ask.ts`, `notch-island.ts`, `preload/index.ts`) |
 | After the shell pictures | **108** (1 newly hooked: `coworker-dock-state.ts`; also counts `apps/mobile/src/components/home/HomeScreen.tsx`, hooked in a10c6aaad and listed below) |
+| `origin/dev` at 1f7186620 (after PRs #57–#60) | **110** (2 counted since the shell pictures row, not listed here) |
+| After the two views (Crew Campus view) | **111** (1 newly hooked: `packages/contracts/src/index.ts`, one marked line exporting `crew-cubed-chief.ts`, the Chief rule the phone and the desktop app share) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 

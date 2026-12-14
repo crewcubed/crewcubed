@@ -11,7 +11,7 @@ import type { BlocksStrings } from '../../../shared/crew-blocks/strings'
 import { CHIEF_ID } from '../../../shared/crew-blocks/types'
 import type { ListAgent } from './campus/model'
 
-type Props = { agent: ListAgent; labels: Labels; strings: BlocksStrings; onOpen(agentId: string): void; onAction(action: Action): void; onClose(): void }
+type Props = { agent: ListAgent; labels: Labels; strings: BlocksStrings; onOpen: ((agentId: string) => void) | null; onAction(action: Action): void; onClose(): void }
 
 export function AgentCard({ agent, labels, strings, onOpen, onAction, onClose }: Props) {
     const open = useRef<HTMLButtonElement>(null)
@@ -30,10 +30,12 @@ export function AgentCard({ agent, labels, strings, onOpen, onAction, onClose }:
                 </div>
             </div>
             <div className="campus-card-actions">
-                <button ref={open} type="button" className="campus-button campus-button-primary" onClick={() => onOpen(agent.id)}>
-                    {labels.openChat}
-                </button>
-                <button type="button" className="campus-button" onClick={onClose}>
+                {onOpen && (
+                    <button ref={open} type="button" className="campus-button campus-button-primary" onClick={() => onOpen(agent.id)}>
+                        {labels.openChat}
+                    </button>
+                )}
+                <button ref={onOpen ? undefined : open} type="button" className="campus-button" onClick={onClose}>
                     {strings.close}
                 </button>
             </div>

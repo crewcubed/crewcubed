@@ -9,10 +9,14 @@ export const CREW_BLOCKS_IPC = {
     openAgent: 'crew-blocks:open-agent',
     locale: 'crew-blocks:locale',
     takeMeThere: 'crew-blocks:take-me-there',
+    view: 'crew-blocks:view',
+    setView: 'crew-blocks:set-view',
+    dragDivider: 'crew-blocks:drag-divider',
 } as const
 
 export const CREW_BLOCKS_EVENTS = {
     snapshot: 'crew-blocks:event:snapshot',
     handoffs: 'crew-blocks:event:handoffs',
     windowStatus: 'crew-blocks:event:window-status',
+    view: 'crew-blocks:event:view',
 } as const

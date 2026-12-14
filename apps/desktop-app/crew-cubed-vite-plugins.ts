@@ -13,5 +13,5 @@ export function brandPageTitles(productName: string = buildSettings().identity.p
 
 // The shell's own Quick Ask, notch island and coworker dock (docs/crew-cubed/local-shell-pages.md).
 export function crewShellPages(dirname: string): Record<string, string> {
-    return Object.fromEntries(['quick-ask', 'notch-island', 'coworker-dock'].map(page => [page, resolve(dirname, `src/renderer/${page}.html`)]))
+    return Object.fromEntries(['quick-ask', 'notch-island', 'coworker-dock', 'crew-bar'].map(page => [page, resolve(dirname, `src/renderer/${page}.html`)]))
 }

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { blocksStrings, type BlocksStrings } from '../../../shared/crew-blocks/strings'
 import { HQ_KEY, type CrewBlocksApi, type Handoff, type Snapshot, type WindowStatus } from '../../../shared/crew-blocks/types'
 import { actionsFor, destinationOf, type Action } from '../../../shared/crew-blocks/actions'
+import type { ViewStatus } from '../../../shared/crew-blocks/views'
 import { AgentCard } from './AgentCard'
 import { BuildingCard } from './BuildingCard'
 import { CampusCanvas } from './CampusCanvas'
@@ -64,8 +65,13 @@ function Campus() {
     const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
     const [status, setStatus] = useState<WindowStatus>({ state: document.hidden ? 'hidden' : 'front', onBattery: false })
     const [selectedId, setSelectedId] = useState<string | null>(null)
+    const [viewStatus, setViewStatus] = useState<ViewStatus>({ view: 'conversation', split: false })
+    // Beside the chat, picking an agent opens its chat there and Crew Campus stays.
+    const beside = viewStatus.split
     const [listOpen, setListOpen] = useState(false)
     const [no3d, setNo3d] = useState<'none' | 'lost' | null>(null)
+    // There the chat's own list of coworkers is the list: Crew Campus is the town alone, unless it cannot draw it.
+    const townOnly = beside && !no3d
     const [focus, setFocus] = useState<{ agentId: string; at: number } | null>(null)
     const [reveal, setReveal] = useState<{ key: string; at: number } | null>(null)
     const narrow = useNarrow()
@@ -84,7 +90,8 @@ function Campus() {
             void loadLabels(locale).then(setLabels)
         })
         void api.snapshot().then((first) => setSnapshot((current) => current ?? first))
-        const offs = [api.onSnapshot(setSnapshot), api.onHandoffs(setHandoffs), api.onWindowStatus(setStatus)]
+        void api.view().then(setViewStatus)
+        const offs = [api.onSnapshot(setSnapshot), api.onHandoffs(setHandoffs), api.onWindowStatus(setStatus), api.onView(setViewStatus)]
         return () => offs.forEach((off) => off())
     }, [api])
 
@@ -117,13 +124,14 @@ function Campus() {
             setFinishing(null)
             if (picked.kind === 'agent') {
                 setBuildingKey(null)
+                if (beside) api?.openAgent(picked.agentId)
                 return setSelectedId(picked.agentId)
             }
             if (picked.key !== HQ_KEY) return openBuilding(picked.key)
             setListOpen(true)
             setReveal({ key: picked.key, at: performance.now() })
         },
-        [openBuilding, remember],
+        [api, beside, openBuilding, remember],
     )
     const onUnavailable = useCallback((reason: 'none' | 'lost') => setNo3d(reason), [])
     const onAvailable = useCallback(() => setNo3d(null), [])
@@ -134,6 +142,7 @@ function Campus() {
         setSelectedId(agentId)
         setFocus({ agentId, at: performance.now() })
         setListOpen(false)
+        if (beside) api?.openAgent(agentId)
     }
 
     const hubLine = !snapshot ? strings.loading : snapshot.note === 'signed-out' ? strings.signedOut : snapshot.note === 'no-workspace' ? strings.noWorkspace : snapshot.note === 'unreachable' ? strings.unreachable : null
@@ -175,30 +184,38 @@ function Campus() {
     ) : building ? (
         <BuildingCard label={building.label} labels={labels} strings={strings} onAction={(action) => finish(action, building.label, null)} onClose={() => setBuildingKey(null)} />
     ) : selected ? (
-        <AgentCard agent={selected} labels={labels} strings={strings} onOpen={(agentId) => api?.openAgent(agentId)} onAction={(action) => finish(action, selected.name, selected.id)} onClose={() => setSelectedId(null)} />
+        <AgentCard agent={selected} labels={labels} strings={strings} onOpen={beside ? null : (agentId) => api?.openAgent(agentId)} onAction={(action) => finish(action, selected.name, selected.id)} onClose={() => setSelectedId(null)} />
     ) : null
 
     return (
         <main className="flex h-full flex-col bg-background text-foreground">
-            <div className="campus-topbar">
-                <button type="button" className="campus-button campus-button-small" onClick={() => api?.takeMeThere({ kind: 'box' })}>
-                    ← {strings.backToChat}
-                </button>
-            </div>
+            {beside ? (
+                <Divider label={strings.divider} onDrag={(screenX, done) => api?.dragDivider(screenX, done)} />
+            ) : (
+                <div className="campus-topbar">
+                    <button type="button" className="campus-button campus-button-small" onClick={() => api?.takeMeThere({ kind: 'box' })}>
+                        ← {strings.backToChat}
+                    </button>
+                </div>
+            )}
             {view && (
-                <div className={`campus relative min-h-0 flex-1 ${listOpen ? 'list-open' : ''} ${no3d ? 'no-3d' : ''}`}>
+                <div className={`campus relative min-h-0 flex-1 ${listOpen ? 'list-open' : ''} ${no3d ? 'no-3d' : ''} ${townOnly ? 'town-only' : ''}`}>
                     <div className="campus-stage">
                         {no3d !== 'none' && <CampusCanvas model={view.model} tiles={view.tiles} status={status} reducedMotion={reducedMotion} dark={dark} focus={focus} handoffs={handoffs} onPick={onPick} onUnavailable={onUnavailable} onAvailable={onAvailable} />}
                         <p className="campus-hint">{strings.hint}</p>
                         {!no3d && card}
                     </div>
-                    <button type="button" className="campus-toggle campus-button" aria-expanded={listOpen} onClick={() => setListOpen((open) => !open)}>
-                        {listOpen ? strings.hideList : strings.showList}
-                    </button>
-                    <aside className="campus-panel" aria-label={strings.agents} inert={narrow && !listOpen && !no3d}>
-                        <CampusList buildings={view.buildings} agents={view.agents} strings={strings} selectedId={selectedId} handoffs={handoffs} pending={snapshot?.pending ?? 0} reveal={reveal} newBoxLabel={labels.newBox} boxMoreLabel={labels.boxMore} onSelect={select} onBuildingMenu={openBuilding} onNewBox={() => finish(actionsFor('town')[0], '', null)} />
-                        {no3d && card && <div className="campus-card-inline">{card}</div>}
-                    </aside>
+                    {!townOnly && (
+                        <>
+                        <button type="button" className="campus-toggle campus-button" aria-expanded={listOpen} onClick={() => setListOpen((open) => !open)}>
+                            {listOpen ? strings.hideList : strings.showList}
+                        </button>
+                        <aside className="campus-panel" aria-label={strings.agents} inert={narrow && !listOpen && !no3d}>
+                            <CampusList buildings={view.buildings} agents={view.agents} strings={strings} selectedId={selectedId} handoffs={handoffs} pending={snapshot?.pending ?? 0} reveal={reveal} newBoxLabel={labels.newBox} boxMoreLabel={labels.boxMore} onSelect={select} onBuildingMenu={openBuilding} onNewBox={() => finish(actionsFor('town')[0], '', null)} />
+                            {no3d && card && <div className="campus-card-inline">{card}</div>}
+                        </aside>
+                        </>
+                    )}
                 </div>
             )}
             {lines.length > 0 && (
@@ -207,6 +224,29 @@ function Campus() {
                 </p>
             )}
         </main>
+    )
+}
+
+function Divider({ label, onDrag }: { label: string; onDrag(screenX: number, done: boolean): void }) {
+    const dragging = useRef(false)
+    return (
+        <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={label}
+            className="campus-divider"
+            onPointerDown={(event) => {
+                dragging.current = true
+                event.currentTarget.setPointerCapture(event.pointerId)
+            }}
+            onPointerMove={(event) => dragging.current && onDrag(event.screenX, false)}
+            onPointerUp={(event) => {
+                if (!dragging.current) return
+                dragging.current = false
+                onDrag(event.screenX, true)
+            }}
+            onPointerCancel={() => (dragging.current = false)}
+        />
     )
 }
 

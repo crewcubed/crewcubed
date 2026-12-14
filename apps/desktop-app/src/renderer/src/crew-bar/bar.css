@@ -1,0 +1,9 @@
+/* [CREW-CUBED] Two views. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun. */
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+/* The band stays the window's handle around the switch. */
+.crew-bar { display: flex; height: 100%; align-items: center; justify-content: center; -webkit-app-region: drag; user-select: none; }
+.crew-bar-switch { display: flex; gap: 2px; border: 1px solid var(--border); border-radius: 999px; padding: 1px; background: color-mix(in oklab, var(--background) 86%, transparent); backdrop-filter: blur(12px); -webkit-app-region: no-drag; }
+.crew-bar-segment { min-width: 0; border-radius: 999px; padding: 0 12px; font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; color: var(--muted-foreground); background: transparent; cursor: default; }
+.crew-bar-segment:hover { color: var(--foreground); }
+.crew-bar-segment[aria-pressed='true'] { color: var(--brand-ink, #fff); background: var(--brand); }
+.crew-bar-segment:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }

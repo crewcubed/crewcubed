@@ -4,7 +4,7 @@
 // read through the main window's own session, and the live moods the main window publishes for the
 // coworker dock. Crew Campus only ever sends GET requests to the hub.
 
-import { COWORKER_DOCK_FOREMAN_ID, parseCoworkerLook, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
+import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, parseCoworkerLook, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
 import { chiefLookOf, lookOf } from '../../shared/crew-blocks/looks'
 import { CHIEF_ID, type ChiefSeat, type PictureKind, type Snapshot, type SnapshotAgent, type SnapshotBox } from '../../shared/crew-blocks/types'
 import { pictureAddress, pictureKindOf } from './pictures'
@@ -107,7 +107,8 @@ export function hasChiefOfStaff(me: unknown): boolean {
 // Without Rerun's Chief of Staff, the coworker named Chief (Crew Cubed's install) takes Crew HQ's top floor.
 export function chiefSeatOf(withChiefOfStaff: boolean, agents: readonly SnapshotAgent[], foremanMood: string | undefined): ChiefSeat | null {
     if (withChiefOfStaff) return { agentId: CHIEF_ID, status: chiefLookOf(foremanMood) }
-    const chief = agents.find((agent) => agent.name.trim().toLowerCase() === 'chief')
+    const chiefId = chiefIdOf(agents)
+    const chief = agents.find((agent) => agent.id === chiefId)
     return chief ? { agentId: chief.id, status: chief.status } : null
 }
 

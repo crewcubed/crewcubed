@@ -108,7 +108,9 @@ const campusState = (app) =>
     app.evaluate(({ BrowserWindow }, hub) => {
         const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))
         const view = main?.contentView.children.find((child) => child.webContents?.getURL().includes('crew-blocks.html'))
-        return view ? { shown: true, bounds: view.getBounds(), focused: view.webContents.isFocused() } : { shown: false, mainFocused: !!main?.webContents.isFocused() }
+        // Who has the keyboard only means something while the window is in front: null otherwise.
+        const front = !!main?.isFocused()
+        return view ? { shown: true, bounds: view.getBounds(), focused: front ? view.webContents.isFocused() : null } : { shown: false, mainFocused: front ? !!main?.webContents.isFocused() : null }
     }, base)
 
 const toggleCampus = (app) => app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.getMenuItemById('crew-blocks')?.click())
@@ -131,7 +133,9 @@ async function captures(app, page, name) {
     await resize(app, 1280)
 }
 
-const expectRows = async (page, agents) => {
+// The list is Crew Campus's own only over the chat, in a window too narrow for both.
+const expectRows = async (app, page, agents) => {
+    await resize(app, 640)
     await page.waitForFunction((n) => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === n, agents + 1, { timeout: 20000 })
     console.log(`[e2e] list shows all ${agents} agents and the Chief`)
 }
@@ -143,31 +147,65 @@ try {
     const page = await openCampus(app, errors)
     await page.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
     console.log('[e2e] 3D canvas present')
-    await expectRows(page, LOADS.A.agents.length)
+    await expectRows(app, page, LOADS.A.agents.length)
 
-    // In the main window: right of the sidebar, below the title bar strip, with the keyboard.
+    const hub = app.windows().find((candidate) => candidate.url().startsWith(base))
+    const zoom = await app.evaluate(({ BrowserWindow }, hub) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))?.webContents.getZoomFactor() ?? 1, base)
+    const top = process.platform === 'darwin' ? 28 : 32
+    const pageWidth = () => hub.evaluate(() => innerWidth)
+
+    // Crew Campus view in a wide window: the chat keeps the left part, which the page takes for its whole
+    // width, and Crew Campus the right, below the title bar strip. (Who has the keyboard after this resize is
+    // the system's choice; the keyboard after the switch is checked in crew-cubed-local-shell.mjs.)
     await resize(app, 1280)
     await page.waitForTimeout(800)
     const placed = await campusState(app)
-    const zoom = await app.evaluate(({ BrowserWindow }, hub) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))?.webContents.getZoomFactor() ?? 1, base)
-    const top = process.platform === 'darwin' ? 28 : 32
-    console.log(`[e2e] in the main window: ${JSON.stringify(placed)}`)
-    if (!placed.shown || Math.abs(placed.bounds.x - 240 * zoom) > 1 || placed.bounds.y !== top || !placed.focused) failed = true
+    const chat = Math.round(1280 * 0.42)
+    console.log(`[e2e] Crew Campus view at 1280: ${JSON.stringify(placed)}, page width ${await pageWidth()}`)
+    if (!placed.shown || placed.bounds.x !== chat || placed.bounds.y !== top || placed.bounds.width !== 1280 - chat || (await pageWidth()) !== chat) failed = true
+    if (await page.$('.campus-topbar')) failed = true
 
-    // A click in the sidebar hides Crew Campus, and the page still gets the click.
-    const hub = app.windows().find((candidate) => candidate.url().startsWith(base))
+    // A click in the chat is the chat's: Crew Campus stays beside it.
     await hub.click('#coworker')
     await page.waitForTimeout(300)
     const afterClick = await campusState(app)
     const clicked = await hub.evaluate(() => document.body.dataset.clicked)
-    console.log(`[e2e] after a sidebar click: ${JSON.stringify(afterClick)}, page got the click: ${clicked}`)
-    if (afterClick.shown || clicked !== 'yes' || !afterClick.mainFocused) failed = true
+    console.log(`[e2e] after a click in the chat: shown ${afterClick.shown}, page got the click: ${clicked}`)
+    if (!afterClick.shown || clicked !== 'yes') failed = true
 
-    // The menu command shows it again, and again hides it; Back to chat hides it.
-    await showCampus(app)
+    // The divider follows a drag and stays within its limits.
+    const content = await app.evaluate(({ BrowserWindow }, hub) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub)).getContentBounds(), base)
+    await page.evaluate((x) => window.crewBlocks.dragDivider(x, true), content.x + 768)
+    await page.waitForTimeout(400)
+    const dragged = await campusState(app)
+    console.log(`[e2e] after dragging the divider to 768: x ${dragged.bounds?.x}, page width ${await pageWidth()}`)
+    if (dragged.bounds?.x !== 768 || (await pageWidth()) !== 768) failed = true
+    await page.evaluate((x) => window.crewBlocks.dragDivider(x, true), content.x + Math.round(1280 * 0.42))
+    await page.waitForTimeout(300)
+
+    // The menu command goes back to Conversation view: the page has its whole window again.
     await toggleCampus(app)
-    await page.waitForTimeout(200)
-    if ((await campusState(app)).shown) failed = true
+    await page.waitForTimeout(300)
+    console.log(`[e2e] Conversation view: shown ${(await campusState(app)).shown}, page width ${await pageWidth()}`)
+    if ((await campusState(app)).shown || (await pageWidth()) !== 1280) failed = true
+
+    // A window too narrow for both: Crew Campus over the chat, right of the sidebar, as before.
+    await resize(app, 640)
+    await showCampus(app)
+    await page.waitForTimeout(800)
+    const over = await campusState(app)
+    console.log(`[e2e] at 640: ${JSON.stringify(over)}, page width ${await pageWidth()}`)
+    if (!over.shown || Math.abs(over.bounds.x - 240 * zoom) > 1 || over.bounds.y !== top || (await pageWidth()) !== 640) failed = true
+
+    // There, a click in the sidebar hides Crew Campus, and the page still gets the click.
+    await hub.evaluate(() => delete document.body.dataset.clicked)
+    await hub.click('#coworker')
+    await page.waitForTimeout(300)
+    const afterNarrowClick = await campusState(app)
+    console.log(`[e2e] at 640 after a sidebar click: ${JSON.stringify(afterNarrowClick)}`)
+    if (afterNarrowClick.shown || (await hub.evaluate(() => document.body.dataset.clicked)) !== 'yes' || afterNarrowClick.mainFocused === false) failed = true
+
+    // Back to chat hides it too.
     await showCampus(app)
     await page.click('.campus-topbar button')
     await page.waitForTimeout(200)
@@ -178,7 +216,8 @@ try {
 
     // No sidebar (the page's phone layout): full width.
     await hub.evaluate(() => document.getElementById('sidebar').remove())
-    await resize(app, 1000)
+    await page.waitForTimeout(100)
+    await resize(app, 600)
     await page.waitForTimeout(600)
     const full = await campusState(app)
     console.log(`[e2e] with no sidebar: ${JSON.stringify(full.bounds)}`)
@@ -188,6 +227,8 @@ try {
     await page.waitForTimeout(1500)
     await captures(app, page, 'load-a')
 
+    // The hand-offs and the waiting requests are read out in Crew Campus's list: over the chat.
+    await resize(app, 640)
     // A hand-off from Ava 0 to Theo 3, and three requests waiting on a person, on the next overview read.
     overview = [row('agent-3', 'session-new', { id: 'agent-0', name: 'Ava 0' }, 3)]
     await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent?.includes('→'), null, { timeout: 25000 })
@@ -208,9 +249,27 @@ try {
     const closedDrawer = await page.evaluate(() => document.querySelector('.campus-panel')?.hasAttribute('inert'))
     console.log(`[e2e] closed drawer at 480 px window is out of the tab order: ${closedDrawer}`)
     if (!closedDrawer) failed = true
-    await resize(app, 1280)
-    await page.waitForTimeout(400)
+    // Beside the chat the town has the whole view: the chat's own list of coworkers is the list.
+    await resize(app, 1600)
+    await page.waitForTimeout(600)
+    const townOnly = !(await page.$('.campus-panel')) && !(await page.$('.campus-toggle')) && !!(await page.$('canvas'))
+    await page.screenshot({ path: join(outDir, 'board-town-only.png') })
+    // Picking an agent there opens its chat beside the town, which stays.
+    await page.evaluate(() => window.crewBlocks.openAgent('agent-2'))
+    await page.waitForTimeout(300)
+    console.log(`[e2e] beside the chat: town only ${townOnly}, Crew Campus still shown after opening an agent: ${(await campusState(app)).shown}`)
+    if (!townOnly || !(await campusState(app)).shown) failed = true
 
+    // Over the chat (a narrow window) Crew Campus keeps its list, in a drawer.
+    await resize(app, 640)
+    await page.waitForTimeout(600)
+    const openList = async () => {
+        const closed = () => page.evaluate(() => document.querySelector('.campus-panel')?.hasAttribute('inert'))
+        if (await closed()) await page.click('.campus-toggle')
+        await page.waitForFunction(() => !document.querySelector('.campus-panel')?.hasAttribute('inert'), null, { timeout: 5000 })
+        await page.waitForTimeout(300)
+    }
+    await openList()
     await page.click('.campus-row[data-agent="agent-2"]')
     await page.waitForSelector('.campus-card')
     await page.screenshot({ path: join(outDir, 'card.png') })
@@ -243,11 +302,15 @@ try {
     }
     await finish(() => page.click('.campus-card-menu button:has-text("Move to Box")'), 'right-click Iris 2 in the Coworkers list, then Move to Box.', 'finish-agent.png')
     await finish(async () => {
+        await openList()
         await page.click('button[aria-label="Actions for Sales"]')
         await page.waitForSelector('#campus-building-name')
         await page.click('.campus-card button:has-text("Delete")')
     }, 'The main app explains what happens to its agents.', 'finish-box.png')
-    await finish(() => page.click('.campus-list-top button'), 'use New Box at the top of the Coworkers list.')
+    await finish(async () => {
+        await openList()
+        await page.click('.campus-list-top button')
+    }, 'use New Box at the top of the Coworkers list.')
     await resize(app, 480)
     await page.click('.campus-toggle')
     await page.waitForTimeout(300)
@@ -265,7 +328,7 @@ try {
     await page.close()
     const reopened = await openCampus(app, errors)
     await reopened.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
-    await expectRows(reopened, LOADS.B.agents.length)
+    await expectRows(app, reopened, LOADS.B.agents.length)
     await reopened.waitForTimeout(3000)
     await captures(app, reopened, 'load-b')
 
@@ -294,6 +357,7 @@ try {
     // rest of the Crew HQ Box on the floor under him: one Crew HQ, no second building.
     current = LOADS.ORGANIZATION
     await reopened.close()
+    await resize(app, 640)
     const organization = await openCampus(app, errors)
     await organization.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
     await organization.waitForFunction(() => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === 2, null, { timeout: 20000 })
@@ -318,7 +382,7 @@ try {
     current = LOADS.A
     const page = await openCampus(noGpu, noGpuErrors)
     await page.waitForSelector('.campus.no-3d', { timeout: 20000 })
-    await expectRows(page, LOADS.A.agents.length)
+    await expectRows(noGpu, page, LOADS.A.agents.length)
     const note = await page.textContent('[role="status"]')
     console.log(`[e2e] without a GPU: ${note}`)
     if (note !== '3D view is off on this computer.') failed = true

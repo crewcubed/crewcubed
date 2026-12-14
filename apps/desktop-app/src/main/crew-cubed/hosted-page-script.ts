@@ -1,3 +1,4 @@
+import { blocksStrings } from '../../shared/crew-blocks/strings'
 import { rerunTextPatterns } from './rerun-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
@@ -12,6 +13,7 @@ export function hostedPageScript(): string {
     const CREW = ${JSON.stringify(crew)}
     const MIN_WIDTH = ${SIGN_IN_MIN_WIDTH}
     const BOARD_ID = 'crew-cubed-sign-in-board'
+    const HQ = ${JSON.stringify(blocksStrings('en').hq)}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
 
     // The hosted page's own texts that name Rerun, renamed where they stand.
@@ -33,6 +35,9 @@ export function hostedPageScript(): string {
         + '#' + BOARD_ID + ' { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden }'
         + '#' + BOARD_ID + ' img { position: absolute; animation: crew-cubed-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(20, 20, 60, 0.14)) }'
         + '@media (prefers-reduced-motion: reduce) { #' + BOARD_ID + ' img { animation: none } }'
+        + '[data-crew-cubed-boxes] { display: flex; flex-direction: column }'
+        + '[data-crew-cubed-boxes] > section { order: 2 }'
+        + '[data-crew-cubed-boxes] > section[data-crew-cubed-hq] { order: 1 }'
 
     function board() {
         let node = document.getElementById(BOARD_ID)
@@ -67,11 +72,50 @@ export function hostedPageScript(): string {
         }
     }
 
+    // The page lists its coworkers by Box in the order the Boxes were made (its narrow layout); Crew HQ
+    // goes first. The order is drawn, not moved: the page keeps its own elements.
+    function hqFirst() {
+        for (const button of document.querySelectorAll('section > button[aria-expanded]')) {
+            const section = button.parentElement
+            section.parentElement.dataset.crewCubedBoxes = ''
+            if (button.textContent.trim() === HQ) section.dataset.crewCubedHq = ''
+            else delete section.dataset.crewCubedHq
+        }
+    }
+
+    // Chief pinned first on the Home, as on the phone (chief-pin.ts says who Chief is). The page reads
+    // its pins once, from its own storage (Rerun's key, apps/ui/lib/workspace-view.ts): when Chief is
+    // not first there, the right pins are written and the page is loaded again, at most twice a minute
+    // and never over a half-typed message.
+    const PINS_KEY = 'rerun:simple-pins:'
+    const RELOADED_KEY = 'crew-cubed:chief-pin-reload'
+    let chief = null
+    window.__crewCubedPinChief = (workspace, id) => {
+        chief = workspace && id ? { workspace, id } : null
+        keepChiefFirst()
+    }
+    function keepChiefFirst() {
+        if (!chief) return
+        const key = PINS_KEY + chief.workspace
+        let pins = []
+        try { pins = JSON.parse(localStorage.getItem(key) ?? '[]') } catch {}
+        if (!Array.isArray(pins)) pins = []
+        if (pins[0] === chief.id) return
+        localStorage.setItem(key, JSON.stringify([chief.id, ...pins.filter((pin) => pin !== chief.id)]))
+        const field = document.activeElement
+        if (field?.matches?.('textarea, input, [contenteditable="true"]') && (field.value || field.textContent?.trim())) return
+        if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY) ?? 0) < 30000) return
+        sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
+        location.reload()
+    }
+
     function update() {
+        hqFirst()
+        keepChiefFirst()
+        if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH
         const existing = document.getElementById(BOARD_ID)
         if (!show) { existing?.remove(); return }
-        if (!style.isConnected) document.head.appendChild(style)
         const node = board()
         place(node)
         if (!node.isConnected) document.body.appendChild(node)
