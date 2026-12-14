@@ -7,6 +7,8 @@ const en = {
     menu: 'Crew Campus',
     title: 'Crew Campus',
     hq: 'Crew HQ',
+    templateEyebrow: 'Crew Cubed · Template',
+    coreCrewEyebrow: 'Crew Cubed · Core Crew',
     chief: 'Chief of Staff',
     unnamedBox: 'Untitled Box',
     more: '+{n} more',

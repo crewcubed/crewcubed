@@ -1,5 +1,6 @@
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import { rerunTextPatterns } from './rerun-text'
+import { templateCardsScript } from './template-cards-script'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
@@ -15,6 +16,7 @@ export function hostedPageScript(): string {
     const BOARD_ID = 'crew-cubed-sign-in-board'
     const HQ = ${JSON.stringify(blocksStrings('en').hq)}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
+${templateCardsScript()}
 
     // The hosted page's own texts that name Rerun, renamed where they stand.
     function renameText(node) {
@@ -111,6 +113,7 @@ export function hostedPageScript(): string {
 
     function update() {
         hqFirst()
+        drawTemplateCards()
         keepChiefFirst()
         if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH

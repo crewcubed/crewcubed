@@ -18,7 +18,7 @@ export const CUBE_SALT = 7
 
 const PICKED_MATERIAL = 'knit'
 
-type CubeFields = Partial<Pick<CoworkerLook, 'eyes' | 'mouth' | 'material'>>
+export type CubeFields = Partial<Pick<CoworkerLook, 'eyes' | 'mouth' | 'material'>>
 
 export function pickedCubeIndex(look: CubeFields | null | undefined): number | null {
     if (!look?.eyes || !look.mouth || look.material !== PICKED_MATERIAL) return null

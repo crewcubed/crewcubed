@@ -83,8 +83,8 @@ where it differs from the plan below the plan is wrong and this section is right
 | D10 | Everything built on desktop is also built on the phone. |
 | D11 | Right-click on a pinned face (desktop) opens a menu: Open, and Unpin except on Chief; the phone's long-press menu drops Unpin on Chief. |
 | D12 | "Box" becomes "Building" everywhere Crew Cubed controls the words (desktop page, phone, Crew Campus, docs), only where it means a group of coworkers (Jason confirmed the word, 2026-12-13). |
-| D13 | Template cards keep their look and tool icons, with one of our cubes in place of Rerun's box (same cube per template); a coworker without a picture wears a cube, never "?" or initials, on desktop and phone. |
-| D14 | The cube a coworker wears is picked on the phone and saved in its look, as `material: 'knit'` plus the cube's number in eyes and mouth; the hashed cube stays the default (Jason, 2026-12-13: "Save in its look"). |
+| D13 | Template cards are redrawn with our cubes, tools still shown (the Crew badge, one cube per coworker: template-cards.md); a coworker without a picture wears a cube, never "?" or initials, on desktop and phone. |
+| D14 | The cube a coworker wears is picked on the phone (or set from its template card, template-cards.md T3) and saved in its look, as `material: 'knit'` plus the cube's number in eyes and mouth; the hashed cube stays the default (Jason, 2026-12-13: "Save in its look"). |
 
 ## Desktop
 
@@ -337,7 +337,8 @@ point at, harmless.)
 - `electron-builder.config.ts` packs `resources/crew-cubed/cubes/*.png` beside the tray icons (one more
   entry on its `files` line; the file already carried Crew Cubed lines, so nothing newly hooked).
 - Picking a cube on desktop is not in this step (the New coworker dialog is Rerun's page); a cube
-  picked on the phone shows on desktop at the next agent list.
+  picked on the phone shows on desktop at the next agent list. Since template cards, the desktop also
+  saves one: the cube of a new coworker's template card (template-cards.md T3).
 
 ### What still shows initials
 

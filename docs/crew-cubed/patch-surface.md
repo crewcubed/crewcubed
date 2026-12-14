@@ -21,6 +21,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | `origin/dev` at 1f7186620 (after PRs #57–#60) | **110** (2 counted since the shell pictures row, not listed here) |
 | After the two views (Crew Campus view) | **111** (1 newly hooked: `packages/contracts/src/index.ts`, one marked line exporting `crew-cubed-chief.ts`, the Chief rule the phone and the desktop app share) |
 | After cube faces | **111** (none newly hooked: `AgentBuddy.tsx`, `new-coworker.tsx`, `electron-builder.config.ts` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the cube rule is `packages/contracts/src/crew-cubed-cubes.ts`) |
+| After template cards | **111** (none newly hooked: `CoworkerLooks.tsx` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the badge is drawn by our page script, `src/main/crew-cubed/template-cards-script.ts`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
