@@ -54,6 +54,7 @@ const BRAND_BANS = [
     ['apps/mobile/app.json', /"projectId"/, "an EAS project id is committed in app.json"],
     ['apps/mobile/app.json', /build\.rerun|"owner"/, "Rerun's Expo owner or bundle id is back in app.json"],
     ['apps/mobile/eas.json', /ascAppId/, "an App Store Connect app id is committed in eas.json"],
+    ['apps/desktop-app/src/shared/crew-blocks/strings.ts', /\bBox(es)?\b/, 'a Crew Campus text says Box again (it is a Building, docs/crew-cubed/building-rename.md)'],
 ]
 
 // Blocks hooks into four of Rerun's files with lines that end in this mark. A sync that drops or

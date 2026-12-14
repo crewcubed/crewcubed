@@ -2,6 +2,7 @@ import { blocksStrings } from '../../shared/crew-blocks/strings'
 import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
 import { faceMenuScript } from './face-menu-script'
+import { buildingTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
@@ -17,18 +18,51 @@ export function hostedPageScript(): string {
     const BOARD_ID = 'crew-cubed-sign-in-board'
     const HQ = ${JSON.stringify(blocksStrings('en').hq)}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
+    const BUILDING_TEXTS = ${JSON.stringify(buildingTexts())}.map((entry) => ({ ...entry, pattern: new RegExp(entry.source) }))
+    const DEBUG_BUILDING = ${JSON.stringify(process.env.CREW_CUBED_DEBUG_BUILDING === '1')}
+    const BOX_WORD = new RegExp('(^|[^A-Za-z])Box(es)?([^A-Za-z]|$)')
+    // Buttons, options, menu items and headings can show a Building's own name, which may be "Box".
+    const ONE_WORD_PLACES = 'th, label, legend, [role="tab"], [role="columnheader"]'
+    const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
 ${templateCardsScript()}
 
-    // The hosted page's own texts that name Rerun, renamed where they stand.
+    // A known English text that says Box for a group of coworkers, with Building instead
+    // (building-text.ts); null for anything else, and on a page in another language.
+    const stillBox = new Set()
+    function buildingText(text, element) {
+        if (!text || !BOX_WORD.test(text) || !document.documentElement.lang?.startsWith('en')) return null
+        const trimmed = text.trim()
+        for (const { pattern, parts, oneWord } of BUILDING_TEXTS) {
+            const match = pattern.exec(trimmed)
+            if (!match || (oneWord && !element?.closest?.(ONE_WORD_PLACES))) continue
+            return text.replace(trimmed, () => parts.map((part) => (typeof part === 'number' ? match[part] : part)).join(''))
+        }
+        if (DEBUG_BUILDING && !trimmed.includes('Building') && !stillBox.has(trimmed)) { stillBox.add(trimmed); console.info('[crew-cubed] still says Box:', trimmed) }
+        return null
+    }
+
+    // The hosted page's own texts that name Rerun or say Box, renamed where they stand.
     function renameText(node) {
         const text = node.nodeValue
-        if (!text || !text.includes('Rerun')) return
-        const trimmed = text.trim()
-        if (RERUN_TEXTS.some((pattern) => pattern.test(trimmed))) node.nodeValue = text.replaceAll('Rerun', 'Crew Cubed')
+        if (!text) return
+        if (text.includes('Rerun') && RERUN_TEXTS.some((pattern) => pattern.test(text.trim()))) node.nodeValue = text.replaceAll('Rerun', 'Crew Cubed')
+        const building = buildingText(node.nodeValue, node.parentElement)
+        if (building !== null && building !== node.nodeValue) node.nodeValue = building
+    }
+    function renameAttributes(element) {
+        for (const name of BOX_ATTRIBUTES) {
+            const value = element.getAttribute(name)
+            const building = buildingText(value, element)
+            if (building !== null && building !== value) element.setAttribute(name, building)
+        }
     }
     function rename(root) {
         if (root.nodeType === Node.TEXT_NODE) return renameText(root)
-        if (root.nodeType !== Node.ELEMENT_NODE || !root.textContent?.includes('Rerun')) return
+        if (root.nodeType !== Node.ELEMENT_NODE) return
+        renameAttributes(root)
+        for (const element of root.querySelectorAll('[aria-label*="Box"], [title*="Box"], [placeholder*="Box"]')) renameAttributes(element)
+        const text = root.textContent ?? ''
+        if (!text.includes('Rerun') && !text.includes('Box')) return
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
         for (let node = walker.nextNode(); node; node = walker.nextNode()) renameText(node)
     }
@@ -136,10 +170,11 @@ ${faceMenuScript()}
     new MutationObserver((records) => {
         for (const record of records) {
             if (record.type === 'characterData') renameText(record.target)
+            else if (record.type === 'attributes') renameAttributes(record.target)
             else for (const node of record.addedNodes) rename(node)
         }
         soon()
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true })
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: BOX_ATTRIBUTES })
     if (document.body) rename(document.body)
     window.addEventListener('popstate', soon)
     for (const name of ['pushState', 'replaceState']) {
