@@ -17,6 +17,7 @@ import { alsoAllowPictures, cachedPicture, loadPicture } from '../../crew-blocks
 import { partitionFor } from '../../server'
 import { hubSessionFetch } from '../hub-session'
 import { resizePicture } from '../picture-resize'
+import { cubePicture } from '../cubes'
 import { askCoworker, readRequest, sendReply } from './hub-calls'
 import { chiefOf, isCrewShellUrl, pictureAddressesOf, replyBodyOf, workspaceIdOf, type ReadRequest } from './model'
 
@@ -64,6 +65,10 @@ async function crewPictures(): Promise<CrewPictures> {
             if (sized) pictures[id] = sized.tile128
         }),
     )
+    for (const coworker of coworkerDockState()?.coworkers ?? []) {
+        const cube = pictures[coworker.id] ? null : cubePicture(coworker.id, coworker.look)
+        if (cube) pictures[coworker.id] = cube
+    }
     return pictures
 }
 

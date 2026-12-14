@@ -14,7 +14,8 @@ import { partitionFor } from '../server'
 import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher, type ListedAgent } from './data'
 import { HandoffTracker, readOverview } from './handoffs'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
-import { allowPictures, cachedPicture, forgetPictures, loadPicture } from './pictures'
+import { allowPictures, cachedPicture, forgetPictures, loadPicture, pictureFailed } from './pictures'
+import { cubePicture } from '../crew-cubed/cubes'
 import { resizePicture } from '../crew-cubed/picture-resize'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
@@ -136,7 +137,7 @@ function fetcherFor(origin: string): HubFetcher {
 }
 
 // The snapshot as the window gets it: picture addresses swapped for the data: URLs already loaded,
-// null until then; an agent whose picture failed is drawn as its buddy.
+// null while one loads; an agent with no picture, or whose picture failed, wears its cube.
 function forWindow(current: Snapshot | null): Snapshot | null {
     if (!current) return null
     return {
@@ -144,7 +145,9 @@ function forWindow(current: Snapshot | null): Snapshot | null {
         pending,
         agents: current.agents.map((agent) => {
             const sized = agent.pictureUrl ? cachedPicture(agent.pictureUrl) : null
-            return { ...agent, pictureUrl: sized?.card256 ?? null, pictureTile: sized?.tile128 ?? null, pictureKind: sized ? agent.pictureKind : 'buddy' }
+            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128 }
+            const cube = agent.pictureUrl && !pictureFailed(agent.pictureUrl) ? null : cubePicture(agent.id, agent.look)
+            return { ...agent, pictureUrl: cube, pictureTile: cube, pictureKind: cube ? 'cutout' : 'buddy' }
         }),
     }
 }

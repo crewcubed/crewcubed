@@ -10,7 +10,7 @@
 //   node apps/desktop-app/e2e/crew-cubed-local-shell.mjs [outDir]
 
 import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -28,7 +28,8 @@ const now = new Date().toISOString()
 const COWORKERS = [
     { id: 'chief-1', name: 'Chief', mood: 'working', pending: 0, look: { eyes: 'round', mouth: 'smile', color: '#3b82f6', image: { id: 'img-chief', url: '/coworker-images/chief.png' } }, activity: { line: 'Planning the week', since: now } },
     { id: 'ava-1', name: 'Ava', mood: 'waiting', pending: 1, activity: { line: 'Wants to send the invoice', since: now } },
-    { id: 'max-1', name: 'Max', mood: 'idle', pending: 0 },
+    // Max wears the cube picked for him on the phone: Atlas, number 18 (eyes 'round', mouth 'smile').
+    { id: 'max-1', name: 'Max', mood: 'idle', pending: 0, look: { eyes: 'round', mouth: 'smile', color: '#0f52ff', material: 'knit' } },
     { id: 'iris-1', name: 'Iris', mood: 'error', pending: 0, activity: { line: 'Could not reach the CRM', since: now } },
 ]
 const DONE_NOTE = { id: 'n-done', agentId: 'max-1', status: 'done', title: 'Weekly report is ready', text: null, updatedAt: now, sessionId: null, engineSessionId: null }
@@ -122,10 +123,14 @@ try {
         if ((await dock.evaluate(() => window.crewShell?.dock.get()))?.collapsed) await dock.click('button[aria-label="Show coworkers"]')
         await dock.waitForSelector('button[aria-label="Ava needs you"]', { timeout: 15_000 })
         check((await dock.locator('button[aria-label^="Chief"]').count()) === 1, 'the dock shows the crew')
-        // Crew Cubed's rule: a picture or initials, never Rerun's buddy.
+        // Crew Cubed's rule: a picture or its cube, never Rerun's buddy nor initials.
         const chiefPicture = await waitFor(() => dock.locator('button[aria-label^="Chief"] img').getAttribute('src').catch(() => null), (src) => !!src?.startsWith('data:image/'))
         check(!!chiefPicture?.startsWith('data:image/'), 'Chief wears its picture in the dock')
-        check((await dock.locator('button[aria-label^="Max"]').innerText()).trim() === 'M', 'a coworker without a picture wears its initials')
+        const atlas = `data:image/png;base64,${readFileSync(join(DESKTOP_DIR, 'resources', 'crew-cubed', 'cubes', 'atlas.png')).toString('base64')}`
+        const maxPicture = await waitFor(() => dock.locator('button[aria-label^="Max"] img').getAttribute('src').catch(() => null), (src) => !!src?.startsWith('data:image/'))
+        check(maxPicture === atlas, 'a coworker without a picture wears the cube picked for him (Atlas)')
+        const avaPicture = await dock.locator('button[aria-label^="Ava"] img').getAttribute('src').catch(() => null)
+        check(!!avaPicture?.startsWith('data:image/png;base64,'), 'a coworker nobody dressed wears its hashed cube')
         check((await dock.locator('svg[viewBox]').count()) === (await dock.locator('svg.lucide').count()), 'no Rerun buddy is drawn in the dock')
 
         // The grip moves the rail along the edge, and a double click folds it to its tab.
@@ -229,7 +234,7 @@ try {
             await island.waitForTimeout(700)
             await island.screenshot({ path: join(outDir, 'island-request.png') })
             check((await island.locator('svg[viewBox]').count()) === (await island.locator('svg.lucide').count()), 'no Rerun buddy is drawn on the island')
-            check((await island.getByText('A', { exact: true }).count()) > 0, 'the island shows Ava by her initials')
+            check((await island.locator('img[src^="data:image/png;base64,"]').count()) > 0, 'the island shows Ava with her cube')
             await island.click('button:has-text("Allow")')
             const reply = await waitFor(() => received.find((entry) => entry.path.endsWith('/reply')), Boolean)
             check(reply && JSON.stringify(JSON.parse(reply.body)) === JSON.stringify({ action: 'approve', toolCallId: 'call-42' }), 'Allow sends the tool call the shell read')

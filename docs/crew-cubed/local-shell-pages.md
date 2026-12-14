@@ -71,7 +71,7 @@ forces either: a developer override read at run time, not a feature switch.
   - Ids are checked as UUIDs and encoded; the write helper allows those two POST shapes only.
 - `src/renderer/{quick-ask,notch-island,coworker-dock}.html`, `src/renderer/src/crew-shell/`:
   React pages mounted through `mount.tsx`. Each coworker is drawn as its picture (a `data:` URL from
-  the main process: the local CSP allows `self` and `data:` only) or its initials, see Faces. Words in
+  the main process: the local CSP allows `self` and `data:` only) or its cube, see Faces. Words in
   `src/shared/crew-shell/strings.ts`, English only, like Crew Campus's.
 - Marked lines in Rerun files (listed in `patch-surface.md`):
   - `quick-ask.ts`, `notch-island.ts`, `coworker-dock.ts`: the `loadURL` line picks the local page.
@@ -114,8 +114,10 @@ it marks it read. A dismissed request stays waiting in the app.
   collapse, move to the other edge, hide dock) is Rerun's own native menu.
   Not in v1: the chat card inside the dock, drag to reorder, drag across to the other edge, resize,
   the "N need you above / below" markers. Those stay Rerun's only.
-- Faces: on Crew Cubed a coworker wears its picture, or its initials, never Rerun's buddy (the web
-  app's white-label rule). The dock and the island sit under `CoworkerPortraitsProvider`; the main
+- Faces: on Crew Cubed a coworker wears its picture, or else its cube agent, never Rerun's buddy nor
+  initials. The cube is the one picked on the phone and saved in its look, else the one hashed from
+  its id, the same as the phone's (`crew-cubed-cubes.ts`; the PNGs in `resources/crew-cubed/cubes/`,
+  read by `src/main/crew-cubed/cubes.ts`, also used by Crew Campus). The dock and the island sit under `CoworkerPortraitsProvider`; the main
   process fetches each picture the web app published (`look.image`, kept in the dock state by one
   marked line in `coworker-dock-state.ts`) through the main window's session and hands it over as a
   128 px `data:` URL, cached with Crew Campus's (`crew-blocks/pictures.ts`).

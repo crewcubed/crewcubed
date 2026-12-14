@@ -1,51 +1,60 @@
-import { hashUnit } from './look'
+import { CUBE_NAMES, CUBE_SALT, cubeIndexOf, lookWearingCube, type CoworkerLook } from '@rerun/contracts'
+
+import { hashUnit, type BuddyLook } from './look'
 
 // Crew Cubed's cube agents, bundled so a coworker without a saved picture still wears one of them.
-export const CUBES: readonly { name: string; image: number }[] = [
-    { name: 'Chase', image: require('../../../assets/images/cubes/chase.png') },
-    { name: 'Grace', image: require('../../../assets/images/cubes/grace.png') },
-    { name: 'Leo', image: require('../../../assets/images/cubes/leo.png') },
-    { name: 'Quinn', image: require('../../../assets/images/cubes/quinn.png') },
-    { name: 'Faye', image: require('../../../assets/images/cubes/faye.png') },
-    { name: 'Holly', image: require('../../../assets/images/cubes/holly.png') },
-    { name: 'Dash', image: require('../../../assets/images/cubes/dash.png') },
-    { name: 'Blaze', image: require('../../../assets/images/cubes/blaze.png') },
-    { name: 'Milo', image: require('../../../assets/images/cubes/milo.png') },
-    { name: 'Bolt', image: require('../../../assets/images/cubes/bolt.png') },
-    { name: 'Judd', image: require('../../../assets/images/cubes/judd.png') },
-    { name: 'Belle', image: require('../../../assets/images/cubes/belle.png') },
-    { name: 'Sparky', image: require('../../../assets/images/cubes/sparky.png') },
-    { name: 'Hue', image: require('../../../assets/images/cubes/hue.png') },
-    { name: 'Winston', image: require('../../../assets/images/cubes/winston.png') },
-    { name: 'Gizmo', image: require('../../../assets/images/cubes/gizmo.png') },
-    { name: 'Sprocket', image: require('../../../assets/images/cubes/sprocket.png') },
-    { name: 'Stanley', image: require('../../../assets/images/cubes/stanley.png') },
-    { name: 'Atlas', image: require('../../../assets/images/cubes/atlas.png') },
-    { name: 'Stella', image: require('../../../assets/images/cubes/stella.png') },
-    { name: 'Penny', image: require('../../../assets/images/cubes/penny.png') },
-    { name: 'Trek', image: require('../../../assets/images/cubes/trek.png') },
-    { name: 'Tempo', image: require('../../../assets/images/cubes/tempo.png') },
-    { name: 'Poppy', image: require('../../../assets/images/cubes/poppy.png') },
-    { name: 'Morgan', image: require('../../../assets/images/cubes/morgan.png') },
-    { name: 'Bishop', image: require('../../../assets/images/cubes/bishop.png') },
-    { name: 'Ellie', image: require('../../../assets/images/cubes/ellie.png') },
-    { name: 'Flick', image: require('../../../assets/images/cubes/flick.png') },
-    { name: 'Goldie', image: require('../../../assets/images/cubes/goldie.png') },
-    { name: 'Haven', image: require('../../../assets/images/cubes/haven.png') },
-    { name: 'Roger', image: require('../../../assets/images/cubes/roger.png') },
-    { name: 'Buck', image: require('../../../assets/images/cubes/buck.png') },
-    { name: 'Page', image: require('../../../assets/images/cubes/page.png') },
-    { name: 'Bobbi', image: require('../../../assets/images/cubes/bobbi.png') },
-    { name: 'Rudy', image: require('../../../assets/images/cubes/rudy.png') },
-    { name: 'Shay', image: require('../../../assets/images/cubes/shay.png') },
-    { name: 'Sunny', image: require('../../../assets/images/cubes/sunny.png') },
-    { name: 'Gem', image: require('../../../assets/images/cubes/gem.png') },
-    { name: 'Biscuit', image: require('../../../assets/images/cubes/biscuit.png') },
-    { name: 'Ivy', image: require('../../../assets/images/cubes/ivy.png') },
-]
+const CUBE_IMAGES: Record<(typeof CUBE_NAMES)[number], number> = {
+    Chase: require('../../../assets/images/cubes/chase.png'),
+    Grace: require('../../../assets/images/cubes/grace.png'),
+    Leo: require('../../../assets/images/cubes/leo.png'),
+    Quinn: require('../../../assets/images/cubes/quinn.png'),
+    Faye: require('../../../assets/images/cubes/faye.png'),
+    Holly: require('../../../assets/images/cubes/holly.png'),
+    Dash: require('../../../assets/images/cubes/dash.png'),
+    Blaze: require('../../../assets/images/cubes/blaze.png'),
+    Milo: require('../../../assets/images/cubes/milo.png'),
+    Bolt: require('../../../assets/images/cubes/bolt.png'),
+    Judd: require('../../../assets/images/cubes/judd.png'),
+    Belle: require('../../../assets/images/cubes/belle.png'),
+    Sparky: require('../../../assets/images/cubes/sparky.png'),
+    Hue: require('../../../assets/images/cubes/hue.png'),
+    Winston: require('../../../assets/images/cubes/winston.png'),
+    Gizmo: require('../../../assets/images/cubes/gizmo.png'),
+    Sprocket: require('../../../assets/images/cubes/sprocket.png'),
+    Stanley: require('../../../assets/images/cubes/stanley.png'),
+    Atlas: require('../../../assets/images/cubes/atlas.png'),
+    Stella: require('../../../assets/images/cubes/stella.png'),
+    Penny: require('../../../assets/images/cubes/penny.png'),
+    Trek: require('../../../assets/images/cubes/trek.png'),
+    Tempo: require('../../../assets/images/cubes/tempo.png'),
+    Poppy: require('../../../assets/images/cubes/poppy.png'),
+    Morgan: require('../../../assets/images/cubes/morgan.png'),
+    Bishop: require('../../../assets/images/cubes/bishop.png'),
+    Ellie: require('../../../assets/images/cubes/ellie.png'),
+    Flick: require('../../../assets/images/cubes/flick.png'),
+    Goldie: require('../../../assets/images/cubes/goldie.png'),
+    Haven: require('../../../assets/images/cubes/haven.png'),
+    Roger: require('../../../assets/images/cubes/roger.png'),
+    Buck: require('../../../assets/images/cubes/buck.png'),
+    Page: require('../../../assets/images/cubes/page.png'),
+    Bobbi: require('../../../assets/images/cubes/bobbi.png'),
+    Rudy: require('../../../assets/images/cubes/rudy.png'),
+    Shay: require('../../../assets/images/cubes/shay.png'),
+    Sunny: require('../../../assets/images/cubes/sunny.png'),
+    Gem: require('../../../assets/images/cubes/gem.png'),
+    Biscuit: require('../../../assets/images/cubes/biscuit.png'),
+    Ivy: require('../../../assets/images/cubes/ivy.png'),
+}
 
-const CUBE_SALT = 7
+export const CUBES: readonly { name: string; image: number }[] = CUBE_NAMES.map(name => ({ name, image: CUBE_IMAGES[name] }))
 
-export function cubeOf(agentId: string) {
-    return CUBES[Math.floor(hashUnit(agentId, CUBE_SALT) * CUBES.length)]
+// The cube picked for it and saved in its look, else the one hashed from its id.
+export function cubeOf(agentId: string, look?: Partial<Pick<CoworkerLook, 'eyes' | 'mouth' | 'material'>> | null) {
+    return CUBES[cubeIndexOf(look, hashUnit(agentId, CUBE_SALT))]
+}
+
+// A look to try on that wears cube `index`, for a preview before anything is saved.
+export function triedCube(index: number): BuddyLook {
+    const { eyes, mouth, material } = lookWearingCube<CoworkerLook>({ eyes: 'pill', mouth: 'none', color: '#000000' }, index)
+    return { eyes, mouth, material }
 }
