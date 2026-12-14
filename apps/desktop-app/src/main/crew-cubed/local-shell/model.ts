@@ -3,7 +3,7 @@
 // The rules of the local Quick Ask, notch island and coworker dock, without Electron, so they are
 // unit tested: which server gets them, who Chief is, what the island may answer on the spot.
 
-import { COWORKER_DOCK_FOREMAN_ID, isUuid, pendingApprovals, pendingQuestions, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
+import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, isUuid, pendingApprovals, pendingQuestions, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
 import { CREW_SHELL_PAGES, type CrewShellPage, type IslandAsk } from '../../../shared/crew-shell/channels'
 import { LOCAL_ORIGIN, originOf, parseUrl } from '../../url-policy'
 import { pictureAddress } from '../../crew-blocks/pictures'
@@ -32,7 +32,8 @@ export function isCrewShellUrl(raw: string, page: CrewShellPage): boolean {
 
 // Crew Cubed's install names its lead coworker Chief: the same rule as Crew Campus's top floor.
 export function chiefOf(state: CoworkerDockState): { id: string; name: string } | null {
-    const chief = state?.coworkers.find((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID && coworker.name.trim().toLowerCase() === 'chief')
+    const chiefId = chiefIdOf(state?.coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID) ?? [])
+    const chief = state?.coworkers.find((coworker) => coworker.id === chiefId)
     return chief ? { id: chief.id, name: chief.name } : null
 }
 

@@ -9,6 +9,8 @@ vi.mock('electron', () => ({ ipcMain: { handle: (channel: string, handler: (even
 
 const contents = (id: number) => ({ id }) as unknown as WebContents
 
+const views = () => ({ view: () => ({ view: 'board' as const, split: true }), setView: vi.fn(), dragDivider: vi.fn() })
+
 describe('Blocks IPC', () => {
     it('answers the Blocks window only', () => {
         const blocks = contents(1)
@@ -30,7 +32,7 @@ describe('Blocks IPC', () => {
         const blocks = contents(1)
         const openAgent = vi.fn()
         const showMain = vi.fn()
-        registerBlocksIpc(() => blocks, { snapshot: () => null, locale: () => 'en', openAgent, showMain })
+        registerBlocksIpc(() => blocks, () => null, { snapshot: () => null, locale: () => 'en', openAgent, showMain, ...views() })
         const takeMeThere = handlers.get(CREW_BLOCKS_IPC.takeMeThere)!
         takeMeThere({ sender: contents(2) }, { kind: 'agent', agentId: 'chase' })
         takeMeThere({ sender: contents(2) }, { kind: 'box' })
@@ -39,7 +41,29 @@ describe('Blocks IPC', () => {
         expect(showMain).not.toHaveBeenCalled()
         takeMeThere({ sender: blocks }, { kind: 'agent', agentId: 'chase' })
         takeMeThere({ sender: blocks }, { kind: 'box' })
+        // The rest is done in the main app: both leave Crew Campus view, and the agent's chat opens.
         expect(openAgent).toHaveBeenCalledWith('chase')
-        expect(showMain).toHaveBeenCalledOnce()
+        expect(showMain).toHaveBeenCalledTimes(2)
+    })
+    it('lets Crew Campus and the bar read and set the view, and only Crew Campus drag the divider', () => {
+        const blocks = contents(1)
+        const bar = contents(3)
+        const view = views()
+        registerBlocksIpc(() => blocks, () => bar, { snapshot: () => null, locale: () => 'en', openAgent: vi.fn(), showMain: vi.fn(), ...view })
+        const setView = handlers.get(CREW_BLOCKS_IPC.setView)!
+        const dragDivider = handlers.get(CREW_BLOCKS_IPC.dragDivider)!
+        setView({ sender: contents(2) }, 'board')
+        setView({ sender: bar }, 'grid')
+        dragDivider({ sender: bar }, 400, true)
+        dragDivider({ sender: blocks }, 'wide', true)
+        expect(view.setView).not.toHaveBeenCalled()
+        expect(view.dragDivider).not.toHaveBeenCalled()
+        setView({ sender: bar }, 'board')
+        setView({ sender: blocks }, 'conversation')
+        dragDivider({ sender: blocks }, 400, true)
+        expect(view.setView.mock.calls).toEqual([['board'], ['conversation']])
+        expect(view.dragDivider).toHaveBeenCalledWith(400, true)
+        expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: contents(2) })).toEqual({ view: 'conversation', split: false })
+        expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: bar })).toEqual({ view: 'board', split: true })
     })
 })

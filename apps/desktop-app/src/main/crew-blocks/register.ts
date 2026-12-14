@@ -6,6 +6,7 @@
 import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState } from '../../shared/crew-blocks/types'
+import { dividerAt, dividerOf, viewOf, withDivider, withView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
 import { IPC_EVENTS } from '../../shared/ipc-channels'
 import { currentServer, getMainWindow, showMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
@@ -18,8 +19,15 @@ import { resizePicture } from '../crew-cubed/picture-resize'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
 import { hubSessionFetch } from '../crew-cubed/hub-session'
+import { readViews, writeViews } from '../crew-cubed/views-store'
+import { createBar, type Bar } from './bar'
 
 let campus: CampusView | null = null
+let bar: Bar | null = null
+// The divider while it is dragged: saved when the drag ends.
+let draggedDivider: number | null = null
+// Crew Campus view is brought back once per sign-in, when the main page first publishes its crew.
+let restoredFor: string | null = null
 let windowOrigin: string | null = null
 let snapshot: Snapshot | null = null
 let listed: ListedAgent[] = []
@@ -53,6 +61,73 @@ function destroyCampus(): void {
 function hideCampus(): void {
     live()?.hide()
 }
+
+function liveBar(): Bar | null {
+    return bar && !bar.contents.isDestroyed() && !bar.main.isDestroyed() ? bar : null
+}
+
+function wantedView(): CrewView {
+    return viewOf(readViews(), currentServer())
+}
+
+function viewStatus(): ViewStatus {
+    return { view: live()?.shown() ? 'board' : 'conversation', split: live()?.split() === true }
+}
+
+function pushView(): void {
+    const status = viewStatus()
+    live()?.contents.send(CREW_BLOCKS_EVENTS.view, status)
+    liveBar()?.contents.send(CREW_BLOCKS_EVENTS.view, status)
+}
+
+function remember(view: CrewView): void {
+    const origin = currentServer()
+    if (origin && viewOf(readViews(), origin) !== view) writeViews(withView(readViews(), origin, view))
+}
+
+// Conversation view: Crew Campus put away and the main page given its whole window back.
+function showConversation(): void {
+    remember('conversation')
+    hideCampus()
+    pushView()
+}
+
+function dragDivider(screenX: number, done: boolean): void {
+    const current = live()
+    const origin = currentServer()
+    if (!current || !origin) return
+    const content = current.main.getContentBounds()
+    draggedDivider = dividerAt(screenX - content.x, content.width)
+    if (done) {
+        writeViews(withDivider(readViews(), origin, draggedDivider))
+        draggedDivider = null
+    }
+    current.relayout()
+}
+
+// The bar belongs to the main window of a signed-in workspace: no crew published, no bar.
+function syncBar(): void {
+    const main = getMainWindow()
+    const origin = currentServer()
+    const wanted = !!main && !!origin && !!latestDockState()
+    const current = liveBar()
+    if (current && (!wanted || current.main !== main || origin !== windowOriginOfBar)) {
+        current.destroy()
+        bar = null
+    }
+    if (!wanted || !main || !origin) return
+    if (!liveBar()) {
+        const created = createBar(main, origin)
+        bar = created
+        windowOriginOfBar = origin
+        main.once('closed', () => {
+            if (bar === created) bar = null
+        })
+    }
+    liveBar()?.show()
+}
+
+let windowOriginOfBar: string | null = null
 
 const READ_TIMEOUT_MS = 15_000
 
@@ -196,11 +271,19 @@ function schedule(): void {
 
 function onWindowChange(): void {
     pushWindowStatus()
+    pushView()
     if (state() === 'front' && town.mayTrigger('front', Date.now())) return void readTown()
     schedule()
 }
 
 function onDock(): void {
+    syncBar()
+    const origin = currentServer()
+    if (!latestDockState()) restoredFor = null
+    else if (origin && restoredFor !== origin) {
+        restoredFor = origin
+        if (wantedView() === 'board' && !live()?.shown()) showBoard()
+    }
     if (!live() || state() === 'hidden') return
     const dock = latestDockState()
     // Another workspace, or none: read the town again. Same workspace: only the moods change.
@@ -210,15 +293,25 @@ function onDock(): void {
     if (overview.mayTrigger(state(), Date.now())) void readConversations()
 }
 
-// Shows Crew Campus inside the main window, or hides it when it shows.
+// Crew Campus view on, or back to Conversation view when it is on.
 export function toggleCrewBlocks(): void {
+    if (live()?.shown()) return showConversation()
+    showBoard()
+}
+
+// Shows Crew Campus inside the main window: beside the chat when the window is wide enough.
+function showBoard(): void {
     const current = live()
-    if (current?.shown()) return hideCampus()
+    remember('board')
     showMainWindow()
     const main = getMainWindow()
     const origin = currentServer()
     if (!main || !origin) return
-    if (current && current.main === main && origin === windowOrigin) return current.show()
+    if (current && current.main === main && origin === windowOrigin) {
+        current.show()
+        liveBar()?.raise()
+        return pushView()
+    }
     destroyCampus()
     if (origin !== windowOrigin) forgetPictures()
     windowOrigin = origin
@@ -230,12 +323,18 @@ export function toggleCrewBlocks(): void {
     workspaceId = null
     pending = 0
     tracker = new HandoffTracker()
-    const created = createCampusView(main, origin, onWindowChange)
+    const created = createCampusView(main, origin, onWindowChange, {
+        board: () => wantedView() === 'board',
+        divider: () => draggedDivider ?? dividerOf(readViews(), currentServer()),
+        onDismissed: () => remember('conversation'),
+    })
     campus = created
     main.once('closed', () => {
         if (campus === created) destroyCampus()
     })
     created.show()
+    liveBar()?.raise()
+    pushView()
 }
 
 // Called while Rerun builds its menu: on any failure the menu simply has no Crew Campus item.
@@ -261,18 +360,22 @@ export function registerCrewBlocks(): void {
 }
 
 function wire(): void {
-    registerBlocksIpc(() => live()?.contents ?? null, {
+    registerBlocksIpc(() => live()?.contents ?? null, () => liveBar()?.contents ?? null, {
         snapshot: () => forWindow(snapshot),
         locale: () => shellLocale(),
         showMain: () => {
-            hideCampus()
+            showConversation()
             showMainWindow()
         },
+        // Beside the chat, Crew Campus stays and the chat opens next to it; over the chat, it gives way.
         openAgent: (agentId) => {
-            hideCampus()
+            if (!live()?.split()) showConversation()
             showMainWindow()
             getMainWindow()?.webContents.send(IPC_EVENTS.coworkerDockOpen, agentId)
         },
+        view: viewStatus,
+        setView: (view) => (view === 'board' ? showBoard() : showConversation()),
+        dragDivider,
     })
     onDockState(onDock)
     powerMonitor.on('on-battery', pushWindowStatus)

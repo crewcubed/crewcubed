@@ -153,6 +153,42 @@ try {
 
     // Quick Ask: Chief, sent, the main window opens the conversation.
     await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('quick-ask')?.click())
+    // The bar above the main page: the switch between Conversation view and Crew Campus view.
+    const bar = await pageOf(app, '/crew-bar.html')
+    check(!!bar, 'the bar loads the shell’s own page')
+    if (bar) {
+        const views = () =>
+            app.evaluate(({ BrowserWindow }, hubUrl) => {
+                const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hubUrl))
+                const boundsOf = (name) => main.contentView.children.find((child) => child.webContents?.getURL().includes(name))?.getBounds() ?? null
+                return { width: main.getContentSize()[0], bar: boundsOf('crew-bar.html'), campus: boundsOf('crew-blocks.html') }
+            }, base)
+        await bar.waitForSelector('button[aria-pressed="true"]')
+        const before = await views()
+        check(!!before.bar && before.bar.y === 0 && Math.abs(before.bar.x + before.bar.width / 2 - before.width / 2) <= 1, `the bar sits in the middle of the title bar strip (${JSON.stringify(before.bar)})`)
+        check((await bar.textContent('button[aria-pressed="true"]')) === 'Conversation' && !before.campus, 'a new install starts in Conversation view')
+        await bar.screenshot({ path: join(outDir, 'bar-conversation.png') })
+
+        await bar.click('button:has-text("Crew Campus")')
+        const split = await waitFor(views, (found) => !!found.campus)
+        const chat = Math.max(360, Math.min(split.width - 320, Math.round(split.width * 0.42)))
+        const narrowed = await waitFor(() => hub.evaluate(() => innerWidth), (width) => width === chat)
+        check(split.campus?.x === chat && narrowed === chat, `Crew Campus puts the town beside the chat (campus x ${split.campus?.x}, page width ${narrowed}, chat part ${chat})`)
+        check((await bar.textContent('button[aria-pressed="true"]')) === 'Crew Campus', 'the switch shows Crew Campus')
+        // Opened from the switch, Crew Campus takes the keyboard (only asked of a window in front).
+        const keyboard = await app.evaluate(({ BrowserWindow, webContents }, hubUrl) => {
+            const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hubUrl))
+            return main?.isFocused() ? webContents.getFocusedWebContents()?.getURL() ?? 'nobody' : null
+        }, base)
+        if (keyboard === null) console.log('[e2e] keyboard not checked: the window is not in front')
+        else check(keyboard.includes('crew-blocks.html'), `Crew Campus has the keyboard after the switch (${keyboard.slice(-24)})`)
+        await bar.screenshot({ path: join(outDir, 'bar-board.png') })
+
+        await bar.click('button:has-text("Conversation")')
+        const restored = await waitFor(() => hub.evaluate(() => innerWidth), (width) => width === split.width)
+        check(!(await views()).campus && restored === split.width, `Conversation gives the page its whole window back (${restored})`)
+    }
+
     const quick = await pageOf(app, '/quick-ask.html')
     check(!!quick, 'Quick Ask loads the shell’s own page')
     if (quick) {

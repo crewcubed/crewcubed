@@ -7,6 +7,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { CREW_BLOCKS_EVENTS, CREW_BLOCKS_IPC } from '../shared/crew-blocks/channels'
 import type { CrewBlocksApi, Handoff, Snapshot, WindowStatus } from '../shared/crew-blocks/types'
+import type { ViewStatus } from '../shared/crew-blocks/views'
 
 const api: CrewBlocksApi = {
     snapshot: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.snapshot) as Promise<Snapshot | null>,
@@ -28,6 +29,14 @@ const api: CrewBlocksApi = {
     openAgent: (agentId) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.openAgent, String(agentId)),
     takeMeThere: (destination) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.takeMeThere, destination),
     locale: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.locale) as Promise<string>,
+    view: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.view) as Promise<ViewStatus>,
+    onView: (callback) => {
+        const listener = (_event: IpcRendererEvent, status: ViewStatus) => callback(status)
+        ipcRenderer.on(CREW_BLOCKS_EVENTS.view, listener)
+        return () => ipcRenderer.removeListener(CREW_BLOCKS_EVENTS.view, listener)
+    },
+    setView: (view) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.setView, view === 'board' ? 'board' : 'conversation'),
+    dragDivider: (screenX, done) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.dragDivider, Number(screenX), done === true),
 }
 
 contextBridge.exposeInMainWorld('crewBlocks', api)

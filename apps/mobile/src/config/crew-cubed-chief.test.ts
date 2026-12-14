@@ -1,10 +1,4 @@
-import { chiefFirst, chiefIdOf, withChiefPinned } from './crew-cubed-chief'
-
-const team = [
-    { id: 'a1', name: 'Front Desk' },
-    { id: 'c1', name: ' Chief ' },
-    { id: 'a2', name: 'Bookkeeper' },
-]
+import { withChiefPinned } from './crew-cubed-chief'
 
 function pinsOf(pinned: string[]) {
     const calls: string[] = []
@@ -20,17 +14,6 @@ function pinsOf(pinned: string[]) {
 }
 
 describe('Chief on the phone Home', () => {
-    it('finds Chief by its name', () => {
-        expect(chiefIdOf(team)).toBe('c1')
-        expect(chiefIdOf([{ id: 'x', name: 'Chief of Staff' }])).toBeNull()
-    })
-
-    it('puts Chief first, once', () => {
-        expect(chiefFirst(['a2', 'c1', 'a1'], 'c1')).toEqual(['c1', 'a2', 'a1'])
-        expect(chiefFirst([], 'c1')).toEqual(['c1'])
-        expect(chiefFirst(['a2'], null)).toEqual(['a2'])
-    })
-
     it('keeps Chief pinned first whatever the person does', () => {
         const { pins, calls } = pinsOf(['a2'])
         const locked = withChiefPinned(pins, 'c1')

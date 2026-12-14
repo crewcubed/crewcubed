@@ -7,6 +7,7 @@
 
 import { shell, WebContentsView, type BrowserWindow, type WebContents } from 'electron'
 import type { WindowState } from '../../shared/crew-blocks/types'
+import { chatWidth } from '../../shared/crew-blocks/views'
 import { join } from 'node:path'
 import { shellPlatform } from '../identity'
 import { TITLE_BAR_HEIGHT } from '../main-window'
@@ -44,17 +45,29 @@ export function campusBounds(content: { width: number; height: number }, sidebar
     return { x, y: top, width: Math.max(1, content.width - x), height: Math.max(1, content.height - top) }
 }
 
+// Where the view goes in Crew Campus view: right of the chat's part, which the main page is told is its
+// whole width.
+export function boardBounds(content: { width: number; height: number }, chat: number, top: number): CampusBounds {
+    return { x: chat, y: top, width: Math.max(1, content.width - chat), height: Math.max(1, content.height - top) }
+}
+
+// Crew Campus view as the main window's owner sees it: whether it is asked for, and where its divider sits.
+export type BoardLayout = { board: () => boolean; divider: () => number; onDismissed: () => void }
+
 export type CampusView = {
     readonly contents: WebContents
     readonly main: BrowserWindow
     shown: () => boolean
+    // The chat and Crew Campus side by side: Crew Campus view, in a window wide enough for both.
+    split: () => boolean
+    relayout: () => void
     show: () => void
     hide: () => void
     state: () => WindowState
     destroy: () => void
 }
 
-export function createCampusView(main: BrowserWindow, origin: string, onChange: () => void): CampusView {
+export function createCampusView(main: BrowserWindow, origin: string, onChange: () => void, layout: BoardLayout): CampusView {
     const partition = partitionFor(origin)
     prepareSession(partition, origin)
     const view = new WebContentsView({ webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } })
@@ -69,6 +82,28 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
     let shown = false
     let destroyed = false
     let placing = 0
+    let narrowed = false
+
+    // The main page cannot be given a part of its window, so it is told its view is that part: its own
+    // responsive layout does the rest, and its menus and dialogs open inside it.
+    function narrowMainPage(width: number, height: number): void {
+        const size = { width, height }
+        main.webContents.enableDeviceEmulation({ screenPosition: 'desktop', screenSize: size, viewPosition: { x: 0, y: 0 }, deviceScaleFactor: 0, viewSize: size, scale: 1 })
+        if (narrowed) return
+        narrowed = true
+        onChange()
+    }
+
+    function restoreMainPage(): void {
+        if (!narrowed) return
+        narrowed = false
+        if (!main.isDestroyed() && !main.webContents.isDestroyed()) main.webContents.disableDeviceEmulation()
+        if (!destroyed) onChange()
+    }
+
+    function chatPart(): number | null {
+        return layout.board() ? chatWidth(main.getContentSize()[0], layout.divider()) : null
+    }
 
     const top = () => (main.isFullScreen() ? 0 : TITLE_BAR_HEIGHT[shellPlatform()])
 
@@ -77,6 +112,13 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         const ticket = ++placing
         const host = main.webContents
         const [width, height] = main.getContentSize()
+        const chat = chatPart()
+        if (chat !== null) {
+            narrowMainPage(chat, height)
+            view.setBounds(boardBounds({ width, height }, chat, top()))
+            return
+        }
+        restoreMainPage()
         const zoom = host.getZoomFactor()
         // Placed at once from the last edge, then corrected when the probe answers.
         let answer: unknown = 0
@@ -91,7 +133,9 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
 
     // Any click in the main page hides Crew Campus first; the click then does what it always does.
     const onInput = (_event: unknown, input: Electron.InputEvent) => {
-        if (shown && input.type === 'mouseDown') hide()
+        if (!shown || input.type !== 'mouseDown' || narrowed) return
+        hide()
+        layout.onDismissed()
     }
     const onLayout = () => void place()
     const onWindow = () => onChange()
@@ -109,7 +153,7 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         main.contentView.addChildView(view)
         shown = true
         const [width, height] = main.getContentSize()
-        view.setBounds(campusBounds({ width, height }, 0, 1, top()))
+        if (chatPart() === null) view.setBounds(campusBounds({ width, height }, 0, 1, top()))
         void place()
         contents.focus()
         onChange()
@@ -118,6 +162,7 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
     function hide(): void {
         if (!shown || destroyed) return
         shown = false
+        restoreMainPage()
         if (!main.isDestroyed()) {
             main.contentView.removeChildView(view)
             main.webContents.focus()
@@ -135,6 +180,7 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         const wasShown = shown
         shown = false
         destroyed = true
+        restoreMainPage()
         if (!main.isDestroyed()) {
             main.webContents.off('input-event', onInput)
             main.webContents.off('did-finish-load', onLayout)
@@ -145,5 +191,5 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         if (!contents.isDestroyed()) contents.close()
     }
 
-    return { contents, main, shown: () => shown && !destroyed, show, hide, state, destroy }
+    return { contents, main, shown: () => shown && !destroyed, split: () => shown && !destroyed && narrowed, relayout: () => void place(), show, hide, state, destroy }
 }

@@ -91,6 +91,25 @@ try {
         check(lines[0] === 'Crew Cubed starts with your Mac, in the menu bar.' && lines[1] === 'Crew Cubed 0.11.0', `settings texts renamed (${lines.slice(0, 2).join(' | ')})`)
         check(lines[2] === 'Rerun the last job', 'other text left alone')
     }
+    // The by-Box list of the page's narrow layout: Crew HQ is drawn first, whatever its place.
+    const order = await page.evaluate(async () => {
+        const list = document.createElement('div')
+        list.innerHTML = '<div>By Box</div>' + ['Website', 'Sales', 'Crew HQ'].map((name) => `<section><button type="button" aria-expanded="true">${name}</button><ul><li>${name} coworker</li></ul></section>`).join('')
+        document.body.appendChild(list)
+        await new Promise((done) => setTimeout(done, 300))
+        return [...list.children].sort((a, b) => Number(getComputedStyle(a).order) - Number(getComputedStyle(b).order) || a.offsetTop - b.offsetTop).map((child) => child.textContent.split(' ')[0]).join(',') + '|' + [...list.children].sort((a, b) => a.offsetTop - b.offsetTop).map((child) => child.querySelector('button')?.textContent ?? 'head').join(',')
+    })
+    check(order.endsWith('|head,Crew HQ,Website,Sales'), `Crew HQ is drawn first in the by-Box list (${order})`)
+    // Chief pinned first on the page's Home: the page's own pins are put right and the page loaded again.
+    await page.evaluate(() => localStorage.setItem('rerun:simple-pins:7', JSON.stringify(['a2', 'c1'])))
+    const reloaded = page.waitForEvent('load', { timeout: 10000 }).then(() => true, () => false)
+    await page.evaluate(() => window.__crewCubedPinChief('7', 'c1'))
+    const pins = await reloaded.then(async (didReload) => [didReload, await page.evaluate(() => localStorage.getItem('rerun:simple-pins:7'))])
+    check(pins[0] && pins[1] === JSON.stringify(['c1', 'a2']), `Chief put first in the page's pins, page loaded again (${pins.join(' ')})`)
+    await page.waitForFunction(() => typeof window.__crewCubedPinChief === 'function', null, { timeout: 10000 })
+    const again = page.waitForEvent('load', { timeout: 3000 }).then(() => true, () => false)
+    await page.evaluate(() => window.__crewCubedPinChief('7', 'c1'))
+    check(!(await again), 'no second load once Chief is first')
 } finally {
     await app.close()
     server?.close()

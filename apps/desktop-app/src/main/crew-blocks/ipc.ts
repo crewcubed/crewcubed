@@ -7,6 +7,7 @@ import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { CREW_BLOCKS_IPC } from '../../shared/crew-blocks/channels'
 import type { TakeMeThere } from '../../shared/crew-blocks/actions'
 import type { Snapshot } from '../../shared/crew-blocks/types'
+import { cleanView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
 
 export { CREW_BLOCKS_EVENTS } from '../../shared/crew-blocks/channels'
 
@@ -15,6 +16,9 @@ export type BlocksIpcHandlers = {
     openAgent: (agentId: string) => void
     showMain: () => void
     locale: () => string
+    view: () => ViewStatus
+    setView: (view: CrewView) => void
+    dragDivider: (screenX: number, done: boolean) => void
 }
 
 export function fromBlocks(sender: WebContents | null | undefined, blocks: WebContents | null): boolean {
@@ -35,7 +39,7 @@ export function cleanDestination(raw: unknown): TakeMeThere | null {
     return kind === 'agent' && id ? { kind: 'agent', agentId: id } : null
 }
 
-export function registerBlocksIpc(blocksContents: () => WebContents | null, handlers: BlocksIpcHandlers): void {
+export function registerBlocksIpc(blocksContents: () => WebContents | null, barContents: () => WebContents | null, handlers: BlocksIpcHandlers): void {
     const guard = (event: IpcMainInvokeEvent) => fromBlocks(event.sender, blocksContents())
     ipcMain.handle(CREW_BLOCKS_IPC.snapshot, (event) => (guard(event) ? handlers.snapshot() : null))
     ipcMain.handle(CREW_BLOCKS_IPC.locale, (event) => (guard(event) ? handlers.locale() : 'en'))
@@ -46,7 +50,18 @@ export function registerBlocksIpc(blocksContents: () => WebContents | null, hand
     ipcMain.handle(CREW_BLOCKS_IPC.takeMeThere, (event, raw: unknown) => {
         const destination = cleanDestination(raw)
         if (!guard(event) || !destination) return
+        // The rest is done in the main app, which gets its whole window for it.
+        handlers.showMain()
         if (destination.kind === 'agent') handlers.openAgent(destination.agentId)
-        else handlers.showMain()
+    })
+    // The view is also the bar's: it holds the switch.
+    const ours = (event: IpcMainInvokeEvent) => guard(event) || fromBlocks(event.sender, barContents())
+    ipcMain.handle(CREW_BLOCKS_IPC.view, (event) => (ours(event) ? handlers.view() : { view: 'conversation', split: false }))
+    ipcMain.handle(CREW_BLOCKS_IPC.setView, (event, raw: unknown) => {
+        const view = cleanView(raw)
+        if (ours(event) && view) handlers.setView(view)
+    })
+    ipcMain.handle(CREW_BLOCKS_IPC.dragDivider, (event, screenX: unknown, done: unknown) => {
+        if (guard(event) && typeof screenX === 'number' && Number.isFinite(screenX)) handlers.dragDivider(screenX, done === true)
     })
 }
