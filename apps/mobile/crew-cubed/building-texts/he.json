@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "a9b645c5",
+  "to": "{count, plural, one {אדם אחד} two {שני אנשים} other {# אנשים}}, דרך הבניין {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "f5e1fe01",
+  "to": "דרך הבניין {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "98a4f420",
+  "to": "אתה יכול להשתמש בעמית הזה, דרך הבניין {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "7115380a",
+  "to": "אתה מנהל את העמית הזה, דרך הבניין {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "0d3f7b79",
+  "to": "מגיעה עם הבניין {box}. אפשר לשנות זאת ב-Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "b0ec8af4",
+  "to": "להוסיף עמיתים לבניין"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "66d771cc",
+  "to": "מאפשר לעמית ליצור עמיתים חדשים בכל בניין של סביבת העבודה, עם שם, תפקיד והוראות. הם מקבלים את היכולות של העמית הזה, מלבד היכולת הזו. אם לא ביקשת זאת בעצמך, הוא מבקש קודם את אישורך. כבוי כברירת מחדל."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "ce26c97c",
+  "to": "{model} · {reason}. רק מנהל מערכת או מנהל של הבניין הזה יכולים לבחור מודל אחר."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "304097d2",
+  "to": "רק מנהל מערכת או מנהל של הבניין הזה יכול לשנות את זה"
+ },
+ "agent.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "brain.box.empty": {
+  "from": "dcc2e5a0",
+  "to": "עדיין לא תויק כלום תחת הבניין הזה"
+ },
+ "brain.box.noCoworkers": {
+  "from": "32fa7d6f",
+  "to": "עדיין אין עמיתים בבניין הזה"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "brain.filing.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "brain.import.filingFailed": {
+  "from": "29fa3fd5",
+  "to": "לא ניתן היה לתייק את הקבצים: הם מיובאים בלי תגיות ובלי בניין."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "brain.skills.audience.search": {
+  "from": "31ea5420",
+  "to": "לחפש בניין או עמית"
+ },
+ "brain.skills.audience.summary": {
+  "from": "135e4913",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} two {# בניינים} other {# בניינים}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} two {שני עמיתים} other {# עמיתים}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "654d4756",
+  "to": "רק מי שמנהל את הבניין של {name} יכול לשתף את המיומנויות שלו"
+ },
+ "brain.skills.subtitle": {
+  "from": "f4dd1faa",
+  "to": "כל אחת מהן בשימוש של כל סביבת העבודה, או של הבניינים והעמיתים שתבחרו."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "eccdb07c",
+  "to": "לא הצלחנו למחוק את הבניין הזה"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "a2356993",
+  "to": "לא הצלחנו להעביר את הבניין הזה"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "0a6f3735",
+  "to": "להקיש על משבצת פנויה בתוך בניין"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "3b23ad69",
+  "to": "לא הצלחנו להכין את הבניין שלך"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "8c1495fb",
+  "to": "לא הצלחנו לשנות את שם הבניין הזה"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "b0f4dce7",
+  "to": "לא הצלחנו לשנות את גודל הבניין הזה"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "036b0ce5",
+  "to": "רק מנהל מערכת יכול לשנות למי יש גישה לבניין"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "7ce42536",
+  "to": "רק מנהל מערכת או מנהל של הבניין הזה יכול לעשות את זה"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "e40a8a9d",
+  "to": "להעביר לבניין"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "46b42e46",
+  "to": "אין בניין אחר שאתה מנהל"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "1c8c7078",
+  "to": "להוסיף בניין בצד הזה"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "5644f62e",
+  "to": "ללחוץ כדי ליצור בניין"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "3ae33b76",
+  "to": "אין בניין מספר {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "066ed0a5",
+  "to": "למקם את {name} בתוך בניין"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "0ad380c2",
+  "to": "למקם את העמית שלך בתוך בניין"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "c48dc49b",
+  "to": "אין גישה לבניין {box} עבור {name}, ולכן זה לא יגיע"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "f1bc8a00",
+  "to": "שינה לאילו בניינים של {target} יש גישה"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "6c704766",
+  "to": "שינה מי יכול לפתוח את הבניין {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "8ae4e810",
+  "to": "רק מנהל יכול לשנות מי ניגש לבניין"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "d6aba83a",
+  "to": "יצר את הבניין הזה"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "d45ca8c7",
+  "to": "הגישה חלה על כל העמיתים בבניין הזה"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "32a3d4e7",
+  "to": "אפשר לציין אנשים כדי לאפשר להם לנהל את הבניין הזה."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "f267747b",
+  "to": "כרגע רק מנהלים יכולים להשתמש בבניין הזה."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "edea4f9c",
+  "to": "לא רואה את הבניין הזה"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "2ca72334",
+  "to": "רק מנהל או מי שמנהל את הבניין הזה יכול לשנות את זה"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "f158bece",
+  "to": "למנהלים נשארת גישה לכל בניין; זה רק מסיר את השורה."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "dd18ca49",
+  "to": "הוא יאבד מיד את הגישה לבניין הזה ולעמיתים שלו."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "8b2074de",
+  "to": "הוא יפסיק לנהל את הבניין הזה. הבניין נשאר פתוח לכל מי שבסביבת העבודה."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "dd18ca49",
+  "to": "הוא יאבד מיד את הגישה לבניין הזה ולעמיתים שלו."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "31b70efb",
+  "to": "יישארו לו רק הבניינים שמופיעים למטה. כל בניין שפתוח לכולם ייצא מיד מהישג ידו."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "2d12d9ae",
+  "to": "הגישה האישית שלו מוסרת. הבניין נשאר פתוח לכל מי שבסביבת העבודה."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "096a261c",
+  "to": "מי יכול להשתמש בבניין הזה"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "b71a406f",
+  "to": "מה זה בניין?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "7b6d835f",
+  "to": "לבחור בניין"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "2b42e626",
+  "to": "קודם ליצור בניין"
+ },
+ "dialogs.claimBox.description": {
+  "from": "635fdf48",
+  "to": "לתת שם לבניין, או לבחור שם מוצע."
+ },
+ "dialogs.claimBox.title": {
+  "from": "7bca2fab",
+  "to": "בניין חדש"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "ecbfb216",
+  "to": "סביבת עבודה מקבצת את הבניינים, העמיתים והצוות שלך. אפשר לשנות את השם בהמשך."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "fcf3e14a",
+  "to": "אי אפשר לבטל את הפעולה. הבניין יוסר לצמיתות."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "7e0d4d8c",
+  "to": "בבניין הזה עדיין {count, plural, one {יש עמית אחד. קודם יש להעביר אותו לבניין אחר או למחוק אותו.} two {יש שני עמיתים. קודם יש להעביר אותם לבניין אחר או למחוק אותם.} other {יש # עמיתים. קודם יש להעביר אותם לבניין אחר או למחוק אותם.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "eb3279d7",
+  "to": "למחוק את הבניין?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "81210e07",
+  "to": "למנהלים יש גישה לכל בניין"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "3176b58c",
+  "to": "עדיין אין בניין"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "9f54d953",
+  "to": "יכול להשתמש בו, הבניין פתוח לסביבת העבודה"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "dadb445b",
+  "to": "להגביל את {person} לבניינים שצוינו?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "30f54c8f",
+  "to": "להגביל את הבניין הזה"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "ae5ecb2c",
+  "to": "משתמש בכל בניין שפתוח לכולם"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "968651e8",
+  "to": "משתמש רק בבניינים שמופיעים למטה"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "dad3b579",
+  "to": "בניינים שמשותפים עם סביבת העבודה"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "5c9f2d3b",
+  "to": "הבניינים של {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "1bcdf727",
+  "to": "כל בניין שפתוח לסביבת העבודה"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "dbec9916",
+  "to": "כל הבניינים"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "61bf2da0",
+  "to": "רק הבניינים שתיתן לו"
+ },
+ "dialogs.newBox.create": {
+  "from": "628f2ce0",
+  "to": "ליצור בניין"
+ },
+ "dialogs.newBox.description": {
+  "from": "cb729556",
+  "to": "בניין הוא שם על הלוח שלך, מקום למיין בו את העמיתים לפי מחלקה."
+ },
+ "dialogs.newBox.failed": {
+  "from": "bd797edf",
+  "to": "יצירת הבניין נכשלה"
+ },
+ "dialogs.newBox.heading": {
+  "from": "71ca31fc",
+  "to": "לתת שם לבניין החדש"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "338ccd53",
+  "to": "שם הבניין"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "1beedec6",
+  "to": "אפשר לתת לו שם, מראה ובניין. אחר כך הוא ישאל על העבודה בצ'אט שלו."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "dialogs.renameBox.title": {
+  "from": "9a20972d",
+  "to": "לשנות את שם הבניין"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "594a849a",
+  "to": "להציג את בניין 1 עד 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "12445fdc",
+  "to": "מתרחש כשהשם, המודל, הנשמה או הבניין שלו משתנים."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "b2b937be",
+  "to": "רק מנהל יכול לשנות למי יש גישה לבניין"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "1a42930c",
+  "to": "רק מנהל יכול לראות את הבניינים של חבר אחר"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "a20d8855",
+  "to": "למנהלים יש תמיד גישה לכל בניין"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "81210e07",
+  "to": "למנהלים יש גישה לכל בניין"
+ },
+ "errors.boxAccessLost": {
+  "from": "45fa5edf",
+  "to": "כבר אין לך גישה לבניין הזה"
+ },
+ "errors.boxCreateFailed": {
+  "from": "d3358d80",
+  "to": "לא ניתן היה ליצור את הבניין."
+ },
+ "errors.boxFull": {
+  "from": "a65b4dc6",
+  "to": "אין יותר מקום בבניין הזה. יש לפנות בו תא קודם."
+ },
+ "errors.boxManagerOnly": {
+  "from": "f2db7aad",
+  "to": "רק מנהל או אחראי של הבניין הזה יכולים לעשות את זה"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "f9339ea1",
+  "to": "רק מנהל או אחראי של הבניין הזה יכולים לשנות את זה"
+ },
+ "errors.boxNotFound": {
+  "from": "0e3d06db",
+  "to": "הבניין לא נמצא"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "374881b0",
+  "to": "הבניין הזה לא שייך לסביבת העבודה שלך"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "a9a5fda5",
+  "to": "בבניין הזה עדיין {count, plural, one {יש עמית אחד} two {יש # עמיתים} other {יש # עמיתים}}. יש להעביר או למחוק {count, plural, one {אותו} two {אותם} other {אותם}} קודם."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "d7c58138",
+  "to": "לא ניתן היה ליצור את הבניינים."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "f7c3e9ef",
+  "to": "העמית הזה מקבל את המיומנות מהבניין שלו או מכל סביבת העבודה. אפשר לשנות זאת ב-Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "574f8b0b",
+  "to": "שינוי הגישה לבניין הזה נכשל"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "4eeb6976",
+  "to": "שינוי הבניינים של החבר הזה נכשל"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "27de16bf",
+  "to": "העמית הזה כבר נמצא בבניין הזה"
+ },
+ "errors.createBoxFailed": {
+  "from": "bd797edf",
+  "to": "יצירת הבניין נכשלה"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "c31e4ef4",
+  "to": "מחיקת הבניין נכשלה"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "4cba2179",
+  "to": "מחיקת הבניין נכשלה: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "e4c61ad5",
+  "to": "לא ניתן היה לשנות את התגיות או את הבניין"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "eec6c83c",
+  "to": "מתן גישה לבניין הזה נכשל"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "239967e8",
+  "to": "טעינת רשימת הגישה לבניין הזה נכשלה"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "8889a3fd",
+  "to": "טעינת הבניינים של החבר הזה נכשלה"
+ },
+ "errors.noManagedBox": {
+  "from": "62a24901",
+  "to": "עדיין אינך מנהל אף בניין בסביבת העבודה הזו. יש ליצור אחד קודם."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "2dbb4d6f",
+  "to": "שינוי השם של הבניין נכשל: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "d387a0aa",
+  "to": "הסרת הגישה לבניין הזה נכשלה"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "1ecd4a43",
+  "to": "אחד העמיתים שנבחרו כבר לא נמצא בבניין הזה."
+ },
+ "errors.vaultManageOnly": {
+  "from": "e51f29f7",
+  "to": "צריך לנהל לפחות בניין אחד כדי להוסיף ל-Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "5f961758",
+  "to": "עמיתים, בניינים ושגרות, בשתי דקות"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "בניין: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "e512a62a",
+  "to": "להעביר לבניין אחר"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "7bca2fab",
+  "to": "בניין חדש"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "62051831",
+  "to": "עדיין אין סוכנים בבניין הזה."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "25edbf97",
+  "to": "לחפש סוכנים בבניין הזה…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "c698577b",
+  "to": "לבחור בניין…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "23ae55af",
+  "to": "הבניינים והעמיתים שלך ב-{brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "f0dc3e3f",
+  "to": "עמיתים, בניינים, שגרות, בשתי דקות"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "8c04fa36",
+  "to": "אין לך הרשאה לנהל את הבניין של העמית הזה"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "eb00a5fc",
+  "to": "רק אדמין או מנהל של הבניין הזה יכולים לשנות את זה."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "f5c4bd51",
+  "to": "לא הצלחנו לטעון את הבניינים שלך. כדאי לנסות שוב בעוד רגע."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "7f1fab6a",
+  "to": "בסביבת העבודה הזו עדיין אין בניין. אפשר ליצור אחד ב-{host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "3ccc1ef1",
+  "to": "כדי להוסיף עמית צריך בניין שבניהולך. אפשר ליצור אחד ב-{host} או לפנות לאדמין."
+ },
+ "mobileHome.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "fb2b4a15",
+  "to": "הצוות שלך על לוח תלת ממדי, עם בניין לכל צוות או לקוח."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "a02c0531",
+  "to": "העמיתים שלך חיים בבניינים, אחד לכל צוות או לקוח, וחברי הצוות שלך עובדים לידם. הם זוהרים בזמן עבודה ומרימים יד כשהם צריכים אותך."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "d47441b1",
+  "to": "הוספה, התקנה ומחיקה של עמיתים ובניינים"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "142ac159",
+  "to": "בחר את הבניין שמכיל את העמיתים"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "3441e6b9",
+  "to": "צור קודם עמית בבניין, ואז חזור לכאן."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "8415efe6",
+  "to": "לא ניתן היה להכין את הבניין שלך"
+ },
+ "tools.labels.create_boxes": {
+  "from": "fe75f30a",
+  "to": "יצירת בניינים"
+ },
+ "tools.labels.delete_box": {
+  "from": "adc1fc91",
+  "to": "מחיקת בניין"
+ },
+ "tools.labels.list_spaces": {
+  "from": "e684dd3c",
+  "to": "רשימת בניינים"
+ },
+ "tools.labels.rename_box": {
+  "from": "316589e9",
+  "to": "שינוי שם של בניין"
+ },
+ "vault.detail.boxHolders": {
+  "from": "12246faf",
+  "to": "{count, plural, =0 {אף עמית בבניין הזה לא קיבל גישה} other {{count} מתוך {total} קיבלו גישה}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "cbe2790b",
+  "to": "{count, plural, one {# עמית} two {# עמיתים} other {# עמיתים}} בבניינים שאינך יכול לראות"
+ },
+ "vault.reasons.manageAny": {
+  "from": "6328854f",
+  "to": "צריך לנהל בניין כדי להוסיף ל-Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "fb54afb0",
+  "to": "אינך מנהל את הבניין של העמית הזה"
+ },
+ "workspaceView.list.newBox": {
+  "from": "7bca2fab",
+  "to": "בניין חדש"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "e3961bbd",
+  "to": "לפי בניין"
+ }
+}

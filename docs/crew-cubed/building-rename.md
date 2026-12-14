@@ -79,6 +79,6 @@ text there; the `{box}` argument is lowercase and untouched), and skips `MACHINE
 
 ## Not in this step
 
-Other languages; agents' own words (Chief's soul and the Core Crew instructions may say "Box": a
+Other languages (done after: `building-languages.md`); agents' own words (Chief's soul and the Core Crew instructions may say "Box": a
 follow-up in `~/Code/biz-in-a-box/core-crew`); the public docs site; crewcubed.com; server error texts
 written in English in Rerun's code ("Box not found").

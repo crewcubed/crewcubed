@@ -1,17 +1,22 @@
-import { MACHINE_BOX_KEYS, buildingWords } from '@rerun/contracts'
+import { MACHINE_BOX_KEYS, buildingWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
 
-// [CREW-CUBED] Building (docs/crew-cubed/building-rename.md). Rerun's English texts that say Box for a
-// group of coworkers, each as a pattern matching a whole text of the hosted page, with the renamed text
-// in pieces: a literal, or the number of the capture holding what filled a placeholder (a Building's
-// name, a count), put back untouched.
+// [CREW-CUBED] Building (docs/crew-cubed/building-rename.md, building-languages.md). Rerun's texts that say
+// Box for a group of coworkers, in every language, each as a pattern matching a whole text of the hosted
+// page, with its Building text in pieces: a literal, or the number of the capture holding what filled a
+// placeholder (a Building's name, a count), put back untouched wherever the rewrite places it.
 
 type Tree = { [key: string]: string | Tree }
-const packs = import.meta.glob<{ default: Tree }>('../../../../../packages/i18n/messages/en/*.json', { eager: true })
+const packs = import.meta.glob<{ default: Tree }>('../../../../../packages/i18n/messages/*/*.json', { eager: true })
+// Keyed by locale: the bundler rewrites the paths it was given.
+const rewrites = Object.fromEntries(
+    Object.entries(import.meta.glob<{ default: BuildingRewrites }>('../../../../../apps/mobile/crew-cubed/building-texts/*.json', { eager: true })).map(([file, json]) => [file.split('/').pop()!.slice(0, -'.json'.length), json.default]),
+)
 
 export type BuildingText = { source: string; parts: (string | number)[]; oneWord: boolean }
 
-const WORD = /\bBox(es)?\b/
+const WORD = /(^|[^A-Za-z])Box(es)?([^A-Za-z]|$)/
 const ICU = /\{\s*\w+\s*,\s*(plural|select|selectordinal)\b/
+const PLACEHOLDER = /(\{[^{}]+\})/
 
 function texts(tree: Tree, path: string, found: [string, string][]): [string, string][] {
     for (const [key, value] of Object.entries(tree)) {
@@ -23,21 +28,41 @@ function texts(tree: Tree, path: string, found: [string, string][]): [string, st
     return found
 }
 
-export function buildingTexts(): BuildingText[] {
-    const escape = (part: string) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const bySource = new Map<string, BuildingText>()
+function pieces(text: string): string[] {
+    return text.trim().replaceAll("''", "'").split(PLACEHOLDER).filter((piece) => piece !== '')
+}
+
+export function buildingPattern(text: string, renamed: string): BuildingText | null {
+    const from = pieces(text)
+    if (!from.some((piece) => !piece.startsWith('{') && WORD.test(piece))) return null
+    const captures = new Map<string, number>()
+    let capture = 0
+    for (const piece of from) {
+        if (!piece.startsWith('{')) continue
+        capture += 1
+        if (!captures.has(piece)) captures.set(piece, capture)
+    }
+    const escape = (piece: string) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const source = '^' + from.map((piece) => (piece.startsWith('{') ? '(.+?)' : escape(piece))).join('') + '$'
+    const parts = pieces(renamed).map((piece) => (piece.startsWith('{') ? (captures.get(piece) ?? piece) : piece))
+    return { source, parts, oneWord: /^Box(es)?$/.test(text.trim()) }
+}
+
+// Patterns of each language, keyed as the hosted page writes <html lang>.
+export function buildingTexts(): Record<string, BuildingText[]> {
+    const byLocale: Record<string, Map<string, BuildingText>> = {}
     for (const [file, pack] of Object.entries(packs)) {
-        const namespace = file.split('/').pop()!.slice(0, -'.json'.length)
+        const [locale, name] = file.split('/').slice(-2)
+        const namespace = name.slice(0, -'.json'.length)
         if (namespace.startsWith('landing')) continue
+        const own = rewrites[locale]
+        if (locale !== 'en' && !own) continue
         for (const [key, text] of texts(pack.default, namespace, [])) {
             if (MACHINE_BOX_KEYS.has(key) || ICU.test(text)) continue
-            const pieces = text.trim().replaceAll("''", "'").split(/(\{[^{}]+\})/).filter((piece) => piece !== '')
-            if (!pieces.some((piece) => !piece.startsWith('{') && WORD.test(piece))) continue
-            let capture = 0
-            const source = '^' + pieces.map((piece) => (piece.startsWith('{') ? '(.+?)' : escape(piece))).join('') + '$'
-            const parts = pieces.map((piece) => (piece.startsWith('{') ? ++capture : buildingWords(piece)))
-            bySource.set(source, { source, parts, oneWord: /^Box(es)?$/.test(text.trim()) })
+            const renamed = locale === 'en' ? buildingWords(text) : rewrittenText(own, key, text)
+            const built = renamed === null || renamed === text ? null : buildingPattern(text, renamed)
+            if (built) (byLocale[locale] ??= new Map()).set(built.source, built)
         }
     }
-    return [...bySource.values()]
+    return Object.fromEntries(Object.entries(byLocale).map(([locale, built]) => [locale, [...built.values()]]))
 }

@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "5627f415",
+  "to": "{count, plural, other {#명}}, 건물 {box} 경유"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "85622dc0",
+  "to": "건물 {box} 경유"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "92f6ca4d",
+  "to": "이 동료를 사용할 수 있어요(건물 {box} 경유)"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "4d7a5cd4",
+  "to": "이 동료를 관리하고 있어요(건물 {box} 경유)"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "954a05ab",
+  "to": "건물 {box}에 포함돼 있어요. 브레인에서 바꿀 수 있어요."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "fec06c99",
+  "to": "건물에 동료 추가"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "804bb94a",
+  "to": "동료가 워크스페이스의 어떤 건물에든 이름, 역할, 지침을 정해 새 동료를 만들 수 있어요. 새 동료는 이 동료의 기능을 받지만 이 기능은 제외돼요. 직접 요청하지 않았다면 먼저 승인을 요청해요. 기본값은 꺼짐이에요."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "a2a8ce9e",
+  "to": "{model} · {reason}. 이 건물의 관리자나 매니저만 다른 모델을 고를 수 있어요."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "0bdabade",
+  "to": "이 건물의 관리자나 매니저만 바꿀 수 있어요"
+ },
+ "agent.untitledBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "brain.box.empty": {
+  "from": "acf6648c",
+  "to": "이 건물에 정리된 항목이 아직 없어요"
+ },
+ "brain.box.noCoworkers": {
+  "from": "04d0383c",
+  "to": "이 건물에 아직 동료가 없어요"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "brain.filing.untitledBox": {
+  "from": "664221f1",
+  "to": "제목 없는 건물"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "brain.import.filingFailed": {
+  "from": "48d66566",
+  "to": "파일을 정리하지 못했어요. 태그와 건물 없이 가져와요."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "brain.skills.audience.search": {
+  "from": "4e0e7696",
+  "to": "건물 또는 동료 검색"
+ },
+ "brain.skills.audience.summary": {
+  "from": "5a6100e3",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {건물 #개}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {동료 #명}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "15bcba32",
+  "to": "{name}의 건물을 관리하는 사람만 스킬을 공유할 수 있어요"
+ },
+ "brain.skills.subtitle": {
+  "from": "4e749c2c",
+  "to": "각 스킬은 워크스페이스 전체 또는 선택한 건물과 동료가 사용해요."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "e5938522",
+  "to": "이 건물을 삭제하지 못했어요"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "f38082ff",
+  "to": "이 건물을 옮기지 못했어요"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "708d9cf2",
+  "to": "건물 안의 빈자리를 누르세요"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "34b17d7d",
+  "to": "건물을 준비하지 못했어요"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "e6d97eed",
+  "to": "이 건물의 이름을 바꾸지 못했어요"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "aad7ad29",
+  "to": "이 건물의 크기를 바꾸지 못했어요"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "37c232a7",
+  "to": "관리자만 건물 접근 권한을 바꿀 수 있어요"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "84c24a98",
+  "to": "관리자나 이 건물의 관리자만 할 수 있어요"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "ba744c85",
+  "to": "건물로 이동"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "a636d730",
+  "to": "관리하는 다른 건물이 없어요"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "2c69ab79",
+  "to": "이쪽에 건물 추가"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "494c794b",
+  "to": "클릭해 건물 만들기"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "58084db3",
+  "to": "{number}번 건물 없음"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "0f65a072",
+  "to": "{name} 동료를 건물에 배치하세요"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "5eae7dfb",
+  "to": "동료를 건물에 배치하세요"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "c5a6aa54",
+  "to": "{name}님은 {box} 건물을 볼 수 없어서 이 알림을 받지 못해요"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "9204a7cc",
+  "to": "접근 가능한 건물 변경 (대상: {target})"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "ea029e06",
+  "to": "건물 열람 권한 변경 (대상: {target})"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "37c232a7",
+  "to": "관리자만 건물 접근 권한을 바꿀 수 있어요"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "a7c59da2",
+  "to": "이 건물을 만든 사람"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "1275a750",
+  "to": "접근 권한은 이 건물의 모든 동료에게 적용돼요"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "9c03d47d",
+  "to": "사람을 지정하면 이 건물을 관리할 수 있어요."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "96ea95b1",
+  "to": "지금은 관리자만 이 건물을 사용할 수 있어요."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "51aa0f8c",
+  "to": "이 건물이 보이지 않아요"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "b205cfbc",
+  "to": "관리자나 이 건물의 관리자만 바꿀 수 있어요"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "887e902e",
+  "to": "관리자는 모든 건물에 계속 접근할 수 있어요. 목록에서 행만 삭제돼요."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "396d4d9b",
+  "to": "이 건물과 동료에 대한 접근 권한이 즉시 사라져요."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "31586c15",
+  "to": "더 이상 이 건물을 관리하지 않아요. 건물은 워크스페이스의 모든 사람에게 계속 열려 있어요."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "396d4d9b",
+  "to": "이 건물과 동료에 대한 접근 권한이 즉시 사라져요."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "da406c32",
+  "to": "아래에 지정된 건물만 남아요. 모두에게 열린 건물에는 즉시 접근할 수 없게 돼요."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "467ad2e4",
+  "to": "개인 접근 권한이 사라져요. 건물은 워크스페이스의 모든 사람에게 계속 열려 있어요."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "57a8661f",
+  "to": "이 건물을 사용할 수 있는 사람"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "a02ac48b",
+  "to": "건물이란?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "58dd322d",
+  "to": "건물 선택"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "7cb96444",
+  "to": "먼저 건물을 만드세요"
+ },
+ "dialogs.claimBox.description": {
+  "from": "f2541197",
+  "to": "건물 이름을 정하거나 추천 이름을 고르세요."
+ },
+ "dialogs.claimBox.title": {
+  "from": "9d781cc2",
+  "to": "새 건물"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "b03012c6",
+  "to": "워크스페이스는 건물, 동료, 팀을 한데 모아요. 이름은 나중에 바꿀 수 있어요."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "d22d6f38",
+  "to": "되돌릴 수 없어요. 건물이 영구 삭제돼요."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "219b75a3",
+  "to": "이 건물에 아직 {count, plural, other {동료 #명이 있어요. 먼저 다른 건물로 옮기거나 삭제하세요.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "909799be",
+  "to": "건물을 삭제할까요?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "7106fecd",
+  "to": "관리자는 모든 건물에 접근할 수 있어요"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "51c5a353",
+  "to": "아직 건물이 없어요"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "2386dadb",
+  "to": "건물이 워크스페이스에 열려 있어 사용할 수 있어요"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "aca10380",
+  "to": "{person}의 접근을 지정된 건물로 제한할까요?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "7d3ef0b2",
+  "to": "이 건물 제한"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "88862937",
+  "to": "모두에게 열린 모든 건물 사용"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "84e6adf8",
+  "to": "아래에 지정된 건물만 사용"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "3344a295",
+  "to": "워크스페이스와 공유된 건물"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "efda24e3",
+  "to": "{person}의 건물"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "34cef37a",
+  "to": "워크스페이스에 열린 모든 건물"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "43b93bf4",
+  "to": "모든 건물"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "fb128351",
+  "to": "직접 배정한 건물만"
+ },
+ "dialogs.newBox.create": {
+  "from": "dbc5c4ea",
+  "to": "건물 만들기"
+ },
+ "dialogs.newBox.description": {
+  "from": "a778cd73",
+  "to": "건물은 보드 위의 이름표로, 동료를 부서별로 정리하는 곳이에요."
+ },
+ "dialogs.newBox.failed": {
+  "from": "3a0984ad",
+  "to": "건물을 만들지 못했어요"
+ },
+ "dialogs.newBox.heading": {
+  "from": "f6e8fc05",
+  "to": "새 건물 이름 정하기"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "efee3786",
+  "to": "건물 이름"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "eb7936a4",
+  "to": "이름과 외형, 건물을 정해 주세요. 그다음 동료가 채팅에서 할 일을 물어봐요."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "dialogs.renameBox.title": {
+  "from": "04082971",
+  "to": "건물 이름 변경"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "5ede2706",
+  "to": "건물 1~9 맞춰 보기"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "bbc6355e",
+  "to": "동료의 이름, 모델, 소울 또는 건물이 바뀔 때 발생해요."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "37c232a7",
+  "to": "관리자만 건물 접근 권한을 바꿀 수 있어요"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "5c4e6922",
+  "to": "관리자만 다른 멤버의 건물을 볼 수 있어요"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "796c241d",
+  "to": "관리자는 항상 모든 건물에 접근할 수 있어요"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "7106fecd",
+  "to": "관리자는 모든 건물에 접근할 수 있어요"
+ },
+ "errors.boxAccessLost": {
+  "from": "043e0ff4",
+  "to": "더 이상 이 건물에 접근할 수 없어요"
+ },
+ "errors.boxCreateFailed": {
+  "from": "dffb9a39",
+  "to": "건물을 만들지 못했어요."
+ },
+ "errors.boxFull": {
+  "from": "e50df6a7",
+  "to": "해당 건물에 자리가 없어요. 먼저 칸 하나를 비우세요."
+ },
+ "errors.boxManagerOnly": {
+  "from": "68dd9140",
+  "to": "관리자나 이 건물의 매니저만 할 수 있어요"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "6d363834",
+  "to": "관리자나 이 건물의 매니저만 바꿀 수 있어요"
+ },
+ "errors.boxNotFound": {
+  "from": "429aff4e",
+  "to": "건물을 찾을 수 없어요"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "00ac2ebf",
+  "to": "이 건물은 내 워크스페이스에 속하지 않아요"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "95e5705c",
+  "to": "이 건물에 아직 {count, plural, other {동료 #명이}} 있어요. 먼저 {count, plural, other {동료를}} 옮기거나 삭제하세요."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "ceb1af79",
+  "to": "건물을 만들지 못했어요."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "2313f4f2",
+  "to": "이 동료는 자신의 건물 또는 워크스페이스 전체에서 이 스킬을 받아요. 브레인에서 바꿀 수 있어요."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "aec0261a",
+  "to": "이 건물의 접근 권한을 바꾸지 못했어요"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "a896f775",
+  "to": "이 멤버의 건물을 바꾸지 못했어요"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "3a18c012",
+  "to": "이 동료는 이미 해당 건물에 있어요"
+ },
+ "errors.createBoxFailed": {
+  "from": "3a0984ad",
+  "to": "건물을 만들지 못했어요"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "87677c2e",
+  "to": "건물을 삭제하지 못했어요"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "a33237f3",
+  "to": "건물을 삭제하지 못했어요: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "c602e9bd",
+  "to": "태그나 건물을 바꾸지 못했어요"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "e8796780",
+  "to": "이 건물에 접근 권한을 주지 못했어요"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "667584ac",
+  "to": "이 건물의 접근 권한을 불러오지 못했어요"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "6ecb825d",
+  "to": "이 멤버의 건물을 불러오지 못했어요"
+ },
+ "errors.noManagedBox": {
+  "from": "d86f62f1",
+  "to": "이 워크스페이스에서 관리하는 건물이 아직 없어요. 먼저 하나 만드세요."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "d89dd38a",
+  "to": "건물 이름을 바꾸지 못했어요: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "94452557",
+  "to": "이 건물의 접근 권한을 삭제하지 못했어요"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "c5e3300a",
+  "to": "선택한 동료 중 하나가 더 이상 이 건물에 없어요."
+ },
+ "errors.vaultManageOnly": {
+  "from": "17f63573",
+  "to": "Vault에 추가하려면 건물을 하나 이상 관리해야 해요"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "4959164d",
+  "to": "동료, 건물, 루틴을 2분 만에"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "건물: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "40c50c87",
+  "to": "다른 건물로 이동"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "9d781cc2",
+  "to": "새 건물"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "3bce5793",
+  "to": "아직 이 건물에 에이전트가 없어요."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "a6d373f1",
+  "to": "이 건물의 에이전트 검색…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "ef036751",
+  "to": "건물 선택…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "8b030880",
+  "to": "{brand}의 건물과 동료."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "4959164d",
+  "to": "동료, 건물, 루틴을 2분 만에"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "367a9c4d",
+  "to": "이 동료의 건물을 관리할 권한이 없어요"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "c62d2a8f",
+  "to": "이 건물의 관리자나 매니저만 변경할 수 있어요."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "dbbd582d",
+  "to": "건물을 불러오지 못했어요. 잠시 후 다시 시도하세요."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "21c3754f",
+  "to": "이 워크스페이스에는 아직 건물이 없어요. {host}에서 만드세요."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "8307e3e0",
+  "to": "동료를 추가하려면 내가 관리하는 건물이 필요해요. {host}에서 만들거나 관리자에게 요청하세요."
+ },
+ "mobileHome.untitledBox": {
+  "from": "7ba14378",
+  "to": "이름 없는 건물"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "0b31ad74",
+  "to": "팀이나 고객마다 건물에 담긴 3D 보드의 팀."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "34e1efb1",
+  "to": "동료는 팀이나 고객마다 하나씩 있는 건물에서 지내고, 팀원도 그 옆에서 함께 일해요. 일하는 동안 빛나고, 내가 필요하면 손을 들어요."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "097bd75e",
+  "to": "동료와 건물 추가, 설치, 삭제"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "da355362",
+  "to": "동료가 있는 건물을 선택하세요"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "8d4ad63d",
+  "to": "먼저 건물에 동료를 만든 다음 다시 오세요."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "34b17d7d",
+  "to": "건물을 준비하지 못했어요"
+ },
+ "tools.labels.create_boxes": {
+  "from": "1d6b80aa",
+  "to": "건물 만들기"
+ },
+ "tools.labels.delete_box": {
+  "from": "d3b98d67",
+  "to": "건물 삭제"
+ },
+ "tools.labels.list_spaces": {
+  "from": "54920730",
+  "to": "건물 목록"
+ },
+ "tools.labels.rename_box": {
+  "from": "04082971",
+  "to": "건물 이름 변경"
+ },
+ "vault.detail.boxHolders": {
+  "from": "0008c86f",
+  "to": "{count, plural, =0 {이 건물의 동료 중 아무도 쓸 수 없어요} other {동료 {total}명 중 {count}명이 쓸 수 있어요}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "bc7c046c",
+  "to": "볼 수 없는 건물에 있는 {count, plural, other {동료 #명}}"
+ },
+ "vault.reasons.manageAny": {
+  "from": "98839014",
+  "to": "Vault에 추가하려면 건물을 관리해야 해요"
+ },
+ "vault.reasons.manageBox": {
+  "from": "42053037",
+  "to": "이 동료의 건물을 관리하지 않아요"
+ },
+ "workspaceView.list.newBox": {
+  "from": "9d781cc2",
+  "to": "새 건물"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "a5c288a2",
+  "to": "건물별"
+ }
+}

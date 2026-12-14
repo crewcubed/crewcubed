@@ -82,7 +82,7 @@ where it differs from the plan below the plan is wrong and this section is right
 | D9 | Desktop Crew Campus view shows no list panel in Crew Campus: the town alone, the chat's list is the list. |
 | D10 | Everything built on desktop is also built on the phone. |
 | D11 | Right-click on a pinned face (desktop) opens a menu: Open, and Unpin except on Chief; the phone's long-press menu drops Unpin on Chief. Built: `face-menu.md` (desktop faces exist only on the page's narrow Home). |
-| D12 | "Box" becomes "Building" everywhere Crew Cubed controls the words (desktop page, phone, Crew Campus, docs), only where it means a group of coworkers (Jason confirmed the word, 2026-12-13). English only for now (Jason, 2026-12-14). Built: `building-rename.md`. |
+| D12 | "Box" becomes "Building" everywhere Crew Cubed controls the words (desktop page, phone, Crew Campus, docs), only where it means a group of coworkers (Jason confirmed the word, 2026-12-13). English first (Jason, 2026-12-14), then the 16 other languages: `building-rename.md`, `building-languages.md`. |
 | D13 | Template cards are redrawn with our cubes, tools still shown (the Crew badge, one cube per coworker: template-cards.md); a coworker without a picture wears a cube, never "?" or initials, on desktop and phone. |
 | D14 | The cube a coworker wears is picked on the phone (or set from its template card, template-cards.md T3) and saved in its look, as `material: 'knit'` plus the cube's number in eyes and mouth; the hashed cube stays the default (Jason, 2026-12-13: "Save in its look"). |
 

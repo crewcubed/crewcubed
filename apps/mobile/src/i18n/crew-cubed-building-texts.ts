@@ -1,0 +1,21 @@
+// [CREW-CUBED] "Box" rewritten as "Building" in each language (docs/crew-cubed/building-languages.md).
+import type { BuildingRewrites } from '@rerun/contracts'
+import type { Locale } from '@rerun/i18n'
+import ar from '../../crew-cubed/building-texts/ar.json'
+import de from '../../crew-cubed/building-texts/de.json'
+import es from '../../crew-cubed/building-texts/es.json'
+import fr from '../../crew-cubed/building-texts/fr.json'
+import he from '../../crew-cubed/building-texts/he.json'
+import it from '../../crew-cubed/building-texts/it.json'
+import ja from '../../crew-cubed/building-texts/ja.json'
+import ko from '../../crew-cubed/building-texts/ko.json'
+import nl from '../../crew-cubed/building-texts/nl.json'
+import pt from '../../crew-cubed/building-texts/pt.json'
+import ro from '../../crew-cubed/building-texts/ro.json'
+import tr from '../../crew-cubed/building-texts/tr.json'
+import uk from '../../crew-cubed/building-texts/uk.json'
+import vi from '../../crew-cubed/building-texts/vi.json'
+import zh from '../../crew-cubed/building-texts/zh.json'
+import zhTW from '../../crew-cubed/building-texts/zh-TW.json'
+
+export const BUILDING_REWRITES: Partial<Record<Locale, BuildingRewrites>> = { ar, de, es, fr, he, it, ja, ko, nl, pt, ro, tr, uk, vi, zh, 'zh-TW': zhTW }

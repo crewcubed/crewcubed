@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "b7a35e2e",
+  "to": "{count, plural, other {# 人}}，通过大楼 {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "031c83ee",
+  "to": "通过大楼 {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "ec90d088",
+  "to": "您可以通过大楼 {box} 使用此同事"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "d28b32f8",
+  "to": "您通过大楼 {box} 管理此同事"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "154add5f",
+  "to": "随大楼 {box} 一起提供。请在 Brain 中更改。"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "e2a24bc1",
+  "to": "向大楼添加同事"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "27158dec",
+  "to": "允许该同事在工作区的任意大楼中创建新同事，并设置名称、职位和指令。新同事获得该同事的能力，但不包括这一项。除非是你要求的，否则它会先请求你的批准。默认关闭。"
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "4aa85043",
+  "to": "{model} · {reason}。只有此大楼的管理员或经理可以选择其他模型。"
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "bbc171ea",
+  "to": "只有此大楼的管理员或经理可以更改"
+ },
+ "agent.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "brain.box.empty": {
+  "from": "1b0c1aa2",
+  "to": "此大楼下还没有归档内容"
+ },
+ "brain.box.noCoworkers": {
+  "from": "83778e0c",
+  "to": "此大楼中还没有同事"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "brain.filing.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "brain.import.filingFailed": {
+  "from": "7c32bf10",
+  "to": "文件无法归档：导入时将不带标签或大楼。"
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "brain.skills.audience.search": {
+  "from": "e44478f9",
+  "to": "搜索大楼或同事"
+ },
+ "brain.skills.audience.summary": {
+  "from": "96007461",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# 栋大楼}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {# 位同事}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "cfed6500",
+  "to": "只有管理 {name} 所在大楼的人才能共享其技能"
+ },
+ "brain.skills.subtitle": {
+  "from": "77605411",
+  "to": "每项技能由整个工作区使用，或由您选择的大楼和同事使用。"
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "0228884b",
+  "to": "无法删除此大楼"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "54e21ed6",
+  "to": "无法移动此大楼"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "c10ed1ed",
+  "to": "点击大楼内的空格子"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "9c19cd24",
+  "to": "无法准备您的大楼"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "d53afd80",
+  "to": "无法重命名此大楼"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "fc9bfad4",
+  "to": "无法调整此大楼的大小"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "175a10d4",
+  "to": "只有管理员可以更改谁能访问大楼"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "b3807d23",
+  "to": "只有此大楼的管理员或经理可以执行此操作"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "2bce4d9e",
+  "to": "移至大楼"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "3833771b",
+  "to": "没有您管理的其他大楼"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "88c1a80c",
+  "to": "在此侧添加大楼"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "4635fa81",
+  "to": "点击创建大楼"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "4809a3f9",
+  "to": "没有大楼 {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "adf8c27e",
+  "to": "将 {name} 放进一栋大楼"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "82c917cc",
+  "to": "将您的同事放进一栋大楼"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "74c92cd4",
+  "to": "{name} 无法查看 {box} 大楼，因此不会收到这条提及"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "ce97998c",
+  "to": "更改了 {target} 可访问的大楼"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "f2489da4",
+  "to": "更改了谁可以打开大楼 {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "175a10d4",
+  "to": "只有管理员可以更改谁能访问大楼"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "85b78f53",
+  "to": "创建了此大楼"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "0b794db5",
+  "to": "访问权限适用于此大楼中的所有同事"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "d8498be1",
+  "to": "指定人员，让他们管理此大楼。"
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "6709ceac",
+  "to": "目前只有管理员可以使用此大楼。"
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "63c0aec4",
+  "to": "看不到此大楼"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "474ebdcf",
+  "to": "只有管理员或此大楼的管理者可以更改"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "dcd913d9",
+  "to": "管理员保留对所有大楼的访问权限；此操作只会移除这一行。"
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "cc508516",
+  "to": "对方将立即失去对此大楼及其同事的访问权限。"
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "d7dde687",
+  "to": "对方将不再管理此大楼。此大楼仍对工作区中的所有人开放。"
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "cc508516",
+  "to": "对方将立即失去对此大楼及其同事的访问权限。"
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "0de7ed92",
+  "to": "对方只保留下方列出的大楼。所有对所有人开放的大楼将立即超出其访问范围。"
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "7b9f2d78",
+  "to": "对方自己的访问权限将被移除。此大楼仍对工作区中的所有人开放。"
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "b8875548",
+  "to": "谁可以使用此大楼"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "dfa887d8",
+  "to": "什么是大楼？"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "b9ed12e8",
+  "to": "选择一栋大楼"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "ea65c534",
+  "to": "请先创建一栋大楼"
+ },
+ "dialogs.claimBox.description": {
+  "from": "94303c01",
+  "to": "为大楼命名，或选择一个建议的名称。"
+ },
+ "dialogs.claimBox.title": {
+  "from": "028af8fa",
+  "to": "新建大楼"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "21e69ed7",
+  "to": "工作区汇集您的大楼、同事和团队。您以后可以重命名。"
+ },
+ "dialogs.deleteBox.description": {
+  "from": "44ab79cf",
+  "to": "此操作无法撤销。该大楼将被永久删除。"
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "88255c22",
+  "to": "此大楼中仍有 {count, plural, other {# 位同事。请先将其移到其他大楼或删除。}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "1db1d111",
+  "to": "删除大楼？"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "c23b077d",
+  "to": "管理员可以访问所有大楼"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "bb1419b4",
+  "to": "还没有大楼"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "18993dc3",
+  "to": "可以使用，此大楼对工作区开放"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "73ff335b",
+  "to": "将 {person} 限制为指定的大楼？"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "ffb92c88",
+  "to": "限制此大楼"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "61a16163",
+  "to": "可使用所有对所有人开放的大楼"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "79187e17",
+  "to": "仅使用下方列出的大楼"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "762bcc03",
+  "to": "与工作区共享的大楼"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "e2a264eb",
+  "to": "{person} 的大楼"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "c8c77eb3",
+  "to": "对工作区开放的所有大楼"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "4baddb23",
+  "to": "所有大楼"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "ea03402b",
+  "to": "仅限您分配给对方的大楼"
+ },
+ "dialogs.newBox.create": {
+  "from": "6c9ab449",
+  "to": "创建大楼"
+ },
+ "dialogs.newBox.description": {
+  "from": "b3e24894",
+  "to": "大楼是看板上的一个名称，用于按部门整理您的同事。"
+ },
+ "dialogs.newBox.failed": {
+  "from": "3701a7d5",
+  "to": "大楼创建失败"
+ },
+ "dialogs.newBox.heading": {
+  "from": "e056d5d4",
+  "to": "为新大楼命名"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "33d4a103",
+  "to": "大楼名称"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "62a6192f",
+  "to": "为它取个名字，选个外观，再选一栋大楼。接着它会在聊天中问您这份工作的具体内容。"
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "dialogs.renameBox.title": {
+  "from": "d7c4cf7f",
+  "to": "重命名大楼"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "04f1c24c",
+  "to": "聚焦大楼 1 到 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "c7370e54",
+  "to": "当其名称、模型、灵魂或大楼发生变化时触发。"
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "7a003a7d",
+  "to": "只有管理员可以更改大楼的访问权限"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "1cefae6a",
+  "to": "只有管理员可以查看其他成员的大楼"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "d0dd6aa0",
+  "to": "管理员始终可以访问每栋大楼"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "a06823c7",
+  "to": "管理员可以访问每栋大楼"
+ },
+ "errors.boxAccessLost": {
+  "from": "c9bd4a30",
+  "to": "您已无权访问此大楼"
+ },
+ "errors.boxCreateFailed": {
+  "from": "b87b7258",
+  "to": "无法创建大楼。"
+ },
+ "errors.boxFull": {
+  "from": "ff8bc08c",
+  "to": "该大楼已没有空间。请先腾出一个格子。"
+ },
+ "errors.boxManagerOnly": {
+  "from": "18d2e234",
+  "to": "只有管理员或此大楼的管理者可以执行此操作"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "f73cc658",
+  "to": "只有管理员或此大楼的管理者可以更改此项"
+ },
+ "errors.boxNotFound": {
+  "from": "bb03a67e",
+  "to": "未找到大楼"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "8c2fb416",
+  "to": "此大楼不属于您的工作区"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "0c2ad86e",
+  "to": "此大楼中还有 {count, plural, other {# 位同事}}。请先将其移走或删除。"
+ },
+ "errors.boxesCreateFailed": {
+  "from": "3d50bd18",
+  "to": "无法创建大楼。"
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "ca7ecb47",
+  "to": "这位同事从其大楼或整个工作区获得该技能。请在 Brain 中更改。"
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "e420fd78",
+  "to": "无法更改此大楼的访问权限"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "72ae3534",
+  "to": "无法更改此成员的大楼"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "18f708b9",
+  "to": "这位同事已在该大楼中"
+ },
+ "errors.createBoxFailed": {
+  "from": "62bdab4a",
+  "to": "无法创建大楼"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "2afd748b",
+  "to": "无法删除大楼"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "760cd646",
+  "to": "无法删除大楼：{message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "cddbf30b",
+  "to": "无法更改标签或大楼"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "c40a4fe5",
+  "to": "无法授予此大楼的访问权限"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "192e5f78",
+  "to": "无法加载此大楼的访问权限"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "f13af334",
+  "to": "无法加载此成员的大楼"
+ },
+ "errors.noManagedBox": {
+  "from": "cbc9cc0d",
+  "to": "您在此工作区中还没有管理任何大楼。请先创建一栋。"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "92676783",
+  "to": "无法重命名大楼：{message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "bde57c84",
+  "to": "无法移除此大楼的访问权限"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "799d3615",
+  "to": "所选同事中有一位已不在此大楼中。"
+ },
+ "errors.vaultManageOnly": {
+  "from": "5e8f6ca6",
+  "to": "您需要管理至少一栋大楼才能向 Vault 添加内容"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "28f65ea1",
+  "to": "两分钟了解同事、大楼和例行任务"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "9516cd5d",
+  "to": "大楼：{name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "29247357",
+  "to": "移动到其他大楼"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "028af8fa",
+  "to": "新建大楼"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "f0d7af7d",
+  "to": "此大楼中还没有智能体。"
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "a656fc4d",
+  "to": "在此大楼中搜索智能体…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "7e66fa4a",
+  "to": "选择一栋大楼…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "8d139d44",
+  "to": "您在 {brand} 上的大楼和同事。"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "28f65ea1",
+  "to": "两分钟了解同事、大楼和例行任务"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "5ee79678",
+  "to": "您不是该同事大楼的管理者"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "b6a6a1d1",
+  "to": "只有此大楼的管理员或经理可以更改此项。"
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "29529b48",
+  "to": "无法加载您的大楼。请稍后重试。"
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "2546a9b7",
+  "to": "此工作区还没有大楼。请在 {host} 创建。"
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "d451e179",
+  "to": "您需要一栋由您管理的大楼才能添加同事。请在 {host} 创建，或联系管理员。"
+ },
+ "mobileHome.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "f5441a19",
+  "to": "您的团队在 3D 看板上，每个团队或客户一栋大楼。"
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "4585651b",
+  "to": "您的同事住在大楼里，每个团队或客户一栋，您的队友在他们身旁工作。他们工作时会发光，需要您时会举手。"
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "854f66cb",
+  "to": "添加、安装和删除同事及大楼"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "8b662e33",
+  "to": "选择包含这些同事的大楼"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "e25f1883",
+  "to": "请先在大楼中创建一位同事，然后再回到这里。"
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "9c19cd24",
+  "to": "无法准备您的大楼"
+ },
+ "tools.labels.create_boxes": {
+  "from": "28a8c995",
+  "to": "创建大楼"
+ },
+ "tools.labels.delete_box": {
+  "from": "218ee654",
+  "to": "删除大楼"
+ },
+ "tools.labels.list_spaces": {
+  "from": "fcc753c9",
+  "to": "列出大楼"
+ },
+ "tools.labels.rename_box": {
+  "from": "d7c4cf7f",
+  "to": "重命名大楼"
+ },
+ "vault.detail.boxHolders": {
+  "from": "446b81fb",
+  "to": "{count, plural, =0 {此大楼中没有同事拥有} other {{total} 位中有 {count} 位拥有}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "8aa79a92",
+  "to": "{count, plural, other {# 位同事}}位于您看不到的大楼中"
+ },
+ "vault.reasons.manageAny": {
+  "from": "4b1d885a",
+  "to": "管理一栋大楼才能添加到 Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "b69fa3ef",
+  "to": "您不管理此同事的大楼"
+ },
+ "workspaceView.list.newBox": {
+  "from": "028af8fa",
+  "to": "新建大楼"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "2c4e2185",
+  "to": "按大楼"
+ }
+}

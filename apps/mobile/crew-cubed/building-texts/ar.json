@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "f2571195",
+  "to": "{count, plural, zero {# شخص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}، عبر مبنى {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "5cc3f527",
+  "to": "عبر مبنى {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "b907adc5",
+  "to": "يمكنك استخدام هذا الزميل، عبر مبنى {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "210e8ec4",
+  "to": "أنت تدير هذا الزميل، عبر مبنى {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "a82b67df",
+  "to": "تأتي مع المبنى {box}. غيّر ذلك في Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "186b342b",
+  "to": "إضافة زملاء إلى مبنى"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "8172d83b",
+  "to": "يتيح للزميل إنشاء زملاء جدد في أي مبنى من مساحة العمل، مع اسم ودور وتعليمات. يحصلون على قدرات هذا الزميل، باستثناء هذه القدرة. ما لم تطلب ذلك بنفسك، يطلب موافقتك أولًا. معطّل افتراضيًا."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "08779183",
+  "to": "{model} · {reason}. لا يمكن اختيار نموذج آخر إلا لمسؤول أو مدير هذا المبنى."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "6a0a4a3b",
+  "to": "يمكن للمسؤول أو مدير هذا المبنى فقط تغيير هذا"
+ },
+ "agent.untitledBox": {
+  "from": "4263f333",
+  "to": "مبنى بلا عنوان"
+ },
+ "brain.box.empty": {
+  "from": "e299fd4a",
+  "to": "لم يُصنَّف شيء تحت هذا المبنى بعد"
+ },
+ "brain.box.noCoworkers": {
+  "from": "85b71a19",
+  "to": "لا يوجد زميل في هذا المبنى بعد"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "brain.filing.untitledBox": {
+  "from": "c58da771",
+  "to": "مبنى بدون عنوان"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "brain.import.filingFailed": {
+  "from": "e7ecfa70",
+  "to": "تعذّر تصنيف الملفات: استُوردت بدون وسوم أو مبنى."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "brain.skills.audience.search": {
+  "from": "e8c401ce",
+  "to": "ابحث عن مبنى أو زميل"
+ },
+ "brain.skills.audience.summary": {
+  "from": "a3386e22",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} two {# مبنيان} few {# مبانٍ} many {# مبنًى} other {# مبنى}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} two {زميلان} few {# زملاء} many {# زميلًا} other {# زميل}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "4ea09020",
+  "to": "لا يمكن مشاركة مهارات {name} إلا لمن يدير المبنى الخاص به"
+ },
+ "brain.skills.subtitle": {
+  "from": "0fbd407a",
+  "to": "تستخدم كلٌّ منها مساحة العمل كلها، أو المباني والزملاء الذين تختارهم."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "2722de8f",
+  "to": "تعذّر حذف هذا المبنى"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "12b6750f",
+  "to": "تعذّر نقل هذا المبنى"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "f69efeae",
+  "to": "انقر على مربع فارغ داخل مبنى"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "90ca0c3c",
+  "to": "تعذّر تجهيز المبنى الخاص بك"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "a2cc3831",
+  "to": "تعذّرت إعادة تسمية هذا المبنى"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "bc175f8c",
+  "to": "تعذّر تغيير حجم هذا المبنى"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "af669e87",
+  "to": "يمكن للمسؤول فقط تغيير من يصل إلى مبنى"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "81961c94",
+  "to": "يمكن للمسؤول أو مدير هذا المبنى فقط القيام بذلك"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "e5a361b2",
+  "to": "نقل إلى مبنى"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "e1f269da",
+  "to": "لا يوجد مبنى آخر تديره"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "4263f333",
+  "to": "مبنى بلا عنوان"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "6b42f0d6",
+  "to": "أضف مبنى على هذا الجانب"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "e5219807",
+  "to": "انقر لإنشاء مبنى"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "53c418ef",
+  "to": "لا يوجد مبنى رقم {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "e5e7be89",
+  "to": "ضع {name} في مبنى"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "7ebfe7ca",
+  "to": "ضع زميلك في مبنى"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "5827b4eb",
+  "to": "لا يمكن لـ {name} رؤية مبنى {box}، لذا لن يصله هذا"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "01f66f7f",
+  "to": "غيّر المباني التي يمكن لـ {target} الوصول إليها"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "2fbd3ae1",
+  "to": "غيّر مَن يمكنه فتح مبنى {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "61a77541",
+  "to": "لا يمكن تغيير من يصل إلى مبنى إلا لمشرف"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "ff9b5019",
+  "to": "أنشأ هذا المبنى"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "874d5991",
+  "to": "ينطبق الوصول على كل زميل في هذا المبنى"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "6397c611",
+  "to": "حدّد أشخاصًا ليتمكنوا من إدارة هذا المبنى."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "c9bdf283",
+  "to": "لا يستخدم هذا المبنى حاليًا إلا المشرفون."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "a725b35c",
+  "to": "لا يرى هذا المبنى"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "004aaadf",
+  "to": "لا يمكن تغيير ذلك إلا لمشرف أو لمدير هذا المبنى"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "f6c089e0",
+  "to": "يحتفظ المشرفون بالوصول إلى كل مبنى؛ هذا يزيل السطر فقط."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "6f5b76e5",
+  "to": "سيفقد الوصول إلى هذا المبنى وزملائه فورًا."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "19adcf02",
+  "to": "سيتوقف عن إدارة هذا المبنى. يبقى مفتوحًا للجميع في مساحة العمل."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "6f5b76e5",
+  "to": "سيفقد الوصول إلى هذا المبنى وزملائه فورًا."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "180eca32",
+  "to": "سيحتفظ فقط بالمباني المذكورة أدناه. كل مبنى مفتوح للجميع يخرج من متناوله فورًا."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "566863a3",
+  "to": "يزول وصوله الخاص. يبقى المبنى مفتوحًا للجميع في مساحة العمل."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "4263f333",
+  "to": "مبنى بلا عنوان"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "efc0d1d8",
+  "to": "من يمكنه استخدام هذا المبنى"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "5cb70522",
+  "to": "ما هو المبنى؟"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "5def1a60",
+  "to": "اختر مبنى"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "3647856c",
+  "to": "أنشئ مبنى أولًا"
+ },
+ "dialogs.claimBox.description": {
+  "from": "f8e16597",
+  "to": "سمِّ المبنى، أو اختر اسمًا مقترحًا."
+ },
+ "dialogs.claimBox.title": {
+  "from": "79be325c",
+  "to": "مبنى جديد"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "930e1844",
+  "to": "تجمع مساحة العمل المباني والزملاء والفريق. يمكنك تغيير اسمها لاحقًا."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "a8b39e15",
+  "to": "لا يمكن التراجع عن هذا الإجراء. سيُزال المبنى نهائيًا."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "f2a2b7e1",
+  "to": "لا يزال هذا المبنى يضم {count, plural, zero {# زميل. انقلهم إلى مبنى آخر أو احذفهم أولًا.} one {زميلًا واحدًا. انقله إلى مبنى آخر أو احذفه أولًا.} two {زميلين. انقلهما إلى مبنى آخر أو احذفهما أولًا.} few {# زملاء. انقلهم إلى مبنى آخر أو احذفهم أولًا.} many {# زميلًا. انقلهم إلى مبنى آخر أو احذفهم أولًا.} other {# زميل. انقلهم إلى مبنى آخر أو احذفهم أولًا.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "4a181003",
+  "to": "حذف المبنى؟"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "68312d88",
+  "to": "يصل المشرفون إلى كل مبنى"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "0e70aeae",
+  "to": "لا يوجد مبنى بعد"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "462b149c",
+  "to": "يمكنه استخدامه، فالمبنى مفتوح لمساحة العمل"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "16616cfc",
+  "to": "حصر {person} في المباني المحددة؟"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "b0add0de",
+  "to": "تقييد هذا المبنى"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "99f7140b",
+  "to": "يستخدم كل مبنى مفتوح للجميع"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "3ca9eed8",
+  "to": "يستخدم فقط المباني المذكورة أدناه"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "8bd5c5bd",
+  "to": "المباني المشتركة مع مساحة العمل"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "e48baba7",
+  "to": "المباني الخاصة بـ {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "82d041d0",
+  "to": "كل مبنى مفتوح لمساحة العمل"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "c8d35a03",
+  "to": "كل المباني"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "3eed056a",
+  "to": "فقط المباني التي تمنحها له"
+ },
+ "dialogs.newBox.create": {
+  "from": "30a06bdb",
+  "to": "إنشاء مبنى"
+ },
+ "dialogs.newBox.description": {
+  "from": "d897bdc4",
+  "to": "المبنى اسم على لوحتك، ومكان لترتيب زملائك حسب القسم."
+ },
+ "dialogs.newBox.failed": {
+  "from": "93a411d3",
+  "to": "تعذّر إنشاء المبنى"
+ },
+ "dialogs.newBox.heading": {
+  "from": "44efda27",
+  "to": "سمِّ المبنى الجديد"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "b04e366e",
+  "to": "اسم المبنى"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "d63352f3",
+  "to": "امنحه اسمًا ومظهرًا ومبنى. ثم سيسألك عن المهمة في محادثته."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "4263f333",
+  "to": "مبنى بلا عنوان"
+ },
+ "dialogs.renameBox.title": {
+  "from": "79385bba",
+  "to": "إعادة تسمية المبنى"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "e82eb429",
+  "to": "عرض المباني من 1 إلى 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "0a831074",
+  "to": "يحدث عندما يتغير اسمه أو نموذجه أو روحه أو المبنى الخاص به."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "eb795d8a",
+  "to": "لا يمكن تغيير من يصل إلى مبنى إلا للمسؤول"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "45852661",
+  "to": "لا يمكن رؤية مباني عضو آخر إلا للمسؤول"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "3b6b167f",
+  "to": "للمسؤولين دائمًا وصول إلى كل مبنى"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "e08afe9c",
+  "to": "للمسؤولين وصول إلى كل مبنى"
+ },
+ "errors.boxAccessLost": {
+  "from": "86af1190",
+  "to": "لم يعد لديك وصول إلى هذا المبنى"
+ },
+ "errors.boxCreateFailed": {
+  "from": "53f36ac4",
+  "to": "تعذّر إنشاء المبنى."
+ },
+ "errors.boxFull": {
+  "from": "201bd324",
+  "to": "لم يعد في هذا المبنى مكان. أفرغ خلية فيه أولًا."
+ },
+ "errors.boxManagerOnly": {
+  "from": "4887d24a",
+  "to": "لا يمكن القيام بهذا إلا لمسؤول أو مدير لهذا المبنى"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "f589dff0",
+  "to": "لا يمكن تغيير هذا إلا لمسؤول أو مدير لهذا المبنى"
+ },
+ "errors.boxNotFound": {
+  "from": "0b40f94f",
+  "to": "المبنى غير موجود"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "5e801ef9",
+  "to": "هذا المبنى لا ينتمي إلى مساحة العمل الخاصة بك"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "eb4f9225",
+  "to": "لا يزال هذا المبنى يضم {count, plural, zero {# زميل} one {زميلًا واحدًا} two {زميلين} few {# زملاء} many {# زميلًا} other {# زميل}}. {count, plural, zero {انقلهم أو احذفهم} one {انقله أو احذفه} two {انقلهما أو احذفهما} few {انقلهم أو احذفهم} many {انقلهم أو احذفهم} other {انقلهم أو احذفهم}} أولًا."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "0ce4d024",
+  "to": "تعذّر إنشاء المباني."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "80440089",
+  "to": "يحصل هذا الزميل على المهارة من المبنى الخاص به أو من مساحة العمل كلها. غيّر ذلك في Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "ac0b9092",
+  "to": "تعذّر تغيير من يمكنه الوصول إلى هذا المبنى"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "8911a484",
+  "to": "تعذّر تغيير مباني هذا العضو"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "223fb8d4",
+  "to": "هذا الزميل موجود بالفعل في هذا المبنى"
+ },
+ "errors.createBoxFailed": {
+  "from": "202db482",
+  "to": "تعذّر إنشاء المبنى"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "35d61eb7",
+  "to": "تعذّر حذف المبنى"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "5f28b9c4",
+  "to": "تعذّر حذف المبنى: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "e2fb9d14",
+  "to": "تعذّر تغيير الوسوم أو المبنى"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "257873e9",
+  "to": "تعذّر منح الوصول إلى هذا المبنى"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "f4d1159f",
+  "to": "تعذّر تحميل من يمكنه الوصول إلى هذا المبنى"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "6d778a05",
+  "to": "تعذّر تحميل مباني هذا العضو"
+ },
+ "errors.noManagedBox": {
+  "from": "2b5993ea",
+  "to": "لا تدير أي مبنى في مساحة العمل هذه بعد. أنشئ واحدًا أولًا."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "3e3fdbbe",
+  "to": "تعذّرت إعادة تسمية المبنى: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "aa38d034",
+  "to": "تعذّرت إزالة الوصول إلى هذا المبنى"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "8d7cfe74",
+  "to": "أحد الزملاء المحددين لم يعد في هذا المبنى."
+ },
+ "errors.vaultManageOnly": {
+  "from": "bc1f7baf",
+  "to": "يجب أن تدير مبنى واحدًا على الأقل لتضيف إلى Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "4c42a758",
+  "to": "الزملاء والمباني والمهام الدورية، في دقيقتين"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "المبنى: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "2e9d563e",
+  "to": "مبنى بلا اسم"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "bb5f6085",
+  "to": "نقل إلى مبنى آخر"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "79be325c",
+  "to": "مبنى جديد"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "58792280",
+  "to": "لا يوجد وكلاء في هذا المبنى بعد."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "bafd45ee",
+  "to": "ابحث عن وكلاء في هذا المبنى…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "2598bc32",
+  "to": "اختر مبنى…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "2e9d563e",
+  "to": "مبنى بلا اسم"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "2dee2d20",
+  "to": "المباني وزملاؤك على {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "7bd28056",
+  "to": "الزملاء والمباني والمهام الروتينية، في دقيقتين"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "27353bea",
+  "to": "أنت لا تدير مبنى هذا الزميل"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "15b6e813",
+  "to": "لا يمكن تغيير هذا إلا لمسؤول أو مدير هذا المبنى."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "be93fc39",
+  "to": "تعذّر تحميل المباني. حاول مجددًا بعد قليل."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "36359747",
+  "to": "لا يوجد مبنى في مساحة العمل هذه بعد. أنشئ واحدًا على {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "52f3be45",
+  "to": "تحتاج إلى مبنى تديره لإضافة زميل. أنشئ واحدًا على {host}، أو اطلب ذلك من مسؤول."
+ },
+ "mobileHome.untitledBox": {
+  "from": "2e9d563e",
+  "to": "مبنى بلا اسم"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "0648b835",
+  "to": "فريقك على لوحة ثلاثية الأبعاد، في مبنى لكل فريق أو عميل."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "76dcf701",
+  "to": "يعيش زملاؤك في مبانٍ، واحد لكل فريق أو عميل، ويعمل أعضاء فريقك بجانبهم. يتوهجون أثناء العمل ويرفعون يدهم حين يحتاجون إليك."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "ab47d85f",
+  "to": "إضافة الزملاء والمباني وتثبيتهم وحذفهم"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "d520c77b",
+  "to": "اختر المبنى الذي يضم الزملاء"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "2552dafb",
+  "to": "أنشئ زميلًا في مبنى أولًا، ثم عُد إلى هنا."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "fd77c4a3",
+  "to": "تعذّر تجهيز المبنى الخاص بك"
+ },
+ "tools.labels.create_boxes": {
+  "from": "bfa1394b",
+  "to": "إنشاء مبانٍ"
+ },
+ "tools.labels.delete_box": {
+  "from": "a1a67bce",
+  "to": "حذف المبنى"
+ },
+ "tools.labels.list_spaces": {
+  "from": "d07faf16",
+  "to": "عرض المباني"
+ },
+ "tools.labels.rename_box": {
+  "from": "79385bba",
+  "to": "إعادة تسمية المبنى"
+ },
+ "vault.detail.boxHolders": {
+  "from": "d25cce4d",
+  "to": "{count, plural, =0 {لا أحد من زملاء هذا المبنى لديه حق الوصول} other {{count} من {total} لديهم حق الوصول}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "ab25a912",
+  "to": "{count, plural, zero {لا زملاء} one {زميل واحد} two {زميلان} few {# زملاء} many {# زميلًا} other {# زميل}} في مبانٍ لا يمكنك رؤيتها"
+ },
+ "vault.reasons.manageAny": {
+  "from": "1d7b6f37",
+  "to": "أدِر مبنى لتتمكن من الإضافة إلى Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "27353bea",
+  "to": "أنت لا تدير مبنى هذا الزميل"
+ },
+ "workspaceView.list.newBox": {
+  "from": "79be325c",
+  "to": "مبنى جديد"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "1ee1b66e",
+  "to": "حسب المبنى"
+ }
+}

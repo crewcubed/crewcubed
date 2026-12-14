@@ -24,6 +24,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After template cards | **111** (none newly hooked: `CoworkerLooks.tsx` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the badge is drawn by our page script, `src/main/crew-cubed/template-cards-script.ts`) |
 | After the pinned-face menu | **112** (1 newly hooked: `apps/mobile/src/components/home/PinnedGrid.tsx`, a `chiefId` prop and no Unpin on Chief; the desktop menu is our page script, `src/main/crew-cubed/face-menu-script.ts`) |
 | After Box becomes Building | **112** (none newly hooked: `apps/mobile/src/i18n/messages.ts` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the desktop renaming is our page script, `src/main/crew-cubed/building-text.ts`) |
+| After Building in the other languages | **112** (none newly hooked: `apps/mobile/src/i18n/messages.ts` carries one more marked import; the texts are our own files in `apps/mobile/crew-cubed/building-texts/`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 

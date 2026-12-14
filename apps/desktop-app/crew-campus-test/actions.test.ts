@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { stepsOf } from '../src/renderer/src/crew-blocks/FinishPanel'
+import { buildingWords } from '@rerun/contracts'
 import { labelsFrom, loadLabels } from '../src/renderer/src/crew-blocks/labels'
 import { ACTIONS, actionsFor, destinationOf } from '../src/shared/crew-blocks/actions'
 import { blocksStrings } from '../src/shared/crew-blocks/strings'
@@ -20,7 +21,7 @@ describe('actions', () => {
 
     it('names each action with a key the main app\'s English pack has, and the same words', () => {
         for (const action of ACTIONS) expect(at(english(action.label.file), action.label.path)).toBe(action.label.english)
-        expect(labelsFrom({ builder: english('builder'), workspaceView: english('workspaceView') })).toEqual(labelsFrom({}))
+        expect(Object.fromEntries(Object.entries(labelsFrom({ builder: english('builder'), workspaceView: english('workspaceView') })).map(([id, label]) => [id, buildingWords(label)]))).toEqual(labelsFrom({}))
     })
 
     it('says where to click for every action, and always ends with the greyed-out line', () => {
@@ -34,7 +35,7 @@ describe('actions', () => {
         const renameAgent = ACTIONS.find((action) => action.id === 'renameAgent')!
         expect(stepsOf({ action: renameAgent, name: 'Chase', agentId: 'chase' }, labels, strings)[0]).toBe('In the main app, right-click Chase in the Coworkers list, choose Coworker card, then click the name on the card.')
         const newBox = ACTIONS.find((action) => action.id === 'newBox')!
-        expect(stepsOf({ action: newBox, name: '', agentId: null }, labels, strings)[0]).toBe('In the main app, use New Box at the top of the Coworkers list.')
+        expect(stepsOf({ action: newBox, name: '', agentId: null }, labels, strings)[0]).toBe('In the main app, use New Building at the top of the Coworkers list.')
         for (const action of ACTIONS) for (const sentence of stepsOf({ action, name: 'X', agentId: null }, labels, strings)) expect(sentence).not.toMatch(/[{}]/)
         const remove = ACTIONS.find((action) => action.id === 'deleteBox')!
         expect(stepsOf({ action: remove, name: 'Sales', agentId: null }, labels, strings)).toContain(strings.steps.deleteBox)
@@ -49,7 +50,7 @@ describe('actions', () => {
 
 describe('labels', () => {
     it('falls back to English for a missing key', () => {
-        expect(labelsFrom({ builder: { contextMenu: { rename: 'Renommer' } } })).toMatchObject({ renameAgent: 'Renommer', deleteAgent: 'Delete', newBox: 'New Box', openChat: 'Open chat', boxList: 'Coworkers' })
+        expect(labelsFrom({ builder: { contextMenu: { rename: 'Renommer' } } })).toMatchObject({ renameAgent: 'Renommer', deleteAgent: 'Delete', newBox: 'New Building', openChat: 'Open chat', boxList: 'Coworkers' })
     })
 
     it('reads the person\'s language from the main app\'s packs, and English for an unknown one', async () => {
@@ -57,7 +58,8 @@ describe('labels', () => {
         expect(french.renameAgent).toBe(at(JSON.parse(readFileSync(new URL('../../../packages/i18n/messages/fr/builder.json', import.meta.url), 'utf8')), 'contextMenu.rename'))
         expect(await loadLabels('xx')).toMatchObject({ ...labelsFrom({}), moveAgent: 'Move to Building', newBox: 'New Building' })
         expect((await loadLabels('en')).newBox).toBe('New Building')
-        expect((await loadLabels('fr-FR')).newBox).toMatch(/\bBox\b/)
+        expect((await loadLabels('fr-FR')).newBox).toBe('Nouveau Bâtiment')
+        expect((await loadLabels('ja')).moveAgent).toContain('ビル')
         expect((await loadLabels('zh-TW')).newBox).toBeTruthy()
         expect(await loadLabels('zh-Hant-HK')).toEqual(await loadLabels('zh-TW'))
     })
