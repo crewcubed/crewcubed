@@ -56,11 +56,12 @@ type PinnedGridProps = {
     onDetails: (coworker: HomeCoworker) => void
     // Absent with a single pin: there is nothing to reorder.
     onEdit?: () => void
+    chiefId?: string | null // [CREW-CUBED] Chief
 }
 
 // The pinned coworkers in a grid at the top of the Home. A tap opens the chat, a long press the
 // system's context menu.
-export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit }: PinnedGridProps) {
+export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chiefId }: PinnedGridProps) { // [CREW-CUBED] Chief
     const cell = usePinnedCell()
     const t = useTranslations('mobileHome')
     return (
@@ -72,7 +73,7 @@ export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit }: Pi
                     label={coworker.pending > 0 ? t('pinned.unreadLabel', { name: coworker.name }) : coworker.name}
                     items={
                         <>
-                            <MenuItem label={t('pinned.unpin')} icon="pin-off" onPress={() => onUnpin(coworker)} />
+                            {coworker.id === chiefId ? null /* [CREW-CUBED] Chief */ : <MenuItem label={t('pinned.unpin')} icon="pin-off" onPress={() => onUnpin(coworker)} />}
                             {coworker.id === FOREMAN_AGENT_ID ? null : <MenuItem label={t('pinned.details')} icon="info" onPress={() => onDetails(coworker)} />}
                             {onEdit ? <MenuItem label={t('pinned.edit')} icon="arrow-up-down" onPress={onEdit} /> : null}
                         </>

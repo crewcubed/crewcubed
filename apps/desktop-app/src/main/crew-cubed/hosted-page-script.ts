@@ -1,6 +1,7 @@
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
+import { faceMenuScript } from './face-menu-script'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
@@ -110,11 +111,13 @@ ${templateCardsScript()}
         sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
         location.reload()
     }
+${faceMenuScript()}
 
     function update() {
         hqFirst()
         drawTemplateCards()
         keepChiefFirst()
+        keepFaceMenu()
         if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH
         const existing = document.getElementById(BOARD_ID)

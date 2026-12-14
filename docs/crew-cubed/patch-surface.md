@@ -22,6 +22,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the two views (Crew Campus view) | **111** (1 newly hooked: `packages/contracts/src/index.ts`, one marked line exporting `crew-cubed-chief.ts`, the Chief rule the phone and the desktop app share) |
 | After cube faces | **111** (none newly hooked: `AgentBuddy.tsx`, `new-coworker.tsx`, `electron-builder.config.ts` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the cube rule is `packages/contracts/src/crew-cubed-cubes.ts`) |
 | After template cards | **111** (none newly hooked: `CoworkerLooks.tsx` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the badge is drawn by our page script, `src/main/crew-cubed/template-cards-script.ts`) |
+| After the pinned-face menu | **112** (1 newly hooked: `apps/mobile/src/components/home/PinnedGrid.tsx`, a `chiefId` prop and no Unpin on Chief; the desktop menu is our page script, `src/main/crew-cubed/face-menu-script.ts`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -92,7 +93,8 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/identity.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
 | `apps/desktop-app/src/main/index.ts` | c | Crew Campus (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/src/main/menu.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
-| `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. |
+| `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. Also passes `chiefId` to `PinnedGrid` (pinned-face menu). |
+| `apps/mobile/src/components/home/PinnedGrid.tsx` | c | Pinned-face menu: a `chiefId` prop, and the long-press menu drops Unpin on Chief (docs/crew-cubed/face-menu.md), three lines marked `[CREW-CUBED] Chief`. |
 | `apps/desktop-app/src/main/coworker-dock-state.ts` | c | Local shell pages: `cleanLook` keeps the picture a coworker wears (`lookPictureOf`, crew-cubed/look-picture.ts) so the dock and island can show it; one marked line and its import, `// [CREW-CUBED] local shell pages`. |
 | `apps/desktop-app/src/main/notch-island.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own island on an organization's server, marked `// [CREW-CUBED] local shell pages` (docs/crew-cubed/local-shell-pages.md). One marked line per hook. |
 | `apps/desktop-app/src/main/quick-ask.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own Quick Ask on an organization's server, marked `// [CREW-CUBED] local shell pages`. One marked line per hook. |
