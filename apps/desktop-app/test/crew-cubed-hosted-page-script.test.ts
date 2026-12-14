@@ -7,4 +7,8 @@ describe('hosted page script', () => {
     it('parses as JavaScript', () => {
         expect(() => new Function(hostedPageScript())).not.toThrow()
     })
+
+    it('holds no control character (a \\b the template literal turned into a backspace)', () => {
+        expect(hostedPageScript()).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/)
+    })
 })

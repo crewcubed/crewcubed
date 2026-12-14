@@ -1,5 +1,6 @@
 import { BRAND_NAME, BRAND_SITE } from '@/config/brand'
 import { withCrewCubedTexts } from '@/config/crew-cubed-messages'
+import { buildingPack } from '@rerun/contracts' // [CREW-CUBED] Building
 import { DEFAULT_LOCALE, fillBrand, mergeMessages, type Locale } from '@rerun/i18n'
 
 import enChatErrors from '@rerun/i18n/messages/en/chatErrors.json'
@@ -298,7 +299,7 @@ export function messagesFor(locale: Locale, brandName: string = BRAND_NAME): Mob
     const key = `${locale}\n${brandName}`
     let messages = merged.get(key)
     if (!messages) {
-        messages = brandTree(fillBrand(locale === DEFAULT_LOCALE ? english : mergeMessages(english, withCrewCubedTexts(locale, PACKS[locale]) as unknown as Record<string, never>), brandName))
+        messages = brandTree(fillBrand(locale === DEFAULT_LOCALE ? buildingPack(english) /* [CREW-CUBED] Building */ : mergeMessages(english, withCrewCubedTexts(locale, PACKS[locale]) as unknown as Record<string, never>), brandName))
         merged.set(key, messages)
     }
     return messages

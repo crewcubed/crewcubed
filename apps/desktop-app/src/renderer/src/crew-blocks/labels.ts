@@ -4,6 +4,7 @@
 // packs, so a menu here says exactly what the main app's menu says.
 
 import { matchLocale } from '@rerun/i18n'
+import { buildingWords } from '@rerun/contracts'
 import { ACTIONS, type Action, type ActionId } from '../../../shared/crew-blocks/actions'
 
 type Messages = Record<string, unknown>
@@ -31,10 +32,14 @@ export function labelsFrom(files: Files): Labels {
     return Object.fromEntries(all.map(([id, label]) => [id, read(files[label.file], label.path) ?? label.english])) as Labels
 }
 
+// In English the main app's labels say Building (building-rename.md), so the steps that name them do too.
+const inEnglish = (labels: Labels): Labels => Object.fromEntries(Object.entries(labels).map(([id, label]) => [id, buildingWords(label)])) as Labels
+
 export async function loadLabels(locale: string): Promise<Labels> {
     const pack = matchLocale(locale)
-    if (!pack) return labelsFrom({})
+    if (!pack) return inEnglish(labelsFrom({}))
     const load = (file: keyof Files) => PACKS[`../../../../../../packages/i18n/messages/${pack}/${file}.json`]?.().catch(() => undefined)
     const [builder, workspaceView] = await Promise.all([load('builder'), load('workspaceView')])
-    return labelsFrom({ builder, workspaceView })
+    const labels = labelsFrom({ builder, workspaceView })
+    return pack === 'en' ? inEnglish(labels) : labels
 }

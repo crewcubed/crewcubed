@@ -128,6 +128,7 @@ export * from './crew-cubed-chief.js' // [CREW-CUBED] Chief pinned first
 export * from './crew-cubed-cubes.js' // [CREW-CUBED] cube faces
 export * from './crew-cubed-cube-props.js' // [CREW-CUBED] template cards
 export * from './crew-cubed-template-cubes.js' // [CREW-CUBED] template cards
+export * from './crew-cubed-building.js' // [CREW-CUBED] Building
 export * from './coworker-look.js'
 export * from './sticker-catalog.js'
 export * from './organization-images.js'

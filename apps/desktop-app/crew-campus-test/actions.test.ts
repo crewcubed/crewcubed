@@ -55,7 +55,9 @@ describe('labels', () => {
     it('reads the person\'s language from the main app\'s packs, and English for an unknown one', async () => {
         const french = await loadLabels('fr-FR')
         expect(french.renameAgent).toBe(at(JSON.parse(readFileSync(new URL('../../../packages/i18n/messages/fr/builder.json', import.meta.url), 'utf8')), 'contextMenu.rename'))
-        expect(await loadLabels('xx')).toEqual(labelsFrom({}))
+        expect(await loadLabels('xx')).toMatchObject({ ...labelsFrom({}), moveAgent: 'Move to Building', newBox: 'New Building' })
+        expect((await loadLabels('en')).newBox).toBe('New Building')
+        expect((await loadLabels('fr-FR')).newBox).toMatch(/\bBox\b/)
         expect((await loadLabels('zh-TW')).newBox).toBeTruthy()
         expect(await loadLabels('zh-Hant-HK')).toEqual(await loadLabels('zh-TW'))
     })

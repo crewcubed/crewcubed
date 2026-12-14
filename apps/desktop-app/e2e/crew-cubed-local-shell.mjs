@@ -46,7 +46,8 @@ const TEMPLATES = [
     // A Core Crew: its workers wear their own pictures from the library.
     { id: 't-core', title: 'Core Crew · Accountants', tagline: '', agents: [['Leo', 'leo', ['xero', 'gmail']], ['Paula', 'stella', ['gmail', 'google-sheets']], ['Penny', 'penny', ['stripe', 'xero', 'gmail', 'slack']], ['Max', 'tempo', []]].map(([name, cube, connectorSlugs]) => ({ name, connectorSlugs, look: { eyes: 'round', mouth: 'smile', color: '#3b82f6', image: { id: `img-${name}`, url: `/coworker-images/cube-${cube}.png` } } })), connectors: [['xero', 'Xero'], ['gmail', 'Gmail'], ['google-sheets', 'Google Sheets'], ['stripe', 'Stripe'], ['slack', 'Slack']].map(([slug, name]) => ({ slug, name, icon: null })) },
 ]
-const page = `<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Fake hub</h1>
+const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><h1>Fake hub</h1>
+<div id="boxes"><button id="bx-button">Move to Box</button><p id="bx-chat">My Box is the best one</p><table><tr><th id="bx-th">Boxes</th></tr></table><p id="bx-one">Box</p><p id="bx-machine">The Box did not answer. Try again in a moment.</p><button id="bx-later" aria-label="Rename">…</button></div>
 ${TEMPLATES.map((template) => `<div class="group" style="width:480px;margin:12px"><div id="${template.id}" class="relative aspect-[1200/630] w-full" style="position:relative;overflow:hidden;background:#111;aspect-ratio:1200/630"></div><span aria-label="Works with">${template.connectors.map((connector) => `<img title="${connector.name}" src="/coworker-images/chief.png">`).join('')}</span></div>`).join('')}
 <script>
 for (const template of ${JSON.stringify(TEMPLATES)}) document.getElementById(template.id).__reactFiber$e2e = { memoizedProps: {}, return: { memoizedProps: { template } } }
@@ -55,6 +56,7 @@ window.crew = ${JSON.stringify(COWORKERS)}
 // SimplePhoneHome whose hook list also holds another string list (collapsed Boxes).
 if (!localStorage.getItem('rerun:simple-pins:42')) localStorage.setItem('rerun:simple-pins:42', JSON.stringify(['chief-1', 'ava-1', 'max-1']))
 window.faceOpened = []
+setTimeout(() => document.getElementById('bx-later').setAttribute('aria-label', 'New Box'), 1500)
 const pinsHook = { memoizedState: JSON.parse(localStorage.getItem('rerun:simple-pins:42')), queue: { dispatch: (next) => { if (window.staleDispatch) return; pinsHook.memoizedState = next; renderPins() } }, next: null }
 const owner = { memoizedProps: { workspaceId: 42 }, memoizedState: { memoizedState: ['box-a'], queue: { dispatch: () => {} }, next: pinsHook }, return: null }
 const grid = document.createElement('ul')
@@ -187,13 +189,25 @@ try {
     await hub.locator('#t-sales').screenshot({ path: join(outDir, 'template-card-team.png') })
     await hub.locator('#t-core').screenshot({ path: join(outDir, 'template-card-core-crew.png') })
 
+    // Box becomes Building in English: known texts and attributes only, never what someone wrote.
+    const boxes = await waitFor(() => hub.evaluate(() => Object.fromEntries(['bx-button', 'bx-chat', 'bx-th', 'bx-one', 'bx-machine'].map((id) => [id, document.getElementById(id).textContent]).concat([['bx-later', document.getElementById('bx-later').getAttribute('aria-label')]]))), (found) => found['bx-later'] === 'New Building', 10_000).catch(() => null)
+    const seen = boxes ?? (await hub.evaluate(() => document.getElementById('boxes').outerHTML))
+    check(boxes?.['bx-button'] === 'Move to Building' && boxes['bx-th'] === 'Buildings', `a known English text and a one-word header say Building (${JSON.stringify(seen)})`)
+    check(boxes?.['bx-later'] === 'New Building', 'an aria-label the page sets later says Building')
+    check(boxes?.['bx-chat'] === 'My Box is the best one' && boxes['bx-one'] === 'Box', 'what someone wrote, and a lone word outside a label, keep Box')
+    check(boxes?.['bx-machine'] === 'The Box did not answer. Try again in a moment.', 'a Box that is the machine stays a Box')
+
     // The pinned-face menu: Open everywhere, Unpin except on Chief, and only once Chief is known.
     const menuItems = () => hub.evaluate(() => [...document.querySelectorAll('#crew-cubed-face-menu [role="menuitem"]')].map((item) => item.textContent))
-    await hub.evaluate(() => window.__crewCubedPinChief('', ''))
+    await hub.evaluate(() => window.scrollTo(0, 0))
+    await hub.waitForTimeout(300)
+    await hub.evaluate(() => { window.tellChief = window.__crewCubedPinChief; window.tellChief('', ''); window.__crewCubedPinChief = () => {} })
     await hub.click('[data-face="ava-1"]', { button: 'right' })
-    check(JSON.stringify(await menuItems()) === '["Open"]', 'before Chief is known, a pinned face offers Open only')
+    const beforeChief = await menuItems()
+    check(JSON.stringify(beforeChief) === '["Open"]', `before Chief is known, a pinned face offers Open only (${JSON.stringify(beforeChief)})`)
     await hub.keyboard.press('Escape')
     check((await menuItems()).length === 0, 'Escape closes the face menu')
+    await hub.evaluate(() => { window.__crewCubedPinChief = window.tellChief })
     await waitFor(() => hub.evaluate(() => { document.querySelector('[data-face="ava-1"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 30 })); return [...document.querySelectorAll('#crew-cubed-face-menu [role="menuitem"]')].map((item) => item.textContent) }), (items) => items.length === 2, 10_000)
     await hub.keyboard.press('Escape')
     await hub.click('[data-face="chief-1"]', { button: 'right' })
