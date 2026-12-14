@@ -4,6 +4,7 @@ import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'
 import { isSameOrigin } from '../url-policy'
 import { tellPageWhoIsChief } from './chief-pin'
+import { tellPagePortraitCubes } from './portrait-cubes'
 import { allCubePictures } from './cubes'
 import { hostedPageScript } from './hosted-page-script'
 import './template-cubes'
@@ -22,6 +23,7 @@ function addToHostedPage(contents: WebContents): void {
         contents.executeJavaScript(script, true).then(() => {
             if (getMainWindow()?.webContents !== contents) return
             tellPageWhoIsChief(contents)
+            tellPagePortraitCubes(contents)
             return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())})`, true)
         }),
         'crew-cubed hosted page',

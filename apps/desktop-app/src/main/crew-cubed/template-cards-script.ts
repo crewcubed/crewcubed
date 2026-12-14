@@ -138,12 +138,12 @@ export function templateCardsScript(): string {
         return stage
     }
 
-    // Over the frame of each card (the grid's and the featured row's), above Rerun's hover board and
+    // Over the frame of each card (the grid's and the featured row's) and of a use case's banner, above Rerun's hover board and
     // border beam; the card's own words and button stay Rerun's.
     function drawTemplateCards() {
         if (!cubePictures) return
-        for (const frame of document.querySelectorAll('[class*="aspect-[1200/630]"]')) {
-            if (frame.parentElement?.closest('[class*="aspect-[1200/630]"]')) continue
+        for (const frame of document.querySelectorAll('[class*="aspect-[1200/630]"], .aspect-video')) {
+            if (frame.parentElement?.closest('[class*="aspect-[1200/630]"], .aspect-video')) continue
             const template = templateOf(frame)
             if (!template) continue
             let cover = frame.querySelector(':scope > [data-crew-cubed-badge]')
@@ -153,7 +153,7 @@ export function templateCardsScript(): string {
                 cover = document.createElement('div')
                 cover.dataset.crewCubedBadge = drawn
                 cover.setAttribute('aria-hidden', 'true')
-                cover.style.cssText = 'position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;background:#160f5c'
+                cover.style.cssText = 'position:absolute;inset:0;z-index:' + (frame.matches('.aspect-video') ? 5 : 20) + ';pointer-events:none;overflow:hidden;background:#160f5c'
                 cover.appendChild(badge(template, frame))
                 frame.appendChild(cover)
             }

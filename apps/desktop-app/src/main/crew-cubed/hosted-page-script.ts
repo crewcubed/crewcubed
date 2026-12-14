@@ -1,6 +1,7 @@
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
+import { portraitCubesScript } from './portrait-cubes-script'
 import { faceMenuScript } from './face-menu-script'
 import { buildingTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
@@ -27,6 +28,7 @@ export function hostedPageScript(): string {
     const ONE_WORD_PLACES = 'th, label, legend, [role="tab"], [role="columnheader"]'
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
 ${templateCardsScript()}
+${portraitCubesScript()}
 
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
@@ -152,6 +154,7 @@ ${faceMenuScript()}
     function update() {
         hqFirst()
         drawTemplateCards()
+        drawPortraitCubes()
         keepChiefFirst()
         keepFaceMenu()
         if (!style.isConnected) document.head.appendChild(style)
