@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "cb11979c",
+  "to": "{count, plural, one {# persoon} other {# personen}}, via Gebouw {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "82a75f13",
+  "to": "via Gebouw {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "88fc1d2c",
+  "to": "Je kunt deze coworker gebruiken, via Gebouw {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "2c04f173",
+  "to": "Je beheert deze coworker, via Gebouw {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "057a7ae6",
+  "to": "Hoort bij het Gebouw {box}. Wijzig dit in het Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "513c74d7",
+  "to": "Coworkers toevoegen aan een Gebouw"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "a5ef083f",
+  "to": "Laat de coworker nieuwe coworkers maken in elk Gebouw van de workspace, met een naam, een rol en instructies. Ze krijgen de mogelijkheden van deze coworker, behalve deze. Tenzij jij erom vroeg, vraagt hij eerst je goedkeuring. Standaard uit."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "955fd338",
+  "to": "{model} · {reason}. Alleen een admin of een manager van dit Gebouw kan een ander model kiezen."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "1fd3894d",
+  "to": "Alleen een admin of een manager van dit Gebouw kan dit wijzigen"
+ },
+ "agent.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "brain.box.empty": {
+  "from": "172270b0",
+  "to": "Nog niets opgeslagen onder dit Gebouw"
+ },
+ "brain.box.noCoworkers": {
+  "from": "924ff42c",
+  "to": "Nog geen coworker in dit Gebouw"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "brain.filing.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "brain.import.filingFailed": {
+  "from": "aab61497",
+  "to": "De bestanden konden niet worden ingedeeld: ze zijn geïmporteerd zonder tags of Gebouw."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "brain.skills.audience.search": {
+  "from": "1db33a20",
+  "to": "Zoek een Gebouw of een coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "446e5a1a",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Gebouwen}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# coworkers}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "f4f43e92",
+  "to": "Alleen iemand die het Gebouw van {name} beheert, kan de skills ervan delen"
+ },
+ "brain.skills.subtitle": {
+  "from": "cb39ecd6",
+  "to": "Elke skill wordt gebruikt door de hele workspace, of door de Gebouwen en coworkers die je kiest."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "e5a9ffe1",
+  "to": "Kon dit Gebouw niet verwijderen"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "45a08b4f",
+  "to": "Kon dit Gebouw niet verplaatsen"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "89cedf4a",
+  "to": "Tik op een vrije plek in een Gebouw"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "6c3ecda4",
+  "to": "Kon je Gebouw niet klaarzetten"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "95e4a831",
+  "to": "Kan dit Gebouw niet hernoemen"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "5d5a75b3",
+  "to": "Kan het formaat van dit Gebouw niet wijzigen"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "01f15192",
+  "to": "Alleen een admin kan wijzigen wie toegang heeft tot een Gebouw"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "da18fa17",
+  "to": "Alleen een admin of een beheerder van dit Gebouw kan dit doen"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "cc4782df",
+  "to": "Naar Gebouw verplaatsen"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "bdd3dc52",
+  "to": "Geen ander Gebouw dat je beheert"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "645824e6",
+  "to": "Gebouw aan deze kant toevoegen"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "1d2f0d8a",
+  "to": "Klik om een Gebouw te maken"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "2a05799e",
+  "to": "Geen Gebouw {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "6d26469f",
+  "to": "Plaats {name} in een Gebouw"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "8ecfea89",
+  "to": "Plaats je coworker in een Gebouw"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "40488045",
+  "to": "{name} ziet het Gebouw {box} niet en zou dit dus niet krijgen"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "8e2b845b",
+  "to": "Heeft gewijzigd tot welke Gebouwen {target} toegang heeft"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "eaaf0f56",
+  "to": "Heeft gewijzigd wie het Gebouw {target} kan openen"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "01f15192",
+  "to": "Alleen een admin kan wijzigen wie toegang heeft tot een Gebouw"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "1b825324",
+  "to": "Heeft dit Gebouw gemaakt"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "dd6e5777",
+  "to": "Toegang geldt voor elke coworker in dit Gebouw"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "0fa5c276",
+  "to": "Noem mensen om ze dit Gebouw te laten beheren."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "fc521b45",
+  "to": "Voorlopig kunnen alleen admins dit Gebouw gebruiken."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "eb574418",
+  "to": "Ziet dit Gebouw niet"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "4a6edf56",
+  "to": "Alleen een admin of een beheerder van dit Gebouw kan dit wijzigen"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "a0ff20e7",
+  "to": "Admins houden toegang tot elk Gebouw; dit verwijdert alleen de regel."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "7cd4aa74",
+  "to": "Diegene verliest direct de toegang tot dit Gebouw en de coworkers erin."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "9957141b",
+  "to": "Diegene beheert dit Gebouw niet meer. Het blijft open voor iedereen in de workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "7cd4aa74",
+  "to": "Diegene verliest direct de toegang tot dit Gebouw en de coworkers erin."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "ee98a61b",
+  "to": "Diegene houdt alleen de Gebouwen hieronder. Elk Gebouw dat voor iedereen open is, valt direct buiten bereik."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "943dee53",
+  "to": "Alleen de eigen toegang vervalt. Het Gebouw blijft open voor iedereen in de workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "9bba2f3d",
+  "to": "Wie dit Gebouw kan gebruiken"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "530b3019",
+  "to": "Wat is een Gebouw?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "4685cda8",
+  "to": "Kies een Gebouw"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "636f2349",
+  "to": "Maak eerst een Gebouw"
+ },
+ "dialogs.claimBox.description": {
+  "from": "66c3f388",
+  "to": "Geef het Gebouw een naam of kies een voorgestelde naam."
+ },
+ "dialogs.claimBox.title": {
+  "from": "8656d1a3",
+  "to": "Nieuw Gebouw"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "1443d057",
+  "to": "Een workspace bundelt je Gebouwen, coworkers en team. Je kunt de naam later wijzigen."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "74e8d77b",
+  "to": "Dit kan niet ongedaan worden gemaakt. Het Gebouw wordt definitief verwijderd."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "09949c44",
+  "to": "Dit Gebouw bevat nog {count, plural, one {# coworker. Verplaats hem eerst naar een ander Gebouw of verwijder hem.} other {# coworkers. Verplaats ze eerst naar een ander Gebouw of verwijder ze.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "fd3e2abe",
+  "to": "Gebouw verwijderen?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "1625de9d",
+  "to": "Admins hebben toegang tot elk Gebouw"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "585bc177",
+  "to": "Nog geen Gebouw"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "95403541",
+  "to": "Kan het gebruiken, het Gebouw is open voor de workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "b67dbfd7",
+  "to": "{person} beperken tot genoemde Gebouwen?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "30d6234e",
+  "to": "Dit Gebouw afschermen"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "0f85a72f",
+  "to": "Gebruikt elk Gebouw dat voor iedereen open is"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "b18f2a59",
+  "to": "Gebruikt alleen de Gebouwen hieronder"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "be5cfd84",
+  "to": "Gebouwen gedeeld met de workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "b4a53c0e",
+  "to": "Gebouwen van {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "06f39bfb",
+  "to": "Elk Gebouw dat open is voor de workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "76dc0dde",
+  "to": "Alle Gebouwen"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "4aae4b7e",
+  "to": "Alleen de Gebouwen die je toewijst"
+ },
+ "dialogs.newBox.create": {
+  "from": "88cb6116",
+  "to": "Gebouw aanmaken"
+ },
+ "dialogs.newBox.description": {
+  "from": "b4654fb1",
+  "to": "Een Gebouw is een naam op je bord, een plek om je coworkers per afdeling te ordenen."
+ },
+ "dialogs.newBox.failed": {
+  "from": "7ebb680d",
+  "to": "Gebouw aanmaken mislukt"
+ },
+ "dialogs.newBox.heading": {
+  "from": "ad69689a",
+  "to": "Geef je nieuwe Gebouw een naam"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "4a35306b",
+  "to": "Naam van het Gebouw"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "2fb1eed6",
+  "to": "Geef je coworker een naam, een uiterlijk en een Gebouw. Daarna vraagt die je in de chat naar het werk."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "dialogs.renameBox.title": {
+  "from": "82c543f9",
+  "to": "Naam van Gebouw wijzigen"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "6dc72fb8",
+  "to": "Gebouw 1 tot 9 in beeld"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "f95b8ee1",
+  "to": "Treedt op wanneer zijn naam, model, soul of Gebouw verandert."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "01f15192",
+  "to": "Alleen een admin kan wijzigen wie toegang heeft tot een Gebouw"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "f7da53ab",
+  "to": "Alleen een admin kan de Gebouwen van een ander lid zien"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "49f47c13",
+  "to": "Admins hebben altijd toegang tot elk Gebouw"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "1625de9d",
+  "to": "Admins hebben toegang tot elk Gebouw"
+ },
+ "errors.boxAccessLost": {
+  "from": "40be27ea",
+  "to": "Je hebt geen toegang meer tot dit Gebouw"
+ },
+ "errors.boxCreateFailed": {
+  "from": "8fe95ea8",
+  "to": "Het Gebouw kon niet worden gemaakt."
+ },
+ "errors.boxFull": {
+  "from": "592a7850",
+  "to": "Dat Gebouw heeft geen ruimte meer. Maak er eerst een vak in vrij."
+ },
+ "errors.boxManagerOnly": {
+  "from": "da18fa17",
+  "to": "Alleen een admin of een beheerder van dit Gebouw kan dit doen"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "4a6edf56",
+  "to": "Alleen een admin of een beheerder van dit Gebouw kan dit wijzigen"
+ },
+ "errors.boxNotFound": {
+  "from": "0d7f6b44",
+  "to": "Gebouw niet gevonden"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "6ea07769",
+  "to": "Dit Gebouw hoort niet bij je workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "6cf91a3e",
+  "to": "Dit Gebouw bevat nog {count, plural, one {# coworker} other {# coworkers}}. Verplaats of verwijder {count, plural, one {hem} other {ze}} eerst."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "c6fedcdf",
+  "to": "De Gebouwen konden niet worden gemaakt."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "95779512",
+  "to": "Deze coworker krijgt de skill via zijn Gebouw of de hele workspace. Wijzig dit in het Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "de76a088",
+  "to": "Kan niet wijzigen wie toegang heeft tot dit Gebouw"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "3961143b",
+  "to": "Kan de Gebouwen van dit lid niet wijzigen"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "233644b1",
+  "to": "Deze coworker zit al in dat Gebouw"
+ },
+ "errors.createBoxFailed": {
+  "from": "68ac644b",
+  "to": "Kan het Gebouw niet maken"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "d448a25c",
+  "to": "Kan het Gebouw niet verwijderen"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "686f2e51",
+  "to": "Kan het Gebouw niet verwijderen: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "daac170b",
+  "to": "Kan de tags of het Gebouw niet wijzigen"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "eed955ae",
+  "to": "Kan geen toegang tot dit Gebouw geven"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "8e617971",
+  "to": "Kan niet laden wie toegang heeft tot dit Gebouw"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "c124ae02",
+  "to": "Kan de Gebouwen van dit lid niet laden"
+ },
+ "errors.noManagedBox": {
+  "from": "40670477",
+  "to": "Je beheert nog geen Gebouw in deze workspace. Maak er eerst een."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "376443b7",
+  "to": "Kan het Gebouw niet hernoemen: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "4c6f0c7c",
+  "to": "Kan de toegang tot dit Gebouw niet intrekken"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "71185323",
+  "to": "Een van de geselecteerde coworkers zit niet meer in dit Gebouw."
+ },
+ "errors.vaultManageOnly": {
+  "from": "0ffc0cc7",
+  "to": "Je moet minstens één Gebouw beheren om iets aan de Vault toe te voegen"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "da144b0e",
+  "to": "Coworkers, Gebouwen, routines, in twee minuten"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Gebouw: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "0eb5cf7c",
+  "to": "Naar een ander Gebouw verplaatsen"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "8656d1a3",
+  "to": "Nieuw Gebouw"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "e6c69ae8",
+  "to": "Nog geen agents in dit Gebouw."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "770b1463",
+  "to": "Agents zoeken in dit Gebouw…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "92d4f68a",
+  "to": "Kies een Gebouw…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "c8de9851",
+  "to": "Je Gebouwen en coworkers op {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "59375813",
+  "to": "Coworkers, Gebouwen en routines in twee minuten"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "160ce448",
+  "to": "Je beheert het Gebouw van deze coworker niet"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "a489c9e8",
+  "to": "Alleen een admin of een beheerder van dit Gebouw kan dit wijzigen."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "a6c5aac4",
+  "to": "We konden je Gebouwen niet laden. Probeer het zo opnieuw."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "378aa4ba",
+  "to": "Deze workspace heeft nog geen Gebouw. Maak er een aan op {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "6b7c6420",
+  "to": "Je hebt een Gebouw nodig dat je beheert om een coworker toe te voegen. Maak er een aan op {host} of vraag het een admin."
+ },
+ "mobileHome.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "6649d32e",
+  "to": "Je team op een 3D-bord, in een Gebouw per team of klant."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "8cc08ad5",
+  "to": "Je coworkers wonen in Gebouwen, één per team of klant, en je teamgenoten werken naast ze. Ze lichten op als ze werken en steken hun hand op als ze je nodig hebben."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "c3b7ecd1",
+  "to": "Coworkers en Gebouwen toevoegen, installeren en verwijderen"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "634d2ebf",
+  "to": "Kies het Gebouw met de coworkers"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "6bedb990",
+  "to": "Maak eerst een coworker in een Gebouw en kom dan hier terug."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "6bcf882d",
+  "to": "Kon je Gebouw niet voorbereiden"
+ },
+ "tools.labels.create_boxes": {
+  "from": "30f13f36",
+  "to": "Gebouwen maken"
+ },
+ "tools.labels.delete_box": {
+  "from": "39c65935",
+  "to": "Gebouw verwijderen"
+ },
+ "tools.labels.list_spaces": {
+  "from": "136e5720",
+  "to": "Gebouwen tonen"
+ },
+ "tools.labels.rename_box": {
+  "from": "6902dbab",
+  "to": "Gebouw hernoemen"
+ },
+ "vault.detail.boxHolders": {
+  "from": "44286f32",
+  "to": "{count, plural, =0 {Geen coworker van dit Gebouw heeft het} other {{count} van {total} hebben het}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "dce7e288",
+  "to": "{count, plural, one {# coworker} other {# coworkers}} in Gebouwen die je niet kunt zien"
+ },
+ "vault.reasons.manageAny": {
+  "from": "31dbe277",
+  "to": "Beheer een Gebouw om aan de Vault toe te voegen"
+ },
+ "vault.reasons.manageBox": {
+  "from": "160ce448",
+  "to": "Je beheert het Gebouw van deze coworker niet"
+ },
+ "workspaceView.list.newBox": {
+  "from": "8656d1a3",
+  "to": "Nieuw Gebouw"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "eeba00e5",
+  "to": "Per Gebouw"
+ }
+}

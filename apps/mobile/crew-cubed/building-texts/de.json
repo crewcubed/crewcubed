@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "70681268",
+  "to": "{count, plural, one {# Person} other {# Personen}} über das Gebäude {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "a6a0d326",
+  "to": "über das Gebäude {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "135d146c",
+  "to": "Du kannst diesen Coworker über das Gebäude {box} nutzen"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "ef2d6c1c",
+  "to": "Du verwaltest diesen Coworker über das Gebäude {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "691937e8",
+  "to": "Kommt mit dem Gebäude {box}. Ändere es im Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "510db712",
+  "to": "Coworker zu einem Gebäude hinzufügen"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "88f86fca",
+  "to": "Erlaubt dem Coworker, neue Coworker in jedem Gebäude des Workspace zu erstellen, mit Namen, Rolle und Anweisungen. Sie erhalten die Fähigkeiten dieses Coworkers, außer dieser. Wenn du es nicht selbst verlangt hast, fragt er zuerst nach deiner Freigabe. Standardmäßig aus."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "fa9ba22c",
+  "to": "{model} · {reason}. Nur ein Admin oder ein Manager dieses Gebäudes kann ein anderes Modell wählen."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "a4de771c",
+  "to": "Nur ein Admin oder Manager dieses Gebäudes kann das ändern"
+ },
+ "agent.untitledBox": {
+  "from": "dedbbd08",
+  "to": "Unbenanntes Gebäude"
+ },
+ "brain.box.empty": {
+  "from": "702a7a1b",
+  "to": "In diesem Gebäude ist noch nichts abgelegt"
+ },
+ "brain.box.noCoworkers": {
+  "from": "30e977a4",
+  "to": "Noch kein Coworker in diesem Gebäude"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "brain.filing.untitledBox": {
+  "from": "dedbbd08",
+  "to": "Unbenanntes Gebäude"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "brain.import.filingFailed": {
+  "from": "2bd10846",
+  "to": "Die Dateien konnten nicht abgelegt werden: Sie werden ohne Tags und Gebäude importiert."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "brain.skills.audience.search": {
+  "from": "aef18ae2",
+  "to": "Gebäude oder Coworker suchen"
+ },
+ "brain.skills.audience.summary": {
+  "from": "9541dab9",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Gebäude}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# Coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "6022177c",
+  "to": "Nur wer das Gebäude von {name} verwaltet, kann die Skills teilen"
+ },
+ "brain.skills.subtitle": {
+  "from": "00ffb591",
+  "to": "Jeder wird vom ganzen Workspace genutzt oder von den Gebäuden und Coworkern, die du wählst."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "bd75d128",
+  "to": "Gebäude konnte nicht gelöscht werden"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "8380f1bd",
+  "to": "Gebäude konnte nicht verschoben werden"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "448ab83b",
+  "to": "Tippe auf ein freies Feld in einem Gebäude"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "1acb61e4",
+  "to": "Dein Gebäude konnte nicht vorbereitet werden"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "54fb3974",
+  "to": "Gebäude konnte nicht umbenannt werden"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "8586d697",
+  "to": "Größe des Gebäudes konnte nicht geändert werden"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "acc53ddc",
+  "to": "Nur ein Admin kann den Zugriff auf ein Gebäude ändern"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "b61f110c",
+  "to": "Nur ein Admin oder Manager dieses Gebäudes kann das tun"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "9c5c3273",
+  "to": "In Gebäude verschieben"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "b8984f9d",
+  "to": "Kein anderes Gebäude, das du verwaltest"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "dedbbd08",
+  "to": "Unbenanntes Gebäude"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "d2286ad8",
+  "to": "Gebäude auf dieser Seite hinzufügen"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "596e72c7",
+  "to": "Klicke, um ein Gebäude zu erstellen"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "dcb1d0ff",
+  "to": "Kein Gebäude {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "181a345b",
+  "to": "Platziere {name} in einem Gebäude"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "48841595",
+  "to": "Platziere deinen Coworker in einem Gebäude"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "6aa84152",
+  "to": "{name} sieht das Gebäude {box} nicht und würde das nicht bekommen"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "2c692c2a",
+  "to": "Hat geändert, auf welche Gebäude {target} zugreifen kann"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "bb682950",
+  "to": "Hat geändert, wer das Gebäude {target} öffnen kann"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "263d6dde",
+  "to": "Nur Admins können ändern, wer auf ein Gebäude zugreifen kann"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "ac710f9a",
+  "to": "Hat dieses Gebäude erstellt"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "8eb3459f",
+  "to": "Der Zugriff gilt für jeden Coworker in diesem Gebäude"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "7dfa6364",
+  "to": "Nenne Personen, damit sie dieses Gebäude verwalten können."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "d74ccf8c",
+  "to": "Vorerst können nur Admins dieses Gebäude nutzen."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "859be22d",
+  "to": "Sieht dieses Gebäude nicht"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "be1e7156",
+  "to": "Nur Admins oder Verwalter dieses Gebäudes können das ändern"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "923f2f74",
+  "to": "Admins behalten den Zugriff auf jedes Gebäude; das entfernt nur die Zeile."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "4eb846a0",
+  "to": "Die Person verliert sofort den Zugriff auf dieses Gebäude und seine Coworker."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "756577b7",
+  "to": "Die Person verwaltet dieses Gebäude nicht mehr. Es bleibt für alle im Workspace offen."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "4eb846a0",
+  "to": "Die Person verliert sofort den Zugriff auf dieses Gebäude und seine Coworker."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "f3a0569d",
+  "to": "Die Person behält nur die unten genannten Gebäude. Jedes für alle offene Gebäude ist sofort nicht mehr erreichbar."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "7fb5d8bf",
+  "to": "Der eigene Zugriff entfällt. Das Gebäude bleibt für alle im Workspace offen."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "b64a53d7",
+  "to": "Gebäude ohne Namen"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "ad888e8a",
+  "to": "Wer dieses Gebäude nutzen kann"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "c8a1c1ad",
+  "to": "Was ist ein Gebäude?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "e54e4f5d",
+  "to": "Wähle ein Gebäude"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "01e5ed5a",
+  "to": "Erstelle zuerst ein Gebäude"
+ },
+ "dialogs.claimBox.description": {
+  "from": "6b8127e5",
+  "to": "Benenne das Gebäude oder wähle einen Vorschlag."
+ },
+ "dialogs.claimBox.title": {
+  "from": "8c6ed8bb",
+  "to": "Neues Gebäude"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "779e88b5",
+  "to": "Ein Workspace bündelt deine Gebäude, Coworker und dein Team. Du kannst ihn später umbenennen."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "c58a6262",
+  "to": "Das kann nicht rückgängig gemacht werden. Das Gebäude wird endgültig entfernt."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "facaeaaa",
+  "to": "Dieses Gebäude enthält noch {count, plural, one {# Coworker. Verschiebe ihn in ein anderes Gebäude oder lösche ihn zuerst.} other {# Coworker. Verschiebe sie in ein anderes Gebäude oder lösche sie zuerst.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "888efc62",
+  "to": "Gebäude löschen?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "05e19db5",
+  "to": "Admins haben Zugriff auf jedes Gebäude"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "deedd806",
+  "to": "Noch kein Gebäude"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "ebad8005",
+  "to": "Kann es nutzen, das Gebäude ist für den Workspace offen"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "6f7f6dd7",
+  "to": "{person} auf genannte Gebäude beschränken?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "b256a343",
+  "to": "Dieses Gebäude beschränken"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "1fec5d82",
+  "to": "Nutzt jedes für alle offene Gebäude"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "b6bf0482",
+  "to": "Nutzt nur die unten genannten Gebäude"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "c05f5156",
+  "to": "Mit dem Workspace geteilte Gebäude"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "778a8638",
+  "to": "Gebäude von {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "2a3869b7",
+  "to": "Jedes für den Workspace offene Gebäude"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "76dc0dde",
+  "to": "Alle Gebäude"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "c5abe81f",
+  "to": "Nur die Gebäude, die du zuweist"
+ },
+ "dialogs.newBox.create": {
+  "from": "aebd86ee",
+  "to": "Gebäude erstellen"
+ },
+ "dialogs.newBox.description": {
+  "from": "9d6674ea",
+  "to": "Ein Gebäude ist ein Name auf deinem Board, ein Ort, um deine Coworker nach Abteilung zu ordnen."
+ },
+ "dialogs.newBox.failed": {
+  "from": "53b4fe6f",
+  "to": "Gebäude konnte nicht erstellt werden"
+ },
+ "dialogs.newBox.heading": {
+  "from": "e74885fb",
+  "to": "Benenne dein neues Gebäude"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "f762f190",
+  "to": "Name des Gebäudes"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "a494c9db",
+  "to": "Gib ihm einen Namen, ein Aussehen und ein Gebäude. Danach fragt er dich in seinem Chat nach dem Job."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "b64a53d7",
+  "to": "Gebäude ohne Namen"
+ },
+ "dialogs.renameBox.title": {
+  "from": "ed353183",
+  "to": "Gebäude umbenennen"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "9f9e2f25",
+  "to": "Gebäude 1 bis 9 anzeigen"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "c81ab6a2",
+  "to": "Tritt ein, wenn sich sein Name, sein Modell, seine Soul oder sein Gebäude ändert."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "0753c802",
+  "to": "Nur ein Admin kann ändern, wer auf ein Gebäude zugreifen darf"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "ae5be0d8",
+  "to": "Nur ein Admin kann die Gebäude eines anderen Mitglieds sehen"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "0c4c1f47",
+  "to": "Admins haben immer Zugriff auf jedes Gebäude"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "05e19db5",
+  "to": "Admins haben Zugriff auf jedes Gebäude"
+ },
+ "errors.boxAccessLost": {
+  "from": "8ef6b034",
+  "to": "Du hast keinen Zugriff mehr auf dieses Gebäude"
+ },
+ "errors.boxCreateFailed": {
+  "from": "6ca40445",
+  "to": "Das Gebäude konnte nicht erstellt werden."
+ },
+ "errors.boxFull": {
+  "from": "67456519",
+  "to": "Dieses Gebäude hat keinen Platz mehr. Mach zuerst eine Zelle darin frei."
+ },
+ "errors.boxManagerOnly": {
+  "from": "e0ea0104",
+  "to": "Nur ein Admin oder ein Manager dieses Gebäudes kann das tun"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "fd1c2fd4",
+  "to": "Nur ein Admin oder ein Manager dieses Gebäudes kann das ändern"
+ },
+ "errors.boxNotFound": {
+  "from": "794c9dac",
+  "to": "Gebäude nicht gefunden"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "ced2f75a",
+  "to": "Dieses Gebäude gehört nicht zu deinem Workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "dd45e4d9",
+  "to": "Dieses Gebäude enthält noch {count, plural, one {# Coworker} other {# Coworker}}. Verschiebe oder lösche {count, plural, one {ihn} other {sie}} zuerst."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "8f0fa83d",
+  "to": "Die Gebäude konnten nicht erstellt werden."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "27ed6924",
+  "to": "Dieser Coworker bekommt den Skill von seinem Gebäude oder vom ganzen Workspace. Ändere es im Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "cf5b8152",
+  "to": "Konnte nicht ändern, wer auf dieses Gebäude zugreifen darf"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "d1f9558a",
+  "to": "Die Gebäude dieses Mitglieds konnten nicht geändert werden"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "326251a5",
+  "to": "Dieser Coworker ist bereits in diesem Gebäude"
+ },
+ "errors.createBoxFailed": {
+  "from": "3b7ce9e9",
+  "to": "Das Gebäude konnte nicht erstellt werden"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "e0e8d4ca",
+  "to": "Das Gebäude konnte nicht gelöscht werden"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "f373c22f",
+  "to": "Das Gebäude konnte nicht gelöscht werden: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "bb28db56",
+  "to": "Tags oder Gebäude konnten nicht geändert werden"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "5caa2d0e",
+  "to": "Zugriff auf dieses Gebäude konnte nicht gewährt werden"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "b9ddb189",
+  "to": "Konnte nicht laden, wer auf dieses Gebäude zugreifen darf"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "a1e84cc5",
+  "to": "Die Gebäude dieses Mitglieds konnten nicht geladen werden"
+ },
+ "errors.noManagedBox": {
+  "from": "0ff42843",
+  "to": "Du verwaltest in diesem Workspace noch kein Gebäude. Erstelle zuerst eins."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "15dcfc07",
+  "to": "Das Gebäude konnte nicht umbenannt werden: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "43301c9b",
+  "to": "Zugriff auf dieses Gebäude konnte nicht entfernt werden"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "5202a4ba",
+  "to": "Einer der ausgewählten Coworker ist nicht mehr in diesem Gebäude."
+ },
+ "errors.vaultManageOnly": {
+  "from": "e0b92893",
+  "to": "Du musst mindestens ein Gebäude verwalten, um etwas zum Vault hinzuzufügen"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "c955479a",
+  "to": "Coworker, Gebäude, Routinen, in zwei Minuten"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Gebäude: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "7d07d480",
+  "to": "Gebäude ohne Titel"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "c3fe559f",
+  "to": "In ein anderes Gebäude verschieben"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "8c6ed8bb",
+  "to": "Neues Gebäude"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "87e4d899",
+  "to": "Noch keine Agenten in diesem Gebäude."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "cabd1a3b",
+  "to": "Agenten in diesem Gebäude suchen…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "1d8d25d0",
+  "to": "Gebäude wählen…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "b64a53d7",
+  "to": "Gebäude ohne Namen"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "e9879edd",
+  "to": "Deine Gebäude und Coworker auf {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "c955479a",
+  "to": "Coworker, Gebäude, Routinen, in zwei Minuten"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "4b19d4ba",
+  "to": "Du verwaltest das Gebäude dieses Coworkers nicht"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "6d5f868e",
+  "to": "Nur ein Admin oder ein Manager dieses Gebäudes kann das ändern."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "d76f3760",
+  "to": "Wir konnten deine Gebäude nicht laden. Versuch es gleich noch einmal."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "ef2622ab",
+  "to": "Dieser Workspace hat noch kein Gebäude. Erstelle eins auf {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "6b8b9cad",
+  "to": "Du brauchst ein Gebäude, das du verwaltest, um einen Coworker hinzuzufügen. Erstelle eins auf {host} oder frag einen Admin."
+ },
+ "mobileHome.untitledBox": {
+  "from": "b64a53d7",
+  "to": "Gebäude ohne Namen"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "f070b77d",
+  "to": "Dein Team auf einem 3D-Board, je Team oder Kunde ein Gebäude."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "f352a2bd",
+  "to": "Deine Coworker leben in Gebäuden, eines pro Team oder Kunde, und deine Kollegen arbeiten neben ihnen. Sie leuchten bei der Arbeit und heben die Hand, wenn sie dich brauchen."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "b2412e11",
+  "to": "Coworker und Gebäude hinzufügen, installieren und löschen"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "72dce83d",
+  "to": "Wähle das Gebäude mit den Coworkern"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "e4637f56",
+  "to": "Erstelle zuerst einen Coworker in einem Gebäude und komm dann hierher zurück."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "1acb61e4",
+  "to": "Dein Gebäude konnte nicht vorbereitet werden"
+ },
+ "tools.labels.create_boxes": {
+  "from": "642a1d2e",
+  "to": "Gebäude erstellen"
+ },
+ "tools.labels.delete_box": {
+  "from": "bf54d769",
+  "to": "Gebäude löschen"
+ },
+ "tools.labels.list_spaces": {
+  "from": "aa23910d",
+  "to": "Gebäude auflisten"
+ },
+ "tools.labels.rename_box": {
+  "from": "ed353183",
+  "to": "Gebäude umbenennen"
+ },
+ "vault.detail.boxHolders": {
+  "from": "782fd7a6",
+  "to": "{count, plural, =0 {Kein Coworker dieses Gebäudes hat es} other {{count} von {total} haben es}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "1f014e69",
+  "to": "{count, plural, one {# Coworker} other {# Coworker}} in Gebäuden, die du nicht siehst"
+ },
+ "vault.reasons.manageAny": {
+  "from": "3ffe81b2",
+  "to": "Verwalte ein Gebäude, um etwas zum Vault hinzuzufügen"
+ },
+ "vault.reasons.manageBox": {
+  "from": "4b19d4ba",
+  "to": "Du verwaltest das Gebäude dieses Coworkers nicht"
+ },
+ "workspaceView.list.newBox": {
+  "from": "8c6ed8bb",
+  "to": "Neues Gebäude"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "8897f126",
+  "to": "Nach Gebäude"
+ }
+}

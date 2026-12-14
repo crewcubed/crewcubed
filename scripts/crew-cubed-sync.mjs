@@ -141,6 +141,7 @@ function brandProblems() {
     for (const language of appLanguages) {
         if (!existsSync(join(ROOT, `apps/mobile/crew-cubed/locales/${language}.json`))) problems.push(`apps/mobile/crew-cubed/locales/${language}.json is missing: copy apps/mobile/locales/${language}.json with Rerun replaced by Crew Cubed`)
     }
+    problems.push(...buildingTextProblems())
     // With Crew Campus taken out, no marked line may be left behind.
     const present = campusPresent()
     for (const [file, wired] of BLOCKS_MARKED_LINES) {
@@ -150,6 +151,21 @@ function brandProblems() {
         if (found !== expected) problems.push(`${file}: expected ${expected} Blocks line(s) ending in "${BLOCKS_MARK}", found ${found} (see CREW_CUBED_SYNC.md, Blocks)`)
     }
     return problems
+}
+
+// "Box" rewritten as "Building" in every language (docs/crew-cubed/building-languages.md): a text Rerun
+// changed or added that has no current rewrite is listed by the contracts test.
+function buildingTextProblems() {
+    const vitest = join(ROOT, 'apps/desktop-app/node_modules/.bin/vitest')
+    if (!existsSync(vitest)) return ['Building texts not checked: run `pnpm install` first']
+    try {
+        execFileSync(vitest, ['run', 'src/crew-cubed-building-languages.test.ts'], { cwd: join(ROOT, 'packages/contracts'), encoding: 'utf8', stdio: 'pipe' })
+        return []
+    } catch (error) {
+        const output = `${error.stdout ?? ''}\n${error.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '')
+        const lines = [...new Set(output.split('\n').map(line => line.match(/^\s*\+\s+"(.+)",?$/)?.[1]).filter(Boolean))]
+        return lines.length ? lines.map(line => `Building texts: ${line}`) : ['Building texts: the check failed (cd packages/contracts && vitest run src/crew-cubed-building-languages.test.ts)']
+    }
 }
 
 function isPlainObject(value) {

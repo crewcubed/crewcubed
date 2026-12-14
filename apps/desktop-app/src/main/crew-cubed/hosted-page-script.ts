@@ -18,7 +18,9 @@ export function hostedPageScript(): string {
     const BOARD_ID = 'crew-cubed-sign-in-board'
     const HQ = ${JSON.stringify(blocksStrings('en').hq)}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
-    const BUILDING_TEXTS = ${JSON.stringify(buildingTexts())}.map((entry) => ({ ...entry, pattern: new RegExp(entry.source) }))
+    const BUILDING_TEXTS = ${JSON.stringify(buildingTexts())}
+    const buildingPatterns = {}
+    const patternsOf = (lang) => (buildingPatterns[lang] ??= (BUILDING_TEXTS[lang] ?? []).map((entry) => ({ ...entry, pattern: new RegExp(entry.source) })))
     const DEBUG_BUILDING = ${JSON.stringify(process.env.CREW_CUBED_DEBUG_BUILDING === '1')}
     const BOX_WORD = new RegExp('(^|[^A-Za-z])Box(es)?([^A-Za-z]|$)')
     // Buttons, options, menu items and headings can show a Building's own name, which may be "Box".
@@ -26,13 +28,13 @@ export function hostedPageScript(): string {
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
 ${templateCardsScript()}
 
-    // A known English text that says Box for a group of coworkers, with Building instead
-    // (building-text.ts); null for anything else, and on a page in another language.
+    // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
     function buildingText(text, element) {
-        if (!text || !BOX_WORD.test(text) || !document.documentElement.lang?.startsWith('en')) return null
+        if (!text || !BOX_WORD.test(text)) return null
+        const lang = document.documentElement.lang
         const trimmed = text.trim()
-        for (const { pattern, parts, oneWord } of BUILDING_TEXTS) {
+        for (const { pattern, parts, oneWord } of patternsOf(lang)) {
             const match = pattern.exec(trimmed)
             if (!match || (oneWord && !element?.closest?.(ONE_WORD_PLACES))) continue
             return text.replace(trimmed, () => parts.map((part) => (typeof part === 'number' ? match[part] : part)).join(''))
@@ -170,11 +172,12 @@ ${faceMenuScript()}
     new MutationObserver((records) => {
         for (const record of records) {
             if (record.type === 'characterData') renameText(record.target)
+            else if (record.type === 'attributes' && record.attributeName === 'lang') rename(document.body)
             else if (record.type === 'attributes') renameAttributes(record.target)
             else for (const node of record.addedNodes) rename(node)
         }
         soon()
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: BOX_ATTRIBUTES })
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...BOX_ATTRIBUTES, 'lang'] })
     if (document.body) rename(document.body)
     window.addEventListener('popstate', soon)
     for (const name of ['pushState', 'replaceState']) {

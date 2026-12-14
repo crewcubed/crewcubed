@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "93c64d14",
+  "to": "{count, plural, one {# людина} few {# людини} many {# людей} other {# людини}} через Будівлю {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "d12f98df",
+  "to": "через Будівлю {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "3e3051cc",
+  "to": "Ви можете користуватися цим колегою через Будівлю {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "ff151009",
+  "to": "Ви керуєте цим колегою через Будівлю {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "e3d96800",
+  "to": "Надходить разом із Будівлею {box}. Змініть це в Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "7ede00c2",
+  "to": "Додавати колег у Будівлю"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "c7e8009a",
+  "to": "Дає колезі змогу створювати нових колег у будь-якій Будівлі робочого простору, з назвою, роллю та інструкціями. Вони отримують можливості цього колеги, крім цієї. Якщо ви не просили про це самі, він спершу запитує ваше схвалення. Типово вимкнено."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "7abf9b48",
+  "to": "{model} · {reason}. Лише адміністратор або менеджер цієї Будівлі може вибрати іншу модель."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "95c7fb92",
+  "to": "Змінити це може лише адміністратор або менеджер цієї Будівлі"
+ },
+ "agent.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "brain.box.empty": {
+  "from": "9c37e5d1",
+  "to": "У цій Будівлі ще нічого немає"
+ },
+ "brain.box.noCoworkers": {
+  "from": "6bd7223f",
+  "to": "У цій Будівлі ще немає колег"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "brain.filing.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "brain.import.filingFailed": {
+  "from": "74396f70",
+  "to": "Не вдалося впорядкувати файли: їх імпортовано без тегів і без Будівлі."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "brain.skills.audience.search": {
+  "from": "7d08c7c8",
+  "to": "Шукати Будівлю або колегу"
+ },
+ "brain.skills.audience.summary": {
+  "from": "d39253f1",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} one {# Будівля} few {# Будівлі} many {# Будівель} other {# Будівлі}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} one {# колега} few {# колеги} many {# колег} other {# колеги}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "cfd3d644",
+  "to": "Ділитися навичками колеги {name} може лише той, хто керує його Будівлею"
+ },
+ "brain.skills.subtitle": {
+  "from": "f86ea274",
+  "to": "Кожною користується весь робочий простір або Будівлі і колеги, яких ви оберете."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "21524016",
+  "to": "Не вдалося видалити цю Будівлю"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "f54a21d5",
+  "to": "Не вдалося перемістити цю Будівлю"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "58ea24d4",
+  "to": "Торкніться вільного місця всередині Будівлі"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "5b6649ae",
+  "to": "Не вдалося підготувати вашу Будівлю"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "b4940adc",
+  "to": "Не вдалося перейменувати цю Будівлю"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "81674377",
+  "to": "Не вдалося змінити розмір цієї Будівлі"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "b9f3a528",
+  "to": "Лише адміністратор може змінювати доступ до Будівлі"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "0e433cc2",
+  "to": "Це може зробити лише адміністратор або менеджер цієї Будівлі"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "37d08eba",
+  "to": "Перемістити до Будівлі"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "81d4d671",
+  "to": "Немає іншої вашої Будівлі"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "d0834628",
+  "to": "Додати Будівлю з цього боку"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "b819ed1a",
+  "to": "Натисніть, щоб створити Будівлю"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "812144b3",
+  "to": "Немає Будівлі {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "aa5797ec",
+  "to": "Розмістіть {name} у Будівлі"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "6e2a23f4",
+  "to": "Розмістіть колегу в Будівлі"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "53519603",
+  "to": "{name} не бачить Будівлю {box}, тож не отримає цю згадку"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "efa643c1",
+  "to": "Змінили, які Будівлі доступні для {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "27199c0c",
+  "to": "Змінили, хто може відкрити Будівлю {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "04c5c00b",
+  "to": "Лише адміністратор може змінювати, хто має доступ до Будівлі"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "cb99f3ad",
+  "to": "Автор цієї Будівлі"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "bf5ca0a3",
+  "to": "Доступ діє для кожного колеги в цій Будівлі"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "c67bc4b2",
+  "to": "Назвіть людей, щоб вони могли керувати цією Будівлею."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "0bbfb37d",
+  "to": "Поки що Будівля доступна лише адміністраторам."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "f81968c4",
+  "to": "Не бачить цю Будівлю"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "95c7fb92",
+  "to": "Змінити це може лише адміністратор або менеджер цієї Будівлі"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "078bbab2",
+  "to": "Адміністратори зберігають доступ до кожної Будівлі; це лише прибирає рядок."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "2cfdaacc",
+  "to": "Ця людина одразу втратить доступ до цієї Будівлі і її колег."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "66c81101",
+  "to": "Ця людина більше не керуватиме цією Будівлею. Вона лишається відкритою для всіх у робочому просторі."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "2cfdaacc",
+  "to": "Ця людина одразу втратить доступ до цієї Будівлі і її колег."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "36868101",
+  "to": "Залишаться лише Будівлі, названі нижче. Кожна Будівля, відкрита для всіх, одразу стане недоступною."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "62d21df6",
+  "to": "Особистий доступ буде вилучено. Будівля лишається відкритою для всіх у робочому просторі."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "720f7d68",
+  "to": "Хто може користуватися цією Будівлею"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "f5299899",
+  "to": "Що таке Будівля?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "064d3300",
+  "to": "Виберіть Будівлю"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "f687540d",
+  "to": "Спершу створіть Будівлю"
+ },
+ "dialogs.claimBox.description": {
+  "from": "1615a7de",
+  "to": "Назвіть Будівлю або виберіть запропоновану назву."
+ },
+ "dialogs.claimBox.title": {
+  "from": "db1cf386",
+  "to": "Нова Будівля"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "2b1ee579",
+  "to": "Робочий простір обʼєднує ваші Будівлі, колег і команду. Назву можна змінити пізніше."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "7c78ef40",
+  "to": "Цю дію не можна скасувати. Будівлю буде видалено назавжди."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "3315547e",
+  "to": "У цій Будівлі ще є {count, plural, one {# колега. Спершу перемістіть його до іншої Будівлі або видаліть.} few {# колеги. Спершу перемістіть їх до іншої Будівлі або видаліть.} many {# колег. Спершу перемістіть їх до іншої Будівлі або видаліть.} other {# колеги. Спершу перемістіть їх до іншої Будівлі або видаліть.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "ad54c084",
+  "to": "Видалити Будівлю?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "9fbe1c29",
+  "to": "Адміністратори мають доступ до кожної Будівлі"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "9164df12",
+  "to": "Ще немає жодної Будівлі"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "1a91bafe",
+  "to": "Може користуватися, Будівля відкрита для робочого простору"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "d1915bf4",
+  "to": "Обмежити доступ для {person} названими Будівлями?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "a63eea82",
+  "to": "Обмежити цю Будівлю"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "d6e9fc83",
+  "to": "Користується кожною Будівлею, відкритою для всіх"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "e4d4ca74",
+  "to": "Користується лише Будівлями, названими нижче"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "f09711df",
+  "to": "Будівлі, спільні з робочим простором"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "fac53813",
+  "to": "Будівлі: {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "f7744227",
+  "to": "Кожна Будівля, відкрита для робочого простору"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "d893468c",
+  "to": "Усі Будівлі"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "fc9db98c",
+  "to": "Лише Будівлі, які ви надасте"
+ },
+ "dialogs.newBox.create": {
+  "from": "5497be19",
+  "to": "Створити Будівлю"
+ },
+ "dialogs.newBox.description": {
+  "from": "e6278754",
+  "to": "Будівля: це назва на вашій дошці, місце, де колеги впорядковані за відділами."
+ },
+ "dialogs.newBox.failed": {
+  "from": "f86e1914",
+  "to": "Не вдалося створити Будівлю"
+ },
+ "dialogs.newBox.heading": {
+  "from": "56fbe66e",
+  "to": "Назвіть нову Будівлю"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "42a8c0d2",
+  "to": "Назва Будівлі"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "16ac46b4",
+  "to": "Дайте йому імʼя, вигляд і Будівлю. Потім у чаті він розпитає вас про роботу."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "dialogs.renameBox.title": {
+  "from": "5be0f367",
+  "to": "Перейменувати Будівлю"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "34ed2b43",
+  "to": "Показати Будівлю 1-9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "956ba86e",
+  "to": "Відбувається, коли змінюється його імʼя, модель, душа або Будівля."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "04c5c00b",
+  "to": "Лише адміністратор може змінювати, хто має доступ до Будівлі"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "5c1e3bd7",
+  "to": "Лише адміністратор може бачити Будівлі іншого учасника"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "a64d4f90",
+  "to": "Адміністратори завжди мають доступ до кожної Будівлі"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "9fbe1c29",
+  "to": "Адміністратори мають доступ до кожної Будівлі"
+ },
+ "errors.boxAccessLost": {
+  "from": "e4ca3559",
+  "to": "Ви більше не маєте доступу до цієї Будівлі"
+ },
+ "errors.boxCreateFailed": {
+  "from": "4f51b64e",
+  "to": "Не вдалося створити Будівлю."
+ },
+ "errors.boxFull": {
+  "from": "6efb628a",
+  "to": "У тій Будівлі більше немає місця. Спершу звільніть у ній клітинку."
+ },
+ "errors.boxManagerOnly": {
+  "from": "0e433cc2",
+  "to": "Це може зробити лише адміністратор або менеджер цієї Будівлі"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "95c7fb92",
+  "to": "Змінити це може лише адміністратор або менеджер цієї Будівлі"
+ },
+ "errors.boxNotFound": {
+  "from": "edd3f02f",
+  "to": "Будівлю не знайдено"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "913df3ea",
+  "to": "Ця Будівля не належить вашому робочому простору"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "19bd9be0",
+  "to": "У цій Будівлі ще є {count, plural, one {# колега} few {# колеги} many {# колег} other {# колеги}}. Спершу перемістіть або видаліть {count, plural, one {його} few {їх} many {їх} other {їх}}."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "98c3aaba",
+  "to": "Не вдалося створити Будівлі."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "9d0108d4",
+  "to": "Цей колега отримує навичку від своєї Будівлі або від усього робочого простору. Змініть це в Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "a8c4e028",
+  "to": "Не вдалося змінити, хто має доступ до цієї Будівлі"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "9b487fa6",
+  "to": "Не вдалося змінити Будівлі цього учасника"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "6f6e7dc1",
+  "to": "Цей колега вже в тій Будівлі"
+ },
+ "errors.createBoxFailed": {
+  "from": "f86e1914",
+  "to": "Не вдалося створити Будівлю"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "847f8e56",
+  "to": "Не вдалося видалити Будівлю"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "ec49f9ab",
+  "to": "Не вдалося видалити Будівлю: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "9d247344",
+  "to": "Не вдалося змінити теги або Будівлю"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "4b64732c",
+  "to": "Не вдалося надати доступ до цієї Будівлі"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "993c1a06",
+  "to": "Не вдалося завантажити, хто має доступ до цієї Будівлі"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "bb6b4d40",
+  "to": "Не вдалося завантажити Будівлі цього учасника"
+ },
+ "errors.noManagedBox": {
+  "from": "0186dd88",
+  "to": "Ви ще не керуєте жодною Будівлею у цьому робочому просторі. Спершу створіть її."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "34428675",
+  "to": "Не вдалося перейменувати Будівлю: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "127752aa",
+  "to": "Не вдалося вилучити доступ до цієї Будівлі"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "f62df204",
+  "to": "Одного з вибраних колег уже немає в цій Будівлі."
+ },
+ "errors.vaultManageOnly": {
+  "from": "9a9974d7",
+  "to": "Щоб додавати до Vault, потрібно керувати хоча б однією Будівлею"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "1ab56e37",
+  "to": "Колеги, Будівлі, рутини за дві хвилини"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Будівля: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "749c433c",
+  "to": "Перемістити в іншу Будівлю"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "db1cf386",
+  "to": "Нова Будівля"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "d4aaa0c3",
+  "to": "У цій Будівлі ще немає колег."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "7a78e4c5",
+  "to": "Пошук колег у цій Будівлі…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "8da59714",
+  "to": "Оберіть Будівлю…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "f03de730",
+  "to": "Ваші Будівлі і колеги в {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "1ab56e37",
+  "to": "Колеги, Будівлі, рутини за дві хвилини"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "3a464f6d",
+  "to": "Ви не керуєте Будівлею цього колеги"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "85d148f4",
+  "to": "Змінити це може лише адміністратор або менеджер цієї Будівлі."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "dd76d7f5",
+  "to": "Не вдалося завантажити ваші Будівлі. Спробуйте ще раз за мить."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "63b60b7f",
+  "to": "У цьому робочому просторі ще немає Будівлі. Створіть її на {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "77fb2af0",
+  "to": "Щоб додати колегу, потрібна Будівля, якою ви керуєте. Створіть її на {host} або зверніться до адміністратора."
+ },
+ "mobileHome.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "52e7a427",
+  "to": "Ваша команда на 3D-дошці, по Будівлі на команду чи клієнта."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "78988359",
+  "to": "Ваші колеги живуть у Будівлях, по одній на команду чи клієнта, а поруч працюють ваші колеги по команді. Вони світяться під час роботи й піднімають руку, коли потрібні ви."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "bfd0689e",
+  "to": "Колеги й Будівлі: додавання, встановлення та видалення"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "86b42396",
+  "to": "Виберіть Будівлю із колегами"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "9ec1a31e",
+  "to": "Спершу створіть колегу в Будівлі, потім поверніться сюди."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "5b6649ae",
+  "to": "Не вдалося підготувати вашу Будівлю"
+ },
+ "tools.labels.create_boxes": {
+  "from": "fafc56c5",
+  "to": "Створити Будівлі"
+ },
+ "tools.labels.delete_box": {
+  "from": "19e39fd3",
+  "to": "Видалити Будівлю"
+ },
+ "tools.labels.list_spaces": {
+  "from": "526d6827",
+  "to": "Список Будівель"
+ },
+ "tools.labels.rename_box": {
+  "from": "5be0f367",
+  "to": "Перейменувати Будівлю"
+ },
+ "vault.detail.boxHolders": {
+  "from": "a64f68e4",
+  "to": "{count, plural, =0 {Жоден колега з цієї Будівлі не має доступу} other {{count} із {total} мають доступ}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "571f7652",
+  "to": "{count, plural, one {# колега} few {# колеги} many {# колег} other {# колеги}} у Будівлях, яких ви не бачите"
+ },
+ "vault.reasons.manageAny": {
+  "from": "b150fb9f",
+  "to": "Щоб додавати у Vault, керуйте якоюсь Будівлею"
+ },
+ "vault.reasons.manageBox": {
+  "from": "3a464f6d",
+  "to": "Ви не керуєте Будівлею цього колеги"
+ },
+ "workspaceView.list.newBox": {
+  "from": "db1cf386",
+  "to": "Нова Будівля"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "64f293a3",
+  "to": "За Будівлею"
+ }
+}

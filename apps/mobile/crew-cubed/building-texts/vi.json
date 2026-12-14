@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "df8c052b",
+  "to": "{count, plural, other {# người}}, qua Tòa nhà {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "7855148e",
+  "to": "qua Tòa nhà {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "5bb23a49",
+  "to": "Bạn có thể dùng coworker này, qua Tòa nhà {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "d164d1a6",
+  "to": "Bạn quản lý coworker này, qua Tòa nhà {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "70567a97",
+  "to": "Đi kèm Tòa nhà {box}. Hãy đổi trong Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "33bb3bf4",
+  "to": "Thêm coworker vào một Tòa nhà"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "6b7cc602",
+  "to": "Cho phép coworker tạo coworker mới trong bất kỳ Tòa nhà nào của workspace, với tên, vai trò và hướng dẫn. Các coworker mới nhận các khả năng của coworker này, trừ khả năng này. Nếu bạn không tự yêu cầu, nó sẽ xin bạn phê duyệt trước. Mặc định tắt."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "c6dda4f1",
+  "to": "{model} · {reason}. Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới có thể chọn model khác."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "8234c87a",
+  "to": "Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới có thể thay đổi"
+ },
+ "agent.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "brain.box.empty": {
+  "from": "3ddbf59c",
+  "to": "Chưa có gì được lưu trong Tòa nhà này"
+ },
+ "brain.box.noCoworkers": {
+  "from": "3218bacc",
+  "to": "Chưa có coworker nào trong Tòa nhà này"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "brain.filing.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "brain.import.filingFailed": {
+  "from": "7500a0d9",
+  "to": "Không thể phân loại các tệp: chúng được nhập mà không có thẻ hoặc Tòa nhà."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "brain.skills.audience.search": {
+  "from": "5b29700a",
+  "to": "Tìm một Tòa nhà hoặc coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "977bc79b",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# Tòa nhà}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {# coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "ea940b0d",
+  "to": "Chỉ người quản lý Tòa nhà của {name} mới có thể chia sẻ skill của coworker này"
+ },
+ "brain.skills.subtitle": {
+  "from": "7c93a755",
+  "to": "Mỗi skill được dùng bởi cả workspace, hoặc bởi các Tòa nhà và coworker bạn chọn."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "d4a9c30c",
+  "to": "Không thể xóa Tòa nhà này"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "88839675",
+  "to": "Không thể di chuyển Tòa nhà này"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "394463c6",
+  "to": "Chạm vào một chỗ trống trong Tòa nhà"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "7f078721",
+  "to": "Không thể chuẩn bị Tòa nhà của bạn"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "c3967349",
+  "to": "Không thể đổi tên Tòa nhà này"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "00ec89f6",
+  "to": "Không thể đổi kích thước Tòa nhà này"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "a09a627f",
+  "to": "Chỉ quản trị viên mới có thể thay đổi ai được truy cập một Tòa nhà"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "992aef63",
+  "to": "Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới làm được điều này"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "8f7bc583",
+  "to": "Chuyển vào Tòa nhà"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "017d8de8",
+  "to": "Không có Tòa nhà nào khác do bạn quản lý"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "4244a111",
+  "to": "Thêm một Tòa nhà ở phía này"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "29205be5",
+  "to": "Nhấp để tạo một Tòa nhà"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "e6e5d1fb",
+  "to": "Không có Tòa nhà {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "6f18f321",
+  "to": "Đặt {name} vào một Tòa nhà"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "1e62395c",
+  "to": "Đặt coworker của bạn vào một Tòa nhà"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "4a9c653c",
+  "to": "{name} không xem được Tòa nhà {box}, nên sẽ không nhận được nội dung này"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "7c40c58c",
+  "to": "Đã đổi các Tòa nhà mà {target} có thể truy cập"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "c5469281",
+  "to": "Đã đổi người có thể mở Tòa nhà {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "3220e942",
+  "to": "Chỉ quản trị viên mới đổi được ai có quyền truy cập một Tòa nhà"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "6cfaae08",
+  "to": "Đã tạo Tòa nhà này"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "fe31e3c7",
+  "to": "Quyền truy cập áp dụng cho mọi coworker trong Tòa nhà này"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "145480bb",
+  "to": "Hãy chỉ định người để họ quản lý Tòa nhà này."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "b753cf8e",
+  "to": "Hiện chỉ quản trị viên mới dùng được Tòa nhà này."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "cf15e761",
+  "to": "Không thấy Tòa nhà này"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "a2d286b5",
+  "to": "Chỉ quản trị viên hoặc người quản lý Tòa nhà này mới đổi được mục này"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "c7fabc68",
+  "to": "Quản trị viên vẫn giữ quyền truy cập mọi Tòa nhà; thao tác này chỉ xóa dòng này."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "5d7f1f81",
+  "to": "Họ sẽ mất quyền truy cập Tòa nhà này và các coworker của Tòa nhà ngay lập tức."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "dca2bb72",
+  "to": "Họ sẽ không còn quản lý Tòa nhà này. Tòa nhà vẫn mở cho mọi người trong workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "5d7f1f81",
+  "to": "Họ sẽ mất quyền truy cập Tòa nhà này và các coworker của Tòa nhà ngay lập tức."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "c5c1c1f1",
+  "to": "Họ chỉ giữ các Tòa nhà được nêu bên dưới. Mọi Tòa nhà mở cho tất cả mọi người sẽ ngoài tầm với của họ ngay lập tức."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "a56070cb",
+  "to": "Quyền truy cập riêng của họ sẽ bị gỡ. Tòa nhà vẫn mở cho mọi người trong workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "c13d0a5a",
+  "to": "Ai có thể dùng Tòa nhà này"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "90d69ebe",
+  "to": "Tòa nhà là gì?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "9a8626ce",
+  "to": "Chọn một Tòa nhà"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "05c3c500",
+  "to": "Hãy tạo một Tòa nhà trước"
+ },
+ "dialogs.claimBox.description": {
+  "from": "96863818",
+  "to": "Đặt tên cho Tòa nhà, hoặc chọn một tên gợi ý."
+ },
+ "dialogs.claimBox.title": {
+  "from": "8abf6cc5",
+  "to": "Tòa nhà mới"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "3fe1cca6",
+  "to": "Workspace gom các Tòa nhà, coworker và đội nhóm của bạn. Bạn có thể đổi tên sau."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "35e4ac7f",
+  "to": "Không thể hoàn tác thao tác này. Tòa nhà sẽ bị xóa vĩnh viễn."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "c5b11f45",
+  "to": "Tòa nhà này vẫn còn {count, plural, other {# coworker. Hãy chuyển họ sang Tòa nhà khác hoặc xóa họ trước.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "45494297",
+  "to": "Xóa Tòa nhà?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "13ea12d6",
+  "to": "Quản trị viên có quyền truy cập mọi Tòa nhà"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "c9ac06cf",
+  "to": "Chưa có Tòa nhà nào"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "70e1955d",
+  "to": "Có thể sử dụng, Tòa nhà này mở cho cả workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "3b653271",
+  "to": "Giới hạn {person} trong các Tòa nhà được chỉ định?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "04502bac",
+  "to": "Hạn chế Tòa nhà này"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "fdafb135",
+  "to": "Dùng mọi Tòa nhà đang mở cho tất cả mọi người"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "3a731dcd",
+  "to": "Chỉ dùng các Tòa nhà được nêu bên dưới"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "2a8d2ea8",
+  "to": "Tòa nhà chia sẻ với workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "7cf1544a",
+  "to": "Tòa nhà của {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "6e8854e9",
+  "to": "Mọi Tòa nhà đang mở cho workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "dacf2bc9",
+  "to": "Tất cả Tòa nhà"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "e403af9c",
+  "to": "Chỉ những Tòa nhà bạn cấp cho họ"
+ },
+ "dialogs.newBox.create": {
+  "from": "1cde53de",
+  "to": "Tạo Tòa nhà"
+ },
+ "dialogs.newBox.description": {
+  "from": "23601463",
+  "to": "Tòa nhà là một cái tên trên board của bạn, nơi để sắp xếp các coworker theo phòng ban."
+ },
+ "dialogs.newBox.failed": {
+  "from": "8c1fdab1",
+  "to": "Không thể tạo Tòa nhà"
+ },
+ "dialogs.newBox.heading": {
+  "from": "fac482d2",
+  "to": "Đặt tên cho Tòa nhà mới"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "ed6b8e4a",
+  "to": "Tên Tòa nhà"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "6a2f87cc",
+  "to": "Đặt tên, chọn diện mạo và Tòa nhà cho coworker. Sau đó coworker sẽ hỏi bạn về công việc ngay trong khung chat."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "dialogs.renameBox.title": {
+  "from": "5773ea38",
+  "to": "Đổi tên Tòa nhà"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "d79656ee",
+  "to": "Vừa Tòa nhà 1 đến 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "ece91976",
+  "to": "Xảy ra khi tên, model, soul hoặc Tòa nhà của coworker thay đổi."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "a09a627f",
+  "to": "Chỉ quản trị viên mới có thể thay đổi ai được truy cập một Tòa nhà"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "f71f11f3",
+  "to": "Chỉ quản trị viên mới có thể xem các Tòa nhà của thành viên khác"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "f2906d7b",
+  "to": "Quản trị viên luôn có quyền truy cập mọi Tòa nhà"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "13ea12d6",
+  "to": "Quản trị viên có quyền truy cập mọi Tòa nhà"
+ },
+ "errors.boxAccessLost": {
+  "from": "6a525a3d",
+  "to": "Bạn không còn quyền truy cập Tòa nhà này"
+ },
+ "errors.boxCreateFailed": {
+  "from": "3525284d",
+  "to": "Không thể tạo Tòa nhà."
+ },
+ "errors.boxFull": {
+  "from": "b5c7ad85",
+  "to": "Tòa nhà đó không còn chỗ. Hãy giải phóng một ô trong đó trước."
+ },
+ "errors.boxManagerOnly": {
+  "from": "59a0d159",
+  "to": "Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới có thể thực hiện việc này"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "1a1e6266",
+  "to": "Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới thay đổi được"
+ },
+ "errors.boxNotFound": {
+  "from": "ed6b0631",
+  "to": "Không tìm thấy Tòa nhà"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "09eca44b",
+  "to": "Tòa nhà này không thuộc workspace của bạn"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "8010b8e8",
+  "to": "Tòa nhà này vẫn còn {count, plural, other {# coworker}}. Hãy chuyển hoặc xóa {count, plural, other {họ}} trước."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "2005d6b2",
+  "to": "Không thể tạo các Tòa nhà."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "5e410e88",
+  "to": "Coworker này nhận skill từ Tòa nhà của nó hoặc từ cả workspace. Hãy thay đổi trong Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "5e346212",
+  "to": "Không thể thay đổi ai được truy cập Tòa nhà này"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "e64717c6",
+  "to": "Không thể đổi các Tòa nhà của thành viên này"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "24ef878c",
+  "to": "Coworker này đã ở trong Tòa nhà đó"
+ },
+ "errors.createBoxFailed": {
+  "from": "8c1fdab1",
+  "to": "Không thể tạo Tòa nhà"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "91466d59",
+  "to": "Không thể xóa Tòa nhà"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "38c6db5e",
+  "to": "Không thể xóa Tòa nhà: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "8137bed4",
+  "to": "Không thể thay đổi thẻ hoặc Tòa nhà"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "2a99d482",
+  "to": "Không thể cấp quyền truy cập Tòa nhà này"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "f97239bb",
+  "to": "Không thể tải danh sách người có quyền truy cập Tòa nhà này"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "ca12a13d",
+  "to": "Không thể tải các Tòa nhà của thành viên này"
+ },
+ "errors.noManagedBox": {
+  "from": "2fdd9237",
+  "to": "Bạn chưa quản lý Tòa nhà nào trong workspace này. Hãy tạo một Tòa nhà trước."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "8102d9d1",
+  "to": "Không thể đổi tên Tòa nhà: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "00c21b02",
+  "to": "Không thể gỡ quyền truy cập Tòa nhà này"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "589b32e8",
+  "to": "Một trong các coworker đã chọn không còn ở trong Tòa nhà này."
+ },
+ "errors.vaultManageOnly": {
+  "from": "7d0575d9",
+  "to": "Bạn cần quản lý ít nhất một Tòa nhà để thêm vào Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "9dc487ef",
+  "to": "Coworker, Tòa nhà, tác vụ định kỳ, trong hai phút"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Tòa nhà: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "fb645f1c",
+  "to": "Chuyển sang Tòa nhà khác"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "8abf6cc5",
+  "to": "Tòa nhà mới"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "c9885642",
+  "to": "Tòa nhà này chưa có coworker nào."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "f139dda6",
+  "to": "Tìm coworker trong Tòa nhà này…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "28fcdf38",
+  "to": "Chọn một Tòa nhà…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "cfe95006",
+  "to": "Các Tòa nhà và coworker của bạn trên {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "9dc487ef",
+  "to": "Coworker, Tòa nhà, tác vụ định kỳ, trong hai phút"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "2fe80817",
+  "to": "Bạn không quản lý Tòa nhà của coworker này"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "65d4b758",
+  "to": "Chỉ quản trị viên hoặc người quản lý của Tòa nhà này mới thay đổi được."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "723c7002",
+  "to": "Không tải được các Tòa nhà của bạn. Hãy thử lại sau giây lát."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "38eb5986",
+  "to": "Workspace này chưa có Tòa nhà nào. Hãy tạo một Tòa nhà tại {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "24e73a42",
+  "to": "Bạn cần một Tòa nhà do bạn quản lý để thêm coworker. Hãy tạo một Tòa nhà tại {host}, hoặc nhờ quản trị viên."
+ },
+ "mobileHome.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "4ca25878",
+  "to": "Đội của bạn trên một board 3D, mỗi đội hoặc khách hàng một Tòa nhà."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "24efa7d8",
+  "to": "Các coworker của bạn sống trong các Tòa nhà, mỗi đội hoặc khách hàng một Tòa nhà, và đồng đội của bạn làm việc bên cạnh họ. Họ sáng lên khi làm việc và giơ tay khi cần bạn."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "498eb5d3",
+  "to": "Thêm, cài đặt và xóa coworker và Tòa nhà"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "eafd4590",
+  "to": "Chọn Tòa nhà chứa các coworker"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "d1ee7cdc",
+  "to": "Hãy tạo một coworker trong một Tòa nhà trước, rồi quay lại đây."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "7f078721",
+  "to": "Không thể chuẩn bị Tòa nhà của bạn"
+ },
+ "tools.labels.create_boxes": {
+  "from": "e58cf956",
+  "to": "Tạo Tòa nhà"
+ },
+ "tools.labels.delete_box": {
+  "from": "400f6d52",
+  "to": "Xóa Tòa nhà"
+ },
+ "tools.labels.list_spaces": {
+  "from": "9326d8a3",
+  "to": "Liệt kê Tòa nhà"
+ },
+ "tools.labels.rename_box": {
+  "from": "5773ea38",
+  "to": "Đổi tên Tòa nhà"
+ },
+ "vault.detail.boxHolders": {
+  "from": "8091f462",
+  "to": "{count, plural, =0 {Không coworker nào của Tòa nhà này có} other {{count} trên {total} coworker có}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "d856af92",
+  "to": "{count, plural, other {# coworker}} trong các Tòa nhà bạn không thấy"
+ },
+ "vault.reasons.manageAny": {
+  "from": "2c696b30",
+  "to": "Hãy quản lý một Tòa nhà để thêm vào Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "2fe80817",
+  "to": "Bạn không quản lý Tòa nhà của coworker này"
+ },
+ "workspaceView.list.newBox": {
+  "from": "8abf6cc5",
+  "to": "Tòa nhà mới"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "28d8e3bc",
+  "to": "Theo Tòa nhà"
+ }
+}

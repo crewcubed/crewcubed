@@ -196,6 +196,35 @@ try {
     check(boxes?.['bx-later'] === 'New Building', 'an aria-label the page sets later says Building')
     check(boxes?.['bx-chat'] === 'My Box is the best one' && boxes['bx-one'] === 'Box', 'what someone wrote, and a lone word outside a label, keep Box')
     check(boxes?.['bx-machine'] === 'The Box did not answer. Try again in a moment.', 'a Box that is the machine stays a Box')
+    // Another language, picked without a reload: the page's lang changes in place.
+    const inLanguage = async (lang, text) => {
+        await hub.evaluate(([lang, text]) => {
+            document.documentElement.lang = lang
+            const button = document.createElement('button')
+            button.className = 'bx-lang'
+            button.textContent = text
+            document.getElementById('boxes').append(button)
+        }, [lang, text])
+        return waitFor(() => hub.evaluate(() => [...document.querySelectorAll('.bx-lang')].at(-1).textContent), (found) => found !== text, 5_000).catch(() => text)
+    }
+    const french = await inLanguage('fr', 'Nouvelle Box')
+    const arabic = await inLanguage('ar', 'نقل إلى Box')
+    const chinese = await inLanguage('zh-TW', 'Box 1')
+    await hub.evaluate(() => {
+        document.documentElement.lang = 'en'
+        const early = document.createElement('button')
+        early.id = 'bx-early'
+        early.textContent = 'Neue Box'
+        document.getElementById('boxes').append(early)
+    })
+    await hub.waitForTimeout(300)
+    await hub.evaluate(() => (document.documentElement.lang = 'de'))
+    const early = await waitFor(() => hub.evaluate(() => document.getElementById('bx-early').textContent), (found) => found !== 'Neue Box', 5_000).catch(() => 'Neue Box')
+    await hub.evaluate(() => (document.documentElement.lang = 'en'))
+    check(early === 'Neues Gebäude', `a text shown before the page switched to German is renamed when it does (${early})`)
+    check(french === 'Nouveau Bâtiment', `a French page says Bâtiment (${french})`)
+    check(arabic === 'نقل إلى مبنى', `the same page switched to Arabic without a reload says مبنى (${arabic})`)
+    check(chinese === 'Box 1', 'a text no language knows stays as it is')
 
     // The pinned-face menu: Open everywhere, Unpin except on Chief, and only once Chief is known.
     const menuItems = () => hub.evaluate(() => [...document.querySelectorAll('#crew-cubed-face-menu [role="menuitem"]')].map((item) => item.textContent))

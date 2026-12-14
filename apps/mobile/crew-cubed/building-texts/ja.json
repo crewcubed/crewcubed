@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "df23ec57",
+  "to": "{count, plural, other {#人}}、ビル {box}経由"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "5d6d4b38",
+  "to": "ビル {box}経由"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "972c2696",
+  "to": "ビル {box}を通じて、あなたはこのコワーカーを利用できます"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "3f45f2c1",
+  "to": "ビル {box}を通じて、あなたはこのコワーカーを管理しています"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "4b6687d2",
+  "to": "ビル {box}に含まれています。変更はBrainで行ってください。"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "62ae8087",
+  "to": "ビルにコワーカーを追加"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "96ef482b",
+  "to": "コワーカーがワークスペースのどのビルにも、名前、役割、指示を決めて新しいコワーカーを作成できるようにします。新しいコワーカーはこのコワーカーの機能を受け取りますが、この機能は除きます。ご自身が依頼した場合を除き、まず承認を求めます。初期設定はオフです。"
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "9f9f4929",
+  "to": "{model} · {reason}。別のモデルを選べるのは、このビルの管理者またはマネージャーのみです。"
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "b8302c9a",
+  "to": "このビルの管理者またはマネージャーのみ変更できます"
+ },
+ "agent.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "brain.box.empty": {
+  "from": "7bec0bb0",
+  "to": "このビルにはまだ何も登録されていません"
+ },
+ "brain.box.noCoworkers": {
+  "from": "c8535082",
+  "to": "このビルにはまだコワーカーがいません"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "brain.filing.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "brain.import.filingFailed": {
+  "from": "ff28ed61",
+  "to": "ファイルを分類できませんでした。タグやビルなしでインポートされます。"
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "brain.skills.audience.search": {
+  "from": "7b8083c1",
+  "to": "ビルまたはコワーカーを検索"
+ },
+ "brain.skills.audience.summary": {
+  "from": "498d8bde",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# ビル}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {#人のコワーカー}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "12d799dd",
+  "to": "{name}のビルを管理しているメンバーだけがスキルを共有できます"
+ },
+ "brain.skills.subtitle": {
+  "from": "afb2b6cd",
+  "to": "各スキルはワークスペース全体、または選んだビルやコワーカーが使用します。"
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "6de4d754",
+  "to": "このビルを削除できませんでした"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "486718ba",
+  "to": "このビルを移動できませんでした"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "758aacc8",
+  "to": "ビル内の空いている場所をタップしてください"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "515e7216",
+  "to": "ビルを準備できませんでした"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "fa50ca8d",
+  "to": "このビルの名前を変更できませんでした"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "eed2439e",
+  "to": "このビルのサイズを変更できませんでした"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "fe3d1cf7",
+  "to": "ビルにアクセスできるユーザーを変更できるのは管理者のみです"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "20d9dadd",
+  "to": "この操作ができるのは、このビルの管理者またはマネージャーのみです"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "8b07d28f",
+  "to": "ビルに移動"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "222f26ac",
+  "to": "管理している他のビルはありません"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "a46b3151",
+  "to": "この側にビルを追加"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "9bdc5dea",
+  "to": "クリックしてビルを作成"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "2da05e8e",
+  "to": "ビル {number}はありません"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "c50cc667",
+  "to": "{name}をビルに配置"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "e2b0bbd1",
+  "to": "コワーカーをビルに配置"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "10ae174b",
+  "to": "{name}は{box} ビルを見られないため、通知は届きません"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "1845b671",
+  "to": "{target}がアクセスできるビルを変更しました"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "ce161e42",
+  "to": "ビル {target}を開けるユーザーを変更しました"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "fe3d1cf7",
+  "to": "ビルにアクセスできるユーザーを変更できるのは管理者のみです"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "ddc48fe8",
+  "to": "このビルの作成者"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "43dfa39b",
+  "to": "アクセス権はこのビルのすべてのコワーカーに適用されます"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "fc968495",
+  "to": "このビルを管理できるユーザーを指定してください。"
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "802d7f42",
+  "to": "現在、このビルを利用できるのは管理者のみです。"
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "439b5c3b",
+  "to": "このビルは表示されません"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "19cd8c98",
+  "to": "変更できるのは、管理者またはこのビルの管理者のみです"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "587ed276",
+  "to": "管理者はすべてのビルへのアクセスを維持します。この操作は行を削除するだけです。"
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "4c1f6f41",
+  "to": "このビルとそのコワーカーにすぐにアクセスできなくなります。"
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "ae9245f2",
+  "to": "このビルの管理者ではなくなります。ビルはワークスペースの全員に公開されたままです。"
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "4c1f6f41",
+  "to": "このビルとそのコワーカーにすぐにアクセスできなくなります。"
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "48329b97",
+  "to": "下記のビルのみにアクセスできるようになります。全員に公開されているビルには、すぐにアクセスできなくなります。"
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "5ad82206",
+  "to": "このユーザー個人のアクセス権が削除されます。ビルはワークスペースの全員に公開されたままです。"
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "1d4c1abd",
+  "to": "このビルを利用できるユーザー"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "b4bcc204",
+  "to": "ビルとは？"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "5abc7002",
+  "to": "ビルを選択"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "cc434a18",
+  "to": "まずビルを作成"
+ },
+ "dialogs.claimBox.description": {
+  "from": "9235754c",
+  "to": "ビルに名前を付けるか、候補から選んでください。"
+ },
+ "dialogs.claimBox.title": {
+  "from": "b3f5428d",
+  "to": "新しいビル"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "adb5c63c",
+  "to": "ワークスペースには、ビル、コワーカー、チームがまとまります。名前は後で変更できます。"
+ },
+ "dialogs.deleteBox.description": {
+  "from": "a5a699c1",
+  "to": "この操作は元に戻せません。ビルは完全に削除されます。"
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "3e0d1854",
+  "to": "このビルにはまだ{count, plural, other {#人のコワーカーがいます。先に別のビルに移動するか、削除してください。}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "08b2c72c",
+  "to": "ビルを削除しますか？"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "f5152e70",
+  "to": "管理者はすべてのビルにアクセスできます"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "324dd93c",
+  "to": "まだビルがありません"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "696d3248",
+  "to": "利用できます。このビルはワークスペースに公開されています"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "94aba4fc",
+  "to": "{person}を指定したビルのみに制限しますか？"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "60469003",
+  "to": "このビルを制限"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "2e7f8048",
+  "to": "全員に公開されているすべてのビルを利用"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "5f162a99",
+  "to": "下記のビルのみを利用"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "efd8a53b",
+  "to": "ワークスペースで共有されているビル"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "bb412715",
+  "to": "{person}のビル"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "ea525f46",
+  "to": "ワークスペースに公開されているすべてのビル"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "aec06a4c",
+  "to": "すべてのビル"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "31cb4d2c",
+  "to": "あなたが付与したビルのみ"
+ },
+ "dialogs.newBox.create": {
+  "from": "ae05cdcc",
+  "to": "ビルを作成"
+ },
+ "dialogs.newBox.description": {
+  "from": "aec14758",
+  "to": "ビルはボード上の名前で、コワーカーを部署ごとに整理する場所です。"
+ },
+ "dialogs.newBox.failed": {
+  "from": "2cb6b40f",
+  "to": "ビルを作成できませんでした"
+ },
+ "dialogs.newBox.heading": {
+  "from": "4b2bcc7e",
+  "to": "新しいビルに名前を付ける"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "6dd47d0d",
+  "to": "ビル名"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "0dd56b4c",
+  "to": "名前、見た目、ビルを決めましょう。そのあと、チャットでコワーカーが仕事について質問します。"
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "dialogs.renameBox.title": {
+  "from": "fcc02568",
+  "to": "ビル名を変更"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "4a831932",
+  "to": "ビル 1〜9を表示"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "573cbdeb",
+  "to": "名前、モデル、ソウル、ビルが変更されたときに発生します。"
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "4fefdc3f",
+  "to": "ビルにアクセスできる人を変更できるのは管理者のみです"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "b7702af7",
+  "to": "ほかのメンバーのビルを表示できるのは管理者のみです"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "41860bf9",
+  "to": "管理者は常にすべてのビルにアクセスできます"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "f5152e70",
+  "to": "管理者はすべてのビルにアクセスできます"
+ },
+ "errors.boxAccessLost": {
+  "from": "c310d476",
+  "to": "このビルへのアクセス権がなくなりました"
+ },
+ "errors.boxCreateFailed": {
+  "from": "7051e077",
+  "to": "ビルを作成できませんでした。"
+ },
+ "errors.boxFull": {
+  "from": "61090ddf",
+  "to": "そのビルには空きがありません。先にセルを1つ空けてください。"
+ },
+ "errors.boxManagerOnly": {
+  "from": "9886360c",
+  "to": "この操作ができるのは管理者またはこのビルのマネージャーのみです"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "936b3a52",
+  "to": "これを変更できるのは管理者またはこのビルのマネージャーのみです"
+ },
+ "errors.boxNotFound": {
+  "from": "df367300",
+  "to": "ビルが見つかりません"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "6d655381",
+  "to": "このビルはあなたのワークスペースのものではありません"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "38397ce5",
+  "to": "このビルにはまだ{count, plural, other {#人のコワーカー}}がいます。先に{count, plural, other {コワーカー}}を移動または削除してください。"
+ },
+ "errors.boxesCreateFailed": {
+  "from": "904b8a37",
+  "to": "ビルを作成できませんでした。"
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "1816ed48",
+  "to": "このコワーカーは、ビルまたはワークスペース全体からこのスキルを受け取っています。Brainで変更してください。"
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "6ea1df94",
+  "to": "このビルにアクセスできる人を変更できませんでした"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "8b3ac709",
+  "to": "このメンバーのビルを変更できませんでした"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "f6d009bf",
+  "to": "このコワーカーはすでにそのビルにいます"
+ },
+ "errors.createBoxFailed": {
+  "from": "2cb6b40f",
+  "to": "ビルを作成できませんでした"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "aded791d",
+  "to": "ビルを削除できませんでした"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "37555fb4",
+  "to": "ビルを削除できませんでした：{message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "a3d6f139",
+  "to": "タグまたはビルを変更できませんでした"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "6c78d86e",
+  "to": "このビルへのアクセス権を付与できませんでした"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "f620361a",
+  "to": "このビルにアクセスできる人を読み込めませんでした"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "f07e819f",
+  "to": "このメンバーのビルを読み込めませんでした"
+ },
+ "errors.noManagedBox": {
+  "from": "317cfeac",
+  "to": "このワークスペースで管理しているビルはまだありません。先に作成してください。"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "5b2739c7",
+  "to": "ビルの名前を変更できませんでした：{message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "c2999e7e",
+  "to": "このビルへのアクセス権を削除できませんでした"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "8523dcf8",
+  "to": "選択したコワーカーの1人がもうこのビルにいません。"
+ },
+ "errors.vaultManageOnly": {
+  "from": "1e6a3842",
+  "to": "Vaultに追加するには、少なくとも1つのビルを管理している必要があります"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "a01b6f39",
+  "to": "コワーカー、ビル、ルーティンを2分で"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "9516cd5d",
+  "to": "ビル：{name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "92b08bd8",
+  "to": "別のビルに移動"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "b3f5428d",
+  "to": "新しいビル"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "41465cdd",
+  "to": "このビルにはまだエージェントがいません。"
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "886d0749",
+  "to": "このビルのエージェントを検索…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "fa7228ac",
+  "to": "ビルを選択…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "539a0f26",
+  "to": "{brand}のビルとコワーカー。"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "a01b6f39",
+  "to": "コワーカー、ビル、ルーティンを2分で"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "ec1f1766",
+  "to": "このコワーカーのビルを管理する権限がありません"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "d7040e97",
+  "to": "これを変更できるのは、このビルの管理者またはマネージャーのみです。"
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "8880214c",
+  "to": "ビルを読み込めませんでした。しばらくしてから再試行してください。"
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "58fe18ab",
+  "to": "このワークスペースにはまだビルがありません。{host}で作成してください。"
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "450c3932",
+  "to": "コワーカーを追加するには、管理しているビルが必要です。{host}で作成するか、管理者に依頼してください。"
+ },
+ "mobileHome.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "9bec4d51",
+  "to": "チームや顧客ごとのビルに分けて、3Dボードにチームを表示。"
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "baa63a86",
+  "to": "コワーカーはビル（チームや顧客ごとに1つ）にいて、チームメンバーもその横で働きます。作業中は光り、あなたが必要なときは手を挙げます。"
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "1f4fce81",
+  "to": "コワーカーとビルの追加、インストール、削除"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "cd121aac",
+  "to": "コワーカーがいるビルを選択"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "50c9ce4d",
+  "to": "まずビルでコワーカーを作成してから、ここに戻ってください。"
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "515e7216",
+  "to": "ビルを準備できませんでした"
+ },
+ "tools.labels.create_boxes": {
+  "from": "3c099b8c",
+  "to": "ビルを作成"
+ },
+ "tools.labels.delete_box": {
+  "from": "716c8eae",
+  "to": "ビルを削除"
+ },
+ "tools.labels.list_spaces": {
+  "from": "3b4e95e3",
+  "to": "ビル一覧"
+ },
+ "tools.labels.rename_box": {
+  "from": "a3507b5d",
+  "to": "ビルの名前を変更"
+ },
+ "vault.detail.boxHolders": {
+  "from": "087dcece",
+  "to": "{count, plural, =0 {このビルのコワーカーは誰も使えません} other {{total}人中{count}人が使えます}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "eac9a223",
+  "to": "表示できないビルにいる{count, plural, other {#人のコワーカー}}"
+ },
+ "vault.reasons.manageAny": {
+  "from": "5efecf89",
+  "to": "Vaultに追加するには、ビルの管理権限が必要です"
+ },
+ "vault.reasons.manageBox": {
+  "from": "ec1f1766",
+  "to": "このコワーカーのビルを管理する権限がありません"
+ },
+ "workspaceView.list.newBox": {
+  "from": "b3f5428d",
+  "to": "新しいビル"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "85d7c8d5",
+  "to": "ビル別"
+ }
+}

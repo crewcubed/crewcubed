@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "53f79b0e",
+  "to": "{count, plural, one {# personne} other {# personnes}}, via le Bâtiment {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "fb7d01b2",
+  "to": "via le Bâtiment {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "4297a015",
+  "to": "Vous pouvez utiliser ce coworker, via le Bâtiment {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "05b1bc80",
+  "to": "Vous gérez ce coworker, via le Bâtiment {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "b7e0d9c4",
+  "to": "Fourni avec le Bâtiment {box}. À modifier dans le Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "99f4674f",
+  "to": "Ajouter des coworkers à un Bâtiment"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "f63d55f7",
+  "to": "Permet au coworker de créer de nouveaux coworkers dans n'importe quel Bâtiment du workspace, avec un nom, un rôle et des instructions. Ils reçoivent les capacités de ce coworker, sauf celle-ci. Sauf si vous l'avez demandé, il demande d'abord votre validation. Désactivé par défaut."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "a13a12ff",
+  "to": "{model} · {reason}. Seul un admin ou un manager de ce Bâtiment peut choisir un autre modèle."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "d95495be",
+  "to": "Seul un admin ou un manager de ce Bâtiment peut modifier ceci"
+ },
+ "agent.untitledBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "brain.box.empty": {
+  "from": "08e12841",
+  "to": "Rien n’est encore rangé dans ce Bâtiment"
+ },
+ "brain.box.noCoworkers": {
+  "from": "6a1ecfa9",
+  "to": "Aucun coworker dans ce Bâtiment pour l’instant"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "brain.filing.untitledBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "brain.import.filingFailed": {
+  "from": "586af4b1",
+  "to": "Les fichiers n’ont pas pu être rangés : ils sont importés sans tags ni Bâtiment."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "brain.skills.audience.search": {
+  "from": "22f55b1c",
+  "to": "Rechercher un Bâtiment ou un coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "446e5a1a",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Bâtiments}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# coworkers}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "b3dc9f7b",
+  "to": "Seule une personne qui gère le Bâtiment de {name} peut partager ses skills"
+ },
+ "brain.skills.subtitle": {
+  "from": "2cfd6f81",
+  "to": "Chacun est utilisé par tout le workspace, ou par les Bâtiments et coworkers que vous choisissez."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "deaec16a",
+  "to": "Impossible de supprimer ce Bâtiment"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "b7543cc3",
+  "to": "Impossible de déplacer ce Bâtiment"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "ed494cc0",
+  "to": "Touchez une case libre dans un Bâtiment"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "3c507253",
+  "to": "Impossible de préparer votre Bâtiment"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "516fa708",
+  "to": "Impossible de renommer ce Bâtiment"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "35a0127b",
+  "to": "Impossible de redimensionner ce Bâtiment"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "e2e36cc1",
+  "to": "Seul un admin peut modifier l’accès à un Bâtiment"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "7590b004",
+  "to": "Seul un admin ou un manager de ce Bâtiment peut faire ceci"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "849d53b2",
+  "to": "Déplacer vers un Bâtiment"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "9ac0d775",
+  "to": "Aucun autre Bâtiment que vous gérez"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "91be5165",
+  "to": "Ajouter un Bâtiment de ce côté"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "a0dd572a",
+  "to": "Cliquez pour créer un Bâtiment"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "0edab2de",
+  "to": "Pas de Bâtiment {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "092af112",
+  "to": "Placez {name} dans un Bâtiment"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "8333b819",
+  "to": "Placez votre coworker dans un Bâtiment"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "cb8c037d",
+  "to": "{name} ne voit pas le Bâtiment {box} : la mention ne lui parviendrait pas"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "2dca2cda",
+  "to": "A modifié les Bâtiments accessibles à {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "bec77224",
+  "to": "A modifié qui peut ouvrir le Bâtiment {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "1a5865e9",
+  "to": "Seul un admin peut changer qui a accès à un Bâtiment"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "a346c689",
+  "to": "A créé ce Bâtiment"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "d341e8a2",
+  "to": "L’accès vaut pour chaque coworker de ce Bâtiment"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "59a5499b",
+  "to": "Nommez des personnes pour leur confier la gestion de ce Bâtiment."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "dc293f15",
+  "to": "Pour l’instant, seuls les admins peuvent utiliser ce Bâtiment."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "6134bd54",
+  "to": "Ne voit pas ce Bâtiment"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "04ad0d77",
+  "to": "Seul un admin ou un gestionnaire de ce Bâtiment peut modifier ceci"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "939ffb49",
+  "to": "Les admins gardent l’accès à tous les Bâtiments ; seule la ligne disparaît."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "bfc77d68",
+  "to": "Cette personne perd tout de suite l’accès à ce Bâtiment et à ses coworkers."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "cc396d36",
+  "to": "Cette personne ne gère plus ce Bâtiment. Il reste ouvert à tout le workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "bfc77d68",
+  "to": "Cette personne perd tout de suite l’accès à ce Bâtiment et à ses coworkers."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "519694f6",
+  "to": "Cette personne ne garde que les Bâtiments listés ci-dessous. Tout Bâtiment ouvert à tous lui devient tout de suite inaccessible."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "5dc717a8",
+  "to": "Son accès personnel disparaît. Le Bâtiment reste ouvert à tout le workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "21b1d1cd",
+  "to": "Qui peut utiliser ce Bâtiment"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "7c81e63e",
+  "to": "Qu'est-ce qu'un Bâtiment ?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "6fb8e7e8",
+  "to": "Choisissez un Bâtiment"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "2a373172",
+  "to": "Créez d'abord un Bâtiment"
+ },
+ "dialogs.claimBox.description": {
+  "from": "20b3cc7e",
+  "to": "Nommez le Bâtiment ou choisissez un nom proposé."
+ },
+ "dialogs.claimBox.title": {
+  "from": "6c4ed896",
+  "to": "Nouveau Bâtiment"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "fbfeb6e9",
+  "to": "Un workspace regroupe vos Bâtiments, vos coworkers et votre équipe. Vous pourrez le renommer plus tard."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "4bbc72e4",
+  "to": "Cette action est irréversible. Le Bâtiment sera supprimé définitivement."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "019583e5",
+  "to": "Ce Bâtiment contient encore {count, plural, one {# coworker. Déplacez-le vers un autre Bâtiment ou supprimez-le d'abord.} other {# coworkers. Déplacez-les vers un autre Bâtiment ou supprimez-les d'abord.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "9843a753",
+  "to": "Supprimer le Bâtiment ?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "1937141f",
+  "to": "Les admins ont accès à tous les Bâtiments"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "a2ce56d1",
+  "to": "Aucun Bâtiment pour l'instant"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "782fe3da",
+  "to": "Peut l'utiliser, le Bâtiment est ouvert au workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "c1f9db00",
+  "to": "Limiter {person} aux Bâtiments nommés ?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "6cce2bf0",
+  "to": "Restreindre ce Bâtiment"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "0adcfcc1",
+  "to": "Utilise chaque Bâtiment ouvert à tous"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "f93e7b61",
+  "to": "Utilise seulement les Bâtiments listés ci-dessous"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "79c3e031",
+  "to": "Bâtiments partagés avec le workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "1696d158",
+  "to": "Bâtiments de {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "1c16cc6c",
+  "to": "Chaque Bâtiment ouvert au workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "7fe2c828",
+  "to": "Tous les Bâtiments"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "dff33156",
+  "to": "Seulement les Bâtiments que vous lui donnez"
+ },
+ "dialogs.newBox.create": {
+  "from": "3a7659d2",
+  "to": "Créer le Bâtiment"
+ },
+ "dialogs.newBox.description": {
+  "from": "af294a9b",
+  "to": "Un Bâtiment est un nom sur votre tableau, un endroit pour ranger vos coworkers par service."
+ },
+ "dialogs.newBox.failed": {
+  "from": "94b2ce2e",
+  "to": "Impossible de créer le Bâtiment"
+ },
+ "dialogs.newBox.heading": {
+  "from": "180d740e",
+  "to": "Nommez votre nouveau Bâtiment"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "fd41e55e",
+  "to": "Nom du Bâtiment"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "541eeec9",
+  "to": "Donnez-lui un nom, un look et un Bâtiment. Il vous interrogera ensuite sur son travail dans son chat."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "dialogs.renameBox.title": {
+  "from": "c11df1d0",
+  "to": "Renommer le Bâtiment"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "952a1685",
+  "to": "Cadrer les Bâtiments 1 à 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "5233eb9d",
+  "to": "Se produit quand son nom, son modèle, son âme ou son Bâtiment change."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "1a5865e9",
+  "to": "Seul un admin peut changer qui a accès à un Bâtiment"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "15601cec",
+  "to": "Seul un admin peut voir les Bâtiments d'un autre membre"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "e486ef0c",
+  "to": "Les admins ont toujours accès à tous les Bâtiments"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "4b4e38c7",
+  "to": "Les admins ont accès à tous les Bâtiments"
+ },
+ "errors.boxAccessLost": {
+  "from": "d85e6cb1",
+  "to": "Vous n'avez plus accès à ce Bâtiment"
+ },
+ "errors.boxCreateFailed": {
+  "from": "ed18aeb5",
+  "to": "Le Bâtiment n'a pas pu être créé."
+ },
+ "errors.boxFull": {
+  "from": "b5892849",
+  "to": "Ce Bâtiment n'a plus de place. Libérez d'abord une case."
+ },
+ "errors.boxManagerOnly": {
+  "from": "3f404051",
+  "to": "Seul un admin ou un responsable de ce Bâtiment peut faire ceci"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "d95495be",
+  "to": "Seul un admin ou un manager de ce Bâtiment peut modifier ceci"
+ },
+ "errors.boxNotFound": {
+  "from": "37b86397",
+  "to": "Bâtiment introuvable"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "20a76931",
+  "to": "Ce Bâtiment n'appartient pas à votre workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "1b2e42c3",
+  "to": "Ce Bâtiment contient encore {count, plural, one {# coworker} other {# coworkers}}. {count, plural, one {Déplacez-le ou supprimez-le} other {Déplacez-les ou supprimez-les}} d'abord."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "61821281",
+  "to": "Les Bâtiments n'ont pas pu être créés."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "8617cfbc",
+  "to": "Ce coworker reçoit le skill de son Bâtiment ou de tout le workspace. À modifier dans le Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "30e3c9ed",
+  "to": "Impossible de changer qui a accès à ce Bâtiment"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "08da3b73",
+  "to": "Impossible de changer les Bâtiments de ce membre"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "a4eaa3ee",
+  "to": "Ce coworker est déjà dans ce Bâtiment"
+ },
+ "errors.createBoxFailed": {
+  "from": "94b2ce2e",
+  "to": "Impossible de créer le Bâtiment"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "54785666",
+  "to": "Impossible de supprimer le Bâtiment"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "416ad867",
+  "to": "Impossible de supprimer le Bâtiment : {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "3add39f4",
+  "to": "Impossible de changer les tags ou le Bâtiment"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "b58fa65d",
+  "to": "Impossible de donner accès à ce Bâtiment"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "84b60031",
+  "to": "Impossible de charger qui a accès à ce Bâtiment"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "41b84507",
+  "to": "Impossible de charger les Bâtiments de ce membre"
+ },
+ "errors.noManagedBox": {
+  "from": "d394985d",
+  "to": "Vous ne gérez encore aucun Bâtiment dans ce workspace. Créez-en un d'abord."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "7cd40a29",
+  "to": "Impossible de renommer le Bâtiment : {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "4f5d8b6d",
+  "to": "Impossible de retirer l'accès à ce Bâtiment"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "483f2995",
+  "to": "L'un des coworkers sélectionnés n'est plus dans ce Bâtiment."
+ },
+ "errors.vaultManageOnly": {
+  "from": "94a5988e",
+  "to": "Vous devez gérer au moins un Bâtiment pour ajouter au Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "30eb4450",
+  "to": "Coworkers, Bâtiments, routines, en deux minutes"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "ad43c991",
+  "to": "Bâtiment : {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "65aff491",
+  "to": "Déplacer vers un autre Bâtiment"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "6c4ed896",
+  "to": "Nouveau Bâtiment"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "cd998876",
+  "to": "Aucun agent dans ce Bâtiment pour l'instant."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "db00286e",
+  "to": "Rechercher des agents dans ce Bâtiment…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "fa466317",
+  "to": "Choisir un Bâtiment…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "c016d2ed",
+  "to": "Vos Bâtiments et vos coworkers sur {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "30eb4450",
+  "to": "Coworkers, Bâtiments, routines, en deux minutes"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "2c32ad3f",
+  "to": "Vous ne gérez pas le Bâtiment de ce coworker"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "b56c031b",
+  "to": "Seul un admin ou un gestionnaire de ce Bâtiment peut modifier ceci."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "eff320b3",
+  "to": "Impossible de charger vos Bâtiments. Réessayez dans un instant."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "312341c7",
+  "to": "Ce workspace n'a pas encore de Bâtiment. Créez-en un sur {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "91d1c007",
+  "to": "Il vous faut un Bâtiment que vous gérez pour ajouter un coworker. Créez-en un sur {host}, ou demandez à un admin."
+ },
+ "mobileHome.untitledBox": {
+  "from": "fc04e173",
+  "to": "Bâtiment sans nom"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "5ad77600",
+  "to": "Votre équipe sur un board 3D, dans un Bâtiment par équipe ou client."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "7dc8c227",
+  "to": "Vos coworkers vivent dans des Bâtiments, un par équipe ou client, et vos collègues travaillent à leurs côtés. Ils s'illuminent quand ils travaillent et lèvent la main quand ils ont besoin de vous."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "772fcf22",
+  "to": "Ajouter, installer et supprimer des coworkers et des Bâtiments"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "85fda213",
+  "to": "Choisissez le Bâtiment qui contient les coworkers"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "be452c72",
+  "to": "Créez d’abord un coworker dans un Bâtiment, puis revenez ici."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "3c507253",
+  "to": "Impossible de préparer votre Bâtiment"
+ },
+ "tools.labels.create_boxes": {
+  "from": "75208d85",
+  "to": "Créer des Bâtiments"
+ },
+ "tools.labels.delete_box": {
+  "from": "b1e0dd6a",
+  "to": "Supprimer le Bâtiment"
+ },
+ "tools.labels.list_spaces": {
+  "from": "9918ef8f",
+  "to": "Lister les Bâtiments"
+ },
+ "tools.labels.rename_box": {
+  "from": "c11df1d0",
+  "to": "Renommer le Bâtiment"
+ },
+ "vault.detail.boxHolders": {
+  "from": "45e7bd92",
+  "to": "{count, plural, =0 {Aucun coworker de ce Bâtiment ne l'a} other {{count} sur {total} l'ont}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "8d677b46",
+  "to": "{count, plural, one {# coworker} other {# coworkers}} dans des Bâtiments que vous ne voyez pas"
+ },
+ "vault.reasons.manageAny": {
+  "from": "9c0824e3",
+  "to": "Gérez un Bâtiment pour ajouter au Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "2c32ad3f",
+  "to": "Vous ne gérez pas le Bâtiment de ce coworker"
+ },
+ "workspaceView.list.newBox": {
+  "from": "6c4ed896",
+  "to": "Nouveau Bâtiment"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "7f574551",
+  "to": "Par Bâtiment"
+ }
+}

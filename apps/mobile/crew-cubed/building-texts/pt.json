@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "fb3a1f1f",
+  "to": "{count, plural, one {# pessoa} other {# pessoas}}, pelo Prédio {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "b1876519",
+  "to": "pelo Prédio {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "d8246f6f",
+  "to": "Você pode usar este coworker, pelo Prédio {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "35be20c0",
+  "to": "Você gerencia este coworker, pelo Prédio {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "f7d5290f",
+  "to": "Vem com o Prédio {box}. Altere no Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "5afe590f",
+  "to": "Adiciona coworkers a um Prédio"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "d968a427",
+  "to": "Permite que o coworker crie novos coworkers em qualquer Prédio do workspace, com um nome, uma função e instruções. Eles recebem as capacidades deste coworker, exceto esta. A menos que você tenha pedido, ele pede sua aprovação antes. Desativado por padrão."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "d97d7922",
+  "to": "{model} · {reason}. Só um administrador ou um gestor deste Prédio pode escolher outro modelo."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "b4b685e9",
+  "to": "Só um admin ou um gestor deste Prédio pode mudar isso"
+ },
+ "agent.untitledBox": {
+  "from": "f9bd1e0e",
+  "to": "Prédio sem título"
+ },
+ "brain.box.empty": {
+  "from": "5746739b",
+  "to": "Ainda não há nada neste Prédio"
+ },
+ "brain.box.noCoworkers": {
+  "from": "0f655cb4",
+  "to": "Ainda não há nenhum coworker neste Prédio"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "brain.filing.untitledBox": {
+  "from": "f9bd1e0e",
+  "to": "Prédio sem título"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "brain.import.filingFailed": {
+  "from": "f3601a24",
+  "to": "Não foi possível organizar os arquivos: eles são importados sem tags nem Prédio."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "brain.skills.audience.search": {
+  "from": "32737939",
+  "to": "Buscar um Prédio ou um coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "446e5a1a",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Prédios}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# coworkers}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "1408b474",
+  "to": "Só quem gerencia o Prédio de {name} pode compartilhar essas skills"
+ },
+ "brain.skills.subtitle": {
+  "from": "6511343f",
+  "to": "Cada uma é usada por todo o workspace, ou pelos Prédios e coworkers que você escolher."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "b395600e",
+  "to": "Não foi possível excluir este Prédio"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "f9d9a77b",
+  "to": "Não foi possível mover este Prédio"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "861c9e85",
+  "to": "Toque em um espaço livre dentro de um Prédio"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "84575837",
+  "to": "Não foi possível preparar seu Prédio"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "eb2af75d",
+  "to": "Não foi possível renomear este Prédio"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "141a8aac",
+  "to": "Não foi possível redimensionar este Prédio"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "87babf03",
+  "to": "Só um admin pode mudar quem acessa um Prédio"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "b6fe1c20",
+  "to": "Só um admin ou um gestor deste Prédio pode fazer isso"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "a5532b46",
+  "to": "Mover para o Prédio"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "2d792c60",
+  "to": "Nenhum outro Prédio que você gerencia"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "f9bd1e0e",
+  "to": "Prédio sem título"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "ada38e50",
+  "to": "Adicionar um Prédio deste lado"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "2d5cc293",
+  "to": "Clique para criar um Prédio"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "717f3ac5",
+  "to": "Nenhum Prédio {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "954ae8c9",
+  "to": "Posicione {name} em um Prédio"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "3988ca6d",
+  "to": "Posicione seu coworker em um Prédio"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "76775b8b",
+  "to": "{name} não vê o Prédio {box}, então não receberia isto"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "7cb476fa",
+  "to": "Mudou os Prédios que {target} pode acessar"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "7c942208",
+  "to": "Mudou quem pode abrir o Prédio {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "87babf03",
+  "to": "Só um admin pode mudar quem acessa um Prédio"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "4382d137",
+  "to": "Criou este Prédio"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "12cd2b7e",
+  "to": "O acesso vale para todos os coworkers deste Prédio"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "b33b40a7",
+  "to": "Indique pessoas para que elas gerenciem este Prédio."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "f981e11b",
+  "to": "Por enquanto, só admins podem usar este Prédio."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "14a56c99",
+  "to": "Não vê este Prédio"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "b4b685e9",
+  "to": "Só um admin ou um gestor deste Prédio pode mudar isso"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "1c8160ff",
+  "to": "Admins mantêm o acesso a todos os Prédios; isto só remove a linha."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "3cc1b743",
+  "to": "A pessoa perde na hora o acesso a este Prédio e aos coworkers dele."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "638d8fa3",
+  "to": "A pessoa deixa de gerenciar este Prédio. Ele continua aberto a todos no workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "3cc1b743",
+  "to": "A pessoa perde na hora o acesso a este Prédio e aos coworkers dele."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "aed8aa37",
+  "to": "A pessoa fica só com os Prédios indicados abaixo. Todos os Prédios abertos a todos saem do alcance dela na hora."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "7e67bb41",
+  "to": "O acesso próprio dela é removido. O Prédio continua aberto a todos no workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "ffeb1156",
+  "to": "Prédio sem nome"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "db46ee1a",
+  "to": "Quem pode usar este Prédio"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "5a0aaf25",
+  "to": "O que é um Prédio?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "7c03e19a",
+  "to": "Escolha um Prédio"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "85ae19ff",
+  "to": "Crie um Prédio primeiro"
+ },
+ "dialogs.claimBox.description": {
+  "from": "62763ab7",
+  "to": "Dê um nome ao Prédio ou escolha um nome sugerido."
+ },
+ "dialogs.claimBox.title": {
+  "from": "11ef894a",
+  "to": "Novo Prédio"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "ae5f7044",
+  "to": "Um workspace reúne seus Prédios, seus coworkers e sua equipe. Você pode renomeá-lo depois."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "7bd68ebf",
+  "to": "Esta ação não pode ser desfeita. O Prédio será removido para sempre."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "ee1d3cf0",
+  "to": "Este Prédio ainda tem {count, plural, one {# coworker. Mova-o para outro Prédio ou exclua-o primeiro.} other {# coworkers. Mova-os para outro Prédio ou exclua-os primeiro.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "50a66d84",
+  "to": "Excluir o Prédio?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "948860c7",
+  "to": "Admins têm acesso a todos os Prédios"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "89c53fc1",
+  "to": "Nenhum Prédio ainda"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "d5475d83",
+  "to": "Pode usar, o Prédio está aberto ao workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "abf1f33f",
+  "to": "Limitar {person} aos Prédios indicados?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "a27f3ddc",
+  "to": "Restringir este Prédio"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "b6e8224a",
+  "to": "Usa todos os Prédios abertos a todos"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "d967a451",
+  "to": "Usa só os Prédios indicados abaixo"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "fa086e9d",
+  "to": "Prédios compartilhados com o workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "1696d158",
+  "to": "Prédios de {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "21cfb98a",
+  "to": "Todos os Prédios abertos ao workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "d2083f55",
+  "to": "Todos os Prédios"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "ff11fc7a",
+  "to": "Só os Prédios que você der"
+ },
+ "dialogs.newBox.create": {
+  "from": "00cd28a5",
+  "to": "Criar Prédio"
+ },
+ "dialogs.newBox.description": {
+  "from": "027bcbcb",
+  "to": "Um Prédio é um nome no seu quadro, um lugar para organizar seus coworkers por departamento."
+ },
+ "dialogs.newBox.failed": {
+  "from": "b42bca6b",
+  "to": "Não foi possível criar o Prédio"
+ },
+ "dialogs.newBox.heading": {
+  "from": "26efcfa6",
+  "to": "Dê um nome ao seu novo Prédio"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "8b450872",
+  "to": "Nome do Prédio"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "036b8598",
+  "to": "Dê a ele um nome, um visual e um Prédio. Depois ele pergunta sobre o trabalho no chat dele."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "ffeb1156",
+  "to": "Prédio sem nome"
+ },
+ "dialogs.renameBox.title": {
+  "from": "06c98e64",
+  "to": "Renomear o Prédio"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "bdd3c87c",
+  "to": "Enquadrar os Prédios 1 a 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "64d13431",
+  "to": "Ocorre quando o nome, o modelo, a alma ou o Prédio dele muda."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "87babf03",
+  "to": "Só um admin pode mudar quem acessa um Prédio"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "45639e12",
+  "to": "Só um admin pode ver os Prédios de outro membro"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "886e22e9",
+  "to": "Os admins sempre têm acesso a todos os Prédios"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "c1fc5837",
+  "to": "Os admins têm acesso a todos os Prédios"
+ },
+ "errors.boxAccessLost": {
+  "from": "6b2dcf00",
+  "to": "Você não tem mais acesso a este Prédio"
+ },
+ "errors.boxCreateFailed": {
+  "from": "e5ef6a9f",
+  "to": "Não foi possível criar o Prédio."
+ },
+ "errors.boxFull": {
+  "from": "8e5eac72",
+  "to": "Esse Prédio não tem mais espaço. Libere uma célula nele primeiro."
+ },
+ "errors.boxManagerOnly": {
+  "from": "b6fe1c20",
+  "to": "Só um admin ou um gestor deste Prédio pode fazer isso"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "b4b685e9",
+  "to": "Só um admin ou um gestor deste Prédio pode mudar isso"
+ },
+ "errors.boxNotFound": {
+  "from": "2e5c7b9b",
+  "to": "Prédio não encontrado"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "4a88689b",
+  "to": "Este Prédio não pertence ao seu workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "b8a8346f",
+  "to": "Este Prédio ainda tem {count, plural, one {# coworker} other {# coworkers}}. Mova ou exclua {count, plural, one {esse coworker} other {esses coworkers}} primeiro."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "fe2d8f88",
+  "to": "Não foi possível criar os Prédios."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "6eee0e3c",
+  "to": "Este coworker recebe a skill do seu Prédio ou de todo o workspace. Altere no Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "a2f59a96",
+  "to": "Falha ao mudar quem acessa este Prédio"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "62552768",
+  "to": "Falha ao mudar os Prédios deste membro"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "8bbea8a5",
+  "to": "Este coworker já está nesse Prédio"
+ },
+ "errors.createBoxFailed": {
+  "from": "5737eb28",
+  "to": "Falha ao criar o Prédio"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "a4558305",
+  "to": "Falha ao excluir o Prédio"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "5a7fb07a",
+  "to": "Falha ao excluir o Prédio: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "4bf7a2b6",
+  "to": "Não foi possível alterar as tags ou o Prédio"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "78c2ee33",
+  "to": "Falha ao dar acesso a este Prédio"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "8ed2304a",
+  "to": "Falha ao carregar quem acessa este Prédio"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "832fc91c",
+  "to": "Falha ao carregar os Prédios deste membro"
+ },
+ "errors.noManagedBox": {
+  "from": "45e51490",
+  "to": "Você ainda não gerencia nenhum Prédio neste workspace. Crie um primeiro."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "8db71bb7",
+  "to": "Falha ao renomear o Prédio: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "9eb4a30f",
+  "to": "Falha ao remover o acesso a este Prédio"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "fa849a68",
+  "to": "Um dos coworkers selecionados não está mais neste Prédio."
+ },
+ "errors.vaultManageOnly": {
+  "from": "d4944894",
+  "to": "Você precisa gerenciar pelo menos um Prédio para adicionar ao Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "3e0a9bb1",
+  "to": "Coworkers, Prédios, rotinas, em dois minutos"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Prédio: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "ffeb1156",
+  "to": "Prédio sem nome"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "b38a562c",
+  "to": "Mover para outro Prédio"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "11ef894a",
+  "to": "Novo Prédio"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "5ec78b6b",
+  "to": "Nenhum agente neste Prédio ainda."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "8972a97e",
+  "to": "Buscar agentes neste Prédio…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "f5e9faf4",
+  "to": "Escolha um Prédio…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "ffeb1156",
+  "to": "Prédio sem nome"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "cb0e60fa",
+  "to": "Seus Prédios e coworkers no {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "3e0a9bb1",
+  "to": "Coworkers, Prédios, rotinas, em dois minutos"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "092d0134",
+  "to": "Você não gerencia o Prédio deste coworker"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "4e06e9eb",
+  "to": "Só um admin ou um gestor deste Prédio pode alterar isso."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "70db73cd",
+  "to": "Não conseguimos carregar seus Prédios. Tente novamente em instantes."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "c1cfe7e3",
+  "to": "Este workspace ainda não tem Prédio. Crie um em {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "46f38e79",
+  "to": "Você precisa de um Prédio que você gerencia para adicionar um coworker. Crie um em {host} ou peça a um admin."
+ },
+ "mobileHome.untitledBox": {
+  "from": "ffeb1156",
+  "to": "Prédio sem nome"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "9113fca9",
+  "to": "Seu time em um quadro 3D, com um Prédio por equipe ou cliente."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "6719883e",
+  "to": "Seus coworkers vivem em Prédios, um por equipe ou cliente, e seus colegas trabalham ao lado deles. Eles brilham enquanto trabalham e levantam a mão quando precisam de você."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "e7fcb021",
+  "to": "Adicionar, instalar e excluir coworkers e Prédios"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "c930338c",
+  "to": "Escolha o Prédio com os coworkers"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "39c7bd64",
+  "to": "Crie primeiro um coworker em um Prédio e depois volte aqui."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "84575837",
+  "to": "Não foi possível preparar seu Prédio"
+ },
+ "tools.labels.create_boxes": {
+  "from": "de112249",
+  "to": "Criar Prédios"
+ },
+ "tools.labels.delete_box": {
+  "from": "9436b668",
+  "to": "Excluir Prédio"
+ },
+ "tools.labels.list_spaces": {
+  "from": "39c54ae7",
+  "to": "Listar Prédios"
+ },
+ "tools.labels.rename_box": {
+  "from": "e15d7117",
+  "to": "Renomear Prédio"
+ },
+ "vault.detail.boxHolders": {
+  "from": "e0d900cb",
+  "to": "{count, plural, =0 {Nenhum coworker deste Prédio tem} other {{count} de {total} têm}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "f54bc653",
+  "to": "{count, plural, one {# coworker} other {# coworkers}} em Prédios que você não vê"
+ },
+ "vault.reasons.manageAny": {
+  "from": "0410b6f1",
+  "to": "Gerencie um Prédio para adicionar ao Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "092d0134",
+  "to": "Você não gerencia o Prédio deste coworker"
+ },
+ "workspaceView.list.newBox": {
+  "from": "11ef894a",
+  "to": "Novo Prédio"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "5d44f75f",
+  "to": "Por Prédio"
+ }
+}

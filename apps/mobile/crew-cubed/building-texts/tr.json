@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "5bf0144d",
+  "to": "{count, plural, one {# kişi} other {# kişi}}, {box} Binası üzerinden"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "4fbac2a2",
+  "to": "{box} Binası üzerinden"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "09c89f9a",
+  "to": "Bu coworker'ı {box} Binası üzerinden kullanabilirsiniz"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "a3673d01",
+  "to": "Bu coworker'ı {box} Binası üzerinden yönetiyorsunuz"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "f95130d6",
+  "to": "{box} Binası ile birlikte gelir. Brain'den değiştirin."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "89611a62",
+  "to": "Bir Binaya coworker ekler"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "1bc8c3a8",
+  "to": "Coworker'ın workspace'in herhangi bir Binasında ad, rol ve talimatlarla yeni coworker'lar oluşturmasını sağlar. Bunlar bu coworker'ın yetkilerini alır, bu yetki hariç. Siz istemediyseniz önce onayınızı ister. Varsayılan olarak kapalıdır."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "b17a1824",
+  "to": "{model} · {reason}. Başka bir modeli yalnızca bu Binanın yöneticisi veya sorumlusu seçebilir."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "eec376f7",
+  "to": "Bunu yalnızca bu Binanın yöneticisi veya sorumlusu değiştirebilir"
+ },
+ "agent.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "brain.box.empty": {
+  "from": "2c28a570",
+  "to": "Bu Binaya henüz hiçbir şey eklenmedi"
+ },
+ "brain.box.noCoworkers": {
+  "from": "5adc8a75",
+  "to": "Bu Binada henüz coworker yok"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "brain.filing.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "brain.import.filingFailed": {
+  "from": "007eebee",
+  "to": "Dosyalar düzenlenemedi: etiket ve Bina olmadan içe aktarılıyor."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "brain.skills.audience.search": {
+  "from": "8c5d5458",
+  "to": "Bir Bina ya da coworker arayın"
+ },
+ "brain.skills.audience.summary": {
+  "from": "0ca68699",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Bina}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "eaacdb8a",
+  "to": "Skill'lerini yalnızca {name} adlı coworker'ın Binasını yöneten biri paylaşabilir"
+ },
+ "brain.skills.subtitle": {
+  "from": "9fc73fa5",
+  "to": "Her biri tüm çalışma alanı ya da seçtiğiniz Binalar ve coworker'lar tarafından kullanılır."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "8ea0c85c",
+  "to": "Bu Bina silinemedi"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "f2f67ca0",
+  "to": "Bu Bina taşınamadı"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "6e97516d",
+  "to": "Bir Binanın içinde boş bir kareye dokunun"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "b65c2384",
+  "to": "Binanız hazırlanamadı"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "0248bdaf",
+  "to": "Bu Bina yeniden adlandırılamadı"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "4f868443",
+  "to": "Bu Bina yeniden boyutlandırılamadı"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "ac284d3e",
+  "to": "Bina erişimini yalnızca bir yönetici değiştirebilir"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "7ee5e447",
+  "to": "Bunu yalnızca bir yönetici ya da bu Binanın sorumlusu yapabilir"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "a7324f85",
+  "to": "Binaya taşı"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "aa0b7795",
+  "to": "Yönettiğiniz başka Bina yok"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "766bd759",
+  "to": "Bu tarafa Bina ekle"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "9d45e123",
+  "to": "Bina oluşturmak için tıklayın"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "1d6e53ae",
+  "to": "Bina yok: {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "bc81419f",
+  "to": "{name} öğesini bir Binaya yerleştirin"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "7ca3adfd",
+  "to": "Coworker'ınızı bir Binaya yerleştirin"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "6dfae7f2",
+  "to": "{name}, {box} Binasına erişemiyor; bu bildirim ulaşmaz"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "22c38df2",
+  "to": "{target} için erişilebilen Binalar değiştirildi"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "7be07007",
+  "to": "{target} Binasını kimlerin açabileceği değiştirildi"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "0132ba19",
+  "to": "Bir Binaya kimin erişebileceğini yalnızca bir yönetici değiştirebilir"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "b0928f30",
+  "to": "Bu Binayı oluşturdu"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "15119e72",
+  "to": "Erişim bu Binadaki her coworker için geçerlidir"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "f8ca4ceb",
+  "to": "Bu Binayı yönetebilmeleri için kişileri ekleyin."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "fa6fe75b",
+  "to": "Şimdilik bu Binayı yalnızca yöneticiler kullanabilir."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "e0a25e60",
+  "to": "Bu Binayı görmez"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "e0121052",
+  "to": "Bunu yalnızca bir yönetici veya bu Binanın yöneticisi değiştirebilir"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "5fd50214",
+  "to": "Yöneticiler her Binaya erişimini korur; bu yalnızca satırı kaldırır."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "51c71ff1",
+  "to": "Bu Binaya ve coworker'larına erişimini hemen kaybeder."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "a873b29c",
+  "to": "Bu Binayı yönetmeyi bırakır. Bina çalışma alanındaki herkese açık kalır."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "51c71ff1",
+  "to": "Bu Binaya ve coworker'larına erişimini hemen kaybeder."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "1310cbae",
+  "to": "Yalnızca aşağıda adı geçen Binalar kalır. Herkese açık her Binaya erişimini hemen kaybeder."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "eeb6038d",
+  "to": "Kendi erişimi kalkar. Bina çalışma alanındaki herkese açık kalır."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "4d8e247d",
+  "to": "Bu Binayı kimler kullanabilir"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "185c0ccb",
+  "to": "Bina nedir?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "70d8b0cd",
+  "to": "Bir Bina seçin"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "fcb739b4",
+  "to": "Önce bir Bina oluşturun"
+ },
+ "dialogs.claimBox.description": {
+  "from": "a365a1e4",
+  "to": "Binaya ad verin veya önerilen bir adı seçin."
+ },
+ "dialogs.claimBox.title": {
+  "from": "7a02d1eb",
+  "to": "Yeni Bina"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "59bc41b3",
+  "to": "Bir çalışma alanı Binalar, coworker'lar ve ekibinizi bir araya getirir. Adını sonra değiştirebilirsiniz."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "040c80b4",
+  "to": "Bu işlem geri alınamaz. Bina kalıcı olarak kaldırılacak."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "07bc89bf",
+  "to": "Bu Bina hâlâ {count, plural, one {# coworker içeriyor. Önce onu başka bir Binaya taşıyın veya silin.} other {# coworker içeriyor. Önce onları başka bir Binaya taşıyın veya silin.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "0eecddfe",
+  "to": "Bina silinsin mi?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "f9f5f055",
+  "to": "Yöneticiler her Binaya erişebilir"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "f225fcc2",
+  "to": "Henüz Bina yok"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "c89fc25e",
+  "to": "Kullanabilir, Bina çalışma alanına açık"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "a7efeab8",
+  "to": "{person}, adı geçen Binalar ile sınırlansın mı?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "3ad7a606",
+  "to": "Bu Binayı kısıtla"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "dbb5bc0e",
+  "to": "Herkese açık her Binayı kullanır"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "b382db3f",
+  "to": "Yalnızca aşağıda adı geçen Binaları kullanır"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "997d3769",
+  "to": "Çalışma alanıyla paylaşılan Binalar"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "c6b454a4",
+  "to": "{person} için Binalar"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "f8f2c395",
+  "to": "Çalışma alanına açık her Bina"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "842987d5",
+  "to": "Tüm Binalar"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "1374b957",
+  "to": "Yalnızca sizin verdiğiniz Binalar"
+ },
+ "dialogs.newBox.create": {
+  "from": "3afb0748",
+  "to": "Bina oluştur"
+ },
+ "dialogs.newBox.description": {
+  "from": "b1acb162",
+  "to": "Bina, panonuzdaki bir addır; coworker'larınızı departmana göre ayırdığınız bir yer."
+ },
+ "dialogs.newBox.failed": {
+  "from": "2ca52f69",
+  "to": "Bina oluşturulamadı"
+ },
+ "dialogs.newBox.heading": {
+  "from": "7ab6d55e",
+  "to": "Yeni Binanıza ad verin"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "b803b3b6",
+  "to": "Bina adı"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "b2f35408",
+  "to": "Ona bir ad, bir görünüm ve bir Bina verin. Ardından işi sohbetinde size sorar."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "dialogs.renameBox.title": {
+  "from": "4ec2b987",
+  "to": "Binayı yeniden adlandır"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "eeaa45b9",
+  "to": "1-9 arası Binaları göster"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "65ac3014",
+  "to": "Coworker'ın adı, modeli, soul'u veya Binası değiştiğinde gerçekleşir."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "0132ba19",
+  "to": "Bir Binaya kimin erişebileceğini yalnızca bir yönetici değiştirebilir"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "d5152a27",
+  "to": "Başka bir üyenin Binalar listesini yalnızca bir yönetici görebilir"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "b28825c1",
+  "to": "Yöneticiler her zaman tüm Binalara erişebilir"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "f9f5f055",
+  "to": "Yöneticiler her Binaya erişebilir"
+ },
+ "errors.boxAccessLost": {
+  "from": "7c8ff842",
+  "to": "Artık bu Binaya erişiminiz yok"
+ },
+ "errors.boxCreateFailed": {
+  "from": "8f096cc5",
+  "to": "Bina oluşturulamadı."
+ },
+ "errors.boxFull": {
+  "from": "34cae937",
+  "to": "O Binada yer kalmadı. Önce içinde bir hücre boşaltın."
+ },
+ "errors.boxManagerOnly": {
+  "from": "d9394899",
+  "to": "Bunu yalnızca bir yönetici veya bu Binanın sorumlusu yapabilir"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "d4880798",
+  "to": "Bunu yalnızca bir yönetici veya bu Binanın sorumlusu değiştirebilir"
+ },
+ "errors.boxNotFound": {
+  "from": "a6d64570",
+  "to": "Bina bulunamadı"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "e3b25405",
+  "to": "Bu Bina çalışma alanınıza ait değil"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "098729ee",
+  "to": "Bu Binada hâlâ {count, plural, one {# coworker} other {# coworker}} var. Önce {count, plural, one {onu} other {onları}} taşıyın veya silin."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "2b8ade05",
+  "to": "Binalar oluşturulamadı."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "0a31930f",
+  "to": "Bu coworker skill'i Binasından ya da tüm çalışma alanından alıyor. Brain'den değiştirin."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "3d4a3e91",
+  "to": "Bu Binaya kimin erişebileceği değiştirilemedi"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "212cb742",
+  "to": "Bu üyenin Binalar erişimi değiştirilemedi"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "3079527e",
+  "to": "Bu coworker zaten o Binada"
+ },
+ "errors.createBoxFailed": {
+  "from": "2ca52f69",
+  "to": "Bina oluşturulamadı"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "fb685cdd",
+  "to": "Bina silinemedi"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "b9c3bfe2",
+  "to": "Bina silinemedi: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "57144786",
+  "to": "Etiketler veya Bina değiştirilemedi"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "77861c54",
+  "to": "Bu Binaya erişim verilemedi"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "ec2419dd",
+  "to": "Bu Binaya kimlerin erişebildiği yüklenemedi"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "396ebfac",
+  "to": "Bu üyenin Binalar listesi yüklenemedi"
+ },
+ "errors.noManagedBox": {
+  "from": "0f7bd8b0",
+  "to": "Bu çalışma alanında henüz yönettiğiniz bir Bina yok. Önce bir tane oluşturun."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "dbc7697d",
+  "to": "Bina yeniden adlandırılamadı: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "f3f757ea",
+  "to": "Bu Binaya erişim kaldırılamadı"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "ae20899b",
+  "to": "Seçilen coworker'lardan biri artık bu Binada değil."
+ },
+ "errors.vaultManageOnly": {
+  "from": "b08b7a4c",
+  "to": "Vault'a ekleme yapmak için en az bir Bina yönetiyor olmalısınız"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "3635dd57",
+  "to": "İki dakikada coworker'lar, Binalar, rutinler"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Bina: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "f383e880",
+  "to": "Başka bir Binaya taşı"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "7a02d1eb",
+  "to": "Yeni Bina"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "6f5061a5",
+  "to": "Bu Binada henüz ajan yok."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "f030c037",
+  "to": "Bu Binadaki ajanlarda ara…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "8fec21f1",
+  "to": "Bir Bina seçin…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "7f47eaa0",
+  "to": "{brand}'da Binalar ve coworker'larınız."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "df3c70a8",
+  "to": "Coworker'lar, Binalar, rutinler, iki dakikada"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "af36d759",
+  "to": "Bu coworker'ın Binasını yönetmiyorsunuz"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "48242382",
+  "to": "Bunu yalnızca bir yönetici veya bu Binanın sorumlusu değiştirebilir."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "29e70ceb",
+  "to": "Binalar listeniz yüklenemedi. Birazdan tekrar deneyin."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "717f3a89",
+  "to": "Bu çalışma alanında henüz Bina yok. Şu adreste oluşturun: {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "fb101463",
+  "to": "Coworker eklemek için yönettiğiniz bir Bina gerekir. Şu adreste oluşturun: {host}. Ya da bir yöneticiye sorun."
+ },
+ "mobileHome.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "a2484625",
+  "to": "Ekibiniz 3D bir panoda, her ekip veya müşteri için bir Bina."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "96b57902",
+  "to": "Coworker'larınız Binalar içinde yaşar, her ekip veya müşteri için bir tane, ekip arkadaşlarınız da yanlarında çalışır. Çalışırken parlarlar, size ihtiyaç duyunca el kaldırırlar."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "c8d931a2",
+  "to": "Coworker ve Binalar ekleme, yükleme ve silme"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "3b08a3be",
+  "to": "Coworker'ların bulunduğu Binayı seçin"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "92659a4e",
+  "to": "Önce bir Bina içinde bir coworker oluşturun, sonra buraya dönün."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "b65c2384",
+  "to": "Binanız hazırlanamadı"
+ },
+ "tools.labels.create_boxes": {
+  "from": "65152288",
+  "to": "Binalar oluştur"
+ },
+ "tools.labels.delete_box": {
+  "from": "ff3c28d2",
+  "to": "Binayı sil"
+ },
+ "tools.labels.list_spaces": {
+  "from": "5d31ce11",
+  "to": "Binalar listesi"
+ },
+ "tools.labels.rename_box": {
+  "from": "4ec2b987",
+  "to": "Binayı yeniden adlandır"
+ },
+ "vault.detail.boxHolders": {
+  "from": "be960c5e",
+  "to": "{count, plural, =0 {Bu Binada hiçbir coworker'ın erişimi yok} other {{total} coworker'dan {count} tanesinin erişimi var}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "50ec5239",
+  "to": "Göremediğiniz Binalar içinde {count, plural, one {# coworker} other {# coworker}}"
+ },
+ "vault.reasons.manageAny": {
+  "from": "6d192185",
+  "to": "Vault'a eklemek için bir Bina yönetin"
+ },
+ "vault.reasons.manageBox": {
+  "from": "af36d759",
+  "to": "Bu coworker'ın Binasını yönetmiyorsunuz"
+ },
+ "workspaceView.list.newBox": {
+  "from": "7a02d1eb",
+  "to": "Yeni Bina"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "c720ea0e",
+  "to": "Binaya göre"
+ }
+}

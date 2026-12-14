@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "de40582b",
+  "to": "{count, plural, one {# persona} other {# persone}}, tramite l'Edificio {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "7d761e58",
+  "to": "tramite l'Edificio {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "050e4820",
+  "to": "Puoi usare questo coworker, tramite l'Edificio {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "b762968e",
+  "to": "Gestisci questo coworker, tramite l'Edificio {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "d1cb7eb6",
+  "to": "Arriva con l'Edificio {box}. Cambiala nel Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "e8353d69",
+  "to": "Aggiungi coworker a un Edificio"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "e4e26dbe",
+  "to": "Permette al coworker di creare nuovi coworker in qualsiasi Edificio del workspace, con un nome, un ruolo e istruzioni. Ricevono le capacità di questo coworker, tranne questa. Salvo tua diversa richiesta, chiede prima la tua approvazione. Disattivata di default."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "9a6e1129",
+  "to": "{model} · {reason}. Solo un admin o un manager di questo Edificio può scegliere un altro modello."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "ed7928b9",
+  "to": "Solo un admin o un manager di questo Edificio può cambiarlo"
+ },
+ "agent.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "brain.box.empty": {
+  "from": "41f542c4",
+  "to": "Ancora nulla archiviato in questo Edificio"
+ },
+ "brain.box.noCoworkers": {
+  "from": "c4e8f9ba",
+  "to": "Ancora nessun coworker in questo Edificio"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "brain.filing.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "brain.import.filingFailed": {
+  "from": "16c83954",
+  "to": "Non è stato possibile archiviare i file: vengono importati senza tag né Edificio."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "brain.skills.audience.search": {
+  "from": "34adb2e1",
+  "to": "Cerca un Edificio o un coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "0ca68699",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} other {# Edifici}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} other {# coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "0210a73b",
+  "to": "Solo chi gestisce l'Edificio di {name} può condividere le sue skill"
+ },
+ "brain.skills.subtitle": {
+  "from": "d7cb7ffc",
+  "to": "Ognuna è usata da tutto il workspace, oppure dagli Edifici e dai coworker che scegli."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "997eb1fb",
+  "to": "Impossibile eliminare questo Edificio"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "c32a108e",
+  "to": "Impossibile spostare questo Edificio"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "f9759acb",
+  "to": "Tocca un punto libero dentro un Edificio"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "bb02c2f5",
+  "to": "Impossibile preparare il tuo Edificio"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "cb5739d7",
+  "to": "Impossibile rinominare questo Edificio"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "5b64a092",
+  "to": "Impossibile ridimensionare questo Edificio"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "3d716aca",
+  "to": "Solo un admin può cambiare chi ha accesso a un Edificio"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "dc9dd795",
+  "to": "Solo un admin o un manager di questo Edificio può farlo"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "f02836e4",
+  "to": "Sposta in un Edificio"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "5097e355",
+  "to": "Nessun altro Edificio che gestisci"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "39809013",
+  "to": "Aggiungi un Edificio su questo lato"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "4e4c2fb1",
+  "to": "Clicca per creare un Edificio"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "20c5bdaf",
+  "to": "Nessun Edificio {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "5eed9d1b",
+  "to": "Posiziona {name} in un Edificio"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "496fb1c7",
+  "to": "Posiziona il tuo coworker in un Edificio"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "c63b099c",
+  "to": "{name} non vede l'Edificio {box}, quindi non riceverebbe questo"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "d7e1946a",
+  "to": "Ha cambiato gli Edifici a cui {target} può accedere"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "77c1b183",
+  "to": "Ha cambiato chi può aprire l'Edificio {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "3d716aca",
+  "to": "Solo un admin può cambiare chi ha accesso a un Edificio"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "261dbd56",
+  "to": "Ha creato questo Edificio"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "5c873c12",
+  "to": "L'accesso vale per ogni coworker di questo Edificio"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "5f1753d5",
+  "to": "Indica delle persone per farle gestire questo Edificio."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "7d5fed3f",
+  "to": "Per ora solo gli admin possono usare questo Edificio."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "0e6b0ebc",
+  "to": "Non vede questo Edificio"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "72c4f6dd",
+  "to": "Solo un admin o chi gestisce questo Edificio può cambiarlo"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "bd294d21",
+  "to": "Gli admin mantengono l'accesso a ogni Edificio; questo rimuove solo la riga."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "bc2ee513",
+  "to": "Perde subito l'accesso a questo Edificio e ai suoi coworker."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "49d784a6",
+  "to": "Smette di gestire questo Edificio. Resta aperto a tutti nel workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "bc2ee513",
+  "to": "Perde subito l'accesso a questo Edificio e ai suoi coworker."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "5ea27fb5",
+  "to": "Mantiene solo gli Edifici indicati qui sotto. Ogni Edificio aperto a tutti non è più alla sua portata."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "ffb459a4",
+  "to": "Il suo accesso viene tolto. L'Edificio resta aperto a tutti nel workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "678abf82",
+  "to": "Edificio senza nome"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "e08b9e96",
+  "to": "Chi può usare questo Edificio"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "5d9731da",
+  "to": "Che cos'è un Edificio?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "52327226",
+  "to": "Scegli un Edificio"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "8efb3125",
+  "to": "Crea prima un Edificio"
+ },
+ "dialogs.claimBox.description": {
+  "from": "4b5ce520",
+  "to": "Dai un nome all'Edificio o scegli un nome suggerito."
+ },
+ "dialogs.claimBox.title": {
+  "from": "861f2dff",
+  "to": "Nuovo Edificio"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "fb6b5512",
+  "to": "Un workspace raggruppa i tuoi Edifici, i coworker e il team. Potrai rinominarlo più tardi."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "b71077d1",
+  "to": "Questa azione non si può annullare. L'Edificio verrà rimosso definitivamente."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "a8d55481",
+  "to": "Questo Edificio contiene ancora {count, plural, one {# coworker. Spostalo in un altro Edificio o eliminalo prima.} other {# coworker. Spostali in un altro Edificio o eliminali prima.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "535a7a58",
+  "to": "Eliminare l'Edificio?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "88a0652c",
+  "to": "Gli admin hanno accesso a ogni Edificio"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "0a928246",
+  "to": "Ancora nessun Edificio"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "dafe87ab",
+  "to": "Possono usarlo, l'Edificio è aperto al workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "07e2e97c",
+  "to": "Limitare {person} agli Edifici indicati?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "9f6ab547",
+  "to": "Limita questo Edificio"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "311cd5f4",
+  "to": "Usa ogni Edificio aperto a tutti"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "eedcdc36",
+  "to": "Usa solo gli Edifici indicati qui sotto"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "04eff4e4",
+  "to": "Edifici condivisi con il workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "adb8bba4",
+  "to": "Edifici di {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "4db65a2a",
+  "to": "Ogni Edificio aperto al workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "54dc5b0f",
+  "to": "Tutti gli Edifici"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "db1bf08c",
+  "to": "Solo gli Edifici che gli assegni"
+ },
+ "dialogs.newBox.create": {
+  "from": "40305aeb",
+  "to": "Crea Edificio"
+ },
+ "dialogs.newBox.description": {
+  "from": "0de7ca22",
+  "to": "Un Edificio è un nome sulla tua board, un posto per ordinare i coworker per reparto."
+ },
+ "dialogs.newBox.failed": {
+  "from": "c7d920fc",
+  "to": "Creazione dell'Edificio non riuscita"
+ },
+ "dialogs.newBox.heading": {
+  "from": "82bba62e",
+  "to": "Dai un nome al tuo nuovo Edificio"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "e3269550",
+  "to": "Nome dell'Edificio"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "7b347f4e",
+  "to": "Dagli un nome, un aspetto e un Edificio. Poi ti chiede del lavoro nella sua chat."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "678abf82",
+  "to": "Edificio senza nome"
+ },
+ "dialogs.renameBox.title": {
+  "from": "d64b77ed",
+  "to": "Rinomina Edificio"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "85c74534",
+  "to": "Adatta gli Edifici da 1 a 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "9d32487e",
+  "to": "Si verifica quando cambiano il suo nome, modello, soul o Edificio."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "42372f8f",
+  "to": "Solo un admin può cambiare chi può accedere a un Edificio"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "8df47f5e",
+  "to": "Solo un admin può vedere gli Edifici di un altro membro"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "c8ab1464",
+  "to": "Gli admin hanno sempre accesso a ogni Edificio"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "88a0652c",
+  "to": "Gli admin hanno accesso a ogni Edificio"
+ },
+ "errors.boxAccessLost": {
+  "from": "1e318ce6",
+  "to": "Non hai più accesso a questo Edificio"
+ },
+ "errors.boxCreateFailed": {
+  "from": "1bccaadb",
+  "to": "Impossibile creare l'Edificio."
+ },
+ "errors.boxFull": {
+  "from": "99f44696",
+  "to": "Quell'Edificio non ha più spazio. Libera prima una cella."
+ },
+ "errors.boxManagerOnly": {
+  "from": "dc9dd795",
+  "to": "Solo un admin o un manager di questo Edificio può farlo"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "ed7928b9",
+  "to": "Solo un admin o un manager di questo Edificio può cambiarlo"
+ },
+ "errors.boxNotFound": {
+  "from": "475bd516",
+  "to": "Edificio non trovato"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "475b9471",
+  "to": "Questo Edificio non appartiene al tuo workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "c16a4c9a",
+  "to": "Questo Edificio contiene ancora {count, plural, one {# coworker} other {# coworker}}. {count, plural, one {Prima spostalo o eliminalo} other {Prima spostali o eliminali}}."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "aeca190b",
+  "to": "Impossibile creare gli Edifici."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "5de5b0c5",
+  "to": "Questo coworker riceve la skill dal suo Edificio o da tutto il workspace. Cambiala nel Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "e7da408b",
+  "to": "Impossibile cambiare chi può accedere a questo Edificio"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "df1369cf",
+  "to": "Impossibile cambiare gli Edifici di questo membro"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "f3d63431",
+  "to": "Questo coworker è già in quell'Edificio"
+ },
+ "errors.createBoxFailed": {
+  "from": "a6c19eb7",
+  "to": "Impossibile creare l'Edificio"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "669001e5",
+  "to": "Impossibile eliminare l'Edificio"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "1d41505a",
+  "to": "Impossibile eliminare l'Edificio: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "1a2a6bb3",
+  "to": "Impossibile cambiare i tag o l'Edificio"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "18f5f8dd",
+  "to": "Impossibile dare accesso a questo Edificio"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "8b152c1f",
+  "to": "Impossibile caricare chi può accedere a questo Edificio"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "49f0d2d3",
+  "to": "Impossibile caricare gli Edifici di questo membro"
+ },
+ "errors.noManagedBox": {
+  "from": "29569ac8",
+  "to": "Non gestisci ancora nessun Edificio in questo workspace. Creane uno prima."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "f59f5fce",
+  "to": "Impossibile rinominare l'Edificio: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "b944d9a0",
+  "to": "Impossibile rimuovere l'accesso a questo Edificio"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "c5b7b4b6",
+  "to": "Uno dei coworker selezionati non è più in questo Edificio."
+ },
+ "errors.vaultManageOnly": {
+  "from": "746eb442",
+  "to": "Devi gestire almeno un Edificio per aggiungere al Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "526c80e5",
+  "to": "Coworker, Edifici, routine, in due minuti"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Edificio: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "942892a4",
+  "to": "Sposta in un altro Edificio"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "861f2dff",
+  "to": "Nuovo Edificio"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "8ec0e3fc",
+  "to": "Ancora nessun coworker in questo Edificio."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "9c0b3896",
+  "to": "Cerca coworker in questo Edificio…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "65371600",
+  "to": "Scegli un Edificio…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "364efa92",
+  "to": "I tuoi Edifici e coworker su {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "526c80e5",
+  "to": "Coworker, Edifici, routine, in due minuti"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "bddf5601",
+  "to": "Non gestisci l'Edificio di questo coworker"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "79d55fb2",
+  "to": "Solo un admin o un manager di questo Edificio può modificarlo."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "ac31f36a",
+  "to": "Non siamo riusciti a caricare i tuoi Edifici. Riprova tra un attimo."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "e73f3653",
+  "to": "Questo workspace non ha ancora un Edificio. Creane uno su {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "7c4ea8ee",
+  "to": "Ti serve un Edificio che gestisci per aggiungere un coworker. Creane uno su {host} o chiedi a un admin."
+ },
+ "mobileHome.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "c9798b01",
+  "to": "Il tuo team su una board 3D, con un Edificio per team o cliente."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "fe709f94",
+  "to": "I tuoi coworker vivono negli Edifici, uno per team o cliente, e i tuoi colleghi lavorano accanto a loro. Si illuminano mentre lavorano e alzano la mano quando hanno bisogno di te."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "3b4f5df7",
+  "to": "Aggiungere, installare ed eliminare coworker ed Edifici"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "288c9352",
+  "to": "Scegli l'Edificio che contiene i coworker"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "03b5686a",
+  "to": "Crea prima un coworker in un Edificio, poi torna qui."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "bb02c2f5",
+  "to": "Impossibile preparare il tuo Edificio"
+ },
+ "tools.labels.create_boxes": {
+  "from": "97197efb",
+  "to": "Crea Edifici"
+ },
+ "tools.labels.delete_box": {
+  "from": "f50a6bf9",
+  "to": "Elimina Edificio"
+ },
+ "tools.labels.list_spaces": {
+  "from": "2315dac2",
+  "to": "Elenca Edifici"
+ },
+ "tools.labels.rename_box": {
+  "from": "d64b77ed",
+  "to": "Rinomina Edificio"
+ },
+ "vault.detail.boxHolders": {
+  "from": "0142509e",
+  "to": "{count, plural, =0 {Nessun coworker di questo Edificio lo ha} other {{count} su {total} lo hanno}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "29fd38b5",
+  "to": "{count, plural, one {# coworker} other {# coworker}} in Edifici che non puoi vedere"
+ },
+ "vault.reasons.manageAny": {
+  "from": "f99401b0",
+  "to": "Gestisci un Edificio per aggiungere al Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "bddf5601",
+  "to": "Non gestisci l'Edificio di questo coworker"
+ },
+ "workspaceView.list.newBox": {
+  "from": "861f2dff",
+  "to": "Nuovo Edificio"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "eeba00e5",
+  "to": "Per Edificio"
+ }
+}

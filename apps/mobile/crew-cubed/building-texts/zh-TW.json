@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "d6dc8dbc",
+  "to": "{count, plural, other {# 人}}，透過大樓 {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "5d872d7c",
+  "to": "透過大樓 {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "01fbf5c6",
+  "to": "您可以透過大樓 {box} 使用這位同事"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "40e00b76",
+  "to": "您透過大樓 {box} 管理這位同事"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "588df20f",
+  "to": "隨大樓 {box} 一起提供。請在 Brain 中變更。"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "a7303f02",
+  "to": "把同事加入大樓"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "b513909a",
+  "to": "允許該同事在工作區的任何大樓中建立新同事，並設定名稱、職位和指示。新同事會獲得該同事的能力，但不包括這一項。除非是你要求的，否則它會先請求你的核准。預設關閉。"
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "a8028fe1",
+  "to": "{model} · {reason}。只有此大樓的管理員或經理可以選擇其他模型。"
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "a509bc06",
+  "to": "只有此大樓的管理員或經理可以變更"
+ },
+ "agent.untitledBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "brain.box.empty": {
+  "from": "d2f126de",
+  "to": "這棟大樓下還沒有任何歸檔內容"
+ },
+ "brain.box.noCoworkers": {
+  "from": "d3e15274",
+  "to": "這棟大樓還沒有同事"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "brain.filing.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大樓"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "brain.import.filingFailed": {
+  "from": "0931b479",
+  "to": "無法歸檔這些檔案：匯入時不會附加標籤或大樓。"
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "brain.skills.audience.search": {
+  "from": "358c9f7e",
+  "to": "搜尋大樓或同事"
+ },
+ "brain.skills.audience.summary": {
+  "from": "647f3e2e",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# 棟大樓}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {# 位同事}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "7a6d7475",
+  "to": "只有管理 {name} 所屬大樓的人才能分享其技能"
+ },
+ "brain.skills.subtitle": {
+  "from": "62b39635",
+  "to": "每項技能由整個工作區使用，或由您選擇的大樓和同事使用。"
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "e6c247e8",
+  "to": "無法刪除這棟大樓"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "a4c574de",
+  "to": "無法移動這棟大樓"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "2420fa7a",
+  "to": "點一下大樓內的空格子"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "74b5c2cf",
+  "to": "無法準備您的大樓"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "2656f839",
+  "to": "無法重新命名此大樓"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "11e69207",
+  "to": "無法調整此大樓的大小"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "b4305308",
+  "to": "只有管理員可以變更誰能存取大樓"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "b3869533",
+  "to": "只有管理員或此大樓的管理者可以執行此操作"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "2bce4d9e",
+  "to": "移至大樓"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "42473413",
+  "to": "沒有其他由您管理的大樓"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "f215069d",
+  "to": "在這一側新增大樓"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "8fdc47f5",
+  "to": "按一下即可建立大樓"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "beb4bb30",
+  "to": "沒有大樓 {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "4bfc6a39",
+  "to": "將 {name} 放進一棟大樓"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "e80a488b",
+  "to": "將您的同事放進一棟大樓"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "323ddf2e",
+  "to": "{name} 無法查看 {box} 大樓，因此不會收到這則提及"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "e40801f6",
+  "to": "變更了 {target} 可存取的大樓"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "f1267e09",
+  "to": "變更了誰可以開啟大樓 {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "91f2a27f",
+  "to": "只有管理員可以變更大樓的存取權"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "890bec11",
+  "to": "建立了此大樓"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "37ecced5",
+  "to": "存取權適用於此大樓中的每位同事"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "2b0fa867",
+  "to": "指定人員，讓他們管理此大樓。"
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "150c06fb",
+  "to": "目前只有管理員可以使用此大樓。"
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "63c0aec4",
+  "to": "看不到此大樓"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "0bd6a8f2",
+  "to": "只有管理員或此大樓的管理者可以變更此設定"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "96c5d9a3",
+  "to": "管理員保有所有大樓的存取權；這只會移除這一列。"
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "46f7674a",
+  "to": "對方會立即失去此大樓及其同事的存取權。"
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "74ed18e5",
+  "to": "對方將不再管理此大樓。此大樓仍對工作區中的所有人開放。"
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "46f7674a",
+  "to": "對方會立即失去此大樓及其同事的存取權。"
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "a704ad9a",
+  "to": "對方只保留下方列出的大樓。所有對全體開放的大樓都會立即無法使用。"
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "86085e66",
+  "to": "對方的個人存取權會被移除。此大樓仍對工作區中的所有人開放。"
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "e5d2ce55",
+  "to": "誰可以使用此大樓"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "aecd14c4",
+  "to": "什麼是大樓？"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "85b91e09",
+  "to": "選擇大樓"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "02409408",
+  "to": "請先建立大樓"
+ },
+ "dialogs.claimBox.description": {
+  "from": "aef0227f",
+  "to": "為大樓命名，或選擇建議的名稱。"
+ },
+ "dialogs.claimBox.title": {
+  "from": "5dbebbb6",
+  "to": "新增大樓"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "a1411b06",
+  "to": "工作區用來整合您的大樓、同事與團隊。之後可以重新命名。"
+ },
+ "dialogs.deleteBox.description": {
+  "from": "df919b1f",
+  "to": "此操作無法復原。此大樓將被永久移除。"
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "d9ceea7b",
+  "to": "{count, plural, other {此大樓仍有 # 位同事。請先將他們移到其他大樓或刪除。}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "4f599b4e",
+  "to": "要刪除大樓嗎？"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "ab9b5fca",
+  "to": "管理員可存取所有大樓"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "73c530e5",
+  "to": "尚無大樓"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "71190322",
+  "to": "可以使用，此大樓對工作區開放"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "a1644db0",
+  "to": "要將 {person} 限制為僅能使用指定的大樓嗎？"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "ffb92c88",
+  "to": "限制此大樓"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "5fc67281",
+  "to": "可使用所有對全體開放的大樓"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "d570775e",
+  "to": "僅能使用下方列出的大樓"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "917c8de5",
+  "to": "與工作區共用的大樓"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "e2a264eb",
+  "to": "{person} 的大樓"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "057787a2",
+  "to": "所有對工作區開放的大樓"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "4baddb23",
+  "to": "所有大樓"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "a2344eec",
+  "to": "僅限您指派給對方的大樓"
+ },
+ "dialogs.newBox.create": {
+  "from": "8745f6e3",
+  "to": "建立大樓"
+ },
+ "dialogs.newBox.description": {
+  "from": "b0d3d864",
+  "to": "大樓是看板上的一個名稱，用來依部門整理您的同事。"
+ },
+ "dialogs.newBox.failed": {
+  "from": "b00cfa11",
+  "to": "無法建立大樓"
+ },
+ "dialogs.newBox.heading": {
+  "from": "79d0b202",
+  "to": "為新的大樓命名"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "72d82a30",
+  "to": "大樓名稱"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "d8beda70",
+  "to": "為它取個名字、選個外觀，再選一棟大樓。接著它會在聊天中詢問您這份工作的內容。"
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "dialogs.renameBox.title": {
+  "from": "cbc554df",
+  "to": "重新命名大樓"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "04f1c24c",
+  "to": "聚焦大樓 1 到 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "df166b40",
+  "to": "當其名稱、模型、靈魂或大樓變更時觸發。"
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "b4305308",
+  "to": "只有管理員可以變更誰能存取大樓"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "ff7f552a",
+  "to": "只有管理員可以查看其他成員的大樓"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "506970c1",
+  "to": "管理員一律可以存取每棟大樓"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "52ddf8d4",
+  "to": "管理員可以存取每棟大樓"
+ },
+ "errors.boxAccessLost": {
+  "from": "053c6f18",
+  "to": "您已無法存取此大樓"
+ },
+ "errors.boxCreateFailed": {
+  "from": "37221be9",
+  "to": "無法建立大樓。"
+ },
+ "errors.boxFull": {
+  "from": "12fa7db6",
+  "to": "該大樓已沒有空位。請先在其中釋出一個格子。"
+ },
+ "errors.boxManagerOnly": {
+  "from": "d43f39b3",
+  "to": "只有管理員或此大樓的負責人可以執行此操作"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "ac9f414e",
+  "to": "只有管理員或此大樓的負責人可以變更此項目"
+ },
+ "errors.boxNotFound": {
+  "from": "7bfbee7d",
+  "to": "找不到大樓"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "4e31bcc0",
+  "to": "此大樓不屬於您的工作區"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "cc309ddd",
+  "to": "此大樓中還有 {count, plural, other {# 位同事}}。請先將其移走或刪除。"
+ },
+ "errors.boxesCreateFailed": {
+  "from": "183dbf2d",
+  "to": "無法建立大樓。"
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "7f5d9d27",
+  "to": "這位同事從其大樓或整個工作區取得該技能。請在 Brain 中變更。"
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "e3f12629",
+  "to": "無法變更誰能存取此大樓"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "e979bbd9",
+  "to": "無法變更此成員的大樓"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "7cb1eaf0",
+  "to": "這位同事已在該大樓中"
+ },
+ "errors.createBoxFailed": {
+  "from": "b00cfa11",
+  "to": "無法建立大樓"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "c3533820",
+  "to": "無法刪除大樓"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "9d1b2e49",
+  "to": "無法刪除大樓：{message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "4fe452f3",
+  "to": "無法變更標籤或大樓"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "6107582c",
+  "to": "無法授予此大樓的存取權"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "74e7d555",
+  "to": "無法載入誰能存取此大樓"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "0b531ccd",
+  "to": "無法載入此成員的大樓"
+ },
+ "errors.noManagedBox": {
+  "from": "49c24267",
+  "to": "您在此工作區還沒有負責的大樓。請先建立一棟。"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "5c8b9b6c",
+  "to": "無法重新命名大樓：{message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "e10289fb",
+  "to": "無法移除此大樓的存取權"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "5daa163f",
+  "to": "所選的其中一位同事已不在此大樓中。"
+ },
+ "errors.vaultManageOnly": {
+  "from": "4a303c53",
+  "to": "您必須負責至少一棟大樓，才能新增至 Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "a45e5b0b",
+  "to": "同事、大樓、例行工作，兩分鐘了解"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "9516cd5d",
+  "to": "大樓：{name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "c8bc4356",
+  "to": "移至其他大樓"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "5dbebbb6",
+  "to": "新增大樓"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "d77c227f",
+  "to": "這棟大樓中還沒有 AI 代理。"
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "dea4da25",
+  "to": "搜尋這棟大樓中的 AI 代理…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "2a7da246",
+  "to": "選擇一棟大樓…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "8d139d44",
+  "to": "您在 {brand} 上的大樓和同事。"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "61a398c8",
+  "to": "同事、大樓、例行任務，兩分鐘看懂"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "ecce1ce1",
+  "to": "您不是這位同事所屬大樓的管理者"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "7ffa6ba8",
+  "to": "只有管理員或這棟大樓的負責人可以變更此項目。"
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "51cfc131",
+  "to": "無法載入您的大樓。請稍後再試。"
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "96f53f9b",
+  "to": "這個工作區還沒有大樓。請前往 {host} 建立。"
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "78b35817",
+  "to": "您需要一棟由您管理的大樓才能新增同事。請前往 {host} 建立，或詢問管理員。"
+ },
+ "mobileHome.untitledBox": {
+  "from": "19b49a9c",
+  "to": "未命名的大樓"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "e308ba04",
+  "to": "您的團隊在 3D 看板上，每個團隊或客戶一棟大樓。"
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "a4e1d906",
+  "to": "您的同事待在大樓中，每個團隊或客戶一棟，您的團隊成員就在他們身旁工作。他們工作時會發光，需要您時會舉手。"
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "76865d4e",
+  "to": "新增、安裝和刪除同事及大樓"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "27dcb58a",
+  "to": "選擇包含同事的大樓"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "b51d1a64",
+  "to": "請先在大樓中建立一位同事，再回到這裡。"
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "74b5c2cf",
+  "to": "無法準備您的大樓"
+ },
+ "tools.labels.create_boxes": {
+  "from": "33394713",
+  "to": "建立大樓"
+ },
+ "tools.labels.delete_box": {
+  "from": "dbb15d4e",
+  "to": "刪除大樓"
+ },
+ "tools.labels.list_spaces": {
+  "from": "fcc753c9",
+  "to": "列出大樓"
+ },
+ "tools.labels.rename_box": {
+  "from": "cbc554df",
+  "to": "重新命名大樓"
+ },
+ "vault.detail.boxHolders": {
+  "from": "3c07ac68",
+  "to": "{count, plural, =0 {此大樓中沒有同事擁有} other {{total} 位中有 {count} 位擁有}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "036f3455",
+  "to": "{count, plural, other {# 位同事}}在您看不到的大樓中"
+ },
+ "vault.reasons.manageAny": {
+  "from": "bb9169fb",
+  "to": "您需要管理一棟大樓才能新增到 Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "1212fca3",
+  "to": "您沒有管理這位同事的大樓"
+ },
+ "workspaceView.list.newBox": {
+  "from": "5dbebbb6",
+  "to": "新增大樓"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "51eaeed1",
+  "to": "依大樓"
+ }
+}

@@ -1,0 +1,634 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "a5076910",
+  "to": "{count, plural, one {# persoană} few {# persoane} other {# de persoane}}, prin Clădirea {box}"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "63c0abfc",
+  "to": "prin Clădirea {box}"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "9093d8e4",
+  "to": "Puteți folosi acest coworker prin Clădirea {box}"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "da80c59a",
+  "to": "Gestionați acest coworker prin Clădirea {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "d01a8137",
+  "to": "Vine cu Clădirea {box}. Modificați în Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "ddd91ae0",
+  "to": "Adaugă coworkeri într-o Clădire"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "33124290",
+  "to": "Permite coworkerului să creeze coworkeri noi în orice Clădire a workspace-ului, cu un nume, un rol și instrucțiuni. Aceștia primesc capabilitățile acestui coworker, cu excepția acesteia. Dacă nu ați cerut-o dumneavoastră, vă cere mai întâi aprobarea. Dezactivat implicit."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "4aaaa947",
+  "to": "{model} · {reason}. Doar un admin sau un manager al acestei Clădiri poate alege alt model."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "9775d743",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate modifica această setare"
+ },
+ "agent.untitledBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "brain.box.empty": {
+  "from": "75b7d9e0",
+  "to": "Nimic nu este clasat încă în această Clădire"
+ },
+ "brain.box.noCoworkers": {
+  "from": "89be665c",
+  "to": "Niciun coworker în această Clădire încă"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "brain.filing.untitledBox": {
+  "from": "15ec5a04",
+  "to": "Clădire fără titlu"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "brain.import.filingFailed": {
+  "from": "b3091c1f",
+  "to": "Fișierele nu au putut fi clasate: sunt importate fără etichete și fără Clădire."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "brain.skills.audience.search": {
+  "from": "7772652b",
+  "to": "Căutați o Clădire sau un coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "bb33024e",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} few {# Clădiri} other {# de Clădiri}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} few {# coworkeri} other {# de coworkeri}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "d0ace860",
+  "to": "Doar cineva care administrează Clădirea lui {name} îi poate partaja skill-urile"
+ },
+ "brain.skills.subtitle": {
+  "from": "3d79321a",
+  "to": "Fiecare este folosit de tot spațiul de lucru sau de Clădirile și coworkerii pe care îi alegeți."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "e3189d5a",
+  "to": "Această Clădire nu a putut fi ștearsă"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "8b481eba",
+  "to": "Această Clădire nu a putut fi mutată"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "7101e0e2",
+  "to": "Atingeți un loc liber dintr-o Clădire"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "bcacedb9",
+  "to": "Clădirea nu a putut fi pregătită"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "d2527d32",
+  "to": "Această Clădire nu a putut fi redenumită"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "d029d2bb",
+  "to": "Această Clădire nu a putut fi redimensionată"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "81bd13e6",
+  "to": "Doar un administrator poate schimba cine are acces la o Clădire"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "9c8e8c09",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate face asta"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "d2ebebcd",
+  "to": "Mutați în Clădire"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "08898421",
+  "to": "Nicio altă Clădire administrată"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "e7dfddf7",
+  "to": "Adăugați o Clădire pe această parte"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "51f771b9",
+  "to": "Faceți clic pentru a crea o Clădire"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "4e70f6dd",
+  "to": "Nicio Clădire {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "d66b6f9a",
+  "to": "Plasați {name} într-o Clădire"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "d2ca805a",
+  "to": "Plasați coworkerul într-o Clădire"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "0781e94c",
+  "to": "{name} nu vede Clădirea {box}, așa că nu ar primi mențiunea"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "d08a52e8",
+  "to": "A schimbat Clădirile la care are acces {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "1172fb3c",
+  "to": "A schimbat cine poate deschide Clădirea {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "81bd13e6",
+  "to": "Doar un administrator poate schimba cine are acces la o Clădire"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "89f15958",
+  "to": "A creat această Clădire"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "ac056f77",
+  "to": "Accesul se aplică fiecărui coworker din această Clădire"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "07ed2a2b",
+  "to": "Numiți persoane pentru a le permite să gestioneze această Clădire."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "c086cf1d",
+  "to": "Deocamdată, doar administratorii pot folosi această Clădire."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "3517da7f",
+  "to": "Nu vede această Clădire"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "23107581",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate schimba acest lucru"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "4a75d166",
+  "to": "Administratorii păstrează accesul la fiecare Clădire; acest lucru elimină doar rândul."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "8cb19495",
+  "to": "Persoana pierde imediat accesul la această Clădire și la coworkerii ei."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "932aa147",
+  "to": "Persoana nu mai gestionează această Clădire. Aceasta rămâne deschisă tuturor din spațiul de lucru."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "8cb19495",
+  "to": "Persoana pierde imediat accesul la această Clădire și la coworkerii ei."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "429557d9",
+  "to": "Persoana păstrează doar Clădirile numite mai jos. Fiecare Clădire deschisă tuturor iese imediat din accesul ei."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "dd51668a",
+  "to": "Accesul propriu dispare. Clădirea rămâne deschisă tuturor din spațiul de lucru."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "41b2d5ea",
+  "to": "Cine poate folosi această Clădire"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "66fe208f",
+  "to": "Ce este o Clădire?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "ea35f3db",
+  "to": "Alegeți o Clădire"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "a223e73c",
+  "to": "Creați mai întâi o Clădire"
+ },
+ "dialogs.claimBox.description": {
+  "from": "8b7391ca",
+  "to": "Denumiți Clădirea sau alegeți un nume sugerat."
+ },
+ "dialogs.claimBox.title": {
+  "from": "6450d930",
+  "to": "Clădire nouă"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "f7dd152d",
+  "to": "Un spațiu de lucru reunește Clădirile, coworkerii și echipa dumneavoastră. Îl puteți redenumi mai târziu."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "773b01b7",
+  "to": "Această acțiune este ireversibilă. Clădirea va fi eliminată definitiv."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "68270d7e",
+  "to": "Această Clădire conține încă {count, plural, one {# coworker. Mutați-l în altă Clădire sau ștergeți-l mai întâi.} few {# coworkeri. Mutați-i în altă Clădire sau ștergeți-i mai întâi.} other {# de coworkeri. Mutați-i în altă Clădire sau ștergeți-i mai întâi.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "63f97104",
+  "to": "Ștergeți Clădirea?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "edacb0ce",
+  "to": "Administratorii au acces la fiecare Clădire"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "ee750484",
+  "to": "Nicio Clădire încă"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "077a6482",
+  "to": "Îl poate folosi, Clădirea este deschisă spațiului de lucru"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "d03cf5c7",
+  "to": "Limitați accesul pentru {person} la Clădiri numite?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "cd0a3e7c",
+  "to": "Restricționați această Clădire"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "190d2061",
+  "to": "Folosește fiecare Clădire deschisă tuturor"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "f118db21",
+  "to": "Folosește doar Clădirile numite mai jos"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "f5724153",
+  "to": "Clădiri partajate cu spațiul de lucru"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "ac0a0751",
+  "to": "Clădiri pentru {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "56edcd79",
+  "to": "Fiecare Clădire deschisă spațiului de lucru"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "6effe9a1",
+  "to": "Toate Clădirile"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "f42d6844",
+  "to": "Doar Clădirile pe care i le atribuiți"
+ },
+ "dialogs.newBox.create": {
+  "from": "54493837",
+  "to": "Creați Clădirea"
+ },
+ "dialogs.newBox.description": {
+  "from": "4b2a8a8f",
+  "to": "O Clădire este un nume pe panoul dumneavoastră, un loc în care vă organizați coworkerii pe departamente."
+ },
+ "dialogs.newBox.failed": {
+  "from": "45e6dfb2",
+  "to": "Clădirea nu a putut fi creată"
+ },
+ "dialogs.newBox.heading": {
+  "from": "d8c74af0",
+  "to": "Denumiți noua Clădire"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "bf80db60",
+  "to": "Numele Clădirii"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "56c016e8",
+  "to": "Dați-i un nume, un aspect și o Clădire. Apoi vă întreabă despre job în chatul său."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "dialogs.renameBox.title": {
+  "from": "eb1dd96d",
+  "to": "Redenumiți Clădirea"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "a7ed0f73",
+  "to": "Încadrați Clădirea 1 până la 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "c2b11298",
+  "to": "Are loc când i se schimbă numele, modelul, sufletul sau Clădirea."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "81bd13e6",
+  "to": "Doar un administrator poate schimba cine are acces la o Clădire"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "177cde8f",
+  "to": "Doar un administrator poate vedea Clădirile altui membru"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "da8f7f27",
+  "to": "Administratorii au întotdeauna acces la fiecare Clădire"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "edacb0ce",
+  "to": "Administratorii au acces la fiecare Clădire"
+ },
+ "errors.boxAccessLost": {
+  "from": "24b1d904",
+  "to": "Nu mai aveți acces la această Clădire"
+ },
+ "errors.boxCreateFailed": {
+  "from": "a6720294",
+  "to": "Clădirea nu a putut fi creată."
+ },
+ "errors.boxFull": {
+  "from": "e4dcbe0e",
+  "to": "Acea Clădire nu mai are loc. Eliberați mai întâi o celulă din ea."
+ },
+ "errors.boxManagerOnly": {
+  "from": "8e1afdbb",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate face acest lucru"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "23107581",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate schimba acest lucru"
+ },
+ "errors.boxNotFound": {
+  "from": "6beb7538",
+  "to": "Clădirea nu a fost găsită"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "2f30c5ef",
+  "to": "Această Clădire nu aparține spațiului dumneavoastră de lucru"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "fe0d8405",
+  "to": "Această Clădire conține încă {count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}. {count, plural, one {Mutați-l sau ștergeți-l} few {Mutați-i sau ștergeți-i} other {Mutați-i sau ștergeți-i}} mai întâi."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "f723410a",
+  "to": "Clădirile nu au putut fi create."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "c1946ee6",
+  "to": "Acest coworker primește skill-ul de la Clădirea sa sau de la tot spațiul de lucru. Modificați în Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "8aac7d56",
+  "to": "Nu s-a putut schimba cine are acces la această Clădire"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "017bb2a3",
+  "to": "Clădirile acestui membru nu au putut fi modificate"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "c91b5a96",
+  "to": "Acest coworker este deja în acea Clădire"
+ },
+ "errors.createBoxFailed": {
+  "from": "45e6dfb2",
+  "to": "Clădirea nu a putut fi creată"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "741d7504",
+  "to": "Clădirea nu a putut fi ștearsă"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "927703c9",
+  "to": "Clădirea nu a putut fi ștearsă: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "93dcf88b",
+  "to": "Etichetele sau Clădirea nu au putut fi schimbate"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "2111f812",
+  "to": "Accesul la această Clădire nu a putut fi acordat"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "15b2e955",
+  "to": "Nu s-a putut încărca lista celor care au acces la această Clădire"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "61ff1d19",
+  "to": "Clădirile acestui membru nu au putut fi încărcate"
+ },
+ "errors.noManagedBox": {
+  "from": "fae18745",
+  "to": "Nu gestionați încă nicio Clădire în acest spațiu de lucru. Creați mai întâi una."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "5003c0c9",
+  "to": "Clădirea nu a putut fi redenumită: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "107fb415",
+  "to": "Accesul la această Clădire nu a putut fi eliminat"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "293689e4",
+  "to": "Unul dintre coworkerii selectați nu mai este în această Clădire."
+ },
+ "errors.vaultManageOnly": {
+  "from": "af86e230",
+  "to": "Trebuie să gestionați cel puțin o Clădire pentru a adăuga în Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "b0884f81",
+  "to": "Coworkeri, Clădiri, rutine, în două minute"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Clădire: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "84a1da92",
+  "to": "Mutați în altă Clădire"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "6450d930",
+  "to": "Clădire nouă"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "cc3967ca",
+  "to": "Încă nu există agenți în această Clădire."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "bb590e19",
+  "to": "Căutați agenți în această Clădire…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "afbcb747",
+  "to": "Alegeți o Clădire…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "c20f5612",
+  "to": "Clădirile și coworkerii dumneavoastră pe {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "b0884f81",
+  "to": "Coworkeri, Clădiri, rutine, în două minute"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "baaf889f",
+  "to": "Nu gestionați această Clădire"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "00e1007e",
+  "to": "Doar un administrator sau un manager al acestei Clădiri poate modifica asta."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "def2a25d",
+  "to": "Nu am putut încărca Clădirile. Încercați din nou peste câteva momente."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "52e82748",
+  "to": "Acest spațiu de lucru nu are încă nicio Clădire. Creați una pe {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "fc38e054",
+  "to": "Pentru a adăuga un coworker aveți nevoie de o Clădire pe care o gestionați. Creați una pe {host} sau întrebați un administrator."
+ },
+ "mobileHome.untitledBox": {
+  "from": "bfa488ed",
+  "to": "Clădire fără nume"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "4cbe1093",
+  "to": "Echipa pe un panou 3D, într-o Clădire pentru fiecare echipă sau client."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "1dbbb52e",
+  "to": "Coworkerii stau în Clădiri, câte una pentru fiecare echipă sau client, iar colegii dumneavoastră lucrează alături de ei. Se luminează când lucrează și ridică mâna când au nevoie de dumneavoastră."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "048c1c1e",
+  "to": "Adăugați, instalați și ștergeți coworkeri și Clădiri"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "c0bd1552",
+  "to": "Alegeți Clădirea cu coworkerii"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "fe251f72",
+  "to": "Creați mai întâi un coworker într-o Clădire, apoi reveniți aici."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "bcacedb9",
+  "to": "Clădirea nu a putut fi pregătită"
+ },
+ "tools.labels.create_boxes": {
+  "from": "f4426d72",
+  "to": "Creare Clădiri"
+ },
+ "tools.labels.delete_box": {
+  "from": "b01b3356",
+  "to": "Ștergere Clădire"
+ },
+ "tools.labels.list_spaces": {
+  "from": "f2a36138",
+  "to": "Listare Clădiri"
+ },
+ "tools.labels.rename_box": {
+  "from": "a6a5fe6c",
+  "to": "Redenumire Clădire"
+ },
+ "vault.detail.boxHolders": {
+  "from": "da46cc90",
+  "to": "{count, plural, =0 {Niciun coworker din această Clădire nu îl are} other {{count} din {total} îl au}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "8b5aa7cf",
+  "to": "{count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}} în Clădiri pe care nu le vedeți"
+ },
+ "vault.reasons.manageAny": {
+  "from": "f057662d",
+  "to": "Gestionați o Clădire pentru a adăuga în Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "e1dc26e3",
+  "to": "Nu gestionați Clădirea acestui coworker"
+ },
+ "workspaceView.list.newBox": {
+  "from": "6450d930",
+  "to": "Clădire nouă"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "65d675aa",
+  "to": "După Clădire"
+ }
+}

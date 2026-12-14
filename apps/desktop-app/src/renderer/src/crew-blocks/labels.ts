@@ -4,7 +4,7 @@
 // packs, so a menu here says exactly what the main app's menu says.
 
 import { matchLocale } from '@rerun/i18n'
-import { buildingWords } from '@rerun/contracts'
+import { buildingWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
 import { ACTIONS, type Action, type ActionId } from '../../../shared/crew-blocks/actions'
 
 type Messages = Record<string, unknown>
@@ -27,19 +27,30 @@ function read(messages: Messages | undefined, path: string): string | null {
     return typeof at === 'string' && at.trim() ? at : null
 }
 
-export function labelsFrom(files: Files): Labels {
+// Keyed by locale: the bundler rewrites the paths it was given.
+const REWRITES = Object.fromEntries(
+    Object.entries(import.meta.glob<BuildingRewrites>('../../../../../../apps/mobile/crew-cubed/building-texts/*.json', { import: 'default' })).map(([file, load]) => [file.split('/').pop()!.slice(0, -'.json'.length), load]),
+)
+
+export function labelsFrom(files: Files, rewrites?: BuildingRewrites): Labels {
     const all: [string, Action['label']][] = [...ACTIONS.map((action): [string, Action['label']] => [action.id, action.label]), ...Object.entries(OTHER_LABELS)]
-    return Object.fromEntries(all.map(([id, label]) => [id, read(files[label.file], label.path) ?? label.english])) as Labels
+    return Object.fromEntries(
+        all.map(([id, label]) => {
+            const own = read(files[label.file], label.path)
+            return [id, own === null ? buildingWords(label.english) : (rewrittenText(rewrites, `${label.file}.${label.path}`, own) ?? own)]
+        }),
+    ) as Labels
 }
 
-// In English the main app's labels say Building (building-rename.md), so the steps that name them do too.
+// The main app's labels say Building (building-rename.md, building-languages.md), so the steps that name them do too.
 const inEnglish = (labels: Labels): Labels => Object.fromEntries(Object.entries(labels).map(([id, label]) => [id, buildingWords(label)])) as Labels
 
 export async function loadLabels(locale: string): Promise<Labels> {
     const pack = matchLocale(locale)
     if (!pack) return inEnglish(labelsFrom({}))
     const load = (file: keyof Files) => PACKS[`../../../../../../packages/i18n/messages/${pack}/${file}.json`]?.().catch(() => undefined)
-    const [builder, workspaceView] = await Promise.all([load('builder'), load('workspaceView')])
-    const labels = labelsFrom({ builder, workspaceView })
+    const rewrites = REWRITES[pack]?.().catch(() => undefined)
+    const [builder, workspaceView, own] = await Promise.all([load('builder'), load('workspaceView'), rewrites])
+    const labels = labelsFrom({ builder, workspaceView }, own)
     return pack === 'en' ? inEnglish(labels) : labels
 }
