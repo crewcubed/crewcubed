@@ -159,8 +159,8 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   an approval or a one-choice question on the spot (`POST /api/v1/conversations/{id}/reply`) and
   opens anything else in the app; the dock shows the crew, their counts and an inbox of the notes.
   The island and the dock are drawn as Rerun's (its inbox card uses the kit's `InboxRow`), and every
-  coworker wears its picture or else its cube agent (the one picked on the phone, else the one
-  hashed from its id), never Rerun's buddy nor initials; Crew Campus does the same. The dock's grip drags it along the
+  coworker wears its picture or else its cube agent (the one saved in its look, picked on the phone or set from its
+  template card, else the one hashed from its id), never Rerun's buddy nor initials; Crew Campus does the same. The dock's grip drags it along the
   edge and folds it on a double click; hiding it and moving it to the other edge are on its right-click
   menu. Not there yet: Quick Ask by voice, the dock's chat card, dragging buddies to reorder, dragging
   the dock across to the other edge, resizing.

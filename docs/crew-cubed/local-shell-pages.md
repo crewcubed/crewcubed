@@ -115,7 +115,7 @@ it marks it read. A dismissed request stays waiting in the app.
   Not in v1: the chat card inside the dock, drag to reorder, drag across to the other edge, resize,
   the "N need you above / below" markers. Those stay Rerun's only.
 - Faces: on Crew Cubed a coworker wears its picture, or else its cube agent, never Rerun's buddy nor
-  initials. The cube is the one picked on the phone and saved in its look, else the one hashed from
+  initials. The cube is the one saved in its look (picked on the phone, or set from its template card), else the one hashed from
   its id, the same as the phone's (`crew-cubed-cubes.ts`; the PNGs in `resources/crew-cubed/cubes/`,
   read by `src/main/crew-cubed/cubes.ts`, also used by Crew Campus). The dock and the island sit under `CoworkerPortraitsProvider`; the main
   process fetches each picture the web app published (`look.image`, kept in the dock state by one

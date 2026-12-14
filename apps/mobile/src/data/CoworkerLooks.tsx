@@ -11,6 +11,7 @@ import { useHub } from '@/data/hub-store'
 import { cachedBoard } from '@/data/local-cache'
 import { useStickerIcons } from '@/data/sticker-icons'
 import { boardKey } from '@/data/useBoard'
+import { useTemplateCubes } from '@/data/useTemplateCubes' // [CREW-CUBED] template cubes
 
 function lookOf({ look }: BoardAgent, icons: ReadonlyMap<string, string | null>): BuddyLook | null {
     if (!look) return null
@@ -33,6 +34,7 @@ export function CoworkerLooks({ children }: { children: ReactNode }) {
     const persisted = useMemo(() => (workspaceId === undefined ? undefined : cachedBoard(workspaceId)), [workspaceId])
     const board = useHub(caller ? boardKey(caller.workspaceId) : null, () => fetchBoard(caller!), { persisted, freshFor: Infinity, foreground: false })
     const agents = board.value?.agents
+    useTemplateCubes(caller, agents, board.fresh) // [CREW-CUBED] template cubes
     const iconNames = useMemo(() => [...new Set(agents?.flatMap(agent => (agent.look?.sticker?.kind === 'icon' ? [agent.look.sticker.icon] : [])) ?? [])].sort(), [agents])
     const icons = useStickerIcons(iconNames, caller, board.fresh && !board.failed)
     const looks = useMemo(

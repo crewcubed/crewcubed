@@ -4,7 +4,9 @@ import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'
 import { isSameOrigin } from '../url-policy'
 import { tellPageWhoIsChief } from './chief-pin'
+import { allCubePictures } from './cubes'
 import { hostedPageScript } from './hosted-page-script'
+import './template-cubes'
 
 // [CREW-CUBED] What Crew Cubed adds to the hosted app's pages inside the desktop app. The pages are
 // Rerun Cloud's, served at app.crewcubed.com: only this app's windows get these additions, a browser
@@ -18,7 +20,9 @@ function addToHostedPage(contents: WebContents): void {
     script ??= hostedPageScript()
     bestEffort(
         contents.executeJavaScript(script, true).then(() => {
-            if (getMainWindow()?.webContents === contents) tellPageWhoIsChief(contents)
+            if (getMainWindow()?.webContents !== contents) return
+            tellPageWhoIsChief(contents)
+            return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())})`, true)
         }),
         'crew-cubed hosted page',
     )

@@ -32,13 +32,25 @@ const COWORKERS = [
     { id: 'max-1', name: 'Max', mood: 'idle', pending: 0, look: { eyes: 'round', mouth: 'smile', color: '#0f52ff', material: 'knit' } },
     { id: 'iris-1', name: 'Iris', mood: 'error', pending: 0, activity: { line: 'Could not reach the CRM', since: now } },
 ]
+const SCOUT = { id: 'scout-1', name: 'Lead Scout', mood: 'idle', pending: 0 }
 const DONE_NOTE = { id: 'n-done', agentId: 'max-1', status: 'done', title: 'Weekly report is ready', text: null, updatedAt: now, sessionId: null, engineSessionId: null }
 const REQUEST_NOTE = { id: 'n-ask', agentId: 'ava-1', status: 'awaiting_approval', title: 'Send the invoice', text: 'Send invoice #1042 to Acme?', updatedAt: new Date(Date.now() + 1000).toISOString(), sessionId: SESSION, engineSessionId: 'e1' }
 
 const received = []
 const CHIEF_PICTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwJfIQKYzqiH8OITBAtxmnf11wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBmEmBD/LAop8AAAAASUVORK5CYII=', 'base64')
-const page = `<!doctype html><html><body><h1>Fake hub</h1><script>
-window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: ${JSON.stringify(COWORKERS)}, createBlockedReason: null, workspaceKey: '42', notes })
+// Two cards of the template library, as Rerun draws them: the frame, the footer logos, and the
+// template reached through React's fiber (read by template-cards-script.ts).
+const TEMPLATES = [
+    { id: 't-scout', title: 'Lead finder', tagline: 'Finds leads and books the first call', agents: [{ name: 'Lead Scout' }], connectors: [{ name: 'Gmail' }, { name: 'HubSpot' }] },
+    { id: 't-sales', title: 'Sales Team', tagline: '', agents: [{ name: 'Lead Scout' }, { name: 'Closer' }, { name: 'Appointment Setter' }], connectors: [{ name: 'HubSpot' }] },
+]
+const page = `<!doctype html><html><body><h1>Fake hub</h1>
+${TEMPLATES.map((template) => `<div class="group" style="width:480px;margin:12px"><div id="${template.id}" class="relative aspect-[1200/630] w-full" style="position:relative;overflow:hidden;background:#111;aspect-ratio:1200/630"></div><span aria-label="Works with">${template.connectors.map((connector) => `<img title="${connector.name}" src="/coworker-images/chief.png">`).join('')}</span></div>`).join('')}
+<script>
+for (const template of ${JSON.stringify(TEMPLATES)}) document.getElementById(template.id).__reactFiber$e2e = { memoizedProps: {}, return: { memoizedProps: { template } } }
+window.crew = ${JSON.stringify(COWORKERS)}
+window.addScout = () => { window.crew = [...window.crew, ${JSON.stringify(SCOUT)}]; window.published(window.notes ?? []) }
+window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: window.crew, createBlockedReason: null, workspaceKey: '42', notes })
 window.opened = []
 window.rerunShell?.coworkerDock.onOpenChat?.((agentId, sessionId) => window.opened.push({ agentId, sessionId }))
 window.published([${JSON.stringify(DONE_NOTE)}])
@@ -70,6 +82,23 @@ const server = createServer((request, response) => {
         if (url.pathname === `/api/v1/conversations/${SESSION}/reply`) {
             response.writeHead(200, { 'content-type': 'application/json' })
             return response.end('{"runId":"r1"}')
+        }
+        // A coworker installed from the Lead finder template once the app is up (window.addScout).
+        if (url.pathname === '/api/v1/workspaces') {
+            response.writeHead(200, { 'content-type': 'application/json' })
+            return response.end(JSON.stringify([{ id: 42, name: 'Fake' }]))
+        }
+        if (url.pathname === '/api/v1/agents') {
+            response.writeHead(200, { 'content-type': 'application/json' })
+            return response.end(JSON.stringify([...COWORKERS, SCOUT].map(({ id, name, look }) => ({ id, name, spaceId: 'b1', status: 'idle', disabledAt: null, look: look ?? null, templateId: id === SCOUT.id ? 't-scout' : null }))))
+        }
+        if (url.pathname === `/api/v1/agents/${SCOUT.id}/look`) {
+            response.writeHead(200, { 'content-type': 'application/json' })
+            return response.end('{"look":null}')
+        }
+        if (url.pathname === `/api/v1/agents/${SCOUT.id}` && request.method === 'PATCH') {
+            response.writeHead(204)
+            return response.end()
         }
         if (url.pathname.startsWith('/api/')) {
             response.writeHead(404)
@@ -103,13 +132,32 @@ const windowUrls = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.ge
 const pageOf = (app, path) => waitFor(() => app.windows().find((candidate) => candidate.url() === `rerun-shell://app${path}`), Boolean)
 
 const userData = mkdtempSync(join(tmpdir(), 'crew-shell-e2e-'))
-const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: base, RERUN_DESKTOP_USER_DATA: userData, CREW_CUBED_LOCAL_SHELL: '1' } })
+const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: base, RERUN_DESKTOP_USER_DATA: userData, CREW_CUBED_LOCAL_SHELL: '1', CREW_CUBED_TEMPLATE_SETTLE_MS: '1500' } })
 const errors = []
 app.on('window', (window) => window.on('console', (message) => message.type() === 'error' && errors.push(`${window.url()}: ${message.text()}`)))
 
 try {
     const hub = await waitFor(() => app.windows().find((candidate) => candidate.url().startsWith(base)), Boolean, 60_000)
     await hub.waitForSelector('h1')
+
+    // The template cards: the Crew badge over each, the cube its coworkers' names call for.
+    const cubeSrc = (name) => `data:image/png;base64,${readFileSync(join(DESKTOP_DIR, 'resources', 'crew-cubed', 'cubes', `${name}.png`)).toString('base64')}`
+    const scoutCubes = await waitFor(() => hub.evaluate(() => [...document.querySelectorAll('#t-scout [data-crew-cubed-badge] img[data-crew-cubed-cube]')].map((img) => img.src)), (list) => list.length > 0)
+    check(scoutCubes.length === 1 && scoutCubes[0] === cubeSrc('dash'), 'a lead scout’s card shows Dash, who holds the magnifier')
+    const salesCubes = await hub.evaluate(() => [...document.querySelectorAll('#t-sales [data-crew-cubed-badge] img[data-crew-cubed-cube]')].map((img) => img.src))
+    check(salesCubes.length === 3 && new Set(salesCubes).size === 3 && salesCubes.includes(cubeSrc('goldie')), 'a three-coworker card shows three different cubes')
+    const scoutText = await hub.evaluate(() => document.querySelector('#t-scout [data-crew-cubed-badge]').textContent)
+    check(/Lead Scout/.test(scoutText) && /Gmail and HubSpot/.test(scoutText) && !/Works with/.test(scoutText), `the card says the tools its own way (${scoutText.slice(-60)})`)
+    await hub.locator('#t-scout').screenshot({ path: join(outDir, 'template-card.png') })
+    await hub.locator('#t-sales').screenshot({ path: join(outDir, 'template-card-team.png') })
+
+    // A coworker installed from a template, seen after the first dock state, wears its card's cube.
+    await hub.waitForTimeout(1500)
+    await hub.evaluate(() => window.addScout())
+    const dressed = await waitFor(() => received.find((entry) => entry.method === 'PATCH' && entry.path === '/api/v1/agents/scout-1'), Boolean)
+    const worn = dressed ? JSON.parse(dressed.body).look : null
+    check(worn?.material === 'knit' && worn?.eyes === 'wink' && worn?.mouth === 'none', `the new Lead Scout is saved wearing Dash (${JSON.stringify(worn)})`)
+    check(!received.some((entry) => entry.method === 'PATCH' && entry.path !== '/api/v1/agents/scout-1'), 'no coworker there before is written to')
 
     // The dock: the shell's page, shown, with the crew.
     const dock = await pageOf(app, '/coworker-dock.html')
