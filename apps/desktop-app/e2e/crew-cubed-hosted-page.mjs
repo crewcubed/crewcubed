@@ -17,7 +17,7 @@ import { mkdirSync, mkdtempSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(DESKTOP_DIR, 'package.json'))
@@ -91,6 +91,71 @@ try {
         check(lines[0] === 'Crew Cubed starts with your Mac, in the menu bar.' && lines[1] === 'Crew Cubed 0.11.0', `settings texts renamed (${lines.slice(0, 2).join(' | ')})`)
         check(lines[2] === 'Rerun the last job', 'other text left alone')
     }
+    // Cube portraits (docs/crew-cubed/cube-portraits.md): discs shaped like Rerun's initials, each under
+    // the props React would hold above it.
+    const { cubesForNames, cubesForTemplate, CUBE_WORDS_BY_INDEX } = await import(pathToFileURL(require.resolve('@rerun/contracts')).href)
+    const nameCube = (name) => cubesForNames([name], CUBE_WORDS_BY_INDEX)[name]
+    const portraits = await page.evaluate(async () => {
+        const fiberKey = '__reactFiber$e2e'
+        const disc = (chain, parent = document.body) => {
+            const ring = document.createElement('span')
+            ring.className = 'relative rounded-full'
+            const face = document.createElement('span')
+            face.className = 'absolute inset-0 bg-brand font-semibold'
+            face.textContent = '?'
+            let fiber = null
+            for (const props of [...chain].reverse()) fiber = { memoizedProps: props, return: fiber }
+            face[fiberKey] = { memoizedProps: { className: face.className }, return: fiber }
+            ring.appendChild(face)
+            parent.appendChild(ring)
+            return face
+        }
+        const template = { id: 't1', title: 'Sales', agents: [{ name: 'Lead Scout' }, { name: 'Closer' }], connectors: [] }
+        window.__crewCubedCoworkerCubes({ w1: 7 })
+        const dialog = document.createElement('div')
+        dialog.setAttribute('role', 'dialog')
+        const field = document.createElement('input')
+        dialog.appendChild(field)
+        document.body.appendChild(dialog)
+        const faces = {
+            chief: disc([{ name: 'CS' }, { identity: { name: 'Chief of Staff', imageUrl: null }, size: 44 }]),
+            useCase: disc([{ name: 'Closer' }, { agentId: 'closer', name: 'Closer', size: 22 }, { useCase: { template, agent: { name: 'Closer' } } }]),
+            suggestion: disc([{ name: '' }, { agentId: 's1', size: 64 }, { suggestion: { id: 's1', name: 'Inbox Helper', kickoff: 'Go' } }]),
+            coworker: disc([{ name: 'Ann' }, { agentId: 'w1', name: 'Ann', size: 40 }]),
+            preview: disc([{ name: '' }, { agentId: 'p1', look: { eyes: 'round' }, size: 120 }], dialog),
+            templateBuddy: disc([{ name: 'Lead Scout' }, { agentId: 'x', name: 'Lead Scout', size: 30 }, { template }]),
+            named: disc([{ name: 'Bookkeeper' }, { agentId: 'y', name: 'Bookkeeper', size: 30 }]),
+            editor: disc([{ name: 'Ann' }]),
+        }
+        const pictured = disc([{ name: 'Pic' }, { agentId: 'z', name: 'Pic', size: 30 }])
+        pictured.appendChild(Object.assign(document.createElement('img'), { src: 'data:image/png;base64,' }))
+        const banner = document.createElement('div')
+        banner.className = 'relative aspect-video'
+        banner.style.width = '480px'
+        banner[fiberKey] = { memoizedProps: { className: banner.className }, return: { memoizedProps: { template, showStatus: false }, return: null } }
+        document.body.appendChild(banner)
+        await new Promise((done) => setTimeout(done, 400))
+        const read = () => Object.fromEntries(Object.entries(faces).map(([key, face]) => [key, face.querySelector('img[data-crew-cubed-cube]')?.dataset.crewCubedCube ?? null]))
+        const before = read()
+        field.value = 'Lead Scout'
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        await new Promise((done) => setTimeout(done, 400))
+        return { before, typed: read().preview, dialogNames: window.__crewCubedDialogNames(), pictured: pictured.querySelectorAll('img').length, banner: Boolean(banner.querySelector(':scope > [data-crew-cubed-badge]')) }
+    })
+    const card = cubesForTemplate(['Lead Scout', 'Closer'])
+    check(portraits.before.chief === 'chief', `Chief of Staff wears the Chief cube (${portraits.before.chief})`)
+    check(portraits.before.useCase === String(card['Closer']), 'a use case shows its template card\'s cube')
+    check(portraits.before.suggestion === String(nameCube('Inbox Helper')), 'a picked-for-you idea shows the cube of its name')
+    check(portraits.before.coworker === '7', 'a workspace coworker shows the cube the dock shows')
+    check(portraits.before.preview !== null && portraits.typed === String(nameCube('Lead Scout')), `the New coworker cube follows the typed name (${portraits.before.preview} -> ${portraits.typed})`)
+    check(portraits.dialogNames.includes('Lead Scout'), 'the typed name is kept for the writer')
+    check(portraits.before.templateBuddy === String(card['Lead Scout']), 'a template coworker shows its card\'s cube')
+    check(portraits.before.named === String(nameCube('Bookkeeper')), 'any other coworker shows the cube of its name')
+    check(portraits.before.editor === null, 'a portrait drawn without a buddy keeps its initials')
+    check(portraits.pictured === 1, 'a coworker with a picture is left alone')
+    check(portraits.banner, 'the use case banner gets the Crew badge')
+    await page.screenshot({ path: join(outDir, 'portraits.png') })
+
     // The by-Box list of the page's narrow layout: Crew HQ is drawn first, whatever its place.
     const order = await page.evaluate(async () => {
         const list = document.createElement('div')

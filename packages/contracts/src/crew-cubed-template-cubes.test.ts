@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { cubesForTemplate } from './crew-cubed-cube-props.js'
+import { CUBE_WORDS_BY_INDEX, cubesForNames, cubesForTemplate } from './crew-cubed-cube-props.js'
 import { lookWearingCube } from './crew-cubed-cubes.js'
-import { noteSeenCoworkers, templateCubesToWear } from './crew-cubed-template-cubes.js'
+import { dialogCubesToWear, noteSeenCoworkers, templateCubesToWear } from './crew-cubed-template-cubes.js'
 
 describe('template cubes', () => {
     it('only records the coworkers the first time, then finds the fresh ones', () => {
@@ -34,5 +34,19 @@ describe('template cubes', () => {
     it('leaves a coworker that wears its own picture, as a Core Crew worker does', () => {
         const agents = [{ id: 'l', name: 'Leo', templateId: 't9', look: { eyes: 'round' as const, mouth: 'smile' as const, image: { id: 'img', url: '/coworker-images/leo.png' } } }]
         expect(templateCubesToWear(agents, new Set(['l']))).toEqual([])
+    })
+
+    it('keeps the cube of the name typed in the New coworker dialog, even over the checker\'s picture', () => {
+        const picked = lookWearingCube({ eyes: 'round', mouth: 'smile', color: '#000000' }, 3)
+        const agents = [
+            { id: 'n', name: 'Inbox Helper ', templateId: null, look: { eyes: 'round', mouth: 'smile', color: '#000000', image: { url: 'https://x' } } },
+            { id: 't', name: 'Inbox Helper', templateId: 't1' },
+            { id: 'p', name: 'Inbox Helper', templateId: null, look: picked },
+            { id: 'o', name: 'Someone Else', templateId: null },
+        ]
+        const cube = cubesForNames(['Inbox Helper'], CUBE_WORDS_BY_INDEX)['Inbox Helper']
+        expect(dialogCubesToWear(agents, new Set(['n', 't', 'p', 'o']), ['Inbox Helper'])).toEqual([{ id: 'n', cube }])
+        expect(dialogCubesToWear(agents, new Set(['t', 'p', 'o']), ['Inbox Helper'])).toEqual([])
+        expect(dialogCubesToWear(agents, new Set(['n']), [])).toEqual([])
     })
 })
