@@ -51,6 +51,30 @@ ${TEMPLATES.map((template) => `<div class="group" style="width:480px;margin:12px
 <script>
 for (const template of ${JSON.stringify(TEMPLATES)}) document.getElementById(template.id).__reactFiber$e2e = { memoizedProps: {}, return: { memoizedProps: { template } } }
 window.crew = ${JSON.stringify(COWORKERS)}
+// The page's narrow Home: pinned faces drawn by a fake PinnedDisc, the pins state owned by a fake
+// SimplePhoneHome whose hook list also holds another string list (collapsed Boxes).
+if (!localStorage.getItem('rerun:simple-pins:42')) localStorage.setItem('rerun:simple-pins:42', JSON.stringify(['chief-1', 'ava-1', 'max-1']))
+window.faceOpened = []
+const pinsHook = { memoizedState: JSON.parse(localStorage.getItem('rerun:simple-pins:42')), queue: { dispatch: (next) => { if (window.staleDispatch) return; pinsHook.memoizedState = next; renderPins() } }, next: null }
+const owner = { memoizedProps: { workspaceId: 42 }, memoizedState: { memoizedState: ['box-a'], queue: { dispatch: () => {} }, next: pinsHook }, return: null }
+const grid = document.createElement('ul')
+grid.id = 'pinned'
+document.body.prepend(grid)
+function renderPins() {
+    grid.replaceChildren(...pinsHook.memoizedState.map((id) => {
+        const agent = ${JSON.stringify(COWORKERS)}.find((coworker) => coworker.id === id)
+        const li = document.createElement('li')
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.face = id
+        button.textContent = agent.name
+        button.onclick = () => window.faceOpened.push(id)
+        button.__reactFiber$e2e = { memoizedProps: { agent, unseen: false, onOpen: () => {} }, return: { memoizedProps: { children: [] }, return: owner } }
+        li.appendChild(button)
+        return li
+    }))
+}
+renderPins()
 window.addScout = () => { window.crew = [...window.crew, ${JSON.stringify(SCOUT)}]; window.published(window.notes ?? []) }
 window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: window.crew, createBlockedReason: null, workspaceKey: '42', notes })
 window.opened = []
@@ -162,6 +186,54 @@ try {
     await hub.locator('#t-scout').screenshot({ path: join(outDir, 'template-card.png') })
     await hub.locator('#t-sales').screenshot({ path: join(outDir, 'template-card-team.png') })
     await hub.locator('#t-core').screenshot({ path: join(outDir, 'template-card-core-crew.png') })
+
+    // The pinned-face menu: Open everywhere, Unpin except on Chief, and only once Chief is known.
+    const menuItems = () => hub.evaluate(() => [...document.querySelectorAll('#crew-cubed-face-menu [role="menuitem"]')].map((item) => item.textContent))
+    await hub.evaluate(() => window.__crewCubedPinChief('', ''))
+    await hub.click('[data-face="ava-1"]', { button: 'right' })
+    check(JSON.stringify(await menuItems()) === '["Open"]', 'before Chief is known, a pinned face offers Open only')
+    await hub.keyboard.press('Escape')
+    check((await menuItems()).length === 0, 'Escape closes the face menu')
+    await waitFor(() => hub.evaluate(() => { document.querySelector('[data-face="ava-1"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 30 })); return [...document.querySelectorAll('#crew-cubed-face-menu [role="menuitem"]')].map((item) => item.textContent) }), (items) => items.length === 2, 10_000)
+    await hub.keyboard.press('Escape')
+    await hub.click('[data-face="chief-1"]', { button: 'right' })
+    check(JSON.stringify(await menuItems()) === '["Open"]', 'Chief’s face offers Open only')
+    await hub.keyboard.press('Enter')
+    check((await hub.evaluate(() => window.faceOpened)).includes('chief-1'), 'Open opens the coworker as a click on the face does')
+    await hub.click('[data-face="ava-1"]', { button: 'right' })
+    check(JSON.stringify(await menuItems()) === '["Open","Unpin"]', 'another pinned face offers Open and Unpin')
+    await hub.screenshot({ path: join(outDir, 'face-menu.png'), clip: { x: 0, y: 0, width: 420, height: 220 } })
+    await hub.evaluate(() => { window.notReloaded = true })
+    await hub.keyboard.press('ArrowDown')
+    await hub.keyboard.press('Enter')
+    const afterUnpin = await hub.evaluate(() => ({ faces: [...document.querySelectorAll('[data-face]')].map((face) => face.dataset.face), stored: localStorage.getItem('rerun:simple-pins:42'), same: window.notReloaded === true }))
+    check(afterUnpin.same && afterUnpin.faces.join() === 'chief-1,max-1' && afterUnpin.stored === '["chief-1","max-1"]', `Unpin takes the face off at once, with no reload (${JSON.stringify(afterUnpin)})`)
+    await hub.click('[data-face="max-1"]', { button: 'right' })
+    await hub.mouse.click(600, 400)
+    check((await menuItems()).length === 0, 'a click elsewhere closes the face menu')
+    await hub.click('#pinned', { button: 'right', position: { x: 300, y: 2 } })
+    check((await menuItems()).length === 0, 'no face menu off a pinned face')
+    await hub.focus('[data-face="max-1"]')
+    await hub.keyboard.press('Shift+F10')
+    check(JSON.stringify(await menuItems()) === '["Open","Unpin"]', 'Shift+F10 on a focused face opens its menu')
+    await hub.keyboard.press('Escape')
+    check(await hub.evaluate(() => document.activeElement?.dataset.face === 'max-1'), 'closing the menu gives the focus back to the face')
+    await hub.evaluate(() => { window.staleDispatch = true })
+    await hub.click('[data-face="max-1"]', { button: 'right' })
+    await hub.keyboard.press('End')
+    await Promise.all([hub.waitForEvent('load'), hub.keyboard.press('Enter')])
+    await hub.waitForSelector('#pinned')
+    const afterStale = await hub.evaluate(() => [...document.querySelectorAll('[data-face]')].map((face) => face.dataset.face).join())
+    check(afterStale === 'chief-1', `when the page ignores the change, Unpin reloads it and the face is gone (${afterStale})`)
+    await hub.evaluate(() => { localStorage.setItem('rerun:simple-pins:42', JSON.stringify(['chief-1', 'ava-1'])); window.staleDispatch = true; window.notReloaded = true })
+    await hub.reload()
+    await hub.waitForSelector('[data-face="ava-1"]')
+    await hub.evaluate(() => { window.staleDispatch = true; window.notReloaded = true; sessionStorage.setItem('crew-cubed:face-menu-reload', String(Date.now())) })
+    await waitFor(async () => { await hub.click('[data-face="ava-1"]', { button: 'right' }); return menuItems() }, (items) => items.length === 2, 10_000)
+    await hub.keyboard.press('End')
+    await hub.keyboard.press('Enter')
+    const note = await waitFor(() => hub.evaluate(() => ({ text: document.querySelector('[data-crew-cubed-face-note]')?.textContent ?? '', same: window.notReloaded === true })), (state) => state.text.length > 0, 5_000)
+    check(note.same && note.text === 'Unpinned, next time the page loads', `a second ignored change within 30 s says it applies next time, with no reload (${JSON.stringify(note)})`)
 
     // A coworker installed from a template, seen after the first dock state, wears its card's cube.
     await hub.waitForTimeout(1500)

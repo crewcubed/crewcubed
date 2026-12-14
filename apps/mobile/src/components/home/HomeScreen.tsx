@@ -87,7 +87,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foreman = useForemanLast()
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
-    const pins = withChiefPinned(usePinnedAgents(), chiefIdOf(board.state === 'ready' ? board.coworkers : [])) // [CREW-CUBED] Chief
+    const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
+    const pins = withChiefPinned(usePinnedAgents(), chiefId) // [CREW-CUBED] Chief
     const cell = usePinnedCell()
     const [reordering, setReordering] = useState(false)
     const foremanPinned = pins.pinned.includes(FOREMAN_AGENT_ID)
@@ -166,7 +167,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                                         <SortableGrid items={pinned} columns={cell.columns} cellWidth={cell.width} renderCell={coworker => <PinnedAvatar coworker={coworker} cell={cell} animated={false} />} onReorder={pins.reorder} />
                                     </View>
                                 ) : (
-                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} />
+                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} chiefId={chiefId} /* [CREW-CUBED] Chief */ />
                                 )}
                             </Animated.View>
                         )}
