@@ -11,6 +11,7 @@ Status: built, 2026-12-14. Stacked on cube faces (`feat/cube-faces`, PR 62).
 | T3 | A coworker made from a template **wears that template's cube** (saved in its look, as a phone pick is, once per new coworker). |
 | T5 | A template with several coworkers shows several cubes on its card, one per coworker, each matched to that coworker's name (Jason, 2026-12-14). |
 | T6 | Core Crew cards show **the real cubes**: each worker drawn in the picture it wears from the library (`worker-images.json` of the Core Crew build), not a cube matched by name (Jason, 2026-12-14). |
+| T7 | Each worker of a Core Crew shows **its own tools** under its cube and name (Jason, 2026-12-14). |
 | T4 | No "Works with": the tools line is one of several sayings ("Studied and mastered …", "Has a degree in …", "Certified in …"), the same one every time for a given template. |
 
 ## Where the cards are
@@ -33,8 +34,12 @@ whose footer has no logos, shows the saying without badges. The script
   over it, drawn in HTML at 1200 × 630 and scaled to the frame, the way `TemplateCardBoard` scales the
   live board, above the hover board and the border beam (a `z-index` over theirs, so nothing has to
   follow the hover board mounting and unmounting);
-- draws one cube per coworker: one large; two or three side by side, overlapping a little; four in
-  a two by two; more than four shows four and a `+N`. A worker whose template entry wears a picture (`agents[].look.image.url`,
+- draws one cube per coworker: one large; two to four stand in a row, each with its name under it;
+  more than four shows four and a `+N`. When the template's workers carry their own tools
+  (`agents[].connectorSlugs`, as every Core Crew worker does, T7), each name has a row of up to three
+  tool chips under it (the tool's logo from `connectors[].icon`, else the logo the card's footer drew,
+  else its first letter; `+N` past three) and the shared logo row on the right is dropped; otherwise
+  the card keeps that row. A worker whose template entry wears a picture (`agents[].look.image.url`,
   an `https://` or `/coworker-images/` address) is drawn in that picture: that is how a Core Crew card
   shows its real cubes (T6); the others wear the cube their name calls for. The name line is the
   coworker's name for one, the template's title for several; a title `Core Crew · <trade>` shows the

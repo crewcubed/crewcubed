@@ -14,7 +14,6 @@ export function templateCardsScript(): string {
     const CORE_CREW = ${JSON.stringify(blocksStrings('en').coreCrew)}
     const CORE_CREW_EYEBROW = ${JSON.stringify(blocksStrings('en').coreCrewEyebrow)}
     const STAGE_W = 1200, STAGE_H = 630
-    const SPOTS = { 1: [[160, 40, 340]], 2: [[60, 120, 270], [260, 60, 300]], 3: [[20, 170, 230], [330, 170, 230], [150, 70, 280]], 4: [[60, 50, 220], [300, 50, 220], [0, 240, 240], [330, 240, 240]] }
     const TILTS = [-6, 4, -3, 6]
     let cubePictures = null
     window.__crewCubedCubes = (pictures) => { cubePictures = Array.isArray(pictures) ? pictures : null; soon() }
@@ -38,6 +37,36 @@ export function templateCardsScript(): string {
         return node
     }
 
+    function markBox(text) {
+        const box = document.createElement('div')
+        box.style.cssText = 'width:44px;height:44px;border-radius:13px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;color:#3b2fd9;font-size:18px;font-weight:800'
+        if (text) box.textContent = text
+        return box
+    }
+
+    // A tool as a small white chip: its brand logo, else the logo the card's footer drew, else its first letter.
+    function toolMark(tool, frame) {
+        const box = markBox('')
+        box.title = tool.name
+        const icon = String(tool.icon ?? '')
+        const footer = [...(frame.parentElement?.querySelectorAll('[aria-label] > [title]') ?? [])].find((node) => node.getAttribute('title') === tool.name)
+        if (icon.startsWith('https://') || icon.startsWith('http://')) {
+            const img = document.createElement('img')
+            img.alt = ''
+            img.src = icon
+            img.style.cssText = 'width:26px;height:26px;object-fit:contain'
+            box.appendChild(img)
+        } else if (footer) {
+            const copy = footer.cloneNode(true)
+            copy.removeAttribute('title')
+            copy.removeAttribute('class')
+            copy.style.cssText = 'width:26px;height:26px;object-fit:contain;display:flex;align-items:center;justify-content:center'
+            copy.querySelector('svg')?.setAttribute('style', 'width:26px;height:26px')
+            box.appendChild(copy)
+        } else box.textContent = String(tool.name ?? '?').slice(0, 1).toUpperCase()
+        return box
+    }
+
     function badge(template, frame) {
         const names = template.agents.map((agent) => String(agent.name ?? '').trim()).filter(Boolean)
         const cubes = cubesForNames(names, CUBE_WORDS)
@@ -52,29 +81,46 @@ export function templateCardsScript(): string {
         stage.dataset.crewCubedStage = ''
         stage.appendChild(part('div', 'left:140px;top:506px;width:380px;height:68px;border-radius:50%;background:rgba(0,0,0,.28)'))
         stage.appendChild(part('div', 'left:110px;top:60px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.28), rgba(255,255,255,0) 68%)'))
-        const spots = SPOTS[Math.max(1, shown.length)]
-        ;(shown.length ? shown : [template.title]).forEach((name, index) => {
-            const [x, y, width] = spots[index]
-            const img = part('img', 'left:' + x + 'px;top:' + y + 'px;width:' + width + 'px;filter:drop-shadow(0 22px 24px rgba(0,0,0,.45))')
+        const cubeOf = (name) => pictures.get(name) ?? cubePictures[cubes[name] ?? cubesForNames([name], CUBE_WORDS)[name]]
+        const cubeImage = (name, style) => {
+            const src = cubeOf(name)
+            if (!src) return
+            const img = part('img', style + 'filter:drop-shadow(0 22px 24px rgba(0,0,0,.45))')
             img.alt = ''
             img.dataset.crewCubedCube = ''
-            const cube = cubes[name] ?? cubesForNames([name], CUBE_WORDS)[name]
-            const src = pictures.get(name) ?? cubePictures[cube]
-            if (!src) return
             img.src = src
             stage.appendChild(img)
+        }
+        const several = shown.length > 1
+        const toolsPerWorker = several && template.agents.some((agent) => (agent.connectorSlugs ?? []).length > 0)
+        if (!several) cubeImage(shown[0] ?? template.title, 'left:160px;top:40px;width:340px;')
+        // Several workers stand in a row, each with its name and its own tools under it.
+        const slot = 580 / Math.max(1, shown.length)
+        const width = Math.min(240, slot - 14)
+        if (several) shown.forEach((name, index) => {
+            const left = 10 + index * slot
+            cubeImage(name, 'left:' + (left + (slot - width) / 2) + 'px;top:' + (390 - width) + 'px;width:' + width + 'px;')
+            stage.appendChild(part('div', 'left:' + left + 'px;top:404px;width:' + slot + 'px;text-align:center;color:#fff;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', name))
+            const agent = template.agents.find((candidate) => String(candidate.name ?? '').trim() === name)
+            const tools = (agent?.connectorSlugs ?? []).map((slug) => template.connectors.find((connector) => connector.slug === slug)).filter(Boolean)
+            if (!toolsPerWorker) return
+            const row = part('div', 'left:' + left + 'px;top:444px;width:' + slot + 'px;display:flex;justify-content:center;gap:8px')
+            row.dataset.crewCubedTools = name
+            tools.slice(0, 3).forEach((tool) => row.appendChild(toolMark(tool, frame)))
+            if (tools.length > 3) row.appendChild(markBox('+' + (tools.length - 3)))
+            stage.appendChild(row)
         })
-        if (names.length > 4) stage.appendChild(part('div', 'left:250px;top:470px;color:#fff;font-size:34px;font-weight:800', '+' + (names.length - 4)))
+        if (names.length > 4) stage.appendChild(part('div', 'left:530px;top:520px;color:#fff;font-size:28px;font-weight:800', '+' + (names.length - 4)))
         const one = names.length <= 1
         // A Core Crew is titled 'Core Crew · <trade>': the eyebrow says Core Crew, the heading the trade.
         const core = template.title.startsWith(CORE_CREW + ' · ')
         stage.appendChild(part('div', 'left:620px;top:120px;color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CORE_CREW_EYEBROW : EYEBROW))
         const heading = names.length === 1 ? names[0] : core ? template.title.slice(CORE_CREW.length + 3) : template.title
         stage.appendChild(part('div', 'left:620px;top:' + (heading.length > 12 ? 172 : 158) + 'px;width:540px;color:#fff;font-size:' + (heading.length > 12 ? 56 : 72) + 'px;font-weight:800;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', heading))
-        const line = one ? (template.tagline || template.title) : names.join(', ')
+        const line = one ? (template.tagline || template.title) : several ? (template.tagline || names.join(', ')) : names.join(', ')
         const lines = part('div', 'left:622px;width:540px;color:rgba(255,255,255,.82);font-size:26px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', line)
         stage.appendChild(lines)
-        const logos = [...(frame.parentElement?.querySelectorAll('[aria-label] > img[title], [aria-label] > span[title]') ?? [])].slice(0, 4)
+        const logos = toolsPerWorker ? [] : [...(frame.parentElement?.querySelectorAll('[aria-label] > img[title], [aria-label] > span[title]') ?? [])].slice(0, 4)
         logos.forEach((logo, index) => {
             const tile = part('div', 'left:' + (620 + index * 118) + 'px;top:340px;width:96px;height:96px;border-radius:26px;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.18), 0 18px 30px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#3b2fd9;transform:rotate(' + TILTS[index] + 'deg)')
             const copy = logo.cloneNode(true)
@@ -101,7 +147,7 @@ export function templateCardsScript(): string {
             const template = templateOf(frame)
             if (!template) continue
             let cover = frame.querySelector(':scope > [data-crew-cubed-badge]')
-            const drawn = String(template.id) + '|' + template.agents.map((agent) => agent.name + '>' + (agent.look?.image?.url ?? '')).join('|')
+            const drawn = String(template.id) + '|' + template.agents.map((agent) => agent.name + '>' + (agent.look?.image?.url ?? '') + '>' + (agent.connectorSlugs ?? []).join(',')).join('|')
             if (!cover || cover.dataset.crewCubedBadge !== drawn) {
                 cover?.remove()
                 cover = document.createElement('div')
