@@ -99,7 +99,17 @@ out of first place until the next render.
   Unpin in the others'; without it, Unpin everywhere.
 - Page script parse test already covers the new part.
 
+## The list rows (2026-12-14, Jason: "Yes, add it")
+
+- **Desktop.** Nothing to add: a coworker row of the hosted list (`CoworkerTile`) already opens Rerun's
+  own menu on right-click (`TileMenu`: New conversation, Coworker card, Rename, Share, Duplicate, Save
+  as template, Move to Building, Delete), the same as its "⋯" button. Checked live on app.crewcubed.com.
+- **Phone.** A long press on a coworker row of Home's list opens a sheet, as the inbox rows do
+  (`InboxRow`, `showActionSheet`): **Pin to top** (or **Unpin** when pinned), **Coworker details**,
+  Cancel. Chief gets no Unpin (M2). Swiping the row left still pins or unpins it. The menu is built in
+  `HomeScreen.tsx` (`rowMenu`); `CoworkerRow.tsx` (Rerun's) only gains an `onLongPress` prop. All
+  strings already exist (`row.pinToTop`, `row.unpin`, `pinned.details`, `mobileCommon.actions.cancel`).
+
 ## Not in this step
 
-Pin from the list (Rerun's row menu already has it), drag to reorder on desktop, the desktop pinned
-strip of D4.
+Drag to reorder on desktop, the desktop pinned strip of D4.

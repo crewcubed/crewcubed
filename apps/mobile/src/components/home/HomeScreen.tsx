@@ -34,6 +34,7 @@ import { AppText } from '@/components/ui/AppText'
 import { EdgeFade } from '@/components/ui/EdgeFade'
 import { GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
+import { showActionSheet } from '@/components/ui/system-dialogs' // [CREW-CUBED] row menu
 import { loadTranscriptPage } from '@/data/local-cache'
 import { useInbox } from '@/data/InboxProvider'
 import { useBoard } from '@/data/useBoard'
@@ -61,6 +62,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const [collapsed, setCollapsed] = useState<string[]>([])
     const fill = useBootFill(board.state === 'ready')
     const t = useTranslations('mobileHome')
+    const tCommon = useTranslations('mobileCommon') // [CREW-CUBED] row menu
 
     // A conversation pushed over the Home covers its buddies: they stand still until it is back.
     const covered = useSharedValue(false)
@@ -124,7 +126,15 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const togglePin = (coworker: HomeCoworker) => (pins.pinned.includes(coworker.id) ? pins.unpin(coworker.id) : pins.pin(coworker.id))
 
     // The machine is away: every coworker sleeps, and its line says why.
-    const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} />
+    // [CREW-CUBED] row menu: a long press on a row of the list (docs/crew-cubed/face-menu.md).
+    const rowMenu = (coworker: HomeCoworker) => {
+        const pinned = pins.pinned.includes(coworker.id)
+        const actions: { label: string; run: () => void }[] = []
+        if (!(pinned && coworker.id === chiefId)) actions.push({ label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) })
+        actions.push({ label: t('pinned.details'), run: () => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } }) })
+        showActionSheet({ options: [...actions.map(action => action.label), tCommon('actions.cancel')], cancelButtonIndex: actions.length }, index => actions[index]?.run())
+    }
+    const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => rowMenu(coworker)} /* [CREW-CUBED] row menu */ />
 
     const toggle = (key: string) => setCollapsed(current => (current.includes(key) ? current.filter(entry => entry !== key) : [...current, key]))
     const headerHeight = insets.top + spacing.sm + GLASS_BUTTON_SIZE

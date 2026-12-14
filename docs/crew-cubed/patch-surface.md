@@ -25,6 +25,8 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the pinned-face menu | **112** (1 newly hooked: `apps/mobile/src/components/home/PinnedGrid.tsx`, a `chiefId` prop and no Unpin on Chief; the desktop menu is our page script, `src/main/crew-cubed/face-menu-script.ts`) |
 | After Box becomes Building | **112** (none newly hooked: `apps/mobile/src/i18n/messages.ts` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the desktop renaming is our page script, `src/main/crew-cubed/building-text.ts`) |
 | After Building in the other languages | **112** (none newly hooked: `apps/mobile/src/i18n/messages.ts` carries one more marked import; the texts are our own files in `apps/mobile/crew-cubed/building-texts/`) |
+| After cube portraits | **112** (none newly hooked: `electron-builder.config.ts` already carried a Crew Cubed line; the cubes are our page script, `src/main/crew-cubed/portrait-cubes-script.ts`) |
+| After the list-row menu | **114** (2 newly hooked: `apps/mobile/src/components/home/CoworkerRow.tsx`, an `onLongPress` prop, and its test) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -95,7 +97,9 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/identity.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
 | `apps/desktop-app/src/main/index.ts` | c | Crew Campus (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/desktop-app/src/main/menu.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
-| `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. Also passes `chiefId` to `PinnedGrid` (pinned-face menu). |
+| `apps/mobile/src/components/home/CoworkerRow.test.tsx` | c | List-row menu: a long press calls `onLongPress`, a tap still opens the conversation (one test marked `[CREW-CUBED] row menu`). |
+| `apps/mobile/src/components/home/CoworkerRow.tsx` | c | List-row menu: an `onLongPress` prop passed to the row's `Pressable` (docs/crew-cubed/face-menu.md), three lines marked `[CREW-CUBED] row menu`. |
+| `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. Also passes `chiefId` to `PinnedGrid` (pinned-face menu), and builds the list-row menu (`rowMenu`, marked `[CREW-CUBED] row menu`). |
 | `apps/mobile/src/components/home/PinnedGrid.tsx` | c | Pinned-face menu: a `chiefId` prop, and the long-press menu drops Unpin on Chief (docs/crew-cubed/face-menu.md), three lines marked `[CREW-CUBED] Chief`. |
 | `apps/desktop-app/src/main/coworker-dock-state.ts` | c | Local shell pages: `cleanLook` keeps the picture a coworker wears (`lookPictureOf`, crew-cubed/look-picture.ts) so the dock and island can show it; one marked line and its import, `// [CREW-CUBED] local shell pages`. |
 | `apps/desktop-app/src/main/notch-island.ts` | c | Local shell pages: the `loadURL` line and its import pick the shell's own island on an organization's server, marked `// [CREW-CUBED] local shell pages` (docs/crew-cubed/local-shell-pages.md). One marked line per hook. |
