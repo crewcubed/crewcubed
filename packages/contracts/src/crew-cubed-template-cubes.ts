@@ -6,7 +6,7 @@
 import { cubesForTemplate } from './crew-cubed-cube-props.js'
 import { pickedCubeIndex, type CubeFields } from './crew-cubed-cubes.js'
 
-export type TemplateCoworker = { id: string; name: string; templateId: string | null; look?: CubeFields | null }
+export type TemplateCoworker = { id: string; name: string; templateId: string | null; look?: (CubeFields & { image?: unknown }) | null }
 
 // The coworkers a device has seen. The first time (no list yet) every coworker is only recorded:
 // one installed before this build keeps the cube it has. After that, an id not on the list is fresh.
@@ -18,11 +18,12 @@ export function noteSeenCoworkers(seen: readonly string[] | null, current: reado
 }
 
 // The cube each of the given coworkers should now wear: those made from a template that have no
-// picked cube yet, matched to their name among the coworkers of the same template.
+// picked cube yet and wear no library picture (a Core Crew worker already wears its cube from the
+// library), matched to their name among the coworkers of the same template.
 export function templateCubesToWear(agents: readonly TemplateCoworker[], ids: ReadonlySet<string>): { id: string; cube: number }[] {
     const wear: { id: string; cube: number }[] = []
     for (const agent of agents) {
-        if (!ids.has(agent.id) || !agent.templateId || pickedCubeIndex(agent.look) !== null) continue
+        if (!ids.has(agent.id) || !agent.templateId || agent.look?.image || pickedCubeIndex(agent.look) !== null) continue
         const names = agents.filter(other => other.templateId === agent.templateId).map(other => other.name)
         const cube = cubesForTemplate(names)[agent.name.trim()]
         if (cube !== undefined) wear.push({ id: agent.id, cube })

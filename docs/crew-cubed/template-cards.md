@@ -10,6 +10,7 @@ Status: built, 2026-12-14. Stacked on cube faces (`feat/cube-faces`, PR 62).
 | T2 | The cube is picked by **what it holds**, matched to the coworker's name, which says its job (Dash's magnifier for a lead scout, Leo's calculator for a bookkeeper). See "Only the name counts". With 100+ templates a cube shows on many cards; inside one template each coworker gets a different cube. |
 | T3 | A coworker made from a template **wears that template's cube** (saved in its look, as a phone pick is, once per new coworker). |
 | T5 | A template with several coworkers shows several cubes on its card, one per coworker, each matched to that coworker's name (Jason, 2026-12-14). |
+| T6 | Core Crew cards show **the real cubes**: each worker drawn in the picture it wears from the library (`worker-images.json` of the Core Crew build), not a cube matched by name (Jason, 2026-12-14). |
 | T4 | No "Works with": the tools line is one of several sayings ("Studied and mastered …", "Has a degree in …", "Certified in …"), the same one every time for a given template. |
 
 ## Where the cards are
@@ -32,9 +33,12 @@ whose footer has no logos, shows the saying without badges. The script
   over it, drawn in HTML at 1200 × 630 and scaled to the frame, the way `TemplateCardBoard` scales the
   live board, above the hover board and the border beam (a `z-index` over theirs, so nothing has to
   follow the hover board mounting and unmounting);
-- draws one cube per coworker: one large; two to three side by side, overlapping a little, largest
-  in front; more than three shows three and a `+N`; the name line is the coworker's name for one,
-  the template's title for several;
+- draws one cube per coworker: one large; two or three side by side, overlapping a little; four in
+  a two by two; more than four shows four and a `+N`. A worker whose template entry wears a picture (`agents[].look.image.url`,
+  an `https://` or `/coworker-images/` address) is drawn in that picture: that is how a Core Crew card
+  shows its real cubes (T6); the others wear the cube their name calls for. The name line is the
+  coworker's name for one, the template's title for several; a title `Core Crew · <trade>` shows the
+  trade, under the eyebrow "Crew Cubed · Core Crew" (`coreCrewEyebrow`);
 - works for any template, old or new, with nothing pre-rendered;
 - takes the 40 cube pictures from the main process as `data:` URLs (the same PNGs as cube faces), sent
   to the main window's page once it has loaded (`window.__crewCubedCubes`, from `hosted-page.ts`);
@@ -74,13 +78,16 @@ the cube is computed again from the installed coworkers.
   (`apps/mobile/src/data/useTemplateCubes.ts`, called from `CoworkerLooks.tsx`), from its board agents.
   The shared rule is `packages/contracts/src/crew-cubed-template-cubes.ts` (`noteSeenCoworkers`,
   `templateCubesToWear`). Both compute the same cube, so two writers write the same value.
-- **Which coworkers**: one with a `templateId`, no picked cube in its look (`pickedCubeIndex` null in
+- **Which coworkers**: one with a `templateId`, no library picture in its look (`look.image`: a Core
+  Crew worker already wears its cube from the library; an uploaded picture alone does not count), no picked cube in its look (`pickedCubeIndex` null in
   the list, and again in the look read just before saving), that this device first saw at least one
   minute ago (each newcomer restarts the minute for all of them) (so a template's other coworkers have been
   created too) and that was not there at the first run of this build. Each device keeps the ids it
   has seen (desktop: a file in `userData`; phone: its local storage); the first run only records
   them, so a coworker installed before this ships keeps the cube it has (two-views.md D14). The list
-  is per workspace: the first time a device sees a workspace, all of its coworkers are only recorded. Desktop:
+  is per workspace: the first time a device sees a workspace, all of its coworkers are only recorded.
+  On desktop, a look the list cannot read is read again just before saving; one that still does not
+  parse is left as it is. Desktop:
   `crew-cubed-seen-coworkers.json` in `userData`, by workspace; phone: `crew-cubed-seen-coworkers/<id>.json`
   in the documents folder. A coworker goes on the list only once it has been looked up, so one the app
   closed on is looked up at the next start. The desktop e2e shortens the minute with
@@ -103,6 +110,15 @@ English, like the rest of the desktop page script's words (`src/shared/crew-bloc
 following tools: {tools}", "Trained on {tools}", "Fluent in {tools}", "Top of the class in {tools}",
 "Years of practice with {tools}". One per template, picked from a hash of its name. The tools are
 joined as "A, B and C".
+
+## Core Crews (T6)
+
+The Core Crew templates ("Core Crew · <trade>", four workers each, built by
+`~/Code/biz-in-a-box/core-crew/build_templates.py`) are not published yet: `skill/templates.json`
+holds no template id. Their workers wear library pictures, so once a template keeps each worker's
+picture in its `look` (still to check on the first real line, per the Core Crew README), the card
+shows them with nothing more to build. Until then a Core Crew card falls back to cubes matched by
+name. Checked on a test card in `apps/desktop-app/e2e/crew-cubed-local-shell.mjs` (four workers in their own pictures).
 
 ## Not in this step
 

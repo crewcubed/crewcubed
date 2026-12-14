@@ -30,4 +30,9 @@ describe('template cubes', () => {
         ]
         expect(templateCubesToWear(agents, new Set(['s']))).toEqual([])
     })
+
+    it('leaves a coworker that wears its own picture, as a Core Crew worker does', () => {
+        const agents = [{ id: 'l', name: 'Leo', templateId: 't9', look: { eyes: 'round' as const, mouth: 'smile' as const, image: { id: 'img', url: '/coworker-images/leo.png' } } }]
+        expect(templateCubesToWear(agents, new Set(['l']))).toEqual([])
+    })
 })

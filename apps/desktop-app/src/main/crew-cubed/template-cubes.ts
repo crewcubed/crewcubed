@@ -2,7 +2,7 @@
 //
 // A coworker installed from a template wears the cube its card showed (docs/crew-cubed/template-cards.md,
 // T3): a coworker the dock shows for the first time is looked up a minute later (so the template's
-// other coworkers are there too), and dressed once if it came from a template and has no picked cube.
+// other coworkers are there too), and dressed once if it came from a template and has neither a library picture nor a picked cube.
 // Writes apart from Crew Campus's client, which only reads.
 
 import { COWORKER_COLORS, COWORKER_EYES, COWORKER_MOUTHS, lookWearingCube, pickedCubeIndex, noteSeenCoworkers, savedCoworkerLookSchema, templateCubesToWear, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
@@ -67,7 +67,7 @@ async function dress(workspaceKey: string): Promise<void> {
             const read = await fetch(`${origin}/api/v1/agents/${encodeURIComponent(id)}/look`, { method: 'GET', headers, credentials: 'include' })
             if (!read.ok) continue
             const saved = savedCoworkerLookSchema.parse(await read.json()).look ?? undressedLook(id)
-            if (pickedCubeIndex(saved) !== null) continue
+            if (saved.image || pickedCubeIndex(saved) !== null) continue
             const write = await fetch(`${origin}/api/v1/agents/${encodeURIComponent(id)}`, { method: 'PATCH', headers, credentials: 'include', body: JSON.stringify({ look: lookWearingCube(saved, cube) }) })
             if (!write.ok) console.warn('[crew-cubed] template cube not saved', id, write.status)
         } catch (error) {

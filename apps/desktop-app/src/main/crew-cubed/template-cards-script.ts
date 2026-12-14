@@ -11,8 +11,10 @@ export function templateCardsScript(): string {
     const cubesForNames = ${cubesForNames.toString()}
     const toolsSaying = ${toolsSaying.toString()}
     const EYEBROW = ${JSON.stringify(blocksStrings('en').templateEyebrow)}
+    const CORE_CREW = ${JSON.stringify(blocksStrings('en').coreCrew)}
+    const CORE_CREW_EYEBROW = ${JSON.stringify(blocksStrings('en').coreCrewEyebrow)}
     const STAGE_W = 1200, STAGE_H = 630
-    const SPOTS = { 1: [[160, 40, 340]], 2: [[60, 120, 270], [260, 60, 300]], 3: [[20, 170, 230], [330, 170, 230], [150, 70, 280]] }
+    const SPOTS = { 1: [[160, 40, 340]], 2: [[60, 120, 270], [260, 60, 300]], 3: [[20, 170, 230], [330, 170, 230], [150, 70, 280]], 4: [[60, 50, 220], [300, 50, 220], [0, 240, 240], [330, 240, 240]] }
     const TILTS = [-6, 4, -3, 6]
     let cubePictures = null
     window.__crewCubedCubes = (pictures) => { cubePictures = Array.isArray(pictures) ? pictures : null; soon() }
@@ -39,7 +41,10 @@ export function templateCardsScript(): string {
     function badge(template, frame) {
         const names = template.agents.map((agent) => String(agent.name ?? '').trim()).filter(Boolean)
         const cubes = cubesForNames(names, CUBE_WORDS)
-        const shown = names.slice(0, 3)
+        const shown = names.slice(0, 4)
+        // A worker that wears its own picture (a Core Crew worker wears its cube from the library) is
+        // drawn in it; the others wear the cube their name calls for.
+        const pictures = new Map(template.agents.map((agent) => [String(agent.name ?? '').trim(), agent.look?.image?.url]).filter(([, url]) => typeof url === 'string' && ['https://', '/coworker-images/'].some((start) => url.startsWith(start))))
         const stage = part('div', 'left:0;top:0;width:' + STAGE_W + 'px;height:' + STAGE_H + 'px;transform-origin:0 0;font-family:inherit;'
             + 'background:radial-gradient(80% 110% at 28% 50%, #6d5cff 0%, #3b2fd9 45%, #160f5c 100%);'
             + 'background-image:radial-gradient(circle at 2px 2px, rgba(255,255,255,.12) 1.6px, transparent 1.7px), radial-gradient(80% 110% at 28% 50%, #6d5cff 0%, #3b2fd9 45%, #160f5c 100%);'
@@ -54,14 +59,17 @@ export function templateCardsScript(): string {
             img.alt = ''
             img.dataset.crewCubedCube = ''
             const cube = cubes[name] ?? cubesForNames([name], CUBE_WORDS)[name]
-            if (!cubePictures[cube]) return
-            img.src = cubePictures[cube]
+            const src = pictures.get(name) ?? cubePictures[cube]
+            if (!src) return
+            img.src = src
             stage.appendChild(img)
         })
-        if (names.length > 3) stage.appendChild(part('div', 'left:500px;top:420px;color:#fff;font-size:34px;font-weight:800', '+' + (names.length - 3)))
+        if (names.length > 4) stage.appendChild(part('div', 'left:250px;top:470px;color:#fff;font-size:34px;font-weight:800', '+' + (names.length - 4)))
         const one = names.length <= 1
-        stage.appendChild(part('div', 'left:620px;top:120px;color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', EYEBROW))
-        const heading = names.length === 1 ? names[0] : template.title
+        // A Core Crew is titled 'Core Crew · <trade>': the eyebrow says Core Crew, the heading the trade.
+        const core = template.title.startsWith(CORE_CREW + ' · ')
+        stage.appendChild(part('div', 'left:620px;top:120px;color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CORE_CREW_EYEBROW : EYEBROW))
+        const heading = names.length === 1 ? names[0] : core ? template.title.slice(CORE_CREW.length + 3) : template.title
         stage.appendChild(part('div', 'left:620px;top:' + (heading.length > 12 ? 172 : 158) + 'px;width:540px;color:#fff;font-size:' + (heading.length > 12 ? 56 : 72) + 'px;font-weight:800;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', heading))
         const line = one ? (template.tagline || template.title) : names.join(', ')
         const lines = part('div', 'left:622px;width:540px;color:rgba(255,255,255,.82);font-size:26px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', line)
@@ -93,7 +101,7 @@ export function templateCardsScript(): string {
             const template = templateOf(frame)
             if (!template) continue
             let cover = frame.querySelector(':scope > [data-crew-cubed-badge]')
-            const drawn = String(template.id) + '|' + template.agents.map((agent) => agent.name).join('|')
+            const drawn = String(template.id) + '|' + template.agents.map((agent) => agent.name + '>' + (agent.look?.image?.url ?? '')).join('|')
             if (!cover || cover.dataset.crewCubedBadge !== drawn) {
                 cover?.remove()
                 cover = document.createElement('div')

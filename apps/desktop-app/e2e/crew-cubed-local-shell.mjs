@@ -43,8 +43,10 @@ const CHIEF_PICTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJA
 const TEMPLATES = [
     { id: 't-scout', title: 'Lead finder', tagline: 'Finds leads and books the first call', agents: [{ name: 'Lead Scout' }], connectors: [{ name: 'Gmail' }, { name: 'HubSpot' }] },
     { id: 't-sales', title: 'Sales Team', tagline: '', agents: [{ name: 'Lead Scout' }, { name: 'Closer' }, { name: 'Appointment Setter' }], connectors: [{ name: 'HubSpot' }] },
+    // A Core Crew: its workers wear their own pictures from the library.
+    { id: 't-core', title: 'Core Crew · Accountants', tagline: '', agents: [['Leo', 'leo'], ['Paula', 'stella'], ['Penny', 'penny'], ['Max', 'tempo']].map(([name, cube]) => ({ name, look: { eyes: 'round', mouth: 'smile', color: '#3b82f6', image: { id: `img-${name}`, url: `/coworker-images/cube-${cube}.png` } } })), connectors: [{ name: 'Xero' }] },
 ]
-const page = `<!doctype html><html><body><h1>Fake hub</h1>
+const page = `<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Fake hub</h1>
 ${TEMPLATES.map((template) => `<div class="group" style="width:480px;margin:12px"><div id="${template.id}" class="relative aspect-[1200/630] w-full" style="position:relative;overflow:hidden;background:#111;aspect-ratio:1200/630"></div><span aria-label="Works with">${template.connectors.map((connector) => `<img title="${connector.name}" src="/coworker-images/chief.png">`).join('')}</span></div>`).join('')}
 <script>
 for (const template of ${JSON.stringify(TEMPLATES)}) document.getElementById(template.id).__reactFiber$e2e = { memoizedProps: {}, return: { memoizedProps: { template } } }
@@ -66,6 +68,11 @@ const server = createServer((request, response) => {
         if (url.pathname === '/api/desktop/config') {
             response.writeHead(200, { 'content-type': 'application/json' })
             return response.end(JSON.stringify({ app: 'rerun', apiVersion: 1, minShellVersion: '0.0.0' }))
+        }
+        if (url.pathname.startsWith('/coworker-images/cube-')) {
+            const picture = readFileSync(join(DESKTOP_DIR, 'resources', 'crew-cubed', 'cubes', `${url.pathname.slice('/coworker-images/cube-'.length)}`))
+            response.writeHead(200, { 'content-type': 'image/png', 'content-length': picture.length })
+            return response.end(picture)
         }
         if (url.pathname === '/coworker-images/chief.png') {
             response.writeHead(200, { 'content-type': 'image/png', 'content-length': CHIEF_PICTURE.length })
@@ -146,10 +153,13 @@ try {
     check(scoutCubes.length === 1 && scoutCubes[0] === cubeSrc('dash'), 'a lead scout’s card shows Dash, who holds the magnifier')
     const salesCubes = await hub.evaluate(() => [...document.querySelectorAll('#t-sales [data-crew-cubed-badge] img[data-crew-cubed-cube]')].map((img) => img.src))
     check(salesCubes.length === 3 && new Set(salesCubes).size === 3 && salesCubes.includes(cubeSrc('goldie')), 'a three-coworker card shows three different cubes')
+    const coreCubes = await hub.evaluate(() => [...document.querySelectorAll('#t-core [data-crew-cubed-badge] img[data-crew-cubed-cube]')].map((img) => img.getAttribute('src')))
+    check(coreCubes.length === 4 && coreCubes.join() === ['leo', 'stella', 'penny', 'tempo'].map((cube) => `/coworker-images/cube-${cube}.png`).join(), `a Core Crew card shows its four workers in their own pictures (${coreCubes.length})`)
     const scoutText = await hub.evaluate(() => document.querySelector('#t-scout [data-crew-cubed-badge]').textContent)
     check(/Lead Scout/.test(scoutText) && /Gmail and HubSpot/.test(scoutText) && !/Works with/.test(scoutText), `the card says the tools its own way (${scoutText.slice(-60)})`)
     await hub.locator('#t-scout').screenshot({ path: join(outDir, 'template-card.png') })
     await hub.locator('#t-sales').screenshot({ path: join(outDir, 'template-card-team.png') })
+    await hub.locator('#t-core').screenshot({ path: join(outDir, 'template-card-core-crew.png') })
 
     // A coworker installed from a template, seen after the first dock state, wears its card's cube.
     await hub.waitForTimeout(1500)
