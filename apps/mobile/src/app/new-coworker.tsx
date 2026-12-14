@@ -1,4 +1,4 @@
-import { bestEffort, type Box } from '@rerun/contracts'
+import { bestEffort, lookWearingCube, type Box } from '@rerun/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
@@ -10,7 +10,9 @@ import { createCoworker, fetchBoard, fetchBoxes } from '@/api/board'
 import { boxForNewCoworker, manageableBoxes, newCoworkerBlocker } from '@/auth/access'
 import { useAuth, useIsWorkspaceAdmin } from '@/auth/AuthProvider'
 import { AgentBuddy } from '@/components/buddy/AgentBuddy'
+import { CUBES, triedCube } from '@/components/buddy/cubes'
 import { hashedLook } from '@/components/coworker/CoworkerLookEditor'
+import { CubePicker } from '@/components/coworker/CubePicker'
 import { SheetChrome } from '@/components/layout/SheetChrome'
 import { AppText } from '@/components/ui/AppText'
 import { Button } from '@/components/ui/Button'
@@ -26,7 +28,7 @@ import { brand, radius, spacing } from '@/theme/tokens'
 import { webHost } from '@/config/environment'
 
 const NAME_MAX = 60
-// Crew Cubed: no look step, a coworker wears one of the cube agents, picked on the web.
+// Crew Cubed: no look step; the cube agent it wears is picked under its name and born with it.
 const STEPS = ['name', 'box'] as const
 type Step = (typeof STEPS)[number]
 
@@ -56,11 +58,13 @@ export default function NewCoworker() {
     const t = useTranslations('mobileCoworker.create')
     const tAccess = useTranslations('mobileCoworker.access')
     const tCommon = useTranslations('mobileCommon')
+    const tLook = useTranslations('mobileCoworker.look')
     const [boxes, setBoxes] = useState<Box[] | null>(null)
     const [boxId, setBoxId] = useState<string | null>(preselected ?? null)
     const [name, setName] = useState('')
     // The coworker does not exist yet: its look is read from an id drawn now, and sent as it is shown.
     const [previewId] = useState(() => `new-${Math.random().toString(36).slice(2)}`)
+    const [cube, setCube] = useState(() => Math.floor(Math.random() * CUBES.length))
     const [step, setStep] = useState<Step>('name')
     const [creating, setCreating] = useState(false)
     const [failed, setFailed] = useState(false)
@@ -81,7 +85,7 @@ export default function NewCoworker() {
 
     const blocked = newCoworkerBlocker({ failed, manageable: boxes, admin: workspaceAdmin })
     const trimmed = name.trim()
-    const worn = hashedLook(previewId)
+    const worn = lookWearingCube(hashedLook(previewId), cube)
     const caller = accessToken && workspaceId ? { accessToken, workspaceId } : null
     const index = STEPS.indexOf(step)
     const last = index === STEPS.length - 1
@@ -128,7 +132,7 @@ export default function NewCoworker() {
                 ) : (
                     <>
                         <View style={{ alignItems: 'center', gap: spacing.md }}>
-                            <AgentBuddy agentId={previewId} size={72} mood={trimmed ? 'idle' : 'asleep'} />
+                            <AgentBuddy agentId={previewId} look={triedCube(cube)} size={72} mood={trimmed ? 'idle' : 'asleep'} />
                             <Animated.View key={step} entering={FadeIn.duration(200)}>
                                 <AppText variant="title" style={{ textAlign: 'center' }}>
                                     {t(`stage.${step}`)}
@@ -137,7 +141,15 @@ export default function NewCoworker() {
                         </View>
 
                         <Animated.View key={`${step}-body`} entering={FadeIn.duration(200)}>
-                            {step === 'name' && <TextField id="coworker-name" label={t('nameLabel')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} maxLength={NAME_MAX} autoFocus onSubmit={next} />}
+                            {step === 'name' && (
+                                <View style={{ gap: spacing.lg }}>
+                                    <TextField id="coworker-name" label={t('nameLabel')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} maxLength={NAME_MAX} autoFocus onSubmit={next} />
+                                    <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
+                                        {tLook('pickCube')}
+                                    </AppText>
+                                    <CubePicker picked={cube} onPick={setCube} disabled={creating} />
+                                </View>
+                            )}
                             {step === 'box' && boxes && (
                                 <View style={{ borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: theme.card, overflow: 'hidden' }}>
                                     {boxes.map((box, row) => (

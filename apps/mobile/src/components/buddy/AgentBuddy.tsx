@@ -70,14 +70,15 @@ type AgentBuddyProps = {
 }
 
 // The picture its coworker wears, when it was given one and it loads: the same face as on the web.
-// Else one of Crew Cubed's cube agents, picked from its id. Only a drawing taken for the widgets,
+// Else one of Crew Cubed's cube agents: the one picked for it, else one hashed from its id. Only a drawing taken for the widgets,
 // which capture an SVG, is still the buddy.
 export function AgentBuddy(props: AgentBuddyProps) {
-    const picture = useBuddyLookOf(props.agentId).picture
+    const worn = useBuddyLookOf(props.agentId)
+    const picture = props.look ? props.look.picture : worn.picture
     const [broken, setBroken] = useState<string | null>(null)
     if (props.svgRef) return <BuddyDrawing {...props} />
     if (picture && picture !== broken) return <CoworkerPicture source={picture} mood={props.mood} size={props.size} style={props.style} onError={() => setBroken(picture)} />
-    return <CoworkerPicture source={cubeOf(props.agentId).image} bare mood={props.mood} size={props.size} style={props.style} />
+    return <CoworkerPicture source={cubeOf(props.agentId, props.look ?? worn).image} bare mood={props.mood} size={props.size} style={props.style} />
 }
 
 function BuddyDrawing({ agentId, mood = 'idle', size, animated = true, facing = 'left', style, svgRef, look: tried }: AgentBuddyProps) {

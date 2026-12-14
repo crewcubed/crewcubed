@@ -8,7 +8,7 @@ describe('Crew Cubed texts', () => {
     it.each(LOCALES)('reach the %s pack', locale => {
         const messages = messagesFor(locale)
         expect(messages.mobileCoworker.look.cubeHint).toBe(CREW_CUBED_MESSAGES[locale].mobileCoworker.look.cubeHint)
-        expect(messages.mobileCoworker.look.openWeb).toBe(CREW_CUBED_MESSAGES[locale].mobileCoworker.look.openWeb)
+        expect(messages.mobileCoworker.look.pickCube).toBe(CREW_CUBED_MESSAGES[locale].mobileCoworker.look.pickCube)
         expect(messages.mobileSettings.preferences.sourceCode).toBe(CREW_CUBED_MESSAGES[locale].mobileSettings.preferences.sourceCode)
     })
 

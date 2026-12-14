@@ -84,6 +84,7 @@ where it differs from the plan below the plan is wrong and this section is right
 | D11 | Right-click on a pinned face (desktop) opens a menu: Open, and Unpin except on Chief; the phone's long-press menu drops Unpin on Chief. |
 | D12 | "Box" becomes "Building" everywhere Crew Cubed controls the words (desktop page, phone, Crew Campus, docs), only where it means a group of coworkers (Jason confirmed the word, 2026-12-13). |
 | D13 | Template cards keep their look and tool icons, with one of our cubes in place of Rerun's box (same cube per template); a coworker without a picture wears a cube, never "?" or initials, on desktop and phone. |
+| D14 | The cube a coworker wears is picked on the phone and saved in its look, as `material: 'knit'` plus the cube's number in eyes and mouth; the hashed cube stays the default (Jason, 2026-12-13: "Save in its look"). |
 
 ## Desktop
 
@@ -179,7 +180,7 @@ the page's own list only if the spike finds a dependable signal (the page's URL 
 - Switch: two segments, "Conversation" and "Crew Campus", the active one filled. Menu: the existing Crew
   Campus item in the Window menu (`menu.ts`, hook already there) becomes "Crew Campus" with ⌘⇧B, a
   check mark when on (not built yet). No new menu hook.
-- Pinned strip: faces (picture or initials, `CrewPortraits`, pictures through
+- Pinned strip: faces (picture or cube, `CrewPortraits`, pictures through
   `local-shell/register.ts` `crewPictures`), mood ring and pending pip as in the dock. Chief first and
   not removable. Overflow scrolls sideways. Click opens the chat (`coworkerDockOpen`). Right-click a
   face: Unpin. Pinning: the dock's own page (`crew-shell/coworker-dock.tsx`, ours) gets a "Pin to top"
@@ -272,21 +273,77 @@ Nothing new from the hub. The strip reads what the main window already publishes
 - If the device cannot create a WebGL context, Crew Campus view shows Campus's list form (`CampusList.tsx`)
   with the same sheet.
 
-## Cube when there is no picture (D8)
+## Cube when there is no picture (D8, D14)
 
-The phone gives a coworker with no saved picture one of the 40 bundled cube agents, picked from its
-id (`apps/mobile/src/components/buddy/cubes.ts` `cubeOf`, a hash, the same cube every time, nothing
-saved on the server). Desktop shows initials there today. Two parts:
+### What was wrong (2026-12-13)
 
-- **Our own surfaces** (dock, island, pinned strip, Campus): the same pick, so the phone and the
-  desktop show the same cube for the same coworker. The cube list and `cubeOf` move to the shared
-  `@rerun/contracts/crew-cubed` entry (names and order only; each app bundles the 40 images itself),
-  and `CrewPortraits` falls back to the cube before initials.
-- **Rerun's hosted page** (sidebar, chat header, the New coworker dialog) draws initials from its own
-  code, which we cannot change. The only way a cube shows there is for the coworker to have a saved
-  picture. To check before promising it: whether the shell may save the picked cube as the coworker's
-  picture through the hub's own picture route right after it sees a new coworker without one (a write
-  on the person's behalf, so it needs Jason's yes and a look at what the route allows).
+The phone's New coworker screen drew a cube from a temporary id (`new-…`); once the coworker existed
+its real id hashed to another cube, so the cube changed after it was picked. The cube sheet sent the
+person to the web to change it, and the desktop showed initials. Rerun's hub only lets the web set a
+coworker's real picture, out of the organization's library (`wearCoworkerImageAction`), so neither app
+can save a picture.
+
+### The rule (D14, Jason 2026-12-13: "Save in its look")
+
+The cube a coworker wears is kept in the look the hub already stores for it, written in the three
+fields every client gets back unchanged in the agent list: `material: 'knit'` marks a picked cube, and
+the cube's number is `eyes` + 17 × `mouth` (17 eyes × 5 mouths = 85 places for 40 cubes).
+
+Why not the sticker (first draft): `GET /api/v1/agents` takes the sticker out for any client without
+an `x-rerun-client` header past Rerun's own `MOBILE_*_STICKER_BUILD` (`legacy-client.ts`
+`withoutSticker`), which is every desktop request and, depending on Rerun Cloud's settings, our phone
+builds too; it also turns a free colour into one of the eight hashed colours. Eyes, mouth and material
+reach every client as saved.
+
+Every Crew Cubed workspace is a white label one, where a coworker never shows its buddy, so Rerun's
+code never draws those eyes or that mouth. A look the hub hashes for a coworker nobody dressed has no
+material, so an undressed coworker is never read as a picked cube. (In a workspace that is not white
+label, Rerun's look editor could set `knit`; the coworker would then wear the cube those eyes and mouth
+point at, harmless.)
+
+- `packages/contracts/src/crew-cubed-cubes.ts`: `CUBE_NAMES` (the 40 names, in the phone's order),
+  `pickedCubeIndex(look)`, `cubeIndexOf(look, idHash)` (the picked cube when the look carries one,
+  else `idHash`, which each app computes as `hashUnit(agentId, CUBE_SALT)` with the FNV hash it
+  already has (`@rerun/ui/iso-grid/iso` on desktop, `components/buddy/look.ts` on the phone), so existing coworkers keep the cube the
+  phone already shows them), and `lookWearingCube(look, index)` (the look to save: eyes, mouth and
+  material set, colour and sticker kept; picture fields are the hub's and it keeps them).
+- Existing coworkers: the phone shows the same cube as before; the desktop, which shows initials today,
+  starts showing that same cube.
+- Each app bundles the 40 images itself: the phone in `assets/images/cubes/` (as today), the desktop in
+  `resources/crew-cubed/cubes/` (packed beside the tray icons).
+- A saved picture still wins over the cube everywhere.
+
+### Phone
+
+- **New coworker**: a grid of the 40 cubes under the name to pick from (a random one picked first); the pick is
+  sent inside the `look` of the create request, so the coworker is born with it: no second write, and
+  the cube never changes after the pick.
+- **Cube sheet** (coworker card → look): the grid of 40 cubes, tap to wear: it reads the saved look first (`fetchSavedCoworkerLook`), sets the cube on it and saves it with the existing
+  `PATCH /api/v1/agents/{id}` (`setCoworkerLook`, `apps/mobile/src/api/coworker.ts`), then the board is read again. No more web browser.
+  Crew Cubed's Chief is an ordinary coworker, so it can wear a picked cube too (the hub refuses a look
+  only on Rerun's own Chief of Staff, kind `foreman`, which Crew Cubed does not show).
+- `AgentBuddy`, the widgets' `CubeFace`: `cubeOf(agentId, look)` (`components/buddy/cubes.ts`, over
+  `cubeIndexOf`); the phone's `BuddyLook` already carries eyes, mouth and material.
+
+### Desktop
+
+- The main process hands a cube as the picture of every coworker without one, read from the bundled
+  PNGs as a data URL (`src/main/crew-cubed/cubes.ts`): in `crewPictures()` (dock, island, pinned
+  faces) for coworkers with no picture address or whose picture failed, and in Crew Campus's `forWindow`
+  (`crew-blocks/register.ts`): an agent with no picture address, or whose picture failed
+  (`pictureFailed` in `pictures.ts`), wears its cube as kind `cutout`, drawn full size with no frame.
+  While a picture is still loading, Campus keeps its placeholder rather than flash a cube first. The
+  renderer and `data.ts` do not change.
+- `electron-builder.config.ts` packs `resources/crew-cubed/cubes/*.png` beside the tray icons (one more
+  entry on its `files` line; the file already carried Crew Cubed lines, so nothing newly hooked).
+- Picking a cube on desktop is not in this step (the New coworker dialog is Rerun's page); a cube
+  picked on the phone shows on desktop at the next agent list.
+
+### What still shows initials
+
+Rerun's hosted page (sidebar, chat header, settings) draws initials for a coworker without a library
+picture: its code is not ours. Only a picture from the organization's library, set on the web, shows
+there.
 
 ## Rerun files touched (patch surface)
 

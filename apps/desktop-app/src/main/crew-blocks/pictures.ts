@@ -34,6 +34,11 @@ export function pictureAddress(raw: string | null | undefined, hubOrigin: string
     }
 }
 
+// A picture that could not be had: its agent wears its cube instead.
+export function pictureFailed(address: string): boolean {
+    return failed.has(address)
+}
+
 export function allowPictures(addresses: Iterable<string>): void {
     allowed = new Set(addresses)
 }
@@ -63,7 +68,7 @@ export function cachedPicture(address: string): SizedPicture | null {
 }
 
 // Resolves to both sizes, or null when the address isn't allowed, the answer isn't a picture, it is
-// too big or it can't be decoded (the agent is then drawn as its buddy). A failed address isn't
+// too big or it can't be decoded (the agent then wears its cube). A failed address isn't
 // asked again until the list changes it.
 export async function loadPicture(address: string, fetcher: Fetcher, resize: Resizer): Promise<SizedPicture | null> {
     if (!allowed.has(address)) return null

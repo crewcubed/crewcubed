@@ -1,15 +1,22 @@
-import * as WebBrowser from 'expo-web-browser'
-import { ScrollView, View } from 'react-native'
+import { lookWearingCube } from '@rerun/contracts'
+import { useState } from 'react'
+import { Alert, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
+import { fetchBoard } from '@/api/board'
+import { fetchSavedCoworkerLook, setCoworkerLook } from '@/api/coworker'
+import { useAuth } from '@/auth/AuthProvider'
 import { AgentBuddy } from '@/components/buddy/AgentBuddy'
-import { cubeOf } from '@/components/buddy/cubes'
+import { CUBES, cubeOf, triedCube } from '@/components/buddy/cubes'
 import { useBuddyLookOf } from '@/components/buddy/looks'
+import { hashedLook } from '@/components/coworker/CoworkerLookEditor'
+import { CubePicker } from '@/components/coworker/CubePicker'
 import { AppText } from '@/components/ui/AppText'
-import { Button } from '@/components/ui/Button'
 import { GlassButton } from '@/components/ui/GlassButton'
-import { WEB_ORIGIN } from '@/config/brand'
+import { loadHub } from '@/data/hub-store'
+import { boardKey } from '@/data/useBoard'
+import * as Haptics from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
 
@@ -18,13 +25,38 @@ type CoworkerCubeSheetProps = {
     onClose: () => void
 }
 
-// The hub lets only the web give a coworker of a white label workspace its picture, out of the
-// organization's library, so the phone shows the cube it wears and sends the person there to change it.
+// The cube a coworker wears, picked here and saved in its look. A picture from the organization's
+// library, which only the web can set, still shows in its place.
 export function CoworkerCubeSheet({ agentId, onClose }: CoworkerCubeSheetProps) {
     const t = useTranslations('mobileCoworker.look')
     const theme = useTheme()
     const insets = useSafeAreaInsets()
-    const picked = Boolean(useBuddyLookOf(agentId).picture)
+    const { session, me } = useAuth()
+    const worn = useBuddyLookOf(agentId)
+    const wornIndex = CUBES.indexOf(cubeOf(agentId, worn))
+    const [tried, setTried] = useState<number | null>(null)
+    const [saving, setSaving] = useState(false)
+    const picked = tried ?? wornIndex
+    const caller = session?.access_token && me?.workspace.id ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
+
+    const pick = async (index: number) => {
+        if (!caller || index === picked) return
+        setTried(index)
+        setSaving(true)
+        try {
+            const saved = (await fetchSavedCoworkerLook(caller, agentId)) ?? hashedLook(agentId)
+            await setCoworkerLook(caller, agentId, lookWearingCube(saved, index))
+            Haptics.selectionAsync()
+            await loadHub(boardKey(caller.workspaceId), () => fetchBoard(caller), undefined, { again: true })
+            setTried(null)
+        } catch (err) {
+            setTried(null)
+            console.warn('[mobile.cubeSheet] the cube was not saved', err)
+            Alert.alert(t('saveFailed'))
+        } finally {
+            setSaving(false)
+        }
+    }
 
     return (
         <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
@@ -38,17 +70,17 @@ export function CoworkerCubeSheet({ agentId, onClose }: CoworkerCubeSheetProps) 
                 <View style={{ flex: 1 }} />
             </View>
             <View style={{ alignItems: 'center', gap: spacing.md }}>
-                <AgentBuddy agentId={agentId} size={180} />
-                {picked ? null : (
+                <AgentBuddy agentId={agentId} size={140} look={tried === null ? undefined : { ...triedCube(tried), picture: worn.picture }} />
+                {worn.picture ? null : (
                     <AppText testID="cube-name" variant="headline">
-                        {cubeOf(agentId).name}
+                        {CUBES[picked].name}
                     </AppText>
                 )}
                 <AppText variant="body" style={{ textAlign: 'center', color: theme.mutedForeground, maxWidth: 420 }}>
                     {t('cubeHint')}
                 </AppText>
-                <Button label={t('openWeb')} symbol="arrow-up-right" onPress={() => WebBrowser.openBrowserAsync(WEB_ORIGIN)} />
             </View>
+            <CubePicker picked={picked} onPick={index => void pick(index)} disabled={saving || !caller} />
         </ScrollView>
     )
 }

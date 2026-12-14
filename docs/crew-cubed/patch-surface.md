@@ -20,6 +20,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the shell pictures | **108** (1 newly hooked: `coworker-dock-state.ts`; also counts `apps/mobile/src/components/home/HomeScreen.tsx`, hooked in a10c6aaad and listed below) |
 | `origin/dev` at 1f7186620 (after PRs #57–#60) | **110** (2 counted since the shell pictures row, not listed here) |
 | After the two views (Crew Campus view) | **111** (1 newly hooked: `packages/contracts/src/index.ts`, one marked line exporting `crew-cubed-chief.ts`, the Chief rule the phone and the desktop app share) |
+| After cube faces | **111** (none newly hooked: `AgentBuddy.tsx`, `new-coworker.tsx`, `electron-builder.config.ts` and `packages/contracts/src/index.ts` already carried Crew Cubed lines; the cube rule is `packages/contracts/src/crew-cubed-cubes.ts`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -38,7 +39,7 @@ New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no
 | Files | Was | Now |
 |---|---|---|
 | `packages/i18n/messages/*/desktopApp.json` (14) + `.i18n-lock.json` | "Rerun" replaced by `{brand}` / Crew Cubed in each language | (b) `apps/desktop-app/src/shared/crew-cubed-messages.ts` renames Rerun's leftover names when the texts load; one marked line in `src/shared/messages.ts`. Tested in `test/crew-cubed-messages.test.ts`: no text names Rerun, in any language. |
-| `packages/i18n/messages/*/mobileCoworker.json` (16), `*/mobileSettings.json` (16) | Crew Cubed's cube hint, "Open on the web" and the AGPL "Source code" row added to each pack | (b) `apps/mobile/src/config/crew-cubed-messages.ts`, merged into each pack by `withCrewCubedTexts` in `src/i18n/messages.ts` (already ours). Tested in `crew-cubed-messages.test.ts`. |
+| `packages/i18n/messages/*/mobileCoworker.json` (16), `*/mobileSettings.json` (16) | Crew Cubed's cube hint, the cube picker words ("Pick a cube", the save error) and the AGPL "Source code" row added to each pack | (b) `apps/mobile/src/config/crew-cubed-messages.ts`, merged into each pack by `withCrewCubedTexts` in `src/i18n/messages.ts` (already ours). Tested in `crew-cubed-messages.test.ts`. |
 | `apps/mobile/locales/*.json` (16) | iOS permission prompts said Crew Cubed | (b) Crew Cubed's copies in `apps/mobile/crew-cubed/locales/`; `app.config.ts` (already ours) points there. |
 | `apps/desktop-app/README.md`, `apps/mobile/README.md` | Crew Cubed READMEs | (b) `docs/crew-cubed/desktop-app.md`, `docs/crew-cubed/mobile-app.md` |
 | `apps/docs/desktop-app.mdx`, `apps/docs/self-host/desktop.mdx` | The only two rebranded pages of Rerun's docs site | (b) `docs/crew-cubed/desktop-docs.md`. Crew Cubed does not publish `apps/docs` (no workflow builds it) and its other pages still say Rerun. |

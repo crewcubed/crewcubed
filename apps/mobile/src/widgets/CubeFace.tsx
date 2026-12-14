@@ -9,18 +9,20 @@ import Svg, { Image as SvgImage } from 'react-native-svg'
 
 import { useBuddyLookOf } from '@/components/buddy/looks'
 import { cubeOf } from '@/components/buddy/cubes'
+import type { BuddyLook } from '@/components/buddy/look'
 
 // A picture that has not loaded by then is given up for the cube, which is in the app's bundle.
 export const PICTURE_WAIT_MS = 4000
 
-export function cubeFaceSource(agentId: string, picture: string | undefined, pictureFailed: boolean): ImageSourcePropType {
-    return picture && !pictureFailed ? { uri: picture } : cubeOf(agentId).image
+export function cubeFaceSource(agentId: string, look: BuddyLook, pictureFailed: boolean): ImageSourcePropType {
+    return look.picture && !pictureFailed ? { uri: look.picture } : cubeOf(agentId, look).image
 }
 
 export function CubeFace({ agentId, size, svgRef, onReady }: { agentId: string; size: number; svgRef: Ref<Svg>; onReady: () => void }) {
-    const picture = useBuddyLookOf(agentId).picture
+    const look = useBuddyLookOf(agentId)
+    const picture = look.picture
     const [failed, setFailed] = useState(false)
-    const source = cubeFaceSource(agentId, picture, failed)
+    const source = cubeFaceSource(agentId, look, failed)
     const remote = !!picture && !failed
 
     useEffect(() => {
