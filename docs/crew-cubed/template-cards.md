@@ -135,7 +135,7 @@ gallery on the phone; the featured card's wide layout beyond the same badge scal
 The eyebrow, heading, tagline, tool logos and tools line stand in one column (`data-crew-cubed-words`) that
 wraps instead of ending in "…": the heading takes 72, 60 or 50 px by length and may wrap, the tagline and
 tools line wrap freely. `fitWords` then shrinks the heading, tagline and tools line by 8% a round, down to
-16 px, only for a column that still runs past the banner.
+16 px and for 12 rounds at most, only for a column that still runs past the banner.
 
 Speed: `drawTemplateCards` writes every new banner first, then reads every frame's size, then writes the
 transforms, and `fitWords` measures all new banners in one round. Reading a size right after a write made

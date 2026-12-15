@@ -3,7 +3,7 @@ import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
 import { portraitCubesScript } from './portrait-cubes-script'
 import { faceMenuScript } from './face-menu-script'
-import { buildingTexts } from './building-text'
+import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
@@ -20,10 +20,14 @@ export function hostedPageScript(): string {
     const HQ = ${JSON.stringify(blocksStrings('en').hq)}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
     const BUILDING_TEXTS = ${JSON.stringify(buildingTexts())}
+    const LABEL_TEXTS = new Map(Object.entries(${JSON.stringify(labelTexts())}))
     const buildingPatterns = {}
     const patternsOf = (lang) => (buildingPatterns[lang] ??= (BUILDING_TEXTS[lang] ?? []).map((entry) => ({ ...entry, pattern: new RegExp(entry.source) })))
     const DEBUG_BUILDING = ${JSON.stringify(process.env.CREW_CUBED_DEBUG_BUILDING === '1')}
-    const BOX_WORD = new RegExp('(^|[^A-Za-z])Box(es)?([^A-Za-z]|$)')
+    const BOX_WORD = new RegExp('(^|[^A-Za-z])(Box(es)?|[Cc]oworkers?)([^A-Za-z]|$)')
+    // A count Rerun writes with a plural rule ("214 coworkers"): the packs' plural texts are not patterns.
+    const COUNTED = new RegExp('^([0-9][0-9,.\\s]*) (coworkers?|Boxes|Box)$')
+    const COUNTED_WORDS = { coworker: 'Crew Member', coworkers: 'Crew Members', Box: 'Dept.', Boxes: 'Depts.' }
     // Buttons, options, menu items and headings can show a Building's own name, which may be "Box".
     const ONE_WORD_PLACES = 'th, label, legend, [role="tab"], [role="columnheader"]'
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
@@ -33,15 +37,20 @@ ${portraitCubesScript()}
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
     function buildingText(text, element) {
-        if (!text || !BOX_WORD.test(text)) return null
+        if (!text) return null
         const lang = document.documentElement.lang
         const trimmed = text.trim()
+        const label = lang.startsWith('en') ? LABEL_TEXTS.get(trimmed) : undefined
+        if (label !== undefined) return text.replace(trimmed, () => label)
+        if (!BOX_WORD.test(text)) return null
         for (const { pattern, parts, oneWord } of patternsOf(lang)) {
             const match = pattern.exec(trimmed)
             if (!match || (oneWord && !element?.closest?.(ONE_WORD_PLACES))) continue
             return text.replace(trimmed, () => parts.map((part) => (typeof part === 'number' ? match[part] : part)).join(''))
         }
-        if (DEBUG_BUILDING && !trimmed.includes('Building') && !stillBox.has(trimmed)) { stillBox.add(trimmed); console.info('[crew-cubed] still says Box:', trimmed) }
+        const counted = lang.startsWith('en') ? COUNTED.exec(trimmed) : null
+        if (counted) return text.replace(trimmed, () => counted[1] + ' ' + COUNTED_WORDS[counted[2]])
+        if (DEBUG_BUILDING && !trimmed.includes('Dept.') && !stillBox.has(trimmed)) { stillBox.add(trimmed); console.info('[crew-cubed] still says Box:', trimmed) }
         return null
     }
 
@@ -64,9 +73,8 @@ ${portraitCubesScript()}
         if (root.nodeType === Node.TEXT_NODE) return renameText(root)
         if (root.nodeType !== Node.ELEMENT_NODE) return
         renameAttributes(root)
-        for (const element of root.querySelectorAll('[aria-label*="Box"], [title*="Box"], [placeholder*="Box"]')) renameAttributes(element)
-        const text = root.textContent ?? ''
-        if (!text.includes('Rerun') && !text.includes('Box')) return
+        for (const element of root.querySelectorAll('[aria-label], [title], [placeholder]')) renameAttributes(element)
+        if (!root.textContent) return
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
         for (let node = walker.nextNode(); node; node = walker.nextNode()) renameText(node)
     }
