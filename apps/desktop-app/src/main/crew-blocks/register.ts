@@ -9,6 +9,7 @@ import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState, WindowStatus } from '../../shared/crew-blocks/types'
 import { dividerAt, dividerOf, viewOf, withDivider, withView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
 import { IPC_EVENTS } from '../../shared/ipc-channels'
+import { HQ_SEASONAL_THEMES_KEY, hqSeasonalThemesOn } from '@rerun/contracts'
 import { currentServer, getMainWindow, showMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
 import { partitionFor } from '../server'
@@ -166,10 +167,37 @@ function push(): void {
     })
 }
 
-const windowStatus = (): WindowStatus => ({ state: state(), onBattery: powerMonitor.isOnBatteryPower() })
+// Seasonal themes: the customer's choice is the web app's own (Rerun's holiday theme switch, kept in the
+// main page's storage as `rerun.holiday-theme`). Read again each time the window status goes out; a change
+// sends the status once more. Read only on the web app's own pages (a sign-in or one of our pages has no
+// choice in its storage); until a first read, null: no hat, so a customer who switched it off never sees one.
+let seasonalThemes: boolean | null = null
+let readingSeasonal = false
+function readSeasonalThemes(): void {
+    const main = getMainWindow()
+    const origin = currentServer()
+    if (readingSeasonal || !main || main.isDestroyed() || !origin || !main.webContents.getURL().startsWith(origin)) return
+    readingSeasonal = true
+    main.webContents
+        .executeJavaScript(`(() => { try { return localStorage.getItem(${JSON.stringify(HQ_SEASONAL_THEMES_KEY)}) } catch { return undefined } })()`)
+        .then((stored: unknown) => {
+            if (stored === undefined || (stored !== null && typeof stored !== 'string')) return
+            const next = hqSeasonalThemesOn(stored)
+            if (next === seasonalThemes) return
+            seasonalThemes = next
+            live()?.contents.send(CREW_BLOCKS_EVENTS.windowStatus, windowStatus())
+        })
+        .catch(() => {})
+        .finally(() => {
+            readingSeasonal = false
+        })
+}
+
+const windowStatus = (): WindowStatus => ({ state: state(), onBattery: powerMonitor.isOnBatteryPower(), seasonalThemes })
 
 function pushWindowStatus(): void {
     live()?.contents.send(CREW_BLOCKS_EVENTS.windowStatus, windowStatus())
+    readSeasonalThemes()
 }
 
 function withNote(note: Snapshot['note']): false {

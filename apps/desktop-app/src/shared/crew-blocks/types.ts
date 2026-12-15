@@ -64,7 +64,8 @@ export type ChiefSeat = { agentId: string; status: StatusLook }
 // One agent calling another (the shared Crew HQ model's hand-off).
 export type Handoff = HqHandoff
 
-export type WindowStatus = { state: WindowState; onBattery: boolean }
+// `seasonalThemes`: [CREW-CUBED] the customer's Seasonal themes choice, kept by the web app (`rerun.holiday-theme`); null until read.
+export type WindowStatus = { state: WindowState; onBattery: boolean; seasonalThemes: boolean | null }
 
 // The IPC the Blocks window gets from its preload, and nothing else.
 export type CrewBlocksApi = {

@@ -4,22 +4,26 @@
 // signing in. `hour` sets the sky; `crew` and `depts` the size of the building.
 
 import { useLocalSearchParams } from 'expo-router'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { setDevHour } from './clock'
+import { setDevSeason } from './season'
 import { hqFixture } from './fixture'
 import { HqScreen } from './HqScreen'
 
 export function HqDemo() {
     const insets = useSafeAreaInsets()
-    const { hour, crew, depts } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string }>()
+    const { hour, crew, depts, season } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string; season?: string }>()
     setDevHour(hour === undefined ? null : Number(hour))
+    setDevSeason(season)
+    // The demo's hat stays in the demo: Crew HQ itself goes back to the date.
+    useEffect(() => () => setDevSeason(undefined), [])
     const fixture = useMemo(() => hqFixture(Number(depts ?? 8), Number(crew ?? 30)), [crew, depts])
     return (
         <View style={{ flex: 1 }}>
-            <HqScreen key={hour} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
+            <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
         </View>
     )
 }

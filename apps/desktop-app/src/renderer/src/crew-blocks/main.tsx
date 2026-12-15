@@ -60,7 +60,7 @@ function Campus() {
     const api = window.crewBlocks
     const [strings, setStrings] = useState<BlocksStrings>(blocksStrings(navigator.language))
     const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
-    const [status, setStatus] = useState<WindowStatus>({ state: document.hidden ? 'hidden' : 'front', onBattery: false })
+    const [status, setStatus] = useState<WindowStatus>({ state: document.hidden ? 'hidden' : 'front', onBattery: false, seasonalThemes: null })
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const [viewStatus, setViewStatus] = useState<ViewStatus>({ view: 'conversation', split: false })
     // Picking a Crew Member opens its chat (no card, Jason 2026-12-15): beside the chat it opens
@@ -189,7 +189,7 @@ function Campus() {
             )}
             <div className={`campus relative min-h-0 flex-1 ${listOpen ? 'list-open' : ''} ${townOnly ? 'town-only' : ''}`}>
                 <div className="campus-stage">
-                    <Building snapshot={snapshot} list={list} strings={strings} chiefPicture={chiefPicture} hidden={hidden} behind={status.state === 'behind'} onBattery={status.onBattery} handoffs={handoffs} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
+                    <Building snapshot={snapshot} list={list} strings={strings} chiefPicture={chiefPicture} hidden={hidden} behind={status.state === 'behind'} seasonal={status.seasonalThemes === true} onBattery={status.onBattery} handoffs={handoffs} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
                     {card}
                 </div>
                 {!townOnly && (

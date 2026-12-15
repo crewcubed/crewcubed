@@ -17,6 +17,7 @@ import { useTheme } from '@/theme/theme'
 import type { HqFace } from './adapt'
 import { HqCastContext, useHeld, type HqLimbValues, type HqRig } from './cast'
 import { MarkIcon, PropIcon } from './Decor'
+import { Hat } from './season'
 
 export const CHARACTER_SIZE = 50
 const S = CHARACTER_SIZE
@@ -109,6 +110,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
                 <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} art={art?.armL} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
                 <Body face={face} />
+                {face && <Hat body={face.body} upload={face.kind === 'upload'} size={S} />}
                 {cap && <View pointerEvents="none" style={[styles.cap, { backgroundColor: cap }]} />}
                 {held.back && (
                     <View pointerEvents="none" style={styles.back}>

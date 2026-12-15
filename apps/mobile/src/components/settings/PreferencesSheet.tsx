@@ -10,13 +10,15 @@ import { useLocale, useTranslations } from 'use-intl'
 import { appBuild } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { useLegalUrl } from '@/data/useBrand'
+import { useHolidaySeason, useHolidayThemeChoice } from '@/components/festive/holiday-theme'
+import { hqSeasonOn } from '@rerun/contracts' // [CREW-CUBED] Seasonal themes
 import { askToDeleteAccount, askToLeaveServer, supportAction } from '@/components/home/account-actions'
 import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
 import { workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { AccountPhoto, AiProvidersRow, StrongValueRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
-import { Card, Section, SectionTitle, Separator, SettingsRow } from '@/components/ui/GroupedList'
+import { Card, Section, SectionTitle, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PHONE_ALIAS_SUFFIX, SOURCE_LICENSE, SOURCE_URL } from '@/config/brand'
 import { environment, onCustomServer, webHost } from '@/config/environment'
@@ -57,6 +59,8 @@ export function PreferencesSheet() {
     const [appearance, chooseAppearance] = useAppearancePreference()
     const [group, chooseGroup] = useGroupMode()
     const [linkTarget, chooseLinkTarget] = useLinkTarget()
+    const holidaySeason = useHolidaySeason() || hqSeasonOn(new Date()) !== null // [CREW-CUBED] Seasonal themes: the switch shows in every Crew HQ season
+    const [holidayTheme, chooseHolidayTheme] = useHolidayThemeChoice()
     const push = usePushPermission()
     const t = useTranslations('mobileSettings.preferences')
     const locale = useLocale()
@@ -114,6 +118,12 @@ export function PreferencesSheet() {
                 <SectionTitle>{t('appearance')}</SectionTitle>
                 <SegmentedControl options={APPEARANCES.map(option => ({ value: option.value, label: t(option.label) }))} value={appearance} onChange={chooseAppearance} />
             </View>
+
+            {holidaySeason && (
+                <Section>
+                    <SwitchRow testID="row-holiday-theme" label={t('holidayTheme')} value={holidayTheme} onValueChange={chooseHolidayTheme} />
+                </Section>
+            )}
 
             <View style={{ gap: spacing.sm }}>
                 <SectionTitle>{t('openLinksIn')}</SectionTitle>
