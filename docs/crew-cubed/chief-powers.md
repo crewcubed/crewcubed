@@ -201,14 +201,17 @@ any Crew Member: switching on or off is an admin's, in the apps (phone: PR #110)
 
 ### 4. Service structure (engineers)
 
-- **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`.
+- **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`: getWorkspace, listTemplates,
+  installTemplates, listBoxes, createBoxes, renameBox, deleteBox, updateCoworker, createTemplate, listTeam,
+  listCoworkerImages, and for connecting apps (`connect-apps.md`) listCoworkers, listBoxMembers, getCoworker and
+  runWorkspaceTool (two fixed tools only).
   `chiefClient(config)` allows exactly `CHIEF_OPERATIONS = listTemplates, installTemplates, listBoxes,
   createBoxes, renameBox, listCoworkers, getWorkspace, getWorkspaceAccess, getUsage` and sends
   `ORG_KEY_CHIEF`. A missing `ORG_KEY_CHIEF` means the tools answer paused. Create the key from a lasting owner
   account: a key stops when its creator leaves the org.
 - **One core, two doors.** The Dept. logic of `lib/handlers.ts` (reach filter, Dept. name lookup, duplicate
   refusal, create then re-read, rename) moves into cores of `(org, workspaceId, input)` that the phone handlers
-  and the Chief tools both call. Admin checks stay in the phone door. Input schemas reuse
+  and the Chief tools both call. Admin checks, and the Box manage check of connecting apps, stay in the phone door. Input schemas reuse
   `installCoreTemplateSchema`, `newDeptSchema`, `renameDeptSchema` and `sameDeptName` from the contracts.
 - **Errors.** Chief's error codes and texts live in `lib/chief-errors.ts`, never in the phone's enum (shipped
   phones parse it). A hub 429 is its own `busy` answer.

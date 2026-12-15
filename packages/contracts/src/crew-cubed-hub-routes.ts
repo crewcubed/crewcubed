@@ -12,7 +12,7 @@ export const crewCubedHubApi = {
 }
 
 // An app sign-in in the phone's sheet starts on these routes of the hub, and the sheet only loads the
-// hub's API, never its pages (docs/crew-cubed/our-chief.md).
+// hub's API, never its pages (docs/crew-cubed/connect-apps.md).
 export const CREW_CUBED_SIGN_IN_STARTS = {
     composio: () => '/api/oauth/composio/start',
     managed: (slug: string) => `/api/oauth/managed/${encodeURIComponent(slug)}/start`,
