@@ -38,7 +38,7 @@ The page script (`portrait-cubes-script.ts`, a part of `hosted-page-script.ts`) 
 the props above it, one walk (up to 30 levels) per rule, in this order; the first rule that answers wins:
 
 1. Props with an `identity` holding `name` and `imageUrl` (Rerun's Chief of Staff portrait, whatever its
-   `state`) → the Chief cube (`resources/crew-cubed/chief.png`, the phone's and Crew Campus's Chief).
+   `state`) → the Chief cube (`resources/crew-cubed/chief.png`, the phone's and Crew HQ's Chief).
 2. `useCase` with `template.agents` and `agent.name` → `cubesForTemplate(names of the template's agents)`
    for that name: the cube its template card shows.
 3. `suggestion` with `name` and `kickoff` (a "picked for you" idea) → the cube of that name (P2).

@@ -41,11 +41,11 @@ describe('Blocks IPC', () => {
         expect(showMain).not.toHaveBeenCalled()
         takeMeThere({ sender: blocks }, { kind: 'agent', agentId: 'chase' })
         takeMeThere({ sender: blocks }, { kind: 'box' })
-        // The rest is done in the main app: both leave Crew Campus view, and the agent's chat opens.
+        // The rest is done in the main app: both leave Crew HQ view, and the agent's chat opens.
         expect(openAgent).toHaveBeenCalledWith('chase')
         expect(showMain).toHaveBeenCalledTimes(2)
     })
-    it('lets Crew Campus and the bar read and set the view, and only Crew Campus drag the divider', () => {
+    it('lets Crew HQ and the bar read and set the view, and only Crew HQ drag the divider', () => {
         const blocks = contents(1)
         const bar = contents(3)
         const view = views()
@@ -66,7 +66,7 @@ describe('Blocks IPC', () => {
         expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: contents(2) })).toEqual({ view: 'conversation', split: false })
         expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: bar })).toEqual({ view: 'board', split: true })
     })
-    it('tells only Crew Campus the window state and power source', () => {
+    it('tells only Crew HQ the window state and power source', () => {
         const blocks = contents(1)
         registerBlocksIpc(() => blocks, () => contents(3), { snapshot: () => null, locale: () => 'en', openAgent: vi.fn(), showMain: vi.fn(), ...views() })
         const windowStatus = handlers.get(CREW_BLOCKS_IPC.windowStatus)!

@@ -28,8 +28,10 @@ type Props = {
     planeElement: RefObject<HTMLDivElement | null>
 }
 
-// A scene asked for by `crewHqDebug.play` waits this long for its cast to be free.
-const FORCE_MS = 3_000
+// A scene asked for by `crewHqDebug.play` waits this long for its cast to be free: long enough for
+// Chief to walk back from the scene the director ends for it (3 s was not, so a forced Chief's scene
+// was dropped whenever he was roaming).
+const FORCE_MS = 30_000
 
 type Live = Omit<Props, 'scroller' | 'planeElement'>
 
@@ -206,6 +208,7 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
     function pause() {
         paused = true
         wasPaused = true
+        forced = null
         if (timer !== null) window.clearTimeout(timer)
         timer = null
         if (folderTimer !== null) window.clearTimeout(folderTimer)

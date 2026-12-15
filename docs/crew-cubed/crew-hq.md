@@ -2,7 +2,7 @@
 
 * **Author:** jayzizi (Jason, the owner)
 * **Date:** 2026-12-14
-* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; Step 0 (trials) done 2026-12-14 on the desktop; the phone trial skipped (answer 14). Step 1 (baseline and model) built 2026-12-14, committed on `feat/crew-hq-2d`. Step 2 (desktop building, still) built 2026-12-14, committed. Step 3, first cut (3a, desktop life: walking, the elevator, the director and eight scenes; the weight room scene added 2026-12-15), built 2026-12-14, committed. Step 3b (the second cut: the rest of the scenes, misses, bystanders, the new hire, the terrace and hallway art) built 2026-12-15, uncommitted, waiting on Jason's second recording. EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
+* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; Step 0 (trials) done 2026-12-14 on the desktop; the phone trial skipped (answer 14). Step 1 (baseline and model) built 2026-12-14, committed on `feat/crew-hq-2d`. Step 2 (desktop building, still) built 2026-12-14, committed. Step 3, first cut (3a, desktop life: walking, the elevator, the director and eight scenes; the weight room scene added 2026-12-15), built 2026-12-14, committed. Step 3b (the second cut: the rest of the scenes, misses, bystanders, the new hire, the terrace and hallway art) built 2026-12-15, uncommitted, waiting on Jason's second recording. Step 4 (3D removed, renamed) built 2026-12-15, uncommitted: see "As built (step 4)". EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
 * **Predecessors:** `docs/egm/2026-12-14_CREW_HQ_2D_concepts_brief.md`, `docs/egm/2026-12-14_CREW_HQ_2D_brainstorm-notes.md` (called "the notes" below), `docs/egm/2026-12-14_CREW_HQ_2D_design_draft.md` (the first draft of this file), and the owner's brief, which lives outside this repository at `~/Code/biz-in-a-box/docs/app-briefs/2026-12-14-crew-hq-2d.md`
 * **Review:** `docs/egm/2026-12-14_CREW_HQ_consolidated_review_report.md`
 * **Supersedes in `docs/crew-cubed/two-views.md`:** the 3D town; D2 (the chat rising as a sheet on the phone: deferred); D9 (no list in the view: the list stays, see "The list stays"); the Phone section's WebView plan; steps 4 and 5 of its order of work (the 3D town in a phone web view, and the chat embedded in a rising sheet); D12's word "Building" (already replaced by "Dept." in `docs/crew-cubed/crew-dept-words.md`). D10 (everything on desktop is also on the phone) holds for the building, the characters, statuses, scenes and the "need you" chip, with the phone following the desktop inside the same stack of pull requests. Its exceptions in this work: the phone has no list panel, no Dept. or Crew Member cards, no tappable Dept. signs, no spoken hand-off line, no new-hire walk-in and no battery cap.
@@ -551,6 +551,32 @@ Done when: the step 2 commands; the numbers pass or have gone to Jason; Jason ha
 | `docs/crew-cubed/desktop-app.md`, `two-views.md`, `local-shell-pages.md`, `face-menu.md`, `cube-portraits.md`, `crew-dept-words.md`, `building-languages.md`, `building-rename.md`, `patch-surface.md` | Modify. The view's name; the WebView phone plan struck from `two-views.md`. | Docs follow the code. |
 
 Done when: the step 3 commands; `rg -n "Crew Campus" apps packages scripts .github CREW_CUBED_SYNC.md docs/crew-cubed` returns only the allow-list; `pnpm hygiene:diff`.
+
+**As built (step 4), 2026-12-15.** Where this differs from the table above, this wins.
+
+- Deleted: 26 files, 876,378 bytes of source (the 3D view, `campus/`, `vendor/` with three.js and its
+  licence, `shared/crew-blocks/{scene,routes,themes,campus,hires,motion}.ts` and their nine tests). There
+  was no three.js package dependency to drop: it was vendored. `WindowState` moved to `types.ts`;
+  `HQ_KEY` went (no reader left).
+- **Kept, unlike the table:** `pictureTile` stays, because `hq/adapt.ts` reads it for the faces (the
+  128 px tile, added in 3b). `coreCrew` stays: `template-cards-script.ts` reads it. The test config names
+  (`vitest.crew-campus.config.ts`, `tsconfig.crew-campus-test.json`) keep their names, as code names.
+  `packages/contracts` loses nothing: `hqDeptOrder` and `hqIsCrewHqDept`, once read by the deleted
+  `shared/crew-blocks/campus.ts`, are still used by the floors.
+- The allow-list of "Crew Campus" left after the search: the canary's workflow name, git user and issue
+  title, the follow job's commit message and issue title, the `crew-campus` label's description, the
+  sync script's commit suffix (all used as names or search keys), their quotes in `CREW_CUBED_SYNC.md`,
+  and lines that say what the view used to be called (`strings.ts`, `two-views.md`, `desktop-app.md`,
+  `patch-surface.md`, this file and `crew-hq-numbers.md`).
+- `chief-tv` never started in Jason's 3b recording. Cause: `crewHqDebug.play` kept a forced scene for
+  3 s only, and the director had no way to free Chief from an ambient scene, so a forced Chief's scene
+  was dropped whenever he was roaming (about three quarters of his idle time); the ambient pick was a
+  plain shuffle, so a scene could also miss a whole recording. Fix: a forced Chief's scene ends the
+  ambient scene Chief is in (walk back) and starts when he is free; the stage keeps a forced scene 30 s
+  (and drops it when the view pauses); the ambient pick plays the least recently played scene first,
+  ties shuffled by the seed, so every Chief's scene comes round in turn. Tests in
+  `crew-cubed-hq-director.test.ts` (each fails on the old director); checked in the app with the fake
+  hub: `chief-tv` forced during `chief-balcony`, `chief-hoop` and `chief-bag` started each time.
 
 ### 5. Phone building, still
 

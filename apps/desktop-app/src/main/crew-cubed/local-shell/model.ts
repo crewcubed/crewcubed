@@ -30,7 +30,7 @@ export function isCrewShellUrl(raw: string, page: CrewShellPage): boolean {
     return !!url && originOf(url) === LOCAL_ORIGIN && url.pathname === CREW_SHELL_PAGES[page]
 }
 
-// Crew Cubed's install names its lead coworker Chief: the same rule as Crew Campus's top floor.
+// Crew Cubed's install names its lead coworker Chief: the same rule as Crew HQ's top floor.
 export function chiefOf(state: CoworkerDockState): { id: string; name: string } | null {
     const chiefId = chiefIdOf(state?.coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID) ?? [])
     const chief = state?.coworkers.find((coworker) => coworker.id === chiefId)
@@ -92,7 +92,7 @@ export function replyBodyOf(request: ReadRequest, answer: string): ReplyBody | n
 export function pictureAddressesOf(state: CoworkerDockState, hubOrigin: string): Map<string, string> {
     const addresses = new Map<string, string>()
     for (const coworker of state?.coworkers ?? []) {
-        // Field by field, as Crew Campus reads it: a look field added to the hub after this build
+        // Field by field, as Crew HQ reads it: a look field added to the hub after this build
         // fails the whole look's schema, and must not take the picture with it.
         const look: unknown = coworker.look
         const image = look && typeof look === 'object' ? (look as Record<string, unknown>).image : null

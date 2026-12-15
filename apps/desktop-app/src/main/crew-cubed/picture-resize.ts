@@ -1,6 +1,6 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Resizes a coworker's picture for the local pages (Crew Campus, the dock, the island). Kept apart
+// Resizes a coworker's picture for the local pages (Crew HQ, the dock, the island). Kept apart
 // from pictures.ts, which stays free of Electron.
 
 import { nativeImage } from 'electron'

@@ -1,9 +1,9 @@
 // [CREW-CUBED] Blocks. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Agents' chat pictures for the Crew Campus window. Only addresses that appear in the latest agent
+// Agents' chat pictures for the Crew HQ window. Only addresses that appear in the latest agent
 // list are fetched, through the main window's session, up to 2 MB each, and handed over as data:
 // URLs (the local pages' CSP allows nothing else) in two sizes: 256 px for the card, 128 px for the
-// 3D atlas. Nothing is written to disk.
+// faces in the building. Nothing is written to disk.
 
 import type { PictureKind } from '../../shared/crew-blocks/types'
 
@@ -43,7 +43,7 @@ export function allowPictures(addresses: Iterable<string>): void {
     allowed = new Set(addresses)
 }
 
-// The dock and the island add the pictures of the crew the main window publishes; Crew Campus's
+// The dock and the island add the pictures of the crew the main window publishes; Crew HQ's
 // next list replaces the set, and what was loaded stays cached.
 export function alsoAllowPictures(addresses: Iterable<string>): void {
     for (const address of addresses) allowed.add(address)
@@ -58,7 +58,7 @@ export function pictureKindOf(imageId: string | null, uploadId: string | null): 
 
 // Electron's nativeImage only decodes PNG and JPEG, and the hub's library pictures are WebP. A
 // picture it can't read in one of the types the window's Chromium can is passed on as it came (at
-// most MAX_PICTURE_BYTES): the card and the 3D atlas draw it at their own size.
+// most MAX_PICTURE_BYTES): the card and the building draw it at their own size.
 export function keptAsIs(dataUrl: string): string | null {
     return /^data:image\/(webp|gif|avif);base64,/.test(dataUrl) ? dataUrl : null
 }

@@ -1,7 +1,7 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // A request to the hub with the main window's session, its cookie and its user agent: the way
-// Crew Campus reads and the local shell pages write, never from a page.
+// Crew HQ reads and the local shell pages write, never from a page.
 
 import { session as electronSession } from 'electron'
 import { partitionFor } from '../server'

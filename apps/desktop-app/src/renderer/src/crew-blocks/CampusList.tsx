@@ -1,4 +1,4 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Every Crew Member as text: search, the ones that need you, then one group per Crew HQ group (Chief's
 // Office, Executive Suite, each Dept., No Dept.).

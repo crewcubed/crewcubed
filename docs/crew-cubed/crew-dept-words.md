@@ -8,7 +8,7 @@ D12, `building-rename.md`); the machinery of `building-rename.md` and `building-
 ## The rule
 
 `crewWords(text, keepBox)` in `packages/contracts/src/crew-cubed-building.ts`, used by the phone's
-English pack (`buildingPack`), the desktop's hosted-page patterns (`building-text.ts`) and Crew Campus
+English pack (`buildingPack`), the desktop's hosted-page patterns (`building-text.ts`) and Crew HQ
 labels (`labels.ts`):
 
 | Rerun says | Crew Cubed says |
@@ -27,7 +27,7 @@ labels (`labels.ts`):
 - Desktop only: a count Rerun writes with a plural rule ("214 coworkers", "3 Boxes") is renamed by the page
   script (`COUNTED`), since plural texts are not patterns.
 - Never renamed: anything a person or an agent wrote (a Crew Member's "Hi, I'm Scout, your new coworker").
-- Crew Campus's own "Untitled Building" is now "Untitled Dept.".
+- Crew HQ's own "Untitled Building" is now "Untitled Dept.".
 
 ## Title Case
 

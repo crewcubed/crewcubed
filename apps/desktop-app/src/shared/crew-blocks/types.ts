@@ -1,14 +1,14 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The shapes Crew Campus passes between the main process and its window. Only ids, names already
+// The shapes Crew HQ passes between the main process and its window. Only ids, names already
 // on screen and statuses: nothing here is written to the hub.
 
 import { HQ_CHIEF_OF_STAFF_ID, HQ_STATUSES, type CoworkerLook, type HqHandoff, type HqStatus } from '@rerun/contracts'
 import type { TakeMeThere } from './actions'
-import type { WindowState } from './motion'
 import type { CrewView, ViewStatus } from './views'
 
-export type { WindowState }
+// Whether the view is in front, behind another window, or not shown at all.
+export type WindowState = 'front' | 'behind' | 'hidden'
 
 export type StatusLook = HqStatus
 
@@ -22,7 +22,7 @@ export type PictureKind = 'cutout' | 'upload' | 'buddy'
 
 // `createdOrder`: the agent's place in the hub's list, which the hub sorts by creation date.
 // `status`: the look already worked out from the agent list and the dock's live mood (looks.ts).
-// `pictureUrl` (256 px, for the card) and `pictureTile` (128 px, for the 3D atlas) are data: URLs
+// `pictureUrl` (256 px, for the card) and `pictureTile` (128 px, for Crew HQ's faces) are data: URLs
 // by the time the window gets them.
 export type SnapshotAgent = {
     id: string
@@ -52,14 +52,11 @@ export type Snapshot = {
     // Requests waiting on a person across the workspace, from the conversations overview.
     pending: number
     fetchedAt: string
-    // Why the town is empty or stale, for the line under it. null when all is well.
+    // Why the building is empty or stale, for the line under it. null when all is well.
     note: 'signed-out' | 'no-workspace' | 'unreachable' | null
 }
 
-// The key of the centre building, Crew HQ.
-export const HQ_KEY = 'hq'
-
-// The Chief of Staff's id in the town: the same one the dock data gives him.
+// The Chief of Staff's id in Crew HQ: the same one the dock data gives him.
 export const CHIEF_ID = HQ_CHIEF_OF_STAFF_ID
 
 export type ChiefSeat = { agentId: string; status: StatusLook }
@@ -80,10 +77,10 @@ export type CrewBlocksApi = {
     openAgent(agentId: string): void
     takeMeThere(destination: TakeMeThere): void
     locale(): Promise<string>
-    // Conversation view or Crew Campus view of the main window; for Crew Campus and the bar above the page.
+    // Conversation view or Crew HQ view of the main window; for Crew HQ and the bar above the page.
     view(): Promise<ViewStatus>
     onView(callback: (status: ViewStatus) => void): () => void
     setView(view: CrewView): void
-    // The divider between the chat and Crew Campus, dragged to this screen x; `done` saves it.
+    // The divider between the chat and Crew HQ, dragged to this screen x; `done` saves it.
     dragDivider(screenX: number, done: boolean): void
 }

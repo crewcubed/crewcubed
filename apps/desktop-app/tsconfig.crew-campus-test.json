@@ -21,9 +21,7 @@
         "src/main/**/*",
         "src/preload/**/*",
         "src/shared/**/*",
-        "src/renderer/src/crew-blocks/campus/**/*",
         "src/renderer/src/crew-blocks/hq/**/*",
-        "src/renderer/src/crew-blocks/vendor/*.d.ts",
         "crew-campus-test/**/*",
         "vitest.crew-campus.config.ts"
     ]

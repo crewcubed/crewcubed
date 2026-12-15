@@ -1,6 +1,6 @@
 // [CREW-CUBED] Two views. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The bar above the main page: the switch between Conversation view and Crew Campus view.
+// The bar above the main page: the switch between Conversation view and Crew HQ view.
 import { StrictMode, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { blocksStrings, type BlocksStrings } from '../../../shared/crew-blocks/strings'

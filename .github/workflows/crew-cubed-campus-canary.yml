@@ -1,13 +1,13 @@
-# [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+# [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 #
-# Warns a person when Rerun's next code would break Crew Campus, before the hourly release meets it.
+# Warns a person when Rerun's next code would break Crew HQ, before the hourly release meets it.
 #
 # Once a day, started by jayzizi/crewcubed-clock (GitHub runs no scheduled workflow in a fork):
 # trial-merge Rerun's master, and Rerun's dev (what its next version is made of), into a
 # throwaway branch from Crew Cubed's dev, then run the brand check, the desktop typecheck and tests
-# (the release's own gate) and Crew Campus's tests. It pushes nothing, tags nothing and releases
+# (the release's own gate) and Crew HQ's tests. It pushes nothing, tags nothing and releases
 # nothing. A failure opens or updates one issue labelled crew-campus; the release workflow is not
-# affected, since it never runs Crew Campus's tests (CREW_CUBED_SYNC.md, "Crew Campus").
+# affected, since it never runs Crew HQ's tests (CREW_CUBED_SYNC.md, "Crew HQ").
 
 name: Crew Campus canary
 
@@ -53,9 +53,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node scripts/crew-cubed-sync.mjs --from "$FROM"
           node scripts/crew-cubed-sync.mjs --check
-          # Crew Campus finds the Coworkers sidebar as an <aside> holding a <nav> (crew-blocks/window.ts).
+          # Crew HQ finds the Coworkers sidebar as an <aside> holding a <nav> (crew-blocks/window.ts).
           sidebar=apps/ui/components/workspace-view/SimpleSidebar.tsx
-          grep -q '<aside' "$sidebar" && grep -q '<nav' "$sidebar" || { echo "::error::$sidebar no longer renders an <aside> holding a <nav>: Crew Campus would cover the sidebar"; exit 1; }
+          grep -q '<aside' "$sidebar" && grep -q '<nav' "$sidebar" || { echo "::error::$sidebar no longer renders an <aside> holding a <nav>: Crew HQ would cover the sidebar"; exit 1; }
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -63,7 +63,7 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Release gate and Crew Campus tests
+      - name: Release gate and Crew HQ tests
         shell: bash
         run: |
           set -euo pipefail
@@ -141,7 +141,7 @@ jobs:
         run: |
           body="A trial merge of Rerun's master or dev into dev fails a check (see which in the run): ${RUN_URL}
 
-          If the merge, the brand check, ts-check, test or build failed, the hourly release would meet the same change: it then releases Rerun's update without Crew Campus by itself (CREW_CUBED_SYNC.md, \"Crew Campus\"), and Crew Campus needs fixing before it can come back. If only Crew Campus's own tests failed, releases are not affected: fix Crew Campus before Rerun ships the change."
+          If the merge, the brand check, ts-check, test or build failed, the hourly release would meet the same change: it then releases Rerun's update without Crew HQ by itself (CREW_CUBED_SYNC.md, \"Crew HQ\"), and Crew HQ needs fixing before it can come back. If only Crew HQ's own tests failed, releases are not affected: fix Crew HQ before Rerun ships the change."
           gh label create crew-campus --repo "$GITHUB_REPOSITORY" --color 5319e7 --description 'Crew Campus canary' --force >/dev/null
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"

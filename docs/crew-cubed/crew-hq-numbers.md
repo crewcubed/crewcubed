@@ -102,3 +102,18 @@ to 194.8 MB (cap 10, 7.1 movers): more movers for about the same memory, but **s
 172.5 MB (fail)**. Full renderer CPU 1.34% is just under the 3D town's 1.47% (pass). Swapping the bubble's
 `drop-shadow` filter for a `box-shadow` was tried and measured (198.4 MB, no gain), then undone. A battery
 run at cap 5 has not been done for 3b.
+
+## Step 4: 3D removed
+
+Measured 2026-12-15, same machine and script, `hq-still`, 3 minutes each, before and after the deletion.
+Plugged in, window not in front, for all 36 samples of both runs.
+
+| | Crew HQ renderer memory avg / peak | GPU memory avg | Main memory avg | Built renderer |
+| --- | --- | --- | --- | --- |
+| Before (3b, 3D code still in the tree) | 164.3 MB / 168.7 MB | 100.4 MB | 406.6 MB | 6,584,753 bytes (6.28 MB) |
+| After | 164.0 MB / 168.5 MB | 104.2 MB | 404.1 MB | 6,583,937 bytes (6.28 MB) |
+
+CPU stayed at about 0% in both. The 26 deleted files held 876,378 bytes of source, but the built renderer
+shrinks by under 1 kB: since step 2 unmounted the 3D view, the bundler had already left three.js out of
+the build. Runtime memory does not change either, for the same reason. The gain of step 4 is the code,
+tests and licence no longer kept, not bytes shipped.

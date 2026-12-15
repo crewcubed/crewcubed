@@ -1,7 +1,7 @@
 // [CREW-CUBED] Two views. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // The bar above the main page: a small view of our own in the title-bar band, holding the switch
-// between Conversation view and Crew Campus view. It never navigates. Design: docs/crew-cubed/two-views.md.
+// between Conversation view and Crew HQ view. It never navigates. Design: docs/crew-cubed/two-views.md.
 
 import { WebContentsView, type BrowserWindow, type WebContents } from 'electron'
 import { join } from 'node:path'
@@ -32,7 +32,7 @@ export type Bar = {
     readonly main: BrowserWindow
     show: () => void
     hide: () => void
-    // Above any view added since, Crew Campus included.
+    // Above any view added since, Crew HQ included.
     raise: () => void
     destroy: () => void
 }

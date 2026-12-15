@@ -1,7 +1,7 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Wires Crew Campus into the app: the Window menu item, the view inside the main window, its channels,
-// and the reads that keep its town current. Called once from index.ts (a marked line).
+// Wires Crew HQ into the app: the Window menu item, the view inside the main window, its channels,
+// and the reads that keep its building current. Called once from index.ts (a marked line).
 
 import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
 import { pickedCubeIndex } from '@rerun/contracts'
@@ -28,7 +28,7 @@ let campus: CampusView | null = null
 let bar: Bar | null = null
 // The divider while it is dragged: saved when the drag ends.
 let draggedDivider: number | null = null
-// Crew Campus view is brought back once per sign-in, when the main page first publishes its crew.
+// Crew HQ view is brought back once per sign-in, when the main page first publishes its crew.
 let restoredFor: string | null = null
 let windowOrigin: string | null = null
 let snapshot: Snapshot | null = null
@@ -87,7 +87,7 @@ function remember(view: CrewView): void {
     if (origin && viewOf(readViews(), origin) !== view) writeViews(withView(readViews(), origin, view))
 }
 
-// Conversation view: Crew Campus put away and the main page given its whole window back.
+// Conversation view: Crew HQ put away and the main page given its whole window back.
 function showConversation(): void {
     remember('conversation')
     hideCampus()
@@ -299,13 +299,13 @@ function onDock(): void {
     if (overview.mayTrigger(state(), Date.now())) void readConversations()
 }
 
-// Crew Campus view on, or back to Conversation view when it is on.
+// Crew HQ view on, or back to Conversation view when it is on.
 export function toggleCrewBlocks(): void {
     if (live()?.shown()) return showConversation()
     showBoard()
 }
 
-// Shows Crew Campus inside the main window: beside the chat when the window is wide enough.
+// Shows Crew HQ inside the main window: beside the chat when the window is wide enough.
 function showBoard(): void {
     const current = live()
     remember('board')
@@ -343,7 +343,7 @@ function showBoard(): void {
     pushView()
 }
 
-// Called while Rerun builds its menu: on any failure the menu simply has no Crew Campus item.
+// Called while Rerun builds its menu: on any failure the menu simply has no Crew HQ item.
 export function crewBlocksMenuItems(): MenuItemConstructorOptions[] {
     try {
         return [{ type: 'separator' }, { id: 'crew-blocks', label: blocksStrings(shellLocale()).menu, accelerator: 'CmdOrCtrl+Shift+B', click: toggleCrewBlocks }]
@@ -373,7 +373,7 @@ function wire(): void {
             showConversation()
             showMainWindow()
         },
-        // Beside the chat, Crew Campus stays and the chat opens next to it; over the chat, it gives way.
+        // Beside the chat, Crew HQ stays and the chat opens next to it; over the chat, it gives way.
         openAgent: (agentId) => {
             if (!live()?.split()) showConversation()
             showMainWindow()

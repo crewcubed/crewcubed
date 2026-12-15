@@ -1,4 +1,4 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // One agent calling another, read from the conversations overview: the hub records who opened a
 // conversation on it (originAgentId / originAgentName), so no message is ever parsed.

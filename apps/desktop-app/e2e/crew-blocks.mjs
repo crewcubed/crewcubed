@@ -1,4 +1,4 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Crew HQ against a fake hub (crew-hub-fixture.mjs): a local server answers the GET routes Crew HQ reads from
 // fixtures (load A, then load B), so the window draws the building through the real read path, pictures
@@ -48,7 +48,7 @@ const resize = (app, width) =>
         main?.setContentSize(w, Math.max(560, Math.round(w * 0.66)))
     }, [width, base])
 
-// Where Crew Campus sits in the main window, or that it doesn't, and who has the keyboard.
+// Where Crew HQ sits in the main window, or that it doesn't, and who has the keyboard.
 const campusState = (app) =>
     app.evaluate(({ BrowserWindow }, hub) => {
         const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))
@@ -237,18 +237,18 @@ try {
     const top = process.platform === 'darwin' ? 28 : 32
     const pageWidth = () => hub.evaluate(() => innerWidth)
 
-    // Crew Campus view in a wide window: the chat keeps the left part, which the page takes for its whole
-    // width, and Crew Campus the right, below the title bar strip. (Who has the keyboard after this resize is
+    // Crew HQ view in a wide window: the chat keeps the left part, which the page takes for its whole
+    // width, and Crew HQ the right, below the title bar strip. (Who has the keyboard after this resize is
     // the system's choice; the keyboard after the switch is checked in crew-cubed-local-shell.mjs.)
     await resize(app, 1280)
     await page.waitForTimeout(800)
     const placed = await campusState(app)
     const chat = Math.round(1280 * 0.42)
-    console.log(`[e2e] Crew Campus view at 1280: ${JSON.stringify(placed)}, page width ${await pageWidth()}`)
+    console.log(`[e2e] Crew HQ view at 1280: ${JSON.stringify(placed)}, page width ${await pageWidth()}`)
     if (!placed.shown || placed.bounds.x !== chat || placed.bounds.y !== top || placed.bounds.width !== 1280 - chat || (await pageWidth()) !== chat) failed = true
     if (await page.$('.campus-topbar')) failed = true
 
-    // A click in the chat is the chat's: Crew Campus stays beside it.
+    // A click in the chat is the chat's: Crew HQ stays beside it.
     await hub.click('#coworker')
     await page.waitForTimeout(300)
     const afterClick = await campusState(app)
@@ -272,7 +272,7 @@ try {
     console.log(`[e2e] Conversation view: shown ${(await campusState(app)).shown}, page width ${await pageWidth()}`)
     if ((await campusState(app)).shown || (await pageWidth()) !== 1280) failed = true
 
-    // A window too narrow for both: Crew Campus over the chat, right of the sidebar, as before.
+    // A window too narrow for both: Crew HQ over the chat, right of the sidebar, as before.
     await resize(app, 640)
     await showCampus(app)
     await page.waitForTimeout(800)
@@ -280,7 +280,7 @@ try {
     console.log(`[e2e] at 640: ${JSON.stringify(over)}, page width ${await pageWidth()}`)
     if (!over.shown || Math.abs(over.bounds.x - 240 * zoom) > 1 || over.bounds.y !== top || (await pageWidth()) !== 640) failed = true
 
-    // There, a click in the sidebar hides Crew Campus, and the page still gets the click.
+    // There, a click in the sidebar hides Crew HQ, and the page still gets the click.
     await hub.evaluate(() => delete document.body.dataset.clicked)
     await hub.click('#coworker')
     await page.waitForTimeout(300)
@@ -310,7 +310,7 @@ try {
     await page.waitForTimeout(1500)
     await captures(app, page, 'load-a')
 
-    // The hand-offs and the waiting requests are read out in Crew Campus's list: over the chat.
+    // The hand-offs and the waiting requests are read out in Crew HQ's list: over the chat.
     await resize(app, 640)
     // A hand-off from Ava 0 to Theo 3, and three requests waiting on a person, on the next overview read.
     fakeHub.overview = [row('agent-3', 'session-new', { id: 'agent-0', name: 'Ava 0' }, 3)]
@@ -342,7 +342,7 @@ try {
     console.log(`[e2e] beside the chat: building only ${townOnly}, Crew HQ still shown after opening an agent: ${(await campusState(app)).shown}`)
     if (!townOnly || !(await campusState(app)).shown) failed = true
 
-    // Over the chat (a narrow window) Crew Campus keeps its list, in a drawer.
+    // Over the chat (a narrow window) Crew HQ keeps its list, in a drawer.
     await resize(app, 640)
     await page.waitForTimeout(600)
     const openList = async () => {
@@ -370,7 +370,7 @@ try {
         await page.waitForSelector('#campus-finish-title', { state: 'detached' })
         const afterGo = await campusState(app)
         if (afterGo.shown) {
-            console.log('[e2e] Crew Campus still shows after Go to the main app')
+            console.log('[e2e] Crew HQ still shows after Go to the main app')
             failed = true
         }
         await showCampus(app)

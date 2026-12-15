@@ -1,6 +1,6 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// A fake hub on 127.0.0.1 for Crew Campus / Crew HQ: it answers the GET routes the view reads from
+// A fake hub on 127.0.0.1 for Crew HQ / Crew HQ: it answers the GET routes the view reads from
 // fixture data, so the window draws through the real read path, pictures included. Never a real hub,
 // never a real account. Used by e2e/crew-blocks.mjs and scripts/crew-hq-measure.mjs.
 

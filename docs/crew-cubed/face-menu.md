@@ -10,7 +10,7 @@ Chief." Jason said "Yes, start it" on 2026-12-14. Stack: 4/4 on `feat/template-c
 
 - **Desktop.** The faces are the "Pinned" grid of the hosted Home (`SimplePhoneHome.tsx`, Rerun
   Cloud's page, a `ul` of `PinnedDisc` buttons). That Home is drawn only while the page is narrower
-  than 768 px (`HomeContent.tsx:85-87`, `FOREMAN_COLUMN_QUERY`): in practice in Crew Campus view, where
+  than 768 px (`HomeContent.tsx:85-87`, `FOREMAN_COLUMN_QUERY`): in practice in Crew HQ view, where
   the chat part is narrowed, or a narrow window. In Conversation view at normal width the page shows
   `SimpleWorkspace`, which has no pinned faces at all, so there is nothing to right-click there (the
   pinned strip of D4 would be the answer, not this step). We cannot change that code; the

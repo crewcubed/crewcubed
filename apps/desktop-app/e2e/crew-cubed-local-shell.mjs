@@ -333,7 +333,7 @@ try {
 
     // Quick Ask: Chief, sent, the main window opens the conversation.
     await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('quick-ask')?.click())
-    // The bar above the main page: the switch between Conversation view and Crew Campus view.
+    // The bar above the main page: the switch between Conversation view and Crew HQ view.
     const bar = await pageOf(app, '/crew-bar.html')
     check(!!bar, 'the bar loads the shell’s own page')
     if (bar) {
@@ -349,19 +349,19 @@ try {
         check((await bar.textContent('button[aria-pressed="true"]')) === 'Conversation' && !before.campus, 'a new install starts in Conversation view')
         await bar.screenshot({ path: join(outDir, 'bar-conversation.png') })
 
-        await bar.click('button:has-text("Crew Campus")')
+        await bar.click('button:has-text("Crew HQ")')
         const split = await waitFor(views, (found) => !!found.campus)
         const chat = Math.max(360, Math.min(split.width - 320, Math.round(split.width * 0.42)))
         const narrowed = await waitFor(() => hub.evaluate(() => innerWidth), (width) => width === chat)
-        check(split.campus?.x === chat && narrowed === chat, `Crew Campus puts the town beside the chat (campus x ${split.campus?.x}, page width ${narrowed}, chat part ${chat})`)
-        check((await bar.textContent('button[aria-pressed="true"]')) === 'Crew Campus', 'the switch shows Crew Campus')
-        // Opened from the switch, Crew Campus takes the keyboard (only asked of a window in front).
+        check(split.campus?.x === chat && narrowed === chat, `Crew HQ puts the town beside the chat (campus x ${split.campus?.x}, page width ${narrowed}, chat part ${chat})`)
+        check((await bar.textContent('button[aria-pressed="true"]')) === 'Crew HQ', 'the switch shows Crew HQ')
+        // Opened from the switch, Crew HQ takes the keyboard (only asked of a window in front).
         const keyboard = await app.evaluate(({ BrowserWindow, webContents }, hubUrl) => {
             const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hubUrl))
             return main?.isFocused() ? webContents.getFocusedWebContents()?.getURL() ?? 'nobody' : null
         }, base)
         if (keyboard === null) console.log('[e2e] keyboard not checked: the window is not in front')
-        else check(keyboard.includes('crew-blocks.html'), `Crew Campus has the keyboard after the switch (${keyboard.slice(-24)})`)
+        else check(keyboard.includes('crew-blocks.html'), `Crew HQ has the keyboard after the switch (${keyboard.slice(-24)})`)
         await bar.screenshot({ path: join(outDir, 'bar-board.png') })
 
         await bar.click('button:has-text("Conversation")')

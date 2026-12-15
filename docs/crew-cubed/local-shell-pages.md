@@ -14,7 +14,7 @@ Rerun Cloud's server.
 ## The answer
 
 On an organization's server the three windows load pages the app carries itself, from
-`rerun-shell://app/` (the shell's own origin, like Crew Campus), instead of the hub's pages.
+`rerun-shell://app/` (the shell's own origin, like Crew HQ), instead of the hub's pages.
 
 - What to show needs no hub call. The main window (the hub's web app) already publishes the dock's
   state over IPC (`coworkerDock.publish`): coworkers, moods, pending counts, looks, activity lines,
@@ -72,7 +72,7 @@ forces either: a developer override read at run time, not a feature switch.
 - `src/renderer/{quick-ask,notch-island,coworker-dock}.html`, `src/renderer/src/crew-shell/`:
   React pages mounted through `mount.tsx`. Each coworker is drawn as its picture (a `data:` URL from
   the main process: the local CSP allows `self` and `data:` only) or its cube, see Faces. Words in
-  `src/shared/crew-shell/strings.ts`, English only, like Crew Campus's.
+  `src/shared/crew-shell/strings.ts`, English only, like Crew HQ's.
 - Marked lines in Rerun files (listed in `patch-surface.md`):
   - `quick-ask.ts`, `notch-island.ts`, `coworker-dock.ts`: the `loadURL` line picks the local page.
   - `coworker-dock.ts`: the reveal check also accepts the local dock page.
@@ -117,10 +117,10 @@ it marks it read. A dismissed request stays waiting in the app.
 - Faces: on Crew Cubed a coworker wears its picture, or else its cube agent, never Rerun's buddy nor
   initials. The cube is the one saved in its look (picked on the phone, or set from its template card), else the one hashed from
   its id, the same as the phone's (`crew-cubed-cubes.ts`; the PNGs in `resources/crew-cubed/cubes/`,
-  read by `src/main/crew-cubed/cubes.ts`, also used by Crew Campus). The dock and the island sit under `CoworkerPortraitsProvider`; the main
+  read by `src/main/crew-cubed/cubes.ts`, also used by Crew HQ). The dock and the island sit under `CoworkerPortraitsProvider`; the main
   process fetches each picture the web app published (`look.image`, kept in the dock state by one
   marked line in `coworker-dock-state.ts`) through the main window's session and hands it over as a
-  128 px `data:` URL, cached with Crew Campus's (`crew-blocks/pictures.ts`).
+  128 px `data:` URL, cached with Crew HQ's (`crew-blocks/pictures.ts`).
 
 ## Checks
 

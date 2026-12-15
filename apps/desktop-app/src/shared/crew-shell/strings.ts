@@ -1,7 +1,7 @@
 // [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // The words of Quick Ask, the notch island and the coworker dock, kept apart from Rerun's language
-// packs so a Rerun sync never touches them. English only for now, like Crew Campus's.
+// packs so a Rerun sync never touches them. English only for now, like Crew HQ's.
 
 const en = {
     quickAsk: {

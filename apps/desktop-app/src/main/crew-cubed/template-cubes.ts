@@ -3,7 +3,7 @@
 // A coworker installed from a template wears the cube its card showed (docs/crew-cubed/template-cards.md,
 // T3): a coworker the dock shows for the first time is looked up a minute later (so the template's
 // other coworkers are there too), and dressed once if it came from a template and has neither a library picture nor a picked cube.
-// Writes apart from Crew Campus's client, which only reads.
+// Writes apart from Crew HQ's client, which only reads.
 
 import { COWORKER_COLORS, COWORKER_EYES, COWORKER_MOUTHS, dialogCubesToWear, lookWearingCube, pickedCubeIndex, noteSeenCoworkers, savedCoworkerLookSchema, templateCubesToWear, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
 import { hashUnit } from '@rerun/ui/iso-grid/iso'

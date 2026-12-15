@@ -1,8 +1,8 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// What Crew Campus draws: the Boxes and agents the hub lists for the workspace the main window shows,
+// What Crew HQ draws: the Boxes and agents the hub lists for the workspace the main window shows,
 // read through the main window's own session, and the live moods the main window publishes for the
-// coworker dock. Crew Campus only ever sends GET requests to the hub.
+// coworker dock. Crew HQ only ever sends GET requests to the hub.
 
 import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, parseCoworkerLook, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
 import { chiefLookOf, lookOf } from '../../shared/crew-blocks/looks'
@@ -16,7 +16,7 @@ export type HubAnswer = { status: 'ok'; body: unknown } | { status: 'signed-out'
 const WORKSPACE_HEADER = 'x-workspace-id'
 const MAX_ITEMS = 500
 
-// The one way Crew Campus talks to the hub. GET only, by construction: there is no other method here.
+// The one way Crew HQ talks to the hub. GET only, by construction: there is no other method here.
 export async function hubGet(fetcher: HubFetcher, origin: string, path: string, workspaceId: string | null): Promise<HubAnswer> {
     if (!path.startsWith('/api/v1/')) return { status: 'failed' }
     const headers: Record<string, string> = { accept: 'application/json' }
@@ -151,7 +151,7 @@ export function withMoods(snapshot: Snapshot, agents: ListedAgent[], dock: Cowor
 let dockState: CoworkerDockState = null
 const dockListeners = new Set<(state: CoworkerDockState) => void>()
 
-// Runs inside Rerun's publish(): it only stores the state, and Crew Campus reacts on a later tick, so
+// Runs inside Rerun's publish(): it only stores the state, and Crew HQ reacts on a later tick, so
 // its work (or a throw) never delays or breaks the dock.
 let notifying = false
 export function crewBlocksDockState(state: CoworkerDockState): void {
@@ -164,7 +164,7 @@ export function crewBlocksDockState(state: CoworkerDockState): void {
             try {
                 listener(dockState)
             } catch {
-                // A Crew Campus failure stays in Crew Campus.
+                // A Crew HQ failure stays in Crew HQ.
             }
         }
     })

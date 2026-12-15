@@ -50,7 +50,7 @@ function remember(noteId: string, sessionId: string, request: ReadRequest): void
 const PICTURE_TIMEOUT_MS = 15_000
 
 // The crew's pictures as small data: URLs, fetched once through the main window's session (its
-// cookie only to the hub) and cached with Crew Campus's.
+// cookie only to the hub) and cached with Crew HQ's.
 async function crewPictures(): Promise<CrewPictures> {
     const origin = currentServer()
     if (!origin) return {}
