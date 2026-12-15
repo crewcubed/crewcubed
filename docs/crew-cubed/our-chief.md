@@ -187,13 +187,14 @@ not admin), except connecting apps, which needs `manage` on the Crew Member's Bo
 | `PATCH /v1/depts/{deptId}` `{name}` | admin | `renameBox`. |
 | `DELETE /v1/depts/{deptId}` | admin | `deleteBox` with `confirm`; a Dept. with Crew Members in it is refused in words. |
 | `GET /v1/crew-members/{id}/sign-in/{key}` | manages the Crew Member | Where the phone signs in to an app it waits on, or a paid app's accounts (`connect-apps.md`). |
+| `POST /v1/crew-members/{id}/sign-in/{key}` | manages the Crew Member | Marks the app connected after the phone's sign-in, through the hub's server action (`connect-apps.md`). |
 | `POST /v1/crew-members/{id}/accounts` `{entryId}` | manages the Crew Member | Lends a paid app's account (`attach_vault_entry`). |
 
 **Shapes** (zod in the contract): catalog item `{id, name, description, members: [{name, role}], art}`
 where `art` is a picture URL from the service's `catalog/art.json` keyed by template id (default cube
 otherwise). Errors: `{error: {code, message}}` with HTTP 400 (bad input), 401 (token), 403 (`notAdmin`,
 `wrongWorkspace`, `notOurWorkspace`), 409 (`duplicateDeptName`, `alreadyInstalled`, `notWaitingOnSignIn`, `signInUnknown`), 403 `noBoxAccess`, 404
-`crewMemberNotFound`, 503 (`servicePaused`,
+`crewMemberNotFound`, 503 `hubChanged` (the hub's server action changed), (`servicePaused`,
 hub down). A worked install with members left off answers 200 with `warnings`. No rate limits or
 idempotency store in 1a: every write is idempotent at the hub or by name, and the phone disables the button
 while a call runs.

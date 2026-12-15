@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { ServiceError } from './errors.js'
 import { parse } from './handlers.js'
 import { HubNotFound, type OrgCall } from './hub.js'
+import { callHubAction, hubChanged } from './hub-actions.js'
 import type { Caller } from './identity.js'
 
 export type HubSession = { origin: string; token: string; send: typeof fetch }
@@ -31,6 +32,17 @@ export async function signInTarget(org: OrgCall, caller: Caller, hub: HubSession
     // A `${VAR}` left in the address is a secret the engine fills in: only the engine can reach that server.
     if (!server?.url || others.length > 0 || server.url.includes('${')) throw new ServiceError('signInUnknown', `${entry.name} can't be connected from the app yet. Tell Crew Cubed support.`)
     return { kind: 'oauth', serverName: server.name, mcpUrl: server.url }
+}
+
+// After the phone's sheet signed in to the app's server: the hub stored the token but marks the app connected
+// only from its web app, so the service runs that same action as the person (lib/hub-actions.ts).
+export async function markSignedIn(org: OrgCall, caller: Caller, hub: HubSession, crewMemberId: string, key: string): Promise<void> {
+    const entry = await waitingEntry(caller, hub, crewMemberId, key)
+    if (CREW_CUBED_LENDABLE_PAID_APPS[entry.slug]) throw new ServiceError('notWaitingOnSignIn', 'This app is not waiting to be connected.')
+    await requireManage(org, caller, crewMemberId)
+    const answer = await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'markServiceAuthorized', [crewMemberId, key])
+    if (!answer || typeof answer !== 'object' || typeof (answer as { success?: unknown }).success !== 'boolean') throw hubChanged('markServiceAuthorizedAction answered without `success`')
+    if (!(answer as { success: boolean }).success) throw new ServiceError('hubUnavailable', `Crew Cubed could not finish connecting ${entry.name}. Try again in a moment.`)
 }
 
 export async function lendAccount(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<void> {

@@ -1,0 +1,67 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { actionIdIn, actionResultOf, discoverActionId, encodeArgs, HUB_ACTIONS } from './hub-actions.js'
+
+const REPO = resolve(__dirname, '../../..')
+const rerunFile = (path: string) => readFileSync(resolve(REPO, path), 'utf8')
+
+// Copied from the hub's public script on 2026-12-15 (app.crewcubed.com, chunk 0dbzhpe6b3f2-.js).
+const LIVE_SCRIPT = 'let ay=(0,p.createServerReference)("605109da0e11e6be18bf15ef45e5396e42ddc16178",p.callServer,void 0,p.findSourceMapURL,"markServiceAuthorizedAction"),ak=(0,p.createServerReference)("60d38aa",p.callServer,void 0,p.findSourceMapURL,"other")'
+
+describe("Rerun's side still matches what the service calls", () => {
+    it('defines each action with the arguments and answer the service uses', () => {
+        const source = rerunFile(HUB_ACTIONS.markServiceAuthorized.source)
+        expect(source.startsWith("'use server'")).toBe(true)
+        expect(source).toMatch(/export async function markServiceAuthorizedAction\(agentId: string, key: string\): Promise<\{ success: boolean \}>/)
+    })
+
+    it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {
+        const server = rerunFile('apps/ui/supabase/server.ts')
+        expect(server).toMatch(/export async function getRequestAccessToken[\s\S]*?get\('authorization'\)/)
+        expect(server).toMatch(/export async function getRequestWorkspaceId/)
+    })
+
+    it('runs on the Next.js major the id and answer formats were read from', () => {
+        const next = (JSON.parse(rerunFile('apps/ui/package.json')) as { dependencies: Record<string, string> }).dependencies.next
+        expect(next?.replace(/^[^\d]*/, '').split('.')[0]).toBe('16')
+    })
+})
+
+describe('finding an action in the hub', () => {
+    it("reads the id the web app's script references by name", () => {
+        expect(actionIdIn(LIVE_SCRIPT, 'markServiceAuthorizedAction')).toBe('605109da0e11e6be18bf15ef45e5396e42ddc16178')
+        expect(actionIdIn(LIVE_SCRIPT, 'markService')).toBeNull()
+        expect(actionIdIn('nothing here', 'markServiceAuthorizedAction')).toBeNull()
+    })
+
+    it("searches every script the hub's page lists, and refuses none or two ids", async () => {
+        const hub = (scripts: Record<string, string>) =>
+            (async (input: URL | RequestInfo) => {
+                const url = new URL(String(input))
+                if (url.pathname === '/') return new Response(Object.keys(scripts).map(src => `<script src="${src}"></script>`).join(''))
+                return scripts[url.pathname] === undefined ? new Response('', { status: 404 }) : new Response(scripts[url.pathname])
+            }) as typeof fetch
+        expect(await discoverActionId('https://hub.test', 'markServiceAuthorizedAction', hub({ '/_next/static/chunks/a.js': 'x', '/_next/static/chunks/b.js': LIVE_SCRIPT }))).toBe('605109da0e11e6be18bf15ef45e5396e42ddc16178')
+        await expect(discoverActionId('https://hub.test', 'markServiceAuthorizedAction', hub({ '/_next/static/chunks/a.js': 'x' }))).rejects.toMatchObject({ code: 'hubChanged' })
+        await expect(discoverActionId('https://hub.test', 'markServiceAuthorizedAction', hub({ '/_next/static/chunks/a.js': LIVE_SCRIPT, '/_next/static/chunks/b.js': LIVE_SCRIPT.replace('605109', '999999') }))).rejects.toMatchObject({ code: 'hubChanged' })
+    })
+})
+
+describe("reading the action's answer", () => {
+    it('follows row 0 to the row that holds the value', () => {
+        expect(actionResultOf('0:{"a":"$@1","f":"","b":"build"}\n1:{"success":true}\n')).toEqual({ success: true })
+    })
+
+    it('refuses a stream it cannot read', () => {
+        expect(() => actionResultOf('<html>')).toThrow()
+        expect(() => actionResultOf('0:{"b":"build"}\n')).toThrow()
+    })
+
+    it("sends the arguments as React's reply encoding", () => {
+        expect(encodeArgs(['c1', 'notion@k3x9ab'])).toBe('["c1","notion@k3x9ab"]')
+        expect(encodeArgs(['$x'])).toBe('["$$x"]')
+    })
+})

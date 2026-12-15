@@ -36,13 +36,26 @@ const run = async (slug = 'notion') => {
 }
 
 describe('connecting an OAuth app from the phone', () => {
-    it('asks the service for the server, signs in to it in the sheet, and reads the app back', async () => {
+    it('asks the service for the server, signs in to it in the sheet, has the service mark it, and reads it back', async () => {
         mockReadService.mockResolvedValueOnce(waiting('oauth')).mockResolvedValueOnce({ ...waiting('oauth'), installStatus: 'active' })
-        mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' })
+        mockCallService.mockResolvedValueOnce({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' }).mockResolvedValueOnce(undefined)
         mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
         expect(await run()).toEqual({ status: 'connected' })
         expect(mockCallService.mock.calls[0][2]).toBe('/v1/crew-members/c1/sign-in/notion')
         expect(mockRunWebConnect).toHaveBeenCalledWith({ kind: 'mcp', agentId: 'c1', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp', workspaceId: 7, title: 'Notion' })
+        expect(mockCallService.mock.calls[1].slice(2)).toEqual(['/v1/crew-members/c1/sign-in/notion', null, { method: 'POST' }])
+    })
+
+    it("shows the service's word when it cannot mark the app connected, and marks nothing after a cancel", async () => {
+        mockReadService.mockResolvedValue(waiting('oauth'))
+        mockCallService.mockResolvedValueOnce({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://x.test' }).mockRejectedValueOnce(new ServiceCallError('Crew Cubed needs an update to finish connecting this app. Tell Crew Cubed support.', 'hubChanged'))
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
+        expect(await run()).toEqual({ status: 'error', message: 'Crew Cubed needs an update to finish connecting this app. Tell Crew Cubed support.' })
+
+        mockCallService.mockReset().mockResolvedValueOnce({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://x.test' })
+        mockRunWebConnect.mockResolvedValue({ status: 'cancelled' })
+        await run()
+        expect(mockCallService).toHaveBeenCalledTimes(1)
     })
 
     it('encodes a second account key', async () => {
