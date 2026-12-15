@@ -29,6 +29,9 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         expect(face.source).toBe(grace.image)
         expect(face.limbs).toBe(HQ_LIMB_ART.grace)
         expect(hqFaceOf({ id: 'a1', look: { ...look, image } }, API, { 'lib-9': 'Sunset' }).limbs).toBeNull()
+        const chief = hqFaceOf({ id: 'a1', look: { ...look, image } }, API, { 'lib-9': 'Chief of Staff' })
+        expect(chief.limbs).toBe(HQ_LIMB_ART.chief)
+        expect(chief.body).toEqual(bodies.chiefOfStaff)
     })
 
     it('has limb art for every bundled cube', () => {

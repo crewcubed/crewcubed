@@ -47,7 +47,9 @@ const CHIEF_PICTURE: number = require('../../../assets/images/chief.png')
 // `image` it wears) is a photo in a frame. Every library picture is a cube, clipped to its body. A cube
 // the app bundles (named in the picture's address, or picked in its look) is drawn from the bundle;
 // any other library picture is drawn as it came, with the fallback body box.
-// `names`: the library's picture names by id; a library picture named after a cube is that cube.
+const CHIEF_FACE: HqFace = { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null }
+
+// `names`: the library's picture names by id; a library picture named after a cube (or Chief, the 41st) is that cube.
 export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}): HqFace {
     const look = coworker.look ?? null
     const picture = pictureAddress(look?.image?.url, apiUrl)
@@ -59,6 +61,7 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
     const uploaded = !!picture && !!look?.upload?.id && look.upload.id === look.image?.id
     const colourOf = (fallback: string) => (look?.color && /^#[0-9a-f]{6}$/i.test(look.color) ? look.color : fallback)
     if (uploaded) return { source: picture, kind: 'upload', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
+    if (libraryName?.includes('chief')) return CHIEF_FACE
     const bundled = servedCube ?? namedCube ?? picked ?? (picture ? undefined : cubeOf(coworker.id, look))
     if (bundled) {
         const shape = CUBE_BODIES[bundled.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
@@ -69,7 +72,7 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
 
 export function hqFacesFrom(board: HqBoard, apiUrl: string, names: Record<string, string> = {}): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
-    if (board.chiefOfStaff) faces.set(HQ_CHIEF_OF_STAFF_ID, { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null })
+    if (board.chiefOfStaff) faces.set(HQ_CHIEF_OF_STAFF_ID, CHIEF_FACE)
     for (const coworker of board.coworkers) faces.set(coworker.id, hqFaceOf(coworker, apiUrl, names))
     return faces
 }
