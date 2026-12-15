@@ -45,7 +45,7 @@ export default function TemplateLibrary() {
     const t = useTranslations('mobileTemplates.library')
     const tCategory = useTranslations('mobileTemplates.categories')
     const library = useCrewCubedTemplates()
-    const available = useTemplateLibrary()
+    const { screens: available } = useTemplateLibrary()
     const [tab, setTab] = useState<Tab>('templates')
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState<TemplateCategory | null>(null)

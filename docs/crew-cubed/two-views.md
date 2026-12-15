@@ -54,8 +54,9 @@ where it differs from the plan below the plan is wrong and this section is right
   the chat's own list is the list. So there Crew HQ's search, "New Box" and "Requests waiting on
   you" line, and its spoken hand-off announcements, are not available; they are when it lies over
   the chat. (The 3D-era case "where the computer cannot draw 3D" went with the 3D town.)
-- A cube click opens the chat beside the building; the agent card has no "Open chat" there. "Go to the
-  main app" from an action card goes back to Conversation view.
+- A cube click opens the chat beside the building. There is no agent card in any layout (Jason,
+  2026-12-15, crew-hq.md answer 15): over the chat a click opens the chat in the main window and Crew
+  HQ gives way. "Go to the main app" from a Dept. card goes back to Conversation view.
 - The view and the divider are kept per server in `crew-cubed-views.json` (`views-store.ts`, model in
   `src/shared/crew-blocks/views.ts`); Crew HQ view comes back at the next sign-in when the page first
   publishes its crew. The menu item is "Crew HQ", ⌘⇧B.
@@ -173,8 +174,8 @@ away (today), or our own chat panel (rejected in D1).
 A click on a cube selects it (the highlight stays) and opens its chat in the left part through
 `coworkerDockOpen`. In Crew HQ view `openAgent` (`crew-blocks/register.ts`) no longer calls
 `hideCampus()`, and the rule "any click in the main page hides Crew HQ" (`window.ts` `onInput`)
-applies only outside Crew HQ view. The `AgentCard` keeps its details without its "Open chat" button in
-Crew HQ view.
+applies only outside Crew HQ view. There is no `AgentCard` (removed 2026-12-15): a Crew Member's
+actions are done from the main app's own Crew list.
 
 Crew HQ does **not** follow the page in v1: `CoworkerDockState` (`packages/contracts/src/desktop-shell.ts:202`)
 does not name the open coworker and its publisher is Rerun's hosted page. The highlight shows what
@@ -191,8 +192,8 @@ the page's own list only if the spike finds a dependable signal (the page's URL 
   `local-shell/register.ts` `crewPictures`), mood ring and pending pip as in the dock. Chief first and
   not removable. Overflow scrolls sideways. Click opens the chat (`coworkerDockOpen`). Right-click a
   face: Unpin. Pinning: the dock's own page (`crew-shell/coworker-dock.tsx`, ours) gets a "Pin to top"
-  entry on a long press / secondary click handled in the page before Rerun's native menu, and Crew HQ's
-  `AgentCard` gets a Pin button. Rerun's native dock menu (`coworker-dock.ts`) is not touched. Drag to
+  entry on a long press / secondary click handled in the page before Rerun's native menu (Crew HQ has
+  no agent card to carry a Pin button since 2026-12-15). Rerun's native dock menu (`coworker-dock.ts`) is not touched. Drag to
   reorder within the strip.
 
 ### State and storage

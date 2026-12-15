@@ -52,7 +52,7 @@ jest.mock('./driver', () => {
 async function play(seconds: number) {
     const { coworkers, boxes } = hqFixture(8, 60)
     const idle = coworkers.map(coworker => ({ ...coworker, status: 'idle' as const, paused: false }))
-    const screen = await render(<HqScreen workspaceName="Acme" workspaceId={1} coworkers={idle} boxes={boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={0} bottomInset={0} pinned={[]} pending={0} onOpen={jest.fn()} onOpenForeman={jest.fn()} />)
+    const screen = await render(<HqScreen workspaceName="Acme" workspaceId={1} coworkers={idle} boxes={boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={0} bottomInset={0} pinned={[]} onOpen={jest.fn()} onOpenForeman={jest.fn()} />)
     await act(async () => {
         jest.advanceTimersByTime(seconds * 1000)
     })

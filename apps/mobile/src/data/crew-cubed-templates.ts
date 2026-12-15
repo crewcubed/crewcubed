@@ -1,10 +1,10 @@
 // [CREW-CUBED] The template library on the phone (docs/crew-cubed/phone-template-library.md).
 // The hub's library is read by the web through server actions the phone cannot call, and Crew Cubed
-// does not run the hub, so the phone reads the same `templates` rows through its own Supabase session:
-// the "members read listed templates" policy hands a signed-in person Rerun's listed templates.
-import { TEMPLATE_CATEGORIES, templateAgentSchema, templateConnectorSchema, type TemplateAgent, type TemplateCategory, type TemplateConnector } from '@rerun/contracts'
+// does not run the hub, so the phone reads the same `templates` rows through its own Supabase session,
+// scoped by the web's rule (`templateLibraryScope`, shared through @rerun/contracts).
+import { TEMPLATE_CATEGORIES, templateAgentSchema, templateConnectorSchema, templateLibraryRows, templateLibraryScope, type TemplateAgent, type TemplateCategory, type TemplateConnector, type TemplateLibraryScope } from '@rerun/contracts'
 
-import { selectMany } from '@rerun/db/helpers'
+import { selectMany, selectMaybeSingle } from '@rerun/db/helpers'
 
 import { supabase } from '@/auth/supabase'
 
@@ -70,10 +70,44 @@ export function toPhoneTemplates(rows: readonly TemplateRow[]): PhoneTemplate[] 
         .sort((a, b) => Number(b.featured) - Number(a.featured))
 }
 
-export async function fetchPhoneTemplates(): Promise<PhoneTemplate[]> {
-    const { data, error } = await selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true }, { column: 'published_at', ascending: false })
+const REACH_COLUMNS = ['organization_id', 'organization_reach', 'organization_workspace_ids'] as const
+
+export type TemplateViewer = { workspaceId: number; userId: string; rerunTemplatesFeature?: boolean | null }
+
+// As the web's `libraryScopeOf`, from what the phone's session may read: the workspace's organization
+// and the person's own membership. `organization_members` is closed to every session, so a member of the
+// organization counts as its team only where the hub marked them staff of this workspace.
+export async function fetchTemplateScope(viewer: TemplateViewer): Promise<TemplateLibraryScope> {
+    const [workspace, membership] = await Promise.all([
+        selectMaybeSingle(supabase, 'workspaces', ['organization_id'] as const, { id: viewer.workspaceId }),
+        selectMaybeSingle(supabase, 'workspace_members', ['organization_staff'] as const, { workspace_id: viewer.workspaceId, user_id: viewer.userId }),
+    ])
+    if (workspace.error) throw new Error(workspace.error.message)
+    return templateLibraryScope({ workspaceId: viewer.workspaceId, organizationId: workspace.data?.organization_id ?? null, organizationStaff: !!membership.data?.organization_staff, rerunTemplatesFeature: viewer.rerunTemplatesFeature })
+}
+
+// The organization's own templates. The hub's policies keep every one of them from a signed-in session
+// (both template policies require `organization_id is null`, and the reach columns are not granted), so
+// today this read is refused and the library holds Rerun's templates only; the refusal is not the
+// library failing. Once the hub serves them, they show first, as on the web.
+async function fetchOrganizationRows(scope: TemplateLibraryScope) {
+    if (!scope.organizationId) return []
+    const { data, error } = await selectMany(supabase, 'templates', [...TEMPLATE_COLUMNS, ...REACH_COLUMNS], { organization_id: scope.organizationId, status: ['published', 'unlisted'] }, { column: 'title' })
+    if (error) console.warn('[templates] organization templates are not readable from the phone', error.message)
+    return data ?? []
+}
+
+async function fetchRerunRows(scope: TemplateLibraryScope) {
+    if (!scope.rerunTemplates) return []
+    const { data, error } = await selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true, organization_id: { isNull: true } }, { column: 'published_at', ascending: false })
     if (error) throw new Error(error.message)
-    return toPhoneTemplates(data ?? [])
+    return (data ?? []).map(row => ({ ...row, organization_id: null, organization_reach: null, organization_workspace_ids: [] }))
+}
+
+export async function fetchPhoneTemplates(viewer: TemplateViewer): Promise<{ scope: TemplateLibraryScope; templates: PhoneTemplate[] }> {
+    const scope = await fetchTemplateScope(viewer)
+    const [organization, rerun] = await Promise.all([fetchOrganizationRows(scope), fetchRerunRows(scope)])
+    return { scope, templates: toPhoneTemplates(templateLibraryRows(scope, organization, rerun)) }
 }
 
 // As the web's library headline: one agent reads under its own name, several under the title.

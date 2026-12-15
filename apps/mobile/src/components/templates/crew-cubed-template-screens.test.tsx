@@ -3,6 +3,7 @@
 // must be rendered within a <Text>"), so every render is checked for one.
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
+import { Alert } from 'react-native'
 
 import TemplateLibrary from '@/app/templates/index'
 import TemplateDetail from '@/app/templates/[slug]'
@@ -38,7 +39,8 @@ jest.mock('@/components/ui/SegmentedControl', () => {
 })
 jest.mock('@/components/home/AccountMenu', () => ({ AccountMenu: () => null }))
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
-    useCrewCubedTemplates: () => ({ state: 'ready', templates: jest.requireActual('@/data/crew-cubed-templates').toPhoneTemplates(jest.requireActual('./crew-cubed-template-fixture').TEMPLATE_ROWS), reload: () => {} }),
+    // The scope a client of an organization gets with Rerun's templates switched off: none of them.
+    useCrewCubedTemplates: () => ({ state: 'ready', templates: mockWorkspace.features?.rerunTemplates === false ? [] : jest.requireActual('@/data/crew-cubed-templates').toPhoneTemplates(jest.requireActual('./crew-cubed-template-fixture').TEMPLATE_ROWS), reload: () => {} }),
 }))
 jest.mock('@/components/templates/template-install-draft', () => ({ draftInChiefGeneral: jest.fn(async () => {}), chiefGeneralHref: { pathname: '/chat/[id]', params: { id: 'general' } } }))
 
@@ -64,13 +66,16 @@ describe('the Home header', () => {
         expect(router.push).toHaveBeenCalledWith('/templates')
     })
 
-    it('has no Templates button where Rerun templates are switched off, or without a Chief of Staff', async () => {
+    it('has no Templates button where the scope holds no template', async () => {
         mockWorkspace = { id: 7, features: { rerunTemplates: false } }
         await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />)
         expect(screen.queryByLabelText('Browse Templates')).toBeNull()
+    })
+
+    it("keeps the Templates button in an organization's workspace without a Chief of Staff", async () => {
         mockWorkspace = { id: 7, chiefOfStaff: false }
         await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />)
-        expect(screen.queryByLabelText('Browse Templates')).toBeNull()
+        expect(screen.getByLabelText('Browse Templates')).toBeTruthy()
     })
 })
 
@@ -102,6 +107,19 @@ describe('one template', () => {
         await fireEvent.press(screen.getByText('Use Template'))
         expect(draftInChiefGeneral).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'Please install the "Invoice Chaser" template for me (invoice-chaser).')
         expect(router.push).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'general' } })
+    })
+
+    it('sends a workspace without a Chief of Staff to the web app instead of drafting', async () => {
+        const { draftInChiefGeneral } = jest.requireMock('@/components/templates/template-install-draft')
+        jest.mocked(draftInChiefGeneral).mockClear()
+        const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+        mockWorkspace = { id: 7, chiefOfStaff: false }
+        await render(<TemplateDetail />)
+        expect(screen.getByText('This workspace has no Chief of Staff on the phone. Install it from the web app.')).toBeTruthy()
+        await fireEvent.press(screen.getByText('Use Template'))
+        expect(draftInChiefGeneral).not.toHaveBeenCalled()
+        expect(alert).toHaveBeenCalledWith('Invoice Chaser', expect.stringContaining('Open the web app'), expect.arrayContaining([expect.objectContaining({ text: 'Open Web App' })]))
+        alert.mockRestore()
     })
 })
 

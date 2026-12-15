@@ -50,7 +50,7 @@ describe('actions', () => {
 
 describe('labels', () => {
     it('falls back to English for a missing key', () => {
-        expect(labelsFrom({ builder: { contextMenu: { rename: 'Renommer' } } })).toMatchObject({ renameAgent: 'Renommer', deleteAgent: 'Delete', newBox: 'New Dept.', openChat: 'Open chat', boxList: 'Crew' })
+        expect(labelsFrom({ builder: { contextMenu: { rename: 'Renommer' } } })).toMatchObject({ renameAgent: 'Renommer', deleteAgent: 'Delete', newBox: 'New Dept.', boxList: 'Crew' })
     })
 
     it('reads the person\'s language from the main app\'s packs, and English for an unknown one', async () => {
