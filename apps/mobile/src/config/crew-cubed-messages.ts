@@ -50,6 +50,26 @@ const CREW_HQ_EN = {
         addMenu: 'Add',
         newCrewMember: 'New Crew Member',
     },
+    member: {
+        newConversation: 'New Conversation',
+        card: 'Crew Member Card',
+        rename: 'Rename',
+        renameTitle: 'Rename {name}',
+        save: 'Save',
+        moveToDept: 'Move to Dept.',
+        moveTitle: 'Move {name} to',
+        saveAsTemplate: 'Save as Template',
+        templateTitle: 'Name the template',
+        templateSaved: 'Saved as a template',
+        templateSavedBody: '{name} is in your organization\'s templates.',
+        delete: 'Delete',
+        deleteTitle: 'Delete {name}?',
+        deleteBody: "Its memory, skills and conversations are deleted with it. This can't be undone.",
+        failed: "Couldn't do that",
+        noOtherDept: 'There is no other Dept. to move to.',
+        onlyAdmin: 'Only an admin of your workspace can do this.',
+        ok: 'OK',
+    },
 }
 
 type TranslatedTexts = { mobileCoworker: { look: { cubeHint: string; pickCube: string; saveFailed: string } }; mobileSettings: { preferences: { sourceCode: string } } }

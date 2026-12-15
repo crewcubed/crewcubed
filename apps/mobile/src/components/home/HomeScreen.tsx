@@ -24,6 +24,7 @@ import { RewindBanner } from '@/components/home/RewindBanner'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
 import { SectionHeader } from '@/components/home/SectionHeader'
 import { useAddMenu } from '@/components/home/crew-cubed-add-menu' // [CREW-CUBED] + makes a Crew Member or a Dept.
+import { useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
 import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
@@ -35,7 +36,6 @@ import { AppText } from '@/components/ui/AppText'
 import { EdgeFade } from '@/components/ui/EdgeFade'
 import { GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
-import { showActionSheet } from '@/components/ui/system-dialogs' // [CREW-CUBED] row menu
 import { BrowseTemplates } from '@/components/templates/CrewCubedTemplateEntry' // [CREW-CUBED] template library
 import { loadTranscriptPage } from '@/data/local-cache'
 import { useInbox } from '@/data/InboxProvider'
@@ -69,7 +69,6 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const [collapsed, setCollapsed] = useState<string[]>([])
     const fill = useBootFill(board.state === 'ready')
     const t = useTranslations('mobileHome')
-    const tCommon = useTranslations('mobileCommon') // [CREW-CUBED] row menu
     const tHq = useTranslations('mobileHq') // [CREW-CUBED] Crew HQ
     const [homeView, setHomeView] = useHomeView() // [CREW-CUBED] Crew HQ
 
@@ -99,6 +98,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
     const openAddMenu = useAddMenu(board.reload, chiefOfStaff) // [CREW-CUBED] + makes a Crew Member or a Dept.
+    const openMemberMenu = useCrewMemberMenu(board.reload) // [CREW-CUBED] row menu
     const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
     const pins = withChiefPinned(usePinnedAgents(), chiefId) // [CREW-CUBED] Chief
     const cell = usePinnedCell()
@@ -139,10 +139,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     // [CREW-CUBED] row menu: a long press on a row of the list (docs/crew-cubed/face-menu.md).
     const rowMenu = (coworker: HomeCoworker) => {
         const pinned = pins.pinned.includes(coworker.id)
-        const actions: { label: string; run: () => void }[] = []
-        if (!(pinned && coworker.id === chiefId)) actions.push({ label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) })
-        actions.push({ label: t('pinned.details'), run: () => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } }) })
-        showActionSheet({ options: [...actions.map(action => action.label), tCommon('actions.cancel')], cancelButtonIndex: actions.length }, index => actions[index]?.run())
+        const pin = pinned && coworker.id === chiefId ? null : { label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) }
+        openMemberMenu({ coworker, chief: coworker.id === chiefId, pin })
     }
     const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => rowMenu(coworker)} /* [CREW-CUBED] row menu */ />
 

@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate } from '@rerun/contracts'
+import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, savedTemplateSchema, serviceAbilitiesSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -48,6 +48,12 @@ export const createDept = (caller: ServiceCaller, name: string): Promise<Dept> =
 export const renameDept = (caller: ServiceCaller, deptId: string, name: string): Promise<Dept> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, deptSchema, { method: 'PATCH', body: { name } })
 
 export const deleteDept = (caller: ServiceCaller, deptId: string): Promise<void> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, null, { method: 'DELETE' })
+
+export const moveCrewMember = (caller: ServiceCaller, crewMemberId: string, deptId: string): Promise<MovedCrewMember> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/dept`, movedCrewMemberSchema, { method: 'PATCH', body: { deptId } })
+
+export const saveCrewMemberAsTemplate = (caller: ServiceCaller, crewMemberId: string, name: string): Promise<SavedTemplate> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/template`, savedTemplateSchema, { method: 'POST', body: { name } })
+
+export const fetchServiceAbilities = (caller: ServiceCaller): Promise<ServiceAbilities> => callService(origin(), caller, '/v1/abilities', serviceAbilitiesSchema)
 
 export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId: string): Promise<InstalledCoreTemplate> =>
     callService(origin(), caller, '/v1/templates/install', installedCoreTemplateSchema, { method: 'POST', body: { templateId, deptId } })

@@ -2,7 +2,7 @@
 import { callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { orgClient, type HubConfig } from './hub.js'
-import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers.js'
+import { abilities, catalog, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate } from './handlers.js'
 
 export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string }
 
@@ -31,6 +31,10 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const dept = path.match(/^\/v1\/depts\/([^/]+)$/)?.[1]
         if (dept && req.method === 'PATCH') return jsonResponse(await renameDept(org, caller, decodeURIComponent(dept), body))
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
+        if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
+        const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template)$/)
+        if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
+        if (member?.[2] === 'template' && req.method === 'POST') return jsonResponse(await saveAsTemplate(org, caller, decodeURIComponent(member[1]), body), 201)
         return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
     } catch (err) {
         return errorResponse(err)

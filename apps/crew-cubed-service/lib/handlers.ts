@@ -1,5 +1,5 @@
 // The phone's /v1 endpoints (packages/contracts/src/crew-cubed-service.ts), each through the organization API.
-import { installCoreTemplateSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate } from '@rerun/contracts'
+import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
@@ -77,6 +77,41 @@ export async function deleteDept(org: OrgCall, caller: Caller, deptId: string): 
         throw err
     }
     return undefined
+}
+
+export async function moveCrewMember(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<MovedCrewMember> {
+    requireAdmin(caller)
+    const { deptId } = parse(moveCrewMemberSchema, body)
+    await deptById(org, caller, deptId)
+    try {
+        await org('updateCoworker', { params: { workspaceId: caller.workspaceId, coworkerId: crewMemberId }, body: { spaceId: deptId } })
+    } catch (err) {
+        if (err instanceof HubNotFound) throw new ServiceError('crewMemberNotFound', 'This Crew Member no longer exists.')
+        throw err
+    }
+    return { crewMemberId, deptId }
+}
+
+const teamAnswer = z.object({ members: z.array(teamMemberSchema) })
+
+async function onOrgTeam(org: OrgCall, caller: Caller): Promise<boolean> {
+    return teamAnswer.parse(await org('listTeam')).members.some(member => member.userId === caller.userId)
+}
+
+export async function abilities(org: OrgCall, caller: Caller): Promise<ServiceAbilities> {
+    return { orgTeam: await onOrgTeam(org, caller) }
+}
+
+export async function saveAsTemplate(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<SavedTemplate> {
+    const { name, description } = parse(saveAsTemplateSchema, body)
+    if (!(await onOrgTeam(org, caller))) throw new ServiceError('notOrgTeam', 'Only the Crew Cubed team can save a template.')
+    try {
+        const template = organizationTemplateSchema.parse(await org('createTemplate', { body: { name, description: description ?? '', workspaceId: caller.workspaceId, coworkerIds: [crewMemberId] } }))
+        return { templateId: template.id, name: template.name }
+    } catch (err) {
+        if (err instanceof HubNotFound) throw new ServiceError('crewMemberNotFound', 'This Crew Member no longer exists.')
+        throw err
+    }
 }
 
 function parse<T>(schema: z.ZodType<T>, body: unknown): T {
