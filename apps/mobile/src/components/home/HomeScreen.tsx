@@ -23,6 +23,7 @@ import { useMachineAway } from '@/data/machine-transition'
 import { RewindBanner } from '@/components/home/RewindBanner'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
 import { SectionHeader } from '@/components/home/SectionHeader'
+import { useAddMenu } from '@/components/home/crew-cubed-add-menu' // [CREW-CUBED] + makes a Crew Member or a Dept.
 import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
@@ -97,6 +98,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foreman = useForemanLast()
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
+    const openAddMenu = useAddMenu(board.reload, chiefOfStaff) // [CREW-CUBED] + makes a Crew Member or a Dept.
     const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
     const pins = withChiefPinned(usePinnedAgents(), chiefId) // [CREW-CUBED] Chief
     const cell = usePinnedCell()
@@ -152,7 +154,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
         <BuddyClock resting={covered}>
             <View style={{ flex: 1, backgroundColor: theme.background }}>
                 {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} />}
-                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} /> : ( // [CREW-CUBED] Crew HQ
+                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} onBoardChanged={board.reload} /> : ( // [CREW-CUBED] Crew HQ
                 <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + 120, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
                     {board.state === 'ready' && <MachineBanner />}
                     {board.state === 'ready' && <RewindBanner />}
@@ -231,7 +233,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                 <EdgeFade edge="top" height={headerHeight + spacing.xl} />
                 <EdgeFade edge="bottom" height={insets.bottom + 90} />
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + spacing.sm, left: topBar.left, right: topBar.right }}>
-                    <HomeHeader inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={() => router.push('/new-coworker')} />
+                    <HomeHeader inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={openAddMenu /* [CREW-CUBED] + makes a Crew Member or a Dept. */} />
                     {!sidebar && <View style={{ marginTop: spacing.sm, paddingHorizontal: HOME_GUTTER }}><SegmentedControl options={[{ value: 'conversation', label: tHq('home.conversation') }, { value: 'crew-hq', label: tHq('home.crewHq') }]} value={homeView} onChange={setHomeView} /></View>}{/* [CREW-CUBED] Crew HQ */}
                 </Animated.View>
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', left: pane.left, right: pane.right, bottom: bottomBarInset(insets.bottom) }}>

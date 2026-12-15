@@ -22,6 +22,7 @@ import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
 import { DEPT_WALLS, ROOM_ART } from './art'
 import { HqCast, HqCastContext } from './cast'
 import { showDeptActions, type DeptActionTexts } from './deptActions'
+import { useDeptService } from './useDeptService'
 import { HqHandoffFeed } from './handoffFeed'
 import { hqPhoneListFrom } from './list'
 import { NeedYouChip } from './NeedYouChip'
@@ -55,6 +56,8 @@ type Props = {
     pinned: readonly string[]
     onOpen(coworker: HomeCoworker): void
     onOpenForeman(): void
+    // A Dept. changed through the Crew Cubed service: Home reads the board again.
+    onBoardChanged?(): void
 }
 
 function structureOf(input: HqInput): string {
@@ -91,7 +94,7 @@ function useHandoffs(board: HqBoard, drawn: ReadonlySet<string>): readonly HqHan
     return handoffs
 }
 
-export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworkers, boxes, chiefOfStaff, chiefRunning, healthy, covered, topInset, bottomInset, pinned, onOpen: openCoworker, onOpenForeman }: Props) {
+export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworkers, boxes, chiefOfStaff, chiefRunning, healthy, covered, topInset, bottomInset, pinned, onOpen: openCoworker, onOpenForeman, onBoardChanged = () => {} }: Props) {
     const board = useMemo<HqBoard>(() => ({ workspaceName, coworkers, boxes, chiefOfStaff: chiefOfStaff ? { running: chiefRunning } : null, healthy }), [workspaceName, coworkers, boxes, chiefOfStaff, chiefRunning, healthy])
     const workspaceId = workspaceNumber === null ? null : String(workspaceNumber)
     const onOpen = (id: string) => {
@@ -201,8 +204,10 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
         askRename: newName => t('askRename', { name: hubName, id: deptId, newName }),
         askDelete: t('askDelete', { name: hubName, id: deptId }),
         noChiefOfStaff: t('noChiefOfStaff'),
+        onlyAdmin: t('onlyAdmin'),
         ok: t('ok'),
     })
+    const deptService = useDeptService(onBoardChanged)
     const ask = (text: string) => {
         setPendingAsk(text)
         router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } })
@@ -213,7 +218,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
         const words = list.depts.get(deptId)
         const label = words?.label ?? t('untitledDept')
         const hubName = words?.hubName ?? label
-        showDeptActions({ deptId, currentName: hubName, chiefOfStaff: chiefOfStaffOn, texts: deptTexts(label, hubName, deptId), ask })
+        showDeptActions({ deptId, currentName: hubName, chiefOfStaff: chiefOfStaffOn, texts: deptTexts(label, hubName, deptId), ask, service: deptService })
     }
 
     return (

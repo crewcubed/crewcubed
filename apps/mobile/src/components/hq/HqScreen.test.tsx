@@ -5,6 +5,7 @@ import { Text } from 'react-native'
 import { hqFixture } from './fixture'
 import { HqScreen } from './HqScreen'
 
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
 jest.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }))
 jest.mock('@/lib/in-app-browser', () => ({ openInAppBrowser: jest.fn() }))
 

@@ -8,6 +8,7 @@ let mockReducedMotion = false
 const mockStyleKeys = new Set<string>()
 const mockCalls: string[] = []
 
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
 jest.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }))
 jest.mock('@/lib/in-app-browser', () => ({ openInAppBrowser: jest.fn() }))
 jest.mock('react-native-reanimated', () => {
