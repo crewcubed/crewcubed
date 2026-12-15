@@ -3,10 +3,11 @@
 // Every Crew Member as text: search, the ones that need you, then one group per Crew HQ group (Chief's
 // Office, Executive Suite, each Dept., No Dept.).
 
+import { hqFilterList } from '@rerun/contracts'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { fill, type BlocksStrings } from '../../../shared/crew-blocks/strings'
 import type { Handoff } from '../../../shared/crew-blocks/types'
-import { needsYou, type ListAgent, type ListBuilding } from './hq/list'
+import type { ListAgent, ListBuilding } from './hq/list'
 
 type Props = {
     buildings: readonly ListBuilding[]
@@ -37,16 +38,8 @@ function Row({ agent, strings, selected, onSelect }: { agent: ListAgent; strings
 export function CampusList({ buildings, agents, strings, selectedId, handoffs, pending, newBoxLabel, boxMoreLabel, onSelect, onBuildingMenu, onNewBox }: Props) {
     const [query, setQuery] = useState('')
     const listRef = useRef<HTMLDivElement>(null)
-    const q = query.trim().toLowerCase()
-    const { shown, urgentShown } = useMemo(() => {
-        const matches = (agent: ListAgent) => !q || agent.name.toLowerCase().includes(q) || agent.boxLabel.toLowerCase().includes(q)
-        return {
-            shown: buildings
-                .map((building) => ({ ...building, agents: building.agents.filter(matches) }))
-                .filter((building) => building.agents.length > 0 || (!q && building.kind === 'dept')),
-            urgentShown: needsYou(agents.values()).filter(matches),
-        }
-    }, [buildings, agents, q])
+    const q = query.trim()
+    const { shown, urgent: urgentShown } = useMemo(() => hqFilterList(buildings, agents.values(), q), [buildings, agents, q])
 
     // Read out every hand-off of a new read, once: names are taken when it arrives, and a repeat of
     // the same words still changes the text (a trailing zero-width space) so it is read again.

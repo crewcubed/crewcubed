@@ -9,7 +9,7 @@ import { useTranslations } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
 import { usePaneInsets } from '@/components/layout/PaneSize'
-import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
+import { CrewCubedTemplateCard, templateTitle } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow, ToolRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
 import { useTemplateLibrary } from '@/components/templates/template-access'
 import { chiefGeneralHref, draftInChiefGeneral } from '@/components/templates/template-install-draft'
@@ -133,7 +133,7 @@ export default function TemplateDetail() {
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: spacing.md, marginLeft: topBar.left - pane.left, marginRight: topBar.right - pane.right }}>
                 <GlassButton symbol="chevron-left" label={tLibrary('title')} onPress={() => router.back()} />
                 <AppText variant="headline" numberOfLines={1} style={{ flex: 1, textAlign: 'center' }}>
-                    {template?.title ?? tLibrary('title')}
+                    {template ? templateTitle(template) : tLibrary('title')}
                 </AppText>
                 <View style={{ width: GLASS_BUTTON_SIZE }} />
             </View>

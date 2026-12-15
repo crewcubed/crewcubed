@@ -92,7 +92,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
     const held = useHeld(id)
     const limbs = rig.limbs as HqLimbValues
     const torso = useAnimatedStyle(() => ({ transform: [{ translateY: (limbs.drop.get() / 100) * S }, { rotateX: `${limbs.tilt.get()}deg` }] }))
-    const hand = useAnimatedStyle(() => ({ top: (handTop(limbs.rightArm.get()) / 100) * S - 8 }))
+    const hand = useAnimatedStyle(() => ({ transform: [{ translateY: (handTop(limbs.rightArm.get()) / 100) * S - 8 }] }))
     const faded = greyed ? { opacity: GREYED_OPACITY } : null
     return (
         <>
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     plain: { position: 'absolute', top: 0.04 * S, right: 0.18 * S, bottom: 0.24 * S, left: 0.18 * S, borderRadius: 10 },
     cap: { position: 'absolute', top: 0.01 * S, left: 0.26 * S, width: 0.48 * S, height: 0.12 * S, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
     back: { position: 'absolute', top: 0.34 * S, left: S / 2 - 7, width: 14, height: 14 },
-    hand: { position: 'absolute', width: 16, height: 16 },
+    hand: { position: 'absolute', top: 0, width: 16, height: 16 },
     bubble: { position: 'absolute', top: -30, left: S / 2 - 4, width: 28, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 9, borderWidth: 1, borderColor: '#cbd5e1', backgroundColor: '#ffffff', transformOrigin: '30% 120%' },
     glyph: { fontSize: 15, lineHeight: 18 },
     mark: { position: 'absolute', top: -4, right: 2, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

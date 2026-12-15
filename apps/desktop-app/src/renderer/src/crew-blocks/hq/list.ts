@@ -46,8 +46,3 @@ export function hqListFrom(snapshot: Snapshot | null, strings: BlocksStrings, ch
     }))
     return { buildings, agents, depts }
 }
-
-export function needsYou(agents: Iterable<ListAgent>): ListAgent[] {
-    const rank = (status: StatusLook) => (status === 'waiting' ? 0 : status === 'error' ? 1 : 2)
-    return [...agents].filter((agent) => rank(agent.status) < 2).sort((a, b) => rank(a.status) - rank(b.status) || a.createdOrder - b.createdOrder)
-}

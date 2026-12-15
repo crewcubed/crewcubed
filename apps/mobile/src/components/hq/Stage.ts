@@ -21,6 +21,8 @@ export type HqStageInput = {
     read: { workspaceId: string; id: number } | null
     hidden: boolean
     reducedMotion: boolean
+    // Home's pinned faces: the guests' third rank in Chief's Office.
+    pinned: readonly string[]
 }
 
 export type HqStageView = { folders: ReadonlyMap<string, number>; deskItems: ReadonlyMap<string, HqProp> }
@@ -144,6 +146,7 @@ export function hqEngine(read: () => HqStageInput, cast: HqCast, view: () => HqR
             ambient: true,
             reducedMotion: now.reducedMotion,
             shown: wasPaused,
+            pinned: now.pinned,
         })
         wasPaused = false
         state = out.state

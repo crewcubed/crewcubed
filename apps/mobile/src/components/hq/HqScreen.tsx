@@ -2,27 +2,32 @@
 //
 // Crew HQ on the phone (docs/crew-cubed/crew-hq.md, "Phone stage"): the same building as the desktop's,
 // drawn from the board Home already holds, in one area that scrolls both ways over the sky. A tap on a
-// Crew Member opens its chat, on a Dept. sign its actions; the chip finds whoever needs you.
+// Crew Member opens its chat, on a Dept. sign its actions; the chip finds whoever needs you, and the
+// list button swaps the building for every Crew Member as text (HqList.tsx).
 
 import { HQ_CHIEF_OF_STAFF_ID, HQ_CORPORATE_MAP, hubPath, mobilePages, HQ_HANDOFF_MAX_AGE_MS, hqFloors, type HqFloor, type HqHandoff, type Box, type HqInput, type HqPlane, type HqRect, type HqRoom } from '@rerun/contracts'
 import { router } from 'expo-router'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
 import { useTranslations } from 'use-intl'
 
 import { setPendingAsk } from '@/chat/pending-ask'
 import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
+import { AppText } from '@/components/ui/AppText'
 import { environment } from '@/config/environment'
 import { openInAppBrowser } from '@/lib/in-app-browser'
+import { useTheme } from '@/theme/theme'
 
 import type { HomeCoworker } from '@/components/home/board'
 
 import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
 import { DEPT_WALLS, ROOM_ART } from './art'
 import { HqCast, HqCastContext } from './cast'
-import { showDeptActions } from './deptActions'
+import { deptWebAppQuery, showDeptActions, startNewDept, type DeptActionTexts } from './deptActions'
 import { HqHandoffFeed } from './handoffFeed'
+import { HqList } from './HqList'
+import { hqPhoneListFrom } from './list'
 import { NeedYouChip } from './NeedYouChip'
 import { Plane, type Seated } from './Plane'
 import type { RoomView } from './Room'
@@ -50,6 +55,10 @@ type Props = {
     covered: SharedValue<boolean> | null
     topInset: number
     bottomInset: number
+    // Home's pinned faces: the guests' third rank in Chief's Office.
+    pinned: readonly string[]
+    // Requests waiting on the customer (Home's inbox count), shown in the list's "Needs you".
+    pending: number
     onOpen(coworker: HomeCoworker): void
     onOpenForeman(): void
 }
@@ -88,7 +97,7 @@ function useHandoffs(board: HqBoard, drawn: ReadonlySet<string>): readonly HqHan
     return handoffs
 }
 
-export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworkers, boxes, chiefOfStaff, chiefRunning, healthy, covered, topInset, bottomInset, onOpen: openCoworker, onOpenForeman }: Props) {
+export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworkers, boxes, chiefOfStaff, chiefRunning, healthy, covered, topInset, bottomInset, pinned, pending, onOpen: openCoworker, onOpenForeman }: Props) {
     const board = useMemo<HqBoard>(() => ({ workspaceName, coworkers, boxes, chiefOfStaff: chiefOfStaff ? { running: chiefRunning } : null, healthy }), [workspaceName, coworkers, boxes, chiefOfStaff, chiefRunning, healthy])
     const workspaceId = workspaceNumber === null ? null : String(workspaceNumber)
     const onOpen = (id: string) => {
@@ -96,6 +105,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
         if (coworker) openCoworker(coworker)
     }
     const t = useTranslations('mobileHq.hq')
+    const theme = useTheme()
     const tCommon = useTranslations('mobileCommon')
     const window = useWindowDimensions()
     const input = useMemo(() => hqInputFrom(board), [board])
@@ -103,7 +113,8 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const faces = useMemo(() => hqFacesFrom(board, environment.apiUrl), [board])
     const statuses = useMemo(() => hqStatusesFrom(input, plane.chief?.id ?? null), [input, plane.chief])
     const motion = useMotionAllowed(covered)
-    const phase = useSkyPhase(motion.hidden)
+    const [listShown, setListShown] = useState(false)
+    const phase = useSkyPhase(motion.hidden || listShown)
     const walls = useMemo(() => deptWalls(plane, DEPT_WALLS.length), [plane])
     const cast = useMemo(() => new HqCast(), [])
 
@@ -116,7 +127,9 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const view = useCallback(() => viewport.seen(), [viewport])
     const [mounted, setMounted] = useState<HqRect | null>(() => viewport.mounted())
 
-    const deptName = (deptId: string | null) => board.boxes.find(box => box.id === deptId)?.name || t('untitledDept')
+    const list = useMemo(() => hqPhoneListFrom(input, { chiefsOffice: t('chiefsOffice'), executiveSuite: t('executiveSuite'), noDept: t('noDept'), untitledDept: t('untitledDept'), chiefOfStaff: t('chiefOfStaff') }), [input, t])
+    // What Crew HQ calls a Dept.: Chief's own reads "Chief's Office" (answer 3).
+    const deptName = (deptId: string | null) => (deptId && list.depts.get(deptId)?.label) || t('untitledDept')
     const signOf = (room: HqRoom): string | null => (room.kind === 'dept' ? deptName(room.deptId) : room.kind === 'executive' ? t('executiveSuite') : room.kind === 'chiefs-desk' ? t('chiefsOffice') : null)
 
     const rooms = useMemo(
@@ -129,8 +142,8 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
                     return { sign: text ? { text, deptId: room.deptId } : null, lit, art }
                 })
             ),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- signOf reads the board and t, both covered
-        [plane, statuses, walls, board.boxes, t]
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- signOf reads the list and t, both covered
+        [plane, statuses, walls, list, t]
     )
 
     const seated = useMemo(() => {
@@ -143,16 +156,16 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
                     const status = id ? statuses.get(id) : undefined
                     if (!id || !face || !status) continue
                     const name = id === HQ_CHIEF_OF_STAFF_ID ? null : board.coworkers.find(coworker => coworker.id === id)?.name
-                    byId.set(id, { id, status, face, label: t('characterLabel', { name: name ?? t('chiefsOffice'), dept: signOf(room) ?? deptName(room.deptId), status: t(`status.${status}` as 'status.idle') }) })
+                    byId.set(id, { id, status, face, label: t('characterLabel', { name: name ?? t('chiefOfStaff'), dept: room.kind === 'dept' || room.kind === 'executive' ? deptName(room.deptId) : t('chiefsOffice'), status: t(`status.${status}` as 'status.idle') }) })
                 }
         return byId
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- signOf reads the board and t, both covered
-    }, [plane, faces, statuses, board.coworkers, board.boxes, t])
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- deptName reads the list and t, both covered
+    }, [plane, faces, statuses, board.coworkers, list, t])
 
     const drawn = useMemo(() => new Set(seated.keys()), [seated])
     const handoffs = useHandoffs(board, drawn)
     const read = useRead(board, workspaceId)
-    const stage = useHqStage({ plane, planeKey, statuses, healthy: input.healthy, handoffs, read, hidden: motion.hidden, reducedMotion: motion.reducedMotion }, cast, view)
+    const stage = useHqStage({ plane, planeKey, statuses, healthy: input.healthy, handoffs, read, hidden: motion.hidden || listShown, reducedMotion: motion.reducedMotion, pinned }, cast, view)
 
     const waiting = useMemo(() => {
         const inOrder = plane.floors.flatMap(floor => floor.rooms.flatMap(room => room.desks.flatMap(desk => (desk.memberId && statuses.get(desk.memberId) === 'waiting' ? [desk.memberId] : []))))
@@ -180,46 +193,59 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
         vertical.current?.scrollTo({ y: Math.max(0, seat.y + inset.top - window.height / 2), animated })
     }
 
-    const deptActions = (deptId: string) => {
-        const name = deptName(deptId)
-        showDeptActions({
-            currentName: name,
-            chiefOfStaff: board.chiefOfStaff !== null,
-            texts: {
-                title: name,
-                newDept: t('newDept'),
-                rename: t('rename'),
-                delete: t('delete'),
-                cancel: tCommon('actions.cancel'),
-                newDeptPrompt: t('newDeptPrompt'),
-                renamePrompt: t('renamePrompt', { name }),
-                create: t('create'),
-                save: t('save'),
-                deleteTitle: t('deleteTitle', { name }),
-                deleteBody: t('deleteBody'),
-                askCreate: newName => t('askCreate', { name: newName }),
-                askRename: newName => t('askRename', { name, id: deptId, newName }),
-                askDelete: t('askDelete', { name, id: deptId }),
-            },
-            ask: text => {
-                setPendingAsk(text)
-                router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } })
-            },
-            openWebApp: () => openInAppBrowser({ url: `${environment.apiUrl}${hubPath(mobilePages.webApp, {})}` }),
-        })
+    const deptTexts = (label: string, hubName: string, deptId: string): DeptActionTexts => ({
+        title: label,
+        newDept: t('newDept'),
+        rename: t('rename'),
+        delete: t('delete'),
+        cancel: tCommon('actions.cancel'),
+        newDeptPrompt: t('newDeptPrompt'),
+        renamePrompt: t('renamePrompt', { name: label }),
+        create: t('create'),
+        save: t('save'),
+        deleteTitle: t('deleteTitle', { name: label }),
+        deleteBody: t('deleteBody'),
+        askCreate: newName => t('askCreate', { name: newName }),
+        askRename: newName => t('askRename', { name: hubName, id: deptId, newName }),
+        askDelete: t('askDelete', { name: hubName, id: deptId }),
+    })
+    const ask = (text: string) => {
+        setPendingAsk(text)
+        router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } })
     }
+    const openWebApp = (deptId: string | null) => openInAppBrowser({ url: `${environment.apiUrl}${hubPath(mobilePages.webApp, deptWebAppQuery(deptId, input.members))}` })
+    const chiefOfStaffOn = board.chiefOfStaff !== null
+
+    const deptActions = (deptId: string) => {
+        const words = list.depts.get(deptId)
+        const label = words?.label ?? t('untitledDept')
+        const hubName = words?.hubName ?? label
+        showDeptActions({ deptId, currentName: hubName, chiefOfStaff: chiefOfStaffOn, texts: deptTexts(label, hubName, deptId), ask, openWebApp })
+    }
+    const newDept = () => startNewDept({ chiefOfStaff: chiefOfStaffOn, texts: deptTexts('', '', ''), ask, openWebApp })
 
     return (
         <HqCastContext value={cast}>
             <View testID="crew-hq" style={styles.fill}>
+                {listShown ? (
+                    <View style={[styles.fill, { paddingTop: topPad }]}>
+                        <HqList list={list} pending={pending} bottomInset={bottomInset} onOpen={pick} onDept={deptActions} onNewDept={newDept} />
+                    </View>
+                ) : (
+                <>
                 <Sky phase={phase} reducedMotion={motion.reducedMotion} width={window.width} />
                 <ScrollView ref={vertical} style={styles.fill} onScroll={onVertical} scrollEventThrottle={64} onScrollEndDrag={settled} onMomentumScrollEnd={settled} contentContainerStyle={{ minHeight: window.height, paddingTop: inset.top, paddingBottom: bottomInset + GROUND }} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never">
                     <ScrollView ref={horizontal} horizontal onScroll={onHorizontal} scrollEventThrottle={64} onScrollEndDrag={settled} onMomentumScrollEnd={settled} contentContainerStyle={{ paddingHorizontal: inset.left }} showsHorizontalScrollIndicator={false} nestedScrollEnabled>
                         <Plane plane={plane} rooms={rooms} seated={seated} phase={phase} padding={HQ_CORPORATE_MAP.roomPadding} mounted={mounted} acting={id => cast.heldBy(id).acting} folders={stage.folders} deskItems={stage.deskItems} onPick={pick} onDept={deptActions} />
                     </ScrollView>
                 </ScrollView>
+                </>
+                )}
                 <View pointerEvents="box-none" style={[styles.chipRow, { top: topInset + 10 }]}>
-                    <NeedYouChip waiting={waiting} drawn={id => seated.has(id)} onShow={show} onOpen={id => pick(id)} />
+                    {!listShown && <NeedYouChip waiting={waiting} drawn={id => seated.has(id)} onShow={show} onOpen={id => pick(id)} />}
+                    <Pressable testID="hq-list-toggle" accessibilityRole="button" accessibilityLabel={listShown ? t('showBuilding') : t('showList')} accessibilityState={{ selected: listShown }} onPress={() => setListShown(shown => !shown)} hitSlop={6} style={[styles.toggle, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                        <AppText style={styles.toggleText}>{listShown ? t('showBuilding') : t('showList')}</AppText>
+                    </Pressable>
                 </View>
             </View>
         </HqCastContext>
@@ -229,5 +255,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
 
 const styles = StyleSheet.create({
     fill: { flex: 1 },
-    chipRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+    chipRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 8 },
+    toggle: { minHeight: 32, justifyContent: 'center', borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 4 },
+    toggleText: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
 })

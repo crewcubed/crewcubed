@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hqListFrom, needsYou } from '../src/renderer/src/crew-blocks/hq/list'
+import { hqListFrom } from '../src/renderer/src/crew-blocks/hq/list'
 import { blocksStrings } from '../src/shared/crew-blocks/strings'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../src/shared/crew-blocks/types'
 
@@ -42,12 +42,5 @@ describe('hqListFrom', () => {
 
     it('lists nothing before the first read', () => {
         expect(hqListFrom(null, strings, 'chief.png').buildings).toEqual([])
-    })
-})
-
-describe('needsYou', () => {
-    it('puts Crew Members that need you first, then errors, each oldest first', () => {
-        const list = hqListFrom(snap([agent('e1', 'b', 0, { status: 'error' }), agent('w2', 'b', 2, { status: 'waiting' }), agent('w1', 'b', 1, { status: 'waiting' }), agent('i', 'b', 3)]), strings, 'chief.png')
-        expect(needsYou(list.agents.values()).map((a) => a.id)).toEqual(['w1', 'w2', 'e1'])
     })
 })

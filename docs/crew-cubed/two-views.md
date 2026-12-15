@@ -80,7 +80,7 @@ where it differs from the plan below the plan is wrong and this section is right
 |---|---|
 | D1 | Desktop Crew HQ view: the **real app chat on the left**, Crew HQ on the right. Not a chat rebuilt by us. |
 | D2 | Phone Crew HQ view: Crew HQ fills the screen; tapping a cube raises that coworker's chat as a sheet from the bottom (half height, full height, swipe down to dismiss). |
-| D3 | A two-button switch, **always visible** in both views, on desktop and phone. ⌘⇧B also toggles on desktop. Each device remembers the last view; a new install starts in Conversation view. |
+| D3 | A two-button switch, **always visible** in both views, on desktop and phone (except the phone's wide-window sidebar layout, which has no switch). ⌘⇧B also toggles on desktop. Each device remembers the last view; a new install starts in Conversation view. |
 | D4 | Desktop: a **strip of pinned coworkers** across the top of the window, next to the switch, Chief locked first. Click opens that chat in either view; right-click pins or unpins; drag reorders. |
 | D5 | Pins are per device and per workspace, as on the phone (`usePinnedAgents.ts`: "no column, no route"). Desktop and phone pins do not sync. |
 | D6 | Desktop Crew HQ view: when the chat part is narrower than 768 px, Rerun's page showing its phone layout (list and chat as separate screens) is fine. No 768 px minimum. |
@@ -171,7 +171,7 @@ away (today), or our own chat panel (rejected in D1).
 ### Selecting a coworker
 
 A click on a cube selects it (the highlight stays) and opens its chat in the left part through
-`coworkerDockOpen`. In Crew HQ view `openAgent` (`crew-blocks/register.ts:271`) no longer calls
+`coworkerDockOpen`. In Crew HQ view `openAgent` (`crew-blocks/register.ts`) no longer calls
 `hideCampus()`, and the rule "any click in the main page hides Crew HQ" (`window.ts` `onInput`)
 applies only outside Crew HQ view. The `AgentCard` keeps its details without its "Open chat" button in
 Crew HQ view.
@@ -245,7 +245,7 @@ Nothing new from the hub. The strip reads what the main window already publishes
   `react-native-webview` from a single-file build of the desktop renderer; the 3D town and three.js are
   deleted, and the phone gets Crew HQ as a native screen instead (`docs/crew-cubed/crew-hq.md`, steps 5
   to 7).
-- **Rising chat**: a sheet built with `react-native-reanimated` and `react-native-gesture-handler`
+- **Rising chat** (deferred, see `crew-hq.md` Non-Goals; written for the struck WebView plan): a sheet built with `react-native-reanimated` and `react-native-gesture-handler`
   (both present; no new native module, so it ships over the air). Three stops: hidden, half (Crew HQ
   visible above, `inset` moving the camera so the selected cube stays in view), full. The sheet's drag
   handle and header take the pan gesture; the Crew HQ WebView keeps its own touches above the sheet;
@@ -261,7 +261,7 @@ Nothing new from the hub. The strip reads what the main window already publishes
   - the keyboard lift (`chat/ConversationPane.tsx`) → the sheet goes to full and the pane lifts by the
     keyboard height only.
   One `embedded` context read by those four places, each a marked line.
-- **Wide windows**: Crew HQ beside the chat, as on desktop.
+- **Wide windows**: struck. The sidebar layout has no switch and no Crew HQ (`crew-hq.md`, Non-Goals).
 - The WebGL fallback is gone with the 3D town: Crew HQ draws no WebGL.
 
 ## Cube when there is no picture (D8, D14)
@@ -340,9 +340,13 @@ there.
 ## Rerun files touched (patch surface)
 
 Already hooked, reused without a new line where possible: `menu.ts` (the Crew HQ item, re-labelled by
-our own code), `index.ts` (`registerCrewBlocks`/`registerCrewShell`), `electron.vite.config.ts` (one
-more renderer input on its existing marked line), `apps/mobile/.../HomeScreen.tsx` (one marked line
-choosing the Board body).
+our own code), `index.ts` (`registerCrewBlocks`/`registerCrewShell`), `electron.vite.config.ts` (unchanged: the `crew-bar` page is added by `crewShellPages` in
+`crew-cubed-vite-plugins.ts`), `apps/mobile/.../HomeScreen.tsx` (marked `[CREW-CUBED] Crew HQ` lines:
+the switch, the choice and the native `HqScreen` body).
+
+As built: only `packages/contracts/src/index.ts` (marked export lines) was newly hooked. The planned
+list below was not needed: `packages/contracts/package.json` is unchanged, the embedded-mode hooks wait
+for the deferred step 5, and `main-window.ts` needed none. Planned:
 
 Newly hooked, each one marked line `// [CREW-CUBED] two views`, each a new row in `patch-surface.md`:
 

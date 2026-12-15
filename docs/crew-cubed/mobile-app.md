@@ -83,7 +83,7 @@ Run from `apps/mobile`, or from the root with `pnpm --filter rerun-mobile <scrip
 | `lint` | `expo lint` |
 | `ts-check` | `tsc --noEmit` |
 
-End-to-end flows (Maestro) live in `.maestro/`, with their own README.
+End-to-end flows (Maestro): there is no `.maestro/` folder in this repo (the line came from Rerun's README).
 
 ## Measuring smoothness
 
@@ -101,7 +101,7 @@ Home has a two-segment switch at the top, Conversation and Crew HQ (not in the w
 remembered per device and workspace in `home-view/<workspaceId>.json`. Crew HQ is the same 2D office as
 the desktop (`docs/crew-cubed/crew-hq.md`), drawn by `src/components/hq/` from the shared model in
 `@rerun/contracts` (`crew-cubed-hq-*`): React Native views, `expo-image`, `react-native-svg` and
-Reanimated only, so it ships over the air. At most 6 Crew Members move at once; nothing runs while the
+Reanimated (with its `react-native-worklets`) only, so it ships over the air. At most 6 Crew Members move at once; nothing runs while the
 app is in the background or another screen covers Home, and reduced motion keeps everyone at their desk.
 Tapping a Dept. sign offers New Dept., Rename and Delete (Delete asks first): each sends an exact
 instruction to the Chief of Staff, whose server tools make the change; without a Chief of Staff they open
@@ -113,6 +113,12 @@ the web app.
 - **Seeing it without signing in:** a development build opens `crewcubed://crew-hq-demo?hour=22` on
   fixture data (`crew` and `depts` set its size, `hour` the sky). A release build redirects that route
   to Home and leaves the fixture out.
+
+## Template library
+
+The `/templates` and `/templates/[slug]` routes (signed in only), opened from the Templates button in
+Home's header and the Browse Templates pill on an empty board: see
+`docs/crew-cubed/phone-template-library.md`.
 
 ## No lab ships
 

@@ -161,6 +161,19 @@ describe('hqStep', () => {
         for (const id of guests) expect(executive.has(id)).toBe(true)
     })
 
+    it('ranks guests by recent work, then the pinned Crew Members, then desk order', () => {
+        const statuses = idle()
+        const conference = (over: Partial<HqDirectorInput>, from = hqDirectorStart()) => hqStep(from, { ...input({ statuses, ...over }), force: 'conference' }).plan!.cast.filter((id) => id !== plane.chief!.id)
+        const byOrder = conference({})
+        expect(byOrder).toHaveLength(2)
+        const pinned = ['m37', 'm38']
+        expect(new Set(conference({ pinned }))).toEqual(new Set(pinned))
+        const worked = hqStep(hqDirectorStart(), input({ statuses: { ...statuses, m20: 'working' }, ambient: false })).state
+        const guests = conference({ pinned, now: 1_000_500 }, worked)
+        expect(guests).toContain('m20')
+        expect(guests.filter((id) => pinned.includes(id))).toHaveLength(1)
+    })
+
     it('keeps Chief at his desk for a third of his time away after a roam', () => {
         const office = building(4, 1)
         const statuses = idle(office)

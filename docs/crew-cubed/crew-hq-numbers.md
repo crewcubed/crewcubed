@@ -19,11 +19,11 @@ Pass: at rest under 1%. Running animations at rest: 0 (every motion ends and is 
 
 Measured 2026-12-14 on Jason's MacBook Pro (Apple M4 Pro, macOS 15.6.1), Electron 45.3.1, dev build
 (`RERUN_DESKTOP_CHANNEL=dev pnpm --filter rerun-desktop build`), with
-`node apps/desktop-app/scripts/crew-hq-measure.mjs --view 3d`: the fake hub's 30-member fixture
+`node apps/desktop-app/scripts/crew-hq-measure.mjs --view 3d` (the `3d` view was removed with the 3D town in step 4; this command no longer runs): the fake hub's 30-member fixture
 (`crew30`, 30 Crew Members in 8 Boxes; no real hub or account), Crew Campus open beside the chat in a
 1280 px window, kept in front (60 of 60 samples), 10 s settle, then `app.getAppMetrics()` every 5 s, 60
 samples. **On battery for all 60 samples** (the Mac was not plugged in), so the town drew at its battery
-rate (15 fps, `motion.ts`); plugged in it draws at 30 fps and its CPU would be higher.
+rate (15 fps, the 3D town's `motion.ts`, deleted in step 4); plugged in it draws at 30 fps and its CPU would be higher.
 
 | Process | CPU avg | CPU peak | Memory avg | Memory peak |
 | --- | --- | --- | --- | --- |

@@ -9,7 +9,7 @@ function stageOf(hidden = false) {
     const { coworkers, boxes } = hqFixture(12, 60)
     const input = hqInputFrom({ workspaceName: 'Acme', coworkers, boxes, chiefOfStaff: { running: false }, healthy: true })
     const plane = hqFloors(input)
-    const state: HqStageInput = { plane, planeKey: 'k', statuses: hqStatusesFrom(input, plane.chief?.id ?? null), healthy: true, handoffs: [], read: { workspaceId: '1', id: 1 }, hidden, reducedMotion: false }
+    const state: HqStageInput = { plane, planeKey: 'k', statuses: hqStatusesFrom(input, plane.chief?.id ?? null), healthy: true, handoffs: [], read: { workspaceId: '1', id: 1 }, hidden, reducedMotion: false, pinned: [] }
     const view = { x: 0, y: 0, width: plane.width, height: plane.height }
     const engine = hqEngine(() => state, new HqCast(), () => view, jest.fn(), jest.fn())
     return { engine, state }

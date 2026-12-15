@@ -59,7 +59,8 @@ export function hqDirectorStart(): HqDirectorState {
 // only): new since the last call. `done`: plans
 // the player finished (or finished walking back). `view`: the visible part of the plane, null when none.
 // `ambient`: false while the window is behind another (no new ambient scene). `shown`: the view was
-// just shown again. `force` and `demo` are for captures and measurements only.
+// just shown again. `pinned`: the Crew Members the customer pinned, the guests' third rank (the desktop
+// has none). `force` and `demo` are for captures and measurements only.
 export type HqDirectorInput = {
     plane: HqPlane
     planeKey: string
@@ -75,6 +76,7 @@ export type HqDirectorInput = {
     ambient: boolean
     reducedMotion: boolean
     shown: boolean
+    pinned?: readonly string[]
     force?: HqSceneId | null
     demo?: boolean
 }
@@ -290,10 +292,11 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         const rotation = (kinds: HqScene['kind'][]) =>
             shuffled(HQ_AMBIENT_SCENES.filter((id) => kinds.includes(HQ_SCENES[id].kind)), rng).sort((a, b) => (state.sceneAt[a] ?? -1) - (state.sceneAt[b] ?? -1))
         const scenes = input.force ? [input.force] : [...rotation(['chief']), ...rotation(['floor', 'solo'])]
+        const pinned = new Set(input.pinned ?? [])
         const guestsByRank = () =>
             [...seats.entries()]
                 .filter(([id]) => id !== chiefId && free(id))
-                .sort(([a, seatA], [b, seatB]) => Number(seatB.executive) - Number(seatA.executive) || (state.workedAt[b] ?? 0) - (state.workedAt[a] ?? 0) || seatA.order - seatB.order)
+                .sort(([a, seatA], [b, seatB]) => Number(seatB.executive) - Number(seatA.executive) || (state.workedAt[b] ?? 0) - (state.workedAt[a] ?? 0) || Number(pinned.has(b)) - Number(pinned.has(a)) || seatA.order - seatB.order)
                 .map(([id]) => id)
         for (const sceneId of scenes) {
             const scene = HQ_SCENES[sceneId]

@@ -182,7 +182,9 @@ async function costChecks(app, page, load) {
     await page.evaluate(() => window.crewHqDebug.play('desk-chat'))
     await page.waitForTimeout(300)
     await main('minimize')
-    await page.waitForTimeout(1200)
+    // The hidden signal comes from the main process; give it up to 5 s (it is slower while the display sleeps).
+    for (let waited = 0; waited < 5000 && !(await debug('paused')); waited += 250) await page.waitForTimeout(250)
+    await page.waitForTimeout(300)
     await still('window minimised')
     await main('restore')
     await page.waitForTimeout(800)
