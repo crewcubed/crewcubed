@@ -33,7 +33,7 @@ const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/
 
 export type WebConnectKind = keyof typeof START_PATHS
 export type WebConnectRequest = { kind: WebConnectKind; agentId: string; key: string; workspaceId: number; title: string }
-export type WebConnectEnd = { status: 'finished' } | { status: 'cancelled' } | { status: 'error'; message: string }
+export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
@@ -105,6 +105,16 @@ function startScript(request: WebConnectRequest, session: object): string {
 })(); true;`
 }
 
+const RESULT_WAIT_MS = 1500
+const READ_RESULT = `window.ReactNativeWebView.postMessage(JSON.stringify({ result: typeof msg === 'undefined' ? null : msg })); true;`
+
+type HubResult = { type?: string; error?: string; message?: string }
+
+export function endOf(result: HubResult): WebConnectEnd {
+    if (result.type?.endsWith('-success')) return { status: 'finished', hubSaid: 'success' }
+    return { status: 'error', message: result.error || result.message || 'The sign-in could not finish.' }
+}
+
 const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
 const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
 
@@ -113,11 +123,13 @@ export function WebConnectHost() {
     const insets = useSafeAreaInsets()
     const tc = useTranslations('mobileCommon.actions')
     const started = useRef(false)
+    const ended = useRef(false)
     const webView = useRef<WebView<object>>(null)
 
     useEffect(() => {
         show = next => {
             started.current = false
+            ended.current = false
             setPending(next)
         }
         return () => {
@@ -126,7 +138,8 @@ export function WebConnectHost() {
     }, [])
 
     const finish = (end: WebConnectEnd) => {
-        pending?.resolve(end)
+        if (!pending) return
+        pending.resolve(end)
         setPending(null)
     }
 
@@ -135,9 +148,14 @@ export function WebConnectHost() {
         return path === null || path.startsWith('/api/') || path === '/favicon.ico'
     }
 
+    // The result page holds the hub's answer in `msg` (apps/ui/lib/oauth/popup-result.ts): a success, or
+    // the reason it refused. A page that says nothing within a moment ends as unknown.
     const onNavigation = (state: WebViewNavigation) => {
         const path = hubPath(state.url)
-        if (path && END_PATHS.some(end => end.test(path)) && !state.loading) finish({ status: 'finished' })
+        if (!path || !END_PATHS.some(end => end.test(path)) || state.loading || ended.current) return
+        ended.current = true
+        webView.current?.injectJavaScript(READ_RESULT)
+        setTimeout(() => finish({ status: 'finished', hubSaid: 'unknown' }), RESULT_WAIT_MS)
     }
 
     return (
@@ -171,8 +189,9 @@ export function WebConnectHost() {
                         }}
                         onMessage={event => {
                             try {
-                                const message = JSON.parse(event.nativeEvent.data) as { error?: string }
+                                const message = JSON.parse(event.nativeEvent.data) as { error?: string; result?: HubResult | null }
                                 if (message.error) finish({ status: 'error', message: message.error })
+                                if (message.result) finish(endOf(message.result))
                             } catch {}
                         }}
                     />
