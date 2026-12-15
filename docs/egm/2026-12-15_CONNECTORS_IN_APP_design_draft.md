@@ -6,9 +6,10 @@ Brainstorm: `2026-12-15_CONNECTORS_IN_APP_brainstorm-notes.md` (facts, options, 
 
 ## Goal
 
-A customer can connect every app a coworker needs from the phone, inside the Crew Cubed app, and
-never sees a Rerun page or app. The "Connect from the desktop" message goes away for `oauth`. For
-`app`, it is replaced by an account picker.
+A customer can connect every app a coworker needs from the phone, inside the Crew Cubed app. Many
+customers have no desktop, so the phone never says "Connect from the desktop" for any kind of app
+(Jason, 2026-12-15). The flow avoids Rerun's pages where it can; where a sign-in can only finish on
+Rerun's host, the phone runs it anyway, in its in-app sheet, and we live with that page.
 
 Done when, on a phone build:
 - A coworker waiting on a plain OAuth app (for example a Notion- or Linear-style MCP server) shows
@@ -47,7 +48,7 @@ give it a schema in `packages/contracts/src/crew-cubed-service.ts`.
   - `serverName`: `instanceServerName(name, instanceId)` when the coworker holds several accounts of
     the app, else the manifest's server name. The rule is copied from `apps/ui/lib/services/instances.ts`.
   - `mcpUrl`: the server's `url`, with `${VAR}` filled from the coworker's install.
-  - If a variable cannot be filled, the route refuses with `needsDesktop` instead of guessing.
+  - If a variable cannot be filled, the route refuses with `unresolved` instead of guessing, and the phone says the app cannot be connected yet and asks the customer to tell support; it never points to the desktop.
 - It answers `{ kind: 'oauth', serverName, mcpUrl, host }`. `host` is shown in the sheet title.
 - It answers `{ kind: 'composio' | 'managed' }` for kinds the sheet already knows, so the phone asks one
   place.
@@ -65,7 +66,7 @@ Tests go in `router.test.ts`, with a fake hub as for the other routes:
 `lib/crew-cubed-web-connect.tsx` gets an `mcp` entry next to composio and managed.
 - It POSTs `/api/mcp/oauth/start` with `{agentId, serverName, mcpUrl}` and header `x-workspace-id`.
 - It ends on `mcp-oauth-success`, matched on `serverName`.
-- `connectOnCrewCubedHub` stops returning `onDesktop` for `oauth`.
+- `connectOnCrewCubedHub` stops returning `onDesktop` for every kind; the `connect.onDesktop` text is removed.
 - Errors from the start (`refusal(...)` JSON) are shown in the sheet with the existing error state,
   in the app's words.
 
@@ -75,9 +76,10 @@ There is no browser here. The account is connected once for the workspace.
 - The phone lists the workspace's accounts for that app and attaches one.
 - Reads: `list_vault` and `attach_vault_entry` through `runWorkspaceTool` on the service. These are
   the same Vault tools the hub's MCP offers (`apps/ui/lib/mcp/vault-tools.ts`).
-- If there are no accounts, the message is "No {app} account is connected to your workspace yet."
-  Adding the first account stays on the desktop or web for now. It is a workspace setting, and it
-  may involve paying.
+- If there are no accounts, the phone adds the first one too (Jason, 2026-12-15: "No, also needs to
+  be on the phone too!"), through the same add-account flow the desktop's Vault uses, run in the
+  in-app sheet. Any payment is the customer's own with that app; Crew Cubed spends nothing. The review
+  must find which route the desktop uses to add an account, and whether the sheet can carry it.
 
 ### 4. Desktop
 
@@ -89,7 +91,7 @@ only if the desktop lacks one. To check: the desktop's Vault dialog may already 
 
 | Risk | Answer |
 |---|---|
-| Pre-registered servers finish on Rerun's host (`startOnRerunHost`) | The service refuses them (`preRegistered`). The phone keeps the desktop hint for those only, until the live hub is checked for f7706d782. List which catalogue apps are pre-registered before building. |
+| Pre-registered servers finish on Rerun's host (`startOnRerunHost`) | The phone runs them anyway, in its in-app sheet: the customer may see Rerun's sign-in page for those apps, which Jason accepted on 2026-12-15 ("we need to show it and run it from the phone ... we need to live with it"). The service returns `preRegistered` with the start URL instead of refusing. List which catalogue apps are pre-registered before building. |
 | The phone signs in to the wrong `serverName` (rule drift) | The rule lives in one place (the service), and a test pins it to the hub's `instanceServerName`. On a mismatch the coworker simply stays unconnected; no token goes anywhere new. |
 | `mcpUrl` comes from the client | Same trust as the web app today: the hub re-checks `manage` access and `assertSignInOffered`. The URL is read from the manifest or the coworker server-side, never typed by the customer. |
 | Live hub changes `/api/mcp/oauth/start` | Rerun's own web app calls it. A change breaks their web too, so it is a stable contract. The sheet shows the refusal instead of hanging. |
@@ -104,14 +106,12 @@ only if the desktop lacks one. To check: the desktop's Vault dialog may already 
 
 The service deploy and the OTA are each on Jason's yes.
 
-## Open questions for Jason
+## Decisions (Jason, 2026-12-15)
 
-1. **Pre-registered apps:** until checked, should they keep "Connect from the desktop", or should we
-   hide Connect for them? (Recommended: keep the hint.)
-2. **Paid apps with no account:** is "connect it on the desktop" acceptable, or should the phone also
-   start adding the workspace account, which can involve payment? (Recommended: desktop only for now.)
-3. **Long-term:** do we ask Rerun for a white-label return scheme? Their ticket flow would then replace
-   all of this and cover every kind in one call.
+1. **Sign-ins that finish on Rerun's host:** run them from the phone anyway, Rerun page and all.
+   Customers often have no desktop.
+2. **Paid apps with no account:** the phone adds the account too. Nothing is left to the desktop.
+3. **No asks of Rerun:** we build with what Rerun already provides.
 
 ## Review (EGM step 3): not yet run
 
