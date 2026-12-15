@@ -1,0 +1,82 @@
+# [CREW-CUBED] Order of the Conversation list (Recent | Dept.) and pins that follow the person
+
+Design: `docs/egm/2026-12-15_CONVERSATION_ORDER_design_draft.md` (revision 2), reviewed in
+`docs/egm/2026-12-15_CONVERSATION_ORDER_review_report.md`. Jason (2026-12-15): one row per Crew Member,
+newest first; pins belong to each person, per workspace, and follow them across devices.
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Desktop: **Recent \| Dept.** switch on the wide Conversation list | built |
+| 2 | Crew Cubed service (live at service.crewcubed.com): `/v1/pins` per person and workspace | planned (needs a store, Upstash or Neon, Jason creates it) |
+| 3 | Phone: pins through the service | planned |
+| 4 | Desktop: pinned strip and Pin / Unpin, mirrored with the narrow layout | planned |
+
+Until step 4, pins stay as `two-views.md` D5 says: per device.
+
+## Step 1: Recent | Dept. on the desktop
+
+The wide list of the main window (Conversation view at normal width) is Rerun's hosted sidebar
+(`SimpleSidebar.tsx`), grouped by Dept. only. We cannot change that code, so the desktop app adds to it:
+
+- A switch **Recent | Dept.** after the list's heading ("Crew"). The choice is kept in the page's
+  `localStorage` under `crew-cubed:list-order:<workspace>`; the default is `dept`, the page as it is.
+- In Recent, our own list sits in place of the Dept. sections, which are hidden by CSS
+  (`[data-crew-cubed-order="recent"] [data-crew-cubed-dept]`). One row per Crew Member: cube picture,
+  name, the waiting count of the hub's overview, and the age of the newest conversation
+  (`now`, `5m`, `2h`, `3d`, `4w`). A Crew Member in a folded Dept. is listed too.
+- Order (`recentOrder`, `recent-order-model.ts`): Chief first, then the newest conversation first, then
+  those with none; equal times keep the dock's order. Rerun's Chief of Staff (`chief-of-staff`) keeps
+  its own tile and is not listed.
+- A click opens the Crew Member the way the coworker dock does (`IPC_EVENTS.coworkerDockOpen`), so a
+  waiting question comes first. Our rows have no preview line, and no row is highlighted: the page's
+  address does not say which chat is open.
+- A right click on a row (or the Menu key, Shift+F10) opens the page's own row menu at the pointer: New
+  Conversation, Crew Member Card, Rename, Share, Duplicate, Save as Template, Move to Dept., Delete
+  (Jason, 2026-12-15: "Do not lose these options on right click"). The script finds the page's hidden
+  row for that Crew Member through React's props (`agent.id`, read with `fiberOf` of the face menu) and
+  gives it the right click; the actions open the workspace's dialogs, so they work while the row is
+  hidden. A Crew Member of a folded Dept. has no row drawn: its Dept. opens for the menu and folds again
+  once the menu closes.
+- The page draws only what it found: the finder wants `aside > nav[aria-label]` with an `h2` in the row
+  above and labelled Dept. sections holding their fold button. When the page drew something else (its
+  narrow Home under 768 px, a reshaped sidebar after a Rerun sync), nothing of ours is drawn and the
+  Dept. list stays. `test/crew-cubed-recent-order.test.ts` reads Rerun's sidebar source to catch a sync
+  that reshapes it.
+
+### Where the data comes from
+
+Only the main process reads the hub (`recent-order.ts`):
+
+- Who is listed: the dock state the main window publishes (`onDockState`), the last one per workspace.
+- When they last talked: `GET /api/v1/agents/conversations`, read with the window's session through
+  `conversations-overview.ts`, the same read Crew HQ uses (`crew-blocks/register.ts`). The Recent order
+  listens to every answer, so Crew HQ's reads keep it fresh; Crew HQ does not listen to the Recent
+  order's reads.
+- When: only while the page shows Recent (the page says `dept` when it shows the Dept. list or finds no
+  wide list), at most once every 30 s, failed reads included: on a dock change, and on a 30 s timer
+  while the window is visible and not minimized (a window covered by others counts as visible). A
+  failed read keeps the last order.
+- The rows go to the page as `window.__crewCubedRecent({ workspace, rows })`; the page answers through
+  `window.crewCubedPage` (`preload/crew-shell.ts`): `open(agentId)` and `listOrder(order)`. The main
+  process answers only the main window's page on the server's own origin (`isMainPage`), and sends
+  rows only to that page.
+
+The page script draws on the next animation frame, as the rest of `hosted-page-script.ts` does: a
+window covered by others gets no frames and draws once it is seen again.
+
+### Files
+
+`src/main/crew-cubed/recent-order-model.ts`, `recent-order.ts`, `recent-list-script.ts`,
+`conversations-overview.ts`; edits in `hosted-page-script.ts`, `hosted-page.ts`,
+`crew-blocks/register.ts`, `preload/crew-shell.ts`, `shared/crew-shell/channels.ts` and
+`shared/crew-blocks/strings.ts` (`listOrder`, `listRecent`, `listDept`, `listWaiting`). All of them are
+Crew Cubed files: no Rerun file is touched, so `patch-surface.md` is unchanged.
+
+### Checked in the running app (2026-12-15)
+
+On app.crewcubed.com with a dev build: the switch draws; Recent lists the same 11 Crew Members as the
+Dept. view, Chief first, then newest first; a folded Dept.'s members stay listed; a click on Scout
+opened Scout's chat; Dept. brings the sections back; a reload keeps Recent; at 420 px wide nothing of
+ours is drawn; right-clicking Scott's row opened the page's menu (8 items) and Crew Member Card opened
+his card; right-clicking Scout, in the folded Marketing Dept., opened the same menu and Marketing folded
+again after it.

@@ -4,6 +4,7 @@ import { templateCardsScript } from './template-cards-script'
 import { portraitCubesScript } from './portrait-cubes-script'
 import { faceMenuScript } from './face-menu-script'
 import { newDeptScript } from './new-dept-script'
+import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
@@ -89,6 +90,7 @@ ${newDeptScript()}
         + '[data-crew-cubed-boxes] { display: flex; flex-direction: column }'
         + '[data-crew-cubed-boxes] > section { order: 2 }'
         + '[data-crew-cubed-boxes] > section[data-crew-cubed-hq] { order: 1 }'
+        + ${JSON.stringify(RECENT_LIST_CSS)}
 
     function board() {
         let node = document.getElementById(BOARD_ID)
@@ -160,6 +162,7 @@ ${newDeptScript()}
         location.reload()
     }
 ${faceMenuScript()}
+${recentListScript()}
 
     function update() {
         hqFirst()
@@ -168,6 +171,7 @@ ${faceMenuScript()}
         drawNewDept()
         keepChiefFirst()
         keepFaceMenu()
+        drawRecentList()
         if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH
         const existing = document.getElementById(BOARD_ID)

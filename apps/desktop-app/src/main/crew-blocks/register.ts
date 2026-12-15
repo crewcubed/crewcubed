@@ -13,7 +13,8 @@ import { currentServer, getMainWindow, showMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
 import { partitionFor } from '../server'
 import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, workspaceNameOf, type HubFetcher, type ListedAgent } from './data'
-import { HandoffTracker, readOverview } from './handoffs'
+import { HandoffTracker } from './handoffs'
+import { readConversationsOverview } from '../crew-cubed/conversations-overview'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
 import { allowPictures, cachedPicture, forgetPictures, loadPicture, pictureFailed } from './pictures'
 import { cubeIndexFor, cubePicture } from '../crew-cubed/cubes'
@@ -224,9 +225,9 @@ async function readTownOnce(): Promise<boolean> {
 async function readOverviewOnce(): Promise<boolean> {
     const origin = currentServer()
     if (!origin || origin !== windowOrigin || !workspaceId) return false
-    const answer = await hubGet(fetcherFor(origin), origin, '/api/v1/agents/conversations', workspaceId)
+    const answer = await readConversationsOverview(origin, workspaceId)
     if (answer.status !== 'ok') return false
-    const { rows, pending: waiting } = readOverview(answer.body)
+    const { rows, pending: waiting } = answer.overview
     const handoffs = tracker.next(rows, new Set(listed.map((agent) => agent.id)), Date.now())
     if (waiting !== pending) {
         pending = waiting

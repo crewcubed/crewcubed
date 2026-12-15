@@ -5,6 +5,7 @@ import { serverOrigin } from '../server'
 import { isSameOrigin } from '../url-policy'
 import { tellPageWhoIsChief } from './chief-pin'
 import { tellPagePortraitCubes } from './portrait-cubes'
+import { tellPageRecent } from './recent-order'
 import { allCubePictures } from './cubes'
 import { hostedPageScript } from './hosted-page-script'
 import { deptRoomPicture } from './dept-room'
@@ -25,6 +26,7 @@ function addToHostedPage(contents: WebContents): void {
             if (getMainWindow()?.webContents !== contents) return
             tellPageWhoIsChief(contents)
             tellPagePortraitCubes(contents)
+            tellPageRecent(contents)
             return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())}); window.__crewCubedDeptRoom?.(${JSON.stringify(deptRoomPicture())})`, true)
         }),
         'crew-cubed hosted page',

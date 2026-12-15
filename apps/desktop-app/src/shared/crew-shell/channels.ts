@@ -96,3 +96,17 @@ export type CrewShellApi = {
         pictures(): Promise<CrewPictures>
     }
 }
+
+// `window.crewCubedPage`, for the hosted app's page in the main window only (the Conversation list's
+// Recent order, conversation-order.md). The main process checks the sender on every call.
+export const CREW_CUBED_PAGE_IPC = {
+    open: 'crew-cubed:page:open',
+    listOrder: 'crew-cubed:page:list-order',
+} as const
+
+export type ListOrder = 'recent' | 'dept'
+
+export type CrewCubedPageApi = {
+    open: (agentId: string) => void
+    listOrder: (order: ListOrder) => void
+}

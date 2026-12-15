@@ -1,12 +1,13 @@
 // [CREW-CUBED] Local shell pages. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// `window.crewShell`, for the shell's own Quick Ask, notch island and coworker dock pages only.
+// `window.crewShell`, for the shell's own Quick Ask, notch island and coworker dock pages only, and
+// `window.crewCubedPage`, for the hosted app's pages (only the main window's is answered).
 // Imported by one marked line of Rerun's preload; the main process checks the sender's page again
 // on every call.
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
-import { CREW_SHELL_IPC, crewShellPageOf, type CrewShellApi, type CrewPictures, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
+import { CREW_CUBED_PAGE_IPC, CREW_SHELL_IPC, crewShellPageOf, type CrewCubedPageApi, type CrewShellApi, type CrewPictures, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { LOCAL_ORIGIN } from '../main/url-policy'
 
@@ -65,3 +66,10 @@ const api: CrewShellApi = {
 }
 
 if (location.origin === LOCAL_ORIGIN && crewShellPageOf(location.pathname)) contextBridge.exposeInMainWorld('crewShell', api)
+
+const page: CrewCubedPageApi = {
+    open: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.open, String(agentId)),
+    listOrder: (order) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.listOrder, order === 'recent' ? 'recent' : 'dept'),
+}
+
+if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

@@ -67,8 +67,8 @@ The hosted-page e2e checks the finder, as it checks the pins key today.
 then sends `IPC_EVENTS.coworkerDockOpen`, as Crew HQ does. That opens like the dock: an urgent
 question or approval first, else the newest unseen run, else the chat.
 
-**Accepted differences from Rerun's rows (for Jason).** Recent rows have no Rerun row menu (rename,
-pause…: use Dept. for those), no preview line, and open like the dock (urgent question first). The
+**Accepted differences from Rerun's rows (for Jason).** Recent rows keep Rerun's row menu on right click
+(Jason asked for it after the build: the page's own menu opens for the hidden row), have no preview line, and open like the dock (urgent question first). The
 open Crew Member is highlighted from the page URL.
 
 **Strings.** English, from `shared/crew-blocks/strings.ts`: `listRecent` "Recent", `listDept` "Dept."
