@@ -4,6 +4,7 @@ import type { Caller } from '@/api/client'
 import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
 import { claimServiceSignIn, connectService, readService } from '@/api/services'
 import { translatorFor } from '@/i18n/translator'
+import { signInUrlOnRerunHost } from '@/config/crew-cubed-connect' // [CREW-CUBED] sign-in on Rerun's host
 
 export type ConnectOutcome = { status: 'connected' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
@@ -26,7 +27,7 @@ function exclusive(start: () => Promise<ConnectOutcome>): Promise<ConnectOutcome
 // under a claim, and only this call, with the person's own token, puts it on the Box.
 async function signInClaim(target: { url: string; returnUrl: string }): Promise<{ status: 'cancelled' } | { status: 'error'; message: string } | { status: 'claim'; claim: string }> {
     // Not ephemeral on purpose: the person keeps the provider session Safari already holds.
-    const result = await WebBrowser.openAuthSessionAsync(target.url, target.returnUrl)
+    const result = await WebBrowser.openAuthSessionAsync(signInUrlOnRerunHost(target.url), target.returnUrl) // [CREW-CUBED] sign-in on Rerun's host
     if (result.type !== 'success') return { status: 'cancelled' }
     const returned = new URL(result.url)
     if (returned.searchParams.get('status') !== 'success') return { status: 'error', message: returned.searchParams.get('message') ?? oauthText('authorizationFailed') }

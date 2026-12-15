@@ -35,6 +35,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the phone template library | **117** (recounted 2026-12-15 with the command above on `origin/dev` at 3eb63a9d8; the earlier rows were one high, and `WidgetSync.tsx` / `WidgetSync.test.tsx`, hooked by 052643262 "widgets and Live Activity show our cube agents", had no history row. 2 newly hooked: `apps/mobile/src/app/_layout.tsx`, the two `templates` screens inside the signed-in guard, and `apps/mobile/src/components/home/HomeHeader.tsx`, the Templates button; `HomeScreen.tsx` already carried Crew Cubed lines and gains the empty-board Browse Templates line; docs/crew-cubed/phone-template-library.md) |
 | After merging Crew HQ with the phone template library | **118** (recounted 2026-12-15 on `feat/crew-hq-2d`, same merge base; both sets of hooks together: the template library's 2 plus Crew HQ's `jest.resolver.js`; `HomeScreen.tsx` carries the lines of both) |
 | After the library scope on the phone | **118** (none newly hooked: `packages/contracts/src/index.ts` gains `export * from './crew-cubed-template-scope.js'`; Rerun's `library-scope.ts` and `organization-reach.ts` stay untouched, the phone's copy of their rule is our own `crew-cubed-template-scope.ts`, held to the web's answers by `apps/ui/lib/templates/crew-cubed-template-scope.test.ts`, also our own) |
+| After tool sign-in on Rerun's host | **119** (1 newly hooked: `apps/mobile/src/lib/oauth-connect.ts`, which opens the phone's tool sign-in through `signInUrlOnRerunHost` (`src/config/crew-cubed-connect.ts`). The hub builds that link on app.crewcubed.com but serves the path only on Rerun's host.) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -187,6 +188,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/i18n/translator.ts` | b | Brand pass of the packs (already there) and, NEW in this PR, `withCrewCubedTexts` replacing 32 message files. |
 | `apps/mobile/src/lib/auth-callbacks.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/lib/link-target.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
+| `apps/mobile/src/lib/oauth-connect.ts` | c | Opens the phone's tool sign-in (`/api/oauth/mobile/start`) on Rerun's host, where the hub serves it (Google Calendar showed "Not found" on app.crewcubed.com, 2026-12-15). |
 | `apps/mobile/src/lib/url.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/notifications/answer-from-push.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/notifications/push.test.tsx` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
