@@ -12,14 +12,14 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { useTranslations } from 'use-intl'
-import { parseServiceRegistryKey } from '@rerun/contracts'
+import { CREW_CUBED_SIGN_IN_STARTS, HUB_API_PREFIX, parseServiceRegistryKey } from '@rerun/contracts'
 
 import { AppText } from '@/components/ui/AppText'
-import { supabase } from '@/auth/supabase'
 import { environment } from '@/config/environment'
 
 const HUB_ORIGIN = new URL(environment.apiUrl).origin
-const COOKIE_NAME = `sb-${new URL(environment.supabaseUrl).hostname.split('.')[0]}-auth-token`
+// Read when used, not at import: the chat imports this file, and its tests run with no server set.
+const cookieName = () => `sb-${new URL(environment.supabaseUrl).hostname.split('.')[0]}-auth-token`
 const COOKIE_CHUNK = 3180
 const COOKIE_MAX_AGE_S = 600
 const MIN_TOKEN_LIFE_S = 15 * 60
@@ -28,7 +28,7 @@ const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X
 
 // Managed sign-ins (Facebook, Typeform) are named after the app: the provider is the app's slug. They pass
 // through Rerun's host as plain redirects and end on the claim of app.crewcubed.com.
-const START_PATHS = { composio: () => '/api/oauth/composio/start', managed: (slug: string) => `/api/oauth/managed/${encodeURIComponent(slug)}/start` } as const
+const START_PATHS = CREW_CUBED_SIGN_IN_STARTS
 const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/]
 
 export type WebConnectKind = keyof typeof START_PATHS
@@ -48,6 +48,7 @@ export async function runWebConnect(request: WebConnectRequest): Promise<WebConn
 }
 
 async function freshSession() {
+    const { supabase } = await import('@/auth/supabase')
     const { data } = await supabase.auth.getSession()
     let session = data.session
     if (!session) throw new Error('Not signed in.')
@@ -69,7 +70,7 @@ export function cookieValues(sessionJson: string): string[] {
 export function cookieAssignments(sessionJson: string): string[] {
     const chunks = cookieValues(sessionJson)
     const attributes = `; path=/; max-age=${COOKIE_MAX_AGE_S}; samesite=lax; secure`
-    const names = chunks.length === 1 ? [COOKIE_NAME] : chunks.map((_, index) => `${COOKIE_NAME}.${index}`)
+    const names = chunks.length === 1 ? [cookieName()] : chunks.map((_, index) => `${cookieName()}.${index}`)
     return names.map((name, index) => `${name}=${chunks[index]}${attributes}`)
 }
 
@@ -145,7 +146,7 @@ export function WebConnectHost() {
 
     const allowLoad = ({ url }: { url: string }) => {
         const path = hubPath(url)
-        return path === null || path.startsWith('/api/') || path === '/favicon.ico'
+        return path === null || path.startsWith(HUB_API_PREFIX) || path === '/favicon.ico'
     }
 
     // The result page holds the hub's answer in `msg` (apps/ui/lib/oauth/popup-result.ts): a success, or
