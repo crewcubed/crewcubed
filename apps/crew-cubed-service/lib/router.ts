@@ -1,0 +1,31 @@
+// One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
+import { callerOf } from './identity'
+import { errorResponse, jsonResponse, ServiceError } from './errors'
+import { orgClient, type HubConfig } from './hub'
+import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers'
+
+export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string }
+
+export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch): Promise<Response> {
+    try {
+        const paused = env.SERVICE_PAUSED ?? 'off'
+        if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
+        if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', 'Crew Cubed is not set up yet.')
+        const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }
+        const org = orgClient(config)
+        const path = new URL(req.url).pathname.replace(/\/+$/, '').replace(/^\/api(?=\/v1\/)/, '')
+        const body = req.method === 'GET' || req.method === 'DELETE' ? undefined : await req.json().catch(() => null)
+
+        const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
+        if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org))
+        if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body))
+        if (req.method === 'GET' && path === '/v1/depts') return jsonResponse(await listDepts(org, caller))
+        if (req.method === 'POST' && path === '/v1/depts') return jsonResponse(await createDept(org, caller, body), 201)
+        const dept = path.match(/^\/v1\/depts\/([^/]+)$/)?.[1]
+        if (dept && req.method === 'PATCH') return jsonResponse(await renameDept(org, caller, decodeURIComponent(dept), body))
+        if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
+        return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
+    } catch (err) {
+        return errorResponse(err)
+    }
+}

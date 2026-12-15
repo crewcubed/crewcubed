@@ -1,0 +1,19 @@
+{
+    "name": "@crew-cubed/service",
+    "private": true,
+    "type": "module",
+    "engines": { "node": "22.x" },
+    "scripts": {
+        "test": "vitest run",
+        "ts-check": "tsc --noEmit -p tsconfig.json"
+    },
+    "dependencies": {
+        "@rerun/contracts": "workspace:^",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/node": "^24",
+        "typescript": "^5.8.3",
+        "vitest": "^4.1.8"
+    }
+}
