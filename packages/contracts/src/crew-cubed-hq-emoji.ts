@@ -50,6 +50,10 @@ export const HQ_BUBBLE_GLYPHS = {
     skull: '💀',
     popcorn: '🍿',
     innocent: '😇',
+    // The acts of 2026-12-15.
+    dancer: '🕺',
+    music: '🎶',
+    'fist-bump': '👊',
 } as const
 
 export type HqBubble = keyof typeof HQ_BUBBLE_GLYPHS

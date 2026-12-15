@@ -310,7 +310,7 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
                     if (count >= 1) cast['guest-1'] = ranked[0]
                     if (count >= 2) cast['guest-2'] = ranked[1]
                     const candidate = hqPlanOf(nextId(), scene, cast, plane, rng)
-                    if (fits(candidate)) plan = start(candidate)
+                    if (fits(candidate)) plan = start(withChimers(candidate, scene, cast))
                 }
             } else if (scene.kind === 'floor' || scene.kind === 'solo') {
                 const starters = shuffled([...seats.entries()].filter(([id, seat]) => id !== chiefId && seat.onScreen && free(id)), rng).slice(0, 6)

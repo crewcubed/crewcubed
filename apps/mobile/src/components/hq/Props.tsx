@@ -62,6 +62,7 @@ export function Extras() {
             <Thing extra="basketball" thing="basketball" size={12} />
             <Thing extra="paper" thing="paper-ball" size={8} />
             <Thing extra="bin" thing="bin" size={16} />
+            <Thing extra="plane" thing="paper-plane" size={16} />
         </>
     )
 }

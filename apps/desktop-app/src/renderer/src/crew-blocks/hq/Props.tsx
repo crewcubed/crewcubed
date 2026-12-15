@@ -92,6 +92,15 @@ export function PropSprites() {
                     <rect x="1.5" y="4" width="13" height="9" rx="1" fill="#f8fafc" stroke="#64748b" />
                     <path d="M1.5 4.5L8 9l6.5-4.5" stroke="#64748b" fill="none" />
                 </symbol>
+                <symbol id={propSymbol('whoopee-cushion')} viewBox="0 0 16 16">
+                    <path d="M2 10c0-3.5 2.8-5.5 6-5.5s6 2 6 5.5c0 2-2.7 3-6 3s-6-1-6-3z" fill="#ec4899" stroke="#9d174d" strokeWidth=".7" />
+                    <path d="M7 13h2l.6 2h-3.2z" fill="#be185d" />
+                    <path d="M5 8.5c1-1.2 2-1.6 3-1.6" stroke="#fbcfe8" strokeWidth=".8" fill="none" strokeLinecap="round" />
+                </symbol>
+                <symbol id={propSymbol('paper-plane')} viewBox="0 0 16 16">
+                    <path d="M1 8.5L15 3 9.5 14 7.5 9.8z" fill="#f8fafc" stroke="#64748b" strokeWidth=".7" strokeLinejoin="round" />
+                    <path d="M7.5 9.8L15 3" stroke="#94a3b8" strokeWidth=".6" />
+                </symbol>
                 <symbol id="hq-prop-basketball" viewBox="0 0 16 16">
                     <circle cx="8" cy="8" r="7" fill="#ea580c" stroke="#7c2d12" strokeWidth=".7" />
                     <path d="M1 8h14M8 1v14M3 3c2.5 2.5 2.5 7.5 0 10M13 3c-2.5 2.5-2.5 7.5 0 10" stroke="#7c2d12" strokeWidth=".7" fill="none" />
@@ -140,6 +149,7 @@ export function Extras() {
             <Thing extra="basketball" symbol="hq-prop-basketball" size={12} />
             <Thing extra="paper" symbol={propSymbol('paper-ball')} size={8} />
             <Thing extra="bin" symbol="hq-prop-bin" size={16} />
+            <Thing extra="plane" symbol={propSymbol('paper-plane')} size={16} />
         </>
     )
 }

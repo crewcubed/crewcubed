@@ -35,6 +35,8 @@ export type HqPose =
     | 'show'
     | 'jump'
     | 'nap'
+    | 'dance-a'
+    | 'dance-b'
 
 export type HqProp =
     | 'mug'
@@ -54,6 +56,8 @@ export type HqProp =
     | 'stapler'
     | 'spider'
     | 'envelope'
+    | 'whoopee-cushion'
+    | 'paper-plane'
 
 export type HqLimbs = { leftArm: number; rightArm: number; leftLeg: number; rightLeg: number; bodyDrop: number; bodyTilt: number }
 
@@ -92,6 +96,9 @@ export const HQ_POSES: Record<HqPose, HqLimbs> = {
     show: { ...STANDING, leftArm: 0, rightArm: 95 },
     jump: { leftArm: 165, rightArm: 165, leftLeg: -20, rightLeg: 20, bodyDrop: -14, bodyTilt: -6 },
     nap: { ...ON_COUCH, leftArm: 0, rightArm: 0, bodyDrop: 16, bodyTilt: -18 },
+    // The acts of 2026-12-15: the two dance moves, swapped quickly by the dance-off.
+    'dance-a': { leftArm: 150, rightArm: 40, leftLeg: -18, rightLeg: 8, bodyDrop: 0, bodyTilt: -8 },
+    'dance-b': { leftArm: 40, rightArm: 150, leftLeg: 8, rightLeg: -18, bodyDrop: 3, bodyTilt: 8 },
 }
 
 // What sits on or above the character: the badge icon, and a still drawing (no loop).
