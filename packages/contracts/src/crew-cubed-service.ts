@@ -118,6 +118,17 @@ export const savePinsSchema = pinListSchema
 // The ids a save stores: each once, in the order given, without the Chief of Staff.
 export const cleanPins = (pins: readonly string[]): string[] => [...new Set(pins)].filter(id => !(NEVER_PINNED as readonly string[]).includes(id))
 
+export type PinChange = { kind: 'pin'; id: string } | { kind: 'unpin'; id: string } | { kind: 'order'; ids: string[] }
+
+// One change applied on top of the stored list, so a change made while another device saved can be
+// applied again on the newer list. An order keeps the ids it does not name, after the named ones.
+export function applyPinChange(pins: readonly string[], change: PinChange): string[] {
+    if (change.kind === 'pin') return pins.includes(change.id) ? [...pins] : cleanPins([...pins, change.id]).slice(0, PINS_MAX)
+    if (change.kind === 'unpin') return pins.filter(id => id !== change.id)
+    const named = change.ids.filter(id => pins.includes(id))
+    return cleanPins([...named, ...pins.filter(id => !named.includes(id))])
+}
+
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
 

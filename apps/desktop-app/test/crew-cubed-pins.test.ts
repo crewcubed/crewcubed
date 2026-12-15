@@ -1,7 +1,7 @@
 // [CREW-CUBED] Pins that follow the person, the desktop's part (docs/crew-cubed/conversation-order.md).
-import { COWORKER_DOCK_FOREMAN_ID, type CoworkerDockCoworker } from '@rerun/contracts'
+import { applyPinChange, COWORKER_DOCK_FOREMAN_ID, type CoworkerDockCoworker } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
-import { accessTokenOf, applyPinChange, pinnedRows, pinsServiceFor } from '../src/main/crew-cubed/pins-model'
+import { accessTokenOf, pinnedRows, pinsServiceFor } from '../src/main/crew-cubed/pins-model'
 
 const cube = (id: string, name = id): CoworkerDockCoworker => ({ id, name, mood: 'idle', pending: 0 })
 

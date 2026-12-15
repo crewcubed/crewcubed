@@ -1,18 +1,7 @@
 // [CREW-CUBED] Pins that follow the person (docs/crew-cubed/conversation-order.md, step 4). Added by
 // Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 
-import { chiefIdOf, cleanPins, COWORKER_DOCK_FOREMAN_ID, PINS_MAX, type CoworkerDockCoworker } from '@rerun/contracts'
-
-export type PinChange = { kind: 'pin'; id: string } | { kind: 'unpin'; id: string } | { kind: 'order'; ids: string[] }
-
-// One change applied on top of the stored list, so a change made while another device saved can be
-// applied again on the newer list. An order keeps the ids it does not name, after the named ones.
-export function applyPinChange(pins: readonly string[], change: PinChange): string[] {
-    if (change.kind === 'pin') return pins.includes(change.id) ? [...pins] : cleanPins([...pins, change.id]).slice(0, PINS_MAX)
-    if (change.kind === 'unpin') return pins.filter(id => id !== change.id)
-    const named = change.ids.filter(id => pins.includes(id))
-    return cleanPins([...named, ...pins.filter(id => !named.includes(id))])
-}
+import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, type CoworkerDockCoworker } from '@rerun/contracts'
 
 export type PinStripRow = { id: string; name: string; chief: boolean }
 

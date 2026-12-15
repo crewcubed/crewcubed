@@ -29,6 +29,7 @@ import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
 import { usePinnedAgents } from '@/components/home/usePinnedAgents'
+import { useServicePins } from '@/data/crew-cubed-pins' // [CREW-CUBED] pins saved to the person's account
 import { chiefIdOf, withChiefPinned } from '@/config/crew-cubed-chief' // [CREW-CUBED] Chief
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { inboxCount } from '@/components/inbox/inbox'
@@ -100,7 +101,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const openAddMenu = useAddMenu(board.reload, chiefOfStaff) // [CREW-CUBED] + makes a Crew Member or a Dept.
     const memberMenu = useCrewMemberMenu(board.reload, board.state === 'ready' ? board.boxes : []) // [CREW-CUBED] row menu
     const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
-    const pins = withChiefPinned(usePinnedAgents(), chiefId) // [CREW-CUBED] Chief
+    const pins = withChiefPinned(useServicePins(usePinnedAgents(), chiefId), chiefId) // [CREW-CUBED] Chief, pins saved to the person's account
     const cell = usePinnedCell()
     const [reordering, setReordering] = useState(false)
     const foremanPinned = pins.pinned.includes(FOREMAN_AGENT_ID)

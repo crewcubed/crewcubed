@@ -3,16 +3,46 @@
 Design: `docs/egm/2026-12-15_CONVERSATION_ORDER_design_draft.md` (revision 2), reviewed in
 `docs/egm/2026-12-15_CONVERSATION_ORDER_review_report.md`. Jason (2026-12-15): one row per Crew Member,
 newest first; pins belong to each person, per workspace, and follow them across devices.
+Jason (2026-12-15): Chief is always pinned first, on desktop and phone: never unpinned, never moved off
+the first slot (Chief has no ×, no drag, no Pin / Unpin item, and is never saved as a pin).
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Desktop: **Recent \| Dept.** switch on the wide Conversation list | merged (#92) |
 | 2 | Crew Cubed service (service.crewcubed.com): `/v1/pins` per person and workspace | merged (#94), deployed |
-| 3 | Phone: pins through the service | planned |
+| 3 | Phone: pins through the service | built |
 | 4 | Desktop: pinned strip, Pin / Unpin, reorder, through the service | built |
 
-On the desktop's wide list, pins follow the person (step 4). The phone, and the desktop's narrow
-layout (Rerun's own Home pins), still keep their pins per device until step 3 and a later mirror.
+On the phone and the desktop's wide list, pins follow the person (steps 3 and 4). The desktop's narrow
+layout (Rerun's own Home pins, `rerun:simple-pins:<ws>`) still keeps its pins per device.
+
+## Step 3: pins on the phone
+
+- The phone keeps drawing from its own file of pins (Rerun's `usePinnedAgents.ts`, untouched). Home wraps
+  it in `useServicePins` (`apps/mobile/src/data/crew-cubed-pins.ts`), so each Pin, Unpin and reorder also
+  saves to `/v1/pins`. The phone's pin screens look and work as before.
+- The saved list is read when Home opens and each time the app comes back to the front, and the phone's
+  list is set to it.
+- The first read on a phone (per person and workspace) adds the phone's own pins after the saved ones and
+  saves that, so nothing pinned before step 3 is lost. A mark file
+  (`crew-cubed-pins/<workspace>-<person>.json` in the app's documents) remembers that it was done.
+- A change is saved on top of the newest saved list: on 409 it reads again and applies the change to it,
+  up to 3 tries. A change that cannot be saved (offline, signed out, the service down) is kept in the mark
+  file (at most 200), even after the app is closed, and replayed in order on top of the saved list at the
+  next read. Pins another device added meanwhile, and pins this phone does not list, stay.
+- A read that lands while a change is still on its way shows that change on top, so nothing flickers back.
+- After a change is saved, the phone's list is not refreshed from the answer: pins another device added
+  show at the next read (opening Home or coming back to the app).
+- A change the service would not keep (pinning the Chief of Staff) sends nothing.
+- The Chief of Staff can be pinned on the phone but the service never keeps it (`NEVER_PINNED`): that pin
+  stays on the phone, where it was. Chief is never saved as a pin (`useServicePins` leaves Chief's id out)
+  and stays first on the phone as before (`withChiefPinned`).
+- On a server the person picked in the app, or a build with no service address, nothing changes: the
+  pins stay on the phone.
+- The rule that applies a change (`applyPinChange`) lives in `@rerun/contracts`, shared with the desktop.
+
+Files: `crew-cubed-pins-sync.ts` (the engine: reads, saves, first merge, offline mark), its tests
+`crew-cubed-pins-sync.test.ts`, `crew-cubed-pins.ts` (the hook, one engine per person and workspace), the marked lines in `HomeScreen.tsx`.
 
 ## Step 4: pins on the desktop
 
