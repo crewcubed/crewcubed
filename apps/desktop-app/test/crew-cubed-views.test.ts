@@ -1,4 +1,4 @@
-// [CREW-CUBED] Conversation view and Crew Campus view (docs/crew-cubed/two-views.md).
+// [CREW-CUBED] Conversation view and Crew HQ view (docs/crew-cubed/two-views.md).
 import { describe, expect, it } from 'vitest'
 import { chatWidth, cleanViews, DEFAULT_DIVIDER, dividerAt, dividerOf, EMPTY_VIEWS, MIN_CAMPUS_WIDTH, MIN_CHAT_WIDTH, viewOf, withDivider, withView } from '../src/shared/crew-blocks/views'
 

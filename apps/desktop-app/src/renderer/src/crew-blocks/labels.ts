@@ -1,4 +1,4 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // The main app's own words for each action, in the person's language: read from Rerun's language
 // packs, so a menu here says exactly what the main app's menu says.

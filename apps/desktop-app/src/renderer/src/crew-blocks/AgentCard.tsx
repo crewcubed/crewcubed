@@ -1,6 +1,6 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The agent picked in the town or the list: picture, name, Box and status, "Open chat", which
+// The agent picked in the building or the list: picture, name, Box and status, "Open chat", which
 // brings the main window forward on that agent's own chat, and the agent's menu from the main app.
 // The main app gives the Chief of Staff no coworker menu, so it has none here either.
 
@@ -9,7 +9,7 @@ import { actionsFor, type Action } from '../../../shared/crew-blocks/actions'
 import type { Labels } from './labels'
 import type { BlocksStrings } from '../../../shared/crew-blocks/strings'
 import { CHIEF_ID } from '../../../shared/crew-blocks/types'
-import type { ListAgent } from './campus/model'
+import type { ListAgent } from './hq/list'
 
 type Props = { agent: ListAgent; labels: Labels; strings: BlocksStrings; onOpen: ((agentId: string) => void) | null; onAction(action: Action): void; onClose(): void }
 

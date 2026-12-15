@@ -25,8 +25,14 @@ function cubeAt(index: number): string | null {
     return cubes.get(index) ?? null
 }
 
-export function cubePicture(agentId: string, look: Partial<Pick<CoworkerLook, 'eyes' | 'mouth' | 'material'>> | null | undefined): string | null {
-    return cubeAt(cubeIndexOf(look, hashUnit(agentId, CUBE_SALT)))
+type CubeLook = Partial<Pick<CoworkerLook, 'eyes' | 'mouth' | 'material'>> | null | undefined
+
+export function cubeIndexFor(agentId: string, look: CubeLook): number {
+    return cubeIndexOf(look, hashUnit(agentId, CUBE_SALT))
+}
+
+export function cubePicture(agentId: string, look: CubeLook): string | null {
+    return cubeAt(cubeIndexFor(agentId, look))
 }
 
 // Every cube, in CUBE_NAMES order, for the template cards the hosted page draws.

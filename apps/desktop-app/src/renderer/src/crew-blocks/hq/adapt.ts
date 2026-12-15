@@ -1,0 +1,55 @@
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
+// model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
+
+import { CUBE_NAMES, type HqInput } from '@rerun/contracts'
+import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
+import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
+import bodies from './cube-bodies.json'
+
+// Before the first read, signed out or with no workspace, the model gets this: the lobby alone.
+const EMPTY: Omit<HqInput, 'healthy'> = { workspaceName: null, depts: [], members: [], chiefOfStaff: null, setId: 'corporate' }
+
+export function hqInputFrom(snapshot: Snapshot | null): HqInput {
+    if (!snapshot || snapshot.note === 'signed-out' || snapshot.note === 'no-workspace') return { ...EMPTY, healthy: false }
+    return {
+        workspaceName: snapshot.workspaceName,
+        depts: snapshot.boxes,
+        members: snapshot.agents.map((agent) => ({ id: agent.id, name: agent.name, deptId: agent.boxId, status: agent.status, order: agent.createdOrder, picture: agent.pictureUrl, look: agent.look })),
+        chiefOfStaff: snapshot.chief?.agentId === CHIEF_ID ? { status: snapshot.chief.status } : null,
+        healthy: snapshot.note === null,
+        setId: 'corporate',
+    }
+}
+
+// Insets of the body box in % of the picture: what is left once the picture's own arms and held props
+// are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame. `plain`: no
+// picture at all, a box in the cube's colour.
+export type HqBody = { l: number; r: number; t: number }
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string }
+
+const CUBES = bodies.cubes as Record<string, HqBody & { colour: string }>
+
+function lookColour(agent: Pick<SnapshotAgent, 'id' | 'look'>): string {
+    const colour = agent.look?.color
+    return colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : hashedBuddyLook(agent.id).color
+}
+
+// A character is 50 px tall, so it draws the 128 px tile, not the card's 256 px picture: a quarter of
+// the decoded memory per Crew Member.
+export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureTile' | 'pictureKind' | 'cube'>): HqFace {
+    const picture = agent.pictureTile ?? agent.pictureUrl
+    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent) }
+    if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent) }
+    const cube = agent.cube === null ? undefined : CUBES[CUBE_NAMES[agent.cube] ?? '']
+    return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent) }
+}
+
+export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string): Map<string, HqFace> {
+    const faces = new Map<string, HqFace>()
+    if (!snapshot) return faces
+    if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour })
+    for (const agent of snapshot.agents) faces.set(agent.id, hqFaceOf(agent))
+    return faces
+}

@@ -1,12 +1,13 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Every agent as text: search, the agents that need you, then building → floor → agent. It is the
-// whole town for a screen reader and the fallback when 3D isn't available.
+// Every Crew Member as text: search, the ones that need you, then one group per Crew HQ group (Chief's
+// Office, Executive Suite, each Dept., No Dept.).
 
+import { hqFilterList } from '@rerun/contracts'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { fill, type BlocksStrings } from '../../../shared/crew-blocks/strings'
-import { HQ_KEY, type Handoff } from '../../../shared/crew-blocks/types'
-import { needsYou, type ListAgent, type ListBuilding } from './campus/model'
+import type { Handoff } from '../../../shared/crew-blocks/types'
+import type { ListAgent, ListBuilding } from './hq/list'
 
 type Props = {
     buildings: readonly ListBuilding[]
@@ -15,11 +16,10 @@ type Props = {
     selectedId: string | null
     handoffs: readonly Handoff[]
     pending: number
-    reveal: { key: string; at: number } | null
     newBoxLabel: string
     boxMoreLabel: string
     onSelect(agentId: string): void
-    onBuildingMenu(key: string): void
+    onBuildingMenu(deptId: string): void
     onNewBox(): void
 }
 
@@ -35,28 +35,11 @@ function Row({ agent, strings, selected, onSelect }: { agent: ListAgent; strings
     )
 }
 
-export function CampusList({ buildings, agents, strings, selectedId, handoffs, pending, reveal, newBoxLabel, boxMoreLabel, onSelect, onBuildingMenu, onNewBox }: Props) {
+export function CampusList({ buildings, agents, strings, selectedId, handoffs, pending, newBoxLabel, boxMoreLabel, onSelect, onBuildingMenu, onNewBox }: Props) {
     const [query, setQuery] = useState('')
     const listRef = useRef<HTMLDivElement>(null)
-    const q = query.trim().toLowerCase()
-    const { shown, urgentShown } = useMemo(() => {
-        const matches = (agent: ListAgent) => !q || agent.name.toLowerCase().includes(q) || agent.boxLabel.toLowerCase().includes(q)
-        return {
-            shown: buildings
-                .map((building) => ({ ...building, floors: building.floors.map((floor) => ({ ...floor, agents: floor.agents.filter(matches) })).filter((floor) => floor.agents.length > 0) }))
-                .filter((building) => building.floors.length > 0),
-            urgentShown: needsYou(agents.values()).filter(matches),
-        }
-    }, [buildings, agents, q])
-
-    // A building picked in the town: clear a search that would hide it, then bring it to the top.
-    const revealed = useRef<number | null>(null)
-    useEffect(() => {
-        if (!reveal || revealed.current === reveal.at) return
-        if (q) return setQuery('')
-        revealed.current = reveal.at
-        document.getElementById(`campus-b-${reveal.key}`)?.scrollIntoView({ block: 'start' })
-    }, [reveal, q])
+    const q = query.trim()
+    const { shown, urgent: urgentShown } = useMemo(() => hqFilterList(buildings, agents.values(), q), [buildings, agents, q])
 
     // Read out every hand-off of a new read, once: names are taken when it arrives, and a repeat of
     // the same words still changes the text (a trailing zero-width space) so it is read again.
@@ -109,22 +92,17 @@ export function CampusList({ buildings, agents, strings, selectedId, handoffs, p
                             <h2 id={`campus-b-${building.key}`} className="campus-heading">
                                 {building.label}
                             </h2>
-                            {building.key !== HQ_KEY && (
-                                <button type="button" className="campus-menu-button" aria-label={fill(boxMoreLabel, { name: building.label })} onClick={() => onBuildingMenu(building.key)}>
+                            {building.deptId && (
+                                <button type="button" className="campus-menu-button" aria-label={fill(boxMoreLabel, { name: building.label })} onClick={() => building.deptId && onBuildingMenu(building.deptId)}>
                                     ⋯
                                 </button>
                             )}
                         </div>
-                        {building.floors.map((floor) => (
-                            <div key={floor.label}>
-                                <h3 className="campus-floor">{floor.label}</h3>
-                                <ul>
-                                    {floor.agents.map((agent) => (
-                                        <Row key={agent.id} agent={agent} strings={strings} selected={agent.id === selectedId} onSelect={onSelect} />
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                        <ul>
+                            {building.agents.map((agent) => (
+                                <Row key={agent.id} agent={agent} strings={strings} selected={agent.id === selectedId} onSelect={onSelect} />
+                            ))}
+                        </ul>
                     </section>
                 ))}
                 {q && shown.length === 0 && urgentShown.length === 0 && <p className="campus-empty">{fill(strings.noMatch, { q: query.trim() })}</p>}

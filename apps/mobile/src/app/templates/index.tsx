@@ -3,7 +3,7 @@
 import type { TemplateCategory } from '@rerun/contracts'
 import { Redirect, router } from 'expo-router'
 import { useMemo, useState, type ReactElement } from 'react'
-import { FlatList, Pressable, ScrollView, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
@@ -111,6 +111,7 @@ export default function TemplateLibrary() {
                     renderItem={({ item }) => item.render()}
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
+                    refreshControl={<RefreshControl refreshing={library.refreshing} onRefresh={library.reload} />}
                     contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}
                     ListHeaderComponent={
                         tab === 'templates' && categories.length > 1 ? (

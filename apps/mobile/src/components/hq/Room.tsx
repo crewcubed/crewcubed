@@ -1,0 +1,126 @@
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// One floor of the plane and its rooms, as the desktop's HQ/Floor.tsx and HQ/Room.tsx: the elevator
+// door, each room's back wall tiled from the set's art with its door and sign, the corridor that pads
+// the floor to the building's width, and the tint of the hour. Characters live in the plane's overlay.
+
+import type { HqFloor, HqRoom, HqSkyPhase } from '@rerun/contracts'
+import { Image as Tile, Pressable, StyleSheet, View } from 'react-native'
+
+import { AppText } from '@/components/ui/AppText'
+import { BRAND_NAME } from '@/config/brand'
+
+import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, PENTHOUSE_WALL_KINDS, TERRACE_ART } from './art'
+import { Door } from './Decor'
+
+export type RoomSign = { text: string; deptId: string | null }
+export type RoomView = { sign: RoomSign | null; lit: boolean; art: { source: number; width: number; height: number } }
+
+// The desktop's `.hq-<phase> .hq-room::after` tints (HQ/hq.css).
+const TINT: Record<HqSkyPhase, string | null> = { dawn: 'rgba(255,190,160,0.06)', day: null, sunset: 'rgba(255,140,80,0.08)', night: 'rgba(8,12,32,0.55)' }
+const LOBBY_SIGN_SPAN = 200
+const LIT_AT_NIGHT = 'rgba(255,214,120,0.1)'
+
+// Repeats a picture across `width` from `offset` (a background-position), each copy as tall as the room:
+// the desktop's `background-size: auto 100%` with `repeat-x`.
+function Tiled({ art, width, height, offset }: { art: { source: number; width: number; height: number }; width: number; height: number; offset: number }) {
+    const tile = (art.width * height) / art.height
+    const first = (((offset % tile) + tile) % tile) - tile
+    const copies = Math.ceil((width - first) / tile)
+    return (
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width, height, overflow: 'hidden' }}>
+            {Array.from({ length: copies }, (_, index) => (
+                <Tile key={index} source={art.source} resizeMode="stretch" style={{ position: 'absolute', top: 0, left: first + index * tile, width: tile, height }} />
+            ))}
+        </View>
+    )
+}
+
+type RoomProps = RoomView & { room: HqRoom; height: number; padding: number; floorStart: number; drawnWidth: number; phase: HqSkyPhase; onDept(deptId: string): void }
+
+function Room({ room, height, sign, lit, art, padding, floorStart, drawnWidth, phase, onDept }: RoomProps) {
+    const desks = room.kind === 'dept' || room.kind === 'executive'
+    const tint = phase === 'night' && lit ? LIT_AT_NIGHT : TINT[phase]
+    const offset = desks ? padding : PENTHOUSE_WALL_KINDS.has(room.kind) ? floorStart - room.x : 0
+    return (
+        <View style={[styles.room, { left: room.x, width: drawnWidth, height }, room.kind === 'chiefs-desk' || PENTHOUSE_WALL_KINDS.has(room.kind) || room.kind === 'balcony' ? null : styles.edge]}>
+            {room.kind === 'balcony' ? (
+                <>
+                    <Tiled art={TERRACE_ART} width={drawnWidth} height={height} offset={0} />
+                    <Tile source={art.source} resizeMode="stretch" style={{ position: 'absolute', top: 0, left: 0, width: (art.width * height) / art.height, height }} />
+                    <View pointerEvents="none" style={styles.railing} />
+                </>
+            ) : (
+                <Tiled art={art} width={drawnWidth} height={height} offset={offset} />
+            )}
+            {room.kind === 'lobby' && (
+                <View pointerEvents="none" style={[styles.lobbySign, { left: (room.spots.find(spot => spot.kind === 'mail-desk')?.x ?? room.x) - room.x - LOBBY_SIGN_SPAN / 2 }]}>
+                    <AppText style={styles.lobbySignText} numberOfLines={1}>
+                        {BRAND_NAME}
+                    </AppText>
+                </View>
+            )}
+            {desks && (
+                <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: drawnWidth - DOOR_WIDTH }}>
+                    <Door height={height} />
+                </View>
+            )}
+            {tint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />}
+            {sign && (
+                <View style={styles.signRow} accessibilityRole="header">
+                    {sign.deptId ? (
+                        <Pressable testID={`hq-sign-${sign.deptId}`} accessibilityRole="button" accessibilityLabel={sign.text} onPress={() => sign.deptId && onDept(sign.deptId)} hitSlop={8} style={[styles.sign, room.kind === 'chiefs-desk' && styles.chiefSign]}>
+                            <AppText style={[styles.signText, room.kind === 'chiefs-desk' && styles.chiefSignText]} numberOfLines={1}>
+                                {sign.text}
+                            </AppText>
+                        </Pressable>
+                    ) : (
+                        <View style={[styles.sign, room.kind === 'chiefs-desk' && styles.chiefSign]}>
+                            <AppText style={[styles.signText, room.kind === 'chiefs-desk' && styles.chiefSignText]} numberOfLines={1}>
+                                {sign.text}
+                            </AppText>
+                        </View>
+                    )}
+                </View>
+            )}
+        </View>
+    )
+}
+
+type FloorProps = { floor: HqFloor; width: number; elevatorWidth: number; rooms: readonly RoomView[]; padding: number; phase: HqSkyPhase; onDept(deptId: string): void }
+
+export function Floor({ floor, width, elevatorWidth, rooms, padding, phase, onDept }: FloorProps) {
+    const last = floor.rooms[floor.rooms.length - 1]
+    const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby'
+    const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth
+    return (
+        <View style={[styles.floor, { top: floor.top, width, height: floor.height }]}>
+            <Tile source={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} resizeMode="stretch" style={{ position: 'absolute', bottom: 0, left: 0, width: elevatorWidth, height: floor.height }} />
+            {floor.rooms.map((room, at) => (
+                <Room key={`${room.kind}-${room.x}`} room={room} height={floor.height} padding={padding} floorStart={floor.rooms[0].x} drawnWidth={runsOn && room === last ? width - room.x : room.width} phase={phase} onDept={onDept} {...rooms[at]} />
+            ))}
+            {end < width && (
+                <View style={[styles.room, styles.edge, { left: end, width: width - end, height: floor.height }]}>
+                    <Tiled art={HALLWAY_ART} width={width - end} height={floor.height} offset={0} />
+                    {TINT[phase] && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: TINT[phase] }]} />}
+                </View>
+            )}
+            <View pointerEvents="none" style={styles.floorLine} />
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    floor: { position: 'absolute', left: 0 },
+    floorLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: '#39404d' },
+    room: { position: 'absolute', top: 0, overflow: 'hidden' },
+    edge: { borderLeftWidth: 2, borderLeftColor: '#b3bcc9' },
+    railing: { position: 'absolute', left: 0, right: 0, bottom: 14, height: 44, borderTopWidth: 4, borderTopColor: '#c9a24a', backgroundColor: 'rgba(200,225,240,0.2)' },
+    lobbySign: { position: 'absolute', top: 34, width: LOBBY_SIGN_SPAN, alignItems: 'center' },
+    lobbySignText: { borderWidth: 2, borderColor: '#c9a24a', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 2, fontSize: 12, lineHeight: 15, fontWeight: '700', letterSpacing: 1, color: '#f5d27a', backgroundColor: '#3b2414', overflow: 'hidden' },
+    signRow: { position: 'absolute', top: 5, left: 10, right: 10, alignItems: 'center' },
+    sign: { maxWidth: '100%', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: '#374151' },
+    chiefSign: { paddingHorizontal: 12, paddingVertical: 3, backgroundColor: '#7c2d12' },
+    signText: { fontSize: 11, lineHeight: 15, fontWeight: '600', color: '#ffffff' },
+    chiefSignText: { fontSize: 13, lineHeight: 17 },
+})

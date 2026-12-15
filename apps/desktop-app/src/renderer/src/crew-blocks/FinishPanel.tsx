@@ -1,4 +1,4 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // A change is finished in the main app, never here: the panel says where to click there, and
 // "Go to the main app" opens the agent's chat (agent actions) or brings the main window forward.

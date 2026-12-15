@@ -9,8 +9,8 @@
 # a merge clash with the rebrand, a failing brand check or test, a new or changed workflow that would
 # run in this repository, or a push that GitHub refuses. Phones are not covered: they stay manual.
 #
-# Crew Campus never holds a release: when a Rerun change breaks it (its marked lines, the typecheck,
-# a test or the build), this run takes Crew Campus out of the release (sync --campus-off), checks
+# Crew HQ never holds a release: when a Rerun change breaks it (its marked lines, the typecheck,
+# a test or the build), this run takes Crew HQ out of the release (sync --campus-off), checks
 # again, releases Rerun's update without it and opens a crew-campus issue for a person.
 #
 # Workflow files: a push that changes .github/workflows needs a token with the Workflows permission.
@@ -135,7 +135,7 @@ jobs:
           gate() { pnpm --filter rerun-desktop ts-check && pnpm --filter rerun-desktop test && pnpm --filter rerun-desktop build; }
           if gate; then :
           elif [ -d apps/desktop-app/src/main/crew-blocks ]; then
-            echo "::warning::The gate fails with Crew Campus: releasing Rerun's update without it."
+            echo "::warning::The gate fails with Crew HQ: releasing Rerun's update without it."
             node scripts/crew-cubed-sync.mjs --campus-off
             git add -A
             git commit --quiet -m 'chore: release without Crew Campus (a Rerun change breaks it)'
@@ -171,7 +171,7 @@ jobs:
           gh workflow run crew-cubed-desktop-release.yml --repo "$GITHUB_REPOSITORY" --ref "desktop-v$VERSION"
           echo "Release of desktop-v$VERSION started."
 
-      - name: Tell a person Crew Campus is out
+      - name: Tell a person Crew HQ is out
         if: steps.tests.outputs.campus_off == 'true' && !inputs.dry_run
         shell: bash
         env:
@@ -180,9 +180,9 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title='Crew Campus was left out of a release'
-          body="Rerun's desktop ${VERSION} broke Crew Campus, so it was released without it: ${RUN_URL}
+          body="Rerun's desktop ${VERSION} broke Crew HQ, so it was released without it: ${RUN_URL}
 
-          Crew Campus is no longer on dev. Fix it against the new Rerun code on a branch, then bring it back with Jason's GO (CREW_CUBED_SYNC.md, \"Crew Campus\")."
+          Crew HQ is no longer on dev. Fix it against the new Rerun code on a branch, then bring it back with Jason's GO (CREW_CUBED_SYNC.md, \"Crew HQ\")."
           gh label create crew-campus --repo "$GITHUB_REPOSITORY" --color 5319e7 --description 'Crew Campus canary' --force >/dev/null
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$title\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"

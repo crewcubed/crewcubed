@@ -10,6 +10,7 @@ export const CREW_BLOCKS_IPC = {
     locale: 'crew-blocks:locale',
     takeMeThere: 'crew-blocks:take-me-there',
     view: 'crew-blocks:view',
+    windowStatus: 'crew-blocks:window-status',
     setView: 'crew-blocks:set-view',
     dragDivider: 'crew-blocks:drag-divider',
 } as const

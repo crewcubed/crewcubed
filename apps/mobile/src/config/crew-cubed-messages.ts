@@ -3,6 +3,40 @@
 // messages.ts merges them into each pack when it loads.
 import type { Locale } from '@rerun/i18n'
 
+// Crew HQ's texts (docs/crew-cubed/crew-hq.md, step 5): English in every language until they are translated.
+const CREW_HQ_EN = {
+    home: { conversation: 'Conversation', crewHq: 'Crew HQ' },
+    hq: {
+        chiefsOffice: "Chief's Office",
+        executiveSuite: 'Executive Suite',
+        untitledDept: 'Untitled Dept.',
+        noDept: 'No Dept.',
+        chiefOfStaff: 'Chief of Staff',
+        showList: 'Show the list',
+        showBuilding: 'Show the building',
+        search: 'Search Crew Members',
+        needsYou: 'Needs you',
+        pending: '{n, plural, one {# request waiting on you} other {# requests waiting on you}}',
+        noMatch: 'No Crew Member matches “{q}”',
+        deptActions: '{name} actions',
+        characterLabel: '{name}, {dept}, {status}',
+        status: { working: 'working', waiting: 'needs you', error: 'error', idle: 'idle', offline: 'off' },
+        needYou: '{n, plural, one {# needs you} other {# need you}}',
+        newDept: 'New Dept.',
+        rename: 'Rename',
+        delete: 'Delete',
+        newDeptPrompt: 'What should the new Dept. be called?',
+        renamePrompt: 'Rename {name}',
+        create: 'Create',
+        save: 'Save',
+        deleteTitle: 'Delete {name}?',
+        deleteBody: "The Chief of Staff deletes a Dept. only once it is empty: move or delete its Crew Members first. This can't be undone.",
+        askCreate: 'Please create a new Dept. named "{name}".',
+        askRename: 'Please rename the Dept. "{name}" (Box id {id}) to "{newName}".',
+        askDelete: 'Please delete the Dept. "{name}" (Box id {id}). I confirmed it on my phone.',
+    },
+}
+
 type TranslatedTexts = { mobileCoworker: { look: { cubeHint: string; pickCube: string; saveFailed: string } }; mobileSettings: { preferences: { sourceCode: string } } }
 
 // The phone's template library (docs/crew-cubed/phone-template-library.md): English in every pack
@@ -40,7 +74,7 @@ const TEMPLATE_TEXTS = {
     categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS }
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A picture set on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." } }, mobileSettings: { preferences: { sourceCode: 'Source code' } } },
@@ -64,7 +98,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

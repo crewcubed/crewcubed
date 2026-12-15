@@ -1,15 +1,15 @@
 // [CREW-CUBED] Two views. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Conversation view and Crew Campus view of the main window, without Electron: which one a server last
-// showed, where the divider between the chat and Crew Campus sits, and what that makes in pixels.
+// Conversation view and Crew HQ view of the main window, without Electron: which one a server last
+// showed, where the divider between the chat and Crew HQ sits, and what that makes in pixels.
 // Design: docs/crew-cubed/two-views.md.
 
 export type CrewView = 'conversation' | 'board'
 
 export type ViewsFile = { view: Record<string, CrewView>; divider: Record<string, number> }
 
-// What the bar and Crew Campus are told: the view asked for, and whether the window is wide enough
-// to show the chat and Crew Campus side by side.
+// What the bar and Crew HQ are told: the view asked for, and whether the window is wide enough
+// to show the chat and Crew HQ side by side.
 export type ViewStatus = { view: CrewView; split: boolean }
 
 export const EMPTY_VIEWS: ViewsFile = { view: {}, divider: {} }
@@ -69,7 +69,7 @@ export function dividerOf(views: ViewsFile, origin: string | null): number {
 }
 
 // The width of the chat's part in window pixels, or null when the window is too narrow to hold the
-// chat and Crew Campus side by side.
+// chat and Crew HQ side by side.
 export function chatWidth(contentWidth: number, divider: number): number | null {
     if (contentWidth < MIN_CHAT_WIDTH + MIN_CAMPUS_WIDTH) return null
     return Math.min(contentWidth - MIN_CAMPUS_WIDTH, Math.max(MIN_CHAT_WIDTH, Math.round(contentWidth * divider)))

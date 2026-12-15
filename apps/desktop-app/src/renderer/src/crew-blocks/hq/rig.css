@@ -1,0 +1,57 @@
+/* [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun. */
+/* The style B rig: the picture is the body, arms and legs are shaded shapes in the cube's colour. */
+
+.hq-character { position: absolute; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; pointer-events: auto; transform-origin: 50% 100%; }
+.hq-character.is-back { transform: scale(0.92); }
+.hq-character:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hq-character:hover .hq-body { filter: brightness(1.08); }
+.hq-character.is-greyed .hq-torso, .hq-character.is-greyed .hq-leg { filter: grayscale(0.85) brightness(0.92); opacity: 0.85; }
+
+.hq-torso { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.hq-body { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+.hq-body-upload { inset: 6% 18% 24%; width: auto; height: auto; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 2px var(--hq-colour); }
+.hq-body-plain { inset: 4% 18% 24%; width: auto; height: auto; border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--hq-colour) 75%, white), var(--hq-colour)); }
+
+.hq-limb { position: absolute; border-radius: 40% 40% 45% 45%; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--hq-colour) 65%, white), var(--hq-colour) 60%); box-shadow: inset -1px -2px 2px rgb(0 0 0 / 0.25); }
+.hq-arm { top: 40%; width: 13%; height: 30%; transform-origin: 50% 8%; }
+.hq-arm-l { left: var(--hq-arm-l, 13%); }
+.hq-arm-r { right: var(--hq-arm-r, 13%); }
+.hq-leg { top: 76%; width: 17%; height: 22%; transform-origin: 50% 5%; border-radius: 30% 30% 50% 50%; }
+.hq-leg-l { left: 26%; }
+.hq-leg-r { right: 26%; }
+
+.hq-mark { position: absolute; top: -4px; right: 2px; z-index: 1; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 999px; color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.hq-mark-hand { background: var(--attention); }
+.hq-mark-warning { background: var(--destructive); }
+.hq-mark-zzz { background: #64748b; }
+
+.hq-drawing { position: absolute; pointer-events: none; }
+.hq-smoke { top: -2px; left: 8px; width: 18px; height: 12px; border-radius: 999px; background: #9ca3af; opacity: 0.85; box-shadow: 8px -6px 0 -1px #a8aeb8, 14px -12px 0 -3px #b9bec7; }
+.hq-zzz { top: -10px; left: 2px; font: italic 700 11px/1 system-ui, sans-serif; color: #64748b; letter-spacing: 0.04em; }
+
+/* Step 3: what a scene shows. Hidden slots until the driver sets a sprite. */
+.hq-character.is-acting { transition: none; }
+.hq-slot { position: absolute; overflow: visible; pointer-events: none; }
+.hq-slot[data-empty] { display: none; }
+.hq-slot-hand { top: 64%; right: calc(var(--hq-arm-r, 13%) - 10%); width: 16px; height: 16px; margin-top: -8px; }
+.hq-slot-back { top: 34%; left: 50%; width: 14px; height: 14px; margin-left: -7px; }
+.hq-bubble { position: absolute; top: -30px; left: 50%; display: grid; place-items: center; width: 28px; height: 24px; margin-left: -4px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; font: 15px/1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; pointer-events: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25)); transform-origin: 30% 120%; animation: hq-bubble-life var(--hq-bubble-ms, 1000ms) ease-out 1 both; }
+.hq-bubble::after { content: ''; position: absolute; bottom: -5px; left: 8px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.hq-bubble[data-empty] { display: none; }
+@keyframes hq-bubble-life { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .hq-bubble { animation: none; } }
+
+.hq-sprites { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hq-extra { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; transform-origin: 50% 100%; }
+.hq-courier { width: 50px; height: 50px; --hq-colour: #2563eb; --hq-arm-l: 14%; --hq-arm-r: 14%; }
+.hq-courier .hq-body-plain { background: linear-gradient(135deg, #93c5fd, #2563eb); }
+.hq-courier-cap { position: absolute; top: 1%; left: 26%; width: 48%; height: 12%; border-radius: 8px 8px 2px 2px; background: #1e3a8a; }
+.hq-delivery { --hq-colour: #b45309; }
+.hq-delivery .hq-body-plain { background: linear-gradient(135deg, #fcd34d, #b45309); }
+.hq-delivery .hq-courier-cap { background: #78350f; }
+.hq-thing svg { display: block; }
+.hq-desk-item-spot { position: absolute; z-index: 5; width: 14px; height: 14px; pointer-events: none; }
+.hq-desk-item { width: 14px; height: 14px; }
+.hq-car { position: absolute; top: 0; left: 0; width: 40px; height: 72px; opacity: 0; pointer-events: none; background: url('./art/corporate/car.webp') center / 100% 100% no-repeat; }
+.hq-folder-spot { position: absolute; z-index: 4; width: 16px; height: 16px; pointer-events: none; }
+.hq-desk-folder { width: 16px; height: 16px; }

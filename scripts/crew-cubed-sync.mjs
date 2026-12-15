@@ -5,8 +5,8 @@
 //   node scripts/crew-cubed-sync.mjs            merge Rerun's released code (master)
 //   node scripts/crew-cubed-sync.mjs --from dev merge Rerun's development branch
 //   node scripts/crew-cubed-sync.mjs --check    only check that the tree is still Crew Cubed
-//   node scripts/crew-cubed-sync.mjs --campus-off  take Crew Campus out (files and marked lines), commit nothing
-//   --or-campus-off (with a merge)  if the merge only breaks Crew Campus's marked lines, take it out and commit
+//   node scripts/crew-cubed-sync.mjs --campus-off  take Crew HQ out (files and marked lines), commit nothing
+//   --or-campus-off (with a merge)  if the merge only breaks Crew HQ's marked lines, take it out and commit
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -54,7 +54,7 @@ const BRAND_BANS = [
     ['apps/mobile/app.json', /"projectId"/, "an EAS project id is committed in app.json"],
     ['apps/mobile/app.json', /build\.rerun|"owner"/, "Rerun's Expo owner or bundle id is back in app.json"],
     ['apps/mobile/eas.json', /ascAppId/, "an App Store Connect app id is committed in eas.json"],
-    ['apps/desktop-app/src/shared/crew-blocks/strings.ts', /\bBox(es)?\b/, 'a Crew Campus text says Box again (it is a Building, docs/crew-cubed/building-rename.md)'],
+    ['apps/desktop-app/src/shared/crew-blocks/strings.ts', /\bBox(es)?\b/, 'a Crew HQ text says Box again (it is a Building, docs/crew-cubed/building-rename.md)'],
 ]
 
 // Blocks hooks into four of Rerun's files with lines that end in this mark. A sync that drops or
@@ -67,8 +67,8 @@ const BLOCKS_MARKED_LINES = [
     ['apps/desktop-app/src/main/index.ts', 2],
 ]
 
-// Everything Crew Campus adds. Taking these out, and the marked lines, leaves Rerun's code as Rerun wrote it:
-// how a Rerun update ships when a Rerun change breaks Crew Campus (CREW_CUBED_SYNC.md, "Crew Campus").
+// Everything Crew HQ adds. Taking these out, and the marked lines, leaves Rerun's code as Rerun wrote it:
+// how a Rerun update ships when a Rerun change breaks Crew HQ (CREW_CUBED_SYNC.md, "Crew HQ").
 const CAMPUS_PATHS = [
     'apps/desktop-app/src/main/crew-blocks',
     'apps/desktop-app/src/preload/crew-blocks.ts',
@@ -79,6 +79,9 @@ const CAMPUS_PATHS = [
     'apps/desktop-app/vitest.crew-campus.config.ts',
     'apps/desktop-app/tsconfig.crew-campus-test.json',
     'apps/desktop-app/e2e/crew-blocks.mjs',
+    'apps/desktop-app/e2e/crew-hub-fixture.mjs',
+    'apps/desktop-app/scripts/crew-hq-measure.mjs',
+    'apps/desktop-app/scripts/crew-hq-cube-bodies.mjs',
 ]
 
 function campusPresent() {
@@ -92,7 +95,7 @@ function campusOff() {
         if (text === null) continue
         const kept = text.split('\n').flatMap(line => {
             if (!line.trimEnd().endsWith(BLOCKS_MARK)) return [line]
-            // One marked line is Rerun's own preload input with Crew Campus's entry added: keep Rerun's part.
+            // One marked line is Rerun's own preload input with Crew HQ's entry added: keep Rerun's part.
             const rerunsPart = line.replace(/,\s*'crew-blocks':\s*resolve\([^)]*\)/, '')
             return rerunsPart === line ? [] : [rerunsPart.replace(/\s*\/\/ \[CREW-CUBED\] Blocks\s*$/, '')]
         })
@@ -142,7 +145,7 @@ function brandProblems() {
         if (!existsSync(join(ROOT, `apps/mobile/crew-cubed/locales/${language}.json`))) problems.push(`apps/mobile/crew-cubed/locales/${language}.json is missing: copy apps/mobile/locales/${language}.json with Rerun replaced by Crew Cubed`)
     }
     problems.push(...buildingTextProblems())
-    // With Crew Campus taken out, no marked line may be left behind.
+    // With Crew HQ taken out, no marked line may be left behind.
     const present = campusPresent()
     for (const [file, wired] of BLOCKS_MARKED_LINES) {
         const expected = present ? wired : 0
@@ -309,7 +312,7 @@ function main() {
         campusOff()
         const problems = brandProblems()
         for (const problem of problems) console.error(`  ✗ ${problem}`)
-        console.log(problems.length === 0 ? 'Crew Campus taken out; Rerun\'s files are as Rerun wrote them. Nothing committed.' : '\nCrew Campus taken out, but a brand check fails.')
+        console.log(problems.length === 0 ? 'Crew HQ taken out; Rerun\'s files are as Rerun wrote them. Nothing committed.' : '\nCrew HQ taken out, but a brand check fails.')
         process.exit(problems.length === 0 ? 0 : 1)
     }
 
@@ -359,7 +362,7 @@ function main() {
     let problems = brandProblems()
     let message = `chore: sync with Rerun ${from} (${upstreamSha})`
     if (orCampusOff && problems.length > 0 && problems.every(problem => problem.includes(BLOCKS_MARK)) && campusPresent()) {
-        console.log('The merge only breaks Crew Campus\'s marked lines: taking Crew Campus out so Rerun\'s update can ship.')
+        console.log('The merge only breaks Crew HQ\'s marked lines: taking Crew HQ out so Rerun\'s update can ship.')
         campusOff()
         git('add', '-A')
         problems = brandProblems()

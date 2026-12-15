@@ -1,6 +1,6 @@
 // [CREW-CUBED] Blocks. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Crew Campus inside the main window: one sandboxed view with its own preload, in the main window's
+// Crew HQ inside the main window: one sandboxed view with its own preload, in the main window's
 // session (only sessions prepared by prepareSession serve the rerun-shell:// pages), laid over the
 // chat area right of the Coworkers sidebar and below the title bar strip. It never navigates.
 // Design: biz-in-a-box docs/egm/2026-12-10-crew-campus-in-main-window.md.
@@ -45,20 +45,20 @@ export function campusBounds(content: { width: number; height: number }, sidebar
     return { x, y: top, width: Math.max(1, content.width - x), height: Math.max(1, content.height - top) }
 }
 
-// Where the view goes in Crew Campus view: right of the chat's part, which the main page is told is its
+// Where the view goes in Crew HQ view: right of the chat's part, which the main page is told is its
 // whole width.
 export function boardBounds(content: { width: number; height: number }, chat: number, top: number): CampusBounds {
     return { x: chat, y: top, width: Math.max(1, content.width - chat), height: Math.max(1, content.height - top) }
 }
 
-// Crew Campus view as the main window's owner sees it: whether it is asked for, and where its divider sits.
+// Crew HQ view as the main window's owner sees it: whether it is asked for, and where its divider sits.
 export type BoardLayout = { board: () => boolean; divider: () => number; onDismissed: () => void }
 
 export type CampusView = {
     readonly contents: WebContents
     readonly main: BrowserWindow
     shown: () => boolean
-    // The chat and Crew Campus side by side: Crew Campus view, in a window wide enough for both.
+    // The chat and Crew HQ side by side: Crew HQ view, in a window wide enough for both.
     split: () => boolean
     relayout: () => void
     show: () => void
@@ -131,7 +131,7 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         view.setBounds(campusBounds({ width, height }, sidebarEdge(answer, width / zoom), zoom, top()))
     }
 
-    // Any click in the main page hides Crew Campus first; the click then does what it always does.
+    // Any click in the main page hides Crew HQ first; the click then does what it always does.
     const onInput = (_event: unknown, input: Electron.InputEvent) => {
         if (!shown || input.type !== 'mouseDown' || narrowed) return
         hide()

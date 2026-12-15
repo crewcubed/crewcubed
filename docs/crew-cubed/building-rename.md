@@ -30,7 +30,7 @@ One rule for every place: `buildingWords(text)` in the same contracts file.
 | Place | Who draws it | How |
 |---|---|---|
 | Hosted page in the desktop app | Rerun Cloud | Our page script renames whole known texts (below) |
-| Crew Campus | us | `strings.ts` says Building (`unnamedBox`: "Untitled Building"); the menu labels it reads from Rerun's packs ("New Box", "Move to Box", `labels.ts`) go through `buildingWords` in English, so they match the page |
+| Crew HQ | us | `strings.ts` says Building (`unnamedBox`: "Untitled Building"); the menu labels it reads from Rerun's packs ("New Box", "Move to Box", `labels.ts`) go through `buildingWords` in English, so they match the page |
 | Phone app | us (build) | `messages.ts` (already hooked) renames the English pack when the app runs in English |
 | Our docs (`docs/crew-cubed/`) | us | New text says Building; past decision records keep their words |
 

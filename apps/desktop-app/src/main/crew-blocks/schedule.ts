@@ -1,6 +1,6 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// When Crew Campus reads the hub: each read has its own interval, an extra trigger with a minimum
+// When Crew HQ reads the hub: each read has its own interval, an extra trigger with a minimum
 // gap, and a back-off that doubles on any failure up to 10 minutes. Nothing is read while hidden.
 
 import type { WindowState } from '../../shared/crew-blocks/types'

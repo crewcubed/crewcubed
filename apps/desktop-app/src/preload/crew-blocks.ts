@@ -30,6 +30,7 @@ const api: CrewBlocksApi = {
     takeMeThere: (destination) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.takeMeThere, destination),
     locale: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.locale) as Promise<string>,
     view: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.view) as Promise<ViewStatus>,
+    windowStatus: () => ipcRenderer.invoke(CREW_BLOCKS_IPC.windowStatus) as Promise<WindowStatus | null>,
     onView: (callback) => {
         const listener = (_event: IpcRendererEvent, status: ViewStatus) => callback(status)
         ipcRenderer.on(CREW_BLOCKS_EVENTS.view, listener)

@@ -64,7 +64,7 @@ written from: `{ "builder.contextMenu.moveToBox": { "from": "9c1e04ab", "to": "D
   looked up by locale name: the bundler shortens the paths a glob was given, so a full path matches nothing.
 - The hosted page runs Rerun Cloud's current packs; when they move ahead of the packs bundled in our app, a
   changed text no longer matches and shows Rerun's wording until our next sync and release.
-- **Crew Campus.** `labelsFrom` keeps each label's full key (`builder.contextMenu.moveToBox`); `loadLabels`
+- **Crew HQ.** `labelsFrom` keeps each label's full key (`builder.contextMenu.moveToBox`); `loadLabels`
   loads the locale's rewrite file with its pack and applies the matching rewrites (`buildingWords` for
   English, as now).
 - **Phone.** `messages.ts` (already hooked) applies the locale's rewrites (hash checked) to its pack before
@@ -79,7 +79,7 @@ written from: `{ "builder.contextMenu.moveToBox": { "from": "9c1e04ab", "to": "D
   packs; every renamed English key has a rewrite in every locale; no machine key is rewritten.
 - Desktop: patterns of a non-English page, a rewrite with reordered placeholders, a hash mismatch kept as
   Rerun wrote it, `zh-TW` vs `zh`; e2e with `lang="fr"` then switched to `lang="ar"` without reload.
-- Crew Campus: French labels say Bâtiment.
+- Crew HQ: French labels say Bâtiment.
 - Phone: French and Japanese say their word, a machine text keeps Box, no namespace added.
 - Sync: `--check` lists a stale key with its language (proven by hand on a changed French text; it runs the
   contracts test).

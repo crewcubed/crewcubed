@@ -22,6 +22,9 @@ const CORE_CREW_PREFIX = /^core crew\s*·\s*/i
 
 export const isCoreCrew = (template: Pick<PhoneTemplate, 'title'>) => CORE_CREW_PREFIX.test(template.title)
 
+// The title without the "Core Crew ·" prefix, which the card's eyebrow already says.
+export const templateTitle = (template: Pick<PhoneTemplate, 'title'>) => template.title.replace(CORE_CREW_PREFIX, '')
+
 // Its picture from the library (T6), else the cube its name calls for among the template's (T2, T5).
 export function faceOf(agent: Pick<TemplateAgent, 'name' | 'look'>, cubes: Record<string, number>): { uri: string } | number {
     const picture = hubAssetUrl(agent.look?.image?.url)
@@ -114,7 +117,7 @@ export function CrewCubedTemplateCard({ template, onPress }: { template: PhoneTe
     const cubes = templateCubes(template)
     const coreCrew = isCoreCrew(template)
     const { headline, subline } = templateHeadline(template)
-    const title = coreCrew ? template.title.replace(CORE_CREW_PREFIX, '') : headline
+    const title = coreCrew ? templateTitle(template) : headline
     const toolNames = template.connectors.map(connector => connector.name)
     const saying = toolsSaying(template.title, toolNames)
     const several = template.agents.length > 1

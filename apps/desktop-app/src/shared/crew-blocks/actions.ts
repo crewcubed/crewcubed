@@ -1,6 +1,6 @@
-// [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// What a person may ask Crew Campus to change, and where it is finished: Crew Campus writes nothing,
+// What a person may ask Crew HQ to change, and where it is finished: Crew HQ writes nothing,
 // it names the main app's own action and takes the person there. Labels are the main app's own
 // translations (`packages/i18n/messages/<locale>/<file>.json`); `english` is the fallback.
 

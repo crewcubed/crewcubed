@@ -6,7 +6,7 @@ vi.mock('../src/main/session', () => ({ prepareSession: () => undefined }))
 
 const { campusBounds, sidebarEdge, SIDEBAR_PROBE } = await import('../src/main/crew-blocks/window')
 
-describe('Crew Campus inside the main window', () => {
+describe('Crew HQ inside the main window', () => {
     it('takes the sidebar edge only when it is a real place in the page', () => {
         expect(sidebarEdge(240, 1280)).toBe(240)
         for (const answer of [0, -5, 1280, 4000, Number.NaN, Number.POSITIVE_INFINITY, '240', null, undefined, { right: 240 }]) expect(sidebarEdge(answer, 1280)).toBe(0)
