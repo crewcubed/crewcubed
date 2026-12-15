@@ -1,7 +1,6 @@
 import { HQ_CHIEF_OF_STAFF_ID } from '@rerun/contracts'
 
 import { hqInputFrom } from './adapt'
-import { deptWebAppQuery } from './deptActions'
 import { hqFixture } from './fixture'
 import { hqPhoneListFrom, withChiefsOffice } from './list'
 
@@ -39,16 +38,5 @@ describe('Crew HQ list on the phone', () => {
         const named = withChiefsOffice(boxes, coworkers, true, "Chief's Office")
         expect(named.map(box => box.name)).toEqual(['Sales', 'Support', null, "Chief's Office"])
         expect(boxes[3].name).toBe('Crew HQ')
-    })
-
-    it('opens the web app at a Dept. through one of its Crew Members, else at its start', () => {
-        const members = [
-            { id: 'a', deptId: 'd1' },
-            { id: 'b', deptId: 'd2' },
-            { id: 'c', deptId: 'd2' },
-        ]
-        expect(deptWebAppQuery('d2', members)).toEqual({ agent: 'b' })
-        expect(deptWebAppQuery('empty', members)).toEqual({})
-        expect(deptWebAppQuery(null, members)).toEqual({})
     })
 })

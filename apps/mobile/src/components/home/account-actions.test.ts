@@ -95,9 +95,9 @@ describe('contactSupport, in an install with no Crisp website of its own', () =>
         withNativeCrisp(true)
     })
 
-    it('opens the hub, never another product\'s support chat', async () => {
+    it('opens the website, never the web app nor another product\'s support chat', async () => {
         await contactSupport({ id: 'u', email: 'ada@example.com', name: null, avatarUrl: null, supportChatToken: TOKEN })
-        expect(openedUrl().origin).toBe('https://app.crewcubed.com')
+        expect(openedUrl().origin).toBe('https://crewcubed.com')
         expect(crisp.configure).not.toHaveBeenCalled()
         expect(crisp.show).not.toHaveBeenCalled()
     })

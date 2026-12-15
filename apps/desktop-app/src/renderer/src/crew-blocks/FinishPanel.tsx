@@ -1,7 +1,7 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// A change is finished in the main app, never here: the panel says where to click there, and
-// "Go to the main app" opens the agent's chat (agent actions) or brings the main window forward.
+// A change is finished in the desktop app's main window, never here and never in a browser: the panel
+// says where to click there, and "Go to the main window" opens the agent's chat (agent actions) or brings the main window forward.
 
 import { useEffect, useRef } from 'react'
 import type { Action } from '../../../shared/crew-blocks/actions'

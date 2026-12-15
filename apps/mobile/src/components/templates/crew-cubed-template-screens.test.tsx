@@ -3,7 +3,6 @@
 // must be rendered within a <Text>"), so every render is checked for one.
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
-import { Alert } from 'react-native'
 
 import TemplateLibrary from '@/app/templates/index'
 import TemplateDetail from '@/app/templates/[slug]'
@@ -38,6 +37,7 @@ jest.mock('@/components/ui/SegmentedControl', () => {
     }
 })
 jest.mock('@/components/home/AccountMenu', () => ({ AccountMenu: () => null }))
+jest.mock('@/lib/in-app-browser', () => ({ openInAppBrowser: jest.fn() }))
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
     // The scope a client of an organization gets with Rerun's templates switched off: none of them.
     useCrewCubedTemplates: () => ({ state: 'ready', templates: mockWorkspace.features?.rerunTemplates === false ? [] : jest.requireActual('@/data/crew-cubed-templates').toPhoneTemplates(jest.requireActual('./crew-cubed-template-fixture').TEMPLATE_ROWS), reload: () => {} }),
@@ -109,17 +109,16 @@ describe('one template', () => {
         expect(router.push).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'general' } })
     })
 
-    it('sends a workspace without a Chief of Staff to the web app instead of drafting', async () => {
+    it('sends a workspace without a Chief of Staff to the desktop app, never to the web app', async () => {
         const { draftInChiefGeneral } = jest.requireMock('@/components/templates/template-install-draft')
+        const { openInAppBrowser } = jest.requireMock('@/lib/in-app-browser')
         jest.mocked(draftInChiefGeneral).mockClear()
-        const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
         mockWorkspace = { id: 7, chiefOfStaff: false }
         await render(<TemplateDetail />)
-        expect(screen.getByText('This workspace has no Chief of Staff on the phone. Install it from the web app.')).toBeTruthy()
-        await fireEvent.press(screen.getByText('Use Template'))
+        expect(screen.getByText('This workspace has no Chief of Staff on the phone. Use this template in the Crew Cubed desktop app.')).toBeTruthy()
+        expect(screen.queryByText('Use Template')).toBeNull()
         expect(draftInChiefGeneral).not.toHaveBeenCalled()
-        expect(alert).toHaveBeenCalledWith('Invoice Chaser', expect.stringContaining('Open the web app'), expect.arrayContaining([expect.objectContaining({ text: 'Open Web App' })]))
-        alert.mockRestore()
+        expect(openInAppBrowser).not.toHaveBeenCalled()
     })
 })
 

@@ -5,7 +5,7 @@
 // Crew Member opens its chat, on a Dept. sign its actions; the chip finds whoever needs you. No list view
 // (Jason, 2026-12-15: Home's Conversation view is the list).
 
-import { HQ_CHIEF_OF_STAFF_ID, HQ_CORPORATE_MAP, hubPath, mobilePages, HQ_HANDOFF_MAX_AGE_MS, hqFloors, type HqFloor, type HqHandoff, type Box, type HqInput, type HqPlane, type HqRect, type HqRoom } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, HQ_CORPORATE_MAP, HQ_HANDOFF_MAX_AGE_MS, hqFloors, type HqFloor, type HqHandoff, type Box, type HqInput, type HqPlane, type HqRect, type HqRoom } from '@rerun/contracts'
 import { router } from 'expo-router'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
@@ -15,14 +15,13 @@ import { useTranslations } from 'use-intl'
 import { setPendingAsk } from '@/chat/pending-ask'
 import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
 import { environment } from '@/config/environment'
-import { openInAppBrowser } from '@/lib/in-app-browser'
 
 import type { HomeCoworker } from '@/components/home/board'
 
 import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
 import { DEPT_WALLS, ROOM_ART } from './art'
 import { HqCast, HqCastContext } from './cast'
-import { deptWebAppQuery, showDeptActions, type DeptActionTexts } from './deptActions'
+import { showDeptActions, type DeptActionTexts } from './deptActions'
 import { HqHandoffFeed } from './handoffFeed'
 import { hqPhoneListFrom } from './list'
 import { NeedYouChip } from './NeedYouChip'
@@ -201,19 +200,20 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
         askCreate: newName => t('askCreate', { name: newName }),
         askRename: newName => t('askRename', { name: hubName, id: deptId, newName }),
         askDelete: t('askDelete', { name: hubName, id: deptId }),
+        noChiefOfStaff: t('noChiefOfStaff'),
+        ok: t('ok'),
     })
     const ask = (text: string) => {
         setPendingAsk(text)
         router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } })
     }
-    const openWebApp = (deptId: string | null) => openInAppBrowser({ url: `${environment.apiUrl}${hubPath(mobilePages.webApp, deptWebAppQuery(deptId, input.members))}` })
     const chiefOfStaffOn = board.chiefOfStaff !== null
 
     const deptActions = (deptId: string) => {
         const words = list.depts.get(deptId)
         const label = words?.label ?? t('untitledDept')
         const hubName = words?.hubName ?? label
-        showDeptActions({ deptId, currentName: hubName, chiefOfStaff: chiefOfStaffOn, texts: deptTexts(label, hubName, deptId), ask, openWebApp })
+        showDeptActions({ deptId, currentName: hubName, chiefOfStaff: chiefOfStaffOn, texts: deptTexts(label, hubName, deptId), ask })
     }
 
     return (
