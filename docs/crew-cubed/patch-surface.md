@@ -28,6 +28,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After cube portraits | **112** (none newly hooked: `electron-builder.config.ts` already carried a Crew Cubed line; the cubes are our page script, `src/main/crew-cubed/portrait-cubes-script.ts`) |
 | After the list-row menu | **114** (2 newly hooked: `apps/mobile/src/components/home/CoworkerRow.tsx`, an `onLongPress` prop, and its test) |
 | After Crew Member, Dept. and Title Case | **115** (1 newly hooked: `apps/mobile/jest.config.js`, one setup file of ours so Rerun's phone tests read Rerun's English; the words come from `crew-cubed-building.ts` and are checked by our own tests) |
+| After the phone Preferences rows | **116** (1 newly hooked: `apps/mobile/src/components/settings/PreferencesSheet.tsx`, three marked lines using `CrewCubedPreferences.tsx`: the account photo, bold Workspace and AI Providers, provider logos) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -100,6 +101,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/menu.ts` | c | Crew Campus (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/mobile/src/components/home/CoworkerRow.test.tsx` | c | List-row menu: a long press calls `onLongPress`, a tap still opens the conversation (one test marked `[CREW-CUBED] row menu`). |
 | `apps/mobile/jest.config.js` | c | Crew Member and Dept.: adds `crew-cubed/jest.rerun-words.js` to `setupFiles`, so Rerun's tests read Rerun's English; ours unmock it. |
+| `apps/mobile/src/components/settings/PreferencesSheet.tsx` | c | Preferences: the profile circle shows the account photo (`AccountPhoto`), Workspace and AI Providers are bold, the AI Providers row carries the workspace's provider logos (`CrewCubedPreferences.tsx`). |
 | `apps/mobile/src/components/home/CoworkerRow.tsx` | c | List-row menu: an `onLongPress` prop passed to the row's `Pressable` (docs/crew-cubed/face-menu.md), three lines marked `[CREW-CUBED] row menu`. |
 | `apps/mobile/src/components/home/HomeScreen.tsx` | c | Chief is always the first pinned coworker on the phone (a10c6aaad), marked `[CREW-CUBED]`. Added to this table late: it was hooked without a row. Also passes `chiefId` to `PinnedGrid` (pinned-face menu), and builds the list-row menu (`rowMenu`, marked `[CREW-CUBED] row menu`). |
 | `apps/mobile/src/components/home/PinnedGrid.tsx` | c | Pinned-face menu: a `chiefId` prop, and the long-press menu drops Unpin on Chief (docs/crew-cubed/face-menu.md), three lines marked `[CREW-CUBED] Chief`. |
