@@ -152,7 +152,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
         <BuddyClock resting={covered}>
             <View style={{ flex: 1, backgroundColor: theme.background }}>
                 {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} />}
-                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} pending={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onOpen={open} onOpenForeman={openForeman} /> : ( // [CREW-CUBED] Crew HQ
+                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} /> : ( // [CREW-CUBED] Crew HQ
                 <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + 120, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
                     {board.state === 'ready' && <MachineBanner />}
                     {board.state === 'ready' && <RewindBanner />}

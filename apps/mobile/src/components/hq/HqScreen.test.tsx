@@ -21,7 +21,7 @@ const setup = async (crew = 30, depts = 8, chiefOfStaff = true) => {
     const fixture = hqFixture(depts, crew)
     const onOpen = jest.fn()
     const onOpenForeman = jest.fn()
-    const screen = await render(<HqScreen workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={false} healthy covered={null} topInset={0} bottomInset={0} pinned={[]} pending={2} onOpen={onOpen} onOpenForeman={onOpenForeman} />)
+    const screen = await render(<HqScreen workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={false} healthy covered={null} topInset={0} bottomInset={0} pinned={[]} onOpen={onOpen} onOpenForeman={onOpenForeman} />)
     return { screen, fixture, onOpen, onOpenForeman }
 }
 
@@ -69,21 +69,10 @@ describe('HqScreen', () => {
         expect(HQ_CAP.phone).toBe(6)
     })
 
-    it('swaps the building for the list: Needs you first, the pending count, search by name or Dept.', async () => {
-        const { screen, fixture, onOpen } = await setup()
-        await fireEvent.press(screen.getByTestId('hq-list-toggle'))
-        expect(screen.getByTestId('hq-list')).toBeTruthy()
-        expect(screen.queryByTestId('hq-plane')).toBeNull()
-        expect(screen.getByText('Needs you')).toBeTruthy()
-        expect(screen.getByText('2 requests waiting on you')).toBeTruthy()
-        expect(bareText(screen.toJSON() as Node)).toEqual([])
-        await fireEvent.changeText(screen.getByPlaceholderText('Search Crew Members'), 'Ava 0')
-        expect(screen.queryByText('2 requests waiting on you')).toBeNull()
-        await fireEvent.press(screen.getAllByTestId('hq-row-agent-0')[0])
-        expect(onOpen).toHaveBeenCalledWith(fixture.coworkers[0])
-        await fireEvent.changeText(screen.getByPlaceholderText('Search Crew Members'), 'nobody')
-        expect(screen.getByText('No Crew Member matches “nobody”')).toBeTruthy()
-        await fireEvent.press(screen.getByTestId('hq-list-toggle'))
+    it('has no list view: the building is the only Crew HQ view (Jason, 2026-12-15)', async () => {
+        const { screen } = await setup()
+        expect(screen.queryByTestId('hq-list-toggle')).toBeNull()
+        expect(screen.queryByTestId('hq-list')).toBeNull()
         expect(screen.getByTestId('hq-plane')).toBeTruthy()
     })
 

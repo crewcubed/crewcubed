@@ -19,7 +19,7 @@ export function HqDemo() {
     const fixture = useMemo(() => hqFixture(Number(depts ?? 8), Number(crew ?? 30)), [crew, depts])
     return (
         <View style={{ flex: 1 }}>
-            <HqScreen key={hour} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} pending={0} onOpen={() => {}} onOpenForeman={() => {}} />
+            <HqScreen key={hour} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
         </View>
     )
 }

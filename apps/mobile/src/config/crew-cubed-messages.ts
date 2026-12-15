@@ -12,8 +12,6 @@ const CREW_HQ_EN = {
         untitledDept: 'Untitled Dept.',
         noDept: 'No Dept.',
         chiefOfStaff: 'Chief of Staff',
-        showList: 'Show the list',
-        showBuilding: 'Show the building',
         search: 'Search Crew Members',
         needsYou: 'Needs you',
         pending: '{n, plural, one {# request waiting on you} other {# requests waiting on you}}',
