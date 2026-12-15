@@ -1,7 +1,7 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Connecting an app from the phone. Rerun's phone route (`/api/oauth/mobile/start`) is served only on
-// Rerun's own host: on app.crewcubed.com it answers "Not found". The web app's own route works there, but
+// Rerun's own host: on app.crewcubed.com the proxy answers "Not found" (docs/crew-cubed/connect-apps.md). The web app's own route works there, but
 // it needs a web session. So a sheet holds a web view that carries the phone's session as the hub's
 // cookie, starts the sign-in there, goes to the provider and back, and closes on the callback page.
 //
@@ -29,17 +29,19 @@ const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X
 // Managed sign-ins (Facebook, Typeform) are named after the app: the provider is the app's slug. They pass
 // through Rerun's host as plain redirects and end on the claim of app.crewcubed.com.
 const START_PATHS = CREW_CUBED_SIGN_IN_STARTS
-const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/]
+const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/, /^\/api\/mcp\/oauth\/callback$/]
 
 export type WebConnectKind = keyof typeof START_PATHS
-export type WebConnectRequest = { kind: WebConnectKind; agentId: string; key: string; workspaceId: number; title: string }
+type ConnectBase = { agentId: string; workspaceId: number; title: string }
+// `mcp` signs in to one MCP server of the app, named by the Crew Cubed service; the others to the app by its key.
+export type WebConnectRequest = (ConnectBase & { kind: Exclude<WebConnectKind, 'mcp'>; key: string }) | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
 export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
 let show: ((pending: Pending) => void) | null = null
 
-export const webConnectAvailable = (kind: string | null | undefined): kind is WebConnectKind => kind !== null && kind !== undefined && kind in START_PATHS
+export const webConnectAvailable = (kind: string | null | undefined): kind is Exclude<WebConnectKind, 'mcp'> => kind === 'composio' || kind === 'managed'
 
 export async function runWebConnect(request: WebConnectRequest): Promise<WebConnectEnd> {
     if (!show) return { status: 'error', message: 'The sign-in could not open.' }
@@ -88,14 +90,19 @@ function toBase64Url(text: string): string {
     return out
 }
 
+export function startOf(request: WebConnectRequest): { path: string; body: string } {
+    if (request.kind === 'mcp') return { path: START_PATHS.mcp(), body: JSON.stringify({ agentId: request.agentId, serverName: request.serverName, mcpUrl: request.mcpUrl }) }
+    return { path: START_PATHS[request.kind](parseServiceRegistryKey(request.key).slug), body: JSON.stringify({ agentId: request.agentId, key: request.key }) }
+}
+
 function startScript(request: WebConnectRequest, session: object): string {
     const cookies = cookieAssignments(JSON.stringify(session))
-    const body = JSON.stringify({ agentId: request.agentId, key: request.key })
+    const { path, body } = startOf(request)
     return `(function () {
   var report = function (m) { window.ReactNativeWebView.postMessage(JSON.stringify(m)) };
   try {
     ${JSON.stringify(cookies)}.forEach(function (c) { document.cookie = c });
-    fetch(${JSON.stringify(START_PATHS[request.kind](parseServiceRegistryKey(request.key).slug))}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
+    fetch(${JSON.stringify(path)}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
       .then(function (res) {
         if (res.ok && res.j && res.j.authorizationUrl) window.location.href = res.j.authorizationUrl;
@@ -109,10 +116,12 @@ function startScript(request: WebConnectRequest, session: object): string {
 const RESULT_WAIT_MS = 1500
 const READ_RESULT = `window.ReactNativeWebView.postMessage(JSON.stringify({ result: typeof msg === 'undefined' ? null : msg })); true;`
 
-type HubResult = { type?: string; error?: string; message?: string }
+type HubResult = { type?: string; error?: string; message?: string; serverName?: string }
 
-export function endOf(result: HubResult): WebConnectEnd {
-    if (result.type?.endsWith('-success')) return { status: 'finished', hubSaid: 'success' }
+// An MCP sign-in's answer names its server: a success for another server is not this one.
+export function endOf(result: HubResult, serverName?: string): WebConnectEnd {
+    if (result.type?.endsWith('-success') && (serverName === undefined || result.serverName === undefined || result.serverName === serverName)) return { status: 'finished', hubSaid: 'success' }
+    if (result.type?.endsWith('-success')) return { status: 'error', message: 'The sign-in finished for another app.' }
     return { status: 'error', message: result.error || result.message || 'The sign-in could not finish.' }
 }
 
@@ -192,7 +201,7 @@ export function WebConnectHost() {
                             try {
                                 const message = JSON.parse(event.nativeEvent.data) as { error?: string; result?: HubResult | null }
                                 if (message.error) finish({ status: 'error', message: message.error })
-                                if (message.result) finish(endOf(message.result))
+                                if (message.result) finish(endOf(message.result, pending.kind === 'mcp' ? pending.serverName : undefined))
                             } catch {}
                         }}
                     />

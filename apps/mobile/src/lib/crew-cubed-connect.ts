@@ -1,34 +1,69 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // A sign-in the web app can run on app.crewcubed.com (crew-cubed-web-connect.tsx) goes there; any other
-// keeps Rerun's route. `null` hands the connect back to Rerun's code.
+// keeps Rerun's route. `null` hands the connect back to Rerun's code. An app's own OAuth server is named
+// by the Crew Cubed service, which reads it where the phone cannot (docs/crew-cubed/connect-apps.md).
+// Nothing here sends the customer to the desktop or the web app.
+import { signInTargetSchema, type SignInTarget } from '@rerun/contracts'
+
 import type { Caller } from '@/api/client'
 import { readService } from '@/api/services'
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
+import { callService, ServiceCallError } from '@/data/crew-cubed-service'
 import { translatorFor } from '@/i18n/translator'
-import { runWebConnect, webConnectAvailable } from '@/lib/crew-cubed-web-connect'
+import { runWebConnect, webConnectAvailable, type WebConnectEnd } from '@/lib/crew-cubed-web-connect'
 import type { ConnectOutcome } from '@/lib/oauth-connect'
 
 const READBACK_TRIES = 4
 const READBACK_DELAY_MS = 1000
 
+type ServiceRead = Awaited<ReturnType<typeof readService>>
+
 export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome | null> {
     const service = await readService(caller, agentId, slug).catch(() => null)
     if (!service) return null
-    // A server's own sign-in needs its address, which the hub gives the phone nowhere: the desktop app runs it.
-    if (service.pendingAuth === 'oauth' || service.pendingAuth === 'app') return { status: 'error', message: desktopHint(service.name) }
+    if (service.pendingAuth === 'oauth') return connectServer(caller, agentId, slug, service)
+    if (service.pendingAuth === 'app') return { status: 'error', message: connectText('notYet', service.name) }
     if (!webConnectAvailable(service.pendingAuth)) return null
     const ended = await runWebConnect({ kind: service.pendingAuth, agentId, key: slug, workspaceId: caller.workspaceId, title: service.name })
-    if (ended.status !== 'finished') return ended
-    // The hub said it connected the app: the registry may take a moment to read back as active.
-    for (let attempt = 0; attempt < READBACK_TRIES; attempt++) {
-        const after = await readService(caller, agentId, slug).catch(() => null)
-        if (after?.installStatus === 'active') return { status: 'connected' }
-        if (ended.hubSaid !== 'success') break
-        await new Promise(resolve => setTimeout(resolve, READBACK_DELAY_MS))
+    // Composio and managed callbacks mark the app connected themselves: the hub's word stands while the read lags.
+    const outcome = await readBack(caller, agentId, slug, ended, translatorFor('mobileProviders')('oauth.unfinished'))
+    return outcome.status === 'error' && ended.status === 'finished' && ended.hubSaid === 'success' ? { status: 'connected' } : outcome
+}
+
+async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome> {
+    let target: SignInTarget
+    try {
+        target = await signInTarget(caller, agentId, key)
+    } catch (err) {
+        return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('notYet', service.name) }
     }
-    return ended.hubSaid === 'success' ? { status: 'connected' } : { status: 'error', message: translatorFor('mobileProviders')('oauth.unfinished') }
+    if (target.kind !== 'oauth') return { status: 'error', message: connectText('notYet', service.name) }
+    const ended = await runWebConnect({ kind: 'mcp', agentId, serverName: target.serverName, mcpUrl: target.mcpUrl, workspaceId: caller.workspaceId, title: service.name })
+    // The hub stores the token but leaves marking the app connected to the web app (design, Open decision 1):
+    // a sign-in that went through is never shown as connected before the hub reads it back so.
+    return readBack(caller, agentId, key, ended, connectText('signedInNotConnected', service.name))
+}
+
+export function signInTarget(caller: Caller, agentId: string, key: string): Promise<SignInTarget> {
+    if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
+    return callService(SERVICE_ORIGIN, caller, `/v1/crew-members/${encodeURIComponent(agentId)}/sign-in/${encodeURIComponent(key)}`, signInTargetSchema)
+}
+
+// The registry says whether the app is connected, not the sheet. A cancelled sheet is read once too: the
+// provider may have handed the token over before the sheet was closed.
+async function readBack(caller: Caller, agentId: string, key: string, ended: WebConnectEnd, notConnected: string): Promise<ConnectOutcome> {
+    if (ended.status === 'error') return ended
+    const tries = ended.status === 'finished' && ended.hubSaid === 'success' ? READBACK_TRIES : 1
+    for (let attempt = 0; attempt < tries; attempt++) {
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, READBACK_DELAY_MS))
+        const after = await readService(caller, agentId, key).catch(() => null)
+        if (after?.installStatus === 'active') return { status: 'connected' }
+    }
+    if (ended.status === 'cancelled') return ended
+    return { status: 'error', message: notConnected }
 }
 
 // The Crew Cubed texts are merged into the packs at load (messages.ts); their keys are too deep for
 // use-intl's types outside a component.
-const desktopHint = (name: string): string => (translatorFor('mobileTemplates') as unknown as (key: string, values: Record<string, string>) => string)('connect.onDesktop', { name })
+const connectText = (key: 'notYet' | 'signedInNotConnected', name: string): string => (translatorFor('mobileTemplates') as unknown as (key: string, values: Record<string, string>) => string)(`connect.${key}`, { name })

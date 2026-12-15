@@ -16,6 +16,8 @@ export const crewCubedHubApi = {
 export const CREW_CUBED_SIGN_IN_STARTS = {
     composio: () => '/api/oauth/composio/start',
     managed: (slug: string) => `/api/oauth/managed/${encodeURIComponent(slug)}/start`,
+    // An app's own MCP server: the server and its address come from the Crew Cubed service (`signInTarget`).
+    mcp: () => '/api/mcp/oauth/start',
 } as const
 
 export const HUB_API_PREFIX = '/api/'
