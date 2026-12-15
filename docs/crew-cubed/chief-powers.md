@@ -199,7 +199,7 @@ its own request whose body is exactly `{active: false}`; the tools never see a g
 
 ### 4. Service structure (engineers)
 
-- **Callers and keys.** `orgClient(config, 'app')` keeps `APP_OPERATIONS` and `ORG_KEY_APP`.
+- **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`.
   `chiefClient(config)` allows exactly `CHIEF_OPERATIONS = listTemplates, installTemplates, listBoxes,
   createBoxes, renameBox, listCoworkers, getWorkspace, getWorkspaceAccess, getUsage` and sends
   `ORG_KEY_CHIEF`. A missing `ORG_KEY_CHIEF` means the tools answer paused. Create the key from a lasting owner
@@ -215,7 +215,7 @@ its own request whose body is exactly `{active: false}`; the tools never see a g
   `initialize` (protocol version negotiation), `notifications/*` (202), `tools/list`, `tools/call`, and `ping`
   (new; the hub's servers lack it). GET and DELETE: 405 with `Allow: POST`. A batch: -32600. Bad JSON: -32700.
   Tool results are text (and `structuredContent`); every refusal reads as an error in its text, because the
-  engine drops `isError`. Input schemas are hand-written JSON Schema, checked against zod in a test.
+  engine drops `isError`. `tools/list` shows each input as JSON Schema made with `z.toJSONSchema` from the same zod schema that checks it.
 - **Order of checks** on every request: `CHIEF_MCP_PAUSED` (and a missing key), then the token's shape
   (`^[A-Za-z0-9_-]{43}$`), then the token record, then the method. On `tools/call` only: `SERVICE_PAUSED` (`all`
   stops every tool, `writes` stops install, create and rename), the workspace's status, the limits, the tool.
@@ -233,8 +233,8 @@ its own request whose body is exactly `{active: false}`; the tools never see a g
   workspaces (below the hub's 120 per key, which the hub counts per process, so it is approximate; 90 caps the
   org at about 10 installs a minute). One Redis `EVAL` per call counts all three windows atomically (fixed
   windows by epoch minute and UTC day; `INCR`, and `EXPIRE` when the count is 1 or the key has no TTL). Each tool
-  reserves its hub calls before it starts (install: 4 + 3 × the template's members, from `listTemplates`); a
-  tool that does not fit is refused before any change. Switch-offs are never refused by a limit. Refused calls
+  reserves its hub calls before it makes them (install: 2 for its reads, then 2 + 3 × the template's members
+  before the install itself); a tool that does not fit is refused before any change. Switch-offs are never refused by a limit. Refused calls
   count. `initialize`, `tools/list` and `ping` are not counted.
 - **Redis client.** The Upstash runner in `pins.ts` moves to `lib/redis.ts`, shared by pins and Chief.
 - **Logs.** One JSON line per `tools/call`: `{ws, tool, args: [names], code, ms, tok: <first 8 of the hash>}`.
@@ -303,7 +303,8 @@ its own request whose body is exactly `{active: false}`; the tools never see a g
 2. **Rules:** `apps/crew-cubed-service/chief/` as in section 1; `vitest.config.ts` and `tsconfig.json` include
    `chief`; `package.json` script `chief:trades`.
 3. **Callers and core:** `lib/redis.ts`, chief client and `switchOffCoworker`, cores out of `lib/handlers.ts`,
-   `lib/chief-tools.ts`, `chief/pace.ts`, `lib/chief-errors.ts`, the status check, a shared `lib/test-hub.ts`.
+   `lib/depts.ts`, `lib/chief-tools.ts`, `chief/pace.ts`, `lib/chief-errors.ts`, the status check, a fake hub for
+   Chief's tests in `lib/test-hub.ts` (`router.test.ts` keeps its own).
 4. **MCP door:** `api/mcp.ts`, `lib/mcp.ts`, `lib/chief-limits.ts`, the rewrite, `scripts/chief-token.mjs`.
 
 Merging waits for P3, P4 and Jason's GO. Building on the defaults first is safe, because nothing deploys.

@@ -4,8 +4,7 @@ import { cleanPins, PINS_MAX, savePinsSchema, type PinList } from '@rerun/contra
 
 import { ServiceError } from './errors.js'
 import type { Caller } from './identity.js'
-
-type StoreConfig = { url: string; token: string; fetch?: typeof fetch }
+import { StoreDown, upstash, type RedisConfig } from './redis.js'
 
 type PinStore = {
     get(key: string): Promise<PinList | null>
@@ -45,13 +44,15 @@ function readStored(raw: unknown): PinList | null {
     return { pins: ids, version: typeof version === 'number' && Number.isInteger(version) && version >= 0 ? version : 0 }
 }
 
-export function upstashStore(config: StoreConfig): PinStore {
-    const send = config.fetch ?? fetch
+export function upstashStore(config: RedisConfig): PinStore {
+    const redis = upstash(config)
     const run = async (command: (string | number)[]): Promise<unknown> => {
-        const res = await send(config.url, { method: 'POST', headers: { authorization: `Bearer ${config.token}`, 'content-type': 'application/json' }, body: JSON.stringify(command), signal: AbortSignal.timeout(10_000) }).catch(() => null)
-        const data = res ? ((await res.json().catch(() => null)) as { result?: unknown; error?: unknown } | null) : null
-        if (!res?.ok || !data || data.error !== undefined) throw new ServiceError('storeUnavailable', 'Crew Cubed could not reach your pins. Try again in a moment.')
-        return data.result
+        try {
+            return await redis(command)
+        } catch (err) {
+            if (err instanceof StoreDown) throw new ServiceError('storeUnavailable', 'Crew Cubed could not reach your pins. Try again in a moment.')
+            throw err
+        }
     }
     return {
         get: async key => readStored(await run(['GET', key])),

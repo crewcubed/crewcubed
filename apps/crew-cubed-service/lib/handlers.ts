@@ -1,25 +1,18 @@
 // The phone's /v1 endpoints (packages/contracts/src/crew-cubed-service.ts), each through the organization API.
-import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
+import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
+import { coreTemplates, createDeptNamed, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
 import { ServiceError } from './errors.js'
 import { HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 
-const templatesAnswer = z.object({ data: z.array(organizationTemplateSchema) })
-const boxesAnswer = z.object({ boxes: z.array(z.object({ id: z.string(), name: z.string(), coworkerCount: z.number().int() })) })
-const installAnswer = z.object({ installed: z.array(z.object({ templateId: z.string(), coworkerIds: z.array(z.string()), alreadyInstalled: z.boolean() })) })
-
-
 export async function catalog(org: OrgCall): Promise<CoreCrewCatalog> {
-    const { data } = templatesAnswer.parse(await org('listTemplates'))
-    return { core: data.filter(template => template.reach.kind === 'all').map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })) }
+    return { core: (await coreTemplates(org)).map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })) }
 }
 
-async function boxes(org: OrgCall, caller: Caller) {
-    return boxesAnswer.parse(await org('listBoxes', { params: { workspaceId: caller.workspaceId } })).boxes
-}
+const boxes = (org: OrgCall, caller: Caller) => listBoxes(org, caller.workspaceId)
 
 export async function listDepts(org: OrgCall, caller: Caller): Promise<{ depts: Dept[] }> {
     return { depts: (await boxes(org, caller)).map(({ id, name }) => ({ id, name })) }
@@ -34,14 +27,9 @@ async function deptById(org: OrgCall, caller: Caller, deptId: string) {
 export async function installTemplate(org: OrgCall, caller: Caller, body: unknown): Promise<InstalledCoreTemplate> {
     requireAdmin(caller)
     const input = parse(installCoreTemplateSchema, body)
-    if (!(await catalog(org)).core.some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
-    const all = await boxes(org, caller)
-    const dept = input.deptId === undefined ? all[0] : all.find(box => box.id === input.deptId)
-    if (!dept && input.deptId !== undefined) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
-    if (dept && all.filter(box => sameDeptName(box.name, dept.name)).length > 1) throw new ServiceError('duplicateDeptName', `Two Depts. are called ${dept.name}. Rename one first.`)
-    const { installed } = installAnswer.parse(await org('installTemplates', { params: { workspaceId: caller.workspaceId }, body: { templates: [{ id: input.templateId, ...(dept ? { box: dept.name } : {}) }] } }))
-    const result = installed.find(entry => entry.templateId === input.templateId)
-    if (!result) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
+    if (!(await coreTemplates(org)).some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
+    const dept = installDept(await boxes(org, caller), input.deptId)
+    const result = await installOne(org, caller.workspaceId, input.templateId, dept)
     if (result.alreadyInstalled) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
     const landed = dept ?? (await boxes(org, caller))[0]
     if (!landed) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
@@ -51,21 +39,14 @@ export async function installTemplate(org: OrgCall, caller: Caller, body: unknow
 export async function createDept(org: OrgCall, caller: Caller, body: unknown): Promise<Dept> {
     requireAdmin(caller)
     const { name } = parse(newDeptSchema, body)
-    if ((await boxes(org, caller)).some(box => sameDeptName(box.name, name))) throw new ServiceError('duplicateDeptName', `A Dept. called ${name} already exists.`)
-    await org('createBoxes', { params: { workspaceId: caller.workspaceId }, body: { names: [name] } })
-    const made = (await boxes(org, caller)).find(box => sameDeptName(box.name, name))
-    if (!made) throw new ServiceError('hubUnavailable', 'The Dept. could not be created. Try again in a moment.')
+    const made = await createDeptNamed(org, caller.workspaceId, name)
     return { id: made.id, name: made.name }
 }
 
 export async function renameDept(org: OrgCall, caller: Caller, deptId: string, body: unknown): Promise<Dept> {
     requireAdmin(caller)
     const { name } = parse(renameDeptSchema, body)
-    const all = await boxes(org, caller)
-    if (!all.some(box => box.id === deptId)) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
-    if (all.some(box => box.id !== deptId && sameDeptName(box.name, name))) throw new ServiceError('duplicateDeptName', `A Dept. called ${name} already exists.`)
-    await org('renameBox', { params: { workspaceId: caller.workspaceId, boxId: deptId }, body: { name } })
-    return { id: deptId, name }
+    return renameDeptTo(org, caller.workspaceId, deptId, name)
 }
 
 export async function deleteDept(org: OrgCall, caller: Caller, deptId: string): Promise<undefined> {
