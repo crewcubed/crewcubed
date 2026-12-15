@@ -6,7 +6,7 @@
 import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
 import { pickedCubeIndex } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
-import type { Snapshot, WindowState } from '../../shared/crew-blocks/types'
+import type { Snapshot, WindowState, WindowStatus } from '../../shared/crew-blocks/types'
 import { dividerAt, dividerOf, viewOf, withDivider, withView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
 import { IPC_EVENTS } from '../../shared/ipc-channels'
 import { currentServer, getMainWindow, showMainWindow } from '../main-window'
@@ -165,8 +165,10 @@ function push(): void {
     })
 }
 
+const windowStatus = (): WindowStatus => ({ state: state(), onBattery: powerMonitor.isOnBatteryPower() })
+
 function pushWindowStatus(): void {
-    live()?.contents.send(CREW_BLOCKS_EVENTS.windowStatus, { state: state(), onBattery: powerMonitor.isOnBatteryPower() })
+    live()?.contents.send(CREW_BLOCKS_EVENTS.windowStatus, windowStatus())
 }
 
 function withNote(note: Snapshot['note']): false {
@@ -378,6 +380,7 @@ function wire(): void {
             getMainWindow()?.webContents.send(IPC_EVENTS.coworkerDockOpen, agentId)
         },
         view: viewStatus,
+        windowStatus,
         setView: (view) => (view === 'board' ? showBoard() : showConversation()),
         dragDivider,
     })

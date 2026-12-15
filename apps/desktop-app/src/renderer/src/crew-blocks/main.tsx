@@ -94,6 +94,7 @@ function Campus() {
         })
         void api.snapshot().then((first) => setSnapshot((current) => current ?? first))
         void api.view().then(setViewStatus)
+        void api.windowStatus().then((current) => current && setStatus(current))
         const offs = [api.onSnapshot(setSnapshot), api.onHandoffs(setHandoffs), api.onWindowStatus(setStatus), api.onView(setViewStatus)]
         return () => offs.forEach((off) => off())
     }, [api])
@@ -189,7 +190,7 @@ function Campus() {
             )}
             <div className={`campus relative min-h-0 flex-1 ${listOpen ? 'list-open' : ''} ${townOnly ? 'town-only' : ''}`}>
                 <div className="campus-stage">
-                    <Building snapshot={snapshot} list={list} strings={strings} chiefPicture={chiefPicture} hidden={hidden} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
+                    <Building snapshot={snapshot} list={list} strings={strings} chiefPicture={chiefPicture} hidden={hidden} behind={status.state === 'behind'} onBattery={status.onBattery} handoffs={handoffs} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
                     {card}
                 </div>
                 {!townOnly && (

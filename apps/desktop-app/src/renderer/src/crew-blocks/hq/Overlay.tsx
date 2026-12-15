@@ -4,6 +4,7 @@
 // changes a character's parent. Characters sit behind their desks: back row, back desks, front row,
 // front desks, all in one stacking context. Desks show the status layers (lamp on, screen lit).
 
+import type { ReactNode } from 'react'
 import { hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { DESK_ART, DESK_HEIGHT, DESK_WIDTH } from './art'
@@ -11,9 +12,9 @@ import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
 
-type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void }
+type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void; children?: ReactNode }
 
-export function Overlay({ plane, seated, onPick }: Props) {
+export function Overlay({ plane, seated, onPick, children }: Props) {
     return (
         <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor) =>
@@ -41,6 +42,7 @@ export function Overlay({ plane, seated, onPick }: Props) {
                     }),
                 ),
             )}
+            {children}
         </div>
     )
 }

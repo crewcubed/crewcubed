@@ -5,7 +5,7 @@
 // the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
-import { HQ_POSES, hqPoseFor, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import { HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 
 export const CHARACTER_SIZE = 50
@@ -15,8 +15,20 @@ type Props = { id: string; label: string; face: HqFace; status: HqStatus; x: num
 export const characterDomId = (id: string) => `hq-c-${id}`
 
 // Angles from hanging down, positive forward: seen from the front, a limb swung forward only looks
-// shorter, and past 90 degrees it points up.
-const limb = (angle: number): CSSProperties => ({ transform: `rotateX(${angle}deg)` })
+// shorter, and past 90 degrees it points up. The driver sets the same transforms during a scene.
+export const limbTransform = (angle: number) => `rotateX(${angle}deg)`
+// Where the right hand shows, in % of the character from the top: the arm hangs from 42% and is 28%
+// long, and rotateX only shortens it (past 90 degrees it points up). A held prop sits there.
+export const handTop = (angle: number) => 42 + 28 * Math.cos((angle * Math.PI) / 180)
+export const torsoTransform = (pose: HqLimbs) => `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)`
+const limb = (angle: number): CSSProperties => ({ transform: limbTransform(angle) })
+
+// Where the driver shows a prop or a bubble: an empty sprite until a scene sets one.
+const Slot = ({ name }: { name: 'hand' | 'back' | 'bubble' }) => (
+    <svg className={`hq-slot hq-slot-${name}`} data-slot={name} aria-hidden="true" data-empty="">
+        <use />
+    </svg>
+)
 
 function Mark({ mark }: { mark: HqStatusMark }) {
     if (!mark) return null
@@ -55,11 +67,14 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
         <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
             <span className="hq-limb hq-leg hq-leg-l" style={limb(pose.leftLeg)} />
             <span className="hq-limb hq-leg hq-leg-r" style={limb(pose.rightLeg)} />
-            <span className="hq-torso" style={{ transform: `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)` }}>
+            <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
                 <span className="hq-limb hq-arm hq-arm-l" style={limb(pose.leftArm)} />
                 <Body face={face} />
+                <Slot name="back" />
                 <span className="hq-limb hq-arm hq-arm-r" style={limb(pose.rightArm)} />
+                <Slot name="hand" />
             </span>
+            <Slot name="bubble" />
             {look.drawing === 'smoke-puff' && <span className="hq-drawing hq-smoke" aria-hidden="true" />}
             {look.drawing === 'zzz' && <span className="hq-drawing hq-zzz" aria-hidden="true">Zzz</span>}
             <Mark mark={look.mark} />

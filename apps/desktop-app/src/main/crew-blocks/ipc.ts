@@ -6,7 +6,7 @@
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { CREW_BLOCKS_IPC } from '../../shared/crew-blocks/channels'
 import type { TakeMeThere } from '../../shared/crew-blocks/actions'
-import type { Snapshot } from '../../shared/crew-blocks/types'
+import type { Snapshot, WindowStatus } from '../../shared/crew-blocks/types'
 import { cleanView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
 
 export { CREW_BLOCKS_EVENTS } from '../../shared/crew-blocks/channels'
@@ -17,6 +17,7 @@ export type BlocksIpcHandlers = {
     showMain: () => void
     locale: () => string
     view: () => ViewStatus
+    windowStatus: () => WindowStatus
     setView: (view: CrewView) => void
     dragDivider: (screenX: number, done: boolean) => void
 }
@@ -43,6 +44,7 @@ export function registerBlocksIpc(blocksContents: () => WebContents | null, barC
     const guard = (event: IpcMainInvokeEvent) => fromBlocks(event.sender, blocksContents())
     ipcMain.handle(CREW_BLOCKS_IPC.snapshot, (event) => (guard(event) ? handlers.snapshot() : null))
     ipcMain.handle(CREW_BLOCKS_IPC.locale, (event) => (guard(event) ? handlers.locale() : 'en'))
+    ipcMain.handle(CREW_BLOCKS_IPC.windowStatus, (event) => (guard(event) ? handlers.windowStatus() : null))
     ipcMain.handle(CREW_BLOCKS_IPC.openAgent, (event, raw: unknown) => {
         const agentId = cleanAgentId(raw)
         if (guard(event) && agentId) handlers.openAgent(agentId)

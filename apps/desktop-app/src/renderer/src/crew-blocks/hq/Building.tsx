@@ -6,7 +6,7 @@
 // characters it touches.
 
 import { useMemo, useRef } from 'react'
-import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
+import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
@@ -15,6 +15,7 @@ import type { HqList } from './list'
 import { NeedYouChip } from './NeedYouChip'
 import { Overlay, type Seated } from './Overlay'
 import { Sky, useSkyPhase } from './Sky'
+import { Stage } from './Stage'
 import './hq.css'
 import './rig.css'
 
@@ -24,6 +25,9 @@ type Props = {
     strings: BlocksStrings
     chiefPicture: string
     hidden: boolean
+    behind: boolean
+    onBattery: boolean
+    handoffs: readonly HqHandoff[]
     reducedMotion: boolean
     onAgent(id: string): void
     onDept(deptId: string): void
@@ -51,16 +55,18 @@ function floorLabels(floors: readonly HqFloor[], strings: BlocksStrings): string
     })
 }
 
-function usePlane(input: HqInput): HqPlane {
+function usePlane(input: HqInput): { key: string; plane: HqPlane } {
     const cache = useRef<{ key: string; plane: HqPlane } | null>(null)
     const key = structureOf(input)
     if (cache.current?.key !== key) cache.current = { key, plane: hqFloors(input) }
-    return cache.current.plane
+    return cache.current
 }
 
-export function Building({ snapshot, list, strings, chiefPicture, hidden, reducedMotion, onAgent, onDept }: Props) {
+export function Building({ snapshot, list, strings, chiefPicture, hidden, behind, onBattery, handoffs, reducedMotion, onAgent, onDept }: Props) {
     const input = useMemo(() => hqInputFrom(snapshot), [snapshot])
-    const plane = usePlane(input)
+    const { key: planeKey, plane } = usePlane(input)
+    const scroller = useRef<HTMLDivElement>(null)
+    const planeElement = useRef<HTMLDivElement>(null)
     const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture), [snapshot, chiefPicture])
     const phase = useSkyPhase(hidden)
 
@@ -101,8 +107,8 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, reduce
     return (
         <div className={`hq hq-${phase} ${reducedMotion ? 'is-reduced' : ''}`}>
             <Sky phase={phase} />
-            <div className="hq-scroll">
-                <div className="hq-plane" style={{ width: plane.width, height: plane.height }} data-phase={phase}>
+            <div className="hq-scroll" ref={scroller}>
+                <div className="hq-plane" ref={planeElement} style={{ width: plane.width, height: plane.height }} data-phase={phase}>
                     <div className="hq-roof" style={{ height: plane.roofHeight, width: plane.width }}>
                         {plane.roofSign && <p className="hq-roof-sign">{plane.roofSign}</p>}
                     </div>
@@ -110,7 +116,9 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, reduce
                     {plane.floors.map((floor, index) => (
                         <Floor key={`${floor.kind}-${floor.top}`} floor={floor} index={index} label={floor.kind === 'lobby' ? labels[index] : counted(strings, labels[index], floor.rooms.flatMap((room) => room.desks.flatMap((desk) => (desk.memberId ? [statusOf.get(desk.memberId) ?? 'idle'] : []))))} width={plane.width} elevatorWidth={plane.elevator.width} padding={HQ_CORPORATE_MAP.roomPadding} rooms={floor.rooms.map(roomView)} onDept={onDept} />
                     ))}
-                    <Overlay plane={plane} seated={seated} onPick={onAgent} />
+                    <Overlay plane={plane} seated={seated} onPick={onAgent}>
+                        <Stage plane={plane} planeKey={planeKey} statuses={statusOf} healthy={input.healthy} handoffs={handoffs} hidden={hidden} behind={behind} onBattery={onBattery} reducedMotion={reducedMotion} scroller={scroller} planeElement={planeElement} />
+                    </Overlay>
                 </div>
             </div>
             <NeedYouChip waiting={waiting} strings={strings} reducedMotion={reducedMotion} onOpen={onAgent} />

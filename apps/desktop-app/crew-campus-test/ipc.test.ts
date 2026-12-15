@@ -9,7 +9,7 @@ vi.mock('electron', () => ({ ipcMain: { handle: (channel: string, handler: (even
 
 const contents = (id: number) => ({ id }) as unknown as WebContents
 
-const views = () => ({ view: () => ({ view: 'board' as const, split: true }), setView: vi.fn(), dragDivider: vi.fn() })
+const views = () => ({ view: () => ({ view: 'board' as const, split: true }), windowStatus: () => ({ state: 'front' as const, onBattery: true }), setView: vi.fn(), dragDivider: vi.fn() })
 
 describe('Blocks IPC', () => {
     it('answers the Blocks window only', () => {
@@ -65,5 +65,12 @@ describe('Blocks IPC', () => {
         expect(view.dragDivider).toHaveBeenCalledWith(400, true)
         expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: contents(2) })).toEqual({ view: 'conversation', split: false })
         expect(handlers.get(CREW_BLOCKS_IPC.view)!({ sender: bar })).toEqual({ view: 'board', split: true })
+    })
+    it('tells only Crew Campus the window state and power source', () => {
+        const blocks = contents(1)
+        registerBlocksIpc(() => blocks, () => contents(3), { snapshot: () => null, locale: () => 'en', openAgent: vi.fn(), showMain: vi.fn(), ...views() })
+        const windowStatus = handlers.get(CREW_BLOCKS_IPC.windowStatus)!
+        expect(windowStatus({ sender: blocks })).toEqual({ state: 'front', onBattery: true })
+        expect(windowStatus({ sender: contents(3) })).toBeNull()
     })
 })

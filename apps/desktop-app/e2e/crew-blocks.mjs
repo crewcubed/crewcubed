@@ -114,6 +114,73 @@ const expectRows = async (app, page, agents) => {
     console.log(`[e2e] list shows all ${agents} agents and the Chief`)
 }
 
+// Crew HQ in motion (crew-hq.md, "Cost"): the cap holds with 200 Crew Members, 100 idle; only transform and
+// opacity move; nothing runs between scenes, under reduced motion, or in Conversation view.
+async function costChecks(app, page, load) {
+    let ok = true
+    const debug = (name) => page.evaluate((key) => window.crewHqDebug?.[key](), name)
+    fakeHub.current = load
+    const url = new URL(page.url())
+    url.searchParams.set('hqdemo', 'full')
+    await page.goto(url.toString())
+    await page.waitForFunction((n) => document.querySelectorAll('.hq-character').length >= n, load.agents.length - 2, { timeout: 60000 })
+    await app.evaluate(({ BrowserWindow }, hub) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))?.focus(), base)
+    const snapshot = await page.evaluate(() => window.crewBlocks.snapshot())
+    await pushStatuses(app, { ...snapshot, chief: snapshot.chief && { ...snapshot.chief, status: 'idle' } }, (_, k) => (k % 2 ? 'idle' : 'working'))
+    let most = 0
+    const props = new Set()
+    for (let i = 0; i < 24; i++) {
+        await page.waitForTimeout(500)
+        most = Math.max(most, await debug('movers'))
+        for (const prop of await page.evaluate(() => document.getAnimations().flatMap((animation) => animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame))))) props.add(prop)
+    }
+    const cap = (await app.evaluate(({ powerMonitor }) => powerMonitor.isOnBatteryPower())) ? 5 : 10
+    const moved = [...props].filter((prop) => !['offset', 'easing', 'composite', 'computedOffset'].includes(prop))
+    console.log(`[e2e] Crew HQ with ${load.agents.length} Crew Members, 100 idle: at most ${most} movers (cap ${cap}), animated properties ${JSON.stringify(moved)}`)
+    if (most === 0 || most > cap || moved.some((prop) => prop !== 'transform' && prop !== 'opacity')) ok = false
+
+    url.searchParams.delete('hqdemo')
+    await page.goto(url.toString())
+    await page.waitForFunction((n) => document.querySelectorAll('.hq-character').length >= n, load.agents.length - 2, { timeout: 60000 })
+    await page.evaluate(() => window.crewHqDebug.play('desk-chat'))
+    await page.waitForFunction(() => window.crewHqDebug.playing().length === 0 && window.crewHqDebug.effects() === 0, null, { timeout: 60000, polling: 50 })
+    const between = await debug('animations')
+    console.log(`[e2e] between scenes: ${between} animations`)
+    if (between !== 0) ok = false
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.evaluate(() => window.crewHqDebug.play('coffee'))
+    await page.waitForTimeout(1500)
+    const reduced = { animations: await debug('animations'), movers: await debug('movers'), flagged: await debug('reducedMotion') }
+    console.log(`[e2e] reduced motion: ${JSON.stringify(reduced)}`)
+    if (reduced.animations !== 0 || reduced.movers !== 0 || !reduced.flagged) ok = false
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+    await page.evaluate(() => window.crewHqDebug.play('desk-chat'))
+    await page.waitForTimeout(300)
+    await toggleCampus(app)
+    await page.waitForTimeout(600)
+    const still = async (name) => {
+        const seen = { paused: await debug('paused'), timer: await debug('timer'), animations: await debug('animations'), movers: await debug('movers') }
+        console.log(`[e2e] ${name}: ${JSON.stringify(seen)}`)
+        if (!seen.paused || seen.timer || seen.animations !== 0 || seen.movers !== 0) ok = false
+    }
+    await still('Conversation view')
+    await showCampus(app)
+    await page.waitForTimeout(400)
+    if (await debug('paused')) ok = false
+
+    const main = (action) => app.evaluate(({ BrowserWindow }, [hub, verb]) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))?.[verb](), [base, action])
+    await page.evaluate(() => window.crewHqDebug.play('desk-chat'))
+    await page.waitForTimeout(300)
+    await main('minimize')
+    await page.waitForTimeout(1200)
+    await still('window minimised')
+    await main('restore')
+    await page.waitForTimeout(800)
+    return ok
+}
+
 let failed = false
 const errors = []
 const app = await launch([])
@@ -356,6 +423,7 @@ try {
         fakeHub.current = load
         await dayAndNight(app, reopened, name, load.agents.length - 2)
     }
+    if (!(await costChecks(app, reopened, LOADS.crew200))) failed = true
     fakeHub.current = LOADS.B
 
     // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits alone in Chief's Office, listed once, and the

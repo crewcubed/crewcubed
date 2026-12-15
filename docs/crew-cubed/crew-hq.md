@@ -2,7 +2,7 @@
 
 * **Author:** jayzizi (Jason, the owner)
 * **Date:** 2026-12-14
-* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; Step 0 (trials) done 2026-12-14 on the desktop; the phone trial skipped (answer 14). Step 1 (baseline and model) built 2026-12-14, committed on `feat/crew-hq-2d`. Step 2 (desktop building, still) built 2026-12-14, uncommitted. EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
+* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; Step 0 (trials) done 2026-12-14 on the desktop; the phone trial skipped (answer 14). Step 1 (baseline and model) built 2026-12-14, committed on `feat/crew-hq-2d`. Step 2 (desktop building, still) built 2026-12-14, committed. Step 3, first cut (3a, desktop life: walking, the elevator, the director and seven scenes), built 2026-12-14, uncommitted; 3b waits on Jason's reaction to the recording. EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
 * **Predecessors:** `docs/egm/2026-12-14_CREW_HQ_2D_concepts_brief.md`, `docs/egm/2026-12-14_CREW_HQ_2D_brainstorm-notes.md` (called "the notes" below), `docs/egm/2026-12-14_CREW_HQ_2D_design_draft.md` (the first draft of this file), and the owner's brief, which lives outside this repository at `~/Code/biz-in-a-box/docs/app-briefs/2026-12-14-crew-hq-2d.md`
 * **Review:** `docs/egm/2026-12-14_CREW_HQ_consolidated_review_report.md`
 * **Supersedes in `docs/crew-cubed/two-views.md`:** the 3D town; D2 (the chat rising as a sheet on the phone: deferred); D9 (no list in the view: the list stays, see "The list stays"); the Phone section's WebView plan; steps 4 and 5 of its order of work (the 3D town in a phone web view, and the chat embedded in a rising sheet); D12's word "Building" (already replaced by "Dept." in `docs/crew-cubed/crew-dept-words.md`). D10 (everything on desktop is also on the phone) holds for the building, the characters, statuses, scenes and the "need you" chip, with the phone following the desktop inside the same stack of pull requests. Its exceptions in this work: the phone has no list panel, no Dept. or Crew Member cards, no tappable Dept. signs, no spoken hand-off line, no new-hire walk-in and no battery cap.
@@ -52,7 +52,7 @@ Tapping a Crew Member opens its chat. On the desktop that is the chat beside the
 - **Mover**: one character or extra with a running step. Its limbs, prop and bubble count once.
 - **Effect**: a short motion that is not a mover: a badge pulse, the sky cross-fade.
 - **Healthy**: the data on screen can be trusted. Desktop: `Snapshot.note` is null. Phone: the board is ready and `fresh`, and the machine is not away. **Good read**: healthy data that is also newer than the last (desktop: `fetchedAt` changed; phone: a board reload that completed). Only the new-hire rule uses "good read".
-- **Hand-off**: one Crew Member starting a conversation with another to pass it work. The hub records who opened each conversation; the tracker (`HandoffTracker`) reports a hand-off when a Crew Member's latest conversation is one it has not seen before and was opened by another agent less than 2 minutes ago. The first read only records what exists, so old work is never replayed.
+- **Hand-off**: one Crew Member starting a conversation with another to pass it work. The hub records who opened each conversation; the tracker (`HqHandoffTracker`, in the model's events file) reports a hand-off when a Crew Member's latest conversation is one it has not seen before and was opened by another agent less than 2 minutes ago. The first read only records what exists, so old work is never replayed.
 - **Driver**: the small per-app object that actually moves things (Web Animations on the desktop, Reanimated on the phone). **Player**: the shared code that walks a plan's steps and tells the driver what to do. **Snap**: place a character at a spot at once, with no motion.
 - **Desktop words.** **Dock**: the strip of coworker faces in the desktop app. **Mood**: the dock's live report of who is busy, sent the moment a run starts. **Local shell**: Crew Cubed's own desktop pages around the hosted app. **Core Crew**: the four starter Crew Members of an install, which the 3D town gave their own floor.
 - **Phone words.** **Home**: the phone's main screen. **Board**: the Depts. and coworkers Home already loads and keeps current over a live channel. **Pinned faces**: the coworkers a person pins to the top of Home. **Wide-window sidebar layout**: Home's two-column form on tablets and wide windows.
@@ -106,7 +106,7 @@ Recorded in the notes unless a line says otherwise. "Gate" means Jason approved 
 | 9 | Chief's Office is full width and two storeys tall. The owner's words were "as large as all the floors under him"; taken literally a 30-Dept. workspace would push the rest of the building off the screen. Told to Jason in chat before the gate | Technical Plan gate |
 | 10 | No "finished task" burst: the data cannot tell finished from cancelled or failed | Technical Plan gate |
 | 11 | No words in bubbles, small drawings only | Technical Plan gate |
-| 12 | The cap as numbers: 6 on desktop, 4 on phone, fewer on the desktop on battery power (the gate said 2; this document says 3, see "Assumed, to confirm") | Technical Plan gate |
+| 12 | The cap as numbers: 6 on desktop, 4 on phone, fewer on the desktop on battery power (the gate said 2; this document said 3). Superseded by answer 5: 10, 5 on battery, 6 on the phone | Technical Plan gate |
 | 13 | The list (`CampusList.tsx`) stays; one scrolling plane; ambient and event scenes split; a breakroom per floor | Review resolution 2026-12-14, this document |
 
 ## Jason's answers, 2026-12-14 (final round)
@@ -284,19 +284,19 @@ While the data is not healthy (a failed read, the phone's cached board before it
 
 - **State**, held by the stage and passed back: what is playing, when each scene and character was last used (the cool-downs), the keys of events already played, and when Chief last roamed. Reset on a workspace change.
 - **Input**: the roster, the events waiting, which rooms are on screen, the time, a seed, the cap, and whether motion is allowed.
-- **Events are detected outside the director**, by the stage: its `HandoffTracker` instance and, on the desktop, `hqNewHires(previous, roster)`, both in the model's events file. Their output is the `events` field of the input. The director decides only whether and when each is played.
+- **Events are detected outside the director**, by the stage: its `HqHandoffTracker` instance (on the desktop the one instance in the main process, whose output reaches the stage on the hand-offs channel) and, on the desktop, `hqNewHires(previous, roster)`, both in the model's events file. Their output is the `events` field of the input. The director decides only whether and when each is played.
 - The stage calls it when its timer fires, when a step ends, on every new roster, and when hand-offs arrive. The wait is 4 to 8 seconds, drawn from the seed, and walk and gesture lengths are in the plan, so both apps pace alike. The timer is armed only while at least one idle character is on screen and motion is allowed.
 - The seeded choice uses the hash already in `packages/contracts/src/crew-cubed-cube-props.ts`, moved to a shared helper.
 
 Rules:
 
-- **The cap counts movers.** 6 on the desktop, 3 when the laptop is on battery power (the signal the desktop already has; it is not a battery-saver reading), 4 on the phone always. Ambient scenes, event scenes, guests, extras and the elevator's party all count.
+- **The cap counts movers.** 10 on the desktop, 5 when the laptop is on battery power (the signal the desktop already has; it is not a battery-saver reading), 6 on the phone always (answer 5). Ambient scenes, event scenes, guests, extras and the elevator's party all count.
 - **Effects are separate, and the director owns them.** It returns the badge pulses to start: three pulses when a Crew Member begins to need the customer and when the view is shown again, only for rooms on screen, at most 6 running at once (the rest simply show the still badge), none under reduced motion. The stage plays what it is given. The sky cross-fade is the stage's own single effect.
 - **Events come first.** A hand-off or a new hire that needs room ends the newest ambient scene (its cast walks back). An event is never queued behind ambient scenes; it is dropped only if it is stale (more than 2 minutes old, the tracker's existing limit) by the time there is room.
 - **Only where the customer is looking.** An ambient scene starts only if the room where it begins is on screen. Each leg of a route plays only while the room or corridor stretch it crosses is on screen; a leg that is off screen is skipped and the character is placed at its end. If the customer scrolls away mid-scene the same rule applies, so nothing animates unseen.
-- **Variety.** A scene waits 3 minutes before it is picked again, a character 60 seconds.
-- **Chief.** He follows the status rules. When idle he may roam, but after each roam he stays at his desk for at least twice as long as he was away, so he is at his desk about two thirds of his idle time and all of his working time.
-- **Guests.** Guests go up only in a scene that includes Chief, so only while Chief is idle. Any Chief's Office activity may have guests: conference, golf, hoop, punching bag, gym, TV, video games, balcony.
+- **Variety.** A scene waits 3 minutes before it is picked again (Chief's own scenes 60 seconds, so he can be mostly playing), a character 60 seconds (Chief exempt). Two ambient scenes never start less than 4 seconds apart, however often the director is asked.
+- **Chief.** He follows the status rules. When idle he roams (answer 6): after each roam he stays at his desk for a third of the time he was away, so he roams about three quarters of his idle time and is at his desk all of his working time. His scenes are preferred whenever he is idle, on screen and past that desk time.
+- **Guests.** Guests go up only in a scene that includes Chief, so only while Chief is idle, at most 2 at a time, ranked Executive Suite first, then the most recent work (the desktop has no pinned list, so its third rank is desk order). Any Chief's Office activity may have guests: conference, golf, hoop, punching bag, gym, TV, video games, balcony.
 - **Reduced motion.** The director returns no plan and no effect.
 
 ### Hidden
@@ -324,7 +324,7 @@ The library is built in two cuts. **First cut, for the first recording to Jason*
 
 Event scenes:
 
-- **Hand-off.** A folder is carried to the receiver's desk. The sender carries it only if it is idle; otherwise a courier (an extra) carries it from the lobby's mail desk. The receiver never leaves its desk. Under reduced motion, or when the desk is off screen, a still folder shows on the receiver's desk for 10 seconds instead. The tracker that finds hand-offs (`HandoffTracker`, today in the desktop's main process) moves into the model unchanged; each app's stage owns one instance and it alone remembers which hand-offs it has reported.
+- **Hand-off.** A folder is carried to the receiver's desk. The sender carries it only if it is idle; otherwise a courier (an extra) carries it from the lobby's mail desk. The receiver never leaves its desk. Under reduced motion, or when the desk is off screen, a still folder shows on the receiver's desk for 10 seconds instead. The tracker that finds hand-offs (`HqHandoffTracker`, in `crew-cubed-hq-events.ts`; the desktop's `handoffs.ts` re-exports it as `HandoffTracker`) moved into the model unchanged; each app's stage owns one instance and it alone remembers which hand-offs it has reported.
 - **New hire** (desktop only, step 3b). The roster is read about every 60 seconds (`townClock` in `apps/desktop-app/src/main/crew-blocks/schedule.ts`), so the rule is written in reads:
   1. A good read sets the baseline when it is the first after the view opens, after the view is shown again, after a read that was not healthy, or after a workspace switch. Nobody walks in on a baseline.
   2. An id absent from the previous good read and present in this one becomes a candidate.
@@ -361,7 +361,7 @@ The existing Crew Campus view, its window handling and its data flow stay (`apps
 - The building is ordinary DOM: room backgrounds from the set's SVG files, and one overlay layer holding every character in building coordinates, so a walk or an elevator ride never changes a character's parent.
 - The driver plays steps with the Web Animations API on `transform` and `opacity` only. No `requestAnimationFrame` loop; no CSS animation that repeats forever.
 - Clicking a character opens its chat when the view is beside the chat, and otherwise its card with the "Open chat" button, as today. Clicking a Dept. sign opens today's Dept. card. The Chief's Office and Executive Suite signs open the card of Chief's Dept.
-- A debug object `window.crewHqDebug` (`movers`, `effects`, `skipped`, `paused`, `reducedMotion`) replaces `crewCampusDebug`.
+- A debug object `window.crewHqDebug` (`movers`, `effects`, `skipped`, `paused`, `timer`, `reducedMotion`, `animations`, `playing`, and `play(sceneId)`, which starts one scene now for captures) replaces `crewCampusDebug`. `?hqdemo=full` holds the cap full and `?hqdemo=off` keeps everyone at their desk, both for the measure script.
 
 ### Phone stage
 
@@ -382,8 +382,8 @@ It is built from React Native views, `expo-image` for pictures, `react-native-sv
 
 | Promise | Check |
 | --- | --- |
-| Nothing runs when hidden | Desktop e2e, one case each: Conversation view selected, window minimised, page not visible; expect `crewHqDebug.paused`, no running animation and no stage timer. Phone: tests of the motion rule for background, covered, segment and reduced motion. |
-| A handful move at a time | Model tests of the cap (6, 3 on battery, 4 on the phone), pre-emption and walk-backs. Desktop e2e with 200 Crew Members, 100 idle: `crewHqDebug.movers` never above the cap except during a walk-back. |
+| Nothing runs when hidden | Desktop e2e, one case each: Conversation view selected, window minimised (in Electron a minimised window is also the page not visible); expect `crewHqDebug.paused`, no running animation and no stage timer. Phone: tests of the motion rule for background, covered, segment and reduced motion. |
+| A handful move at a time | Model tests of the cap (10, 5 on battery, 6 on the phone), pre-emption and walk-backs. Desktop e2e with 200 Crew Members, 100 idle: `crewHqDebug.movers` never above the cap except during a walk-back. |
 | Still when nothing is playing | Desktop e2e: between scenes no animation is running. |
 | Only `transform` and `opacity` | Desktop e2e reads the properties of every running animation. Phone: the driver accepts only those two. |
 | Reduced motion | Desktop e2e with reduced motion emulated: zero animations. Phone: driver test. |
@@ -511,17 +511,17 @@ Done when: the step 1 commands, plus `pnpm --filter rerun-desktop build` then `n
 | --- | --- | --- |
 | `packages/contracts/src/crew-cubed-hq-scenes.ts` | Create. The seven first-cut scenes as data. | Scenes change here only. |
 | `packages/contracts/src/crew-cubed-hq-director.ts` | Create. `hqStep(state, input)` returning state, plan, effects and wait. | The behaviour. |
-| `packages/contracts/src/crew-cubed-hq-events.ts` | Create. `HandoffTracker` and the `Handoff` type moved here unchanged. | Same hand-off rule on both apps. |
+| `packages/contracts/src/crew-cubed-hq-events.ts` | Create. `HandoffTracker` and the `Handoff` type moved here unchanged, as `HqHandoffTracker` and `HqHandoff`. | Same hand-off rule on both apps. |
 | `packages/contracts/src/crew-cubed-hq-player.ts` | Create. Plays, cancels and snaps a plan through an injected driver. | Tested once for both apps. |
-| `packages/contracts/src/crew-cubed-hq-*.test.ts` | Create, for the four files above: cap 6, 3 and 4; events first; walk-backs; the elevator busy; Chief's desk time; guests; on-screen legs; the pulse limit of 6; reduced motion returns no plan and no effect; not healthy cancels, a repeated healthy push does not; same seed gives the same plan; player with a fake driver. | The rules live here. |
+| `packages/contracts/src/crew-cubed-hq-*.test.ts` | Create, for the four files above: cap 10, 5 and 6; events first; walk-backs; the elevator busy; Chief's desk time; guests; on-screen legs; the pulse limit of 6; reduced motion returns no plan and no effect; not healthy cancels, a repeated healthy push does not; same seed gives the same plan; player with a fake driver. | The rules live here. |
 | `packages/contracts/src/crew-cubed-hq.ts` | Modify. Re-exports the four files. | One export line. |
 | `D/src/main/crew-blocks/handoffs.ts`, `D/src/shared/crew-blocks/types.ts`, `D/crew-campus-test/handoffs.test.ts` | Modify. `handoffs.ts` keeps `readOverview` and re-exports `HandoffTracker`; `types.ts` re-exports `Handoff`; the tracker cases stay as a desktop test of the re-export. `register.ts` keeps importing from `handoffs.ts` and keeps the one desktop tracker instance in the main process, whose output the stage receives. | Moved, unchanged. |
-| `HQ/Stage.tsx` | Create. Holds director state; receives hand-offs on the existing channel and passes them as the `events` input; calls `hqStep` on its timer, on step end, on each roster and when hand-offs arrive; plays the returned plan and effects; applies "Hidden" from the `WindowStatus` push, the view state and page visibility. | The only place with timers. |
+| `HQ/Stage.tsx` | Create, mounted by `Building.tsx` inside the overlay. Holds director state; receives hand-offs on the existing channel and passes them as the `events` input; calls `hqStep` on its timer, on step end, on each roster and when hand-offs arrive; plays the returned plan and effects; applies "Hidden" from the `WindowStatus` push, the view state and page visibility. | The only place with the director's timer (the sky keeps its own, the driver times each step). |
 | `HQ/driver.ts` | Create. The Web Animations driver for the shared player: `transform` and `opacity` only, commit then cancel at the end of each step. | The only place that animates. |
-| `HQ/visible.ts` | Create. Which rooms are on screen (one IntersectionObserver). | The on-screen rule. |
+| `HQ/visible.ts` | Create. The part of the plane on screen, read from the scroll position; the stage asks the director again on `scrollend`. | The on-screen rule. |
 | `HQ/Props.tsx` | Create. Hand props, bubbles, extras, the still folder. | Scenes need them. |
-| `HQ/debug.ts` | Create. `window.crewHqDebug`, and `?hqdemo=full`, which holds the cap full for the measurement. | The e2e and the script read it. |
-| `D/src/renderer/src/crew-blocks/main.tsx` | Modify. Mounts `Stage`. | Wiring. |
+| `HQ/debug.ts` | Create. `window.crewHqDebug`, `?hqdemo=full`, which holds the cap full for the measurement, and `?hqdemo=off`, the still building. | The e2e and the script read it. |
+| `D/src/renderer/src/crew-blocks/main.tsx`, `D/src/preload/crew-blocks.ts`, `D/src/main/crew-blocks/ipc.ts` | Modify. Passes hand-offs, the window state (behind, battery) and hidden to `Building`, which mounts `Stage`; the page asks the window state once when it loads (`windowStatus()`), since it was only pushed on a change and a reloaded page on battery power would have used the desktop cap. | Wiring. |
 | `D/e2e/crew-blocks.mjs` | Modify. The checks of the table "Cost: what is promised and how it is checked". | The promises are tests. |
 | `D/scripts/crew-hq-measure.mjs`, `docs/crew-cubed/crew-hq-numbers.md` | Modify. `hq-idle` and `hq-full` modes; their numbers. | Before and after. |
 | 3b: `packages/contracts/src/crew-cubed-hq-scenes.ts`, `crew-cubed-hq-poses.ts`, `crew-cubed-hq-set.ts`, `crew-cubed-hq-events.ts`, their tests; `HQ/Props.tsx`, `HQ/Stage.tsx` | Modify, after Jason's reaction. The second-cut scenes with their poses, props, activity spots and the delivery extra; `hqNewHires(previous, roster)` with its five rules and tests, called by the stage on each good read. | The rest of the library. |

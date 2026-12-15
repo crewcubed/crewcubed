@@ -3,7 +3,7 @@
 // The shapes Crew Campus passes between the main process and its window. Only ids, names already
 // on screen and statuses: nothing here is written to the hub.
 
-import { HQ_CHIEF_OF_STAFF_ID, HQ_STATUSES, type CoworkerLook, type HqStatus } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, HQ_STATUSES, type CoworkerLook, type HqHandoff, type HqStatus } from '@rerun/contracts'
 import type { TakeMeThere } from './actions'
 import type { WindowState } from './motion'
 import type { CrewView, ViewStatus } from './views'
@@ -64,10 +64,8 @@ export const CHIEF_ID = HQ_CHIEF_OF_STAFF_ID
 
 export type ChiefSeat = { agentId: string; status: StatusLook }
 
-// One agent calling another, read from the origin the hub records on the conversation it opened.
-// `fromAgentId` is null when the hub names the caller without an id the town knows (the Chief, an
-// agent since removed): its courier starts in Crew HQ's mail room.
-export type Handoff = { key: string; fromAgentId: string | null; fromName: string | null; toAgentId: string; at: string }
+// One agent calling another (the shared Crew HQ model's hand-off).
+export type Handoff = HqHandoff
 
 export type WindowStatus = { state: WindowState; onBattery: boolean }
 
@@ -76,6 +74,8 @@ export type CrewBlocksApi = {
     snapshot(): Promise<Snapshot | null>
     onSnapshot(callback: (snapshot: Snapshot | null) => void): () => void
     onHandoffs(callback: (handoffs: Handoff[]) => void): () => void
+    // Asked once when the page loads; pushed on every change after.
+    windowStatus(): Promise<WindowStatus | null>
     onWindowStatus(callback: (status: WindowStatus) => void): () => void
     openAgent(agentId: string): void
     takeMeThere(destination: TakeMeThere): void

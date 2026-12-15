@@ -10,7 +10,9 @@
 //   node apps/desktop-app/scripts/crew-hq-measure.mjs --view hq-still [--minutes 5] [--every 5]
 //
 // `--view hq-still` is the building of step 2 of the Crew HQ design: every Crew Member at their desk,
-// nothing moving. The 3D town (`3d`, measured in step 1) is gone; step 3 adds hq-idle and hq-full.
+// nothing moving (`?hqdemo=off`). `hq-idle` is step 3 as it runs: the fixture's statuses, ambient scenes
+// when the director picks them. `hq-full` keeps the cap full (`?hqdemo=full`, every Crew Member but the
+// working ones idle). The 3D town (`3d`, measured in step 1) is gone.
 
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -18,7 +20,7 @@ import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DESKTOP_DIR, LOADS, startFakeHub } from '../e2e/crew-hub-fixture.mjs'
 
-const VIEWS = { 'hq-still': '.hq-plane .hq-character' }
+const VIEWS = { 'hq-still': 'off', 'hq-idle': null, 'hq-full': 'full' }
 const option = (name, fallback) => {
     const at = process.argv.indexOf(`--${name}`)
     return at > 0 ? process.argv[at + 1] : fallback
@@ -89,7 +91,18 @@ try {
     const opened = app.waitForEvent('window', (page) => page.url().includes('crew-blocks.html'))
     await app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.getMenuItemById('crew-blocks')?.click())
     const page = await opened
-    await page.waitForSelector(VIEWS[view], { timeout: 30_000 })
+    await page.waitForSelector('.hq-plane .hq-character', { timeout: 30_000 })
+    if (VIEWS[view]) {
+        const url = new URL(page.url())
+        url.searchParams.set('hqdemo', VIEWS[view])
+        await page.goto(url.toString())
+        await page.waitForSelector('.hq-plane .hq-character', { timeout: 30_000 })
+    }
+    if (view === 'hq-full') {
+        const snapshot = await page.evaluate(() => window.crewBlocks.snapshot())
+        const busy = { ...snapshot, chief: snapshot.chief && { ...snapshot.chief, status: 'idle' }, agents: snapshot.agents.map((agent, k) => ({ ...agent, status: k % 4 === 0 ? 'working' : 'idle' })) }
+        await app.evaluate(({ webContents }, snap) => webContents.getAllWebContents().find((contents) => contents.getURL().includes('crew-blocks.html'))?.send('crew-blocks:event:snapshot', snap), busy)
+    }
     await front()
     await sleep(SETTLE_MS)
     await sample()
@@ -98,10 +111,12 @@ try {
     const count = Math.round((minutes * 60) / everySeconds)
     let inFront = 0
     let onBattery = 0
+    const movers = []
     for (let i = 0; i < count; i++) {
         await sleep(everySeconds * 1000)
         if (await front()) inFront++
         if (await app.evaluate(({ powerMonitor }) => powerMonitor.isOnBatteryPower())) onBattery++
+        movers.push(await page.evaluate(() => window.crewHqDebug?.movers() ?? 0))
         const totals = new Map()
         for (const { label, cpu, memoryKb } of await sample()) {
             const total = totals.get(label) ?? { cpu: 0, memoryKb: 0 }
@@ -127,6 +142,7 @@ try {
     for (const [label, row] of [...rows].sort(([a], [b]) => a.localeCompare(b))) {
         console.log(`| ${label} | ${fixed(average(row.cpu), 2)}% | ${fixed(Math.max(...row.cpu), 2)}% | ${fixed(average(row.memoryMb))} MB | ${fixed(Math.max(...row.memoryMb))} MB |`)
     }
+    console.log(`\nMovers at a sample: avg ${fixed(average(movers))}, peak ${Math.max(...movers)}.`)
     console.log(`\nBuilt renderer (out/renderer): ${fixed(rendererBytes / 1024 / 1024, 2)} MB`)
 } finally {
     await app.close()

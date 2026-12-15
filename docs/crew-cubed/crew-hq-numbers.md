@@ -41,7 +41,7 @@ Measured 2026-12-14 on the same MacBook Pro, Electron 45.3.1, dev build, with
 `node apps/desktop-app/scripts/crew-hq-measure.mjs --view hq-still`: the `crew30` fixture (30 Crew Members
 in 8 Depts., fake hub only), Crew HQ beside the chat in a 1280 px window, 10 s settle, then
 `app.getAppMetrics()` every 5 s, 60 samples. Nothing moves in step 2 (no scenes yet), so this is the
-still building; `hq-idle` and `hq-full` come with step 3. **On battery for all 60 samples** (not plugged
+still building; `hq-idle` and `hq-full` are in step 3 below. **On battery for all 60 samples** (not plugged
 in). The window was in front for 43 of 60 samples (brought back each time it was not).
 
 | Process | CPU avg | CPU peak | Memory avg | Memory peak |
@@ -55,3 +55,27 @@ in). The window was in front for 43 of 60 samples (brought back each time it was
 Against the 3D baseline (step 1, also on battery): renderer CPU 1.47% to 0.03%, GPU process 1.10% to
 0.01%, renderer memory 172.5 MB to 163.9 MB. Built renderer (`out/renderer`): 5.78 MB, three.js still
 in it until step 4 removes the 3D code (6.43 MB in step 1).
+
+## Step 3a: Crew HQ in motion
+
+Measured 2026-12-14 on the same MacBook Pro, Electron 45.3.1, dev build, with
+`node apps/desktop-app/scripts/crew-hq-measure.mjs --view hq-idle --minutes 3` and `--view hq-full --minutes 3`:
+`crew30`, Crew HQ beside the chat in a 1280 px window, 10 s settle, then 36 samples every 5 s (3 minutes,
+not 5). **On battery for all samples of both runs** (`pmset -g batt`: "Battery Power", discharging), so
+the cap was 5. `hq-idle` is the fixture as served (a third of the Crew idle), ambient scenes when the
+director picks them; `hq-full` is `?hqdemo=full` with three quarters of the Crew and Chief idle. In front
+for 22/36 (idle) and 35/36 (full) samples.
+
+| View | Process | CPU avg | CPU peak | Memory avg | Memory peak | Movers avg / peak |
+| --- | --- | --- | --- | --- | --- | --- |
+| hq-idle | Crew HQ renderer | 0.61% | 1.19% | 170.7 MB | 181.7 MB | 1.8 / 4 |
+| hq-idle | GPU | 0.82% | 1.89% | 109.1 MB | 125.4 MB | |
+| hq-full | Crew HQ renderer | 1.11% | 1.54% | 191.2 MB | 206.5 MB | 5.0 / 5 |
+| hq-full | GPU | 1.42% | 2.84% | 109.5 MB | 113.1 MB | |
+
+Built renderer: 5.82 MB.
+
+Against the pass marks: idle renderer CPU 0.61%, under 1% (pass). Full-cap renderer CPU 1.11%, under
+the 3D town's 1.47% (pass). **Full-cap renderer memory 191.2 MB is above the 3D town's 172.5 MB (fail)**,
+so by the design these numbers go to Jason before step 4. The cap was 5 (battery); at 10, plugged in, the
+cost is higher still and has not been measured.
