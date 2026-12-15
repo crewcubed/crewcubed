@@ -2,20 +2,19 @@
 import { installCoreTemplateSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate } from '@rerun/contracts'
 import { z } from 'zod'
 
-import art from '../catalog/art.json' with { type: 'json' }
-import { ServiceError } from './errors'
-import { HubNotFound, type OrgCall } from './hub'
-import { requireAdmin, type Caller } from './identity'
+import { CORE_CREW_ART } from '../catalog/art.js'
+import { ServiceError } from './errors.js'
+import { HubNotFound, type OrgCall } from './hub.js'
+import { requireAdmin, type Caller } from './identity.js'
 
 const templatesAnswer = z.object({ data: z.array(organizationTemplateSchema) })
 const boxesAnswer = z.object({ boxes: z.array(z.object({ id: z.string(), name: z.string(), coworkerCount: z.number().int() })) })
 const installAnswer = z.object({ installed: z.array(z.object({ templateId: z.string(), coworkerIds: z.array(z.string()), alreadyInstalled: z.boolean() })) })
 
-const ART = art as Record<string, string>
 
 export async function catalog(org: OrgCall): Promise<CoreCrewCatalog> {
     const { data } = templatesAnswer.parse(await org('listTemplates'))
-    return { core: data.filter(template => template.reach.kind === 'all').map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: ART[template.id] ?? null })) }
+    return { core: data.filter(template => template.reach.kind === 'all').map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })) }
 }
 
 async function boxes(org: OrgCall, caller: Caller) {

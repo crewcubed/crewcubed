@@ -2,7 +2,7 @@
 // API, and the app's endpoints may reach only the operations listed in APP_OPERATIONS.
 import { ORGANIZATION_API_BASE, organizationApi } from '@rerun/contracts'
 
-import { ServiceError } from './errors'
+import { ServiceError } from './errors.js'
 
 export type OrgOperation = keyof typeof organizationApi
 

@@ -1,8 +1,8 @@
 // Who is calling: the hub's own session, checked with the hub on every call and never kept.
 import { CREW_CUBED_SERVICE_HEADERS, meSchema } from '@rerun/contracts'
 
-import { ServiceError } from './errors'
-import { HubNotFound, type OrgCall } from './hub'
+import { ServiceError } from './errors.js'
+import { HubNotFound, type OrgCall } from './hub.js'
 
 export type Caller = { workspaceId: number; admin: boolean }
 

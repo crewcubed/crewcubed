@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { handle } from './router'
+import { handle } from './router.js'
 
 const HUB = 'https://hub.test'
 const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test' }

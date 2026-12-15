@@ -1,8 +1,8 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
-import { callerOf } from './identity'
-import { errorResponse, jsonResponse, ServiceError } from './errors'
-import { orgClient, type HubConfig } from './hub'
-import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers'
+import { callerOf } from './identity.js'
+import { errorResponse, jsonResponse, ServiceError } from './errors.js'
+import { orgClient, type HubConfig } from './hub.js'
+import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers.js'
 
 export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string }
 
