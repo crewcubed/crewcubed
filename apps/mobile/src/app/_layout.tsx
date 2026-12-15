@@ -20,6 +20,7 @@ import { Onboarding } from '@/components/onboarding/Onboarding'
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { useOnboardingRoute } from '@/components/onboarding/useOnboardingRoute'
 import { SystemDialogHost } from '@/components/ui/system-dialogs'
+import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] app sign-in on app.crewcubed.com
 import { UpdateRequired } from '@/components/update/UpdateRequired'
 import { useUpdateRequired } from '@/components/update/useUpdateRequired'
 import { MediaViewerHost } from '@/components/viewer/MediaViewerHost'
@@ -160,6 +161,7 @@ function App() {
                             </SplitShell>
                             <MediaViewerHost />
                             <SystemDialogHost />
+                            <WebConnectHost /> {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
                             {PERF_LOG && <FrameMonitor top={4} />}
                             <OpenStartRoute />
                         </InboxProvider>

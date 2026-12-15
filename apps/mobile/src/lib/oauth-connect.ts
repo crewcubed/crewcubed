@@ -4,6 +4,7 @@ import type { Caller } from '@/api/client'
 import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
 import { claimServiceSignIn, connectService, readService } from '@/api/services'
 import { translatorFor } from '@/i18n/translator'
+import { connectOnCrewCubedHub } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
 
 export type ConnectOutcome = { status: 'connected' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
@@ -55,6 +56,8 @@ export function runMcpConnect(caller: Caller, agentId: string, name: string): Pr
 
 async function connect(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome> {
     try {
+        const onHub = await connectOnCrewCubedHub(caller, agentId, slug) // [CREW-CUBED] connect on app.crewcubed.com
+        if (onHub) return onHub // [CREW-CUBED]
         const ended = await signInClaim(await connectService(caller, agentId, slug))
         if (ended.status !== 'claim') return ended
         await claimServiceSignIn(caller, agentId, slug, ended.claim)

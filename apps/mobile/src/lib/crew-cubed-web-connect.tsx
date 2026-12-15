@@ -1,0 +1,187 @@
+// [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// Connecting an app from the phone. Rerun's phone route (`/api/oauth/mobile/start`) is served only on
+// Rerun's own host: on app.crewcubed.com it answers "Not found". The web app's own route works there, but
+// it needs a web session. So a sheet holds a web view that carries the phone's session as the hub's
+// cookie, starts the sign-in there, goes to the provider and back, and closes on the callback page.
+//
+// - The cookie gets no refresh token: a refresh from the web view would rotate the phone's own.
+// - The web view never loads a page of the hub outside `/api/`: the hub's pages can sign a session out.
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { WebView, type WebViewNavigation } from 'react-native-webview'
+import { useTranslations } from 'use-intl'
+
+import { AppText } from '@/components/ui/AppText'
+import { supabase } from '@/auth/supabase'
+import { environment } from '@/config/environment'
+
+const HUB_ORIGIN = new URL(environment.apiUrl).origin
+const COOKIE_NAME = `sb-${new URL(environment.supabaseUrl).hostname.split('.')[0]}-auth-token`
+const COOKIE_CHUNK = 3180
+const COOKIE_MAX_AGE_S = 600
+const MIN_TOKEN_LIFE_S = 15 * 60
+// Google refuses a sign-in in a web view that says it is one.
+const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+
+const START_PATHS = { composio: '/api/oauth/composio/start' } as const
+const END_PATHS = ['/api/oauth/composio/callback']
+
+export type WebConnectKind = keyof typeof START_PATHS
+export type WebConnectRequest = { kind: WebConnectKind; agentId: string; key: string; workspaceId: number; title: string }
+export type WebConnectEnd = { status: 'finished' } | { status: 'cancelled' } | { status: 'error'; message: string }
+
+type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
+
+let show: ((pending: Pending) => void) | null = null
+
+export const webConnectAvailable = (kind: string | null | undefined): kind is WebConnectKind => kind !== null && kind !== undefined && kind in START_PATHS
+
+export async function runWebConnect(request: WebConnectRequest): Promise<WebConnectEnd> {
+    if (!show) return { status: 'error', message: 'The sign-in could not open.' }
+    const script = startScript(request, await freshSession())
+    return new Promise(resolve => show?.({ ...request, script, resolve }))
+}
+
+async function freshSession() {
+    const { data } = await supabase.auth.getSession()
+    let session = data.session
+    if (!session) throw new Error('Not signed in.')
+    if ((session.expires_at ?? 0) - Date.now() / 1000 < MIN_TOKEN_LIFE_S) {
+        const refreshed = await supabase.auth.refreshSession()
+        if (refreshed.error || !refreshed.data.session) throw refreshed.error ?? new Error('Not signed in.')
+        session = refreshed.data.session
+    }
+    return { access_token: session.access_token, refresh_token: '', expires_at: session.expires_at, expires_in: session.expires_in, token_type: session.token_type, user: session.user }
+}
+
+export function cookieValues(sessionJson: string): string[] {
+    const encoded = `base64-${toBase64Url(sessionJson)}`
+    const chunks: string[] = []
+    for (let at = 0; at < encoded.length; at += COOKIE_CHUNK) chunks.push(encoded.slice(at, at + COOKIE_CHUNK))
+    return chunks
+}
+
+export function cookieAssignments(sessionJson: string): string[] {
+    const chunks = cookieValues(sessionJson)
+    const attributes = `; path=/; max-age=${COOKIE_MAX_AGE_S}; samesite=lax; secure`
+    const names = chunks.length === 1 ? [COOKIE_NAME] : chunks.map((_, index) => `${COOKIE_NAME}.${index}`)
+    return names.map((name, index) => `${name}=${chunks[index]}${attributes}`)
+}
+
+function toBase64Url(text: string): string {
+    const bytes = new TextEncoder().encode(text)
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+    let out = ''
+    for (let i = 0; i < bytes.length; i += 3) {
+        const [a, b = 0, c = 0] = [bytes[i], bytes[i + 1], bytes[i + 2]]
+        const n = (a << 16) | (b << 8) | c
+        out += alphabet[(n >> 18) & 63] + alphabet[(n >> 12) & 63]
+        if (i + 1 < bytes.length) out += alphabet[(n >> 6) & 63]
+        if (i + 2 < bytes.length) out += alphabet[n & 63]
+    }
+    return out
+}
+
+function startScript(request: WebConnectRequest, session: object): string {
+    const cookies = cookieAssignments(JSON.stringify(session))
+    const body = JSON.stringify({ agentId: request.agentId, key: request.key })
+    return `(function () {
+  var report = function (m) { window.ReactNativeWebView.postMessage(JSON.stringify(m)) };
+  try {
+    ${JSON.stringify(cookies)}.forEach(function (c) { document.cookie = c });
+    fetch(${JSON.stringify(START_PATHS[request.kind])}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
+      .then(function (res) {
+        if (res.ok && res.j && res.j.authorizationUrl) window.location.href = res.j.authorizationUrl;
+        else report({ error: (res.j && (res.j.error || res.j.message)) || 'The sign-in could not start.' });
+      })
+      .catch(function () { report({ error: 'The sign-in could not start.' }) });
+  } catch (e) { report({ error: 'The sign-in could not start.' }) }
+})(); true;`
+}
+
+const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
+const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
+
+export function WebConnectHost() {
+    const [pending, setPending] = useState<Pending | null>(null)
+    const insets = useSafeAreaInsets()
+    const tc = useTranslations('mobileCommon.actions')
+    const started = useRef(false)
+    const webView = useRef<WebView<object>>(null)
+
+    useEffect(() => {
+        show = next => {
+            started.current = false
+            setPending(next)
+        }
+        return () => {
+            show = null
+        }
+    }, [])
+
+    const finish = (end: WebConnectEnd) => {
+        pending?.resolve(end)
+        setPending(null)
+    }
+
+    const allowLoad = ({ url }: { url: string }) => {
+        const path = hubPath(url)
+        return path === null || path.startsWith('/api/') || path === '/favicon.ico'
+    }
+
+    const onNavigation = (state: WebViewNavigation) => {
+        const path = hubPath(state.url)
+        if (path && END_PATHS.includes(path) && !state.loading) finish({ status: 'finished' })
+    }
+
+    return (
+        <Modal visible={pending !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => finish({ status: 'cancelled' })}>
+            {pending && (
+                <View style={[styles.sheet, { paddingBottom: insets.bottom }]}>
+                    <View style={styles.bar}>
+                        <AppText variant="headline" numberOfLines={1} style={styles.title}>
+                            {pending.title}
+                        </AppText>
+                        <Pressable accessibilityRole="button" hitSlop={12} onPress={() => finish({ status: 'cancelled' })}>
+                            <AppText variant="body">{tc('cancel')}</AppText>
+                        </Pressable>
+                    </View>
+                    <WebView
+                        source={{ html: '<!doctype html><meta name="viewport" content="width=device-width"><body></body>', baseUrl: `${HUB_ORIGIN}/favicon.ico` }}
+                        userAgent={SAFARI_USER_AGENT}
+                        incognito
+                        sharedCookiesEnabled={false}
+                        thirdPartyCookiesEnabled
+                        setSupportMultipleWindows={false}
+                        startInLoadingState
+                        renderLoading={() => <ActivityIndicator style={styles.loading} />}
+                        onShouldStartLoadWithRequest={allowLoad}
+                        onNavigationStateChange={onNavigation}
+                        ref={webView}
+                        onLoadEnd={() => {
+                            if (started.current) return
+                            started.current = true
+                            webView.current?.injectJavaScript(pending.script)
+                        }}
+                        onMessage={event => {
+                            try {
+                                const message = JSON.parse(event.nativeEvent.data) as { error?: string }
+                                if (message.error) finish({ status: 'error', message: message.error })
+                            } catch {}
+                        }}
+                    />
+                </View>
+            )}
+        </Modal>
+    )
+}
+
+const styles = StyleSheet.create({
+    sheet: { flex: 1 },
+    bar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+    title: { flex: 1 },
+    loading: { position: 'absolute', top: '45%', alignSelf: 'center' },
+})
