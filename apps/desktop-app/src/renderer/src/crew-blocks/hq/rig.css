@@ -19,6 +19,9 @@
 .hq-leg { top: 76%; width: 17%; height: 22%; transform-origin: 50% 5%; border-radius: 30% 30% 50% 50%; }
 .hq-leg-l { left: 26%; }
 .hq-leg-r { right: 26%; }
+/* A cube's own limb pictures: shoulder and hip at the top centre, where the shapes pivot. */
+.hq-limb.has-art { border-radius: 0; background-color: transparent; background-position: 50% 0; background-size: contain; background-repeat: no-repeat; box-shadow: none; }
+.hq-leg.has-art { top: 74%; width: 20%; height: 26%; }
 
 .hq-mark { position: absolute; top: -4px; right: 2px; z-index: 1; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 999px; color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
 .hq-mark-hand { background: var(--attention); }

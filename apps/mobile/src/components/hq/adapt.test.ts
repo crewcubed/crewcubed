@@ -3,6 +3,7 @@ import { CUBES, cubeOf } from '@/components/buddy/cubes'
 
 import { hqFaceOf } from './adapt'
 import bodies from './art/cube-bodies.json'
+import { HQ_LIMB_ART } from './art/limbs'
 
 const API = 'https://app.example.com'
 const look = { eyes: 'dot', mouth: 'smile', color: '#2563eb' } as const
@@ -12,19 +13,25 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
     it("draws a library cube on an organization's bucket from the bundled cube, clipped to its body", () => {
         const image = { id: 'lib-grace', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/grace.webp' }
         const face = hqFaceOf({ id: 'a1', look: { ...look, image } }, API)
-        expect(face).toEqual({ source: grace.image, kind: 'cube', body: expect.objectContaining((({ colour: _c, ...box }) => box)(bodies.cubes.Grace)), colour: bodies.cubes.Grace.colour })
+        expect(face).toEqual({ source: grace.image, kind: 'cube', body: expect.objectContaining((({ colour: _c, ...box }) => box)(bodies.cubes.Grace)), colour: bodies.cubes.Grace.colour, limbs: HQ_LIMB_ART.grace })
     })
 
     it('draws a cube the hub serves under /coworker-images/ from the bundle', () => {
         const face = hqFaceOf({ id: 'a1', look: { ...look, image: { id: 'base', url: '/coworker-images/cube-grace.png' } } }, API)
         expect(face.kind).toBe('cube')
         expect(face.source).toBe(grace.image)
+        expect(face.limbs).toBe(HQ_LIMB_ART.grace)
+    })
+
+    it('has limb art for every bundled cube', () => {
+        for (const cube of CUBES) expect(HQ_LIMB_ART[cube.name.toLowerCase()]).toBeDefined()
+        expect(HQ_LIMB_ART.chief).toBeDefined()
     })
 
     it('frames only a picture uploaded for this Crew Member', () => {
         const upload = { id: 'up-1', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/uploads/me.jpg' }
         const face = hqFaceOf({ id: 'a1', look: { ...look, image: upload, upload } }, API)
-        expect(face).toEqual({ source: upload.url, kind: 'upload', body: bodies.fallback, colour: '#2563eb' })
+        expect(face).toEqual({ source: upload.url, kind: 'upload', body: bodies.fallback, colour: '#2563eb', limbs: null })
     })
 
     it('frames an upload even when its file is named like a cube', () => {
@@ -36,7 +43,7 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         const kept = { id: 'up-3', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/uploads/old.jpg' }
         const image = { id: 'lib-mascot', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/mascot-7.webp' }
         const face = hqFaceOf({ id: 'a1', look: { ...look, image, upload: kept } }, API)
-        expect(face).toEqual({ source: image.url, kind: 'cube', body: bodies.fallback, colour: '#2563eb' })
+        expect(face).toEqual({ source: image.url, kind: 'cube', body: bodies.fallback, colour: '#2563eb', limbs: null })
     })
 
     it('draws a Crew Member with no picture as its hashed cube', () => {

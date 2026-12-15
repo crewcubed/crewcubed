@@ -1,7 +1,7 @@
 import { CUBE_NAMES } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { describe, expect, it } from 'vitest'
-import { hqFaceOf, hqFacesFrom, hqInputFrom } from '../src/renderer/src/crew-blocks/hq/adapt'
+import { hqFaceOf, hqFacesFrom, hqInputFrom, hqLimbArt } from '../src/renderer/src/crew-blocks/hq/adapt'
 import bodies from '../src/renderer/src/crew-blocks/hq/cube-bodies.json'
 import { clockNow, hourOverride } from '../src/renderer/src/crew-blocks/hq/clock'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../src/shared/crew-blocks/types'
@@ -34,20 +34,25 @@ describe('hqFaceOf', () => {
     it('clips a shipped cube to its measured body, in its measured colour', () => {
         const name = CUBE_NAMES[4]
         const cube = (bodies.cubes as Record<string, { l: number; r: number; t: number; colour: string }>)[name]
-        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: 4 }))).toEqual({ picture: 'data:x', kind: 'cube', body: cube, colour: cube.colour })
+        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: 4 }))).toEqual({ picture: 'data:x', kind: 'cube', body: cube, colour: cube.colour, limbs: expect.objectContaining({ armL: expect.stringContaining(`${name.toLowerCase()}/arm-l`) }) })
+    })
+
+    it('has limb art for every shipped cube and the Chief of Staff', () => {
+        for (const name of [...CUBE_NAMES, 'chief']) expect(hqLimbArt(name), name).not.toBeNull()
+        expect(hqLimbArt('courier')).toBeNull()
     })
 
     it('takes the median body for a cube it cannot name, and the look colour', () => {
-        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', look: { eyes: 'dot', mouth: 'smile', color: '#123456' } as SnapshotAgent['look'] }))).toEqual({ picture: 'data:x', kind: 'cube', body: bodies.fallback, colour: '#123456' })
+        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', look: { eyes: 'dot', mouth: 'smile', color: '#123456' } as SnapshotAgent['look'] }))).toEqual({ picture: 'data:x', kind: 'cube', body: bodies.fallback, colour: '#123456', limbs: null })
     })
 
     it('frames an upload and draws a plain box without a picture', () => {
         expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'upload' })).kind).toBe('upload')
-        expect(hqFaceOf(agent('a'))).toEqual({ picture: null, kind: 'plain', body: bodies.fallback, colour: hashedBuddyLook('a').color })
+        expect(hqFaceOf(agent('a'))).toEqual({ picture: null, kind: 'plain', body: bodies.fallback, colour: hashedBuddyLook('a').color, limbs: null })
     })
 
     it("gives the Chief of Staff his own picture and body", () => {
-        expect(hqFacesFrom(snap(), 'chief.png').get(CHIEF_ID)).toEqual({ picture: 'chief.png', kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour })
+        expect(hqFacesFrom(snap(), 'chief.png').get(CHIEF_ID)).toEqual({ picture: 'chief.png', kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') })
     })
 })
 

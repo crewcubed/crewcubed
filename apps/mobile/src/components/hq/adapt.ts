@@ -10,6 +10,7 @@ import { pictureAddress } from '@/components/buddy/picture'
 import type { HomeCoworker } from '@/components/home/board'
 
 import bodies from './art/cube-bodies.json'
+import { HQ_LIMB_ART, type HqLimbArt } from './art/limbs'
 
 export type HqBoard = {
     workspaceName: string | null
@@ -35,7 +36,8 @@ export function hqInputFrom(board: HqBoard): HqInput {
 // Insets of the body box in % of a cube's picture: what is left once the picture's own arms and held
 // props are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame.
 export type HqBody = { l: number; r: number; t: number }
-export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string }
+// `limbs`: the cube's own arm and leg pictures; null where the app has none (uploads, unbundled cubes).
+export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string; limbs: HqLimbArt | null }
 
 const CUBE_BODIES = bodies.cubes as Record<string, HqBody & { colour: string }>
 const FALLBACK_COLOUR = '#64748b'
@@ -53,18 +55,18 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
     const picked = pickedCubeIndex(look) === null ? undefined : cubeOf(coworker.id, look)
     const uploaded = !!picture && !!look?.upload?.id && look.upload.id === look.image?.id
     const colourOf = (fallback: string) => (look?.color && /^#[0-9a-f]{6}$/i.test(look.color) ? look.color : fallback)
-    if (uploaded) return { source: picture, kind: 'upload', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR) }
+    if (uploaded) return { source: picture, kind: 'upload', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
     const bundled = servedCube ?? picked ?? (picture ? undefined : cubeOf(coworker.id, look))
     if (bundled) {
         const shape = CUBE_BODIES[bundled.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
-        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour }
+        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour, limbs: CUBE_BODIES[bundled.name] ? (HQ_LIMB_ART[bundled.name.toLowerCase()] ?? null) : null }
     }
-    return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR) }
+    return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
 }
 
 export function hqFacesFrom(board: HqBoard, apiUrl: string): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
-    if (board.chiefOfStaff) faces.set(HQ_CHIEF_OF_STAFF_ID, { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour })
+    if (board.chiefOfStaff) faces.set(HQ_CHIEF_OF_STAFF_ID, { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null })
     for (const coworker of board.coworkers) faces.set(coworker.id, hqFaceOf(coworker, apiUrl))
     return faces
 }

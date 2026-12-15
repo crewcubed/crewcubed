@@ -31,11 +31,11 @@ describe('actions', () => {
             expect(steps.at(-1)).toBe(strings.steps.greyed)
         }
         const rename = ACTIONS.find((action) => action.id === 'renameBox')!
-        expect(stepsOf({ action: rename, name: 'Sales', agentId: null }, labels, strings)[0]).toBe('In the main app, right-click Sales in the Crew list, then Rename.')
+        expect(stepsOf({ action: rename, name: 'Sales', agentId: null }, labels, strings)[0]).toBe('In the main window, right-click Sales in the Crew list, then Rename.')
         const renameAgent = ACTIONS.find((action) => action.id === 'renameAgent')!
-        expect(stepsOf({ action: renameAgent, name: 'Chase', agentId: 'chase' }, labels, strings)[0]).toBe('In the main app, right-click Chase in the Crew list, choose Crew Member card, then click the name on the card.')
+        expect(stepsOf({ action: renameAgent, name: 'Chase', agentId: 'chase' }, labels, strings)[0]).toBe('In the main window, right-click Chase in the Crew list, choose Crew Member card, then click the name on the card.')
         const newBox = ACTIONS.find((action) => action.id === 'newBox')!
-        expect(stepsOf({ action: newBox, name: '', agentId: null }, labels, strings)[0]).toBe('In the main app, use New Dept. at the top of the Crew list.')
+        expect(stepsOf({ action: newBox, name: '', agentId: null }, labels, strings)[0]).toBe('In the main window, use New Dept. at the top of the Crew list.')
         for (const action of ACTIONS) for (const sentence of stepsOf({ action, name: 'X', agentId: null }, labels, strings)) expect(sentence).not.toMatch(/[{}]/)
         const remove = ACTIONS.find((action) => action.id === 'deleteBox')!
         expect(stepsOf({ action: remove, name: 'Sales', agentId: null }, labels, strings)).toContain(strings.steps.deleteBox)

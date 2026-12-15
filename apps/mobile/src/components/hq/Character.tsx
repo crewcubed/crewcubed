@@ -1,8 +1,8 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // One Crew Member as a style B character on the phone (docs/crew-cubed/crew-hq.md, "Characters"), as the
-// desktop's HQ/Character.tsx draws it: the cube's own picture clipped to its body, arms and legs in its
-// colour turned by plain transforms, in the still pose of its status, with the status mark. A tap opens
+// desktop's HQ/Character.tsx draws it: the cube's own picture clipped to its body, its own arm and leg
+// pictures (shapes in its colour where it has none) turned by plain transforms, in the still pose of its status, with the status mark. A tap opens
 // its chat. The rig's values are registered in the cast, where the driver moves them.
 
 import { HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type HqPose, type HqStatus } from '@rerun/contracts'
@@ -70,9 +70,16 @@ export function useRig(id: string, base: { x: number; y: number }, pose: HqPose,
     return rig
 }
 
-function Limb({ angle, swing, style, colour }: { angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string }) {
+// A cube's own limb picture where it has one (shoulder or hip at the top centre, the pivot), else a
+// shape in its colour.
+function Limb({ angle, swing, style, colour, art }: { angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number }) {
     const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.get()}deg` }, { rotateX: `${angle.get()}deg` }] }))
-    return <Animated.View pointerEvents="none" style={[styles.limb, style, { backgroundColor: colour }, turned]} />
+    if (art === undefined) return <Animated.View pointerEvents="none" style={[styles.limb, style, { backgroundColor: colour }, turned]} />
+    return (
+        <Animated.View pointerEvents="none" style={[styles.limbArt, style, turned]}>
+            <Image source={art} contentFit="contain" contentPosition="top" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+        </Animated.View>
+    )
 }
 
 function Body({ face }: { face: HqFace | null }) {
@@ -94,12 +101,13 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
     const torso = useAnimatedStyle(() => ({ transform: [{ translateY: (limbs.drop.get() / 100) * S }, { rotateX: `${limbs.tilt.get()}deg` }] }))
     const hand = useAnimatedStyle(() => ({ transform: [{ translateY: (handTop(limbs.rightArm.get()) / 100) * S - 8 }] }))
     const faded = greyed ? { opacity: GREYED_OPACITY } : null
+    const art = face?.limbs
     return (
         <>
-            <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} style={[styles.leg, { left: 0.26 * S }, faded]} />
-            <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} style={[styles.leg, { right: 0.26 * S }, faded]} />
+            <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} art={art?.legL} style={[styles.leg, art && styles.legArt, { left: 0.26 * S }, faded]} />
+            <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} art={art?.legR} style={[styles.leg, art && styles.legArt, { right: 0.26 * S }, faded]} />
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
-                <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
+                <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} art={art?.armL} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
                 <Body face={face} />
                 {cap && <View pointerEvents="none" style={[styles.cap, { backgroundColor: cap }]} />}
                 {held.back && (
@@ -107,7 +115,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
                         <PropIcon prop={held.back} size={14} />
                     </View>
                 )}
-                <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
+                <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} art={art?.armR} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
                 {held.hand && (
                     <Animated.View pointerEvents="none" style={[styles.hand, { right: ((armInset.r - 14) / 100) * S }, hand]}>
                         <PropIcon prop={held.hand} size={16} />
@@ -181,6 +189,8 @@ const styles = StyleSheet.create({
     limb: { position: 'absolute', borderRadius: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(0,0,0,0.25)' },
     arm: { top: 0.4 * S, width: 0.13 * S, height: 0.3 * S, transformOrigin: '50% 8%' },
     leg: { top: 0.76 * S, width: 0.17 * S, height: 0.22 * S, transformOrigin: '50% 5%', borderBottomLeftRadius: 5, borderBottomRightRadius: 5 },
+    limbArt: { position: 'absolute' },
+    legArt: { top: 0.74 * S, width: 0.2 * S, height: 0.26 * S },
     clip: { position: 'absolute', overflow: 'hidden', borderRadius: 6 },
     upload: { position: 'absolute', top: 0.06 * S, right: 0.18 * S, bottom: 0.24 * S, left: 0.18 * S, borderRadius: 10, borderWidth: 2 },
     plain: { position: 'absolute', top: 0.04 * S, right: 0.18 * S, bottom: 0.24 * S, left: 0.18 * S, borderRadius: 10 },
