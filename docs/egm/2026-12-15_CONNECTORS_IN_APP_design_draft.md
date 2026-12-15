@@ -45,9 +45,9 @@ Done when, on a phone build pointed at a hub:
   The sheet already follows any `authorizationUrl` and already ends on `/api/oauth/claim`. Nothing on our side
   decides or detects this. But a workspace of an organization is `white_label`, and `assertSignInOffered`
   refuses these apps (and managed sign-ins) there with `signInNotOffered`, before either path
-  (`apps/ui/lib/services/editions.ts`). For Crew Cubed customers that refusal is what the sheet shows. Whether
-  managed sign-ins work on the live hub today is therefore unverified (the sheet's own comment says they pass
-  through Rerun's host): to check by hand.
+  (`apps/ui/lib/services/editions.ts`). Every organization workspace is `white_label`, so for Crew Cubed customers
+  managed sign-ins (Facebook, Typeform) and Rerun-registered apps are always refused, on the phone, the desktop
+  and the web alike. The sheet shows that refusal.
 - **A server waiting on sign-in is in the coworker's config.** `compileService` writes the servers to the engine
   (`patchMcpServers`) before the sign-in. The organization API's `getCoworker` (`get_agent`) answers
   `mcpServers: [{name, transport, url}]` from that config. The hub's `GET /api/v1/agents/{id}/services`
@@ -177,11 +177,11 @@ Files: `apps/mobile/src/data/crew-cubed-service.ts` (calls), a new
 
 ## Desktop
 
-The desktop is the web app in a shell (`docs/crew-cubed/desktop-app.md`); its connect flows are the hub's web
-code, which we do not deploy. One finding for Jason, outside this build: the web's desktop path
-(`apps/ui/lib/desktop-shell/service-sign-in.ts`) posts `/api/v1/agents/{id}/services/{key}/connect` and opens
-the returned `/api/oauth/mobile/start` URL, the route the proxy closes on app.crewcubed.com, and it returns to Rerun's desktop scheme. If the live hub runs
-that code, a desktop OAuth connect fails today. To check by hand on the desktop before relying on it.
+The desktop is the web app in a shell (`docs/crew-cubed/desktop-app.md`). Its shell leaves out the `oauth`
+capability (`apps/desktop-app/src/main/identity.ts`), so it never opens the closed phone route: it runs the web
+app's own sign-in popup (`crew-cubed/sign-in-window.ts`), whose page marks the app connected. The desktop needs no
+change and is not hit by Open decision 1. (Corrected after the drift check: an earlier version of this draft said
+the desktop used the closed route.)
 
 ## Open decisions (Jason)
 
