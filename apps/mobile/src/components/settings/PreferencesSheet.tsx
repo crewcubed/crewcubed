@@ -18,6 +18,7 @@ import { workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { AccountPhoto, AiProvidersRow, StrongValueRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Section, SectionTitle, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PHONE_ALIAS_SUFFIX, SOURCE_LICENSE, SOURCE_URL } from '@/config/brand'
@@ -63,6 +64,7 @@ export function PreferencesSheet() {
     const [holidayTheme, chooseHolidayTheme] = useHolidayThemeChoice()
     const push = usePushPermission()
     const t = useTranslations('mobileSettings.preferences')
+    const tUpgrades = useTranslations('mobileUpgrades.screen') // [CREW-CUBED] Upgrades
     const locale = useLocale()
 
     const user = me?.user
@@ -143,6 +145,8 @@ export function PreferencesSheet() {
                 <SettingsRow testID="row-notifications" label={t('notifications')} value={push.status !== null && (push.status !== 'granted' || push.on === false) ? t('pushOff') : undefined} accessory="chevron" onPress={() => router.push('/settings/notifications')} />
                 <Separator />
                 <SettingsRow testID="row-storage" label={t('storage')} accessory="chevron" onPress={() => router.push('/settings/storage')} />
+                {SERVICE_ORIGIN && <Separator />}
+                {SERVICE_ORIGIN && <SettingsRow testID="row-upgrades" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} />} {/* [CREW-CUBED] Upgrades */}
             </Section>
 
             <Section title={t('support')}>

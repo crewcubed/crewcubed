@@ -140,7 +140,53 @@ const TEMPLATE_TEXTS = {
     categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN }
+// Upgrades (docs/crew-cubed/upgrades.md): English in every pack until it is translated.
+const UPGRADES_TEXTS = {
+    screen: {
+        title: 'Upgrades',
+        intro: 'A bigger machine for your crew. Charged now, then every month.',
+        machine: 'Machine',
+        proApps: 'Pro apps',
+        included: 'Included',
+        perMonth: '{price} a month',
+        notForSale: 'Not on sale yet',
+        specs: '{vcpus} vCPU · {memory} GB memory · {disk} GB disk',
+        small: 'For a few Crew Members',
+        medium: 'For a busy crew',
+        large: 'For a large crew',
+        runsOn: 'Runs on {size} now',
+        whatsapp: 'WhatsApp Pro',
+        linkedin: 'LinkedIn Pro',
+        slack: 'Slack Pro',
+        whatsappUnit: '{price} per account a month',
+        linkedinUnit: '{price} per account a month',
+        slackUnit: '{price} per Crew Member in Slack a month',
+        fewer: 'Fewer {name}',
+        more: 'More {name}',
+        total: 'Total',
+        totalPerMonth: '{price} a month',
+        renews: 'Renews {date}',
+        pay: 'Pay and upgrade',
+        save: 'Save changes',
+        billing: 'Billing',
+        statusSettingUp: 'Your payment went through. The new machine is being set up.',
+        endsAtPeriodEnd: 'Back to Small on {date}.',
+        proAppsLater: 'Pro apps are coming soon.',
+        statusPastDue: "Your last payment didn't go through. Update your card under Billing.",
+        onlyAdmin: 'Only an admin of your workspace can change upgrades.',
+        notOpen: 'Upgrades are not open yet.',
+        loadFailed: "Couldn't load your upgrades.",
+        retry: 'Try Again',
+        changeFailed: "Couldn't change your upgrades",
+        changed: 'Your upgrades are saved.',
+        ok: 'OK',
+        small_name: 'Small',
+        medium_name: 'Medium',
+        large_name: 'Large',
+    },
+}
+
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A picture set on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." } }, mobileSettings: { preferences: { sourceCode: 'Source code', holidayTheme: 'Seasonal themes' } } },
@@ -164,7 +210,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

@@ -1,0 +1,225 @@
+// [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// Settings → Upgrades (docs/crew-cubed/upgrades.md): the machine size a workspace pays Crew Cubed for, and
+// changing it (admins). Pro app places show but are not sold until the hub can set them. The desktop app's Upgrades window shows the same.
+import { NO_UPGRADES, sameUpgradeChoice, UPGRADE_MAX_PLACES, upgradeMonthlyCents, type UpgradeChoice, type UpgradeProApp, type UpgradesView } from '@rerun/contracts'
+import * as WebBrowser from 'expo-web-browser'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { Alert, Pressable, View } from 'react-native'
+import { formatNumber, longDate } from '@rerun/i18n/format'
+import { useLocale, useTranslations } from 'use-intl'
+
+import { useAuth } from '@/auth/AuthProvider'
+import { SettingsSheet } from '@/components/settings/SettingsSheet'
+import { AppText } from '@/components/ui/AppText'
+import { Button } from '@/components/ui/Button'
+import { Card, CheckRow, Section, Separator } from '@/components/ui/GroupedList'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { changeUpgrades, fetchUpgrades, openUpgradesBilling, ServiceCallError, type ServiceCaller } from '@/data/crew-cubed-service'
+import { spacing } from '@/theme/tokens'
+
+type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; view: UpgradesView }
+
+export type UpgradesActions = {
+    load: (caller: ServiceCaller) => Promise<UpgradesView>
+    change: typeof changeUpgrades
+    billing: (caller: ServiceCaller) => Promise<string>
+    open: (url: string) => Promise<unknown>
+}
+
+const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, open: url => WebBrowser.openBrowserAsync(url) }
+
+function Stepper({ label, value, onChange, disabled }: { label: string; value: number; onChange: (next: number) => void; disabled: boolean }) {
+    const t = useTranslations('mobileUpgrades.screen')
+    const step = (delta: number) => onChange(Math.min(UPGRADE_MAX_PLACES, Math.max(0, value + delta)))
+    const control = (symbol: string, delta: number, name: string) => (
+        <Pressable accessibilityRole="button" accessibilityLabel={name} disabled={disabled || (delta < 0 ? value === 0 : value === UPGRADE_MAX_PLACES)} onPress={() => step(delta)} hitSlop={spacing.sm} style={({ pressed }) => ({ opacity: disabled ? 0.4 : pressed ? 0.5 : 1, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' })}>
+            <AppText variant="title">{symbol}</AppText>
+        </Pressable>
+    )
+    return (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {control('−', -1, t('fewer', { name: label }))}
+            <AppText variant="headline" style={{ minWidth: 32, textAlign: 'center' }} accessibilityLabel={`${label}: ${value}`}>
+                {value}
+            </AppText>
+            {control('+', 1, t('more', { name: label }))}
+        </View>
+    )
+}
+
+export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesActions }) {
+    const t = useTranslations('mobileUpgrades.screen')
+    const locale = useLocale()
+    const { session, me } = useAuth()
+    const caller = session && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
+    const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
+    const [choice, setChoice] = useState<UpgradeChoice>(NO_UPGRADES)
+    const [busy, setBusy] = useState(false)
+
+    const read = useCallback(async () => {
+        if (!caller) return
+        try {
+            const view = await actions.load(caller)
+            setLoaded({ state: 'ready', view })
+            setChoice(view.paid)
+        } catch {
+            setLoaded(previous => (previous.state === 'ready' ? previous : { state: 'error' }))
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [caller?.accessToken, caller?.workspaceId, actions])
+
+    useFocusEffect(
+        useCallback(() => {
+            void read()
+        }, [read])
+    )
+
+    if (loaded.state !== 'ready') {
+        return (
+            <SettingsSheet title={t('title')}>
+                {loaded.state === 'loading' ? (
+                    <View style={{ gap: spacing.md, paddingHorizontal: spacing.lg }}>
+                        <Skeleton style={{ height: 52 }} />
+                        <Skeleton style={{ height: 156 }} />
+                    </View>
+                ) : (
+                    <View style={{ gap: spacing.md, paddingHorizontal: spacing.lg }}>
+                        <AppText variant="callout" tone="muted">
+                            {t('loadFailed')}
+                        </AppText>
+                        <Button label={t('retry')} variant="outline" onPress={() => void read()} />
+                    </View>
+                )}
+            </SettingsSheet>
+        )
+    }
+
+    const { view } = loaded
+    const money = (cents: number) => formatNumber(cents / 100, locale, { style: 'currency', currency: view.offer.currency.toUpperCase() })
+    const editable = view.canChange && view.forSale && !busy
+    const total = upgradeMonthlyCents(view.offer, choice)
+    const changed = !sameUpgradeChoice(choice, view.paid)
+
+    const submit = async () => {
+        if (!caller) return
+        setBusy(true)
+        try {
+            const answer = await actions.change(caller, choice)
+            if (answer.url) {
+                await actions.open(answer.url)
+                await read()
+            } else {
+                setLoaded({ state: 'ready', view: answer.view })
+                setChoice(answer.view.paid)
+                Alert.alert(t('changed'))
+            }
+        } catch (err) {
+            Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const billing = async () => {
+        if (!caller) return
+        try {
+            await actions.open(await actions.billing(caller))
+            await read()
+        } catch (err) {
+            Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
+        }
+    }
+
+    const notice = !view.forSale
+        ? t('notOpen')
+        : !view.canChange
+          ? t('onlyAdmin')
+          : view.status === 'pastDue'
+            ? t('statusPastDue')
+            : view.status === 'settingUp'
+              ? t('statusSettingUp')
+              : view.endsAtPeriodEnd && view.renewsAt
+                ? t('endsAtPeriodEnd', { date: longDate(view.renewsAt, locale) })
+                : null
+
+    return (
+        <SettingsSheet title={t('title')}>
+            <View style={{ gap: spacing.xs, paddingHorizontal: spacing.lg }}>
+                <AppText variant="callout" tone="muted">
+                    {t('intro')}
+                </AppText>
+                {notice && (
+                    <AppText testID="upgrades-notice" variant="footnote" tone={view.status === 'pastDue' ? 'destructive' : 'waiting'}>
+                        {notice}
+                    </AppText>
+                )}
+            </View>
+
+            <Section title={t('machine')}>
+                {view.offer.machines.map((machine, index) => (
+                    <View key={machine.size}>
+                        {index > 0 && <Separator />}
+                        <CheckRow
+                            testID={`machine-${machine.size}`}
+                            label={`${t(`${machine.size}_name`)} · ${machine.unitCents === null ? t('notForSale') : machine.unitCents === 0 ? t('included') : t('perMonth', { price: money(machine.unitCents) })}`}
+                            detail={`${t(machine.size)}. ${t('specs', { vcpus: machine.vcpus, memory: machine.memoryGib, disk: machine.diskGib })}`}
+                            checked={choice.machineSize === machine.size}
+                            disabled={!editable || machine.unitCents === null}
+                            onPress={() => setChoice(current => ({ ...current, machineSize: machine.size }))}
+                        />
+                    </View>
+                ))}
+            </Section>
+            <AppText variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
+                {t('runsOn', { size: t(`${view.running.machineSize}_name`) })}
+            </AppText>
+
+            <AppText variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
+                {t('proAppsLater')}
+            </AppText>
+            <Section title={t('proApps')}>
+                {view.offer.proApps.map((line, index) => {
+                    const name = t(line.app)
+                    const app: UpgradeProApp = line.app
+                    return (
+                        <View key={app}>
+                            {index > 0 && <Separator />}
+                            <View testID={`pro-${app}`} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.sm, minHeight: 64, gap: spacing.md }}>
+                                <View style={{ flex: 1 }}>
+                                    <AppText variant="body">{name}</AppText>
+                                    <AppText variant="footnote" tone="muted">
+                                        {line.unitCents === null ? t('notForSale') : t(`${app}Unit`, { price: money(line.unitCents) })}
+                                    </AppText>
+                                </View>
+                                <Stepper label={name} value={choice.proApps[app]} disabled={!editable || line.unitCents === null} onChange={next => setChoice(current => ({ ...current, proApps: { ...current.proApps, [app]: next } }))} />
+                            </View>
+                        </View>
+                    )
+                })}
+            </Section>
+
+            <Card>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: spacing.lg }}>
+                    <AppText variant="headline">{t('total')}</AppText>
+                    <AppText variant="headline" testID="upgrades-total">
+                        {total === null ? t('notForSale') : t('totalPerMonth', { price: money(total) })}
+                    </AppText>
+                </View>
+            </Card>
+            {view.renewsAt && !view.endsAtPeriodEnd && (
+                <AppText variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
+                    {t('renews', { date: longDate(view.renewsAt, locale) })}
+                </AppText>
+            )}
+
+            {view.canChange && (
+                <View style={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
+                    {view.forSale && <Button label={view.status === 'none' ? t('pay') : t('save')} loading={busy} disabled={!changed || busy || total === null} onPress={() => void submit()} stretch />}
+                    {view.status !== 'none' && <Button label={t('billing')} variant="outline" onPress={() => void billing()} stretch />}
+                </View>
+            )}
+        </SettingsSheet>
+    )
+}

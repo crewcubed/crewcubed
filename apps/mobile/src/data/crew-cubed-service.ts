@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember } from '@rerun/contracts'
+import { billingPortalSchema, coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -130,3 +130,10 @@ export function useCoreCrewCatalog(): CatalogState & { reload: () => void } {
     const reload = useCallback(() => setAttempt(value => value + 1), [])
     return { ...catalog, reload }
 }
+
+// Upgrades (docs/crew-cubed/upgrades.md): what the workspace pays for, and changing it (admins).
+export const fetchUpgrades = (caller: ServiceCaller): Promise<UpgradesView> => callService(origin(), caller, '/v1/upgrades', upgradesViewSchema)
+
+export const changeUpgrades = (caller: ServiceCaller, choice: UpgradeChoice): Promise<UpgradeCheckout> => callService(origin(), caller, '/v1/upgrades', upgradeCheckoutSchema, { method: 'POST', body: choice })
+
+export const openUpgradesBilling = async (caller: ServiceCaller): Promise<string> => (await callService(origin(), caller, '/v1/upgrades/billing', billingPortalSchema, { method: 'POST' })).url
