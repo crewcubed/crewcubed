@@ -153,6 +153,7 @@ function App() {
                                         <Stack.Screen name="providers" options={sheetOptions(scheme, [1])} />
                                         {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/index" />
                                         {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/[slug]" />
+                                        {/* [CREW-CUBED] Core Crew from the Crew Cubed service */}<Stack.Screen name="templates/core/[id]" />
                                     </Stack.Protected>
                                     <Stack.Protected guard={!signedIn} redirectTo="/">
                                         <Stack.Screen name="sign-in" />

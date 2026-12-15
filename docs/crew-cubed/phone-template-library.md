@@ -105,7 +105,24 @@ lists: it checks the slug against the same scope (`libraryScopeOf` for the membe
 
 Search's Ask Rerun still sends its question at once (`setPendingAsk`); the library does not use it.
 
-## Texts
+## Core Crew
+
+A Crew Cubed workspace has no Chief of Staff, and its organization's templates cannot be read from the
+phone's session. So the Core Crew (the organization's templates offered to every workspace) comes from the
+Crew Cubed service (`apps/crew-cubed-service`, `GET /v1/catalog`), read by `useCoreCrewCatalog`
+(`src/data/crew-cubed-service.ts`). When it lists any, the library opens on a **Core Crew** tab, drawn with
+the same cards (`core-crew-template.ts` shapes each one as a library template).
+
+A card opens `templates/core/[id]`: its Crew Members and **Add to a Dept.**, for an admin of the workspace.
+It opens the Dept. picker (`DeptPicker.tsx`): the workspace's Depts. (`GET /v1/depts`) and **New Dept.**
+(`POST /v1/depts`). Picking one installs the template there (`POST /v1/templates/install`), says so, and
+goes back to Home. A member who is not an admin reads "Ask an admin of your workspace to add it."; the
+service refuses them anyway.
+
+Which service the phone asks follows its update channel (`src/config/crew-cubed-service.ts`): production
+`service.crewcubed.com`, preview and staging `service-staging.crewcubed.com`, a local build
+`EXPO_PUBLIC_CREW_CUBED_SERVICE_URL`. On a server the person picked there is none, and the tab does not show.
+
 
 English, through `withCrewCubedTexts` (`src/config/crew-cubed-messages.ts`, namespace
 `mobileTemplates`), with the Crew Member, Dept. and Title Case words of `crew-dept-words.md`. Every locale
@@ -119,5 +136,5 @@ change reaches phones by an update, without a new store build.
 ## Rerun files touched
 
 `_layout.tsx` and `HomeHeader.tsx` (newly hooked), `HomeScreen.tsx` (already hooked). Two marked lines per
-hooked file (the import and the use; the two screen declarations in `_layout.tsx`), counted in
-`patch-surface.md`.
+hooked file (the import and the use; the screen declarations in `_layout.tsx`, three with the Core Crew
+page), counted in `patch-surface.md`.

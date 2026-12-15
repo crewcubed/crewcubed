@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
 import { usePaneInsets } from '@/components/layout/PaneSize'
+import { coreCrewAsTemplate } from '@/components/templates/core-crew-template'
 import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
 import { useTemplateLibrary } from '@/components/templates/template-access'
@@ -18,11 +19,12 @@ import { PillButton } from '@/components/ui/PillButton'
 import { SearchField } from '@/components/ui/SearchField'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { useCoreCrewCatalog } from '@/data/crew-cubed-service'
 import { categoriesIn, crewMembersOf, findUseCases, matchesCrewMember, matchesTemplate } from '@/data/crew-cubed-templates'
 import { useTheme } from '@/theme/theme'
 import { brand, radius, spacing } from '@/theme/tokens'
 
-type Tab = 'templates' | 'crew' | 'useCases'
+type Tab = 'core' | 'templates' | 'crew' | 'useCases'
 
 function CategoryChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
     const theme = useTheme()
@@ -36,6 +38,7 @@ function CategoryChip({ label, selected, onPress }: { label: string; selected: b
 }
 
 const openTemplate = (slug: string) => router.push({ pathname: '/templates/[slug]', params: { slug } })
+const openCoreCrew = (id: string) => router.push({ pathname: '/templates/core/[id]', params: { id } })
 
 export default function TemplateLibrary() {
     const theme = useTheme()
@@ -46,7 +49,10 @@ export default function TemplateLibrary() {
     const tCategory = useTranslations('mobileTemplates.categories')
     const library = useCrewCubedTemplates()
     const { screens: available } = useTemplateLibrary()
-    const [tab, setTab] = useState<Tab>('templates')
+    const catalog = useCoreCrewCatalog()
+    const coreCrew = useMemo(() => (catalog.state === 'ready' ? catalog.items.map(coreCrewAsTemplate) : []), [catalog])
+    const [chosenTab, setTab] = useState<Tab | null>(null)
+    const tab: Tab = chosenTab ?? (coreCrew.length > 0 ? 'core' : 'templates')
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState<TemplateCategory | null>(null)
 
@@ -54,6 +60,8 @@ export default function TemplateLibrary() {
     const categories = useMemo(() => categoriesIn(templates), [templates])
 
     const rows = useMemo((): { key: string; render: () => ReactElement }[] => {
+        if (tab === 'core')
+            return coreCrew.filter(template => matchesTemplate(template, query)).map(template => ({ key: template.slug, render: () => <CrewCubedTemplateCard template={template} onPress={() => openCoreCrew(template.id)} /> }))
         if (tab === 'templates')
             return templates
                 .filter(template => (!category || template.category === category) && matchesTemplate(template, query))
@@ -63,9 +71,11 @@ export default function TemplateLibrary() {
                 .filter(member => matchesCrewMember(member, query))
                 .map(member => ({ key: member.key, render: () => <CrewMemberRow member={member} onPress={() => openTemplate(member.template.slug)} /> }))
         return findUseCases(templates, query).map(useCase => ({ key: useCase.id, render: () => <UseCaseRow useCase={useCase} onPress={() => openTemplate(useCase.template.slug)} /> }))
-    }, [tab, templates, category, query])
+    }, [tab, coreCrew, templates, category, query])
 
-    const empty = { templates: t('noTemplates'), crew: t('noCrewMembers'), useCases: t('noUseCases') }[tab]
+    const empty = { core: t('noTemplates'), templates: t('noTemplates'), crew: t('noCrewMembers'), useCases: t('noUseCases') }[tab]
+
+    const source = tab === 'core' ? { state: catalog.state === 'off' ? 'error' : catalog.state, reload: catalog.reload } : { state: library.state, reload: library.reload }
 
     if (!available) return <Redirect href="/" />
 
@@ -78,6 +88,7 @@ export default function TemplateLibrary() {
                 </View>
                 <SegmentedControl<Tab>
                     options={[
+                        ...(coreCrew.length > 0 ? [{ value: 'core' as const, label: t('coreCrew') }] : []),
                         { value: 'templates', label: t('templates') },
                         { value: 'crew', label: t('crewMembers') },
                         { value: 'useCases', label: t('useCases') },
@@ -87,7 +98,7 @@ export default function TemplateLibrary() {
                 />
             </View>
 
-            {library.state === 'loading' && (
+            {source.state === 'loading' && (
                 <View style={{ gap: spacing.md, paddingHorizontal: spacing.lg }}>
                     {[0, 1, 2].map(index => (
                         <Skeleton key={index} style={{ height: 150, borderRadius: radius.lg }} />
@@ -95,23 +106,23 @@ export default function TemplateLibrary() {
                 </View>
             )}
 
-            {library.state === 'error' && (
+            {source.state === 'error' && (
                 <View style={{ alignItems: 'flex-start', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
                     <AppText variant="callout" tone="muted">
                         {t('loadFailed')}
                     </AppText>
-                    <PillButton label={t('retry')} variant="secondary" onPress={library.reload} />
+                    <PillButton label={t('retry')} variant="secondary" onPress={source.reload} />
                 </View>
             )}
 
-            {library.state === 'ready' && (
+            {source.state === 'ready' && (
                 <FlatList
                     data={rows}
                     keyExtractor={row => row.key}
                     renderItem={({ item }) => item.render()}
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
-                    refreshControl={<RefreshControl refreshing={library.refreshing} onRefresh={library.reload} />}
+                    refreshControl={<RefreshControl refreshing={tab !== 'core' && library.refreshing} onRefresh={source.reload} />}
                     contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}
                     ListHeaderComponent={
                         tab === 'templates' && categories.length > 1 ? (
