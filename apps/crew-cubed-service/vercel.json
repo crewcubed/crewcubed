@@ -5,6 +5,15 @@
         {
             "source": "/v1/:path*",
             "destination": "/api/v1"
+        },
+        {
+            "source": "/mcp/v1/:token",
+            "destination": "/api/mcp?token=:token"
         }
-    ]
+    ],
+    "functions": {
+        "api/mcp.ts": {
+            "maxDuration": 60
+        }
+    }
 }

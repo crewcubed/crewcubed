@@ -1,0 +1,110 @@
+// The door Chief's tools come through: POST /mcp/v1/<token>, a stateless JSON-RPC 2.0 MCP server written
+// by hand like the hub's own (apps/ui/lib/mcp/hub-rpc.ts). The token names one workspace; nothing in a
+// request can name another (docs/crew-cubed/chief-powers.md, section 4).
+import { createHash } from 'node:crypto'
+import { z } from 'zod'
+
+import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
+import { countToolCall, hubBudget } from './chief-limits.js'
+import { runTool, toolList, WRITING_TOOLS, type ChiefContext } from './chief-tools.js'
+import { chiefClient, switchOffCoworker, type HubConfig } from './hub.js'
+import { activeWorkspace } from './identity.js'
+import { installMarkers, StoreDown, upstash, type Redis } from './redis.js'
+import type { ServiceEnv } from './router.js'
+
+export type ChiefEnv = ServiceEnv & { ORG_KEY_CHIEF?: string; CHIEF_MCP_PAUSED?: string }
+
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05', '2024-10-07']
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/
+const SERVER_INFO = { name: 'crew-cubed', version: '1.0.0' }
+
+const tokenRecord = z.object({ workspaceId: z.number().int().positive() })
+
+export const tokenKey = (token: string) => `chieftok:v1:${createHash('sha256').update(token).digest('hex')}`
+
+// Vercel may hand the function the rewritten address (`/api/mcp?token=…`) or the one asked for.
+export function tokenOf(url: URL): string | null {
+    if (url.pathname === '/api/mcp') return url.searchParams.get('token')
+    return url.pathname.match(/^\/mcp\/v1\/([^/]+)\/?$/)?.[1] ?? null
+}
+
+const rpc = (id: unknown, body: { result: unknown } | { error: { code: number; message: string } }) => Response.json({ jsonrpc: '2.0', id, ...body })
+const notFound = () => new Response('Not found', { status: 404 })
+const toolText = (id: unknown, text: string, data?: unknown) => rpc(id, { result: { content: [{ type: 'text', text }], ...(data === undefined ? {} : { structuredContent: data }) } })
+// The engine keeps only the text of a tool result and drops `isError`: a refusal must read as one.
+const toolRefusal = (id: unknown, message: string) => rpc(id, { result: { content: [{ type: 'text', text: JSON.stringify({ error: message }) }], isError: true } })
+
+export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch = fetch, now: () => Date = () => new Date()): Promise<Response> {
+    if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
+    const token = tokenOf(new URL(req.url))
+    if (!token || !TOKEN_SHAPE.test(token)) return notFound()
+
+    const paused = env.CHIEF_MCP_PAUSED === 'on' || !env.ORG_KEY_CHIEF || !env.HUB_ORIGIN || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN
+    const redis: Redis | null = paused ? null : upstash({ url: env.KV_REST_API_URL as string, token: env.KV_REST_API_TOKEN as string, fetch: send })
+
+    let message: unknown
+    try {
+        message = await req.json()
+    } catch {
+        return rpc(null, { error: { code: -32700, message: 'Parse error' } })
+    }
+    if (Array.isArray(message) || !message || typeof message !== 'object') return rpc(null, { error: { code: -32600, message: 'Send one request at a time.' } })
+    const { id = null, method, params } = message as { id?: unknown; method?: unknown; params?: Record<string, unknown> }
+
+    // Which workspace: only from the token's record. Paused, the door answers without looking.
+    let workspaceId: number | null = null
+    if (redis) {
+        try {
+            const record = tokenRecord.safeParse(parseJson(await redis(['GET', tokenKey(token)])))
+            if (!record.success) return notFound()
+            workspaceId = record.data.workspaceId
+        } catch (err) {
+            if (err instanceof StoreDown) return rpc(id, { error: { code: -32603, message: CHIEF_TEXTS.storeDown } })
+            throw err
+        }
+    }
+
+    if (typeof method === 'string' && method.startsWith('notifications/')) return new Response(null, { status: 202 })
+    if (method === 'initialize') {
+        const requested = params?.protocolVersion
+        return rpc(id, { result: { protocolVersion: typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : SUPPORTED_PROTOCOL_VERSIONS[0], capabilities: { tools: {} }, serverInfo: SERVER_INFO } })
+    }
+    if (method === 'ping') return rpc(id, { result: {} })
+    if (method === 'tools/list') return rpc(id, { result: { tools: toolList() } })
+    if (method !== 'tools/call') return rpc(id, { error: { code: -32601, message: 'Method not found' } })
+
+    const name = typeof params?.name === 'string' ? params.name : ''
+    const args = params?.arguments ?? {}
+    const started = Date.now()
+    const servicePaused = env.SERVICE_PAUSED ?? 'off'
+    const log = (code: string) =>
+        console.info(JSON.stringify({ chief: 'tool', ws: workspaceId, tool: name, args: args && typeof args === 'object' ? Object.keys(args) : [], code, ms: Date.now() - started, tok: tokenKey(token).slice(12, 20) }))
+
+    try {
+        if (!redis || workspaceId === null || servicePaused === 'all' || (servicePaused === 'writes' && WRITING_TOOLS.has(name))) throw new ChiefRefusal('paused')
+        await countToolCall(redis, workspaceId, now())
+        const config: HubConfig = { origin: env.HUB_ORIGIN as string, orgKey: env.ORG_KEY_CHIEF as string, fetch: send }
+        const org = chiefClient(config)
+        const reserve = hubBudget(redis, now)
+        await reserve(1)
+        const ws = workspaceId
+        const ctx: ChiefContext = { org, workspaceId: ws, workspace: await activeWorkspace(org, ws), switchOff: id => switchOffCoworker(config, ws, id), markers: installMarkers(redis), reserve }
+        const answer = await runTool(ctx, name, args)
+        log('ok')
+        return toolText(id, answer.text, answer.data)
+    } catch (err) {
+        const refusal = refusalOf(err)
+        if (refusal.code === 'failed') console.error(JSON.stringify({ chief: 'unexpected', ws: workspaceId, tool: name, error: err instanceof Error ? err.name : 'unknown' }))
+        log(refusal.code)
+        return toolRefusal(id, refusal.message)
+    }
+}
+
+function parseJson(raw: unknown): unknown {
+    if (typeof raw !== 'string') return null
+    try {
+        return JSON.parse(raw)
+    } catch {
+        return null
+    }
+}
