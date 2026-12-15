@@ -141,3 +141,13 @@ Speed: `drawTemplateCards` writes every new banner first, then reads every frame
 transforms, and `fitWords` measures all new banners in one round. Reading a size right after a write made
 the page lay itself out once per card: opening the library's Coworkers list (214 cards) froze the page
 13 s in 0.13.6; it now takes about 0.4 s of script.
+
+## Core Crews tab
+
+The library's side menu has a **Core Crews** tab between Discover and Crew, with a cube icon like the
+other tabs (Jason, 2026-12-15). Rerun's library has no Core Crew view, so the tab
+(`src/main/crew-cubed/core-crews-nav-script.ts`) opens Discover and types "Core Crew" into the library's
+own search: every Core Crew template is titled "Core Crew" or "Core Crew · <trade>", so the results are
+exactly the Core Crews, the general one first. While it shows, the tab is the one lit, the results heading
+reads "Core Crews", and any other tab of the menu clears the search. The phone's library has its own Core
+Crew tab, first (`phone-template-library.md`).

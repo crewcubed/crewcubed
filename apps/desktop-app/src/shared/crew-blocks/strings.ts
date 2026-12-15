@@ -33,6 +33,7 @@ const en = {
     needsYou: 'Needs you',
     noMatch: 'No agent matches “{q}”',
     coreCrew: 'Core Crew',
+    coreCrewsTab: 'Core Crews',
     close: 'Close',
     showList: 'Show the list',
     hideList: 'Hide the list',
