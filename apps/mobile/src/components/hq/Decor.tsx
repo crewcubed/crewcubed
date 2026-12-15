@@ -229,6 +229,15 @@ const PROP_ART: Record<HqThing, () => ReactElement> = {
             <Path d="M7.5 9.8L15 3" stroke="#94a3b8" strokeWidth={0.6} />
         </>
     ),
+    pizza: () => (
+        <>
+            <Path d="M2.5 3.5Q8 1 13.5 3.5L8 15z" fill="#fbbf24" stroke="#b45309" strokeWidth={0.7} strokeLinejoin="round" />
+            <Path d="M2.5 3.5Q8 1 13.5 3.5" stroke="#d97706" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+            <Circle cx={7} cy={5.5} r={1.1} fill="#dc2626" />
+            <Circle cx={9.6} cy={7.6} r={1} fill="#dc2626" />
+            <Circle cx={7.8} cy={10.2} r={0.9} fill="#dc2626" />
+        </>
+    ),
     basketball: () => (
         <>
             <Circle cx={8} cy={8} r={7} fill="#ea580c" stroke="#7c2d12" strokeWidth={0.7} />

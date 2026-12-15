@@ -26,12 +26,26 @@ export const HQ_DESK_FOLDER_MS = 10_000
 // Bystanders who chime in on one scene, at most.
 export const HQ_MAX_CHIMERS = 2
 const KEPT_EVENT_KEYS = 200
+// Live reactions (crew-cubed-hq-reactions.ts): a room reacts at most this often.
+export const HQ_REACTION_ROOM_COOLDOWN_MS = 120_000
+// A stint of work this long, then idle for HQ_STINT_SETTLE_MS, earns a stretch; one per Crew Member
+// per HQ_STINT_COOLDOWN_MS.
+export const HQ_STINT_MIN_MS = 10 * 60_000
+export const HQ_STINT_SETTLE_MS = 5_000
+export const HQ_STINT_COOLDOWN_MS = 15 * 60_000
+// The working fidget: at most this many at once, each Crew Member at most once in HQ_FIDGET_COOLDOWN_MS,
+// and only while this much of the cap stays free for everything else.
+export const HQ_MAX_FIDGETS = 2
+export const HQ_FIDGET_COOLDOWN_MS = 60_000
+const FIDGET_RESERVE = 3
 
 export type HqRect = { x: number; y: number; width: number; height: number }
 
 // `ending`: told to end, its cast walking back; still counted as movers until the stage reports it done.
 // `chimers` react from their desks: not ended by their own status, but cast in nothing else meanwhile.
-export type HqPlaying = { id: string; sceneId: HqSceneId; cast: string[]; chimers: string[]; extras: HqExtra[]; movers: number; elevator: boolean; startedAt: number; ending: boolean }
+// `watch`: a live reaction's Crew Member (not in the cast); the plan ends when its status moves on from
+// `status`, or when a chimer stops being idle.
+export type HqPlaying = { id: string; sceneId: HqSceneId; cast: string[]; chimers: string[]; extras: HqExtra[]; movers: number; elevator: boolean; startedAt: number; ending: boolean; watch?: { id: string; status: HqStatus } }
 
 // A new hire waiting to walk in (crew-cubed-hq-events.ts, hqNewHires), from `at` (ms).
 export type HqPendingHire = { id: string; at: number }
@@ -49,10 +63,20 @@ export type HqDirectorState = {
     pulses: Record<string, number>
     planeKey: string | null
     serial: number
+    // Live reactions: when each room last reacted; when each working stint began; stints that ended
+    // (idle since) waiting to settle; when each Crew Member last stretched after one.
+    roomAt: Record<string, number>
+    workingSince: Record<string, number>
+    stints: Record<string, number>
+    stretchAt: Record<string, number>
+    // When a rare scene's roll last missed: it waits out its cooldown again, without holding others back.
+    rolledAt: Record<string, number>
+    // When each busy Crew Member last fidgeted.
+    fidgetAt: Record<string, number>
 }
 
 export function hqDirectorStart(): HqDirectorState {
-    return { playing: [], sceneAt: {}, memberAt: {}, played: [], pending: [], hires: [], chiefDeskUntil: 0, statuses: {}, workedAt: {}, pulses: {}, planeKey: null, serial: 0 }
+    return { playing: [], sceneAt: {}, memberAt: {}, played: [], pending: [], hires: [], chiefDeskUntil: 0, statuses: {}, workedAt: {}, pulses: {}, planeKey: null, serial: 0, roomAt: {}, workingSince: {}, stints: {}, stretchAt: {}, rolledAt: {}, fidgetAt: {} }
 }
 
 // `statuses`: every drawn character, Chief included. `handoffs` and `hires` (new hires to walk in, desktop
@@ -79,6 +103,9 @@ export type HqDirectorInput = {
     pinned?: readonly string[]
     force?: HqSceneId | null
     demo?: boolean
+    // The local hour (0 to 23) of the clock the sky follows; scenes with `hours` wait for it. Without it,
+    // no scene with `hours` plays.
+    hour?: number
 }
 
 export type HqCancel = { id: string; walkBack: boolean }
@@ -119,12 +146,18 @@ function seatsOf(plane: HqPlane, view: HqRect | null): Map<string, Seat> {
     return seats
 }
 
+// Whether `hour` falls in [start, end), wrapping past midnight. No hour: never.
+export function hqInHours([start, end]: readonly [number, number], hour: number | undefined): boolean {
+    if (hour === undefined) return false
+    return start < end ? hour >= start && hour < end : hour >= start || hour < end
+}
+
 const movers = (playing: readonly HqPlaying[]) => playing.reduce((sum, each) => sum + each.movers, 0)
 
 export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDirectorOutput {
     const { plane, statuses, now, cap } = input
     const rng = random(hashText(`${input.seed}`))
-    const state: HqDirectorState = { ...previous, playing: [...previous.playing], sceneAt: { ...previous.sceneAt }, memberAt: { ...previous.memberAt }, played: [...previous.played], pending: [...previous.pending], hires: [...(previous.hires ?? [])], workedAt: { ...previous.workedAt }, pulses: {} }
+    const state: HqDirectorState = { ...previous, playing: [...previous.playing], sceneAt: { ...previous.sceneAt }, memberAt: { ...previous.memberAt }, played: [...previous.played], pending: [...previous.pending], hires: [...(previous.hires ?? [])], workedAt: { ...previous.workedAt }, pulses: {}, roomAt: { ...previous.roomAt }, workingSince: { ...previous.workingSince }, stints: { ...previous.stints }, stretchAt: { ...previous.stretchAt }, rolledAt: { ...previous.rolledAt }, fidgetAt: { ...previous.fidgetAt } }
     const cancel: HqCancel[] = []
     const pulses: string[] = []
     const folders: string[] = []
@@ -145,6 +178,9 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     if (state.planeKey !== input.planeKey) {
         if (state.planeKey !== null) endAll()
         state.planeKey = input.planeKey
+        state.roomAt = {}
+        state.stints = {}
+        state.workingSince = {}
     }
 
     const played = new Set(state.played)
@@ -155,7 +191,18 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     }
 
     const record = () => {
-        for (const [id, status] of Object.entries(statuses)) if (status === 'working') state.workedAt[id] = now
+        for (const [id, status] of Object.entries(statuses)) {
+            if (status === 'working') {
+                state.workedAt[id] = now
+                state.workingSince[id] ??= now
+                delete state.stints[id]
+                continue
+            }
+            const since = state.workingSince[id]
+            delete state.workingSince[id]
+            if (status === 'idle' && previous.statuses[id] === 'working' && since !== undefined && now - since >= HQ_STINT_MIN_MS) state.stints[id] = now
+            else if (status !== 'idle') delete state.stints[id]
+        }
         state.statuses = { ...statuses }
     }
 
@@ -165,18 +212,23 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     if (!input.healthy || input.reducedMotion) {
         endAll()
         if (input.reducedMotion) {
-            state.hires = []
             for (const handoff of state.pending) {
                 if (seats.has(handoff.toAgentId)) folders.push(handoff.toAgentId)
                 markPlayed(handoff.key)
             }
         }
         record()
+        if (input.reducedMotion) {
+            state.hires = []
+            state.stints = {}
+            state.workingSince = {}
+        }
         return { state, plan: null, cancel, pulses, folders, wait: null }
     }
 
     for (const each of state.playing) {
-        if (each.ending || each.cast.every((id) => statuses[id] === 'idle')) continue
+        const holds = each.watch ? statuses[each.watch.id] === each.watch.status && each.chimers.every((id) => statuses[id] === 'idle') : each.cast.every((id) => statuses[id] === 'idle')
+        if (each.ending || holds) continue
         each.ending = true
         cancel.push({ id: each.id, walkBack: true })
     }
@@ -198,7 +250,8 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     }
     record()
 
-    const inCast = new Set(state.playing.flatMap((each) => [...each.cast, ...(each.chimers ?? [])]))
+    // A watched Crew Member (a fidget's) counts as cast: no other run may drive it while its plan lasts.
+    const inCast = new Set(state.playing.flatMap((each) => [...each.cast, ...(each.chimers ?? []), ...(each.watch ? [each.watch.id] : [])]))
     const elevatorBusy = () => state.playing.some((each) => each.elevator)
     const extrasBusy = (plan: HqPlan) => plan.extras.some((extra) => state.playing.some((each) => (each.extras ?? []).includes(extra)))
     // Bystanders near the scene chime in, as many as the cap leaves room for.
@@ -208,9 +261,9 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         const near = shuffled(hqNeighbours(plane, scene, cast).filter((id) => statuses[id] === 'idle' && !inCast.has(id) && seats.get(id)?.onScreen), rng)
         return hqWithChimers(plan, scene, near.slice(0, Math.min(room, HQ_MAX_CHIMERS)), plane, rng)
     }
-    const start = (plan: HqPlan): HqPlan => {
+    const start = (plan: HqPlan, watch?: HqPlaying['watch']): HqPlan => {
         state.serial += 1
-        state.playing.push({ id: plan.id, sceneId: plan.sceneId, cast: plan.cast, chimers: plan.chimers, extras: plan.extras, movers: plan.parts.length, elevator: plan.elevator, startedAt: now, ending: false })
+        state.playing.push({ id: plan.id, sceneId: plan.sceneId, cast: plan.cast, chimers: plan.chimers, extras: plan.extras, movers: plan.parts.length, elevator: plan.elevator, startedAt: now, ending: false, ...(watch ? { watch } : {}) })
         for (const id of [...plan.cast, ...plan.chimers]) inCast.add(id)
         return plan
     }
@@ -273,6 +326,43 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         plan = start(withChimers(candidate, scene, { a: hire.id }))
     }
 
+    // Live reactions to a real status change (not to Crew HQ being shown again, not to the first read):
+    // the idle neighbours of a Crew Member who began waiting look over; of one who went from waiting back
+    // to work, a thumbs up. Lowest priority: never makes room, dropped when there is none.
+    // `shown`: the statuses changed while Crew HQ was hidden are not news.
+    if (!plan && input.ambient && !input.shown) {
+        for (const [id, status] of Object.entries(statuses)) {
+            const before = previous.statuses[id]
+            const sceneId = before === undefined ? null : status === 'waiting' && before !== 'waiting' ? 'heads-up' : status === 'working' && before === 'waiting' ? 'unblocked' : null
+            const seat = seats.get(id)
+            if (!sceneId || !seat?.onScreen || now - (state.roomAt[seat.roomKey] ?? -Infinity) < HQ_REACTION_ROOM_COOLDOWN_MS) continue
+            const scene = HQ_SCENES[sceneId]
+            const room = cap - movers(state.playing)
+            if (room <= 0) break
+            const near = shuffled(hqNeighbours(plane, scene, { a: id }).filter((other) => statuses[other] === 'idle' && !inCast.has(other) && seats.get(other)?.onScreen), rng).slice(0, Math.min(room, HQ_MAX_CHIMERS))
+            if (near.length === 0) continue
+            const candidate = hqWithChimers({ id: nextId(), sceneId, ambient: false, parts: [], elevator: false, cast: [], chimers: [], extras: [] }, scene, near, plane, rng)
+            if (candidate.parts.length === 0) continue
+            state.roomAt[seat.roomKey] = now
+            plan = start(candidate, { id, status })
+            break
+        }
+    }
+
+    // A stretch after a long stint, once the Crew Member has been idle a few seconds. Never makes room.
+    for (const [id, at] of Object.entries(state.stints)) {
+        if (plan) break
+        if (now - at < HQ_STINT_SETTLE_MS) continue
+        delete state.stints[id]
+        if (statuses[id] !== 'idle' || inCast.has(id) || !seats.get(id)?.onScreen || !input.ambient) continue
+        if (now - (state.stretchAt[id] ?? -Infinity) < HQ_STINT_COOLDOWN_MS) continue
+        const candidate = hqPlanOf(nextId(), HQ_SCENES['stint-stretch'], { a: id }, plane, rng)
+        if (!candidate || movers(state.playing) + candidate.parts.length > cap) continue
+        state.stretchAt[id] = now
+        state.memberAt[id] = now
+        plan = start(candidate)
+    }
+
     // A Chief's scene asked for by name (crewHqDebug.play) while Chief roams: his current scene ends and
     // he walks back, so the asked one can start once he is free. The stage keeps asking until then.
     const forcedChief = input.force && HQ_SCENES[input.force].kind === 'chief' ? state.playing.find((each) => !each.ending && each.sceneId !== input.force && !!chiefId && each.cast.includes(chiefId) && HQ_SCENES[each.sceneId].ambient) : undefined
@@ -284,7 +374,7 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     const calm = now - Math.max(-Infinity, ...Object.values(state.sceneAt)) >= HQ_AMBIENT_GAP_MS
     if (!plan && (input.force || input.demo || (input.ambient && calm)) && state.pending.length === 0 && state.hires.length === 0 && movers(state.playing) < cap) {
         const free = (id: string) => statuses[id] === 'idle' && !inCast.has(id) && seats.has(id) && (input.demo || id === chiefId || now - (state.memberAt[id] ?? -Infinity) >= HQ_MEMBER_COOLDOWN_MS)
-        const ready = (id: HqSceneId) => input.demo || input.force === id || now - (state.sceneAt[id] ?? -Infinity) >= (HQ_SCENES[id].kind === 'chief' ? HQ_CHIEF_SCENE_COOLDOWN_MS : HQ_SCENE_COOLDOWN_MS)
+        const ready = (id: HqSceneId) => input.demo || input.force === id || now - Math.max(state.sceneAt[id] ?? -Infinity, state.rolledAt[id] ?? -Infinity) >= (HQ_SCENES[id].kind === 'chief' ? HQ_CHIEF_SCENE_COOLDOWN_MS : HQ_SCENE_COOLDOWN_MS)
         const fits = (candidate: HqPlan | null): candidate is HqPlan => !!candidate && movers(state.playing) + candidate.parts.length <= cap && !(candidate.elevator && elevatorBusy()) && !extrasBusy(candidate)
         const chiefFree = !!chiefId && free(chiefId) && !!seats.get(chiefId)?.onScreen && (input.demo || input.force || now >= state.chiefDeskUntil)
         // Least recently played first, ties in a seeded order: a plain shuffle left a scene out of a whole
@@ -301,6 +391,16 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         for (const sceneId of scenes) {
             const scene = HQ_SCENES[sceneId]
             if (!scene.ambient || !ready(sceneId)) continue
+            if (scene.kind === 'chief' && (!chiefFree || !chiefId)) continue
+            if (!input.force && !input.demo) {
+                if (scene.hours && !hqInHours(scene.hours, input.hour)) continue
+                // Rolled from the scene and the step, not from the plan's pick, so other seeded choices
+                // stay as they were.
+                if (scene.rarity !== undefined && hashText(`${sceneId}:${state.serial}:${input.seed}`) / 4294967296 >= scene.rarity) {
+                    state.rolledAt[sceneId] = now
+                    continue
+                }
+            }
             if (scene.kind === 'chief') {
                 if (!chiefFree || !chiefId) continue
                 const ranked = guestsByRank()
@@ -332,9 +432,25 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         }
     }
 
+    // A busy Crew Member on screen fidgets now and then, after everything else and never in its way.
+    const fidgeting = state.playing.filter((each) => each.sceneId === 'fidget').length
+    if (!plan && input.ambient && fidgeting < HQ_MAX_FIDGETS && movers(state.playing) + 1 + FIDGET_RESERVE <= cap) {
+        const busy = shuffled([...seats.entries()].filter(([id, seat]) => seat.onScreen && statuses[id] === 'working' && !inCast.has(id) && now - (state.fidgetAt[id] ?? -Infinity) >= HQ_FIDGET_COOLDOWN_MS), rng)
+        for (const [id] of busy) {
+            const candidate = hqPlanOf(nextId(), HQ_SCENES.fidget, { a: id }, plane, rng)
+            if (!candidate) continue
+            state.fidgetAt[id] = now
+            plan = start({ ...candidate, cast: [] }, { id, status: 'working' })
+            break
+        }
+    }
+
     const idleOnScreen = [...seats.entries()].some(([id, seat]) => seat.onScreen && statuses[id] === 'idle' && !state.playing.some((each) => each.cast.includes(id)))
-    const wanted = state.pending.length > 0 || state.hires.length > 0 || (input.ambient && idleOnScreen)
-    const wait = wanted ? (input.demo ? 600 : 4000 + Math.floor(rng() * 4000)) : null
+    const busyOnScreen = [...seats.entries()].some(([id, seat]) => id !== chiefId && seat.onScreen && statuses[id] === 'working')
+    const wanted = state.pending.length > 0 || state.hires.length > 0 || (input.ambient && (idleOnScreen || busyOnScreen))
+    const settling = Object.values(state.stints).map((at) => Math.max(250, at + HQ_STINT_SETTLE_MS - now))
+    const regular = wanted ? (input.demo ? 600 : 4000 + Math.floor(rng() * 4000)) : null
+    const wait = settling.length > 0 ? Math.min(regular ?? Infinity, ...settling) : regular
     return { state, plan, cancel, pulses, folders, wait }
 }
 

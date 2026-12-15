@@ -37,6 +37,10 @@ export type HqPose =
     | 'nap'
     | 'dance-a'
     | 'dance-b'
+    | 'sit-lean'
+    | 'sit-sip'
+    | 'sit-think'
+    | 'sit-shrug'
 
 export type HqProp =
     | 'mug'
@@ -58,6 +62,7 @@ export type HqProp =
     | 'envelope'
     | 'whoopee-cushion'
     | 'paper-plane'
+    | 'pizza'
 
 export type HqLimbs = { leftArm: number; rightArm: number; leftLeg: number; rightLeg: number; bodyDrop: number; bodyTilt: number }
 
@@ -99,6 +104,11 @@ export const HQ_POSES: Record<HqPose, HqLimbs> = {
     // The acts of 2026-12-15: the two dance moves, swapped quickly by the dance-off.
     'dance-a': { leftArm: 150, rightArm: 40, leftLeg: -18, rightLeg: 8, bodyDrop: 0, bodyTilt: -8 },
     'dance-b': { leftArm: 40, rightArm: 150, leftLeg: 8, rightLeg: -18, bodyDrop: 3, bodyTilt: 8 },
+    // The working fidget (crew-cubed-hq-reactions.ts): seated, still at work.
+    'sit-lean': { ...SEATED, leftArm: 78, rightArm: 84, bodyTilt: 14 },
+    'sit-sip': { ...SEATED, leftArm: 70, rightArm: 135, bodyTilt: -4 },
+    'sit-think': { ...SEATED, leftArm: 70, rightArm: 165, bodyTilt: -6 },
+    'sit-shrug': { ...SEATED, leftArm: 35, rightArm: 35, bodyTilt: -10 },
 }
 
 // What sits on or above the character: the badge icon, and a still drawing (no loop).
