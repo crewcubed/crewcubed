@@ -11,23 +11,13 @@ import { ServiceError } from './errors.js'
 import { HubBusy, HubFailed, HubNotFound, type ChiefCall } from './hub.js'
 import type { ActiveWorkspace } from './identity.js'
 
-export type InstallMarkers = {
-    has(workspaceId: number, templateId: string): Promise<boolean>
-    set(workspaceId: number, templateId: string): Promise<void>
-    clear(workspaceId: number, templateId: string): Promise<void>
-}
-
 export type ChiefContext = {
     org: ChiefCall
     workspaceId: number
     // The door's answer from activeWorkspace, read once per tool call.
     workspace: ActiveWorkspace
-    // switchOffCoworker with Chief's key: the only write to a Crew Member Chief can make.
-    switchOff(coworkerId: string): Promise<void>
-    markers: InstallMarkers
     // Takes hub calls from the chief key's budget before they are made; throws a `limited` refusal.
     reserve(hubCalls: number): Promise<void>
-    sleep?(ms: number): Promise<void>
 }
 
 export type ToolAnswer = { text: string; data: unknown }
@@ -37,12 +27,9 @@ type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writ
 const answer = (sentence: string, data: unknown): ToolAnswer => ({ text: `${sentence}\n${JSON.stringify(data)}`, data })
 
 export const INSTALL_TIMEOUT_MS = 55_000
-const SWITCH_OFF_TRIES = 3
-const SWITCH_OFF_DELAYS_MS = [300, 1_000]
 const DESCRIPTION_MAX = 200
-const SWITCH_ON_STEPS = 'An admin switches each one on in the Crew Cubed desktop app: open the Crew Member, then Settings, then the Switched off switch.'
-
-const wait = (ctx: ChiefContext, ms: number) => (ctx.sleep ?? (delay => new Promise(resolve => setTimeout(resolve, delay))))(ms)
+// The hub switches new members on while the plan has a free Crew Member slot for each.
+const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Member slot for each. An admin can switch any of them off or on from the Crew Member menu on the phone or the desktop.'
 
 // --- crew_list_templates ---------------------------------------------------------------------------------
 
@@ -66,11 +53,16 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
 
 // --- crew_install_template -------------------------------------------------------------------------------
 
-const installInput = installCoreTemplateSchema.extend({ deptId: z.string().min(1).describe('The Dept. to add it to, from crew_list_depts.') })
+// Jason, 2026-12-15 (P7): a Core Crew Chief adds stays switched on, like the phone's own Add to My Crew, but
+// only after the person said yes to a confirm card naming the Core Crew and the Dept. `confirmed` is that yes.
+const installInput = installCoreTemplateSchema.extend({
+    deptId: z.string().min(1).describe('The Dept. to add it to, from crew_list_depts.'),
+    confirmed: z.literal(true).describe('True only after the person said yes, with ask_user, to this Core Crew going into this Dept. switched on.'),
+})
 
 const installTemplate: ToolDef<z.infer<typeof installInput>> = {
     name: 'crew_install_template',
-    description: 'Add one Core Crew template to one Dept. Its new Crew Members are switched off; an admin switches them on. Confirm the template and the Dept. with ask_user first.',
+    description: 'Add one Core Crew template to one Dept. Its new Crew Members start switched on. First confirm the template and the Dept. with ask_user, then call with confirmed: true.',
     input: installInput,
     writes: true,
     async run(ctx, { templateId, deptId }) {
@@ -78,64 +70,25 @@ const installTemplate: ToolDef<z.infer<typeof installInput>> = {
         const template = (await coreTemplates(ctx.org)).find(entry => entry.id === templateId)
         if (!template) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(await listBoxes(ctx.org, ctx.workspaceId), deptId) as Box
-        // Every switch-off is paid for before the install starts, so no limit can stop one halfway.
-        await ctx.reserve(2 + 3 * template.coworkers.length)
-
-        // A marker left by an earlier call means Chief started this install and did not finish switching it
-        // off (the hub kept going after a timeout): its members are Chief's to switch off now.
-        const earlier = await ctx.markers.has(ctx.workspaceId, templateId)
-        await ctx.markers.set(ctx.workspaceId, templateId)
+        await ctx.reserve(2)
         let entry
         try {
             entry = await installOne(ctx.org, ctx.workspaceId, templateId, dept, INSTALL_TIMEOUT_MS)
         } catch (err) {
-            // A timeout, a lost connection or a hub 5xx may leave the install half done: keep the marker so
-            // the next call switches its members off. Anything else made nothing: forget the marker, so a
-            // later install from the app is never Chief's to switch off.
+            // A timeout, a lost connection or a hub 5xx may leave the install still going: say so, so Chief
+            // looks before adding it again. Anything else made nothing.
             if (mayBeHalfDone(err)) throw new ChiefRefusal('installPending')
-            if (!earlier) await ctx.markers.clear(ctx.workspaceId, templateId)
             throw refusalOf(err)
         }
-        if (entry.alreadyInstalled && !earlier) {
-            await ctx.markers.clear(ctx.workspaceId, templateId)
-            return answer(`${template.name} is already in this workspace. Nothing changed.`, { templateId, deptId: dept.id, added: [] })
-        }
-
-        const stillOn = await switchAllOff(ctx, entry.coworkerIds)
-        if (stillOn.length === 0) await ctx.markers.clear(ctx.workspaceId, templateId)
-        else console.warn(JSON.stringify({ chief: 'switchOffFailed', ws: ctx.workspaceId, templateId, count: stillOn.length }))
+        if (entry.alreadyInstalled) return answer(`${template.name} is already in this workspace. Nothing changed.`, { templateId, deptId: dept.id, added: [] })
         const names = template.coworkers.map(member => member.name)
-        const onNames = stillOn.length ? await namesOf(ctx, stillOn) : []
-        const sentence = [
-            `Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}.`,
-            stillOn.length === entry.coworkerIds.length ? '' : `They are switched off. ${SWITCH_ON_STEPS}`,
-            stillOn.length ? `Still switched on: ${onNames.join(', ')}. An admin can switch them off in the Crew Cubed desktop app.` : '',
-        ].filter(Boolean)
-        return answer(sentence.join(' '), { templateId, deptId: dept.id, added: entry.coworkerIds, stillOn })
+        return answer(`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}. ${SWITCH_STEPS}`, { templateId, deptId: dept.id, added: entry.coworkerIds })
     },
 }
 
 function mayBeHalfDone(err: unknown): boolean {
     if (err instanceof HubFailed) return err.status >= 500
     return !(err instanceof ServiceError || err instanceof HubBusy || err instanceof HubNotFound || err instanceof ChiefRefusal)
-}
-
-async function switchAllOff(ctx: ChiefContext, ids: readonly string[]): Promise<string[]> {
-    const results = await Promise.all(
-        ids.map(async id => {
-            for (let attempt = 0; attempt < SWITCH_OFF_TRIES; attempt++) {
-                if (attempt > 0) await wait(ctx, SWITCH_OFF_DELAYS_MS[attempt - 1] ?? 1_000)
-                try {
-                    await ctx.switchOff(id)
-                    return null
-                } catch {
-                    // Tried again below; the last failure leaves the id in the answer.
-                }
-            }
-            return id
-        }),
-    )
-    return results.filter((id): id is string => id !== null)
 }
 
 // --- crew_list_depts, crew_create_dept, crew_rename_dept -------------------------------------------------
@@ -227,15 +180,6 @@ const status: ToolDef<z.infer<typeof statusInput>> = {
         })
         return answer(PACE_TEXTS[pace], { pace })
     },
-}
-
-async function namesOf(ctx: ChiefContext, ids: readonly string[]): Promise<string[]> {
-    try {
-        const agents = crewAnswer.parse(await ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } })).agents
-        return ids.map(id => agents.find(agent => agent.id === id)?.name ?? 'a new Crew Member')
-    } catch {
-        return ids.map(() => 'a new Crew Member')
-    }
 }
 
 // --- the list and the call -------------------------------------------------------------------------------

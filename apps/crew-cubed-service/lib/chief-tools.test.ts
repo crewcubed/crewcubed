@@ -4,10 +4,9 @@ import { forbiddenIn } from '../chief/words.js'
 import { paceOf, PACE_TEXTS, type PaceInput } from '../chief/pace.js'
 import { CHIEF_TEXTS, ChiefRefusal } from './chief-errors.js'
 import { CHIEF_TOOLS, runTool, toolList, type ChiefContext } from './chief-tools.js'
-import { APP_OPERATIONS, CHIEF_OPERATIONS, chiefClient, switchOffCoworker } from './hub.js'
+import { APP_OPERATIONS, CHIEF_OPERATIONS, chiefClient } from './hub.js'
 import { activeWorkspace } from './identity.js'
-import { installMarkers, upstash } from './redis.js'
-import { fakeHub, HUB, KV, type FakeHubOptions } from './test-hub.js'
+import { fakeHub, HUB, type FakeHubOptions } from './test-hub.js'
 
 // Every sentence the tests made Chief read, checked for forbidden words at the end.
 const spoken: string[] = []
@@ -21,10 +20,7 @@ async function setup(options: FakeHubOptions = {}) {
         org,
         workspaceId: 7,
         workspace: await activeWorkspace(org, 7),
-        switchOff: id => switchOffCoworker(config, 7, id),
-        markers: installMarkers(upstash({ url: KV, token: 't', fetch: hub.send })),
         reserve,
-        sleep: async () => {},
     }
     const call = async (name: string, args?: unknown) => {
         try {
@@ -39,8 +35,6 @@ async function setup(options: FakeHubOptions = {}) {
     return { hub, ctx, reserve, call }
 }
 
-const switchOffs = (hub: ReturnType<typeof fakeHub>) => hub.calls.filter(call => call.method === 'PATCH' && call.path.includes('/coworkers/'))
-
 describe("Chief's hub client", () => {
     it('reaches exactly the operations Chief needs, with his own key', async () => {
         expect([...CHIEF_OPERATIONS].sort()).toEqual(['createBoxes', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'installTemplates', 'listBoxes', 'listCoworkers', 'listTemplates', 'renameBox'])
@@ -50,100 +44,63 @@ describe("Chief's hub client", () => {
         expect(hub.calls.every(call => call.auth === 'Bearer rko_chief')).toBe(true)
         expect(APP_OPERATIONS).toContain('updateCoworker')
     })
-
-    it('switches a Crew Member off with a body that says only that', async () => {
-        const { hub } = await setup()
-        await switchOffCoworker({ origin: HUB, orgKey: 'rko_chief', fetch: hub.send }, 7, 'c9')
-        expect(switchOffs(hub)).toEqual([expect.objectContaining({ path: '/api/organization/v1/workspaces/7/coworkers/c9', body: { active: false } })])
-    })
 })
 
+const writes = (hub: ReturnType<typeof fakeHub>) => hub.calls.filter(call => call.method === 'PATCH' && call.path.includes('/coworkers/'))
+const ok = { templateId: 't-barber', deptId: 'b2', confirmed: true }
+
 describe('crew_install_template', () => {
-    it('adds a Core Crew to the Dept. and switches every new member off', async () => {
+    it('adds a Core Crew to the Dept. and leaves its members switched on', async () => {
         const { hub, call, reserve } = await setup()
-        const answer = await call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
-        expect(answer.data).toEqual({ templateId: 't-barber', deptId: 'b2', added: ['new-0', 'new-1'], stillOn: [] })
-        expect(answer.text).toContain('Added Core Crew · Barbershops to the Dept. Front Desk: Grace, Stella.')
-        expect(answer.text).toContain('They are switched off.')
+        const answer = await call('crew_install_template', ok)
+        expect(answer.data).toEqual({ templateId: 't-barber', deptId: 'b2', added: ['new-0', 'new-1'] })
+        expect(answer.text).toContain('Added Core Crew · Barbershops to the Dept. Front Desk: Grace, Stella. They start switched on while the plan has a free Crew Member slot for each.')
         expect(hub.calls.find(c => c.path.endsWith('/workspaces/7/templates'))?.body).toEqual({ templates: [{ id: 't-barber', box: 'Front Desk' }] })
-        expect(switchOffs(hub).map(c => c.body)).toEqual([{ active: false }, { active: false }])
+        expect(writes(hub)).toHaveLength(0)
         expect(hub.kv.size).toBe(0)
-        // Every switch-off is reserved before the install: 2 reads, then 2 + 3 per member.
-        expect(reserve.mock.calls.map(([n]) => n)).toEqual([2, 8])
+        expect(reserve.mock.calls.map(([n]) => n)).toEqual([2, 2])
+    })
+
+    it('refuses to install without the yes to the confirm card', async () => {
+        const { hub, call } = await setup()
+        await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'badInput' })
+        await expect(call('crew_install_template', { ...ok, confirmed: false })).rejects.toMatchObject({ code: 'badInput' })
+        expect(hub.calls.some(c => c.path.endsWith('/templates') && c.method === 'POST')).toBe(false)
     })
 
     it('stops before any change when the budget is out', async () => {
         const { hub, ctx } = await setup()
-        ctx.reserve = vi.fn(async (calls: number) => {
-            if (calls > 2) throw new ChiefRefusal('limited')
+        let reserved = 0
+        ctx.reserve = vi.fn(async () => {
+            if (++reserved > 1) throw new ChiefRefusal('limited')
         })
-        await expect(runTool(ctx, 'crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'limited' })
+        await expect(runTool(ctx, 'crew_install_template', ok)).rejects.toMatchObject({ code: 'limited' })
         expect(hub.calls.some(c => c.path.endsWith('/templates') && c.method === 'POST')).toBe(false)
     })
 
-    it('tries a failing switch-off three times, then names who is still on', async () => {
-        const twice = await setup({ switchOffFailures: 2 })
-        expect((await twice.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).data).toMatchObject({ stillOn: [] })
-        expect(switchOffs(twice.hub)).toHaveLength(6)
-
-        const never = await setup({ switchOffFailures: Infinity })
-        const answer = await never.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
-        expect(answer.data).toMatchObject({ stillOn: ['new-0', 'new-1'] })
-        expect(answer.text).toContain('Still switched on: Grace, Stella.')
-        expect(answer.text).not.toContain('They are switched off')
-        expect(never.hub.kv.size).toBe(1)
-    })
-
-    it('leaves a template the app installed alone', async () => {
+    it('changes nothing for a Core Crew already in the workspace', async () => {
         const { hub, call } = await setup({ install: 'already' })
-        const answer = await call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
+        const answer = await call('crew_install_template', ok)
         expect(answer.text).toContain('already in this workspace')
-        expect(switchOffs(hub)).toHaveLength(0)
-        expect(hub.kv.size).toBe(0)
+        expect(writes(hub)).toHaveLength(0)
     })
 
-    it('finishes a half-done install on the next call', async () => {
-        const first = await setup({ install: 'error' })
-        await expect(first.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'installPending' })
-        expect(switchOffs(first.hub)).toHaveLength(0)
-        expect([...first.hub.kv.keys()]).toEqual(['chiefinstall:v1:7:t-barber'])
-
-        // The hub made the members; asked again, it answers alreadyInstalled, and the marker says they are Chief's.
-        const again = await setup({ install: 'already' })
-        for (const [key, value] of first.hub.kv) again.hub.kv.set(key, value)
-        const answer = await again.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
-        expect(switchOffs(again.hub)).toHaveLength(2)
-        expect(answer.text).toContain('They are switched off.')
-        expect(again.hub.kv.size).toBe(0)
+    it('says the install may still be finishing after a timeout or a hub error', async () => {
+        for (const install of ['timeout', 'error'] as const) {
+            const { call } = await setup({ install })
+            await expect(call('crew_install_template', ok)).rejects.toMatchObject({ code: 'installPending', message: CHIEF_TEXTS.installPending })
+        }
     })
 
-    it('keeps the marker after a timeout, and finishes on the next call', async () => {
-        const { hub, call } = await setup({ install: 'timeout' })
-        await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'installPending' })
-        expect([...hub.kv.keys()]).toEqual(['chiefinstall:v1:7:t-barber'])
-    })
-
-    it('forgets the marker when the hub refused, so a later install from the app stays on', async () => {
-        const refused = await setup({ install: 'refused' })
-        await expect(refused.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'refused' })
-        expect(refused.hub.kv.size).toBe(0)
-
-        const fromApp = await setup({ install: 'already' })
-        await fromApp.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
-        expect(switchOffs(fromApp.hub)).toHaveLength(0)
-    })
-
-    it('says busy, and forgets the marker, when the hub is rate limited', async () => {
-        const { hub, call } = await setup({ install: 'busy' })
-        await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'busy', message: CHIEF_TEXTS.busy })
-        expect(hub.kv.size).toBe(0)
+    it('says busy when the hub is rate limited, and refused when it refused', async () => {
+        await expect((await setup({ install: 'busy' })).call('crew_install_template', ok)).rejects.toMatchObject({ code: 'busy', message: CHIEF_TEXTS.busy })
+        await expect((await setup({ install: 'refused' })).call('crew_install_template', ok)).rejects.toMatchObject({ code: 'refused' })
     })
 
     it('refuses templates outside the Core Crew and Depts. that are gone', async () => {
         const { call } = await setup()
-        await expect(call('crew_install_template', { templateId: 't-internal', deptId: 'b2' })).rejects.toMatchObject({ message: 'That template is not in the Crew Cubed library.' })
-        await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b9' })).rejects.toMatchObject({ message: 'This Dept. no longer exists.' })
-        await expect(call('crew_install_template', { templateId: 't-barber' })).rejects.toMatchObject({ code: 'badInput' })
+        await expect(call('crew_install_template', { ...ok, templateId: 't-internal' })).rejects.toMatchObject({ message: 'That template is not in the Crew Cubed library.' })
+        await expect(call('crew_install_template', { ...ok, deptId: 'b9' })).rejects.toMatchObject({ message: 'This Dept. no longer exists.' })
     })
 })
 

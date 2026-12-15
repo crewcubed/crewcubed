@@ -10,7 +10,7 @@ export const CHIEF_TEXTS = {
     limited: 'Crew Cubed tools have been used a lot just now. Try again in a minute, or give the steps from crew-cubed-help.',
     notActive: 'This workspace is not active, so Crew Cubed tools cannot change it.',
     storeDown: 'Crew Cubed could not check this request. Try again in a minute.',
-    installPending: 'The install may be half done. Ask again in a minute to finish it; nothing else is needed.',
+    installPending: 'The install may still be finishing. Wait a minute and look at the Dept. before adding it again.',
     badInput: 'The request is not valid.',
     unknownTool: 'There is no Crew Cubed tool by that name.',
     failed: 'Crew Cubed could not reach the workspace. Try again in a minute.',
