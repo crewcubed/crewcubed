@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { stepsOf } from '../src/renderer/src/crew-blocks/FinishPanel'
-import { buildingWords } from '@rerun/contracts'
+import { crewWords } from '@rerun/contracts'
 import { labelsFrom, loadLabels } from '../src/renderer/src/crew-blocks/labels'
 import { ACTIONS, actionsFor, destinationOf } from '../src/shared/crew-blocks/actions'
 import { blocksStrings } from '../src/shared/crew-blocks/strings'
@@ -21,7 +21,7 @@ describe('actions', () => {
 
     it('names each action with a key the main app\'s English pack has, and the same words', () => {
         for (const action of ACTIONS) expect(at(english(action.label.file), action.label.path)).toBe(action.label.english)
-        expect(Object.fromEntries(Object.entries(labelsFrom({ builder: english('builder'), workspaceView: english('workspaceView') })).map(([id, label]) => [id, buildingWords(label)]))).toEqual(labelsFrom({}))
+        expect(Object.fromEntries(Object.entries(labelsFrom({ builder: english('builder'), workspaceView: english('workspaceView') })).map(([id, label]) => [id, crewWords(label)]))).toEqual(labelsFrom({}))
     })
 
     it('says where to click for every action, and always ends with the greyed-out line', () => {

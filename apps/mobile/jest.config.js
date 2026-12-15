@@ -4,7 +4,8 @@ const shared = {
     "resolver": "./jest.resolver.js",
     "setupFiles": [
         "react-native-gesture-handler/jestSetup.js",
-        "./jest.setup.js"
+        "./jest.setup.js",
+        "./crew-cubed/jest.rerun-words.js" // [CREW-CUBED] Crew Member and Dept.
     ],
     "transformIgnorePatterns": [
         "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|marked|remend|use-intl|intl-messageformat|@formatjs/.*|icu-minify|@schummar/.*))"

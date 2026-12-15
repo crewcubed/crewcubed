@@ -1,5 +1,7 @@
 # [CREW-CUBED] "Box" becomes "Building" (English)
 
+> Superseded 2026-12-14: a group is now a **Dept.**, one coworker a **Crew Member** (`crew-dept-words.md`). The machinery below is unchanged.
+
 Status: built 2026-12-14 after two fresh reviews (design, readiness; `docs/egm/2026-12-14_BUILDING_RENAME.md`).
 Decision D12 of `two-views.md`: "Box" becomes "Building" everywhere Crew Cubed controls the words, only
 where it means a group of coworkers. Jason, 2026-12-14: **English only** for now; the other 16 languages

@@ -4,7 +4,7 @@
 // packs, so a menu here says exactly what the main app's menu says.
 
 import { matchLocale } from '@rerun/i18n'
-import { buildingWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
+import { crewWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
 import { ACTIONS, type Action, type ActionId } from '../../../shared/crew-blocks/actions'
 
 type Messages = Record<string, unknown>
@@ -37,13 +37,13 @@ export function labelsFrom(files: Files, rewrites?: BuildingRewrites): Labels {
     return Object.fromEntries(
         all.map(([id, label]) => {
             const own = read(files[label.file], label.path)
-            return [id, own === null ? buildingWords(label.english) : (rewrittenText(rewrites, `${label.file}.${label.path}`, own) ?? own)]
+            return [id, own === null ? crewWords(label.english) : (rewrittenText(rewrites, `${label.file}.${label.path}`, own) ?? own)]
         }),
     ) as Labels
 }
 
 // The main app's labels say Building (building-rename.md, building-languages.md), so the steps that name them do too.
-const inEnglish = (labels: Labels): Labels => Object.fromEntries(Object.entries(labels).map(([id, label]) => [id, buildingWords(label)])) as Labels
+const inEnglish = (labels: Labels): Labels => Object.fromEntries(Object.entries(labels).map(([id, label]) => [id, crewWords(label)])) as Labels
 
 export async function loadLabels(locale: string): Promise<Labels> {
     const pack = matchLocale(locale)

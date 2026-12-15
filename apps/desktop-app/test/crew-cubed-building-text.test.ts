@@ -17,10 +17,11 @@ describe('Building texts of the hosted page', () => {
     })
 
     it('renames a known text and keeps what fills its placeholder', () => {
-        const withName = byLocale.en.find(({ parts }) => parts.length === 2 && parts[1] === 1 && String(parts[0]).endsWith('Building '))
+        const withName = byLocale.en.find(({ parts }) => parts.length === 2 && parts[1] === 1 && String(parts[0]).endsWith('Dept. '))
         expect(withName).toBeDefined()
-        const sample = String(withName!.parts[0]).replace(/Building/g, 'Box') + 'Box Office'
+        const sample = String(withName!.parts[0]).replace(/Dept\./g, 'Box').replace(/Crew Members/g, 'coworkers').replace(/Crew Member/g, 'coworker') + 'Box Office'
         expect(renamed('en', sample)).toBe(String(withName!.parts[0]) + 'Box Office')
+        expect(renamed('en', 'New coworker')).toBe('New Crew Member')
         expect(renamed('fr', 'Nouvelle Box')).toBe('Nouveau Bâtiment')
         expect(renamed('de', 'Neue Box')).toBe('Neues Gebäude')
     })

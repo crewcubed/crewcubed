@@ -13,7 +13,7 @@ const en = {
     faceMenuUnpin: 'Unpin',
     faceMenuUnpinNextLoad: 'Unpinned, next time the page loads',
     chief: 'Chief of Staff',
-    unnamedBox: 'Untitled Building',
+    unnamedBox: 'Untitled Dept.',
     more: '+{n} more',
     signedOut: 'Signed out',
     noWorkspace: 'Open a workspace in the main window to see its Crew Campus',

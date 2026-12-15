@@ -1,12 +1,17 @@
 import { messagesFor } from './messages'
 
-// [CREW-CUBED] Building: English says Building for a group of coworkers; other languages keep Box, and
+jest.unmock('@rerun/contracts')
+
+// [CREW-CUBED] Dept.: English says Dept. for a group of coworkers and Crew Member for one; other languages keep Box, and
 // a Box that is the machine stays a Box, in every language.
-describe('Box becomes Building in English', () => {
+describe('Box becomes Dept. in English', () => {
     it('renames the group, keeps the machine', () => {
         const english = messagesFor('en')
-        expect(english.mobileCoworker.access.noBoxYet).toBe('This workspace has no Building yet. Create one at {host}.')
-        expect(english.mobileHitl.receipts.storedOnBox).toBe('Stored on the Box. The coworker only sees the names.')
+        expect(english.mobileCoworker.access.noBoxYet).toBe('This workspace has no Dept. yet. Create one at {host}.')
+        expect(english.mobileHitl.receipts.storedOnBox).toBe('Stored on the Box. The Crew Member only sees the names.')
+        expect(english.mobileSettings.preferences.aiProviders).toBe('AI Providers')
+        expect(english.mobileSettings.preferences.coworkers).toBe('Crew')
+        expect(english.mobileSettings.preferences.groupByBox).toBe('By Dept.')
     })
 
     it('says each language\'s own word, and keeps the machine and the namespaces as they are', () => {

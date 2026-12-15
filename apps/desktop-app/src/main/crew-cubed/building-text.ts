@@ -1,4 +1,4 @@
-import { MACHINE_BOX_KEYS, buildingWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
+import { MACHINE_BOX_KEYS, crewWords, labelCase, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
 
 // [CREW-CUBED] Building (docs/crew-cubed/building-rename.md, building-languages.md). Rerun's texts that say
 // Box for a group of coworkers, in every language, each as a pattern matching a whole text of the hosted
@@ -14,7 +14,7 @@ const rewrites = Object.fromEntries(
 
 export type BuildingText = { source: string; parts: (string | number)[]; oneWord: boolean }
 
-const WORD = /(^|[^A-Za-z])Box(es)?([^A-Za-z]|$)/
+const WORD = /(^|[^A-Za-z])(Box(es)?|[Cc]oworkers?)([^A-Za-z]|$)/
 const ICU = /\{\s*\w+\s*,\s*(plural|select|selectordinal)\b/
 const PLACEHOLDER = /(\{[^{}]+\})/
 
@@ -58,11 +58,28 @@ export function buildingTexts(): Record<string, BuildingText[]> {
         const own = rewrites[locale]
         if (locale !== 'en' && !own) continue
         for (const [key, text] of texts(pack.default, namespace, [])) {
-            if (MACHINE_BOX_KEYS.has(key) || ICU.test(text)) continue
-            const renamed = locale === 'en' ? buildingWords(text) : rewrittenText(own, key, text)
+            if (ICU.test(text) || (locale !== 'en' && MACHINE_BOX_KEYS.has(key))) continue
+            const renamed = locale === 'en' ? labelCase(crewWords(text, MACHINE_BOX_KEYS.has(key))) : rewrittenText(own, key, text)
             const built = renamed === null || renamed === text ? null : buildingPattern(text, renamed)
             if (built) (byLocale[locale] ??= new Map()).set(built.source, built)
         }
     }
     return Object.fromEntries(Object.entries(byLocale).map(([locale, built]) => [locale, [...built.values()]]))
+}
+
+// English labels with no placeholder and no Box or coworker, in Title Case (crew-dept-words.md), looked up whole:
+// the page checks every text against one table instead of trying thousands of patterns.
+export function labelTexts(): Record<string, string> {
+    const cased: Record<string, string> = {}
+    for (const [file, pack] of Object.entries(packs)) {
+        const [locale, name] = file.split('/').slice(-2)
+        const namespace = name.slice(0, -'.json'.length)
+        if (locale !== 'en' || namespace.startsWith('landing')) continue
+        for (const [, text] of texts(pack.default, namespace, [])) {
+            if (text.includes('{') || WORD.test(text)) continue
+            const label = labelCase(text).trim()
+            if (label !== text.trim()) cased[text.trim()] = label
+        }
+    }
+    return cased
 }
