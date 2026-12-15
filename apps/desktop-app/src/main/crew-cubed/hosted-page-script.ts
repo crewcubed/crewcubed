@@ -3,6 +3,7 @@ import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
 import { portraitCubesScript } from './portrait-cubes-script'
 import { faceMenuScript } from './face-menu-script'
+import { newDeptScript } from './new-dept-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 
@@ -33,6 +34,7 @@ export function hostedPageScript(): string {
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
 ${templateCardsScript()}
 ${portraitCubesScript()}
+${newDeptScript()}
 
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
@@ -163,6 +165,7 @@ ${faceMenuScript()}
         hqFirst()
         drawTemplateCards()
         drawPortraitCubes()
+        drawNewDept()
         keepChiefFirst()
         keepFaceMenu()
         if (!style.isConnected) document.head.appendChild(style)
