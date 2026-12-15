@@ -1,11 +1,12 @@
 // [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Crew Campus against a fake hub (crew-hub-fixture.mjs): a local server answers the GET routes Crew Campus reads from
-// fixtures (load A, then load B), so the window draws the town through the real read path, pictures
-// included. Checks: no console errors, the 3D canvas, every agent in the list, GPU memory flat after
-// 100 pushed snapshots, and a second run without a GPU showing the list only. Crew Campus shows inside
-// the main window, right of the fixture page's 240 px sidebar: a click there or Back to chat hides it.
-// Captures at 360, 768 and 1280 px wide, light and dark.
+// Crew HQ against a fake hub (crew-hub-fixture.mjs): a local server answers the GET routes Crew HQ reads from
+// fixtures (load A, then load B), so the window draws the building through the real read path, pictures
+// included. Checks: no console errors, the building, a character button and its label, the "need you"
+// chip, a Dept. sign opening its card, every Crew Member in the list. Crew HQ shows inside the main
+// window, right of the fixture page's 240 px sidebar: a click there or Back to chat hides it.
+// Captures at 360, 768 and 1280 px wide, light and dark, and by day and by night at 1280 and 800 px
+// with the 30- and 200-member fixtures.
 //
 //   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
 //   node apps/desktop-app/e2e/crew-blocks.mjs [outDir]
@@ -77,7 +78,36 @@ async function captures(app, page, name) {
     await resize(app, 1280)
 }
 
-// The list is Crew Campus's own only over the chat, in a window too narrow for both.
+// Crew HQ at a given hour (`?hour=`), then back to the real time with `null`.
+async function atHour(page, hour) {
+    const url = new URL(page.url())
+    if (hour === null) url.searchParams.delete('hour')
+    else url.searchParams.set('hour', String(hour))
+    await page.goto(url.toString())
+    await page.waitForSelector('.hq-plane .hq-character', { timeout: 20000 })
+}
+
+async function dayAndNight(app, page, name, drawn) {
+    for (const [phase, hour] of [['day', 13], ['night', 22]]) {
+        await atHour(page, hour)
+        await page.waitForFunction((n) => document.querySelectorAll('.hq-character').length >= n, drawn, { timeout: 60000 })
+        for (const width of [1280, 800]) {
+            await resize(app, width)
+            await page.waitForTimeout(1600)
+            await page.screenshot({ path: join(outDir, `${name}-${phase}-${width}.png`) })
+        }
+    }
+    await atHour(page, null)
+    await resize(app, 1280)
+}
+
+const pushStatuses = (app, snapshot, statusOf) =>
+    app.evaluate(({ webContents }, snap) => {
+        const campus = webContents.getAllWebContents().find((contents) => contents.getURL().includes('crew-blocks.html'))
+        campus?.send('crew-blocks:event:snapshot', snap)
+    }, { ...snapshot, agents: snapshot.agents.map((agent, k) => ({ ...agent, status: statusOf(agent, k) })) })
+
+// The list is Crew HQ's own only over the chat, in a window too narrow for both.
 const expectRows = async (app, page, agents) => {
     await resize(app, 640)
     await page.waitForFunction((n) => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === n, agents + 1, { timeout: 20000 })
@@ -89,9 +119,43 @@ const errors = []
 const app = await launch([])
 try {
     const page = await openCampus(app, errors)
-    await page.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
-    console.log('[e2e] 3D canvas present')
+    await page.waitForSelector('.hq-plane .hq-character', { timeout: 20000 })
+    const drawn = await page.$$eval('.hq-character', (items) => items.length)
+    const floors = await page.$$eval('.hq-floor h2', (items) => items.map((item) => item.textContent))
+    console.log(`[e2e] building: ${drawn} characters, floors ${JSON.stringify(floors)}`)
+    if (floors.at(-1) !== 'Lobby' || drawn === 0) failed = true
     await expectRows(app, page, LOADS.A.agents.length)
+
+    // A character is a button named "name, Dept., status", in its Dept.'s group.
+    const first = LOADS.A.agents.find((agent) => !agent.disabledAt) ?? LOADS.A.agents[0]
+    const label = await page.getAttribute(`.hq-character[data-agent="${first.id}"]`, 'aria-label')
+    const owner = await page.evaluate((id) => document.querySelector(`[aria-owns~="hq-c-${id}"]`)?.getAttribute('aria-label') ?? null, first.id)
+    console.log(`[e2e] character label: ${label}; its group: ${owner}`)
+    if (!label?.startsWith(`${first.name}, `) || label.split(', ').length !== 3 || !owner) failed = true
+
+    // The chip counts the raised hands and goes to the next one.
+    const loaded = await page.evaluate(() => window.crewBlocks.snapshot())
+    await pushStatuses(app, loaded, (_, k) => (k < 3 ? 'waiting' : 'idle'))
+    await page.waitForSelector('.hq-chip', { timeout: 5000 })
+    const chip = await page.textContent('.hq-chip')
+    await page.click('.hq-chip')
+    await page.waitForTimeout(800)
+    const chipFocus = await page.evaluate(() => document.activeElement?.getAttribute('data-status'))
+    console.log(`[e2e] chip: ${chip}, focus after a tap on a character that is ${chipFocus}`)
+    if (chip?.trim() !== '3 need you' || chipFocus !== 'waiting') failed = true
+    await pushStatuses(app, loaded, (agent) => agent.status)
+
+    // A Dept. sign opens that Dept.'s card.
+    await resize(app, 1280)
+    await page.waitForTimeout(600)
+    const sign = await page.$('.hq-room-dept .hq-sign-button')
+    const signText = (await sign?.textContent())?.trim()
+    await sign?.click()
+    await page.waitForSelector('#campus-building-name', { timeout: 5000 })
+    const cardName = (await page.textContent('#campus-building-name'))?.trim()
+    console.log(`[e2e] sign "${signText}" opens the card of "${cardName}"`)
+    if (!signText || cardName !== signText) failed = true
+    await page.click('.campus-card button:has-text("Close")')
 
     const hub = app.windows().find((candidate) => candidate.url().startsWith(base))
     const zoom = await app.evaluate(({ BrowserWindow }, hub) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))?.webContents.getZoomFactor() ?? 1, base)
@@ -184,7 +248,6 @@ try {
     console.log(`[e2e] pending line: ${pendingLine}`)
     if (pendingLine !== 'Requests waiting on you: 3') failed = true
     await page.waitForTimeout(1500)
-    console.log(`[e2e] town life: ${JSON.stringify(await page.evaluate(() => window.crewCampusDebug?.life()))}`)
     await page.screenshot({ path: join(outDir, 'courier.png') })
     fakeHub.overview = []
 
@@ -193,15 +256,15 @@ try {
     const closedDrawer = await page.evaluate(() => document.querySelector('.campus-panel')?.hasAttribute('inert'))
     console.log(`[e2e] closed drawer at 480 px window is out of the tab order: ${closedDrawer}`)
     if (!closedDrawer) failed = true
-    // Beside the chat the town has the whole view: the chat's own list of coworkers is the list.
+    // Beside the chat the building has the whole view: the chat's own list of coworkers is the list.
     await resize(app, 1600)
     await page.waitForTimeout(600)
-    const townOnly = !(await page.$('.campus-panel')) && !(await page.$('.campus-toggle')) && !!(await page.$('canvas'))
+    const townOnly = !(await page.$('.campus-panel')) && !(await page.$('.campus-toggle')) && !!(await page.$('.hq-plane'))
     await page.screenshot({ path: join(outDir, 'board-town-only.png') })
-    // Picking an agent there opens its chat beside the town, which stays.
+    // Picking a Crew Member there opens its chat beside the building, which stays.
     await page.evaluate(() => window.crewBlocks.openAgent('agent-2'))
     await page.waitForTimeout(300)
-    console.log(`[e2e] beside the chat: town only ${townOnly}, Crew Campus still shown after opening an agent: ${(await campusState(app)).shown}`)
+    console.log(`[e2e] beside the chat: building only ${townOnly}, Crew HQ still shown after opening an agent: ${(await campusState(app)).shown}`)
     if (!townOnly || !(await campusState(app)).shown) failed = true
 
     // Over the chat (a narrow window) Crew Campus keeps its list, in a drawer.
@@ -244,17 +307,17 @@ try {
             failed = true
         }
     }
-    await finish(() => page.click('.campus-card-menu button:has-text("Move to Box")'), 'right-click Iris 2 in the Coworkers list, then Move to Box.', 'finish-agent.png')
+    await finish(() => page.click('.campus-card-menu button:has-text("Move to")'), 'right-click Iris 2 in the', 'finish-agent.png')
     await finish(async () => {
         await openList()
         await page.click('button[aria-label="Actions for Sales"]')
         await page.waitForSelector('#campus-building-name')
         await page.click('.campus-card button:has-text("Delete")')
-    }, 'The main app explains what happens to its agents.', 'finish-box.png')
+    }, 'explains what happens', 'finish-box.png')
     await finish(async () => {
         await openList()
         await page.click('.campus-list-top button')
-    }, 'use New Box at the top of the Coworkers list.')
+    }, 'at the top of the')
     await resize(app, 480)
     await page.click('.campus-toggle')
     await page.waitForTimeout(300)
@@ -265,45 +328,43 @@ try {
         await page.click('.campus-toggle')
         await page.click('button[aria-label="Actions for Sales"]')
         await page.click('.campus-card button:has-text("Rename")')
-    }, 'right-click Sales in the Coworkers list, then Rename.', 'finish-480.png')
+    }, 'right-click Sales in the', 'finish-480.png')
     await resize(app, 1280)
 
     fakeHub.current = LOADS.B
     await page.close()
     const reopened = await openCampus(app, errors)
-    await reopened.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
+    await reopened.waitForSelector('.hq-plane .hq-character', { timeout: 20000 })
     await expectRows(app, reopened, LOADS.B.agents.length)
     await reopened.waitForTimeout(3000)
     await captures(app, reopened, 'load-b')
 
+    // Every status shows in its pose, on the character it belongs to.
     const snapshot = await reopened.evaluate(() => window.crewBlocks.snapshot())
-    const statusRound = async (from, to) => {
-        for (let i = from; i < to; i++) {
-            const statuses = ['working', 'waiting', 'error', 'idle', 'offline']
-            const next = { ...snapshot, agents: snapshot.agents.map((agent, k) => ({ ...agent, status: statuses[(k + i) % 5] })) }
-            await app.evaluate(({ webContents }, snap) => {
-                const campus = webContents.getAllWebContents().find((contents) => contents.getURL().includes('crew-blocks.html'))
-                campus?.send('crew-blocks:event:snapshot', snap)
-            }, i === to - 1 ? snapshot : next)
-            await reopened.waitForTimeout(16)
-        }
-        await reopened.waitForTimeout(1500)
-    }
-    // A first round shows every status once, so textures used for the first time are on the GPU.
-    await statusRound(0, 5)
-    const before = await reopened.evaluate(() => window.crewCampusDebug?.memory())
-    await statusRound(0, 100)
-    const after = await reopened.evaluate(() => window.crewCampusDebug?.memory())
-    console.log(`[e2e] GPU memory before ${JSON.stringify(before)}, after 100 snapshots ${JSON.stringify(after)}`)
-    if (!before || before.geometries !== after.geometries || before.textures !== after.textures) failed = true
+    const statuses = ['working', 'waiting', 'error', 'idle', 'offline']
+    await pushStatuses(app, snapshot, (_, k) => statuses[k % 5])
+    await reopened.waitForTimeout(800)
+    const shown = await reopened.$$eval('.hq-character', (items) => items.slice(0, 10).map((item) => item.getAttribute('data-status')))
+    const expected = await reopened.evaluate((ids) => ids, snapshot.agents.map((agent) => agent.id))
+    const wrong = await reopened.$$eval('.hq-character', (items, [ids, order]) => items.filter((item) => item.getAttribute('data-status') !== order[ids.indexOf(item.getAttribute('data-agent')) % 5] && ids.includes(item.getAttribute('data-agent'))).length, [expected, statuses])
+    console.log(`[e2e] statuses after a push: ${JSON.stringify(shown)}, ${wrong} wrong`)
+    if (wrong !== 0) failed = true
+    await pushStatuses(app, snapshot, (agent) => agent.status)
 
-    // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits on Crew HQ's top floor, listed once, and the
-    // rest of the Crew HQ Box on the floor under him: one Crew HQ, no second building.
+    // Day and night, at 1280 and 800 px, with 30 and 200 Crew Members.
+    for (const [name, load] of [['crew30', LOADS.crew30], ['crew200', LOADS.crew200]]) {
+        fakeHub.current = load
+        await dayAndNight(app, reopened, name, load.agents.length - 2)
+    }
+    fakeHub.current = LOADS.B
+
+    // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits alone in Chief's Office, listed once, and the
+    // rest of the Crew HQ Box in the Executive Suite under him.
     fakeHub.current = LOADS.ORGANIZATION
     await reopened.close()
     await resize(app, 640)
     const organization = await openCampus(app, errors)
-    await organization.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
+    await organization.waitForSelector('.hq-plane', { timeout: 20000 })
     await organization.waitForFunction(() => document.querySelectorAll('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row').length === 2, null, { timeout: 20000 })
     const rows = await organization.$$eval('.campus-list-scroll section:not([aria-labelledby="campus-needs-you"]) .campus-row-name', (items) => items.map((item) => item.textContent ?? ''))
     const chiefRows = rows.filter((name) => name.trim() === 'Chief')
@@ -311,7 +372,7 @@ try {
     console.log(`[e2e] organization workspace rows: ${JSON.stringify(rows)}`)
     const signs = await organization.$$eval('.campus-list-scroll h2, .campus-list-scroll h3', (items) => items.map((item) => item.textContent ?? ''))
     console.log(`[e2e] organization workspace buildings: ${JSON.stringify(signs)}`)
-    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff') || signs.filter((sign) => sign.trim() === 'Crew HQ').length !== 1) failed = true
+    if (chiefRows.length !== 1 || (list ?? '').includes('Chief of Staff') || JSON.stringify(signs.map((sign) => sign.trim())) !== JSON.stringify(['Chief’s Office', 'Executive Suite'])) failed = true
     if (JSON.stringify(rows.map((name) => name.trim())) !== JSON.stringify(['Chief', 'Test Assistant'])) failed = true
     await organization.waitForTimeout(2000)
     await captures(app, organization, 'organization')
@@ -319,24 +380,9 @@ try {
     await app.close()
 }
 
-// Without a GPU, three.js logs that it couldn't create a WebGL context: that is the expected path.
-const noGpuErrors = []
-const noGpu = await launch(['--disable-gpu', '--disable-software-rasterizer'])
-try {
-    fakeHub.current = LOADS.A
-    const page = await openCampus(noGpu, noGpuErrors)
-    await page.waitForSelector('.campus.no-3d', { timeout: 20000 })
-    await expectRows(noGpu, page, LOADS.A.agents.length)
-    const note = await page.textContent('[role="status"]')
-    console.log(`[e2e] without a GPU: ${note}`)
-    if (note !== '3D view is off on this computer.') failed = true
-    await captures(noGpu, page, 'no-gpu')
-} finally {
-    await noGpu.close()
-    fakeHub.close()
-}
+fakeHub.close()
 
-const real = [...errors, ...noGpuErrors.filter((text) => !/WebGL context/i.test(text))]
+const real = errors
 console.log(real.length ? `[e2e] console errors:\n${real.join('\n')}` : '[e2e] no console errors')
 console.log(`[e2e] captures in ${outDir}`)
 if (failed || real.length) process.exitCode = 1

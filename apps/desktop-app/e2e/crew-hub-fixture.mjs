@@ -8,6 +8,7 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CUBE_NAMES, lookWearingCube } from '@rerun/contracts'
 
 export const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -25,7 +26,7 @@ function load(boxCount, agentCount) {
         status: STATUSES[i % STATUSES.length],
         disabledAt: null,
         templateId: null,
-        look: i % 4 === 3 ? null : { eyes: 'dot', mouth: 'smile', color: '#3fa7ff', image: { id: `img-${i}`, url: `/coworker-images/${i}.png` } },
+        look: i % 4 === 3 ? null : lookWearingCube({ eyes: 'dot', mouth: 'smile', color: '#3fa7ff', image: { id: `img-${i}`, url: `/coworker-images/cube-${CUBE_NAMES[(i + Math.floor(i / boxCount) * 7) % CUBE_NAMES.length].toLowerCase()}.png` } }, (i + Math.floor(i / boxCount) * 7) % CUBE_NAMES.length),
     }))
     return { boxes, agents }
 }
@@ -62,6 +63,8 @@ export async function startFakeHub(initial = LOADS.A) {
     const server = createServer((request, response) => {
         const url = request.url ?? ''
         const json = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body))
+        const cube = /^\/coworker-images\/cube-([a-z0-9-]+)\.png$/.exec(url)?.[1]
+        if (cube && CUBE_NAMES.some((name) => name.toLowerCase() === cube)) return void response.writeHead(200, { 'content-type': 'image/png' }).end(readFileSync(join(DESKTOP_DIR, 'resources/crew-cubed/cubes', `${cube}.png`)))
         if (url.startsWith('/coworker-images/')) return void response.writeHead(200, { 'content-type': 'image/png', 'content-length': picture.length }).end(picture)
         if (url === '/api/desktop/config') return json({ app: 'rerun', apiVersion: 1, minShellVersion: '0.0.0' })
         if (url === '/api/v1/workspaces') return json([{ id: 7, name: 'Acme', slug: 'acme' }])

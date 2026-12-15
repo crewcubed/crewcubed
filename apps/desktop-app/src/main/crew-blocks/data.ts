@@ -132,6 +132,7 @@ export function snapshotFrom(workspaceId: string, workspaceName: string | null, 
         pictureUrl: pictureAddress(agent.picture, hubOrigin),
         pictureTile: null,
         pictureKind: agent.pictureKind,
+        cube: null,
         templateId: agent.templateId,
         look: agent.look,
     }))

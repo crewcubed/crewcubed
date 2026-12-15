@@ -1,15 +1,16 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// What the Crew Campus view costs: launches the built app through Playwright against the fake hub's
+// What the Crew HQ view costs: launches the built app through Playwright against the fake hub's
 // 30-member fixture (e2e/crew-hub-fixture.mjs; never a real hub or account), opens the view beside the
 // chat in a 1280 px window kept in front, and samples app.getAppMetrics() every 5 s for 5 min. Prints
 // average and peak CPU and memory per process, the power source, and the size of the built renderer.
 // The numbers go into docs/crew-cubed/crew-hq-numbers.md.
 //
 //   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
-//   node apps/desktop-app/scripts/crew-hq-measure.mjs --view 3d [--minutes 5] [--every 5]
+//   node apps/desktop-app/scripts/crew-hq-measure.mjs --view hq-still [--minutes 5] [--every 5]
 //
-// `--view 3d` is the 3D town; step 2 of the Crew HQ design removes it, step 3 adds hq-idle and hq-full.
+// `--view hq-still` is the building of step 2 of the Crew HQ design: every Crew Member at their desk,
+// nothing moving. The 3D town (`3d`, measured in step 1) is gone; step 3 adds hq-idle and hq-full.
 
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -17,7 +18,7 @@ import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DESKTOP_DIR, LOADS, startFakeHub } from '../e2e/crew-hub-fixture.mjs'
 
-const VIEWS = { '3d': '.campus-canvas canvas' }
+const VIEWS = { 'hq-still': '.hq-plane .hq-character' }
 const option = (name, fallback) => {
     const at = process.argv.indexOf(`--${name}`)
     return at > 0 ? process.argv[at + 1] : fallback
@@ -48,8 +49,7 @@ const app = await electron.launch({
     env: { ...process.env, RERUN_DESKTOP_URL: hub.base, RERUN_DESKTOP_USER_DATA: mkdtempSync(join(tmpdir(), 'crew-hq-measure-')) },
 })
 
-// Whether the main window was in front at this sample (the 3D town draws at a lower rate behind
-// another window); it is brought back in front when it was not.
+// Whether the main window was in front at this sample; it is brought back in front when it was not.
 const front = () =>
     app.evaluate(({ app: electronApp, BrowserWindow }, base) => {
         const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(base))
@@ -72,7 +72,7 @@ const sample = () =>
             const label =
                 metric.type === 'Browser' ? 'main'
                 : metric.type === 'GPU' ? 'GPU'
-                : metric.type === 'Tab' && url.includes('crew-blocks.html') ? 'Crew Campus renderer'
+                : metric.type === 'Tab' && url.includes('crew-blocks.html') ? 'Crew HQ renderer'
                 : metric.type === 'Tab' && url.startsWith(base) ? 'hub page renderer'
                 : metric.type === 'Tab' ? `other renderer (${url.split('/').pop()?.split('?')[0] || 'blank'})`
                 : `${metric.type}${metric.serviceName ? ` (${metric.serviceName})` : ''}`

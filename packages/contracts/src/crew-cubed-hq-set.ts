@@ -41,7 +41,7 @@ const CORPORATE = {
     deskColumnWidth: 72,
     roomPadding: 24,
     minDeskColumns: 3,
-    backRowHeight: 34,
+    backRowHeight: 44,
 }
 
 const CORPORATE_WIDTHS: Record<HqFixedRoomKind, number> = {

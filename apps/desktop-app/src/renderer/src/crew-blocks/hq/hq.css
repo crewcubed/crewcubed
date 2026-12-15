@@ -1,0 +1,64 @@
+/* [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun. */
+/* The building: sky, plane, floors, rooms, overlay and chip, in light and dark. */
+
+.hq { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+
+.hq-sky { position: absolute; inset: 0; pointer-events: none; }
+.hq-sky-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.hq-sky-layer.is-current { opacity: 1; }
+.hq.is-reduced .hq-sky-layer { transition: none; }
+.hq-sky-dawn { background: linear-gradient(#f3b99a, #cfdcf2 70%); }
+.hq-sky-day { background: linear-gradient(#7fbcf0, #dcefff 75%); }
+.hq-sky-sunset { background: linear-gradient(#6d5aa6, #f2936a 70%, #f8c48a); }
+.hq-sky-night { background: linear-gradient(#070d1f, #1b2850 80%); }
+.hq-sky-art { position: absolute; top: 0; right: 0; width: 800px; max-width: 100%; }
+.hq-sky-sunset .hq-sky-art { opacity: 0.6; }
+.hq-city { position: absolute; right: 0; bottom: 0; left: 0; height: 200px; background-repeat: repeat-x; background-position: bottom left; }
+.hq-night .hq-city { filter: brightness(0.45); }
+
+.hq-scroll { position: absolute; inset: 0; display: flex; overflow: auto; padding: 52px 24px 0; overscroll-behavior: contain; }
+.hq-plane { position: relative; flex: none; margin: auto auto 0; box-shadow: 0 10px 0 #5b6474; margin-bottom: 10px; }
+
+.hq-roof { position: absolute; top: 0; left: 0; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 0 6px 72px; border-bottom: 6px solid #39404d; background: linear-gradient(transparent 40%, #4b5563 40%); }
+.hq-roof-sign { max-width: calc(100% - 32px); margin: 0; overflow: hidden; border-radius: 6px; padding: 3px 14px; font: 700 14px/1.3 system-ui, sans-serif; letter-spacing: 0.02em; white-space: nowrap; text-overflow: ellipsis; background: #4a35ec; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
+.hq-shaft { position: absolute; left: 0; background: #2b313d; }
+
+.hq-floor { position: absolute; left: 0; box-shadow: inset 0 -4px 0 #39404d; }
+.hq-elevator { position: absolute; bottom: 0; left: 0; height: 120px; }
+.hq-room { position: absolute; top: 0; overflow: hidden; box-shadow: inset 2px 0 0 #b3bcc9; }
+.hq-room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: transparent; }
+.hq-corridor { position: absolute; top: 0; bottom: 0; background: linear-gradient(#e6eaf1 calc(100% - 12px), #9aa3b2 calc(100% - 12px), #9aa3b2 calc(100% - 10px), #b9c0cc calc(100% - 10px)); }
+.hq-door { position: absolute; bottom: 0; width: 24px; height: 120px; }
+
+.hq-night .hq-room::after { background-color: rgb(8 12 32 / 0.55); }
+.hq-night .hq-corridor { box-shadow: inset 0 0 0 999px rgb(8 12 32 / 0.55); }
+.hq-night .hq-room.is-lit::after { background-color: rgb(255 214 120 / 0.1); }
+.hq-sunset .hq-room::after { background-color: rgb(255 140 80 / 0.08); }
+.hq-dawn .hq-room::after { background-color: rgb(255 190 160 / 0.06); }
+.dark .hq-room, .dark .hq-corridor, .dark .hq-elevator, .dark .hq-desk { filter: brightness(0.82) saturate(0.92); }
+
+.hq-sign { position: absolute; top: 5px; left: 50%; z-index: 1; max-width: calc(100% - 20px); margin: 0; transform: translateX(-50%); }
+.hq-sign-button { display: block; max-width: 100%; overflow: hidden; border-radius: 6px; padding: 2px 8px; font: 600 11px/1.4 system-ui, sans-serif; white-space: nowrap; text-overflow: ellipsis; background: #374151; color: #fff; }
+button.hq-sign-button { cursor: pointer; }
+button.hq-sign-button:hover { background: #4a35ec; }
+button.hq-sign-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hq-room-chiefs-desk .hq-sign-button { font-size: 13px; padding: 3px 12px; background: #7c2d12; }
+
+.hq-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+.hq-desk-spot { position: absolute; width: 58px; height: 40px; pointer-events: none; transform-origin: 50% 100%; }
+.hq-desk-spot.is-back { transform: scale(0.92); }
+.hq-desk { position: absolute; inset: 0; width: 58px; height: 40px; user-select: none; }
+
+.hq-chip { position: absolute; top: 10px; left: 50%; z-index: 5; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); border-radius: 999px; padding: 4px 12px; font: 600 13px/1.4 system-ui, sans-serif; white-space: nowrap; background: var(--attention); color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); cursor: pointer; }
+.hq-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hq-chip-dot { width: 8px; height: 8px; border-radius: 999px; background: #fff; }
+
+.campus-stage > .campus-card { z-index: 6; }
+
+@media (max-width: 767px) {
+    .hq-chip { left: 12px; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hq-sky-layer { transition: none; }
+}

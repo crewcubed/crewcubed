@@ -1,0 +1,70 @@
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// One Crew Member as a style B character (docs/crew-cubed/crew-hq.md, "Characters"): the cube's own
+// picture clipped to its body, drawn arms and legs in its colour, in the still pose of its status, with
+// the status icon. A button: beside the chat it opens the chat, otherwise the card.
+
+import { memo, type CSSProperties } from 'react'
+import { HQ_POSES, hqPoseFor, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import type { HqFace } from './adapt'
+
+export const CHARACTER_SIZE = 50
+
+type Props = { id: string; label: string; face: HqFace; status: HqStatus; x: number; y: number; back: boolean; onPick(id: string): void }
+
+export const characterDomId = (id: string) => `hq-c-${id}`
+
+// Angles from hanging down, positive forward: seen from the front, a limb swung forward only looks
+// shorter, and past 90 degrees it points up.
+const limb = (angle: number): CSSProperties => ({ transform: `rotateX(${angle}deg)` })
+
+function Mark({ mark }: { mark: HqStatusMark }) {
+    if (!mark) return null
+    return (
+        <span className={`hq-mark hq-mark-${mark}`} aria-hidden="true">
+            {mark === 'hand' ? (
+                <svg viewBox="0 0 16 16" width="12" height="12"><path d="M5 8V3.5a1 1 0 0 1 2 0V7V2.5a1 1 0 0 1 2 0V7V3a1 1 0 0 1 2 0v5.5V5.5a1 1 0 0 1 2 0V10a5 5 0 0 1-5 5c-2 0-3-.8-4.2-2.3L2.3 10.4a1 1 0 0 1 1.5-1.3z" fill="currentColor" /></svg>
+            ) : mark === 'warning' ? (
+                <svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 1.5 15 14H1z" fill="currentColor" /><path d="M8 6v4M8 11.6v.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            ) : (
+                <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 4h5L3 10h5M9 7h4l-4 5h4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" /></svg>
+            )}
+        </span>
+    )
+}
+
+function Body({ face }: { face: HqFace }) {
+    if (face.kind === 'plain') return <span className="hq-body hq-body-plain" />
+    const { l, r, t } = face.body
+    const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% 23% ${l + 1}% round 12%)` } : undefined
+    return <img className={`hq-body hq-body-${face.kind}`} src={face.picture ?? undefined} alt="" draggable={false} style={clip} />
+}
+
+function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
+    const look = hqPoseFor(status)
+    const pose = HQ_POSES[look.pose]
+    const style = {
+        left: x - CHARACTER_SIZE / 2,
+        top: y - CHARACTER_SIZE,
+        zIndex: back ? 1 : 3,
+        '--hq-colour': face.colour,
+        '--hq-arm-l': `${face.body.l - 4}%`,
+        '--hq-arm-r': `${face.body.r - 4}%`,
+    } as CSSProperties
+    return (
+        <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
+            <span className="hq-limb hq-leg hq-leg-l" style={limb(pose.leftLeg)} />
+            <span className="hq-limb hq-leg hq-leg-r" style={limb(pose.rightLeg)} />
+            <span className="hq-torso" style={{ transform: `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)` }}>
+                <span className="hq-limb hq-arm hq-arm-l" style={limb(pose.leftArm)} />
+                <Body face={face} />
+                <span className="hq-limb hq-arm hq-arm-r" style={limb(pose.rightArm)} />
+            </span>
+            {look.drawing === 'smoke-puff' && <span className="hq-drawing hq-smoke" aria-hidden="true" />}
+            {look.drawing === 'zzz' && <span className="hq-drawing hq-zzz" aria-hidden="true">Zzz</span>}
+            <Mark mark={look.mark} />
+        </button>
+    )
+}
+
+export const Character = memo(CharacterView)

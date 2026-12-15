@@ -4,6 +4,7 @@
 // and the reads that keep its town current. Called once from index.ts (a marked line).
 
 import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
+import { pickedCubeIndex } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState } from '../../shared/crew-blocks/types'
 import { dividerAt, dividerOf, viewOf, withDivider, withView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
@@ -15,7 +16,7 @@ import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, read
 import { HandoffTracker, readOverview } from './handoffs'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
 import { allowPictures, cachedPicture, forgetPictures, loadPicture, pictureFailed } from './pictures'
-import { cubePicture } from '../crew-cubed/cubes'
+import { cubeIndexFor, cubePicture } from '../crew-cubed/cubes'
 import { resizePicture } from '../crew-cubed/picture-resize'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
@@ -145,9 +146,9 @@ function forWindow(current: Snapshot | null): Snapshot | null {
         pending,
         agents: current.agents.map((agent) => {
             const sized = agent.pictureUrl ? cachedPicture(agent.pictureUrl) : null
-            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128 }
+            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128, cube: agent.pictureKind === 'cutout' ? pickedCubeIndex(agent.look) : null }
             const cube = agent.pictureUrl && !pictureFailed(agent.pictureUrl) ? null : cubePicture(agent.id, agent.look)
-            return { ...agent, pictureUrl: cube, pictureTile: cube, pictureKind: cube ? 'cutout' : 'buddy' }
+            return { ...agent, pictureUrl: cube, pictureTile: cube, pictureKind: cube ? 'cutout' : 'buddy', cube: cube ? cubeIndexFor(agent.id, agent.look) : null }
         }),
     }
 }

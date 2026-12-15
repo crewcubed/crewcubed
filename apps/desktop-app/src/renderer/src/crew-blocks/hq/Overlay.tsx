@@ -1,0 +1,46 @@
+// [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The one layer that holds every character and every desk in building units, so a walk (step 3) never
+// changes a character's parent. Characters sit behind their desks: back row, back desks, front row,
+// front desks, all in one stacking context. Desks show the status layers (lamp on, screen lit).
+
+import { hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
+import type { HqFace } from './adapt'
+import { DESK_ART, DESK_HEIGHT, DESK_WIDTH } from './art'
+import { Character } from './Character'
+
+export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
+
+type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void }
+
+export function Overlay({ plane, seated, onPick }: Props) {
+    return (
+        <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
+            {plane.floors.flatMap((floor) =>
+                floor.rooms.flatMap((room) =>
+                    room.desks.map((desk) => {
+                        const back = desk.y !== floor.floorLine
+                        const who = desk.memberId ? seated.get(desk.memberId) : undefined
+                        const look = who ? hqPoseFor(who.status) : null
+                        const at = { left: desk.x - DESK_WIDTH / 2, top: desk.y - DESK_HEIGHT + 2, zIndex: back ? 2 : 4 }
+                        return (
+                            <div key={`${room.x}-${desk.index}-${desk.y}`} className={`hq-desk-spot ${back ? 'is-back' : ''}`} style={at} aria-hidden="true">
+                                <img className="hq-desk" src={DESK_ART.desk} alt="" draggable={false} />
+                                {look?.lampOn && <img className="hq-desk" src={DESK_ART.lampOn} alt="" draggable={false} />}
+                                {look?.screenLit && <img className="hq-desk" src={DESK_ART.screenLit} alt="" draggable={false} />}
+                            </div>
+                        )
+                    }),
+                ),
+            )}
+            {plane.floors.flatMap((floor) =>
+                floor.rooms.flatMap((room) =>
+                    room.desks.map((desk) => {
+                        const who = desk.memberId ? seated.get(desk.memberId) : undefined
+                        return who ? <Character key={who.id} id={who.id} label={who.label} face={who.face} status={who.status} x={desk.x} y={desk.y} back={desk.y !== floor.floorLine} onPick={onPick} /> : null
+                    }),
+                ),
+            )}
+        </div>
+    )
+}

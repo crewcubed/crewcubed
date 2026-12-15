@@ -34,3 +34,24 @@ rate (15 fps, `motion.ts`); plugged in it draws at 30 fps and its CPU would be h
 | Network service | 0.00% | 0.02% | 42.3 MB | 42.4 MB |
 
 Built renderer (`out/renderer`): 6.43 MB. Memory is the working set; CPU is the percent of one core.
+
+## Step 2: Crew HQ building, still
+
+Measured 2026-12-14 on the same MacBook Pro, Electron 45.3.1, dev build, with
+`node apps/desktop-app/scripts/crew-hq-measure.mjs --view hq-still`: the `crew30` fixture (30 Crew Members
+in 8 Depts., fake hub only), Crew HQ beside the chat in a 1280 px window, 10 s settle, then
+`app.getAppMetrics()` every 5 s, 60 samples. Nothing moves in step 2 (no scenes yet), so this is the
+still building; `hq-idle` and `hq-full` come with step 3. **On battery for all 60 samples** (not plugged
+in). The window was in front for 43 of 60 samples (brought back each time it was not).
+
+| Process | CPU avg | CPU peak | Memory avg | Memory peak |
+| --- | --- | --- | --- | --- |
+| Crew HQ renderer | 0.03% | 0.31% | 163.9 MB | 176.4 MB |
+| GPU | 0.01% | 0.13% | 100.3 MB | 100.6 MB |
+| Hub page renderer | 0.00% | 0.03% | 96.0 MB | 96.3 MB |
+| Main | 0.11% | 0.72% | 436.4 MB | 489.9 MB |
+| Network service | 0.00% | 0.02% | 42.2 MB | 42.2 MB |
+
+Against the 3D baseline (step 1, also on battery): renderer CPU 1.47% to 0.03%, GPU process 1.10% to
+0.01%, renderer memory 172.5 MB to 163.9 MB. Built renderer (`out/renderer`): 5.78 MB, three.js still
+in it until step 4 removes the 3D code (6.43 MB in step 1).

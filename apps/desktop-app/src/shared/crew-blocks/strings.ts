@@ -53,6 +53,16 @@ const en = {
     viewConversation: 'Conversation',
     viewCampus: 'Crew Campus',
     divider: 'Resize the chat and Crew Campus',
+    chiefsOffice: 'Chief’s Office',
+    executiveSuite: 'Executive Suite',
+    noDept: 'No Dept.',
+    lobby: 'Lobby',
+    hqFloor: 'Floor {n}',
+    crewCount: '{n} Crew Members',
+    crewCountOne: '1 Crew Member',
+    needYouChip: '{n} need you',
+    needYouChipOne: '1 needs you',
+    characterLabel: '{name}, {dept}, {status}',
 }
 
 export type BlocksStrings = typeof en

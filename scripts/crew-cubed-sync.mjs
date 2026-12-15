@@ -81,6 +81,7 @@ const CAMPUS_PATHS = [
     'apps/desktop-app/e2e/crew-blocks.mjs',
     'apps/desktop-app/e2e/crew-hub-fixture.mjs',
     'apps/desktop-app/scripts/crew-hq-measure.mjs',
+    'apps/desktop-app/scripts/crew-hq-cube-bodies.mjs',
 ]
 
 function campusPresent() {

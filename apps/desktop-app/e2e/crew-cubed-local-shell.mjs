@@ -189,11 +189,11 @@ try {
     await hub.locator('#t-sales').screenshot({ path: join(outDir, 'template-card-team.png') })
     await hub.locator('#t-core').screenshot({ path: join(outDir, 'template-card-core-crew.png') })
 
-    // Box becomes Building in English: known texts and attributes only, never what someone wrote.
-    const boxes = await waitFor(() => hub.evaluate(() => Object.fromEntries(['bx-button', 'bx-chat', 'bx-th', 'bx-one', 'bx-machine'].map((id) => [id, document.getElementById(id).textContent]).concat([['bx-later', document.getElementById('bx-later').getAttribute('aria-label')]]))), (found) => found['bx-later'] === 'New Building', 10_000).catch(() => null)
+    // Box becomes Dept. in English: known texts and attributes only, never what someone wrote.
+    const boxes = await waitFor(() => hub.evaluate(() => Object.fromEntries(['bx-button', 'bx-chat', 'bx-th', 'bx-one', 'bx-machine'].map((id) => [id, document.getElementById(id).textContent]).concat([['bx-later', document.getElementById('bx-later').getAttribute('aria-label')]]))), (found) => found['bx-later'] === 'New Dept.', 10_000).catch(() => null)
     const seen = boxes ?? (await hub.evaluate(() => document.getElementById('boxes').outerHTML))
-    check(boxes?.['bx-button'] === 'Move to Building' && boxes['bx-th'] === 'Buildings', `a known English text and a one-word header say Building (${JSON.stringify(seen)})`)
-    check(boxes?.['bx-later'] === 'New Building', 'an aria-label the page sets later says Building')
+    check(boxes?.['bx-button'] === 'Move to Dept.' && boxes['bx-th'] === 'Depts.', `a known English text and a one-word header say Dept. (${JSON.stringify(seen)})`)
+    check(boxes?.['bx-later'] === 'New Dept.', 'an aria-label the page sets later says Dept.')
     check(boxes?.['bx-chat'] === 'My Box is the best one' && boxes['bx-one'] === 'Box', 'what someone wrote, and a lone word outside a label, keep Box')
     check(boxes?.['bx-machine'] === 'The Box did not answer. Try again in a moment.', 'a Box that is the machine stays a Box')
     // Another language, picked without a reload: the page's lang changes in place.

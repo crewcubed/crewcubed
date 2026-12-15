@@ -9,7 +9,7 @@ import { actionsFor, type Action } from '../../../shared/crew-blocks/actions'
 import type { Labels } from './labels'
 import type { BlocksStrings } from '../../../shared/crew-blocks/strings'
 import { CHIEF_ID } from '../../../shared/crew-blocks/types'
-import type { ListAgent } from './campus/model'
+import type { ListAgent } from './hq/list'
 
 type Props = { agent: ListAgent; labels: Labels; strings: BlocksStrings; onOpen: ((agentId: string) => void) | null; onAction(action: Action): void; onClose(): void }
 
