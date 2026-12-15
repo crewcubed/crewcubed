@@ -6,7 +6,9 @@ The phone's `/v1` endpoints (the shapes are in `packages/contracts/src/crew-cube
 Crew catalog, installing a template into a Dept., Dept. list, create, rename and delete, moving a Crew
 Member to another Dept. (`PATCH /v1/crew-members/{id}/dept`, admins), saving a Crew Member as a template
 (`POST /v1/crew-members/{id}/template`, only people on the organization's own team, as on the desktop) and
-`GET /v1/abilities` (whether the caller is on that team). It holds the
+`GET /v1/abilities` (whether the caller is on that team), and each person's pinned Crew Members for a
+workspace (`GET` and `PUT /v1/pins`, any member, their own list only; design in
+`docs/crew-cubed/conversation-order.md`). It holds the
 organization key and does all of this through the hub's organization API. The design is
 `docs/crew-cubed/our-chief.md`.
 
@@ -16,7 +18,8 @@ organization key and does all of this through the hub's organization API. The de
 | --- | --- |
 | `HUB_ORIGIN` | The hub this deploy serves, e.g. `https://app.crewcubed.com` |
 | `ORG_KEY_APP` | An organization write key, made in the console under Organization → API |
-| `SERVICE_PAUSED` | `off` (default), `writes` (reads only) or `all`: pauses it without a deploy |
+| `SERVICE_PAUSED` | `off` (default), `writes` (reads only, pin saves included) or `all`: pauses it without a deploy |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | The pins store, set by Vercel's Upstash for Redis integration (free plan, `iad1`, no read regions: a read region could answer an old version). Without them `/v1/pins` answers `servicePaused` |
 
 ## Run the checks
 
@@ -25,7 +28,7 @@ corepack pnpm --filter @rerun/contracts build
 cd apps/crew-cubed-service && npx vitest run && npx tsc --noEmit -p tsconfig.json
 ```
 
-The tests answer with a fake hub; nothing reaches a real one.
+The tests answer with a fake hub and a fake Upstash; nothing reaches a real one.
 
 ## Deploy and roll back
 

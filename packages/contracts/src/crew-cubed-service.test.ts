@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CREW_CUBED_SERVICE_ERROR_CODES, CREW_CUBED_SERVICE_STATUS, crewCubedServiceApi, installCoreTemplateSchema, newDeptSchema, sameDeptName } from './crew-cubed-service.js'
+import { CREW_CUBED_SERVICE_ERROR_CODES, CREW_CUBED_SERVICE_STATUS, cleanPins, crewCubedServiceApi, installCoreTemplateSchema, newDeptSchema, PINS_MAX, savePinsSchema, sameDeptName } from './crew-cubed-service.js'
 
 describe('the Crew Cubed service contract', () => {
     it('gives every error code an HTTP status', () => {
@@ -12,7 +12,7 @@ describe('the Crew Cubed service contract', () => {
     })
 
     it('lets only admins write, but the organization team saves templates', () => {
-        for (const [name, e] of Object.entries(crewCubedServiceApi)) expect(e.admin).toBe(e.method !== 'GET' && name !== 'saveAsTemplate')
+        for (const [name, e] of Object.entries(crewCubedServiceApi)) expect(e.admin).toBe(e.method !== 'GET' && name !== 'saveAsTemplate' && name !== 'savePins')
     })
 
     it('trims Dept. names and refuses an empty one', () => {
@@ -27,5 +27,16 @@ describe('the Crew Cubed service contract', () => {
 
     it('needs a template and a Dept. to install', () => {
         expect(installCoreTemplateSchema.safeParse({ templateId: 't1' }).success).toBe(false)
+    })
+
+    it('keeps pins to agent ids, each once, never the Chief of Staff', () => {
+        expect(cleanPins(['a', 'foreman', 'b', 'a', 'chief-of-staff'])).toEqual(['a', 'b'])
+    })
+
+    it('refuses too many pins, an empty id or a long one', () => {
+        expect(savePinsSchema.safeParse({ pins: Array.from({ length: PINS_MAX + 1 }, (_, i) => `a${i}`), version: 0 }).success).toBe(false)
+        expect(savePinsSchema.safeParse({ pins: [''], version: 0 }).success).toBe(false)
+        expect(savePinsSchema.safeParse({ pins: ['x'.repeat(65)], version: 0 }).success).toBe(false)
+        expect(savePinsSchema.safeParse({ pins: ['a'], version: -1 }).success).toBe(false)
     })
 })

@@ -7,11 +7,31 @@ newest first; pins belong to each person, per workspace, and follow them across 
 | Step | What | Status |
 |---|---|---|
 | 1 | Desktop: **Recent \| Dept.** switch on the wide Conversation list | built |
-| 2 | Crew Cubed service (live at service.crewcubed.com): `/v1/pins` per person and workspace | planned (needs a store, Upstash or Neon, Jason creates it) |
+| 2 | Crew Cubed service (service.crewcubed.com): `/v1/pins` per person and workspace | built, not deployed |
 | 3 | Phone: pins through the service | planned |
 | 4 | Desktop: pinned strip and Pin / Unpin, mirrored with the narrow layout | planned |
 
 Until step 4, pins stay as `two-views.md` D5 says: per device.
+
+## Step 2: pins in the Crew Cubed service
+
+- `GET /v1/pins` answers `{ pins, version }` (`{ pins: [], version: 0 }` before the first save).
+  `PUT /v1/pins` takes `{ pins, version }`, where `version` is the one the device read, and answers the
+  saved list with `version + 1`. When another device saved since, it answers 409 `pinsChanged` and
+  stores nothing: the device reads again and applies its one change on top.
+- Any member of the workspace reads and writes their own list; the caller is checked with the hub as for
+  every call (`callerOf`, its `userId` and `workspaceId`), and a workspace that is not Crew Cubed's is
+  refused.
+- A save keeps each id once, in its order, and drops `foreman` and `chief-of-staff` (`cleanPins`).
+  At most 50 ids of at most 64 characters. Chief is not stored by the clients: each device puts Chief
+  first when it draws the pins.
+- The store is the Upstash Redis of the service's Vercel project (free plan, `iad1`, added by Jason on
+  2026-12-15), key `pins:v1:<workspaceId>:<userId>`. A save is one compare-and-set script on the store,
+  so two devices saving at once cannot both win. When the store does not answer: 503
+  `storeUnavailable`. `SERVICE_PAUSED=writes` pauses saves.
+- The desktop calls the service with the same Supabase access token the phone sends: the hub's
+  `sb-<project>-auth-token` cookie (in two parts) in the window's session holds it. Checked by cookie
+  name on 2026-12-15; step 4 proves the call from the app.
 
 ## Step 1: Recent | Dept. on the desktop
 
