@@ -21,8 +21,10 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'crewMemberNotFound',
     'notOrgTeam',
     'alreadyInstalled',
+    'pinsChanged',
     'servicePaused',
     'hubUnavailable',
+    'storeUnavailable',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -42,8 +44,10 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     crewMemberNotFound: 404,
     notOrgTeam: 403,
     alreadyInstalled: 409,
+    pinsChanged: 409,
     servicePaused: 503,
     hubUnavailable: 503,
+    storeUnavailable: 503,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -94,10 +98,25 @@ export type SavedTemplate = z.infer<typeof savedTemplateSchema>
 export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
 export type ServiceAbilities = z.infer<typeof serviceAbilitiesSchema>
 
+// The Crew Members a person pinned in one workspace, in their order, on every device they use
+// (docs/crew-cubed/conversation-order.md). Agent ids only: Chief is put first when a device draws the
+// pins, and Rerun's Chief of Staff (`foreman`, `chief-of-staff`) is never stored. An id a device does not
+// know is kept, since another device may know it. `version` grows by one on every save: a save names
+// the version it started from and is refused with `pinsChanged` when another device saved since.
+export const PINS_MAX = 50
+export const NEVER_PINNED = ['foreman', 'chief-of-staff'] as const
+export const pinIdsSchema = z.array(z.string().min(1).max(64)).max(PINS_MAX)
+export const pinListSchema = z.object({ pins: pinIdsSchema, version: z.number().int().min(0) })
+export type PinList = z.infer<typeof pinListSchema>
+export const savePinsSchema = pinListSchema
+
+// The ids a save stores: each once, in the order given, without the Chief of Staff.
+export const cleanPins = (pins: readonly string[]): string[] => [...new Set(pins)].filter(id => !(NEVER_PINNED as readonly string[]).includes(id))
+
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
 
-type ServiceEndpoint = { method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; path: string; body?: z.ZodType; response: z.ZodType | 'none'; admin: boolean }
+type ServiceEndpoint = { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; body?: z.ZodType; response: z.ZodType | 'none'; admin: boolean }
 
 const endpoint = <const E extends ServiceEndpoint>(e: E): E => e
 
@@ -111,6 +130,8 @@ export const crewCubedServiceApi = {
     moveCrewMember: endpoint({ method: 'PATCH', path: '/v1/crew-members/{crewMemberId}/dept', body: moveCrewMemberSchema, response: movedCrewMemberSchema, admin: true }),
     saveAsTemplate: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/template', body: saveAsTemplateSchema, response: savedTemplateSchema, admin: false }),
     abilities: endpoint({ method: 'GET', path: '/v1/abilities', response: serviceAbilitiesSchema, admin: false }),
+    getPins: endpoint({ method: 'GET', path: '/v1/pins', response: pinListSchema, admin: false }),
+    savePins: endpoint({ method: 'PUT', path: '/v1/pins', body: savePinsSchema, response: pinListSchema, admin: false }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { handle, pathOf } from './router.js'
 
 const HUB = 'https://hub.test'
-const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test' }
+const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test', KV_REST_API_URL: 'https://kv.test', KV_REST_API_TOKEN: 'kv-token' }
 
 type Box = { id: string; name: string; coworkerCount: number }
 
-function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], boxes = [{ id: 'b1', name: 'Sales', coworkerCount: 2 }] as Box[] }: { role?: string; workspaceId?: number; ours?: boolean; team?: string[]; boxes?: Box[] } = {}) {
+function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], boxes = [{ id: 'b1', name: 'Sales', coworkerCount: 2 }] as Box[], userId = 'u', kv = new Map<string, string>(), kvDown = false }: { role?: string; workspaceId?: number; ours?: boolean; team?: string[]; boxes?: Box[]; userId?: string; kv?: Map<string, string>; kvDown?: boolean } = {}) {
     const calls: { method: string; path: string; body?: unknown; auth?: string | null }[] = []
     const state = { boxes: [...boxes] }
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
@@ -16,7 +16,23 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], b
         const body = init?.body ? JSON.parse(String(init.body)) : undefined
         calls.push({ method, path: url.pathname, body, auth: new Headers(init?.headers).get('authorization') })
         const json = (data: unknown, status = 200) => Response.json(data, { status })
-        if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: workspaceId, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
+        // Upstash's REST API: one command as a JSON array, answered as { result }.
+        if (url.origin === 'https://kv.test') {
+            if (kvDown || new Headers(init?.headers).get('authorization') !== 'Bearer kv-token') return json({ error: 'down' }, 500)
+            const [command, ...args] = body as (string | number)[]
+            if (command === 'GET') return json({ result: kv.get(String(args[0])) ?? null })
+            const [, , key, expected, next] = args
+            const stored = kv.get(String(key))
+            let version = 0
+            try {
+                const value = stored ? JSON.parse(stored) : null
+                if (typeof value?.version === 'number') version = value.version
+            } catch {}
+            if (version !== Number(expected)) return json({ result: 0 })
+            kv.set(String(key), String(next))
+            return json({ result: 1 })
+        }
+        if (url.pathname === '/api/v1/me') return json({ user: { id: userId, email: null, name: null, avatarUrl: null }, workspace: { id: workspaceId, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         const base = '/api/organization/v1'
         if (url.pathname === `${base}/workspaces/7`) return ours ? json({ id: 7 }) : json({ error: 'Not found' }, 404)
         if (url.pathname === `${base}/templates` && method === 'GET')
@@ -140,5 +156,53 @@ describe('the Crew Cubed service', () => {
         expect(pathOf(new URL('https://s.test/v1/depts/b1'))).toBe('/v1/depts/b1')
         expect(pathOf(new URL('https://s.test/api/v1?path=depts/b1'))).toBe('/v1/depts/b1')
         expect(pathOf(new URL('https://s.test/api/v1/catalog/'))).toBe('/v1/catalog')
+    })
+
+    it('keeps each person their own pins, per workspace', async () => {
+        const kv = new Map<string, string>()
+        const empty = await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kv }).send)
+        expect(await empty.json()).toEqual({ pins: [], version: 0 })
+        const saved = await handle(req('PUT', '/v1/pins', { pins: ['c2', 'foreman', 'c1', 'c2'], version: 0 }), ENV, fakeHub({ kv, role: 'member' }).send)
+        expect(await saved.json()).toEqual({ pins: ['c2', 'c1'], version: 1 })
+        expect(await (await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kv }).send)).json()).toEqual({ pins: ['c2', 'c1'], version: 1 })
+        expect(await (await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kv, userId: 'someone-else' }).send)).json()).toEqual({ pins: [], version: 0 })
+        expect([...kv.keys()]).toEqual(['pins:v1:7:u'])
+    })
+
+    it('refuses a save that started from an old version', async () => {
+        const kv = new Map([['pins:v1:7:u', JSON.stringify({ pins: ['c1'], version: 3 })]])
+        const res = await handle(req('PUT', '/v1/pins', { pins: ['c9'], version: 2 }), ENV, fakeHub({ kv }).send)
+        expect(res.status).toBe(409)
+        expect((await res.json()).error.code).toBe('pinsChanged')
+        expect(JSON.parse(kv.get('pins:v1:7:u') ?? '')).toEqual({ pins: ['c1'], version: 3 })
+    })
+
+    it('refuses bad pins, and says so when the store is down or not set up', async () => {
+        expect((await handle(req('PUT', '/v1/pins', { pins: [''], version: 0 }), ENV, fakeHub().send)).status).toBe(400)
+        const down = await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kvDown: true }).send)
+        expect(down.status).toBe(503)
+        expect((await down.json()).error.code).toBe('storeUnavailable')
+        const unset = await handle(req('GET', '/v1/pins'), { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test' }, fakeHub().send)
+        expect((await unset.json()).error.code).toBe('servicePaused')
+    })
+
+    it('pauses pin saves with the other writes, and needs the hub session for pins', async () => {
+        const paused = await handle(req('PUT', '/v1/pins', { pins: ['c1'], version: 0 }), { ...ENV, SERVICE_PAUSED: 'writes' }, fakeHub().send)
+        expect((await paused.json()).error.code).toBe('servicePaused')
+        expect((await handle(req('GET', '/v1/pins', undefined, {}), ENV, fakeHub().send)).status).toBe(401)
+        const foreign = await handle(req('GET', '/v1/pins'), ENV, fakeHub({ ours: false }).send)
+        expect((await foreign.json()).error.code).toBe('notOurWorkspace')
+    })
+
+    it('gets past a stored list it cannot read', async () => {
+        const kv = new Map([['pins:v1:7:u', 'not json']])
+        const read = await (await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kv }).send)).json()
+        expect(read).toEqual({ pins: [], version: 0 })
+        expect((await handle(req('PUT', '/v1/pins', { pins: ['c1'], version: read.version }), ENV, fakeHub({ kv }).send)).status).toBe(200)
+        kv.set('pins:v1:7:u', JSON.stringify({ pins: Array.from({ length: 60 }, (_, i) => `c${i}`), version: 4 }))
+        const tooMany = await (await handle(req('GET', '/v1/pins'), ENV, fakeHub({ kv }).send)).json()
+        expect(tooMany.pins).toHaveLength(50)
+        expect(tooMany.version).toBe(4)
+        expect((await handle(req('PUT', '/v1/pins', { pins: ['c1'], version: 4 }), ENV, fakeHub({ kv }).send)).status).toBe(200)
     })
 })

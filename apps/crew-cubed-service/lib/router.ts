@@ -2,9 +2,11 @@
 import { callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { orgClient, type HubConfig } from './hub.js'
+import { getPins, storePins, upstashStore } from './pins.js'
 import { abilities, catalog, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate } from './handlers.js'
 
-export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string }
+// KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
+export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string; KV_REST_API_URL?: string; KV_REST_API_TOKEN?: string }
 
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
 export function pathOf(url: URL): string {
@@ -32,6 +34,11 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (dept && req.method === 'PATCH') return jsonResponse(await renameDept(org, caller, decodeURIComponent(dept), body))
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
         if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
+        if (path === '/v1/pins' && (req.method === 'GET' || req.method === 'PUT')) {
+            if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', 'Crew Cubed is not set up yet.')
+            const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
+            return jsonResponse(req.method === 'GET' ? await getPins(store, caller) : await storePins(store, caller, body))
+        }
         const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template)$/)
         if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
         if (member?.[2] === 'template' && req.method === 'POST') return jsonResponse(await saveAsTemplate(org, caller, decodeURIComponent(member[1]), body), 201)
