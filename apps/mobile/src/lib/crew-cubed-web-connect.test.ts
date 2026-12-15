@@ -38,3 +38,11 @@ describe('the desktop hint', () => {
         expect((translatorFor('mobileTemplates') as (k: string, v: object) => string)('connect.onDesktop', { name: 'Notion' })).toBe('Connect Notion from the Crew Cubed desktop app. Once it is connected there, it works here too.')
     })
 })
+
+describe('endOf', () => {
+    it("reads the hub's answer on the result page", () => {
+        const { endOf } = jest.requireActual('./crew-cubed-web-connect')
+        expect(endOf({ type: 'composio-oauth-success' })).toEqual({ status: 'finished', hubSaid: 'success' })
+        expect(endOf({ type: 'composio-oauth-error', error: 'The sign-in expired.' })).toEqual({ status: 'error', message: 'The sign-in expired.' })
+    })
+})

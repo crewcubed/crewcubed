@@ -8,6 +8,9 @@ import { translatorFor } from '@/i18n/translator'
 import { runWebConnect, webConnectAvailable } from '@/lib/crew-cubed-web-connect'
 import type { ConnectOutcome } from '@/lib/oauth-connect'
 
+const READBACK_TRIES = 4
+const READBACK_DELAY_MS = 1000
+
 export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome | null> {
     const service = await readService(caller, agentId, slug).catch(() => null)
     if (!service) return null
@@ -16,8 +19,14 @@ export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slu
     if (!webConnectAvailable(service.pendingAuth)) return null
     const ended = await runWebConnect({ kind: service.pendingAuth, agentId, key: slug, workspaceId: caller.workspaceId, title: service.name })
     if (ended.status !== 'finished') return ended
-    const after = await readService(caller, agentId, slug)
-    return after.installStatus === 'active' ? { status: 'connected' } : { status: 'error', message: translatorFor('mobileProviders')('oauth.unfinished') }
+    // The hub said it connected the app: the registry may take a moment to read back as active.
+    for (let attempt = 0; attempt < READBACK_TRIES; attempt++) {
+        const after = await readService(caller, agentId, slug).catch(() => null)
+        if (after?.installStatus === 'active') return { status: 'connected' }
+        if (ended.hubSaid !== 'success') break
+        await new Promise(resolve => setTimeout(resolve, READBACK_DELAY_MS))
+    }
+    return ended.hubSaid === 'success' ? { status: 'connected' } : { status: 'error', message: translatorFor('mobileProviders')('oauth.unfinished') }
 }
 
 // The Crew Cubed texts are merged into the packs at load (messages.ts); their keys are too deep for
