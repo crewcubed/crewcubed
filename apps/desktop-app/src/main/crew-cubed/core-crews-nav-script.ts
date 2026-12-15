@@ -1,0 +1,93 @@
+import { blocksStrings } from '../../shared/crew-blocks/strings'
+
+// [CREW-CUBED] A Core Crews tab in the template library's side menu, between Discover and Crew (Jason,
+// 2026-12-15). Rerun's library has no such view, so the tab searches the library for "Core Crew": every
+// Core Crew template is titled "Core Crew" or "Core Crew · <trade>", and nothing else is. Runs inside
+// hostedPageScript's function, which calls drawCoreCrewsNav() on every update.
+export function coreCrewsNavScript(): string {
+    const strings = blocksStrings('en')
+    return `
+    const CORE_CREWS_TAB = ${JSON.stringify(strings.coreCrewsTab)}
+    const CORE_CREW_QUERY = ${JSON.stringify(strings.coreCrew)}
+    const CORE_CREW_RESULTS = 'Results for “' + CORE_CREW_QUERY + '”'
+    const TAB_ON = ['bg-foreground/[0.07]', 'font-medium', 'text-foreground']
+    const TAB_OFF = ['text-muted-foreground', 'hover:bg-foreground/[0.04]', 'hover:text-foreground']
+    const CUBE_PATHS = ['M12 2.5 3.5 7v10L12 21.5 20.5 17V7z', 'M3.5 7 12 11.5 20.5 7', 'M12 11.5v10']
+    const setInputValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+
+    function libraryNav() {
+        const nav = document.querySelector('[role="dialog"] nav')
+        const discover = nav?.firstElementChild
+        return nav && discover?.tagName === 'BUTTON' ? { nav, discover } : null
+    }
+    function librarySearches(nav) {
+        return [...(nav.closest('[role="dialog"]')?.querySelectorAll('input[type="search"], input[placeholder]') ?? [])]
+    }
+    function search(nav, text) {
+        for (const input of librarySearches(nav)) {
+            setInputValue.call(input, text)
+            input.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+    }
+    const showingCoreCrews = (nav) => librarySearches(nav).some((input) => input.value.trim() === CORE_CREW_QUERY)
+    function look(button, on) {
+        button.classList.remove(...(on ? TAB_OFF : TAB_ON))
+        button.classList.add(...(on ? TAB_ON : TAB_OFF))
+    }
+
+    function coreCrewsTab(nav, discover) {
+        const tab = discover.cloneNode(true)
+        tab.dataset.crewCubedCoreCrews = ''
+        tab.removeAttribute('aria-current')
+        const icon = tab.querySelector('svg')
+        if (icon) {
+            const cube = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+            for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: icon.getAttribute('class') ?? '' })) cube.setAttribute(name, value)
+            for (const d of CUBE_PATHS) {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+                path.setAttribute('d', d)
+                cube.appendChild(path)
+            }
+            icon.replaceWith(cube)
+        }
+        const label = tab.querySelector('span')
+        if (label) label.textContent = CORE_CREWS_TAB
+        tab.addEventListener('click', () => {
+            if (discover.getAttribute('aria-current') !== 'page') discover.click()
+            requestAnimationFrame(() => search(nav, CORE_CREW_QUERY))
+        })
+        // Any other tab of the menu leaves the Core Crews view.
+        nav.addEventListener('click', (event) => {
+            const button = event.target.closest?.('button')
+            if (button && button !== tab && showingCoreCrews(nav)) search(nav, '')
+        }, true)
+        return tab
+    }
+
+    function drawCoreCrewsNav() {
+        const found = libraryNav()
+        if (!found) return
+        const { nav, discover } = found
+        let tab = nav.querySelector('[data-crew-cubed-core-crews]')
+        if (!tab) {
+            tab = coreCrewsTab(nav, discover)
+            discover.after(tab)
+        }
+        const on = showingCoreCrews(nav)
+        look(tab, on)
+        look(discover, !on && discover.getAttribute('aria-current') === 'page')
+        // The library's search lights Crew up too: only Core Crews shows as open.
+        if (on) for (const button of nav.querySelectorAll(':scope > div > button')) if (button.classList.contains(TAB_ON[0])) look(button, false)
+        if (on) tab.setAttribute('aria-current', 'page')
+        else tab.removeAttribute('aria-current')
+        const dialog = nav.closest('[role="dialog"]')
+        if (!on || !dialog) return
+        // The text node itself changes, never the heading's children: React still holds them.
+        for (const heading of dialog.querySelectorAll('h1, h2, h3')) {
+            if (heading.textContent.trim() !== CORE_CREW_RESULTS) continue
+            const texts = [...heading.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim())
+            if (texts.length === 1) texts[0].nodeValue = CORE_CREWS_TAB
+        }
+    }
+`
+}
