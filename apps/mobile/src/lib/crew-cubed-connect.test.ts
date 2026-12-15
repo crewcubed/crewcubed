@@ -4,6 +4,8 @@ const mockCallService = jest.fn()
 
 jest.mock('@/api/services', () => ({ readService: (...args: unknown[]) => mockReadService(...args) }))
 jest.mock('@/config/crew-cubed-service', () => ({ SERVICE_ORIGIN: 'https://service.test' }))
+const mockShowActionSheet = jest.fn()
+jest.mock('@/components/ui/system-dialogs', () => ({ showActionSheet: (request: unknown, onSelect: (index: number) => void) => mockShowActionSheet(request, onSelect) }))
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
 jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/crew-cubed-service'), callService: (...args: unknown[]) => mockCallService(...args) }))
 jest.mock('@/lib/crew-cubed-web-connect', () => ({
@@ -23,6 +25,7 @@ beforeEach(() => {
     mockReadService.mockReset()
     mockRunWebConnect.mockReset()
     mockCallService.mockReset()
+    mockShowActionSheet.mockReset()
 })
 afterEach(() => jest.useRealTimers())
 
@@ -97,6 +100,37 @@ describe('the other kinds of sign-in', () => {
 
     it('never points a paid app to the desktop', async () => {
         mockReadService.mockResolvedValue({ ...waiting('app'), name: 'LinkedIn Pro' })
-        expect(JSON.stringify(await run('linkedin-pro'))).not.toMatch(/desktop/i)
+        mockCallService.mockResolvedValue({ kind: 'app', accounts: [] })
+        const outcome = await run('linkedin-pro')
+        expect(outcome).toMatchObject({ status: 'error', message: expect.stringContaining('No LinkedIn Pro account') })
+        expect(JSON.stringify(outcome)).not.toMatch(/desktop|web app/i)
+    })
+})
+
+describe("picking a paid app's account", () => {
+    const accounts = [{ id: 'conn-1', name: 'LinkedIn', account: 'Ann Smith' }, { id: 'conn-2', name: 'LinkedIn' }]
+
+    it('lends the picked account and reads the app back', async () => {
+        mockReadService.mockResolvedValueOnce({ ...waiting('app'), name: 'LinkedIn Pro' }).mockResolvedValueOnce({ installStatus: 'active' })
+        mockCallService.mockResolvedValueOnce({ kind: 'app', accounts }).mockResolvedValueOnce(undefined)
+        mockShowActionSheet.mockImplementation((_request, onSelect) => onSelect(1))
+        expect(await run('linkedin-pro')).toEqual({ status: 'connected' })
+        expect(mockShowActionSheet.mock.calls[0][0]).toMatchObject({ options: ['LinkedIn · Ann Smith', 'LinkedIn', expect.any(String)], cancelButtonIndex: 2 })
+        expect(mockCallService.mock.calls[1].slice(2)).toEqual(['/v1/crew-members/c1/accounts', null, { method: 'POST', body: { entryId: 'conn-2' } }])
+    })
+
+    it('lends nothing when the picker is cancelled', async () => {
+        mockReadService.mockResolvedValue({ ...waiting('app'), name: 'LinkedIn Pro' })
+        mockCallService.mockResolvedValueOnce({ kind: 'app', accounts })
+        mockShowActionSheet.mockImplementation((_request, onSelect) => onSelect(2))
+        expect(await run('linkedin-pro')).toEqual({ status: 'cancelled' })
+        expect(mockCallService).toHaveBeenCalledTimes(1)
+    })
+
+    it("shows the service's refusal to lend", async () => {
+        mockReadService.mockResolvedValue({ ...waiting('app'), name: 'LinkedIn Pro' })
+        mockCallService.mockResolvedValueOnce({ kind: 'app', accounts }).mockRejectedValueOnce(new ServiceCallError('You can’t change the apps of this Crew Member.', 'noBoxAccess'))
+        mockShowActionSheet.mockImplementation((_request, onSelect) => onSelect(0))
+        expect(await run('linkedin-pro')).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
     })
 })
