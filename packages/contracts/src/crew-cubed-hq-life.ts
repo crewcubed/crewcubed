@@ -101,7 +101,7 @@ export const HQ_LIFE_SCENES: Partial<Record<HqSceneId, HqScene>> = {
         },
         { near: 'b', cue: 'arrived', bubbles: ['laugh', 'sneaky', 'question', 'eye-roll'] },
     ),
-    stretch: soloScene('stretch', { a: [pose('stand', 300), pose('stretch', 2000, { swings: 2, bubble: ['sparkles', 'muscle'] }), pose('stand', 400, { bubble: 'sweat' }), pose('stretch', 1200, { swings: 1 }), emote(['sparkles', 'zzz'], 900)] }, { near: 'a', bubbles: ['muscle', 'eye-roll', 'sweat'] }),
+    stretch: soloScene('stretch', { a: [pose('stand', 300), pose('stretch', 2000, { swings: 2, bubble: ['sparkles', 'muscle'] }), pose('stand', 400, { bubble: 'sweat' }), pose('stretch', 1200, { swings: 1 }), emote(['sparkles', 'sweat'], 900)] }, { near: 'a', bubbles: ['muscle', 'eye-roll', 'sweat'] }),
     'phone-call': soloScene(
         'phone-call',
         {

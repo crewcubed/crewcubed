@@ -38,10 +38,14 @@ export type HqSceneId =
     | 'chief-tv'
     | 'chief-games'
     | 'new-hire'
+    | 'chief-walkabout'
+    | 'dance-off'
+    | 'whoopee-cushion'
+    | 'paper-plane'
 
 // Extras are characters and things that are not Crew Members: the courier and the delivery person, the
 // balls, the bin by a desk. Each is one element per app, so two plans never use the same extra at once.
-export const HQ_EXTRAS = ['courier', 'delivery', 'ball', 'basketball', 'paper', 'bin'] as const
+export const HQ_EXTRAS = ['courier', 'delivery', 'ball', 'basketball', 'paper', 'bin', 'plane'] as const
 export type HqExtra = (typeof HQ_EXTRAS)[number]
 export type HqRole = 'a' | 'b' | 'chief' | 'guest-1' | 'guest-2' | HqExtra
 

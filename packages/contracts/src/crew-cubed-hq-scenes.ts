@@ -6,6 +6,7 @@
 
 import type { HqBubble } from './crew-cubed-hq-emoji.js'
 import type { HqPlane, HqRoom } from './crew-cubed-hq-floors.js'
+import { HQ_ACTS_SCENES } from './crew-cubed-hq-acts.js'
 import { HQ_LIFE_SCENES } from './crew-cubed-hq-life.js'
 import type { HqPose, HqProp } from './crew-cubed-hq-poses.js'
 import {
@@ -170,7 +171,7 @@ const FIRST_CUT: Partial<Record<HqSceneId, HqScene>> = {
     },
 }
 
-export const HQ_SCENES = { ...FIRST_CUT, ...HQ_LIFE_SCENES } as Record<HqSceneId, HqScene>
+export const HQ_SCENES = { ...FIRST_CUT, ...HQ_LIFE_SCENES, ...HQ_ACTS_SCENES } as Record<HqSceneId, HqScene>
 
 export const HQ_AMBIENT_SCENES: readonly HqSceneId[] = (Object.keys(HQ_SCENES) as HqSceneId[]).filter((id) => HQ_SCENES[id].ambient)
 

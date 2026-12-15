@@ -150,6 +150,16 @@ describe('hqStep', () => {
         expect(second.plan?.elevator ?? false).toBe(false)
     })
 
+    it("lets the guest's room chime in on Chief's walkabout", () => {
+        const office = building(40, 4, true)
+        const statuses = idle(office)
+        const view = { x: 0, y: 0, width: office.width, height: office.height }
+        const out = hqStep(hqDirectorStart(), { ...input({ plane: office, statuses, view }), force: 'chief-walkabout' })
+        expect(out.plan?.sceneId).toBe('chief-walkabout')
+        expect(out.plan!.chimers.length).toBeGreaterThan(0)
+        expect(out.plan!.chimers.every((id) => !out.plan!.cast.includes(id))).toBe(true)
+    })
+
     it('invites guests by rank: the Executive Suite first, at most two', () => {
         const office = building(40, 4, true)
         const statuses = idle(office)

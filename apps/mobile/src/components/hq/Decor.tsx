@@ -216,6 +216,19 @@ const PROP_ART: Record<HqThing, () => ReactElement> = {
             <Path d="M1.5 4.5L8 9l6.5-4.5" stroke="#64748b" fill="none" />
         </>
     ),
+    'whoopee-cushion': () => (
+        <>
+            <Path d="M2 10c0-3.5 2.8-5.5 6-5.5s6 2 6 5.5c0 2-2.7 3-6 3s-6-1-6-3z" fill="#ec4899" stroke="#9d174d" strokeWidth={0.7} />
+            <Path d="M7 13h2l.6 2h-3.2z" fill="#be185d" />
+            <Path d="M5 8.5c1-1.2 2-1.6 3-1.6" stroke="#fbcfe8" strokeWidth={0.8} fill="none" strokeLinecap="round" />
+        </>
+    ),
+    'paper-plane': () => (
+        <>
+            <Path d="M1 8.5L15 3 9.5 14 7.5 9.8z" fill="#f8fafc" stroke="#64748b" strokeWidth={0.7} strokeLinejoin="round" />
+            <Path d="M7.5 9.8L15 3" stroke="#94a3b8" strokeWidth={0.6} />
+        </>
+    ),
     basketball: () => (
         <>
             <Circle cx={8} cy={8} r={7} fill="#ea580c" stroke="#7c2d12" strokeWidth={0.7} />
