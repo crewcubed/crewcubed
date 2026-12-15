@@ -10,11 +10,12 @@ import { useLocale, useTranslations } from 'use-intl'
 import { appBuild } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { useLegalUrl } from '@/data/useBrand'
-import { askToDeleteAccount, askToLeaveServer, initialsOf, supportAction } from '@/components/home/account-actions'
+import { askToDeleteAccount, askToLeaveServer, supportAction } from '@/components/home/account-actions'
 import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
 import { workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
+import { AccountPhoto, AiProvidersRow, StrongValueRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { Card, Section, SectionTitle, Separator, SettingsRow } from '@/components/ui/GroupedList'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PHONE_ALIAS_SUFFIX, SOURCE_LICENSE, SOURCE_URL } from '@/config/brand'
@@ -24,7 +25,7 @@ import { useLinkTarget, type LinkTarget } from '@/lib/link-target'
 import { usePushPermission } from '@/notifications/usePushPermission'
 import { useAppearancePreference, type AppearancePreference } from '@/theme/appearance'
 import { useTheme } from '@/theme/theme'
-import { radius, spacing } from '@/theme/tokens'
+import { spacing } from '@/theme/tokens'
 
 const APPEARANCES: { value: AppearancePreference; label: 'appearanceSystem' | 'appearanceLight' | 'appearanceDark' }[] = [
     { value: 'system', label: 'appearanceSystem' },
@@ -91,11 +92,7 @@ export function PreferencesSheet() {
 
             <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg }}>
-                    <View style={{ width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.muted }}>
-                        <AppText variant="headline" maxFontSizeMultiplier={1}>
-                            {initialsOf(user) ?? '?'}
-                        </AppText>
-                    </View>
+                    <AccountPhoto user={user} size={AVATAR_SIZE} /> {/* [CREW-CUBED] Preferences */}
                     <View style={{ flex: 1 }}>
                         <AppText variant="headline" numberOfLines={1}>
                             {user?.name?.trim() || email || t('yourAccount')}
@@ -108,9 +105,9 @@ export function PreferencesSheet() {
                     </View>
                 </View>
                 <Separator />
-                <SettingsRow label={t('workspace')} value={workspaceLabel(me?.workspace)} />
+                <StrongValueRow label={t('workspace')} value={workspaceLabel(me?.workspace)} /> {/* [CREW-CUBED] Preferences */}
                 <Separator />
-                <SettingsRow label={t('aiProviders')} onPress={openAiProviders} />
+                <AiProvidersRow label={t('aiProviders')} onPress={openAiProviders} /> {/* [CREW-CUBED] Preferences */}
             </Card>
 
             <View style={{ gap: spacing.sm }}>
