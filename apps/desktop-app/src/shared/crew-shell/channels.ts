@@ -102,6 +102,9 @@ export type CrewShellApi = {
 export const CREW_CUBED_PAGE_IPC = {
     open: 'crew-cubed:page:open',
     listOrder: 'crew-cubed:page:list-order',
+    pin: 'crew-cubed:page:pin',
+    unpin: 'crew-cubed:page:unpin',
+    orderPins: 'crew-cubed:page:order-pins',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
@@ -109,4 +112,7 @@ export type ListOrder = 'recent' | 'dept'
 export type CrewCubedPageApi = {
     open: (agentId: string) => void
     listOrder: (order: ListOrder) => void
+    pin: (agentId: string) => void
+    unpin: (agentId: string) => void
+    orderPins: (agentIds: string[]) => void
 }

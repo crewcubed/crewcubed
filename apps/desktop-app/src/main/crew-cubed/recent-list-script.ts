@@ -21,8 +21,8 @@ export const RECENT_LIST_CSS = [
 // of the hosted page script that draws, at the top of the page's wide list, a switch between the page's
 // own list by Dept. and our list of Crew Members, newest conversation first. The main process sends the
 // rows, already ordered (recent-order.ts); a click goes back to it through window.crewCubedPage.
-// Runs inside hostedPageScript's function: it reads cubePictures from templateCardsScript and fiberOf
-// from faceMenuScript.
+// Runs inside hostedPageScript's function: it reads cubePictures from templateCardsScript, chiefPicture
+// from portraitCubesScript and fiberOf from faceMenuScript.
 export function recentListScript(): string {
     const strings = blocksStrings('en')
     return `
@@ -105,7 +105,7 @@ export function recentListScript(): string {
         button.type = 'button'
         button.dataset.crewCubedAgent = row.id
         button.className = 'crew-cubed-recent-row'
-        const picture = typeof row.cube === 'number' && cubePictures ? cubePictures[row.cube] : null
+        const picture = row.chief && chiefPicture ? chiefPicture : typeof row.cube === 'number' && cubePictures ? cubePictures[row.cube] : null
         const face = document.createElement(picture ? 'img' : 'span')
         face.className = 'crew-cubed-recent-face'
         if (picture) { face.src = picture; face.alt = '' }
@@ -202,7 +202,7 @@ export function recentListScript(): string {
         if (!list) { clearRecentList(); if (window.crewCubedPage) tellOrder('dept'); return }
         const order = listOrder()
         tellOrder(order)
-        const key = order + '|' + JSON.stringify(recent.rows) + '|' + (cubePictures ? cubePictures.length : 0)
+        const key = order + '|' + JSON.stringify(recent.rows) + '|' + (cubePictures ? cubePictures.length : 0) + '|' + !!chiefPicture
         const switchHere = document.getElementById(ORDER_ID)?.previousElementSibling === list.heading
         const listHere = order === 'dept' || (document.getElementById(RECENT_ID)?.parentElement === list.holder && list.depts.every((dept) => 'crewCubedDept' in dept.dataset))
         if (key === drawnKey && switchHere && listHere) return
