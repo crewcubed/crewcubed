@@ -216,11 +216,12 @@ its own request whose body is exactly `{active: false}`; the tools never see a g
   (new; the hub's servers lack it). GET and DELETE: 405 with `Allow: POST`. A batch: -32600. Bad JSON: -32700.
   Tool results are text (and `structuredContent`); every refusal reads as an error in its text, because the
   engine drops `isError`. `tools/list` shows each input as JSON Schema made with `z.toJSONSchema` from the same zod schema that checks it.
-- **Order of checks** on every request: `CHIEF_MCP_PAUSED` (and a missing key), then the token's shape
-  (`^[A-Za-z0-9_-]{43}$`), then the token record, then the method. On `tools/call` only: `SERVICE_PAUSED` (`all`
-  stops every tool, `writes` stops install, create and rename), the workspace's status, the limits, the tool.
-  Paused, `initialize` and `tools/list` still answer. An unknown or malformed token gets a plain 404 (a 401
-  would invite an OAuth attempt). Redis down: JSON-RPC error -32603 with a text, fail closed.
+- **Order of checks** on every request: POST only, then the token's shape (`^[A-Za-z0-9_-]{43}$`), then the
+  token record (skipped while paused: `CHIEF_MCP_PAUSED=on`, or a missing `ORG_KEY_CHIEF`, hub or store
+  setting), then the method. On `tools/call` only: the pause and `SERVICE_PAUSED` (`all` stops every tool,
+  `writes` stops install, create and rename), the workspace's limits, the key's budget, the workspace's status,
+  the tool. Paused, `initialize` and `tools/list` still answer. An unknown or malformed token gets a plain 404
+  (a 401 would invite an OAuth attempt). Store down: JSON-RPC error -32603 with a text, fail closed.
 - **Token.** 32 random bytes, base64url (43 characters). Redis (the existing Upstash store, `KV_REST_API_*`)
   holds `chieftok:v1:<sha256 hex of the token>` → `{"workspaceId": <int>}`, checked with zod (a bad record is an
   unknown token). No in-memory cache. The workspace id comes only from that record. Issuing, rotating and the

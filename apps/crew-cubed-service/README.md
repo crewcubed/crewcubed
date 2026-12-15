@@ -43,3 +43,12 @@ The text the service will put in each workspace's Chief (`docs/crew-cubed/chief-
 `crew-cubed-tools` and `crew-cubed-trades`, and `trades.json` (101 trades and their Core Crews).
 `pnpm chief:trades` rewrites the trades skill after `trades.json` changes. `chief/chief.test.ts` fails on a
 forbidden word (`chief/words.ts`), a changed block without a new version, or a stale trades skill.
+
+## Chief's tools (`/mcp/v1/<token>`)
+
+`api/mcp.ts` → `lib/mcp.ts`: the MCP server Chief's six `crew_*` tools come through (`lib/chief-tools.ts`).
+The token's sha256 names one workspace in Redis (`chieftok:v1:<sha256>` → `{"workspaceId": n}`). Settings:
+`ORG_KEY_CHIEF` (a second org key; without it the tools answer paused), `CHIEF_MCP_PAUSED=on` to stop them,
+`SERVICE_PAUSED` as for the phone. Limits in `lib/chief-limits.ts`. For spike S2 only,
+`node scripts/chief-token.mjs <workspaceId>` prints a token and the Redis command to store it. Not live:
+nothing issues tokens yet, and no `ORG_KEY_CHIEF` is set.
