@@ -25,16 +25,22 @@ export const REQUIRED: readonly string[] = [
     'the Crew Cubed desktop app',
 ]
 
-// What a reader sees, ready to search: lines marked with the allow marker, HTML comments and code spans
-// (tool names, quoted template names) left out; whitespace collapsed so a phrase broken over two lines is
-// still one phrase; curly quotes folded; lowercase.
-export function readable(text: string): string {
+// Which code spans are not read as words: tool and skill names only (`create_agent`, `crew-cubed-help`), or
+// every span in a generated list of names (the trades skill quotes trades such as "Insurance Agents").
+export type CodeSpans = 'names' | 'all'
+
+const SPAN = { names: /`[a-z0-9_-]+`/g, all: /`[^`\n]*`/g } as const
+
+// What a reader sees, ready to search: lines marked with the allow marker, our block markers and the
+// skipped code spans left out; whitespace collapsed so a phrase broken over two lines is still one
+// phrase; curly quotes folded; lowercase.
+export function readable(text: string, spans: CodeSpans = 'names'): string {
     return text
         .split('\n')
         .filter(line => !line.includes(ALLOW_MARKER))
         .join('\n')
-        .replace(/<!--[\s\S]*?-->/g, ' ')
-        .replace(/`[^`\n]*`/g, ' ')
+        .replace(/<!-- \/?crew-cubed:rules[^>]*-->/g, ' ')
+        .replace(SPAN[spans], ' ')
         .replace(/[‘’]/g, "'")
         .replace(/[“”]/g, '"')
         .replace(/\s+/g, ' ')
@@ -42,7 +48,7 @@ export function readable(text: string): string {
 }
 
 // The forbidden words a text uses, each once.
-export function forbiddenIn(text: string): string[] {
-    const plain = readable(text)
+export function forbiddenIn(text: string, spans: CodeSpans = 'names'): string[] {
+    const plain = readable(text, spans)
     return FORBIDDEN.filter(({ pattern }) => pattern.test(plain)).map(({ word }) => word)
 }

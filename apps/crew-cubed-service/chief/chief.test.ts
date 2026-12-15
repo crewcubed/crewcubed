@@ -34,9 +34,13 @@ describe("Chief's skills", () => {
         expect(text).toMatch(new RegExp(`^---\\nname: ${name}\\ndescription: .+\\n---\\n`))
     })
 
-    it.each(skills)('$name says no forbidden word', ({ text }) => {
+    it.each(skills)('$name says no forbidden word', ({ name, text }) => {
         expect(text).not.toContain(ALLOW_MARKER)
-        expect(forbiddenIn(text)).toEqual([])
+        expect(forbiddenIn(text, name === 'crew-cubed-trades' ? 'all' : 'names')).toEqual([])
+    })
+
+    it('reads every line of the trades skill but its quoted names', () => {
+        expect(renderTradesSkill().split('\n').filter(line => line.startsWith('- ')).every(line => line.replace(/`[^`]*`/g, '').replace(/[\s,:()\[\]→-]/g, '') === '')).toBe(true)
     })
 
     it('ships the trades skill the map writes', () => {
@@ -51,9 +55,14 @@ describe('the word check', () => {
         expect(forbiddenIn('open app.crewcubed.com or a web app; your spaces')).toEqual(['space', 'app.crewcubed.com', 'web app'])
     })
 
-    it('leaves tool names, code spans, words inside words and marked lines alone', () => {
+    it('leaves tool names, words inside words and marked lines alone', () => {
         expect(forbiddenIn('Call `create_agent` and `list_spaces` in this workspace, Chief.')).toEqual([])
         expect(forbiddenIn(`Never say agent. ${ALLOW_MARKER}\nA Crew Member.`)).toEqual([])
+    })
+
+    it('reads other code spans and HTML comments', () => {
+        expect(forbiddenIn('Open `the Box` now')).toEqual(['Box'])
+        expect(forbiddenIn('<!-- ask the coworker -->')).toEqual(['coworker'])
     })
 })
 
