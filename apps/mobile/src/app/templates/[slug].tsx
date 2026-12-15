@@ -22,6 +22,7 @@ import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { crewMembersOf, useCasesOf, type PhoneTemplate } from '@/data/crew-cubed-templates'
+import { useCoreCrewCatalog } from '@/data/crew-cubed-service' // [CREW-CUBED] offered templates
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 
@@ -42,6 +43,10 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
     const useCases = useCasesOf(template).flat()
     const members = crewMembersOf([template])
     const about = template.longDescription || template.tagline
+    // [CREW-CUBED] A template the service offers is added by the phone itself, from its Core Crew page.
+    const catalog = useCoreCrewCatalog()
+    const offered = catalog.state === 'ready' && catalog.items.some(item => item.id === template.id)
+    const tCore = useTranslations('mobileTemplates.core')
 
     const startInstall = async () => {
         if (!installs || !session?.access_token || !me || opening) return
@@ -61,9 +66,10 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
             <CrewCubedTemplateCard template={template} />
 
             <View style={{ gap: spacing.sm }}>
-                {installs && <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />}
+                {offered && <PillButton label={tCore('add')} onPress={() => router.push({ pathname: '/templates/core/[id]', params: { id: template.id } })} /> /* [CREW-CUBED] */}
+                {!offered && installs && <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />}
                 <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
-                    {installs ? t('useHint') : t('useOnDesktopHint')}
+                    {offered ? tCore('addHint') : installs ? t('useHint') : t('useOnDesktopHint')}
                 </AppText>
             </View>
 

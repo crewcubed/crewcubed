@@ -86,7 +86,8 @@ export function usePictureNames(): Record<string, string> {
 
 export const fetchServiceAbilities = (caller: ServiceCaller): Promise<ServiceAbilities> => callService(origin(), caller, '/v1/abilities', serviceAbilitiesSchema)
 
-export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId: string): Promise<InstalledCoreTemplate> =>
+// No `deptId`: the service puts the template in the workspace's first Dept.
+export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId?: string): Promise<InstalledCoreTemplate> =>
     callService(origin(), caller, '/v1/templates/install', installedCoreTemplateSchema, { method: 'POST', body: { templateId, deptId } })
 
 type CatalogState = { state: 'off' } | { state: 'loading' } | { state: 'error' } | { state: 'ready'; items: CoreCrewTemplate[] }

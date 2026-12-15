@@ -44,15 +44,16 @@ export default function CoreCrewDetail() {
     const admin = me?.workspace.role === 'admin'
     const caller = session?.access_token && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
 
-    const addTo = (dept: Dept) => {
+    // No Dept.: it joins the workspace's first one (Jason, 2026-12-15: "they should also just be allowed to be added").
+    const addTo = (dept: Dept | null) => {
         if (!caller || !template || adding) return
         setPicking(false)
         setAdding(true)
         const name = templateTitle(template)
-        installCoreTemplate(caller, template.id, dept.id)
+        installCoreTemplate(caller, template.id, dept?.id)
             .then(
                 () => {
-                    Alert.alert(t('added', { name, dept: dept.name }))
+                    Alert.alert(dept ? t('added', { name, dept: dept.name }) : t('addedToCrew', { name }))
                     router.dismissAll()
                 },
                 (err: unknown) => Alert.alert(t('addFailed', { name }), err instanceof Error ? err.message : undefined)
@@ -88,7 +89,8 @@ export default function CoreCrewDetail() {
                     <>
                         <CrewCubedTemplateCard template={template} />
                         <View style={{ gap: spacing.sm }}>
-                            {admin && <PillButton label={t('addToDept')} loading={adding} disabled={!caller} onPress={() => setPicking(true)} />}
+                            {admin && <PillButton label={t('add')} loading={adding} disabled={!caller} onPress={() => addTo(null)} />}
+                            {admin && <PillButton label={t('addToDept')} variant="secondary" disabled={!caller || adding} onPress={() => setPicking(true)} />}
                             <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
                                 {admin ? t('addHint') : t('askAdmin')}
                             </AppText>

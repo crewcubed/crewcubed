@@ -36,6 +36,12 @@ The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.
   Template drafts the request (below). Without one (an organization's workspace) there is no Use Template:
   the hint says to use the template in the Crew Cubed desktop app. Nothing opens the web app (Jason,
   2026-12-15, crew-hq.md answer 17).
+  A template the Crew Cubed service offers (it is in `GET /v1/catalog`) needs neither: its page shows
+  **Add to My Crew**, which opens its Core Crew page, and its card, Crew Member and use case rows in the
+  library open that page directly (`openAny` in `index.tsx`). So the phone adds templates, Crew Members and
+  use cases by itself (Jason, 2026-12-15: "How come we can't add templates, crew members and use cases
+  yet?"). Rerun's own public library cannot be installed this way: the hub keeps its library tools away
+  from organization keys, the only access the service has.
 
 The library is read again when the person, the workspace or its `rerunTemplates` setting changes.
 
@@ -110,11 +116,14 @@ Search's Ask Rerun still sends its question at once (`setPendingAsk`); the libra
 A Crew Cubed workspace has no Chief of Staff, and its organization's templates cannot be read from the
 phone's session. So the Core Crew (the organization's templates offered to every workspace) comes from the
 Crew Cubed service (`apps/crew-cubed-service`, `GET /v1/catalog`), read by `useCoreCrewCatalog`
-(`src/data/crew-cubed-service.ts`). When it lists any, the library opens on a **Core Crew** tab, drawn with
-the same cards (`core-crew-template.ts` shapes each one as a library template).
+(`src/data/crew-cubed-service.ts`). The **Core Crew** tab comes first and the library opens on it, while
+it loads too (Jason, 2026-12-15); only a catalog that comes back empty, or no service, leaves it out. It is
+drawn with the same cards (`core-crew-template.ts` shapes each one as a library template).
 
-A card opens `templates/core/[id]`: its Crew Members and **Add to a Dept.**, for an admin of the workspace.
-It opens the Dept. picker (`DeptPicker.tsx`): the workspace's Depts. (`GET /v1/depts`) and **New Dept.**
+A card opens `templates/core/[id]`: its Crew Members, **Add to My Crew** and **Add to a Dept.**, for an
+admin of the workspace. Add to My Crew installs it at once into the workspace's first Dept., or the one the
+hub makes when there is none (`POST /v1/templates/install` with no `deptId`; Jason, 2026-12-15: "they
+should also just be allowed to be added"). Add to a Dept. opens the Dept. picker (`DeptPicker.tsx`): the workspace's Depts. (`GET /v1/depts`) and **New Dept.**
 (`POST /v1/depts`). Picking one installs the template there (`POST /v1/templates/install`), says so, and
 goes back to Home. A member who is not an admin reads "Ask an admin of your workspace to add it."; the
 service refuses them anyway.

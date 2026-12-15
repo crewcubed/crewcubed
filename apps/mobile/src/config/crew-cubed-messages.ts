@@ -111,8 +111,10 @@ const TEMPLATE_TEXTS = {
         useOnDesktopHint: 'Templates are installed from the Crew Cubed desktop app.',
     },
     core: {
+        add: 'Add to My Crew',
         addToDept: 'Add to a Dept.',
-        addHint: 'Its Crew Members join the Dept. you pick.',
+        addHint: 'Its Crew Members join your first Dept., or the one you pick.',
+        addedToCrew: '{name} joined your crew.',
         askAdmin: 'Ask an admin of your workspace to add it.',
         pickDept: 'Pick a Dept.',
         newDept: 'New Dept.',

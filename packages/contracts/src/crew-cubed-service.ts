@@ -68,7 +68,8 @@ export type CoreCrewCatalog = z.infer<typeof coreCrewCatalogSchema>
 
 export const deptNameSchema = z.string().trim().min(1).max(60)
 
-export const installCoreTemplateSchema = z.object({ templateId: z.string().min(1), deptId: z.string().min(1) })
+// No `deptId`: the template lands in the workspace's first Dept. (one is made when it has none).
+export const installCoreTemplateSchema = z.object({ templateId: z.string().min(1), deptId: z.string().min(1).optional() })
 export type InstallCoreTemplate = z.infer<typeof installCoreTemplateSchema>
 
 // `noFreeSlot` names the Crew Members the hub left switched off: the workspace has no free slot for them.

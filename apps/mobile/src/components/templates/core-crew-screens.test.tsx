@@ -76,10 +76,19 @@ describe('the Core Crew on the phone', () => {
         await waitFor(() => expect(router.dismissAll).toHaveBeenCalled())
     })
 
+    it('lets an admin just add it, to the first Dept.', async () => {
+        jest.mocked(installCoreTemplate).mockClear()
+        await render(<CoreCrewDetail />)
+        await fireEvent.press(screen.getByText('Add to My Crew'))
+        await waitFor(() => expect(installCoreTemplate).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'sales', undefined))
+        await waitFor(() => expect(router.dismissAll).toHaveBeenCalled())
+    })
+
     it('tells a member to ask an admin', async () => {
         mockRole = 'member'
         await render(<CoreCrewDetail />)
         expect(screen.queryByText('Add to a Dept.')).toBeNull()
+        expect(screen.queryByText('Add to My Crew')).toBeNull()
         expect(screen.getByText('Ask an admin of your workspace to add it.')).toBeTruthy()
     })
 })
