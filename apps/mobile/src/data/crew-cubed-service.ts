@@ -1,0 +1,88 @@
+// [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
+// template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
+import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate } from '@rerun/contracts'
+import { useCallback, useEffect, useState } from 'react'
+
+import { useAuth } from '@/auth/AuthProvider'
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
+
+export type ServiceCaller = { accessToken: string; workspaceId: number }
+
+export class ServiceCallError extends Error {
+    constructor(
+        message: string,
+        readonly code: string | null
+    ) {
+        super(message)
+    }
+}
+
+type Call = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown }
+
+export async function callService<T>(origin: string, caller: ServiceCaller, path: string, schema: { parse: (value: unknown) => T } | null, { method = 'GET', body }: Call = {}, send: typeof fetch = fetch): Promise<T> {
+    const res = await send(`${origin}${path}`, {
+        method,
+        headers: { Accept: 'application/json', Authorization: `Bearer ${caller.accessToken}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(caller.workspaceId), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (res.status === 204) return undefined as T
+    const payload: unknown = await res.json().catch(() => null)
+    if (!res.ok) {
+        const failure = crewCubedServiceErrorSchema.safeParse(payload)
+        throw new ServiceCallError(failure.success ? failure.data.error.message : `Crew Cubed answered ${res.status}.`, failure.success ? failure.data.error.code : null)
+    }
+    return schema ? schema.parse(payload) : (payload as T)
+}
+
+function origin(): string {
+    if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
+    return SERVICE_ORIGIN
+}
+
+export const listDepts = async (caller: ServiceCaller): Promise<Dept[]> => (await callService(origin(), caller, '/v1/depts', deptListSchema)).depts
+
+export const createDept = (caller: ServiceCaller, name: string): Promise<Dept> => callService(origin(), caller, '/v1/depts', deptSchema, { method: 'POST', body: { name } })
+
+export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId: string): Promise<InstalledCoreTemplate> =>
+    callService(origin(), caller, '/v1/templates/install', installedCoreTemplateSchema, { method: 'POST', body: { templateId, deptId } })
+
+type CatalogState = { state: 'off' } | { state: 'loading' } | { state: 'error' } | { state: 'ready'; items: CoreCrewTemplate[] }
+
+let kept: { key: string; items: CoreCrewTemplate[] } | null = null
+
+// The Core Crew, read once per app run and workspace. `off` when this app has no service to ask.
+export function useCoreCrewCatalog(): CatalogState & { reload: () => void } {
+    const { session, me } = useAuth()
+    const accessToken = session?.access_token
+    const workspaceId = me?.workspace.id
+    const key = workspaceId != null ? String(workspaceId) : null
+    const [catalog, setCatalog] = useState<CatalogState>(() => (!SERVICE_ORIGIN ? { state: 'off' } : kept && kept.key === key ? { state: 'ready', items: kept.items } : { state: 'loading' }))
+    const [attempt, setAttempt] = useState(0)
+
+    useEffect(() => {
+        if (!SERVICE_ORIGIN || !accessToken || workspaceId == null || !key) return
+        if (kept?.key === key && attempt === 0) {
+            const items = kept.items
+            setCatalog({ state: 'ready', items })
+            return
+        }
+        let current = true
+        callService(SERVICE_ORIGIN, { accessToken, workspaceId }, '/v1/catalog', coreCrewCatalogSchema).then(
+            ({ core }) => {
+                kept = { key, items: core }
+                if (current) setCatalog({ state: 'ready', items: core })
+            },
+            () => {
+                if (current) setCatalog(previous => (previous.state === 'ready' ? previous : { state: 'error' }))
+            }
+        )
+        return () => {
+            current = false
+        }
+    }, [accessToken, workspaceId, key, attempt])
+
+    const reload = useCallback(() => setAttempt(value => value + 1), [])
+    return { ...catalog, reload }
+}
