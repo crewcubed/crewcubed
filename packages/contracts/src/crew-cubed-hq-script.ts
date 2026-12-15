@@ -42,6 +42,12 @@ export type HqSceneId =
     | 'dance-off'
     | 'whoopee-cushion'
     | 'paper-plane'
+    | 'heads-up'
+    | 'unblocked'
+    | 'stint-stretch'
+    | 'lunch-pizza'
+    | 'chief-disco'
+    | 'fidget'
 
 // Extras are characters and things that are not Crew Members: the courier and the delivery person, the
 // balls, the bin by a desk. Each is one element per app, so two plans never use the same extra at once.
@@ -90,8 +96,10 @@ export type HqSceneStep =
 export type HqChime = { near: HqRole; cue?: string; bubbles: readonly HqBubble[] }
 
 // `kind`: who is cast. `floor`: a and b, idle, on one floor. `solo`: a, idle. `chief`: Chief, idle, with
-// guests from anywhere. `event`: cast by the event itself.
-export type HqScene = { id: HqSceneId; ambient: boolean; kind: 'floor' | 'solo' | 'chief' | 'event'; guests: { min: number; max: number }; chime?: HqChime; parts: Partial<Record<HqRole, readonly HqSceneStep[]>> }
+// guests from anywhere. `event`: cast by the event itself. `hours`: an ambient scene plays only from the
+// first local hour up to (not including) the second, wrapping past midnight ([22, 2]). `rarity`: when its
+// turn comes, it plays this share of the time (0.2: one time in five).
+export type HqScene = { id: HqSceneId; ambient: boolean; kind: 'floor' | 'solo' | 'chief' | 'event'; guests: { min: number; max: number }; chime?: HqChime; hours?: readonly [number, number]; rarity?: number; parts: Partial<Record<HqRole, readonly HqSceneStep[]>> }
 
 export const home = (dx = 0): HqTarget => ({ at: 'home', dx })
 export const visitorOf = (of: HqRole, dx = 0): HqTarget => ({ at: 'visitor', of, dx })

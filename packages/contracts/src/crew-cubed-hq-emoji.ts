@@ -54,6 +54,8 @@ export const HQ_BUBBLE_GLYPHS = {
     dancer: '🕺',
     music: '🎶',
     'fist-bump': '👊',
+    pizza: '🍕',
+    thinking: '🤔',
 } as const
 
 export type HqBubble = keyof typeof HQ_BUBBLE_GLYPHS

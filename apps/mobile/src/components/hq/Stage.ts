@@ -9,6 +9,7 @@ import { HQ_CAP, HQ_DESK_FOLDER_MS, hqDirectorStart, hqNewHires, HqPlayer, hqRou
 import { useEffect, useLayoutEffect, useState } from 'react'
 
 import type { HqCast } from './cast'
+import { clockNow, hourOverride } from './clock'
 import { phoneDriver } from './driver'
 
 export type HqStageInput = {
@@ -147,6 +148,7 @@ export function hqEngine(read: () => HqStageInput, cast: HqCast, view: () => HqR
             reducedMotion: now.reducedMotion,
             shown: wasPaused,
             pinned: now.pinned,
+            hour: clockNow(hourOverride()).getHours(),
         })
         wasPaused = false
         state = out.state

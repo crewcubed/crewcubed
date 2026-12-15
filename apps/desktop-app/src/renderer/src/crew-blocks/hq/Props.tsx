@@ -101,6 +101,13 @@ export function PropSprites() {
                     <path d="M1 8.5L15 3 9.5 14 7.5 9.8z" fill="#f8fafc" stroke="#64748b" strokeWidth=".7" strokeLinejoin="round" />
                     <path d="M7.5 9.8L15 3" stroke="#94a3b8" strokeWidth=".6" />
                 </symbol>
+                <symbol id={propSymbol('pizza')} viewBox="0 0 16 16">
+                    <path d="M2.5 3.5Q8 1 13.5 3.5L8 15z" fill="#fbbf24" stroke="#b45309" strokeWidth=".7" strokeLinejoin="round" />
+                    <path d="M2.5 3.5Q8 1 13.5 3.5" stroke="#d97706" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+                    <circle cx="7" cy="5.5" r="1.1" fill="#dc2626" />
+                    <circle cx="9.6" cy="7.6" r="1" fill="#dc2626" />
+                    <circle cx="7.8" cy="10.2" r=".9" fill="#dc2626" />
+                </symbol>
                 <symbol id="hq-prop-basketball" viewBox="0 0 16 16">
                     <circle cx="8" cy="8" r="7" fill="#ea580c" stroke="#7c2d12" strokeWidth=".7" />
                     <path d="M1 8h14M8 1v14M3 3c2.5 2.5 2.5 7.5 0 10M13 3c-2.5 2.5-2.5 7.5 0 10" stroke="#7c2d12" strokeWidth=".7" fill="none" />

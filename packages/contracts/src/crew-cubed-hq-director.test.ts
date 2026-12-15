@@ -249,9 +249,12 @@ describe('hqStep', () => {
         return started
     }
 
+    // Rare scenes and scenes tied to an hour are left out of the turn on purpose (crew-cubed-hq-hours.test.ts).
+    const everyTime = (id: HqSceneId) => HQ_SCENES[id].rarity === undefined && !HQ_SCENES[id].hours
+
     it('plays every Chief scene in turn, chief-tv included, before any comes back', () => {
-        const chiefScenes = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief')
-        const played = rotate(200).filter((id) => HQ_SCENES[id].kind === 'chief')
+        const chiefScenes = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief' && everyTime(id))
+        const played = rotate(200).filter((id) => HQ_SCENES[id].kind === 'chief' && everyTime(id))
         expect(played.length).toBeGreaterThanOrEqual(chiefScenes.length)
         expect(new Set(played.slice(0, chiefScenes.length))).toEqual(new Set(chiefScenes))
         expect(played).toContain('chief-tv')

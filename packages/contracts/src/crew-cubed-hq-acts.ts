@@ -27,6 +27,7 @@ import {
     type HqSceneId,
     type HqSceneStep,
 } from './crew-cubed-hq-script.js'
+import { give, office } from './crew-cubed-hq-script.js'
 
 // A few beats of dancing: the two dance poses swapped, quick, the first beat with its bubble.
 const DANCE_BEAT_MS = 280
@@ -89,6 +90,33 @@ export const HQ_ACTS_SCENES: Partial<Record<HqSceneId, HqScene>> = {
             a: [pose('stand', 300), pose('carry', 900, { bubble: ['note', 'sneaky'] }), hold('paper-plane'), pose('throw', 450), hold(null), signal('thrown'), pose('stand', 300), wait('landed'), outcome('plane', [pose('laugh', 1300, { swings: 3, bubble: ['laugh', 'prank-grin'] })], [emote(['sneaky', 'innocent'], 900)]), pose('sit-idle', 200)],
             plane: [wait('thrown'), appear(deskOf('a', 10, 44)), fly(deskOf('b', 0, 30), PLANE_MS, PLANE_ARC), outcome('plane', [fly(deskOf('b', 20, 0), 360, 10)], [fly(deskOf('b', -14, 18), 240, 4)]), signal('landed'), wait('picked'), vanish],
             b: [wait('landed'), outcome('plane', [pose('jump', 600, { bubble: 'shocked' }), emote(['steam', 'eye-roll'], 900)], [pose('sit-idle', 400, { bubble: 'question' })]), pose('stand', 300), pose('carry', 500), signal('picked'), emote(['laugh', 'note'], 900), pose('sit-idle', 200)],
+        },
+    },
+    // Lunchtime only (12 to 14): a slice of pizza brought over from the snack table and shared.
+    'lunch-pizza': {
+        id: 'lunch-pizza',
+        ambient: true,
+        kind: 'floor',
+        guests: { min: 0, max: 0 },
+        hours: [12, 14],
+        chime: { near: 'b', cue: 'given', bubbles: ['pizza', 'heart', 'sneaky'] },
+        parts: {
+            a: [walk(breakroom('snack-table')), pose('carry', 900, { bubble: 'pizza' }), hold('pizza'), walk(visitorOf('b')), signal('arrived'), wait('stood'), give('pizza', 'b'), signal('given'), ...banter(3, ['pizza', 'laugh', 'heart'], false), walk(home())],
+            b: [wait('arrived'), pose('stand', 300, { bubble: ['shocked', 'heart'] }), signal('stood'), wait('given'), pose('sip', 1800, { bubble: ['pizza', 'heart'] }), ...banter(3, ['thumbs-up', 'pizza', 'laugh'], true), pose('stand', 300), pose('sit-idle', 200)],
+        },
+    },
+    // Rare (one time in five when its turn comes): Chief puts the music on in his TV room and dances;
+    // up to two guests ride up and join in.
+    'chief-disco': {
+        id: 'chief-disco',
+        ambient: true,
+        kind: 'chief',
+        guests: { min: 0, max: 2 },
+        rarity: 0.2,
+        parts: {
+            chief: [walk(office('tv-couch', 0, 0)), emote('music', 900), ...dance(6, ['dancer', 'music']), emote(['fire', 'sparkles'], 800), ...dance(4, 'music'), pose('celebrate', 900, { bubble: ['dancer', 'sparkles'] }), walk(home())],
+            'guest-1': [walk(office('tv-couch', 1, 0)), pose('stand', 600, { bubble: ['shocked', 'music'] }), ...dance(8, ['dancer', 'fire']), emote(['laugh', 'clap'], 900), walk(home())],
+            'guest-2': [walk(office('tv-couch', 2, 0)), pose('stand', 900, { bubble: ['mind-blown', 'laugh'] }), ...dance(6, ['dancer', 'music']), emote(['clap', 'laugh'], 900), walk(home())],
         },
     },
 }

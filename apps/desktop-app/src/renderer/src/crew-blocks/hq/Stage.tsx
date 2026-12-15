@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { HQ_CAP, HQ_DESK_FOLDER_MS, hqDeskOf, hqDirectorStart, hqNewHires, HqPlayer, hqRoute, hqStep, type HqHandoff, type HqHireState, type HqPlane, type HqProp, type HqSceneId, type HqStatus } from '@rerun/contracts'
+import { clockNow, hourOverride } from './clock'
 import { hqDemo, hqStill } from './debug'
 import { webDriver } from './driver'
 import { DeskFolder, DeskItem, Extras, PropSprites } from './Props'
@@ -187,6 +188,7 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
             shown: wasPaused,
             force: forced?.sceneId ?? null,
             demo: hqDemo(),
+            hour: clockNow(hourOverride(location.search)).getHours(),
         })
         wasPaused = false
         state = out.state
