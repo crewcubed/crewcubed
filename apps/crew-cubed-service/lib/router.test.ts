@@ -7,7 +7,7 @@ const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test', KV_REST_API_URL: 'https:
 
 type Box = { id: string; name: string; coworkerCount: number }
 
-function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], boxes = [{ id: 'b1', name: 'Sales', coworkerCount: 2 }] as Box[], userId = 'u', kv = new Map<string, string>(), kvDown = false }: { role?: string; workspaceId?: number; ours?: boolean; team?: string[]; boxes?: Box[]; userId?: string; kv?: Map<string, string>; kvDown?: boolean } = {}) {
+function fakeHub({ role = 'admin', workspaceId = 7, ours = true, status = 'active', team = ['u'], boxes = [{ id: 'b1', name: 'Sales', coworkerCount: 2 }] as Box[], userId = 'u', kv = new Map<string, string>(), kvDown = false }: { role?: string; workspaceId?: number; ours?: boolean; status?: string; team?: string[]; boxes?: Box[]; userId?: string; kv?: Map<string, string>; kvDown?: boolean } = {}) {
     const calls: { method: string; path: string; body?: unknown; auth?: string | null }[] = []
     const state = { boxes: [...boxes] }
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
@@ -34,7 +34,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], b
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: userId, email: null, name: null, avatarUrl: null }, workspace: { id: workspaceId, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         const base = '/api/organization/v1'
-        if (url.pathname === `${base}/workspaces/7`) return ours ? json({ id: 7 }) : json({ error: 'Not found' }, 404)
+        if (url.pathname === `${base}/workspaces/7`) return ours ? json({ id: 7, status, credit: { usedMicros: 0, leftMicros: 1, given: true } }) : json({ error: 'Not found' }, 404)
         if (url.pathname === `${base}/templates` && method === 'GET')
             return json({ data: [{ id: 't-all', name: 'Sales Crew', description: 'd', coworkers: [{ name: 'Ann', role: 'Rep' }], sourceWorkspaceId: null, reach: { kind: 'all' }, installCount: 0, capturedAt: 'x' }, { id: 't-int', name: 'Internal', description: 'd', coworkers: [], sourceWorkspaceId: null, reach: { kind: 'internal' }, installCount: 0, capturedAt: 'x' }] })
         if (url.pathname === `${base}/workspaces/7/boxes` && method === 'GET') return json({ boxes: state.boxes.map(b => ({ ...b, createdAt: null })) })
@@ -96,6 +96,13 @@ describe('the Crew Cubed service', () => {
     it("refuses a workspace that is not the organization's", async () => {
         const res = await handle(req('GET', '/v1/depts'), ENV, fakeHub({ ours: false }).send)
         expect((await res.json()).error.code).toBe('notOurWorkspace')
+    })
+
+    it.each(['archived', 'suspended', 'closing'])('refuses a workspace that is %s, on reads and on pins', async status => {
+        for (const [method, path] of [['GET', '/v1/depts'], ['GET', '/v1/pins']] as const) {
+            const res = await handle(req(method, path), ENV, fakeHub({ status }).send)
+            expect(await res.json()).toEqual({ error: { code: 'notOurWorkspace', message: 'This workspace is not active.' } })
+        }
     })
 
     it('refuses a call without the hub session', async () => {

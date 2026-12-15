@@ -1,0 +1,57 @@
+// The Dept. and template logic both doors share: the phone's /v1 handlers and Chief's tools
+// (docs/crew-cubed/chief-powers.md, "One core, two doors"). Admin checks stay with the phone's door.
+import { organizationTemplateSchema, sameDeptName, type OrganizationTemplate } from '@rerun/contracts'
+import { z } from 'zod'
+
+import { ServiceError } from './errors.js'
+import type { CallInput } from './hub.js'
+
+// Any caller that may reach these operations: the app's and Chief's both can.
+type Call<Op extends string> = (operation: Op, input?: CallInput) => Promise<unknown>
+
+const templatesAnswer = z.object({ data: z.array(organizationTemplateSchema) })
+const boxesAnswer = z.object({ boxes: z.array(z.object({ id: z.string(), name: z.string(), coworkerCount: z.number().int() })) })
+const installAnswer = z.object({ installed: z.array(z.object({ templateId: z.string(), coworkerIds: z.array(z.string()), alreadyInstalled: z.boolean() })) })
+
+export type Box = z.infer<typeof boxesAnswer>['boxes'][number]
+export type InstallEntry = z.infer<typeof installAnswer>['installed'][number]
+
+// The templates every workspace may install: the Core Crew.
+export async function coreTemplates(org: Call<'listTemplates'>): Promise<OrganizationTemplate[]> {
+    return templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')
+}
+
+export async function listBoxes(org: Call<'listBoxes'>, workspaceId: number): Promise<Box[]> {
+    return boxesAnswer.parse(await org('listBoxes', { params: { workspaceId } })).boxes
+}
+
+// The Dept. an install goes into, refused when two Depts. share its name (the hub installs by name).
+export function installDept(all: Box[], deptId: string | undefined): Box | undefined {
+    const dept = deptId === undefined ? all[0] : all.find(box => box.id === deptId)
+    if (!dept && deptId !== undefined) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
+    if (dept && all.filter(box => sameDeptName(box.name, dept.name)).length > 1) throw new ServiceError('duplicateDeptName', `Two Depts. are called ${dept.name}. Rename one first.`)
+    return dept
+}
+
+export async function installOne(org: Call<'installTemplates'>, workspaceId: number, templateId: string, dept: Box | undefined, timeoutMs?: number): Promise<InstallEntry> {
+    const { installed } = installAnswer.parse(await org('installTemplates', { params: { workspaceId }, body: { templates: [{ id: templateId, ...(dept ? { box: dept.name } : {}) }] }, timeoutMs }))
+    const result = installed.find(entry => entry.templateId === templateId)
+    if (!result) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
+    return result
+}
+
+export async function createDeptNamed(org: Call<'listBoxes' | 'createBoxes'>, workspaceId: number, name: string): Promise<Box> {
+    if ((await listBoxes(org, workspaceId)).some(box => sameDeptName(box.name, name))) throw new ServiceError('duplicateDeptName', `A Dept. called ${name} already exists.`)
+    await org('createBoxes', { params: { workspaceId }, body: { names: [name] } })
+    const made = (await listBoxes(org, workspaceId)).find(box => sameDeptName(box.name, name))
+    if (!made) throw new ServiceError('hubUnavailable', 'The Dept. could not be created. Try again in a moment.')
+    return made
+}
+
+export async function renameDeptTo(org: Call<'listBoxes' | 'renameBox'>, workspaceId: number, deptId: string, name: string): Promise<{ id: string; name: string }> {
+    const all = await listBoxes(org, workspaceId)
+    if (!all.some(box => box.id === deptId)) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
+    if (all.some(box => box.id !== deptId && sameDeptName(box.name, name))) throw new ServiceError('duplicateDeptName', `A Dept. called ${name} already exists.`)
+    await org('renameBox', { params: { workspaceId, boxId: deptId }, body: { name } })
+    return { id: deptId, name }
+}

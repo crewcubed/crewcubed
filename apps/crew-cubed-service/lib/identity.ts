@@ -1,8 +1,9 @@
 // Who is calling: the hub's own session, checked with the hub on every call and never kept.
 import { CREW_CUBED_SERVICE_HEADERS, meSchema } from '@rerun/contracts'
+import { z } from 'zod'
 
 import { ServiceError } from './errors.js'
-import { HubNotFound, type OrgCall } from './hub.js'
+import { HubNotFound, type CallInput, type OrgCall } from './hub.js'
 
 export type Caller = { workspaceId: number; userId: string; admin: boolean }
 
@@ -19,13 +20,27 @@ export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, se
     if (!me.success) throw new ServiceError('hubUnavailable', 'Crew Cubed could not read your account. Try again in a moment.')
     if (me.data.workspace.id !== workspaceId) throw new ServiceError('wrongWorkspace', 'This workspace is not the one you are signed in to.')
 
+    await activeWorkspace(org, workspaceId)
+    return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin' }
+}
+
+// Read leniently: the workspace is ours and active, or refused. A missing status counts as not active.
+const workspaceAnswer = z.object({ status: z.string().optional(), credit: z.object({ usedMicros: z.number(), leftMicros: z.number(), given: z.boolean() }).optional() })
+export type ActiveWorkspace = z.infer<typeof workspaceAnswer>
+
+// Both doors call it: the phone on every request, Chief's tools on every tool call. An archived or
+// suspended workspace keeps its records, but nothing may change it through the service.
+export async function activeWorkspace(org: (operation: 'getWorkspace', input?: CallInput) => Promise<unknown>, workspaceId: number): Promise<ActiveWorkspace> {
+    let answer: unknown
     try {
-        await org('getWorkspace', { params: { workspaceId } })
+        answer = await org('getWorkspace', { params: { workspaceId } })
     } catch (err) {
         if (err instanceof HubNotFound) throw new ServiceError('notOurWorkspace', 'This workspace is not a Crew Cubed workspace.')
         throw err
     }
-    return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin' }
+    const workspace = workspaceAnswer.safeParse(answer)
+    if (!workspace.success || workspace.data.status !== 'active') throw new ServiceError('notOurWorkspace', 'This workspace is not active.')
+    return workspace.data
 }
 
 export function requireAdmin(caller: Caller): void {

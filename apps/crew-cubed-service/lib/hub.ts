@@ -1,5 +1,6 @@
-// The only code that holds the organization key. Every call is an operation of the hub's organization
-// API, and the app's endpoints may reach only the operations listed in APP_OPERATIONS.
+// The only code that holds the organization keys. Every call is an operation of the hub's organization
+// API. The app's endpoints may reach only APP_OPERATIONS with ORG_KEY_APP; Chief's tools only
+// CHIEF_OPERATIONS with ORG_KEY_CHIEF (docs/crew-cubed/chief-powers.md, section 4).
 import { ORGANIZATION_API_BASE, organizationApi } from '@rerun/contracts'
 
 import { ServiceError } from './errors.js'
@@ -9,35 +10,77 @@ export type OrgOperation = keyof typeof organizationApi
 export const APP_OPERATIONS = ['getWorkspace', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages'] as const satisfies readonly OrgOperation[]
 export type AppOperation = (typeof APP_OPERATIONS)[number]
 
+// Never `updateCoworker`: Chief switches a Crew Member off only through switchOffCoworker below.
+export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
+export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
+
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }
 
-type CallInput = { params?: Record<string, string | number>; query?: Record<string, string>; body?: unknown }
+export type CallInput = { params?: Record<string, string | number>; query?: Record<string, string>; body?: unknown; timeoutMs?: number }
 
 export type OrgCall = (operation: AppOperation, input?: CallInput) => Promise<unknown>
+export type ChiefCall = (operation: ChiefOperation, input?: CallInput) => Promise<unknown>
+
+const DEFAULT_TIMEOUT_MS = 20_000
 
 export function orgClient(config: HubConfig): OrgCall {
-    const send = config.fetch ?? fetch
+    return client(config, APP_OPERATIONS)
+}
+
+export function chiefClient(config: HubConfig): ChiefCall {
+    return client(config, CHIEF_OPERATIONS)
+}
+
+function client<Op extends OrgOperation>(config: HubConfig, allowed: readonly Op[]): (operation: Op, input?: CallInput) => Promise<unknown> {
     return async (operation, input = {}) => {
-        if (!(APP_OPERATIONS as readonly string[]).includes(operation)) throw new Error(`Operation not allowed: ${operation}`)
-        const op = organizationApi[operation] as { method: string; path: string }
-        const path = op.path.replace(/\{(\w+)\}/g, (_, name: string) => {
-            const value = input.params?.[name]
-            if (value === undefined) throw new Error(`Missing ${name}`)
-            return encodeURIComponent(String(value))
-        })
-        const url = new URL(path.startsWith(ORGANIZATION_API_BASE) ? path : `${ORGANIZATION_API_BASE}${path}`, config.origin)
-        for (const [name, value] of Object.entries(input.query ?? {})) url.searchParams.set(name, value)
-        const res = await send(url, {
-            method: op.method,
-            headers: { authorization: `Bearer ${config.orgKey}`, ...(input.body === undefined ? {} : { 'content-type': 'application/json' }) },
-            body: input.body === undefined ? undefined : JSON.stringify(input.body),
-            signal: AbortSignal.timeout(20_000),
-        })
-        if (res.status === 204) return undefined
-        const data: unknown = await res.json().catch(() => null)
-        if (res.ok) return data
-        if (res.status === 404) throw new HubNotFound(data)
-        throw new ServiceError('hubUnavailable', hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
+        if (!(allowed as readonly string[]).includes(operation)) throw new Error(`Operation not allowed: ${operation}`)
+        return send(config, organizationApi[operation] as { method: string; path: string }, input)
+    }
+}
+
+async function send(config: HubConfig, op: { method: string; path: string }, input: CallInput): Promise<unknown> {
+    const path = op.path.replace(/\{(\w+)\}/g, (_, name: string) => {
+        const value = input.params?.[name]
+        if (value === undefined) throw new Error(`Missing ${name}`)
+        return encodeURIComponent(String(value))
+    })
+    const url = new URL(path.startsWith(ORGANIZATION_API_BASE) ? path : `${ORGANIZATION_API_BASE}${path}`, config.origin)
+    for (const [name, value] of Object.entries(input.query ?? {})) url.searchParams.set(name, value)
+    const res = await (config.fetch ?? fetch)(url, {
+        method: op.method,
+        headers: { authorization: `Bearer ${config.orgKey}`, ...(input.body === undefined ? {} : { 'content-type': 'application/json' }) },
+        body: input.body === undefined ? undefined : JSON.stringify(input.body),
+        signal: AbortSignal.timeout(input.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    })
+    if (res.status === 204) return undefined
+    const data: unknown = await res.json().catch(() => null)
+    if (res.ok) return data
+    if (res.status === 404) throw new HubNotFound(data)
+    if (res.status === 429) throw new HubBusy(Number(res.headers.get('retry-after')) || null)
+    throw new HubFailed(res.status, hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
+}
+
+// The one write Chief may make to a Crew Member: switching it off. Its body is fixed, so no tool answer,
+// name or argument can turn it into another change.
+export async function switchOffCoworker(config: HubConfig, workspaceId: number, coworkerId: string, timeoutMs = 5_000): Promise<void> {
+    await send(config, organizationApi.updateCoworker as { method: string; path: string }, { params: { workspaceId, coworkerId }, body: { active: false }, timeoutMs })
+}
+
+// The hub answered with an error: still `hubUnavailable` to the phone, with the status for Chief, who needs
+// to know whether an install may have gone half through (5xx) or was refused (4xx).
+export class HubFailed extends ServiceError {
+    constructor(
+        readonly status: number,
+        message: string,
+    ) {
+        super('hubUnavailable', message)
+    }
+}
+
+// The hub refused for its rate limit; `retryAfter` in seconds when it said.
+export class HubBusy extends Error {
+    constructor(readonly retryAfter: number | null) {
+        super('Busy')
     }
 }
 
