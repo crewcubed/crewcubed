@@ -98,6 +98,11 @@ export type SavedTemplate = z.infer<typeof savedTemplateSchema>
 export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
 export type ServiceAbilities = z.infer<typeof serviceAbilitiesSchema>
 
+// The name of each picture of the organization's library, by its id: a Crew Member wears a library
+// picture by id alone, and the apps draw it as the cube of that name (its own arms and legs) when it is one.
+export const pictureNamesSchema = z.object({ names: z.record(z.string(), z.string()) })
+export type PictureNames = z.infer<typeof pictureNamesSchema>
+
 // The Crew Members a person pinned in one workspace, in their order, on every device they use
 // (docs/crew-cubed/conversation-order.md). Agent ids only: Chief is put first when a device draws the
 // pins, and Rerun's Chief of Staff (`foreman`, `chief-of-staff`) is never stored. An id a device does not
@@ -130,6 +135,7 @@ export const crewCubedServiceApi = {
     moveCrewMember: endpoint({ method: 'PATCH', path: '/v1/crew-members/{crewMemberId}/dept', body: moveCrewMemberSchema, response: movedCrewMemberSchema, admin: true }),
     saveAsTemplate: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/template', body: saveAsTemplateSchema, response: savedTemplateSchema, admin: false }),
     abilities: endpoint({ method: 'GET', path: '/v1/abilities', response: serviceAbilitiesSchema, admin: false }),
+    pictureNames: endpoint({ method: 'GET', path: '/v1/picture-names', response: pictureNamesSchema, admin: false }),
     getPins: endpoint({ method: 'GET', path: '/v1/pins', response: pinListSchema, admin: false }),
     savePins: endpoint({ method: 'PUT', path: '/v1/pins', body: savePinsSchema, response: pinListSchema, admin: false }),
 }

@@ -44,6 +44,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], b
         }
         if (url.pathname.startsWith(`${base}/workspaces/7/boxes/`) && method === 'PATCH') return json({})
         if (url.pathname.startsWith(`${base}/workspaces/7/boxes/`) && method === 'DELETE') return json({})
+        if (url.pathname === `${base}/organization/coworker-images`) return json({ images: [{ id: 'lib-1', name: 'Milo', url: 'https://x/lib-1.webp' }, { id: 'base-contrast-blue', name: 'Blue', url: '/coworker-images/contrast/blue.webp' }], chiefOfStaffImageUrl: null })
         if (url.pathname === `${base}/team`) return json({ members: team.map(userId => ({ userId, email: null, name: null, role: 'owner' })), invitations: [] })
         if (url.pathname === `${base}/workspaces/7/coworkers/gone` && method === 'PATCH') return json({ error: 'Not found' }, 404)
         if (url.pathname.startsWith(`${base}/workspaces/7/coworkers/`) && method === 'PATCH') return json({ ok: true })
@@ -204,5 +205,10 @@ describe('the Crew Cubed service', () => {
         expect(tooMany.pins).toHaveLength(50)
         expect(tooMany.version).toBe(4)
         expect((await handle(req('PUT', '/v1/pins', { pins: ['c1'], version: 4 }), ENV, fakeHub({ kv }).send)).status).toBe(200)
+    })
+
+    it('names the library pictures by their id, for any member', async () => {
+        const res = await handle(req('GET', '/v1/picture-names'), ENV, fakeHub({ role: 'member' }).send)
+        expect(await res.json()).toEqual({ names: { 'lib-1': 'Milo', 'base-contrast-blue': 'Blue' } })
     })
 })

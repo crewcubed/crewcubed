@@ -6,7 +6,7 @@ import { ServiceError } from './errors.js'
 
 export type OrgOperation = keyof typeof organizationApi
 
-export const APP_OPERATIONS = ['getWorkspace', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam'] as const satisfies readonly OrgOperation[]
+export const APP_OPERATIONS = ['getWorkspace', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages'] as const satisfies readonly OrgOperation[]
 export type AppOperation = (typeof APP_OPERATIONS)[number]
 
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }

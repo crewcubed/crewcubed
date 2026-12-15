@@ -23,6 +23,14 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         expect(face.limbs).toBe(HQ_LIMB_ART.grace)
     })
 
+    it('draws a library picture named after a cube as that cube, with its own arms and legs', () => {
+        const image = { id: 'lib-9', url: 'https://x.supabase.co/storage/v1/object/public/coworker-images/org/library/9930f16b.webp' }
+        const face = hqFaceOf({ id: 'a1', look: { ...look, image } }, API, { 'lib-9': ' Grace ' })
+        expect(face.source).toBe(grace.image)
+        expect(face.limbs).toBe(HQ_LIMB_ART.grace)
+        expect(hqFaceOf({ id: 'a1', look: { ...look, image } }, API, { 'lib-9': 'Sunset' }).limbs).toBeNull()
+    })
+
     it('has limb art for every bundled cube', () => {
         for (const cube of CUBES) expect(HQ_LIMB_ART[cube.name.toLowerCase()]).toBeDefined()
         expect(HQ_LIMB_ART.chief).toBeDefined()

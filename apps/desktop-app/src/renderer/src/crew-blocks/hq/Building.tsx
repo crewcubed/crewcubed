@@ -10,6 +10,7 @@ import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput,
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
+import { useLibraryCubes } from './libraryCubes'
 import { DEPT_WALLS, ROOM_ART } from './art'
 import { Floor, type RoomView } from './Floor'
 import type { HqList } from './list'
@@ -69,7 +70,8 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     const { key: planeKey, plane } = usePlane(input)
     const scroller = useRef<HTMLDivElement>(null)
     const planeElement = useRef<HTMLDivElement>(null)
-    const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture), [snapshot, chiefPicture])
+    const libraryCubes = useLibraryCubes(snapshot?.agents)
+    const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes), [snapshot, chiefPicture, libraryCubes])
     const phase = useSkyPhase(hidden)
     const walls = useMemo(() => deptWalls(plane), [plane])
 
