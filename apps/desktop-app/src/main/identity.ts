@@ -22,7 +22,9 @@ export const APP_ID = __RERUN_APP_ID__
 export const EXECUTABLE_NAME = __RERUN_EXECUTABLE__
 
 // No 'server': Crew Cubed stays on its own hub, so the web app shows no "Connect to your server" link.
-const BASE_CAPABILITIES: readonly DesktopShellCapability[] = ['window', 'find', 'links', 'downloads', 'auth', 'oauth', 'notifications', 'badge', 'settings', 'locale', 'quickAsk', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand']
+// No 'oauth': that route opens /api/oauth/mobile/start, which the hub serves only on Rerun's host; the web
+// app's own sign-in popup runs instead (crew-cubed/sign-in-window.ts).
+const BASE_CAPABILITIES: readonly DesktopShellCapability[] = ['window', 'find', 'links', 'downloads', 'auth', 'notifications', 'badge', 'settings', 'locale', 'quickAsk', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand']
 
 export function shellPlatform(): DesktopShellPlatform {
     if (process.platform === 'darwin') return 'mac'

@@ -12,6 +12,7 @@ import { restoredBounds, trackBounds } from './window-state'
 import { attachContextMenu, desktopSettings, explainBackgroundOnce, hasTray } from './native'
 import { attachPageZoom } from './page-zoom'
 import { showInAppBrowser } from './in-app-browser'
+import { guardSignInWindow, isSignInPopup } from './crew-cubed/sign-in-window' // [CREW-CUBED] app sign-in popup
 
 export const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs')
 
@@ -151,8 +152,8 @@ function guardNavigation(window: BrowserWindow, origin: string): void {
     }
     contents.on('will-navigate', away)
     contents.on('will-redirect', away)
-    contents.setWindowOpenHandler(({ url }) => {
-        const decision = decideWindowOpen(url, origin)
+    contents.setWindowOpenHandler(({ url, frameName }) => {
+        const decision = isSignInPopup(frameName) && /^(https?:|about:blank$)/i.test(url || 'about:blank') ? 'child' : decideWindowOpen(url, origin) // [CREW-CUBED] app sign-in popup
         if (decision === 'external') void openLink(url, contents)
         if (decision !== 'child') return { action: 'deny' }
         return {
@@ -166,7 +167,7 @@ function guardNavigation(window: BrowserWindow, origin: string): void {
             },
         }
     })
-    contents.on('did-create-window', (child) => guardChildWindow(child.webContents, origin))
+    contents.on('did-create-window', (child, { frameName }) => (isSignInPopup(frameName) ? guardSignInWindow(child.webContents) : guardChildWindow(child.webContents, origin))) // [CREW-CUBED] app sign-in popup
 }
 
 // A page that refuses to unload (a coworker still working, a file with unsaved edits) would block the
