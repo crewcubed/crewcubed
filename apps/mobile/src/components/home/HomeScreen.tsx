@@ -35,6 +35,7 @@ import { EdgeFade } from '@/components/ui/EdgeFade'
 import { GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { showActionSheet } from '@/components/ui/system-dialogs' // [CREW-CUBED] row menu
+import { BrowseTemplates } from '@/components/templates/CrewCubedTemplateEntry' // [CREW-CUBED] template library
 import { loadTranscriptPage } from '@/data/local-cache'
 import { useInbox } from '@/data/InboxProvider'
 import { useBoard } from '@/data/useBoard'
@@ -201,6 +202,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                                 {t('empty')}
                             </AppText>
                         )}
+                        {board.state === 'ready' && board.coworkers.length === 0 && <BrowseTemplates inset={HOME_GUTTER} /> /* [CREW-CUBED] template library */}
 
                         {recent.map((coworker, index) => (
                             <Animated.View key={`recent:${coworker.id}`} layout={layout} entering={fill.rowEntering(index + 1)} exiting={FadeOut.duration(120)}>
