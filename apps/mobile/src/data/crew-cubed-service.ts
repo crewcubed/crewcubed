@@ -19,7 +19,7 @@ export class ServiceCallError extends Error {
     }
 }
 
-type Call = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown }
+type Call = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown }
 
 export async function callService<T>(origin: string, caller: ServiceCaller, path: string, schema: { parse: (value: unknown) => T } | null, { method = 'GET', body }: Call = {}, send: typeof fetch = fetch): Promise<T> {
     const res = await send(`${origin}${path}`, {

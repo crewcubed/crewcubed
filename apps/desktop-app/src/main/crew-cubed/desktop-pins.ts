@@ -5,7 +5,7 @@
 // the hub's own session token, read from the main window's cookies and sent the way the phone sends it.
 // It tells the page script what to draw and applies the page's Pin, Unpin and reorder.
 
-import { bestEffort, CREW_CUBED_SERVICE_HEADERS, pinListSchema, type CoworkerDockCoworker, type PinList } from '@rerun/contracts'
+import { applyPinChange, bestEffort, CREW_CUBED_SERVICE_HEADERS, pinListSchema, type CoworkerDockCoworker, type PinChange, type PinList } from '@rerun/contracts'
 import { app, ipcMain, session as electronSession, type WebContents } from 'electron'
 import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 import { onDockState } from '../crew-blocks/data'
@@ -13,7 +13,7 @@ import { getMainWindow } from '../main-window'
 import { partitionFor, serverOrigin } from '../server'
 import { coworkerCubes, coworkerPictures } from './portrait-cubes'
 import { isMainPage } from './recent-order-model'
-import { accessTokenOf, applyPinChange, pinnedRows, pinsServiceFor, type PinChange } from './pins-model'
+import { accessTokenOf, pinnedRows, pinsServiceFor } from './pins-model'
 
 const SERVICE_TIMEOUT_MS = 10_000
 const TRIES = 3
