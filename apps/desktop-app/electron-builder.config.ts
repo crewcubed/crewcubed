@@ -53,7 +53,7 @@ const config: Configuration = {
     directories: { output: `release/${channel}`, buildResources: 'resources' },
     // `resources` is the buildResources folder, never packed on its own: the main process loads the
     // tray icons from `app.asar/resources/tray` (a `?asset` import of electron-vite's public folder).
-    files: ['out/**/*', 'resources/tray/*.png', 'resources/crew-cubed/cubes/*.png', 'resources/crew-cubed/chief.png', 'package.json'], // [CREW-CUBED] cube faces, Chief
+    files: ['out/**/*', 'resources/tray/*.png', 'resources/crew-cubed/cubes/*.png', 'resources/crew-cubed/chief.png', 'resources/crew-cubed/hq/*.webp', 'package.json'], // [CREW-CUBED] cube faces, Chief, New Dept. room
     // package.json stays Rerun's: the installers' name, author and site come from here.
     extraMetadata: { productName: identity.productName, name: identity.executableName, description: `${identity.productName} for macOS, Windows and Linux`, author: { name: 'Crew Cubed' }, homepage: 'https://crewcubed.com', desktopName: 'crew-cubed' },
     asar: true,

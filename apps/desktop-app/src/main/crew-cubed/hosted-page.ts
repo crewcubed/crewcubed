@@ -7,6 +7,7 @@ import { tellPageWhoIsChief } from './chief-pin'
 import { tellPagePortraitCubes } from './portrait-cubes'
 import { allCubePictures } from './cubes'
 import { hostedPageScript } from './hosted-page-script'
+import { deptRoomPicture } from './dept-room'
 import './template-cubes'
 
 // [CREW-CUBED] What Crew Cubed adds to the hosted app's pages inside the desktop app. The pages are
@@ -24,7 +25,7 @@ function addToHostedPage(contents: WebContents): void {
             if (getMainWindow()?.webContents !== contents) return
             tellPageWhoIsChief(contents)
             tellPagePortraitCubes(contents)
-            return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())})`, true)
+            return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())}); window.__crewCubedDeptRoom?.(${JSON.stringify(deptRoomPicture())})`, true)
         }),
         'crew-cubed hosted page',
     )
