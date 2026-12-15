@@ -24,7 +24,7 @@ export const torsoTransform = (pose: HqLimbs) => `translateY(${pose.bodyDrop}%) 
 const limb = (angle: number): CSSProperties => ({ transform: limbTransform(angle) })
 
 // Where the driver shows a prop or a bubble: an empty sprite until a scene sets one.
-const Slot = ({ name }: { name: 'hand' | 'back' | 'bubble' }) => (
+const Slot = ({ name }: { name: 'hand' | 'back' }) => (
     <svg className={`hq-slot hq-slot-${name}`} data-slot={name} aria-hidden="true" data-empty="">
         <use />
     </svg>
@@ -74,7 +74,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
                 <span className="hq-limb hq-arm hq-arm-r" style={limb(pose.rightArm)} />
                 <Slot name="hand" />
             </span>
-            <Slot name="bubble" />
+            <span className="hq-bubble" data-slot="bubble" aria-hidden="true" data-empty="" />
             {look.drawing === 'smoke-puff' && <span className="hq-drawing hq-smoke" aria-hidden="true" />}
             {look.drawing === 'zzz' && <span className="hq-drawing hq-zzz" aria-hidden="true">Zzz</span>}
             <Mark mark={look.mark} />

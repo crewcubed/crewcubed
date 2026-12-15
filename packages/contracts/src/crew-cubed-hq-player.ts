@@ -12,6 +12,8 @@ import type { HqBubble, HqPlan, HqPlanPart, HqPoint } from './crew-cubed-hq-scen
 export type HqDriver = {
     move(actor: string, from: HqPoint, to: HqPoint, ms: number, ride: boolean): Promise<void>
     pose(actor: string, pose: HqPose, ms: number, swings: number, bubble: HqBubble | null): Promise<void>
+    // Shows a bubble for `ms` without changing the pose; it pops in and fades out on its own.
+    emote(actor: string, bubble: HqBubble, ms: number): Promise<void>
     wait(actor: string, ms: number): Promise<void>
     place(actor: string, at: HqPoint): void
     prop(actor: string, where: 'hand' | 'back', prop: HqProp | null): void
@@ -131,6 +133,9 @@ export class HqPlayer {
                     break
                 case 'pose':
                     await this.driver.pose(actor, step.pose, step.ms, step.swings, step.bubble)
+                    break
+                case 'emote':
+                    await this.driver.emote(actor, step.bubble, step.ms)
                     break
                 case 'wait':
                     await this.driver.wait(actor, step.ms)

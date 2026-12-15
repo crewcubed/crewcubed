@@ -6,7 +6,7 @@
 // chip, a Dept. sign opening its card, every Crew Member in the list. Crew HQ shows inside the main
 // window, right of the fixture page's 240 px sidebar: a click there or Back to chat hides it.
 // Captures at 360, 768 and 1280 px wide, light and dark, and by day and by night at 1280 and 800 px
-// with the 30- and 200-member fixtures.
+// with the 30- and 200-member fixtures, plus Chief's Office scrolled to its right end at 800 px.
 //
 //   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
 //   node apps/desktop-app/e2e/crew-blocks.mjs [outDir]
@@ -96,6 +96,14 @@ async function dayAndNight(app, page, name, drawn) {
             await page.waitForTimeout(1600)
             await page.screenshot({ path: join(outDir, `${name}-${phase}-${width}.png`) })
         }
+        // Chief's Office scrolled to its right end, where the balcony is.
+        await page.evaluate(() => {
+            const scroller = document.querySelector('.hq-scroll')
+            if (scroller) scroller.scrollTo({ left: scroller.scrollWidth, top: 0, behavior: 'instant' })
+        })
+        await page.waitForTimeout(400)
+        await page.screenshot({ path: join(outDir, `${name}-${phase}-800-right.png`) })
+        await page.evaluate(() => document.querySelector('.hq-scroll')?.scrollTo({ left: 0, top: 0, behavior: 'instant' }))
     }
     await atHour(page, null)
     await resize(app, 1280)

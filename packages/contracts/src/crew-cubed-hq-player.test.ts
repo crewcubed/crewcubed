@@ -18,6 +18,7 @@ function fakeDriver(onScreen = true, held = false) {
     const driver: HqDriver = {
         move: (actor, _from, to, _ms, ride) => (log.push(`${ride ? 'ride' : 'move'} ${actor} ${to.x},${to.y}`), later()),
         pose: (actor, pose) => (log.push(`pose ${actor} ${pose}`), later()),
+        emote: (actor, bubble) => (log.push(`emote ${actor} ${bubble}`), later()),
         wait: (actor) => (log.push(`wait ${actor}`), later()),
         place: (actor, at: HqPoint) => void log.push(`place ${actor} ${at.x},${at.y}`),
         prop: (actor, where, prop) => void log.push(`prop ${actor} ${where} ${prop}`),

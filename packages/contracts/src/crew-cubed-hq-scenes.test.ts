@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { HQ_BUBBLE_GLYPHS, HQ_CHEER_BUBBLES } from './crew-cubed-hq-emoji.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember } from './crew-cubed-hq-input.js'
 import { HQ_AMBIENT_SCENES, HQ_SCENES, hqDeskOf, hqElevatorX, hqExtraActor, hqPlanOf, hqRoute, type HqPlan, type HqPoint } from './crew-cubed-hq-scenes.js'
@@ -42,6 +43,7 @@ describe('hqPlanOf', () => {
             coffee: { a: 'm0', b: 'm6' },
             'sticky-note': { a: 'm0', b: 'm6' },
             'chief-putt': { chief: plane.chief!.id, 'guest-1': 'm1' },
+            'chief-lift': { chief: plane.chief!.id, 'guest-1': 'm1' },
             'chief-balcony': { chief: plane.chief!.id },
             conference: { chief: plane.chief!.id, 'guest-1': 'm1', 'guest-2': 'm2' },
         } as const
@@ -85,5 +87,38 @@ describe('hqPlanOf', () => {
 
     it('is null when a cast member is not drawn', () => {
         expect(hqPlanOf('p', HQ_SCENES['desk-chat'], { a: 'm0', b: 'nobody' }, plane, zero)).toBeNull()
+    })
+})
+
+describe('Crew HQ bubbles', () => {
+    const bubbles = (plan: HqPlan, actor?: string) =>
+        plan.parts.filter((part) => !actor || part.actor === actor).flatMap((part) => part.steps.flatMap((step) => (step.kind === 'emote' || (step.kind === 'pose' && step.bubble) ? [step.bubble!] : [])))
+    const seeded = (seed: number) => () => {
+        seed = (seed * 16807) % 2147483647
+        return seed / 2147483647
+    }
+
+    it('shows only bubbles that have a glyph, picked the same way for the same seed', () => {
+        const cast = { a: 'm0', b: 'm6' }
+        const first = hqPlanOf('p', HQ_SCENES['desk-chat'], cast, plane, seeded(7))!
+        const again = hqPlanOf('p', HQ_SCENES['desk-chat'], cast, plane, seeded(7))!
+        expect(again).toEqual(first)
+        for (const bubble of bubbles(first)) expect(HQ_BUBBLE_GLYPHS[bubble], bubble).toBeTruthy()
+    })
+
+    it('trades bubbles back and forth, each side waiting less than the other shows so they overlap', () => {
+        const plan = hqPlanOf('p', HQ_SCENES['desk-chat'], { a: 'm0', b: 'm6' }, plane, seeded(3))!
+        for (const actor of ['m0', 'm6']) expect(plan.parts.find((part) => part.actor === actor)!.steps.filter((step) => step.kind === 'emote').length, actor).toBeGreaterThanOrEqual(2)
+        const steps = plan.parts.flatMap((part) => part.steps)
+        const longestWait = Math.max(...steps.flatMap((step) => (step.kind === 'wait' && step.ms < 1000 ? [step.ms] : [])))
+        const shortestEmote = Math.min(...steps.flatMap((step) => (step.kind === 'emote' ? [step.ms] : [])))
+        expect(longestWait).toBeLessThan(shortestEmote)
+    })
+
+    it('never cheers on a hand-off receiver', () => {
+        for (const id of ['handoff', 'handoff-courier'] as const) {
+            const plan = hqPlanOf('p', HQ_SCENES[id], { a: 'm0', b: 'm6' }, plane, seeded(1))!
+            expect(bubbles(plan, 'm6').filter((bubble) => HQ_CHEER_BUBBLES.includes(bubble)), id).toEqual([])
+        }
     })
 })

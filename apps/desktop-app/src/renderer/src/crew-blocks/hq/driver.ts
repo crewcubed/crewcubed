@@ -5,9 +5,9 @@
 // it ends its last frame is written into the style and the animation is cancelled, so between steps
 // nothing runs. A character moves by a translate from where it sits at its desk.
 
-import { HQ_POSES, hqPoseFor, type HqDriver, type HqPoint, type HqPose, type HqProp, type HqRect, type HqStatus } from '@rerun/contracts'
+import { HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type HqBubble, type HqDriver, type HqPoint, type HqPose, type HqProp, type HqRect, type HqStatus } from '@rerun/contracts'
 import { characterDomId, handTop, limbTransform, torsoTransform } from './Character'
-import { bubbleSymbol, propSymbol } from './Props'
+import { propSymbol } from './Props'
 
 const STRIDE_MS = 420
 const WALK_SWING = 24
@@ -74,7 +74,15 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
         if (hand) hand.style.top = `${handTop(limbs.rightArm)}%`
     }
 
-    const slot = (el: HTMLElement, name: 'hand' | 'back' | 'bubble', symbol: string | null) => {
+    const bubbleOf = (el: HTMLElement, bubble: HqBubble | null, ms = 0) => {
+        const node = el.querySelector<HTMLElement>('[data-slot="bubble"]')
+        if (!node) return
+        node.textContent = bubble ? HQ_BUBBLE_GLYPHS[bubble] : ''
+        node.style.setProperty('--hq-bubble-ms', `${ms}ms`)
+        node.toggleAttribute('data-empty', !bubble)
+    }
+
+    const slot = (el: HTMLElement, name: 'hand' | 'back', symbol: string | null) => {
         const node = el.querySelector<SVGSVGElement>(`[data-slot="${name}"]`)
         if (!node) return
         node.querySelector('use')?.setAttribute('href', symbol ? `#${symbol}` : '')
@@ -142,12 +150,19 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
             const state = actor(id)
             lift(el)
             setLimbs(el, pose)
-            if (bubble) slot(el, 'bubble', bubbleSymbol(bubble))
+            if (bubble) bubbleOf(el, bubble, ms)
             const arm = part(el, '.hq-arm-r')
             const angle = HQ_POSES[pose].rightArm
             if (swings > 0 && arm) await play(state, arm, [{ transform: limbTransform(angle) }, { transform: limbTransform(angle - 40) }, { transform: limbTransform(angle) }], { duration: ms / swings, iterations: swings })
             else await after(state, ms)
-            if (bubble) slot(el, 'bubble', null)
+            if (bubble) bubbleOf(el, null)
+        },
+        async emote(id, bubble, ms) {
+            const el = elementOf(id)
+            if (!el) return
+            bubbleOf(el, bubble, ms)
+            await after(actor(id), ms)
+            bubbleOf(el, null)
         },
         wait: (id, ms) => after(actor(id), ms),
         place(id, at) {
@@ -204,7 +219,8 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
             el.style.transform = ''
             el.style.zIndex = ''
             el.classList.remove('is-acting')
-            for (const name of ['hand', 'back', 'bubble'] as const) slot(el, name, null)
+            for (const name of ['hand', 'back'] as const) slot(el, name, null)
+            bubbleOf(el, null)
             if (el.dataset.extra) {
                 el.style.opacity = '0'
                 return

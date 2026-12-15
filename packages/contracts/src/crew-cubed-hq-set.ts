@@ -9,7 +9,7 @@ export type HqFixedRoomKind = 'breakroom' | 'lobby' | HqChiefsOfficeRoomKind
 export type HqRoomKind = HqDeskRoomKind | HqFixedRoomKind
 
 export const HQ_CORE_SPOTS = ['desk-seat', 'desk-visitor', 'room-door', 'elevator-stop', 'lobby-door', 'mail-desk'] as const
-export const HQ_ACTIVITIES = ['coffee-machine', 'water-cooler', 'snack-table', 'couch', 'conference-chair', 'putting-green', 'hoop', 'punching-bag', 'treadmill', 'tv-couch', 'balcony-rail'] as const
+export const HQ_ACTIVITIES = ['coffee-machine', 'water-cooler', 'snack-table', 'couch', 'conference-chair', 'putting-green', 'hoop', 'punching-bag', 'weight-bench', 'tv-couch', 'balcony-rail'] as const
 
 export type HqCoreSpot = (typeof HQ_CORE_SPOTS)[number]
 export type HqActivity = (typeof HQ_ACTIVITIES)[number]
@@ -94,7 +94,7 @@ function corporateSpots(kind: HqRoomKind, deskColumns: number): HqSpot[] {
         case 'punching-bag':
             return [door(CORPORATE_WIDTHS['punching-bag']), at('punching-bag', 56)]
         case 'gym':
-            return [door(CORPORATE_WIDTHS.gym), at('treadmill', 72)]
+            return [door(CORPORATE_WIDTHS.gym), at('weight-bench', 72)]
         case 'tv':
             return [door(CORPORATE_WIDTHS.tv), at('tv-couch', 92)]
         case 'balcony':

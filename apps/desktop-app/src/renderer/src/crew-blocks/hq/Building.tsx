@@ -10,12 +10,14 @@ import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput,
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
+import { DEPT_WALLS, ROOM_ART } from './art'
 import { Floor, type RoomView } from './Floor'
 import type { HqList } from './list'
 import { NeedYouChip } from './NeedYouChip'
 import { Overlay, type Seated } from './Overlay'
 import { Sky, useSkyPhase } from './Sky'
 import { Stage } from './Stage'
+import { deptWalls } from './walls'
 import './hq.css'
 import './rig.css'
 
@@ -69,6 +71,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     const planeElement = useRef<HTMLDivElement>(null)
     const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture), [snapshot, chiefPicture])
     const phase = useSkyPhase(hidden)
+    const walls = useMemo(() => deptWalls(plane), [plane])
 
     const statusOf = useMemo(() => {
         const statuses = new Map<string, HqStatus>(input.members.map((member) => [member.id, member.status]))
@@ -91,11 +94,12 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
         const memberIds = room.desks.flatMap((desk) => (desk.memberId ? [desk.memberId] : []))
         const statuses = memberIds.map((id) => statusOf.get(id) ?? 'idle')
         const lit = statuses.includes('working')
-        const named = (text: string) => ({ sign: { text, deptId: room.deptId }, groupLabel: counted(strings, text, statuses), memberIds, lit })
+        const art = room.kind === 'dept' ? DEPT_WALLS[walls.get(room) ?? 0] : ROOM_ART[room.kind]
+        const named = (text: string) => ({ sign: { text, deptId: room.deptId }, groupLabel: counted(strings, text, statuses), memberIds, lit, art })
         if (room.kind === 'dept') return named(list.depts.get(room.deptId ?? '')?.label ?? strings.unnamedBox)
         if (room.kind === 'executive') return named(strings.executiveSuite)
         if (room.kind === 'chiefs-desk') return named(strings.chiefsOffice)
-        return { sign: null, groupLabel: null, memberIds: [], lit: room.kind !== 'lobby' && room.kind !== 'breakroom' && !!plane.chief && statusOf.get(plane.chief.id) === 'working' }
+        return { sign: null, groupLabel: null, memberIds: [], art, lit: room.kind !== 'lobby' && room.kind !== 'breakroom' && !!plane.chief && statusOf.get(plane.chief.id) === 'working' }
     }
 
     const labels = floorLabels(plane.floors, strings)

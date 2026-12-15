@@ -2,42 +2,106 @@
 //
 // The corporate set's art as URLs, by room kind and by status layer.
 
-import type { HqRoomKind } from '@rerun/contracts'
-import balcony from './art/corporate/balcony.svg'
-import breakroom from './art/corporate/breakroom.svg'
-import chiefsDesk from './art/corporate/chiefs-desk.svg'
-import conference from './art/corporate/conference.svg'
-import dept from './art/corporate/dept.svg'
-import desk from './art/corporate/desk.svg'
+import type { HqActivity, HqCoreSpot, HqRoomKind } from '@rerun/contracts'
+import bagStand from './art/corporate/bag-stand.webp'
+import balcony from './art/corporate/balcony.webp'
+import breakEspresso from './art/corporate/break-espresso.webp'
+import breakFridge from './art/corporate/break-fridge.webp'
+import breakSnacks from './art/corporate/break-snacks.webp'
+import breakSofa from './art/corporate/break-sofa.webp'
+import breakroom from './art/corporate/breakroom.webp'
+import car from './art/corporate/car.webp'
+import chiefChair from './art/corporate/chief-chair.webp'
+import chiefDesk from './art/corporate/chief-desk.webp'
+import conferenceChairs from './art/corporate/conference-chairs.webp'
+import conferenceTable from './art/corporate/conference-table.webp'
+import dept0 from './art/corporate/dept-0.webp'
+import dept1 from './art/corporate/dept-1.webp'
+import dept2 from './art/corporate/dept-2.webp'
+import dept3 from './art/corporate/dept-3.webp'
+import dept4 from './art/corporate/dept-4.webp'
+import dept5 from './art/corporate/dept-5.webp'
+import dept6 from './art/corporate/dept-6.webp'
+import dept7 from './art/corporate/dept-7.webp'
+import desk from './art/corporate/desk.webp'
 import door from './art/corporate/door.svg'
-import elevator from './art/corporate/elevator.svg'
-import executive from './art/corporate/executive.svg'
-import golf from './art/corporate/golf.svg'
-import gym from './art/corporate/gym.svg'
-import hoop from './art/corporate/hoop.svg'
+import elevatorChief from './art/corporate/elevator-chief.webp'
+import elevator from './art/corporate/elevator.webp'
+import executive from './art/corporate/executive.webp'
+import hoopStand from './art/corporate/hoop-stand.webp'
 import lampOn from './art/corporate/lamp-on.svg'
-import lobby from './art/corporate/lobby.svg'
-import punchingBag from './art/corporate/punching-bag.svg'
+import lobbyCart from './art/corporate/lobby-cart.webp'
+import lobbyDesk from './art/corporate/lobby-desk.webp'
+import lobbyDoor from './art/corporate/lobby-door.webp'
+import lobby from './art/corporate/lobby.webp'
+import loungeChairs from './art/corporate/lounge-chairs.webp'
+import penthouse from './art/corporate/penthouse.webp'
+import puttingGreen from './art/corporate/putting-green.webp'
 import screenLit from './art/corporate/screen-lit.svg'
-import tv from './art/corporate/tv.svg'
+import terrace from './art/corporate/terrace.webp'
+import tvCouch from './art/corporate/tv-couch.webp'
+import weightSet from './art/corporate/weight-set.webp'
+
+// Creative studio, finance, tech lab, green, library, sales, marketing, research; deptWalls() picks one
+// per Dept. room. As many as DEPT_WALL_COUNT.
+export const DEPT_WALLS: readonly string[] = [dept0, dept1, dept2, dept3, dept4, dept5, dept6, dept7]
 
 export const ROOM_ART: Record<HqRoomKind, string> = {
-    dept,
+    dept: dept0,
     executive,
     breakroom,
     lobby,
-    'chiefs-desk': chiefsDesk,
-    conference,
-    golf,
-    hoop,
-    'punching-bag': punchingBag,
-    gym,
-    tv,
+    'chiefs-desk': penthouse,
+    conference: penthouse,
+    golf: penthouse,
+    hoop: penthouse,
+    'punching-bag': penthouse,
+    gym: penthouse,
+    tv: penthouse,
     balcony,
 }
 
-export const DESK_ART = { desk, lampOn, screenLit, door, elevator }
+// Chief's Office rooms that show one back wall running on across the floor, room after room.
+export const PENTHOUSE_WALL_KINDS: ReadonlySet<HqRoomKind> = new Set(['chiefs-desk', 'conference', 'golf', 'hoop', 'punching-bag', 'gym', 'tv'])
+
+// What a scene uses in a room, standing on the floor line at its spot (dx from the spot to the sprite's
+// centre), `rise` px above the floor line. `front` draws it over the characters, as the desks are: the
+// conference table hides a seated attendee up to the waist, the chairs stay behind them.
+export type HqFurniture = { src: string; spot: HqActivity | HqCoreSpot; dx: number; width: number; height: number; rise?: number; front: boolean }
+
+// The open terrace past the balcony's own picture, out to the building's edge.
+export const TERRACE_ART = terrace
+
+export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    breakroom: [
+        { src: breakEspresso, spot: 'coffee-machine', dx: 0, width: 28, height: 34, front: false },
+        { src: breakFridge, spot: 'water-cooler', dx: 0, width: 14, height: 48, front: false },
+        { src: breakSnacks, spot: 'snack-table', dx: 0, width: 30, height: 30, front: false },
+        { src: breakSofa, spot: 'couch', dx: 2, width: 39, height: 26, front: false },
+    ],
+    lobby: [
+        { src: lobbyDoor, spot: 'lobby-door', dx: 0, width: 56, height: 78, front: false },
+        { src: lobbyDesk, spot: 'mail-desk', dx: 0, width: 75, height: 32, front: false },
+        { src: lobbyCart, spot: 'coffee-machine', dx: 0, width: 27, height: 32, front: false },
+    ],
+    golf: [{ src: puttingGreen, spot: 'putting-green', dx: 14, width: 150, height: 30, front: false }],
+    conference: [
+        { src: conferenceChairs, spot: 'conference-chair', dx: 60, width: 172, height: 16, rise: 18, front: false },
+        { src: conferenceTable, spot: 'conference-chair', dx: 60, width: 172, height: 20, front: true },
+    ],
+    hoop: [{ src: hoopStand, spot: 'hoop', dx: 0, width: 65, height: 150, front: false }],
+    'punching-bag': [{ src: bagStand, spot: 'punching-bag', dx: -10, width: 67, height: 119, front: false }],
+    gym: [{ src: weightSet, spot: 'weight-bench', dx: 0, width: 120, height: 44, front: false }],
+    tv: [{ src: tvCouch, spot: 'tv-couch', dx: 0, width: 150, height: 87, front: false }],
+    balcony: [{ src: loungeChairs, spot: 'balcony-rail', dx: -62, width: 110, height: 29, front: false }],
+}
+
+export const DESK_ART = { desk, chiefDesk, chiefChair, lampOn, screenLit, door, elevator, elevatorChief, car }
 
 export const DESK_WIDTH = 58
 export const DESK_HEIGHT = 40
 export const DOOR_WIDTH = 24
+export const CHIEF_DESK_WIDTH = 176
+export const CHIEF_DESK_HEIGHT = 46
+export const CHIEF_CHAIR_WIDTH = 47
+export const CHIEF_CHAIR_HEIGHT = 62

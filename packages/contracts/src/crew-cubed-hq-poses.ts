@@ -2,13 +2,14 @@
 // The rig: each cube's own picture is the body (clipped to its box), with two arms and two legs drawn in
 // the cube's colour. A pose is fixed limb angles, defined once here for both apps. Angles are degrees
 // from hanging straight down, positive swinging forward; `bodyDrop` lowers the body (sitting), `bodyTilt`
-// leans it forward (head down). The first cut: what its seven scenes and the statuses use.
+// leans it forward (head down). The first cut: what its eight scenes and the statuses use.
 
 import type { HqStatus } from './crew-cubed-hq-input.js'
 
 export type HqPose =
     | 'sit-typing'
     | 'sit-idle'
+    | 'sit-talk'
     | 'hand-up'
     | 'head-down'
     | 'asleep'
@@ -20,8 +21,9 @@ export type HqPose =
     | 'putt'
     | 'celebrate'
     | 'groan'
+    | 'lift'
 
-export type HqProp = 'mug' | 'folder' | 'sticky-note' | 'golf-club' | 'ball' | 'cigar' | 'can'
+export type HqProp = 'mug' | 'folder' | 'sticky-note' | 'golf-club' | 'ball' | 'cigar' | 'can' | 'dumbbell'
 
 export type HqLimbs = { leftArm: number; rightArm: number; leftLeg: number; rightLeg: number; bodyDrop: number; bodyTilt: number }
 
@@ -31,6 +33,7 @@ const SEATED = { leftLeg: 90, rightLeg: 90, bodyDrop: 10 }
 export const HQ_POSES: Record<HqPose, HqLimbs> = {
     'sit-typing': { ...SEATED, leftArm: 70, rightArm: 75, bodyTilt: 0 },
     'sit-idle': { ...SEATED, leftArm: 10, rightArm: 10, bodyTilt: 0 },
+    'sit-talk': { ...SEATED, leftArm: 10, rightArm: 50, bodyTilt: 0 },
     'hand-up': { ...SEATED, leftArm: 10, rightArm: 170, bodyTilt: 0 },
     'head-down': { ...SEATED, leftArm: 80, rightArm: 80, bodyTilt: 35 },
     asleep: { ...SEATED, leftArm: 0, rightArm: 0, bodyTilt: -12 },
@@ -42,6 +45,8 @@ export const HQ_POSES: Record<HqPose, HqLimbs> = {
     putt: { leftArm: 30, rightArm: 30, leftLeg: -8, rightLeg: 8, bodyDrop: 2, bodyTilt: 20 },
     celebrate: { leftArm: 160, rightArm: 160, leftLeg: -10, rightLeg: 10, bodyDrop: 0, bodyTilt: 0 },
     groan: { leftArm: 5, rightArm: 5, leftLeg: 0, rightLeg: 0, bodyDrop: 4, bodyTilt: 15 },
+    // A dumbbell curl: the stage's swings lower the right arm 40 degrees and bring it back up.
+    lift: { leftArm: 10, rightArm: 120, leftLeg: -6, rightLeg: 6, bodyDrop: 1, bodyTilt: 0 },
 }
 
 // What sits on or above the character: the badge icon, and a still drawing (no loop).
