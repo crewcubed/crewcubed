@@ -3,9 +3,46 @@
 // messages.ts merges them into each pack when it loads.
 import type { Locale } from '@rerun/i18n'
 
-type CrewCubedTexts = { mobileCoworker: { look: { cubeHint: string; pickCube: string; saveFailed: string } }; mobileSettings: { preferences: { sourceCode: string } } }
+type TranslatedTexts = { mobileCoworker: { look: { cubeHint: string; pickCube: string; saveFailed: string } }; mobileSettings: { preferences: { sourceCode: string } } }
 
-export const CREW_CUBED_MESSAGES: Record<Locale, CrewCubedTexts> = {
+// The phone's template library (docs/crew-cubed/phone-template-library.md): English in every pack
+// until it is translated.
+const TEMPLATE_TEXTS = {
+    library: {
+        title: 'Templates',
+        browse: 'Browse Templates',
+        search: 'Search Templates',
+        templates: 'Templates',
+        crewMembers: 'Crew Members',
+        useCases: 'Use Cases',
+        all: 'All',
+        loadFailed: "Couldn't load the templates.",
+        retry: 'Try Again',
+        noTemplates: 'No template matches your search.',
+        noCrewMembers: 'No Crew Member matches your search.',
+        noUseCases: 'No use case matches your search.',
+        fromTemplate: 'From {title}',
+        by: 'By {name}',
+    },
+    card: { eyebrow: 'Crew Cubed · Template', coreCrewEyebrow: 'Crew Cubed · Core Crew' },
+    detail: {
+        about: 'About',
+        setup: 'Ready in about {minutes} min',
+        crewMembers: 'Crew Members',
+        useCases: 'Use Cases',
+        tools: 'Tools',
+        useTemplate: 'Use Template',
+        useHint: 'Opens your Chief of Staff with the request typed in. Send it, and they install it and walk you through its setup.',
+        installRequest: 'Please install the "{title}" template for me ({slug}).',
+        chiefUnreachable: "Your Chief of Staff can't be reached right now. Try again in a moment.",
+        notFound: 'This template is no longer in the library.',
+    },
+    categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
+}
+
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS }
+
+export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A picture set on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." } }, mobileSettings: { preferences: { sourceCode: 'Source code' } } },
     fr: { mobileCoworker: { look: { cubeHint: "Touchez un cube pour le lui mettre. Une image choisie sur le web reste affichée à sa place.", pickCube: "Choisir un cube", saveFailed: "Impossible d'enregistrer le cube. Réessayez." } }, mobileSettings: { preferences: { sourceCode: 'Code source' } } },
     es: { mobileCoworker: { look: { cubeHint: "Toca un cubo para ponérselo. Una imagen elegida en la web sigue mostrándose en su lugar.", pickCube: "Elige un cubo", saveFailed: "No se pudo guardar el cubo. Inténtalo de nuevo." } }, mobileSettings: { preferences: { sourceCode: 'Código fuente' } } },
@@ -27,7 +64,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, CrewCubedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra = CREW_CUBED_MESSAGES[locale]
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>
