@@ -36,6 +36,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After merging Crew HQ with the phone template library | **118** (recounted 2026-12-15 on `feat/crew-hq-2d`, same merge base; both sets of hooks together: the template library's 2 plus Crew HQ's `jest.resolver.js`; `HomeScreen.tsx` carries the lines of both) |
 | After the library scope on the phone | **118** (none newly hooked: `packages/contracts/src/index.ts` gains `export * from './crew-cubed-template-scope.js'`; Rerun's `library-scope.ts` and `organization-reach.ts` stay untouched, the phone's copy of their rule is our own `crew-cubed-template-scope.ts`, held to the web's answers by `apps/ui/lib/templates/crew-cubed-template-scope.test.ts`, also our own) |
 | After app sign-in in an in-app window | **+1** (1 newly hooked: `apps/desktop-app/src/main/main-window.ts`, which keeps the web app's sign-in popups in the app's session through `crew-cubed/sign-in-window.ts`; `identity.ts` already carried Crew Cubed lines and drops `oauth`) |
+| After the Crew Cubed service contract | **+0** (none newly hooked: `packages/contracts/src/index.ts` gains `export * from './crew-cubed-service.js'`; the phone's disconnect and remove menu, PR 84, hooked `apps/mobile/src/components/coworker/CoworkerApps.tsx` and `apps/mobile/src/app/coworker/[id]/apps.tsx` with an `onManage` prop: +2) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 

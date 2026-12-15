@@ -131,6 +131,7 @@ export * from './crew-cubed-template-cubes.js' // [CREW-CUBED] template cards
 export * from './crew-cubed-template-scope.js' // [CREW-CUBED] template library scope
 export * from './crew-cubed-building.js' // [CREW-CUBED] Building
 export * from './crew-cubed-hq.js' // [CREW-CUBED] Crew HQ
+export * from './crew-cubed-service.js' // [CREW-CUBED] Crew Cubed service
 export * from './coworker-look.js'
 export * from './sticker-catalog.js'
 export * from './organization-images.js'
