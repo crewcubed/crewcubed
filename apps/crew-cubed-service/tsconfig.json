@@ -6,9 +6,10 @@
         "strict": true,
         "noEmit": true,
         "skipLibCheck": true,
+        "resolveJsonModule": true,
         "types": ["node"],
         
         "lib": ["ES2022", "DOM"]
     },
-    "include": ["lib", "api", "catalog"]
+    "include": ["lib", "api", "catalog", "chief"]
 }

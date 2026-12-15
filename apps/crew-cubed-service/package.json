@@ -5,7 +5,8 @@
     "engines": { "node": "22.x" },
     "scripts": {
         "test": "vitest run",
-        "ts-check": "tsc --noEmit -p tsconfig.json"
+        "ts-check": "tsc --noEmit -p tsconfig.json",
+        "chief:trades": "node chief/generate-trades.mjs"
     },
     "dependencies": {
         "@rerun/contracts": "workspace:^",
