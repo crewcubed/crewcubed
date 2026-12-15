@@ -118,6 +118,14 @@ out of first place until the next render.
   (the web app does both in server actions), so they stay on the desktop. The menu is
   `crew-cubed-member-menu.ts`; `HomeScreen.tsx` calls it from `rowMenu`, and `CoworkerRow.tsx` (Rerun's)
   only gains an `onLongPress` prop. Swiping the row left still pins or unpins it.
+- **Phone, pinned cubes** (Jason, 2026-12-15: "We also need the long press to work the same way for the
+  pinned cubes"). A long press on a pinned cube shows the same menu, as the system's context menu with
+  icons: New Conversation (plus), Crew Member Card (info), **Unpin** (pin.slash) in place of Pin, **Edit
+  Pins** (up and down arrows, to reorder, only with two pins or more), Rename (pencil), Move to Dept.
+  (building, a submenu of the workspace's other Depts. for an admin), Save as Template (layers, team only),
+  Delete (trash, in red). Chief's cube has no Unpin. `PinnedGrid.tsx` (Rerun's) gains one marked `items`
+  prop that Home fills from `crew-cubed-member-menu.tsx`. A row of the list keeps the action sheet, which
+  has no icons: the system's context menu would take the row's touches, and with them the swipe that pins.
 
 ## Not in this step
 

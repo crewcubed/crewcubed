@@ -67,6 +67,7 @@ const CREW_HQ_EN = {
         deleteBody: "Its memory, skills and conversations are deleted with it. This can't be undone.",
         failed: "Couldn't do that",
         noOtherDept: 'There is no other Dept. to move to.',
+        untitledDept: 'Untitled Dept.',
         onlyAdmin: 'Only an admin of your workspace can do this.',
         ok: 'OK',
     },

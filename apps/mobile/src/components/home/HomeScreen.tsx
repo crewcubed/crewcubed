@@ -98,7 +98,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
     const openAddMenu = useAddMenu(board.reload, chiefOfStaff) // [CREW-CUBED] + makes a Crew Member or a Dept.
-    const openMemberMenu = useCrewMemberMenu(board.reload) // [CREW-CUBED] row menu
+    const memberMenu = useCrewMemberMenu(board.reload, board.state === 'ready' ? board.boxes : []) // [CREW-CUBED] row menu
     const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
     const pins = withChiefPinned(usePinnedAgents(), chiefId) // [CREW-CUBED] Chief
     const cell = usePinnedCell()
@@ -139,8 +139,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     // [CREW-CUBED] row menu: a long press on a row of the list (docs/crew-cubed/face-menu.md).
     const rowMenu = (coworker: HomeCoworker) => {
         const pinned = pins.pinned.includes(coworker.id)
-        const pin = pinned && coworker.id === chiefId ? null : { label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) }
-        openMemberMenu({ coworker, chief: coworker.id === chiefId, pin })
+        const pin = pinned && coworker.id === chiefId ? null : { pinned, label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) }
+        memberMenu.open({ coworker, chief: coworker.id === chiefId, pin })
     }
     const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => rowMenu(coworker)} /* [CREW-CUBED] row menu */ />
 
@@ -187,7 +187,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                                         <SortableGrid items={pinned} columns={cell.columns} cellWidth={cell.width} renderCell={coworker => <PinnedAvatar coworker={coworker} cell={cell} animated={false} />} onReorder={pins.reorder} />
                                     </View>
                                 ) : (
-                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} chiefId={chiefId} /* [CREW-CUBED] Chief */ />
+                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} chiefId={chiefId} /* [CREW-CUBED] Chief */ items={coworker => memberMenu.items({ coworker, chief: coworker.id === chiefId, pin: coworker.id === chiefId ? null : { pinned: true, label: t('pinned.unpin'), run: () => pins.unpin(coworker.id) }, editPins: pinned.length > 1 ? { label: t('pinned.edit'), run: () => setReordering(true) } : null }) /* [CREW-CUBED] Crew Member menu */} />
                                 )}
                             </Animated.View>
                         )}
