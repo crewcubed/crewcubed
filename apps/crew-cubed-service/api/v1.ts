@@ -1,4 +1,4 @@
-import { handle } from '../../lib/router.js'
+import { handle } from '../lib/router.js'
 
 const respond = (req: Request) => handle(req, process.env)
 
