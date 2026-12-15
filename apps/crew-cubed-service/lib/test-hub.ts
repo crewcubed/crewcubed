@@ -18,7 +18,7 @@ export type FakeHubOptions = {
     boxes?: FakeBox[]
     agents?: FakeAgent[]
     // What installTemplates does: answer, answer with alreadyInstalled, hang past the timeout, or fail.
-    install?: 'ok' | 'already' | 'error' | 'busy'
+    install?: 'ok' | 'already' | 'error' | 'busy' | 'timeout' | 'refused'
     // How many times each switch-off fails before it works (Infinity: never works).
     switchOffFailures?: number
     kvDown?: boolean
@@ -74,10 +74,12 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         if (path === '/workspaces/7/templates' && method === 'POST') {
             if (options.install === 'busy') return json({ error: 'Too many requests' }, 429, { 'retry-after': '30' })
+            if (options.install === 'refused') return json({ error: 'Template not found' }, 404)
             const template = state.templates.find(t => t.id === body.templates[0].id)
             const ids = (template?.coworkers ?? []).map((member, i) => `new-${i}`)
             for (const [i, member] of (template?.coworkers ?? []).entries()) if (!state.agents.some(a => a.id === ids[i])) state.agents.push({ id: ids[i] as string, name: member.name, status: 'idle', space_id: state.boxes.find(b => b.name === body.templates[0].box)?.id })
             if (options.install === 'error') return json({ error: 'The engine did not answer' }, 502)
+            if (options.install === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
             return json({ installed: [{ templateId: body.templates[0].id, coworkerIds: ids, alreadyInstalled: options.install === 'already' }] })
         }
         if (path === '/workspaces/7/access' && method === 'GET') return json({ followsDefaults: true, settings: { features: { usage: options.usageFeature ?? true } } })

@@ -8,7 +8,7 @@ import { paceOf, PACE_TEXTS, type Pace } from '../chief/pace.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
 import { coreTemplates, createDeptNamed, installDept, installOne, listBoxes, renameDeptTo, type Box } from './depts.js'
 import { ServiceError } from './errors.js'
-import type { ChiefCall } from './hub.js'
+import { HubBusy, HubFailed, HubNotFound, type ChiefCall } from './hub.js'
 import type { ActiveWorkspace } from './identity.js'
 
 export type InstallMarkers = {
@@ -89,10 +89,12 @@ const installTemplate: ToolDef<z.infer<typeof installInput>> = {
         try {
             entry = await installOne(ctx.org, ctx.workspaceId, templateId, dept, INSTALL_TIMEOUT_MS)
         } catch (err) {
-            const refusal = refusalOf(err)
-            if (refusal.code === 'busy' && !earlier) await ctx.markers.clear(ctx.workspaceId, templateId)
-            if (refusal.code === 'failed') throw new ChiefRefusal('installPending')
-            throw refusal
+            // A timeout, a lost connection or a hub 5xx may leave the install half done: keep the marker so
+            // the next call switches its members off. Anything else made nothing: forget the marker, so a
+            // later install from the app is never Chief's to switch off.
+            if (mayBeHalfDone(err)) throw new ChiefRefusal('installPending')
+            if (!earlier) await ctx.markers.clear(ctx.workspaceId, templateId)
+            throw refusalOf(err)
         }
         if (entry.alreadyInstalled && !earlier) {
             await ctx.markers.clear(ctx.workspaceId, templateId)
@@ -111,6 +113,11 @@ const installTemplate: ToolDef<z.infer<typeof installInput>> = {
         ].filter(Boolean)
         return answer(sentence.join(' '), { templateId, deptId: dept.id, added: entry.coworkerIds, stillOn })
     },
+}
+
+function mayBeHalfDone(err: unknown): boolean {
+    if (err instanceof HubFailed) return err.status >= 500
+    return !(err instanceof ServiceError || err instanceof HubBusy || err instanceof HubNotFound || err instanceof ChiefRefusal)
 }
 
 async function switchAllOff(ctx: ChiefContext, ids: readonly string[]): Promise<string[]> {

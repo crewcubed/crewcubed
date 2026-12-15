@@ -57,13 +57,24 @@ async function send(config: HubConfig, op: { method: string; path: string }, inp
     if (res.ok) return data
     if (res.status === 404) throw new HubNotFound(data)
     if (res.status === 429) throw new HubBusy(Number(res.headers.get('retry-after')) || null)
-    throw new ServiceError('hubUnavailable', hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
+    throw new HubFailed(res.status, hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
 }
 
 // The one write Chief may make to a Crew Member: switching it off. Its body is fixed, so no tool answer,
 // name or argument can turn it into another change.
 export async function switchOffCoworker(config: HubConfig, workspaceId: number, coworkerId: string, timeoutMs = 5_000): Promise<void> {
     await send(config, organizationApi.updateCoworker as { method: string; path: string }, { params: { workspaceId, coworkerId }, body: { active: false }, timeoutMs })
+}
+
+// The hub answered with an error: still `hubUnavailable` to the phone, with the status for Chief, who needs
+// to know whether an install may have gone half through (5xx) or was refused (4xx).
+export class HubFailed extends ServiceError {
+    constructor(
+        readonly status: number,
+        message: string,
+    ) {
+        super('hubUnavailable', message)
+    }
 }
 
 // The hub refused for its rate limit; `retryAfter` in seconds when it said.

@@ -9,6 +9,9 @@ import { activeWorkspace } from './identity.js'
 import { installMarkers, upstash } from './redis.js'
 import { fakeHub, HUB, KV, type FakeHubOptions } from './test-hub.js'
 
+// Every sentence the tests made Chief read, checked for forbidden words at the end.
+const spoken: string[] = []
+
 async function setup(options: FakeHubOptions = {}) {
     const hub = fakeHub(options)
     const config = { origin: HUB, orgKey: 'rko_chief', fetch: hub.send }
@@ -23,7 +26,17 @@ async function setup(options: FakeHubOptions = {}) {
         reserve,
         sleep: async () => {},
     }
-    return { hub, ctx, reserve, call: (name: string, args?: unknown) => runTool(ctx, name, args) }
+    const call = async (name: string, args?: unknown) => {
+        try {
+            const answer = await runTool(ctx, name, args)
+            spoken.push(answer.text.split('\n')[0] as string)
+            return answer
+        } catch (err) {
+            spoken.push((err as Error).message)
+            throw err
+        }
+    }
+    return { hub, ctx, reserve, call }
 }
 
 const switchOffs = (hub: ReturnType<typeof fakeHub>) => hub.calls.filter(call => call.method === 'PATCH' && call.path.includes('/coworkers/'))
@@ -104,6 +117,22 @@ describe('crew_install_template', () => {
         expect(again.hub.kv.size).toBe(0)
     })
 
+    it('keeps the marker after a timeout, and finishes on the next call', async () => {
+        const { hub, call } = await setup({ install: 'timeout' })
+        await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'installPending' })
+        expect([...hub.kv.keys()]).toEqual(['chiefinstall:v1:7:t-barber'])
+    })
+
+    it('forgets the marker when the hub refused, so a later install from the app stays on', async () => {
+        const refused = await setup({ install: 'refused' })
+        await expect(refused.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'refused' })
+        expect(refused.hub.kv.size).toBe(0)
+
+        const fromApp = await setup({ install: 'already' })
+        await fromApp.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
+        expect(switchOffs(fromApp.hub)).toHaveLength(0)
+    })
+
     it('says busy, and forgets the marker, when the hub is rate limited', async () => {
         const { hub, call } = await setup({ install: 'busy' })
         await expect(call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })).rejects.toMatchObject({ code: 'busy', message: CHIEF_TEXTS.busy })
@@ -177,6 +206,11 @@ describe('pace', () => {
 })
 
 describe('what Chief reads', () => {
+    it('said no forbidden word in any answer or refusal above', () => {
+        expect(spoken.length).toBeGreaterThan(20)
+        for (const text of spoken) expect(forbiddenIn(text), text).toEqual([])
+    })
+
     it('says no forbidden word in descriptions, refusals or pace answers', () => {
         const texts = [...toolList().flatMap(tool => [tool.description, JSON.stringify(tool.inputSchema)]), ...Object.values(CHIEF_TEXTS), ...Object.values(PACE_TEXTS)]
         for (const text of texts) expect(forbiddenIn(text), text).toEqual([])
