@@ -1,20 +1,21 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // A long press on a Crew Member of Home's list or on a pinned cube: the desktop's menu (Jason,
-// 2026-12-15), in its order. A pinned cube draws it as the system's context menu, with icons and Move to
-// Dept. as a submenu; a row of the list as an action sheet, which has no icons.
+// 2026-12-15), in its order, as the system's context menu with icons and Move to Dept. as a submenu. On
+// Android a row of the list keeps an action sheet: its menu cannot wrap a row that takes its own touches.
 // Rename and Delete call the hub; Move to Dept. and Save as Template go through the Crew Cubed service,
 // which only an admin (a Move) or the organization's own team (a template) gets past. Duplicate and Share
 // have no route the phone or the service can call yet, so they stay on the desktop.
 import { router } from 'expo-router'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Alert } from 'react-native'
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
+import { Alert, Platform, View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
 import { deleteCoworker, renameCoworker } from '@/api/coworker'
 import { useAuth } from '@/auth/AuthProvider'
 import { NEW_THREAD, threadHref } from '@/components/chat/threads/thread-navigation'
-import { MenuItem, SubMenu, type MenuIcon } from '@/components/ui/NativeMenu'
+import { usePaneSize } from '@/components/layout/PaneSize'
+import { LongPressMenu, MenuItem, SubMenu, type MenuIcon } from '@/components/ui/NativeMenu'
 import { promptText, showActionSheet } from '@/components/ui/system-dialogs'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate } from '@/data/crew-cubed-service'
@@ -146,4 +147,17 @@ export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): Crew
     }
 
     return { open, items }
+}
+
+// A row of Home's list inside the system's context menu (iOS): Jason, 2026-12-15, "I would much rather
+// prefer" the pinned cubes' menu. The menu takes the row's touches, so a tap opens the chat through it and
+// the row's own swipe to pin gives way to Pin to Top in the menu. Elsewhere the row is left as it is.
+export function CrewMemberRowMenu({ items, label, onPress, children }: { items: ReactNode; label: string; onPress: () => void; children: ReactElement }) {
+    const { width } = usePaneSize()
+    if (Platform.OS !== 'ios') return children
+    return (
+        <LongPressMenu onPress={onPress} label={label} items={items}>
+            <View style={{ width }}>{children}</View>
+        </LongPressMenu>
+    )
 }

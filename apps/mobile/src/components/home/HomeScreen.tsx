@@ -24,7 +24,7 @@ import { RewindBanner } from '@/components/home/RewindBanner'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
 import { SectionHeader } from '@/components/home/SectionHeader'
 import { useAddMenu } from '@/components/home/crew-cubed-add-menu' // [CREW-CUBED] + makes a Crew Member or a Dept.
-import { useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
+import { CrewMemberRowMenu, useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
 import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
@@ -137,12 +137,12 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
 
     // The machine is away: every coworker sleeps, and its line says why.
     // [CREW-CUBED] row menu: a long press on a row of the list (docs/crew-cubed/face-menu.md).
-    const rowMenu = (coworker: HomeCoworker) => {
+    const rowMenuInput = (coworker: HomeCoworker) => {
         const pinned = pins.pinned.includes(coworker.id)
         const pin = pinned && coworker.id === chiefId ? null : { pinned, label: pinned ? t('row.unpin') : t('row.pinToTop'), run: () => togglePin(coworker) }
-        memberMenu.open({ coworker, chief: coworker.id === chiefId, pin })
+        return { coworker, chief: coworker.id === chiefId, pin }
     }
-    const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => rowMenu(coworker)} /* [CREW-CUBED] row menu */ />
+    const coworkerRow = (coworker: HomeCoworker) => <CrewMemberRowMenu items={memberMenu.items(rowMenuInput(coworker))} label={coworker.name} onPress={() => { warmUp(coworker); open(coworker) }} /* [CREW-CUBED] row menu */><CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => memberMenu.open(rowMenuInput(coworker))} /* [CREW-CUBED] row menu */ /></CrewMemberRowMenu>
 
     const toggle = (key: string) => setCollapsed(current => (current.includes(key) ? current.filter(entry => entry !== key) : [...current, key]))
     const headerHeight = insets.top + spacing.sm + GLASS_BUTTON_SIZE + (sidebar ? 0 : VIEW_SWITCH_SPACE) // [CREW-CUBED] Crew HQ
