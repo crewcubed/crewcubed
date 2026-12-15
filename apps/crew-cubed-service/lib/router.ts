@@ -1,13 +1,60 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
 import { bearerOf, callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
-import { orgClient, type HubConfig } from './hub.js'
+import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { lendAccount, markSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
+import { upstashCommands } from './kv.js'
+import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
+import { billingPortal, changeUpgrades, handleStripeEvent, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
-export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string; KV_REST_API_URL?: string; KV_REST_API_TOKEN?: string }
+export type ServiceEnv = {
+    HUB_ORIGIN?: string
+    ORG_KEY_APP?: string
+    SERVICE_PAUSED?: string
+    KV_REST_API_URL?: string
+    KV_REST_API_TOKEN?: string
+    // Upgrades (docs/crew-cubed/upgrades.md). An owner key of the organization, used only to resize.
+    ORG_KEY_BILLING?: string
+    STRIPE_UPGRADES_KEY?: string
+    STRIPE_UPGRADES_WEBHOOK_SECRET?: string
+    UPGRADES_LIVE?: string
+    UPGRADES_RETURN_URL?: string
+    UPGRADE_PRICE_MEDIUM?: string
+    UPGRADE_PRICE_LARGE?: string
+}
+
+const NOT_SET_UP = 'Crew Cubed is not set up yet.'
+
+function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): UpgradeDeps {
+    const key = env.STRIPE_UPGRADES_KEY
+    if (!key || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN || !env.HUB_ORIGIN) throw new ServiceError('paymentUnavailable', 'Upgrades are not open yet.')
+    if (isLiveKey(key) && env.UPGRADES_LIVE !== 'on') throw new ServiceError('paymentUnavailable', 'Upgrades are not open yet.')
+    const prices: UpgradePrices = Object.fromEntries(
+        Object.entries({ medium: env.UPGRADE_PRICE_MEDIUM, large: env.UPGRADE_PRICE_LARGE }).filter(([, id]) => !!id),
+    )
+    return {
+        stripe: stripeClient(key, send),
+        kv: upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach your upgrades. Try again in a moment.'),
+        org,
+        billingOrg: env.ORG_KEY_BILLING ? orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_BILLING, fetch: send }, BILLING_OPERATIONS) : null,
+        prices,
+        returnUrl: env.UPGRADES_RETURN_URL ?? 'https://crewcubed.com/',
+    }
+}
+
+// Stripe's calls carry no hub session and are signed over the raw body, so they come before everything else.
+async function stripeWebhook(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    const secret = env.STRIPE_UPGRADES_WEBHOOK_SECRET
+    if (!secret || !env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
+    const raw = await req.text()
+    if (!(await verifyStripeSignature(raw, req.headers.get('stripe-signature'), secret))) return Response.json({ error: 'bad signature' }, { status: 400 })
+    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
+    await handleStripeEvent(upgradeDeps(env, org, send), JSON.parse(raw))
+    return Response.json({ received: true })
+}
 
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
 export function pathOf(url: URL): string {
@@ -18,9 +65,11 @@ export function pathOf(url: URL): string {
 
 export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch): Promise<Response> {
     try {
+        const requested = pathOf(new URL(req.url))
+        if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
-        if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', 'Crew Cubed is not set up yet.')
+        if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
         const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }
         const org = orgClient(config)
         const path = pathOf(new URL(req.url))
@@ -36,8 +85,11 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
         if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
         if (req.method === 'GET' && path === '/v1/picture-names') return jsonResponse(await pictureNames(org))
+        if (req.method === 'GET' && path === '/v1/upgrades') return jsonResponse(await upgradesView(upgradeDeps(env, org, send), caller))
+        if (req.method === 'POST' && path === '/v1/upgrades') return jsonResponse(await changeUpgrades(upgradeDeps(env, org, send), caller, body))
+        if (req.method === 'POST' && path === '/v1/upgrades/billing') return jsonResponse(await billingPortal(upgradeDeps(env, org, send), caller))
         if (path === '/v1/pins' && (req.method === 'GET' || req.method === 'PUT')) {
-            if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', 'Crew Cubed is not set up yet.')
+            if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
             return jsonResponse(req.method === 'GET' ? await getPins(store, caller) : await storePins(store, caller, body))
         }

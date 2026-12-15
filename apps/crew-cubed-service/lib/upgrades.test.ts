@@ -1,0 +1,263 @@
+import { describe, expect, it } from 'vitest'
+
+import { handle } from './router.js'
+import { stripeForm, verifyStripeSignature } from './stripe.js'
+
+const ENV = {
+    HUB_ORIGIN: 'https://hub.test',
+    ORG_KEY_APP: 'rko_app',
+    ORG_KEY_BILLING: 'rko_owner',
+    KV_REST_API_URL: 'https://kv.test',
+    KV_REST_API_TOKEN: 'kv-token',
+    STRIPE_UPGRADES_KEY: 'rk_test_x',
+    STRIPE_UPGRADES_WEBHOOK_SECRET: 'whsec_test',
+    UPGRADE_PRICE_MEDIUM: 'price_medium',
+    UPGRADE_PRICE_LARGE: 'price_large',
+    UPGRADES_RETURN_URL: 'https://crewcubed.com/app?from=upgrades',
+}
+
+type Item = { id: string; quantity: number; price: { id: string }; current_period_end: number }
+type Sub = { id: string; status: string; customer: string; cancel_at_period_end?: boolean; metadata: Record<string, string>; items: { data: Item[] }; pending_update: unknown }
+
+const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
+const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
+
+function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false } = {}) {
+    const kv = new Map<string, string>()
+    const subs = new Map<string, Sub>()
+    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[] }
+    const calls: { method: string; url: string; body?: string }[] = []
+    const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
+        const url = new URL(String(input))
+        const method = init?.method ?? 'GET'
+        const headers = new Headers(init?.headers)
+        calls.push({ method, url: url.pathname, body: init?.body ? String(init.body) : undefined })
+        const json = (data: unknown, status = 200) => Response.json(data, { status })
+        if (url.origin === 'https://kv.test') {
+            const [command, key, value, ...flags] = JSON.parse(String(init?.body)) as string[]
+            if (command === 'GET') return json({ result: kv.get(key) ?? null })
+            if (command === 'DEL') return json({ result: Number(kv.delete(key)) })
+            if (flags.includes('NX') && kv.has(key)) return json({ result: null })
+            kv.set(key, value)
+            return json({ result: 'OK' })
+        }
+        if (url.origin === 'https://api.stripe.com') {
+            const form = new URLSearchParams(String(init?.body ?? ''))
+            if (url.pathname.startsWith('/v1/prices/')) {
+                const id = url.pathname.split('/').pop()!
+                if (badPrice && id === 'price_large') return json({ error: { message: 'No such price' } }, 404)
+                return json({ id, unit_amount: { price_medium: 3000, price_large: 9000 }[id] ?? null, currency: 'usd', active: true })
+            }
+            if (url.pathname === '/v1/checkout/sessions') {
+                state.checkouts += 1
+                return json({ id: `cs_${state.checkouts}`, url: `https://checkout.stripe.test/cs_${state.checkouts}` })
+            }
+            if (url.pathname === '/v1/billing_portal/sessions') return json({ url: 'https://billing.stripe.test/p' })
+            const subId = url.pathname.split('/').pop()!
+            const current = subs.get(subId)
+            if (!current) return json({ error: { message: 'none' } }, 404)
+            if (method === 'GET') return json(current)
+            state.keys.push(headers.get('idempotency-key') ?? '')
+            if (state.declines > 0) {
+                state.declines -= 1
+                return json({ ...current, pending_update: { expires_at: 1 } })
+            }
+            let items = [...current.items.data]
+            for (let index = 0; form.has(`items[${index}][id]`) || form.has(`items[${index}][price]`); index++) {
+                if (form.get(`items[${index}][deleted]`) === 'true') items = items.filter(each => each.id !== form.get(`items[${index}][id]`))
+                else if (form.has(`items[${index}][price]`)) items.push(item(form.get(`items[${index}][price]`)!))
+            }
+            const next = { ...current, items: { data: items }, cancel_at_period_end: form.has('cancel_at_period_end') ? form.get('cancel_at_period_end') === 'true' : current.cancel_at_period_end }
+            subs.set(subId, next)
+            return json(next)
+        }
+        if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
+        if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize })
+        if (url.pathname === '/api/organization/v1/workspaces/7/resize') {
+            if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'owner keys only' } }, 403)
+            const size = JSON.parse(String(init?.body)).size
+            if (tooFull && size === 'small') return json({ error: { code: 'refused', message: 'too big', reason: 'machineDataTooBig' } }, 422)
+            state.resizes.push(size)
+            state.machineSize = size
+            return json({})
+        }
+        return json({ error: 'unexpected' }, 500)
+    }) as typeof fetch
+    return { send, calls, kv, subs, state }
+}
+
+const req = (method: string, path: string, body?: unknown) =>
+    new Request(`https://service.test${path}`, { method, headers: { authorization: 'Bearer user-token', 'x-workspace-id': '7', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+
+const choice = (machineSize: string) => ({ machineSize, proApps: { whatsapp: 0, linkedin: 0, slack: 0 } })
+
+async function signedEvent(event: unknown, secret = 'whsec_test', at = Math.floor(Date.now() / 1000)) {
+    const raw = JSON.stringify(event)
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${at}.${raw}`)))].map(b => b.toString(16).padStart(2, '0')).join('')
+    return new Request('https://service.test/v1/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': `t=${at},v1=${mac}` }, body: raw })
+}
+
+const subscriptionEvent = (id: string, type = 'customer.subscription.updated') => ({ id: `evt_${id}`, type, data: { object: { object: 'subscription', id } } })
+
+async function deliver(w: ReturnType<typeof world>, subscription: Sub, type?: string) {
+    w.subs.set(subscription.id, subscription)
+    return handle(await signedEvent(subscriptionEvent(subscription.id, type)), ENV, w.send)
+}
+
+const updates = (w: ReturnType<typeof world>) => w.calls.filter(call => call.method === 'POST' && call.url.startsWith('/v1/subscriptions/')).map(call => new URLSearchParams(call.body))
+
+describe('Stripe helpers', () => {
+    it('encodes nested form fields the way Stripe reads them', () => {
+        expect(stripeForm({ items: [{ price: 'p', quantity: 2 }], metadata: { crewCubedWorkspaceId: '7' }, skip: undefined }).toString()).toBe('items%5B0%5D%5Bprice%5D=p&items%5B0%5D%5Bquantity%5D=2&metadata%5BcrewCubedWorkspaceId%5D=7')
+    })
+
+    it('accepts a fresh signature and refuses a wrong or stale one', async () => {
+        const now = 1_800_000_000
+        const good = (await signedEvent({ a: 1 }, 'whsec_test', now)).headers.get('stripe-signature')
+        expect(await verifyStripeSignature('{"a":1}', good, 'whsec_test', now)).toBe(true)
+        expect(await verifyStripeSignature('{"a":2}', good, 'whsec_test', now)).toBe(false)
+        expect(await verifyStripeSignature('{"a":1}', good, 'whsec_other', now)).toBe(false)
+        expect(await verifyStripeSignature('{"a":1}', good, 'whsec_test', now + 600)).toBe(false)
+        expect(await verifyStripeSignature('{"a":1}', null, 'whsec_test', now)).toBe(false)
+    })
+})
+
+describe('GET /v1/upgrades', () => {
+    it('shows a member the machine prices from Stripe, Pro apps not on sale, and that only an admin may change it', async () => {
+        const w = world({ role: 'member' })
+        const view = await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()
+        expect(view).toMatchObject({ forSale: true, status: 'none', canChange: false, endsAtPeriodEnd: false, running: { machineSize: 'small' }, paid: choice('small') })
+        expect(view.offer.machines.map((m: { size: string; unitCents: number | null }) => [m.size, m.unitCents])).toEqual([['small', 0], ['medium', 3000], ['large', 9000]])
+        expect(view.offer.proApps.every((line: { unitCents: number | null }) => line.unitCents === null)).toBe(true)
+    })
+
+    it('sells no machine without an owner key, and survives a price id Stripe does not know', async () => {
+        const noKey = await (await handle(req('GET', '/v1/upgrades'), { ...ENV, ORG_KEY_BILLING: undefined }, world().send)).json()
+        expect(noKey.forSale).toBe(false)
+        const bad = await (await handle(req('GET', '/v1/upgrades'), ENV, world({ badPrice: true }).send)).json()
+        expect(bad.offer.machines.map((m: { unitCents: number | null }) => m.unitCents)).toEqual([0, 3000, null])
+    })
+
+    it('refuses a live Stripe key until UPGRADES_LIVE is on', async () => {
+        const w = world()
+        expect((await handle(req('GET', '/v1/upgrades'), { ...ENV, STRIPE_UPGRADES_KEY: 'rk_live_x' }, w.send)).status).toBe(503)
+        expect(w.calls.some(call => call.url.startsWith('/v1/prices'))).toBe(false)
+    })
+})
+
+describe('POST /v1/upgrades', () => {
+    it('refuses a member with notAdmin, before Stripe', async () => {
+        const w = world({ role: 'member' })
+        const res = await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)
+        expect(res.status).toBe(403)
+        expect((await res.json()).error.code).toBe('notAdmin')
+        expect(w.state.checkouts).toBe(0)
+    })
+
+    it('refuses Pro app places: not on sale in v1', async () => {
+        const res = await handle(req('POST', '/v1/upgrades', { machineSize: 'small', proApps: { whatsapp: 1, linkedin: 0, slack: 0 } }), ENV, world().send)
+        expect((await res.json()).error.code).toBe('notForSale')
+    })
+
+    it('opens one hosted Checkout per workspace, tagged with it, and hands the same one to a second tap', async () => {
+        const w = world()
+        const first = await (await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).json()
+        const second = await (await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)).json()
+        expect(first.url).toBe('https://checkout.stripe.test/cs_1')
+        expect(second.url).toBe('https://checkout.stripe.test/cs_1')
+        expect(w.state.checkouts).toBe(1)
+        const form = new URLSearchParams(w.calls.find(call => call.url === '/v1/checkout/sessions')!.body)
+        expect(form.get('subscription_data[metadata][crewCubedWorkspaceId]')).toBe('7')
+        expect(form.get('line_items[0][price]')).toBe('price_medium')
+        expect(form.get('success_url')).toBe('https://crewcubed.com/app?from=upgrades&upgrades=paid')
+        expect(w.state.machineSize).toBe('small')
+    })
+
+    it('charges a bigger machine at once, then grows it with the owner key', async () => {
+        const w = world({ machineSize: 'medium' })
+        await deliver(w, sub('price_medium'))
+        const res = await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)
+        expect(updates(w)[0].get('proration_behavior')).toBe('always_invoice')
+        expect(updates(w)[0].get('payment_behavior')).toBe('pending_if_incomplete')
+        expect(w.state.machineSize).toBe('large')
+        expect((await res.json()).view).toMatchObject({ status: 'active', paid: { machineSize: 'large' } })
+    })
+
+    it('keeps everything as it was when the card declines, and a retry with a new card goes through', async () => {
+        const w = world({ machineSize: 'medium', declines: 1 })
+        await deliver(w, sub('price_medium'))
+        const declined = await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)
+        expect(declined.status).toBe(402)
+        expect((await declined.json()).error.code).toBe('paymentDeclined')
+        expect(w.state.machineSize).toBe('medium')
+        expect((await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)).status).toBe(200)
+        expect(w.state.machineSize).toBe('large')
+        expect(new Set(w.state.keys).size).toBe(2)
+    })
+
+    it('shrinks the machine before Stripe, with no proration, and stops when the data would not fit', async () => {
+        const w = world({ machineSize: 'large' })
+        await deliver(w, sub('price_large'))
+        expect((await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).status).toBe(200)
+        expect(w.state.resizes).toEqual(['medium'])
+        expect(updates(w)[0].get('proration_behavior')).toBe('none')
+    })
+
+    it('takes every upgrade off as a cancel at period end, and a later change undoes it', async () => {
+        const w = world({ machineSize: 'medium', tooFull: true })
+        await deliver(w, sub('price_medium'))
+        const off = await (await handle(req('POST', '/v1/upgrades', choice('small')), ENV, w.send)).json()
+        expect(updates(w)[0].get('cancel_at_period_end')).toBe('true')
+        expect(off.view).toMatchObject({ endsAtPeriodEnd: true, paid: { machineSize: 'medium' } })
+        expect(w.state.machineSize).toBe('medium')
+        const back = await (await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).json()
+        expect(back.view.endsAtPeriodEnd).toBe(false)
+    })
+
+    it('refuses a second change while one is on its way', async () => {
+        const w = world({ machineSize: 'medium' })
+        await deliver(w, sub('price_medium'))
+        w.kv.set('upgrades:v1:lock:7', '1')
+        expect((await (await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)).json()).error.code).toBe('upgradeInProgress')
+    })
+})
+
+describe('Stripe webhook', () => {
+    it('refuses a bad signature', async () => {
+        const res = await handle(new Request('https://service.test/v1/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=00' }, body: '{}' }), ENV, world().send)
+        expect(res.status).toBe(400)
+    })
+
+    it('applies a paid Checkout, even while the service is paused for writes', async () => {
+        const w = world()
+        w.subs.set('sub_1', sub('price_medium'))
+        const res = await handle(await signedEvent({ id: 'evt', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', subscription: 'sub_1' } } }), { ...ENV, SERVICE_PAUSED: 'writes' }, w.send)
+        expect(res.status).toBe(200)
+        expect(w.state.machineSize).toBe('medium')
+    })
+
+    it('brings a cancelled workspace back to Small, and answers 200 when the hub will not shrink it', async () => {
+        const w = world({ machineSize: 'large' })
+        await deliver(w, sub('price_large'))
+        expect((await deliver(w, sub('price_large', { status: 'canceled' }), 'customer.subscription.deleted')).status).toBe(200)
+        expect(w.state.machineSize).toBe('small')
+        const full = world({ machineSize: 'large', tooFull: true })
+        await deliver(full, sub('price_large'))
+        expect((await deliver(full, sub('price_large', { status: 'canceled' }))).status).toBe(200)
+        expect(full.state.machineSize).toBe('large')
+    })
+
+    it('ignores a second subscription while the one on record is active', async () => {
+        const w = world({ machineSize: 'large' })
+        await deliver(w, sub('price_large'))
+        await deliver(w, sub('price_medium', { id: 'sub_2', status: 'canceled' }), 'customer.subscription.deleted')
+        expect(w.state.machineSize).toBe('large')
+    })
+
+    it('ignores a subscription of another brand on the same Stripe account', async () => {
+        const w = world()
+        await deliver(w, sub('price_other', { metadata: {} }))
+        expect(w.kv.size).toBe(0)
+    })
+})

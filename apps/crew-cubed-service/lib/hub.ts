@@ -14,17 +14,23 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
 
+// The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these.
+export const BILLING_OPERATIONS = ['resizeWorkspace'] as const satisfies readonly OrgOperation[]
+export type BillingOperation = (typeof BILLING_OPERATIONS)[number]
+
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }
 
 export type CallInput = { params?: Record<string, string | number>; query?: Record<string, string>; body?: unknown; timeoutMs?: number }
 
-export type OrgCall = (operation: AppOperation, input?: CallInput) => Promise<unknown>
+export type OrgCall<Op extends OrgOperation = AppOperation> = (operation: Op, input?: CallInput) => Promise<unknown>
 export type ChiefCall = (operation: ChiefOperation, input?: CallInput) => Promise<unknown>
 
 const DEFAULT_TIMEOUT_MS = 20_000
 
-export function orgClient(config: HubConfig): OrgCall {
-    return client(config, APP_OPERATIONS)
+export function orgClient(config: HubConfig): OrgCall
+export function orgClient<Op extends OrgOperation>(config: HubConfig, allowed: readonly Op[]): OrgCall<Op>
+export function orgClient(config: HubConfig, allowed: readonly OrgOperation[] = APP_OPERATIONS): OrgCall<OrgOperation> {
+    return client(config, allowed)
 }
 
 export function chiefClient(config: HubConfig): ChiefCall {
@@ -57,6 +63,7 @@ async function send(config: HubConfig, op: { method: string; path: string }, inp
     if (res.ok) return data
     if (res.status === 404) throw new HubNotFound(data)
     if (res.status === 429) throw new HubBusy(Number(res.headers.get('retry-after')) || null)
+    if (hubReason(data) === 'machineDataTooBig') throw new ServiceError('machineTooFull', 'Your workspace holds too much to fit on the smaller machine. Free some space first, then try again.')
     throw new HubFailed(res.status, hubReason(data), hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
 }
 

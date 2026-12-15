@@ -1,0 +1,252 @@
+// [CREW-CUBED] Upgrades (docs/crew-cubed/upgrades.md): a workspace buys a bigger machine on Stripe
+// (Praesepe AI LLC). The Stripe subscription on record is what was paid for; the service drives the
+// workspace toward it. Webhooks are only a signal: every one rereads the subscription. Pro app places are
+// shown, never sold, until the hub has an operation to set them.
+import {
+    MACHINE_SPECS,
+    NO_UPGRADES,
+    sameUpgradeChoice,
+    UPGRADE_MACHINE_SIZES,
+    UPGRADE_PRO_APPS,
+    upgradeChoiceSchema,
+    type UpgradeChoice,
+    type UpgradeMachineSize,
+    type UpgradeOffer,
+    type UpgradesView,
+} from '@rerun/contracts'
+
+import { ServiceError } from './errors.js'
+import type { BillingOperation, OrgCall } from './hub.js'
+import { requireAdmin, type Caller } from './identity.js'
+import type { KvCommand } from './kv.js'
+import type { StripeClient, StripeSubscription } from './stripe.js'
+
+type PaidSize = Exclude<UpgradeMachineSize, 'small'>
+export type UpgradePrices = Partial<Record<PaidSize, string>>
+
+export type UpgradeDeps = {
+    stripe: StripeClient
+    kv: KvCommand
+    // Reads go through the app key; a resize needs the owner key (`ORG_KEY_BILLING`), which reaches nothing else.
+    org: OrgCall
+    billingOrg: OrgCall<BillingOperation> | null
+    prices: UpgradePrices
+    returnUrl: string
+}
+
+export type UpgradeRecord = {
+    customerId: string | null
+    subscriptionId: string | null
+    status: string
+    paid: UpgradeChoice
+    renewsAt: string | null
+    endsAtPeriodEnd: boolean
+}
+
+const KEEPS_UPGRADES = ['active', 'trialing', 'past_due']
+const CHECKOUT_KEPT_SECONDS = 30 * 60
+const LOCK_SECONDS = 60
+const recordKey = (workspaceId: number) => `upgrades:v1:${workspaceId}`
+const checkoutKey = (workspaceId: number) => `upgrades:v1:checkout:${workspaceId}`
+const lockKey = (workspaceId: number) => `upgrades:v1:lock:${workspaceId}`
+const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false }
+
+const sizeRank = (size: UpgradeMachineSize) => UPGRADE_MACHINE_SIZES.indexOf(size)
+const isPaidSize = (size: UpgradeMachineSize): size is PaidSize => size !== 'small'
+const keepsUpgrades = (record: UpgradeRecord) => !!record.subscriptionId && KEEPS_UPGRADES.includes(record.status)
+
+export async function loadRecord(kv: KvCommand, workspaceId: number): Promise<UpgradeRecord> {
+    const raw = await kv(['GET', recordKey(workspaceId)])
+    if (typeof raw !== 'string') return EMPTY_RECORD
+    try {
+        return { ...EMPTY_RECORD, ...(JSON.parse(raw) as Partial<UpgradeRecord>) }
+    } catch {
+        throw new ServiceError('storeUnavailable', 'Crew Cubed could not read your upgrades. Try again in a moment.')
+    }
+}
+
+const saveRecord = (kv: KvCommand, workspaceId: number, record: UpgradeRecord) => kv(['SET', recordKey(workspaceId), JSON.stringify(record)])
+
+// What a subscription pays for, read back through the price ids. A line it does not know stays out.
+export function paidBy(subscription: StripeSubscription, prices: UpgradePrices): UpgradeChoice {
+    if (!KEEPS_UPGRADES.includes(subscription.status)) return NO_UPGRADES
+    let machineSize: UpgradeMachineSize = 'small'
+    for (const item of subscription.items.data) {
+        const size = (Object.entries(prices) as [PaidSize, string][]).find(([, id]) => id === item.price.id)?.[0]
+        if (size && sizeRank(size) > sizeRank(machineSize)) machineSize = size
+    }
+    return { ...NO_UPGRADES, machineSize }
+}
+
+function renewsAtOf(subscription: StripeSubscription): string | null {
+    const seconds = subscription.items.data[0]?.current_period_end ?? subscription.current_period_end
+    return seconds ? new Date(seconds * 1000).toISOString() : null
+}
+
+export async function offerOf(deps: UpgradeDeps): Promise<UpgradeOffer> {
+    const priced = new Map<PaidSize, { cents: number | null; currency: string }>()
+    await Promise.all(
+        (Object.entries(deps.prices) as [PaidSize, string][]).map(async ([size, id]) => {
+            const price = await deps.stripe.price(id).catch(() => null)
+            if (price) priced.set(size, { cents: price.active ? price.unit_amount : null, currency: price.currency })
+        }),
+    )
+    return {
+        currency: [...priced.values()][0]?.currency ?? 'usd',
+        proApps: UPGRADE_PRO_APPS.map(app => ({ app, unitCents: null })),
+        machines: UPGRADE_MACHINE_SIZES.map(size => {
+            const { vcpus, memoryGib, diskGib } = MACHINE_SPECS[size]
+            const unitCents = !isPaidSize(size) ? 0 : deps.billingOrg ? (priced.get(size)?.cents ?? null) : null
+            return { size, vcpus, memoryGib, diskGib, unitCents }
+        }),
+    }
+}
+
+async function runningSize(org: OrgCall, workspaceId: number): Promise<UpgradeMachineSize> {
+    const workspace = (await org('getWorkspace', { params: { workspaceId } })) as { machineSize?: UpgradeMachineSize } | undefined
+    return workspace?.machineSize && UPGRADE_MACHINE_SIZES.includes(workspace.machineSize) ? workspace.machineSize : 'small'
+}
+
+export async function upgradesView(deps: UpgradeDeps, caller: Caller): Promise<UpgradesView> {
+    const [offer, record, running] = await Promise.all([offerOf(deps), loadRecord(deps.kv, caller.workspaceId), runningSize(deps.org, caller.workspaceId)])
+    const subscribed = keepsUpgrades(record)
+    const paid = subscribed ? record.paid : NO_UPGRADES
+    const status = !subscribed ? 'none' : record.status === 'past_due' ? 'pastDue' : running !== paid.machineSize ? 'settingUp' : 'active'
+    const forSale = offer.machines.some(machine => isPaidSize(machine.size) && machine.unitCents !== null)
+    return { forSale, offer, paid, running: { machineSize: running }, status, renewsAt: subscribed ? record.renewsAt : null, endsAtPeriodEnd: subscribed && record.endsAtPeriodEnd, canChange: caller.admin }
+}
+
+async function resize(deps: UpgradeDeps, workspaceId: number, size: UpgradeMachineSize): Promise<void> {
+    if (!deps.billingOrg) throw new ServiceError('notForSale', 'Machine sizes are not on sale yet.')
+    await deps.billingOrg('resizeWorkspace', { params: { workspaceId }, body: { size } })
+}
+
+function assertForSale(offer: UpgradeOffer, choice: UpgradeChoice): void {
+    const placesAsked = UPGRADE_PRO_APPS.some(app => choice.proApps[app] > 0)
+    const machinePrice = offer.machines.find(machine => machine.size === choice.machineSize)?.unitCents ?? null
+    if (placesAsked || machinePrice === null) throw new ServiceError('notForSale', 'That upgrade is not on sale yet.')
+}
+
+function itemsFor(size: UpgradeMachineSize, prices: UpgradePrices, subscription: StripeSubscription | null) {
+    const items: Record<string, string | number | boolean>[] = []
+    for (const [line, priceId] of Object.entries(prices) as [PaidSize, string][]) {
+        const existing = subscription?.items.data.find(item => item.price.id === priceId)
+        if (existing && line !== size) items.push({ id: existing.id, deleted: true })
+        else if (!existing && line === size) items.push({ price: priceId, quantity: 1 })
+    }
+    return items
+}
+
+function withQuery(url: string, name: string, value: string): string {
+    const next = new URL(url)
+    next.searchParams.set(name, value)
+    return next.toString()
+}
+
+async function withLock<T>(kv: KvCommand, workspaceId: number, run: () => Promise<T>): Promise<T> {
+    if ((await kv(['SET', lockKey(workspaceId), '1', 'NX', 'EX', LOCK_SECONDS])) !== 'OK') throw new ServiceError('upgradeInProgress', 'Another change to your upgrades is on its way. Try again in a minute.')
+    try {
+        return await run()
+    } finally {
+        await kv(['DEL', lockKey(workspaceId)]).catch(() => undefined)
+    }
+}
+
+// One Checkout per workspace at a time: a second tap, device or admin gets the same page back.
+async function openCheckout(deps: UpgradeDeps, workspaceId: number, record: UpgradeRecord, size: PaidSize): Promise<string> {
+    const kept = await deps.kv(['GET', checkoutKey(workspaceId)])
+    if (typeof kept === 'string') return kept
+    const metadata = { crewCubedWorkspaceId: String(workspaceId) }
+    const session = await deps.stripe.checkout({
+        mode: 'subscription',
+        line_items: itemsFor(size, deps.prices, null),
+        client_reference_id: String(workspaceId),
+        customer: record.customerId ?? undefined,
+        metadata,
+        subscription_data: { metadata },
+        expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_KEPT_SECONDS + 60,
+        success_url: withQuery(deps.returnUrl, 'upgrades', 'paid'),
+        cancel_url: withQuery(deps.returnUrl, 'upgrades', 'cancelled'),
+    })
+    await deps.kv(['SET', checkoutKey(workspaceId), session.url, 'EX', CHECKOUT_KEPT_SECONDS])
+    return session.url
+}
+
+export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: unknown): Promise<{ url: string | null; view: UpgradesView }> {
+    requireAdmin(caller)
+    const parsed = upgradeChoiceSchema.safeParse(body)
+    if (!parsed.success) throw new ServiceError('badInput', parsed.error.issues[0]?.message ?? 'The request is not valid.')
+    const choice = parsed.data
+    const workspaceId = caller.workspaceId
+    assertForSale(await offerOf(deps), choice)
+
+    const url = await withLock(deps.kv, workspaceId, async () => {
+        const record = await loadRecord(deps.kv, workspaceId)
+        if (!keepsUpgrades(record)) return isPaidSize(choice.machineSize) ? openCheckout(deps, workspaceId, record, choice.machineSize) : null
+
+        const subscription = await deps.stripe.subscription(record.subscriptionId!)
+        const paid = paidBy(subscription, deps.prices)
+        const attempt = `upgrades-${workspaceId}-${crypto.randomUUID()}`
+        if (sameUpgradeChoice(choice, paid)) {
+            if (record.endsAtPeriodEnd) await deps.stripe.updateSubscription(subscription.id, { cancel_at_period_end: false }, attempt)
+        } else if (!isPaidSize(choice.machineSize)) {
+            // Stripe keeps no subscription without items: back to Small is a cancel at the end of the period.
+            await deps.stripe.updateSubscription(subscription.id, { cancel_at_period_end: true }, attempt)
+        } else {
+            const charges = sizeRank(choice.machineSize) > sizeRank(paid.machineSize)
+            // Shrinking: the hub refuses when the data would not fit, so it is asked before Stripe changes.
+            if (!charges) await resize(deps, workspaceId, choice.machineSize)
+            const updated = await deps.stripe.updateSubscription(
+                subscription.id,
+                { items: itemsFor(choice.machineSize, deps.prices, subscription), cancel_at_period_end: false, proration_behavior: charges ? 'always_invoice' : 'none', payment_behavior: charges ? 'pending_if_incomplete' : undefined },
+                attempt,
+            )
+            if (updated.pending_update) throw new ServiceError('paymentDeclined', 'Your card was declined or needs a check. Update it under Billing and try again.')
+        }
+        await applySubscription(deps, await deps.stripe.subscription(subscription.id))
+        return null
+    })
+    return { url, view: await upgradesView(deps, caller) }
+}
+
+export async function billingPortal(deps: UpgradeDeps, caller: Caller): Promise<{ url: string }> {
+    requireAdmin(caller)
+    const record = await loadRecord(deps.kv, caller.workspaceId)
+    if (!record.customerId) throw new ServiceError('notForSale', 'This workspace has no upgrades to manage yet.')
+    return deps.stripe.portal(record.customerId, deps.returnUrl)
+}
+
+const workspaceOf = (subscription: StripeSubscription): number | null => {
+    const id = Number(subscription.metadata?.crewCubedWorkspaceId)
+    return Number.isInteger(id) && id > 0 ? id : null
+}
+
+// Store what the subscription on record pays for, then bring the machine to it. A resize the hub refuses
+// never fails the caller: the customer has paid, the view says `settingUp`, and saving again retries it.
+export async function applySubscription(deps: UpgradeDeps, subscription: StripeSubscription): Promise<void> {
+    const workspaceId = workspaceOf(subscription)
+    if (workspaceId === null) return
+    const before = await loadRecord(deps.kv, workspaceId)
+    if (keepsUpgrades(before) && before.subscriptionId !== subscription.id) {
+        console.warn('[crew-cubed-service] upgrades: second subscription ignored', workspaceId, subscription.id)
+        return
+    }
+    const paid = paidBy(subscription, deps.prices)
+    const record: UpgradeRecord = { customerId: subscription.customer, subscriptionId: subscription.id, status: subscription.status, paid, renewsAt: renewsAtOf(subscription), endsAtPeriodEnd: subscription.cancel_at_period_end === true }
+    await saveRecord(deps.kv, workspaceId, record)
+    if (KEEPS_UPGRADES.includes(subscription.status)) await deps.kv(['DEL', checkoutKey(workspaceId)])
+    if ((await runningSize(deps.org, workspaceId)) === paid.machineSize) return
+    await resize(deps, workspaceId, paid.machineSize).catch(err => console.error('[crew-cubed-service] upgrades: resize not applied', workspaceId, subscription.id, paid.machineSize, err instanceof ServiceError ? err.code : 'unexpected'))
+}
+
+type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } } }
+
+export const UPGRADE_EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
+
+export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): Promise<void> {
+    if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return
+    const object = event.data.object
+    const subscriptionId = object.object === 'subscription' ? object.id : object.subscription
+    if (!subscriptionId) return
+    await applySubscription(deps, await deps.stripe.subscription(subscriptionId))
+}

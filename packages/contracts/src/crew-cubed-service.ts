@@ -30,6 +30,11 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'signInUnknown',
     'noBoxAccess',
     'hubChanged',
+    'notForSale',
+    'paymentDeclined',
+    'machineTooFull',
+    'paymentUnavailable',
+    'upgradeInProgress',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -58,6 +63,11 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     signInUnknown: 409,
     noBoxAccess: 403,
     hubChanged: 503,
+    notForSale: 409,
+    paymentDeclined: 402,
+    machineTooFull: 409,
+    paymentUnavailable: 503,
+    upgradeInProgress: 409,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -159,6 +169,70 @@ export const lendAccountSchema = z.object({ entryId: z.string().min(1) })
 // The paid apps whose accounts the phone lends, by catalogue slug (Rerun's APP_INFO in
 // apps/ui/lib/apps/catalog.ts). Slack Pro is left out: its accounts cannot be lent (`assertLendable`).
 export const CREW_CUBED_LENDABLE_PAID_APPS: Readonly<Record<string, string>> = { 'linkedin-pro': 'linkedin', 'whatsapp-pro': 'whatsapp' }
+// Upgrades (docs/crew-cubed/upgrades.md): a bigger machine, paid on Stripe by the workspace; Pro app places
+// are shown and not sold until the hub can set them. Prices are read from Stripe, never written here.
+export const UPGRADE_PRO_APPS = ['whatsapp', 'linkedin', 'slack'] as const
+export type UpgradeProApp = (typeof UPGRADE_PRO_APPS)[number]
+export const UPGRADE_MACHINE_SIZES = ['small', 'medium', 'large'] as const
+export type UpgradeMachineSize = (typeof UPGRADE_MACHINE_SIZES)[number]
+export const UPGRADE_MAX_PLACES = 100
+
+export const proAppPlacesSchema = z.object({
+    whatsapp: z.number().int().min(0).max(UPGRADE_MAX_PLACES),
+    linkedin: z.number().int().min(0).max(UPGRADE_MAX_PLACES),
+    slack: z.number().int().min(0).max(UPGRADE_MAX_PLACES),
+})
+export type ProAppPlaces = z.infer<typeof proAppPlacesSchema>
+export const NO_PRO_APP_PLACES: ProAppPlaces = { whatsapp: 0, linkedin: 0, slack: 0 }
+
+export const upgradeChoiceSchema = z.object({ proApps: proAppPlacesSchema, machineSize: z.enum(UPGRADE_MACHINE_SIZES) })
+export type UpgradeChoice = z.infer<typeof upgradeChoiceSchema>
+export const NO_UPGRADES: UpgradeChoice = { proApps: NO_PRO_APP_PLACES, machineSize: 'small' }
+
+// `unitCents` null: the price is not set on Stripe, so that line is not for sale.
+export const upgradeOfferSchema = z.object({
+    currency: z.string(),
+    proApps: z.array(z.object({ app: z.enum(UPGRADE_PRO_APPS), unitCents: z.number().int().nullable() })),
+    machines: z.array(z.object({ size: z.enum(UPGRADE_MACHINE_SIZES), vcpus: z.number(), memoryGib: z.number(), diskGib: z.number(), unitCents: z.number().int().nullable() })),
+})
+export type UpgradeOffer = z.infer<typeof upgradeOfferSchema>
+
+// `pastDue`: a payment failed and Stripe is trying again; the upgrades stay on until it gives up.
+// `settingUp`: paid, and the machine has not reached its paid size yet.
+export const UPGRADE_STATUSES = ['none', 'active', 'pastDue', 'settingUp'] as const
+export const upgradesViewSchema = z.object({
+    forSale: z.boolean(),
+    offer: upgradeOfferSchema,
+    // What is paid for now, and what the workspace runs on.
+    paid: upgradeChoiceSchema,
+    running: z.object({ machineSize: z.enum(UPGRADE_MACHINE_SIZES) }),
+    status: z.enum(UPGRADE_STATUSES),
+    renewsAt: z.string().nullable(),
+    // Back to Small at `renewsAt`: the upgrades were taken off and end with the period.
+    endsAtPeriodEnd: z.boolean(),
+    canChange: z.boolean(),
+})
+export type UpgradesView = z.infer<typeof upgradesViewSchema>
+
+// `url`: open it to pay (first purchase) or null when the change was charged to the card on file.
+export const upgradeCheckoutSchema = z.object({ url: z.string().nullable(), view: upgradesViewSchema })
+export type UpgradeCheckout = z.infer<typeof upgradeCheckoutSchema>
+// What a choice costs a month at the offer's prices; null when a line it buys is not for sale.
+export function upgradeMonthlyCents(offer: UpgradeOffer, choice: UpgradeChoice): number | null {
+    let total = offer.machines.find(machine => machine.size === choice.machineSize)?.unitCents ?? null
+    if (total === null) return null
+    for (const line of offer.proApps) {
+        const places = choice.proApps[line.app]
+        if (places === 0) continue
+        if (line.unitCents === null) return null
+        total += places * line.unitCents
+    }
+    return total
+}
+
+export const sameUpgradeChoice = (a: UpgradeChoice, b: UpgradeChoice): boolean => a.machineSize === b.machineSize && UPGRADE_PRO_APPS.every(app => a.proApps[app] === b.proApps[app])
+
+export const billingPortalSchema = z.object({ url: z.string() })
 
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
@@ -184,6 +258,9 @@ export const crewCubedServiceApi = {
     signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
     markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
+    getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),
+    changeUpgrades: endpoint({ method: 'POST', path: '/v1/upgrades', body: upgradeChoiceSchema, response: upgradeCheckoutSchema, admin: true }),
+    billingPortal: endpoint({ method: 'POST', path: '/v1/upgrades/billing', response: billingPortalSchema, admin: true }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 
