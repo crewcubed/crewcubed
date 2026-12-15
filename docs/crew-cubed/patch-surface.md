@@ -210,7 +210,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/widgets/WidgetSync.tsx` | c | Widgets draw `CubeFace` (picture or cube) instead of `AgentBuddy` and delete old buddy faces, marked `[CREW-CUBED]` (052643262). |
 | `apps/mobile/src/widgets/WidgetSync.test.tsx` | c | The test side of the `WidgetSync.tsx` change above (052643262). |
 | `scripts/dev-mobile-android.mjs` | c | The `crewcubed://` scheme and `com.crewcubed.app` ids in native code, plugins and dev scripts: a phone with both apps must not route Rerun's links to us. |
-| `scripts/dev-mobile.mjs` | c | The `crewcubed://` scheme and `com.crewcubed.app` ids in native code, plugins and dev scripts: a phone with both apps must not route Rerun's links to us. |
+| `scripts/dev-mobile.mjs` | c | The `crewcubed://` scheme and `com.crewcubed.app` ids in native code, plugins and dev scripts: a phone with both apps must not route Rerun's links to us. Also marked `[CREW-CUBED]` lines that make the iOS dev build run: a UTF-8 locale for CocoaPods, the Xcode project name read from `ios/` (prebuild names it `CrewCubed`), and a check for Xcode 26.4 or later before a build (see `docs/crew-cubed/mobile-app.md`). |
 
 ## Files put back to Rerun's in this change
 

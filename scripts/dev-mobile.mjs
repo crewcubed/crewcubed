@@ -12,7 +12,7 @@
 //
 // The native project is built with xcodebuild rather than `expo run:ios`: the latter targets the
 // paired iPhone first and dies on code signing. `ios/` is generated and gitignored, so a fresh
-// workspace goes through `expo prebuild` first. The built crewcubed.app only depends on the native inputs,
+// workspace goes through `expo prebuild` first. The built app only depends on the native inputs,
 // the JS comes from Metro, so every successful build is kept in a cache shared by all the workspaces of
 // this Mac, keyed by those inputs. A workspace whose key was already built skips prebuild and build.
 // The key leaves pnpm-lock.yaml out, it changes with every PR: a native module bumped through the
@@ -51,6 +51,10 @@ const SIMULATOR_TYPE = 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro'
 const WORKSPACE_NAME = process.env.CONDUCTOR_WORKSPACE_NAME || basename(REPO_ROOT)
 const API_PORT = Number(process.env.CONDUCTOR_PORT ?? 3050)
 const METRO_PORT = API_PORT + 2
+// [CREW-CUBED] Expo SDK 58 needs Xcode 26.4 or later (docs.expo.dev/versions, "Xcode version"): Xcode
+// 26.3's Swift 6.2 rejects expo-modules-jsi ("sending 'slot' risks causing data races"), deep in a cold
+// build. Xcode 26.4 needs macOS Tahoe 26.2 or later. Raise this with the Expo SDK.
+const MIN_XCODE = '26.4'
 const onDevice = process.argv.includes('--device')
 const onAndroid = process.argv.includes('--android')
 const forceRebuild = process.argv.includes('--rebuild')
@@ -74,7 +78,17 @@ function apiUrl() {
 
 // CocoaPods from Homebrew: the system 1.11 is too old for React Native 0.86. Without
 // EXPO_NO_GIT_STATUS, prebuild stops on a prompt as soon as the worktree is dirty.
-const env = { ...process.env, PATH: `/opt/homebrew/bin:${process.env.PATH}`, EXPO_NO_GIT_STATUS: '1', RERUN_PERSONAL_TEAM: '1', EXPO_PUBLIC_API_URL: apiUrl() }
+// [CREW-CUBED] CocoaPods (run by prebuild) stops with "Unicode Normalization not appropriate for
+// ASCII-8BIT" when the shell has no UTF-8 locale, as a non-interactive shell often doesn't.
+const env = {
+    ...process.env,
+    PATH: `/opt/homebrew/bin:${process.env.PATH}`,
+    LANG: 'en_US.UTF-8',
+    LC_ALL: 'en_US.UTF-8',
+    EXPO_NO_GIT_STATUS: '1',
+    RERUN_PERSONAL_TEAM: '1',
+    EXPO_PUBLIC_API_URL: apiUrl(),
+}
 
 function log(message) {
     console.log(`[mobile] ${message}`)
@@ -129,6 +143,23 @@ function devicectlJson(args) {
     const json = JSON.parse(readFileSync(output, 'utf8'))
     rmSync(output)
     return json.result
+}
+
+// [CREW-CUBED] prebuild names the Xcode project, its workspace, scheme and .app after the app's name
+// ("Crew Cubed" gives CrewCubed), so the name is read from ios/ rather than written here. Only known
+// once prebuild has run.
+function iosProjectName() {
+    if (!existsSync(IOS_DIR)) return undefined
+    return readdirSync(IOS_DIR).find(name => name.endsWith('.xcworkspace'))?.slice(0, -'.xcworkspace'.length)
+}
+
+// [CREW-CUBED] Checked before a build only: a dev client already in the cache runs with any Xcode.
+function checkXcodeVersion() {
+    const version = capture('xcodebuild', ['-version']).match(/^Xcode ([\d.]+)/m)?.[1]
+    if (!version) fail('Xcode is not installed or not selected, run `xcode-select -p`')
+    if (version.localeCompare(MIN_XCODE, undefined, { numeric: true }) < 0) {
+        fail(`Xcode ${version} is too old for this Expo SDK, it needs Xcode ${MIN_XCODE} or later (which needs macOS Tahoe 26.2 or later). Update macOS and Xcode, then run this again`)
+    }
 }
 
 function readBundleId() {
@@ -211,7 +242,7 @@ function pickTeamId() {
     const remembered = existsSync(TEAM_STAMP) ? readFileSync(TEAM_STAMP, 'utf8').trim() : ''
     const teamId = process.env.RERUN_APPLE_TEAM_ID || remembered || teamFromXcodeCache() || teamFromProject() || teamFromCertificate()
     if (!teamId) {
-        spawnSync('open', [join(IOS_DIR, 'crewcubed.xcworkspace')], { stdio: 'ignore' })
+        spawnSync('open', [join(IOS_DIR, `${iosProjectName()}.xcworkspace`)], { stdio: 'ignore' })
         fail(
             'no Apple team found yet. In the Xcode window that just opened: Crew Cubed target > Signing & Capabilities > Team > "<your name> (Personal Team)", then run this again',
         )
@@ -228,8 +259,9 @@ function teamFromXcodeCache() {
 }
 
 function teamFromProject() {
-    const project = join(IOS_DIR, 'crewcubed.xcodeproj/project.pbxproj')
-    return existsSync(project) ? readFileSync(project, 'utf8').match(/DEVELOPMENT_TEAM = "?(\w{10})"?;/)?.[1] : undefined
+    const name = iosProjectName()
+    const project = name && join(IOS_DIR, `${name}.xcodeproj/project.pbxproj`)
+    return project && existsSync(project) ? readFileSync(project, 'utf8').match(/DEVELOPMENT_TEAM = "?(\w{10})"?;/)?.[1] : undefined
 }
 
 function teamFromCertificate() {
@@ -307,12 +339,11 @@ if (!onDevice) deleteArchivedWorkspaceSimulators()
 const target = onDevice ? pickPhone() : workspaceSimulator()
 const teamId = onDevice ? pickTeamId() : null
 const sdk = onDevice ? 'iphoneos' : 'iphonesimulator'
-const builtApp = join(DERIVED_DATA_DIR, `Build/Products/Debug-${sdk}/crewcubed.app`)
 
 if (!onDevice) spawnSync('open', ['-a', 'Simulator'], { stdio: 'ignore' })
 
 const inputsHash = nativeInputsHash()
-const prebuildIsCurrent = existsSync(PREBUILD_STAMP) && readFileSync(PREBUILD_STAMP, 'utf8') === inputsHash && existsSync(join(IOS_DIR, 'crewcubed.xcworkspace'))
+const prebuildIsCurrent = existsSync(PREBUILD_STAMP) && readFileSync(PREBUILD_STAMP, 'utf8') === inputsHash && Boolean(iosProjectName())
 const bundleId = readBundleId()
 const key = clientKey({ sdk, bundleId, teamId })
 const clientEntry = join(CLIENT_CACHE_DIR, key)
@@ -324,6 +355,7 @@ if (reusesClient) {
     const now = new Date()
     utimesSync(clientEntry, now, now)
 } else {
+    checkXcodeVersion()
     if (!prebuildIsCurrent) {
         // A merging prebuild can keep a capability the config dropped, but a clean one throws away
         // ios/ and its pods, which costs a full pod install and a cold compile. So the clean pass is
@@ -334,11 +366,13 @@ if (reusesClient) {
         mkdirSync(DERIVED_DATA_DIR, { recursive: true })
         writeFileSync(PREBUILD_STAMP, inputsHash)
     }
+    const projectName = iosProjectName()
+    if (!projectName) fail(`expo prebuild left no Xcode workspace in ${IOS_DIR}`)
     log(`building the dev client for ${target.name} (the first build takes a while)`)
     const signing = onDevice ? ['-allowProvisioningUpdates', '-allowProvisioningDeviceRegistration', `DEVELOPMENT_TEAM=${teamId}`, 'CODE_SIGN_STYLE=Automatic'] : []
     await runBuild([
-        '-workspace', 'ios/crewcubed.xcworkspace',
-        '-scheme', 'crewcubed',
+        '-workspace', `ios/${projectName}.xcworkspace`,
+        '-scheme', projectName,
         '-configuration', 'Debug',
         '-sdk', sdk,
         '-destination', `id=${target.udid}`,
@@ -350,7 +384,7 @@ if (reusesClient) {
         'build',
     ])
     mkdirSync(CLIENT_CACHE_DIR, { recursive: true })
-    storeClient(builtApp, clientEntry)
+    storeClient(join(DERIVED_DATA_DIR, `Build/Products/Debug-${sdk}/${projectName}.app`), clientEntry)
     pruneClients()
 }
 
