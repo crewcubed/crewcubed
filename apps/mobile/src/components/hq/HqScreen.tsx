@@ -34,6 +34,7 @@ import { useHqStage } from './Stage'
 import { useMotionAllowed } from './useMotionAllowed'
 import { HqViewport } from './visible'
 import { deptWalls } from './walls'
+import { HatContext, useHqHat } from './season'
 
 const SIDE = 24
 const CHIP_SPACE = 52
@@ -114,6 +115,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const phase = useSkyPhase(motion.hidden)
     const walls = useMemo(() => deptWalls(plane, DEPT_WALLS.length), [plane])
     const cast = useMemo(() => new HqCast(), [])
+    const hat = useHqHat()
 
     const vertical = useRef<ScrollViewInstance>(null)
     const horizontal = useRef<ScrollViewInstance>(null)
@@ -230,7 +232,9 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
                 <Sky phase={phase} reducedMotion={motion.reducedMotion} width={window.width} />
                 <ScrollView ref={vertical} style={styles.fill} onScroll={onVertical} scrollEventThrottle={64} onScrollEndDrag={settled} onMomentumScrollEnd={settled} contentContainerStyle={{ minHeight: window.height, paddingTop: inset.top, paddingBottom: bottomInset + GROUND }} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never">
                     <ScrollView ref={horizontal} horizontal onScroll={onHorizontal} scrollEventThrottle={64} onScrollEndDrag={settled} onMomentumScrollEnd={settled} contentContainerStyle={{ paddingHorizontal: inset.left }} showsHorizontalScrollIndicator={false} nestedScrollEnabled>
-                        <Plane plane={plane} rooms={rooms} seated={seated} phase={phase} padding={HQ_CORPORATE_MAP.roomPadding} mounted={mounted} acting={id => cast.heldBy(id).acting} folders={stage.folders} deskItems={stage.deskItems} onPick={pick} onDept={deptActions} />
+                        <HatContext value={hat}>
+                            <Plane plane={plane} rooms={rooms} seated={seated} phase={phase} padding={HQ_CORPORATE_MAP.roomPadding} mounted={mounted} acting={id => cast.heldBy(id).acting} folders={stage.folders} deskItems={stage.deskItems} onPick={pick} onDept={deptActions} />
+                        </HatContext>
                     </ScrollView>
                 </ScrollView>
                 </>

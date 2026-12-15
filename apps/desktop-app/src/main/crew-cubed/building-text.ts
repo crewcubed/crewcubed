@@ -81,5 +81,9 @@ export function labelTexts(): Record<string, string> {
             if (label !== text.trim()) cased[text.trim()] = label
         }
     }
+    // Seasonal themes (docs/crew-cubed/crew-hq.md, "Seasonal hats"): Rerun's holiday switch, renamed, as
+    // Crew HQ's hats follow it too.
+    cased['Holiday theme'] = labelCase('Seasonal themes').trim()
+    cased['Santa hats and snow, until January 6'] = 'Hats and snow on the days of each season'
     return cased
 }

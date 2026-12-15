@@ -5,7 +5,7 @@
 // ways. The plane is recomputed only when Depts. or membership change; a status change redraws only the
 // characters it touches.
 
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
@@ -19,6 +19,7 @@ import { Overlay, type Seated } from './Overlay'
 import { Sky, useSkyPhase } from './Sky'
 import { Stage } from './Stage'
 import { deptWalls } from './walls'
+import { HatContext, hatFor, seasonOverride } from './season'
 import './hq.css'
 import './rig.css'
 
@@ -29,6 +30,8 @@ type Props = {
     chiefPicture: string
     hidden: boolean
     behind: boolean
+    // [CREW-CUBED] Seasonal themes: the customer's choice, from the web app's switch.
+    seasonal: boolean
     onBattery: boolean
     handoffs: readonly HqHandoff[]
     reducedMotion: boolean
@@ -65,7 +68,7 @@ function usePlane(input: HqInput): { key: string; plane: HqPlane } {
     return cache.current
 }
 
-export function Building({ snapshot, list, strings, chiefPicture, hidden, behind, onBattery, handoffs, reducedMotion, onAgent, onDept }: Props) {
+export function Building({ snapshot, list, strings, chiefPicture, hidden, behind, seasonal, onBattery, handoffs, reducedMotion, onAgent, onDept }: Props) {
     const input = useMemo(() => hqInputFrom(snapshot), [snapshot])
     const { key: planeKey, plane } = usePlane(input)
     const scroller = useRef<HTMLDivElement>(null)
@@ -74,6 +77,18 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes), [snapshot, chiefPicture, libraryCubes])
     const phase = useSkyPhase(hidden)
     const walls = useMemo(() => deptWalls(plane), [plane])
+    // The day changes the hat only at a season's edge: read again at midnight (one timer, none while hidden)
+    // and whenever Crew HQ is shown.
+    const [day, setDay] = useState(() => new Date().toDateString())
+    useEffect(() => {
+        if (hidden) return
+        setDay(new Date().toDateString())
+        const midnight = new Date()
+        midnight.setHours(24, 0, 1, 0)
+        const timer = setTimeout(() => setDay(new Date().toDateString()), midnight.getTime() - Date.now())
+        return () => clearTimeout(timer)
+    }, [hidden, day])
+    const hat = useMemo(() => hatFor(seasonal, new Date(day), seasonOverride(location.search)), [seasonal, day])
 
     const statusOf = useMemo(() => {
         const statuses = new Map<string, HqStatus>(input.members.map((member) => [member.id, member.status]))
@@ -111,6 +126,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     }, [plane, statusOf])
 
     return (
+        <HatContext.Provider value={hat}>
         <div className={`hq hq-${phase} ${reducedMotion ? 'is-reduced' : ''}`}>
             <Sky phase={phase} />
             <div className="hq-scroll" ref={scroller}>
@@ -129,5 +145,6 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
             </div>
             <NeedYouChip waiting={waiting} strings={strings} reducedMotion={reducedMotion} onOpen={onAgent} />
         </div>
+        </HatContext.Provider>
     )
 }

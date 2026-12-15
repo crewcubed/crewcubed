@@ -7,6 +7,7 @@
 import { memo, type CSSProperties } from 'react'
 import { HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
+import { Hat } from './season'
 
 export const CHARACTER_SIZE = 50
 
@@ -71,6 +72,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
                 <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face.limbs?.armL)} />
                 <Body face={face} />
+                <Hat body={face.body} plain={face.kind !== 'cube'} />
                 <Slot name="back" />
                 <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face.limbs?.armR)} />
                 <Slot name="hand" />

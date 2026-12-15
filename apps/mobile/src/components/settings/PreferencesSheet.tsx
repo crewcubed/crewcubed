@@ -11,6 +11,7 @@ import { appBuild } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { useLegalUrl } from '@/data/useBrand'
 import { useHolidaySeason, useHolidayThemeChoice } from '@/components/festive/holiday-theme'
+import { hqSeasonOn } from '@rerun/contracts' // [CREW-CUBED] Seasonal themes
 import { askToDeleteAccount, askToLeaveServer, supportAction } from '@/components/home/account-actions'
 import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
 import { workspaceLabel } from '@/components/home/workspace-logos'
@@ -58,7 +59,7 @@ export function PreferencesSheet() {
     const [appearance, chooseAppearance] = useAppearancePreference()
     const [group, chooseGroup] = useGroupMode()
     const [linkTarget, chooseLinkTarget] = useLinkTarget()
-    const holidaySeason = useHolidaySeason()
+    const holidaySeason = useHolidaySeason() || hqSeasonOn(new Date()) !== null // [CREW-CUBED] Seasonal themes: the switch shows in every Crew HQ season
     const [holidayTheme, chooseHolidayTheme] = useHolidayThemeChoice()
     const push = usePushPermission()
     const t = useTranslations('mobileSettings.preferences')
