@@ -26,7 +26,15 @@ describe('the web session cookie', () => {
 describe('webConnectAvailable', () => {
     it('runs only the sign-ins the web route can finish', () => {
         expect(webConnectAvailable('composio')).toBe(true)
-        expect(webConnectAvailable('managed')).toBe(false)
+        expect(webConnectAvailable('managed')).toBe(true)
+        expect(webConnectAvailable('oauth')).toBe(false)
         expect(webConnectAvailable(null)).toBe(false)
+    })
+})
+
+describe('the desktop hint', () => {
+    it('names the app in the Crew Cubed text', () => {
+        const { translatorFor } = jest.requireActual('@/i18n/translator')
+        expect((translatorFor('mobileTemplates') as (k: string, v: object) => string)('connect.onDesktop', { name: 'Notion' })).toBe('Connect Notion from the Crew Cubed desktop app. Once it is connected there, it works here too.')
     })
 })

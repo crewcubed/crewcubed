@@ -58,6 +58,7 @@ const TEMPLATE_TEXTS = {
         fromTemplate: 'From {title}',
         by: 'By {name}',
     },
+    connect: { onDesktop: 'Connect {name} from the Crew Cubed desktop app. Once it is connected there, it works here too.' },
     card: { eyebrow: 'Crew Cubed · Template', coreCrewEyebrow: 'Crew Cubed · Core Crew' },
     detail: {
         about: 'About',
