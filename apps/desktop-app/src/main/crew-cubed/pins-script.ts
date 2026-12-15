@@ -77,7 +77,7 @@ export function pinsScript(): string {
         item.setAttribute('role', 'listitem')
         item.className = 'crew-cubed-pin'
         item.dataset.crewCubedPin = row.id
-        const button = recentRow({ id: row.id, name: row.name, cube: row.cube, chief: row.chief, pending: 0, age: '' })
+        const button = recentRow({ id: row.id, name: row.name, cube: row.cube, picture: row.picture, chief: row.chief, pending: 0, age: '' })
         item.appendChild(button)
         button.title = row.name
         if (row.chief) return item

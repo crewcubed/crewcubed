@@ -11,7 +11,7 @@ import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 import { onDockState } from '../crew-blocks/data'
 import { getMainWindow } from '../main-window'
 import { partitionFor, serverOrigin } from '../server'
-import { coworkerCubes } from './portrait-cubes'
+import { coworkerCubes, coworkerPictures } from './portrait-cubes'
 import { isMainPage } from './recent-order-model'
 import { accessTokenOf, applyPinChange, pinnedRows, pinsServiceFor, type PinChange } from './pins-model'
 
@@ -60,8 +60,9 @@ export function tellPagePins(contents: WebContents | undefined = getMainWindow()
     if (!contents || contents.isDestroyed() || !shown) return
     if (!isMainPage(contents, getMainWindow()?.webContents, serverOrigin())) return
     const cubes = coworkerCubes()
+    const pictures = coworkerPictures()
     const pins = stored?.workspace === shown.workspace ? shownPins(stored.list) : []
-    const rows = pinnedRows(shown.coworkers, pins).map(row => ({ ...row, cube: cubes[row.id] ?? null }))
+    const rows = pinnedRows(shown.coworkers, pins).map(row => ({ ...row, cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
     const payload = { workspace: shown.workspace, ready: stored?.workspace === shown.workspace, rows }
     bestEffort(contents.executeJavaScript(`window.__crewCubedPins?.(${JSON.stringify(payload)})`, true), 'crew-cubed pins')
 }

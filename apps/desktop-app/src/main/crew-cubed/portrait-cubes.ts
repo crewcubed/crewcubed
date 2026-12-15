@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { latestDockState, onDockState } from '../crew-blocks/data'
 import { getMainWindow } from '../main-window'
+import { serverOrigin } from '../server'
 
 let chiefPicture: string | null | undefined
 
@@ -29,6 +30,21 @@ export function coworkerCubes(): Record<string, number> {
     const cubes: Record<string, number> = {}
     for (const coworker of latestDockState()?.coworkers ?? []) cubes[coworker.id] = cubeIndexOf(coworker.look, hashUnit(coworker.id, CUBE_SALT))
     return cubes
+}
+
+// The picture each coworker wears (one from the picture library, or uploaded), as the hub's own rows draw
+// it: what our rows show first, so a pin or a Recent row wears the same face as the row it stands for.
+export function coworkerPictures(): Record<string, string> {
+    const origin = serverOrigin()
+    const pictures: Record<string, string> = {}
+    for (const coworker of latestDockState()?.coworkers ?? []) {
+        const url = coworker.look?.image?.url
+        if (!url) continue
+        try {
+            pictures[coworker.id] = new URL(url, origin ?? undefined).href
+        } catch {}
+    }
+    return pictures
 }
 
 export function tellPagePortraitCubes(contents: WebContents | undefined = getMainWindow()?.webContents): void {

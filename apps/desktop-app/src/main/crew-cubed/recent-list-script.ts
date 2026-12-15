@@ -105,7 +105,7 @@ export function recentListScript(): string {
         button.type = 'button'
         button.dataset.crewCubedAgent = row.id
         button.className = 'crew-cubed-recent-row'
-        const picture = row.chief && chiefPicture ? chiefPicture : typeof row.cube === 'number' && cubePictures ? cubePictures[row.cube] : null
+        const picture = typeof row.picture === 'string' ? row.picture : row.chief && chiefPicture ? chiefPicture : typeof row.cube === 'number' && cubePictures ? cubePictures[row.cube] : null
         const face = document.createElement(picture ? 'img' : 'span')
         face.className = 'crew-cubed-recent-face'
         if (picture) { face.src = picture; face.alt = '' }
