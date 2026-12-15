@@ -1,4 +1,5 @@
 import { FOREMAN_AGENT_ID } from '@rerun/contracts'
+import type { ReactNode } from 'react' // [CREW-CUBED] Crew Member menu
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
@@ -57,11 +58,12 @@ type PinnedGridProps = {
     // Absent with a single pin: there is nothing to reorder.
     onEdit?: () => void
     chiefId?: string | null // [CREW-CUBED] Chief
+    items?: (coworker: HomeCoworker) => ReactNode // [CREW-CUBED] Crew Member menu: the long press's rows, in place of these
 }
 
 // The pinned coworkers in a grid at the top of the Home. A tap opens the chat, a long press the
 // system's context menu.
-export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chiefId }: PinnedGridProps) { // [CREW-CUBED] Chief
+export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chiefId, items: crewCubedItems }: PinnedGridProps) { // [CREW-CUBED] Chief
     const cell = usePinnedCell()
     const t = useTranslations('mobileHome')
     return (
@@ -72,7 +74,7 @@ export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chie
                     onPress={() => onOpen(coworker)}
                     label={coworker.pending > 0 ? t('pinned.unreadLabel', { name: coworker.name }) : coworker.name}
                     items={
-                        <>
+                        crewCubedItems ? crewCubedItems(coworker) /* [CREW-CUBED] Crew Member menu */ : <>
                             {coworker.id === chiefId ? null /* [CREW-CUBED] Chief */ : <MenuItem label={t('pinned.unpin')} icon="pin-off" onPress={() => onUnpin(coworker)} />}
                             {coworker.id === FOREMAN_AGENT_ID ? null : <MenuItem label={t('pinned.details')} icon="info" onPress={() => onDetails(coworker)} />}
                             {onEdit ? <MenuItem label={t('pinned.edit')} icon="arrow-up-down" onPress={onEdit} /> : null}

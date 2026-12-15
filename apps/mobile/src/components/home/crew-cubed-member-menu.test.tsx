@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { router } from 'expo-router'
+import type { ReactElement } from 'react'
 import { Alert } from 'react-native'
 
 import { deleteCoworker, renameCoworker } from '@/api/coworker'
@@ -23,6 +24,7 @@ jest.mock('@/data/crew-cubed-service', () => ({
     saveCrewMemberAsTemplate: jest.fn(async () => ({ templateId: 't', name: 'Ann' })),
 }))
 
+const DEPTS = [{ id: 'b1', name: 'Sales' }, { id: 'b2', name: 'Ops' }]
 const ann = { id: 'c1', name: 'Ann', spaceId: 'b1' } as HomeCoworker
 const caller = { accessToken: 'token', workspaceId: 7 }
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0))
@@ -35,8 +37,8 @@ describe("a long press on a Crew Member", () => {
     })
 
     it("offers the desktop's menu, in its order, Delete marked", async () => {
-        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn()))
-        result.current({ coworker: ann, chief: false, pin: { label: 'row.pinToTop', run: jest.fn() } })
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        result.current.open({ coworker: ann, chief: false, pin: { pinned: false, label: 'row.pinToTop', run: jest.fn() } })
         const [request, select] = sheet()
         expect(request.options).toEqual(['newConversation', 'card', 'row.pinToTop', 'rename', 'moveToDept', 'delete', 'actions.cancel'])
         expect(request.destructiveButtonIndex).toBe(5)
@@ -46,10 +48,10 @@ describe("a long press on a Crew Member", () => {
 
     it('shows Save as Template only to the organization team, and saves under the name typed', async () => {
         jest.mocked(fetchServiceAbilities).mockResolvedValueOnce({ orgTeam: true })
-        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn()))
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
         await waitFor(() => expect(fetchServiceAbilities).toHaveBeenCalled())
         await flush()
-        result.current({ coworker: ann, chief: false, pin: null })
+        result.current.open({ coworker: ann, chief: false, pin: null })
         const [request, select] = sheet()
         expect(request.options).toContain('saveAsTemplate')
         select(request.options.indexOf('saveAsTemplate'))
@@ -59,8 +61,8 @@ describe("a long press on a Crew Member", () => {
 
     it('moves to another Dept. and reloads the board', async () => {
         const reload = jest.fn()
-        const { result } = await renderHook(() => useCrewMemberMenu(reload))
-        result.current({ coworker: ann, chief: false, pin: null })
+        const { result } = await renderHook(() => useCrewMemberMenu(reload, DEPTS))
+        result.current.open({ coworker: ann, chief: false, pin: null })
         const [request, select] = sheet()
         select(request.options.indexOf('moveToDept'))
         await flush()
@@ -76,8 +78,8 @@ describe("a long press on a Crew Member", () => {
     it('tells a member who is not an admin that only an admin can move', async () => {
         mockAuth.role = 'member'
         const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn()))
-        result.current({ coworker: ann, chief: false, pin: null })
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        result.current.open({ coworker: ann, chief: false, pin: null })
         const [request, select] = sheet()
         select(request.options.indexOf('moveToDept'))
         expect(alert).toHaveBeenCalledWith('onlyAdmin', undefined, [{ text: 'ok' }])
@@ -86,13 +88,13 @@ describe("a long press on a Crew Member", () => {
 
     it('renames, and deletes only once confirmed', async () => {
         const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn()))
-        result.current({ coworker: ann, chief: false, pin: null })
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        result.current.open({ coworker: ann, chief: false, pin: null })
         sheet()[1](sheet()[0].options.indexOf('rename'))
         jest.mocked(promptText).mock.calls[0][0].onSubmit('Annie')
         expect(renameCoworker).toHaveBeenCalledWith(caller, 'c1', 'Annie')
 
-        result.current({ coworker: ann, chief: false, pin: null })
+        result.current.open({ coworker: ann, chief: false, pin: null })
         sheet(1)[1](sheet(1)[0].options.indexOf('delete'))
         expect(deleteCoworker).not.toHaveBeenCalled()
         const buttons = alert.mock.calls[0][2] as { onPress?: () => void }[]
@@ -100,9 +102,25 @@ describe("a long press on a Crew Member", () => {
         expect(deleteCoworker).toHaveBeenCalledWith(caller, 'c1')
     })
 
+    it('gives a pinned cube the same menu with icons, Unpin, Edit Pins and the Depts. as a submenu', async () => {
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        const rows = result.current.items({ coworker: ann, chief: false, pin: { pinned: true, label: 'pinned.unpin', run: jest.fn() }, editPins: { label: 'pinned.edit', run: jest.fn() } }) as ReactElement<{ label: string; icon?: string; destructive?: boolean; children?: ReactElement<{ label: string }>[] }>[]
+        expect(rows.map(row => [row.props.label, row.props.icon])).toEqual([
+            ['newConversation', 'plus'],
+            ['card', 'info'],
+            ['pinned.unpin', 'pin-off'],
+            ['pinned.edit', 'arrow-up-down'],
+            ['rename', 'pencil'],
+            ['moveToDept', 'building'],
+            ['delete', 'trash'],
+        ])
+        expect(rows[5].props.children?.map(dept => dept.props.label)).toEqual(['Ops'])
+        expect(rows[6].props.destructive).toBe(true)
+    })
+
     it('gives the Chief only what opens', async () => {
-        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn()))
-        result.current({ coworker: { ...ann, id: 'chief' }, chief: true, pin: null })
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        result.current.open({ coworker: { ...ann, id: 'chief' }, chief: true, pin: null })
         expect(sheet()[0].options).toEqual(['newConversation', 'card', 'actions.cancel'])
     })
 })

@@ -1,28 +1,34 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// A long press on a Crew Member of Home's list: the desktop's menu (Jason, 2026-12-15), in its order.
+// A long press on a Crew Member of Home's list or on a pinned cube: the desktop's menu (Jason,
+// 2026-12-15), in its order. A pinned cube draws it as the system's context menu, with icons and Move to
+// Dept. as a submenu; a row of the list as an action sheet, which has no icons.
 // Rename and Delete call the hub; Move to Dept. and Save as Template go through the Crew Cubed service,
 // which only an admin (a Move) or the organization's own team (a template) gets past. Duplicate and Share
 // have no route the phone or the service can call yet, so they stay on the desktop.
 import { router } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Alert } from 'react-native'
 import { useTranslations } from 'use-intl'
 
 import { deleteCoworker, renameCoworker } from '@/api/coworker'
 import { useAuth } from '@/auth/AuthProvider'
 import { NEW_THREAD, threadHref } from '@/components/chat/threads/thread-navigation'
+import { MenuItem, SubMenu, type MenuIcon } from '@/components/ui/NativeMenu'
 import { promptText, showActionSheet } from '@/components/ui/system-dialogs'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate } from '@/data/crew-cubed-service'
 
 import type { HomeCoworker } from './board'
 
-type MenuEntry = { label: string; run: () => void; destructive?: boolean }
+type MenuEntry = { key: string; label: string; icon: MenuIcon; run: () => void; destructive?: boolean }
 
-export type CrewMemberMenuInput = { coworker: HomeCoworker; chief: boolean; pin: { label: string; run: () => void } | null }
+export type MenuAction = { label: string; run: () => void }
+export type CrewMemberMenuInput = { coworker: HomeCoworker; chief: boolean; pin: (MenuAction & { pinned: boolean }) | null; editPins?: MenuAction | null }
+type DeptChoice = { id: string; name: string | null }
+export type CrewMemberMenu = { open: (input: CrewMemberMenuInput) => void; items: (input: CrewMemberMenuInput) => ReactNode }
 
-export function useCrewMemberMenu(reload: () => void): (input: CrewMemberMenuInput) => void {
+export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): CrewMemberMenu {
     const t = useTranslations('mobileHq.member')
     const tCommon = useTranslations('mobileCommon')
     const { session, me } = useAuth()
@@ -61,6 +67,10 @@ export function useCrewMemberMenu(reload: () => void): (input: CrewMemberMenuInp
         })
     }
 
+    const moveTo = (coworker: HomeCoworker, deptId: string) => {
+        if (caller) moveCrewMember(caller, coworker.id, deptId).then(reload, fail)
+    }
+
     const move = (coworker: HomeCoworker) => {
         if (!caller) return
         listDepts(caller).then(depts => {
@@ -68,7 +78,7 @@ export function useCrewMemberMenu(reload: () => void): (input: CrewMemberMenuInp
             if (others.length === 0) return Alert.alert(t('noOtherDept'), undefined, [{ text: t('ok') }])
             showActionSheet({ title: t('moveTitle', { name: coworker.name }), options: [...others.map(dept => dept.name), tCommon('actions.cancel')], cancelButtonIndex: others.length }, index => {
                 const dept = others[index]
-                if (dept) moveCrewMember(caller, coworker.id, dept.id).then(reload, fail)
+                if (dept) moveTo(coworker, dept.id)
             })
         }, fail)
     }
@@ -95,22 +105,45 @@ export function useCrewMemberMenu(reload: () => void): (input: CrewMemberMenuInp
         ])
     }
 
-    return ({ coworker, chief, pin }) => {
+    const entriesFor = ({ coworker, chief, pin, editPins }: CrewMemberMenuInput): MenuEntry[] => {
         const entries: MenuEntry[] = [
-            { label: t('newConversation'), run: () => router.push(threadHref(coworker.id, NEW_THREAD)) },
-            { label: t('card'), run: () => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } }) },
+            { key: 'new', label: t('newConversation'), icon: 'plus', run: () => router.push(threadHref(coworker.id, NEW_THREAD)) },
+            { key: 'card', label: t('card'), icon: 'info', run: () => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } }) },
         ]
-        if (pin) entries.push(pin)
+        if (pin) entries.push({ key: 'pin', label: pin.label, icon: pin.pinned ? 'pin-off' : 'pin', run: pin.run })
+        if (editPins) entries.push({ key: 'edit', label: editPins.label, icon: 'arrow-up-down', run: editPins.run })
         if (!chief) {
-            entries.push({ label: t('rename'), run: () => rename(coworker) })
-            if (SERVICE_ORIGIN) entries.push({ label: t('moveToDept'), run: adminOnly(() => move(coworker)) })
-            if (SERVICE_ORIGIN && orgTeam) entries.push({ label: t('saveAsTemplate'), run: () => saveAsTemplate(coworker) })
-            entries.push({ label: t('delete'), run: () => remove(coworker), destructive: true })
+            entries.push({ key: 'rename', label: t('rename'), icon: 'pencil', run: () => rename(coworker) })
+            if (SERVICE_ORIGIN) entries.push({ key: 'move', label: t('moveToDept'), icon: 'building', run: adminOnly(() => move(coworker)) })
+            if (SERVICE_ORIGIN && orgTeam) entries.push({ key: 'template', label: t('saveAsTemplate'), icon: 'layers', run: () => saveAsTemplate(coworker) })
+            entries.push({ key: 'delete', label: t('delete'), icon: 'trash', run: () => remove(coworker), destructive: true })
         }
+        return entries
+    }
+
+    const open = (input: CrewMemberMenuInput) => {
+        const entries = entriesFor(input)
         const destructive = entries.findIndex(entry => entry.destructive)
         showActionSheet(
-            { title: coworker.name, options: [...entries.map(entry => entry.label), tCommon('actions.cancel')], cancelButtonIndex: entries.length, ...(destructive >= 0 ? { destructiveButtonIndex: destructive } : {}) },
+            { title: input.coworker.name, options: [...entries.map(entry => entry.label), tCommon('actions.cancel')], cancelButtonIndex: entries.length, ...(destructive >= 0 ? { destructiveButtonIndex: destructive } : {}) },
             index => entries[index]?.run()
         )
     }
+
+    const items = (input: CrewMemberMenuInput) => {
+        const others = depts.filter(dept => dept.id !== input.coworker.spaceId)
+        return entriesFor(input).map(entry =>
+            entry.key === 'move' && admin && others.length > 0 ? (
+                <SubMenu key={entry.key} label={entry.label} icon={entry.icon}>
+                    {others.map(dept => (
+                        <MenuItem key={dept.id} label={dept.name ?? t('untitledDept')} onPress={() => moveTo(input.coworker, dept.id)} />
+                    ))}
+                </SubMenu>
+            ) : (
+                <MenuItem key={entry.key} label={entry.label} icon={entry.icon} destructive={entry.destructive} onPress={entry.run} />
+            )
+        )
+    }
+
+    return { open, items }
 }
