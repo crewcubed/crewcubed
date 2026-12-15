@@ -79,6 +79,8 @@ const CAMPUS_PATHS = [
     'apps/desktop-app/vitest.crew-campus.config.ts',
     'apps/desktop-app/tsconfig.crew-campus-test.json',
     'apps/desktop-app/e2e/crew-blocks.mjs',
+    'apps/desktop-app/e2e/crew-hub-fixture.mjs',
+    'apps/desktop-app/scripts/crew-hq-measure.mjs',
 ]
 
 function campusPresent() {

@@ -4,6 +4,7 @@
 // order around Crew HQ, each with a top seat and up to three floors of four. Pure: no Electron, no
 // requests, no layout store. Replaces layout.ts, which goes with the flat town.
 
+import { hqDeptOrder as boxOrder, hqIsCrewHqDept as isCrewHqBox } from '@rerun/contracts'
 import { isOfTheFour } from './hires'
 import { HQ_KEY, type ChiefSeat, type Snapshot, type SnapshotAgent, type StatusLook } from './types'
 
@@ -57,15 +58,6 @@ type CampusAgent = Pick<SnapshotAgent, 'id' | 'name' | 'boxId' | 'createdOrder' 
 
 const PRIORITY: Record<StatusLook, number> = { waiting: 0, error: 1, working: 2, idle: 3, offline: 3 }
 
-export function boxOrder(a: { createdAt: string | null; id: string }, b: { createdAt: string | null; id: string }): number {
-    if (a.createdAt !== b.createdAt) {
-        if (a.createdAt === null) return 1
-        if (b.createdAt === null) return -1
-        return a.createdAt < b.createdAt ? -1 : 1
-    }
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-}
-
 // The cells of ring `k` around (0,0), clockwise on screen from the top: (-k,-k) is the cell drawn
 // highest, columns grow towards the right of the screen and rows towards the left.
 export function ringCells(k: number): { col: number; row: number }[] {
@@ -106,12 +98,6 @@ function countsOf(agents: CampusAgent[]): BuildingCounts {
         else if (agent.status === 'working') counts.working++
     }
     return counts
-}
-
-// The Box Crew Cubed's install puts Chief in.
-const CREW_HQ_BOX = 'crew hq'
-function isCrewHqBox(box: { name: string | null }): boolean {
-    return box.name?.trim().toLowerCase() === CREW_HQ_BOX
 }
 
 export function campusFrom(snapshot: Pick<Snapshot, 'boxes' | 'chief'> & { agents: CampusAgent[] }, labels: CampusLabels, fourIds?: readonly string[]): Campus {

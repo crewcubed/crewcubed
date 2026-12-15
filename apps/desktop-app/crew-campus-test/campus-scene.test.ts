@@ -15,7 +15,7 @@ function snapshot(boxes: number, perBox: number, shift = 0): Snapshot {
     for (let b = 0; b < boxes; b++)
         for (let i = 0; i < perBox; i++)
             agents.push({ id: `a${b}-${i}`, name: `A${b}-${i}`, boxId: `b${b}`, createdOrder: agents.length, status: STATUSES[(i + shift) % 5], disabled: false, pictureUrl: null, pictureTile: null, pictureKind: 'buddy', templateId: null, look: null })
-    return { workspaceId: '7', boxes: Array.from({ length: boxes }, (_, b) => ({ id: `b${b}`, name: `Box ${b}`, createdAt: `2026-01-01T00:00:${String(b).padStart(2, '0')}Z` })), agents, chief: { agentId: 'chief-of-staff', status: 'working' }, pending: 0, fetchedAt: '', note: null }
+    return { workspaceId: '7', workspaceName: null, boxes: Array.from({ length: boxes }, (_, b) => ({ id: `b${b}`, name: `Box ${b}`, createdAt: `2026-01-01T00:00:${String(b).padStart(2, '0')}Z` })), agents, chief: { agentId: 'chief-of-staff', status: 'working' }, pending: 0, fetchedAt: '', note: null }
 }
 
 const modelOf = (s: Snapshot) => campusView(s, strings, 'chief.png').model

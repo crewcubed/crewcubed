@@ -8,7 +8,7 @@ import { CHIEF_ID, HQ_KEY, type Snapshot, type SnapshotAgent } from '../src/shar
 
 const strings = blocksStrings('en')
 const agent = (id: string, boxId: string, createdOrder: number, extra: Partial<SnapshotAgent> = {}): SnapshotAgent => ({ id, name: id.toUpperCase(), boxId, createdOrder, status: 'idle', disabled: false, pictureUrl: null, pictureTile: null, pictureKind: 'buddy', templateId: null, look: null, ...extra })
-const snap = (agents: SnapshotAgent[], boxes = [{ id: 'b', name: 'Sales', createdAt: '2026-01-01' }]): Snapshot => ({ workspaceId: '7', boxes, agents, chief: { agentId: 'chief-of-staff', status: 'working' }, pending: 0, fetchedAt: '', note: null })
+const snap = (agents: SnapshotAgent[], boxes = [{ id: 'b', name: 'Sales', createdAt: '2026-01-01' }]): Snapshot => ({ workspaceId: '7', workspaceName: null, boxes, agents, chief: { agentId: 'chief-of-staff', status: 'working' }, pending: 0, fetchedAt: '', note: null })
 
 describe('campusView', () => {
     it('lists Crew HQ with the Chief, then each Box by floor', () => {

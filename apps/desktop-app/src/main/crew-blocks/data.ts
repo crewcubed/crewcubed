@@ -97,6 +97,12 @@ export function resolveWorkspace(dockKey: string | null | undefined, workspaces:
     return list.length === 1 ? String(list[0].id) : null
 }
 
+export function workspaceNameOf(workspaces: unknown, id: string): string | null {
+    const found = Array.isArray(workspaces) ? workspaces.find((w) => !!w && typeof w === 'object' && String((w as Record<string, unknown>).id) === id) : null
+    const name = found ? (found as Record<string, unknown>).name : null
+    return typeof name === 'string' && name.trim() ? name : null
+}
+
 // Whether the workspace has Rerun's Chief of Staff, from /api/v1/me. An organization's workspace has
 // none; an answer without the field, or no answer, keeps him, as the main app does.
 export function hasChiefOfStaff(me: unknown): boolean {
@@ -114,7 +120,7 @@ export function chiefSeatOf(withChiefOfStaff: boolean, agents: readonly Snapshot
 
 // The snapshot, with the dock's live moods merged in. Picture addresses are absolute and still
 // http(s): the main process swaps them for data: URLs before they reach the window.
-export function snapshotFrom(workspaceId: string, boxes: SnapshotBox[], agents: ListedAgent[], dock: CoworkerDockState, hubOrigin: string, pending: number, withChiefOfStaff = true, now = new Date()): Snapshot {
+export function snapshotFrom(workspaceId: string, workspaceName: string | null, boxes: SnapshotBox[], agents: ListedAgent[], dock: CoworkerDockState, hubOrigin: string, pending: number, withChiefOfStaff = true, now = new Date()): Snapshot {
     const moods = new Map((dock?.coworkers ?? []).map((coworker) => [coworker.id, coworker.mood as string]))
     const shown: SnapshotAgent[] = agents.map((agent, index) => ({
         id: agent.id,
@@ -129,7 +135,7 @@ export function snapshotFrom(workspaceId: string, boxes: SnapshotBox[], agents: 
         templateId: agent.templateId,
         look: agent.look,
     }))
-    return { workspaceId, boxes, agents: shown, chief: chiefSeatOf(withChiefOfStaff, shown, moods.get(COWORKER_DOCK_FOREMAN_ID)), pending, fetchedAt: now.toISOString(), note: null }
+    return { workspaceId, workspaceName, boxes, agents: shown, chief: chiefSeatOf(withChiefOfStaff, shown, moods.get(COWORKER_DOCK_FOREMAN_ID)), pending, fetchedAt: now.toISOString(), note: null }
 }
 
 export function withMoods(snapshot: Snapshot, agents: ListedAgent[], dock: CoworkerDockState): Snapshot {

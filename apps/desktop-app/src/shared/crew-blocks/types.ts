@@ -3,16 +3,16 @@
 // The shapes Crew Campus passes between the main process and its window. Only ids, names already
 // on screen and statuses: nothing here is written to the hub.
 
-import type { CoworkerLook } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, HQ_STATUSES, type CoworkerLook, type HqStatus } from '@rerun/contracts'
 import type { TakeMeThere } from './actions'
 import type { WindowState } from './motion'
 import type { CrewView, ViewStatus } from './views'
 
 export type { WindowState }
 
-export type StatusLook = 'working' | 'waiting' | 'error' | 'idle' | 'offline'
+export type StatusLook = HqStatus
 
-export const STATUS_LOOKS: readonly StatusLook[] = ['working', 'waiting', 'error', 'idle', 'offline']
+export const STATUS_LOOKS: readonly StatusLook[] = HQ_STATUSES
 
 export type SnapshotBox = { id: string; name: string | null; createdAt: string | null }
 
@@ -40,6 +40,8 @@ export type SnapshotAgent = {
 
 export type Snapshot = {
     workspaceId: string
+    // For Crew HQ's roof sign; null when the hub gave none (and on an empty snapshot).
+    workspaceName: string | null
     boxes: SnapshotBox[]
     agents: SnapshotAgent[]
     // Who sits on Crew HQ's top floor: Rerun's Chief of Staff (CHIEF_ID) where the workspace has one,
@@ -56,7 +58,7 @@ export type Snapshot = {
 export const HQ_KEY = 'hq'
 
 // The Chief of Staff's id in the town: the same one the dock data gives him.
-export const CHIEF_ID = 'chief-of-staff'
+export const CHIEF_ID = HQ_CHIEF_OF_STAFF_ID
 
 export type ChiefSeat = { agentId: string; status: StatusLook }
 

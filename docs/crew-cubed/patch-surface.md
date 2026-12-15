@@ -29,6 +29,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After the list-row menu | **114** (2 newly hooked: `apps/mobile/src/components/home/CoworkerRow.tsx`, an `onLongPress` prop, and its test) |
 | After Crew Member, Dept. and Title Case | **115** (1 newly hooked: `apps/mobile/jest.config.js`, one setup file of ours so Rerun's phone tests read Rerun's English; the words come from `crew-cubed-building.ts` and are checked by our own tests) |
 | After the phone Preferences rows | **116** (1 newly hooked: `apps/mobile/src/components/settings/PreferencesSheet.tsx`, three marked lines using `CrewCubedPreferences.tsx`: the account photo, bold Workspace and AI Providers, provider logos) |
+| After Crew HQ step 1 (baseline and model) | **116** (none newly hooked: `packages/contracts/src/index.ts` already carried Crew Cubed lines and gains one more, `export * from './crew-cubed-hq.js' // [CREW-CUBED] Crew HQ`; the model is our own `packages/contracts/src/crew-cubed-hq*.ts`, docs/crew-cubed/crew-hq.md) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 

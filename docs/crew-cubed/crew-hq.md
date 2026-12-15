@@ -2,7 +2,7 @@
 
 * **Author:** jayzizi (Jason, the owner)
 * **Date:** 2026-12-14
-* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; ready for step 0 and step 1; nothing built. EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
+* **Status:** Owner questions closed 2026-12-14 (see "Jason's answers"). Reviewed (EGM stages 5-9, one re-audit) 2026-12-14; Step 0 (trials) done 2026-12-14 on the desktop; the phone trial skipped (answer 14). Step 1 (baseline and model) built 2026-12-14, uncommitted on `feat/crew-hq-2d`. EGM is the Elephant-Goldfish Model, the review process Jason requires for every build: reviewers with no prior context read the design, and after each step a drift check compares this document with the code.
 * **Predecessors:** `docs/egm/2026-12-14_CREW_HQ_2D_concepts_brief.md`, `docs/egm/2026-12-14_CREW_HQ_2D_brainstorm-notes.md` (called "the notes" below), `docs/egm/2026-12-14_CREW_HQ_2D_design_draft.md` (the first draft of this file), and the owner's brief, which lives outside this repository at `~/Code/biz-in-a-box/docs/app-briefs/2026-12-14-crew-hq-2d.md`
 * **Review:** `docs/egm/2026-12-14_CREW_HQ_consolidated_review_report.md`
 * **Supersedes in `docs/crew-cubed/two-views.md`:** the 3D town; D2 (the chat rising as a sheet on the phone: deferred); D9 (no list in the view: the list stays, see "The list stays"); the Phone section's WebView plan; steps 4 and 5 of its order of work (the 3D town in a phone web view, and the chat embedded in a rising sheet); D12's word "Building" (already replaced by "Dept." in `docs/crew-cubed/crew-dept-words.md`). D10 (everything on desktop is also on the phone) holds for the building, the characters, statuses, scenes and the "need you" chip, with the phone following the desktop inside the same stack of pull requests. Its exceptions in this work: the phone has no list panel, no Dept. or Crew Member cards, no tappable Dept. signs, no spoken hand-off line, no new-hire walk-in and no battery cap.
@@ -129,6 +129,8 @@ These close the "Assumed, to confirm" list. Where a section below still says oth
 10. **An empty Dept. is a room with its sign and empty desks.**
 11. **English first.** The phone's 16 other languages are step 7; the desktop view stays English-only, as it is today.
 12. Desktop first, then the phone, in the same stack. The phone's energy is not measured on this Mac; smoothness and warmth are judged on Jason's iPhone.
+13. **Character style B.** Each cube's existing picture is the body, clipped per cube to its box (side arms and held props trimmed), with drawn shaded arms and legs in the cube's colour. No new art.
+14. **The phone trial of step 0 is skipped.** The walking is judged on Jason's iPhone at step 5, which goes to his phone first.
 
 ## Desktop today
 
@@ -246,7 +248,7 @@ Movement is simple: a character walks left or right along its floor's walkway an
 
 ### Characters
 
-A character is a small rig: the Crew Member's picture as the body (drawn as an image, never as injected markup), with two legs and two arms as rounded shapes in the cube's colour, each limb its own element so it can be turned by a plain transform on both apps. An uploaded photo is shown in a rounded frame with the same limbs. Poses are fixed limb positions, defined once in the model. The first cut builds only what its seven scenes and the statuses use: poses sit-typing, sit-idle, hand-up, stand, walk (two leg positions swapped), talk, carry, sip, putt, celebrate, groan; props mug, folder, sticky note, golf club, ball, cigar, can. The second cut adds poses wave, laugh, stretch, throw, shoot, punch, lift, lounge and props phone, game controller, dumbbell, rubber duck, paper ball, doughnut, delivery box.
+A character is a small rig (style B, answer 13): the Crew Member's picture as the body (drawn as an image, never as injected markup, clipped per cube to its box so the picture's own side arms and held props are trimmed), with two legs and two arms as shaded rounded shapes in the cube's colour, each limb its own element so it can be turned by a plain transform on both apps. An uploaded photo is shown in a rounded frame with the same limbs. Poses are fixed limb positions, defined once in the model. The first cut builds only what its seven scenes and the statuses use: poses sit-typing, sit-idle, hand-up, head-down, asleep, stand, walk (two leg positions swapped), talk, carry, sip, putt, celebrate, groan; props mug, folder, sticky note, golf club, ball, cigar, can. The second cut adds poses wave, laugh, stretch, throw, shoot, punch, lift, lounge and props phone, game controller, dumbbell, rubber duck, paper ball, doughnut, delivery box.
 
 A character moves only while it has a step. A walk is one position change over a set time with the legs swapping for that long; a gesture is a pose held or swung a fixed number of times. When the step ends, its final position is committed and the animation is cancelled, so the character is a still picture again and nothing is left running.
 
@@ -258,8 +260,8 @@ Off-screen characters are drawn as plain still pictures at their current spot, w
 
 - **working**: at the desk, typing pose, lamp on, screen lit.
 - **needs you**: at the desk, hand up, with a badge carrying a hand icon.
-- **error**: at the desk, a red warning badge with a "!" icon. Still.
-- **off**: at the desk, greyed, lamp off, a "zzz" icon. Still.
+- **error**: at the desk, head down on it, a red warning badge with a "!" icon and a drawn smoke puff. Still.
+- **off**: asleep at the desk, greyed, lamp off, a "zzz" icon and a drawn "Zzz". Still.
 - **idle**: at the desk, sitting; free for ambient scenes.
 
 Every status has an icon as well as a colour. Only idle characters are ever picked for an ambient scene.
@@ -406,7 +408,7 @@ Steps 2 to 4 are released together: no desktop release is cut between them. Ever
 
 ## Risks & Mitigations
 
-- **Taste.** "Funny" is judged by eye. The library comes in two cuts, so the first recording costs seven scenes with their eleven poses and seven props, not the whole library.
+- **Taste.** "Funny" is judged by eye. The library comes in two cuts, so the first recording costs seven scenes and the statuses with their thirteen poses and seven props, not the whole library.
 - **Art workload.** One set and about nineteen poses is the largest piece of new drawing in the project so far. Poses are limb positions, not new pictures per cube.
 - **Uploaded pictures as bodies** may look odd with limbs; checked in step 2.
 - **Status lag.** Usually under a second on the desktop (the dock's mood); up to about a minute when only the roster read carries the change, and on the phone as long as the board takes to reload.
@@ -446,35 +448,37 @@ Paths are from the repository root; `D/` stands for `apps/desktop-app/` and `HQ/
 
 Done when: the desktop scratch page's CPU number is written down and under 1% at rest; the fingerprint compare reports no difference for both platforms with the scratch screen in; Jason has said the walking looks right on the desktop and on his phone; the scratch update is rolled back. Nothing is merged.
 
+**Done 2026-12-14 (desktop).** The desktop trial is measured: 0.02% renderer CPU at rest, 1.6% with 10 moving (`docs/crew-cubed/crew-hq-numbers.md`, "Step 0"); Jason chose style B (answer 13). The phone scratch screen was not built and no update was sent (answer 14), so the fingerprint compare moves to step 5.
+
 ### 1. Baseline and model
 
 | File | Change | Why |
 | --- | --- | --- |
-| `D/e2e/crew-hub-fixture.mjs` | Create. The fake hub now private to `D/e2e/crew-blocks.mjs`, as a module, with 30-, 200- and 500-member data sets. | One fixture for the e2e and the measurement. |
+| `D/e2e/crew-hub-fixture.mjs` | Create. The fake hub now private to `D/e2e/crew-blocks.mjs`, as a module (`startFakeHub`, `LOADS`, `overviewRow`): the e2e's loads A (45), B (500) and the organization workspace, plus `crew30`, `crew200` and `crew500`. The workspaces route names the workspace "Acme". | One fixture for the e2e and the measurement. |
 | `D/e2e/crew-blocks.mjs` | Modify. Imports the fixture. | Same. |
-| `D/scripts/crew-hq-measure.mjs` | Create. Launches the built app through Playwright on the 30-member fixture, samples `app.getAppMetrics()` every 5 s for 5 min, prints average and peak CPU and memory per process and the packaged renderer size. Argument `--view 3d` in this step only: step 2 unmounts the 3D canvas, so the mode is removed there. `hq-idle` and `hq-full` come in step 3. | Goal 5: 3D numbers before deletion. |
+| `D/scripts/crew-hq-measure.mjs` | Create. Launches the built app through Playwright on the 30-member fixture, samples `app.getAppMetrics()` every 5 s for 5 min, prints average and peak CPU and memory per process and the packaged renderer size. Argument `--view 3d` in this step only: step 2 unmounts the 3D canvas, so the mode is removed there. `hq-idle` and `hq-full` come in step 3. The window is 1280 px with the view beside the chat, kept in front (the 3D town draws less behind another window); the script prints how many samples were in front and on battery. | Goal 5: 3D numbers before deletion. |
 | `docs/crew-cubed/crew-hq-numbers.md` | Create. The numbers with date, machine and method. | The owner asked for them. |
-| `packages/contracts/src/crew-cubed-hq-input.ts` | Create. `HqInput`, `HqStatus`, the status rule (moved `lookOf`, `chiefLookOf`), `hqChief` (the one rule for who Chief is, from the `hasChiefOfStaff` flag and `chiefIdOf`) and `hqChiefDept` (with the moved `isCrewHqBox`). | One shape; shared rules. |
-| `packages/contracts/src/crew-cubed-hq-floors.ts` | Create. Input to the plane of floors, rooms and desks; the need-you count; `hqListGroups` for the desktop list. | The building. Named "floors" because `crew-cubed-building.ts` already holds the word rule. |
-| `packages/contracts/src/crew-cubed-hq-set.ts` | Create. The set type, core and activity spots, the `corporate` map, a test-only second map. | Art and map apart. |
-| `packages/contracts/src/crew-cubed-hq-poses.ts` | Create. The first-cut pose names and limb positions; `hqPoseFor(status)`. | One rig definition. |
+| `packages/contracts/src/crew-cubed-hq-input.ts` | Create. `HqInput` (the flag is `chiefOfStaff: { status } \| null`), `HqStatus`, `HQ_STATUSES`, `HQ_CHIEF_OF_STAFF_ID` (`'chief-of-staff'`), the status rule (moved `lookOf` as `hqStatusOf`, `chiefLookOf` as `hqChiefOfStaffStatusOf`), `hqChief` (the one rule for who Chief is, from the flag and `chiefIdOf`), `hqChiefDept`, and the moved `isCrewHqBox` and `boxOrder` as `hqIsCrewHqDept` and `hqDeptOrder`. | One shape; shared rules. |
+| `packages/contracts/src/crew-cubed-hq-floors.ts` | Create. `hqFloors(input, map?)`: the plane of floors, rooms and desks (spots in plane coordinates, the elevator stop per floor, the undrawn Crew Members); `hqNeedYou`; `hqListGroups` for the desktop list (Depts. in creation order, empty ones included). | The building. Named "floors" because `crew-cubed-building.ts` already holds the word rule. |
+| `packages/contracts/src/crew-cubed-hq-set.ts` | Create. The map type, room kinds, core and activity spots, `hqRoomWidth`, the `corporate` map and `hqSetMap(id)`. The test-only second map lives in its test, not in shipped code. | Art and map apart. |
+| `packages/contracts/src/crew-cubed-hq-poses.ts` | Create. The first-cut pose names and limb positions, with head-down and asleep for error and off (answer 1); the first-cut prop names; `hqPoseFor(status)` (pose, badge icon, still drawing, lamp, screen, greyed). | One rig definition. |
 | `packages/contracts/src/crew-cubed-hq-sky.ts` | Create. Phase and next change. | Sky. |
-| `packages/contracts/src/crew-cubed-hash.ts` | Create by Move: the hash from `crew-cubed-cube-props.ts`, which then imports it. | The seeded choice, no second copy. |
-| `packages/contracts/src/crew-cubed-hq.ts` | Create. Re-exports the files above; every exported name starts with `Hq` or `hq`. | One export line; no clash with `AgentStatus` or `input.js`. |
+| `packages/contracts/src/crew-cubed-hash.ts`, `crew-cubed-hash.test.ts` | Create: `hashText`, the FNV-1a hash of `crew-cubed-cube-props.ts`. `cubesForNames` and `toolsSaying` keep their inline copies, because the desktop page scripts carry their source (`template-cards-script.ts` uses `.toString()`); the test pins the two together. | The seeded choice for the director, without breaking the page scripts. |
+| `packages/contracts/src/crew-cubed-hq.ts` | Create. Re-exports the files above except the hash; every exported name starts with `Hq`, `hq` or `HQ_`. | One export line; no clash with `AgentStatus` or `input.js`. |
 | `packages/contracts/src/crew-cubed-hq-*.test.ts` | Create. One per file: the building cases listed under "The building"; Chief with and without a Chief of Staff, and Chief's Dept. cases; the status table, an unknown word included; the list groups; the need-you count; the second set; sky boundaries. | The rules live here. |
 | `packages/contracts/src/index.ts` (Rerun file, already hooked) | Modify. One marked line exporting `./crew-cubed-hq.js`, its comment ending "Crew HQ". | The apps import through the package. |
-| `D/src/shared/crew-blocks/looks.ts`, `D/crew-campus-test/looks.test.ts` | Modify. Re-export the moved rule; the test follows it. | Moved, unchanged. |
-| `D/src/shared/crew-blocks/types.ts` | Modify. `Snapshot` gains `workspaceName: string \| null`. | The roof sign. |
-| `D/src/main/crew-blocks/register.ts`, `data.ts` | Modify. Keep the name from the workspaces read; `snapshotFrom` takes it; empty snapshots carry null. | Same. |
-| `D/crew-campus-test/data.test.ts`, `campus-scene.test.ts`, `campus-view.test.ts` | Modify. Fixtures gain the new field. | Typecheck. |
-| `D/src/shared/crew-blocks/campus.ts` | Modify. Imports `isCrewHqBox` from contracts until step 4. | No copy. |
-| `.github/workflows/crew-cubed-campus-canary.yml` | Modify. One line running the model tests after the contracts build. | No CI job runs contracts tests today. |
+| `D/src/shared/crew-blocks/looks.ts` | Modify. Re-exports the moved rule under its old names; `D/crew-campus-test/looks.test.ts` is unchanged and now tests the re-export. | Moved, unchanged. |
+| `D/src/shared/crew-blocks/types.ts` | Modify. `Snapshot` gains `workspaceName: string \| null`; `StatusLook`, `STATUS_LOOKS` and `CHIEF_ID` come from the model. | The roof sign; no copy. |
+| `D/src/main/crew-blocks/register.ts`, `data.ts` | Modify. `workspaceNameOf(workspaces, id)` keeps the name from the workspaces read; `snapshotFrom` takes it as its second argument; empty snapshots carry null. | Same. |
+| `D/crew-campus-test/data.test.ts`, `campus-scene.test.ts`, `campus-view.test.ts` | Modify. Fixtures gain the new field; `data.test.ts` gains a `workspaceNameOf` case. | Typecheck. |
+| `D/src/shared/crew-blocks/campus.ts` | Modify. Imports `isCrewHqBox` and `boxOrder` from contracts (as `hqIsCrewHqDept`, `hqDeptOrder`) until step 4. | No copy. |
+| `.github/workflows/crew-cubed-campus-canary.yml` | Modify. One line running the model and hash tests after the contracts build. | No CI job runs contracts tests today. |
 | `scripts/crew-cubed-sync.mjs` | Modify. `D/scripts/crew-hq-measure.mjs` and `D/e2e/crew-hub-fixture.mjs` join the desktop-view paths. The contracts files are not added: the phone depends on them. | The follow job reads these paths to tell desktop-only files from shared ones. |
 | `docs/crew-cubed/crew-hq.md` | Modify. First committed here. | Drift checks run against it. |
 | `docs/crew-cubed/two-views.md` | Modify. A status line at the top listing what this document supersedes. | One owner per topic. |
 | `docs/crew-cubed/patch-surface.md` | Modify. The new export line; the file count is unchanged. | The record of hooks. |
 
-Done when: `pnpm --filter @rerun/contracts build`; `cd packages/contracts && ../../apps/desktop-app/node_modules/.bin/vitest run src/crew-cubed-hq`; `pnpm --filter rerun-desktop ts-check`; `pnpm --filter rerun-desktop test`; `pnpm --filter rerun-desktop exec tsc --noEmit -p tsconfig.crew-campus-test.json`; `pnpm --filter rerun-desktop exec vitest run -c vitest.crew-campus.config.ts`; `node scripts/crew-cubed-sync.mjs --check`; the 3D numbers are in the numbers file.
+Done when: `pnpm --filter @rerun/contracts build`; `cd packages/contracts && ../../apps/desktop-app/node_modules/.bin/vitest run src/crew-cubed-hq src/crew-cubed-hash`; `pnpm --filter rerun-desktop ts-check`; `pnpm --filter rerun-desktop test`; `pnpm --filter rerun-desktop exec tsc --noEmit -p tsconfig.crew-campus-test.json`; `pnpm --filter rerun-desktop exec vitest run -c vitest.crew-campus.config.ts`; `node scripts/crew-cubed-sync.mjs --check`; the 3D numbers are in the numbers file.
 
 ### 2. Desktop building, still
 

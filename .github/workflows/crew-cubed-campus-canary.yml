@@ -69,6 +69,7 @@ jobs:
           set -euo pipefail
           pnpm install --frozen-lockfile --ignore-scripts --filter rerun-desktop...
           pnpm --filter @rerun/contracts build
+          (cd packages/contracts && ../../apps/desktop-app/node_modules/.bin/vitest run src/crew-cubed-hq src/crew-cubed-hash)
           pnpm --filter rerun-desktop ts-check
           pnpm --filter rerun-desktop test
           pnpm --filter rerun-desktop exec tsc --noEmit -p tsconfig.crew-campus-test.json

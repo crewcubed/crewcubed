@@ -1,6 +1,6 @@
 // [CREW-CUBED] Crew Campus. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Crew Campus against a fake hub: a local server answers the four GET routes Crew Campus reads from
+// Crew Campus against a fake hub (crew-hub-fixture.mjs): a local server answers the GET routes Crew Campus reads from
 // fixtures (load A, then load B), so the window draws the town through the real read path, pictures
 // included. Checks: no console errors, the 3D canvas, every agent in the list, GPU memory flat after
 // 100 pushed snapshots, and a second run without a GPU showing the list only. Crew Campus shows inside
@@ -10,75 +10,19 @@
 //   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
 //   node apps/desktop-app/e2e/crew-blocks.mjs [outDir]
 
-import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { DESKTOP_DIR, LOADS, overviewRow as row, startFakeHub } from './crew-hub-fixture.mjs'
 
-const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(DESKTOP_DIR, 'package.json'))
 const { _electron: electron } = require('playwright')
 const outDir = process.argv[2] ?? join(DESKTOP_DIR, '../../.context/verify/crew-blocks')
 mkdirSync(outDir, { recursive: true })
 
-const picture = readFileSync(join(DESKTOP_DIR, 'src/renderer/src/crew-blocks/chief.png'))
-const STATUSES = ['working', 'idle', 'waiting', 'error', 'working', 'idle']
-const NAMES = ['Sales', 'Support', null, 'Marketing', 'Ops', 'Finance', 'Legal', 'Design', 'Hiring', 'Research', 'Success', 'Product']
-const FIRST = ['Ava', 'Max', 'Iris', 'Theo', 'Nina', 'Ruby', 'Zed', 'Lou', 'Kai', 'Mara']
-
-function load(boxCount, agentCount) {
-    const boxes = Array.from({ length: boxCount }, (_, i) => ({ id: `box-${i}`, name: NAMES[i % NAMES.length] ?? null, createdAt: `2026-01-01T00:${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}Z` }))
-    const agents = Array.from({ length: agentCount }, (_, i) => ({
-        id: `agent-${i}`,
-        name: `${FIRST[i % FIRST.length]} ${i}`,
-        spaceId: boxes[i % boxCount].id,
-        status: STATUSES[i % STATUSES.length],
-        disabledAt: null,
-        templateId: null,
-        look: i % 4 === 3 ? null : { eyes: 'dot', mouth: 'smile', color: '#3fa7ff', image: { id: `img-${i}`, url: `/coworker-images/${i}.png` } },
-    }))
-    return { boxes, agents }
-}
-// An organization's workspace as Crew Cubed installs it: no Chief of Staff, the coworker Chief in the Crew HQ Box.
-const ORGANIZATION = {
-    // Jason's workspace on 2026-12-13: Test Assistant moved into Crew HQ beside Chief, the Test Box deleted.
-    boxes: [{ id: 'box-front', name: 'Crew HQ', createdAt: '2026-01-02T00:00:00Z' }],
-    agents: [
-        { id: 'agent-test', name: 'Test Assistant', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: null },
-        { id: 'agent-chief', name: 'Chief', spaceId: 'box-front', status: 'idle', disabledAt: null, templateId: null, look: { eyes: 'dot', mouth: 'smile', color: '#4a35ec', image: { id: 'img-chief', url: '/coworker-images/chief.png' } } },
-    ],
-    chiefOfStaff: false,
-}
-const LOADS = { A: load(12, 45), B: load(40, 500), ORGANIZATION }
-let current = LOADS.A
-let overview = []
-const row = (agentId, sessionId, origin, pending) => {
-    const at = new Date().toISOString()
-    return { agentId, pending, latest: { id: null, agentId, engineSessionId: sessionId, title: 'Hand-off', status: 'working', source: 'agent', updatedAt: at, createdAt: at, originAgentId: origin?.id ?? null, originAgentName: origin?.name ?? null } }
-}
-
-// Like Rerun's page: a sidebar column holding an aside with a nav, the chat on its right.
-const HUB_PAGE = `<!doctype html><title>hub</title><body style="margin:0;display:flex;height:100vh">
-<div id="sidebar" style="width:240px;flex:none"><aside><nav><button id="coworker" style="margin-top:80px" onclick="document.body.dataset.clicked='yes'">Test Assistant</button></nav></aside></div>
-<main style="flex:1"><p>fixture hub</p></main></body>`
-
-const server = createServer((request, response) => {
-    const url = request.url ?? ''
-    const json = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body))
-    if (url.startsWith('/coworker-images/')) return void response.writeHead(200, { 'content-type': 'image/png', 'content-length': picture.length }).end(picture)
-    if (url === '/api/desktop/config') return json({ app: 'rerun', apiVersion: 1, minShellVersion: '0.0.0' })
-    if (url === '/api/v1/workspaces') return json([{ id: 7, name: 'Acme', slug: 'acme' }])
-    if (url === '/api/v1/boxes') return json(current.boxes)
-    if (url === '/api/v1/agents') return json(current.agents)
-    if (url === '/api/v1/agents/conversations') return json(overview)
-    if (url === '/api/v1/me') return json({ workspace: { id: 7, ...(current.chiefOfStaff === false ? { chiefOfStaff: false } : {}) } })
-    if (url.startsWith('/api/')) return void response.writeHead(404).end()
-    response.writeHead(200, { 'content-type': 'text/html' }).end(HUB_PAGE)
-})
-await new Promise((done) => server.listen(0, '127.0.0.1', done))
-const base = `http://127.0.0.1:${server.address().port}`
+const fakeHub = await startFakeHub(LOADS.A)
+const base = fakeHub.base
 
 async function launch(extraArgs) {
     const userData = mkdtempSync(join(tmpdir(), 'crew-campus-e2e-'))
@@ -230,7 +174,7 @@ try {
     // The hand-offs and the waiting requests are read out in Crew Campus's list: over the chat.
     await resize(app, 640)
     // A hand-off from Ava 0 to Theo 3, and three requests waiting on a person, on the next overview read.
-    overview = [row('agent-3', 'session-new', { id: 'agent-0', name: 'Ava 0' }, 3)]
+    fakeHub.overview = [row('agent-3', 'session-new', { id: 'agent-0', name: 'Ava 0' }, 3)]
     await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent?.includes('→'), null, { timeout: 25000 })
     const said = await page.textContent('[aria-live="polite"]')
     console.log(`[e2e] live region: ${said}`)
@@ -242,7 +186,7 @@ try {
     await page.waitForTimeout(1500)
     console.log(`[e2e] town life: ${JSON.stringify(await page.evaluate(() => window.crewCampusDebug?.life()))}`)
     await page.screenshot({ path: join(outDir, 'courier.png') })
-    overview = []
+    fakeHub.overview = []
 
     await resize(app, 480)
     await page.waitForTimeout(400)
@@ -324,7 +268,7 @@ try {
     }, 'right-click Sales in the Coworkers list, then Rename.', 'finish-480.png')
     await resize(app, 1280)
 
-    current = LOADS.B
+    fakeHub.current = LOADS.B
     await page.close()
     const reopened = await openCampus(app, errors)
     await reopened.waitForSelector('.campus-canvas canvas', { timeout: 20000 })
@@ -355,7 +299,7 @@ try {
 
     // [CREW-CUBED] Without Rerun's Chief of Staff, Chief sits on Crew HQ's top floor, listed once, and the
     // rest of the Crew HQ Box on the floor under him: one Crew HQ, no second building.
-    current = LOADS.ORGANIZATION
+    fakeHub.current = LOADS.ORGANIZATION
     await reopened.close()
     await resize(app, 640)
     const organization = await openCampus(app, errors)
@@ -379,7 +323,7 @@ try {
 const noGpuErrors = []
 const noGpu = await launch(['--disable-gpu', '--disable-software-rasterizer'])
 try {
-    current = LOADS.A
+    fakeHub.current = LOADS.A
     const page = await openCampus(noGpu, noGpuErrors)
     await page.waitForSelector('.campus.no-3d', { timeout: 20000 })
     await expectRows(noGpu, page, LOADS.A.agents.length)
@@ -389,7 +333,7 @@ try {
     await captures(noGpu, page, 'no-gpu')
 } finally {
     await noGpu.close()
-    server.close()
+    fakeHub.close()
 }
 
 const real = [...errors, ...noGpuErrors.filter((text) => !/WebGL context/i.test(text))]

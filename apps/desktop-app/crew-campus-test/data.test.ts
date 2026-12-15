@@ -1,7 +1,7 @@
 // [CREW-CUBED] Blocks. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { hasChiefOfStaff, hubGet, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, type HubFetcher } from '../src/main/crew-blocks/data'
+import { hasChiefOfStaff, hubGet, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, workspaceNameOf, type HubFetcher } from '../src/main/crew-blocks/data'
 import { allowPictures, forgetPictures, keptAsIs, loadPicture, MAX_PICTURE_BYTES, pictureAddress, pictureKindOf } from '../src/main/crew-blocks/pictures'
 
 const sizeTag = (data: string, px: number) => `${px}:${data}`
@@ -66,9 +66,18 @@ describe('reading the hub', () => {
         expect(resolveWorkspace(null, [{ id: 3 }])).toBe('3')
         expect(resolveWorkspace('5', list)).toBeNull()
     })
+    it("keeps the workspace's name for Crew HQ's roof sign", () => {
+        const list = [{ id: 7, name: 'Acme', slug: 'acme' }, { id: 9, name: '  ' }, { id: 3 }]
+        expect(workspaceNameOf(list, '7')).toBe('Acme')
+        expect(workspaceNameOf(list, '9')).toBeNull()
+        expect(workspaceNameOf(list, '3')).toBeNull()
+        expect(workspaceNameOf(list, '4')).toBeNull()
+        expect(workspaceNameOf(null, '7')).toBeNull()
+        expect(snapshotFrom('7', 'Acme', [], [], null, 'https://hub', 0).workspaceName).toBe('Acme')
+    })
     it('merges the dock moods, and the Chief of Staff is idle without one', () => {
         const listed = readAgents([{ id: 'a', name: 'A', spaceId: 'b', status: 'idle', disabledAt: null }])
-        const first = snapshotFrom('7', [], listed, null, 'https://hub', 3)
+        const first = snapshotFrom('7', 'Acme', [], listed, null, 'https://hub', 3)
         expect(first.pending).toBe(3)
         expect(first.agents[0].status).toBe('idle')
         expect(first.chief?.status).toBe('idle')
@@ -93,18 +102,18 @@ describe("Crew HQ's top floor", () => {
     })
 
     it("seats Rerun's Chief of Staff where the workspace has one", () => {
-        expect(snapshotFrom('7', [], listed, null, 'https://hub', 0, true).chief).toEqual({ agentId: 'chief-of-staff', status: 'idle' })
+        expect(snapshotFrom('7', 'Acme', [], listed, null, 'https://hub', 0, true).chief).toEqual({ agentId: 'chief-of-staff', status: 'idle' })
     })
 
     it('seats the coworker named Chief where it has none, and keeps him there as moods change', () => {
-        const first = snapshotFrom('7', [], listed, null, 'https://hub', 0, false)
+        const first = snapshotFrom('7', 'Acme', [], listed, null, 'https://hub', 0, false)
         expect(first.chief).toEqual({ agentId: 'c', status: 'working' })
         const live = withMoods(first, listed, { coworkers: [{ id: 'c', name: 'Chief', mood: 'waiting', pending: 1 }, { id: 'chief-of-staff', name: 'C', mood: 'working', pending: 0 }] })
         expect(live.chief).toEqual({ agentId: 'c', status: 'waiting' })
     })
 
     it('leaves the floor empty with neither', () => {
-        expect(snapshotFrom('7', [], listed.slice(0, 1), null, 'https://hub', 0, false).chief).toBeNull()
+        expect(snapshotFrom('7', 'Acme', [], listed.slice(0, 1), null, 'https://hub', 0, false).chief).toBeNull()
     })
 })
 

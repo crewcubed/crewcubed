@@ -1,5 +1,10 @@
 # [CREW-CUBED] Two views: Conversation and Crew Campus
 
+Superseded in part, 2026-12-14, by `docs/crew-cubed/crew-hq.md` (Crew HQ, the 2D living office): the 3D
+town; D2 (the chat as a rising sheet on the phone: deferred); D9 (no list in the view: the list stays);
+the Phone section's WebView plan; steps 4 and 5 of the order of work; D12's word "Building" (now
+"Dept."). Where the two disagree, crew-hq.md wins.
+
 Status: rev 3, 2026-12-13. Step 2 (desktop Crew Campus view) is built: see "What is built", which wins
 where the plan below differs. The rest is a plan, reviewed once by two fresh readers (design,
 readiness), their findings folded in. Decisions marked **Jason** were made by Jason on 2026-12-13.
