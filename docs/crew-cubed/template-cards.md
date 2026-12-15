@@ -129,3 +129,15 @@ name. Checked on a test card in `apps/desktop-app/e2e/crew-cubed-local-shell.mjs
 
 New cube pictures holding real tool logos (paid image generation, needs Jason's go); a template
 gallery on the phone; the featured card's wide layout beyond the same badge scaled.
+
+## Words never cut (2026-12-14, Jason: "Can we fix them so the full text is there?")
+
+The eyebrow, heading, tagline, tool logos and tools line stand in one column (`data-crew-cubed-words`) that
+wraps instead of ending in "…": the heading takes 72, 60 or 50 px by length and may wrap, the tagline and
+tools line wrap freely. `fitWords` then shrinks the heading, tagline and tools line by 8% a round, down to
+16 px, only for a column that still runs past the banner.
+
+Speed: `drawTemplateCards` writes every new banner first, then reads every frame's size, then writes the
+transforms, and `fitWords` measures all new banners in one round. Reading a size right after a write made
+the page lay itself out once per card: opening the library's Coworkers list (214 cards) froze the page
+13 s in 0.13.6; it now takes about 0.4 s of script.
