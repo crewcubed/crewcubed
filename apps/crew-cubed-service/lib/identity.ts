@@ -4,7 +4,7 @@ import { CREW_CUBED_SERVICE_HEADERS, meSchema } from '@rerun/contracts'
 import { ServiceError } from './errors.js'
 import { HubNotFound, type OrgCall } from './hub.js'
 
-export type Caller = { workspaceId: number; admin: boolean }
+export type Caller = { workspaceId: number; userId: string; admin: boolean }
 
 export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, send: typeof fetch = fetch): Promise<Caller> {
     const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
@@ -25,7 +25,7 @@ export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, se
         if (err instanceof HubNotFound) throw new ServiceError('notOurWorkspace', 'This workspace is not a Crew Cubed workspace.')
         throw err
     }
-    return { workspaceId, admin: me.data.workspace.role === 'admin' }
+    return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin' }
 }
 
 export function requireAdmin(caller: Caller): void {

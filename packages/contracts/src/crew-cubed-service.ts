@@ -18,6 +18,8 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'duplicateDeptName',
     'deptNotFound',
     'deptNotEmpty',
+    'crewMemberNotFound',
+    'notOrgTeam',
     'alreadyInstalled',
     'servicePaused',
     'hubUnavailable',
@@ -37,6 +39,8 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     deptNotFound: 404,
     duplicateDeptName: 409,
     deptNotEmpty: 409,
+    crewMemberNotFound: 404,
+    notOrgTeam: 403,
     alreadyInstalled: 409,
     servicePaused: 503,
     hubUnavailable: 503,
@@ -76,6 +80,20 @@ export const deptListSchema = z.object({ depts: z.array(deptSchema) })
 export const newDeptSchema = z.object({ name: deptNameSchema })
 export const renameDeptSchema = z.object({ name: deptNameSchema })
 
+export const moveCrewMemberSchema = z.object({ deptId: z.string().min(1) })
+export const movedCrewMemberSchema = z.object({ crewMemberId: z.string(), deptId: z.string() })
+export type MovedCrewMember = z.infer<typeof movedCrewMemberSchema>
+
+// Saving a Crew Member as a template files it in the organization's own library, so only the team of
+// the organization that runs the workspace may, as on the desktop.
+export const saveAsTemplateSchema = z.object({ name: z.string().trim().min(1).max(80), description: z.string().trim().max(500).optional() })
+export const savedTemplateSchema = z.object({ templateId: z.string(), name: z.string() })
+export type SavedTemplate = z.infer<typeof savedTemplateSchema>
+
+// What this person may do through the service beyond a workspace admin's actions.
+export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
+export type ServiceAbilities = z.infer<typeof serviceAbilitiesSchema>
+
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
 
@@ -90,6 +108,9 @@ export const crewCubedServiceApi = {
     createDept: endpoint({ method: 'POST', path: '/v1/depts', body: newDeptSchema, response: deptSchema, admin: true }),
     renameDept: endpoint({ method: 'PATCH', path: '/v1/depts/{deptId}', body: renameDeptSchema, response: deptSchema, admin: true }),
     deleteDept: endpoint({ method: 'DELETE', path: '/v1/depts/{deptId}', response: 'none', admin: true }),
+    moveCrewMember: endpoint({ method: 'PATCH', path: '/v1/crew-members/{crewMemberId}/dept', body: moveCrewMemberSchema, response: movedCrewMemberSchema, admin: true }),
+    saveAsTemplate: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/template', body: saveAsTemplateSchema, response: savedTemplateSchema, admin: false }),
+    abilities: endpoint({ method: 'GET', path: '/v1/abilities', response: serviceAbilitiesSchema, admin: false }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 

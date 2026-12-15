@@ -3,7 +3,10 @@
 [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 
 The phone's `/v1` endpoints (the shapes are in `packages/contracts/src/crew-cubed-service.ts`): the Core
-Crew catalog, installing a template into a Dept., and Dept. list, create, rename and delete. It holds the
+Crew catalog, installing a template into a Dept., Dept. list, create, rename and delete, moving a Crew
+Member to another Dept. (`PATCH /v1/crew-members/{id}/dept`, admins), saving a Crew Member as a template
+(`POST /v1/crew-members/{id}/template`, only people on the organization's own team, as on the desktop) and
+`GET /v1/abilities` (whether the caller is on that team). It holds the
 organization key and does all of this through the hub's organization API. The design is
 `docs/crew-cubed/our-chief.md`.
 

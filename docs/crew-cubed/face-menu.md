@@ -105,10 +105,19 @@ out of first place until the next render.
   own menu on right-click (`TileMenu`: New conversation, Coworker card, Rename, Share, Duplicate, Save
   as template, Move to Building, Delete), the same as its "⋯" button. Checked live on app.crewcubed.com.
 - **Phone.** A long press on a coworker row of Home's list opens a sheet, as the inbox rows do
-  (`InboxRow`, `showActionSheet`): **Pin to top** (or **Unpin** when pinned), **Coworker details**,
-  Cancel. Chief gets no Unpin (M2). Swiping the row left still pins or unpins it. The menu is built in
-  `HomeScreen.tsx` (`rowMenu`); `CoworkerRow.tsx` (Rerun's) only gains an `onLongPress` prop. All
-  strings already exist (`row.pinToTop`, `row.unpin`, `pinned.details`, `mobileCommon.actions.cancel`).
+  (`InboxRow`, `showActionSheet`). Until 2026-12-15 it held only Pin and Details; Jason then asked for the
+  desktop's menu ("We need these same options added to mobile for long press"). It now reads, in the
+  desktop's order: **New Conversation** (a new thread of that Crew Member), **Crew Member Card**, **Pin to
+  top** (or **Unpin**; Chief gets no Unpin, M2), **Rename**, **Move to Dept.** (the workspace's other
+  Depts.), **Save as Template** (only for people on the organization's own team, as on the desktop),
+  **Delete** (in red, after a confirmation), Cancel. Chief's sheet stops after Pin. Rename and Delete call
+  the hub (`renameAgent`, `deleteAgent`); Move to Dept. and Save as Template go through the Crew Cubed
+  service (`apps/crew-cubed-service`), whose organization key reaches what the phone's own routes do not.
+  Move is for admins; anyone else reads "Only an admin of your workspace can do this." **Duplicate** and
+  **Share** are not on the phone: the hub has no route for either that the phone or the service can call
+  (the web app does both in server actions), so they stay on the desktop. The menu is
+  `crew-cubed-member-menu.ts`; `HomeScreen.tsx` calls it from `rowMenu`, and `CoworkerRow.tsx` (Rerun's)
+  only gains an `onLongPress` prop. Swiping the row left still pins or unpins it.
 
 ## Not in this step
 
