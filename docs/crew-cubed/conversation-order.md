@@ -6,12 +6,46 @@ newest first; pins belong to each person, per workspace, and follow them across 
 
 | Step | What | Status |
 |---|---|---|
-| 1 | Desktop: **Recent \| Dept.** switch on the wide Conversation list | built |
-| 2 | Crew Cubed service (service.crewcubed.com): `/v1/pins` per person and workspace | built, not deployed |
+| 1 | Desktop: **Recent \| Dept.** switch on the wide Conversation list | merged (#92) |
+| 2 | Crew Cubed service (service.crewcubed.com): `/v1/pins` per person and workspace | merged (#94), deployed |
 | 3 | Phone: pins through the service | planned |
-| 4 | Desktop: pinned strip and Pin / Unpin, mirrored with the narrow layout | planned |
+| 4 | Desktop: pinned strip, Pin / Unpin, reorder, through the service | built |
 
-Until step 4, pins stay as `two-views.md` D5 says: per device.
+On the desktop's wide list, pins follow the person (step 4). The phone, and the desktop's narrow
+layout (Rerun's own Home pins), still keep their pins per device until step 3 and a later mirror.
+
+## Step 4: pins on the desktop
+
+- A **Pinned** strip sits at the top of the wide list, in both Recent and Dept.: Chief first, always,
+  then the person's pins in their order. Chief is never stored as a pin; a pin of a Crew Member this
+  workspace no longer lists stays stored and is not drawn.
+- **Pin to Top** / **Unpin** is added to the page's own row menus (right-click and the "…" button),
+  after Crew Member Card. Not on Chief nor the Chief of Staff.
+- Editing in the strip: drag a row to reorder, **Alt+Up / Alt+Down** on a focused row moves it, the
+  **×** on hover (always shown on touch screens) unpins.
+- The main process (`desktop-pins.ts`) reads `/v1/pins` when the workspace is first shown and each time
+  the main window gets focus, then tells the page what to draw. A change shows at once and saves in
+  order; on 409 it reads the newer list and applies the change on top of it, up to 3 tries; on any
+  other failure it reads the stored list again and shows that.
+- The service is reached as the person: the hub's Supabase access token, read from the main window's
+  `sb-<project>-auth-token` cookie (`accessTokenOf`), sent as Bearer with `x-workspace-id`. The service
+  answers only for `app.crewcubed.com` (or `CREW_CUBED_SERVICE_URL` when set); on another hub, no strip.
+- A read never replaces a newer saved list (it is kept only when its version is not older). When the
+  first read fails (offline, signed out), there is no strip and no Pin to Top until a later read works.
+  A 51st pin is ignored (`PINS_MAX` is 50). Changes still waiting when the workspace switches are dropped.
+- Pin to Top goes only into the menu of the row it was opened for: a right-click, or the row's "…"
+  button by pointer or keyboard; never into another dropdown of the page.
+- Not built: no offline queue (a save made offline is dropped and the stored list shows again), and no
+  mirror with the narrow layout's `rerun:simple-pins:<ws>`.
+
+Files: `pins-model.ts` (change, rows, token, service address), `desktop-pins.ts` (main process),
+`pins-script.ts` (strip and menu item in the page script), IPC `crew-cubed:page:{pin,unpin,order-pins}`.
+Tests: `apps/desktop-app/test/crew-cubed-pins.test.ts`.
+
+Checked in the running app (2026-12-15, Jason's workspace): Pin to Top from the right-click menu
+(Scott) and from the "…" menu (Aaron); after a restart of the app the pins came back from the service
+(the first real saves through the store's compare-and-set); Alt+Up, drag and × all saved; the test
+pins were then removed, leaving Chief only.
 
 ## Step 2: pins in the Crew Cubed service
 

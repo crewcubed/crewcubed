@@ -70,6 +70,9 @@ if (location.origin === LOCAL_ORIGIN && crewShellPageOf(location.pathname)) cont
 const page: CrewCubedPageApi = {
     open: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.open, String(agentId)),
     listOrder: (order) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.listOrder, order === 'recent' ? 'recent' : 'dept'),
+    pin: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.pin, String(agentId)),
+    unpin: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.unpin, String(agentId)),
+    orderPins: (agentIds) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.orderPins, Array.isArray(agentIds) ? agentIds.map(String) : []),
 }
 
 if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

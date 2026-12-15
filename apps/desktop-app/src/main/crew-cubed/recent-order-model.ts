@@ -4,7 +4,7 @@
 import { isSameOrigin } from '../url-policy'
 import { byRecency, chiefIdOf, COWORKER_DOCK_FOREMAN_ID, type AgentConversationsOverview, type CoworkerDockCoworker } from '@rerun/contracts'
 
-export type RecentRow = { id: string; name: string; updatedAt: string | null; pending: number }
+export type RecentRow = { id: string; name: string; updatedAt: string | null; pending: number; chief: boolean }
 
 type OverviewRow = AgentConversationsOverview[number]
 
@@ -20,7 +20,7 @@ export function recentOrder(coworkers: readonly CoworkerDockCoworker[], overview
     })
     const chief = rows.filter((row) => row.id === chiefId)
     const others = rows.filter((row) => row.id !== chiefId).sort(byRecency)
-    return [...chief, ...others].map((row) => ({ id: row.id, name: row.name, updatedAt: row.latest?.updatedAt ?? null, pending: row.pending }))
+    return [...chief, ...others].map((row) => ({ id: row.id, name: row.name, updatedAt: row.latest?.updatedAt ?? null, pending: row.pending, chief: row.id === chiefId }))
 }
 
 const MINUTE = 60_000
