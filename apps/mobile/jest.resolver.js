@@ -31,8 +31,18 @@ function resolveCloudMobile(request, options) {
     }
 }
 
+// [CREW-CUBED] Metro reads `foo.webp` as `foo@2x.webp` when only that density exists (Crew HQ's art).
+function resolveDensity(request, options) {
+    try {
+        return presetResolver(request, options)
+    } catch (error) {
+        return presetResolver(request.replace(/\.(webp|png|jpe?g)$/, '@2x.$1'), options)
+    }
+}
+
 module.exports = (request, options) => {
     if (request.startsWith(CLOUD_MOBILE)) return resolveCloudMobile(request, options)
+    if (request.startsWith('.') && /\.(webp|png|jpe?g)$/.test(request)) return resolveDensity(request, options) // [CREW-CUBED] Crew HQ
     const packages = options.basedir.split(path.sep)
     const worklets = packages.includes('react-native-worklets') || request === 'react-native-worklets' || request.startsWith('react-native-worklets/')
     const reanimatedWebOnly = packages.includes('react-native-reanimated') && isReanimatedWebOnly(request)

@@ -43,10 +43,14 @@ import { layoutTransition as layout } from '@/theme/motion'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
 import { WidgetSync } from '@/widgets/WidgetSync'
+import { HqScreen } from '@/components/hq/HqScreen' // [CREW-CUBED] Crew HQ
+import { useHomeView } from '@/components/home/useHomeView' // [CREW-CUBED] Crew HQ
+import { SegmentedControl } from '@/components/ui/SegmentedControl' // [CREW-CUBED] Crew HQ
 import { useChiefOfStaff, useForemanName } from '@/data/useForemanName'
 
 // The Home has drawn and settled before anything is read in the background.
 const PRELOAD_AFTER_MS = 1500
+const VIEW_SWITCH_SPACE = 44 // [CREW-CUBED] Crew HQ
 
 // A wide window draws the Home as a sidebar beside the conversation: a tap swaps the conversation
 // instead of stacking one more screen, and the row of the open one stays lit.
@@ -63,6 +67,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const fill = useBootFill(board.state === 'ready')
     const t = useTranslations('mobileHome')
     const tCommon = useTranslations('mobileCommon') // [CREW-CUBED] row menu
+    const tHq = useTranslations('mobileHq.home') // [CREW-CUBED] Crew HQ
+    const [homeView, setHomeView] = useHomeView() // [CREW-CUBED] Crew HQ
 
     // A conversation pushed over the Home covers its buddies: they stand still until it is back.
     const covered = useSharedValue(false)
@@ -137,12 +143,14 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const coworkerRow = (coworker: HomeCoworker) => <CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={() => rowMenu(coworker)} /* [CREW-CUBED] row menu */ />
 
     const toggle = (key: string) => setCollapsed(current => (current.includes(key) ? current.filter(entry => entry !== key) : [...current, key]))
-    const headerHeight = insets.top + spacing.sm + GLASS_BUTTON_SIZE
+    const headerHeight = insets.top + spacing.sm + GLASS_BUTTON_SIZE + (sidebar ? 0 : VIEW_SWITCH_SPACE) // [CREW-CUBED] Crew HQ
+    const crewHq = !sidebar && homeView === 'crew-hq' && board.state === 'ready' // [CREW-CUBED] Crew HQ
 
     return (
         <BuddyClock resting={covered}>
             <View style={{ flex: 1, backgroundColor: theme.background }}>
                 {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} />}
+                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} onOpen={open} onOpenForeman={openForeman} /> : ( // [CREW-CUBED] Crew HQ
                 <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + 120, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
                     {board.state === 'ready' && <MachineBanner />}
                     {board.state === 'ready' && <RewindBanner />}
@@ -215,11 +223,13 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                         {fill.playing && <SkeletonFade reveal={fill.reveal} staggered={fill.staggered} />}
                     </View>
                 </ScrollView>
+                )}{/* [CREW-CUBED] Crew HQ */}
 
                 <EdgeFade edge="top" height={headerHeight + spacing.xl} />
                 <EdgeFade edge="bottom" height={insets.bottom + 90} />
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + spacing.sm, left: topBar.left, right: topBar.right }}>
                     <HomeHeader inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={() => router.push('/new-coworker')} />
+                    {!sidebar && <View style={{ marginTop: spacing.sm, paddingHorizontal: HOME_GUTTER }}><SegmentedControl options={[{ value: 'conversation', label: tHq('conversation') }, { value: 'crew-hq', label: tHq('crewHq') }]} value={homeView} onChange={setHomeView} /></View>}{/* [CREW-CUBED] Crew HQ */}
                 </Animated.View>
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', left: pane.left, right: pane.right, bottom: bottomBarInset(insets.bottom) }}>
                     <HomeBottomBar onSearch={() => router.push('/search')} />

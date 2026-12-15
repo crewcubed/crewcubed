@@ -271,13 +271,25 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         plan = start(withChimers(candidate, scene, { a: hire.id }))
     }
 
+    // A Chief's scene asked for by name (crewHqDebug.play) while Chief roams: his current scene ends and
+    // he walks back, so the asked one can start once he is free. The stage keeps asking until then.
+    const forcedChief = input.force && HQ_SCENES[input.force].kind === 'chief' ? state.playing.find((each) => !each.ending && each.sceneId !== input.force && !!chiefId && each.cast.includes(chiefId) && HQ_SCENES[each.sceneId].ambient) : undefined
+    if (forcedChief) {
+        forcedChief.ending = true
+        cancel.push({ id: forcedChief.id, walkBack: true })
+    }
+
     const calm = now - Math.max(-Infinity, ...Object.values(state.sceneAt)) >= HQ_AMBIENT_GAP_MS
     if (!plan && (input.force || input.demo || (input.ambient && calm)) && state.pending.length === 0 && state.hires.length === 0 && movers(state.playing) < cap) {
         const free = (id: string) => statuses[id] === 'idle' && !inCast.has(id) && seats.has(id) && (input.demo || id === chiefId || now - (state.memberAt[id] ?? -Infinity) >= HQ_MEMBER_COOLDOWN_MS)
         const ready = (id: HqSceneId) => input.demo || input.force === id || now - (state.sceneAt[id] ?? -Infinity) >= (HQ_SCENES[id].kind === 'chief' ? HQ_CHIEF_SCENE_COOLDOWN_MS : HQ_SCENE_COOLDOWN_MS)
         const fits = (candidate: HqPlan | null): candidate is HqPlan => !!candidate && movers(state.playing) + candidate.parts.length <= cap && !(candidate.elevator && elevatorBusy()) && !extrasBusy(candidate)
         const chiefFree = !!chiefId && free(chiefId) && !!seats.get(chiefId)?.onScreen && (input.demo || input.force || now >= state.chiefDeskUntil)
-        const scenes = input.force ? [input.force] : [...shuffled(HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief'), rng), ...shuffled(HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'floor'), rng)]
+        // Least recently played first, ties in a seeded order: a plain shuffle left a scene out of a whole
+        // recording (chief-tv, eight Chief's scenes in the 3b recording), the rotation reaches every one.
+        const rotation = (kinds: HqScene['kind'][]) =>
+            shuffled(HQ_AMBIENT_SCENES.filter((id) => kinds.includes(HQ_SCENES[id].kind)), rng).sort((a, b) => (state.sceneAt[a] ?? -1) - (state.sceneAt[b] ?? -1))
+        const scenes = input.force ? [input.force] : [...rotation(['chief']), ...rotation(['floor', 'solo'])]
         const guestsByRank = () =>
             [...seats.entries()]
                 .filter(([id]) => id !== chiefId && free(id))

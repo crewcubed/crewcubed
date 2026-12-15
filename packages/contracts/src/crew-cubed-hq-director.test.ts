@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { HQ_AMBIENT_GAP_MS, HQ_CAP, HQ_MAX_PULSES, hqDirectorStart, hqStep, type HqDirectorInput, type HqDirectorState } from './crew-cubed-hq-director.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember, HqStatus } from './crew-cubed-hq-input.js'
-import { HQ_SCENES } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_SCENES, type HqSceneId } from './crew-cubed-hq-scenes.js'
 
 const dept = (i: number, name = `Dept ${i}`): HqDept => ({ id: `d${i}`, name, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })
 const member = (i: number, deptId: string): HqMember => ({ id: `m${i}`, name: `M ${i}`, deptId, status: 'idle', order: i, picture: null, look: null })
@@ -210,5 +210,46 @@ describe('hqStep', () => {
         expect(plans.some((plan) => plan.chimers.length > 0)).toBe(true)
         const busy = state.playing.flatMap((each) => [...each.cast, ...each.chimers])
         expect(new Set(busy).size).toBe(busy.length)
+    })
+
+    // Every plan finishes before the next ask, and time moves past Chief's desk time and the cool-downs.
+    function rotate(times: number) {
+        let state = hqDirectorStart()
+        const started: HqSceneId[] = []
+        let now = 1_000_000
+        for (let i = 0; i < times; i++) {
+            const out = hqStep(state, input({ seed: i + 1, now, done: state.playing.map((each) => each.id) }))
+            state = out.state
+            if (out.plan) started.push(out.plan.sceneId)
+            now += 30_000
+        }
+        return started
+    }
+
+    it('plays every Chief scene in turn, chief-tv included, before any comes back', () => {
+        const chiefScenes = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief')
+        const played = rotate(200).filter((id) => HQ_SCENES[id].kind === 'chief')
+        expect(played.length).toBeGreaterThanOrEqual(chiefScenes.length)
+        expect(new Set(played.slice(0, chiefScenes.length))).toEqual(new Set(chiefScenes))
+        expect(played).toContain('chief-tv')
+    })
+
+    it('starts the one-person scenes on their own, not only when asked', () => {
+        const solo = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'solo')
+        const played = new Set(rotate(200))
+        for (const id of solo) expect(played).toContain(id)
+    })
+
+    it('frees a roaming Chief for a Chief scene asked by name, then starts it', () => {
+        const office = building(4, 1)
+        const statuses = idle(office)
+        const roaming = hqStep(hqDirectorStart(), { ...input({ plane: office, statuses, view: everything }), force: 'chief-balcony' })
+        expect(roaming.plan?.sceneId).toBe('chief-balcony')
+        const asked = hqStep(roaming.state, { ...input({ plane: office, statuses, view: everything, now: 1_005_000 }), force: 'chief-tv' })
+        expect(asked.plan).toBeNull()
+        expect(asked.cancel).toEqual([{ id: roaming.plan!.id, walkBack: true }])
+        const back = hqStep(asked.state, { ...input({ plane: office, statuses, view: everything, now: 1_010_000, done: [roaming.plan!.id] }), force: 'chief-tv' })
+        expect(back.plan?.sceneId).toBe('chief-tv')
+        expect(back.plan?.cast).toContain(office.chief!.id)
     })
 })

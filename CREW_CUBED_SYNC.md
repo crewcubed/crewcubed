@@ -87,9 +87,9 @@ Each release also carries the installers under names without the version
 (`crew-cubed-mac-arm64.dmg`, …), so `crewcubed.com/download/*` points at
 `releases/latest/download/<name>` and never needs a change.
 
-## Crew Campus (was Blocks)
+## Crew HQ (was Crew Campus, and Blocks before that)
 
-Crew Campus (the town view in the desktop app's Window menu, called Blocks in the code) shows inside the main
+Crew HQ (the 2D office view in the desktop app's Window menu, called Blocks in the code) shows inside the main
 window, over the chat area right of the Coworkers sidebar, and lives in files of its own:
 `apps/desktop-app/src/{main,preload,shared,renderer/src}/crew-blocks*` and `src/renderer/crew-blocks.html`.
 It reaches into Rerun's code through 10 lines, each ending in `// [CREW-CUBED] Blocks`:
@@ -105,43 +105,43 @@ It reaches into Rerun's code through 10 lines, each ending in `// [CREW-CUBED] B
 `--check` again.
 
 It finds the sidebar's right edge by reading the hosted page's layout: the column of a left `<aside>` holding a
-`<nav>` (Rerun's `SimpleSidebar.tsx`). The daily canary fails if that file stops rendering one; Crew Campus then
+`<nav>` (Rerun's `SimpleSidebar.tsx`). The daily canary fails if that file stops rendering one; Crew HQ then
 covers the sidebar too, and Back to chat still hides it.
 
-Crew Campus's tests live in `apps/desktop-app/crew-campus-test/`, outside `test/`, so the hourly release
-(`pnpm --filter rerun-desktop test`) never runs them and a Crew Campus test can't hold back a Rerun update.
+Crew HQ's tests live in `apps/desktop-app/crew-campus-test/`, outside `test/`, so the hourly release
+(`pnpm --filter rerun-desktop test`) never runs them and a Crew HQ test can't hold back a Rerun update.
 Run them with:
 
     pnpm --filter rerun-desktop exec vitest run -c vitest.crew-campus.config.ts
     pnpm --filter rerun-desktop exec tsc --noEmit -p tsconfig.crew-campus-test.json
 
-Crew Campus never holds a Rerun update. The hourly job merges with `--or-campus-off`: when a merge only breaks
-Crew Campus's marked lines, it takes Crew Campus out before committing. And when the typecheck, the tests or the
-build fail with Crew Campus in, it runs `node scripts/crew-cubed-sync.mjs --campus-off`, commits, checks again and
-releases Rerun's update without Crew Campus, then opens the issue "Crew Campus was left out of a release"
+Crew HQ never holds a Rerun update. The hourly job merges with `--or-campus-off`: when a merge only breaks
+Crew HQ's marked lines, it takes Crew HQ out before committing. And when the typecheck, the tests or the
+build fail with Crew HQ in, it runs `node scripts/crew-cubed-sync.mjs --campus-off`, commits, checks again and
+releases Rerun's update without Crew HQ, then opens the issue "Crew Campus was left out of a release"
 (label `crew-campus`).
 
-`--campus-off` deletes every Crew Campus file (`CAMPUS_PATHS` in the script) and the marked lines, keeping
+`--campus-off` deletes every Crew HQ file (`CAMPUS_PATHS` in the script) and the marked lines, keeping
 Rerun's own part of the shared preload line, so Rerun's four files are exactly as Rerun wrote them; `--check`
-then requires that no marked line is left. To bring Crew Campus back, fix it against the new Rerun code on a
+then requires that no marked line is left. To bring Crew HQ back, fix it against the new Rerun code on a
 branch (revert the "without Crew Campus" commit there) and merge it with Jason's GO.
 
-### The Crew Campus canary
+### The Crew HQ canary
 
 `.github/workflows/crew-cubed-campus-canary.yml` runs once a day, started by the separate repo
 `jayzizi/crewcubed-clock` at its first hourly tick from 05:00 UTC (GitHub runs no scheduled workflow in a fork),
 and by hand from the Actions tab. It trial-merges Rerun's `master` and Rerun's `dev` (what Rerun's next version is made of) into a
 throwaway branch from `dev` with `scripts/crew-cubed-sync.mjs`, then runs `--check`, the desktop typecheck and
-tests (the hourly release's own gate) and Crew Campus's tests. It pushes, tags and releases nothing; both trial merges report to one issue.
+tests (the hourly release's own gate) and Crew HQ's tests. It pushes, tags and releases nothing; both trial merges report to one issue.
 
 When a check fails it opens one issue, "Crew Campus canary: a Rerun change breaks Crew Campus", labelled
 `crew-campus` (later failures comment on it). What it means:
 
 - **The merge, `--check`, `ts-check`, `test` or `build` failed:** when Rerun ships this change, the hourly
-  release will leave Crew Campus out (see above). On `dev` the warning usually comes days before. Fix Crew
+  release will leave Crew HQ out (see above). On `dev` the warning usually comes days before. Fix Crew
   Campus (or the lost marked line) first and it stays in.
-- **Only Crew Campus's own tests or typecheck failed:** releases are not held. Fix Crew Campus before Rerun
-  ships the change, or Crew Campus may misbehave in the next release.
+- **Only Crew HQ's own tests or typecheck failed:** releases are not held. Fix Crew HQ before Rerun
+  ships the change, or Crew HQ may misbehave in the next release.
 
 Close the issue once a run passes.
 
