@@ -58,10 +58,11 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
 }
 
-export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string): Map<string, HqFace> {
+// `libraryCubes`: the cube a Crew Member's library picture is a copy of (libraryCubes.ts).
+export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, number> = new Map()): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (!snapshot) return faces
     if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') })
-    for (const agent of snapshot.agents) faces.set(agent.id, hqFaceOf(agent))
+    for (const agent of snapshot.agents) faces.set(agent.id, hqFaceOf({ ...agent, cube: agent.cube ?? libraryCubes.get(agent.id) ?? null }))
     return faces
 }

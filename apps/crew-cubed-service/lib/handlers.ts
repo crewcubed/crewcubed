@@ -1,5 +1,5 @@
 // The phone's /v1 endpoints (packages/contracts/src/crew-cubed-service.ts), each through the organization API.
-import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
+import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, sameDeptName, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
@@ -100,6 +100,12 @@ async function onOrgTeam(org: OrgCall, caller: Caller): Promise<boolean> {
 
 export async function abilities(org: OrgCall, caller: Caller): Promise<ServiceAbilities> {
     return { orgTeam: await onOrgTeam(org, caller) }
+}
+
+const libraryAnswer = z.object({ images: z.array(z.object({ id: z.string(), name: z.string() })) })
+
+export async function pictureNames(org: OrgCall): Promise<PictureNames> {
+    return { names: Object.fromEntries(libraryAnswer.parse(await org('listCoworkerImages')).images.map(image => [image.id, image.name])) }
 }
 
 export async function saveAsTemplate(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<SavedTemplate> {
