@@ -13,7 +13,7 @@ export function templateCardsScript(): string {
     const EYEBROW = ${JSON.stringify(blocksStrings('en').templateEyebrow)}
     const CORE_CREW = ${JSON.stringify(blocksStrings('en').coreCrew)}
     const CORE_CREW_EYEBROW = ${JSON.stringify(blocksStrings('en').coreCrewEyebrow)}
-    const STAGE_W = 1200, STAGE_H = 630
+    const STAGE_W = 1200, STAGE_H = 630, COLUMN_MARGIN = 36
     const TILTS = [-6, 4, -3, 6]
     let cubePictures = null
     window.__crewCubedCubes = (pictures) => { cubePictures = Array.isArray(pictures) ? pictures : null; soon() }
@@ -114,34 +114,54 @@ export function templateCardsScript(): string {
         const one = names.length <= 1
         // A Core Crew is titled 'Core Crew · <trade>': the eyebrow says Core Crew, the heading the trade.
         const core = template.title.startsWith(CORE_CREW + ' · ')
-        stage.appendChild(part('div', 'left:620px;top:120px;color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CORE_CREW_EYEBROW : EYEBROW))
+        // The words stand in one column that wraps instead of cutting: a long trade or tagline takes more
+        // lines, and fitWords shrinks the type only if the column still runs past the banner.
+        const column = part('div', 'left:620px;top:' + COLUMN_MARGIN + 'px;width:540px;height:' + (STAGE_H - 2 * COLUMN_MARGIN) + 'px;display:flex;flex-direction:column;justify-content:center;gap:16px;overflow-wrap:anywhere')
+        column.dataset.crewCubedWords = ''
+        const flow = (style, text) => {
+            const node = part('div', 'position:static;flex:none;' + style, text)
+            column.appendChild(node)
+            return node
+        }
+        flow('color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CORE_CREW_EYEBROW : EYEBROW)
         const heading = names.length === 1 ? names[0] : core ? template.title.slice(CORE_CREW.length + 3) : template.title
-        stage.appendChild(part('div', 'left:620px;top:' + (heading.length > 12 ? 172 : 158) + 'px;width:540px;color:#fff;font-size:' + (heading.length > 12 ? 56 : 72) + 'px;font-weight:800;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', heading))
+        flow('color:#fff;font-size:' + (heading.length > 24 ? 50 : heading.length > 12 ? 60 : 72) + 'px;font-weight:800;letter-spacing:-.02em;line-height:1.05', heading).dataset.crewCubedFit = ''
         const line = one ? (template.tagline || template.title) : several ? (template.tagline || names.join(', ')) : names.join(', ')
-        const lines = part('div', 'left:622px;width:540px;color:rgba(255,255,255,.82);font-size:26px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', line)
-        stage.appendChild(lines)
+        flow('color:rgba(255,255,255,.82);font-size:26px;font-weight:500;line-height:1.3', line).dataset.crewCubedFit = ''
         const logos = toolsPerWorker ? [] : [...(frame.parentElement?.querySelectorAll('[aria-label] > img[title], [aria-label] > span[title]') ?? [])].slice(0, 4)
+        const logoRow = logos.length ? flow('display:flex;gap:22px;padding:12px 0 22px') : null
         logos.forEach((logo, index) => {
-            const tile = part('div', 'left:' + (620 + index * 118) + 'px;top:340px;width:96px;height:96px;border-radius:26px;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.18), 0 18px 30px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#3b2fd9;transform:rotate(' + TILTS[index] + 'deg)')
+            const tile = part('div', 'position:static;flex:none;width:96px;height:96px;border-radius:26px;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.18), 0 18px 30px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#3b2fd9;transform:rotate(' + TILTS[index] + 'deg)')
             const copy = logo.cloneNode(true)
             copy.removeAttribute('title')
             copy.removeAttribute('class')
             copy.style.cssText = 'width:54px;height:54px;object-fit:contain;display:flex;align-items:center;justify-content:center'
             copy.querySelector('svg')?.setAttribute('style', 'width:54px;height:54px')
             tile.appendChild(copy)
-            stage.appendChild(tile)
+            logoRow.appendChild(tile)
         })
-        const tops = logos.length ? [252, 480] : [252, 330]
-        lines.style.top = tops[0] + 'px'
         const saying = toolsSaying(template.title, template.connectors.map((connector) => connector.name))
-        if (saying) stage.appendChild(part('div', 'left:620px;top:' + tops[1] + 'px;width:540px;color:rgba(255,255,255,.6);font-size:20px;font-weight:600;line-height:1.3;max-height:52px;overflow:hidden', saying))
+        if (saying) flow('color:rgba(255,255,255,.6);font-size:20px;font-weight:600;line-height:1.3', saying).dataset.crewCubedFit = ''
+        stage.appendChild(column)
         return stage
+    }
+
+    // Reads every new banner's column, then shrinks the ones that run over, in rounds: one layout per
+    // round for all of them, never one per banner (214 banners measured one by one froze the page 13 s).
+    function fitWords(stages) {
+        let columns = stages.map((stage) => stage.querySelector('[data-crew-cubed-words]')).filter(Boolean)
+        for (let round = 0; round < 12 && columns.length; round++) {
+            columns = columns.filter((column) => column.scrollHeight > column.clientHeight)
+            columns.forEach((column) => column.querySelectorAll('[data-crew-cubed-fit]').forEach((node) => { node.style.fontSize = Math.max(16, parseFloat(node.style.fontSize) * 0.92) + 'px' }))
+        }
     }
 
     // Over the frame of each card (the grid's and the featured row's) and of a use case's banner, above Rerun's hover board and
     // border beam; the card's own words and button stay Rerun's.
     function drawTemplateCards() {
         if (!cubePictures) return
+        const newStages = []
+        const covered = []
         for (const frame of document.querySelectorAll('[class*="aspect-[1200/630]"], .aspect-video')) {
             if (frame.parentElement?.closest('[class*="aspect-[1200/630]"], .aspect-video')) continue
             const template = templateOf(frame)
@@ -156,13 +176,20 @@ export function templateCardsScript(): string {
                 cover.style.cssText = 'position:absolute;inset:0;z-index:' + (frame.matches('.aspect-video') ? 5 : 20) + ';pointer-events:none;overflow:hidden;background:#160f5c'
                 cover.appendChild(badge(template, frame))
                 frame.appendChild(cover)
+                newStages.push(cover.firstElementChild)
             }
-            const stage = cover.firstElementChild
-            const scale = Math.min(frame.clientWidth / STAGE_W, frame.clientHeight / STAGE_H)
-            const left = (frame.clientWidth - STAGE_W * scale) / 2
-            const top = (frame.clientHeight - STAGE_H * scale) / 2
-            stage.style.transform = 'translate(' + left + 'px, ' + top + 'px) scale(' + scale + ')'
+            covered.push([frame, cover.firstElementChild])
         }
+        // Every size is read before any transform is written: a read after a write lays the page out again,
+        // once per card.
+        const sizes = covered.map(([frame]) => [frame.clientWidth, frame.clientHeight])
+        covered.forEach(([, stage], index) => {
+            const [width, height] = sizes[index]
+            const scale = Math.min(width / STAGE_W, height / STAGE_H)
+            const transform = 'translate(' + (width - STAGE_W * scale) / 2 + 'px, ' + (height - STAGE_H * scale) / 2 + 'px) scale(' + scale + ')'
+            if (stage.style.transform !== transform) stage.style.transform = transform
+        })
+        fitWords(newStages)
     }
 `
 }
