@@ -7,8 +7,10 @@ import { HubNotFound, type CallInput, type OrgCall } from './hub.js'
 
 export type Caller = { workspaceId: number; userId: string; admin: boolean }
 
+export const bearerOf = (req: Request): string | undefined => req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
+
 export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, send: typeof fetch = fetch): Promise<Caller> {
-    const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
+    const token = bearerOf(req)
     const workspaceHeader = req.headers.get(CREW_CUBED_SERVICE_HEADERS.workspace)
     const workspaceId = Number(workspaceHeader)
     if (!token || !workspaceHeader || !Number.isInteger(workspaceId)) throw new ServiceError('unauthenticated', 'Sign in again to continue.')
