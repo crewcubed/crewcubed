@@ -7,6 +7,7 @@ import { CUBE_NAMES, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
 import bodies from './cube-bodies.json'
+import type { LibraryCube } from './libraryCubes'
 
 // Before the first read, signed out or with no workspace, the model gets this: the lobby alone.
 const EMPTY: Omit<HqInput, 'healthy'> = { workspaceName: null, depts: [], members: [], chiefOfStaff: null, setId: 'corporate' }
@@ -59,10 +60,14 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
 }
 
 // `libraryCubes`: the cube a Crew Member's library picture is a copy of (libraryCubes.ts).
-export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, number> = new Map()): Map<string, HqFace> {
+export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, LibraryCube> = new Map()): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (!snapshot) return faces
-    if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') })
-    for (const agent of snapshot.agents) faces.set(agent.id, hqFaceOf({ ...agent, cube: agent.cube ?? libraryCubes.get(agent.id) ?? null }))
+    const chief: HqFace = { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') }
+    if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, chief)
+    for (const agent of snapshot.agents) {
+        const copied = agent.cube === null ? libraryCubes.get(agent.id) : undefined
+        faces.set(agent.id, copied === 'chief' ? chief : hqFaceOf({ ...agent, cube: copied ?? agent.cube }))
+    }
     return faces
 }
