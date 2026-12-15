@@ -150,6 +150,7 @@ function App() {
                                         <Stack.Screen name="settings" options={sheetOptions(scheme, [1])} />
                                         <Stack.Screen name="new-coworker" options={sheetOptions(scheme, [1])} />
                                         <Stack.Screen name="providers" options={sheetOptions(scheme, [1])} />
+                                        <Stack.Screen name="templates/index" /><Stack.Screen name="templates/[slug]" /> {/* [CREW-CUBED] template library */}
                                     </Stack.Protected>
                                     <Stack.Protected guard={!signedIn} redirectTo="/">
                                         <Stack.Screen name="sign-in" />

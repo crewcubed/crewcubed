@@ -128,7 +128,7 @@ name. Checked on a test card in `apps/desktop-app/e2e/crew-cubed-local-shell.mjs
 ## Not in this step
 
 New cube pictures holding real tool logos (paid image generation, needs Jason's go); a template
-gallery on the phone; the featured card's wide layout beyond the same badge scaled.
+gallery on the phone (since built: docs/crew-cubed/phone-template-library.md); the featured card's wide layout beyond the same badge scaled.
 
 ## Words never cut (2026-12-14, Jason: "Can we fix them so the full text is there?")
 

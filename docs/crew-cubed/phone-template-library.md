@@ -1,0 +1,68 @@
+# [CREW-CUBED] The template library on the phone
+
+Jason (2026-12-15): "Make sure we also ship the templates, co-workers and use cases on mobile too!"
+
+The phone gets the same library the web and desktop show: Templates, Crew Members and Use Cases, drawn
+with the Crew badge cards of `template-cards.md` (decisions T1–T7).
+
+## Where it opens
+
+- **Home header**: a Templates button (layout-grid glass button) after the inbox button.
+- **Empty board**: a Browse Templates pill under the empty text, when the workspace has no coworker yet.
+- Routes: `/templates` (the library) and `/templates/[slug]` (one template). Both are declared inside the
+  signed-in `Stack.Protected` of `src/app/_layout.tsx`, so a signed-out phone never reaches them.
+
+## Screens
+
+- **Library** (`src/app/templates/index.tsx`): back button and search field, then three tabs.
+  - *Templates*: category chips (All plus the categories present), one Crew badge card per template,
+    featured first.
+  - *Crew Members*: every agent of every template, its cube on the badge backdrop, name, role, "From
+    {template}" when the template holds several, and its tools.
+  - *Use Cases*: the skills of the agents, interleaved across templates like the web's
+    `TemplateLibraryUseCases.tsx`, each with "By {name}" and the tools.
+  - Search runs on all three tabs. Loading shows skeletons; a failed read shows Try Again.
+- **Detail** (`src/app/templates/[slug].tsx`): the card, Use Template, About (with "Ready in about N
+  min"), Crew Members, Use Cases and Tools.
+
+## Cards follow the web and desktop rules
+
+`CrewCubedTemplateCard.tsx` reuses the shared rules of `@rerun/contracts` rather than copying them:
+`cubesForTemplate` picks each worker's cube by name, `toolsSaying` writes the tools line, and a Core Crew
+template (`Core Crew · <trade>`) shows its workers' real pictures and their own tools. One worker: a
+large cube left of the words. Several: a row of up to four cubes with names, then the words. The title
+of a Core Crew template drops its `Core Crew ·` prefix, as on the web.
+
+## Where the templates come from
+
+The web reads the library through server actions (`listLibraryTemplatesAction`), which the phone cannot
+call, and Crew Cubed does not run the hub (app.crewcubed.com is Rerun Cloud), so it cannot add a
+`/api/v1` route. The phone reads the `templates` table through its own Supabase session with the typed
+`selectMany` helper: published rows with `show_in_library`. The "members read listed templates" policy
+hands a signed-in person the same rows the web library lists.
+
+Not listed this way: templates owned by an organization (a white-label agency's own). The policy only
+returns Rerun's public library. When those are needed, the hub has to serve them.
+
+## Use Template
+
+The phone does not install by itself: it opens the Chief of Staff chat with the request already typed
+(`setPendingAsk`), and Chief installs it with its `install_template` tool, as Ask Rerun does from
+search. A workspace without a Chief of Staff (an organization's) gets a message pointing to the web app
+instead.
+
+## Texts
+
+English, through `withCrewCubedTexts` (`src/config/crew-cubed-messages.ts`, namespace
+`mobileTemplates`), with the Crew Member, Dept. and Title Case words of `crew-dept-words.md`. Every locale
+shows the English texts for now; translating them is a follow-up.
+
+## Native code
+
+None. The screens use modules the app already ships (expo-image, react-native-svg, @expo/ui), so the
+change reaches phones by an update, without a new store build.
+
+## Rerun files touched
+
+`_layout.tsx` and `HomeHeader.tsx` (newly hooked), `HomeScreen.tsx` (already hooked). One marked line per
+hook, counted in `patch-surface.md`.
