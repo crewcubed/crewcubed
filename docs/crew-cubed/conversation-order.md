@@ -17,12 +17,22 @@ layout (Rerun's own Home pins), still keep their pins per device until step 3 an
 ## Step 4: pins on the desktop
 
 - A **Pinned** strip sits at the top of the wide list, in both Recent and Dept.: Chief first, always,
-  then the person's pins in their order. Chief is never stored as a pin; a pin of a Crew Member this
+  then the person's pins in their order, drawn as round faces like the phone's (Jason, 2026-12-15): a
+  muted disc with a thin ring around the cube and the name below, wrapping onto more lines (four fit
+  across the sidebar). A click opens the chat; a right-click (or the Menu key) on a face opens the page's
+  own row menu, with Unpin in it. Chief is never stored as a pin; a pin of a Crew Member this
   workspace no longer lists stays stored and is not drawn.
+- Each face, and each row of the Recent list, wears the picture the Crew Member wears in the page's own
+  rows: its look's picture (`look.image`, from the picture library or uploaded), else its cube. Before
+  2026-12-15 they wore the cube picked from the look's eyes and mouth, so a Crew Member with a library
+  picture showed another colour in its pin than in its row (Jason's report).
 - **Pin to Top** / **Unpin** is added to the page's own row menus (right-click and the "…" button),
   after Crew Member Card. Not on Chief nor the Chief of Staff.
-- Editing in the strip: drag a row to reorder, **Alt+Up / Alt+Down** on a focused row moves it, the
-  **×** on hover (always shown on touch screens) unpins.
+- Editing in the strip: drag a face sideways to reorder, **Alt with an arrow key** on a focused face moves
+  it, the round **×** on a face's corner on hover (always shown on touch screens) unpins. Chief has no ×,
+  no drag and no Unpin.
+- In a narrow window the page shows its phone layout, where Rerun's own round pins apply (per device);
+  the strip is not drawn there.
 - The main process (`desktop-pins.ts`) reads `/v1/pins` when the workspace is first shown and each time
   the main window gets focus, then tells the page what to draw. A change shows at once and saves in
   order; on 409 it reads the newer list and applies the change on top of it, up to 3 tries; on any

@@ -20,7 +20,7 @@ const en = {
     pinned: 'Pinned',
     pinToTop: 'Pin to Top',
     unpinNamed: 'Unpin {name}',
-    pinsReorder: 'Drag to reorder, or press Alt with the up and down arrows',
+    pinsReorder: 'Drag to reorder, or press Alt with the arrow keys',
     chief: 'Chief of Staff',
     unnamedBox: 'Untitled Dept.',
     signedOut: 'Signed out',

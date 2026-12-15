@@ -1,15 +1,22 @@
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 
-// Drawn with the theme's own variables, beside RECENT_LIST_CSS (whose row classes the strip reuses).
+// Round pinned faces like the phone's: a muted disc, a thin ring around the cube, the name below. Drawn with
+// the theme's own variables, over RECENT_LIST_CSS (whose row the circle reuses for click and menus).
 export const PINS_CSS = [
     '#crew-cubed-pins { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border) }',
     '.crew-cubed-pins-label { padding: 4px 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground) }',
-    '.crew-cubed-pin { position: relative; display: flex; align-items: center }',
+    '.crew-cubed-pin-circles { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 2px }',
+    '.crew-cubed-pin { position: relative; width: 64px }',
     '.crew-cubed-pin[draggable="true"] { cursor: grab }',
     '.crew-cubed-pin.crew-cubed-dragging { opacity: 0.4 }',
-    '.crew-cubed-pin.crew-cubed-drop-before::before { content: ""; position: absolute; inset-inline: 8px; top: -1px; height: 2px; border-radius: 1px; background: var(--ring) }',
-    '.crew-cubed-pin.crew-cubed-drop-after::after { content: ""; position: absolute; inset-inline: 8px; bottom: -1px; height: 2px; border-radius: 1px; background: var(--ring) }',
-    '.crew-cubed-unpin { position: absolute; inset-inline-end: 6px; display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted-foreground); opacity: 0; background: var(--accent) }',
+    '.crew-cubed-pin.crew-cubed-drop-before::before, .crew-cubed-pin.crew-cubed-drop-after::after { content: ""; position: absolute; top: 10px; height: 52px; width: 2px; border-radius: 1px; background: var(--ring) }',
+    '.crew-cubed-pin.crew-cubed-drop-before::before { left: -2px }',
+    '.crew-cubed-pin.crew-cubed-drop-after::after { right: -2px }',
+    '#crew-cubed-pins .crew-cubed-recent-row { flex-direction: column; justify-content: flex-start; height: auto; gap: 6px; padding: 8px 2px 6px; text-align: center }',
+    '#crew-cubed-pins .crew-cubed-recent-face { box-sizing: border-box; width: 52px; height: 52px; padding: 8px; border-radius: 50%; background: var(--muted); box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 5px var(--border) }',
+    '#crew-cubed-pins span.crew-cubed-recent-face { display: block }',
+    '#crew-cubed-pins .crew-cubed-recent-name { flex: none; width: 100%; font-size: 12px; color: var(--muted-foreground) }',
+    '.crew-cubed-unpin { position: absolute; top: 4px; right: 4px; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: 13px; line-height: 1; opacity: 0 }',
     '.crew-cubed-pin:hover .crew-cubed-unpin, .crew-cubed-pin:focus-within .crew-cubed-unpin { opacity: 1 }',
     '.crew-cubed-unpin:hover { color: var(--foreground) }',
     '@media (hover: none) { .crew-cubed-unpin { opacity: 1 } }',
@@ -70,14 +77,16 @@ export function pinsScript(): string {
         item.setAttribute('role', 'listitem')
         item.className = 'crew-cubed-pin'
         item.dataset.crewCubedPin = row.id
-        const button = recentRow({ id: row.id, name: row.name, cube: row.cube, chief: row.chief, pending: 0, age: '' })
+        const button = recentRow({ id: row.id, name: row.name, cube: row.cube, picture: row.picture, chief: row.chief, pending: 0, age: '' })
         item.appendChild(button)
+        button.title = row.name
         if (row.chief) return item
-        button.title = PINS_REORDER
+        button.title = row.name + '. ' + PINS_REORDER
         button.addEventListener('keydown', (event) => {
-            if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+            const offset = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key]
+            if (!event.altKey || !offset) return
             event.preventDefault()
-            movePin(row.id, event.key === 'ArrowUp' ? -1 : 1)
+            movePin(row.id, offset)
         })
         const unpin = document.createElement('button')
         unpin.type = 'button'
@@ -97,7 +106,7 @@ export function pinsScript(): string {
             if (!event.dataTransfer?.types.includes('application/x-crew-cubed-pin')) return
             event.preventDefault()
             const box = item.getBoundingClientRect()
-            const after = event.clientY > box.top + box.height / 2
+            const after = event.clientX > box.left + box.width / 2
             item.classList.toggle('crew-cubed-drop-after', after)
             item.classList.toggle('crew-cubed-drop-before', !after)
         })
@@ -129,7 +138,7 @@ export function pinsScript(): string {
         const rows = document.createElement('div')
         rows.setAttribute('role', 'list')
         rows.setAttribute('aria-labelledby', label.id)
-        rows.className = 'crew-cubed-recent'
+        rows.className = 'crew-cubed-pin-circles'
         for (const row of pinsData.rows) rows.appendChild(pinRow(row))
         strip.append(label, rows)
         list.holder.prepend(strip)

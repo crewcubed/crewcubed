@@ -15,7 +15,7 @@ import { toMainWindow } from '../coworker-dock'
 import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'
 import { onConversationsOverview, readConversationsOverview } from './conversations-overview'
-import { coworkerCubes } from './portrait-cubes'
+import { coworkerCubes, coworkerPictures } from './portrait-cubes'
 import { isMainPage, recentOrder, shortAge, type RecentRow } from './recent-order-model'
 
 const REFRESH_MS = 30_000
@@ -31,12 +31,13 @@ function fromMainPage(event: IpcMainInvokeEvent): boolean {
     return isMainPage(event.sender, getMainWindow()?.webContents, serverOrigin())
 }
 
-function rowsFor(workspace: string): (RecentRow & { age: string; cube: number | null })[] {
+function rowsFor(workspace: string): (RecentRow & { age: string; cube: number | null; picture: string | null })[] {
     if (!shown || shown.workspace !== workspace) return []
     const cubes = coworkerCubes()
+    const pictures = coworkerPictures()
     const now = Date.now()
     const known = overview?.workspace === workspace ? overview.rows : []
-    return recentOrder(shown.coworkers, known).map((row) => ({ ...row, age: shortAge(row.updatedAt, now), cube: cubes[row.id] ?? null }))
+    return recentOrder(shown.coworkers, known).map((row) => ({ ...row, age: shortAge(row.updatedAt, now), cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
 }
 
 export function tellPageRecent(contents: WebContents | undefined = getMainWindow()?.webContents): void {
