@@ -123,12 +123,15 @@ the service keeps its two dependencies, and the signature check follows Stripe's
   the app has a service address. Checkout and Billing open in the in-app browser; the screen reads again
   when it closes. Texts: `mobileUpgrades.screen.*` in `src/config/crew-cubed-messages.ts` (English in every
   pack until translated).
-- **Desktop**: **Upgrades…** in the app menu, opening a small window of the app's own
+- **Desktop**: **Upgrades…** in the Window menu, opening a small window of the app's own
   (`rerun-shell://app/crew-upgrades.html`): the hub's pages cannot carry it (they are Rerun Cloud's), and
   Crew Cubed's other windows (Crew HQ, the Crew bar) work the same way. Its main process calls the service
   as the pins do, with the hub's session token from the main window's cookies; Checkout and Billing open
-  in the default browser. Files: `src/main/crew-cubed/upgrades.ts`, `src/preload/crew-upgrades.ts`,
-  `src/renderer/crew-upgrades.html` and `src/renderer/src/crew-upgrades/`.
+  in the default browser (only `checkout.stripe.com` and `billing.stripe.com` leave the app), and the window
+  reads again when it comes back to the front. Files (`apps/desktop-app`): `src/main/crew-cubed/upgrades.ts`
+  and `upgrades-model.ts`, `src/preload/crew-upgrades.ts`, `src/shared/crew-upgrades/`,
+  `src/renderer/crew-upgrades.html` and `src/renderer/src/crew-upgrades/`; tests in
+  `test/crew-cubed-upgrades.test.ts`. Its words are the phone's, in English until translated.
 
 Both call the same endpoints, so both show the same thing.
 
