@@ -35,3 +35,11 @@ The tests answer with a fake hub and a fake Upstash; nothing reaches a real one.
 A Vercel project whose root directory is `apps/crew-cubed-service` (see `vercel.json`). Deploys, the
 domain and the keys wait on Jason's go. To roll back, promote the previous deploy in Vercel, or set
 `SERVICE_PAUSED=all`.
+
+## Chief's words (`chief/`)
+
+The text the service will put in each workspace's Chief (`docs/crew-cubed/chief-powers.md`, section 1):
+`soul.md` (our rules block, versioned in `rules-versions.json`), the skills `crew-cubed-help`,
+`crew-cubed-tools` and `crew-cubed-trades`, and `trades.json` (101 trades and their Core Crews).
+`pnpm chief:trades` rewrites the trades skill after `trades.json` changes. `chief/chief.test.ts` fails on a
+forbidden word (`chief/words.ts`), a changed block without a new version, or a stale trades skill.

@@ -1,0 +1,2770 @@
+{
+ "accountants": {
+  "name": "Accountants",
+  "templateName": "Core Crew · Accountants",
+  "aliases": [
+   "accountant",
+   "accountants"
+  ],
+  "crew": [
+   {
+    "name": "Leo",
+    "role": "Month-end bookkeeper"
+   },
+   {
+    "name": "Paula",
+    "role": "Accounts payable clerk"
+   },
+   {
+    "name": "Penny",
+    "role": "Accounts receivable clerk"
+   },
+   {
+    "name": "April",
+    "role": "Tax file preparer"
+   }
+  ]
+ },
+ "accounting": {
+  "name": "Accounting and finance",
+  "templateName": "Core Crew · Accounting and finance",
+  "aliases": [
+   "accounting",
+   "accounting and finance"
+  ],
+  "crew": [
+   {
+    "name": "Leo",
+    "role": "Bookkeeper"
+   },
+   {
+    "name": "Paula",
+    "role": "Accounts payable clerk"
+   },
+   {
+    "name": "Cassius",
+    "role": "Cash manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Accounts receivable clerk"
+   }
+  ]
+ },
+ "agencies": {
+  "name": "Agencies",
+  "templateName": "Core Crew · Agencies",
+  "aliases": [
+   "agencies",
+   "agency"
+  ],
+  "crew": [
+   {
+    "name": "Chase",
+    "role": "New business rep"
+   },
+   {
+    "name": "Paige",
+    "role": "Project manager"
+   },
+   {
+    "name": "Dash",
+    "role": "Client reporting analyst"
+   },
+   {
+    "name": "Penny",
+    "role": "Accounts receivable clerk"
+   }
+  ]
+ },
+ "auto-detailers": {
+  "name": "Auto Detailers",
+  "templateName": "Core Crew · Auto Detailers",
+  "aliases": [
+   "auto detailer",
+   "auto detailers",
+   "auto-detailer",
+   "auto-detailers"
+  ],
+  "crew": [
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Booking desk assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   }
+  ]
+ },
+ "auto-repair-shops": {
+  "name": "Auto Repair Shops",
+  "templateName": "Core Crew · Auto Repair Shops",
+  "aliases": [
+   "auto repair shop",
+   "auto repair shops",
+   "auto-repair-shop",
+   "auto-repair-shops"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service writer"
+   },
+   {
+    "name": "Byron",
+    "role": "Parts buyer"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "bakeries": {
+  "name": "Bakeries",
+  "templateName": "Core Crew · Bakeries",
+  "aliases": [
+   "bakeries",
+   "bakery"
+  ],
+  "crew": [
+   {
+    "name": "Olive",
+    "role": "Order desk clerk"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   },
+   {
+    "name": "Basil",
+    "role": "Recipe costing manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "barbershops": {
+  "name": "Barbershops",
+  "templateName": "Core Crew · Barbershops",
+  "aliases": [
+   "barbershop",
+   "barbershops"
+  ],
+  "crew": [
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Callie",
+    "role": "Client follow-up clerk"
+   }
+  ]
+ },
+ "bars": {
+  "name": "Bars",
+  "templateName": "Core Crew · Bars",
+  "aliases": [
+   "bar",
+   "bars"
+  ],
+  "crew": [
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   },
+   {
+    "name": "Holly",
+    "role": "Events coordinator"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "boutiques": {
+  "name": "Boutiques",
+  "templateName": "Core Crew · Boutiques",
+  "aliases": [
+   "boutique",
+   "boutiques"
+  ],
+  "crew": [
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Lucy",
+    "role": "Product photo editor"
+   },
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   }
+  ]
+ },
+ "cafes": {
+  "name": "Cafes",
+  "templateName": "Core Crew · Cafes",
+  "aliases": [
+   "cafe",
+   "cafes"
+  ],
+  "crew": [
+   {
+    "name": "Basil",
+    "role": "Menu costing manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   }
+  ]
+ },
+ "car-dealerships": {
+  "name": "Car Dealerships",
+  "templateName": "Core Crew · Car Dealerships",
+  "aliases": [
+   "car dealership",
+   "car dealerships",
+   "car-dealership",
+   "car-dealerships"
+  ],
+  "crew": [
+   {
+    "name": "Opal",
+    "role": "Lead desk coordinator"
+   },
+   {
+    "name": "Drew",
+    "role": "Sales assistant"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "caterers": {
+  "name": "Caterers",
+  "templateName": "Core Crew · Caterers",
+  "aliases": [
+   "caterer",
+   "caterers"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Proposals coordinator"
+   },
+   {
+    "name": "Basil",
+    "role": "Menu costing manager"
+   },
+   {
+    "name": "Paige",
+    "role": "Event planner"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   }
+  ]
+ },
+ "chiropractors": {
+  "name": "Chiropractors",
+  "templateName": "Core Crew · Chiropractors",
+  "aliases": [
+   "chiropractor",
+   "chiropractors"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Callie",
+    "role": "Patient follow-up clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Belle",
+    "role": "Practice assistant"
+   }
+  ]
+ },
+ "coaches": {
+  "name": "Coaches",
+  "templateName": "Core Crew · Coaches",
+  "aliases": [
+   "coach",
+   "coaches"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Client intake assistant"
+   },
+   {
+    "name": "Belle",
+    "role": "Personal assistant"
+   },
+   {
+    "name": "Tessa",
+    "role": "Program designer"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "commercial-cleaners": {
+  "name": "Commercial Cleaners",
+  "templateName": "Core Crew · Commercial Cleaners",
+  "aliases": [
+   "commercial cleaner",
+   "commercial cleaners",
+   "commercial-cleaner",
+   "commercial-cleaners"
+  ],
+  "crew": [
+   {
+    "name": "Brett",
+    "role": "Bid coordinator"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Patty",
+    "role": "Payroll clerk"
+   },
+   {
+    "name": "Grace",
+    "role": "Client services rep"
+   }
+  ]
+ },
+ "consulting": {
+  "name": "Consulting and coaching",
+  "templateName": "Core Crew · Consulting and coaching",
+  "aliases": [
+   "consulting",
+   "consulting and coaching"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Meeting prep assistant"
+   },
+   {
+    "name": "Paige",
+    "role": "Engagement manager"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Belle",
+    "role": "Personal assistant"
+   }
+  ]
+ },
+ "core-crew": {
+  "name": "Core Crew",
+  "templateName": "Core Crew",
+  "aliases": [
+   "base",
+   "basic",
+   "core crew",
+   "default",
+   "everyday",
+   "general",
+   "home",
+   "individual",
+   "myself",
+   "n a",
+   "none",
+   "not sure",
+   "other",
+   "personal",
+   "personal use",
+   "regular",
+   "standard"
+  ],
+  "crew": [
+   {
+    "name": "Belle",
+    "role": "Personal assistant"
+   },
+   {
+    "name": "Paige",
+    "role": "Project manager"
+   },
+   {
+    "name": "Quinn",
+    "role": "Writer"
+   },
+   {
+    "name": "Leo",
+    "role": "Bookkeeper"
+   }
+  ]
+ },
+ "cosmetic-surgeons": {
+  "name": "Cosmetic Surgeons",
+  "templateName": "Core Crew · Cosmetic Surgeons",
+  "aliases": [
+   "cosmetic surgeon",
+   "cosmetic surgeons",
+   "cosmetic-surgeon",
+   "cosmetic-surgeons"
+  ],
+  "crew": [
+   {
+    "name": "Opal",
+    "role": "Enquiries coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "course-creators": {
+  "name": "Course Creators",
+  "templateName": "Core Crew · Course Creators",
+  "aliases": [
+   "course creator",
+   "course creators",
+   "course-creator",
+   "course-creators"
+  ],
+  "crew": [
+   {
+    "name": "Tessa",
+    "role": "Course designer"
+   },
+   {
+    "name": "Rhea",
+    "role": "Video editor"
+   },
+   {
+    "name": "Quinn",
+    "role": "Launch copywriter"
+   },
+   {
+    "name": "Juno",
+    "role": "Community manager"
+   }
+  ]
+ },
+ "creators": {
+  "name": "Creators and media",
+  "templateName": "Core Crew · Creators and media",
+  "aliases": [
+   "creator",
+   "creators",
+   "creators and media"
+  ],
+  "crew": [
+   {
+    "name": "Rhea",
+    "role": "Video editor"
+   },
+   {
+    "name": "Scott",
+    "role": "Scriptwriter"
+   },
+   {
+    "name": "Juno",
+    "role": "Community moderator"
+   },
+   {
+    "name": "Ally",
+    "role": "Sponsorship scout"
+   }
+  ]
+ },
+ "criminal-defense-lawyers": {
+  "name": "Criminal Defense Lawyers",
+  "templateName": "Core Crew · Criminal Defense Lawyers",
+  "aliases": [
+   "criminal defense lawyer",
+   "criminal defense lawyers",
+   "criminal-defense-lawyer",
+   "criminal-defense-lawyers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Intake coordinator"
+   },
+   {
+    "name": "Lyle",
+    "role": "Case file paralegal"
+   },
+   {
+    "name": "Belle",
+    "role": "Court calendar clerk"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   }
+  ]
+ },
+ "dance-studios": {
+  "name": "Dance Studios",
+  "templateName": "Core Crew · Dance Studios",
+  "aliases": [
+   "dance studio",
+   "dance studios",
+   "dance-studio",
+   "dance-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Enrollment desk rep"
+   },
+   {
+    "name": "Holly",
+    "role": "Recital coordinator"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Tuition collector"
+   }
+  ]
+ },
+ "day-spas": {
+  "name": "Day Spas",
+  "templateName": "Core Crew · Day Spas",
+  "aliases": [
+   "day spa",
+   "day spas",
+   "day-spa",
+   "day-spas"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Guest inbox assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Stanley",
+    "role": "Retail and supplies manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "daycares": {
+  "name": "Daycares",
+  "templateName": "Core Crew · Daycares",
+  "aliases": [
+   "daycare",
+   "daycares"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Enrollment assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Tuition clerk"
+   },
+   {
+    "name": "Hank",
+    "role": "Staff records clerk"
+   },
+   {
+    "name": "Constance",
+    "role": "Licensing coordinator"
+   }
+  ]
+ },
+ "dental-implant-clinics": {
+  "name": "Dental Implant Clinics",
+  "templateName": "Core Crew · Dental Implant Clinics",
+  "aliases": [
+   "dental implant clinic",
+   "dental implant clinics",
+   "dental-implant-clinic",
+   "dental-implant-clinics"
+  ],
+  "crew": [
+   {
+    "name": "Opal",
+    "role": "Enquiries coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "dentists": {
+  "name": "Dentists",
+  "templateName": "Core Crew · Dentists",
+  "aliases": [
+   "dentist",
+   "dentists"
+  ],
+  "crew": [
+   {
+    "name": "Callie",
+    "role": "Recall coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Patient accounts clerk"
+   }
+  ]
+ },
+ "driving-schools": {
+  "name": "Driving Schools",
+  "templateName": "Core Crew · Driving Schools",
+  "aliases": [
+   "driving school",
+   "driving schools",
+   "driving-school",
+   "driving-schools"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Enrollment assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Angus",
+    "role": "Fleet records clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "ecommerce": {
+  "name": "E-commerce",
+  "templateName": "Core Crew · E-commerce",
+  "aliases": [
+   "e-commerce",
+   "ecommerce"
+  ],
+  "crew": [
+   {
+    "name": "Nina",
+    "role": "Store manager"
+   },
+   {
+    "name": "Olive",
+    "role": "Order desk clerk"
+   },
+   {
+    "name": "Stanley",
+    "role": "Inventory planner"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer support rep"
+   }
+  ]
+ },
+ "electricians": {
+  "name": "Electricians",
+  "templateName": "Core Crew · Electricians",
+  "aliases": [
+   "electrician",
+   "electricians"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Belle",
+    "role": "Office assistant"
+   }
+  ]
+ },
+ "event-venues": {
+  "name": "Event Venues",
+  "templateName": "Core Crew · Event Venues",
+  "aliases": [
+   "event venue",
+   "event venues",
+   "event-venue",
+   "event-venues"
+  ],
+  "crew": [
+   {
+    "name": "Chase",
+    "role": "Corporate sales rep"
+   },
+   {
+    "name": "Drew",
+    "role": "Venue sales coordinator"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Holly",
+    "role": "Guest list coordinator"
+   }
+  ]
+ },
+ "family-lawyers": {
+  "name": "Family Lawyers",
+  "templateName": "Core Crew · Family Lawyers",
+  "aliases": [
+   "family lawyer",
+   "family lawyers",
+   "family-lawyer",
+   "family-lawyers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Intake coordinator"
+   },
+   {
+    "name": "Lyle",
+    "role": "Case file paralegal"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Belle",
+    "role": "Legal assistant"
+   }
+  ]
+ },
+ "florists": {
+  "name": "Florists",
+  "templateName": "Core Crew · Florists",
+  "aliases": [
+   "florist",
+   "florists"
+  ],
+  "crew": [
+   {
+    "name": "Olive",
+    "role": "Order desk clerk"
+   },
+   {
+    "name": "Miles",
+    "role": "Delivery planner"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "food-trucks": {
+  "name": "Food Trucks",
+  "templateName": "Core Crew · Food Trucks",
+  "aliases": [
+   "food truck",
+   "food trucks",
+   "food-truck",
+   "food-trucks"
+  ],
+  "crew": [
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Bookings inbox clerk"
+   },
+   {
+    "name": "Basil",
+    "role": "Menu costing manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "freelancers": {
+  "name": "Freelancers",
+  "templateName": "Core Crew · Freelancers",
+  "aliases": [
+   "freelancer",
+   "freelancers"
+  ],
+  "crew": [
+   {
+    "name": "Belle",
+    "role": "Personal assistant"
+   },
+   {
+    "name": "Paige",
+    "role": "Project manager"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Penny",
+    "role": "Payment chaser"
+   }
+  ]
+ },
+ "furniture-stores": {
+  "name": "Furniture Stores",
+  "templateName": "Core Crew · Furniture Stores",
+  "aliases": [
+   "furniture store",
+   "furniture stores",
+   "furniture-store",
+   "furniture-stores"
+  ],
+  "crew": [
+   {
+    "name": "Olive",
+    "role": "Order desk clerk"
+   },
+   {
+    "name": "Miles",
+    "role": "Delivery planner"
+   },
+   {
+    "name": "Rita",
+    "role": "After-sales manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   }
+  ]
+ },
+ "grocery-stores": {
+  "name": "Grocery Stores",
+  "templateName": "Core Crew · Grocery Stores",
+  "aliases": [
+   "grocery store",
+   "grocery stores",
+   "grocery-store",
+   "grocery-stores"
+  ],
+  "crew": [
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   },
+   {
+    "name": "Byron",
+    "role": "Purchasing buyer"
+   },
+   {
+    "name": "Paula",
+    "role": "Supplier invoices clerk"
+   },
+   {
+    "name": "Patty",
+    "role": "Payroll clerk"
+   }
+  ]
+ },
+ "gyms": {
+  "name": "Gyms",
+  "templateName": "Core Crew · Gyms",
+  "aliases": [
+   "gym",
+   "gyms"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Member services rep"
+   },
+   {
+    "name": "Penny",
+    "role": "Dues collector"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "hair-salons": {
+  "name": "Hair Salons",
+  "templateName": "Core Crew · Hair Salons",
+  "aliases": [
+   "hair salon",
+   "hair salons",
+   "hair-salon",
+   "hair-salons"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stanley",
+    "role": "Stock manager"
+   }
+  ]
+ },
+ "hair-transplant-clinics": {
+  "name": "Hair Transplant Clinics",
+  "templateName": "Core Crew · Hair Transplant Clinics",
+  "aliases": [
+   "hair transplant clinic",
+   "hair transplant clinics",
+   "hair-transplant-clinic",
+   "hair-transplant-clinics"
+  ],
+  "crew": [
+   {
+    "name": "Opal",
+    "role": "Enquiries coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Ling",
+    "role": "Translator"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "hospitality": {
+  "name": "Hospitality",
+  "templateName": "Core Crew · Hospitality",
+  "aliases": [
+   "hospitality"
+  ],
+  "crew": [
+   {
+    "name": "Kay",
+    "role": "Guest arrivals manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Basil",
+    "role": "Menu costing manager"
+   },
+   {
+    "name": "Holly",
+    "role": "Events coordinator"
+   }
+  ]
+ },
+ "hotels": {
+  "name": "Hotels",
+  "templateName": "Core Crew · Hotels",
+  "aliases": [
+   "hotel",
+   "hotels"
+  ],
+  "crew": [
+   {
+    "name": "Kay",
+    "role": "Guest arrivals manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Guest messages clerk"
+   },
+   {
+    "name": "Ling",
+    "role": "Translator"
+   }
+  ]
+ },
+ "house-cleaners": {
+  "name": "House Cleaners",
+  "templateName": "Core Crew · House Cleaners",
+  "aliases": [
+   "house cleaner",
+   "house cleaners",
+   "house-cleaner",
+   "house-cleaners"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Booking desk rep"
+   },
+   {
+    "name": "Belle",
+    "role": "Office assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "hvac-companies": {
+  "name": "HVAC Companies",
+  "templateName": "Core Crew · HVAC Companies",
+  "aliases": [
+   "hvac companies",
+   "hvac company",
+   "hvac-companies",
+   "hvac-company"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Callie",
+    "role": "Maintenance plan marketer"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "immigration-lawyers": {
+  "name": "Immigration Lawyers",
+  "templateName": "Core Crew · Immigration Lawyers",
+  "aliases": [
+   "immigration lawyer",
+   "immigration lawyers",
+   "immigration-lawyer",
+   "immigration-lawyers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Intake coordinator"
+   },
+   {
+    "name": "Xena",
+    "role": "Document clerk"
+   },
+   {
+    "name": "Ling",
+    "role": "Translator"
+   },
+   {
+    "name": "Lyle",
+    "role": "Case file paralegal"
+   }
+  ]
+ },
+ "insurance-agents": {
+  "name": "Insurance Agents",
+  "templateName": "Core Crew · Insurance Agents",
+  "aliases": [
+   "insurance agent",
+   "insurance agents",
+   "insurance-agent",
+   "insurance-agents"
+  ],
+  "crew": [
+   {
+    "name": "Ines",
+    "role": "Policy analyst"
+   },
+   {
+    "name": "Kira",
+    "role": "Account manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Client service rep"
+   },
+   {
+    "name": "Cyrus",
+    "role": "Client list keeper"
+   }
+  ]
+ },
+ "jewelry-stores": {
+  "name": "Jewelry Stores",
+  "templateName": "Core Crew · Jewelry Stores",
+  "aliases": [
+   "jewelry store",
+   "jewelry stores",
+   "jewelry-store",
+   "jewelry-stores"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   },
+   {
+    "name": "Rita",
+    "role": "After-sales manager"
+   },
+   {
+    "name": "Lucy",
+    "role": "Product photo editor"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "landscapers": {
+  "name": "Landscapers",
+  "templateName": "Core Crew · Landscapers",
+  "aliases": [
+   "landscaper",
+   "landscapers"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Estimator's assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Belle",
+    "role": "Office assistant"
+   }
+  ]
+ },
+ "lash-and-brow-studios": {
+  "name": "Lash and Brow Studios",
+  "templateName": "Core Crew · Lash and Brow Studios",
+  "aliases": [
+   "lash and brow studio",
+   "lash and brow studios",
+   "lash-and-brow-studio",
+   "lash-and-brow-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Studio inbox assistant"
+   },
+   {
+    "name": "Callie",
+    "role": "Client follow-up clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "legal": {
+  "name": "Legal and compliance",
+  "templateName": "Core Crew · Legal and compliance",
+  "aliases": [
+   "legal",
+   "legal and compliance"
+  ],
+  "crew": [
+   {
+    "name": "Clara",
+    "role": "Contract reviewer"
+   },
+   {
+    "name": "Constance",
+    "role": "Compliance officer"
+   },
+   {
+    "name": "Priya",
+    "role": "Privacy officer"
+   },
+   {
+    "name": "Lyle",
+    "role": "Litigation paralegal"
+   }
+  ]
+ },
+ "local-business": {
+  "name": "Local business",
+  "templateName": "Core Crew · Local business",
+  "aliases": [
+   "local busines",
+   "local business",
+   "local-busines",
+   "local-business"
+  ],
+  "crew": [
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   }
+  ]
+ },
+ "locksmiths": {
+  "name": "Locksmiths",
+  "templateName": "Core Crew · Locksmiths",
+  "aliases": [
+   "locksmith",
+   "locksmiths"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Belle",
+    "role": "Office assistant"
+   }
+  ]
+ },
+ "marketing": {
+  "name": "Marketing teams",
+  "templateName": "Core Crew · Marketing teams",
+  "aliases": [
+   "marketing",
+   "marketing team",
+   "marketing teams"
+  ],
+  "crew": [
+   {
+    "name": "Edith",
+    "role": "Content planner"
+   },
+   {
+    "name": "Quinn",
+    "role": "Copywriter"
+   },
+   {
+    "name": "Bianca",
+    "role": "Brand manager"
+   },
+   {
+    "name": "Dash",
+    "role": "Marketing analyst"
+   }
+  ]
+ },
+ "marketing-agencies": {
+  "name": "Marketing Agencies",
+  "templateName": "Core Crew · Marketing Agencies",
+  "aliases": [
+   "marketing agencies",
+   "marketing agency",
+   "marketing-agencies",
+   "marketing-agency"
+  ],
+  "crew": [
+   {
+    "name": "Sage",
+    "role": "SEO specialist"
+   },
+   {
+    "name": "Addie",
+    "role": "Paid media manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Dash",
+    "role": "Reporting analyst"
+   }
+  ]
+ },
+ "martial-arts-schools": {
+  "name": "Martial Arts Schools",
+  "templateName": "Core Crew · Martial Arts Schools",
+  "aliases": [
+   "martial arts school",
+   "martial arts schools",
+   "martial-arts-school",
+   "martial-arts-schools"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Front desk rep"
+   },
+   {
+    "name": "Dottie",
+    "role": "Student progress clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Tuition collector"
+   }
+  ]
+ },
+ "massage-therapists": {
+  "name": "Massage Therapists",
+  "templateName": "Core Crew · Massage Therapists",
+  "aliases": [
+   "massage therapist",
+   "massage therapists",
+   "massage-therapist",
+   "massage-therapists"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Client inbox assistant"
+   },
+   {
+    "name": "Belle",
+    "role": "Practice assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "med-spas": {
+  "name": "Med Spas",
+  "templateName": "Core Crew · Med Spas",
+  "aliases": [
+   "med spa",
+   "med spas",
+   "med-spa",
+   "med-spas"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Client inbox assistant"
+   },
+   {
+    "name": "Callie",
+    "role": "Client follow-up clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "mortgage-brokers": {
+  "name": "Mortgage Brokers",
+  "templateName": "Core Crew · Mortgage Brokers",
+  "aliases": [
+   "mortgage broker",
+   "mortgage brokers",
+   "mortgage-broker",
+   "mortgage-brokers"
+  ],
+  "crew": [
+   {
+    "name": "Lenny",
+    "role": "Loan processor"
+   },
+   {
+    "name": "Xena",
+    "role": "Document clerk"
+   },
+   {
+    "name": "Belle",
+    "role": "Loan officer assistant"
+   },
+   {
+    "name": "Ally",
+    "role": "Partner outreach rep"
+   }
+  ]
+ },
+ "movers": {
+  "name": "Movers",
+  "templateName": "Core Crew · Movers",
+  "aliases": [
+   "mover",
+   "movers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Quote desk rep"
+   },
+   {
+    "name": "Belle",
+    "role": "Office assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "music-schools": {
+  "name": "Music Schools",
+  "templateName": "Core Crew · Music Schools",
+  "aliases": [
+   "music school",
+   "music schools",
+   "music-school",
+   "music-schools"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Tuition clerk"
+   },
+   {
+    "name": "Holly",
+    "role": "Recital coordinator"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "nail-salons": {
+  "name": "Nail Salons",
+  "templateName": "Core Crew · Nail Salons",
+  "aliases": [
+   "nail salon",
+   "nail salons",
+   "nail-salon",
+   "nail-salons"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stanley",
+    "role": "Supplies manager"
+   }
+  ]
+ },
+ "online-stores": {
+  "name": "Online Stores",
+  "templateName": "Core Crew · Online Stores",
+  "aliases": [
+   "online store",
+   "online stores",
+   "online-store",
+   "online-stores"
+  ],
+  "crew": [
+   {
+    "name": "Nina",
+    "role": "Store manager"
+   },
+   {
+    "name": "Olive",
+    "role": "Order desk clerk"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer support rep"
+   },
+   {
+    "name": "Mia",
+    "role": "Email marketer"
+   }
+  ]
+ },
+ "optometrists": {
+  "name": "Optometrists",
+  "templateName": "Core Crew · Optometrists",
+  "aliases": [
+   "optometrist",
+   "optometrists"
+  ],
+  "crew": [
+   {
+    "name": "Stanley",
+    "role": "Frame stock manager"
+   },
+   {
+    "name": "Callie",
+    "role": "Recall coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "painters": {
+  "name": "Painters",
+  "templateName": "Core Crew · Painters",
+  "aliases": [
+   "painter",
+   "painters"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Estimator's assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "personal-injury-lawyers": {
+  "name": "Personal Injury Lawyers",
+  "templateName": "Core Crew · Personal Injury Lawyers",
+  "aliases": [
+   "personal injury lawyer",
+   "personal injury lawyers",
+   "personal-injury-lawyer",
+   "personal-injury-lawyers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Intake coordinator"
+   },
+   {
+    "name": "Lyle",
+    "role": "Case file paralegal"
+   },
+   {
+    "name": "Xena",
+    "role": "Medical records clerk"
+   },
+   {
+    "name": "Belle",
+    "role": "Legal assistant"
+   }
+  ]
+ },
+ "personal-trainers": {
+  "name": "Personal Trainers",
+  "templateName": "Core Crew · Personal Trainers",
+  "aliases": [
+   "personal trainer",
+   "personal trainers",
+   "personal-trainer",
+   "personal-trainers"
+  ],
+  "crew": [
+   {
+    "name": "Belle",
+    "role": "Personal assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Client inbox rep"
+   }
+  ]
+ },
+ "pest-control": {
+  "name": "Pest Control Companies",
+  "templateName": "Core Crew · Pest Control Companies",
+  "aliases": [
+   "pest control",
+   "pest control companies",
+   "pest control company",
+   "pest-control"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Callie",
+    "role": "Plan marketer"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "pet-groomers": {
+  "name": "Pet Groomers",
+  "templateName": "Core Crew · Pet Groomers",
+  "aliases": [
+   "pet groomer",
+   "pet groomers",
+   "pet-groomer",
+   "pet-groomers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Client inbox assistant"
+   },
+   {
+    "name": "Callie",
+    "role": "Rebooking clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "pet-stores": {
+  "name": "Pet Stores",
+  "templateName": "Core Crew · Pet Stores",
+  "aliases": [
+   "pet store",
+   "pet stores",
+   "pet-store",
+   "pet-stores"
+  ],
+  "crew": [
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   },
+   {
+    "name": "Mia",
+    "role": "Customer follow-up marketer"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "physical-therapists": {
+  "name": "Physical Therapists",
+  "templateName": "Core Crew · Physical Therapists",
+  "aliases": [
+   "physical therapist",
+   "physical therapists",
+   "physical-therapist",
+   "physical-therapists"
+  ],
+  "crew": [
+   {
+    "name": "Xena",
+    "role": "Paperwork clerk"
+   },
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Penny",
+    "role": "Patient accounts clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "piercing-studios": {
+  "name": "Piercing Studios",
+  "templateName": "Core Crew · Piercing Studios",
+  "aliases": [
+   "piercing studio",
+   "piercing studios",
+   "piercing-studio",
+   "piercing-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Studio inbox assistant"
+   },
+   {
+    "name": "Stanley",
+    "role": "Jewelry stock manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "pilates-studios": {
+  "name": "Pilates Studios",
+  "templateName": "Core Crew · Pilates Studios",
+  "aliases": [
+   "pilates studio",
+   "pilates studios",
+   "pilates-studio",
+   "pilates-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Client services rep"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "plumbers": {
+  "name": "Plumbers",
+  "templateName": "Core Crew · Plumbers",
+  "aliases": [
+   "plumber",
+   "plumbers"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Collections clerk"
+   }
+  ]
+ },
+ "podiatrists": {
+  "name": "Podiatrists",
+  "templateName": "Core Crew · Podiatrists",
+  "aliases": [
+   "podiatrist",
+   "podiatrists"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Patient inbox assistant"
+   },
+   {
+    "name": "Stanley",
+    "role": "Supplies manager"
+   },
+   {
+    "name": "Penny",
+    "role": "Patient accounts clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "pool-services": {
+  "name": "Pool Services",
+  "templateName": "Core Crew · Pool Services",
+  "aliases": [
+   "pool service",
+   "pool services",
+   "pool-service",
+   "pool-services"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Service desk rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Angus",
+    "role": "Equipment records clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "private-schools": {
+  "name": "Private Schools",
+  "templateName": "Core Crew · Private Schools",
+  "aliases": [
+   "private school",
+   "private schools",
+   "private-school",
+   "private-schools"
+  ],
+  "crew": [
+   {
+    "name": "Dottie",
+    "role": "Student records coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Admissions office assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Tuition clerk"
+   },
+   {
+    "name": "Hank",
+    "role": "Staff records clerk"
+   }
+  ]
+ },
+ "property-managers": {
+  "name": "Property Managers",
+  "templateName": "Core Crew · Property Managers",
+  "aliases": [
+   "property manager",
+   "property managers",
+   "property-manager",
+   "property-managers"
+  ],
+  "crew": [
+   {
+    "name": "Rhett",
+    "role": "Maintenance coordinator"
+   },
+   {
+    "name": "Penny",
+    "role": "Rent collections clerk"
+   },
+   {
+    "name": "Paula",
+    "role": "Accounts payable clerk"
+   },
+   {
+    "name": "Angus",
+    "role": "Equipment tracker"
+   }
+  ]
+ },
+ "real-estate": {
+  "name": "Real estate",
+  "templateName": "Core Crew · Real estate",
+  "aliases": [
+   "real estate",
+   "real-estate"
+  ],
+  "crew": [
+   {
+    "name": "Dean",
+    "role": "Seller prospector"
+   },
+   {
+    "name": "Grace",
+    "role": "Enquiry desk"
+   },
+   {
+    "name": "Vera",
+    "role": "Deal analyst"
+   },
+   {
+    "name": "Rhett",
+    "role": "Rental manager"
+   }
+  ]
+ },
+ "real-estate-agents": {
+  "name": "Real Estate Agents",
+  "templateName": "Core Crew · Real Estate Agents",
+  "aliases": [
+   "real estate agent",
+   "real estate agents",
+   "real-estate-agent",
+   "real-estate-agents"
+  ],
+  "crew": [
+   {
+    "name": "Dean",
+    "role": "Prospecting assistant"
+   },
+   {
+    "name": "Drew",
+    "role": "Listing appointment prep"
+   },
+   {
+    "name": "Poppy",
+    "role": "Listing marketer"
+   },
+   {
+    "name": "Belle",
+    "role": "Transaction assistant"
+   }
+  ]
+ },
+ "recruiting": {
+  "name": "Recruiting and HR",
+  "templateName": "Core Crew · Recruiting and HR",
+  "aliases": [
+   "recruiting",
+   "recruiting and hr"
+  ],
+  "crew": [
+   {
+    "name": "Scout",
+    "role": "Recruiter"
+   },
+   {
+    "name": "Hank",
+    "role": "HR administrator"
+   },
+   {
+    "name": "Hope",
+    "role": "People analyst"
+   },
+   {
+    "name": "Patty",
+    "role": "Payroll clerk"
+   }
+  ]
+ },
+ "remodelers": {
+  "name": "Remodelers",
+  "templateName": "Core Crew · Remodelers",
+  "aliases": [
+   "remodeler",
+   "remodelers"
+  ],
+  "crew": [
+   {
+    "name": "Paige",
+    "role": "Project coordinator"
+   },
+   {
+    "name": "Drew",
+    "role": "Proposal writer"
+   },
+   {
+    "name": "Mack",
+    "role": "Site reporter"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   }
+  ]
+ },
+ "restaurants": {
+  "name": "Restaurants",
+  "templateName": "Core Crew · Restaurants",
+  "aliases": [
+   "restaurant",
+   "restaurants"
+  ],
+  "crew": [
+   {
+    "name": "Basil",
+    "role": "Menu costing manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Byron",
+    "role": "Purchasing buyer"
+   }
+  ]
+ },
+ "roofers": {
+  "name": "Roofers",
+  "templateName": "Core Crew · Roofers",
+  "aliases": [
+   "roofer",
+   "roofers"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Estimator's assistant"
+   },
+   {
+    "name": "Paige",
+    "role": "Job planner"
+   },
+   {
+    "name": "Penny",
+    "role": "Collections clerk"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "saas": {
+  "name": "SaaS",
+  "templateName": "Core Crew · SaaS",
+  "aliases": [
+   "saa",
+   "saas"
+  ],
+  "crew": [
+   {
+    "name": "Joy",
+    "role": "Customer success manager"
+   },
+   {
+    "name": "Faye",
+    "role": "Support lead"
+   },
+   {
+    "name": "Pam",
+    "role": "Product manager"
+   },
+   {
+    "name": "Skipper",
+    "role": "Release engineer"
+   }
+  ]
+ },
+ "sales": {
+  "name": "Sales teams",
+  "templateName": "Core Crew · Sales teams",
+  "aliases": [
+   "sale",
+   "sales",
+   "sales team",
+   "sales teams"
+  ],
+  "crew": [
+   {
+    "name": "Chase",
+    "role": "Prospecting rep"
+   },
+   {
+    "name": "Drew",
+    "role": "Meeting prep assistant"
+   },
+   {
+    "name": "Victor",
+    "role": "Sales manager"
+   },
+   {
+    "name": "Opal",
+    "role": "Sales operations clerk"
+   }
+  ]
+ },
+ "software-companies": {
+  "name": "Software Companies",
+  "templateName": "Core Crew · Software Companies",
+  "aliases": [
+   "software companies",
+   "software company",
+   "software-companies",
+   "software-company"
+  ],
+  "crew": [
+   {
+    "name": "Devon",
+    "role": "Software developer"
+   },
+   {
+    "name": "Tess",
+    "role": "QA engineer"
+   },
+   {
+    "name": "Grace",
+    "role": "Support agent"
+   },
+   {
+    "name": "Joy",
+    "role": "Customer success manager"
+   }
+  ]
+ },
+ "solar-installers": {
+  "name": "Solar Installers",
+  "templateName": "Core Crew · Solar Installers",
+  "aliases": [
+   "solar installer",
+   "solar installers",
+   "solar-installer",
+   "solar-installers"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Proposal writer"
+   },
+   {
+    "name": "Paige",
+    "role": "Project coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer care rep"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "specialty-retail": {
+  "name": "Specialty Shops",
+  "templateName": "Core Crew · Specialty Shops",
+  "aliases": [
+   "specialty retail",
+   "specialty shop",
+   "specialty shops",
+   "specialty-retail"
+  ],
+  "crew": [
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Grace",
+    "role": "Customer messages clerk"
+   },
+   {
+    "name": "Stanley",
+    "role": "Stock planner"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "staffing-agencies": {
+  "name": "Staffing Agencies",
+  "templateName": "Core Crew · Staffing Agencies",
+  "aliases": [
+   "staffing agencies",
+   "staffing agency",
+   "staffing-agencies",
+   "staffing-agency"
+  ],
+  "crew": [
+   {
+    "name": "Scout",
+    "role": "Recruiter"
+   },
+   {
+    "name": "Chase",
+    "role": "Business development rep"
+   },
+   {
+    "name": "Patty",
+    "role": "Payroll clerk"
+   },
+   {
+    "name": "Bill",
+    "role": "Client billing clerk"
+   }
+  ]
+ },
+ "startups": {
+  "name": "Startups",
+  "templateName": "Core Crew · Startups",
+  "aliases": [
+   "startup",
+   "startups"
+  ],
+  "crew": [
+   {
+    "name": "Sterling",
+    "role": "Fundraising analyst"
+   },
+   {
+    "name": "Chase",
+    "role": "Outbound sales rep"
+   },
+   {
+    "name": "Demi",
+    "role": "Demo prep engineer"
+   },
+   {
+    "name": "Marlo",
+    "role": "Product marketer"
+   }
+  ]
+ },
+ "tattoo-studios": {
+  "name": "Tattoo Studios",
+  "templateName": "Core Crew · Tattoo Studios",
+  "aliases": [
+   "tattoo studio",
+   "tattoo studios",
+   "tattoo-studio",
+   "tattoo-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Booking enquiries assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Deposits clerk"
+   },
+   {
+    "name": "Lucy",
+    "role": "Portfolio photo editor"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "tax-preparers": {
+  "name": "Tax Preparers",
+  "templateName": "Core Crew · Tax Preparers",
+  "aliases": [
+   "tax preparer",
+   "tax preparers",
+   "tax-preparer",
+   "tax-preparers"
+  ],
+  "crew": [
+   {
+    "name": "Xena",
+    "role": "Document intake clerk"
+   },
+   {
+    "name": "April",
+    "role": "Tax file preparer"
+   },
+   {
+    "name": "Grace",
+    "role": "Client service rep"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   }
+  ]
+ },
+ "towing-companies": {
+  "name": "Towing Companies",
+  "templateName": "Core Crew · Towing Companies",
+  "aliases": [
+   "towing companies",
+   "towing company",
+   "towing-companies",
+   "towing-company"
+  ],
+  "crew": [
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Penny",
+    "role": "Accounts receivable clerk"
+   },
+   {
+    "name": "Angus",
+    "role": "Fleet maintenance clerk"
+   },
+   {
+    "name": "Grace",
+    "role": "Office assistant"
+   }
+  ]
+ },
+ "tutoring-centers": {
+  "name": "Tutoring Centers",
+  "templateName": "Core Crew · Tutoring Centers",
+  "aliases": [
+   "tutoring center",
+   "tutoring centers",
+   "tutoring-center",
+   "tutoring-centers"
+  ],
+  "crew": [
+   {
+    "name": "Dottie",
+    "role": "Student progress coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Front desk assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Invoicing clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "vacation-rentals": {
+  "name": "Vacation Rental Hosts",
+  "templateName": "Core Crew · Vacation Rental Hosts",
+  "aliases": [
+   "vacation rental",
+   "vacation rental host",
+   "vacation rental hosts",
+   "vacation rentals",
+   "vacation-rental",
+   "vacation-rentals"
+  ],
+  "crew": [
+   {
+    "name": "Kay",
+    "role": "Guest arrivals coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Guest messaging rep"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Rhett",
+    "role": "Maintenance coordinator"
+   }
+  ]
+ },
+ "veterinarians": {
+  "name": "Veterinarians",
+  "templateName": "Core Crew · Veterinarians",
+  "aliases": [
+   "veterinarian",
+   "veterinarians"
+  ],
+  "crew": [
+   {
+    "name": "Callie",
+    "role": "Reminders coordinator"
+   },
+   {
+    "name": "Grace",
+    "role": "Client inbox assistant"
+   },
+   {
+    "name": "Stanley",
+    "role": "Stock manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   }
+  ]
+ },
+ "wedding-djs": {
+  "name": "Wedding DJs",
+  "templateName": "Core Crew · Wedding DJs",
+  "aliases": [
+   "wedding dj",
+   "wedding djs",
+   "wedding-dj",
+   "wedding-djs"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Booking coordinator"
+   },
+   {
+    "name": "Belle",
+    "role": "Calendar assistant"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "wedding-photographers": {
+  "name": "Wedding Photographers",
+  "templateName": "Core Crew · Wedding Photographers",
+  "aliases": [
+   "wedding photographer",
+   "wedding photographers",
+   "wedding-photographer",
+   "wedding-photographers"
+  ],
+  "crew": [
+   {
+    "name": "Drew",
+    "role": "Booking coordinator"
+   },
+   {
+    "name": "Lucy",
+    "role": "Retoucher"
+   },
+   {
+    "name": "Iona",
+    "role": "Image librarian"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   }
+  ]
+ },
+ "wedding-planners": {
+  "name": "Wedding Planners",
+  "templateName": "Core Crew · Wedding Planners",
+  "aliases": [
+   "wedding planner",
+   "wedding planners",
+   "wedding-planner",
+   "wedding-planners"
+  ],
+  "crew": [
+   {
+    "name": "Paige",
+    "role": "Planning coordinator"
+   },
+   {
+    "name": "Byron",
+    "role": "Vendor sourcing assistant"
+   },
+   {
+    "name": "Margo",
+    "role": "Budget tracker"
+   },
+   {
+    "name": "Drew",
+    "role": "New client coordinator"
+   }
+  ]
+ },
+ "wedding-venues": {
+  "name": "Wedding Venues",
+  "templateName": "Core Crew · Wedding Venues",
+  "aliases": [
+   "wedding venue",
+   "wedding venues",
+   "wedding-venue",
+   "wedding-venues"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Inquiry coordinator"
+   },
+   {
+    "name": "Drew",
+    "role": "Venue sales coordinator"
+   },
+   {
+    "name": "Bill",
+    "role": "Billing clerk"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   }
+  ]
+ },
+ "window-tint-and-wraps": {
+  "name": "Window Tint and Wrap Shops",
+  "templateName": "Core Crew · Window Tint and Wrap Shops",
+  "aliases": [
+   "window tint and wrap",
+   "window tint and wrap shop",
+   "window tint and wrap shops",
+   "window tint and wraps",
+   "window-tint-and-wrap",
+   "window-tint-and-wraps"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Quote desk assistant"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Stanley",
+    "role": "Film and vinyl stock keeper"
+   }
+  ]
+ },
+ "yoga-studios": {
+  "name": "Yoga Studios",
+  "templateName": "Core Crew · Yoga Studios",
+  "aliases": [
+   "yoga studio",
+   "yoga studios",
+   "yoga-studio",
+   "yoga-studios"
+  ],
+  "crew": [
+   {
+    "name": "Grace",
+    "role": "Student services rep"
+   },
+   {
+    "name": "Poppy",
+    "role": "Social media manager"
+   },
+   {
+    "name": "Stella",
+    "role": "Reviews manager"
+   },
+   {
+    "name": "Callie",
+    "role": "Retention marketer"
+   }
+  ]
+ }
+}
