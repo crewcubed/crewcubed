@@ -151,6 +151,9 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   Home, as on the phone, and Chief's Office comes first in the list by Dept. The 3D town (Crew Campus)
   and three.js are gone. Design and what is built: [two-views.md](two-views.md) and
   [crew-hq.md](crew-hq.md).
+- [CREW-CUBED] The wide Conversation list gets a **Recent | Dept.** switch after its heading: Recent
+  lists every Crew Member once, Chief first, then by newest conversation, with its waiting count; the
+  choice is kept per workspace. Design and data flow: [conversation-order.md](conversation-order.md).
 - [CREW-CUBED] On an organization's server (Crew Cubed's app.crewcubed.com among them) the hub
   answers 404 for `/quick-ask`, `/notch-island` and `/coworker-dock`, so those three windows load
   the shell's own pages instead (`rerun-shell://app/quick-ask.html`, `notch-island.html`,
