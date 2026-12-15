@@ -1,6 +1,6 @@
 # Connecting apps on the phone: design
 
-[CREW-CUBED] · 2026-12-15 · EGM step 2 (draft), revised after the EGM review (step 3) · status: **reviewed. Built as far as the code allows; two steps wait on Jason (OAuth status, first paid account)**
+[CREW-CUBED] · 2026-12-15 · EGM step 2 (draft), revised after the EGM review (step 3) · status: **reviewed and built (stack #112–#123). The first paid account waits on Jason**
 
 Brainstorm: `2026-12-15_CONNECTORS_IN_APP_brainstorm-notes.md`. Review: `2026-12-15_CONNECTORS_IN_APP_review.md`
 (what the reviewers found and what changed here).
@@ -187,6 +187,10 @@ the desktop used the closed route.)
 
 ### 1. Marking an OAuth app connected after the phone's sign-in
 
+**Decided (Jason, 2026-12-15): (b).** The service runs the web app's server action, isolated in
+`apps/crew-cubed-service/lib/hub-actions.ts`, failing with `hubChanged` and checked by tests when Rerun changes it
+(stack PR 6/6, `docs/crew-cubed/connect-apps.md`). The options as they were weighed:
+
 - **(a)** Ask Rerun to open `/api/oauth/mobile/start` and `/authorized` on organization hosts, or to add an API
   route that marks an app authorized. Breaks Decision 3; smallest and cleanest.
 - **(b)** Have the service call the web's server action. Its id changes with Rerun's builds: breaks without warning.
@@ -238,3 +242,5 @@ The service deploy, the OTA and any merge are each on Jason's yes.
 2. **Paid apps with no account:** the phone adds the account too. Nothing is left to the desktop.
    (Blocked as built: see "Open decisions" 2.)
 3. **No asks of Rerun:** we build with what Rerun already provides.
+4. **Marking an OAuth app connected:** the service calls the web app's server action (option b of Open
+   decision 1), behind one module that fails loudly when Rerun changes it.
