@@ -32,7 +32,7 @@ const CREW_HQ_EN = {
         askCreate: 'Please create a new Dept. named "{name}".',
         askRename: 'Please rename the Dept. "{name}" (Box id {id}) to "{newName}".',
         askDelete: 'Please delete the Dept. "{name}" (Box id {id}). I confirmed it on my phone.',
-        noChiefOfStaff: 'This workspace has no Chief of Staff on the phone. Add, rename or delete Depts. in the Crew Cubed desktop app.',
+        noChiefOfStaff: 'Add, rename or delete Depts. in the Crew Cubed desktop app.',
         ok: 'OK',
     },
 }
@@ -70,7 +70,7 @@ const TEMPLATE_TEXTS = {
         installRequest: 'Please install the "{title}" template for me ({slug}).',
         chiefUnreachable: "Your Chief of Staff can't be reached right now. Try again in a moment.",
         notFound: 'This template is no longer in the library.',
-        useOnDesktopHint: 'This workspace has no Chief of Staff on the phone. Use this template in the Crew Cubed desktop app.',
+        useOnDesktopHint: 'Templates are installed from the Crew Cubed desktop app.',
     },
     categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
 }

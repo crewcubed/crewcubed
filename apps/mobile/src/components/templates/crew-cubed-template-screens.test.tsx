@@ -115,7 +115,7 @@ describe('one template', () => {
         jest.mocked(draftInChiefGeneral).mockClear()
         mockWorkspace = { id: 7, chiefOfStaff: false }
         await render(<TemplateDetail />)
-        expect(screen.getByText('This workspace has no Chief of Staff on the phone. Use this template in the Crew Cubed desktop app.')).toBeTruthy()
+        expect(screen.getByText('Templates are installed from the Crew Cubed desktop app.')).toBeTruthy()
         expect(screen.queryByText('Use Template')).toBeNull()
         expect(draftInChiefGeneral).not.toHaveBeenCalled()
         expect(openInAppBrowser).not.toHaveBeenCalled()
