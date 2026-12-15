@@ -20,6 +20,24 @@ pnpm dev:mobile --android        # an Android emulator
 pnpm dev:mobile --rebuild        # force the native build instead of reusing a cached dev client
 ```
 
+What the iOS build needs on the Mac:
+
+- **Xcode 26.4 or later**, which needs **macOS Tahoe 26.2 or later**. Expo SDK 58 requires it (the
+  "Xcode version" column of [docs.expo.dev/versions](https://docs.expo.dev/versions/latest/)). With
+  Xcode 26.3, `expo-modules-jsi` fails to compile with
+  `sending 'slot' risks causing data races`, so `pnpm dev:mobile` checks the version first and stops
+  with a message before a build. A dev client already in the cache still runs with an older Xcode.
+- CocoaPods from Homebrew (`brew install cocoapods`). The script runs it with a UTF-8 locale, so it
+  no longer stops on `Unicode Normalization not appropriate for ASCII-8BIT`.
+- The Xcode workspace, scheme and `.app` take their name from the app's name (`CrewCubed`), and the
+  script reads it from `ios/` after `expo prebuild`.
+
+To run the phone app against the live hub instead of a local one:
+
+```bash
+EXPO_PUBLIC_API_URL=https://app.crewcubed.com pnpm dev:mobile
+```
+
 The script builds a development client (cached by its native inputs: `package.json`, `app.json`,
 `app.config.ts`), starts Metro, and starts the hub of this checkout on port 3050 (or `CONDUCTOR_PORT`)
 unless it already answers there. Metro takes the hub port + 2. Details at the top of
