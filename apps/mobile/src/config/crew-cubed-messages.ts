@@ -39,12 +39,16 @@ const CREW_HQ_EN = {
         create: 'Create',
         save: 'Save',
         deleteTitle: 'Delete {name}?',
-        deleteBody: "The Chief of Staff deletes a Dept. only once it is empty: move or delete its Crew Members first. This can't be undone.",
+        deleteBody: "A Dept. is deleted only once it is empty: move or delete its Crew Members first. This can't be undone.",
         askCreate: 'Please create a new Dept. named "{name}".',
         askRename: 'Please rename the Dept. "{name}" (Box id {id}) to "{newName}".',
         askDelete: 'Please delete the Dept. "{name}" (Box id {id}). I confirmed it on my phone.',
         noChiefOfStaff: 'Add, rename or delete Depts. in the Crew Cubed desktop app.',
+        onlyAdmin: 'Only an admin of your workspace can change Depts.',
+        changeFailed: "Couldn't change the Dept.",
         ok: 'OK',
+        addMenu: 'Add',
+        newCrewMember: 'New Crew Member',
     },
 }
 

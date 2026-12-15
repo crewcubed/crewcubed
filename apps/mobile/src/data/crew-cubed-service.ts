@@ -45,6 +45,10 @@ export const listDepts = async (caller: ServiceCaller): Promise<Dept[]> => (awai
 
 export const createDept = (caller: ServiceCaller, name: string): Promise<Dept> => callService(origin(), caller, '/v1/depts', deptSchema, { method: 'POST', body: { name } })
 
+export const renameDept = (caller: ServiceCaller, deptId: string, name: string): Promise<Dept> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, deptSchema, { method: 'PATCH', body: { name } })
+
+export const deleteDept = (caller: ServiceCaller, deptId: string): Promise<void> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, null, { method: 'DELETE' })
+
 export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId: string): Promise<InstalledCoreTemplate> =>
     callService(origin(), caller, '/v1/templates/install', installedCoreTemplateSchema, { method: 'POST', body: { templateId, deptId } })
 
