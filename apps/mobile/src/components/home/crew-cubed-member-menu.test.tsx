@@ -5,7 +5,7 @@ import { Alert } from 'react-native'
 
 import { deleteCoworker, renameCoworker } from '@/api/coworker'
 import { promptText, showActionSheet } from '@/components/ui/system-dialogs'
-import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate } from '@/data/crew-cubed-service'
+import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate, switchCrewMember } from '@/data/crew-cubed-service'
 
 import type { HomeCoworker } from './board'
 import { useCrewMemberMenu } from './crew-cubed-member-menu'
@@ -22,6 +22,7 @@ jest.mock('@/data/crew-cubed-service', () => ({
     listDepts: jest.fn(async () => [{ id: 'b1', name: 'Sales' }, { id: 'b2', name: 'Ops' }]),
     moveCrewMember: jest.fn(async () => ({ crewMemberId: 'c1', deptId: 'b2' })),
     saveCrewMemberAsTemplate: jest.fn(async () => ({ templateId: 't', name: 'Ann' })),
+    switchCrewMember: jest.fn(async () => ({ crewMemberId: 'c1', on: true })),
 }))
 
 const DEPTS = [{ id: 'b1', name: 'Sales' }, { id: 'b2', name: 'Ops' }]
@@ -40,8 +41,8 @@ describe("a long press on a Crew Member", () => {
         const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
         result.current.open({ coworker: ann, chief: false, pin: { pinned: false, label: 'row.pinToTop', run: jest.fn() } })
         const [request, select] = sheet()
-        expect(request.options).toEqual(['newConversation', 'card', 'row.pinToTop', 'rename', 'moveToDept', 'delete', 'actions.cancel'])
-        expect(request.destructiveButtonIndex).toBe(5)
+        expect(request.options).toEqual(['newConversation', 'card', 'row.pinToTop', 'rename', 'moveToDept', 'switchOff', 'delete', 'actions.cancel'])
+        expect(request.destructiveButtonIndex).toBe(6)
         select(0)
         expect(router.push).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'new', to: 'c1' } })
     })
@@ -112,15 +113,43 @@ describe("a long press on a Crew Member", () => {
             ['pinned.edit', 'arrow-up-down'],
             ['rename', 'pencil'],
             ['moveToDept', 'building'],
+            ['switchOff', 'x'],
             ['delete', 'trash'],
         ])
         expect(rows[5].props.children?.map(dept => dept.props.label)).toEqual(['Ops'])
-        expect(rows[6].props.destructive).toBe(true)
+        expect(rows[7].props.destructive).toBe(true)
     })
 
     it('gives the Chief only what opens', async () => {
         const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
         result.current.open({ coworker: { ...ann, id: 'chief' }, chief: true, pin: null })
         expect(sheet()[0].options).toEqual(['newConversation', 'card', 'actions.cancel'])
+    })
+
+    it('lets an admin switch a switched-off Crew Member on, and one that is on off', async () => {
+        const reload = jest.fn()
+        const { result } = await renderHook(() => useCrewMemberMenu(reload, DEPTS))
+        result.current.open({ coworker: { ...ann, paused: true }, chief: false, pin: null })
+        const [offRequest, selectOn] = sheet()
+        expect(offRequest.options).toContain('switchOn')
+        selectOn(offRequest.options.indexOf('switchOn'))
+        expect(switchCrewMember).toHaveBeenCalledWith(caller, 'c1', true)
+        await flush()
+        expect(reload).toHaveBeenCalled()
+        result.current.open({ coworker: { ...ann, paused: false }, chief: false, pin: null })
+        const [onRequest, selectOff] = sheet(1)
+        selectOff(onRequest.options.indexOf('switchOff'))
+        expect(switchCrewMember).toHaveBeenLastCalledWith(caller, 'c1', false)
+    })
+
+    it('tells a member who is not an admin to ask one, and switches nothing', async () => {
+        mockAuth.role = 'member'
+        const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        result.current.open({ coworker: { ...ann, paused: true }, chief: false, pin: null })
+        const [request, select] = sheet()
+        select(request.options.indexOf('switchOn'))
+        expect(alert).toHaveBeenCalledWith('onlyAdmin', undefined, expect.anything())
+        expect(switchCrewMember).not.toHaveBeenCalled()
     })
 })

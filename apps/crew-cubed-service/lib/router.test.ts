@@ -47,6 +47,8 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, status = 'activ
         if (url.pathname === `${base}/organization/coworker-images`) return json({ images: [{ id: 'lib-1', name: 'Milo', url: 'https://x/lib-1.webp' }, { id: 'base-contrast-blue', name: 'Blue', url: '/coworker-images/contrast/blue.webp' }], chiefOfStaffImageUrl: null })
         if (url.pathname === `${base}/team`) return json({ members: team.map(userId => ({ userId, email: null, name: null, role: 'owner' })), invitations: [] })
         if (url.pathname === `${base}/workspaces/7/coworkers/gone` && method === 'PATCH') return json({ error: 'Not found' }, 404)
+        if (url.pathname === `${base}/workspaces/7/coworkers/full` && method === 'PATCH') return json({ error: { code: 'refused', message: 'No free coworker slot on your plan. Start Pro for unlimited coworkers, or delete a coworker to make room.', reason: 'noFreeCoworkerSlot' } }, 422)
+        if (url.pathname === `${base}/workspaces/7/coworkers/odd` && method === 'PATCH') return json({ error: { code: 'refused', message: 'Something Rerun says.', reason: 'somethingNew' } }, 422)
         if (url.pathname.startsWith(`${base}/workspaces/7/coworkers/`) && method === 'PATCH') return json({ ok: true })
         if (url.pathname === `${base}/templates` && method === 'POST') return json({ id: 't-new', name: body.name, description: body.description, coworkers: [], sourceWorkspaceId: 7, reach: { kind: 'internal' }, installCount: 0, capturedAt: 'x' }, 201)
         if (url.pathname === `${base}/workspaces/7/templates` && state.boxes.length === 0) state.boxes.push({ id: 'b-new', name: 'Crew', coworkerCount: 0 })
@@ -232,5 +234,33 @@ describe('the Crew Cubed service', () => {
         const res = await handle(req('POST', '/v1/templates/install', { templateId: 't-all' }), ENV, hub.send)
         expect(await res.json()).toMatchObject({ deptId: 'b-new' })
         expect(hub.calls.find(call => call.path.endsWith('/workspaces/7/templates'))?.body).toEqual({ templates: [{ id: 't-all' }] })
+    })
+
+    it('lets an admin switch a Crew Member on and off', async () => {
+        const hub = fakeHub()
+        const on = await handle(req('PATCH', '/v1/crew-members/c9/active', { on: true }), ENV, hub.send)
+        expect(await on.json()).toEqual({ crewMemberId: 'c9', on: true })
+        const off = await handle(req('PATCH', '/api/v1?path=crew-members/c9/active', { on: false }), ENV, hub.send)
+        expect(await off.json()).toEqual({ crewMemberId: 'c9', on: false })
+        expect(hub.calls.filter(c => c.method === 'PATCH').map(c => c.body)).toEqual([{ active: true }, { active: false }])
+    })
+
+    it('refuses a switch from a member who is not an admin', async () => {
+        const hub = fakeHub({ role: 'member' })
+        const res = await handle(req('PATCH', '/v1/crew-members/c9/active', { on: true }), ENV, hub.send)
+        expect((await res.json()).error.code).toBe('notAdmin')
+        expect(hub.calls.some(c => c.method === 'PATCH')).toBe(false)
+    })
+
+    it("says in Crew Cubed words why a Crew Member can't be switched on", async () => {
+        const full = await handle(req('PATCH', '/v1/crew-members/full/active', { on: true }), ENV, fakeHub().send)
+        expect(full.status).toBe(409)
+        expect(await full.json()).toEqual({ error: { code: 'cannotSwitchOn', message: 'No free Crew Member slot on your plan. Switch another Crew Member off first.' } })
+        const odd = await handle(req('PATCH', '/v1/crew-members/odd/active', { on: true }), ENV, fakeHub().send)
+        expect((await odd.json()).error).toEqual({ code: 'cannotSwitchOn', message: 'This Crew Member cannot be switched on right now.' })
+        const gone = await handle(req('PATCH', '/v1/crew-members/gone/active', { on: false }), ENV, fakeHub().send)
+        expect((await gone.json()).error.code).toBe('crewMemberNotFound')
+        const bad = await handle(req('PATCH', '/v1/crew-members/c9/active', { on: 'yes' }), ENV, fakeHub().send)
+        expect((await bad.json()).error.code).toBe('badInput')
     })
 })

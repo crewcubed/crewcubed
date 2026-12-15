@@ -21,6 +21,7 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'crewMemberNotFound',
     'notOrgTeam',
     'alreadyInstalled',
+    'cannotSwitchOn',
     'pinsChanged',
     'servicePaused',
     'hubUnavailable',
@@ -44,6 +45,7 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     crewMemberNotFound: 404,
     notOrgTeam: 403,
     alreadyInstalled: 409,
+    cannotSwitchOn: 409,
     pinsChanged: 409,
     servicePaused: 503,
     hubUnavailable: 503,
@@ -88,6 +90,12 @@ export const renameDeptSchema = z.object({ name: deptNameSchema })
 export const moveCrewMemberSchema = z.object({ deptId: z.string().min(1) })
 export const movedCrewMemberSchema = z.object({ crewMemberId: z.string(), deptId: z.string() })
 export type MovedCrewMember = z.infer<typeof movedCrewMemberSchema>
+
+// Switching a Crew Member on or off, for an admin (Jason, 2026-12-15: "we need to be able to switch a crew
+// member on by phone too"). Switching on needs a free Crew Member slot on the plan: `cannotSwitchOn` says so.
+export const switchCrewMemberSchema = z.object({ on: z.boolean() })
+export const switchedCrewMemberSchema = z.object({ crewMemberId: z.string(), on: z.boolean() })
+export type SwitchedCrewMember = z.infer<typeof switchedCrewMemberSchema>
 
 // Saving a Crew Member as a template files it in the organization's own library, so only the team of
 // the organization that runs the workspace may, as on the desktop.
@@ -145,6 +153,7 @@ export const crewCubedServiceApi = {
     renameDept: endpoint({ method: 'PATCH', path: '/v1/depts/{deptId}', body: renameDeptSchema, response: deptSchema, admin: true }),
     deleteDept: endpoint({ method: 'DELETE', path: '/v1/depts/{deptId}', response: 'none', admin: true }),
     moveCrewMember: endpoint({ method: 'PATCH', path: '/v1/crew-members/{crewMemberId}/dept', body: moveCrewMemberSchema, response: movedCrewMemberSchema, admin: true }),
+    switchCrewMember: endpoint({ method: 'PATCH', path: '/v1/crew-members/{crewMemberId}/active', body: switchCrewMemberSchema, response: switchedCrewMemberSchema, admin: true }),
     saveAsTemplate: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/template', body: saveAsTemplateSchema, response: savedTemplateSchema, admin: false }),
     abilities: endpoint({ method: 'GET', path: '/v1/abilities', response: serviceAbilitiesSchema, admin: false }),
     pictureNames: endpoint({ method: 'GET', path: '/v1/picture-names', response: pictureNamesSchema, admin: false }),
