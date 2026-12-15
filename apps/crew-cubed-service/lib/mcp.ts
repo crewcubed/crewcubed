@@ -7,9 +7,9 @@ import { z } from 'zod'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
 import { runTool, toolList, WRITING_TOOLS, type ChiefContext } from './chief-tools.js'
-import { chiefClient, switchOffCoworker, type HubConfig } from './hub.js'
+import { chiefClient, type HubConfig } from './hub.js'
 import { activeWorkspace } from './identity.js'
-import { installMarkers, StoreDown, upstash, type Redis } from './redis.js'
+import { StoreDown, upstash, type Redis } from './redis.js'
 import type { ServiceEnv } from './router.js'
 
 export type ChiefEnv = ServiceEnv & { ORG_KEY_CHIEF?: string; CHIEF_MCP_PAUSED?: string }
@@ -88,7 +88,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         const reserve = hubBudget(redis, now)
         await reserve(1)
         const ws = workspaceId
-        const ctx: ChiefContext = { org, workspaceId: ws, workspace: await activeWorkspace(org, ws), switchOff: id => switchOffCoworker(config, ws, id), markers: installMarkers(redis), reserve }
+        const ctx: ChiefContext = { org, workspaceId: ws, workspace: await activeWorkspace(org, ws), reserve }
         const answer = await runTool(ctx, name, args)
         log('ok')
         return toolText(id, answer.text, answer.data)

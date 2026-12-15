@@ -19,8 +19,6 @@ export type FakeHubOptions = {
     agents?: FakeAgent[]
     // What installTemplates does: answer, answer with alreadyInstalled, hang past the timeout, or fail.
     install?: 'ok' | 'already' | 'error' | 'busy' | 'timeout' | 'refused'
-    // How many times each switch-off fails before it works (Infinity: never works).
-    switchOffFailures?: number
     kvDown?: boolean
 }
 
@@ -29,7 +27,6 @@ export type HubCall = { method: string; path: string; body?: unknown; auth: stri
 export function fakeHub(options: FakeHubOptions = {}) {
     const calls: HubCall[] = []
     const kv = new Map<string, { value: string; ttl: number }>()
-    const failures = new Map<string, number>()
     const state = {
         boxes: [...(options.boxes ?? [{ id: 'b1', name: 'Crew HQ', coworkerCount: 1 }, { id: 'b2', name: 'Front Desk', coworkerCount: 0 }])],
         agents: [...(options.agents ?? [{ id: 'chief', name: 'Chief', description: 'Lead', status: 'idle', space_id: 'b1', handle: 'chief', soul: 'secret soul' }])],
@@ -64,12 +61,6 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         if (path === '/workspaces/7/coworkers' && method === 'GET') return json({ agents: state.agents.map(a => ({ created_at: 'x', look: null, handle: a.name.toLowerCase(), ...a })) })
         if (path.startsWith('/workspaces/7/coworkers/') && method === 'PATCH') {
-            const id = path.split('/').pop() as string
-            const failed = failures.get(id) ?? 0
-            if (failed < (options.switchOffFailures ?? 0)) {
-                failures.set(id, failed + 1)
-                return json({ error: 'down' }, 500)
-            }
             return json({ ok: true })
         }
         if (path === '/workspaces/7/templates' && method === 'POST') {

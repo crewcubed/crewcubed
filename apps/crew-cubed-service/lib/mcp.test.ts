@@ -97,7 +97,7 @@ describe('the MCP door', () => {
 
         const key = setup()
         key.hub.kv.set(`chiefrl:v1:key:m:${Math.floor(NOW().getTime() / 60_000)}`, { value: '89', ttl: 120 })
-        expect(errorOf(await key.call('crew_install_template', { templateId: 't-barber', deptId: 'b2' }))).toContain('used a lot')
+        expect(errorOf(await key.call('crew_install_template', { templateId: 't-barber', deptId: 'b2', confirmed: true }))).toContain('used a lot')
         expect(key.hub.calls.some(c => c.method === 'POST' && c.path.endsWith('/templates'))).toBe(false)
     })
 
@@ -114,8 +114,8 @@ describe('the MCP door', () => {
         for (const level of ['log', 'info', 'warn', 'error', 'debug'] as const) vi.spyOn(console, level).mockImplementation((...args: unknown[]) => void lines.push(args.map(String).join(' ')))
         const ok = setup()
         await ok.call('crew_list_depts')
-        await setup({ install: 'error' }).call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
-        await setup({ switchOffFailures: Infinity }).call('crew_install_template', { templateId: 't-barber', deptId: 'b2' })
+        await setup({ install: 'error' }).call('crew_install_template', { templateId: 't-barber', deptId: 'b2', confirmed: true })
+        await setup({ install: 'timeout' }).call('crew_install_template', { templateId: 't-barber', deptId: 'b2', confirmed: true })
         await setup({}, null).post({ jsonrpc: '2.0', id: 1, method: 'tools/call' })
         await setup().post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'crew_status', arguments: { topic: 'depts' } } }, ENV, `/api/mcp?token=${TOKEN}`)
         expect(lines.length).toBeGreaterThan(3)

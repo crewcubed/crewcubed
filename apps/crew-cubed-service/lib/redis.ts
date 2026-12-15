@@ -19,20 +19,3 @@ export function upstash(config: RedisConfig): Redis {
         return data.result
     }
 }
-
-// Chief's install markers (chief-tools.ts, crew_install_template): kept a day, so a timed-out install's
-// members are still Chief's to switch off when he is asked again.
-export const INSTALL_MARKER_SECONDS = 86_400
-
-export function installMarkers(redis: Redis) {
-    const key = (workspaceId: number, templateId: string) => `chiefinstall:v1:${workspaceId}:${templateId}`
-    return {
-        has: async (workspaceId: number, templateId: string) => (await redis(['EXISTS', key(workspaceId, templateId)])) === 1,
-        set: async (workspaceId: number, templateId: string) => {
-            await redis(['SET', key(workspaceId, templateId), '1', 'EX', INSTALL_MARKER_SECONDS])
-        },
-        clear: async (workspaceId: number, templateId: string) => {
-            await redis(['DEL', key(workspaceId, templateId)])
-        },
-    }
-}

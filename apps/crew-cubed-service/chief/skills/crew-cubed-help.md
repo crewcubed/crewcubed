@@ -16,7 +16,7 @@ desktop. Name each tap or click in order. Never send anyone to a website to use 
 - **Desktop:** open the template library and pick the **Core Crews** tab in its side menu. Open a Core Crew
   and add it.
 - Or ask Chief: he can add it for you when his Crew Cubed tools are on.
-- New Crew Members from a Core Crew start switched off when Chief adds them. See "Switch a Crew Member on".
+- New Crew Members from a Core Crew start switched on, from the apps or from Chief. See "Switch a Crew Member on or off".
 
 ## Depts.
 
@@ -27,8 +27,9 @@ desktop. Name each tap or click in order. Never send anyone to a website to use 
 
 ## Crew Members
 
-- **Switch a Crew Member on or off (desktop):** open the Crew Member, then **Settings**, then the
-  **Switched off** / **Switched on** switch. Only an admin can. Switching on needs a free Crew Member slot on
+- **Switch a Crew Member on or off:** on the phone, long-press the Crew Member on Home and tap **Switch On** or
+  **Switch Off**. On the desktop, open the Crew Member, then **Settings**, then the **Switched off** /
+  **Switched on** switch. Only an admin can. Switching on needs a free Crew Member slot on
   the plan; when there is none, switch another one off first.
 - **Rename, duplicate, move to another Dept., delete (desktop):** right-click the Crew Member in the main
   window's Crew list.
