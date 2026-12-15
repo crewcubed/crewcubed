@@ -10,5 +10,5 @@
         
         "lib": ["ES2022", "DOM"]
     },
-    "include": ["lib", "api"]
+    "include": ["lib", "api", "catalog"]
 }

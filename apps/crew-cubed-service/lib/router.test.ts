@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { handle } from './router'
+import { handle, pathOf } from './router.js'
 
 const HUB = 'https://hub.test'
 const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test' }
@@ -104,5 +104,11 @@ describe('the Crew Cubed service', () => {
         expect((await res.json()).error.code).toBe('servicePaused')
         const read = await handle(req('GET', '/v1/depts'), { ...ENV, SERVICE_PAUSED: 'writes' }, fakeHub().send)
         expect(read.status).toBe(200)
+    })
+
+    it('reads the path whichever address Vercel hands over', () => {
+        expect(pathOf(new URL('https://s.test/v1/depts/b1'))).toBe('/v1/depts/b1')
+        expect(pathOf(new URL('https://s.test/api/v1?path=depts/b1'))).toBe('/v1/depts/b1')
+        expect(pathOf(new URL('https://s.test/api/v1/catalog/'))).toBe('/v1/catalog')
     })
 })

@@ -1,10 +1,17 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
-import { callerOf } from './identity'
-import { errorResponse, jsonResponse, ServiceError } from './errors'
-import { orgClient, type HubConfig } from './hub'
-import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers'
+import { callerOf } from './identity.js'
+import { errorResponse, jsonResponse, ServiceError } from './errors.js'
+import { orgClient, type HubConfig } from './hub.js'
+import { catalog, createDept, deleteDept, installTemplate, listDepts, renameDept } from './handlers.js'
 
 export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string }
+
+// Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
+export function pathOf(url: URL): string {
+    const rewritten = url.pathname === '/api/v1' ? url.searchParams.get('path') : null
+    const path = rewritten !== null ? `/v1/${rewritten}` : url.pathname.replace(/^\/api(?=\/v1(\/|$))/, '')
+    return path.replace(/\/+$/, '')
+}
 
 export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch): Promise<Response> {
     try {
@@ -13,7 +20,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', 'Crew Cubed is not set up yet.')
         const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }
         const org = orgClient(config)
-        const path = new URL(req.url).pathname.replace(/\/+$/, '').replace(/^\/api(?=\/v1\/)/, '')
+        const path = pathOf(new URL(req.url))
         const body = req.method === 'GET' || req.method === 'DELETE' ? undefined : await req.json().catch(() => null)
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
