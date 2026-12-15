@@ -56,7 +56,7 @@ where it differs from the plan below the plan is wrong and this section is right
   the chat. (The 3D-era case "where the computer cannot draw 3D" went with the 3D town.)
 - A cube click opens the chat beside the building. There is no agent card in any layout (Jason,
   2026-12-15, crew-hq.md answer 15): over the chat a click opens the chat in the main window and Crew
-  HQ gives way. "Go to the main app" from a Dept. card goes back to Conversation view.
+  HQ gives way. "Go to the main window" from a Dept. card goes back to Conversation view.
 - The view and the divider are kept per server in `crew-cubed-views.json` (`views-store.ts`, model in
   `src/shared/crew-blocks/views.ts`); Crew HQ view comes back at the next sign-in when the page first
   publishes its crew. The menu item is "Crew HQ", ⌘⇧B.

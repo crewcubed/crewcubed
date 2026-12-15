@@ -1,9 +1,9 @@
 // [CREW-CUBED] One template of the library: its badge, what it is, its Crew Members, their use cases and
 // tools, and Use Template, which types the install request into the Chief of Staff's General for the
 // person to send (the web's Install button runs the same install; the phone has no route of its own to it).
-// A workspace without a Chief of Staff (an organization's) has no one to install it: Use Template says so
-// and offers the web app.
-import { hubPath, mobilePages } from '@rerun/contracts'
+// A workspace without a Chief of Staff (an organization's) has no one to install it here: no Use Template,
+// and the screen says to use it in the Crew Cubed desktop app (customers never go to the web app, Jason
+// 2026-12-15, docs/crew-cubed/crew-hq.md answer 17).
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, ScrollView, View } from 'react-native'
@@ -21,9 +21,7 @@ import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { environment } from '@/config/environment'
 import { crewMembersOf, useCasesOf, type PhoneTemplate } from '@/data/crew-cubed-templates'
-import { openInAppBrowser } from '@/lib/in-app-browser'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 
@@ -46,14 +44,7 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
     const about = template.longDescription || template.tagline
 
     const startInstall = async () => {
-        if (!installs) {
-            Alert.alert(template.title, t('installOnWeb'), [
-                { text: t('notNow'), style: 'cancel' },
-                { text: t('openWebApp'), onPress: () => openInAppBrowser({ url: `${environment.apiUrl}${hubPath(mobilePages.webApp, {})}` }) },
-            ])
-            return
-        }
-        if (!session?.access_token || !me || opening) return
+        if (!installs || !session?.access_token || !me || opening) return
         setOpening(true)
         try {
             await draftInChiefGeneral({ accessToken: session.access_token, workspaceId: me.workspace.id }, t('installRequest', { title: template.title, slug: template.slug }))
@@ -70,9 +61,9 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
             <CrewCubedTemplateCard template={template} />
 
             <View style={{ gap: spacing.sm }}>
-                <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />
+                {installs && <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />}
                 <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
-                    {installs ? t('useHint') : t('useOnWebHint')}
+                    {installs ? t('useHint') : t('useOnDesktopHint')}
                 </AppText>
             </View>
 

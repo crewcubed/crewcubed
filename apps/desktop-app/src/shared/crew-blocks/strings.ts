@@ -2,6 +2,7 @@
 //
 // Crew HQ's own words (it was called Crew Campus, and Blocks before that), kept apart from Rerun's
 // language packs so a Rerun sync never touches them. English only for now: every language falls back to English.
+// "The main window" is this desktop app's own window, never the web app in a browser (crew-hq.md answer 17).
 
 const en = {
     menu: 'Crew HQ',
@@ -30,17 +31,17 @@ const en = {
     handoff: '{from} → {to}',
     pending: 'Requests waiting on you: {n}',
     someone: 'Someone',
-    finishTitle: 'Finish in the main app: {action}',
+    finishTitle: 'Finish in the main window: {action}',
     steps: {
-        list: 'In the main app, right-click {name} in the {list} list, then {action}.',
-        card: 'In the main app, right-click {name} in the {list} list, choose {card}, then click the name on the card.',
-        newBox: 'In the main app, use {action} at the top of the {list} list.',
-        deleteBox: 'The main app explains what happens to its agents.',
-        greyed: 'If it’s greyed out, the main app tells you why.',
+        list: 'In the main window, right-click {name} in the {list} list, then {action}.',
+        card: 'In the main window, right-click {name} in the {list} list, choose {card}, then click the name on the card.',
+        newBox: 'In the main window, use {action} at the top of the {list} list.',
+        deleteBox: 'The main window explains what happens to its agents.',
+        greyed: 'If it’s greyed out, the main window tells you why.',
     },
-    goToMain: 'Go to the main app',
+    goToMain: 'Go to the main window',
     cancel: 'Cancel',
-    inMainApp: 'In the main app',
+    inMainApp: 'In the main window',
     backToChat: 'Back to chat',
     viewSwitch: 'View',
     viewConversation: 'Conversation',

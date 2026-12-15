@@ -4,12 +4,12 @@ import { Alert, Linking, TurboModuleRegistry } from 'react-native'
 
 import { deleteAccount, fetchDeletionBlockers } from '@/api/account'
 import { ApiError } from '@/api/client'
-import { PHONE_ALIAS_SUFFIX, WEB_ORIGIN } from '@/config/brand'
+import { PHONE_ALIAS_SUFFIX, SUPPORT_URL } from '@/config/brand'
 import { translatorFor } from '@/i18n/translator'
 import { switchServer } from '@/config/custom-server'
 import { onCustomServer, webHost } from '@/config/environment'
 
-// Optional. Set EXPO_PUBLIC_CRISP_WEBSITE_ID to open that Crisp chat; otherwise support opens the hub.
+// Optional. Set EXPO_PUBLIC_CRISP_WEBSITE_ID to open that Crisp chat; otherwise support opens the website.
 function crispWebsiteId(): string {
     return process.env.EXPO_PUBLIC_CRISP_WEBSITE_ID?.trim() ?? ''
 }
@@ -53,7 +53,7 @@ export async function contactSupport(user: Me['user'] | undefined) {
     }
     const websiteId = crispWebsiteId()
     if (!websiteId) {
-        await WebBrowser.openBrowserAsync(WEB_ORIGIN)
+        await WebBrowser.openBrowserAsync(SUPPORT_URL)
         return
     }
     // No session_merge here: the in-app browser keeps its cookies past a sign-out, and the next

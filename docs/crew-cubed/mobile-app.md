@@ -104,8 +104,8 @@ the desktop (`docs/crew-cubed/crew-hq.md`), drawn by `src/components/hq/` from t
 Reanimated (with its `react-native-worklets`) only, so it ships over the air. At most 6 Crew Members move at once; nothing runs while the
 app is in the background or another screen covers Home, and reduced motion keeps everyone at their desk.
 Tapping a Dept. sign offers New Dept., Rename and Delete (Delete asks first): each sends an exact
-instruction to the Chief of Staff, whose server tools make the change; without a Chief of Staff they open
-the web app.
+instruction to the Chief of Staff, whose server tools make the change; without a Chief of Staff the sign
+says to change Depts. in the Crew Cubed desktop app (customers never go to the web app, crew-hq.md answer 17).
 
 - **Art:** the desktop's WebP pictures, copied as `@2x` files into `src/components/hq/art/` by
   `node scripts/crew-hq-art.mjs`; `node scripts/crew-hq-art.mjs --check` fails when a copy is stale.

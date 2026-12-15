@@ -20,7 +20,7 @@ variable wins over the copy in `eas.json`.
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | unset. iOS OAuth client (`….apps.googleusercontent.com`) |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | unset. Web OAuth client, also what Android asks for |
 | `GOOGLE_SERVICES_JSON` | unset. Path to the Android Firebase file on the EAS builder |
-| `EXPO_PUBLIC_CRISP_WEBSITE_ID` | unset. Support opens the hub until this is set |
+| `EXPO_PUBLIC_CRISP_WEBSITE_ID` | unset. Support opens crewcubed.com until this is set (never the web app) |
 
 Display name `Crew Cubed`, slug `crew-cubed`, URL scheme `crewcubed`, iOS bundle id and Android
 package `com.crewcubed.app`.

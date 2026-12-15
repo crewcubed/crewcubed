@@ -33,8 +33,9 @@ The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.
 - **Screens** (`useTemplateLibrary().screens`): open while the library loads or fails; a scope with no
   template sends the person home.
 - **Install** (`useTemplateLibrary().installs`, `me.workspace.chiefOfStaff`): with a Chief of Staff, Use
-  Template drafts the request (below). Without one (an organization's workspace), the hint under the button
-  says to install from the web app, and Use Template asks to open it (Open Web App, in the in-app browser).
+  Template drafts the request (below). Without one (an organization's workspace) there is no Use Template:
+  the hint says to use the template in the Crew Cubed desktop app. Nothing opens the web app (Jason,
+  2026-12-15, crew-hq.md answer 17).
 
 The library is read again when the person, the workspace or its `rerunTemplates` setting changes.
 
