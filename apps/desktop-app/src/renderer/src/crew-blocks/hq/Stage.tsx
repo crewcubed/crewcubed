@@ -6,10 +6,10 @@
 // live and scenes in flight finish, no new ambient scene.
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { HQ_CAP, HQ_DESK_FOLDER_MS, hqDeskOf, hqDirectorStart, HqPlayer, hqRoute, hqStep, type HqHandoff, type HqPlane, type HqSceneId, type HqStatus } from '@rerun/contracts'
+import { HQ_CAP, HQ_DESK_FOLDER_MS, hqDeskOf, hqDirectorStart, hqNewHires, HqPlayer, hqRoute, hqStep, type HqHandoff, type HqHireState, type HqPlane, type HqProp, type HqSceneId, type HqStatus } from '@rerun/contracts'
 import { hqDemo, hqStill } from './debug'
 import { webDriver } from './driver'
-import { DeskFolder, Extras, PropSprites } from './Props'
+import { DeskFolder, DeskItem, Extras, PropSprites } from './Props'
 import { visibleRect } from './visible'
 
 type Props = {
@@ -18,6 +18,8 @@ type Props = {
     statuses: ReadonlyMap<string, HqStatus>
     healthy: boolean
     handoffs: readonly HqHandoff[]
+    // The roster read the statuses came from, for new hires: a good read is a healthy one with a new fetchedAt.
+    read: { workspaceId: string; fetchedAt: string } | null
     hidden: boolean
     behind: boolean
     onBattery: boolean
@@ -36,10 +38,13 @@ export function Stage(props: Props) {
     const live = useRef<Live>(props)
     live.current = props
     const [folders, setFolders] = useState<ReadonlyMap<string, number>>(new Map())
+    const [deskItems, setDeskItems] = useState<ReadonlyMap<string, HqProp>>(new Map())
 
     const engine = useRef<ReturnType<typeof makeEngine> | null>(null)
-    if (!engine.current) engine.current = makeEngine(live, scroller, planeElement, setFolders)
-    const { ask, pause } = engine.current
+    if (!engine.current) engine.current = makeEngine(live, scroller, planeElement, setFolders, setDeskItems)
+    const { ask, pause, noteRead } = engine.current
+
+    useEffect(() => noteRead(), [props.read?.fetchedAt, props.read?.workspaceId, props.healthy, noteRead])
 
     useEffect(() => {
         if (props.hidden) pause()
@@ -70,11 +75,21 @@ export function Stage(props: Props) {
                     </div>
                 ) : null
             })}
+            {[...deskItems].map(([memberId, prop]) => {
+                const desk = hqDeskOf(plane, memberId)
+                return desk ? (
+                    <div key={memberId} className="hq-desk-item-spot" style={{ left: desk.seat.x - 22, top: desk.seat.y - 44 }}>
+                        <DeskItem prop={prop} />
+                    </div>
+                ) : null
+            })}
         </>
     )
 }
 
-function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | null>, planeElement: RefObject<HTMLDivElement | null>, setFolders: (update: (current: ReadonlyMap<string, number>) => ReadonlyMap<string, number>) => void) {
+type Setter<T> = (update: (current: ReadonlyMap<string, T>) => ReadonlyMap<string, T>) => void
+
+function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | null>, planeElement: RefObject<HTMLDivElement | null>, setFolders: Setter<number>, setDeskItems: Setter<HqProp>) {
     let state = hqDirectorStart()
     let timer: number | null = null
     let folderTimer: number | null = null
@@ -85,6 +100,9 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
     let wasPaused = true
     let forced: { sceneId: HqSceneId; until: number } | null = null
     let seed = 0
+    let hireState: HqHireState | null = null
+    let hireRead: { workspaceId: string; fetchedAt: string } | null = null
+    let hires: string[] = []
 
     const view = () => visibleRect(scroller.current, planeElement.current)
     const sweepFolders = () => {
@@ -101,7 +119,36 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
         if (folderTimer === null) folderTimer = window.setTimeout(sweepFolders, HQ_DESK_FOLDER_MS)
     }
 
-    const driver = webDriver(() => planeElement.current, view, showFolder)
+    const showDeskItem = (memberId: string, prop: HqProp | null) =>
+        setDeskItems((current) => {
+            if (!prop && !current.has(memberId)) return current
+            const next = new Map(current)
+            if (prop) next.set(memberId, prop)
+            else next.delete(memberId)
+            return next
+        })
+
+    // A baseline again after the view was hidden, an unhealthy read or a workspace switch.
+    function noteRead() {
+        const { read, healthy, hidden, statuses, plane } = live.current
+        if (!read || !healthy || hidden) {
+            hireState = null
+            hireRead = null
+            return
+        }
+        if (hireRead?.fetchedAt === read.fetchedAt && hireRead.workspaceId === read.workspaceId) return
+        if (hireRead && hireRead.workspaceId !== read.workspaceId) hireState = null
+        hireRead = read
+        const ids = [...statuses.keys()].filter((id) => id !== plane.chief?.id)
+        const out = hqNewHires(hireState, ids, Date.now())
+        hireState = out.state
+        if (out.walkIns.length > 0) {
+            hires.push(...out.walkIns)
+            ask()
+        }
+    }
+
+    const driver = webDriver(() => planeElement.current, view, showFolder, showDeskItem)
     const player = new HqPlayer(driver, (from, to) => hqRoute(live.current.plane, from, to), (planId) => {
         done.push(planId)
         if (!paused) queueMicrotask(ask)
@@ -127,6 +174,7 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
             statuses: Object.fromEntries(now.statuses),
             healthy: now.healthy,
             handoffs: now.handoffs,
+            hires: hires.splice(0),
             done: finished,
             view: view(),
             now: Date.now(),
@@ -167,6 +215,10 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
         done = []
         state = { ...state, playing: [], pulses: {} }
         setFolders(() => new Map())
+        setDeskItems(() => new Map())
+        hireState = null
+        hireRead = null
+        hires = []
     }
 
     window.crewHqDebug = {
@@ -184,5 +236,5 @@ function makeEngine(live: RefObject<Live>, scroller: RefObject<HTMLDivElement | 
         },
     }
 
-    return { ask, pause }
+    return { ask, pause, noteRead }
 }

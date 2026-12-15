@@ -52,3 +52,23 @@ export class HqHandoffTracker {
 }
 
 const keyOf = (agentId: string, engineSessionId: string) => `${agentId}:${engineSessionId}`
+
+// New hires (docs/crew-cubed/crew-hq.md, "New hire"): reads are the good reads only, and the caller starts
+// again from null after the view was opened or shown again, the data was not healthy, or the workspace
+// changed. An id missing from the previous read and present in this one is a candidate; present again in
+// the next read, it walks in. More than HQ_HIRE_BATCH new ids in one read is an import: nobody walks in.
+export const HQ_HIRE_BATCH = 3
+export const HQ_HIRE_CONFIRM_MS = 180_000
+
+export type HqHireState = { known: string[]; candidates: { id: string; at: number }[] }
+
+export function hqNewHires(previous: HqHireState | null, ids: readonly string[], now: number): { state: HqHireState; walkIns: string[] } {
+    if (!previous) return { state: { known: [...ids], candidates: [] }, walkIns: [] }
+    const present = new Set(ids)
+    const known = new Set(previous.known)
+    const live = previous.candidates.filter((each) => now - each.at <= HQ_HIRE_CONFIRM_MS)
+    const walkIns = live.filter((each) => present.has(each.id)).map((each) => each.id)
+    const fresh = ids.filter((id) => !known.has(id))
+    const candidates = fresh.length > HQ_HIRE_BATCH ? [] : fresh.map((id) => ({ id, at: now }))
+    return { state: { known: [...ids], candidates }, walkIns }
+}

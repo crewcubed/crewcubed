@@ -5,7 +5,7 @@
 // front desks, all in one stacking context. Desks show the status layers (lamp on, screen lit).
 
 import type { ReactNode } from 'react'
-import { hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
+import { hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
@@ -17,13 +17,13 @@ type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: s
 export function Overlay({ plane, seated, onPick, children }: Props) {
     return (
         <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
-            {plane.floors.flatMap((floor) =>
+            {plane.floors.flatMap((floor, index) =>
                 floor.rooms.flatMap((room) =>
                     (ROOM_FURNITURE[room.kind] ?? []).flatMap((item) => {
                         const spot = room.spots.find((each) => each.kind === item.spot)
                         if (!spot) return []
                         const at = { left: spot.x + item.dx - item.width / 2, top: floor.floorLine - item.height - (item.rise ?? 0), width: item.width, height: item.height, zIndex: item.front ? 7 : 2 }
-                        return [<img key={`${room.x}-${item.src}`} className="hq-furniture" src={item.src} alt="" draggable={false} style={at} aria-hidden="true" />]
+                        return [<img key={`${room.x}-${item.src}`} className={`hq-furniture ${item.hangs ? 'is-hanging' : ''}`} src={item.src} alt="" draggable={false} style={at} data-fixture={item.hangs ? hqFixtureKey(index, item.spot) : undefined} aria-hidden="true" />]
                     }),
                 ),
             )}

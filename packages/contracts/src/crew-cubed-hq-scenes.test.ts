@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { HQ_BUBBLE_GLYPHS, HQ_CHEER_BUBBLES } from './crew-cubed-hq-emoji.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember } from './crew-cubed-hq-input.js'
-import { HQ_AMBIENT_SCENES, HQ_SCENES, hqDeskOf, hqElevatorX, hqExtraActor, hqPlanOf, hqRoute, type HqPlan, type HqPoint } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_SCENES, hqDeskOf, hqElevatorX, hqExtraActor, hqNeighbours, hqPlanOf, hqRoute, hqWithChimers, type HqPlan, type HqPoint } from './crew-cubed-hq-scenes.js'
 
 const dept = (i: number): HqDept => ({ id: `d${i}`, name: `Dept ${i}`, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })
 const member = (i: number, deptId: string): HqMember => ({ id: `m${i}`, name: `M ${i}`, deptId, status: 'idle', order: i, picture: null, look: null })
@@ -37,24 +37,57 @@ describe('hqRoute', () => {
 })
 
 describe('hqPlanOf', () => {
-    it('plans every first-cut ambient scene and brings every Crew Member home', () => {
-        const casts = {
-            'desk-chat': { a: 'm0', b: 'm6' },
-            coffee: { a: 'm0', b: 'm6' },
-            'sticky-note': { a: 'm0', b: 'm6' },
-            'chief-putt': { chief: plane.chief!.id, 'guest-1': 'm1' },
-            'chief-lift': { chief: plane.chief!.id, 'guest-1': 'm1' },
-            'chief-balcony': { chief: plane.chief!.id },
-            conference: { chief: plane.chief!.id, 'guest-1': 'm1', 'guest-2': 'm2' },
-        } as const
+    it('plans every ambient scene and brings every Crew Member home', () => {
+        const castOf = (id: (typeof HQ_AMBIENT_SCENES)[number]) => {
+            const scene = HQ_SCENES[id]
+            if (scene.kind === 'solo') return { a: 'm0' }
+            if (scene.kind === 'floor') return { a: 'm0', b: 'm6' }
+            return { chief: plane.chief!.id, 'guest-1': 'm1', 'guest-2': 'm2' }
+        }
+        expect(HQ_AMBIENT_SCENES.length).toBeGreaterThan(20)
         for (const id of HQ_AMBIENT_SCENES) {
-            const plan = hqPlanOf('p', HQ_SCENES[id], casts[id], plane, zero)
-            expect(plan, id).not.toBeNull()
-            for (const part of plan!.parts.filter((each) => !each.extra)) {
-                const end = lastPoint(plan!, part.actor)
-                if (end) expect(end, `${id} ${part.actor}`).toEqual(part.home)
+            for (const pick of [0, 0.4, 0.99]) {
+                const plan = hqPlanOf('p', HQ_SCENES[id], castOf(id), plane, () => pick)
+                expect(plan, id).not.toBeNull()
+                for (const part of plan!.parts.filter((each) => !each.extra)) {
+                    const end = lastPoint(plan!, part.actor)
+                    if (end) expect(end, `${id} ${part.actor}`).toEqual(part.home)
+                }
+                const signals = new Set(plan!.parts.flatMap((part) => part.steps.flatMap((step) => (step.kind === 'signal' ? [step.cue] : []))))
+                for (const part of plan!.parts) for (const step of part.steps) if (step.kind === 'await') expect(signals.has(step.cue), `${id} ${pick} awaits ${step.cue}`).toBe(true)
             }
         }
+    })
+
+    it('plays one outcome for every part of a putt: in, lip-out or short', () => {
+        const outcomeOf = (pick: number) => {
+            const plan = hqPlanOf('p', HQ_SCENES['chief-putt'], { chief: plane.chief!.id }, plane, () => pick)!
+            const ball = plan.parts.find((part) => part.extra === 'ball')!
+            const chief = plan.parts.find((part) => part.actor === plane.chief!.id)!
+            return { vanished: ball.steps.some((step) => step.kind === 'vanish'), groaned: chief.steps.some((step) => step.kind === 'pose' && step.pose === 'groan') }
+        }
+        expect(outcomeOf(0)).toEqual({ vanished: true, groaned: false })
+        expect(outcomeOf(0.9)).toEqual({ vanished: false, groaned: true })
+    })
+
+    it('lets bystanders chime in from their seats, never moving', () => {
+        const scene = HQ_SCENES['desk-chat']
+        const cast = { a: 'm0', b: 'm6' }
+        const near = hqNeighbours(plane, scene, cast)
+        expect(near).not.toContain('m6')
+        expect(near.length).toBeGreaterThan(0)
+        const plan = hqWithChimers(hqPlanOf('p', scene, cast, plane, zero)!, scene, near.slice(0, 2), plane, zero)
+        expect(plan.chimers).toEqual(near.slice(0, 2))
+        for (const id of plan.chimers) {
+            const steps = plan.parts.find((part) => part.actor === id)!.steps
+            expect(steps.some((step) => step.kind === 'move')).toBe(false)
+            expect(steps.filter((step) => step.kind === 'emote')).toHaveLength(2)
+        }
+    })
+
+    it('names the extras a plan uses', () => {
+        expect(hqPlanOf('p', HQ_SCENES['paper-ball'], { a: 'm0' }, plane, zero)!.extras.sort()).toEqual(['bin', 'paper'])
+        expect(hqPlanOf('p', HQ_SCENES['chief-hoop'], { chief: plane.chief!.id }, plane, zero)!.extras).toEqual(['basketball'])
     })
 
     it('needs the elevator for guests, not for Chief alone', () => {

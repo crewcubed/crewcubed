@@ -46,7 +46,12 @@
 .hq-courier { width: 50px; height: 50px; --hq-colour: #2563eb; --hq-arm-l: 14%; --hq-arm-r: 14%; }
 .hq-courier .hq-body-plain { background: linear-gradient(135deg, #93c5fd, #2563eb); }
 .hq-courier-cap { position: absolute; top: 1%; left: 26%; width: 48%; height: 12%; border-radius: 8px 8px 2px 2px; background: #1e3a8a; }
-.hq-ball { width: 8px; height: 8px; }
+.hq-delivery { --hq-colour: #b45309; }
+.hq-delivery .hq-body-plain { background: linear-gradient(135deg, #fcd34d, #b45309); }
+.hq-delivery .hq-courier-cap { background: #78350f; }
+.hq-thing svg { display: block; }
+.hq-desk-item-spot { position: absolute; z-index: 5; width: 14px; height: 14px; pointer-events: none; }
+.hq-desk-item { width: 14px; height: 14px; }
 .hq-car { position: absolute; top: 0; left: 0; width: 40px; height: 72px; opacity: 0; pointer-events: none; background: url('./art/corporate/car.webp') center / 100% 100% no-repeat; }
 .hq-folder-spot { position: absolute; z-index: 4; width: 16px; height: 16px; pointer-events: none; }
 .hq-desk-folder { width: 16px; height: 16px; }

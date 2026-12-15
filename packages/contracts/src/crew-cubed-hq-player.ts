@@ -10,7 +10,8 @@ import type { HqBubble, HqPlan, HqPlanPart, HqPoint } from './crew-cubed-hq-scen
 // returns where it stands, or null when that is not a place on a floor (mid-ride). `rest` puts a Crew
 // Member back at its desk in its status pose, props gone, and hides an extra.
 export type HqDriver = {
-    move(actor: string, from: HqPoint, to: HqPoint, ms: number, ride: boolean): Promise<void>
+    // `arc`: through the air, that many units high at the middle (a thrown ball); 0 along the floor.
+    move(actor: string, from: HqPoint, to: HqPoint, ms: number, ride: boolean, arc?: number): Promise<void>
     pose(actor: string, pose: HqPose, ms: number, swings: number, bubble: HqBubble | null): Promise<void>
     // Shows a bubble for `ms` without changing the pose; it pops in and fades out on its own.
     emote(actor: string, bubble: HqBubble, ms: number): Promise<void>
@@ -18,6 +19,10 @@ export type HqDriver = {
     place(actor: string, at: HqPoint): void
     prop(actor: string, where: 'hand' | 'back', prop: HqProp | null): void
     deskFolder(memberId: string): void
+    // A still prop on that Crew Member's desk, or none; `rest` of that Crew Member takes it away.
+    deskItem(memberId: string, prop: HqProp | null): void
+    // Swings a hanging piece of the set (`floor:kind`) for `ms`; it runs beside the actor's next steps.
+    jolt(actor: string, fixture: string, ms: number, swings: number): void
     onScreen(from: HqPoint, to: HqPoint): boolean
     stop(actor: string): HqPoint | null
     rest(actor: string): void
@@ -100,10 +105,10 @@ export class HqPlayer {
         return cue
     }
 
-    private async go(run: Run, actor: string, from: HqPoint, to: HqPoint, ms: number, ride: boolean): Promise<void> {
+    private async go(run: Run, actor: string, from: HqPoint, to: HqPoint, ms: number, ride: boolean, arc = 0): Promise<void> {
         const visible = this.driver.onScreen(from, to)
         if (!ride) {
-            if (visible) return this.driver.move(actor, from, to, ms, false)
+            if (visible) return this.driver.move(actor, from, to, ms, false, arc)
             this.skipped++
             return this.driver.place(actor, to)
         }
@@ -124,7 +129,7 @@ export class HqPlayer {
             if (run.cancelled) return
             switch (step.kind) {
                 case 'move':
-                    await this.go(run, actor, at, step.to, step.ms, step.ride)
+                    await this.go(run, actor, at, step.to, step.ms, step.ride, step.arc)
                     at = step.to
                     break
                 case 'appear':
@@ -143,8 +148,17 @@ export class HqPlayer {
                 case 'prop':
                     this.driver.prop(step.actor, step.where, step.prop)
                     break
+                case 'vanish':
+                    this.driver.rest(actor)
+                    break
                 case 'desk-folder':
                     this.driver.deskFolder(step.memberId)
+                    break
+                case 'desk-item':
+                    this.driver.deskItem(step.memberId, step.prop)
+                    break
+                case 'jolt':
+                    this.driver.jolt(actor, step.fixture, step.ms, step.swings)
                     break
                 case 'signal':
                     this.cue(run, step.cue).resolve()

@@ -36,11 +36,14 @@ function lookColour(agent: Pick<SnapshotAgent, 'id' | 'look'>): string {
     return colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : hashedBuddyLook(agent.id).color
 }
 
-export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureKind' | 'cube'>): HqFace {
-    if (!agent.pictureUrl || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent) }
-    if (agent.pictureKind === 'upload') return { picture: agent.pictureUrl, kind: 'upload', body: bodies.fallback, colour: lookColour(agent) }
+// A character is 50 px tall, so it draws the 128 px tile, not the card's 256 px picture: a quarter of
+// the decoded memory per Crew Member.
+export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureTile' | 'pictureKind' | 'cube'>): HqFace {
+    const picture = agent.pictureTile ?? agent.pictureUrl
+    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent) }
+    if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent) }
     const cube = agent.cube === null ? undefined : CUBES[CUBE_NAMES[agent.cube] ?? '']
-    return { picture: agent.pictureUrl, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent) }
+    return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent) }
 }
 
 export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string): Map<string, HqFace> {

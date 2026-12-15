@@ -14,13 +14,16 @@ const WALK_SWING = 24
 const ARM_SWING = 20
 const PULSE_MS = 600
 const ON_SCREEN_MARGIN = 60
+const ARC_FRAMES = 8
+const JOLT_DEGREES = 14
+const WALKERS = new Set(['courier', 'delivery'])
 
 type Motion = { from: HqPoint; to: HqPoint; ms: number; ride: boolean; animation: Animation }
 type Actor = { at: HqPoint | null; flip: boolean; animations: Set<Animation>; timers: Map<number, () => void>; motion: Motion | null }
 
 export type WebDriver = HqDriver & { pulse(ids: readonly string[]): void; effects(): number; clear(): void }
 
-export function webDriver(root: () => HTMLElement | null, view: () => HqRect | null, onFolder: (memberId: string) => void): WebDriver {
+export function webDriver(root: () => HTMLElement | null, view: () => HqRect | null, onFolder: (memberId: string) => void, onDeskItem: (memberId: string, prop: HqProp | null) => void): WebDriver {
     const actors = new Map<string, Actor>()
     const pulses = new Set<Animation>()
     const actor = (id: string): Actor => {
@@ -30,6 +33,7 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
     }
     const elementOf = (id: string): HTMLElement | null => {
         if (id.startsWith('extra:')) return root()?.querySelector<HTMLElement>(`[data-extra="${id.slice(6)}"]`) ?? null
+        if (id.startsWith('fixture:')) return root()?.querySelector<HTMLElement>(`[data-fixture="${id.slice(8)}"]`) ?? null
         return document.getElementById(characterDomId(id))
     }
     const part = (el: HTMLElement, selector: string) => el.querySelector<HTMLElement>(selector)
@@ -106,15 +110,16 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
     }
 
     const driver: WebDriver = {
-        async move(id, from, to, ms, ride) {
+        async move(id, from, to, ms, ride, arc = 0) {
             const el = elementOf(id)
             if (!el) return
             const state = actor(id)
             halt(state)
             lift(el)
             if (to.x !== from.x) state.flip = to.x < from.x
-            const frames = [{ transform: transformAt(el, from, state.flip) }, { transform: transformAt(el, to, state.flip) }]
-            const moving = play(state, el, frames, { duration: ms, easing: ride ? 'ease-in-out' : 'linear' })
+            const along = (t: number) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t - arc * 4 * t * (1 - t), floor: to.floor })
+            const frames = arc > 0 ? Array.from({ length: ARC_FRAMES + 1 }, (_, i) => ({ transform: transformAt(el, along(i / ARC_FRAMES), state.flip) })) : [{ transform: transformAt(el, from, state.flip) }, { transform: transformAt(el, to, state.flip) }]
+            const moving = play(state, el, frames, { duration: ms, easing: ride ? 'ease-in-out' : arc > 0 ? 'ease-in' : 'linear' })
             const animation = [...state.animations].at(-1)
             if (animation) state.motion = { from, to, ms, ride, animation }
             const all = [moving]
@@ -125,7 +130,7 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
                     car.style.opacity = '1'
                     all.push(play(actor('extra:car'), car, [{ transform: transformAt(car, from, false) }, { transform: transformAt(car, to, false) }], { duration: ms, easing: 'ease-in-out' }))
                 }
-            } else if (!el.dataset.extra || el.dataset.extra === 'courier') {
+            } else if (!el.dataset.extra || WALKERS.has(el.dataset.extra)) {
                 const iterations = Math.max(1, Math.round(ms / STRIDE_MS))
                 const swing = (selector: string, degrees: number) => {
                     const node = part(el, selector)
@@ -180,6 +185,15 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
             if (el) slot(el, where, prop ? propSymbol(prop) : null)
         },
         deskFolder: onFolder,
+        deskItem: onDeskItem,
+        jolt(_id, fixture, ms, swings) {
+            const el = elementOf(`fixture:${fixture}`)
+            if (!el) return
+            const state = actor(`fixture:${fixture}`)
+            halt(state)
+            const frames = [{ transform: 'rotate(0deg)' }, { transform: `rotate(${JOLT_DEGREES}deg)` }, { transform: `rotate(${-JOLT_DEGREES / 3}deg)` }, { transform: 'rotate(0deg)' }]
+            void play(state, el, frames, { duration: ms / swings, iterations: swings, easing: 'ease-out' }, '')
+        },
         onScreen(from, to) {
             const seen = view()
             if (!seen) return false
@@ -215,8 +229,10 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
             if (state) halt(state)
             actors.delete(id)
             const el = elementOf(id)
+            if (!id.startsWith('extra:') && !id.startsWith('fixture:')) onDeskItem(id, null)
             if (!el) return
             el.style.transform = ''
+            if (id.startsWith('fixture:')) return
             el.style.zIndex = ''
             el.classList.remove('is-acting')
             for (const name of ['hand', 'back'] as const) slot(el, name, null)

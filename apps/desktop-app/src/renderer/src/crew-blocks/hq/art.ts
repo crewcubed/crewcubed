@@ -4,6 +4,7 @@
 
 import type { HqActivity, HqCoreSpot, HqRoomKind } from '@rerun/contracts'
 import bagStand from './art/corporate/bag-stand.webp'
+import bag from './art/corporate/bag.webp'
 import balcony from './art/corporate/balcony.webp'
 import breakEspresso from './art/corporate/break-espresso.webp'
 import breakFridge from './art/corporate/break-fridge.webp'
@@ -66,8 +67,9 @@ export const PENTHOUSE_WALL_KINDS: ReadonlySet<HqRoomKind> = new Set(['chiefs-de
 
 // What a scene uses in a room, standing on the floor line at its spot (dx from the spot to the sprite's
 // centre), `rise` px above the floor line. `front` draws it over the characters, as the desks are: the
-// conference table hides a seated attendee up to the waist, the chairs stay behind them.
-export type HqFurniture = { src: string; spot: HqActivity | HqCoreSpot; dx: number; width: number; height: number; rise?: number; front: boolean }
+// conference table hides a seated attendee up to the waist, the chairs stay behind them. `hangs`: a piece a
+// scene swings from its top (the punching bag), found by hqFixtureKey.
+export type HqFurniture = { src: string; spot: HqActivity | HqCoreSpot; dx: number; width: number; height: number; rise?: number; front: boolean; hangs?: boolean }
 
 // The open terrace past the balcony's own picture, out to the building's edge.
 export const TERRACE_ART = terrace
@@ -90,7 +92,10 @@ export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>>
         { src: conferenceTable, spot: 'conference-chair', dx: 60, width: 172, height: 20, front: true },
     ],
     hoop: [{ src: hoopStand, spot: 'hoop', dx: 0, width: 65, height: 150, front: false }],
-    'punching-bag': [{ src: bagStand, spot: 'punching-bag', dx: -10, width: 67, height: 119, front: false }],
+    'punching-bag': [
+        { src: bagStand, spot: 'punching-bag', dx: -10, width: 67, height: 119, front: false },
+        { src: bag, spot: 'punching-bag', dx: 0, width: 32, height: 91, rise: 19, front: false, hangs: true },
+    ],
     gym: [{ src: weightSet, spot: 'weight-bench', dx: 0, width: 120, height: 44, front: false }],
     tv: [{ src: tvCouch, spot: 'tv-couch', dx: 0, width: 150, height: 87, front: false }],
     balcony: [{ src: loungeChairs, spot: 'balcony-rail', dx: -62, width: 110, height: 29, front: false }],

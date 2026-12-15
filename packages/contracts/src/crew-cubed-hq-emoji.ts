@@ -39,6 +39,17 @@ export const HQ_BUBBLE_GLYPHS = {
     'mind-blown': '🤯',
     check: '✅',
     'chart-up': '📈',
+    duck: '🦆',
+    doughnut: '🍩',
+    spider: '🕷️',
+    phone: '📱',
+    box: '📦',
+    mail: '✉️',
+    facepalm: '🤦',
+    grimace: '😬',
+    skull: '💀',
+    popcorn: '🍿',
+    innocent: '😇',
 } as const
 
 export type HqBubble = keyof typeof HQ_BUBBLE_GLYPHS

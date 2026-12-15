@@ -23,12 +23,12 @@
 .hq-roof-sign { max-width: calc(100% - 32px); margin: 0; overflow: hidden; border-radius: 6px; padding: 3px 14px; font: 700 14px/1.3 system-ui, sans-serif; letter-spacing: 0.02em; white-space: nowrap; text-overflow: ellipsis; background: #4a35ec; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
 .hq-shaft { position: absolute; left: 0; background: linear-gradient(90deg, #2a2f38, #565d6a 50%, #2a2f38); }
 
-.hq-floor { position: absolute; left: 0; box-shadow: inset 0 -4px 0 #39404d; }
+.hq-floor { position: absolute; left: 0; box-shadow: inset 0 -4px 0 #39404d; content-visibility: auto; }
 .hq-elevator { position: absolute; bottom: 0; left: 0; height: 120px; object-fit: fill; }
 .hq-room { position: absolute; top: 0; overflow: hidden; box-shadow: inset 2px 0 0 #b3bcc9; }
 .hq-floor-chiefs-office .hq-room { box-shadow: none; }
 .hq-room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: transparent; }
-.hq-corridor { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #b3bcc9; background: url('./art/corporate/lobby.webp') 0 0 / auto 100% repeat-x; }
+.hq-corridor { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #b3bcc9; background: url('./art/corporate/hallway.webp') 0 0 / auto 100% repeat-x; }
 .hq-door { position: absolute; bottom: 0; width: 24px; height: 120px; }
 .hq-lobby-sign { position: absolute; top: 34px; transform: translateX(-50%); border: 2px solid #c9a24a; border-radius: 6px; padding: 3px 12px; font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: 0.08em; white-space: nowrap; background: #3b2414; color: #f5d27a; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); }
 .hq-railing { position: absolute; right: 0; bottom: 14px; left: 0; height: 44px; border-top: 4px solid #c9a24a; background: linear-gradient(rgb(200 225 240 / 0.28), rgb(200 225 240 / 0.12)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
@@ -52,6 +52,7 @@ button.hq-sign-button:focus-visible { outline: 2px solid var(--brand); outline-o
 .hq-desk-spot.is-back { transform: scale(0.92); }
 .hq-desk { position: absolute; inset: 0; width: 58px; height: 40px; user-select: none; }
 .hq-furniture { position: absolute; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3)); }
+.hq-furniture.is-hanging { transform-origin: 50% 0; }
 .hq-chief-desk { position: absolute; width: 176px; height: 46px; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); }
 .hq-desk-base { inset: auto -5px -2px; width: 68px; height: 26px; object-fit: fill; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
 

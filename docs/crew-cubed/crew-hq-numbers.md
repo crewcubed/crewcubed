@@ -79,3 +79,26 @@ Against the pass marks: idle renderer CPU 0.61%, under 1% (pass). Full-cap rende
 the 3D town's 1.47% (pass). **Full-cap renderer memory 191.2 MB is above the 3D town's 172.5 MB (fail)**,
 so by the design these numbers go to Jason before step 4. The cap was 5 (battery); at 10, plugged in, the
 cost is higher still and has not been measured.
+
+## Step 3b: the rest of the scenes
+
+Measured 2026-12-15, same machine and script, 3 minutes each. **Plugged in for all samples of both runs**
+(`pmset -g batt`: "AC Power", charging), so the cap was 10, not 5 as in step 3a. Two cuts since 3a: faces
+use the 128 px picture tile instead of the full picture, and floors use `content-visibility: auto`. The
+window was not in front for any sample of either run (0/36), so the renderer may have been throttled.
+
+| View | Process | CPU avg | CPU peak | Memory avg | Memory peak | Movers avg / peak |
+| --- | --- | --- | --- | --- | --- | --- |
+| hq-idle | Crew HQ renderer | 0.00% | 0.04% | 152.5 MB | 156.3 MB | 0.0 / 0 |
+| hq-idle | GPU | 0.00% | 0.01% | 100.5 MB | 100.6 MB | |
+| hq-full | Crew HQ renderer | 1.34% | 1.79% | 194.8 MB | 207.3 MB | 7.1 / 9 |
+| hq-full | GPU | 1.89% | 2.75% | 113.9 MB | 117.3 MB | |
+
+Built renderer: 6.28 MB.
+
+Against 3a: idle renderer memory 170.7 MB to 152.5 MB, below the 3D town's 172.5 MB, but no scene ran in
+the idle sample, so this run says little about idle CPU. Full renderer memory 191.2 MB (cap 5, 5.0 movers)
+to 194.8 MB (cap 10, 7.1 movers): more movers for about the same memory, but **still above the 3D town's
+172.5 MB (fail)**. Full renderer CPU 1.34% is just under the 3D town's 1.47% (pass). Swapping the bubble's
+`drop-shadow` filter for a `box-shadow` was tried and measured (198.4 MB, no gain), then undone. A battery
+run at cap 5 has not been done for 3b.

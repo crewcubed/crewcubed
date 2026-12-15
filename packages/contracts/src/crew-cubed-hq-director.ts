@@ -8,7 +8,7 @@ import { hashText } from './crew-cubed-hash.js'
 import { HQ_HANDOFF_MAX_AGE_MS, type HqHandoff } from './crew-cubed-hq-events.js'
 import type { HqPlane } from './crew-cubed-hq-floors.js'
 import type { HqStatus } from './crew-cubed-hq-input.js'
-import { HQ_AMBIENT_SCENES, HQ_SCENES, hqPlanOf, type HqCast, type HqPlan, type HqSceneId } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_SCENES, hqNeighbours, hqPlanOf, hqWithChimers, type HqCast, type HqExtra, type HqPlan, type HqScene, type HqSceneId } from './crew-cubed-hq-scenes.js'
 
 // Movers at once (Jason's answers, 2026-12-14): 10 on the desktop, 5 on battery power, 6 on the phone.
 export const HQ_CAP = { desktop: 10, battery: 5, phone: 6 } as const
@@ -23,12 +23,18 @@ export const HQ_MAX_PULSES = 6
 export const HQ_MAX_GUESTS = 2
 // A hand-off with no walk (reduced motion, or the receiver off screen) shows a folder on the desk this long.
 export const HQ_DESK_FOLDER_MS = 10_000
+// Bystanders who chime in on one scene, at most.
+export const HQ_MAX_CHIMERS = 2
 const KEPT_EVENT_KEYS = 200
 
 export type HqRect = { x: number; y: number; width: number; height: number }
 
 // `ending`: told to end, its cast walking back; still counted as movers until the stage reports it done.
-export type HqPlaying = { id: string; sceneId: HqSceneId; cast: string[]; movers: number; elevator: boolean; startedAt: number; ending: boolean }
+// `chimers` react from their desks: not ended by their own status, but cast in nothing else meanwhile.
+export type HqPlaying = { id: string; sceneId: HqSceneId; cast: string[]; chimers: string[]; extras: HqExtra[]; movers: number; elevator: boolean; startedAt: number; ending: boolean }
+
+// A new hire waiting to walk in (crew-cubed-hq-events.ts, hqNewHires), from `at` (ms).
+export type HqPendingHire = { id: string; at: number }
 
 export type HqDirectorState = {
     playing: HqPlaying[]
@@ -36,6 +42,7 @@ export type HqDirectorState = {
     memberAt: Record<string, number>
     played: string[]
     pending: HqHandoff[]
+    hires: HqPendingHire[]
     chiefDeskUntil: number
     statuses: Record<string, HqStatus>
     workedAt: Record<string, number>
@@ -45,10 +52,11 @@ export type HqDirectorState = {
 }
 
 export function hqDirectorStart(): HqDirectorState {
-    return { playing: [], sceneAt: {}, memberAt: {}, played: [], pending: [], chiefDeskUntil: 0, statuses: {}, workedAt: {}, pulses: {}, planeKey: null, serial: 0 }
+    return { playing: [], sceneAt: {}, memberAt: {}, played: [], pending: [], hires: [], chiefDeskUntil: 0, statuses: {}, workedAt: {}, pulses: {}, planeKey: null, serial: 0 }
 }
 
-// `statuses`: every drawn character, Chief included. `handoffs`: new since the last call. `done`: plans
+// `statuses`: every drawn character, Chief included. `handoffs` and `hires` (new hires to walk in, desktop
+// only): new since the last call. `done`: plans
 // the player finished (or finished walking back). `view`: the visible part of the plane, null when none.
 // `ambient`: false while the window is behind another (no new ambient scene). `shown`: the view was
 // just shown again. `force` and `demo` are for captures and measurements only.
@@ -58,6 +66,7 @@ export type HqDirectorInput = {
     statuses: Readonly<Record<string, HqStatus>>
     healthy: boolean
     handoffs: readonly HqHandoff[]
+    hires?: readonly string[]
     done: readonly string[]
     view: HqRect | null
     now: number
@@ -113,7 +122,7 @@ const movers = (playing: readonly HqPlaying[]) => playing.reduce((sum, each) => 
 export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDirectorOutput {
     const { plane, statuses, now, cap } = input
     const rng = random(hashText(`${input.seed}`))
-    const state: HqDirectorState = { ...previous, playing: [...previous.playing], sceneAt: { ...previous.sceneAt }, memberAt: { ...previous.memberAt }, played: [...previous.played], pending: [...previous.pending], workedAt: { ...previous.workedAt }, pulses: {} }
+    const state: HqDirectorState = { ...previous, playing: [...previous.playing], sceneAt: { ...previous.sceneAt }, memberAt: { ...previous.memberAt }, played: [...previous.played], pending: [...previous.pending], hires: [...(previous.hires ?? [])], workedAt: { ...previous.workedAt }, pulses: {} }
     const cancel: HqCancel[] = []
     const pulses: string[] = []
     const folders: string[] = []
@@ -148,9 +157,13 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         state.statuses = { ...statuses }
     }
 
+    for (const id of input.hires ?? []) if (!state.hires.some((each) => each.id === id)) state.hires.push({ id, at: now })
+    state.hires = state.hires.filter((each) => now - each.at <= HQ_HANDOFF_MAX_AGE_MS)
+
     if (!input.healthy || input.reducedMotion) {
         endAll()
         if (input.reducedMotion) {
+            state.hires = []
             for (const handoff of state.pending) {
                 if (seats.has(handoff.toAgentId)) folders.push(handoff.toAgentId)
                 markPlayed(handoff.key)
@@ -183,12 +196,27 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     }
     record()
 
-    const inCast = new Set(state.playing.flatMap((each) => each.cast))
+    const inCast = new Set(state.playing.flatMap((each) => [...each.cast, ...(each.chimers ?? [])]))
     const elevatorBusy = () => state.playing.some((each) => each.elevator)
+    const extrasBusy = (plan: HqPlan) => plan.extras.some((extra) => state.playing.some((each) => (each.extras ?? []).includes(extra)))
+    // Bystanders near the scene chime in, as many as the cap leaves room for.
+    const withChimers = (plan: HqPlan, scene: HqScene, cast: HqCast): HqPlan => {
+        const room = cap - movers(state.playing) - plan.parts.length
+        if (room <= 0 || !scene.chime) return plan
+        const near = shuffled(hqNeighbours(plane, scene, cast).filter((id) => statuses[id] === 'idle' && !inCast.has(id) && seats.get(id)?.onScreen), rng)
+        return hqWithChimers(plan, scene, near.slice(0, Math.min(room, HQ_MAX_CHIMERS)), plane, rng)
+    }
     const start = (plan: HqPlan): HqPlan => {
         state.serial += 1
-        state.playing.push({ id: plan.id, sceneId: plan.sceneId, cast: plan.cast, movers: plan.parts.length, elevator: plan.elevator, startedAt: now, ending: false })
+        state.playing.push({ id: plan.id, sceneId: plan.sceneId, cast: plan.cast, chimers: plan.chimers, extras: plan.extras, movers: plan.parts.length, elevator: plan.elevator, startedAt: now, ending: false })
+        for (const id of [...plan.cast, ...plan.chimers]) inCast.add(id)
         return plan
+    }
+    const makeRoom = () => {
+        const newest = [...state.playing].reverse().find((each) => !each.ending && HQ_SCENES[each.sceneId].ambient)
+        if (!newest) return
+        newest.ending = true
+        cancel.push({ id: newest.id, walkBack: true })
     }
     const nextId = () => `plan-${state.serial + 1}`
     let plan: HqPlan | null = null
@@ -204,29 +232,50 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
         if (plan) continue
         const sender = handoff.fromAgentId
         const carries = !!sender && sender !== handoff.toAgentId && statuses[sender] === 'idle' && seats.has(sender) && !inCast.has(sender)
-        const candidate = hqPlanOf(nextId(), HQ_SCENES[carries ? 'handoff' : 'handoff-courier'], carries ? { a: sender, b: handoff.toAgentId } : { b: handoff.toAgentId }, plane, rng)
+        const scene = HQ_SCENES[carries ? 'handoff' : 'handoff-courier']
+        const cast: HqCast = carries ? { a: sender, b: handoff.toAgentId } : { b: handoff.toAgentId }
+        const candidate = hqPlanOf(nextId(), scene, cast, plane, rng)
         if (!candidate) {
             markPlayed(handoff.key)
             continue
         }
-        if (candidate.elevator && elevatorBusy()) continue
+        if ((candidate.elevator && elevatorBusy()) || extrasBusy(candidate)) continue
         if (movers(state.playing) + candidate.parts.length > cap) {
-            const newest = [...state.playing].reverse().find((each) => !each.ending && HQ_SCENES[each.sceneId].ambient)
-            if (newest) {
-                newest.ending = true
-                cancel.push({ id: newest.id, walkBack: true })
-            }
+            makeRoom()
             continue
         }
         markPlayed(handoff.key)
-        plan = start(candidate)
+        plan = start(withChimers(candidate, scene, cast))
+    }
+
+    // A new hire walks in from the lobby door, if idle and its desk is on screen; otherwise it simply sits there.
+    for (const hire of [...state.hires]) {
+        if (plan) break
+        const drop = () => (state.hires = state.hires.filter((each) => each !== hire))
+        if (!seats.get(hire.id)?.onScreen || statuses[hire.id] !== 'idle' || inCast.has(hire.id)) {
+            drop()
+            continue
+        }
+        const scene = HQ_SCENES['new-hire']
+        const candidate = hqPlanOf(nextId(), scene, { a: hire.id }, plane, rng)
+        if (!candidate) {
+            drop()
+            continue
+        }
+        if (candidate.elevator && elevatorBusy()) continue
+        if (movers(state.playing) + candidate.parts.length > cap) {
+            makeRoom()
+            continue
+        }
+        drop()
+        plan = start(withChimers(candidate, scene, { a: hire.id }))
     }
 
     const calm = now - Math.max(-Infinity, ...Object.values(state.sceneAt)) >= HQ_AMBIENT_GAP_MS
-    if (!plan && (input.force || input.demo || (input.ambient && calm)) && state.pending.length === 0 && movers(state.playing) < cap) {
+    if (!plan && (input.force || input.demo || (input.ambient && calm)) && state.pending.length === 0 && state.hires.length === 0 && movers(state.playing) < cap) {
         const free = (id: string) => statuses[id] === 'idle' && !inCast.has(id) && seats.has(id) && (input.demo || id === chiefId || now - (state.memberAt[id] ?? -Infinity) >= HQ_MEMBER_COOLDOWN_MS)
         const ready = (id: HqSceneId) => input.demo || input.force === id || now - (state.sceneAt[id] ?? -Infinity) >= (HQ_SCENES[id].kind === 'chief' ? HQ_CHIEF_SCENE_COOLDOWN_MS : HQ_SCENE_COOLDOWN_MS)
-        const fits = (candidate: HqPlan | null): candidate is HqPlan => !!candidate && movers(state.playing) + candidate.parts.length <= cap && !(candidate.elevator && elevatorBusy())
+        const fits = (candidate: HqPlan | null): candidate is HqPlan => !!candidate && movers(state.playing) + candidate.parts.length <= cap && !(candidate.elevator && elevatorBusy()) && !extrasBusy(candidate)
         const chiefFree = !!chiefId && free(chiefId) && !!seats.get(chiefId)?.onScreen && (input.demo || input.force || now >= state.chiefDeskUntil)
         const scenes = input.force ? [input.force] : [...shuffled(HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief'), rng), ...shuffled(HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'floor'), rng)]
         const guestsByRank = () =>
@@ -248,13 +297,15 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
                     const candidate = hqPlanOf(nextId(), scene, cast, plane, rng)
                     if (fits(candidate)) plan = start(candidate)
                 }
-            } else if (scene.kind === 'floor') {
+            } else if (scene.kind === 'floor' || scene.kind === 'solo') {
                 const starters = shuffled([...seats.entries()].filter(([id, seat]) => id !== chiefId && seat.onScreen && free(id)), rng).slice(0, 6)
                 for (const [a, seat] of starters) {
-                    const partner = shuffled([...seats.entries()].filter(([id, other]) => id !== a && id !== chiefId && other.floor === seat.floor && free(id)), rng)[0]
-                    const candidate = partner ? hqPlanOf(nextId(), scene, { a, b: partner[0] }, plane, rng) : null
+                    const partner = scene.kind === 'floor' ? shuffled([...seats.entries()].filter(([id, other]) => id !== a && id !== chiefId && other.floor === seat.floor && free(id)), rng)[0] : null
+                    if (scene.kind === 'floor' && !partner) continue
+                    const cast: HqCast = partner ? { a, b: partner[0] } : { a }
+                    const candidate = hqPlanOf(nextId(), scene, cast, plane, rng)
                     if (!fits(candidate)) continue
-                    plan = start(candidate)
+                    plan = start(withChimers(candidate, scene, cast))
                     break
                 }
             }
@@ -267,7 +318,7 @@ export function hqStep(previous: HqDirectorState, input: HqDirectorInput): HqDir
     }
 
     const idleOnScreen = [...seats.entries()].some(([id, seat]) => seat.onScreen && statuses[id] === 'idle' && !state.playing.some((each) => each.cast.includes(id)))
-    const wanted = state.pending.length > 0 || (input.ambient && idleOnScreen)
+    const wanted = state.pending.length > 0 || state.hires.length > 0 || (input.ambient && idleOnScreen)
     const wait = wanted ? (input.demo ? 600 : 4000 + Math.floor(rng() * 4000)) : null
     return { state, plan, cancel, pulses, folders, wait }
 }

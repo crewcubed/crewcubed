@@ -64,3 +64,10 @@ Brief: `~/Code/biz-in-a-box/docs/app-briefs/2026-12-14-crew-hq-2d.md` (Jason, 20
 - Phone: match desktop fully in the first version.
 - Phone Dept. changes: "Anyway we can sync it like we do the crew member logos and names?" -> through the Chief of Staff's server tools; Jason chose New, Rename and Delete.
 - Empty Dept.: empty desks. Languages: English first.
+
+## Overnight go from Jason, 2026-12-15
+- "Work through all the way until you finish the Crew HQ building. Finish the push to the desktop and mobile as well."
+- Memory a little above 3D: ship anyway ("Yes").
+- Phone: if a native build is needed, build and submit to TestFlight / Android test track overnight.
+- Higgsfield: up to 120 more credits overnight (223 left at the time).
+- When every check passes: merge the stack into dev and release to everyone (desktop release + phone OTA).

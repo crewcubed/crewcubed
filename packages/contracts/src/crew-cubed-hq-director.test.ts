@@ -189,4 +189,26 @@ describe('hqStep', () => {
         expect(hqStep(first.state, input({ now: 1_001_000, seed: 2 })).plan).toBeNull()
         expect(hqStep(first.state, input({ now: 1_000_000 + HQ_AMBIENT_GAP_MS, seed: 2 })).plan).not.toBeNull()
     })
+
+    it('walks a confirmed new hire in from the lobby door before any ambient scene', () => {
+        const out = hqStep(hqDirectorStart(), input({ hires: ['m3'] }))
+        expect(out.plan?.sceneId).toBe('new-hire')
+        expect(out.plan?.cast).toEqual(['m3'])
+        expect(out.plan?.parts[0].steps[0]).toMatchObject({ kind: 'appear' })
+        expect(hqStep(hqDirectorStart(), input({ hires: ['m3'], reducedMotion: true })).plan).toBeNull()
+    })
+
+    it('never plays two plans with the same extra at once', () => {
+        const { state } = run(60, { demo: true })
+        const extras = state.playing.flatMap((each) => each.extras)
+        expect(new Set(extras).size).toBe(extras.length)
+    })
+
+    it('keeps bystanders who chime in under the cap and out of other casts', () => {
+        const { state, plans } = run(60, { demo: true })
+        expect(moversOf(state)).toBeLessThanOrEqual(HQ_CAP.desktop)
+        expect(plans.some((plan) => plan.chimers.length > 0)).toBe(true)
+        const busy = state.playing.flatMap((each) => [...each.cast, ...each.chimers])
+        expect(new Set(busy).size).toBe(busy.length)
+    })
 })

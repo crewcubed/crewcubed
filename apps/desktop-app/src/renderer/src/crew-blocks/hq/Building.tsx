@@ -121,7 +121,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
                         <Floor key={`${floor.kind}-${floor.top}`} floor={floor} index={index} label={floor.kind === 'lobby' ? labels[index] : counted(strings, labels[index], floor.rooms.flatMap((room) => room.desks.flatMap((desk) => (desk.memberId ? [statusOf.get(desk.memberId) ?? 'idle'] : []))))} width={plane.width} elevatorWidth={plane.elevator.width} padding={HQ_CORPORATE_MAP.roomPadding} rooms={floor.rooms.map(roomView)} onDept={onDept} />
                     ))}
                     <Overlay plane={plane} seated={seated} onPick={onAgent}>
-                        <Stage plane={plane} planeKey={planeKey} statuses={statusOf} healthy={input.healthy} handoffs={handoffs} hidden={hidden} behind={behind} onBattery={onBattery} reducedMotion={reducedMotion} scroller={scroller} planeElement={planeElement} />
+                        <Stage plane={plane} planeKey={planeKey} statuses={statusOf} healthy={input.healthy} handoffs={handoffs} read={snapshot ? { workspaceId: snapshot.workspaceId, fetchedAt: snapshot.fetchedAt } : null} hidden={hidden} behind={behind} onBattery={onBattery} reducedMotion={reducedMotion} scroller={scroller} planeElement={planeElement} />
                     </Overlay>
                 </div>
             </div>
