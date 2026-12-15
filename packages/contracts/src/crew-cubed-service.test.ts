@@ -25,8 +25,10 @@ describe('the Crew Cubed service contract', () => {
         expect(sameDeptName('Sales', 'Support')).toBe(false)
     })
 
-    it('needs a template and a Dept. to install', () => {
-        expect(installCoreTemplateSchema.safeParse({ templateId: 't1' }).success).toBe(false)
+    it('needs a template to install, and takes a Dept. when one is picked', () => {
+        expect(installCoreTemplateSchema.safeParse({ deptId: 'b1' }).success).toBe(false)
+        expect(installCoreTemplateSchema.safeParse({ templateId: 't1' }).success).toBe(true)
+        expect(installCoreTemplateSchema.safeParse({ templateId: 't1', deptId: '' }).success).toBe(false)
     })
 
     it('keeps pins to agent ids, each once, never the Chief of Staff', () => {

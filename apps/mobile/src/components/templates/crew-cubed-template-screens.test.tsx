@@ -9,6 +9,8 @@ import TemplateDetail from '@/app/templates/[slug]'
 import { HomeHeader } from '@/components/home/HomeHeader'
 
 let mockWorkspace: { id: number; chiefOfStaff?: boolean; features?: { rerunTemplates: boolean } } = { id: 7 }
+// The Crew Cubed service's catalog: off (no service) unless a test sets it.
+let mockCatalog: { state: string; items?: { id: string; name: string; description: string; members: { name: string; role: string }[]; art: null }[] } = { state: 'off' }
 
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('expo-router', () => {
@@ -42,6 +44,7 @@ jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
     // The scope a client of an organization gets with Rerun's templates switched off: none of them.
     useCrewCubedTemplates: () => ({ state: 'ready', templates: mockWorkspace.features?.rerunTemplates === false ? [] : jest.requireActual('@/data/crew-cubed-templates').toPhoneTemplates(jest.requireActual('./crew-cubed-template-fixture').TEMPLATE_ROWS), reload: () => {} }),
 }))
+jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/crew-cubed-service'), useCoreCrewCatalog: () => ({ ...mockCatalog, reload: () => {} }) }))
 jest.mock('@/components/templates/template-install-draft', () => ({ draftInChiefGeneral: jest.fn(async () => {}), chiefGeneralHref: { pathname: '/chat/[id]', params: { id: 'general' } } }))
 
 type RenderedNode = { type: string; children: (RenderedNode | string)[] | null }
@@ -55,6 +58,7 @@ function looseText(node: RenderedNode | RenderedNode[] | string | null, parent =
 
 beforeEach(() => {
     mockWorkspace = { id: 7 }
+    mockCatalog = { state: 'off' }
     jest.mocked(router.push).mockClear()
 })
 
@@ -92,6 +96,20 @@ describe('the library', () => {
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
     })
 
+    it('puts Core Crew first, even while it loads', async () => {
+        mockCatalog = { state: 'loading' }
+        await render(<TemplateLibrary />)
+        expect(screen.getAllByText(/^(Core Crew|Templates|Crew Members|Use Cases)$/).map(node => node.props.children)).toEqual(['Core Crew', 'Templates', 'Crew Members', 'Use Cases'])
+    })
+
+    it('opens a template the service offers on its own page, where the phone adds it', async () => {
+        mockCatalog = { state: 'ready', items: [{ id: 't2', name: 'Lead Desk', description: 'd', members: [], art: null }] }
+        await render(<TemplateLibrary />)
+        await fireEvent.press(screen.getByText('Templates'))
+        await fireEvent.press(screen.getByText('Lead Desk'))
+        expect(router.push).toHaveBeenCalledWith({ pathname: '/templates/core/[id]', params: { id: 't2' } })
+    })
+
     it('sends a workspace without the library home', async () => {
         mockWorkspace = { id: 7, features: { rerunTemplates: false } }
         await render(<TemplateLibrary />)
@@ -107,6 +125,15 @@ describe('one template', () => {
         await fireEvent.press(screen.getByText('Use Template'))
         expect(draftInChiefGeneral).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'Please install the "Invoice Chaser" template for me (invoice-chaser).')
         expect(router.push).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: 'general' } })
+    })
+
+    it('adds a template the service offers from the phone, with no Chief of Staff and no desktop', async () => {
+        mockWorkspace = { id: 7, chiefOfStaff: false }
+        mockCatalog = { state: 'ready', items: [{ id: 't1', name: 'Invoice Chaser', description: 'd', members: [], art: null }] }
+        await render(<TemplateDetail />)
+        expect(screen.queryByText('Templates are installed from the Crew Cubed desktop app.')).toBeNull()
+        await fireEvent.press(screen.getByText('Add to My Crew'))
+        expect(router.push).toHaveBeenCalledWith({ pathname: '/templates/core/[id]', params: { id: 't1' } })
     })
 
     it('sends a workspace without a Chief of Staff to the desktop app, never to the web app', async () => {

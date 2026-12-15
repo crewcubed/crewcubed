@@ -36,14 +36,16 @@ export async function installTemplate(org: OrgCall, caller: Caller, body: unknow
     const input = parse(installCoreTemplateSchema, body)
     if (!(await catalog(org)).core.some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
     const all = await boxes(org, caller)
-    const dept = all.find(box => box.id === input.deptId)
-    if (!dept) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
-    if (all.filter(box => sameDeptName(box.name, dept.name)).length > 1) throw new ServiceError('duplicateDeptName', `Two Depts. are called ${dept.name}. Rename one first.`)
-    const { installed } = installAnswer.parse(await org('installTemplates', { params: { workspaceId: caller.workspaceId }, body: { templates: [{ id: input.templateId, box: dept.name }] } }))
+    const dept = input.deptId === undefined ? all[0] : all.find(box => box.id === input.deptId)
+    if (!dept && input.deptId !== undefined) throw new ServiceError('deptNotFound', 'This Dept. no longer exists.')
+    if (dept && all.filter(box => sameDeptName(box.name, dept.name)).length > 1) throw new ServiceError('duplicateDeptName', `Two Depts. are called ${dept.name}. Rename one first.`)
+    const { installed } = installAnswer.parse(await org('installTemplates', { params: { workspaceId: caller.workspaceId }, body: { templates: [{ id: input.templateId, ...(dept ? { box: dept.name } : {}) }] } }))
     const result = installed.find(entry => entry.templateId === input.templateId)
     if (!result) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
     if (result.alreadyInstalled) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
-    return { templateId: input.templateId, deptId: dept.id, memberIds: result.coworkerIds, warnings: [] }
+    const landed = dept ?? (await boxes(org, caller))[0]
+    if (!landed) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
+    return { templateId: input.templateId, deptId: landed.id, memberIds: result.coworkerIds, warnings: [] }
 }
 
 export async function createDept(org: OrgCall, caller: Caller, body: unknown): Promise<Dept> {

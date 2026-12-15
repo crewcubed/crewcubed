@@ -52,7 +52,12 @@ export default function TemplateLibrary() {
     const catalog = useCoreCrewCatalog()
     const coreCrew = useMemo(() => (catalog.state === 'ready' ? catalog.items.map(coreCrewAsTemplate) : []), [catalog])
     const [chosenTab, setTab] = useState<Tab | null>(null)
-    const tab: Tab = chosenTab ?? (coreCrew.length > 0 ? 'core' : 'templates')
+    // Core Crew comes first, and the library opens on it while it loads (Jason, 2026-12-15).
+    const hasCore = catalog.state !== 'off' && (catalog.state !== 'ready' || coreCrew.length > 0)
+    const tab: Tab = chosenTab ?? (hasCore ? 'core' : 'templates')
+    // A template the service offers is added from its Core Crew page, by the phone itself.
+    const added = useMemo(() => new Set(coreCrew.map(template => template.id)), [coreCrew])
+    const openAny = (template: { id: string; slug: string }) => (added.has(template.id) ? openCoreCrew(template.id) : openTemplate(template.slug))
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState<TemplateCategory | null>(null)
 
@@ -65,13 +70,14 @@ export default function TemplateLibrary() {
         if (tab === 'templates')
             return templates
                 .filter(template => (!category || template.category === category) && matchesTemplate(template, query))
-                .map(template => ({ key: template.slug, render: () => <CrewCubedTemplateCard template={template} onPress={() => openTemplate(template.slug)} /> }))
+                .map(template => ({ key: template.slug, render: () => <CrewCubedTemplateCard template={template} onPress={() => openAny(template)} /> }))
         if (tab === 'crew')
             return crewMembersOf(templates)
                 .filter(member => matchesCrewMember(member, query))
-                .map(member => ({ key: member.key, render: () => <CrewMemberRow member={member} onPress={() => openTemplate(member.template.slug)} /> }))
-        return findUseCases(templates, query).map(useCase => ({ key: useCase.id, render: () => <UseCaseRow useCase={useCase} onPress={() => openTemplate(useCase.template.slug)} /> }))
-    }, [tab, coreCrew, templates, category, query])
+                .map(member => ({ key: member.key, render: () => <CrewMemberRow member={member} onPress={() => openAny(member.template)} /> }))
+        return findUseCases(templates, query).map(useCase => ({ key: useCase.id, render: () => <UseCaseRow useCase={useCase} onPress={() => openAny(useCase.template)} /> }))
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `openAny` reads only `added`
+    }, [tab, coreCrew, templates, category, query, added])
 
     const empty = { core: t('noTemplates'), templates: t('noTemplates'), crew: t('noCrewMembers'), useCases: t('noUseCases') }[tab]
 
@@ -88,7 +94,7 @@ export default function TemplateLibrary() {
                 </View>
                 <SegmentedControl<Tab>
                     options={[
-                        ...(coreCrew.length > 0 ? [{ value: 'core' as const, label: t('coreCrew') }] : []),
+                        ...(hasCore ? [{ value: 'core' as const, label: t('coreCrew') }] : []),
                         { value: 'templates', label: t('templates') },
                         { value: 'crew', label: t('crewMembers') },
                         { value: 'useCases', label: t('useCases') },

@@ -49,6 +49,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, team = ['u'], b
         if (url.pathname === `${base}/workspaces/7/coworkers/gone` && method === 'PATCH') return json({ error: 'Not found' }, 404)
         if (url.pathname.startsWith(`${base}/workspaces/7/coworkers/`) && method === 'PATCH') return json({ ok: true })
         if (url.pathname === `${base}/templates` && method === 'POST') return json({ id: 't-new', name: body.name, description: body.description, coworkers: [], sourceWorkspaceId: 7, reach: { kind: 'internal' }, installCount: 0, capturedAt: 'x' }, 201)
+        if (url.pathname === `${base}/workspaces/7/templates` && state.boxes.length === 0) state.boxes.push({ id: 'b-new', name: 'Crew', coworkerCount: 0 })
         if (url.pathname === `${base}/workspaces/7/templates`) return json({ installed: [{ templateId: body.templates[0].id, coworkerIds: ['c1'], alreadyInstalled: false }] })
         return json({ error: 'unexpected' }, 500)
     }) as typeof fetch
@@ -210,5 +211,19 @@ describe('the Crew Cubed service', () => {
     it('names the library pictures by their id, for any member', async () => {
         const res = await handle(req('GET', '/v1/picture-names'), ENV, fakeHub({ role: 'member' }).send)
         expect(await res.json()).toEqual({ names: { 'lib-1': 'Milo', 'base-contrast-blue': 'Blue' } })
+    })
+
+    it('installs a template with no Dept. into the first one', async () => {
+        const hub = fakeHub()
+        const res = await handle(req('POST', '/v1/templates/install', { templateId: 't-all' }), ENV, hub.send)
+        expect(await res.json()).toMatchObject({ templateId: 't-all', deptId: 'b1' })
+        expect(hub.calls.find(call => call.path.endsWith('/workspaces/7/templates'))?.body).toEqual({ templates: [{ id: 't-all', box: 'Sales' }] })
+    })
+
+    it('installs into the Dept. the hub makes when the workspace has none', async () => {
+        const hub = fakeHub({ boxes: [] })
+        const res = await handle(req('POST', '/v1/templates/install', { templateId: 't-all' }), ENV, hub.send)
+        expect(await res.json()).toMatchObject({ deptId: 'b-new' })
+        expect(hub.calls.find(call => call.path.endsWith('/workspaces/7/templates'))?.body).toEqual({ templates: [{ id: 't-all' }] })
     })
 })
