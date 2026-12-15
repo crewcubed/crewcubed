@@ -71,7 +71,7 @@ export function toPhoneTemplates(rows: readonly TemplateRow[]): PhoneTemplate[] 
 }
 
 export async function fetchPhoneTemplates(): Promise<PhoneTemplate[]> {
-    const { data, error } = await selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true }, { column: 'title' })
+    const { data, error } = await selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true }, { column: 'published_at', ascending: false })
     if (error) throw new Error(error.message)
     return toPhoneTemplates(data ?? [])
 }

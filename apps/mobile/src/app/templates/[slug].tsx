@@ -1,24 +1,24 @@
 // [CREW-CUBED] One template of the library: its badge, what it is, its Crew Members, their use cases and
-// tools, and Use Template, which asks the Chief of Staff to install it (the web's Install button runs
-// the same install; the phone has no route of its own to it).
-import { router, useLocalSearchParams } from 'expo-router'
+// tools, and Use Template, which types the install request into the Chief of Staff's General for the
+// person to send (the web's Install button runs the same install; the phone has no route of its own to it).
+import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
 import { Alert, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
-import { setPendingAsk } from '@/chat/pending-ask'
-import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
+import { useAuth } from '@/auth/AuthProvider'
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow, ToolRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
+import { useTemplateLibrary } from '@/components/templates/template-access'
+import { chiefGeneralHref, draftInChiefGeneral } from '@/components/templates/template-install-draft'
 import { useCrewCubedTemplates } from '@/components/templates/useCrewCubedTemplates'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { webHost } from '@/config/environment'
 import { crewMembersOf, useCasesOf, type PhoneTemplate } from '@/data/crew-cubed-templates'
-import { useChiefOfStaff } from '@/data/useForemanName'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 
@@ -34,18 +34,23 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function TemplateBody({ template }: { template: PhoneTemplate }) {
     const theme = useTheme()
     const t = useTranslations('mobileTemplates.detail')
-    const chiefOfStaff = useChiefOfStaff()
+    const { session, me } = useAuth()
+    const [opening, setOpening] = useState(false)
     const useCases = useCasesOf(template).flat()
     const members = crewMembersOf([template])
     const about = template.longDescription || template.tagline
 
-    const useTemplate = () => {
-        if (!chiefOfStaff) {
-            Alert.alert(template.title, t('noChief', { host: webHost }))
-            return
+    const startInstall = async () => {
+        if (!session?.access_token || !me || opening) return
+        setOpening(true)
+        try {
+            await draftInChiefGeneral({ accessToken: session.access_token, workspaceId: me.workspace.id }, t('installRequest', { title: template.title, slug: template.slug }))
+            router.push(chiefGeneralHref)
+        } catch {
+            Alert.alert(template.title, t('chiefUnreachable'))
+        } finally {
+            setOpening(false)
         }
-        setPendingAsk(t('installRequest', { title: template.title, slug: template.slug }))
-        router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } })
     }
 
     return (
@@ -53,7 +58,7 @@ function TemplateBody({ template }: { template: PhoneTemplate }) {
             <CrewCubedTemplateCard template={template} />
 
             <View style={{ gap: spacing.sm }}>
-                <PillButton label={t('useTemplate')} onPress={useTemplate} />
+                <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />
                 <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
                     {t('useHint')}
                 </AppText>
@@ -118,7 +123,10 @@ export default function TemplateDetail() {
     const t = useTranslations('mobileTemplates.detail')
     const tLibrary = useTranslations('mobileTemplates.library')
     const library = useCrewCubedTemplates()
+    const available = useTemplateLibrary()
     const template = library.state === 'ready' ? library.templates.find(candidate => candidate.slug === slug) : undefined
+
+    if (!available) return <Redirect href="/" />
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + spacing.sm, paddingLeft: pane.left, paddingRight: pane.right }}>

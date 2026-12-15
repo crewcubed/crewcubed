@@ -1,7 +1,7 @@
 // [CREW-CUBED] The template library on the phone: Templates, Crew Members and Use Cases, as the web's
 // library lists them (docs/crew-cubed/phone-template-library.md).
 import type { TemplateCategory } from '@rerun/contracts'
-import { router } from 'expo-router'
+import { Redirect, router } from 'expo-router'
 import { useMemo, useState, type ReactElement } from 'react'
 import { FlatList, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,6 +10,7 @@ import { useTranslations } from 'use-intl'
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
+import { useTemplateLibrary } from '@/components/templates/template-access'
 import { useCrewCubedTemplates } from '@/components/templates/useCrewCubedTemplates'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton } from '@/components/ui/GlassButton'
@@ -44,6 +45,7 @@ export default function TemplateLibrary() {
     const t = useTranslations('mobileTemplates.library')
     const tCategory = useTranslations('mobileTemplates.categories')
     const library = useCrewCubedTemplates()
+    const available = useTemplateLibrary()
     const [tab, setTab] = useState<Tab>('templates')
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState<TemplateCategory | null>(null)
@@ -64,6 +66,8 @@ export default function TemplateLibrary() {
     }, [tab, templates, category, query])
 
     const empty = { templates: t('noTemplates'), crew: t('noCrewMembers'), useCases: t('noUseCases') }[tab]
+
+    if (!available) return <Redirect href="/" />
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + spacing.sm, paddingLeft: pane.left, paddingRight: pane.right }}>

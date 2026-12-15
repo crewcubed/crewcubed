@@ -23,7 +23,7 @@ export function HomeHeader({ inboxCount, onInbox, onNewCoworker }: HomeHeaderPro
             <View style={{ flex: 1 }} />
 
             <InboxButton count={inboxCount} onPress={onInbox} />
-            <TemplatesButton /> {/* [CREW-CUBED] template library */}
+            {/* [CREW-CUBED] template library */}<TemplatesButton />
             <GlassButton symbol="plus" label={t('newCoworker')} onPress={onNewCoworker} />
         </View>
     )
