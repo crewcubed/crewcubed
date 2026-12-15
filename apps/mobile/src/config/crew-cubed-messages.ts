@@ -5,6 +5,17 @@ import type { Locale } from '@rerun/i18n'
 
 // Crew HQ's texts (docs/crew-cubed/crew-hq.md, step 5): English in every language until they are translated.
 const CREW_HQ_EN = {
+    apps: {
+        actions: '{name} actions',
+        disconnect: 'Disconnect account',
+        remove: 'Remove app',
+        cancel: 'Cancel',
+        disconnectTitle: 'Disconnect {name}?',
+        disconnectBody: 'The Crew Member stops using this account. {name} stays in the list and asks for a new sign-in.',
+        removeTitle: 'Remove {name}?',
+        removeBody: 'The Crew Member loses {name} and its tools. You can add it again from Add an app.',
+        failed: 'Could not change {name}',
+    },
     home: { conversation: 'Conversation', crewHq: 'Crew HQ' },
     hq: {
         chiefsOffice: "Chief's Office",

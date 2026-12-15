@@ -11,6 +11,7 @@ import { loadCoworkerDetail, readCoworkerDetails } from '@/data/local-cache'
 import { useCoworkerManageLock } from '@/data/useCoworkerAccess'
 import { useVaultAccounts } from '@/data/useVaultAccounts'
 import { runConnect } from '@/lib/oauth-connect'
+import { useAppMenu } from '@/lib/crew-cubed-app-menu' // [CREW-CUBED] disconnect or remove an app
 
 const keyOf = (app: InstalledServiceView) => app.key ?? app.slug
 
@@ -38,6 +39,7 @@ export default function CoworkerAppsScreen() {
     }, [accessToken, workspaceId, agentId])
 
     useFocusEffect(load)
+    const manage = useAppMenu(agentId, load, lock.locked) // [CREW-CUBED]
 
     const connect = async (app: InstalledServiceView) => {
         if (!accessToken || !workspaceId || connectingKey || lock.locked) return
@@ -48,5 +50,5 @@ export default function CoworkerAppsScreen() {
         if (outcome.status === 'connected') load()
     }
 
-    return <CoworkerApps apps={apps} failed={failed} lock={lock} connectingKey={connectingKey} onConnect={connect} vault={vault} onLent={load} onAdd={() => router.push({ pathname: '/coworker/[id]/catalog', params: { id: agentId, name } })} onBack={() => router.back()} />
+    return <CoworkerApps apps={apps} failed={failed} lock={lock} connectingKey={connectingKey} onConnect={connect} vault={vault} onLent={load} onAdd={() => router.push({ pathname: '/coworker/[id]/catalog', params: { id: agentId, name } })} onBack={() => router.back()} onManage={manage} />
 }

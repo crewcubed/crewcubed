@@ -161,7 +161,8 @@ function App() {
                             </SplitShell>
                             <MediaViewerHost />
                             <SystemDialogHost />
-                            <WebConnectHost /> {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
+                            {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
+                            <WebConnectHost />
                             {PERF_LOG && <FrameMonitor top={4} />}
                             <OpenStartRoute />
                         </InboxProvider>

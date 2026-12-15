@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl'
 import { OPEN_LOCK, type ManageLock } from '@/auth/access'
 import { AppText } from '@/components/ui/AppText'
 import { Badge } from '@/components/ui/Badge'
+import { AppMenuButton } from '@/components/coworker/crew-cubed-app-menu' // [CREW-CUBED] disconnect or remove an app
 import { Button } from '@/components/ui/Button'
 import { Card, GROUPED_ROW_HEIGHT, Separator, SettingsRow } from '@/components/ui/GroupedList'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -45,9 +46,9 @@ export function AppIcon({ app, size = ICON_SIZE }: { app: { name: string; icon: 
     )
 }
 
-type AppRowProps = { app: InstalledServiceView; connecting: boolean; readOnly: boolean; onConnect: () => void; vault?: VaultLending; onLent: () => void }
+type AppRowProps = { app: InstalledServiceView; connecting: boolean; readOnly: boolean; onConnect: () => void; vault?: VaultLending; onLent: () => void; onManage?: () => void } // [CREW-CUBED] onManage
 
-function AppRow({ app, connecting, readOnly, onConnect, vault, onLent }: AppRowProps) {
+function AppRow({ app, connecting, readOnly, onConnect, vault, onLent, onManage }: AppRowProps) {
     const t = useTranslations('mobileCoworker.apps')
     const attention = ATTENTION[app.status]
     const fromVault = app.status === 'needs_auth' && vault !== undefined && vault.accountsFor(app.slug).length > 0
@@ -68,6 +69,8 @@ function AppRow({ app, connecting, readOnly, onConnect, vault, onLent }: AppRowP
                     ) : null}
                 </View>
                 {app.status === 'needs_auth' && <Button label={fromVault ? t('connectNew') : t('connect')} variant="outline" size="sm" loading={connecting} disabled={readOnly || vault?.lending != null} onPress={onConnect} />}
+                {/* [CREW-CUBED] disconnect or remove an app */}
+                {onManage && !readOnly && <AppMenuButton name={app.name} disabled={connecting} onPress={onManage} />}
             </View>
             {fromVault && (
                 <View style={{ paddingLeft: ICON_SIZE + spacing.md }}>
@@ -107,10 +110,11 @@ type CoworkerAppsProps = {
     lock?: ManageLock
     onAdd: () => void
     onBack: () => void
+    onManage?: (app: InstalledServiceView) => void // [CREW-CUBED] disconnect or remove an app
 }
 
 // What the coworker is connected to, and the way to the catalog to add one more.
-export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = () => {}, failed, lock = OPEN_LOCK, onAdd, onBack }: CoworkerAppsProps) {
+export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = () => {}, failed, lock = OPEN_LOCK, onAdd, onBack, onManage }: CoworkerAppsProps) {
     const t = useTranslations('mobileCoworker.apps')
     const tAccess = useTranslations('mobileCoworker.access')
     return (
@@ -136,7 +140,7 @@ export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = (
                             return (
                                 <Fragment key={key}>
                                     {index > 0 && <Separator inset={ROW_INSET} />}
-                                    <AppRow app={app} connecting={connectingKey === key} readOnly={lock.locked} onConnect={() => onConnect(app)} vault={vault} onLent={onLent} />
+                                    <AppRow app={app} connecting={connectingKey === key} readOnly={lock.locked} onConnect={() => onConnect(app)} vault={vault} onLent={onLent} onManage={onManage && (() => onManage(app))} />
                                 </Fragment>
                             )
                         })}
