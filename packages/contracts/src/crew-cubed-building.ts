@@ -26,7 +26,7 @@ export function crewWords(text: string, keepBox = false): string {
     if (/^\s*Coworkers\s*$/.test(text)) return text.replace('Coworkers', 'Crew')
     // A placeholder's own name ("{coworker}", "{box}") is matched first and put back as it is.
     return text
-        .replace(/(\{\s*\w+)|\b(Box(?:es)?|[Cc]oworkers?)\b/g, (whole, placeholder: string | undefined, word: string) => placeholder ?? (keepBox && word.startsWith('Box') ? word : CREW_WORDS[word.toLowerCase()]))
+        .replace(/(\{\s*\w+)|\b(Box(?:es)?|[Cc]oworkers?)\b/g, (_whole, placeholder: string | undefined, word: string) => placeholder ?? (keepBox && word.startsWith('Box') ? word : CREW_WORDS[word.toLowerCase()]))
         .replace(/(Depts?)\.\./g, '$1.')
 }
 
@@ -45,7 +45,7 @@ export function labelCase(text: string): string {
     const cased = words.map((word, index) => {
         if (/[{}<>]/.test(word) || word === 'am' || word === 'pm' || /[A-Z]/.test(word.replace(/(^|-)([^A-Za-z]*)[A-Z]/g, '$1$2'))) return word
         if (index !== 0 && index !== last && SMALL_WORDS.has(word)) return word
-        return word.replace(/(^|-)([^A-Za-z]*)([a-z])/g, (whole, dash: string, lead: string, letter: string) => dash + lead + letter.toUpperCase())
+        return word.replace(/(^|-)([^A-Za-z]*)([a-z])/g, (_whole, dash: string, lead: string, letter: string) => dash + lead + letter.toUpperCase())
     })
     return text.replace(trimmed, () => cased.join(' '))
 }
