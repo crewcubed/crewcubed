@@ -1,8 +1,8 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // One Crew Member as a style B character (docs/crew-cubed/crew-hq.md, "Characters"): the cube's own
-// picture clipped to its body, drawn arms and legs in its colour, in the still pose of its status, with
-// the status icon. A button: beside the chat it opens the chat, otherwise the card.
+// picture clipped to its body, its own arm and leg pictures (shaded shapes in its colour where it has
+// none), in the still pose of its status, with the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
 import { HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
@@ -21,7 +21,7 @@ export const limbTransform = (angle: number) => `rotateX(${angle}deg)`
 // long, and rotateX only shortens it (past 90 degrees it points up). A held prop sits there.
 export const handTop = (angle: number) => 42 + 28 * Math.cos((angle * Math.PI) / 180)
 export const torsoTransform = (pose: HqLimbs) => `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)`
-const limb = (angle: number): CSSProperties => ({ transform: limbTransform(angle) })
+const limb = (angle: number, art: string | undefined): CSSProperties => ({ transform: limbTransform(angle), backgroundImage: art && `url("${art}")` })
 
 // Where the driver shows a prop or a bubble: an empty sprite until a scene sets one.
 const Slot = ({ name }: { name: 'hand' | 'back' }) => (
@@ -55,6 +55,7 @@ function Body({ face }: { face: HqFace }) {
 function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
     const look = hqPoseFor(status)
     const pose = HQ_POSES[look.pose]
+    const art = face.limbs ? 'has-art' : ''
     const style = {
         left: x - CHARACTER_SIZE / 2,
         top: y - CHARACTER_SIZE,
@@ -65,13 +66,13 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
     } as CSSProperties
     return (
         <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
-            <span className="hq-limb hq-leg hq-leg-l" style={limb(pose.leftLeg)} />
-            <span className="hq-limb hq-leg hq-leg-r" style={limb(pose.rightLeg)} />
+            <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face.limbs?.legL)} />
+            <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face.limbs?.legR)} />
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
-                <span className="hq-limb hq-arm hq-arm-l" style={limb(pose.leftArm)} />
+                <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face.limbs?.armL)} />
                 <Body face={face} />
                 <Slot name="back" />
-                <span className="hq-limb hq-arm hq-arm-r" style={limb(pose.rightArm)} />
+                <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face.limbs?.armR)} />
                 <Slot name="hand" />
             </span>
             <span className="hq-bubble" data-slot="bubble" aria-hidden="true" data-empty="" />

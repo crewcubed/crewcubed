@@ -27,7 +27,18 @@ export function hqInputFrom(snapshot: Snapshot | null): HqInput {
 // are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame. `plain`: no
 // picture at all, a box in the cube's colour.
 export type HqBody = { l: number; r: number; t: number }
-export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string }
+// Each shipped cube's own arm and leg pictures (art/limbs/<name>/), drawn in place of the plain shapes.
+// Null for uploads, plain boxes and library pictures the app has no limbs for.
+export type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null }
+
+const LIMB_FILES = import.meta.glob<string>('./art/limbs/*/*.webp', { eager: true, query: '?url', import: 'default' })
+
+export function hqLimbArt(name: string): HqLimbArt | null {
+    const file = (part: string) => LIMB_FILES[`./art/limbs/${name.toLowerCase()}/${part}.webp`]
+    const [armL, armR, legL, legR] = ['arm-l', 'arm-r', 'leg-l', 'leg-r'].map(file)
+    return armL && armR && legL && legR ? { armL, armR, legL, legR } : null
+}
 
 const CUBES = bodies.cubes as Record<string, HqBody & { colour: string }>
 
@@ -40,16 +51,17 @@ function lookColour(agent: Pick<SnapshotAgent, 'id' | 'look'>): string {
 // the decoded memory per Crew Member.
 export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureTile' | 'pictureKind' | 'cube'>): HqFace {
     const picture = agent.pictureTile ?? agent.pictureUrl
-    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent) }
-    if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent) }
-    const cube = agent.cube === null ? undefined : CUBES[CUBE_NAMES[agent.cube] ?? '']
-    return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent) }
+    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent), limbs: null }
+    if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent), limbs: null }
+    const name = agent.cube === null ? undefined : CUBE_NAMES[agent.cube]
+    const cube = name ? CUBES[name] : undefined
+    return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
 }
 
 export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (!snapshot) return faces
-    if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour })
+    if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') })
     for (const agent of snapshot.agents) faces.set(agent.id, hqFaceOf(agent))
     return faces
 }
