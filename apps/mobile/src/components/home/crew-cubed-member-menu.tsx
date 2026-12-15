@@ -4,7 +4,7 @@
 // 2026-12-15), in its order, as the system's context menu with icons and Move to Dept. as a submenu. On
 // Android a row of the list keeps an action sheet: its menu cannot wrap a row that takes its own touches.
 // Rename and Delete call the hub; Move to Dept. and Save as Template go through the Crew Cubed service,
-// which only an admin (a Move) or the organization's own team (a template) gets past. Duplicate and Share
+// which only an admin (a Move, Switch On / Off) or the organization's own team (a template) gets past. Duplicate and Share
 // have no route the phone or the service can call yet, so they stay on the desktop.
 import { router } from 'expo-router'
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
@@ -18,7 +18,7 @@ import { usePaneSize } from '@/components/layout/PaneSize'
 import { LongPressMenu, MenuItem, SubMenu, type MenuIcon } from '@/components/ui/NativeMenu'
 import { promptText, showActionSheet } from '@/components/ui/system-dialogs'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
-import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate } from '@/data/crew-cubed-service'
+import { fetchServiceAbilities, listDepts, moveCrewMember, saveCrewMemberAsTemplate, switchCrewMember } from '@/data/crew-cubed-service'
 
 import type { HomeCoworker } from './board'
 
@@ -84,6 +84,12 @@ export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): Crew
         }, fail)
     }
 
+    // Jason, 2026-12-15: "we need to be able to switch a crew member on by phone too". A switch-on that the
+    // plan has no slot for is refused by the service in words the alert shows.
+    const switchTo = (coworker: HomeCoworker, on: boolean) => {
+        if (caller) switchCrewMember(caller, coworker.id, on).then(reload, fail)
+    }
+
     const saveAsTemplate = (coworker: HomeCoworker) => {
         if (!caller) return
         promptText({
@@ -116,6 +122,7 @@ export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): Crew
         if (!chief) {
             entries.push({ key: 'rename', label: t('rename'), icon: 'pencil', run: () => rename(coworker) })
             if (SERVICE_ORIGIN) entries.push({ key: 'move', label: t('moveToDept'), icon: 'building', run: adminOnly(() => move(coworker)) })
+            if (SERVICE_ORIGIN) entries.push(coworker.paused ? { key: 'switch', label: t('switchOn'), icon: 'check', run: adminOnly(() => switchTo(coworker, true)) } : { key: 'switch', label: t('switchOff'), icon: 'x', run: adminOnly(() => switchTo(coworker, false)) })
             if (SERVICE_ORIGIN && orgTeam) entries.push({ key: 'template', label: t('saveAsTemplate'), icon: 'layers', run: () => saveAsTemplate(coworker) })
             entries.push({ key: 'delete', label: t('delete'), icon: 'trash', run: () => remove(coworker), destructive: true })
         }

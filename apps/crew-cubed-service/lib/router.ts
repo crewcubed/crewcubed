@@ -3,7 +3,7 @@ import { callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { orgClient, type HubConfig } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
-import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate } from './handlers.js'
+import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
 export type ServiceEnv = { HUB_ORIGIN?: string; ORG_KEY_APP?: string; SERVICE_PAUSED?: string; KV_REST_API_URL?: string; KV_REST_API_TOKEN?: string }
@@ -40,8 +40,9 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
             return jsonResponse(req.method === 'GET' ? await getPins(store, caller) : await storePins(store, caller, body))
         }
-        const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template)$/)
+        const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template|active)$/)
         if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
+        if (member?.[2] === 'active' && req.method === 'PATCH') return jsonResponse(await switchCrewMember(org, caller, decodeURIComponent(member[1]), body))
         if (member?.[2] === 'template' && req.method === 'POST') return jsonResponse(await saveAsTemplate(org, caller, decodeURIComponent(member[1]), body), 201)
         return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
     } catch (err) {

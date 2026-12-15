@@ -1,11 +1,11 @@
 // The phone's /v1 endpoints (packages/contracts/src/crew-cubed-service.ts), each through the organization API.
-import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, saveAsTemplateSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
+import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, saveAsTemplateSchema, switchCrewMemberSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
 import { coreTemplates, createDeptNamed, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
 import { ServiceError } from './errors.js'
-import { HubNotFound, type OrgCall } from './hub.js'
+import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 
 export async function catalog(org: OrgCall): Promise<CoreCrewCatalog> {
@@ -73,6 +73,27 @@ export async function moveCrewMember(org: OrgCall, caller: Caller, crewMemberId:
         throw err
     }
     return { crewMemberId, deptId }
+}
+
+// The hub refuses a switch-on in its own words ("coworker", its plans): the phone gets ours.
+const SWITCH_ON_REFUSALS: Record<string, string> = {
+    noFreeCoworkerSlot: 'No free Crew Member slot on your plan. Switch another Crew Member off first.',
+    templateSubscriptionEnded: 'This Crew Member came from a template whose subscription ended, so it cannot be switched on.',
+}
+
+export async function switchCrewMember(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<SwitchedCrewMember> {
+    requireAdmin(caller)
+    const { on } = parse(switchCrewMemberSchema, body)
+    try {
+        await org('updateCoworker', { params: { workspaceId: caller.workspaceId, coworkerId: crewMemberId }, body: { active: on } })
+    } catch (err) {
+        if (err instanceof HubNotFound) throw new ServiceError('crewMemberNotFound', 'This Crew Member no longer exists.')
+        const refusal = err instanceof HubFailed && err.reason ? SWITCH_ON_REFUSALS[err.reason] : undefined
+        if (refusal) throw new ServiceError('cannotSwitchOn', refusal)
+        if (err instanceof HubFailed && err.status < 500) throw new ServiceError('cannotSwitchOn', on ? 'This Crew Member cannot be switched on right now.' : 'This Crew Member cannot be switched off right now.')
+        throw err
+    }
+    return { crewMemberId, on }
 }
 
 const teamAnswer = z.object({ members: z.array(teamMemberSchema) })

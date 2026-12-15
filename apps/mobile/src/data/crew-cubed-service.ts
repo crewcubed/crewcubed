@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities } from '@rerun/contracts'
+import { coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember } from '@rerun/contracts'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -50,6 +50,8 @@ export const renameDept = (caller: ServiceCaller, deptId: string, name: string):
 export const deleteDept = (caller: ServiceCaller, deptId: string): Promise<void> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, null, { method: 'DELETE' })
 
 export const moveCrewMember = (caller: ServiceCaller, crewMemberId: string, deptId: string): Promise<MovedCrewMember> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/dept`, movedCrewMemberSchema, { method: 'PATCH', body: { deptId } })
+
+export const switchCrewMember = (caller: ServiceCaller, crewMemberId: string, on: boolean): Promise<SwitchedCrewMember> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/active`, switchedCrewMemberSchema, { method: 'PATCH', body: { on } })
 
 export const saveCrewMemberAsTemplate = (caller: ServiceCaller, crewMemberId: string, name: string): Promise<SavedTemplate> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/template`, savedTemplateSchema, { method: 'POST', body: { name } })
 

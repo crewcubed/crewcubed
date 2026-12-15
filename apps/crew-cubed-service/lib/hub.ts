@@ -57,7 +57,7 @@ async function send(config: HubConfig, op: { method: string; path: string }, inp
     if (res.ok) return data
     if (res.status === 404) throw new HubNotFound(data)
     if (res.status === 429) throw new HubBusy(Number(res.headers.get('retry-after')) || null)
-    throw new HubFailed(res.status, hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
+    throw new HubFailed(res.status, hubReason(data), hubMessage(data) ?? 'Crew Cubed could not reach your workspace. Try again in a moment.')
 }
 
 // The one write Chief may make to a Crew Member: switching it off. Its body is fixed, so no tool answer,
@@ -67,10 +67,12 @@ export async function switchOffCoworker(config: HubConfig, workspaceId: number, 
 }
 
 // The hub answered with an error: still `hubUnavailable` to the phone, with the status for Chief, who needs
-// to know whether an install may have gone half through (5xx) or was refused (4xx).
+// to know whether an install may have gone half through (5xx) or was refused (4xx), and the hub's reason
+// (`noFreeCoworkerSlot`, …) for the phone's on/off switch.
 export class HubFailed extends ServiceError {
     constructor(
         readonly status: number,
+        readonly reason: string | undefined,
         message: string,
     ) {
         super('hubUnavailable', message)
@@ -82,6 +84,11 @@ export class HubBusy extends Error {
     constructor(readonly retryAfter: number | null) {
         super('Busy')
     }
+}
+
+export function hubReason(data: unknown): string | undefined {
+    const error = data && typeof data === 'object' && 'error' in data ? (data as { error: unknown }).error : null
+    return error && typeof error === 'object' && 'reason' in error && typeof error.reason === 'string' ? error.reason : undefined
 }
 
 export class HubNotFound extends Error {
