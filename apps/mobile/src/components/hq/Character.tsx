@@ -82,7 +82,7 @@ function Body({ face }: { face: HqFace | null }) {
     const clip = { top: (t / 100) * S, right: ((r + 1) / 100) * S, bottom: 0.23 * S, left: ((l + 1) / 100) * S }
     return (
         <View pointerEvents="none" style={[styles.clip, clip]}>
-            <Image source={face.source} contentFit="contain" style={{ position: 'absolute', top: -clip.top, left: -clip.left, width: S, height: S }} accessibilityIgnoresInvertColors />
+            <Image source={typeof face.source === 'string' ? { uri: face.source } : face.source} contentFit="contain" cachePolicy={typeof face.source === 'string' ? 'memory-disk' : undefined} style={{ position: 'absolute', top: -clip.top, left: -clip.left, width: S, height: S }} accessibilityIgnoresInvertColors />
         </View>
     )
 }

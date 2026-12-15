@@ -1,6 +1,9 @@
-import { categoriesIn, crewMembersOf, findUseCases, matchesCrewMember, matchesTemplate, templateHeadline, toPhoneTemplates, caseSummaryOf, type TemplateRow } from './crew-cubed-templates'
+import { selectMany, selectMaybeSingle } from '@rerun/db/helpers'
+
+import { fetchPhoneTemplates, categoriesIn, crewMembersOf, findUseCases, matchesCrewMember, matchesTemplate, templateHeadline, toPhoneTemplates, caseSummaryOf, type TemplateRow } from './crew-cubed-templates'
 
 jest.mock('@/auth/supabase', () => ({ supabase: {} }))
+jest.mock('@rerun/db/helpers', () => ({ selectMany: jest.fn(), selectMaybeSingle: jest.fn() }))
 
 const agent = (key: string, name: string, extra: Record<string, unknown> = {}) => ({ key, name, role: `${name} role`, connectorSlugs: [], skills: [], ...extra })
 
@@ -81,5 +84,53 @@ describe('the library lists', () => {
 describe('caseSummaryOf', () => {
     it('keeps what the skill does, without when to use it', () => {
         expect(caseSummaryOf('Use when asked to chase an unpaid invoice. Then log it.')).toBe('Chase an unpaid invoice.')
+    })
+})
+
+describe('fetchPhoneTemplates: the web library scope on the phone', () => {
+    type Reads = { organizationId: string | null; staff?: boolean; organizationRows?: unknown[]; organizationRefused?: boolean }
+    function serve({ organizationId, staff = false, organizationRows = [], organizationRefused = false }: Reads) {
+        jest.mocked(selectMaybeSingle).mockImplementation((async (_client: unknown, table: string) => (table === 'workspaces' ? { data: { organization_id: organizationId }, error: null } : { data: { organization_staff: staff }, error: null })) as never)
+        jest.mocked(selectMany).mockImplementation((async (_client: unknown, _table: string, _columns: unknown, filters: Record<string, unknown>) => {
+            if (typeof filters.organization_id === 'string') return organizationRefused ? { data: null, error: { message: 'permission denied for column organization_reach' } } : { data: organizationRows, error: null }
+            return { data: [row('rerun-new'), row('rerun-old')], error: null }
+        }) as never)
+    }
+    const viewer = { workspaceId: 5, userId: 'u1' }
+    const ofOrg = (slug: string, reach: string, ids: number[] = []) => ({ ...row(slug), organization_id: 'org-1', organization_reach: reach, organization_workspace_ids: ids })
+
+    beforeEach(() => jest.spyOn(console, 'warn').mockImplementation(() => {}))
+    afterEach(() => jest.mocked(console.warn).mockRestore())
+
+    it("lists Rerun's templates for a workspace without an organization", async () => {
+        serve({ organizationId: null })
+        const { scope, templates } = await fetchPhoneTemplates(viewer)
+        expect(scope.rerunTemplates).toBe(true)
+        expect(templates.map(t => t.slug)).toEqual(['rerun-new', 'rerun-old'])
+        expect(selectMany).toHaveBeenCalledTimes(1)
+    })
+
+    it("lists the organization's templates that reach the workspace first, then Rerun's", async () => {
+        serve({ organizationId: 'org-1', organizationRows: [ofOrg('ours', 'chosen', [5]), ofOrg('team-only', 'internal')] })
+        const { templates } = await fetchPhoneTemplates(viewer)
+        expect(templates.map(t => t.slug)).toEqual(['ours', 'rerun-new', 'rerun-old'])
+    })
+
+    it("gives staff Rerun's templates and every template of the organization, even with Rerun's switched off", async () => {
+        serve({ organizationId: 'org-1', staff: true, organizationRows: [ofOrg('team-only', 'internal')] })
+        const { templates } = await fetchPhoneTemplates({ ...viewer, rerunTemplatesFeature: false })
+        expect(templates.map(t => t.slug)).toEqual(['team-only', 'rerun-new', 'rerun-old'])
+    })
+
+    it("leaves Rerun's templates out for a client whose organization switched them off", async () => {
+        serve({ organizationId: 'org-1', organizationRows: [ofOrg('ours', 'all')] })
+        const { templates } = await fetchPhoneTemplates({ ...viewer, rerunTemplatesFeature: false })
+        expect(templates.map(t => t.slug)).toEqual(['ours'])
+    })
+
+    it("still lists Rerun's templates when the hub refuses the organization's to the phone", async () => {
+        serve({ organizationId: 'org-1', organizationRefused: true })
+        const { templates } = await fetchPhoneTemplates(viewer)
+        expect(templates.map(t => t.slug)).toEqual(['rerun-new', 'rerun-old'])
     })
 })

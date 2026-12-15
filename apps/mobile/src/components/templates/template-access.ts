@@ -1,11 +1,16 @@
-// [CREW-CUBED] Whether this workspace gets the phone's template library. The phone installs through the
-// Chief of Staff, so a workspace without one has nothing to install with, and an organization that
-// switched Rerun's templates off (`features.rerunTemplates`) would see a library its hub then refuses.
-import { useAuth } from '@/auth/AuthProvider'
+// [CREW-CUBED] Whether this workspace gets the phone's template library, by the web's scope
+// (`templateLibraryScope`, read in data/crew-cubed-templates.ts): the organization's templates that reach
+// it, and Rerun's unless its organization switched them off for a client. The entry points show once
+// that scope holds a template; the screens stay open while it loads. Installing goes through the Chief
+// of Staff, so a workspace without one (an organization's) browses, and Use Template sends it to the web.
+import { useCrewCubedTemplates } from '@/components/templates/useCrewCubedTemplates'
 import { useChiefOfStaff } from '@/data/useForemanName'
 
-export function useTemplateLibrary(): boolean {
-    const chiefOfStaff = useChiefOfStaff()
-    const rerunTemplates = useAuth().me?.workspace.features?.rerunTemplates !== false
-    return chiefOfStaff && rerunTemplates
+export type TemplateLibraryAccess = { entry: boolean; screens: boolean; installs: boolean }
+
+export function useTemplateLibrary(): TemplateLibraryAccess {
+    const library = useCrewCubedTemplates()
+    const installs = useChiefOfStaff()
+    const empty = library.state === 'ready' && library.templates.length === 0
+    return { entry: library.state === 'ready' && !empty, screens: !empty, installs }
 }

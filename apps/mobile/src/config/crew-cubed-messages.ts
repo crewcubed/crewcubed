@@ -70,6 +70,10 @@ const TEMPLATE_TEXTS = {
         installRequest: 'Please install the "{title}" template for me ({slug}).',
         chiefUnreachable: "Your Chief of Staff can't be reached right now. Try again in a moment.",
         notFound: 'This template is no longer in the library.',
+        useOnWebHint: 'This workspace has no Chief of Staff on the phone. Install it from the web app.',
+        installOnWeb: 'This workspace has no Chief of Staff to install it from the phone. Open the web app and use the template there.',
+        openWebApp: 'Open Web App',
+        notNow: 'Not Now',
     },
     categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
 }

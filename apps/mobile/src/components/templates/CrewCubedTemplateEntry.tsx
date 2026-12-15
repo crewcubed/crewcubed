@@ -13,15 +13,15 @@ const openLibrary = () => router.push('/templates')
 
 export function TemplatesButton() {
     const t = useTranslations('mobileTemplates.library')
-    const available = useTemplateLibrary()
-    if (!available) return null
+    const { entry } = useTemplateLibrary()
+    if (!entry) return null
     return <GlassButton symbol="layout-grid" label={t('browse')} onPress={openLibrary} />
 }
 
 export function BrowseTemplates({ inset }: { inset: number }) {
     const t = useTranslations('mobileTemplates.library')
-    const available = useTemplateLibrary()
-    if (!available) return null
+    const { entry } = useTemplateLibrary()
+    if (!entry) return null
     return (
         <View style={{ alignItems: 'flex-start', paddingHorizontal: inset, paddingTop: spacing.md }}>
             <PillButton label={t('browse')} variant="secondary" onPress={openLibrary} />

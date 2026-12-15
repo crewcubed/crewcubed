@@ -41,17 +41,25 @@ const CUBE_BODIES = bodies.cubes as Record<string, HqBody & { colour: string }>
 const FALLBACK_COLOUR = '#64748b'
 const CHIEF_PICTURE: number = require('../../../assets/images/chief.png')
 
-// A cube the hub serves as its picture (`/coworker-images/cube-<name>.png`) is drawn from the cube the app
-// bundles; any other picture is an upload. Without one, the cube picked in its look or hashed from its id.
+// Like the desktop (HQ/adapt.ts): only a picture uploaded for this Crew Member (its `upload` is the
+// `image` it wears) is a photo in a frame. Every library picture is a cube, clipped to its body. A cube
+// the app bundles (named in the picture's address, or picked in its look) is drawn from the bundle;
+// any other library picture is drawn as it came, with the fallback body box.
 export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string): HqFace {
     const look = coworker.look ?? null
     const picture = pictureAddress(look?.image?.url, apiUrl)
-    const served = picture?.match(/\/coworker-images\/cube-([a-z]+)\.png$/)?.[1]
-    const servedCube = served ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === served) : undefined
-    const cube = servedCube ?? cubeOf(coworker.id, look)
-    const shape = CUBE_BODIES[cube.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
-    if (picture && !served && pickedCubeIndex(look) === null) return { source: picture, kind: 'upload', body: bodies.fallback, colour: look?.color && /^#[0-9a-f]{6}$/i.test(look.color) ? look.color : shape.colour }
-    return { source: cube.image, kind: 'cube', body: shape, colour: shape.colour }
+    const named = picture?.toLowerCase().match(/(?:^|\/)(?:cube-)?([a-z]+)(?:@\dx)?\.(?:png|webp|jpe?g)(?:[?#].*)?$/)?.[1]
+    const servedCube = named ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === named) : undefined
+    const picked = pickedCubeIndex(look) === null ? undefined : cubeOf(coworker.id, look)
+    const uploaded = !!picture && !!look?.upload?.id && look.upload.id === look.image?.id
+    const colourOf = (fallback: string) => (look?.color && /^#[0-9a-f]{6}$/i.test(look.color) ? look.color : fallback)
+    if (uploaded) return { source: picture, kind: 'upload', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR) }
+    const bundled = servedCube ?? picked ?? (picture ? undefined : cubeOf(coworker.id, look))
+    if (bundled) {
+        const shape = CUBE_BODIES[bundled.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
+        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour }
+    }
+    return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR) }
 }
 
 export function hqFacesFrom(board: HqBoard, apiUrl: string): Map<string, HqFace> {

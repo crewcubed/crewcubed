@@ -1,6 +1,9 @@
 // [CREW-CUBED] One template of the library: its badge, what it is, its Crew Members, their use cases and
 // tools, and Use Template, which types the install request into the Chief of Staff's General for the
 // person to send (the web's Install button runs the same install; the phone has no route of its own to it).
+// A workspace without a Chief of Staff (an organization's) has no one to install it: Use Template says so
+// and offers the web app.
+import { hubPath, mobilePages } from '@rerun/contracts'
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, ScrollView, View } from 'react-native'
@@ -18,7 +21,9 @@ import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { environment } from '@/config/environment'
 import { crewMembersOf, useCasesOf, type PhoneTemplate } from '@/data/crew-cubed-templates'
+import { openInAppBrowser } from '@/lib/in-app-browser'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 
@@ -31,7 +36,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     )
 }
 
-function TemplateBody({ template }: { template: PhoneTemplate }) {
+function TemplateBody({ template, installs }: { template: PhoneTemplate; installs: boolean }) {
     const theme = useTheme()
     const t = useTranslations('mobileTemplates.detail')
     const { session, me } = useAuth()
@@ -41,6 +46,13 @@ function TemplateBody({ template }: { template: PhoneTemplate }) {
     const about = template.longDescription || template.tagline
 
     const startInstall = async () => {
+        if (!installs) {
+            Alert.alert(template.title, t('installOnWeb'), [
+                { text: t('notNow'), style: 'cancel' },
+                { text: t('openWebApp'), onPress: () => openInAppBrowser({ url: `${environment.apiUrl}${hubPath(mobilePages.webApp, {})}` }) },
+            ])
+            return
+        }
         if (!session?.access_token || !me || opening) return
         setOpening(true)
         try {
@@ -60,7 +72,7 @@ function TemplateBody({ template }: { template: PhoneTemplate }) {
             <View style={{ gap: spacing.sm }}>
                 <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />
                 <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
-                    {t('useHint')}
+                    {installs ? t('useHint') : t('useOnWebHint')}
                 </AppText>
             </View>
 
@@ -123,10 +135,10 @@ export default function TemplateDetail() {
     const t = useTranslations('mobileTemplates.detail')
     const tLibrary = useTranslations('mobileTemplates.library')
     const library = useCrewCubedTemplates()
-    const available = useTemplateLibrary()
+    const access = useTemplateLibrary()
     const template = library.state === 'ready' ? library.templates.find(candidate => candidate.slug === slug) : undefined
 
-    if (!available) return <Redirect href="/" />
+    if (!access.screens) return <Redirect href="/" />
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + spacing.sm, paddingLeft: pane.left, paddingRight: pane.right }}>
@@ -152,7 +164,7 @@ export default function TemplateDetail() {
                         {t('notFound')}
                     </AppText>
                 )}
-                {template && <TemplateBody template={template} />}
+                {template && <TemplateBody template={template} installs={access.installs} />}
             </ScrollView>
         </View>
     )
