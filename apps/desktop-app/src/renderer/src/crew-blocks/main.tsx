@@ -5,7 +5,6 @@ import { blocksStrings, type BlocksStrings } from '../../../shared/crew-blocks/s
 import type { CrewBlocksApi, Handoff, Snapshot, WindowStatus } from '../../../shared/crew-blocks/types'
 import { actionsFor, destinationOf, type Action } from '../../../shared/crew-blocks/actions'
 import type { ViewStatus } from '../../../shared/crew-blocks/views'
-import { AgentCard } from './AgentCard'
 import { BuildingCard } from './BuildingCard'
 import { CampusList } from './CampusList'
 import { FinishPanel, type Finishing } from './FinishPanel'
@@ -64,7 +63,8 @@ function Campus() {
     const [status, setStatus] = useState<WindowStatus>({ state: document.hidden ? 'hidden' : 'front', onBattery: false })
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const [viewStatus, setViewStatus] = useState<ViewStatus>({ view: 'conversation', split: false })
-    // Beside the chat, picking a Crew Member opens its chat there and Crew HQ stays.
+    // Picking a Crew Member opens its chat (no card, Jason 2026-12-15): beside the chat it opens
+    // there and Crew HQ stays; over the chat Crew HQ gives way to it.
     const beside = viewStatus.split
     const [listOpen, setListOpen] = useState(false)
     // There the chat's own list of coworkers is the list: Crew HQ is the building alone.
@@ -104,9 +104,8 @@ function Campus() {
     }, [strings])
 
     const list = useMemo(() => hqListFrom(snapshot, strings, chiefPicture), [snapshot, strings])
-    const selected = selectedId ? (list.agents.get(selectedId) ?? null) : null
 
-    // Where focus goes back to when the cards close: what opened the agent or building card, or the
+    // Where focus goes back to when the cards close: what opened the building card, or the
     // Finish panel when it opened on its own (New Box); a panel opened from a card keeps the card's.
     const opener = useRef<HTMLElement | null>(null)
     const cardOpen = useRef(false)
@@ -124,16 +123,18 @@ function Campus() {
         },
         [remember],
     )
+    // A Crew Member has no card: picking one marks it and opens its chat. Focus stays on what was
+    // picked, so a card it closes on the way sends focus nowhere else.
     const select = useCallback(
         (agentId: string) => {
-            remember(false)
+            opener.current = null
             setFinishing(null)
             setDeptId(null)
             setSelectedId(agentId)
             setListOpen(false)
-            if (beside) api?.openAgent(agentId)
+            api?.openAgent(agentId)
         },
-        [api, beside, remember],
+        [api],
     )
 
     const hubLine = !snapshot ? strings.loading : snapshot.note === 'signed-out' ? strings.signedOut : snapshot.note === 'no-workspace' ? strings.noWorkspace : snapshot.note === 'unreachable' ? strings.unreachable : null
@@ -144,7 +145,7 @@ function Campus() {
         setListOpen(false)
         setFinishing({ action, name, agentId })
     }
-    const anyCard = !!(finishing || dept || selected)
+    const anyCard = !!(finishing || dept)
     cardOpen.current = anyCard
     useEffect(() => {
         if (anyCard || !opener.current) return
@@ -173,8 +174,6 @@ function Campus() {
         />
     ) : dept ? (
         <BuildingCard label={dept.label} labels={labels} strings={strings} onAction={(action) => finish(action, dept.hubName, null)} onClose={() => setDeptId(null)} />
-    ) : selected ? (
-        <AgentCard agent={selected} labels={labels} strings={strings} onOpen={beside ? null : (agentId) => api?.openAgent(agentId)} onAction={(action) => finish(action, selected.name, selected.id)} onClose={() => setSelectedId(null)} />
     ) : null
 
     return (

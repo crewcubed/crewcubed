@@ -34,6 +34,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After Crew HQ on the phone (steps 5-7) | **117** (1 newly hooked: `apps/mobile/jest.resolver.js`, one marked fallback so Jest reads `foo.webp` as `foo@2x.webp` the way Metro does; `HomeScreen.tsx`, already hooked, gains marked lines for the Conversation / Crew HQ switch and the body; the screen, its art and the dev-only `src/app/crew-hq-demo.tsx` are our own files) |
 | After the phone template library | **117** (recounted 2026-12-15 with the command above on `origin/dev` at 3eb63a9d8; the earlier rows were one high, and `WidgetSync.tsx` / `WidgetSync.test.tsx`, hooked by 052643262 "widgets and Live Activity show our cube agents", had no history row. 2 newly hooked: `apps/mobile/src/app/_layout.tsx`, the two `templates` screens inside the signed-in guard, and `apps/mobile/src/components/home/HomeHeader.tsx`, the Templates button; `HomeScreen.tsx` already carried Crew Cubed lines and gains the empty-board Browse Templates line; docs/crew-cubed/phone-template-library.md) |
 | After merging Crew HQ with the phone template library | **118** (recounted 2026-12-15 on `feat/crew-hq-2d`, same merge base; both sets of hooks together: the template library's 2 plus Crew HQ's `jest.resolver.js`; `HomeScreen.tsx` carries the lines of both) |
+| After the library scope on the phone | **118** (none newly hooked: `packages/contracts/src/index.ts` gains `export * from './crew-cubed-template-scope.js'`; Rerun's `library-scope.ts` and `organization-reach.ts` stay untouched, the phone's copy of their rule is our own `crew-cubed-template-scope.ts`, held to the web's answers by `apps/ui/lib/templates/crew-cubed-template-scope.test.ts`, also our own) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -199,7 +200,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/widgets/crew-props.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/widgets/live-activity.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/widgets/live-activity.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
-| `packages/contracts/src/index.ts` | b | Marked `export *` lines for Crew Cubed's contracts modules (Chief, cubes, template cards, Building, Crew HQ). |
+| `packages/contracts/src/index.ts` | b | Marked `export *` lines for Crew Cubed's contracts modules (Chief, cubes, template cards, template library scope, Building, Crew HQ). |
 | `apps/mobile/jest.resolver.js` | c | Crew HQ: one marked fallback so Jest reads `foo.webp` as `foo@2x.webp` like Metro. |
 | `apps/mobile/src/widgets/WidgetSync.tsx` | c | Widgets draw `CubeFace` (picture or cube) instead of `AgentBuddy` and delete old buddy faces, marked `[CREW-CUBED]` (052643262). |
 | `apps/mobile/src/widgets/WidgetSync.test.tsx` | c | The test side of the `WidgetSync.tsx` change above (052643262). |

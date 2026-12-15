@@ -3,7 +3,7 @@
 // Crew HQ against a fake hub (crew-hub-fixture.mjs): a local server answers the GET routes Crew HQ reads from
 // fixtures (load A, then load B), so the window draws the building through the real read path, pictures
 // included. Checks: no console errors, the building, a character button and its label, the "need you"
-// chip, a Dept. sign opening its card, every Crew Member in the list. Crew HQ shows inside the main
+// chip, a Dept. sign opening its card, a Crew Member opening its chat with no card, every Crew Member in the list. Crew HQ shows inside the main
 // window, right of the fixture page's 240 px sidebar: a click there or Back to chat hides it.
 // Captures at 360, 768 and 1280 px wide, light and dark, and by day and by night at 1280 and 800 px
 // with the 30- and 200-member fixtures, plus Chief's Office scrolled to its right end at 800 px.
@@ -65,6 +65,21 @@ async function showCampus(app) {
     await toggleCampus(app)
     for (let i = 0; i < 20 && !(await campusState(app)).shown; i++) await new Promise((done) => setTimeout(done, 100))
 }
+
+// The agents the main window was told to open a chat for (what Crew HQ's openAgent sends it).
+const watchOpens = (app) =>
+    app.evaluate(({ BrowserWindow }, hub) => {
+        const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().startsWith(hub))
+        globalThis.__crewOpened = []
+        if (!main || main.webContents.__crewWatched) return
+        main.webContents.__crewWatched = true
+        const send = main.webContents.send.bind(main.webContents)
+        main.webContents.send = (channel, ...args) => {
+            if (channel === 'rerun-shell:event:coworker-dock-open') globalThis.__crewOpened.push(args[0])
+            return send(channel, ...args)
+        }
+    }, base)
+const opensSeen = (app) => app.evaluate(() => globalThis.__crewOpened ?? [])
 
 async function captures(app, page, name) {
     for (const theme of ['light', 'dark']) {
@@ -338,11 +353,15 @@ try {
     await page.waitForTimeout(600)
     const townOnly = !(await page.$('.campus-panel')) && !(await page.$('.campus-toggle')) && !!(await page.$('.hq-plane'))
     await page.screenshot({ path: join(outDir, 'board-town-only.png') })
-    // Picking a Crew Member there opens its chat beside the building, which stays.
-    await page.evaluate(() => window.crewBlocks.openAgent('agent-2'))
-    await page.waitForTimeout(300)
-    console.log(`[e2e] beside the chat: building only ${townOnly}, Crew HQ still shown after opening an agent: ${(await campusState(app)).shown}`)
-    if (!townOnly || !(await campusState(app)).shown) failed = true
+    // Picking a Crew Member there opens its chat beside the building, which stays, and no card opens
+    // (Jason 2026-12-15: the chat beside it is the card).
+    await watchOpens(app)
+    await page.click('.hq-character[data-agent="agent-2"]')
+    await page.waitForTimeout(400)
+    const besideOpens = await opensSeen(app)
+    const besideCard = !!(await page.$('.campus-card'))
+    console.log(`[e2e] beside the chat: building only ${townOnly}, Crew HQ still shown after a click on a character: ${(await campusState(app)).shown}, chats opened ${JSON.stringify(besideOpens)}, card ${besideCard}`)
+    if (!townOnly || !(await campusState(app)).shown || besideOpens.join() !== 'agent-2' || besideCard) failed = true
 
     // Over the chat (a narrow window) Crew HQ keeps its list, in a drawer.
     await resize(app, 640)
@@ -353,11 +372,22 @@ try {
         await page.waitForFunction(() => !document.querySelector('.campus-panel')?.hasAttribute('inert'), null, { timeout: 5000 })
         await page.waitForTimeout(300)
     }
+    // A Crew Member in the list opens its chat straight away, with no card: over the chat Crew HQ gives way.
     await openList()
+    await watchOpens(app)
     await page.click('.campus-row[data-agent="agent-2"]')
-    await page.waitForSelector('.campus-card')
-    await page.screenshot({ path: join(outDir, 'card.png') })
-    console.log(`[e2e] card: ${(await page.textContent('.campus-card'))?.replace(/\s+/g, ' ')}`)
+    await page.waitForTimeout(400)
+    const listOpens = await opensSeen(app)
+    const listCard = !!(await page.$('.campus-card'))
+    const afterRow = await campusState(app)
+    console.log(`[e2e] list row over the chat: chats opened ${JSON.stringify(listOpens)}, card ${listCard}, Crew HQ shown ${afterRow.shown}`)
+    if (listOpens.join() !== 'agent-2' || listCard || afterRow.shown) failed = true
+    await showCampus(app)
+    await openList()
+    const marked = await page.getAttribute('.campus-row[data-agent="agent-2"]', 'aria-current')
+    console.log(`[e2e] back in Crew HQ: agent-2 still marked in the list ${marked}, card ${!!(await page.$('.campus-card'))}`)
+    if (marked !== 'true' || (await page.$('.campus-card'))) failed = true
+    await page.screenshot({ path: join(outDir, 'picked.png') })
 
     // Actions: each opens the Finish panel; "Go to the main app" sends the person there and closes it.
     const finish = async (open, expected, shot) => {
@@ -384,7 +414,6 @@ try {
             failed = true
         }
     }
-    await finish(() => page.click('.campus-card-menu button:has-text("Move to")'), 'right-click Iris 2 in the', 'finish-agent.png')
     await finish(async () => {
         await openList()
         await page.click('button[aria-label="Actions for Sales"]')

@@ -14,14 +14,29 @@ with the Crew badge cards of `template-cards.md` (decisions T1–T7).
 
 ## Who gets it
 
-`useTemplateLibrary()` (`template-access.ts`) decides, and both entry points and both screens follow it
-(the screens send anyone else home):
+The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.ts`, `libraryScopeOf`,
+`libraryRowsInScope`, `organization-reach.ts`, `templateReaches`). Its copy of that rule is
+`templateLibraryScope`, `templateReachesScope` and `templateLibraryRows` in
+`packages/contracts/src/crew-cubed-template-scope.ts`; Rerun's files stay untouched, and
+`apps/ui/lib/templates/crew-cubed-template-scope.test.ts` holds the copy to the web's answers.
 
-- the workspace has a Chief of Staff (`me.workspace.chiefOfStaff`, the same rule as `useChiefOfStaff`):
-  the phone installs through the Chief, so an organization's workspace, which has none, gets no library;
-- and Rerun's templates are not switched off for it (`me.workspace.features.rerunTemplates`, absent means
-  on). That is the setting the web's library scope reads (`libraryScopeOf`) and `install_template`
-  refuses by, so the phone never shows a template its hub would then refuse.
+- **Scope** (`fetchTemplateScope` in `apps/mobile/src/data/crew-cubed-templates.ts`): the workspace's
+  `organization_id`, the person's own `workspace_members.organization_staff`, and
+  `me.workspace.features.rerunTemplates` (absent means on). Rerun's templates show when the workspace has
+  no organization, when the person is the organization's team, or when the feature is on.
+  `organization_members` is closed to every browser session (revoked from `authenticated`), so an
+  organization member who is not marked staff of the workspace counts as a client there; with the feature
+  absent (the organization's own workspace), that changes nothing.
+- **Entry points** (`useTemplateLibrary().entry`): the Templates button and Browse Templates show once the
+  scope holds at least one template. A Chief of Staff is no longer required to browse, so the owner of a
+  white-label organization sees the library on the phone as on the web.
+- **Screens** (`useTemplateLibrary().screens`): open while the library loads or fails; a scope with no
+  template sends the person home.
+- **Install** (`useTemplateLibrary().installs`, `me.workspace.chiefOfStaff`): with a Chief of Staff, Use
+  Template drafts the request (below). Without one (an organization's workspace), the hint under the button
+  says to install from the web app, and Use Template asks to open it (Open Web App, in the in-app browser).
+
+The library is read again when the person, the workspace or its `rerunTemplates` setting changes.
 
 ## Screens
 
@@ -51,15 +66,23 @@ in the detail header; "From {template}" shows the full title.
 The web reads the library through server actions (`listLibraryTemplatesAction`), which the phone cannot
 call, and Crew Cubed does not run the hub (app.crewcubed.com is Rerun Cloud), so it cannot add a
 `/api/v1` route. The phone reads the `templates` table through its own Supabase session with the typed
-`selectMany` helper: published rows with `show_in_library`, newest `published_at` first. The "members read listed templates" policy
-hands a signed-in person the same rows the web library lists. The read is
-`apps/mobile/src/data/crew-cubed-templates.ts` (`fetchPhoneTemplates`, `toPhoneTemplates`): an unknown
-category shows as `other`, and a malformed agent or connector entry is dropped alone, not the whole
-template. `useCrewCubedTemplates.ts` reads the library once per app run and keeps it in memory; the
-detail page opens on that copy. A pull on the list, or Try Again after an error, reads it again.
+`selectMany` helper, in the web's order: the organization's templates that reach the workspace first (by
+title), then Rerun's listed ones (`published`, `show_in_library`, no organization), newest `published_at`
+first, featured ahead. The read is `apps/mobile/src/data/crew-cubed-templates.ts` (`fetchPhoneTemplates`,
+`toPhoneTemplates`): an unknown category shows as `other`, and a malformed agent or connector entry is
+dropped alone, not the whole template. `useCrewCubedTemplates.ts` keeps the library in memory per person
+and workspace; the detail page opens on that copy. A pull on the list, or Try Again after an error, reads
+it again.
 
-Not listed this way: templates owned by an organization (a white-label agency's own). The policy only
-returns Rerun's public library. When those are needed, the hub has to serve them.
+**Organization templates are not readable from the phone today.** Both template policies of
+`supabase/migrations/20261207130000_organization_templates.sql` ("members read listed templates" for
+`authenticated`, "anon reads public templates") require `organization_id is null`, and only
+`organization_id` of the reach columns is granted to `authenticated` (`organization_reach` and
+`organization_workspace_ids` are not). So neither the organization's team nor its clients read an
+organization's templates through RLS. The phone still asks for them (published or unlisted, the statuses
+`install_template` accepts) and filters them with `templateReachesScope`; the hub refuses the read, the
+phone logs it and lists Rerun's templates alone, without calling the library broken. Once the hub serves
+them (a members policy plus the column grants, or a route), they appear first with no phone change.
 
 ## Use Template
 
@@ -74,6 +97,10 @@ the first page of the Chief's conversations. So it is not lost when the Chief is
 onboarding or with the engine down, the draft waits and shows once the General opens. Something the
 person was already typing stays, with the request added under it once. If the Chief's conversations
 cannot be read, nothing is written and the phone says to try again.
+
+`install_template` (`apps/ui/lib/foreman/onboarding-tools.ts`) already accepts everything the phone
+lists: it checks the slug against the same scope (`libraryScopeOf` for the member behind the turn,
+`isInLibraryScope`, published or unlisted), organization templates included. No change was needed there.
 
 Search's Ask Rerun still sends its question at once (`setPendingAsk`); the library does not use it.
 
