@@ -12,6 +12,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { useTranslations } from 'use-intl'
+import { parseServiceRegistryKey } from '@rerun/contracts'
 
 import { AppText } from '@/components/ui/AppText'
 import { supabase } from '@/auth/supabase'
@@ -25,8 +26,10 @@ const MIN_TOKEN_LIFE_S = 15 * 60
 // Google refuses a sign-in in a web view that says it is one.
 const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 
-const START_PATHS = { composio: '/api/oauth/composio/start' } as const
-const END_PATHS = ['/api/oauth/composio/callback']
+// Managed sign-ins (Facebook, Typeform) are named after the app: the provider is the app's slug. They pass
+// through Rerun's host as plain redirects and end on the claim of app.crewcubed.com.
+const START_PATHS = { composio: () => '/api/oauth/composio/start', managed: (slug: string) => `/api/oauth/managed/${encodeURIComponent(slug)}/start` } as const
+const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/]
 
 export type WebConnectKind = keyof typeof START_PATHS
 export type WebConnectRequest = { kind: WebConnectKind; agentId: string; key: string; workspaceId: number; title: string }
@@ -91,7 +94,7 @@ function startScript(request: WebConnectRequest, session: object): string {
   var report = function (m) { window.ReactNativeWebView.postMessage(JSON.stringify(m)) };
   try {
     ${JSON.stringify(cookies)}.forEach(function (c) { document.cookie = c });
-    fetch(${JSON.stringify(START_PATHS[request.kind])}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
+    fetch(${JSON.stringify(START_PATHS[request.kind](parseServiceRegistryKey(request.key).slug))}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
       .then(function (res) {
         if (res.ok && res.j && res.j.authorizationUrl) window.location.href = res.j.authorizationUrl;
@@ -134,7 +137,7 @@ export function WebConnectHost() {
 
     const onNavigation = (state: WebViewNavigation) => {
         const path = hubPath(state.url)
-        if (path && END_PATHS.includes(path) && !state.loading) finish({ status: 'finished' })
+        if (path && END_PATHS.some(end => end.test(path)) && !state.loading) finish({ status: 'finished' })
     }
 
     return (
