@@ -52,4 +52,6 @@ export function Hat({ body, upload, size }: { body: { l: number; r: number; t: n
     )
 }
 
-const styles = StyleSheet.create({ hat: { position: 'absolute', transformOrigin: '50% 90%' } })
+// zIndex sets the layer's depth on iOS: a torso that leans while working turns in 3D, and the hat, level
+// with the head, was drawn behind it (seated cubes, 2026-12-15).
+const styles = StyleSheet.create({ hat: { position: 'absolute', transformOrigin: '50% 90%', zIndex: 1 } })

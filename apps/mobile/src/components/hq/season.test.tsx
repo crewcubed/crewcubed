@@ -22,5 +22,6 @@ describe('Crew HQ seasonal hats on the phone', () => {
             </HatContext>,
         )
         expect(dressed.getByTestId('hq-hat-new-year')).toBeTruthy()
+        expect(dressed.getByTestId('hq-hat-new-year')).toHaveStyle({ zIndex: 1 })
     })
 })

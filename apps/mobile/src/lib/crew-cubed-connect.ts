@@ -15,7 +15,9 @@ import { translatorFor } from '@/i18n/translator'
 import { runWebConnect, webConnectAvailable, type WebConnectEnd } from '@/lib/crew-cubed-web-connect'
 import type { ConnectOutcome } from '@/lib/oauth-connect'
 
-const READBACK_TRIES = 4
+// The hub can take several seconds to record a sign-in that has reached its end page, whether or not
+// the page said so in time (Google Sheets, 2026-12-15).
+const READBACK_TRIES = 10
 const READBACK_DELAY_MS = 1000
 
 type ServiceRead = Awaited<ReturnType<typeof readService>>
@@ -96,7 +98,7 @@ const lendAccount = (caller: Caller, agentId: string, entryId: string): Promise<
 // provider may have handed the token over before the sheet was closed.
 async function readBack(caller: Caller, agentId: string, key: string, ended: WebConnectEnd, notConnected: string): Promise<ConnectOutcome> {
     if (ended.status === 'error') return ended
-    const tries = ended.status === 'finished' && ended.hubSaid === 'success' ? READBACK_TRIES : 1
+    const tries = ended.status === 'finished' ? READBACK_TRIES : 1
     for (let attempt = 0; attempt < tries; attempt++) {
         if (attempt > 0) await new Promise(resolve => setTimeout(resolve, READBACK_DELAY_MS))
         const after = await readService(caller, agentId, key).catch(() => null)

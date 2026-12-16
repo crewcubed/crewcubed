@@ -86,6 +86,19 @@ describe('connecting an OAuth app from the phone', () => {
         expect(mockRunWebConnect).not.toHaveBeenCalled()
     })
 
+    it('keeps reading back a sign-in that reached its end page without a word from the hub', async () => {
+        mockReadService
+            .mockResolvedValueOnce(waiting('oauth'))
+            .mockResolvedValueOnce(waiting('oauth'))
+            .mockResolvedValueOnce(waiting('oauth'))
+            .mockResolvedValueOnce(waiting('oauth'))
+            .mockResolvedValueOnce(waiting('oauth'))
+            .mockResolvedValue({ ...waiting('oauth'), installStatus: 'active' })
+        mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://x.test' })
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'unknown' })
+        expect(await run()).toEqual({ status: 'connected' })
+    })
+
     it('reads a cancelled sign-in back once', async () => {
         mockReadService.mockResolvedValueOnce(waiting('oauth')).mockResolvedValueOnce({ ...waiting('oauth'), installStatus: 'active' })
         mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://x.test' })
