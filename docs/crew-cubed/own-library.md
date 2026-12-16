@@ -50,18 +50,19 @@ which reads the live Crew Members.
 ## Service
 
 `LIBRARY_COPIES` (`packages/contracts/src/crew-cubed-library-copies.ts`, re-exported by
-`catalog/library.ts`) maps our template id to the Rerun slug it copies. One function,
-`libraryOf(templates)` in `lib/depts.ts`, splits the organization's reach-`all` templates:
+`catalog/library.ts`) maps our template id to the Rerun slug it copies. `offeredTemplates(org)` in
+`lib/depts.ts` splits the organization's reach-`all` templates into `{ core, library }`:
 
-- `coreTemplates`: those not in the map (Core Crew). Chief's tools use it too, so Chief never offers a
-  copy as a trade's Core Crew.
-- `libraryCopies`: those in the map, `{ id, slug }`.
+- `core`: those not in the map (Core Crew). `coreTemplates(org)` returns it alone, and Chief's tools use
+  that, so Chief never offers a copy as a trade's Core Crew.
+- `library`: those in the map, `{ id, slug }`.
 
 `GET /v1/catalog` returns `{ core, library }`. `POST /v1/templates/install` accepts a template of either
-list. Two ids mapped to one slug fail the service's tests.
+list. Two ids mapped to one slug, or a slug that is not kebab-case, fail the service's tests
+(`lib/library.test.ts`).
 
 `packages/contracts/src/crew-cubed-service.ts`: `coreCrewCatalogSchema` gains
-`library: z.array(z.object({ id: z.string(), slug: z.string() })).default([])`. Additive: a shipped phone
+`library: z.array(libraryCopySchema).default([])` (`libraryCopySchema` is `{ id, slug }`). Additive: a shipped phone
 drops it, and a new phone reading an old service gets `[]` and behaves as today. The catalog is a service
 endpoint, not part of `mobileApi`, so the mobile contract snapshot does not change.
 
@@ -73,6 +74,8 @@ endpoint, not part of `mobileApi`, so the mobile contract snapshot does not chan
   hint. The Core Crew page and the Rerun template page both use it.
 - A Rerun template page (`templates/[slug].tsx`) whose slug has a copy shows `AddToCrew` with **the copy's
   id** (never the Rerun row's id). Use Template and the desktop hint stay for templates without a copy.
+  While the catalog loads, the page shows no install button at all, so an admin never sees Use Template
+  flash before Add to My Crew. A failed catalog, or no service, falls back to Use Template or the hint.
 - Crew Member and use case rows already open their template's page, so they reach the same buttons: a
   Crew Member or use case installs its whole template, as on the web.
 - The cards, Crew Members and use cases still come from Rerun's public `templates` rows, so a copy shows
@@ -86,8 +89,8 @@ first, then Rerun's, and installs both, so the copies install on the desktop alr
 
 So that a copy does not show twice (Jason, 2026-12-16, L4: hide Rerun's original), the desktop's hosted page
 script (`apps/desktop-app/src/main/crew-cubed/template-cards-script.ts`, `hideCopiedOriginals`) hides every
-button or link of the library whose template is a Rerun original we copied: its card and the rows of its
-Crew Members and use cases. The web's library templates do not say which organization owns them, so the
+button or link of the library whose template is a Rerun original we copied: its tile (the web's Crew
+Members view shows tiles too) and its use case rows. The web's library templates do not say which organization owns them, so the
 script goes by slug: our copy has a slug of its own. The list is `LIBRARY_COPIES`
 (`packages/contracts/src/crew-cubed-library-copies.ts`), which the service reads too
 (`apps/crew-cubed-service/catalog/library.ts` re-exports it). A new copy reaches the desktop with its next

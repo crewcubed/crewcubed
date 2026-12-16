@@ -59,7 +59,9 @@ The library is read again when the person, the workspace or its `rerunTemplates`
   - *Use Cases*: the skills of the agents, interleaved across templates like the web's
     `TemplateLibraryUseCases.tsx`, each with "By {name}" and the tools.
   - Search runs on all three tabs. Loading shows skeletons; a failed read shows Try Again.
-- **Detail** (`src/app/templates/[slug].tsx`): the card, Use Template, About (with "Ready in about N
+- **Detail** (`src/app/templates/[slug].tsx`): the card, the install buttons (Add to My Crew and Add to a
+  Dept. for our copy or a Core Crew template, otherwise Use Template or the desktop hint; none while the
+  Core Crew catalog loads), About (with "Ready in about N
   min"), Crew Members, Use Cases and Tools.
 
 ## Cards follow the web and desktop rules
