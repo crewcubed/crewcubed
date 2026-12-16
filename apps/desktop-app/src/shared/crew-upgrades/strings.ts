@@ -4,7 +4,8 @@
 // English for every locale until the pack is translated.
 
 export const UPGRADES_STRINGS = {
-    menu: 'Upgrades…',
+    menu: 'Upgrades',
+    payTitle: 'Pay · Crew Cubed',
     title: 'Upgrades',
     intro: 'A bigger machine and more AI credits for your crew. A machine is charged now, then every month; credits once.',
     credits: 'AI credits',

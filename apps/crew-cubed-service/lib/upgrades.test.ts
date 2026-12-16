@@ -367,6 +367,18 @@ describe('Pay page', () => {
         expect(await old.text()).toContain('This payment link has expired')
         expect(old.headers.get('x-frame-options')).toBe('DENY')
     })
+
+    it("sends the desktop's payment window straight on to Stripe, and an expired link nowhere", async () => {
+        const w = world()
+        const { url } = await (await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).json()
+        const go = await handle(new Request(`${url}?go=1`), ENV, w.send)
+        expect(go.status).toBe(303)
+        expect(go.headers.get('location')).toBe('https://checkout.stripe.com/c/pay/cs_1')
+        const old = await handle(new Request('https://service.crewcubed.com/v1/pay/00000000-0000-0000-0000-000000000000?go=1'), ENV, w.send)
+        expect(old.status).toBe(200)
+        expect(await old.text()).toContain('This payment link has expired')
+        expect(await (await handle(new Request('https://service.crewcubed.com/v1/pay'), ENV, w.send)).text()).toContain('in the sidebar under Templates')
+    })
 })
 
 describe('When the hub refuses after payment', () => {
