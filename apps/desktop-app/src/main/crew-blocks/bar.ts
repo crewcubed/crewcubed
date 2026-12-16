@@ -10,10 +10,11 @@ import { TITLE_BAR_HEIGHT } from '../main-window'
 import { prepareSession } from '../session'
 import { partitionFor } from '../server'
 import { LOCAL_ORIGIN } from '../url-policy'
+import { BAR_WIDTH } from '../../shared/crew-blocks/views'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-blocks.cjs')
 
-export const BAR_WIDTH = 256
+export { BAR_WIDTH }
 // In full screen the band is gone: the bar floats just under the screen's top edge.
 const FLOATING_HEIGHT = 32
 const FLOATING_TOP = 6

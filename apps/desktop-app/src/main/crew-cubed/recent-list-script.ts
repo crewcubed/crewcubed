@@ -202,7 +202,8 @@ export function recentListScript(): string {
         if (!list) { clearRecentList(); if (window.crewCubedPage) tellOrder('dept'); return }
         const order = listOrder()
         tellOrder(order)
-        const key = order + '|' + JSON.stringify(recent.rows) + '|' + (cubePictures ? cubePictures.length : 0) + '|' + !!chiefPicture
+        const pinned = inPinnedStrip()
+        const key = order + '|' + JSON.stringify(recent.rows) + '|' + [...pinned].join(',') + '|' + (cubePictures ? cubePictures.length : 0) + '|' + !!chiefPicture
         const switchHere = document.getElementById(ORDER_ID)?.previousElementSibling === list.heading
         const listHere = order === 'dept' || (document.getElementById(RECENT_ID)?.parentElement === list.holder && list.depts.every((dept) => 'crewCubedDept' in dept.dataset))
         if (key === drawnKey && switchHere && listHere) return
@@ -213,7 +214,7 @@ export function recentListScript(): string {
             container.id = RECENT_ID
             container.setAttribute('role', 'list')
             container.className = 'crew-cubed-recent'
-            for (const row of recent.rows) {
+            for (const row of recent.rows.filter((row) => !pinned.has(row.id))) {
                 const item = document.createElement('div')
                 item.setAttribute('role', 'listitem')
                 item.appendChild(recentRow(row))
