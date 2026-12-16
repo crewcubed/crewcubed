@@ -34,6 +34,7 @@ function noticeOf(view: UpgradesView, locale: string): { text: string; tone: 'de
     if (view.status === 'pastDue') return { text: t('statusPastDue'), tone: 'destructive' }
     if (view.status === 'settingUp') return { text: t('statusSettingUp'), tone: 'attention' }
     if (view.endsAtPeriodEnd && view.renewsAt) return { text: t('endsAtPeriodEnd', { date: longDate(view.renewsAt, locale) }), tone: 'attention' }
+    if (view.scheduled) return { text: t('scheduled', { size: t(`${view.scheduled.machineSize}_name`), date: longDate(view.scheduled.at, locale) }), tone: 'attention' }
     return null
 }
 

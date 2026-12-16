@@ -8,7 +8,8 @@ import { abilities, catalog, pictureNames, createDept, deleteDept, installTempla
 import { upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
-import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
+import { payPage } from './pay-page.js'
+import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
 export type ServiceEnv = {
@@ -27,6 +28,11 @@ export type ServiceEnv = {
     UPGRADE_PRICE_LARGE?: string
     // Comma-separated Stripe price ids of the AI credit packs.
     UPGRADE_CREDIT_PRICES?: string
+    // Jason's own workspace: Chief there tells him when a paid upgrade could not be applied.
+    UPGRADES_ALERT_WORKSPACE?: string
+    // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
+    CRON_SECRET?: string
+    SERVICE_ORIGIN?: string
 }
 
 const NOT_SET_UP = 'Crew Cubed is not set up yet.'
@@ -46,6 +52,8 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         prices,
         creditPrices: (env.UPGRADE_CREDIT_PRICES ?? '').split(',').map(id => id.trim()).filter(Boolean),
         returnUrl: env.UPGRADES_RETURN_URL ?? 'https://crewcubed.com/',
+        payOrigin: env.SERVICE_ORIGIN ?? 'https://service.crewcubed.com',
+        alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }
 }
 
@@ -60,6 +68,13 @@ async function stripeWebhook(req: Request, env: ServiceEnv, send: typeof fetch):
     return Response.json({ received: true })
 }
 
+async function sweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
+    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
+    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
+    return Response.json(await sweepUpgrades(upgradeDeps(env, org, send)))
+}
+
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
 export function pathOf(url: URL): string {
     const rewritten = url.pathname === '/api/v1' ? url.searchParams.get('path') : null
@@ -71,6 +86,12 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
     try {
         const requested = pathOf(new URL(req.url))
         if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
+        const pay = requested.match(/^\/v1\/pay(?:\/([^/]+))?$/)
+        if (req.method === 'GET' && pay) {
+            if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return payPage(async () => null, pay[1] ?? null)
+            return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null)
+        }
+        if (req.method === 'POST' && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)

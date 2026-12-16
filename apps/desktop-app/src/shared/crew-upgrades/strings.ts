@@ -34,6 +34,7 @@ export const UPGRADES_STRINGS = {
     total: 'Total',
     renews: 'Renews {date}',
     endsAtPeriodEnd: 'Back to Small on {date}.',
+    scheduled: 'Changes to {size} on {date}. No refund for the rest of this month.',
     pay: 'Pay and upgrade',
     save: 'Save changes',
     billing: 'Billing',
@@ -46,7 +47,7 @@ export const UPGRADES_STRINGS = {
     retry: 'Try Again',
     changeFailed: "Couldn't change your upgrades",
     changed: 'Your upgrades are saved.',
-    checkout: 'Finish paying in your browser. This window updates when you come back.',
+    checkout: 'Finish paying on the Crew Cubed page in your browser. This window updates when you come back.',
 } as const
 
 export type UpgradesText = keyof typeof UPGRADES_STRINGS

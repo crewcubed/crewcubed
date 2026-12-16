@@ -9,7 +9,9 @@ import { ServiceError } from './errors.js'
 import type { BillingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
+import { payLink } from './pay-page.js'
 import type { StripeClient } from './stripe.js'
+import { clearProblem, noteProblem } from './upgrade-care.js'
 
 export type CreditDeps = {
     stripe: StripeClient
@@ -17,6 +19,8 @@ export type CreditDeps = {
     billingOrg: OrgCall<BillingOperation> | null
     creditPrices: readonly string[]
     returnUrl: string
+    payOrigin: string
+    alertWorkspace: number | null
 }
 
 type Owed = { sessionId: string; credits: number }
@@ -82,7 +86,10 @@ export async function settleOwed(deps: CreditDeps, workspaceId: number): Promise
     const left: Owed[] = []
     for (const entry of owed) if (!(await allocate(deps, workspaceId, entry))) left.push(entry)
     if (left.length !== owed.length) await saveOwed(deps.kv, workspaceId, left)
-    return left.reduce((sum, entry) => sum + entry.credits, 0)
+    const credits = left.reduce((sum, entry) => sum + entry.credits, 0)
+    if (credits > 0) await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
+    else await clearProblem(deps, workspaceId, 'credits')
+    return credits
 }
 
 export async function creditsView(deps: CreditDeps, workspaceId: number, leftMicros: number | null): Promise<UpgradeCredits> {
@@ -114,7 +121,8 @@ export async function buyCredits(deps: CreditDeps, caller: Caller, body: unknown
         success_url: withQuery(deps.returnUrl, 'credits', 'paid'),
         cancel_url: withQuery(deps.returnUrl, 'credits', 'cancelled'),
     })
-    return { url: session.url }
+    const summary = `${pack.credits.toLocaleString('en-US')} AI credits, ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(pack.cents / 100)} once`
+    return { url: await payLink(deps.kv, deps.payOrigin, session.url, summary) }
 }
 
 export type CheckoutSession = { id?: string; mode?: string; payment_status?: string; metadata?: Record<string, string> | null }

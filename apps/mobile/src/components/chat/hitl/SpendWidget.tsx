@@ -1,4 +1,5 @@
 import { creditsFromMicros, formatCredits, pendingSpend, readSpendQuote, serializeSpendDecision, type SpendDecision } from '@rerun/contracts'
+import { router } from 'expo-router' // [CREW-CUBED] Upgrades
 import { useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useLocale, useTranslations } from 'use-intl'
@@ -7,6 +8,7 @@ import { setPaidDataAlwaysAllow } from '@/api/paid-data'
 import { useAuth } from '@/auth/AuthProvider'
 import { AppText } from '@/components/ui/AppText'
 import * as Haptics from '@/lib/haptics'
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { openInPhoneBrowser } from '@/lib/url'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
@@ -98,7 +100,8 @@ export function SpendWidget({ pending, agentId, onAnswer, webUrl }: HitlWidgetPr
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' }}>
                 <HitlAction label={t('actions.notNow')} tone="destructive" disabled={busy} onPress={() => void decide('declined')} />
                 {short ? (
-                    <HitlAction label={t('spend.addCredits')} primary onPress={() => openInPhoneBrowser(webUrl)} />
+                    // [CREW-CUBED] Upgrades: credit is bought from Crew Cubed, in Settings → Upgrades, never from the hub's page.
+                    <HitlAction label={t('spend.addCredits')} primary onPress={() => (SERVICE_ORIGIN ? router.push('/settings/upgrades') : openInPhoneBrowser(webUrl))} />
                 ) : (
                     <>
                         <HitlAction label={t('spend.alwaysAllow')} disabled={busy} onPress={() => void decide('approved', true)} />

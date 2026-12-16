@@ -1,7 +1,7 @@
 // [CREW-CUBED] Upgrades, the desktop's part (docs/crew-cubed/upgrades.md).
 import { upgradesViewSchema } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
-import { isStripePage, isUpgradesPage, readAnswer, upgradesCall } from '../src/main/crew-cubed/upgrades-model'
+import { isPaymentPage, isUpgradesPage, readAnswer, upgradesCall } from '../src/main/crew-cubed/upgrades-model'
 import { upgradesText } from '../src/shared/crew-upgrades/strings'
 
 describe('upgradesCall', () => {
@@ -30,11 +30,13 @@ describe('readAnswer', () => {
 })
 
 describe('pages', () => {
-    it("sends only Stripe's checkout and billing pages to the browser", () => {
-        expect(isStripePage('https://checkout.stripe.com/c/pay/cs_test')).toBe(true)
-        expect(isStripePage('https://billing.stripe.com/p/session/x')).toBe(true)
-        expect(isStripePage('http://checkout.stripe.com/x')).toBe(false)
-        expect(isStripePage('https://evil.test/checkout.stripe.com')).toBe(false)
+    it("sends only Crew Cubed's pay page and Stripe's pages to the browser", () => {
+        const service = 'https://service.crewcubed.com'
+        expect(isPaymentPage('https://service.crewcubed.com/v1/pay/0b7c4a3e-1d2f-4e5a-9b8c-7d6e5f4a3b2c', service)).toBe(true)
+        expect(isPaymentPage('https://service.crewcubed.com/v1/upgrades', service)).toBe(false)
+        expect(isPaymentPage('https://billing.stripe.com/p/session/x', service)).toBe(true)
+        expect(isPaymentPage('http://checkout.stripe.com/x', service)).toBe(false)
+        expect(isPaymentPage('https://evil.test/v1/pay/0b7c4a3e-1d2f-4e5a-9b8c-7d6e5f4a3b2c', service)).toBe(false)
     })
 
     it("answers the Upgrades page and no other", () => {

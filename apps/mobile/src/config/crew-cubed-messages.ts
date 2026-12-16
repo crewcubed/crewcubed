@@ -178,6 +178,7 @@ const UPGRADES_TEXTS = {
         billing: 'Billing',
         statusSettingUp: 'Your payment went through. The new machine is being set up.',
         endsAtPeriodEnd: 'Back to Small on {date}.',
+        scheduled: 'Changes to {size} on {date}. No refund for the rest of this month.',
         proAppsLater: 'Pro apps are coming soon.',
         statusPastDue: "Your last payment didn't go through. Update your card under Billing.",
         onlyAdmin: 'Only an admin of your workspace can change upgrades.',

@@ -30,11 +30,13 @@ export function readAnswer<T>(status: number, payload: unknown, schema: { safePa
     return { ok: false, message: failure.success ? failure.data.error.message : null }
 }
 
-// Only Stripe's own pages leave the app for the browser.
-export function isStripePage(raw: string): boolean {
+// Only Crew Cubed's own pay page (on the service) and Stripe's billing portal leave the app for the browser.
+export function isPaymentPage(raw: string, service: string | null): boolean {
     try {
         const url = new URL(raw)
-        return url.protocol === 'https:' && (url.hostname === 'checkout.stripe.com' || url.hostname === 'billing.stripe.com')
+        if (url.protocol !== 'https:') return false
+        if (url.hostname === 'checkout.stripe.com' || url.hostname === 'billing.stripe.com') return true
+        return !!service && url.origin === new URL(service).origin && /^\/v1\/pay\/[0-9a-f-]{36}$/.test(url.pathname)
     } catch {
         return false
     }
