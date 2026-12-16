@@ -57,6 +57,10 @@ Only answers: what the app sends is never bent.
 
 What each build in the stores reads is frozen in `api-contract/`: see its README before changing a call.
 
+Connecting an app a Crew Member waits on goes through the Crew Cubed service and a sign-in sheet
+(`src/lib/crew-cubed-connect.ts`, `crew-cubed-web-connect.tsx`), because Rerun's phone sign-in route is closed on
+app.crewcubed.com: see `connect-apps.md`.
+
 ## Which server the app talks to
 
 Out of the box the app talks to `https://app.crewcubed.com`. The Supabase URL and publishable key

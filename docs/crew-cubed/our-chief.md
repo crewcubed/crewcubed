@@ -172,8 +172,9 @@ Sources: `apps/ui/lib/foreman/tool-defs.ts`, `onboarding-tools.ts`, `prompt.ts`,
 Every app call carries `Authorization: Bearer <hub access token>` and `x-workspace-id`. The service calls
 `GET {HUB_ORIGIN}/api/v1/me` with both headers and refuses unless the answer's workspace id equals
 `x-workspace-id` (`wrongWorkspace`, test), then `getWorkspace` with the org key (404 or archived:
-`notOurWorkspace`). The token is used for that call only, never stored or logged. Reads need membership;
-writes need `role: admin` (missing `role` = not admin). A non-admin Dept. manager is refused in v1.
+`notOurWorkspace`). The token is never stored or logged; besides that call it is sent to the hub only to read a Crew Member's
+apps as the caller (`connect-apps.md`). Reads need membership; writes need `role: admin` (missing `role` =
+not admin), except connecting apps, which needs `manage` on the Crew Member's Box.
 
 ### App endpoints (`/v1`, phase 1a)
 
@@ -191,7 +192,8 @@ writes need `role: admin` (missing `role` = not admin). A non-admin Dept. manage
 **Shapes** (zod in the contract): catalog item `{id, name, description, members: [{name, role}], art}`
 where `art` is a picture URL from the service's `catalog/art.json` keyed by template id (default cube
 otherwise). Errors: `{error: {code, message}}` with HTTP 400 (bad input), 401 (token), 403 (`notAdmin`,
-`wrongWorkspace`, `notOurWorkspace`), 409 (`duplicateDeptName`, `alreadyInstalled`), 503 (`servicePaused`,
+`wrongWorkspace`, `notOurWorkspace`), 409 (`duplicateDeptName`, `alreadyInstalled`, `notWaitingOnSignIn`, `signInUnknown`), 403 `noBoxAccess`, 404
+`crewMemberNotFound`, 503 (`servicePaused`,
 hub down). A worked install with members left off answers 200 with `warnings`. No rate limits or
 idempotency store in 1a: every write is idempotent at the hub or by name, and the phone disables the button
 while a call runs.

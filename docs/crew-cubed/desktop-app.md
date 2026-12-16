@@ -76,8 +76,7 @@ With **Open links** set to In Rerun (`linkTarget`, `browser` capability), a link
 Rerun's own browser (`src/main/in-app-browser.ts`): one page at a time, a `WebContentsView` laid over
 the dialog the web app draws, in a partition of its own (`persist:rerun-browser`, never the app's
 cookies), with every permission refused but clipboard writes. A page of the server goes back to the
-window, mail to the system; sign-ins (Rerun's, a service's, a model provider's) always use the system
-browser.
+window, mail to the system; Rerun's own and a model provider's sign-ins always use the system browser.
 Permissions are refused unless the server asks for one its features use (notifications, clipboard,
 microphone, screen capture, full screen). Fuses: no `RunAsNode`, no `NODE_OPTIONS`, no inspector
 flags, cookies encrypted with the system keychain, the app loaded from its integrity-checked asar.
@@ -88,8 +87,10 @@ Google refuses embedded web views, so Google and Apple sign in through the syste
 PKCE): the app opens `/auth/desktop` with a challenge, the person confirms in the browser, the browser
 hands a one-time code back through the app's URL scheme (or shows it to paste), and the app spends it
 with its verifier at `/api/desktop/auth/exchange` for a session of its own. Email and phone codes work
-in the window as they do on the web. A service's sign-in (Gmail, an MCP server) takes the iOS app's
-chain: a ticket, the browser, a claim back through the scheme.
+in the window as they do on the web. A service's sign-in (Gmail, an MCP server) does not take the iOS app's chain:
+the shell leaves out the `oauth` capability, because that chain starts on `/api/oauth/mobile/start`,
+closed on app.crewcubed.com. The web app's own sign-in popup runs instead, kept in the app
+(`crew-cubed/sign-in-window.ts`); see `connect-apps.md`.
 
 ## Self-hosted
 
