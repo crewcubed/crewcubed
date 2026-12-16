@@ -174,3 +174,5 @@ opened Scout's chat; Dept. brings the sections back; a reload keeps Recent; at 4
 ours is drawn; right-clicking Scott's row opened the page's menu (8 items) and Crew Member Card opened
 his card; right-clicking Scout, in the folded Marketing Dept., opened the same menu and Marketing folded
 again after it.
+
+**Pinned Crew Members leave the lists (2026-12-16).** Jason: "On desktop when a cube is pinned it still shows that cube in the list". As on the phone (`withPinned`: Recent and By Dept. both list `others`), whoever the pinned strip shows, Chief included, is left out of Recent and of the Dept. list while the strip is drawn; a Dept. whose members are all pinned is hidden too (`pins-script.ts` `inPinnedStrip`, `hidePinnedPageRows`). The page's own rows stay in the page, only hidden, so a pinned face's right-click menu still finds its row: checked on Scott, the menu opened with Unpin in it.

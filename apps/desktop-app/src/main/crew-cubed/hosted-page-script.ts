@@ -5,6 +5,7 @@ import { portraitCubesScript } from './portrait-cubes-script'
 import { faceMenuScript } from './face-menu-script'
 import { newDeptScript } from './new-dept-script'
 import { coreCrewsNavScript } from './core-crews-nav-script'
+import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
 import { buildingTexts, labelTexts } from './building-text'
@@ -39,6 +40,7 @@ ${templateCardsScript()}
 ${portraitCubesScript()}
 ${newDeptScript()}
 ${coreCrewsNavScript()}
+${barHoleScript()}
 
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
@@ -175,10 +177,13 @@ ${pinsScript()}
         drawCoreCrewsNav()
         drawPortraitCubes()
         drawNewDept()
+        drawBarHole()
         keepChiefFirst()
         keepFaceMenu()
         drawRecentList()
         drawPins()
+        hidePinnedPageRows()
+        drawRecentList()
         addPinItem()
         if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH
