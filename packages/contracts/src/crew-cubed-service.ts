@@ -26,6 +26,9 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'servicePaused',
     'hubUnavailable',
     'storeUnavailable',
+    'notWaitingOnSignIn',
+    'signInUnknown',
+    'noBoxAccess',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -50,6 +53,9 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     servicePaused: 503,
     hubUnavailable: 503,
     storeUnavailable: 503,
+    notWaitingOnSignIn: 409,
+    signInUnknown: 409,
+    noBoxAccess: 403,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -138,6 +144,20 @@ export function applyPinChange(pins: readonly string[], change: PinChange): stri
     return cleanPins([...named, ...pins.filter(id => !named.includes(id))])
 }
 
+// What the phone needs to connect an app a Crew Member waits on (docs/crew-cubed/connect-apps.md): the
+// server to sign in to through the hub's own MCP sign-in, or the workspace's accounts of a paid app to lend.
+export const signInTargetSchema = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('oauth'), serverName: z.string(), mcpUrl: z.string() }),
+    z.object({ kind: z.literal('app'), accounts: z.array(z.object({ id: z.string(), name: z.string(), account: z.string().optional() })) }),
+])
+export type SignInTarget = z.infer<typeof signInTargetSchema>
+
+export const lendAccountSchema = z.object({ entryId: z.string().min(1) })
+
+// The paid apps whose accounts the phone lends, by catalogue slug (Rerun's APP_INFO in
+// apps/ui/lib/apps/catalog.ts). Slack Pro is left out: its accounts cannot be lent (`assertLendable`).
+export const CREW_CUBED_LENDABLE_PAID_APPS: Readonly<Record<string, string>> = { 'linkedin-pro': 'linkedin', 'whatsapp-pro': 'whatsapp' }
+
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
 
@@ -159,6 +179,8 @@ export const crewCubedServiceApi = {
     pictureNames: endpoint({ method: 'GET', path: '/v1/picture-names', response: pictureNamesSchema, admin: false }),
     getPins: endpoint({ method: 'GET', path: '/v1/pins', response: pinListSchema, admin: false }),
     savePins: endpoint({ method: 'PUT', path: '/v1/pins', body: savePinsSchema, response: pinListSchema, admin: false }),
+    signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
+    lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 

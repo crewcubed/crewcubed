@@ -124,7 +124,7 @@ export async function saveAsTemplate(org: OrgCall, caller: Caller, crewMemberId:
     }
 }
 
-function parse<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parse<T>(schema: z.ZodType<T>, body: unknown): T {
     const parsed = schema.safeParse(body)
     if (!parsed.success) throw new ServiceError('badInput', parsed.error.issues[0]?.message ?? 'The request is not valid.')
     return parsed.data

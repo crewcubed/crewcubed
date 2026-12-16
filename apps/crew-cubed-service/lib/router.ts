@@ -1,8 +1,9 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
-import { callerOf } from './identity.js'
+import { bearerOf, callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { orgClient, type HubConfig } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
+import { lendAccount, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -44,6 +45,11 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
         if (member?.[2] === 'active' && req.method === 'PATCH') return jsonResponse(await switchCrewMember(org, caller, decodeURIComponent(member[1]), body))
         if (member?.[2] === 'template' && req.method === 'POST') return jsonResponse(await saveAsTemplate(org, caller, decodeURIComponent(member[1]), body), 201)
+        // [CREW-CUBED] Connecting apps from the phone (docs/crew-cubed/connect-apps.md).
+        const signIn = path.match(/^\/v1\/crew-members\/([^/]+)\/sign-in\/([^/]+)$/)
+        if (signIn && req.method === 'GET') return jsonResponse(await signInTarget(org, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
+        const accounts = path.match(/^\/v1\/crew-members\/([^/]+)\/accounts$/)?.[1]
+        if (accounts && req.method === 'POST') return jsonResponse(await lendAccount(org, caller, decodeURIComponent(accounts), body))
         return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
     } catch (err) {
         return errorResponse(err)
