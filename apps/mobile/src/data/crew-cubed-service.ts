@@ -3,6 +3,7 @@
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
 import { billingPortalSchema, coreCrewCatalogSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -56,35 +57,70 @@ export const switchCrewMember = (caller: ServiceCaller, crewMemberId: string, on
 export const saveCrewMemberAsTemplate = (caller: ServiceCaller, crewMemberId: string, name: string): Promise<SavedTemplate> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/template`, savedTemplateSchema, { method: 'POST', body: { name } })
 
 const pictureNamesByWorkspace = new Map<number, Promise<Record<string, string>>>()
+const knownPictureNames = new Map<number, Record<string, string>>()
+const pictureNamesFolder = () => new Directory(Paths.document, 'crew-cubed-picture-names')
+const pictureNamesFile = (workspaceId: number) => new File(pictureNamesFolder(), `${workspaceId}.json`)
 
-// The name of each library picture by its id, asked once per workspace and kept: an empty map where there
-// is no service, or it did not answer (the next launch asks again).
+// The names last seen, kept on the phone: Crew HQ knows a library picture (Chief's) from its first frame,
+// instead of guessing a cube until the service answers (Jason, 2026-12-16: Chief had green limbs for 3 s).
+function storedPictureNames(workspaceId: number): Record<string, string> {
+    const known = knownPictureNames.get(workspaceId)
+    if (known) return known
+    let names: Record<string, string> = {}
+    try {
+        const file = pictureNamesFile(workspaceId)
+        if (file.exists) {
+            const parsed = pictureNamesSchema.shape.names.safeParse(JSON.parse(file.textSync()))
+            if (parsed.success) names = parsed.data
+        }
+    } catch {}
+    knownPictureNames.set(workspaceId, names)
+    return names
+}
+
+function storePictureNames(workspaceId: number, names: Record<string, string>) {
+    knownPictureNames.set(workspaceId, names)
+    try {
+        pictureNamesFolder().create({ intermediates: true, idempotent: true })
+        pictureNamesFile(workspaceId).write(JSON.stringify(names))
+    } catch {}
+}
+
+// The name of each library picture by its id: the names kept on the phone at once, then the service's,
+// asked once per workspace and launch. Where there is no service or it did not answer, the kept names stay
+// (the next launch asks again).
 export function usePictureNames(): Record<string, string> {
     const { session, me } = useAuth()
-    const [names, setNames] = useState<Record<string, string>>({})
     const accessToken = session?.access_token
     const workspaceId = me?.workspace.id
+    const [fetched, setFetched] = useState<{ workspaceId: number; names: Record<string, string> } | null>(null)
     useEffect(() => {
         if (!SERVICE_ORIGIN || !accessToken || workspaceId === undefined) return
         let live = true
         let asked = pictureNamesByWorkspace.get(workspaceId)
         if (!asked) {
             asked = callService(origin(), { accessToken, workspaceId }, '/v1/picture-names', pictureNamesSchema).then(
-                answer => answer.names,
+                answer => {
+                    storePictureNames(workspaceId, answer.names)
+                    return answer.names
+                },
                 () => {
                     pictureNamesByWorkspace.delete(workspaceId)
-                    return {}
+                    return storedPictureNames(workspaceId)
                 },
             )
             pictureNamesByWorkspace.set(workspaceId, asked)
         }
-        void asked.then(found => live && setNames(found))
+        void asked.then(names => live && setFetched({ workspaceId, names }))
         return () => {
             live = false
         }
     }, [accessToken, workspaceId])
-    return names
+    if (workspaceId === undefined) return NO_NAMES
+    return fetched?.workspaceId === workspaceId ? fetched.names : storedPictureNames(workspaceId)
 }
+
+const NO_NAMES: Record<string, string> = {}
 
 export const fetchServiceAbilities = (caller: ServiceCaller): Promise<ServiceAbilities> => callService(origin(), caller, '/v1/abilities', serviceAbilitiesSchema)
 

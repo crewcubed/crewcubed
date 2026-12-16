@@ -389,3 +389,5 @@ the Crew HQ from the phone; a Windows/Linux visual check beyond the shared code 
 
 - Q1 (spike): is the title-bar band big enough for the pinned strip, or do we take a 40 px band of our
   own?
+
+**Fix: the switch took no clicks (2026-12-16, 0.13.16).** Jason: "when I click "Crew HQ" nothing happens". The main page's title-bar band is a drag region, and on macOS the drag region of the page under the bar won over the bar's no-drag switch: a click started a window drag and never reached the bar (the bar logged no pointer event at all). "Conversation" only seemed to work because, with Crew HQ open, the click landed on the main page, which closes Crew HQ. The hosted page now carries a no-drag hole as wide as the bar at the top centre (`main/crew-cubed/bar-hole-script.ts`, `BAR_WIDTH` shared in `shared/crew-blocks/views.ts`); it takes no pointer events itself, so the page under it works as before. Checked with real clicks in the dev build: both buttons switch views, and the menu item Window → Crew HQ (⌘⇧B) works as before.

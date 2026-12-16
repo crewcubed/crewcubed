@@ -8,7 +8,7 @@
 // 2026-12-15: none of them in a box). The prints were made in Chromium, as this window draws them
 // (art/cube-prints.json).
 import { CUBE_NAMES } from '@rerun/contracts'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import prints from './art/cube-prints.json'
 
@@ -76,10 +76,58 @@ export function nearestCube(print: number[]): LibraryCube | null {
     return !next || next.distance - best.distance >= GAP ? best.cube : null
 }
 
+// Matches already made, kept on this computer by picture address (without its query, which may be a
+// signature that changes; an inline picture by its hash): the next Crew HQ knows a copy, Chief's above all, from its first frame instead
+// of drawing a plain body until the picture has loaded (Jason, 2026-12-16: "Chief has green arms and legs
+// when he loads and then switches to the proper look, 3 seconds later").
+const STORE_KEY = 'crew-cubed.library-cubes'
+// A picture sent inline (a data: address) is kept by a short hash of itself, not by its whole text.
+function pictureKey(src: string): string {
+    if (!src.startsWith('data:')) return src.split(/[?#]/)[0]
+    let hash = 0x811c9dc5
+    for (let index = 0; index < src.length; index++) hash = Math.imul(hash ^ src.charCodeAt(index), 0x01000193)
+    return `data#${src.length}#${(hash >>> 0).toString(36)}`
+}
+let stored: Record<string, LibraryCube | null> | undefined
+
+function storedCubes(): Record<string, LibraryCube | null> {
+    if (stored) return stored
+    stored = {}
+    try {
+        const parsed: unknown = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}')
+        if (parsed && typeof parsed === 'object') {
+            for (const [key, value] of Object.entries(parsed)) {
+                if (value === null || value === 'chief' || (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < CUBE_NAMES.length)) stored[key] = value
+            }
+        }
+    } catch {}
+    return stored
+}
+
+function keepCube(src: string, cube: LibraryCube | null) {
+    const all = storedCubes()
+    if (all[pictureKey(src)] === cube) return
+    all[pictureKey(src)] = cube
+    try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(all))
+    } catch {}
+}
+
+export const keepCubeForTest = keepCube
+
+// The match kept from an earlier visit, or undefined where this picture was never matched here.
+export function keptCubeOf(src: string): LibraryCube | null | undefined {
+    return storedCubes()[pictureKey(src)]
+}
+
 function cubeOfPicture(src: string): Promise<LibraryCube | null> {
     let asked = known.get(src)
     if (!asked) {
-        asked = printOf(src).then(print => (print ? nearestCube(print) : null))
+        asked = printOf(src).then(print => {
+            const cube = print ? nearestCube(print) : null
+            if (print) keepCube(src, cube)
+            return cube
+        })
         known.set(src, asked)
     }
     return asked
@@ -89,19 +137,22 @@ type Wearer = { id: string; pictureTile?: string | null; pictureUrl: string | nu
 
 // The cube (or Chief) each Crew Member's library picture is a copy of, by Crew Member id, once it is known.
 export function useLibraryCubes(agents: readonly Wearer[] | undefined): Map<string, LibraryCube> {
-    const [cubes, setCubes] = useState<Map<string, LibraryCube>>(new Map())
     const asked = (agents ?? []).filter(agent => agent.pictureKind === 'cutout' && agent.cube === null && (agent.pictureTile ?? agent.pictureUrl))
     const key = asked.map(agent => `${agent.id}=${agent.pictureTile ?? agent.pictureUrl}`).join('|')
+    const [found, setFound] = useState<{ key: string; cubes: Map<string, LibraryCube> } | null>(null)
     useEffect(() => {
         let live = true
-        void Promise.all(asked.map(async agent => [agent.id, await cubeOfPicture((agent.pictureTile ?? agent.pictureUrl) as string)] as const)).then(found => {
+        void Promise.all(asked.map(async agent => [agent.id, await cubeOfPicture((agent.pictureTile ?? agent.pictureUrl) as string)] as const)).then(matches => {
             if (!live) return
-            setCubes(new Map(found.filter((entry): entry is readonly [string, LibraryCube] => entry[1] !== null)))
+            setFound({ key, cubes: new Map(matches.filter((entry): entry is readonly [string, LibraryCube] => entry[1] !== null)) })
         })
         return () => {
             live = false
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` names every picture asked
     }, [key])
-    return cubes
+    const kept = useMemo(() => new Map(asked.flatMap(agent => {
+        const cube = keptCubeOf((agent.pictureTile ?? agent.pictureUrl) as string)
+        return cube === undefined || cube === null ? [] : [[agent.id, cube] as const]
+    })), [key])
+    return found?.key === key ? found.cubes : kept
 }

@@ -3,6 +3,7 @@ import { blocksStrings } from '../../shared/crew-blocks/strings'
 // Round pinned faces like the phone's: a muted disc, a thin ring around the cube, the name below. Drawn with
 // the theme's own variables, over RECENT_LIST_CSS (whose row the circle reuses for click and menus).
 export const PINS_CSS = [
+    '[data-crew-cubed-pinned-row] { display: none }',
     '#crew-cubed-pins { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border) }',
     '.crew-cubed-pins-label { padding: 4px 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground) }',
     '.crew-cubed-pin-circles { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 2px }',
@@ -49,6 +50,29 @@ export function pinsScript(): string {
     }
 
     const pinnedIds = () => (pinsData?.rows ?? []).filter((row) => !row.chief).map((row) => row.id)
+
+    // Whoever the strip shows (Chief included) leaves the lists below it, as on the phone (withPinned;
+    // Jason, 2026-12-16). Only while the strip is drawn: no strip, nobody is left out.
+    function inPinnedStrip() {
+        if (!document.getElementById(PINS_ID)) return new Set()
+        return new Set((pinsData?.rows ?? []).map((row) => row.id))
+    }
+
+    const PINNED_ROW = 'data-crew-cubed-pinned-row'
+    function hidePinnedPageRows() {
+        const pinned = inPinnedStrip()
+        for (const trigger of document.querySelectorAll('aside > nav section [data-slot="context-menu-trigger"]')) {
+            const row = trigger.closest('li') ?? trigger
+            const hide = pinned.has(propOf(trigger, 'agent')?.id)
+            if (hide !== row.hasAttribute(PINNED_ROW)) row.toggleAttribute(PINNED_ROW, hide)
+        }
+        // A Dept. whose every member is pinned would be left as an empty heading.
+        for (const dept of document.querySelectorAll('aside > nav section')) {
+            const members = propOf(dept, 'section')?.members ?? []
+            const hide = members.length > 0 && members.every((member) => pinned.has(member.id))
+            if (hide !== dept.hasAttribute(PINNED_ROW)) dept.toggleAttribute(PINNED_ROW, hide)
+        }
+    }
 
     function movePin(id, offset) {
         const ids = pinnedIds()

@@ -79,3 +79,7 @@ export function chatWidth(contentWidth: number, divider: number): number | null 
 export function dividerAt(x: number, contentWidth: number): number {
     return contentWidth > 0 && Number.isFinite(x) ? (cleanDivider(x / contentWidth) ?? DEFAULT_DIVIDER) : DEFAULT_DIVIDER
 }
+
+// The width of the bar's view above the main page (main/crew-blocks/bar.ts), and of the page's no-drag hole
+// under it (main/crew-cubed/bar-hole-script.ts).
+export const BAR_WIDTH = 256
