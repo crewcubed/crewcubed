@@ -65,7 +65,7 @@ describe('the Crew Cubed service', () => {
     it('lists only the templates every workspace may install', async () => {
         const hub = fakeHub()
         const res = await handle(req('GET', '/v1/catalog'), ENV, hub.send)
-        expect(await res.json()).toEqual({ core: [{ id: 't-all', name: 'Sales Crew', description: 'd', members: [{ name: 'Ann', role: 'Rep' }], art: null }] })
+        expect(await res.json()).toEqual({ core: [{ id: 't-all', name: 'Sales Crew', description: 'd', members: [{ name: 'Ann', role: 'Rep' }], art: null }], library: [] })
         expect(hub.calls.find(c => c.path.endsWith('/templates'))?.auth).toBe('Bearer rko_test')
         expect(hub.calls.find(c => c.path === '/api/v1/me')?.auth).toBe('Bearer user-token')
     })
