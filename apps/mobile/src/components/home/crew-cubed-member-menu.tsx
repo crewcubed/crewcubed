@@ -27,7 +27,7 @@ type MenuEntry = { key: string; label: string; icon: MenuIcon; run: () => void; 
 export type MenuAction = { label: string; run: () => void }
 export type CrewMemberMenuInput = { coworker: HomeCoworker; chief: boolean; pin: (MenuAction & { pinned: boolean }) | null; editPins?: MenuAction | null }
 type DeptChoice = { id: string; name: string | null }
-export type CrewMemberMenu = { open: (input: CrewMemberMenuInput) => void; items: (input: CrewMemberMenuInput) => ReactNode }
+export type CrewMemberMenu = { open: (input: CrewMemberMenuInput) => void; items: (input: CrewMemberMenuInput) => ReactNode; rowLongPress: (input: CrewMemberMenuInput) => (() => void) | undefined }
 
 export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): CrewMemberMenu {
     const t = useTranslations('mobileHq.member')
@@ -153,7 +153,11 @@ export function useCrewMemberMenu(reload: () => void, depts: DeptChoice[]): Crew
         )
     }
 
-    return { open, items }
+    // On iOS the row sits in the system's context menu (CrewMemberRowMenu), which takes the long press: the
+    // action sheet too would open a second menu over it.
+    const rowLongPress = (input: CrewMemberMenuInput) => (Platform.OS === 'ios' ? undefined : () => open(input))
+
+    return { open, items, rowLongPress }
 }
 
 // A row of Home's list inside the system's context menu (iOS): Jason, 2026-12-15, "I would much rather
