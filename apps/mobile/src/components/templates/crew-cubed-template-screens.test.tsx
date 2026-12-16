@@ -8,14 +8,14 @@ import TemplateLibrary from '@/app/templates/index'
 import TemplateDetail from '@/app/templates/[slug]'
 import { HomeHeader } from '@/components/home/HomeHeader'
 
-let mockWorkspace: { id: number; chiefOfStaff?: boolean; features?: { rerunTemplates: boolean } } = { id: 7 }
+let mockWorkspace: { id: number; role?: 'admin' | 'member'; chiefOfStaff?: boolean; features?: { rerunTemplates: boolean } } = { id: 7 }
 // The Crew Cubed service's catalog: off (no service) unless a test sets it.
-let mockCatalog: { state: string; items?: { id: string; name: string; description: string; members: { name: string; role: string }[]; art: null }[] } = { state: 'off' }
+let mockCatalog: { state: string; items?: { id: string; name: string; description: string; members: { name: string; role: string }[]; art: null }[]; library?: Record<string, string> } = { state: 'off' }
 
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('expo-router', () => {
     const { Text } = jest.requireActual('react-native')
-    return { router: { push: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({ slug: 'invoice-chaser' }), Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text> }
+    return { router: { push: jest.fn(), back: jest.fn(), dismissAll: jest.fn() }, useLocalSearchParams: () => ({ slug: 'invoice-chaser' }), Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text> }
 })
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: { access_token: 'token' }, me: { user: { id: 'u1' }, workspace: mockWorkspace } }) }))
 // The glass button draws natively on iOS: a labelled button stands in for it.
@@ -44,7 +44,7 @@ jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
     // The scope a client of an organization gets with Rerun's templates switched off: none of them.
     useCrewCubedTemplates: () => ({ state: 'ready', templates: mockWorkspace.features?.rerunTemplates === false ? [] : jest.requireActual('@/data/crew-cubed-templates').toPhoneTemplates(jest.requireActual('./crew-cubed-template-fixture').TEMPLATE_ROWS), reload: () => {} }),
 }))
-jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/crew-cubed-service'), useCoreCrewCatalog: () => ({ ...mockCatalog, reload: () => {} }) }))
+jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/crew-cubed-service'), useCoreCrewCatalog: () => ({ ...mockCatalog, reload: () => {} }), installCoreTemplate: jest.fn(async () => ({ templateId: 'copy-1', deptId: 'b1', memberIds: ['c1'], warnings: [] })) }))
 jest.mock('@/components/templates/template-install-draft', () => ({ draftInChiefGeneral: jest.fn(async () => {}), chiefGeneralHref: { pathname: '/chat/[id]', params: { id: 'general' } } }))
 
 type RenderedNode = { type: string; children: (RenderedNode | string)[] | null }
@@ -103,7 +103,7 @@ describe('the library', () => {
     })
 
     it('opens a template the service offers on its own page, where the phone adds it', async () => {
-        mockCatalog = { state: 'ready', items: [{ id: 't2', name: 'Lead Desk', description: 'd', members: [], art: null }] }
+        mockCatalog = { state: 'ready', items: [{ id: 't2', name: 'Lead Desk', description: 'd', members: [], art: null }], library: {} }
         await render(<TemplateLibrary />)
         await fireEvent.press(screen.getByText('Templates'))
         await fireEvent.press(screen.getByText('Lead Desk'))
@@ -129,11 +129,33 @@ describe('one template', () => {
 
     it('adds a template the service offers from the phone, with no Chief of Staff and no desktop', async () => {
         mockWorkspace = { id: 7, chiefOfStaff: false }
-        mockCatalog = { state: 'ready', items: [{ id: 't1', name: 'Invoice Chaser', description: 'd', members: [], art: null }] }
+        mockCatalog = { state: 'ready', items: [{ id: 't1', name: 'Invoice Chaser', description: 'd', members: [], art: null }], library: {} }
         await render(<TemplateDetail />)
         expect(screen.queryByText('Templates are installed from the Crew Cubed desktop app.')).toBeNull()
         await fireEvent.press(screen.getByText('Add to My Crew'))
         expect(router.push).toHaveBeenCalledWith({ pathname: '/templates/core/[id]', params: { id: 't1' } })
+    })
+
+    it('adds our copy of a Rerun template from its own page, with the copy\'s id', async () => {
+        const { installCoreTemplate } = jest.requireMock('@/data/crew-cubed-service')
+        mockWorkspace = { id: 7, role: 'admin', chiefOfStaff: false }
+        mockCatalog = { state: 'ready', items: [], library: { 'invoice-chaser': 'copy-1' } }
+        await render(<TemplateDetail />)
+        expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
+        expect(screen.queryByText('Templates are installed from the Crew Cubed desktop app.')).toBeNull()
+        expect(screen.queryByText('Use Template')).toBeNull()
+        await fireEvent.press(screen.getByText('Add to My Crew'))
+        expect(installCoreTemplate).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'copy-1', undefined)
+        expect(screen.getByText('Add to a Dept.')).toBeTruthy()
+    })
+
+    it('asks a member who is not an admin to have an admin add our copy', async () => {
+        mockWorkspace = { id: 7, role: 'member', chiefOfStaff: true }
+        mockCatalog = { state: 'ready', items: [], library: { 'invoice-chaser': 'copy-1' } }
+        await render(<TemplateDetail />)
+        expect(screen.queryByText('Add to My Crew')).toBeNull()
+        expect(screen.queryByText('Use Template')).toBeNull()
+        expect(screen.getByText('Ask an admin of your workspace to add it.')).toBeTruthy()
     })
 
     it('sends a workspace without a Chief of Staff to the desktop app, never to the web app', async () => {
