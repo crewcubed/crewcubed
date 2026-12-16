@@ -8,7 +8,7 @@ import { createContext, use, useSyncExternalStore } from 'react'
 import type { HqBubble, HqProp } from '@rerun/contracts'
 import type { SharedValue } from 'react-native-reanimated'
 
-// Pose angles turn a limb about its width (rotateX, as the desktop's `limbTransform`); a walk swings it
+// Pose angles turn a limb about its width (drawn flat as a squash, Character.tsx `limbTransform`; the desktop uses rotateX); a walk swings it
 // in the picture's plane (rotate), as the desktop's walk keyframes do.
 export type HqLimbValues = {
     leftArm: SharedValue<number>
