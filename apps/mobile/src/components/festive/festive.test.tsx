@@ -39,14 +39,19 @@ describe('the holidays on the phone', () => {
         }
     })
 
-    it('puts a Santa hat on every coworker, still or moving, large or small', async () => {
-        expect((await drawn(<AgentBuddy agentId="scout" size={64} animated={false} />, true)).hat).toBe(true)
-        expect((await drawn(<AgentBuddy agentId="scout" size={20} animated={false} />, true)).hat).toBe(true)
-        expect((await drawn(<AgentBuddy agentId="scout" size={64} mood="working" />, true)).hat).toBe(true)
+    // [CREW-CUBED] Seasonal themes (docs/crew-cubed/crew-hq.md, "Seasonal hats"): a coworker is drawn as its
+    // cube picture and the Chief of Staff as Chief, never as Rerun's buddy or ball, so neither wears Rerun's
+    // Santa dress; Crew HQ puts the season's painted hat on them instead. Rerun's buddy drawing, still used
+    // to capture an SVG, keeps its hat.
+    it('puts a Santa hat on the buddy drawing, large or small', async () => {
+        const svgRef = { current: null }
+        expect((await drawn(<AgentBuddy agentId="scout" size={64} animated={false} svgRef={svgRef} />, true)).hat).toBe(true)
+        expect((await drawn(<AgentBuddy agentId="scout" size={20} animated={false} svgRef={svgRef} />, true)).hat).toBe(true)
     })
 
-    it('dresses the Chief of Staff as Santa: red suit, hat and beard', async () => {
-        expect(await drawn(<ForemanOrb size={64} animated={false} />, true)).toEqual({ hat: true, beard: true, suit: true })
+    it('leaves the cubes and Chief in their own look in the season', async () => {
+        expect((await drawn(<AgentBuddy agentId="scout" size={64} animated={false} />, true)).hat).toBe(false)
+        expect(await drawn(<ForemanOrb size={64} animated={false} />, true)).toEqual({ hat: false, beard: false, suit: false })
     })
 
     it('starts switched off on a phone that switched it off, from the very first render, and remembers a change', async () => {
