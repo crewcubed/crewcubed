@@ -74,7 +74,7 @@ export function useRig(id: string, base: { x: number; y: number }, pose: HqPose,
 // A cube's own limb picture where it has one (shoulder or hip at the top centre, the pivot), else a
 // shape in its colour.
 function Limb({ angle, swing, style, colour, art }: { angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number }) {
-    const turned = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.get()}deg` }, { rotateX: `${angle.get()}deg` }] }))
+    const turned = useAnimatedStyle(() => ({ transform: limbTransform(swing.get(), angle.get()) }))
     if (art === undefined) return <Animated.View pointerEvents="none" style={[styles.limb, style, { backgroundColor: colour }, turned]} />
     return (
         <Animated.View pointerEvents="none" style={[styles.limbArt, style, turned]}>
@@ -95,7 +95,17 @@ function Body({ face }: { face: HqFace | null }) {
     )
 }
 
-// The torso's drop (percent of the rig) and lean (degrees), with no 3D turn: see Figure.
+// Nothing in a rig is turned in 3D. With no perspective, a turn about the width (rotateX) looks exactly
+// like a squash (scaleY by its cosine, negative past 90 degrees: the back seen upside down). But one 3D
+// part made iOS sort the whole rig by depth, and the head and the hat, level with each other, came out
+// head first: seated cubes, whose arms and legs are turned, wore the hat behind the head (Jason,
+// 2026-12-16, twice). Drawn flat, the parts keep their order and the hat stays in front.
+export function limbTransform(swing: number, angle: number) {
+    'worklet'
+    return [{ rotate: `${swing}deg` }, { scaleY: Math.cos((angle * Math.PI) / 180) }]
+}
+
+// The torso's drop (percent of the rig) and lean (degrees), flat: see limbTransform.
 export function torsoTransform(drop: number, tilt: number) {
     'worklet'
     return [{ translateY: (drop / 100) * S }, { scaleY: Math.cos((tilt * Math.PI) / 180) }]
@@ -105,9 +115,6 @@ export function torsoTransform(drop: number, tilt: number) {
 export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: HqRig; face: HqFace | null; colour: string; armInset: { l: number; r: number }; greyed: boolean; cap?: string; id: string }) {
     const held = useHeld(id)
     const limbs = rig.limbs as HqLimbValues
-    // The lean is drawn as a squash, which is what a turn about the width looks like with no perspective.
-    // A real 3D turn (rotateX) made iOS sort the hat by depth, behind the head, on seated cubes (Jason,
-    // 2026-12-16: "hats are behind the head when sitting down").
     const torso = useAnimatedStyle(() => ({ transform: torsoTransform(limbs.drop.get(), limbs.tilt.get()) }))
     const hand = useAnimatedStyle(() => ({ transform: [{ translateY: (handTop(limbs.rightArm.get()) / 100) * S - 8 }] }))
     const faded = greyed ? { opacity: GREYED_OPACITY } : null
