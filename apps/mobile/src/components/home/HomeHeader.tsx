@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl'
 import { AccountMenu } from '@/components/home/AccountMenu'
 import { HOME_GUTTER } from '@/components/home/CoworkerRow'
 import { InboxButton } from '@/components/home/InboxButton'
+import { UpgradesButton } from '@/components/settings/upgrades/UpgradesButton' // [CREW-CUBED] Upgrades
 import { TemplatesButton } from '@/components/templates/CrewCubedTemplateEntry' // [CREW-CUBED] template library
 import { GlassButton } from '@/components/ui/GlassButton'
 import { spacing } from '@/theme/tokens'
@@ -24,6 +25,7 @@ export function HomeHeader({ inboxCount, onInbox, onNewCoworker }: HomeHeaderPro
 
             <InboxButton count={inboxCount} onPress={onInbox} />
             {/* [CREW-CUBED] template library */}<TemplatesButton />
+            {/* [CREW-CUBED] Upgrades */}<UpgradesButton />
             <GlassButton symbol="plus" label={t('newCoworker')} onPress={onNewCoworker} />
         </View>
     )
