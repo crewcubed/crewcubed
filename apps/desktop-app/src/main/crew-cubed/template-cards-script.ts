@@ -157,16 +157,15 @@ export function templateCardsScript(): string {
         }
     }
 
-    // Over the frame of each card (the grid's and the featured row's) and of a use case's banner, above Rerun's hover board and
     // Rerun's original of a template we copied into our library (docs/crew-cubed/own-library.md) is hidden
-    // wherever the library shows it: its card, and the rows of its Crew Members and use cases. Our copy has
-    // a slug of its own, so it stays.
+    // wherever the library shows it: its tile (the Crew Members view shows tiles too) and its use case rows.
+    // Our copy has a slug of its own, so it stays.
     function copiedOriginal(node) {
         const key = Object.keys(node).find((name) => name.startsWith('__reactFiber$'))
         let fiber = key ? node[key] : null
         for (let depth = 0; fiber && depth < 8; depth++, fiber = fiber.return) {
             const props = fiber.memoizedProps
-            const slug = props?.template?.slug ?? props?.useCase?.template?.slug ?? props?.member?.template?.slug ?? props?.coworker?.template?.slug
+            const slug = props?.template?.slug ?? props?.useCase?.template?.slug
             if (typeof slug === 'string') return COPIED_SLUGS.has(slug)
         }
         return false
@@ -188,6 +187,7 @@ export function templateCardsScript(): string {
         }
     }
 
+    // Over the frame of each card (the grid's and the featured row's) and of a use case's banner, above Rerun's hover board and
     // border beam; the card's own words and button stay Rerun's.
     function drawTemplateCards() {
         hideCopiedOriginals()

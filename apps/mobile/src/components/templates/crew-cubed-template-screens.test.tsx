@@ -149,6 +149,14 @@ describe('one template', () => {
         expect(screen.getByText('Add to a Dept.')).toBeTruthy()
     })
 
+    it('shows no install button while the catalog loads, so Use Template never flashes before our copy', async () => {
+        mockWorkspace = { id: 7, role: 'admin', chiefOfStaff: true }
+        mockCatalog = { state: 'loading' }
+        await render(<TemplateDetail />)
+        expect(screen.queryByText('Use Template')).toBeNull()
+        expect(screen.queryByText('Add to My Crew')).toBeNull()
+    })
+
     it('asks a member who is not an admin to have an admin add our copy', async () => {
         mockWorkspace = { id: 7, role: 'member', chiefOfStaff: true }
         mockCatalog = { state: 'ready', items: [], library: { 'invoice-chaser': 'copy-1' } }

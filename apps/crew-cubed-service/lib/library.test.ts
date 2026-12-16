@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { LIBRARY_COPIES } from '../catalog/library.js'
 import { coreTemplates, offeredTemplates } from './depts.js'
 import { catalog, installTemplate } from './handlers.js'
 import type { OrgCall } from './hub.js'
@@ -55,6 +54,5 @@ describe('the library map', () => {
         const slugs = Object.values(actual.LIBRARY_COPIES)
         expect(new Set(slugs).size).toBe(slugs.length)
         for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-        expect(LIBRARY_COPIES).toBeDefined()
     })
 })
