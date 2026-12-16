@@ -1,7 +1,7 @@
 jest.mock('@/auth/supabase', () => ({ supabase: { auth: {} } }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
 
-import { cookieAssignments, cookieValues, webConnectAvailable } from './crew-cubed-web-connect'
+import { cookieAssignments, cookieValues, startOf, webConnectAvailable } from './crew-cubed-web-connect'
 
 const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(atob(value.replace(/^base64-/, '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
 
@@ -28,14 +28,22 @@ describe('webConnectAvailable', () => {
         expect(webConnectAvailable('composio')).toBe(true)
         expect(webConnectAvailable('managed')).toBe(true)
         expect(webConnectAvailable('oauth')).toBe(false)
+        expect(webConnectAvailable('mcp')).toBe(false)
+        expect(webConnectAvailable('app')).toBe(false)
         expect(webConnectAvailable(null)).toBe(false)
     })
 })
 
-describe('the desktop hint', () => {
-    it('names the app in the Crew Cubed text', () => {
-        const { translatorFor } = jest.requireActual('@/i18n/translator')
-        expect((translatorFor('mobileTemplates') as (k: string, v: object) => string)('connect.onDesktop', { name: 'Notion' })).toBe('Connect Notion from the Crew Cubed desktop app. Once it is connected there, it works here too.')
+describe('startOf', () => {
+    const base = { agentId: 'c1', workspaceId: 7, title: 'Notion' }
+
+    it("starts an app's own server on the web's MCP sign-in, with the server the service named", () => {
+        expect(startOf({ ...base, kind: 'mcp', serverName: 'notion-k3x9ab', mcpUrl: 'https://mcp.notion.com/mcp' })).toEqual({ path: '/api/mcp/oauth/start', body: JSON.stringify({ agentId: 'c1', serverName: 'notion-k3x9ab', mcpUrl: 'https://mcp.notion.com/mcp' }) })
+    })
+
+    it('starts Composio and managed sign-ins by the app, as before', () => {
+        expect(startOf({ ...base, kind: 'composio', key: 'gmail@k3x9ab' })).toEqual({ path: '/api/oauth/composio/start', body: JSON.stringify({ agentId: 'c1', key: 'gmail@k3x9ab' }) })
+        expect(startOf({ ...base, kind: 'managed', key: 'facebook' }).path).toBe('/api/oauth/managed/facebook/start')
     })
 })
 
@@ -44,5 +52,12 @@ describe('endOf', () => {
         const { endOf } = jest.requireActual('./crew-cubed-web-connect')
         expect(endOf({ type: 'composio-oauth-success' })).toEqual({ status: 'finished', hubSaid: 'success' })
         expect(endOf({ type: 'composio-oauth-error', error: 'The sign-in expired.' })).toEqual({ status: 'error', message: 'The sign-in expired.' })
+    })
+
+    it("takes an MCP success only for the server it asked", () => {
+        const { endOf } = jest.requireActual('./crew-cubed-web-connect')
+        expect(endOf({ type: 'mcp-oauth-success', serverName: 'notion' }, 'notion')).toEqual({ status: 'finished', hubSaid: 'success' })
+        expect(endOf({ type: 'mcp-oauth-success', serverName: 'linear' }, 'notion').status).toBe('error')
+        expect(endOf({ type: 'mcp-oauth-error', error: 'Denied' }, 'notion')).toEqual({ status: 'error', message: 'Denied' })
     })
 })

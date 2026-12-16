@@ -1,0 +1,102 @@
+const mockReadService = jest.fn()
+const mockRunWebConnect = jest.fn()
+const mockCallService = jest.fn()
+
+jest.mock('@/api/services', () => ({ readService: (...args: unknown[]) => mockReadService(...args) }))
+jest.mock('@/config/crew-cubed-service', () => ({ SERVICE_ORIGIN: 'https://service.test' }))
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
+jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/crew-cubed-service'), callService: (...args: unknown[]) => mockCallService(...args) }))
+jest.mock('@/lib/crew-cubed-web-connect', () => ({
+    runWebConnect: (request: unknown) => mockRunWebConnect(request),
+    webConnectAvailable: (kind: string | null) => kind === 'composio' || kind === 'managed',
+}))
+
+import { ServiceCallError } from '@/data/crew-cubed-service'
+
+import { connectOnCrewCubedHub } from './crew-cubed-connect'
+
+const caller = { accessToken: 't', workspaceId: 7 }
+const waiting = (pendingAuth: string | null) => ({ name: 'Notion', pendingAuth, installStatus: pendingAuth ? 'needs_auth' : null })
+
+beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] })
+    mockReadService.mockReset()
+    mockRunWebConnect.mockReset()
+    mockCallService.mockReset()
+})
+afterEach(() => jest.useRealTimers())
+
+const run = async (slug = 'notion') => {
+    const outcome = connectOnCrewCubedHub(caller, 'c1', slug)
+    await jest.runAllTimersAsync()
+    return outcome
+}
+
+describe('connecting an OAuth app from the phone', () => {
+    it('asks the service for the server, signs in to it in the sheet, and reads the app back', async () => {
+        mockReadService.mockResolvedValueOnce(waiting('oauth')).mockResolvedValueOnce({ ...waiting('oauth'), installStatus: 'active' })
+        mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' })
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
+        expect(await run()).toEqual({ status: 'connected' })
+        expect(mockCallService.mock.calls[0][2]).toBe('/v1/crew-members/c1/sign-in/notion')
+        expect(mockRunWebConnect).toHaveBeenCalledWith({ kind: 'mcp', agentId: 'c1', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp', workspaceId: 7, title: 'Notion' })
+    })
+
+    it('encodes a second account key', async () => {
+        mockReadService.mockResolvedValue(waiting('oauth'))
+        mockCallService.mockRejectedValue(new Error('down'))
+        await run('notion@k3x9ab')
+        expect(mockCallService.mock.calls[0][2]).toBe('/v1/crew-members/c1/sign-in/notion%40k3x9ab')
+    })
+
+    it('never says connected while the hub still reads the app as waiting', async () => {
+        mockReadService.mockResolvedValue(waiting('oauth'))
+        mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' })
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
+        const outcome = await run()
+        expect(outcome?.status).toBe('error')
+        expect(outcome).toMatchObject({ message: expect.stringContaining('Notion') })
+        expect(JSON.stringify(outcome)).not.toMatch(/desktop/i)
+    })
+
+    it("shows the service's refusal, and a plain line when the service cannot be reached", async () => {
+        mockReadService.mockResolvedValue(waiting('oauth'))
+        mockCallService.mockRejectedValueOnce(new ServiceCallError('You can’t change the apps of this Crew Member.', 'noBoxAccess'))
+        expect(await run()).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
+        mockCallService.mockRejectedValueOnce(new ServiceCallError('Crew Cubed answered 502.', null))
+        const offline = await run()
+        expect(offline?.status).toBe('error')
+        expect(JSON.stringify(offline)).not.toMatch(/desktop|web app/i)
+        expect(mockRunWebConnect).not.toHaveBeenCalled()
+    })
+
+    it('reads a cancelled sign-in back once', async () => {
+        mockReadService.mockResolvedValueOnce(waiting('oauth')).mockResolvedValueOnce({ ...waiting('oauth'), installStatus: 'active' })
+        mockCallService.mockResolvedValue({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://x.test' })
+        mockRunWebConnect.mockResolvedValue({ status: 'cancelled' })
+        expect(await run()).toEqual({ status: 'connected' })
+
+        mockReadService.mockReset().mockResolvedValue(waiting('oauth'))
+        expect(await run()).toEqual({ status: 'cancelled' })
+    })
+})
+
+describe('the other kinds of sign-in', () => {
+    it('keeps Composio on the sheet, and takes the hub at its word', async () => {
+        mockReadService.mockResolvedValue({ ...waiting('composio'), name: 'Gmail' })
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
+        expect(await run('gmail')).toEqual({ status: 'connected' })
+        expect(mockRunWebConnect).toHaveBeenCalledWith({ kind: 'composio', agentId: 'c1', key: 'gmail', workspaceId: 7, title: 'Gmail' })
+        expect(mockCallService).not.toHaveBeenCalled()
+    })
+
+    it('hands an app with nothing to sign in to back to Rerun', async () => {
+        mockReadService.mockResolvedValue(waiting(null))
+        expect(await run()).toBeNull()
+    })
+
+    it('never points a paid app to the desktop', async () => {
+        mockReadService.mockResolvedValue({ ...waiting('app'), name: 'LinkedIn Pro' })
+        expect(JSON.stringify(await run('linkedin-pro'))).not.toMatch(/desktop/i)
+    })
+})

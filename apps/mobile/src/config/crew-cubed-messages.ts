@@ -97,7 +97,10 @@ const TEMPLATE_TEXTS = {
         fromTemplate: 'From {title}',
         by: 'By {name}',
     },
-    connect: { onDesktop: 'Connect {name} from the Crew Cubed desktop app. Once it is connected there, it works here too.' },
+    connect: {
+        notYet: "{name} can't be connected from the app yet. Tell Crew Cubed support.",
+        signedInNotConnected: "{name} accepted your sign-in, but it isn't connected yet. Tell Crew Cubed support.",
+    },
     card: { eyebrow: 'Crew Cubed · Template', coreCrewEyebrow: 'Crew Cubed · Core Crew' },
     detail: {
         about: 'About',
