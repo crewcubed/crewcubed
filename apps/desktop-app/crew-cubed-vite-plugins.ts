@@ -11,7 +11,8 @@ export function brandPageTitles(productName: string = buildSettings().identity.p
     return { name: 'crew-cubed-page-titles', transformIndexHtml: html => html.replace(/<title>Rerun<\/title>/g, `<title>${title}</title>`) }
 }
 
-// The shell's own Quick Ask, notch island and coworker dock (docs/crew-cubed/local-shell-pages.md).
+// The shell's own Quick Ask, notch island, coworker dock, view bar and Upgrades window
+// (docs/crew-cubed/local-shell-pages.md, docs/crew-cubed/upgrades.md).
 export function crewShellPages(dirname: string): Record<string, string> {
-    return Object.fromEntries(['quick-ask', 'notch-island', 'coworker-dock', 'crew-bar'].map(page => [page, resolve(dirname, `src/renderer/${page}.html`)]))
+    return Object.fromEntries(['quick-ask', 'notch-island', 'coworker-dock', 'crew-bar', 'crew-upgrades'].map(page => [page, resolve(dirname, `src/renderer/${page}.html`)]))
 }

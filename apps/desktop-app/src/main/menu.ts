@@ -4,6 +4,7 @@ import { devToolsAllowed } from './identity'
 import { brandName, t, underBrand } from './messages'
 import { quickAskMenuAccelerator } from './quick-ask'
 import { crewBlocksMenuItems } from './crew-blocks/register' // [CREW-CUBED] Blocks
+import { crewUpgradesMenuItems } from './crew-cubed/upgrades' // [CREW-CUBED] Upgrades
 
 export type MenuActions = {
     openLink: (url: string) => void
@@ -90,6 +91,7 @@ export function buildMenu(actions: MenuActions): Menu {
             { role: 'zoom', label: t('menu.window.zoom') },
             ...(mac ? [{ type: 'separator' as const }, { role: 'front' as const, label: t('menu.window.front') }] : []),
             ...crewBlocksMenuItems(), // [CREW-CUBED] Blocks
+            ...crewUpgradesMenuItems(), // [CREW-CUBED] Upgrades
         ],
     }
     const helpMenu: MenuItemConstructorOptions = {

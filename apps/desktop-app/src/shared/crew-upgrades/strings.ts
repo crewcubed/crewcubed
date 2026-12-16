@@ -1,0 +1,49 @@
+// [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The Upgrades window's words: the phone's (apps/mobile crew-cubed-messages.ts, `mobileUpgrades`), in
+// English for every locale until the pack is translated.
+
+export const UPGRADES_STRINGS = {
+    menu: 'Upgrades…',
+    title: 'Upgrades',
+    intro: 'A bigger machine for your crew. Charged now, then every month.',
+    machine: 'Machine',
+    proApps: 'Pro apps',
+    proAppsLater: 'Pro apps are coming soon.',
+    included: 'Included',
+    perMonth: '{price} a month',
+    notForSale: 'Not on sale yet',
+    specs: '{vcpus} vCPU · {memory} GB memory · {disk} GB disk',
+    small: 'For a few Crew Members',
+    medium: 'For a busy crew',
+    large: 'For a large crew',
+    small_name: 'Small',
+    medium_name: 'Medium',
+    large_name: 'Large',
+    runsOn: 'Runs on {size} now',
+    whatsapp: 'WhatsApp Pro',
+    linkedin: 'LinkedIn Pro',
+    slack: 'Slack Pro',
+    total: 'Total',
+    renews: 'Renews {date}',
+    endsAtPeriodEnd: 'Back to Small on {date}.',
+    pay: 'Pay and upgrade',
+    save: 'Save changes',
+    billing: 'Billing',
+    statusSettingUp: 'Your payment went through. The new machine is being set up.',
+    statusPastDue: "Your last payment didn't go through. Update your card under Billing.",
+    onlyAdmin: 'Only an admin of your workspace can change upgrades.',
+    notOpen: 'Upgrades are not open yet.',
+    signedOut: 'Sign in to your workspace first.',
+    loadFailed: "Couldn't load your upgrades.",
+    retry: 'Try Again',
+    changeFailed: "Couldn't change your upgrades",
+    changed: 'Your upgrades are saved.',
+    checkout: 'Finish paying in your browser. This window updates when you come back.',
+} as const
+
+export type UpgradesText = keyof typeof UPGRADES_STRINGS
+
+export function upgradesText(key: UpgradesText, values: Record<string, string | number> = {}): string {
+    return UPGRADES_STRINGS[key].replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))
+}
