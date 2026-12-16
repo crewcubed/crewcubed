@@ -105,6 +105,8 @@ export const CREW_CUBED_PAGE_IPC = {
     pin: 'crew-cubed:page:pin',
     unpin: 'crew-cubed:page:unpin',
     orderPins: 'crew-cubed:page:order-pins',
+    // The sidebar's Upgrades row (upgrades-nav-script.ts).
+    openUpgrades: 'crew-cubed:page:open-upgrades',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
@@ -115,4 +117,5 @@ export type CrewCubedPageApi = {
     pin: (agentId: string) => void
     unpin: (agentId: string) => void
     orderPins: (agentIds: string[]) => void
+    openUpgrades: () => void
 }

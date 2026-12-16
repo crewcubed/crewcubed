@@ -171,15 +171,22 @@ well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
   again when the app comes back to the front. The chat's "Add credits" button (a coworker short of credit
   for paid data, `SpendWidget.tsx`) opens this screen instead of the hub's page. Texts: `mobileUpgrades.screen.*` in `src/config/crew-cubed-messages.ts` (English in every
   pack until translated).
-- **Desktop**: **Upgrades…** in the Window menu, opening a small window of the app's own
-  (`rerun-shell://app/crew-upgrades.html`): the hub's pages cannot carry it (they are Rerun Cloud's), and
-  Crew Cubed's other windows (Crew HQ, the Crew bar) work the same way. Its main process calls the service
-  as the pins do, with the hub's session token from the main window's cookies; Checkout and Billing open
-  in the default browser (only `checkout.stripe.com` and `billing.stripe.com` leave the app), and the window
-  reads again when it comes back to the front. Files (`apps/desktop-app`): `src/main/crew-cubed/upgrades.ts`
-  and `upgrades-model.ts`, `src/preload/crew-upgrades.ts`, `src/shared/crew-upgrades/`,
-  `src/renderer/crew-upgrades.html` and `src/renderer/src/crew-upgrades/`; tests in
-  `test/crew-cubed-upgrades.test.ts`. Its words are the phone's, in English until translated.
+- **Desktop**: an **Upgrades** row in the sidebar, right under Templates (Jason, 2026-12-16: not in the
+  Window menu; `upgrades-nav-script.ts`, part of the hosted page script, calls
+  `window.crewCubedPage.openUpgrades`). It opens a small window of the app's own
+  (`rerun-shell://app/crew-upgrades.html`) centred over the workspace: the hub's pages cannot carry it (they
+  are Rerun Cloud's), and Crew Cubed's other windows (Crew HQ, the Crew bar) work the same way. Its main
+  process calls the service as the pins do, with the hub's session token from the main window's cookies.
+  Checkout and Billing open in a **payment window inside the app** (Jason, 2026-12-16: "pop this up over
+  the workspace … a smoother process"), in a session of its own kept in memory (never the hub's cookies).
+  It loads the pay page with `?go=1`, which the service answers with a 303 straight to Stripe's checkout, so
+  the desktop shows no extra step. Stripe's pages (`*.stripe.com`, 3-D Secure included) stay in it; when
+  Stripe sends the person back to the return address, the window closes itself and Upgrades reads again.
+  Links Stripe opens in a new window (terms, privacy) go to the browser. Files (`apps/desktop-app`):
+  `src/main/crew-cubed/upgrades.ts`, `upgrades-model.ts` and `upgrades-nav-script.ts`,
+  `src/preload/crew-upgrades.ts`, `src/shared/crew-upgrades/`, `src/renderer/crew-upgrades.html` and
+  `src/renderer/src/crew-upgrades/`; tests in `test/crew-cubed-upgrades.test.ts`. Its words are the
+  phone's, in English until translated. The phone still pays in its own browser (decision 8).
 
 Both call the same endpoints, so both show the same thing.
 
@@ -363,7 +370,8 @@ subscription ignored; another brand ignored; credit packs listed only within the
 for admins only, paid credits moved once however often Stripe says so, owed credits moved on the next look; the pay page (what it charges, expired links, no framing); the sweep
 (scheduler secret, retries, Jason told through Chief once after a day, low reserve told once a day).
 Phone: `UpgradesScreen.test.tsx` (pays in the phone's browser, notice for a smaller size). Desktop: the
-window's model test (only the pay page and Stripe's portal leave for the browser).
+window's model test (only the pay page and Stripe's pages open in the payment window, the pay page with
+`?go=1`; leaving Stripe closes it; windows centred over the workspace).
 
 ## Not in v1
 

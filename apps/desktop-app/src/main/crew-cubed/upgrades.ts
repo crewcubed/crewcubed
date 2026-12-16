@@ -1,13 +1,15 @@
 // [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The Upgrades window (docs/crew-cubed/upgrades.md): the phone's Settings → Upgrades, on the desktop.
-// The main process calls the Crew Cubed service as the person (the hub's own session token, read
-// from the main window's cookies, as the pins do) and sends Crew Cubed's pay page and Stripe's billing portal
-// to the browser.
+// The Upgrades window (docs/crew-cubed/upgrades.md): the phone's Settings → Upgrades, on the desktop,
+// opened from the sidebar's Upgrades row under Templates and shown over the workspace. The main process
+// calls the Crew Cubed service as the person (the hub's own session token, read from the main window's
+// cookies, as the pins do). Stripe's checkout and billing portal open in a payment window inside the app,
+// in a session of their own, and close themselves when Stripe sends the person back (Jason, 2026-12-16).
 
 import { billingPortalSchema, creditCheckoutSchema, upgradeCheckoutSchema, upgradeChoiceSchema, upgradesViewSchema, type UpgradesView } from '@rerun/contracts'
-import { BrowserWindow, session as electronSession, shell, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
+import { BrowserWindow, ipcMain, session as electronSession, shell, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
+import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 import { CREW_UPGRADES_EVENTS, CREW_UPGRADES_IPC, CREW_UPGRADES_PAGE, type UpgradesResult } from '../../shared/crew-upgrades/channels'
 import { upgradesText } from '../../shared/crew-upgrades/strings'
 import { coworkerDockState } from '../coworker-dock'
@@ -19,13 +21,17 @@ import { prepareSession } from '../session'
 import { LOCAL_ORIGIN } from '../url-policy'
 import { workspaceIdOf } from './local-shell/model'
 import { accessTokenOf, pinsServiceFor } from './pins-model'
-import { isPaymentPage, isUpgradesPage, readAnswer, upgradesCall, type UpgradesPath } from './upgrades-model'
+import { isMainPage } from './recent-order-model'
+import { centredOver, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall, type UpgradesPath } from './upgrades-model'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-upgrades.cjs')
 const SERVICE_TIMEOUT_MS = 20_000
 const FAILED = { ok: false, message: null } as const
 
 let window: BrowserWindow | null = null
+let payment: BrowserWindow | null = null
+// Stripe's pages get a session of their own, kept in memory: never the hub's cookies.
+const PAYMENT_PARTITION = 'crew-cubed-payment'
 
 async function call<T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> {
     const hub = serverOrigin()
@@ -45,8 +51,46 @@ function serviceOrigin(): string | null {
     return hub ? pinsServiceFor(hub, process.env.CREW_CUBED_SERVICE_URL) : null
 }
 
-function openStripe(url: string): void {
-    if (isPaymentPage(url, serviceOrigin())) void shell.openExternal(url)
+const alive = (win: BrowserWindow | null): win is BrowserWindow => !!win && !win.isDestroyed()
+
+function refreshUpgrades(): void {
+    if (alive(window) && !window.webContents.isDestroyed()) window.webContents.send(CREW_UPGRADES_EVENTS.refresh)
+}
+
+function openStripe(raw: string): void {
+    const url = paymentWindowUrl(raw, serviceOrigin())
+    if (!url) return
+    if (alive(payment)) payment.close()
+    const over = alive(window) ? window : getMainWindow()
+    const created = new BrowserWindow({
+        ...centredOver(over && !over.isDestroyed() ? over.getBounds() : null, 560, 780),
+        minWidth: 360,
+        minHeight: 480,
+        title: upgradesText('payTitle'),
+        parent: over ?? undefined,
+        show: false,
+        webPreferences: { partition: PAYMENT_PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    })
+    const contents = created.webContents
+    // Leaving Stripe means Stripe sent the person back (paid, cancelled or done with billing): close and show what changed.
+    const leaving = (event: { preventDefault: () => void }, next: string) => {
+        if (staysInPaymentWindow(next, serviceOrigin())) return
+        event.preventDefault()
+        created.close()
+    }
+    contents.on('will-navigate', (event, next) => leaving(event, next))
+    contents.on('will-redirect', (event, next) => leaving(event, next))
+    contents.setWindowOpenHandler(({ url: link }) => {
+        if (link.startsWith('https://')) void shell.openExternal(link)
+        return { action: 'deny' }
+    })
+    created.once('ready-to-show', () => created.show())
+    created.on('closed', () => {
+        if (payment === created) payment = null
+        refreshUpgrades()
+    })
+    payment = created
+    void contents.loadURL(url)
 }
 
 async function change(raw: unknown): Promise<UpgradesResult<UpgradesView>> {
@@ -92,13 +136,13 @@ export function openUpgrades(): void {
     if (!hub) return
     const partition = partitionFor(hub)
     prepareSession(partition, hub)
+    const main = getMainWindow()
     const created = new BrowserWindow({
-        width: 520,
-        height: 760,
+        ...centredOver(main && !main.isDestroyed() ? main.getBounds() : null, 520, 760),
         minWidth: 360,
         minHeight: 480,
         title: upgradesText('title'),
-        parent: getMainWindow() ?? undefined,
+        parent: main ?? undefined,
         show: false,
         webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })
@@ -114,18 +158,10 @@ export function openUpgrades(): void {
     created.once('ready-to-show', () => created.show())
     created.on('closed', () => {
         if (window === created) window = null
+        if (alive(payment)) payment.close()
     })
     window = created
     void contents.loadURL(`${LOCAL_ORIGIN}${CREW_UPGRADES_PAGE}`)
-}
-
-// Called while Rerun builds its menu: on any failure the menu simply has no Upgrades item.
-export function crewUpgradesMenuItems(): MenuItemConstructorOptions[] {
-    try {
-        return [{ id: 'crew-upgrades', label: upgradesText('menu'), click: openUpgrades }]
-    } catch {
-        return []
-    }
 }
 
 let registered = false
@@ -140,6 +176,10 @@ export function registerCrewUpgrades(): void {
         on(CREW_UPGRADES_IPC.billing, FAILED, () => billing())
         on(CREW_UPGRADES_IPC.buyCredits, FAILED, (priceId: unknown) => buyCredits(priceId))
         on(CREW_UPGRADES_IPC.locale, 'en', () => shellLocale())
+        // The sidebar's Upgrades row, on the hosted page in the main window only.
+        ipcMain.handle(CREW_CUBED_PAGE_IPC.openUpgrades, event => {
+            if (isMainPage(event.sender, getMainWindow()?.webContents, serverOrigin())) openUpgrades()
+        })
     } catch (error) {
         console.error('[crew-upgrades] not available:', error)
     }

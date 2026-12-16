@@ -22,12 +22,12 @@ export type UpgradesResult<T> = { ok: true; value: T } | { ok: false; message: s
 
 export type CrewUpgradesApi = {
     view: () => Promise<UpgradesResult<UpgradesView>>
-    // A first purchase opens the hosted checkout in the browser; the view comes back as it stands.
+    // A first purchase opens Stripe's checkout in the payment window; the view comes back as it stands.
     change: (choice: UpgradeChoice) => Promise<UpgradesResult<UpgradesView>>
     billing: () => Promise<UpgradesResult<null>>
-    // A pack of AI credits: its checkout opens in the browser.
+    // A pack of AI credits: its checkout opens in the payment window.
     buyCredits: (priceId: string) => Promise<UpgradesResult<null>>
     locale: () => Promise<string>
-    // The window came back to the front: what was paid in the browser shows.
+    // The window came back to the front or the payment window closed: what was paid shows.
     onRefresh: (callback: () => void) => () => void
 }

@@ -89,7 +89,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const pay = requested.match(/^\/v1\/pay(?:\/([^/]+))?$/)
         if (req.method === 'GET' && pay) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return payPage(async () => null, pay[1] ?? null)
-            return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null)
+            return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null, new URL(req.url).searchParams.get('go') === '1')
         }
         if (req.method === 'POST' && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'

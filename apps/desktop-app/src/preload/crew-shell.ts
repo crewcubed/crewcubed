@@ -73,6 +73,7 @@ const page: CrewCubedPageApi = {
     pin: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.pin, String(agentId)),
     unpin: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.unpin, String(agentId)),
     orderPins: (agentIds) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.orderPins, Array.isArray(agentIds) ? agentIds.map(String) : []),
+    openUpgrades: () => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.openUpgrades),
 }
 
 if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

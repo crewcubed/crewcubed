@@ -30,7 +30,7 @@ export function readAnswer<T>(status: number, payload: unknown, schema: { safePa
     return { ok: false, message: failure.success ? failure.data.error.message : null }
 }
 
-// Only Crew Cubed's own pay page (on the service) and Stripe's billing portal leave the app for the browser.
+// Only Crew Cubed's own pay page (on the service) and Stripe's own pages open in the payment window.
 export function isPaymentPage(raw: string, service: string | null): boolean {
     try {
         const url = new URL(raw)
@@ -49,4 +49,35 @@ export function isUpgradesPage(raw: string): boolean {
     } catch {
         return false
     }
+}
+
+// The payment window skips the pay page's own step (Jason, 2026-12-16): the service sends it straight on
+// to Stripe's checkout. Stripe's pages are loaded as they are.
+export function paymentWindowUrl(raw: string, service: string | null): string | null {
+    if (!isPaymentPage(raw, service)) return null
+    const url = new URL(raw)
+    if (url.hostname.endsWith('stripe.com')) return url.toString()
+    url.searchParams.set('go', '1')
+    return url.toString()
+}
+
+// Stripe's pages, and the service's pay page on the way to them, stay in the payment window.
+export function staysInPaymentWindow(raw: string, service: string | null): boolean {
+    try {
+        const url = new URL(raw)
+        if (url.protocol !== 'https:') return false
+        if (url.hostname === 'stripe.com' || url.hostname.endsWith('.stripe.com')) return true
+        return isPaymentPage(raw, service)
+    } catch {
+        return false
+    }
+}
+
+// A window as big as asked, or as the window it opens over allows, centred on that window.
+export type Bounds = { x: number; y: number; width: number; height: number }
+export function centredOver(parent: Bounds | null, width: number, height: number): Bounds | { width: number; height: number } {
+    if (!parent) return { width, height }
+    const w = Math.min(width, Math.max(360, parent.width - 48))
+    const h = Math.min(height, Math.max(480, parent.height - 48))
+    return { x: Math.round(parent.x + (parent.width - w) / 2), y: Math.round(parent.y + (parent.height - h) / 2), width: w, height: h }
 }
