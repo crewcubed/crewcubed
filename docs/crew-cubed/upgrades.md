@@ -164,7 +164,8 @@ well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
 
 ## Where the screen lives
 
-- **Phone**: Settings → **Upgrades** (`apps/mobile/src/app/settings/upgrades.tsx`,
+- **Phone**: an **Upgrades** button on Home, right after Templates (Jason, 2026-12-16, as the desktop's
+  sidebar has it; `components/settings/upgrades/UpgradesButton.tsx`), and Settings → **Upgrades** (`apps/mobile/src/app/settings/upgrades.tsx`,
   `src/components/settings/upgrades/UpgradesScreen.tsx`), a row under Notifications and Storage, shown when
   the app has a service address. Paying opens Crew Cubed's pay page, and Billing Stripe's portal, in the
   phone's own browser (no Stripe and no Apple or Google in-app purchase inside the app); the screen reads
