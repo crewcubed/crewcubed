@@ -69,7 +69,8 @@ How Rerun bills Jason: each Pro app and each paid size is an item on his organiz
 subscription, its quantity the sum over running workspaces. Rerun's monthly prices
 (`packages/contracts/src/billing.ts`): Medium +$20, Large +$70, WhatsApp Pro $9 a place, LinkedIn Pro $9,
 Slack Pro $3. When his organization has no Stripe subscription at Rerun (`organizationSubscription` null),
-the hub changes sizes without charging anything: whether "Rerun Lifetime" is that case is question 1.
+the hub changes sizes without charging anything. Jason's "Rerun Lifetime" plan is **not** that case: it is
+charged for bigger machines (Jason, 2026-12-15, question 1).
 
 ## How it works
 
@@ -280,7 +281,8 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 
 | # | Question | Decision |
 |---|---|---|
-| 2 | Our monthly price for Medium and Large | **Medium $29/month, Large $99/month.** Rerun's cost to him: +$20 and +$70 (if his plan is billed at all: question 1) |
+| 1 | Is his "Rerun Lifetime" plan charged for bigger machines? | **Yes:** +$20 a month for each Medium, +$70 for each Large, charged by Rerun at once and prorated |
+| 2 | Our monthly price for Medium and Large | **Medium $29/month, Large $99/month.** Rerun charges him +$20 and +$70 a month, so he keeps $9 and $29 a month before Stripe's fees |
 | 3 | Proration when a customer upgrades mid-month | Charge the prorated difference **at once** |
 | 4 | Smaller size or back to Small | **No refund.** The machine stays as it is until the period ends, then gets smaller |
 | 6 | Failed payment | Stripe retries; when it gives up, **back to Small** |
@@ -297,7 +299,6 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 
 | # | What | Default meanwhile |
 |---|---|---|
-| 1 | Is his "Rerun Lifetime" plan charged when a workspace grows or gets Pro app places? (Rerun console → Billing: is there a Rerun subscription on the organization?) | Check **before** going live: if it is billed, each Medium costs him +$20, each Large +$70 a month |
 | 10 | Make the owner key `ORG_KEY_BILLING` in Rerun's console and put it in Vercel | Machines and credits stay "Not on sale yet" |
 | 13 | Confirm Rerun's credit price on his invoice ($1 = 100 credits) | As in `billing.ts` |
 | 15 | Refunds on credits | No refund once moved; refund through Stripe by hand if a pack stays owed |
