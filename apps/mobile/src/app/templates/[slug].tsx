@@ -14,6 +14,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { CrewCubedTemplateCard, templateTitle } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow, ToolRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
+import { AddToCrew } from '@/components/templates/AddToCrew' // [CREW-CUBED]
 import { useTemplateLibrary } from '@/components/templates/template-access'
 import { chiefGeneralHref, draftInChiefGeneral } from '@/components/templates/template-install-draft'
 import { useCrewCubedTemplates } from '@/components/templates/useCrewCubedTemplates'
@@ -46,6 +47,7 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
     // [CREW-CUBED] A template the service offers is added by the phone itself, from its Core Crew page.
     const catalog = useCoreCrewCatalog()
     const offered = catalog.state === 'ready' && catalog.items.some(item => item.id === template.id)
+    const copyId = catalog.state === 'ready' ? catalog.library[template.slug] : undefined
     const tCore = useTranslations('mobileTemplates.core')
 
     const startInstall = async () => {
@@ -65,13 +67,17 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
         <>
             <CrewCubedTemplateCard template={template} />
 
-            <View style={{ gap: spacing.sm }}>
-                {offered && <PillButton label={tCore('add')} onPress={() => router.push({ pathname: '/templates/core/[id]', params: { id: template.id } })} /> /* [CREW-CUBED] */}
-                {!offered && installs && <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />}
-                <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
-                    {offered ? tCore('addHint') : installs ? t('useHint') : t('useOnDesktopHint')}
-                </AppText>
-            </View>
+            {copyId ? (
+                <AddToCrew templateId={copyId} name={template.title} /> /* [CREW-CUBED] our copy (own-library.md) */
+            ) : (
+                <View style={{ gap: spacing.sm }}>
+                    {offered && <PillButton label={tCore('add')} onPress={() => router.push({ pathname: '/templates/core/[id]', params: { id: template.id } })} /> /* [CREW-CUBED] */}
+                    {!offered && installs && <PillButton label={t('useTemplate')} onPress={() => void startInstall()} loading={opening} />}
+                    <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
+                        {offered ? tCore('addHint') : installs ? t('useHint') : t('useOnDesktopHint')}
+                    </AppText>
+                </View>
+            )}
 
             {!!about && (
                 <Section title={t('about')}>

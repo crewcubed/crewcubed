@@ -41,7 +41,11 @@ The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.
   library open that page directly (`openAny` in `index.tsx`). So the phone adds templates, Crew Members and
   use cases by itself (Jason, 2026-12-15: "How come we can't add templates, crew members and use cases
   yet?"). Rerun's own public library cannot be installed this way: the hub keeps its library tools away
-  from organization keys, the only access the service has.
+  from organization keys, the only access the service has. So Crew Cubed copies Rerun's templates into its
+  own library (`docs/crew-cubed/own-library.md`): the catalog's `library` list maps a Rerun slug to our
+  copy, and that Rerun template's page shows **Add to My Crew** and **Add to a Dept.** (`AddToCrew.tsx`,
+  the Core Crew page's buttons) for our copy's id, instead of Use Template or the desktop hint. Its Crew
+  Member and use case rows open that page, so they install the whole template too.
 
 The library is read again when the person, the workspace or its `rerunTemplates` setting changes.
 
