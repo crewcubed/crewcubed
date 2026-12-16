@@ -8,7 +8,7 @@ import { abilities, catalog, pictureNames, createDept, deleteDept, installTempla
 import { upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
-import { payPage } from './pay-page.js'
+import { payPage, returnedPage } from './pay-page.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -44,6 +44,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
     const prices: UpgradePrices = Object.fromEntries(
         Object.entries({ medium: env.UPGRADE_PRICE_MEDIUM, large: env.UPGRADE_PRICE_LARGE }).filter(([, id]) => !!id),
     )
+    const payOrigin = (env.SERVICE_ORIGIN ?? 'https://service.crewcubed.com').replace(/\/+$/, '')
     return {
         stripe: stripeClient(key, send),
         kv: upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach your upgrades. Try again in a moment.'),
@@ -51,8 +52,8 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         billingOrg: env.ORG_KEY_BILLING ? orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_BILLING, fetch: send }, BILLING_OPERATIONS) : null,
         prices,
         creditPrices: (env.UPGRADE_CREDIT_PRICES ?? '').split(',').map(id => id.trim()).filter(Boolean),
-        returnUrl: env.UPGRADES_RETURN_URL ?? 'https://crewcubed.com/',
-        payOrigin: env.SERVICE_ORIGIN ?? 'https://service.crewcubed.com',
+        returnUrl: env.UPGRADES_RETURN_URL ?? `${payOrigin}/v1/returned`,
+        payOrigin,
         alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }
 }
@@ -91,6 +92,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return payPage(async () => null, pay[1] ?? null)
             return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null, new URL(req.url).searchParams.get('go') === '1')
         }
+        if (req.method === 'GET' && requested === '/v1/returned') return returnedPage(new URL(req.url).searchParams, req.headers.get('user-agent') ?? '')
         if (req.method === 'POST' && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')

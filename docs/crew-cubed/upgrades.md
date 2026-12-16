@@ -233,7 +233,7 @@ Older app builds do not know the new codes; every error carries its message, whi
    (they would skip the admin check and the shrink-first check); cancel off (back to Small is done on our
    screen) or, if on, "at period end".
 5. Webhook endpoint `https://service.crewcubed.com/v1/stripe/webhook` with: `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.created`, `.updated`,
+   `checkout.session.async_payment_succeeded`, `invoice.paid` (its subscription is read from `parent.subscription_details` since API 2025-03-31), `customer.subscription.created`, `.updated`,
    `.deleted`.
 6. Smart Retries and "cancel the subscription when all retries fail" in the dunning settings
    (`pastDue` relies on it).
@@ -246,7 +246,7 @@ Older app builds do not know the new codes; every error carries its message, whi
 `UPGRADE_CREDIT_PRICES` (comma-separated price ids of the credit packs), `UPGRADES_ALERT_WORKSPACE` (Jason's
 own workspace, where Chief tells him of a paid upgrade the hub refused), `CRON_SECRET` (what a scheduler
 sends to the sweep), `SERVICE_ORIGIN` (default `https://service.crewcubed.com`, where the pay page lives),
-`UPGRADES_RETURN_URL` (default `https://crewcubed.com/`; its own query string is kept), `UPGRADES_LIVE`.
+`UPGRADES_RETURN_URL` (default `<SERVICE_ORIGIN>/v1/returned`, the service's own "Payment done" / "No payment made" page, with a Back to Crew Cubed button (`crewcubed://settings/upgrades`) on a phone; Jason, 2026-12-16; a URL set here keeps its own query string), `UPGRADES_LIVE`.
 The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 
 ## Rollout and rollback
