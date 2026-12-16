@@ -17,6 +17,7 @@ labels (`labels.ts`):
 | coworker, Coworker | Crew Member |
 | coworkers, Coworkers | Crew Members |
 | a text that is only "Coworkers" (a heading, a tab) | Crew |
+| the template library's "Coworkers" (its menu and that view's heading), on the desktop | Crew Members, as on the phone (Jason, 2026-12-16) |
 
 - Whole words only ("Dropbox", "Inbox", "the message box" stay). "Dept.." becomes "Dept.".
 - A placeholder's name is never renamed: `{coworker}`, `{box}` and a plural's argument stay as written;
