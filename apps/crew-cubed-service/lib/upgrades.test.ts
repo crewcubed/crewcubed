@@ -300,6 +300,14 @@ describe('Stripe webhook', () => {
         expect(w.state.machineSize).toBe('large')
     })
 
+    it('keeps a renewed workspace on its size from invoice.paid, which names the subscription under parent', async () => {
+        const w = world()
+        w.subs.set('sub_1', sub('price_large', { id: 'sub_1' }))
+        const event = { id: 'evt_inv', type: 'invoice.paid', data: { object: { object: 'invoice', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } } } } }
+        expect((await handle(await signedEvent(event), ENV, w.send)).status).toBe(200)
+        expect(w.state.machineSize).toBe('large')
+    })
+
     it('ignores a subscription of another brand on the same Stripe account', async () => {
         const w = world()
         await deliver(w, sub('price_other', { metadata: {} }))
@@ -359,10 +367,34 @@ describe('AI credits', () => {
     })
 })
 
+describe('Back from Stripe', () => {
+    const phone = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)' }
+    const returned = async (query: string, headers: Record<string, string> = {}) => (await handle(new Request(`https://service.crewcubed.com/v1/returned${query}`, { headers }), ENV, world().send)).text()
+
+    it('says how the payment went, and offers the app on a phone only', async () => {
+        const paid = await returned('?upgrades=paid', phone)
+        expect(paid).toContain('Payment done')
+        expect(paid).toContain('href="crewcubed://settings/upgrades"')
+        expect(await returned('?credits=paid')).toContain('AI credits are added')
+        expect(await returned('?upgrades=cancelled')).toContain('nothing was charged')
+        expect(await returned('?upgrades=paid')).not.toContain('crewcubed://')
+        expect(await returned('')).toContain('All done here')
+    })
+
+    it("sends Stripe back to it when no return address is set", async () => {
+        const w = world()
+        const { UPGRADES_RETURN_URL: _unset, ...env } = ENV
+        await handle(req('POST', '/v1/upgrades', choice('medium')), { ...env, SERVICE_ORIGIN: 'https://service.crewcubed.com/' }, w.send)
+        const form = new URLSearchParams(w.calls.find(call => call.url === '/v1/checkout/sessions')!.body)
+        expect(form.get('success_url')).toBe('https://service.crewcubed.com/v1/returned?upgrades=paid')
+        expect(form.get('cancel_url')).toBe('https://service.crewcubed.com/v1/returned?upgrades=cancelled')
+    })
+})
+
 describe('Pay page', () => {
     it('explains where upgrades live, and says an unknown or old link has expired', async () => {
         const w = world()
-        expect(await (await handle(new Request('https://service.crewcubed.com/v1/pay'), ENV, w.send)).text()).toContain('Settings, Upgrades')
+        expect(await (await handle(new Request('https://service.crewcubed.com/v1/pay'), ENV, w.send)).text()).toContain('next to Templates or in Settings')
         const old = await handle(new Request('https://service.crewcubed.com/v1/pay/00000000-0000-0000-0000-000000000000'), ENV, w.send)
         expect(await old.text()).toContain('This payment link has expired')
         expect(old.headers.get('x-frame-options')).toBe('DENY')

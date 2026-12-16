@@ -324,7 +324,9 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
     return { problems: (await openProblems(deps)).length }
 }
 
-type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & CheckoutSession } }
+// Since API version 2025-03-31 an invoice names its subscription under `parent`, no longer at the top.
+type InvoiceParent = { parent?: { subscription_details?: { subscription?: string | null } | null } | null }
+type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & InvoiceParent & CheckoutSession } }
 
 export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
 
@@ -332,7 +334,7 @@ export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): 
     if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return
     const object = event.data.object
     if (object.object === 'checkout.session' && (await grantPaidCredits(deps, object))) return
-    const subscriptionId = object.object === 'subscription' ? object.id : object.subscription
+    const subscriptionId = object.object === 'subscription' ? object.id : (object.subscription ?? object.parent?.subscription_details?.subscription)
     if (!subscriptionId) return
     await applySubscription(deps, await deps.stripe.subscription(subscriptionId))
 }
