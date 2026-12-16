@@ -67,7 +67,7 @@ function TemplateBody({ template, installs }: { template: PhoneTemplate; install
         <>
             <CrewCubedTemplateCard template={template} />
 
-            {copyId ? (
+            {catalog.state === 'loading' ? null : copyId ? (
                 <AddToCrew templateId={copyId} name={template.title} /> /* [CREW-CUBED] our copy (own-library.md) */
             ) : (
                 <View style={{ gap: spacing.sm }}>
