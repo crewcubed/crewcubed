@@ -3,6 +3,7 @@
 import { organizationTemplateSchema, sameDeptName, type OrganizationTemplate } from '@rerun/contracts'
 import { z } from 'zod'
 
+import { LIBRARY_COPIES } from '../catalog/library.js'
 import { ServiceError } from './errors.js'
 import type { CallInput } from './hub.js'
 
@@ -16,9 +17,20 @@ const installAnswer = z.object({ installed: z.array(z.object({ templateId: z.str
 export type Box = z.infer<typeof boxesAnswer>['boxes'][number]
 export type InstallEntry = z.infer<typeof installAnswer>['installed'][number]
 
-// The templates every workspace may install: the Core Crew.
+export type LibraryCopy = { id: string; slug: string }
+export type Offered = { core: OrganizationTemplate[]; library: LibraryCopy[] }
+
+// The templates every workspace may install: the Core Crew, and our copies of Rerun's library.
+export async function offeredTemplates(org: Call<'listTemplates'>): Promise<Offered> {
+    const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')
+    return {
+        core: everywhere.filter(template => !(template.id in LIBRARY_COPIES)),
+        library: everywhere.flatMap(template => (LIBRARY_COPIES[template.id] ? [{ id: template.id, slug: LIBRARY_COPIES[template.id] as string }] : [])),
+    }
+}
+
 export async function coreTemplates(org: Call<'listTemplates'>): Promise<OrganizationTemplate[]> {
-    return templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')
+    return (await offeredTemplates(org)).core
 }
 
 export async function listBoxes(org: Call<'listBoxes'>, workspaceId: number): Promise<Box[]> {

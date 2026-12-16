@@ -3,13 +3,14 @@ import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organiz
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
-import { coreTemplates, createDeptNamed, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
+import { createDeptNamed, offeredTemplates, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
 import { ServiceError } from './errors.js'
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 
 export async function catalog(org: OrgCall): Promise<CoreCrewCatalog> {
-    return { core: (await coreTemplates(org)).map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })) }
+    const { core, library } = await offeredTemplates(org)
+    return { core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })), library }
 }
 
 const boxes = (org: OrgCall, caller: Caller) => listBoxes(org, caller.workspaceId)
@@ -27,7 +28,8 @@ async function deptById(org: OrgCall, caller: Caller, deptId: string) {
 export async function installTemplate(org: OrgCall, caller: Caller, body: unknown): Promise<InstalledCoreTemplate> {
     requireAdmin(caller)
     const input = parse(installCoreTemplateSchema, body)
-    if (!(await coreTemplates(org)).some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
+    const { core, library } = await offeredTemplates(org)
+    if (![...core, ...library].some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
     const dept = installDept(await boxes(org, caller), input.deptId)
     const result = await installOne(org, caller.workspaceId, input.templateId, dept)
     if (result.alreadyInstalled) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
