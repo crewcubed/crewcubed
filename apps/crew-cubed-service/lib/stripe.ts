@@ -5,7 +5,7 @@ import { ServiceError } from './errors.js'
 const STRIPE_API = 'https://api.stripe.com'
 const SIGNATURE_TOLERANCE_SECONDS = 300
 
-export type StripePrice = { id: string; unit_amount: number | null; currency: string; active: boolean }
+export type StripePrice = { id: string; unit_amount: number | null; currency: string; active: boolean; metadata?: Record<string, string> }
 export type StripeSubscriptionItem = { id: string; quantity?: number; price: { id: string }; current_period_end?: number }
 export type StripeSubscription = {
     id: string

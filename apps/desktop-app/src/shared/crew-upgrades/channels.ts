@@ -11,6 +11,7 @@ export const CREW_UPGRADES_IPC = {
     view: 'crew-upgrades:view',
     change: 'crew-upgrades:change',
     billing: 'crew-upgrades:billing',
+    buyCredits: 'crew-upgrades:buy-credits',
     locale: 'crew-upgrades:locale',
 } as const
 
@@ -24,6 +25,8 @@ export type CrewUpgradesApi = {
     // A first purchase opens the hosted checkout in the browser; the view comes back as it stands.
     change: (choice: UpgradeChoice) => Promise<UpgradesResult<UpgradesView>>
     billing: () => Promise<UpgradesResult<null>>
+    // A pack of AI credits: its checkout opens in the browser.
+    buyCredits: (priceId: string) => Promise<UpgradesResult<null>>
     locale: () => Promise<string>
     // The window came back to the front: what was paid in the browser shows.
     onRefresh: (callback: () => void) => () => void

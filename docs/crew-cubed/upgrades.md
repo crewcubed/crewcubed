@@ -34,11 +34,14 @@ An **Upgrades** screen, the same on the phone and the desktop app.
 - **Machine**: Small (included), Medium or Large, in plain words first ("For a few Crew Members", "For a
   busy crew", "For a large crew"), the numbers under them (`MACHINE_SPECS`: Medium 4 vCPU, 16 GB, 60 GB;
   Large 8 vCPU, 32 GB, 150 GB), each with its price a month. An admin picks one and pays.
-- **Pro apps**: WhatsApp Pro, LinkedIn Pro and Slack Pro, each with a count stepper, shown **"Not on sale
-  yet"** and disabled. The hub has no operation the service could set places with (below), so v1 does not
+- **Pro apps**: WhatsApp Pro, LinkedIn Pro and Slack Pro, side by side, each shown **"Not on sale
+  yet"**. The hub has no operation the service could set places with (below), so v1 does not
   sell them.
 - The monthly total, what the workspace pays for, what it runs on now, the renewal date, and "Back to
   Small on <date>" when the upgrade was taken off.
+- **AI credits**: packs bought once (no subscription), each with its credits and its price, a **Buy**
+  button per pack, what the workspace has left this month and any credits paid for that are still on the
+  way. Section "AI credits" below.
 - **Billing** opens Stripe's customer portal: card, invoices. Plan changes are made on our screen only.
 - A member who is not an admin sees the screen read-only with "Only an admin of your workspace can
   change upgrades." The service refuses their changes with `notAdmin`.
@@ -55,6 +58,11 @@ Read from the code on `origin/dev` and `upstream/dev`, 2026-12-15.
 | Read the machine size | `getWorkspace` → `machineSize` | app key |
 | Change the machine size | `resizeWorkspace`, `POST /workspaces/{id}/resize` `{ size }` | **owner keys only**. Bigger: Rerun charges Jason's organization at once, prorated, and the machine grows in place with one restart. Smaller: a fresh machine, a few minutes offline, cheaper from the next invoice, no refund. Refusals: `machineDataTooBig` (the data would fill more than 75% of the smaller disk), `chargeRefused`, `organizationSuspended`, `workspaceArchived`, `organizationSubscriptionNotActive` |
 | Read or set Pro app places | **none** | Only Rerun's console. Never below the accounts already connected (`proAppsBelowAccounts`). **This is why v1 does not sell them.** |
+| Read or set Pro app places | **none, for all three** (WhatsApp Pro, LinkedIn Pro, Slack Pro) | Slack Pro is no different: one console screen sets the three counts. Asking Rerun for `getProApps` / `setProApps` (same rules as the console) unblocks all three at once |
+| Read the workspace's credit | `getWorkspace` → `credit.leftMicros` | app key |
+| Read the organization's credit reserve | `getCredit` → `balanceMicros` | write key (the owner key here) |
+| Move credit into a workspace | `allocateCredit`, `POST /workspaces/{id}/credit` `{ credits, requestId }` | write key. The same `requestId` never moves credit twice. Refusals: `organizationCreditInsufficient` (reserve too low), `organizationCreditBusy`, `workspaceArchived` |
+| **Fill the reserve** | **none** | Only Rerun's console (`buyOrganizationCreditAction`): Jason pays Rerun on Rerun's Stripe, $20 to $10,000 at a time, at cost (`CREDITS_PER_USD` = 100, so $1 = 100 credits) |
 | Machine use now / last 24 h | none | not needed for v1 |
 
 How Rerun bills Jason: each Pro app and each paid size is an item on his organization's white-label Stripe
@@ -116,6 +124,33 @@ The Stripe client is four REST calls and a signature check in `lib/stripe.ts`, n
 the service keeps its two dependencies, and the signature check follows Stripe's scheme (HMAC-SHA256 of
 `t.body`, 5-minute tolerance) and is tested.
 
+## AI credits
+
+What a customer buys: a pack of credits, paid once on Stripe (Praesepe AI LLC), moved into their
+workspace, never expiring (Rerun's own packs do not expire either). 100 credits are $1 of model spend at
+the hub, which Rerun sells to Jason at cost.
+
+How it reaches the workspace:
+
+1. Jason keeps credit in his organization's **reserve**, bought in Rerun's console. There is no API to
+   fill it (table above), so it is a manual step; he is billed by Rerun when he fills it, not when a
+   customer buys.
+2. The service shows a pack only when its Stripe price is set, is active, carries
+   `metadata.crewCubedCredits`, and the reserve (`getCredit`) covers it. An empty reserve shows "No credit
+   packs on sale right now" instead of selling credit it cannot deliver.
+3. **Buy** opens a hosted Checkout in **payment** mode (one charge), tagged `crewCubedWorkspaceId`,
+   `crewCubedKind: credits` and `crewCubedCredits`.
+4. On `checkout.session.completed` (or `checkout.session.async_payment_succeeded`) with
+   `payment_status: paid`, the service records the pack as **owed** (Upstash
+   `upgrades:v1:credits-owed:{workspace}`) and calls `allocateCredit` with a `requestId` made from the
+   Checkout session id, so a repeated webhook or retry never moves it twice.
+5. If the hub refuses (the reserve ran out between sale and payment), the pack stays owed, the screen says
+   "N credits you paid for are on the way", and every later look at the screen tries again. Jason fills
+   the reserve; the credits then arrive on their own.
+
+Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit` and `allocateCredit` as
+well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
+
 ## Where the screen lives
 
 - **Phone**: Settings → **Upgrades** (`apps/mobile/src/app/settings/upgrades.tsx`,
@@ -139,9 +174,10 @@ Both call the same endpoints, so both show the same thing.
 
 | Endpoint | Who | Answer |
 |---|---|---|
-| `GET /v1/upgrades` | any member | `UpgradesView`: `forSale`, `offer`, `paid`, `running`, `status` (`none`, `active`, `pastDue`, `settingUp` = paid but the machine is not at that size yet), `renewsAt`, `endsAtPeriodEnd`, `canChange` |
+| `GET /v1/upgrades` | any member | `UpgradesView`: `forSale`, `offer`, `paid`, `running`, `status` (`none`, `active`, `pastDue`, `settingUp` = paid but the machine is not at that size yet), `renewsAt`, `endsAtPeriodEnd`, `canChange`, `credits` (`left`, `packs`, `owed`) |
 | `POST /v1/upgrades` `{ machineSize, proApps }` | admins | `{ url, view }`: `url` to open for a first purchase, null when charged on file |
 | `POST /v1/upgrades/billing` | admins | `{ url }` of Stripe's customer portal |
+| `POST /v1/upgrades/credits` `{ priceId }` | admins | `{ url }` of a one-time Checkout for that pack |
 | `POST /v1/stripe/webhook` | Stripe | `{ received: true }`; 400 on a bad signature, 503 when not set up |
 
 ## Error codes the apps get
@@ -149,7 +185,7 @@ Both call the same endpoints, so both show the same thing.
 | Code | HTTP | When | The app says |
 |---|---|---|---|
 | `notAdmin` | 403 | a member tries a change | Only an admin of your workspace can do this |
-| `notForSale` | 409 | a size with no price or no owner key; any Pro app place; Billing with no purchase yet | That upgrade is not on sale yet |
+| `notForSale` | 409 | a size with no price or no owner key; any Pro app place; a credit pack not on sale or more than the reserve holds; Billing with no purchase yet | That upgrade is not on sale yet |
 | `paymentDeclined` | 402 | the card declined or needs a check | Your card was declined or needs a check. Update it under Billing and try again |
 | `machineTooFull` | 409 | a smaller machine would not hold the data | Free some space first, then try again |
 | `upgradeInProgress` | 409 | a change is already on its way | Try again in a minute |
@@ -162,14 +198,16 @@ Older app builds do not know the new codes; every error carries its message, whi
 ## Stripe setup (Jason, test mode first, then live)
 
 1. One product, "Crew Cubed machine", two **monthly, per-unit, USD** prices: Medium and Large (question 2).
-   No Pro app prices in v1.
+   No Pro app prices in v1. For credits: one product, "Crew Cubed AI credits", one **one-time** USD price
+   per pack, each with metadata `crewCubedCredits` = its credits (question 12).
 2. Statement descriptor and public business name: Praesepe AI / Crew Cubed, never Rerun.
 3. A **restricted key** with: Checkout Sessions write, Subscriptions write, Prices read, Customer portal
    write. Nothing else.
 4. **Customer portal**: invoices and payment methods on; **subscription updates and plan switching off**
    (they would skip the admin check and the shrink-first check); cancel off (back to Small is done on our
    screen) or, if on, "at period end".
-5. Webhook endpoint `https://service.crewcubed.com/v1/stripe/webhook` with the four events above.
+5. Webhook endpoint `https://service.crewcubed.com/v1/stripe/webhook` with: `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `.updated`, `.deleted`.
 6. Smart Retries and "cancel the subscription when all retries fail" in the dunning settings
    (`pastDue` relies on it).
 7. Tax: Stripe Tax off in v1 (question 7).
@@ -178,7 +216,7 @@ Older app builds do not know the new codes; every error carries its message, whi
 
 `ORG_KEY_BILLING` (owner key, reaches `resizeWorkspace` only, `BILLING_OPERATIONS` in `lib/hub.ts`),
 `STRIPE_UPGRADES_KEY`, `STRIPE_UPGRADES_WEBHOOK_SECRET`, `UPGRADE_PRICE_MEDIUM`, `UPGRADE_PRICE_LARGE`,
-`UPGRADES_RETURN_URL` (default `https://crewcubed.com/`; its own query string is kept), `UPGRADES_LIVE`.
+`UPGRADE_CREDIT_PRICES` (comma-separated price ids of the credit packs), `UPGRADES_RETURN_URL` (default `https://crewcubed.com/`; its own query string is kept), `UPGRADES_LIVE`.
 The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 
 ## Rollout and rollback
@@ -223,13 +261,18 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | 2 | Our monthly price for Medium and Large | **None set.** Nothing is for sale until he creates the prices. Rerun's cost: +$20 and +$70 |
 | 3 | Proration when a customer upgrades mid-month | Charge the prorated difference at once, as Rerun charges him |
 | 4 | Refunds on a smaller size or back to Small | No refund; smaller is cheaper from the next invoice; back to Small at period end |
-| 5 | Sell Pro app places before Rerun has an API for them? | **No.** Ask Rerun (through Zoe) for get/set Pro app operations; then a v2 sells them at his prices |
+| 5 | Sell Pro app places (WhatsApp, LinkedIn **and Slack** Pro) before Rerun has an API for them? | **No.** Ask Rerun (through Zoe) for get/set Pro app operations, one for all three; then a v2 sells them at his prices |
 | 6 | Failed payment | Stripe retries; the machine stays while it does; back to Small when it gives up |
 | 7 | Sales tax | Off in v1 |
 | 8 | Buying on the phone (Apple 3.1.1, Google Play payments) | Link out to Stripe's page; the phone build waits on his answer (US App Store link-outs, other regions unknown) |
 | 9 | Paid but the hub refuses a resize, or will not shrink after a cancel | Logged; he decides per case (refund, or free space) |
 | 10 | Owner key | A separate key, `ORG_KEY_BILLING`, made by him |
 | 11 | Yearly prices | Monthly only |
+| 12 | Credit packs and our prices | **None set.** Suggested sizes: 1,000, 5,000 and 20,000 credits. Rerun's cost is at cost: $10, $50, $200. Our price is his call |
+| 13 | Rerun's price per credit to us | $1 = 100 credits, at cost (`CREDITS_PER_USD`, `CREDIT_PACK_PRICE_CENTS` in `billing.ts`); confirm on his Rerun invoice, and whether "Rerun Lifetime" includes any |
+| 14 | How much to keep in the reserve, and who refills it | He fills it by hand in Rerun's console (no API); default: start at $100 and refill when the screen hides packs. Packs above the reserve are not sold |
+| 15 | Refunds on credits | No refund once moved into the workspace; refund through Stripe by hand if a pack stays owed and he cannot fill the reserve |
+| 16 | Do the hub's own "buy credit" buttons stay visible to customers? | Not checked here; they would sell Rerun's credit, not ours |
 
 ## Tests
 
@@ -238,7 +281,9 @@ form encoding; offer from Stripe prices, no owner key, an unknown price id, the 
 Pro app places refused; one Checkout per workspace; bigger charged then resized; decline then retry with a
 new key; smaller resized first with no proration; back to Small as a cancel at period end and undone; the
 lock; webhook while paused; cancel brings back Small, a refused shrink still answers 200; a second
-subscription ignored; another brand ignored. Phone: `UpgradesScreen.test.tsx`. Desktop: the window's
+subscription ignored; another brand ignored; credit packs listed only within the reserve, one-time Checkout
+for admins only, paid credits moved once however often Stripe says so, owed credits moved on the next look.
+Phone: `UpgradesScreen.test.tsx`. Desktop: the window's
 model test.
 
 ## Not in v1

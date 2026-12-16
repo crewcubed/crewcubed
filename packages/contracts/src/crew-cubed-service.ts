@@ -169,8 +169,8 @@ export const lendAccountSchema = z.object({ entryId: z.string().min(1) })
 // The paid apps whose accounts the phone lends, by catalogue slug (Rerun's APP_INFO in
 // apps/ui/lib/apps/catalog.ts). Slack Pro is left out: its accounts cannot be lent (`assertLendable`).
 export const CREW_CUBED_LENDABLE_PAID_APPS: Readonly<Record<string, string>> = { 'linkedin-pro': 'linkedin', 'whatsapp-pro': 'whatsapp' }
-// Upgrades (docs/crew-cubed/upgrades.md): a bigger machine, paid on Stripe by the workspace; Pro app places
-// are shown and not sold until the hub can set them. Prices are read from Stripe, never written here.
+// Upgrades (docs/crew-cubed/upgrades.md): a bigger machine and AI credits, paid on Stripe by the workspace;
+// Pro app places (WhatsApp, LinkedIn, Slack) are shown and not sold until the hub can set them. Prices are read from Stripe, never written here.
 export const UPGRADE_PRO_APPS = ['whatsapp', 'linkedin', 'slack'] as const
 export type UpgradeProApp = (typeof UPGRADE_PRO_APPS)[number]
 export const UPGRADE_MACHINE_SIZES = ['small', 'medium', 'large'] as const
@@ -197,6 +197,23 @@ export const upgradeOfferSchema = z.object({
 })
 export type UpgradeOffer = z.infer<typeof upgradeOfferSchema>
 
+// AI credits (docs/crew-cubed/upgrades.md, "AI credits"): packs bought once on Stripe and moved from the
+// organization's reserve into the workspace. A pack's Stripe price carries its credits in
+// `metadata.crewCubedCredits`; 100 credits = $1 of model spend at the hub.
+export const creditPackSchema = z.object({ priceId: z.string(), credits: z.number().int().positive(), cents: z.number().int().positive() })
+export type CreditPack = z.infer<typeof creditPackSchema>
+export const upgradeCreditsSchema = z.object({
+    // What the workspace can still spend this month, in credits; null when the hub did not say.
+    left: z.number().int().nullable(),
+    // Empty when none is on sale (no price set, or the reserve cannot cover the smallest pack).
+    packs: z.array(creditPackSchema),
+    // Paid for and not in the workspace yet: the service keeps trying.
+    owed: z.number().int().min(0),
+})
+export type UpgradeCredits = z.infer<typeof upgradeCreditsSchema>
+export const buyCreditsSchema = z.object({ priceId: z.string().min(1).max(200) })
+export const creditCheckoutSchema = z.object({ url: z.string() })
+
 // `pastDue`: a payment failed and Stripe is trying again; the upgrades stay on until it gives up.
 // `settingUp`: paid, and the machine has not reached its paid size yet.
 export const UPGRADE_STATUSES = ['none', 'active', 'pastDue', 'settingUp'] as const
@@ -211,6 +228,7 @@ export const upgradesViewSchema = z.object({
     // Back to Small at `renewsAt`: the upgrades were taken off and end with the period.
     endsAtPeriodEnd: z.boolean(),
     canChange: z.boolean(),
+    credits: upgradeCreditsSchema,
 })
 export type UpgradesView = z.infer<typeof upgradesViewSchema>
 
@@ -261,6 +279,7 @@ export const crewCubedServiceApi = {
     getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),
     changeUpgrades: endpoint({ method: 'POST', path: '/v1/upgrades', body: upgradeChoiceSchema, response: upgradeCheckoutSchema, admin: true }),
     billingPortal: endpoint({ method: 'POST', path: '/v1/upgrades/billing', response: billingPortalSchema, admin: true }),
+    buyCredits: endpoint({ method: 'POST', path: '/v1/upgrades/credits', body: buyCreditsSchema, response: creditCheckoutSchema, admin: true }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 

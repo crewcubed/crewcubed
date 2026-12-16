@@ -22,3 +22,6 @@ button.upgrades-row:not(:disabled):hover { background: var(--muted); }
 .upgrades-secondary { border: 1px solid var(--border); background: transparent; color: inherit; }
 .upgrades-actions button:disabled { opacity: 0.5; cursor: default; }
 .upgrades button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.upgrades-row-center { align-items: center; }
+.upgrades-buy { flex: none; min-height: 36px; padding: 0 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.upgrades-buy:disabled { opacity: 0.5; cursor: default; }

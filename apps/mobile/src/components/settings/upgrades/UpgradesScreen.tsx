@@ -1,7 +1,7 @@
 // [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Settings → Upgrades (docs/crew-cubed/upgrades.md): the machine size a workspace pays Crew Cubed for, and
-// changing it (admins). Pro app places show but are not sold until the hub can set them. The desktop app's Upgrades window shows the same.
+// changing it, and packs of AI credits (admins). Pro app places show but are not sold until the hub can set them. The desktop app's Upgrades window shows the same.
 import { NO_UPGRADES, sameUpgradeChoice, UPGRADE_MAX_PLACES, upgradeMonthlyCents, type UpgradeChoice, type UpgradeProApp, type UpgradesView } from '@rerun/contracts'
 import * as WebBrowser from 'expo-web-browser'
 import { useFocusEffect } from 'expo-router'
@@ -16,7 +16,7 @@ import { AppText } from '@/components/ui/AppText'
 import { Button } from '@/components/ui/Button'
 import { Card, CheckRow, Section, Separator } from '@/components/ui/GroupedList'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { changeUpgrades, fetchUpgrades, openUpgradesBilling, ServiceCallError, type ServiceCaller } from '@/data/crew-cubed-service'
+import { buyUpgradeCredits, changeUpgrades, fetchUpgrades, openUpgradesBilling, ServiceCallError, type ServiceCaller } from '@/data/crew-cubed-service'
 import { spacing } from '@/theme/tokens'
 
 type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; view: UpgradesView }
@@ -25,10 +25,11 @@ export type UpgradesActions = {
     load: (caller: ServiceCaller) => Promise<UpgradesView>
     change: typeof changeUpgrades
     billing: (caller: ServiceCaller) => Promise<string>
+    buyCredits: (caller: ServiceCaller, priceId: string) => Promise<string>
     open: (url: string) => Promise<unknown>
 }
 
-const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, open: url => WebBrowser.openBrowserAsync(url) }
+const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, buyCredits: buyUpgradeCredits, open: url => WebBrowser.openBrowserAsync(url) }
 
 function Stepper({ label, value, onChange, disabled }: { label: string; value: number; onChange: (next: number) => void; disabled: boolean }) {
     const t = useTranslations('mobileUpgrades.screen')
@@ -132,6 +133,19 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
         }
     }
 
+    const buyCredits = async (priceId: string) => {
+        if (!caller) return
+        setBusy(true)
+        try {
+            await actions.open(await actions.buyCredits(caller, priceId))
+            await read()
+        } catch (err) {
+            Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
+        } finally {
+            setBusy(false)
+        }
+    }
+
     const notice = !view.forSale
         ? t('notOpen')
         : !view.canChange
@@ -199,6 +213,36 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
                     )
                 })}
             </Section>
+
+            <Section title={t('credits')}>
+                {view.credits.packs.length === 0 ? (
+                    <View style={{ padding: spacing.lg }}>
+                        <AppText variant="footnote" tone="muted">
+                            {t('creditsNone')}
+                        </AppText>
+                    </View>
+                ) : (
+                    view.credits.packs.map((pack, index) => (
+                        <View key={pack.priceId}>
+                            {index > 0 && <Separator />}
+                            <View testID={`credits-${pack.credits}`} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, paddingRight: spacing.sm, minHeight: 64, gap: spacing.md }}>
+                                <View style={{ flex: 1 }}>
+                                    <AppText variant="body">{t('creditPack', { count: pack.credits })}</AppText>
+                                    <AppText variant="footnote" tone="muted">
+                                        {t('creditPrice', { price: money(pack.cents) })}
+                                    </AppText>
+                                </View>
+                                {view.canChange && <Button label={t('buy')} variant="outline" disabled={busy} onPress={() => void buyCredits(pack.priceId)} />}
+                            </View>
+                        </View>
+                    ))
+                )}
+            </Section>
+            {(view.credits.left !== null || view.credits.owed > 0) && (
+                <AppText testID="credits-left" variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
+                    {[view.credits.left !== null ? t('creditsLeft', { count: view.credits.left }) : null, view.credits.owed > 0 ? t('creditsOwed', { count: view.credits.owed }) : null].filter(Boolean).join(' ')}
+                </AppText>
+            )}
 
             <Card>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: spacing.lg }}>

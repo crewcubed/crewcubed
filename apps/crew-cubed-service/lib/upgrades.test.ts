@@ -13,6 +13,7 @@ const ENV = {
     STRIPE_UPGRADES_WEBHOOK_SECRET: 'whsec_test',
     UPGRADE_PRICE_MEDIUM: 'price_medium',
     UPGRADE_PRICE_LARGE: 'price_large',
+    UPGRADE_CREDIT_PRICES: 'price_credits_small, price_credits_big',
     UPGRADES_RETURN_URL: 'https://crewcubed.com/app?from=upgrades',
 }
 
@@ -22,10 +23,10 @@ type Sub = { id: string; status: string; customer: string; cancel_at_period_end?
 const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
 const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
 
-function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false } = {}) {
+function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0 } = {}) {
     const kv = new Map<string, string>()
     const subs = new Map<string, Sub>()
-    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[] }
+    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, allocations: [] as { credits: number; requestId: string }[] }
     const calls: { method: string; url: string; body?: string }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -46,6 +47,8 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
             if (url.pathname.startsWith('/v1/prices/')) {
                 const id = url.pathname.split('/').pop()!
                 if (badPrice && id === 'price_large') return json({ error: { message: 'No such price' } }, 404)
+                if (id === 'price_credits_small') return json({ id, unit_amount: 1500, currency: 'usd', active: true, metadata: { crewCubedCredits: '1000' } })
+                if (id === 'price_credits_big') return json({ id, unit_amount: 60000, currency: 'usd', active: true, metadata: { crewCubedCredits: '100000' } })
                 return json({ id, unit_amount: { price_medium: 3000, price_large: 9000 }[id] ?? null, currency: 'usd', active: true })
             }
             if (url.pathname === '/v1/checkout/sessions') {
@@ -72,7 +75,18 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
             return json(next)
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
-        if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize })
+        if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
+        if (url.pathname === '/api/organization/v1/credit') return json({ balanceMicros: state.reserveMicros, movements: [], nextCursor: null })
+        if (url.pathname === '/api/organization/v1/workspaces/7/credit') {
+            if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'wrong key' } }, 403)
+            if (state.allocationFails > 0) {
+                state.allocationFails -= 1
+                return json({ error: { code: 'organizationCreditInsufficient', message: 'reserve too low' } }, 409)
+            }
+            const change = JSON.parse(String(init?.body)) as { credits: number; requestId: string }
+            if (!state.allocations.some(each => each.requestId === change.requestId)) state.allocations.push(change)
+            return json({ balanceMicros: state.reserveMicros })
+        }
         if (url.pathname === '/api/organization/v1/workspaces/7/resize') {
             if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'owner keys only' } }, 403)
             const size = JSON.parse(String(init?.body)).size
@@ -259,5 +273,55 @@ describe('Stripe webhook', () => {
         const w = world()
         await deliver(w, sub('price_other', { metadata: {} }))
         expect(w.kv.size).toBe(0)
+    })
+})
+
+const creditsSession = (over: Record<string, unknown> = {}) => ({
+    id: 'evt_cs',
+    type: 'checkout.session.completed',
+    data: { object: { object: 'checkout.session', id: 'cs_credits_1', mode: 'payment', payment_status: 'paid', subscription: null, metadata: { crewCubedWorkspaceId: '7', crewCubedKind: 'credits', crewCubedCredits: '1000' }, ...over } },
+})
+
+describe('AI credits', () => {
+    it('lists the packs the reserve can cover, with what the workspace has left', async () => {
+        const view = await (await handle(req('GET', '/v1/upgrades'), ENV, world({ role: 'member' }).send)).json()
+        expect(view.credits).toEqual({ left: 250, packs: [{ priceId: 'price_credits_small', credits: 1000, cents: 1500 }], owed: 0 })
+    })
+
+    it('sells no credits without the owner key or with an empty reserve', async () => {
+        expect((await (await handle(req('GET', '/v1/upgrades'), { ...ENV, ORG_KEY_BILLING: undefined }, world().send)).json()).credits.packs).toEqual([])
+        expect((await (await handle(req('GET', '/v1/upgrades'), ENV, world({ reserveMicros: 0 }).send)).json()).credits.packs).toEqual([])
+    })
+
+    it('opens a one-time checkout for an admin, and refuses a member or a pack not on sale', async () => {
+        const w = world()
+        const answer = await (await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_small' }), ENV, w.send)).json()
+        expect(answer.url).toBe('https://checkout.stripe.test/cs_1')
+        const form = new URLSearchParams(w.calls.find(call => call.url === '/v1/checkout/sessions')!.body)
+        expect(form.get('mode')).toBe('payment')
+        expect(form.get('metadata[crewCubedCredits]')).toBe('1000')
+        expect(form.get('metadata[crewCubedKind]')).toBe('credits')
+        expect((await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_small' }), ENV, world({ role: 'member' }).send)).status).toBe(403)
+        expect((await (await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_big' }), ENV, w.send)).json()).error.code).toBe('notForSale')
+    })
+
+    it('moves paid credits into the workspace once, however often Stripe says so', async () => {
+        const w = world()
+        expect((await handle(await signedEvent(creditsSession()), ENV, w.send)).status).toBe(200)
+        expect((await handle(await signedEvent(creditsSession()), ENV, w.send)).status).toBe(200)
+        expect(w.state.allocations).toHaveLength(1)
+        expect(w.state.allocations[0]!.credits).toBe(1000)
+        expect(w.state.allocations[0]!.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+    })
+
+    it('waits for an unpaid session, and keeps credits owed until the hub can move them', async () => {
+        const w = world({ allocationFails: 1 })
+        await handle(await signedEvent(creditsSession({ payment_status: 'unpaid' })), ENV, w.send)
+        expect(w.calls.some(call => call.url.endsWith('/credit'))).toBe(false)
+        expect((await handle(await signedEvent(creditsSession()), ENV, w.send)).status).toBe(200)
+        expect(w.state.allocations).toHaveLength(0)
+        const view = await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()
+        expect(view.credits.owed).toBe(0)
+        expect(w.state.allocations).toHaveLength(1)
     })
 })

@@ -8,8 +8,9 @@ import { CREW_UPGRADES_PAGE, type UpgradesResult } from '../../shared/crew-upgra
 import { LOCAL_ORIGIN } from '../url-policy'
 
 export type ServiceCall = { url: string; init: RequestInit }
+export type UpgradesPath = '/v1/upgrades' | '/v1/upgrades/billing' | '/v1/upgrades/credits'
 
-export function upgradesCall(service: string, token: string, workspace: string, path: '/v1/upgrades' | '/v1/upgrades/billing', body?: unknown): ServiceCall {
+export function upgradesCall(service: string, token: string, workspace: string, path: UpgradesPath, body?: unknown): ServiceCall {
     return {
         url: `${service}${path}`,
         init: {

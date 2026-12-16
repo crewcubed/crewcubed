@@ -14,8 +14,9 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
 
-// The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these.
-export const BILLING_OPERATIONS = ['resizeWorkspace'] as const satisfies readonly OrgOperation[]
+// The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
+// the credit moved from the organization's reserve to a workspace.
+export const BILLING_OPERATIONS = ['resizeWorkspace', 'getCredit', 'allocateCredit'] as const satisfies readonly OrgOperation[]
 export type BillingOperation = (typeof BILLING_OPERATIONS)[number]
 
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }

@@ -7,7 +7,8 @@ import { lendAccount, markSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
-import { billingPortal, changeUpgrades, handleStripeEvent, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
+import { buyCredits } from './credits.js'
+import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
 export type ServiceEnv = {
@@ -24,6 +25,8 @@ export type ServiceEnv = {
     UPGRADES_RETURN_URL?: string
     UPGRADE_PRICE_MEDIUM?: string
     UPGRADE_PRICE_LARGE?: string
+    // Comma-separated Stripe price ids of the AI credit packs.
+    UPGRADE_CREDIT_PRICES?: string
 }
 
 const NOT_SET_UP = 'Crew Cubed is not set up yet.'
@@ -41,6 +44,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         org,
         billingOrg: env.ORG_KEY_BILLING ? orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_BILLING, fetch: send }, BILLING_OPERATIONS) : null,
         prices,
+        creditPrices: (env.UPGRADE_CREDIT_PRICES ?? '').split(',').map(id => id.trim()).filter(Boolean),
         returnUrl: env.UPGRADES_RETURN_URL ?? 'https://crewcubed.com/',
     }
 }
@@ -88,6 +92,10 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (req.method === 'GET' && path === '/v1/upgrades') return jsonResponse(await upgradesView(upgradeDeps(env, org, send), caller))
         if (req.method === 'POST' && path === '/v1/upgrades') return jsonResponse(await changeUpgrades(upgradeDeps(env, org, send), caller, body))
         if (req.method === 'POST' && path === '/v1/upgrades/billing') return jsonResponse(await billingPortal(upgradeDeps(env, org, send), caller))
+        if (req.method === 'POST' && path === '/v1/upgrades/credits') {
+            const deps = upgradeDeps(env, org, send)
+            return jsonResponse(await buyCredits(deps, caller, body, (await loadRecord(deps.kv, caller.workspaceId)).customerId))
+        }
         if (path === '/v1/pins' && (req.method === 'GET' || req.method === 'PUT')) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
