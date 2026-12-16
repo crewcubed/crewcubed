@@ -41,13 +41,20 @@ async function connectServer(caller: Caller, agentId: string, key: string, servi
     }
     if (target.kind !== 'oauth') return { status: 'error', message: connectText('notYet', service.name) }
     const ended = await runWebConnect({ kind: 'mcp', agentId, serverName: target.serverName, mcpUrl: target.mcpUrl, workspaceId: caller.workspaceId, title: service.name })
-    // The hub stores the token but leaves marking the app connected to the web app (connect-apps.md, gap 1):
-    // a sign-in that went through is never shown as connected before the hub reads it back so.
+    // The hub stores the token but marks the app connected only from its web app: the service runs that step
+    // (connect-apps.md). A sign-in is still never shown as connected before the hub reads it back so.
+    if (ended.status === 'finished' && ended.hubSaid === 'success') {
+        try {
+            await markSignedIn(caller, agentId, key)
+        } catch (err) {
+            return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('signedInNotConnected', service.name) }
+        }
+    }
     return readBack(caller, agentId, key, ended, connectText('signedInNotConnected', service.name))
 }
 
 // A paid app (LinkedIn Pro, WhatsApp Pro) acts through one of the workspace's accounts: the person picks
-// it, the service lends it. Adding a first account has no route the phone may use yet (connect-apps.md, gap 2).
+// it, the service lends it. Adding a first account has no route the phone may use yet (connect-apps.md, known gap 1).
 async function pickPaidAccount(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome> {
     let target: SignInTarget
     try {
@@ -80,6 +87,8 @@ const serviceOrigin = (): string => {
 }
 
 const signInTarget = (caller: Caller, agentId: string, key: string): Promise<SignInTarget> => callService(serviceOrigin(), caller, `/v1/crew-members/${encodeURIComponent(agentId)}/sign-in/${encodeURIComponent(key)}`, signInTargetSchema)
+
+const markSignedIn = (caller: Caller, agentId: string, key: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/crew-members/${encodeURIComponent(agentId)}/sign-in/${encodeURIComponent(key)}`, null, { method: 'POST' })
 
 const lendAccount = (caller: Caller, agentId: string, entryId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/crew-members/${encodeURIComponent(agentId)}/accounts`, null, { method: 'POST', body: { entryId } })
 

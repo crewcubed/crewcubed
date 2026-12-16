@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
+import { forgetHubActionIds } from './hub-actions.js'
 import { handle } from './router.js'
+
+const ACTION_ID = 'a'.repeat(42)
+type ActionMode = 'ok' | 'refused' | 'renamed-once' | 'gone' | 'html'
 
 const HUB = 'https://hub.test'
 const BASE = '/api/organization/v1/workspaces/7'
@@ -19,7 +23,9 @@ function fakeHub({
     paid = [] as Paid[],
     vaultAvailable = true,
     coworkerKnown = true,
+    action = 'ok' as ActionMode,
 } = {}) {
+    let actionCalls = 0
     const calls: { method: string; path: string; body?: unknown; auth: string | null }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -27,6 +33,14 @@ function fakeHub({
         const body = init?.body ? JSON.parse(String(init.body)) : undefined
         calls.push({ method, path: url.pathname, body, auth: new Headers(init?.headers).get('authorization') })
         const json = (data: unknown, status = 200) => Response.json(data, { status })
+        if (url.pathname === '/' && method === 'GET') return new Response('<script src="/_next/static/chunks/x.js"></script>')
+        if (url.pathname === '/_next/static/chunks/x.js') return new Response(`(0,p.createServerReference)("${action === 'gone' ? 'b'.repeat(42) : ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"${action === 'gone' ? 'other' : 'markServiceAuthorizedAction'}")`)
+        if (url.pathname === '/' && method === 'POST') {
+            actionCalls++
+            if (action === 'renamed-once' && actionCalls === 1) return new Response('Server Action unavailable.', { status: 404, headers: { 'x-nextjs-action-not-found': '1' } })
+            if (action === 'html') return new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+            return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:{"success":${action !== 'refused'}}\n`, { headers: { 'content-type': 'text/x-component' } })
+        }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7') return json({ id: 7, status: 'active', credit: { usedMicros: 0, leftMicros: 1, given: true } })
         if (url.pathname === '/api/v1/agents/c1/services') return json(services.map(s => ({ icon: null, category: 'x', installedAt: 'x', ...s })))
@@ -94,6 +108,42 @@ describe('where a Crew Member signs in to an app', () => {
         const admin = fakeHub({ role: 'admin', access: 'use' })
         expect((await target(admin)).status).toBe(200)
         expect(admin.calls.some(c => c.path.endsWith('/members'))).toBe(false)
+    })
+})
+
+describe('marking an app connected after the sheet signed in', () => {
+    beforeEach(() => forgetHubActionIds())
+    const mark = (hub: ReturnType<typeof fakeHub>, key = 'notion') => handle(req('POST', `/v1/crew-members/c1/sign-in/${encodeURIComponent(key)}`), ENV, hub.send)
+
+    it("runs the web app's action as the person, with the id found in the hub's scripts", async () => {
+        const hub = fakeHub()
+        expect((await mark(hub)).status).toBe(204)
+        const call = hub.calls.find(c => c.method === 'POST' && c.path === '/')
+        expect(call?.auth).toBe('Bearer user-token')
+        expect(call?.body).toEqual(['c1', 'notion'])
+    })
+
+    it('finds the action again once after a deploy renamed it', async () => {
+        const hub = fakeHub({ action: 'renamed-once' })
+        expect((await mark(hub)).status).toBe(204)
+        expect(hub.calls.filter(c => c.path === '/_next/static/chunks/x.js')).toHaveLength(2)
+    })
+
+    it("says Crew Cubed needs an update when the hub's action is gone or answers in another shape", async () => {
+        for (const action of ['gone', 'html'] as const) {
+            const res = await mark(fakeHub({ action }))
+            expect(res.status).toBe(503)
+            expect(((await res.json()) as { error: { code: string } }).error.code).toBe('hubChanged')
+        }
+    })
+
+    it('reports a refusal of the action, an app not waiting, a paid app and a member without manage', async () => {
+        expect((await mark(fakeHub({ action: 'refused' }))).status).toBe(503)
+        expect((await mark(fakeHub({ services: [{ ...notion, status: 'active' }] }))).status).toBe(409)
+        expect((await mark(fakeHub({ services: [{ slug: 'linkedin-pro', name: 'LinkedIn Pro', status: 'needs_auth', toolNames: [] }] }), 'linkedin-pro')).status).toBe(409)
+        const refused = fakeHub({ role: 'member', access: 'use' })
+        expect((await mark(refused)).status).toBe(403)
+        expect(refused.calls.some(c => c.method === 'POST' && c.path === '/')).toBe(false)
     })
 })
 

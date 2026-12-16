@@ -204,7 +204,8 @@ any Crew Member: switching on or off is an admin's, in the apps (phone: PR #110)
 - **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`: getWorkspace, listTemplates,
   installTemplates, listBoxes, createBoxes, renameBox, deleteBox, updateCoworker, createTemplate, listTeam,
   listCoworkerImages, and for connecting apps (`connect-apps.md`) listCoworkers, listBoxMembers, getCoworker and
-  runWorkspaceTool (two fixed tools only).
+  runWorkspaceTool (two fixed tools only). The app door also runs one server action of the hub's web app, `markServiceAuthorizedAction`,
+  as the person and never with an org key (`lib/hub-actions.ts`).
   `chiefClient(config)` allows exactly `CHIEF_OPERATIONS = listTemplates, installTemplates, listBoxes,
   createBoxes, renameBox, listCoworkers, getWorkspace, getWorkspaceAccess, getUsage` and sends
   `ORG_KEY_CHIEF`. A missing `ORG_KEY_CHIEF` means the tools answer paused. Create the key from a lasting owner

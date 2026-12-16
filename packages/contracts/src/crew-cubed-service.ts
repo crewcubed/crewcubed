@@ -29,6 +29,7 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'notWaitingOnSignIn',
     'signInUnknown',
     'noBoxAccess',
+    'hubChanged',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -56,6 +57,7 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     notWaitingOnSignIn: 409,
     signInUnknown: 409,
     noBoxAccess: 403,
+    hubChanged: 503,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -180,6 +182,7 @@ export const crewCubedServiceApi = {
     getPins: endpoint({ method: 'GET', path: '/v1/pins', response: pinListSchema, admin: false }),
     savePins: endpoint({ method: 'PUT', path: '/v1/pins', body: savePinsSchema, response: pinListSchema, admin: false }),
     signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
+    markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi

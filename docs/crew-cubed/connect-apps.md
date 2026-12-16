@@ -22,8 +22,8 @@ provider and comes back. The sheet loads only the hub's `/api/` paths (and its f
 | Kind | Path | Ends |
 | --- | --- | --- |
 | `composio` | Sheet: `POST /api/oauth/composio/start {agentId, key}` | `/api/oauth/composio/callback`; the hub marks the app connected |
-| `managed` | Sheet: `POST /api/oauth/managed/{slug}/start {agentId, key}` | Refused by the hub on every Crew Cubed workspace (`signInNotOffered`, see gap 3); the sheet shows the refusal |
-| `oauth` (the app's own MCP server) | Service `GET /v1/crew-members/{id}/sign-in/{key}` → sheet: `POST /api/mcp/oauth/start {agentId, serverName, mcpUrl}` | `/api/mcp/oauth/callback`; an answer that names another server is refused |
+| `managed` | Sheet: `POST /api/oauth/managed/{slug}/start {agentId, key}` | Refused by the hub on every Crew Cubed workspace (`signInNotOffered`, see known gap 2); the sheet shows the refusal |
+| `oauth` (the app's own MCP server) | Service `GET /v1/crew-members/{id}/sign-in/{key}` → sheet: `POST /api/mcp/oauth/start {agentId, serverName, mcpUrl}` | `/api/mcp/oauth/callback`; an answer that names another server is refused. Then the service marks the app connected (`POST /v1/crew-members/{id}/sign-in/{key}`) |
 | `app` (LinkedIn Pro, WhatsApp Pro) | Service lists the workspace's accounts → native action sheet → `POST /v1/crew-members/{id}/accounts {entryId}` | The account is lent to the Crew Member |
 
 After each one the phone reads the app back from the hub, and shows it connected only when the hub says
@@ -33,7 +33,7 @@ Routing: `apps/mobile/src/lib/crew-cubed-connect.ts`, called first by Rerun's `c
 `apps/mobile/src/lib/oauth-connect.ts` (marked `[CREW-CUBED]`). When the app cannot be read or waits on nothing,
 it hands back to Rerun's route, whose start answers 404 on our host.
 
-## The service's two routes
+## The service's routes
 
 Code: `apps/crew-cubed-service/lib/sign-in.ts`. Contract: `signInTargetSchema`, `lendAccountSchema` in
 `packages/contracts/src/crew-cubed-service.ts`.
@@ -49,6 +49,9 @@ Code: `apps/crew-cubed-service/lib/sign-in.ts`. Contract: `signInTargetSchema`, 
   4. Otherwise `getCoworker`: the servers whose name is one of the entry's `toolNames` and whose address is
      `http(s)`. Exactly one, with no `${VAR}` in it, answers `{kind: 'oauth', serverName, mcpUrl}`. Anything else
      is `signInUnknown` (409). A secret never leaves the service.
+- **`POST /v1/crew-members/{crewMemberId}/sign-in/{key}`**, after the sheet's sign-in succeeded: the same entry
+  check (a paid app is refused), the manage check, then the web app's server action `markServiceAuthorizedAction`
+  run as the person (below). Answers 204.
 - **`POST /v1/crew-members/{crewMemberId}/accounts` `{entryId}`**: manage check, then
   `runWorkspaceTool attach_vault_entry {entryId, agentId}`. Answers 204. Refused while writes are paused.
 
@@ -60,25 +63,46 @@ Otherwise `noBoxAccess` (403).
 the workspace as the organization. The service calls it with two fixed tool names only (`list_vault`,
 `attach_vault_entry`), never one from the request, and only after the manage check.
 
-## Known gaps (Jason's decisions, design "Open decisions")
+## Marking an OAuth app connected: the hub's server action
 
-1. **An OAuth app is not marked connected.** The hub's MCP callback stores the token but leaves the app
-   `needs_auth`; the web app flips it with a server action, and the phone's own flip is the closed route. The
-   phone then says "{name} accepted your sign-in, but it isn't connected yet. Tell Crew Cubed support." Fixing it
-   needs Rerun to open a route (against "no asks of Rerun") or a fragile call to the server action.
-2. **A first paid account cannot be added from the phone.** The web adds one through server actions only (a slot
-   billed by Rerun or given by the organization, then a LinkedIn password and codes or a WhatsApp pairing code).
-   The phone says "No {name} account is in this workspace yet. Tell Crew Cubed support to add one."
-3. **Rerun-registered and managed sign-ins** (Asana, Dropbox, Xero…; Facebook, Typeform…) are refused by the hub
+The hub's MCP callback stores the token but leaves the app `needs_auth`: the web app marks it connected with the
+server action `markServiceAuthorizedAction(agentId, key)`, and Rerun's phone route for it is closed on our host.
+Jason chose (2026-12-15) that the service runs that same action. It is isolated in
+`apps/crew-cubed-service/lib/hub-actions.ts`:
+
+- **Finding it.** Next.js names an action with a hash salted per build, so the id changes on every deploy of the
+  hub. The service reads the hub's `/` page, fetches the scripts it lists, and takes the id from the web app's own
+  reference to the action by name (`createServerReference)("<id>", …, "markServiceAuthorizedAction")`). Kept 10
+  minutes; looked up again once when the hub answers `x-nextjs-action-not-found`.
+- **Calling it.** `POST /` with `next-action: <id>`, the arguments as React's reply encoding, and the person's own
+  `Authorization` and `x-workspace-id`, which the hub's server session reads as it does for its API routes. The
+  action checks the person's `manage` access itself. The answer is read from the RSC stream (row 0 `a` → the value).
+- **When Rerun changes it.** An id not found, two ids, an answer in another shape, or `success` missing ends in
+  `hubChanged` (503): the phone says "Crew Cubed needs an update to finish connecting this app. Tell Crew Cubed
+  support.", and the service logs `HUB ACTION CHANGED`. Nothing is guessed.
+- **Checks that fail loudly.** `lib/hub-actions.test.ts` reads Rerun's source in this repository: the action's
+  signature and answer, the server session reading the bearer token, and Next.js 16. A Rerun sync that changes any
+  of them fails the service's tests. `lib/hub-actions.live.test.ts` checks the live hub, read-only, by hand:
+  `HUB_LIVE_CHECK=https://app.crewcubed.com npx vitest run lib/hub-actions.live.test.ts` (passed 2026-12-15).
+
+## Known gaps
+
+1. **A first paid account cannot be added from the phone yet.** The web adds one through server actions too
+   (`addAppSlotAction`, `connectLinkedinAction`, `connectWhatsappAction`), but they buy a slot billed by Rerun (or
+   use one the organization gives), take the person's LinkedIn password and checkpoint codes or a WhatsApp pairing
+   code, and are admin-only. Running them through the service means the service carrying a password and starting a
+   charge: built only on Jason's word for those two. The phone says "No {name} account is in this workspace yet.
+   Tell Crew Cubed support to add one."
+2. **Rerun-registered and managed sign-ins** (Asana, Dropbox, Xero…; Facebook, Typeform…) are refused by the hub
    on every organization workspace, which is `white_label` (`assertSignInOffered`, `apps/ui/lib/services/editions.ts`;
    `packages/contracts/src/brand.ts`). The sheet, the desktop and the web all show that refusal. Lifting it is
    Rerun's code.
-4. **The desktop** is not affected by gap 1: its shell leaves out the `oauth` capability
+3. **The desktop** does not need the service's step: its shell leaves out the `oauth` capability
    (`apps/desktop-app/src/main/identity.ts`), so it runs the web app's own sign-in popup
    (`crew-cubed/sign-in-window.ts`), whose page marks the app connected.
 
 ## Tests
 
-- Service: `apps/crew-cubed-service/lib/sign-in.test.ts`.
+- Service: `apps/crew-cubed-service/lib/sign-in.test.ts`, `hub-actions.test.ts` (and `hub-actions.live.test.ts` by hand).
 - Phone: `apps/mobile/src/lib/crew-cubed-web-connect.test.ts` (start paths and bodies, `endOf`) and
   `crew-cubed-connect.test.ts` (each kind, read-back, refusals, the picker, no desktop text).
