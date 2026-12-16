@@ -1,6 +1,7 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 import { render } from '@testing-library/react-native'
 
+import { torsoTransform } from './Character'
 import { Hat, HatContext, hatFor } from './season'
 
 const body = { l: 14, r: 18, t: 3 }
@@ -23,5 +24,11 @@ describe('Crew HQ seasonal hats on the phone', () => {
         )
         expect(dressed.getByTestId('hq-hat-new-year')).toBeTruthy()
         expect(dressed.getByTestId('hq-hat-new-year')).toHaveStyle({ zIndex: 1 })
+    })
+
+    it('leans a seated torso without a 3D turn, so iOS keeps the hat in front of the head', () => {
+        const transform = torsoTransform(10, 20)
+        expect(transform.some(step => 'rotateX' in step)).toBe(false)
+        expect(transform).toContainEqual({ scaleY: Math.cos((20 * Math.PI) / 180) })
     })
 })

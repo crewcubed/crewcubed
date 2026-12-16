@@ -66,7 +66,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
         '--hq-arm-r': `${face.body.r - 4}%`,
     } as CSSProperties
     return (
-        <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
+        <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} data-rest-z={back ? 1 : 3} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
             <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face.limbs?.legL)} />
             <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face.limbs?.legR)} />
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
