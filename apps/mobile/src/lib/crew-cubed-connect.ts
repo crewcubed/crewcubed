@@ -7,6 +7,7 @@
 import { signInTargetSchema, type SignInTarget } from '@rerun/contracts'
 
 import type { Caller } from '@/api/client'
+import { showActionSheet } from '@/components/ui/system-dialogs'
 import { readService } from '@/api/services'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { callService, ServiceCallError } from '@/data/crew-cubed-service'
@@ -23,7 +24,7 @@ export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slu
     const service = await readService(caller, agentId, slug).catch(() => null)
     if (!service) return null
     if (service.pendingAuth === 'oauth') return connectServer(caller, agentId, slug, service)
-    if (service.pendingAuth === 'app') return { status: 'error', message: connectText('notYet', service.name) }
+    if (service.pendingAuth === 'app') return pickPaidAccount(caller, agentId, slug, service)
     if (!webConnectAvailable(service.pendingAuth)) return null
     const ended = await runWebConnect({ kind: service.pendingAuth, agentId, key: slug, workspaceId: caller.workspaceId, title: service.name })
     // Composio and managed callbacks mark the app connected themselves: the hub's word stands while the read lags.
@@ -45,10 +46,42 @@ async function connectServer(caller: Caller, agentId: string, key: string, servi
     return readBack(caller, agentId, key, ended, connectText('signedInNotConnected', service.name))
 }
 
-export function signInTarget(caller: Caller, agentId: string, key: string): Promise<SignInTarget> {
-    if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
-    return callService(SERVICE_ORIGIN, caller, `/v1/crew-members/${encodeURIComponent(agentId)}/sign-in/${encodeURIComponent(key)}`, signInTargetSchema)
+// A paid app (LinkedIn Pro, WhatsApp Pro) acts through one of the workspace's accounts: the person picks
+// it, the service lends it. Adding a first account has no route the phone may use yet (design, Open decision 2).
+async function pickPaidAccount(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome> {
+    let target: SignInTarget
+    try {
+        target = await signInTarget(caller, agentId, key)
+    } catch (err) {
+        return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('notYet', service.name) }
+    }
+    if (target.kind !== 'app') return { status: 'error', message: connectText('notYet', service.name) }
+    if (target.accounts.length === 0) return { status: 'error', message: connectText('noAccounts', service.name) }
+    const picked = await chooseAccount(service.name, target.accounts)
+    if (!picked) return { status: 'cancelled' }
+    try {
+        await lendAccount(caller, agentId, picked.id)
+    } catch (err) {
+        return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('lendFailed', service.name) }
+    }
+    return readBack(caller, agentId, key, { status: 'finished', hubSaid: 'success' }, connectText('lendFailed', service.name))
 }
+
+type PaidAccount = Extract<SignInTarget, { kind: 'app' }>['accounts'][number]
+
+function chooseAccount(name: string, accounts: PaidAccount[]): Promise<PaidAccount | null> {
+    const options = [...accounts.map(account => (account.account ? `${account.name} · ${account.account}` : account.name)), translatorFor('mobileCommon')('actions.cancel')]
+    return new Promise(resolve => showActionSheet({ title: connectText('pickAccount', name), options, cancelButtonIndex: accounts.length }, index => resolve(accounts[index] ?? null)))
+}
+
+const serviceOrigin = (): string => {
+    if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
+    return SERVICE_ORIGIN
+}
+
+const signInTarget = (caller: Caller, agentId: string, key: string): Promise<SignInTarget> => callService(serviceOrigin(), caller, `/v1/crew-members/${encodeURIComponent(agentId)}/sign-in/${encodeURIComponent(key)}`, signInTargetSchema)
+
+const lendAccount = (caller: Caller, agentId: string, entryId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/crew-members/${encodeURIComponent(agentId)}/accounts`, null, { method: 'POST', body: { entryId } })
 
 // The registry says whether the app is connected, not the sheet. A cancelled sheet is read once too: the
 // provider may have handed the token over before the sheet was closed.
@@ -66,4 +99,4 @@ async function readBack(caller: Caller, agentId: string, key: string, ended: Web
 
 // The Crew Cubed texts are merged into the packs at load (messages.ts); their keys are too deep for
 // use-intl's types outside a component.
-const connectText = (key: 'notYet' | 'signedInNotConnected', name: string): string => (translatorFor('mobileTemplates') as unknown as (key: string, values: Record<string, string>) => string)(`connect.${key}`, { name })
+const connectText = (key: 'notYet' | 'signedInNotConnected' | 'pickAccount' | 'noAccounts' | 'lendFailed', name: string): string => (translatorFor('mobileTemplates') as unknown as (key: string, values: Record<string, string>) => string)(`connect.${key}`, { name })

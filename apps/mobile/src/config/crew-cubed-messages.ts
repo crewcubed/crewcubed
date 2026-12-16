@@ -100,6 +100,9 @@ const TEMPLATE_TEXTS = {
     connect: {
         notYet: "{name} can't be connected from the app yet. Tell Crew Cubed support.",
         signedInNotConnected: "{name} accepted your sign-in, but it isn't connected yet. Tell Crew Cubed support.",
+        pickAccount: 'Which {name} account does this Crew Member use?',
+        noAccounts: 'No {name} account is in this workspace yet. Tell Crew Cubed support to add one.',
+        lendFailed: "Couldn't give the {name} account to this Crew Member. Try again.",
     },
     card: { eyebrow: 'Crew Cubed · Template', coreCrewEyebrow: 'Crew Cubed · Core Crew' },
     detail: {
