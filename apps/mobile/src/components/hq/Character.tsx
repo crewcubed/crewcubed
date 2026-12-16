@@ -95,11 +95,20 @@ function Body({ face }: { face: HqFace | null }) {
     )
 }
 
+// The torso's drop (percent of the rig) and lean (degrees), with no 3D turn: see Figure.
+export function torsoTransform(drop: number, tilt: number) {
+    'worklet'
+    return [{ translateY: (drop / 100) * S }, { scaleY: Math.cos((tilt * Math.PI) / 180) }]
+}
+
 // The rig itself: legs, torso with arms, body and what it holds. Shared by Crew Members and the extras.
 export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: HqRig; face: HqFace | null; colour: string; armInset: { l: number; r: number }; greyed: boolean; cap?: string; id: string }) {
     const held = useHeld(id)
     const limbs = rig.limbs as HqLimbValues
-    const torso = useAnimatedStyle(() => ({ transform: [{ translateY: (limbs.drop.get() / 100) * S }, { rotateX: `${limbs.tilt.get()}deg` }] }))
+    // The lean is drawn as a squash, which is what a turn about the width looks like with no perspective.
+    // A real 3D turn (rotateX) made iOS sort the hat by depth, behind the head, on seated cubes (Jason,
+    // 2026-12-16: "hats are behind the head when sitting down").
+    const torso = useAnimatedStyle(() => ({ transform: torsoTransform(limbs.drop.get(), limbs.tilt.get()) }))
     const hand = useAnimatedStyle(() => ({ transform: [{ translateY: (handTop(limbs.rightArm.get()) / 100) * S - 8 }] }))
     const faded = greyed ? { opacity: GREYED_OPACITY } : null
     const art = face?.limbs

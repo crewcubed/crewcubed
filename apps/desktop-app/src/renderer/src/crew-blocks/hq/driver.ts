@@ -233,7 +233,9 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
             if (!el) return
             el.style.transform = ''
             if (id.startsWith('fixture:')) return
-            el.style.zIndex = ''
+            // Back to its own layer, behind its desk (data-rest-z, set by the character): clearing it left a
+            // cube that had once moved under every desk, back row included, hats and all (2026-12-16).
+            el.style.zIndex = el.dataset.restZ ?? ''
             el.classList.remove('is-acting')
             for (const name of ['hand', 'back'] as const) slot(el, name, null)
             bubbleOf(el, null)
