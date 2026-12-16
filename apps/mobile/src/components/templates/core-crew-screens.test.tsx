@@ -37,7 +37,7 @@ jest.mock('@/components/ui/SegmentedControl', () => {
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({ useCrewCubedTemplates: () => ({ state: 'ready', templates: [], reload: () => {}, refreshing: false }) }))
 jest.mock('@/data/useForemanName', () => ({ useChiefOfStaff: () => false }))
 jest.mock('@/data/crew-cubed-service', () => ({
-    useCoreCrewCatalog: () => ({ state: 'ready', items: [{ id: 'sales', name: 'Sales Crew', description: 'Finds leads and follows them up.', members: [{ name: 'Ann Lee', role: 'Rep' }, { name: 'Bo Diaz', role: 'Closer' }], art: null }], reload: () => {} }),
+    useCoreCrewCatalog: () => ({ state: 'ready', items: [{ id: 'sales', name: 'Sales Crew', description: 'Finds leads and follows them up.', members: [{ name: 'Ann Lee', role: 'Rep' }, { name: 'Bo Diaz', role: 'Closer' }], art: null }], library: {}, reload: () => {} }),
     listDepts: jest.fn(async () => [{ id: 'b1', name: 'Sales' }]),
     createDept: jest.fn(),
     installCoreTemplate: jest.fn(async () => ({ templateId: 'sales', deptId: 'b1', memberIds: ['c1', 'c2'], warnings: [] })),

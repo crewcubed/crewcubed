@@ -1,26 +1,22 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// One Core Crew template, from the Crew Cubed service: its badge, its Crew Members and Add to a Dept.,
-// which installs it through the service into the Dept. picked (docs/crew-cubed/our-chief.md, phase 1a).
-// Only an admin of the workspace adds it; the service refuses anyone else.
-import type { Dept } from '@rerun/contracts'
+// One Core Crew template, from the Crew Cubed service: its badge, its Crew Members and Add to My Crew /
+// Add to a Dept. (AddToCrew), which install it through the service (docs/crew-cubed/our-chief.md, phase 1a).
 import { router, useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
-import { Alert, ScrollView, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
-import { useAuth } from '@/auth/AuthProvider'
 import { usePaneInsets } from '@/components/layout/PaneSize'
+import { AddToCrew } from '@/components/templates/AddToCrew'
 import { coreCrewAsTemplate } from '@/components/templates/core-crew-template'
 import { CrewCubedTemplateCard, templateTitle } from '@/components/templates/CrewCubedTemplateCard'
 import { CrewMemberRow } from '@/components/templates/CrewCubedTemplateRows'
-import { DeptPicker } from '@/components/templates/DeptPicker'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { PillButton } from '@/components/ui/PillButton'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { installCoreTemplate, useCoreCrewCatalog } from '@/data/crew-cubed-service'
+import { useCoreCrewCatalog } from '@/data/crew-cubed-service'
 import { crewMembersOf } from '@/data/crew-cubed-templates'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
@@ -34,32 +30,10 @@ export default function CoreCrewDetail() {
     const t = useTranslations('mobileTemplates.core')
     const tLibrary = useTranslations('mobileTemplates.library')
     const tDetail = useTranslations('mobileTemplates.detail')
-    const { session, me } = useAuth()
     const catalog = useCoreCrewCatalog()
-    const [picking, setPicking] = useState(false)
-    const [adding, setAdding] = useState(false)
 
     const item = catalog.state === 'ready' ? catalog.items.find(candidate => candidate.id === id) : undefined
     const template = item ? coreCrewAsTemplate(item) : undefined
-    const admin = me?.workspace.role === 'admin'
-    const caller = session?.access_token && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
-
-    // No Dept.: it joins the workspace's first one (Jason, 2026-12-15: "they should also just be allowed to be added").
-    const addTo = (dept: Dept | null) => {
-        if (!caller || !template || adding) return
-        setPicking(false)
-        setAdding(true)
-        const name = templateTitle(template)
-        installCoreTemplate(caller, template.id, dept?.id)
-            .then(
-                () => {
-                    Alert.alert(dept ? t('added', { name, dept: dept.name }) : t('addedToCrew', { name }))
-                    router.dismissAll()
-                },
-                (err: unknown) => Alert.alert(t('addFailed', { name }), err instanceof Error ? err.message : undefined)
-            )
-            .finally(() => setAdding(false))
-    }
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + spacing.sm, paddingLeft: pane.left, paddingRight: pane.right }}>
@@ -88,13 +62,7 @@ export default function CoreCrewDetail() {
                 {template && (
                     <>
                         <CrewCubedTemplateCard template={template} />
-                        <View style={{ gap: spacing.sm }}>
-                            {admin && <PillButton label={t('add')} loading={adding} disabled={!caller} onPress={() => addTo(null)} />}
-                            {admin && <PillButton label={t('addToDept')} variant="secondary" disabled={!caller || adding} onPress={() => setPicking(true)} />}
-                            <AppText variant="footnote" tone="muted" style={{ textAlign: 'center' }}>
-                                {admin ? t('addHint') : t('askAdmin')}
-                            </AppText>
-                        </View>
+                        <AddToCrew templateId={template.id} name={templateTitle(template)} />
                         {!!template.tagline && (
                             <View style={{ gap: spacing.sm }}>
                                 <AppText variant="headline">{tDetail('about')}</AppText>
@@ -112,7 +80,6 @@ export default function CoreCrewDetail() {
                     </>
                 )}
             </ScrollView>
-            {caller && <DeptPicker visible={picking} caller={caller} onPick={addTo} onClose={() => setPicking(false)} />}
         </View>
     )
 }

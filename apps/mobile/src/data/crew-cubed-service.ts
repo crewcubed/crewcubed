@@ -128,9 +128,10 @@ export const fetchServiceAbilities = (caller: ServiceCaller): Promise<ServiceAbi
 export const installCoreTemplate = (caller: ServiceCaller, templateId: string, deptId?: string): Promise<InstalledCoreTemplate> =>
     callService(origin(), caller, '/v1/templates/install', installedCoreTemplateSchema, { method: 'POST', body: { templateId, deptId } })
 
-type CatalogState = { state: 'off' } | { state: 'loading' } | { state: 'error' } | { state: 'ready'; items: CoreCrewTemplate[] }
+// `library`: our copy of a Rerun library template by the Rerun template's slug (docs/crew-cubed/own-library.md).
+type CatalogState = { state: 'off' } | { state: 'loading' } | { state: 'error' } | { state: 'ready'; items: CoreCrewTemplate[]; library: Record<string, string> }
 
-let kept: { key: string; items: CoreCrewTemplate[] } | null = null
+let kept: { key: string; items: CoreCrewTemplate[]; library: Record<string, string> } | null = null
 
 // The Core Crew, read once per app run and workspace. `off` when this app has no service to ask.
 export function useCoreCrewCatalog(): CatalogState & { reload: () => void } {
@@ -138,21 +139,22 @@ export function useCoreCrewCatalog(): CatalogState & { reload: () => void } {
     const accessToken = session?.access_token
     const workspaceId = me?.workspace.id
     const key = workspaceId != null ? String(workspaceId) : null
-    const [catalog, setCatalog] = useState<CatalogState>(() => (!SERVICE_ORIGIN ? { state: 'off' } : kept && kept.key === key ? { state: 'ready', items: kept.items } : { state: 'loading' }))
+    const [catalog, setCatalog] = useState<CatalogState>(() => (!SERVICE_ORIGIN ? { state: 'off' } : kept && kept.key === key ? { state: 'ready', items: kept.items, library: kept.library } : { state: 'loading' }))
     const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         if (!SERVICE_ORIGIN || !accessToken || workspaceId == null || !key) return
         if (kept?.key === key && attempt === 0) {
-            const items = kept.items
-            setCatalog({ state: 'ready', items })
+            const { items, library } = kept
+            setCatalog({ state: 'ready', items, library })
             return
         }
         let current = true
         callService(SERVICE_ORIGIN, { accessToken, workspaceId }, '/v1/catalog', coreCrewCatalogSchema).then(
-            ({ core }) => {
-                kept = { key, items: core }
-                if (current) setCatalog({ state: 'ready', items: core })
+            ({ core, library: copies }) => {
+                const library = Object.fromEntries(copies.map(copy => [copy.slug, copy.id]))
+                kept = { key, items: core, library }
+                if (current) setCatalog({ state: 'ready', items: core, library })
             },
             () => {
                 if (current) setCatalog(previous => (previous.state === 'ready' ? previous : { state: 'error' }))
