@@ -15,6 +15,8 @@ const ENV = {
     UPGRADE_PRICE_LARGE: 'price_large',
     UPGRADE_CREDIT_PRICES: 'price_credits_small, price_credits_big',
     UPGRADES_RETURN_URL: 'https://crewcubed.com/app?from=upgrades',
+    UPGRADES_ALERT_WORKSPACE: '900',
+    CRON_SECRET: 'cron-secret',
 }
 
 type Item = { id: string; quantity: number; price: { id: string }; current_period_end: number }
@@ -36,6 +38,16 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         const json = (data: unknown, status = 200) => Response.json(data, { status })
         if (url.origin === 'https://kv.test') {
             const [command, key, value, ...flags] = JSON.parse(String(init?.body)) as string[]
+            const hash = (): Record<string, string> => JSON.parse(kv.get(key) ?? '{}')
+            if (command === 'HGET') return json({ result: hash()[value!] ?? null })
+            if (command === 'HSET') return kv.set(key, JSON.stringify({ ...hash(), [value!]: flags[0]! })), json({ result: 1 })
+            if (command === 'HDEL') {
+                const next = hash()
+                delete next[value!]
+                kv.set(key, JSON.stringify(next))
+                return json({ result: 1 })
+            }
+            if (command === 'HGETALL') return json({ result: Object.entries(hash()).flat() })
             if (command === 'GET') return json({ result: kv.get(key) ?? null })
             if (command === 'DEL') return json({ result: Number(kv.delete(key)) })
             if (flags.includes('NX') && kv.has(key)) return json({ result: null })
@@ -53,7 +65,7 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
             }
             if (url.pathname === '/v1/checkout/sessions') {
                 state.checkouts += 1
-                return json({ id: `cs_${state.checkouts}`, url: `https://checkout.stripe.test/cs_${state.checkouts}` })
+                return json({ id: `cs_${state.checkouts}`, url: `https://checkout.stripe.com/c/pay/cs_${state.checkouts}` })
             }
             if (url.pathname === '/v1/billing_portal/sessions') return json({ url: 'https://billing.stripe.test/p' })
             const subId = url.pathname.split('/').pop()!
@@ -76,6 +88,7 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
+        if (url.pathname === '/api/organization/v1/workspaces/900/tools/send_message') return json({ content: [{ type: 'text', text: 'ok' }] })
         if (url.pathname === '/api/organization/v1/credit') return json({ balanceMicros: state.reserveMicros, movements: [], nextCursor: null })
         if (url.pathname === '/api/organization/v1/workspaces/7/credit') {
             if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'wrong key' } }, 403)
@@ -102,6 +115,13 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
 
 const req = (method: string, path: string, body?: unknown) =>
     new Request(`https://service.test${path}`, { method, headers: { authorization: 'Bearer user-token', 'x-workspace-id': '7', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+
+// The Crew Cubed pay page an app opens: what it says, and where its button leads.
+async function followPay(w: ReturnType<typeof world>, url: string) {
+    expect(url).toMatch(/^https:\/\/service\.crewcubed\.com\/v1\/pay\/[0-9a-f-]{36}$/)
+    const html = await (await handle(new Request(url), ENV, w.send)).text()
+    return { html, target: html.match(/class="pay" href="([^"]+)"/)?.[1] ?? null }
+}
 
 const choice = (machineSize: string) => ({ machineSize, proApps: { whatsapp: 0, linkedin: 0, slack: 0 } })
 
@@ -178,8 +198,12 @@ describe('POST /v1/upgrades', () => {
         const w = world()
         const first = await (await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).json()
         const second = await (await handle(req('POST', '/v1/upgrades', choice('large')), ENV, w.send)).json()
-        expect(first.url).toBe('https://checkout.stripe.test/cs_1')
-        expect(second.url).toBe('https://checkout.stripe.test/cs_1')
+        const firstPage = await followPay(w, first.url)
+        const secondPage = await followPay(w, second.url)
+        expect(firstPage.target).toBe('https://checkout.stripe.com/c/pay/cs_1')
+        expect(secondPage.target).toBe('https://checkout.stripe.com/c/pay/cs_1')
+        expect(firstPage.html).toContain('Medium machine, $30.00 a month')
+        expect(secondPage.html).toContain('Medium machine, $30.00 a month')
         expect(w.state.checkouts).toBe(1)
         const form = new URLSearchParams(w.calls.find(call => call.url === '/v1/checkout/sessions')!.body)
         expect(form.get('subscription_data[metadata][crewCubedWorkspaceId]')).toBe('7')
@@ -210,12 +234,19 @@ describe('POST /v1/upgrades', () => {
         expect(new Set(w.state.keys).size).toBe(2)
     })
 
-    it('shrinks the machine before Stripe, with no proration, and stops when the data would not fit', async () => {
+    it('makes a smaller machine cheaper from the next invoice, with no refund, and keeps the size until then', async () => {
         const w = world({ machineSize: 'large' })
         await deliver(w, sub('price_large'))
-        expect((await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).status).toBe(200)
-        expect(w.state.resizes).toEqual(['medium'])
+        const view = await (await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, w.send)).json()
         expect(updates(w)[0].get('proration_behavior')).toBe('none')
+        expect(w.state.resizes).toEqual([])
+        expect(view.view).toMatchObject({ status: 'active', paid: choice('medium'), scheduled: { machineSize: 'medium', at: new Date(1_900_000_000 * 1000).toISOString() } })
+        // The period ended: the next look brings the machine down.
+        const record = JSON.parse(w.kv.get('upgrades:v1:7')!)
+        w.kv.set('upgrades:v1:7', JSON.stringify({ ...record, holdUntil: new Date(Date.now() - 1000).toISOString() }))
+        const after = await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()
+        expect(w.state.resizes).toEqual(['medium'])
+        expect(after).toMatchObject({ status: 'active', scheduled: null, running: { machineSize: 'medium' } })
     })
 
     it('takes every upgrade off as a cancel at period end, and a later change undoes it', async () => {
@@ -296,7 +327,9 @@ describe('AI credits', () => {
     it('opens a one-time checkout for an admin, and refuses a member or a pack not on sale', async () => {
         const w = world()
         const answer = await (await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_small' }), ENV, w.send)).json()
-        expect(answer.url).toBe('https://checkout.stripe.test/cs_1')
+        const pay = await followPay(w, answer.url)
+        expect(pay.target).toBe('https://checkout.stripe.com/c/pay/cs_1')
+        expect(pay.html).toContain('1,000 AI credits, $15.00 once')
         const form = new URLSearchParams(w.calls.find(call => call.url === '/v1/checkout/sessions')!.body)
         expect(form.get('mode')).toBe('payment')
         expect(form.get('metadata[crewCubedCredits]')).toBe('1000')
@@ -323,5 +356,56 @@ describe('AI credits', () => {
         const view = await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()
         expect(view.credits.owed).toBe(0)
         expect(w.state.allocations).toHaveLength(1)
+    })
+})
+
+describe('Pay page', () => {
+    it('explains where upgrades live, and says an unknown or old link has expired', async () => {
+        const w = world()
+        expect(await (await handle(new Request('https://service.crewcubed.com/v1/pay'), ENV, w.send)).text()).toContain('Settings, Upgrades')
+        const old = await handle(new Request('https://service.crewcubed.com/v1/pay/00000000-0000-0000-0000-000000000000'), ENV, w.send)
+        expect(await old.text()).toContain('This payment link has expired')
+        expect(old.headers.get('x-frame-options')).toBe('DENY')
+    })
+})
+
+describe('When the hub refuses after payment', () => {
+    const sweep = (w: ReturnType<typeof world>, secret = 'cron-secret') => handle(new Request('https://service.test/v1/upgrades/sweep', { method: 'POST', headers: { authorization: `Bearer ${secret}` } }), ENV, w.send)
+    const chief = (w: ReturnType<typeof world>) => w.calls.filter(call => call.url === '/api/organization/v1/workspaces/900/tools/send_message')
+
+    it('runs only with the scheduler secret', async () => {
+        expect((await sweep(world(), 'wrong')).status).toBe(401)
+    })
+
+    it('keeps trying owed credits, tells Jason through Chief after a day, and only once', async () => {
+        const w = world({ allocationFails: 100 })
+        await handle(await signedEvent(creditsSession()), ENV, w.send)
+        await sweep(w)
+        expect(chief(w)).toHaveLength(0)
+        const key = 'upgrades:v1:problems'
+        const problems = JSON.parse(w.kv.get(key)!) as Record<string, string>
+        const aged = { ...JSON.parse(problems['7:credits']!), since: Date.now() - 25 * 60 * 60 * 1000 }
+        w.kv.set(key, JSON.stringify({ ...problems, '7:credits': JSON.stringify(aged) }))
+        await sweep(w)
+        await sweep(w)
+        expect(chief(w)).toHaveLength(1)
+        expect(JSON.parse(chief(w)[0]!.body!)).toMatchObject({ agentId: 'foreman' })
+        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('Workspace 7 still has not got AI credits')
+    })
+
+    it('clears the problem once the credits move', async () => {
+        const w = world({ allocationFails: 1 })
+        await handle(await signedEvent(creditsSession()), ENV, w.send)
+        expect(JSON.parse(w.kv.get('upgrades:v1:problems') ?? '{}')['7:credits']).toBeDefined()
+        expect(await (await sweep(w)).json()).toEqual({ problems: 0 })
+        expect(w.state.allocations).toHaveLength(1)
+    })
+
+    it('tells Jason once a day when the reserve cannot cover the smallest pack', async () => {
+        const w = world({ reserveMicros: 0 })
+        await sweep(w)
+        await sweep(w)
+        expect(chief(w)).toHaveLength(1)
+        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('reserve is down to 0 credits')
     })
 })

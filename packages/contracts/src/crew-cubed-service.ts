@@ -227,6 +227,8 @@ export const upgradesViewSchema = z.object({
     renewsAt: z.string().nullable(),
     // Back to Small at `renewsAt`: the upgrades were taken off and end with the period.
     endsAtPeriodEnd: z.boolean(),
+    // A smaller size paid for from the next period: the machine keeps its size until `at` (Jason, 2026-12-15).
+    scheduled: z.object({ machineSize: z.enum(UPGRADE_MACHINE_SIZES), at: z.string() }).nullable(),
     canChange: z.boolean(),
     credits: upgradeCreditsSchema,
 })

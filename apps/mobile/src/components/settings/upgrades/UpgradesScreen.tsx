@@ -3,10 +3,9 @@
 // Settings → Upgrades (docs/crew-cubed/upgrades.md): the machine size a workspace pays Crew Cubed for, and
 // changing it, and packs of AI credits (admins). Pro app places show but are not sold until the hub can set them. The desktop app's Upgrades window shows the same.
 import { NO_UPGRADES, sameUpgradeChoice, UPGRADE_MAX_PLACES, upgradeMonthlyCents, type UpgradeChoice, type UpgradeProApp, type UpgradesView } from '@rerun/contracts'
-import * as WebBrowser from 'expo-web-browser'
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
-import { Alert, Pressable, View } from 'react-native'
+import { useCallback, useEffect, useState } from 'react'
+import { Alert, AppState, Pressable, View } from 'react-native'
 import { formatNumber, longDate } from '@rerun/i18n/format'
 import { useLocale, useTranslations } from 'use-intl'
 
@@ -17,6 +16,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CheckRow, Section, Separator } from '@/components/ui/GroupedList'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { buyUpgradeCredits, changeUpgrades, fetchUpgrades, openUpgradesBilling, ServiceCallError, type ServiceCaller } from '@/data/crew-cubed-service'
+import { openInPhoneBrowser } from '@/lib/url'
 import { spacing } from '@/theme/tokens'
 
 type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; view: UpgradesView }
@@ -29,7 +29,8 @@ export type UpgradesActions = {
     open: (url: string) => Promise<unknown>
 }
 
-const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, buyCredits: buyUpgradeCredits, open: url => WebBrowser.openBrowserAsync(url) }
+// Paying happens on Crew Cubed's own web page in the phone's browser, never inside the app (Jason, 2026-12-15).
+const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, buyCredits: buyUpgradeCredits, open: openInPhoneBrowser }
 
 function Stepper({ label, value, onChange, disabled }: { label: string; value: number; onChange: (next: number) => void; disabled: boolean }) {
     const t = useTranslations('mobileUpgrades.screen')
@@ -77,6 +78,14 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
         }, [read])
     )
 
+    // Back from paying in the browser: what was paid shows.
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', state => {
+            if (state === 'active') void read()
+        })
+        return () => subscription.remove()
+    }, [read])
+
     if (loaded.state !== 'ready') {
         return (
             <SettingsSheet title={t('title')}>
@@ -108,10 +117,8 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
         setBusy(true)
         try {
             const answer = await actions.change(caller, choice)
-            if (answer.url) {
-                await actions.open(answer.url)
-                await read()
-            } else {
+            if (answer.url) await actions.open(answer.url)
+            else {
                 setLoaded({ state: 'ready', view: answer.view })
                 setChoice(answer.view.paid)
                 Alert.alert(t('changed'))
@@ -127,7 +134,6 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
         if (!caller) return
         try {
             await actions.open(await actions.billing(caller))
-            await read()
         } catch (err) {
             Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
         }
@@ -138,7 +144,6 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
         setBusy(true)
         try {
             await actions.open(await actions.buyCredits(caller, priceId))
-            await read()
         } catch (err) {
             Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
         } finally {
@@ -156,7 +161,9 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
               ? t('statusSettingUp')
               : view.endsAtPeriodEnd && view.renewsAt
                 ? t('endsAtPeriodEnd', { date: longDate(view.renewsAt, locale) })
-                : null
+                : view.scheduled
+                  ? t('scheduled', { size: t(`${view.scheduled.machineSize}_name`), date: longDate(view.scheduled.at, locale) })
+                  : null
 
     return (
         <SettingsSheet title={t('title')}>

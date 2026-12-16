@@ -4,6 +4,7 @@
 // shown, never sold, until the hub has an operation to set them.
 import {
     MACHINE_SPECS,
+    MICROS_PER_CREDIT,
     NO_UPGRADES,
     sameUpgradeChoice,
     UPGRADE_MACHINE_SIZES,
@@ -15,12 +16,14 @@ import {
     type UpgradesView,
 } from '@rerun/contracts'
 
-import { creditsView, grantPaidCredits, type CheckoutSession } from './credits.js'
+import { creditsView, grantPaidCredits, settleOwed, type CheckoutSession } from './credits.js'
 import { ServiceError } from './errors.js'
 import type { BillingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
+import { payLink } from './pay-page.js'
 import type { StripeClient, StripeSubscription } from './stripe.js'
+import { alertIfOverdue, alertLowReserve, clearProblem, noteProblem, openProblems } from './upgrade-care.js'
 
 type PaidSize = Exclude<UpgradeMachineSize, 'small'>
 export type UpgradePrices = Partial<Record<PaidSize, string>>
@@ -35,6 +38,9 @@ export type UpgradeDeps = {
     // Stripe one-time prices of the AI credit packs, each with `metadata.crewCubedCredits`.
     creditPrices: readonly string[]
     returnUrl: string
+    // Where the service's own pages are served: the pay page the apps open.
+    payOrigin: string
+    alertWorkspace: number | null
 }
 
 export type UpgradeRecord = {
@@ -44,6 +50,9 @@ export type UpgradeRecord = {
     paid: UpgradeChoice
     renewsAt: string | null
     endsAtPeriodEnd: boolean
+    // A smaller size paid for from the next period: the machine keeps `holdSize` until `holdUntil`.
+    holdSize: UpgradeMachineSize | null
+    holdUntil: string | null
 }
 
 const KEEPS_UPGRADES = ['active', 'trialing', 'past_due']
@@ -52,9 +61,15 @@ const LOCK_SECONDS = 60
 const recordKey = (workspaceId: number) => `upgrades:v1:${workspaceId}`
 const checkoutKey = (workspaceId: number) => `upgrades:v1:checkout:${workspaceId}`
 const lockKey = (workspaceId: number) => `upgrades:v1:lock:${workspaceId}`
-const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false }
+const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false, holdSize: null, holdUntil: null }
 
 const sizeRank = (size: UpgradeMachineSize) => UPGRADE_MACHINE_SIZES.indexOf(size)
+
+// The size the machine should have now: the paid one, or a bigger one still held until the period ends.
+function targetSize(record: UpgradeRecord, now = Date.now()): UpgradeMachineSize {
+    const held = record.holdSize && record.holdUntil && Date.parse(record.holdUntil) > now && sizeRank(record.holdSize) > sizeRank(record.paid.machineSize)
+    return held ? record.holdSize! : record.paid.machineSize
+}
 const isPaidSize = (size: UpgradeMachineSize): size is PaidSize => size !== 'small'
 const keepsUpgrades = (record: UpgradeRecord) => !!record.subscriptionId && KEEPS_UPGRADES.includes(record.status)
 
@@ -115,14 +130,21 @@ const runningSize = async (org: OrgCall, workspaceId: number) => sizeOf(await re
 
 export async function upgradesView(deps: UpgradeDeps, caller: Caller): Promise<UpgradesView> {
     const [offer, record, workspace] = await Promise.all([offerOf(deps), loadRecord(deps.kv, caller.workspaceId), readWorkspace(deps.org, caller.workspaceId)])
-    const running = sizeOf(workspace)
+    const subscribed = keepsUpgrades(record)
+    let running = sizeOf(workspace)
+    const target = subscribed ? targetSize(record) : 'small'
+    // A hold that ended with the period, when no webhook has brought the machine down yet.
+    if (subscribed && running !== target && target === record.paid.machineSize && record.holdSize) {
+        await bringToPaidSize(deps, caller.workspaceId, target)
+        running = sizeOf(await readWorkspace(deps.org, caller.workspaceId))
+    }
     const leftMicros = typeof workspace?.credit?.leftMicros === 'number' ? workspace.credit.leftMicros : null
     const credits = await creditsView(deps, caller.workspaceId, leftMicros)
-    const subscribed = keepsUpgrades(record)
     const paid = subscribed ? record.paid : NO_UPGRADES
-    const status = !subscribed ? 'none' : record.status === 'past_due' ? 'pastDue' : running !== paid.machineSize ? 'settingUp' : 'active'
+    const status = !subscribed ? 'none' : record.status === 'past_due' ? 'pastDue' : running !== target ? 'settingUp' : 'active'
+    const scheduled = subscribed && target !== paid.machineSize && record.holdUntil ? { machineSize: paid.machineSize, at: record.holdUntil } : null
     const forSale = offer.machines.some(machine => isPaidSize(machine.size) && machine.unitCents !== null) || credits.packs.length > 0
-    return { forSale, offer, paid, running: { machineSize: running }, status, renewsAt: subscribed ? record.renewsAt : null, endsAtPeriodEnd: subscribed && record.endsAtPeriodEnd, canChange: caller.admin, credits }
+    return { forSale, offer, paid, running: { machineSize: running }, status, renewsAt: subscribed ? record.renewsAt : null, endsAtPeriodEnd: subscribed && record.endsAtPeriodEnd, scheduled, canChange: caller.admin, credits }
 }
 
 async function resize(deps: UpgradeDeps, workspaceId: number, size: UpgradeMachineSize): Promise<void> {
@@ -162,9 +184,18 @@ async function withLock<T>(kv: KvCommand, workspaceId: number, run: () => Promis
 }
 
 // One Checkout per workspace at a time: a second tap, device or admin gets the same page back.
-async function openCheckout(deps: UpgradeDeps, workspaceId: number, record: UpgradeRecord, size: PaidSize): Promise<string> {
+const SIZE_NAMES: Record<UpgradeMachineSize, string> = { small: 'Small', medium: 'Medium', large: 'Large' }
+
+export const money = (cents: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
+
+async function openCheckout(deps: UpgradeDeps, workspaceId: number, record: UpgradeRecord, size: PaidSize, offer: UpgradeOffer): Promise<string> {
+    const summaryOf = (paidSize: PaidSize) => `${SIZE_NAMES[paidSize]} machine, ${money(offer.machines.find(machine => machine.size === paidSize)?.unitCents ?? 0, offer.currency)} a month`
+    // The page kept from a first tap says what it charges, whatever was picked since.
     const kept = await deps.kv(['GET', checkoutKey(workspaceId)])
-    if (typeof kept === 'string') return kept
+    if (typeof kept === 'string') {
+        const { url, size: keptSize } = JSON.parse(kept) as { url: string; size: PaidSize }
+        return payLink(deps.kv, deps.payOrigin, url, summaryOf(keptSize))
+    }
     const metadata = { crewCubedWorkspaceId: String(workspaceId) }
     const session = await deps.stripe.checkout({
         mode: 'subscription',
@@ -177,8 +208,8 @@ async function openCheckout(deps: UpgradeDeps, workspaceId: number, record: Upgr
         success_url: withQuery(deps.returnUrl, 'upgrades', 'paid'),
         cancel_url: withQuery(deps.returnUrl, 'upgrades', 'cancelled'),
     })
-    await deps.kv(['SET', checkoutKey(workspaceId), session.url, 'EX', CHECKOUT_KEPT_SECONDS])
-    return session.url
+    await deps.kv(['SET', checkoutKey(workspaceId), JSON.stringify({ url: session.url, size }), 'EX', CHECKOUT_KEPT_SECONDS])
+    return payLink(deps.kv, deps.payOrigin, session.url, summaryOf(size))
 }
 
 export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: unknown): Promise<{ url: string | null; view: UpgradesView }> {
@@ -187,11 +218,12 @@ export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: un
     if (!parsed.success) throw new ServiceError('badInput', parsed.error.issues[0]?.message ?? 'The request is not valid.')
     const choice = parsed.data
     const workspaceId = caller.workspaceId
-    assertForSale(await offerOf(deps), choice)
+    const offer = await offerOf(deps)
+    assertForSale(offer, choice)
 
     const url = await withLock(deps.kv, workspaceId, async () => {
         const record = await loadRecord(deps.kv, workspaceId)
-        if (!keepsUpgrades(record)) return isPaidSize(choice.machineSize) ? openCheckout(deps, workspaceId, record, choice.machineSize) : null
+        if (!keepsUpgrades(record)) return isPaidSize(choice.machineSize) ? openCheckout(deps, workspaceId, record, choice.machineSize, offer) : null
 
         const subscription = await deps.stripe.subscription(record.subscriptionId!)
         const paid = paidBy(subscription, deps.prices)
@@ -203,8 +235,8 @@ export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: un
             await deps.stripe.updateSubscription(subscription.id, { cancel_at_period_end: true }, attempt)
         } else {
             const charges = sizeRank(choice.machineSize) > sizeRank(paid.machineSize)
-            // Shrinking: the hub refuses when the data would not fit, so it is asked before Stripe changes.
-            if (!charges) await resize(deps, workspaceId, choice.machineSize)
+            // Smaller: cheaper from the next invoice, no refund, and the machine keeps its size until then.
+            if (!charges) await saveRecord(deps.kv, workspaceId, { ...record, holdSize: targetSize(record), holdUntil: renewsAtOf(subscription) })
             const updated = await deps.stripe.updateSubscription(
                 subscription.id,
                 { items: itemsFor(choice.machineSize, deps.prices, subscription), cancel_at_period_end: false, proration_behavior: charges ? 'always_invoice' : 'none', payment_behavior: charges ? 'pending_if_incomplete' : undefined },
@@ -241,16 +273,60 @@ export async function applySubscription(deps: UpgradeDeps, subscription: StripeS
         return
     }
     const paid = paidBy(subscription, deps.prices)
-    const record: UpgradeRecord = { customerId: subscription.customer, subscriptionId: subscription.id, status: subscription.status, paid, renewsAt: renewsAtOf(subscription), endsAtPeriodEnd: subscription.cancel_at_period_end === true }
+    const keeps = KEEPS_UPGRADES.includes(subscription.status)
+    const record: UpgradeRecord = {
+        customerId: subscription.customer,
+        subscriptionId: subscription.id,
+        status: subscription.status,
+        paid,
+        renewsAt: renewsAtOf(subscription),
+        endsAtPeriodEnd: subscription.cancel_at_period_end === true,
+        holdSize: keeps ? before.holdSize : null,
+        holdUntil: keeps ? before.holdUntil : null,
+    }
+    if (targetSize(record) === paid.machineSize) Object.assign(record, { holdSize: null, holdUntil: null })
     await saveRecord(deps.kv, workspaceId, record)
-    if (KEEPS_UPGRADES.includes(subscription.status)) await deps.kv(['DEL', checkoutKey(workspaceId)])
-    if ((await runningSize(deps.org, workspaceId)) === paid.machineSize) return
-    await resize(deps, workspaceId, paid.machineSize).catch(err => console.error('[crew-cubed-service] upgrades: resize not applied', workspaceId, subscription.id, paid.machineSize, err instanceof ServiceError ? err.code : 'unexpected'))
+    if (keeps) await deps.kv(['DEL', checkoutKey(workspaceId)])
+    await bringToPaidSize(deps, workspaceId, targetSize(record))
+}
+
+// A refusal is kept as a problem, tried again by the sweep, and told to Jason after a day.
+async function bringToPaidSize(deps: UpgradeDeps, workspaceId: number, size: UpgradeMachineSize): Promise<void> {
+    if ((await runningSize(deps.org, workspaceId)) === size) return void (await clearProblem(deps, workspaceId, 'resize'))
+    try {
+        await resize(deps, workspaceId, size)
+        await clearProblem(deps, workspaceId, 'resize')
+    } catch (err) {
+        const code = err instanceof ServiceError ? err.code : 'unexpected'
+        console.error('[crew-cubed-service] upgrades: resize not applied', workspaceId, size, code)
+        await noteProblem(deps, workspaceId, 'resize', `paid for ${size}, the hub answered ${code}`)
+    }
+}
+
+// Run on a schedule: every refused resize or credit move tried again, told to Jason once it is a day old,
+// and a reserve too low for the smallest pack told once a day.
+export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promise<{ problems: number }> {
+    const problems = await openProblems(deps)
+    for (const { workspaceId, kind } of problems) {
+        if (kind === 'resize') {
+            const record = await loadRecord(deps.kv, workspaceId)
+            if (keepsUpgrades(record)) await bringToPaidSize(deps, workspaceId, targetSize(record))
+            else await clearProblem(deps, workspaceId, 'resize')
+        } else await settleOwed(deps, workspaceId)
+        await alertIfOverdue(deps, workspaceId, kind, now)
+    }
+    if (deps.billingOrg && deps.creditPrices.length > 0) {
+        const credit = (await deps.billingOrg('getCredit', {}).catch(() => null)) as { balanceMicros?: number } | null
+        const sizes = await Promise.all(deps.creditPrices.map(async id => Number((await deps.stripe.price(id).catch(() => null))?.metadata?.crewCubedCredits)))
+        const smallest = Math.min(...sizes.filter(size => Number.isSafeInteger(size) && size > 0))
+        if (typeof credit?.balanceMicros === 'number' && Number.isFinite(smallest)) await alertLowReserve(deps, Math.floor(credit.balanceMicros / MICROS_PER_CREDIT), smallest)
+    }
+    return { problems: (await openProblems(deps)).length }
 }
 
 type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & CheckoutSession } }
 
-export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
+export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
 
 export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): Promise<void> {
     if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return

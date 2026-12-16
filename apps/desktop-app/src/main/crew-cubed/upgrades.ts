@@ -2,7 +2,8 @@
 //
 // The Upgrades window (docs/crew-cubed/upgrades.md): the phone's Settings → Upgrades, on the desktop.
 // The main process calls the Crew Cubed service as the person (the hub's own session token, read
-// from the main window's cookies, as the pins do) and sends Stripe's pages to the browser.
+// from the main window's cookies, as the pins do) and sends Crew Cubed's pay page and Stripe's billing portal
+// to the browser.
 
 import { billingPortalSchema, creditCheckoutSchema, upgradeCheckoutSchema, upgradeChoiceSchema, upgradesViewSchema, type UpgradesView } from '@rerun/contracts'
 import { BrowserWindow, session as electronSession, shell, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
@@ -18,7 +19,7 @@ import { prepareSession } from '../session'
 import { LOCAL_ORIGIN } from '../url-policy'
 import { workspaceIdOf } from './local-shell/model'
 import { accessTokenOf, pinsServiceFor } from './pins-model'
-import { isStripePage, isUpgradesPage, readAnswer, upgradesCall, type UpgradesPath } from './upgrades-model'
+import { isPaymentPage, isUpgradesPage, readAnswer, upgradesCall, type UpgradesPath } from './upgrades-model'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-upgrades.cjs')
 const SERVICE_TIMEOUT_MS = 20_000
@@ -28,7 +29,7 @@ let window: BrowserWindow | null = null
 
 async function call<T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> {
     const hub = serverOrigin()
-    const service = hub ? pinsServiceFor(hub, process.env.CREW_CUBED_SERVICE_URL) : null
+    const service = serviceOrigin()
     const workspace = workspaceIdOf(coworkerDockState())
     if (!hub || !service || !workspace) return FAILED
     const token = accessTokenOf(await electronSession.fromPartition(partitionFor(hub)).cookies.get({ url: hub }))
@@ -39,8 +40,13 @@ async function call<T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<
     return readAnswer(res.status, await res.json().catch(() => null), schema)
 }
 
+function serviceOrigin(): string | null {
+    const hub = serverOrigin()
+    return hub ? pinsServiceFor(hub, process.env.CREW_CUBED_SERVICE_URL) : null
+}
+
 function openStripe(url: string): void {
-    if (isStripePage(url)) void shell.openExternal(url)
+    if (isPaymentPage(url, serviceOrigin())) void shell.openExternal(url)
 }
 
 async function change(raw: unknown): Promise<UpgradesResult<UpgradesView>> {

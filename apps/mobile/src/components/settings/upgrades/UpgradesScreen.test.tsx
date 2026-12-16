@@ -29,6 +29,7 @@ const view = (over: Partial<UpgradesView> = {}): UpgradesView => ({
     renewsAt: null,
     canChange: true,
     endsAtPeriodEnd: false,
+    scheduled: null,
     credits: { left: 250, packs: [{ priceId: 'price_credits', credits: 1000, cents: 1500 }], owed: 0 },
     ...over,
 })
@@ -48,7 +49,6 @@ describe('Settings → Upgrades', () => {
         expect(fake.change).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, { machineSize: 'medium', proApps: { whatsapp: 0, linkedin: 0, slack: 0 } })
         await screen.findByText('Pay and upgrade')
         expect(fake.open).toHaveBeenCalledWith('https://checkout.stripe.test/cs')
-        expect(fake.load).toHaveBeenCalledTimes(2)
     })
 
     it('shows a member the plan read-only, with no buttons', async () => {
@@ -78,6 +78,11 @@ describe('Settings → Upgrades', () => {
         expect(fake.buyCredits).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'price_credits')
         await screen.findByText('Buy')
         expect(fake.open).toHaveBeenCalledWith('https://checkout.stripe.test/credits')
+    })
+
+    it('says when a smaller machine starts', async () => {
+        await render(<UpgradesScreen actions={actions(view({ status: 'active', paid: { machineSize: 'medium', proApps: { whatsapp: 0, linkedin: 0, slack: 0 } }, running: { machineSize: 'large' }, scheduled: { machineSize: 'medium', at: '2027-01-15T12:00:00.000Z' } }))} />)
+        expect(await screen.findByTestId('upgrades-notice')).toHaveTextContent(/Changes to Medium on/)
     })
 
     it('shows the service message when a change is refused', async () => {
