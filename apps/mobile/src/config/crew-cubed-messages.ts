@@ -144,7 +144,14 @@ const TEMPLATE_TEXTS = {
 const UPGRADES_TEXTS = {
     screen: {
         title: 'Upgrades',
-        intro: 'A bigger machine for your crew. Charged now, then every month.',
+        intro: 'A bigger machine and more AI credits for your crew. A machine is charged now, then every month; credits once.',
+        credits: 'AI credits',
+        creditsLeft: '{count, plural, one {# credit} other {# credits}} left this month',
+        creditPack: '{count, plural, one {# credit} other {# credits}}',
+        creditPrice: '{price}, once. Never expires.',
+        buy: 'Buy',
+        creditsNone: 'No credit packs on sale right now.',
+        creditsOwed: '{count, plural, one {# credit you paid for is} other {# credits you paid for are}} on the way.',
         machine: 'Machine',
         proApps: 'Pro apps',
         included: 'Included',

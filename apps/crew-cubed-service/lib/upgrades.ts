@@ -1,5 +1,5 @@
 // [CREW-CUBED] Upgrades (docs/crew-cubed/upgrades.md): a workspace buys a bigger machine on Stripe
-// (Praesepe AI LLC). The Stripe subscription on record is what was paid for; the service drives the
+// (Praesepe AI LLC), and packs of AI credits (lib/credits.ts). The Stripe subscription on record is what was paid for; the service drives the
 // workspace toward it. Webhooks are only a signal: every one rereads the subscription. Pro app places are
 // shown, never sold, until the hub has an operation to set them.
 import {
@@ -15,6 +15,7 @@ import {
     type UpgradesView,
 } from '@rerun/contracts'
 
+import { creditsView, grantPaidCredits, type CheckoutSession } from './credits.js'
 import { ServiceError } from './errors.js'
 import type { BillingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
@@ -31,6 +32,8 @@ export type UpgradeDeps = {
     org: OrgCall
     billingOrg: OrgCall<BillingOperation> | null
     prices: UpgradePrices
+    // Stripe one-time prices of the AI credit packs, each with `metadata.crewCubedCredits`.
+    creditPrices: readonly string[]
     returnUrl: string
 }
 
@@ -102,18 +105,24 @@ export async function offerOf(deps: UpgradeDeps): Promise<UpgradeOffer> {
     }
 }
 
-async function runningSize(org: OrgCall, workspaceId: number): Promise<UpgradeMachineSize> {
-    const workspace = (await org('getWorkspace', { params: { workspaceId } })) as { machineSize?: UpgradeMachineSize } | undefined
-    return workspace?.machineSize && UPGRADE_MACHINE_SIZES.includes(workspace.machineSize) ? workspace.machineSize : 'small'
-}
+type HubWorkspace = { machineSize?: UpgradeMachineSize; credit?: { leftMicros?: number } } | undefined
+
+const readWorkspace = async (org: OrgCall, workspaceId: number) => (await org('getWorkspace', { params: { workspaceId } })) as HubWorkspace
+
+const sizeOf = (workspace: HubWorkspace): UpgradeMachineSize => (workspace?.machineSize && UPGRADE_MACHINE_SIZES.includes(workspace.machineSize) ? workspace.machineSize : 'small')
+
+const runningSize = async (org: OrgCall, workspaceId: number) => sizeOf(await readWorkspace(org, workspaceId))
 
 export async function upgradesView(deps: UpgradeDeps, caller: Caller): Promise<UpgradesView> {
-    const [offer, record, running] = await Promise.all([offerOf(deps), loadRecord(deps.kv, caller.workspaceId), runningSize(deps.org, caller.workspaceId)])
+    const [offer, record, workspace] = await Promise.all([offerOf(deps), loadRecord(deps.kv, caller.workspaceId), readWorkspace(deps.org, caller.workspaceId)])
+    const running = sizeOf(workspace)
+    const leftMicros = typeof workspace?.credit?.leftMicros === 'number' ? workspace.credit.leftMicros : null
+    const credits = await creditsView(deps, caller.workspaceId, leftMicros)
     const subscribed = keepsUpgrades(record)
     const paid = subscribed ? record.paid : NO_UPGRADES
     const status = !subscribed ? 'none' : record.status === 'past_due' ? 'pastDue' : running !== paid.machineSize ? 'settingUp' : 'active'
-    const forSale = offer.machines.some(machine => isPaidSize(machine.size) && machine.unitCents !== null)
-    return { forSale, offer, paid, running: { machineSize: running }, status, renewsAt: subscribed ? record.renewsAt : null, endsAtPeriodEnd: subscribed && record.endsAtPeriodEnd, canChange: caller.admin }
+    const forSale = offer.machines.some(machine => isPaidSize(machine.size) && machine.unitCents !== null) || credits.packs.length > 0
+    return { forSale, offer, paid, running: { machineSize: running }, status, renewsAt: subscribed ? record.renewsAt : null, endsAtPeriodEnd: subscribed && record.endsAtPeriodEnd, canChange: caller.admin, credits }
 }
 
 async function resize(deps: UpgradeDeps, workspaceId: number, size: UpgradeMachineSize): Promise<void> {
@@ -239,13 +248,14 @@ export async function applySubscription(deps: UpgradeDeps, subscription: StripeS
     await resize(deps, workspaceId, paid.machineSize).catch(err => console.error('[crew-cubed-service] upgrades: resize not applied', workspaceId, subscription.id, paid.machineSize, err instanceof ServiceError ? err.code : 'unexpected'))
 }
 
-type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } } }
+type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & CheckoutSession } }
 
-export const UPGRADE_EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
+export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
 
 export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): Promise<void> {
     if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return
     const object = event.data.object
+    if (object.object === 'checkout.session' && (await grantPaidCredits(deps, object))) return
     const subscriptionId = object.object === 'subscription' ? object.id : object.subscription
     if (!subscriptionId) return
     await applySubscription(deps, await deps.stripe.subscription(subscriptionId))

@@ -4,7 +4,7 @@
 // The main process calls the Crew Cubed service as the person (the hub's own session token, read
 // from the main window's cookies, as the pins do) and sends Stripe's pages to the browser.
 
-import { billingPortalSchema, upgradeCheckoutSchema, upgradeChoiceSchema, upgradesViewSchema, type UpgradesView } from '@rerun/contracts'
+import { billingPortalSchema, creditCheckoutSchema, upgradeCheckoutSchema, upgradeChoiceSchema, upgradesViewSchema, type UpgradesView } from '@rerun/contracts'
 import { BrowserWindow, session as electronSession, shell, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
 import { join } from 'node:path'
 import { CREW_UPGRADES_EVENTS, CREW_UPGRADES_IPC, CREW_UPGRADES_PAGE, type UpgradesResult } from '../../shared/crew-upgrades/channels'
@@ -18,7 +18,7 @@ import { prepareSession } from '../session'
 import { LOCAL_ORIGIN } from '../url-policy'
 import { workspaceIdOf } from './local-shell/model'
 import { accessTokenOf, pinsServiceFor } from './pins-model'
-import { isStripePage, isUpgradesPage, readAnswer, upgradesCall } from './upgrades-model'
+import { isStripePage, isUpgradesPage, readAnswer, upgradesCall, type UpgradesPath } from './upgrades-model'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-upgrades.cjs')
 const SERVICE_TIMEOUT_MS = 20_000
@@ -26,7 +26,7 @@ const FAILED = { ok: false, message: null } as const
 
 let window: BrowserWindow | null = null
 
-async function call<T>(path: '/v1/upgrades' | '/v1/upgrades/billing', schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> {
+async function call<T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> {
     const hub = serverOrigin()
     const service = hub ? pinsServiceFor(hub, process.env.CREW_CUBED_SERVICE_URL) : null
     const workspace = workspaceIdOf(coworkerDockState())
@@ -54,6 +54,14 @@ async function change(raw: unknown): Promise<UpgradesResult<UpgradesView>> {
 
 async function billing(): Promise<UpgradesResult<null>> {
     const answer = await call('/v1/upgrades/billing', billingPortalSchema, {})
+    if (!answer.ok) return answer
+    openStripe(answer.value.url)
+    return { ok: true, value: null }
+}
+
+async function buyCredits(priceId: unknown): Promise<UpgradesResult<null>> {
+    if (typeof priceId !== 'string' || !priceId || priceId.length > 200) return FAILED
+    const answer = await call('/v1/upgrades/credits', creditCheckoutSchema, { priceId })
     if (!answer.ok) return answer
     openStripe(answer.value.url)
     return { ok: true, value: null }
@@ -124,6 +132,7 @@ export function registerCrewUpgrades(): void {
         on(CREW_UPGRADES_IPC.view, FAILED, () => call('/v1/upgrades', upgradesViewSchema))
         on(CREW_UPGRADES_IPC.change, FAILED, (choice: unknown) => change(choice))
         on(CREW_UPGRADES_IPC.billing, FAILED, () => billing())
+        on(CREW_UPGRADES_IPC.buyCredits, FAILED, (priceId: unknown) => buyCredits(priceId))
         on(CREW_UPGRADES_IPC.locale, 'en', () => shellLocale())
     } catch (error) {
         console.error('[crew-upgrades] not available:', error)

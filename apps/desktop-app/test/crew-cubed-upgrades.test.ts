@@ -14,6 +14,7 @@ describe('upgradesCall', () => {
         expect(change.init.method).toBe('POST')
         expect(change.init.body).toBe('{"machineSize":"medium"}')
         expect(upgradesCall('https://service.test', 'tok', '7', '/v1/upgrades/billing', {}).init.method).toBe('POST')
+        expect(upgradesCall('https://service.test', 'tok', '7', '/v1/upgrades/credits', { priceId: 'p' }).init.method).toBe('POST')
     })
 })
 

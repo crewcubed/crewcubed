@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { billingPortalSchema, coreCrewCatalogSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { billingPortalSchema, coreCrewCatalogSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -137,3 +137,6 @@ export const fetchUpgrades = (caller: ServiceCaller): Promise<UpgradesView> => c
 export const changeUpgrades = (caller: ServiceCaller, choice: UpgradeChoice): Promise<UpgradeCheckout> => callService(origin(), caller, '/v1/upgrades', upgradeCheckoutSchema, { method: 'POST', body: choice })
 
 export const openUpgradesBilling = async (caller: ServiceCaller): Promise<string> => (await callService(origin(), caller, '/v1/upgrades/billing', billingPortalSchema, { method: 'POST' })).url
+
+// A pack of AI credits, paid once: answers the Stripe page to open.
+export const buyUpgradeCredits = async (caller: ServiceCaller, priceId: string): Promise<string> => (await callService(origin(), caller, '/v1/upgrades/credits', creditCheckoutSchema, { method: 'POST', body: { priceId } })).url

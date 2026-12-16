@@ -29,11 +29,12 @@ const view = (over: Partial<UpgradesView> = {}): UpgradesView => ({
     renewsAt: null,
     canChange: true,
     endsAtPeriodEnd: false,
+    credits: { left: 250, packs: [{ priceId: 'price_credits', credits: 1000, cents: 1500 }], owed: 0 },
     ...over,
 })
 
 function actions(first: UpgradesView): UpgradesActions & { [K in keyof UpgradesActions]: jest.Mock } {
-    return { load: jest.fn().mockResolvedValue(first), change: jest.fn().mockResolvedValue({ url: 'https://checkout.stripe.test/cs', view: first }), billing: jest.fn().mockResolvedValue('https://billing.stripe.test'), open: jest.fn().mockResolvedValue(undefined) }
+    return { load: jest.fn().mockResolvedValue(first), change: jest.fn().mockResolvedValue({ url: 'https://checkout.stripe.test/cs', view: first }), billing: jest.fn().mockResolvedValue('https://billing.stripe.test'), buyCredits: jest.fn().mockResolvedValue('https://checkout.stripe.test/credits'), open: jest.fn().mockResolvedValue(undefined) }
 }
 
 describe('Settings → Upgrades', () => {
@@ -67,6 +68,16 @@ describe('Settings → Upgrades', () => {
     it('says when the plan goes back to Small at the end of the month', async () => {
         await render(<UpgradesScreen actions={actions(view({ status: 'active', endsAtPeriodEnd: true, renewsAt: '2027-01-15T00:00:00.000Z', paid: { machineSize: 'medium', proApps: { whatsapp: 0, linkedin: 0, slack: 0 } }, running: { machineSize: 'medium' } }))} />)
         expect(await screen.findByTestId('upgrades-notice')).toHaveTextContent(/Back to Small on/)
+    })
+
+    it('buys a pack of credits in the hosted checkout, and says what is left and owed', async () => {
+        const fake = actions(view({ credits: { left: 250, packs: [{ priceId: 'price_credits', credits: 1000, cents: 1500 }], owed: 1000 } }))
+        await render(<UpgradesScreen actions={fake} />)
+        expect(await screen.findByTestId('credits-left')).toHaveTextContent('250 credits left this month 1,000 credits you paid for are on the way.')
+        await fireEvent.press(screen.getByText('Buy'))
+        expect(fake.buyCredits).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'price_credits')
+        await screen.findByText('Buy')
+        expect(fake.open).toHaveBeenCalledWith('https://checkout.stripe.test/credits')
     })
 
     it('shows the service message when a change is refused', async () => {

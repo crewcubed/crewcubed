@@ -10,6 +10,7 @@ const api: CrewUpgradesApi = {
     view: () => ipcRenderer.invoke(CREW_UPGRADES_IPC.view),
     change: choice => ipcRenderer.invoke(CREW_UPGRADES_IPC.change, choice),
     billing: () => ipcRenderer.invoke(CREW_UPGRADES_IPC.billing),
+    buyCredits: priceId => ipcRenderer.invoke(CREW_UPGRADES_IPC.buyCredits, String(priceId)),
     locale: () => ipcRenderer.invoke(CREW_UPGRADES_IPC.locale),
     onRefresh: callback => {
         const listener = () => callback()

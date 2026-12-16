@@ -1,6 +1,6 @@
 // [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The Upgrades window: the same choices, prices and notices as the phone's Settings → Upgrades.
+// The Upgrades window: the same choices, prices, credit packs and notices as the phone's Settings → Upgrades.
 import { NO_UPGRADES, sameUpgradeChoice, upgradeMonthlyCents, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { formatNumber, longDate } from '@rerun/i18n/format'
 import { StrictMode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -86,6 +86,8 @@ function Upgrades() {
     const total = upgradeMonthlyCents(view.offer, choice)
     const changed = !sameUpgradeChoice(choice, view.paid)
     const notice = noticeOf(view, locale)
+    const count = (value: number) => formatNumber(value, locale)
+    const creditLines = [view.credits.left !== null ? t('creditsLeft', { count: count(view.credits.left) }) : null, view.credits.owed > 0 ? t('creditsOwed', { count: count(view.credits.owed) }) : null].filter(Boolean).join(' ')
 
     const submit = async () => {
         if (!api) return
@@ -100,6 +102,15 @@ function Upgrades() {
             setChoice(answer.value.paid)
             setMessage(t('changed'))
         }
+    }
+
+    const buyCredits = async (priceId: string) => {
+        if (!api) return
+        setBusy(true)
+        setMessage(null)
+        const answer = await api.buyCredits(priceId)
+        setBusy(false)
+        setMessage(answer.ok ? t('checkout') : `${t('changeFailed')}. ${answer.message ?? ''}`.trim())
     }
 
     const billing = async () => {
@@ -159,6 +170,34 @@ function Upgrades() {
                     ))}
                 </div>
                 <p className="upgrades-muted">{t('proAppsLater')}</p>
+            </section>
+
+            <section>
+                <h2>{t('credits')}</h2>
+                <div className="upgrades-card">
+                    {view.credits.packs.length === 0 ? (
+                        <div className="upgrades-row">
+                            <span className="upgrades-row-main">
+                                <span>{t('creditsNone')}</span>
+                            </span>
+                        </div>
+                    ) : (
+                        view.credits.packs.map(pack => (
+                            <div key={pack.priceId} className="upgrades-row upgrades-row-center">
+                                <span className="upgrades-row-main">
+                                    <span>{t('creditPack', { count: count(pack.credits) })}</span>
+                                    <span>{t('creditPrice', { price: money(pack.cents) })}</span>
+                                </span>
+                                {view.canChange && (
+                                    <button type="button" className="upgrades-secondary upgrades-buy" disabled={busy} onClick={() => void buyCredits(pack.priceId)}>
+                                        {t('buy')}
+                                    </button>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+                {creditLines && <p className="upgrades-muted">{creditLines}</p>}
             </section>
 
             <div className="upgrades-card">
