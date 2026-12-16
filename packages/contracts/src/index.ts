@@ -131,6 +131,7 @@ export * from './crew-cubed-cubes.js' // [CREW-CUBED] cube faces
 export * from './crew-cubed-cube-props.js' // [CREW-CUBED] template cards
 export * from './crew-cubed-template-cubes.js' // [CREW-CUBED] template cards
 export * from './crew-cubed-template-scope.js' // [CREW-CUBED] template library scope
+export * from './crew-cubed-library-copies.js' // [CREW-CUBED] our own library
 export * from './crew-cubed-building.js' // [CREW-CUBED] Building
 export * from './crew-cubed-hq.js' // [CREW-CUBED] Crew HQ
 export * from './crew-cubed-service.js' // [CREW-CUBED] Crew Cubed service
