@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import type { ReactElement } from 'react'
-import { Alert } from 'react-native'
+import { Alert, Platform } from 'react-native'
 
 import { deleteCoworker, renameCoworker } from '@/api/coworker'
 import { promptText, showActionSheet } from '@/components/ui/system-dialogs'
@@ -151,5 +151,20 @@ describe("a long press on a Crew Member", () => {
         select(request.options.indexOf('switchOn'))
         expect(alert).toHaveBeenCalledWith('onlyAdmin', undefined, expect.anything())
         expect(switchCrewMember).not.toHaveBeenCalled()
+    })
+
+    it("leaves the long press to the system's menu on iOS, so only one menu opens", async () => {
+        const { result } = await renderHook(() => useCrewMemberMenu(jest.fn(), DEPTS))
+        const input = { coworker: ann, chief: false, pin: null }
+        const os = Platform.OS
+        try {
+            Platform.OS = 'ios'
+            expect(result.current.rowLongPress(input)).toBeUndefined()
+            Platform.OS = 'android'
+            result.current.rowLongPress(input)?.()
+            expect(showActionSheet).toHaveBeenCalledTimes(1)
+        } finally {
+            Platform.OS = os
+        }
     })
 })
