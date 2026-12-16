@@ -98,6 +98,10 @@ script goes by slug: our copy has a slug of its own. The list is `LIBRARY_COPIES
 (`apps/crew-cubed-service/catalog/library.ts` re-exports it). A new copy reaches the desktop with its next
 release.
 
+Each card's credit line is the web's "{brand} team", which our organization's name fills as "Crew Cubed team". On
+the desktop it reads "Crew Cubed Team" (Jason, 2026-12-16): one more English label of `labelTexts`
+(`apps/desktop-app/src/main/crew-cubed/building-text.ts`). The web app in a browser keeps the lowercase word.
+
 ## Known limits
 
 - A workspace that already has Rerun's original installed gets a second set of Crew Members if it adds the
