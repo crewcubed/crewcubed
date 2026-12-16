@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildingPattern, buildingTexts } from '../src/main/crew-cubed/building-text'
+import { buildingPattern, buildingTexts, labelTexts } from '../src/main/crew-cubed/building-text'
 
 const byLocale = buildingTexts()
 const renamed = (locale: string, text: string) => {
@@ -44,5 +44,11 @@ describe('Building texts of the hosted page', () => {
 
     it('marks the one-word texts', () => {
         expect(byLocale.en.filter(({ oneWord }) => oneWord).map(({ source }) => source).sort()).toEqual(['^Box$', '^Boxes$'])
+    })
+})
+
+describe('Label texts of the hosted page', () => {
+    it("writes the library's credit line with a capital Team", () => {
+        expect(labelTexts()['Crew Cubed team']).toBe('Crew Cubed Team')
     })
 })

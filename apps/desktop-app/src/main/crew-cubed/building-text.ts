@@ -85,5 +85,7 @@ export function labelTexts(): Record<string, string> {
     // Crew HQ's hats follow it too.
     cased['Holiday theme'] = labelCase('Seasonal themes').trim()
     cased['Santa hats and snow, until January 6'] = 'Hats and snow on the days of each season'
+    // The library's credit line, "{brand} team" with our organization's name filled in.
+    cased['Crew Cubed team'] = 'Crew Cubed Team'
     return cased
 }
