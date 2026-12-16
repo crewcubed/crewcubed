@@ -185,6 +185,8 @@ writes need `role: admin` (missing `role` = not admin). A non-admin Dept. manage
 | `POST /v1/depts` `{name}` | admin | `createBoxes`. |
 | `PATCH /v1/depts/{deptId}` `{name}` | admin | `renameBox`. |
 | `DELETE /v1/depts/{deptId}` | admin | `deleteBox` with `confirm`; a Dept. with Crew Members in it is refused in words. |
+| `GET /v1/crew-members/{id}/sign-in/{key}` | manages the Crew Member | Where the phone signs in to an app it waits on, or a paid app's accounts (`connect-apps.md`). |
+| `POST /v1/crew-members/{id}/accounts` `{entryId}` | manages the Crew Member | Lends a paid app's account (`attach_vault_entry`). |
 
 **Shapes** (zod in the contract): catalog item `{id, name, description, members: [{name, role}], art}`
 where `art` is a picture URL from the service's `catalog/art.json` keyed by template id (default cube
