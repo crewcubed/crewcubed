@@ -1,4 +1,4 @@
-import { CUBE_WORDS_BY_INDEX, cubesForNames, toolsSaying } from '@rerun/contracts'
+import { CUBE_WORDS_BY_INDEX, cubesForNames, LIBRARY_COPIES, toolsSaying } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 
 // [CREW-CUBED] Template cards (docs/crew-cubed/template-cards.md). The part of the hosted page script
@@ -13,6 +13,7 @@ export function templateCardsScript(): string {
     const EYEBROW = ${JSON.stringify(blocksStrings('en').templateEyebrow)}
     const CORE_CREW = ${JSON.stringify(blocksStrings('en').coreCrew)}
     const CORE_CREW_EYEBROW = ${JSON.stringify(blocksStrings('en').coreCrewEyebrow)}
+    const COPIED_SLUGS = new Set(${JSON.stringify(Object.values(LIBRARY_COPIES))})
     const STAGE_W = 1200, STAGE_H = 630, COLUMN_MARGIN = 36
     const TILTS = [-6, 4, -3, 6]
     let cubePictures = null
@@ -157,8 +158,39 @@ export function templateCardsScript(): string {
     }
 
     // Over the frame of each card (the grid's and the featured row's) and of a use case's banner, above Rerun's hover board and
+    // Rerun's original of a template we copied into our library (docs/crew-cubed/own-library.md) is hidden
+    // wherever the library shows it: its card, and the rows of its Crew Members and use cases. Our copy has
+    // a slug of its own, so it stays.
+    function copiedOriginal(node) {
+        const key = Object.keys(node).find((name) => name.startsWith('__reactFiber$'))
+        let fiber = key ? node[key] : null
+        for (let depth = 0; fiber && depth < 8; depth++, fiber = fiber.return) {
+            const props = fiber.memoizedProps
+            const slug = props?.template?.slug ?? props?.useCase?.template?.slug ?? props?.member?.template?.slug ?? props?.coworker?.template?.slug
+            if (typeof slug === 'string') return COPIED_SLUGS.has(slug)
+        }
+        return false
+    }
+
+    function hideCopiedOriginals() {
+        if (COPIED_SLUGS.size === 0) return
+        // Checked on every pass: React reuses a button for another template when the list changes.
+        for (const node of document.querySelectorAll('button, a')) {
+            const hidden = node.dataset.crewCubedCopied !== undefined
+            if (copiedOriginal(node) === hidden) continue
+            if (hidden) {
+                delete node.dataset.crewCubedCopied
+                node.style.display = ''
+            } else {
+                node.dataset.crewCubedCopied = ''
+                node.style.display = 'none'
+            }
+        }
+    }
+
     // border beam; the card's own words and button stay Rerun's.
     function drawTemplateCards() {
+        hideCopiedOriginals()
         if (!cubePictures) return
         const newStages = []
         const covered = []

@@ -33,7 +33,8 @@ For each batch of about 10 Rerun templates, in Jason's Chrome:
    Templates): Rerun's title (a title over 50 characters is shortened by hand, never to a name another
    template already has), Rerun's tagline as the description (it is the card's line on the desktop), reach
    **our team only** (`internal`).
-3. Add `"<our template id>": "<rerun slug>"` to `apps/crew-cubed-service/catalog/library.ts`.
+3. Add `"<our template id>": "<rerun slug>"` to `LIBRARY_COPIES` in
+   `packages/contracts/src/crew-cubed-library-copies.ts`.
 4. Delete the Crew Members of the Library Copies Dept. (only that Dept.; Jason approved removing these
    staging installs).
 
@@ -48,7 +49,8 @@ which reads the live Crew Members.
 
 ## Service
 
-`catalog/library.ts` maps our template id to the Rerun slug it copies. One function,
+`LIBRARY_COPIES` (`packages/contracts/src/crew-cubed-library-copies.ts`, re-exported by
+`catalog/library.ts`) maps our template id to the Rerun slug it copies. One function,
 `libraryOf(templates)` in `lib/depts.ts`, splits the organization's reach-`all` templates:
 
 - `coreTemplates`: those not in the map (Core Crew). Chief's tools use it too, so Chief never offers a
@@ -82,10 +84,14 @@ The desktop shows the hosted web library. Where Rerun's templates are in scope (
 organization's team; `apps/ui/lib/templates/library-scope.ts`), it lists the organization's templates
 first, then Rerun's, and installs both, so the copies install on the desktop already.
 
-So that a copy does not show twice (Jason, 2026-12-16, Q2: hide Rerun's original), the desktop's hosted page
-script (`apps/desktop-app/src/main/crew-cubed/template-cards-script.ts`) hides a card of Rerun's library
-when the same page lists an organization template with the same title (compared on the first 50
-characters, case and spaces ignored). It needs no list of copies, so a new copy needs no desktop release.
+So that a copy does not show twice (Jason, 2026-12-16, L4: hide Rerun's original), the desktop's hosted page
+script (`apps/desktop-app/src/main/crew-cubed/template-cards-script.ts`, `hideCopiedOriginals`) hides every
+button or link of the library whose template is a Rerun original we copied: its card and the rows of its
+Crew Members and use cases. The web's library templates do not say which organization owns them, so the
+script goes by slug: our copy has a slug of its own. The list is `LIBRARY_COPIES`
+(`packages/contracts/src/crew-cubed-library-copies.ts`), which the service reads too
+(`apps/crew-cubed-service/catalog/library.ts` re-exports it). A new copy reaches the desktop with its next
+release.
 
 ## Known limits
 
