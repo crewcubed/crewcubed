@@ -84,5 +84,6 @@ describe('the guide in a workspace', () => {
         const kv = fakeKv()
         expect(await sweepGuides(org, kv, 100)).toEqual({ visited: 1, outcomes: { shared: 1 }, more: false })
         expect(await sweepGuides(org, kv, 200)).toEqual({ visited: 0, outcomes: {}, more: false })
+        expect(await sweepGuides(org, fakeKv(), 100, new Set([3]))).toEqual({ visited: 0, outcomes: {}, more: false })
     })
 })

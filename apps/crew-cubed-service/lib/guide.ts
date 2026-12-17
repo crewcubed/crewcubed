@@ -84,13 +84,13 @@ export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOut
 
 // One page walk of the organization's workspaces; only those due a visit cost hub calls, at most
 // WRITES_PER_RUN of them, and the next hourly run picks up the rest.
-export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number): Promise<GuideSweep> {
+export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number, only: ReadonlySet<number> | null = null): Promise<GuideSweep> {
     const sweep: GuideSweep = { visited: 0, outcomes: {}, more: false }
     let cursor: string | null = null
     do {
         const page = workspacePage.parse(await org('listWorkspaces', { query: cursor ? { cursor } : {} }))
         for (const workspace of page.data) {
-            if (workspace.status !== 'active' || workspace.machine !== 'running') continue
+            if (workspace.status !== 'active' || workspace.machine !== 'running' || (only && !only.has(workspace.id))) continue
             if (!needsVisit(await readRecord(kv, workspace.id), nowSeconds)) continue
             if (sweep.visited >= WRITES_PER_RUN) {
                 sweep.more = true
