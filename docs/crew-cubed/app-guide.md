@@ -39,7 +39,8 @@ response, a member's partial view would erase lines, two writers raced, and an u
 | 11 | A member who sees only some Depts. | An admin's open rewrites the page whole. Anyone else's only adds or updates the lines it read and never removes one. |
 | 12 | Workspaces nobody opens | Their page waits for the first open: the sweep has no person's session, and the organization API cannot read an address. |
 | 13 | Keeping it current | (a) A customer-visible change to our apps or service updates the guide in the same pull request (rule in `docs/crew-cubed/CREW_CUBED_SYNC.md` and this repo's notes), and bumps its version; a test fails when the guide's text changed without a new version. (b) The hourly Rerun follow job lists Rerun changes to `apps/docs` pages about the apps in its report. (c) The Help Center is rebuilt from the guide by `site/help/build.py` in the site's folder. |
-| 14 | Live | Service deploy, the first sweep over customers' workspaces and crewcubed.com each wait for Jason's go. |
+| 14 | First rollout | `GUIDE_ROLLOUT_WORKSPACES` (Vercel, production) lists the workspaces the guide sweep and the email page reach while it is set: our own first, then it is removed for every workspace (Jason, 2026-12-17). |
+| 15 | Live | Service deploy, the first sweep over customers' workspaces and crewcubed.com each wait for Jason's go. |
 
 ## Not in this build
 

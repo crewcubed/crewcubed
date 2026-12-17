@@ -10,6 +10,7 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
+import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -31,6 +32,9 @@ export type ServiceEnv = {
     UPGRADE_CREDIT_PRICES?: string
     // Jason's own workspace: Chief there tells him when a paid upgrade could not be applied.
     UPGRADES_ALERT_WORKSPACE?: string
+    // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
+    // first rollout runs on our own workspace before every customer's (docs/crew-cubed/app-guide.md).
+    GUIDE_ROLLOUT_WORKSPACES?: string
     // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
     CRON_SECRET?: string
     SERVICE_ORIGIN?: string
@@ -77,13 +81,18 @@ async function sweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise
     return Response.json(await sweepUpgrades(upgradeDeps(env, org, send)))
 }
 
+export function rolloutOf(env: ServiceEnv): ReadonlySet<number> | null {
+    const ids = (env.GUIDE_ROLLOUT_WORKSPACES ?? '').split(',').map(id => id.trim()).filter(id => /^\d+$/.test(id))
+    return ids.length > 0 ? new Set(ids.map(Number)) : null
+}
+
 // Its own path and cron, so a slow workspace never holds up the upgrades' sweep (docs/crew-cubed/app-guide.md).
 async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
     if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    return Response.json(await sweepGuides(org, kv, Math.floor(Date.now() / 1000)))
+    return Response.json(await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env)))
 }
 
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
@@ -93,7 +102,10 @@ export function pathOf(url: URL): string {
     return path.replace(/\/+$/, '')
 }
 
-export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch): Promise<Response> {
+// `later` keeps the function alive for work done after the answer (Vercel's waitUntil, api/v1.ts).
+export type Later = (work: Promise<unknown>) => void
+
+export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch, later: Later = () => {}): Promise<Response> {
     try {
         const requested = pathOf(new URL(req.url))
         if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
@@ -134,7 +146,18 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (path === '/v1/pins' && (req.method === 'GET' || req.method === 'PUT')) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
-            return jsonResponse(req.method === 'GET' ? await getPins(store, caller) : await storePins(store, caller, body))
+            if (req.method === 'PUT') return jsonResponse(await storePins(store, caller, body))
+            const pins = await getPins(store, caller)
+            const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
+            const rollout = rolloutOf(env)
+            if (rollout === null || rollout.has(caller.workspaceId)) {
+                later(
+                    refreshEmailPage(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }).catch(err =>
+                        console.error('[crew-cubed-service] email page not refreshed', caller.workspaceId, err instanceof Error ? err.message : err),
+                    ),
+                )
+            }
+            return jsonResponse(pins)
         }
         const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template|active)$/)
         if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
