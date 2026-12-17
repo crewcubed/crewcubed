@@ -80,7 +80,7 @@ export async function bringGuideUpToDate(org: OrgCall, kv: KvCommand, workspaceI
     }
 }
 
-export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; more: boolean }
+export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; more: boolean; skipped?: { workspaceId: number; reason: string }[] }
 
 // One page walk of the organization's workspaces; only those due a visit cost hub calls, at most
 // WRITES_PER_RUN of them, and the next hourly run picks up the rest.
@@ -90,15 +90,19 @@ export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: numbe
     do {
         const page = workspacePage.parse(await org('listWorkspaces', { query: cursor ? { cursor } : {} }))
         for (const workspace of page.data) {
-            if (workspace.status !== 'active' || workspace.machine !== 'running' || (only && !only.has(workspace.id))) continue
-            if (!needsVisit(await readRecord(kv, workspace.id), nowSeconds)) continue
+            if (only && !only.has(workspace.id)) continue
+            const reason = workspace.status !== 'active' ? `status ${workspace.status}` : workspace.machine !== 'running' ? `machine ${workspace.machine}` : null
+            const due = reason === null && needsVisit(await readRecord(kv, workspace.id), nowSeconds)
+            // A rollout limited to a few workspaces says why it left one of them alone.
+            if (only && !due) (sweep.skipped ??= []).push({ workspaceId: workspace.id, reason: reason ?? 'up to date' })
+            if (!due) continue
             if (sweep.visited >= WRITES_PER_RUN) {
                 sweep.more = true
                 return sweep
             }
             sweep.visited += 1
             const outcome = await bringGuideUpToDate(org, kv, workspace.id, nowSeconds).catch(err => {
-                console.error('[crew-cubed-service] guide: workspace not brought up to date', workspace.id, err instanceof Error ? err.message : err)
+                console.error('[crew-cubed-service] guide: workspace not brought up to date', workspace.id, err instanceof Error ? `${err.name} ${err.message}` : err)
                 return 'failed' as const
             })
             sweep.outcomes[outcome] = (sweep.outcomes[outcome] ?? 0) + 1
