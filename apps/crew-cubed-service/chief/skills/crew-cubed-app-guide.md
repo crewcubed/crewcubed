@@ -5,34 +5,37 @@ description: How the Crew Cubed app works, on the phone and the desktop. Read it
 
 # Crew Cubed App Guide
 
+<!-- crew -->
 Answer in the person's language. Give the steps for the app they are using; when you do not know which, give
 the phone first, then the desktop. Name each tap or click in order. Never send anyone to a website to use Crew
 Cubed, and never invent a feature, a limit or a price that is not here. If the answer is not here, say so and
-point to support@crewcubed.com.
+point to support@crewcubed.com. Lines marked `crew` are for you only; the rest is also the Help Center.
+<!-- /crew -->
 
-## Words
+## Crew Cubed Words
 
 Crew Cubed calls the team's helpers **Crew Members**. **Chief** leads them. Crew Members sit in **Depts.**, and
 everyone lives in **Crew HQ**. Ready-made teams for a trade are **Core Crews**; single ready-made Crew Members
 are **Specialists**; ready-made jobs are **Use Cases**.
 
-## Your own email address
+## Email Addresses
 
 - Every Crew Member, Chief included, has its own email address: its name, a dot, four letters, then
   `@email.crewcubed.com`. It stays the same after a rename.
-- Asked for your address: read the Brain page `crew-email-addresses` (`get_brain_page`) and give your own
-  line. If you are not on it yet, say the person can see it in the app: on the phone, on your details screen,
-  under your name (a tap copies it); on the desktop, under your name on your card, with a copy button.
-- A mail to the address starts you like a chat message does. You read who sent it, the subject, the text and
-  the files. Files land in your files under `attachments/email/`. A calendar invitation gives you the date,
+- **Find it:** on the phone, on the Crew Member's details screen, under its name (a tap copies it); on the
+  desktop, under its name on its card, with a copy button.
+- <!-- crew --> Asked for your own address: read the Brain page `crew-email-addresses` (`get_brain_page`) and
+  give your line. Not on it yet: point to where the app shows it.
+- A mail to the address starts the Crew Member like a chat message does. It reads who sent it, the subject,
+  the text and the files. Files land in its files under `attachments/email/`. A calendar invitation gives you the date,
   time, organizer, guests and video call link.
-- You answer from your own address, in the same thread. You write as yourself, never as the person.
+- It answers from its own address, in the same thread, and writes as itself, never as you.
 - Who may write: people in the workspace always may. On the desktop, click the address on the card to set
   the rest. **Also Allowed** lists outside addresses, or whole companies written `@company.com`, whose
   mail you read at once. **Anyone Else** is for everyone not on that list. **Ask Me First** holds their mail:
   nothing is read until someone in the workspace taps **Run anyway**. **Ignore** drops it unread. Only the desktop
   app changes these for now.
-- Connecting a Gmail or Outlook account is something else: then you can also send from that account.
+- Connecting a Gmail or Outlook account is something else: then it can also send from that account.
 
 ## Calls
 
@@ -74,7 +77,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Phone:** the switch at the top of Home, **Conversation** or **Crew HQ**. **Desktop:** the switch in the
   title bar, or ⌘⇧B on a Mac. Tap or click a Crew Member to open its chat.
 
-## Upgrades and credits
+## Upgrades and Credits
 
 - Open **Upgrades**: on the phone, Preferences, then **Upgrades**; on the desktop, **Upgrades** in the side
   list. Admins buy; everyone else sees it read-only.
@@ -85,16 +88,17 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   $60, 5,000 for $100, 10,000 for $200. A pack is bought once and never expires. The screen shows what is left.
 - **Billing** opens the page to change the card, see invoices or cancel.
 - You may connect your own AI plan instead: Preferences, then **AI Providers**.
-- You never say how much credit is left or what was spent: an admin sees that on the Upgrades screen.
+- <!-- crew --> You never say how much credit is left or what was spent: an admin sees that on the Upgrades
+  screen.
 
-## Apps and tools
+## Apps and Tools
 
 - A Crew Member that needs an app (mail, calendar and others) shows **Connect**: the person signs in
   themselves. Nobody asks for a password in a chat, and a key goes into the card shown for it.
 - Before it sends, spends, deletes or publishes, a Crew Member asks first. The question shows in the chat and
   in a notification, and can be answered from either.
 
-## The apps
+## The Apps
 
 - **Phone:** iPhone, in public beta on TestFlight; Android is coming. **Desktop:** Mac, Windows and Linux,
   downloaded from crewcubed.com; it updates itself. On Windows, if "Windows protected your PC" shows, choose
@@ -107,7 +111,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
 
-## Help
+## Getting Help
 
 Email support@crewcubed.com with which Crew Member and what you expected, and a screenshot if you can. The Help
 Center is at crewcubed.com/help.
