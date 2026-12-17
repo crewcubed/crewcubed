@@ -5,14 +5,13 @@
 // none), in the still pose of its status, with the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
-import { CHIEF_STAR, HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import { HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { Hat } from './season'
 
 export const CHARACTER_SIZE = 50
 
-// `starred`: our Chief, who wears the gold star (crew-cubed-chief.ts) whatever he is called.
-type Props = { id: string; label: string; starred?: boolean; face: HqFace; status: HqStatus; x: number; y: number; back: boolean; onPick(id: string): void }
+type Props = { id: string; label: string; face: HqFace; status: HqStatus; x: number; y: number; back: boolean; onPick(id: string): void }
 
 export const characterDomId = (id: string) => `hq-c-${id}`
 
@@ -54,7 +53,7 @@ function Body({ face }: { face: HqFace }) {
     return <img className={`hq-body hq-body-${face.kind}`} src={face.picture ?? undefined} alt="" draggable={false} style={clip} />
 }
 
-function CharacterView({ id, label, starred = false, face, status, x, y, back, onPick }: Props) {
+function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
     const look = hqPoseFor(status)
     const pose = HQ_POSES[look.pose]
     const art = face.limbs ? 'has-art' : ''
@@ -78,7 +77,6 @@ function CharacterView({ id, label, starred = false, face, status, x, y, back, o
                 <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face.limbs?.armR)} />
                 <Slot name="hand" />
             </span>
-            {starred && <span className="hq-chief-star" aria-hidden="true">{CHIEF_STAR}</span>}
             <span className="hq-bubble" data-slot="bubble" aria-hidden="true" data-empty="" />
             {look.drawing === 'smoke-puff' && <span className="hq-drawing hq-smoke" aria-hidden="true" />}
             {look.drawing === 'zzz' && <span className="hq-drawing hq-zzz" aria-hidden="true">Zzz</span>}

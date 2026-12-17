@@ -10,7 +10,7 @@ import type { HqFace } from './adapt'
 import { CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
-export type Seated = { id: string; label: string; face: HqFace; status: HqStatus; starred: boolean }
+export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
 
 type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void; children?: ReactNode }
 
@@ -56,7 +56,7 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
                 floor.rooms.flatMap((room) =>
                     room.desks.map((desk) => {
                         const who = desk.memberId ? seated.get(desk.memberId) : undefined
-                        return who ? <Character key={who.id} id={who.id} label={who.label} starred={who.starred} face={who.face} status={who.status} x={desk.x} y={desk.y} back={desk.y !== floor.floorLine} onPick={onPick} /> : null
+                        return who ? <Character key={who.id} id={who.id} label={who.label} face={who.face} status={who.status} x={desk.x} y={desk.y} back={desk.y !== floor.floorLine} onPick={onPick} /> : null
                     }),
                 ),
             )}

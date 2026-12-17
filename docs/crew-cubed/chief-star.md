@@ -32,8 +32,7 @@ pages and the dock use it, and redraw when it is learnt (`onChiefLearnt`). A fai
 | Pinned strip / pinned grid | badge + star (`recent-list-script.ts`, `pins-script.ts`) | badge + star (`PinnedGrid.tsx`) |
 | Recent list / Home rows | badge + star (`recent-list-script.ts`) | badge + star (`CoworkerRow.tsx`) |
 | Crew dock | badge (`crew-shell/coworker-dock.tsx`, `CoworkerDockView.chiefId`) | (no dock) |
-| Crew HQ list | badge + star (`CampusList.tsx`) | (no list rows drawn) |
-| Crew HQ building | star over his head (`hq/Character.tsx`) | star over his head (`hq/Character.tsx`) |
+| Crew HQ (list and building) | none: Jason, 2026-12-17, "I don't want the star to show in CrewHQ" | none |
 | Chat header | (Rerun's screen, below) | badge + star (`chat/ChatHeader.tsx`, by `role`, the hub's description) |
 
 The star is drawn only; screen readers hear "Chief" after a name of the workspace's own (phone
