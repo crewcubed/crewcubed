@@ -218,7 +218,7 @@ The rule that produces these (`lookOf`, today in `apps/desktop-app/src/shared/cr
 **Who is Chief, and which Dept. is his.** One function in the model, used by both adapters:
 
 - If the input says the workspace has a Chief of Staff, he is Chief, on both apps, even when a Crew Member named Chief also exists (that Crew Member then sits in its Dept. like anyone else). This is what the desktop does today.
-- Otherwise Chief is the Crew Member `chiefIdOf` finds: the first in the list whose name is "chief". If two are named Chief, the first stands.
+- Otherwise Chief is the Crew Member `chiefIdOf` finds: the first whose description is the install's (`CHIEF_DESCRIPTION`), else the first whose name is "chief". If two match, the first stands. So a workspace may rename Chief and change his picture (Jason, 2026-12-16); he wears the gold star either way (see `chief-star.md`).
 - Chief's Dept. is the Dept. Chief belongs to. If Chief is the Chief of Staff (who is in no Dept.) or has none, it is the Dept. named "Crew HQ" (today's private `isCrewHqBox`, which moves into the model); if two Depts. carry that name, the oldest.
 - With no Chief there is no Chief's Office and no Executive Suite: a Dept. named "Crew HQ" is then an ordinary room.
 - The Chief of Staff is drawn in Chief's Office with the bundled picture (`chief.png` on the desktop, Home's existing Chief of Staff picture on the phone). His status is only ever working or idle: the desktop takes it from `Snapshot.chief.status`, the phone from whether his last run is still going. Tapping him opens what it opens today: on the desktop the same click path as any character with his id (`openAgent`), on the phone the Chief of Staff's chat (Home's existing `openForeman`).

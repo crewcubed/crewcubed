@@ -212,7 +212,7 @@ type ViewsFile = {
 Cleaning follows `coworker-dock-arrangement.ts` (string ids ≤ 100 chars, deduplicated, capped; oldest
 workspace dropped). Ordering is `withPinned` from `@rerun/contracts`.
 
-The "Chief first" rule (find Chief by its name, put it first) is one file both apps import:
+The "Chief first" rule (find Chief by the install's description, then by his name; put him first) is one file both apps import:
 `packages/contracts/src/crew-cubed-chief.ts`, exported from `packages/contracts/src/index.ts` (one
 marked line, the hooked Rerun file). The phone, `local-shell/model.ts` and `crew-blocks/data.ts` import it.
 

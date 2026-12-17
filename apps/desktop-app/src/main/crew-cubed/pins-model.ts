@@ -7,9 +7,10 @@ export type PinStripRow = { id: string; name: string; chief: boolean }
 
 // What the strip shows: Chief first, then the pins this workspace has, in their order. A pin of a Crew
 // Member this device does not list stays stored but is not drawn.
-export function pinnedRows(coworkers: readonly CoworkerDockCoworker[], pins: readonly string[]): PinStripRow[] {
+// `knownChief`: chief-identity.ts's id for the workspace, so a renamed Chief keeps his place.
+export function pinnedRows(coworkers: readonly CoworkerDockCoworker[], pins: readonly string[], knownChief: string | null = null): PinStripRow[] {
     const listed = coworkers.filter(coworker => coworker.id !== COWORKER_DOCK_FOREMAN_ID)
-    const chiefId = chiefIdOf(listed)
+    const chiefId = chiefIdOf(listed, knownChief)
     const byId = new Map(listed.map(coworker => [coworker.id, coworker]))
     const chief = chiefId ? byId.get(chiefId) : undefined
     const rows: PinStripRow[] = chief ? [{ id: chief.id, name: chief.name, chief: true }] : []

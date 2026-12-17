@@ -34,6 +34,14 @@ describe('pinnedRows', () => {
             { id: 'a', name: 'Ann', chief: false },
         ])
     })
+
+    it('keeps a renamed Chief first by the id the app learnt for him', () => {
+        const coworkers = [cube('a', 'Ann'), cube('max', 'Max')]
+        expect(pinnedRows(coworkers, ['a'], 'max')).toEqual([
+            { id: 'max', name: 'Max', chief: true },
+            { id: 'a', name: 'Ann', chief: false },
+        ])
+    })
 })
 
 describe('accessTokenOf', () => {

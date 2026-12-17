@@ -16,6 +16,7 @@ export const PINS_CSS = [
     '#crew-cubed-pins .crew-cubed-recent-row { flex-direction: column; justify-content: flex-start; height: auto; gap: 6px; padding: 8px 2px 6px; text-align: center }',
     '#crew-cubed-pins .crew-cubed-recent-face { box-sizing: border-box; width: 52px; height: 52px; padding: 8px; border-radius: 50%; background: var(--muted); box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 5px var(--border) }',
     '#crew-cubed-pins span.crew-cubed-recent-face { display: block }',
+    '#crew-cubed-pins .crew-cubed-chief-badge { top: 0; right: 2px; width: 18px; height: 18px; font-size: 12px; line-height: 18px }',
     '#crew-cubed-pins .crew-cubed-recent-name { flex: none; width: 100%; font-size: 12px; color: var(--muted-foreground) }',
     '.crew-cubed-unpin { position: absolute; top: 4px; right: 4px; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: 13px; line-height: 1; opacity: 0 }',
     '.crew-cubed-pin:hover .crew-cubed-unpin, .crew-cubed-pin:focus-within .crew-cubed-unpin { opacity: 1 }',

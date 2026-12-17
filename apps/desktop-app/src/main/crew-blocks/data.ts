@@ -45,7 +45,7 @@ export function readBoxes(body: unknown): SnapshotBox[] {
     return boxes
 }
 
-export type ListedAgent = { id: string; name: string; boxId: string; status: string | null; disabled: boolean; picture: string | null; pictureKind: PictureKind; templateId: string | null; look: CoworkerLook | null }
+export type ListedAgent = { id: string; name: string; boxId: string; status: string | null; disabled: boolean; picture: string | null; pictureKind: PictureKind; templateId: string | null; look: CoworkerLook | null; description: string | null }
 
 function imageRef(value: unknown): { id: string | null; url: string | null } | null {
     if (!value || typeof value !== 'object') return null
@@ -59,7 +59,7 @@ export function readAgents(body: unknown): ListedAgent[] {
     const agents: ListedAgent[] = []
     for (const raw of body.slice(0, MAX_ITEMS)) {
         if (!raw || typeof raw !== 'object') continue
-        const { id, name, spaceId, status, disabledAt, look, templateId } = raw as Record<string, unknown>
+        const { id, name, spaceId, status, disabledAt, look, templateId, description } = raw as Record<string, unknown>
         const agentId = text(id, 100)
         const boxId = text(spaceId, 100)
         if (!agentId || !boxId) continue
@@ -77,6 +77,7 @@ export function readAgents(body: unknown): ListedAgent[] {
             pictureKind: pictureKindOf(image?.id ?? null, imageRef(fields.upload)?.id ?? null),
             templateId: text(templateId, 100),
             look: parseCoworkerLook(look),
+            description: text(description, 1000),
         })
     }
     return agents
@@ -110,7 +111,8 @@ export function hasChiefOfStaff(me: unknown): boolean {
     return !(workspace && typeof workspace === 'object' && (workspace as Record<string, unknown>).chiefOfStaff === false)
 }
 
-// Without Rerun's Chief of Staff, the coworker named Chief (Crew Cubed's install) takes Crew HQ's top floor.
+// Without Rerun's Chief of Staff, our Chief (Crew Cubed's install; found by its description, then its name)
+// takes Crew HQ's top floor.
 export function chiefSeatOf(withChiefOfStaff: boolean, agents: readonly SnapshotAgent[], foremanMood: string | undefined): ChiefSeat | null {
     if (withChiefOfStaff) return { agentId: CHIEF_ID, status: chiefLookOf(foremanMood) }
     const chiefId = chiefIdOf(agents)
@@ -135,6 +137,7 @@ export function snapshotFrom(workspaceId: string, workspaceName: string | null, 
         cube: null,
         templateId: agent.templateId,
         look: agent.look,
+        description: agent.description,
     }))
     return { workspaceId, workspaceName, boxes, agents: shown, chief: chiefSeatOf(withChiefOfStaff, shown, moods.get(COWORKER_DOCK_FOREMAN_ID)), pending, fetchedAt: now.toISOString(), note: null }
 }

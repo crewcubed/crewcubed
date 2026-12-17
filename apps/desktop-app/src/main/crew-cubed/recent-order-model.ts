@@ -10,10 +10,11 @@ type OverviewRow = AgentConversationsOverview[number]
 
 // Chief first, then the newest conversation first, then those with none. Ties keep the dock's order,
 // which is the page's own (Dept. by Dept.). Rerun's Chief of Staff keeps its own tile on the page.
-export function recentOrder(coworkers: readonly CoworkerDockCoworker[], overview: readonly OverviewRow[]): RecentRow[] {
+// `knownChief`: chief-identity.ts's id for the workspace, so a renamed Chief keeps his place.
+export function recentOrder(coworkers: readonly CoworkerDockCoworker[], overview: readonly OverviewRow[], knownChief: string | null = null): RecentRow[] {
     const byAgent = new Map(overview.map((row) => [row.agentId, row]))
     const listed = coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID)
-    const chiefId = chiefIdOf(listed)
+    const chiefId = chiefIdOf(listed, knownChief)
     const rows = listed.map((coworker) => {
         const row = byAgent.get(coworker.id)
         return { id: coworker.id, name: coworker.name, latest: row?.latest ? { updatedAt: row.latest.updatedAt } : null, pending: Math.max(0, row?.pending ?? 0) }

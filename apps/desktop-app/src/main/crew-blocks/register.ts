@@ -13,6 +13,7 @@ import { HQ_SEASONAL_THEMES_KEY, hqSeasonalThemesOn } from '@rerun/contracts'
 import { currentServer, getMainWindow, showMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
 import { partitionFor } from '../server'
+import { learnChief } from '../crew-cubed/chief-identity'
 import { hasChiefOfStaff, hubGet, latestDockState, onDockState, readAgents, readBoxes, resolveWorkspace, snapshotFrom, withMoods, workspaceNameOf, type HubFetcher, type ListedAgent } from './data'
 import { HandoffTracker } from './handoffs'
 import { readConversationsOverview } from '../crew-cubed/conversations-overview'
@@ -244,6 +245,7 @@ async function readTownOnce(): Promise<boolean> {
     if (boxes.status === 'signed-out' || agents.status === 'signed-out') return withNote('signed-out')
     if (boxes.status !== 'ok' || agents.status !== 'ok') return withNote('unreachable')
     listed = readAgents(agents.body)
+    learnChief(dock?.workspaceKey ?? id, listed) // [CREW-CUBED] a renamed Chief
     snapshot = snapshotFrom(id, workspaceNameOf(workspaces.body, id), readBoxes(boxes.body), listed, dock, origin, pending, hasChiefOfStaff(me.status === 'ok' ? me.body : null))
     push()
     void loadPictures(origin)
