@@ -1,6 +1,6 @@
 import { selectMany, selectMaybeSingle } from '@rerun/db/helpers'
 
-import { fetchPhoneTemplates, categoriesIn, crewMembersOf, findUseCases, matchesCrewMember, matchesTemplate, templateHeadline, toPhoneTemplates, caseSummaryOf, type TemplateRow } from './crew-cubed-templates'
+import { fetchPhoneTemplates, categoriesIn, crewMembersOf, findUseCases, matchesTemplate, templateHeadline, toPhoneTemplates, caseSummaryOf, type TemplateRow } from './crew-cubed-templates'
 
 jest.mock('@/auth/supabase', () => ({ supabase: {} }))
 jest.mock('@rerun/db/helpers', () => ({ selectMany: jest.fn(), selectMaybeSingle: jest.fn() }))
@@ -68,7 +68,6 @@ describe('the library lists', () => {
         const members = crewMembersOf(templates)
         expect(members.map(m => m.agent.name)).toEqual(['Leo', 'Scout', 'Closer'])
         expect(members[0].connectors.map(c => c.name)).toEqual(['Xero'])
-        expect(members.filter(m => matchesCrewMember(m, 'sales team')).map(m => m.agent.name)).toEqual(['Scout', 'Closer'])
     })
 
     it('interleaves the use cases of each coworker and names a folder-named skill', () => {

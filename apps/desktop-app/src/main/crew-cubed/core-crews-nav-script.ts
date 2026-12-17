@@ -98,10 +98,31 @@ export function coreCrewsNavScript(): string {
         }
     }
 
+    // In the library, Rerun's list of templates reads "Crew Members" after our rename (Rerun: "Coworkers"),
+    // which is what the phone calls the people of a workspace. Jason, 2026-12-17: the list is "Specialists"
+    // on both apps. Only the text nodes of the library that are that label, or a count of it, change.
+    const SPECIALISTS = ${JSON.stringify(strings.specialists)}
+    const SPECIALIST = ${JSON.stringify(strings.specialist)}
+    const MEMBER_COUNT = /^(\\d[\\d,.\\s]*) Crew Members?$/
+    function drawSpecialists(dialog) {
+        const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.nodeValue.trim()
+            if (text === 'Crew Members' || text === 'Crew') {
+                if (!node.parentElement?.closest('button, h1, h2, h3')) continue
+                node.nodeValue = node.nodeValue.replace(text, SPECIALISTS)
+            } else if (MEMBER_COUNT.test(text)) {
+                const count = text.match(MEMBER_COUNT)[1].trim()
+                node.nodeValue = node.nodeValue.replace(text, count + ' ' + (count === '1' ? SPECIALIST : SPECIALISTS))
+            }
+        }
+    }
+
     function drawCoreCrewsNav() {
         const found = libraryNav()
         if (!found) return
         const { nav, discover } = found
+        drawSpecialists(nav.closest('[role="dialog"]'))
         let tab = nav.querySelector('[data-crew-cubed-core-crews]')
         if (!tab) {
             tab = coreCrewsTab(nav, discover)

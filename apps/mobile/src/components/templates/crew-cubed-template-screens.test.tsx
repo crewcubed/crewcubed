@@ -85,13 +85,10 @@ describe('the Home header', () => {
 })
 
 describe('the library', () => {
-    it('lists the templates, their Crew Members and their use cases', async () => {
+    it('lists the Specialists and their use cases', async () => {
         await render(<TemplateLibrary />)
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         expect(screen.getByText('Lead Desk')).toBeTruthy()
-        await fireEvent.press(screen.getByText('Crew Members'))
-        expect(screen.getByText('Scout')).toBeTruthy()
-        expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         await fireEvent.press(screen.getByText('Use Cases'))
         expect(screen.getByText('Chase invoices')).toBeTruthy()
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
@@ -100,13 +97,13 @@ describe('the library', () => {
     it('puts Core Crew first, even while it loads', async () => {
         mockCatalog = { state: 'loading' }
         await render(<TemplateLibrary />)
-        expect(screen.getAllByText(/^(Core Crew|Templates|Crew Members|Use Cases)$/).map(node => node.props.children)).toEqual(['Core Crew', 'Templates', 'Crew Members', 'Use Cases'])
+        expect(screen.getAllByText(/^(Core Crew|Specialists|Crew Members|Use Cases)$/).map(node => node.props.children)).toEqual(['Core Crew', 'Specialists', 'Use Cases'])
     })
 
     it('opens a template the service offers on its own page, where the phone adds it', async () => {
         mockCatalog = { state: 'ready', items: [{ id: 't2', name: 'Lead Desk', description: 'd', members: [], art: null }], library: {} }
         await render(<TemplateLibrary />)
-        await fireEvent.press(screen.getByText('Templates'))
+        await fireEvent.press(screen.getByText('Specialists'))
         await fireEvent.press(screen.getByText('Lead Desk'))
         expect(router.push).toHaveBeenCalledWith({ pathname: '/templates/core/[id]', params: { id: 't2' } })
     })

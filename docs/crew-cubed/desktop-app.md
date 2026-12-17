@@ -196,6 +196,9 @@ The server picker page still opens if the configured server is not a Crew Cubed 
 - **Core Crew in a narrow library** (`core-crews-nav-script.ts`): a narrow window shows the library's modes
   as a row of buttons in place of the side menu; a Core Crew button is added first in that row and does what
   the side menu's Core Crews tab does.
+- **Specialists** (`core-crews-nav-script.ts`): in the library, the hub's list of templates (Rerun:
+  "Coworkers", after our rename "Crew Members") reads "Specialists" on its tab, its heading and its count,
+  as on the phone. English only; other languages keep their own word.
 - **What's new** (`whats-new-script.ts`): in the hub's What's new dialog (the one that links to a
   `/changelog` page) every "Rerun" reads "Crew Cubed" and the "See all updates" link is hidden.
 

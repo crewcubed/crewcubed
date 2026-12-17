@@ -36,6 +36,8 @@ const en = {
     noMatch: 'No agent matches “{q}”',
     coreCrew: 'Core Crew',
     coreCrewsTab: 'Core Crews',
+    specialists: 'Specialists',
+    specialist: 'Specialist',
     close: 'Close',
     showList: 'Show the list',
     hideList: 'Hide the list',

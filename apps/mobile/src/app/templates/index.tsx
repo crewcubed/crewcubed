@@ -10,7 +10,7 @@ import { useTranslations } from 'use-intl'
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { coreCrewAsTemplate } from '@/components/templates/core-crew-template'
 import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
-import { CrewMemberRow, UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
+import { UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
 import { useTemplateLibrary } from '@/components/templates/template-access'
 import { useCrewCubedTemplates } from '@/components/templates/useCrewCubedTemplates'
 import { AppText } from '@/components/ui/AppText'
@@ -20,11 +20,11 @@ import { SearchField } from '@/components/ui/SearchField'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useCoreCrewCatalog } from '@/data/crew-cubed-service'
-import { categoriesIn, crewMembersOf, findUseCases, matchesCrewMember, matchesTemplate } from '@/data/crew-cubed-templates'
+import { categoriesIn, findUseCases, matchesTemplate } from '@/data/crew-cubed-templates'
 import { useTheme } from '@/theme/theme'
 import { brand, radius, spacing } from '@/theme/tokens'
 
-type Tab = 'core' | 'templates' | 'crew' | 'useCases'
+type Tab = 'core' | 'templates' | 'useCases'
 
 function CategoryChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
     const theme = useTheme()
@@ -71,15 +71,11 @@ export default function TemplateLibrary() {
             return templates
                 .filter(template => (!category || template.category === category) && matchesTemplate(template, query))
                 .map(template => ({ key: template.slug, render: () => <CrewCubedTemplateCard template={template} onPress={() => openAny(template)} /> }))
-        if (tab === 'crew')
-            return crewMembersOf(templates)
-                .filter(member => matchesCrewMember(member, query))
-                .map(member => ({ key: member.key, render: () => <CrewMemberRow member={member} onPress={() => openAny(member.template)} /> }))
         return findUseCases(templates, query).map(useCase => ({ key: useCase.id, render: () => <UseCaseRow useCase={useCase} onPress={() => openAny(useCase.template)} /> }))
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `openAny` reads only `added`
     }, [tab, coreCrew, templates, category, query, added])
 
-    const empty = { core: t('noTemplates'), templates: t('noTemplates'), crew: t('noCrewMembers'), useCases: t('noUseCases') }[tab]
+    const empty = { core: t('noTemplates'), templates: t('noTemplates'), useCases: t('noUseCases') }[tab]
 
     const source = tab === 'core' ? { state: catalog.state === 'off' ? 'error' : catalog.state, reload: catalog.reload } : { state: library.state, reload: library.reload }
 
@@ -95,8 +91,7 @@ export default function TemplateLibrary() {
                 <SegmentedControl<Tab>
                     options={[
                         ...(hasCore ? [{ value: 'core' as const, label: t('coreCrew') }] : []),
-                        { value: 'templates', label: t('templates') },
-                        { value: 'crew', label: t('crewMembers') },
+                        { value: 'templates', label: t('specialists') },
                         { value: 'useCases', label: t('useCases') },
                     ]}
                     value={tab}
