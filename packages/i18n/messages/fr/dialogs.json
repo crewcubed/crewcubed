@@ -318,17 +318,6 @@
         "typeToConfirm": "Tapez <b>{name}</b> pour confirmer.",
         "confirm": "Supprimer"
     },
-    "importAgent": {
-        "title": "Importer un coworker",
-        "description": "Votre agent s’installe ici tout seul, avec ses skills, ses tâches et sa mémoire.",
-        "connectorUrl": "URL du connecteur",
-        "copyConnectorUrl": "Copier l’URL du connecteur",
-        "pasteIn": "À coller dans {source}",
-        "expires": "Expire dans 24 heures.",
-        "copyPrompt": "Copier le prompt",
-        "otherSource": "Autre",
-        "grokConnectorStep": "Ajoutez l’URL dans grok.com/connectors comme connecteur personnalisé, puis collez le prompt."
-    },
     "agentShare": {
         "unavailable": "Ce lien de partage n’est plus disponible",
         "titleNamed": "Ajouter {name}",
@@ -651,6 +640,7 @@
             "closeTab": "Fermer l'onglet actif",
             "sendMessage": "Envoyer le message",
             "newLine": "Nouvelle ligne",
+            "sendNow": "Envoyer tout de suite, arrête le run en cours",
             "selectMessage": "Sélectionner un message",
             "editMessage": "Modifier le message sélectionné",
             "regenerateReply": "Régénérer la réponse sélectionnée",

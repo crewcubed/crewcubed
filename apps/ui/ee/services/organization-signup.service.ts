@@ -1,39 +1,43 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isSelfServeWorkspaceCount, TRIAL_DAYS, WHITE_LABEL_MIN_WORKSPACES, WHITE_LABEL_SELF_SERVE_MAX, WHITE_LABEL_TRIAL_WORKSPACES } from '@rerun/contracts'
+import { isSelfServeWorkspaceCount, normalizeHex, TRIAL_DAYS, WHITE_LABEL_MIN_WORKSPACES, WHITE_LABEL_SELF_SERVE_MAX, WHITE_LABEL_TRIAL_WORKSPACES, whiteLabelMonthlyCents } from '@rerun/contracts'
 import { isLocale, type Locale } from '@rerun/i18n'
 import type Stripe from 'stripe'
 
 import { UnauthenticatedError } from '@/app/api/_auth/errors'
 import type { Database } from '@/app/api/database.types'
+import { checkoutConversion } from '@/ee/lib/billing/ad-conversions'
 import { isAppsPackSubscription } from '@/ee/lib/billing/apps-pack'
-import { WHITE_LABEL_TERMS_VERSION, whiteLabelSubscriptionConsent } from '@/ee/lib/billing/consent'
+import { WHITE_LABEL_TERMS_VERSION } from '@/ee/lib/billing/consent'
 import { stopBilling } from '@/ee/lib/billing/stop-billing'
 import { idOf, stripe } from '@/ee/lib/billing/stripe'
 import { subscriptionCancelAtIso, subscriptionPeriodEndIso } from '@/ee/lib/billing/marketplace'
 import { isHeldByRerun, isUnpaidTrial, organizationCheckoutMetadata, readOrganizationCheckoutMetadata, seatsOfSubscription, whiteLabelPriceId, type OrganizationCheckoutMetadata } from '@/ee/lib/billing/white-label'
-import { START_DONE_PATH, START_PATH } from '@/ee/lib/organizations/console-routes'
+import { START_DONE_PATH } from '@/ee/lib/organizations/console-routes'
 import { isOrganizationName, ORGANIZATION_NAME_MAX } from '@/ee/lib/organizations/names'
-import { slugProblem } from '@/ee/lib/organizations/slugs'
-import { checkoutPaymentMethodId } from '@/ee/services/billing'
+import { slugProblem, suggestSlug } from '@/ee/lib/organizations/slugs'
+import { checkoutPaymentMethodId, recordTermsAccepted, TERMS_ACCEPTED_METADATA_KEY } from '@/ee/services/billing'
+import { reportWhiteLabelTrialAdConversion } from '@/ee/services/billing-ad-conversions.service'
 import { reportWhiteLabelTrial } from '@/ee/services/billing-analytics.service'
 import { noticeOrganizationTrialStarted, welcomeOrganization } from '@/ee/services/organization-billing-notices.service'
 import { resyncOrganizationItems } from '@/ee/services/organization-items.service'
+import { hostIcon } from '@/ee/services/organization-settings.service'
 import { resumeOrganization } from '@/ee/services/organization-workspaces.service'
 import { getAppOrigin } from '@/lib/app-origin'
 import { realEmail } from '@/lib/auth/placeholder-email'
 import { AppError } from '@/lib/i18n/action-error'
 import { requestLocale } from '@/lib/i18n/request-locale'
-import { landingUrl } from '@/lib/site'
+import { randomUuid } from '@/lib/random-uuid'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { getSessionIdentity } from '@/supabase/session/getServerSession'
 import { selectMany, selectMaybeSingle } from '@/supabase/supabase-helpers'
 import { ORGANIZATIONS_ENABLED } from '@rerun/cloud/organizations'
 import { announceNewOrganization } from '@rerun/cloud/organizations.server'
 
-// An agency opens its organization alone: an account first, then a name, an address and how many
-// client workspaces, then Stripe. A new organization starts on a free trial of TRIAL_DAYS with one
-// workspace, its card taken by Checkout; the workspaces it chose are billed at the end of the trial.
+// An agency opens its organization alone: an account first, then a name and how many client
+// workspaces, then its icon and colour, then Stripe; its address comes from its name. A new
+// organization starts on a free trial of TRIAL_DAYS with one workspace, its card taken by Checkout;
+// the workspaces it chose are billed at the end of the trial.
 // The organization is only written once Checkout is complete, by whichever comes first of the webhook
 // and the agency's browser back from Checkout.
 
@@ -43,7 +47,7 @@ type OrganizationUpdate = Database['public']['Tables']['organizations']['Update'
 type MemberInsert = Database['public']['Tables']['organization_members']['Insert']
 
 const UNIQUE_VIOLATION = '23505'
-// A slug taken between the form and the payment gets `-2`, `-3`... Far more than ever needed.
+// A slug another organization already has gets `-2`, `-3`... Far more than ever needed.
 const SLUG_ATTEMPTS = 20
 const MAX_SLUG_LENGTH = 40
 
@@ -69,41 +73,43 @@ export async function ownedOrganization(supabase: Client, userId: string): Promi
     return data
 }
 
-export type SlugAvailability = 'available' | 'invalid' | 'reserved' | 'taken'
-
-export async function slugAvailability(supabase: Client, slug: string): Promise<SlugAvailability> {
-    const problem = slugProblem(slug)
-    if (problem) return problem
-    const { data, error } = await selectMaybeSingle(supabase, 'organizations', ['id'] as const, { slug })
-    if (error) throw new Error(error.message)
-    return data ? 'taken' : 'available'
-}
+// The address the name gives, as it is: the delivery makes it free with `-2`, `-3`... A name that gives
+// none (a brand's, a word of ours, too short, another alphabet) gets `org-` and a few random characters.
+const addressOfName = (name: string) => suggestSlug(name) || `org-${randomUuid().slice(0, 6)}`
 
 // `trial: false` for an account whose card already had its trial: it subscribes with the first month paid.
-export type OrganizationStart = { name: string; slug: string; workspaces: number; trial: boolean }
+// `color` and `icon`: the look it gave its app before paying, none when it skipped them.
+export type OrganizationStart = { name: string; workspaces: number; trial: boolean; color: string | null; icon: File | null }
 
-function assertStart({ name, slug, workspaces }: Omit<OrganizationStart, 'trial'>): void {
+function assertStart({ name, workspaces }: Pick<OrganizationStart, 'name' | 'workspaces'>): void {
     if (!isOrganizationName(name)) throw new AppError('organizationNameInvalid', { max: ORGANIZATION_NAME_MAX })
-    const problem = slugProblem(slug)
-    if (problem === 'invalid') throw new AppError('organizationSlugInvalid')
-    if (problem === 'reserved') throw new AppError('organizationSlugReserved')
     if (!isSelfServeWorkspaceCount(workspaces)) throw new AppError('organizationWorkspaceCount', { min: WHITE_LABEL_MIN_WORKSPACES, max: WHITE_LABEL_SELF_SERVE_MAX })
 }
 
+export type OrganizationCheckoutSession = { clientSecret: string; sessionId: string; adConversion: ReturnType<typeof checkoutConversion> }
+
 // The Checkout of a new organization, with its free trial unless the agency asked for none. Refused to
-// an account that already owns one: its console is where it grows. The slug is only checked here, and
-// taken for real by the delivery. The renewal of an ended organization never has a trial.
-export async function createOrganizationCheckout(start: OrganizationStart): Promise<{ url: string }> {
+// an account that already owns one: its console is where it grows. The renewal of an ended organization
+// never has a trial.
+//
+// The icon is hosted now, under the account: the organization does not exist yet, and a card that leaves
+// the page to authenticate comes back without the file.
+//
+// Rendered by the sign-up page itself (`ui_mode: 'elements'`), like the plan: Stripe's own page names
+// its button for a binding order even when nothing is due. The terms are the page's own checkbox,
+// recorded on the session by acceptOrganizationTerms, because this mode refuses `custom_text`.
+export async function createOrganizationCheckout(start: OrganizationStart): Promise<OrganizationCheckoutSession> {
     const account = await requireStartingAccount()
-    const input = { name: start.name.trim(), slug: start.slug.trim(), workspaces: start.workspaces }
+    const input = { name: start.name.trim(), workspaces: start.workspaces }
     assertStart(input)
 
     const supabase = createServiceRoleClient()
     if (await ownedOrganization(supabase, account.userId)) throw new AppError('organizationAlreadyOwned')
-    if ((await slugAvailability(supabase, input.slug)) === 'taken') throw new AppError('organizationSlugTaken')
+    const slug = addressOfName(input.name)
+    const iconUrl = start.icon ? await hostIcon(supabase, `start/${account.userId}`, start.icon) : null
 
     const locale = await requestLocale()
-    const metadata = organizationCheckoutMetadata({ userId: account.userId, ...input, termsVersion: WHITE_LABEL_TERMS_VERSION, locale, organizationId: null })
+    const metadata = organizationCheckoutMetadata({ userId: account.userId, ...input, slug, termsVersion: WHITE_LABEL_TERMS_VERSION, locale, organizationId: null, color: normalizeHex(start.color), iconUrl })
     const origin = await getAppOrigin()
     const checkout = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -116,15 +122,38 @@ export async function createOrganizationCheckout(start: OrganizationStart): Prom
         billing_address_collection: 'required',
         automatic_tax: { enabled: true },
         tax_id_collection: { enabled: true },
-        ...whiteLabelSubscriptionConsent(landingUrl('/white-label-terms'), start.trial ? { days: TRIAL_DAYS, workspaces: WHITE_LABEL_TRIAL_WORKSPACES } : null),
         subscription_data: { metadata, description: `Rerun White Label: ${input.name}`, ...(start.trial ? { trial_period_days: TRIAL_DAYS } : {}) },
         metadata,
+        ui_mode: 'elements',
+        // Only reached by a card that leaves the page to authenticate; the page goes there itself otherwise.
         // {CHECKOUT_SESSION_ID} is a Stripe literal, not a template hole to interpolate.
-        success_url: `${origin}${START_DONE_PATH}?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}${START_PATH}?${new URLSearchParams({ workspaces: String(input.workspaces), name: input.name, slug: input.slug, canceled: '1', ...(start.trial ? {} : { trial: '0' }) })}`,
+        return_url: `${origin}${START_DONE_PATH}?session_id={CHECKOUT_SESSION_ID}`,
     })
-    if (!checkout.url) throw new Error('Stripe did not return a checkout URL')
-    return { url: checkout.url }
+    if (!checkout.client_secret) throw new Error('Stripe did not return a checkout secret')
+    return { clientSecret: checkout.client_secret, sessionId: checkout.id, adConversion: checkoutConversion(checkout.id, whiteLabelMonthlyCents(input.workspaces), [whiteLabelPriceId()]) }
+}
+
+// The agency ticked the terms on the page: the time lands on the session, read back by the delivery.
+export async function acceptOrganizationTerms(sessionId: string): Promise<void> {
+    const account = await requireStartingAccount()
+    const { session } = await retrieveOwnSession(sessionId, account.userId)
+    if (session.status !== 'open') throw new AppError('checkoutClosed')
+    await recordTermsAccepted(sessionId)
+}
+
+// A session that is someone else's answers like one that does not exist.
+async function retrieveOwnSession(sessionId: string, userId: string): Promise<{ session: Stripe.Checkout.Session; meta: OrganizationCheckoutMetadata }> {
+    if (!sessionId.startsWith('cs_')) throw new AppError('organizationCheckoutNotFound')
+    let session: Stripe.Checkout.Session
+    try {
+        session = await stripe.checkout.sessions.retrieve(sessionId)
+    } catch (err) {
+        if ((err as { code?: string }).code === 'resource_missing') throw new AppError('organizationCheckoutNotFound')
+        throw err
+    }
+    const meta = readOrganizationCheckoutMetadata(session.metadata)
+    if (!meta || meta.userId !== userId) throw new AppError('organizationCheckoutNotFound')
+    return { session, meta }
 }
 
 const ORGANIZATION_BILLING_COLUMNS = ['id', 'slug', 'status', 'stripe_subscription_id'] as const
@@ -205,7 +234,15 @@ async function openOrganization(supabase: Client, meta: OrganizationCheckoutMeta
         return 'trialUsed'
     }
 
-    const columns = { ...subscriptionColumns(subscription), billing: 'stripe', terms_version: meta.termsVersion, terms_accepted_at: acceptedAt, trial_card_fingerprint: fingerprint } satisfies OrganizationUpdate
+    const columns = {
+        ...subscriptionColumns(subscription),
+        billing: 'stripe',
+        terms_version: meta.termsVersion,
+        terms_accepted_at: acceptedAt,
+        trial_card_fingerprint: fingerprint,
+        color: meta.color,
+        icon_url: meta.iconUrl,
+    } satisfies OrganizationUpdate
     for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt++) {
         const slug = slugCandidate(meta.slug, attempt)
         if (slugProblem(slug)) continue
@@ -279,7 +316,8 @@ export async function deliverOrganizationCheckout(session: Stripe.Checkout.Sessi
     const subscription = await stripe.subscriptions.retrieve(subscriptionId)
     if (isRefusedTrial(subscription)) return 'trialUsed'
     if (session.payment_status === 'no_payment_required' && !subscription.trial_end) return null
-    const acceptedAt = new Date((session.created ?? Date.now() / 1000) * 1000).toISOString()
+    // Ticked on the page; a hosted Checkout (the renewal) took it with the session itself.
+    const acceptedAt = session.metadata?.[TERMS_ACCEPTED_METADATA_KEY] ?? new Date((session.created ?? Date.now() / 1000) * 1000).toISOString()
     const opened = meta.organizationId ? await renewOrganization(supabase, { ...meta, organizationId: meta.organizationId }, subscription, acceptedAt) : await openOrganization(supabase, meta, subscription, session, acceptedAt)
     if (opened === 'trialUsed') return 'trialUsed'
 
@@ -289,7 +327,10 @@ export async function deliverOrganizationCheckout(session: Stripe.Checkout.Sessi
         if (!owned) console.error('[organizations] a paid organization has no owner: the account that paid is gone', { organizationId: opened.organizationId, session: session.id })
         const trialEndsAt = subscription.status === 'trialing' && subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null
         await afterOpening(supabase, opened.organizationId, meta, session, owned, trialEndsAt)
-        if (trialEndsAt) await reportWhiteLabelTrial('white_label_trial_started', opened.organizationId, subscription)
+        if (trialEndsAt) {
+            await reportWhiteLabelTrial('white_label_trial_started', opened.organizationId, subscription)
+            await reportWhiteLabelTrialAdConversion(subscription)
+        }
     }
     return { organizationId: opened.organizationId, ownerUserId: meta.userId }
 }
@@ -318,18 +359,10 @@ export type CheckoutReturn = { state: 'ready' } | { state: 'pending' } | { state
 // does not exist.
 export async function readOrganizationCheckout(sessionId: string): Promise<CheckoutReturn> {
     const account = await requireStartingAccount()
-    if (!sessionId.startsWith('cs_')) throw new AppError('organizationCheckoutNotFound')
-    let session: Stripe.Checkout.Session
-    try {
-        session = await stripe.checkout.sessions.retrieve(sessionId)
-    } catch (err) {
-        if ((err as { code?: string }).code === 'resource_missing') throw new AppError('organizationCheckoutNotFound')
-        throw err
-    }
-    const meta = readOrganizationCheckoutMetadata(session.metadata)
-    if (!meta || meta.userId !== account.userId) throw new AppError('organizationCheckoutNotFound')
+    const { session, meta } = await retrieveOwnSession(sessionId, account.userId)
 
-    if (session.status === 'expired') return { state: 'canceled', workspaces: meta.workspaces }
+    // Stripe sends the agency here once a payment that left the page is over: still open, it was not paid.
+    if (session.status === 'expired' || session.status === 'open') return { state: 'canceled', workspaces: meta.workspaces }
     if (!isSettled(session)) return { state: 'pending' }
     const delivered = await deliverOrganizationCheckout(session).catch(err => {
         console.error('[organizations] the return from Checkout could not open the organization, the webhook will', sessionId, err)

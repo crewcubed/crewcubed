@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "Сбросить ошибку",
         "connectChatGpt": "Подключить ChatGPT",
         "connectClaude": "Подключить Claude",
         "creditsBody": "Кредиты {brand} на этот период закончились. Уже платите за Claude или ChatGPT? Запускайте коллег на этой подписке, без доплаты здесь.",
@@ -243,6 +244,8 @@
         "jobEnded": "Задание завершено на #{computer}",
         "viewReport": "Открыть отчёт",
         "reportOf": "Отчёт #{computer}",
+        "callFailed": "Не удалось",
+        "callAnswered": "Ответил",
         "smartRouting": "Умная маршрутизация",
         "routeOtherwise": "Всё остальное",
         "routeModelOn": "{model} через {connection}",

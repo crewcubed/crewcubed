@@ -16,16 +16,22 @@ import {
 } from '@/ee/services/organization-billing.service'
 import { requireActiveOrganization, requireOrganizationContext } from '@/ee/services/organization-context.service'
 import { resizeOrganizationWorkspace } from '@/ee/services/organization-machines.service'
-import { createOrganizationCheckout, readOrganizationCheckout, requireStartingAccount, slugAvailability, type CheckoutReturn, type SlugAvailability } from '@/ee/services/organization-signup.service'
+import { acceptOrganizationTerms, createOrganizationCheckout, readOrganizationCheckout, type CheckoutReturn, type OrganizationCheckoutSession } from '@/ee/services/organization-signup.service'
+import { reportRequestConversion } from '@/lib/ads/server-conversions'
 import { AppError, failure, type ActionFailure, type ErrorCode } from '@/lib/i18n/action-error'
-import { createServiceRoleClient } from '@/supabase/serviceRole'
 
 type Result<T = unknown> = ({ ok: true } & T) | ActionFailure
 
 const seatsSchema = z.number().int().min(1).max(1000)
 const sessionIdSchema = z.string().min(3).max(200)
 const workspaceIdSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
-const startSchema = z.object({ name: z.string().max(200), slug: z.string().max(100), workspaces: seatsSchema, trial: z.boolean() })
+const startSchema = z.object({
+    name: z.string().max(200),
+    workspaces: z.coerce.number().pipe(seatsSchema),
+    trial: z.enum(['true', 'false']).transform(value => value === 'true'),
+    color: z.string().max(20).nullable(),
+    icon: z.instanceof(File).nullable(),
+})
 
 // What an agency reads is one of ours: a Stripe or a database error stays in the logs.
 async function attempt<T extends object>(work: () => Promise<T>, fallback: ErrorCode = 'generic'): Promise<Result<T>> {
@@ -41,15 +47,22 @@ async function attempt<T extends object>(work: () => Promise<T>, fallback: Error
 
 // --- Signing up -----------------------------------------------------------------------------------
 
-export async function checkOrganizationSlugAction(slug: string): Promise<Result<{ availability: SlugAvailability }>> {
+// name, workspaces, trial, and the look picked before paying: color, and `icon` when one was given.
+export async function startOrganizationAction(formData: FormData): Promise<Result<OrganizationCheckoutSession>> {
     return attempt(async () => {
-        await requireStartingAccount()
-        return { availability: await slugAvailability(createServiceRoleClient(), z.string().max(100).parse(slug).trim()) }
+        const form = z.instanceof(FormData).parse(formData)
+        const field = (key: string) => form.get(key)
+        const session = await createOrganizationCheckout(startSchema.parse({ name: field('name'), workspaces: field('workspaces'), trial: field('trial'), color: field('color') || null, icon: field('icon') || null }))
+        await reportRequestConversion(session.adConversion)
+        return session
     })
 }
 
-export async function startOrganizationAction(start: { name: string; slug: string; workspaces: number; trial: boolean }): Promise<Result<{ url: string }>> {
-    return attempt(() => createOrganizationCheckout(startSchema.parse(start)))
+export async function acceptOrganizationTermsAction(sessionId: string): Promise<Result> {
+    return attempt(async () => {
+        await acceptOrganizationTerms(sessionIdSchema.parse(sessionId))
+        return {}
+    })
 }
 
 export async function readOrganizationCheckoutAction(sessionId: string): Promise<Result<CheckoutReturn>> {

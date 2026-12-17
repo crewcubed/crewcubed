@@ -1,4 +1,4 @@
-import { AGY_MODEL_PREFIX, AGY_THIRD_PARTY_WINDOW_LABEL, agyModelId, antigravityQuotaGroup, antigravityWindowMeters, modelLabel, opencodeUsageSchema, type PlanLimitWindow, type PlanLimits } from '@rerun/contracts'
+import { DAY_MS, AGY_MODEL_PREFIX, AGY_THIRD_PARTY_WINDOW_LABEL, agyModelId, antigravityQuotaGroup, antigravityWindowMeters, modelLabel, opencodeUsageSchema, type PlanLimitWindow, type PlanLimits } from '@rerun/contracts'
 
 // Kept in memory on purpose: a reading is only as good as its age, and the next run or the next
 // read refills it. Nothing here is worth a file a restored data-dir would have to carry.
@@ -71,11 +71,17 @@ export type CodexRateLimits = { rateLimits?: { primary?: CodexWindow; secondary?
 
 const DAY_MINUTES = 24 * 60
 
-// Codex does not say which window is which, and a plan with a single weekly cap reports it as
-// `primary`. The duration is the only reliable tell; the slot is the fallback when it is missing.
+// Codex does not say which window is which, and a plan with a single cap reports it as `primary`:
+// a weekly one, or the 30-day one of ChatGPT Go. The duration is the only reliable tell; the slot
+// is the fallback when it is missing.
+function codexWindowKind(minutes: number): PlanLimitWindow['kind'] {
+    if (minutes <= DAY_MINUTES) return 'session'
+    return minutes <= 8 * DAY_MINUTES ? 'weekly' : 'monthly'
+}
+
 function codexWindow(window: CodexWindow | undefined, fallback: PlanLimitWindow['kind']): PlanLimitWindow[] {
     if (typeof window?.usedPercent !== 'number') return []
-    const kind = typeof window.windowDurationMins === 'number' ? (window.windowDurationMins <= DAY_MINUTES ? 'session' : 'weekly') : fallback
+    const kind = typeof window.windowDurationMins === 'number' ? codexWindowKind(window.windowDurationMins) : fallback
     const resetsAt = typeof window.resetsAt === 'number' ? new Date(window.resetsAt * 1000).toISOString() : null
     return [{ kind, label: null, usedPercent: window.usedPercent, resetsAt }]
 }
@@ -109,8 +115,6 @@ type GrokPeriod = { type?: unknown; start?: unknown; end?: unknown } | null | un
 type GrokBilling = { config?: { creditUsagePercent?: unknown; currentPeriod?: GrokPeriod } | null } | null
 
 const GROK_PERIOD_KINDS: Record<string, PlanLimitWindow['kind']> = { USAGE_PERIOD_TYPE_WEEKLY: 'weekly', USAGE_PERIOD_TYPE_MONTHLY: 'monthly' }
-const DAY_MS = 86_400_000
-
 // A period of a type the proxy did not name yet is read off its length, and only when it looks
 // like a week or a month.
 function grokPeriodKind(period: NonNullable<GrokPeriod>): PlanLimitWindow['kind'] | null {

@@ -45,14 +45,14 @@
         "count": "{count} van {max}",
         "new": "Nieuwe workspace",
         "limitReached": "{max, plural, one {Je organisatie is beperkt tot # workspace} other {Je organisatie is beperkt tot # workspaces}}",
+        "limitReachedTrial": "{max, plural, one {De gratis proefperiode bevat # workspace} other {De gratis proefperiode bevat # workspaces}}. Betaal nu via Facturatie om de andere te openen.",
         "search": "Workspace zoeken",
         "noMatch": "Geen workspace gevonden voor “{query}”",
         "showMore": "Meer tonen",
         "board": "{count, plural, one {Bord van {name}, # coworker} other {Bord van {name}, # coworkers}}",
         "credit": "{count, plural, one {{amount} credit, {runway}} other {{amount} credits, {runway}}}",
         "unnamed": "Naamloze workspace",
-        "ownAi": "Eigen AI · geen tegoed gegeven",
-        "limitReachedTrial": "{max, plural, one {De gratis proefperiode bevat # workspace} other {De gratis proefperiode bevat # workspaces}}. Betaal nu via Facturatie om de andere te openen."
+        "ownAi": "Eigen AI · geen tegoed gegeven"
     },
     "create": {
         "title": "Nieuwe workspace",
@@ -617,6 +617,16 @@
             "team": "Je team uitnodigen"
         }
     },
+    "agentSetup": {
+        "title": "Laat je agent het instellen",
+        "description": "Claude, ChatGPT, Cursor",
+        "copy": "Prompt kopiëren",
+        "copied": "Gekopieerd",
+        "copyFailed": "Kopiëren mislukt",
+        "show": "Prompt tonen",
+        "hide": "Prompt verbergen",
+        "prompt": "Stel mijn white-label-organisatie {name} in via de organisatie-API.\n\nMaak eerst verbinding. Als je zelf geen verbinding kunt maken, zeg me welke van deze opties ik moet volgen:\n- In Claude, ChatGPT of Cursor: voeg een aangepaste connector toe met de URL {mcpUrl} en log in wanneer daarom wordt gevraagd.\n- In Claude Code: {command}\n- In Codex: {codex}\n- Ergens anders: de MCP-server {mcpUrl} of de REST-API {restUrl}, met de header Authorization: Bearer {key}. Referentie: {docs}\n\nVraag me daarna om de website van mijn bureau, lees die, vraag me alleen wat er niet op staat en stel in:\n1. Het merk: naam, logo, kleur en thema, supportmail, links naar de voorwaarden, privacy, documentatie en facturering.\n2. De domeinen van de app, de pagina's en de e-mails. Geef me elk DNS-record dat ik moet toevoegen.\n3. Het team: nodig de mensen uit die ik noem.\n4. Een eerste klantworkspace, met de templates die erbij passen.\n\nLaat me aan het eind zien wat je hebt ingesteld."
+    },
     "setup": {
         "title": "Live gaan",
         "progress": "{done} van {total}",
@@ -728,29 +738,27 @@
         "name": "Naam van de organisatie",
         "namePlaceholder": "Nordlys Studio",
         "nameInvalid": "Gebruik 1 tot {max} tekens, zonder '{' '}' < > # of |.",
-        "slug": "Adres",
-        "slugHelper": "Je kunt later je eigen domein koppelen.",
-        "slugStates": {
-            "available": "Beschikbaar",
-            "taken": "Al in gebruik",
-            "reserved": "Dit adres is gereserveerd",
-            "invalid": "3 tot 40 kleine letters, cijfers en losse streepjes"
-        },
         "workspaces": "Klantworkspaces",
         "workspacesValue": "{count, plural, one {# workspace} other {# workspaces}}",
         "fewer": "Eén workspace minder",
         "more": "Eén workspace meer",
         "moreThanMax": "Meer dan {max} nodig? <call>Praat met ons team</call>.",
         "terms": "Ik accepteer de <terms>Servicevoorwaarden</terms> en de <partner>White Label-partnervoorwaarden</partner> namens mijn bedrijf.",
-        "submit": "Doorgaan naar betalen",
+        "submitTrial": "Mijn gratis proefperiode starten",
+        "cancelAnytime": "Altijd opzegbaar",
+        "noChargeToday": "Vandaag niets betalen",
+        "subscribe": "Abonneren",
+        "next": "Doorgaan",
+        "back": "Terug",
+        "edit": "Bewerken",
+        "payment": "Betaling",
+        "email": "Factuur-e-mail",
+        "chargeLine": "Gratis tot {date}, daarna <amount></amount> per maand.",
+        "chargeNow": "<amount></amount> vandaag, daarna elke maand.",
         "missing": {
             "name": "Geef je organisatie een naam",
-            "slug": "Kies een adres dat beschikbaar is",
-            "terms": "Accepteer de voorwaarden"
-        },
-        "canceled": {
-            "title": "Betaling geannuleerd",
-            "description": "Er is niets afgeschreven. Je keuzes staan er nog."
+            "terms": "Accepteer de voorwaarden",
+            "email": "Vul een factuur-e-mail in"
         },
         "signedInAs": "Ingelogd als {email}",
         "summary": {
@@ -761,22 +769,33 @@
             "saved": "Je bespaart <amount></amount> per maand",
             "line": "{count, plural, one {<n></n> workspace} other {<n></n> workspaces}} × <price></price>",
             "total": "Totaal per maand",
+            "dueToday": "Vandaag verschuldigd",
             "terms": "Maandelijks gefactureerd in Amerikaanse dollars, excl. btw. Eerste maand vandaag afgeschreven, op elk moment opzegbaar.",
+            "trialTerms": "{days} dagen gratis met {count, plural, one {# klantworkspace} other {# klantworkspaces}}, kaart vereist. Daarna maandelijks gefactureerd in Amerikaanse dollars vanaf {date}, excl. btw. Zeg eerder op en er wordt niets afgeschreven.",
             "included": {
                 "brand": "Je logo, je kleur en je eigen domein",
                 "clients": "Een workspace en een privémachine per klant",
                 "team": "Je team in elke klantworkspace, onzichtbaar voor hen",
                 "credit": "Modeltegoed apart te koop, vanaf $20"
-            },
-            "dueToday": "Vandaag verschuldigd",
-            "trialTerms": "{days} dagen gratis met {count, plural, one {# klantworkspace} other {# klantworkspaces}}, kaart vereist. Daarna maandelijks gefactureerd in Amerikaanse dollars vanaf {date}, excl. btw. Zeg eerder op en er wordt niets afgeschreven."
+            }
         },
         "owned": {
             "title": "Je beheert {name} al",
             "description": "Laat hem groeien vanuit de console: meer workspaces, tegoed voor je klanten, je merk en je team.",
             "open": "Console openen"
         },
-        "submitTrial": "Mijn gratis proefperiode starten"
+        "brand": {
+            "title": "Maak het van jou",
+            "logo": "Logo",
+            "logoUpload": "Logo toevoegen",
+            "custom": "Andere kleur",
+            "surface": "Scherm"
+        },
+        "steps": {
+            "details": "Bureau",
+            "brand": "Merk",
+            "trial": "Gratis proef"
+        }
     },
     "startDone": {
         "title": "Je organisatie wordt geopend",
@@ -806,10 +825,10 @@
         "payment": "Betaling",
         "status": {
             "active": "Actief",
+            "trialing": "Gratis proefperiode",
             "past_due": "Betaling openstaand",
             "canceling": "Opgezegd",
-            "ended": "Beëindigd",
-            "trialing": "Gratis proefperiode"
+            "ended": "Beëindigd"
         },
         "seats": "{count, plural, one {# klantworkspace} other {# klantworkspaces}}",
         "running": "{count, plural, =0 {Nog geen actief} one {# actief} other {# actief}}, gearchiveerde niet meegeteld",
@@ -820,6 +839,11 @@
         "perWorkspaceAndMachines": "{workspace} per workspace en {machines} voor grotere machines, excl. btw",
         "perWorkspaceAppsAndMachines": "{workspace} per workspace, {apps} voor Pro-apps en {machines} voor grotere machines, excl. btw",
         "renews": "Wordt verlengd op {date}",
+        "trialEnds": "Gratis proefperiode tot {date}",
+        "trialHint": "Tot dan één klantworkspace. De workspaces die je hebt gekozen worden die dag gefactureerd, tenzij je eerder opzegt via Kaart en facturen.",
+        "cancelingTrialHint": "Er wordt niets afgeschreven. Je klantworkspace stopt die dag en wordt 30 dagen later verwijderd.",
+        "payNowLead": "{count, plural, one {Open vandaag je # klantworkspace} other {Open vandaag je # klantworkspaces}}, zonder het einde van de proefperiode af te wachten.",
+        "payNow": "Nu betalen",
         "pastDue": "Je laatste betaling is mislukt",
         "endsOn": "Eindigt op {date}",
         "deletedOn": "Verwijderd op {date}",
@@ -840,14 +864,14 @@
         "manual": {
             "title": "Gefactureerd door ons team",
             "description": "Je organisatie wordt door ons team gefactureerd. Schrijf naar <email></email> om je abonnement te wijzigen."
-        },
-        "trialEnds": "Gratis proefperiode tot {date}",
-        "trialHint": "Tot dan één klantworkspace. De workspaces die je hebt gekozen worden die dag gefactureerd, tenzij je eerder opzegt via Kaart en facturen.",
-        "cancelingTrialHint": "Er wordt niets afgeschreven. Je klantworkspace stopt die dag en wordt 30 dagen later verwijderd.",
-        "payNowLead": "{count, plural, one {Open vandaag je # klantworkspace} other {Open vandaag je # klantworkspaces}}, zonder het einde van de proefperiode af te wachten.",
-        "payNow": "Nu betalen"
+        }
     },
     "seats": {
+        "trial": {
+            "title": "Nu betalen",
+            "description": "Beëindig de gratis proefperiode en open elke klantworkspace waarvoor je betaalt.",
+            "due": "Je gratis proefperiode eindigt nu: {amount} wordt vandaag afgeschreven, incl. btw, daarna elke maand."
+        },
         "title": "Klantworkspaces",
         "description": "Iedereen betaalt de prijs die bij het totaal hoort.",
         "count": "Workspaces waarvoor je betaalt",
@@ -863,14 +887,19 @@
         "unchanged": "Kies een ander aantal",
         "max": "Meer dan {max}? <call>Praat met ons team</call>.",
         "pay": "{amount} betalen",
-        "confirm": "Bevestigen",
-        "trial": {
-            "title": "Nu betalen",
-            "description": "Beëindig de gratis proefperiode en open elke klantworkspace waarvoor je betaalt.",
-            "due": "Je gratis proefperiode eindigt nu: {amount} wordt vandaag afgeschreven, incl. btw, daarna elke maand."
-        }
+        "confirm": "Bevestigen"
+    },
+    "trialEnd": {
+        "title": "Je gratis proefperiode beëindigen?",
+        "description": "Dit gaat verder dan wat de gratis proefperiode bevat. Je proefperiode eindigt nu en {amount} wordt vandaag afgeschreven, incl. btw, voor elke klantworkspace die je hebt gekozen en deze wijziging.",
+        "confirm": "{amount} betalen"
     },
     "billingNotice": {
+        "trialing": {
+            "title": "Gratis proefperiode tot {date}",
+            "description": "{taken} van {max, plural, one {# workspace} other {# workspaces}} gebruikt. Betaal nu om elke workspace die je hebt gekozen te openen.",
+            "action": "Nu betalen"
+        },
         "past_due": {
             "title": "Je laatste betaling is mislukt",
             "description": "Werk je kaart bij of betaal de factuur om je klantworkspaces actief te houden.",
@@ -885,11 +914,6 @@
             "title": "Je abonnement is beëindigd",
             "description": "Je klantworkspaces zijn gearchiveerd en worden verwijderd op {date}.",
             "action": "Opnieuw abonneren"
-        },
-        "trialing": {
-            "title": "Gratis proefperiode tot {date}",
-            "description": "{taken} van {max, plural, one {# workspace} other {# workspaces}} gebruikt. Betaal nu om elke workspace die je hebt gekozen te openen.",
-            "action": "Nu betalen"
         }
     },
     "access": {
@@ -1396,10 +1420,5 @@
                 "linux": "Linux-app"
             }
         }
-    },
-    "trialEnd": {
-        "title": "Je gratis proefperiode beëindigen?",
-        "description": "Dit gaat verder dan wat de gratis proefperiode bevat. Je proefperiode eindigt nu en {amount} wordt vandaag afgeschreven, incl. btw, voor elke klantworkspace die je hebt gekozen en deze wijziging.",
-        "confirm": "{amount} betalen"
     }
 }

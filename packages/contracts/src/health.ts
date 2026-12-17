@@ -154,6 +154,11 @@ export const ENGINE_CAPABILITY_VAULT_RENAME = 'vault.rename'
 // is renamed into an instance of its own, so another account of the app can join it on a coworker.
 export const ENGINE_CAPABILITY_VAULT_INSTANCE = 'vault.instance'
 
+// A Vault item's sign-in keeps the OAuth app a person registered at the provider (`oauth.client`), the
+// box answers `GET /vault/:id/oauth-client`, and its refreshes send the secret the way that app asks
+// (`tokenAuthMethod`). An older engine drops the client from `item.json` without a word.
+export const ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT = 'vault.oauthClient'
+
 // The Chief of Staff manages the Vault: its brief may carry up to 128 tools, and its request_secret
 // may hand the values to the Vault rather than to its own variables.
 export const ENGINE_CAPABILITY_FOREMAN_VAULT = 'foreman.vault'
@@ -173,6 +178,10 @@ export const ENGINE_CAPABILITY_BROWSER_KEEP_CONSENT_BANNERS = 'browser.keepConse
 // An agent's config keeps `browserFreshSession`, and its browser then opens each visit on a throwaway
 // profile. An older engine drops the field from a PATCH without a word and keeps the agent's cookies.
 export const ENGINE_CAPABILITY_BROWSER_FRESH_SESSION = 'browser.freshSession'
+
+// An agent's config keeps `approver`, and request_approval then addresses every card to that member.
+// An older engine drops the field from a PATCH without a word and leaves cards to whoever is in the chat.
+export const ENGINE_CAPABILITY_APPROVER = 'agent.approver'
 
 // An agent's config keeps its own `backups`, checked like the box's chain, and its runs move along it
 // once their subscription is out. An older engine drops the field from a PATCH without a word.

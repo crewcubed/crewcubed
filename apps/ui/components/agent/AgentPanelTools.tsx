@@ -7,8 +7,8 @@ import { CapabilityPresetSelect } from '@/components/agent/CapabilityPresetSelec
 import { getAgentDetailAction, listAgentToolsAction, updateAgentConfigAction } from '@/app/api/_actions/agent.actions'
 import { getBrowserSettingsSupportAction, updateBrowserAllowedSitesAction, updateBrowserSettingAction, type BrowserSetting, type BrowserSettingsSupport } from '@/app/api/_actions/browser-sites.actions'
 import { applyCapabilityPresetAction, getReadOnlySupportAction } from '@/app/api/_actions/capability-presets.actions'
-import { Icon } from '@/components/ui/icon'
-import { Switch } from '@/components/ui/switch'
+import { getApproverChoicesAction, setAgentApproverAction, type ApproverChoices } from '@/app/api/_actions/approver.actions'
+import { ApproverSetting, type ApproverChoice } from '@/components/agent/ApproverSetting'
 import { Tooltip, TooltipContent, TooltipDisabledReason, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useCanManageAgent } from '@/hooks/useBoxAccess'
 import { useBoxManageReason } from '@/hooks/useBoxManageReason'
@@ -17,14 +17,14 @@ import type { EngineSelfImprovement, EngineToolFamily } from '@/lib/engine/types
 import type { SuccessResult } from '@/lib/i18n/action-error'
 import { ActivityIcon, BrainIcon, CalendarClockIcon, CardsIcon, CircleCheckIcon, CoinsIcon, CompassIcon, DatabaseIcon, FolderIcon, GaugeIcon, GlobeIcon, InfoIcon, LayersIcon, Loader2Icon, LockIcon, type LucideIcon, MessageCircleQuestionIcon, MonitorIcon, QuickReplyIcon, TerminalIcon, UserPlus, UsersIcon, WandSparklesIcon, WebhookIcon, WrenchIcon } from '@/lib/icons'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PanelGrid, PanelListHeader, PanelScroller } from '@/components/ui/panel-list'
-import { PANEL_CARD, PANEL_CARD_INTERACTIVE } from '@/components/ui/panel-row'
+import { PanelGrid, PanelList, PanelListHeader, PanelScroller } from '@/components/ui/panel-list'
+import { PanelToggle } from '@/components/ui/panel-row'
 import { SkeletonCardGrid } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { useAgentPresetStore } from '@/stores/agent-preset.store'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Badge } from '@rerun/ui/primitives'
+import type { Approver } from '@rerun/contracts'
 
 type SelfImprovementKey = (typeof ENGINE_SELF_IMPROVEMENT_KEYS)[number]
 
@@ -93,22 +93,10 @@ type SettingSwitchProps = {
 }
 
 function SettingSwitch({ label, description, checked, pending, disabled, disabledReason, onCheckedChange }: SettingSwitchProps) {
-    return (
-        <label className="flex items-center gap-2 py-1.5 px-1 rounded-md hover:bg-accent/40 transition-colors cursor-pointer">
-            <span className="flex-1 min-w-0">
-                <span className="text-sm block truncate">{label}</span>
-                <span className="text-xs text-muted-foreground block">{description}</span>
-            </span>
-            {pending ? (
-                <Loader2Icon className="size-3.5 animate-spin text-muted-foreground shrink-0" />
-            ) : (
-                <TooltipDisabledReason reason={disabledReason} className="shrink-0">
-                    <Switch checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} className="shrink-0" />
-                </TooltipDisabledReason>
-            )}
-        </label>
-    )
+    return <PanelToggle title={label} description={description} checked={checked} disabled={disabled || pending} disabledReason={disabledReason} onCheckedChange={onCheckedChange} trailing={pending && <Loader2Icon className="size-3.5 animate-spin text-muted-foreground" />} />
 }
+
+const SUB_LIST = 'bg-background/60'
 
 const NO_BROWSER_SETTINGS: BrowserSettingsSupport = { allowedSites: false, keepConsentBanners: false, freshSession: false }
 
@@ -134,6 +122,9 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
     const [browserSupport, setBrowserSupport] = useState<BrowserSettingsSupport>(NO_BROWSER_SETTINGS)
     const [readOnly, setReadOnly] = useState(false)
     const [readOnlySupported, setReadOnlySupported] = useState(false)
+    const [approverChoices, setApproverChoices] = useState<ApproverChoices>({ supported: false, members: [] })
+    const [approver, setApprover] = useState<ApproverChoice>(null)
+    const [storedApprover, setStoredApprover] = useState<Approver | null>(null)
     const [loading, setLoading] = useState(true)
     const [pending, setPending] = useState<Set<string>>(new Set())
     const [error, setError] = useState<string | null>(null)
@@ -147,8 +138,8 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
     useEffect(() => {
         setLoading(true)
         setError(null)
-        Promise.all([listAgentToolsAction(agentId), getAgentDetailAction(agentId), getBrowserSettingsSupportAction(agentId), getReadOnlySupportAction(agentId)])
-            .then(([tools, detail, support, readOnlyHeld]) => {
+        Promise.all([listAgentToolsAction(agentId), getAgentDetailAction(agentId), getBrowserSettingsSupportAction(agentId), getReadOnlySupportAction(agentId), getApproverChoicesAction(agentId)])
+            .then(([tools, detail, support, readOnlyHeld, choices]) => {
                 if (tools.length === 0 || !detail) {
                     setError(t('unreachable'))
                     return
@@ -162,6 +153,9 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
                 setBrowserSupport(support)
                 setReadOnly(detail.config.readOnly)
                 setReadOnlySupported(readOnlyHeld)
+                setApproverChoices(choices)
+                setApprover(detail.config.approver?.id ?? null)
+                setStoredApprover(detail.config.approver ?? null)
             })
             .catch(() => setError(t('unreachable')))
             .finally(() => setLoading(false))
@@ -256,6 +250,19 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
         [withPending]
     )
 
+    const handleApprover = useCallback(
+        async (next: ApproverChoice) => {
+            const previous = approver
+            await withPending(
+                'approver',
+                () => setApprover(next),
+                () => setApprover(previous),
+                () => setAgentApproverAction(agentId, next)
+            )
+        },
+        [agentId, approver, withPending]
+    )
+
     const handleAllowedSites = useCallback(
         async (next: string[]) => {
             const previous = allowedSites
@@ -310,22 +317,23 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
                     const isSelf = family.family === 'self'
                     const isPaidData = family.family === 'paidData'
                     const isBrowser = family.family === 'browser' && (browserSupport.allowedSites || browserSupport.keepConsentBanners || browserSupport.freshSession)
-                    const expanded = (isSelf || isPaidData || isBrowser) && checked
+                    // Approvals have someone to be addressed to once a second member reaches the coworker.
+                    const isApproval = family.family === 'requestApproval' && approverChoices.supported && (approverChoices.members.length > 1 || approver !== null)
+                    const expanded = (isSelf || isPaidData || isBrowser || isApproval) && checked
+                    const locked = lockedBy(family.family)
                     return (
-                        <div key={family.family} className={cn('flex flex-col gap-2 p-3', PANEL_CARD, PANEL_CARD_INTERACTIVE, expanded && 'col-span-2')}>
-                            <div className="flex items-start justify-between gap-2">
-                                <Icon icon={meta.icon} size="md" />
-                                {isPending ? (
-                                    <Loader2Icon className="size-3.5 animate-spin text-muted-foreground shrink-0 mt-1" />
-                                ) : (
-                                    <TooltipDisabledReason reason={lockedBy(family.family) ? t('lockedByKind') : manageReason} className="shrink-0">
-                                        <Switch checked={checked} disabled={!canManage || lockedBy(family.family)} onCheckedChange={value => handleToggle(family.family, value)} className="shrink-0 mt-0.5" />
-                                    </TooltipDisabledReason>
-                                )}
-                            </div>
-                            <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                                    <span className="text-sm font-medium truncate min-w-0">{meta.label}</span>
+                        <PanelToggle
+                            key={family.family}
+                            icon={meta.icon}
+                            title={meta.label}
+                            description={meta.blurb}
+                            checked={checked}
+                            disabled={!canManage || locked || isPending}
+                            disabledReason={locked ? t('lockedByKind') : manageReason}
+                            onCheckedChange={value => handleToggle(family.family, value)}
+                            className={expanded ? '@sm:col-span-2' : undefined}
+                            trailing={
+                                <>
                                     {readOnly && checked && READ_ONLY_NARROWED.includes(family.family) && (
                                         <Badge size="xs" tone="cyan" glow={false} className="shrink-0">
                                             {t('presets.readsOnly')}
@@ -353,75 +361,76 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
                                             )}
                                         </TooltipContent>
                                     </Tooltip>
-                                </div>
-                                <span className="text-xs text-muted-foreground block line-clamp-2">{meta.blurb}</span>
-                            </div>
-                            {expanded && isBrowser && browserSupport.allowedSites && (
-                                <div className="mt-1 border-t border-border pt-3">
-                                    <TooltipDisabledReason reason={manageReason} className="block">
-                                        <BrowserAllowedSites sites={allowedSites} disabled={!canManage} onChange={handleAllowedSites} />
-                                    </TooltipDisabledReason>
-                                </div>
-                            )}
-                            {expanded && isBrowser && (browserSupport.keepConsentBanners || browserSupport.freshSession) && (
-                                <div className="mt-1 flex flex-col border-t border-border pt-1">
-                                    {browserSupport.keepConsentBanners && (
-                                        <SettingSwitch
-                                            label={t('keepConsentBanners.label')}
-                                            description={t('keepConsentBanners.description')}
-                                            checked={keepConsentBanners}
-                                            pending={pending.has('browserKeepConsentBanners')}
-                                            disabled={!canManage}
-                                            disabledReason={manageReason}
-                                            onCheckedChange={value => handleBrowserSetting('browserKeepConsentBanners', value)}
-                                        />
+                                    {isPending && <Loader2Icon className="size-3.5 animate-spin text-muted-foreground shrink-0" />}
+                                </>
+                            }
+                        >
+                            {(isBrowser || isApproval || isPaidData || (isSelf && selfImprovement)) && (
+                                <div className="flex flex-col gap-3">
+                                    {isBrowser && browserSupport.allowedSites && (
+                                        <TooltipDisabledReason reason={manageReason} className="block">
+                                            <BrowserAllowedSites sites={allowedSites} disabled={!canManage} onChange={handleAllowedSites} />
+                                        </TooltipDisabledReason>
                                     )}
-                                    {browserSupport.freshSession && (
-                                        <SettingSwitch
-                                            label={t('freshSession.label')}
-                                            description={t('freshSession.description')}
-                                            checked={freshSession}
-                                            pending={pending.has('browserFreshSession')}
-                                            disabled={!canManage}
-                                            disabledReason={manageReason}
-                                            onCheckedChange={value => handleBrowserSetting('browserFreshSession', value)}
-                                        />
-                                    )}
-                                </div>
-                            )}
-                            {expanded && isPaidData && (
-                                <div className="mt-1 flex flex-col border-t border-border pt-1">
-                                    <SettingSwitch
-                                        label={t('paidDataAlwaysAllow.label')}
-                                        description={t('paidDataAlwaysAllow.description')}
-                                        checked={paidDataAlwaysAllow}
-                                        pending={pending.has('paidDataAlwaysAllow')}
-                                        disabled={!canManage}
-                                        disabledReason={manageReason}
-                                        onCheckedChange={handlePaidDataAlwaysAllow}
-                                    />
-                                </div>
-                            )}
-                            {expanded && isSelf && selfImprovement && (
-                                <div className="mt-1 flex flex-col border-t border-border pt-1">
-                                    {SELF_IMPROVEMENT_SUBKEYS.map(key => (
-                                        <label key={key} className="flex items-center gap-2 py-1.5 px-1 rounded-md hover:bg-accent/40 transition-colors cursor-pointer">
-                                            <span className="flex-1 min-w-0">
-                                                <span className="text-sm block truncate">{t(`selfImprovement.${key}.label`)}</span>
-                                                <span className="text-xs text-muted-foreground block">{t(`selfImprovement.${key}.description`)}</span>
-                                            </span>
-                                            {pending.has(key) ? (
-                                                <Loader2Icon className="size-3.5 animate-spin text-muted-foreground shrink-0" />
-                                            ) : (
-                                                <TooltipDisabledReason reason={lockedBy('self') ? t('lockedByKind') : manageReason} className="shrink-0">
-                                                    <Switch checked={!!selfImprovement[key]} disabled={!canManage || lockedBy('self')} onCheckedChange={value => handleSelfImprovement(key, value)} className="shrink-0" />
-                                                </TooltipDisabledReason>
+                                    {isBrowser && (browserSupport.keepConsentBanners || browserSupport.freshSession) && (
+                                        <PanelList className={SUB_LIST}>
+                                            {browserSupport.keepConsentBanners && (
+                                                <SettingSwitch
+                                                    label={t('keepConsentBanners.label')}
+                                                    description={t('keepConsentBanners.description')}
+                                                    checked={keepConsentBanners}
+                                                    pending={pending.has('browserKeepConsentBanners')}
+                                                    disabled={!canManage}
+                                                    disabledReason={manageReason}
+                                                    onCheckedChange={value => handleBrowserSetting('browserKeepConsentBanners', value)}
+                                                />
                                             )}
-                                        </label>
-                                    ))}
+                                            {browserSupport.freshSession && (
+                                                <SettingSwitch
+                                                    label={t('freshSession.label')}
+                                                    description={t('freshSession.description')}
+                                                    checked={freshSession}
+                                                    pending={pending.has('browserFreshSession')}
+                                                    disabled={!canManage}
+                                                    disabledReason={manageReason}
+                                                    onCheckedChange={value => handleBrowserSetting('browserFreshSession', value)}
+                                                />
+                                            )}
+                                        </PanelList>
+                                    )}
+                                    {isApproval && <ApproverSetting members={approverChoices.members} value={approver} stored={storedApprover} onChange={handleApprover} disabledReason={manageReason} />}
+                                    {isPaidData && (
+                                        <PanelList className={SUB_LIST}>
+                                            <SettingSwitch
+                                                label={t('paidDataAlwaysAllow.label')}
+                                                description={t('paidDataAlwaysAllow.description')}
+                                                checked={paidDataAlwaysAllow}
+                                                pending={pending.has('paidDataAlwaysAllow')}
+                                                disabled={!canManage}
+                                                disabledReason={manageReason}
+                                                onCheckedChange={handlePaidDataAlwaysAllow}
+                                            />
+                                        </PanelList>
+                                    )}
+                                    {isSelf && selfImprovement && (
+                                        <PanelList className={SUB_LIST}>
+                                            {SELF_IMPROVEMENT_SUBKEYS.map(key => (
+                                                <SettingSwitch
+                                                    key={key}
+                                                    label={t(`selfImprovement.${key}.label`)}
+                                                    description={t(`selfImprovement.${key}.description`)}
+                                                    checked={!!selfImprovement[key]}
+                                                    pending={pending.has(key)}
+                                                    disabled={!canManage || lockedBy('self')}
+                                                    disabledReason={lockedBy('self') ? t('lockedByKind') : manageReason}
+                                                    onCheckedChange={value => handleSelfImprovement(key, value)}
+                                                />
+                                            ))}
+                                        </PanelList>
+                                    )}
                                 </div>
                             )}
-                        </div>
+                        </PanelToggle>
                     )
                 })}
                 </PanelGrid>

@@ -7,10 +7,11 @@ import { useTranslations } from 'use-intl'
 
 import { fetchAgentModels, setAgentModel, setAgentSmartRouting, setModelPin } from '@/api/models'
 import { AI_PROVIDERS_ADMIN_ONLY, manageLock, type ManageLock } from '@/auth/access'
-import { useAuth, useIsWorkspaceAdmin } from '@/auth/AuthProvider'
+import { useIsWorkspaceAdmin } from '@/auth/AuthProvider'
+import { useCaller } from '@/auth/useCaller'
 import { PlanWindowRow, ReadOnlyNote } from '@/components/providers/bits'
 import { AppText } from '@/components/ui/AppText'
-import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
+import { SheetHeader } from '@/components/ui/SheetHeader'
 import { Card, SectionTitle, Separator } from '@/components/ui/GroupedList'
 import { Icon } from '@/components/ui/Icon'
 import { ModelRow } from '@/components/ui/ModelRow'
@@ -57,7 +58,6 @@ function ModelRowMenu({ id, modelName, pinned, levels, effort, onTogglePin, onPi
 // The model a coworker runs, pinned on the coworker as the web picker does: every conversation with it
 // follows. The groups come from the hub, built by the web picker's own rules.
 export function AgentModelSheet({ agentId }: { agentId: string }) {
-    const { session, me } = useAuth()
     const [models, setModels] = useState<AgentModels | null>(null)
     // A refused pin says why on its own: the machine has nothing to do with it.
     const [pinError, setPinError] = useState<string | null>(null)
@@ -66,9 +66,9 @@ export function AgentModelSheet({ agentId }: { agentId: string }) {
     // the caller's level is known.
     const lock = manageLock(useCoworkerAccess(agentId))
     const workspaceAdmin = useIsWorkspaceAdmin()
-    const caller = session && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
-    const accessToken = session?.access_token
-    const workspaceId = me?.workspace.id
+    const caller = useCaller()
+    const accessToken = caller?.accessToken
+    const workspaceId = caller?.workspaceId
 
     // Read again on focus: a provider added from this sheet comes back with its models.
     useFocusEffect(
@@ -185,13 +185,7 @@ function AgentModelPicker({ models, failed, pinError, lock, workspaceAdmin, onPi
     // A form sheet lays out its scroll view itself: wrapped in a view, it is laid out at no height.
     return (
         <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.xl }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <GlassButton symbol="x" label={t('close')} onPress={onClose} />
-                    <AppText variant="headline" numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ flex: 1, textAlign: 'center' }}>
-                        {t('title')}
-                    </AppText>
-                    <View style={{ width: GLASS_BUTTON_SIZE }} />
-                </View>
+                <SheetHeader title={t('title')} onClose={onClose} />
 
                 {(failed || pinError) && (
                     <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>

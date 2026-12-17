@@ -1,5 +1,6 @@
 import type Stripe from 'stripe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { whiteLabelMonthlyCents } from '@rerun/contracts'
 
 import { CLIENT, NORDLYS, organizationRow, organizationWorld, OWNER, STRANGER, type OrganizationWorld } from '@/ee/test/organization-world'
 import type { FakeStripe } from '@/ee/test/stripe-fake'
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     announce: vi.fn(async () => {}),
     sendEmail: vi.fn(async () => ({ ok: true, id: 'email' })),
     restore: vi.fn(async () => {}),
+    hostIcon: vi.fn(async (_supabase: unknown, folder: string) => `https://cdn.test/organization-icons/${folder}/icon.png`),
 }))
 vi.mock('@/supabase/serviceRole', () => import('@/test/service-role'))
 vi.mock('@/supabase/session/getServerSession', () => ({ getSessionIdentity: async () => mocks.identity }))
@@ -28,6 +30,7 @@ vi.mock('@/lib/email/recipient', async () => {
 vi.mock('@/lib/i18n/recipient-locale', () => ({ recipientLocale: async () => 'en' }))
 vi.mock('@/lib/i18n/request-locale', () => ({ requestLocale: async () => 'fr' }))
 vi.mock('@/lib/app-origin', () => ({ getAppOrigin: async () => 'https://app.test' }))
+vi.mock('@/ee/services/billing-ad-conversions.service', () => ({ reportWhiteLabelTrialAdConversion: vi.fn() }))
 vi.mock('@rerun/cloud/organizations', () => ({ ORGANIZATIONS_ENABLED: true }))
 vi.mock('@rerun/cloud/organizations.server', () => ({
     announceNewOrganization: mocks.announce,
@@ -36,6 +39,7 @@ vi.mock('@rerun/cloud/organizations.server', () => ({
     readOrganizationMachine: vi.fn(async () => null),
     readOrganizationMachines: vi.fn(async () => new Map()),
 }))
+vi.mock('@/ee/services/organization-settings.service', () => ({ hostIcon: mocks.hostIcon }))
 vi.mock('@/trigger/sync-agent-activation', () => ({ requestAgentActivationSync: vi.fn(async () => {}) }))
 
 const signup = await import('./organization-signup.service')
@@ -89,6 +93,16 @@ describe('opening a paid organization', () => {
         await signup.deliverOrganizationCheckout(session())
         expect(world.rows('organizations').filter(row => row.stripe_subscription_id === 'sub_new')).toHaveLength(1)
         expect(mocks.announce).toHaveBeenCalledTimes(1)
+    })
+
+    it('wears the icon and colour picked before the payment', async () => {
+        await signup.deliverOrganizationCheckout(session({ meta: { color: '#7c3aed', icon_url: 'https://cdn.test/organization-icons/start/u/icon.png' } }))
+        expect(opened()).toMatchObject({ color: '#7c3aed', icon_url: 'https://cdn.test/organization-icons/start/u/icon.png' })
+    })
+
+    it('opens without a look when none was picked', async () => {
+        await signup.deliverOrganizationCheckout(session())
+        expect(opened()).toMatchObject({ color: null, icon_url: null })
     })
 
     it('takes the next free address when its own was taken meanwhile', async () => {
@@ -220,42 +234,53 @@ describe('opening an organization on its free trial', () => {
 })
 
 describe('the checkout', () => {
-    beforeEach(() => mocks.stripe.checkout.sessions.create.mockResolvedValue({ url: 'https://checkout.test/cs' }))
+    beforeEach(() => mocks.stripe.checkout.sessions.create.mockResolvedValue({ id: 'cs_new', client_secret: 'cs_new_secret' }))
 
-    it('sells the workspaces asked at the white label price, with the terms and the account in it', async () => {
-        expect(await signup.createOrganizationCheckout({ name: ' Studio Nova ', slug: 'studio-nova', workspaces: 12, trial: true })).toEqual({ url: 'https://checkout.test/cs' })
+    it('renders the payment in the page, for the workspaces asked at the white label price, with the account in it', async () => {
+        expect(await signup.createOrganizationCheckout({ name: ' Studio Nova ', workspaces: 12, trial: true, color: null, icon: null })).toEqual({ clientSecret: 'cs_new_secret', sessionId: 'cs_new', adConversion: { event: 'InitiateCheckout', eventId: 'chk_cs_new', value: whiteLabelMonthlyCents(12) / 100, currency: 'USD', contentIds: [expect.any(String)] } })
         const params = mocks.stripe.checkout.sessions.create.mock.calls[0]![0]
         expect(params).toMatchObject({
             mode: 'subscription',
+            ui_mode: 'elements',
             customer_email: 'founder@studio.test',
             line_items: [{ price: PRICE, quantity: 12 }],
-            consent_collection: { terms_of_service: 'required' },
+            billing_address_collection: 'required',
             automatic_tax: { enabled: true },
+            tax_id_collection: { enabled: true },
             metadata: { kind: 'organization_subscription', user_id: STRANGER, name: 'Studio Nova', slug: 'studio-nova', workspaces: '12', locale: 'fr' },
-            success_url: 'https://app.test/organization/start/done?session_id={CHECKOUT_SESSION_ID}',
+            return_url: 'https://app.test/organization/start/done?session_id={CHECKOUT_SESSION_ID}',
         })
-        expect(params.custom_text.terms_of_service_acceptance.message).toContain('White Label Partner Terms')
-        expect(params.custom_text.terms_of_service_acceptance.message).toContain('Nothing is charged today')
+        // Stripe's own terms box names the button for a binding order: the page asks instead.
+        for (const hosted of ['consent_collection', 'custom_text', 'success_url', 'cancel_url']) expect(params).not.toHaveProperty(hosted)
         expect(params.subscription_data).toMatchObject({ metadata: { kind: 'organization_subscription' }, trial_period_days: 5 })
         expect(params.payment_method_collection).toBe('always')
     })
 
+    it('hosts the icon picked under the account before Stripe, and carries it with the colour', async () => {
+        const icon = new File(['png'], 'logo.png', { type: 'image/png' })
+        await signup.createOrganizationCheckout({ name: 'Studio Nova', workspaces: 12, trial: true, color: '#7C3AED', icon })
+        expect(mocks.hostIcon).toHaveBeenCalledExactlyOnceWith(expect.anything(), `start/${STRANGER}`, icon)
+        const { metadata } = mocks.stripe.checkout.sessions.create.mock.calls[0]![0]
+        expect(metadata).toMatchObject({ color: '#7c3aed', icon_url: `https://cdn.test/organization-icons/start/${STRANGER}/icon.png` })
+    })
+
+    it('opens no session when the icon is refused', async () => {
+        mocks.hostIcon.mockRejectedValueOnce(Object.assign(new Error('not square'), { code: 'brandIconNotSquare' }))
+        await expect(signup.createOrganizationCheckout({ name: 'Studio Nova', workspaces: 12, trial: true, color: null, icon: new File(['x'], 'x.png', { type: 'image/png' }) })).rejects.toMatchObject({ code: 'brandIconNotSquare' })
+        expect(mocks.stripe.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
     it('bills the first month today for an account whose card already had its trial', async () => {
-        await signup.createOrganizationCheckout({ name: 'Studio Nova', slug: 'studio-nova', workspaces: 12, trial: false })
+        await signup.createOrganizationCheckout({ name: 'Studio Nova', workspaces: 12, trial: false, color: null, icon: null })
         const params = mocks.stripe.checkout.sessions.create.mock.calls[0]![0]
         expect(params.subscription_data.trial_period_days).toBeUndefined()
-        expect(params.custom_text.terms_of_service_acceptance.message).toContain('The subscription starts now')
-        expect(params.cancel_url).toContain('trial=0')
     })
 
     it.each([
-        [{ name: 'Studio', slug: 'studio', workspaces: 4, trial: true }, 'organizationWorkspaceCount'],
-        [{ name: 'Studio', slug: 'studio', workspaces: 61, trial: true }, 'organizationWorkspaceCount'],
-        [{ name: '', slug: 'studio', workspaces: 5, trial: true }, 'organizationNameInvalid'],
-        [{ name: 'A <b>', slug: 'studio', workspaces: 5, trial: true }, 'organizationNameInvalid'],
-        [{ name: 'Studio', slug: 'Studio!', workspaces: 5, trial: true }, 'organizationSlugInvalid'],
-        [{ name: 'Studio', slug: 'paypal-login', workspaces: 5, trial: true }, 'organizationSlugReserved'],
-        [{ name: 'Studio', slug: 'nordlys', workspaces: 5, trial: true }, 'organizationSlugTaken'],
+        [{ name: 'Studio', workspaces: 4, trial: true, color: null, icon: null }, 'organizationWorkspaceCount'],
+        [{ name: 'Studio', workspaces: 61, trial: true, color: null, icon: null }, 'organizationWorkspaceCount'],
+        [{ name: '', workspaces: 5, trial: true, color: null, icon: null }, 'organizationNameInvalid'],
+        [{ name: 'A <b>', workspaces: 5, trial: true, color: null, icon: null }, 'organizationNameInvalid'],
     ])('refuses %j', async (start, code) => {
         await expect(signup.createOrganizationCheckout(start)).rejects.toMatchObject({ code })
         expect(mocks.stripe.checkout.sessions.create).not.toHaveBeenCalled()
@@ -263,12 +288,32 @@ describe('the checkout', () => {
 
     it('sends an account that already owns an organization to its console', async () => {
         mocks.identity = { id: OWNER, email: 'owner@nordlys.test', is_anonymous: false }
-        await expect(signup.createOrganizationCheckout({ name: 'Second', slug: 'second', workspaces: 5, trial: true })).rejects.toMatchObject({ code: 'organizationAlreadyOwned' })
+        await expect(signup.createOrganizationCheckout({ name: 'Second', workspaces: 5, trial: true, color: null, icon: null })).rejects.toMatchObject({ code: 'organizationAlreadyOwned' })
     })
 
     it('needs a real account', async () => {
         mocks.identity = { id: STRANGER, email: '', is_anonymous: true }
-        await expect(signup.createOrganizationCheckout({ name: 'Studio', slug: 'studio', workspaces: 5, trial: true })).rejects.toMatchObject({ code: 'notAuthenticated' })
+        await expect(signup.createOrganizationCheckout({ name: 'Studio', workspaces: 5, trial: true, color: null, icon: null })).rejects.toMatchObject({ code: 'notAuthenticated' })
+    })
+})
+
+describe('the terms ticked on the page', () => {
+    it('lands on the open session of the account, and is what the organization keeps', async () => {
+        mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(session({ status: 'open', payment_status: 'unpaid' }))
+        await signup.acceptOrganizationTerms('cs_new')
+        expect(mocks.stripe.checkout.sessions.update).toHaveBeenCalledExactlyOnceWith('cs_new', { metadata: { terms_accepted_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) } })
+
+        await signup.deliverOrganizationCheckout(session({ meta: { terms_accepted_at: '2026-12-17T10:00:00.000Z' } }))
+        expect(opened()).toMatchObject({ terms_accepted_at: '2026-12-17T10:00:00.000Z' })
+    })
+
+    it.each([
+        ['another account', session({ status: 'open', meta: { user_id: OWNER } }), 'organizationCheckoutNotFound'],
+        ['a closed session', session(), 'checkoutClosed'],
+    ])('refuses %s', async (_case, found, code) => {
+        mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(found)
+        await expect(signup.acceptOrganizationTerms('cs_new')).rejects.toMatchObject({ code })
+        expect(mocks.stripe.checkout.sessions.update).not.toHaveBeenCalled()
     })
 })
 
@@ -279,9 +324,13 @@ describe('the return from Checkout', () => {
         expect(opened()).toBeDefined()
     })
 
-    it('waits on a payment still under way, and says an expired one was canceled', async () => {
-        mocks.stripe.checkout.sessions.retrieve.mockResolvedValueOnce(session({ status: 'open', payment_status: 'unpaid' })).mockResolvedValueOnce(session({ status: 'expired', payment_status: 'unpaid' }))
+    it('waits on a payment still under way, and says one left open or expired was canceled', async () => {
+        mocks.stripe.checkout.sessions.retrieve
+            .mockResolvedValueOnce(session({ status: 'complete', payment_status: 'unpaid' }))
+            .mockResolvedValueOnce(session({ status: 'open', payment_status: 'unpaid' }))
+            .mockResolvedValueOnce(session({ status: 'expired', payment_status: 'unpaid' }))
         expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'pending' })
+        expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'canceled', workspaces: 12 })
         expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'canceled', workspaces: 12 })
     })
 
@@ -293,13 +342,20 @@ describe('the return from Checkout', () => {
 })
 
 describe('the address', () => {
+    beforeEach(() => mocks.stripe.checkout.sessions.create.mockResolvedValue({ id: 'cs_new', client_secret: 'cs_new_secret' }))
+    const slugSent = () => mocks.stripe.checkout.sessions.create.mock.calls.at(-1)![0].metadata.slug
+
     it.each([
-        ['studio-nova', 'available'],
-        ['nordlys', 'taken'],
-        ['paypal', 'reserved'],
-        ['ab', 'invalid'],
-    ])('%s is %s', async (slug, availability) => {
-        expect(await signup.slugAvailability(world.client as never, slug)).toBe(availability)
+        ['Studio Nova', 'studio-nova'],
+        ['Nordlys', 'nordlys'],
+    ])('comes from the name, made free by the delivery only: %s gets %s', async (name, slug) => {
+        await signup.createOrganizationCheckout({ name, workspaces: 5, trial: true, color: null, icon: null })
+        expect(slugSent()).toBe(slug)
+    })
+
+    it.each(['PayPal Agency', 'Support', 'AB', '株式会社'])('is made up for a name that gives none: %s', async name => {
+        await signup.createOrganizationCheckout({ name, workspaces: 5, trial: true, color: null, icon: null })
+        expect(slugSent()).toMatch(/^org-[a-f0-9]{6}$/)
     })
 })
 

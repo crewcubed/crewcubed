@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "ניקוי השגיאה",
         "connectChatGpt": "לחבר את ChatGPT",
         "connectClaude": "לחבר את Claude",
         "creditsBody": "ניצלת את קרדיטי {brand} שלך לתקופה הזו. כבר משלם על Claude או ChatGPT? אפשר להריץ את העמיתים שלך על המינוי הזה, בלי עלות נוספת כאן.",
@@ -243,6 +244,8 @@
         "jobEnded": "העבודה הסתיימה ב-#{computer}",
         "viewReport": "להציג דוח",
         "reportOf": "מה ש-#{computer} דיווח",
+        "callFailed": "נכשל",
+        "callAnswered": "השיב",
         "smartRouting": "ניתוב חכם",
         "routeOtherwise": "כל דבר אחר",
         "routeModelOn": "{model} דרך {connection}",

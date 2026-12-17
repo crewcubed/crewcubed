@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "مسح الخطأ",
         "connectChatGpt": "ربط ChatGPT",
         "connectClaude": "ربط Claude",
         "creditsBody": "لقد استنفدت رصيد {brand} لهذه الفترة. تدفع بالفعل مقابل Claude أو ChatGPT؟ شغّل زملاءك على تلك الخطة، دون أي تكلفة إضافية هنا.",
@@ -243,6 +244,8 @@
         "jobEnded": "انتهت المهمة على #{computer}",
         "viewReport": "عرض التقرير",
         "reportOf": "ما أبلغ عنه #{computer}",
+        "callFailed": "فشل",
+        "callAnswered": "ردّ",
         "smartRouting": "التوجيه الذكي",
         "routeOtherwise": "أي شيء آخر",
         "routeModelOn": "{model} عبر {connection}",

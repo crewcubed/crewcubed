@@ -197,6 +197,8 @@ A workspace starts with no route. It holds up to 6, and two routes cannot share 
 
 **Put a coworker on it.** Pick **Smart routing** at the top of its model picker. Its model stays as the one **Anything else** runs on, and the entry names it with its connection, for example *Falls back to GPT-6 Astra on OpenAI*. Picking a model takes it off Smart routing again. The entry is greyed, with the reason, until the workspace has a route. The Chief of Staff can be on Smart routing too, with the workspace's routes.
 
+**Put every coworker on it.** In **AI providers** > **Routing**, with **Smart routing** switched on and at least one route, click **Use for all coworkers** next to **Routes**, then **Use for all**. Every coworker of the workspace moves to Smart routing at once, each keeping its model as the one **Anything else** runs on and its own routes if it has some. The Chief of Staff keeps its own setting. You can also ask the Chief of Staff to put every coworker on Smart routing. Only an admin does either.
+
 **How a route is picked.** A small decision model reads the first message of the conversation, and only that: never a file or what a tool returned. It picks the route whose sentence fits, and the conversation stays on that model. When it is unsure, or does not answer, the conversation runs on the coworker's own model. A line in the chat says **Smart routing · Code · Opus 5.5 on Claude**, with the name of the connection the conversation runs through: a ChatGPT plan and an OpenAI key serve the same models, and only one of them bills it. Click **Why** to see the sentence it matched and how sure it was. The route is also in the coworker's **Logs**, next to the model of each run.
 
 **When it changes.** Changing the model in the middle of a conversation makes the provider read the whole conversation again without its cache, which costs more than a lighter model saves. So a conversation keeps its route, and the route is only read again:
@@ -214,7 +216,7 @@ On a self-hosted install, Smart routing needs `OPENROUTER_API_KEY` (see [Configu
 
 ### Backups
 
-When the Claude, ChatGPT, Grok or Google AI plan a coworker runs on hits its usage limit (the 5-hour or the weekly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
+When the Claude, ChatGPT, Grok or Google AI plan a coworker runs on hits its usage limit (the 5-hour, weekly or monthly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
 
 A model that fails on the provider's side moves along the same list: a rate limit, a server error, a timeout or a connection cut midway. That is what moves a coworker on an API key, which never reports a usage limit. There, another model of the same connection can take over too, and the chat says, for example, **OpenRouter unavailable · DeepSeek V3**. The next message tries the coworker's own model again, and the line only comes back if it fails again. The Rerun credit is never spent for it. A request the provider turns down (a malformed request, a context too long, a key it refuses) moves nowhere: the backup would get the same answer.
 
@@ -259,7 +261,7 @@ On a ChatGPT plan, a coworker also generates and edits images with the image too
 | **Schedule tasks** | `schedule` | Give itself recurring or one-off tasks |
 | **React to webhooks** | `trigger` | Give itself public webhook URLs |
 | **Delegate** | `delegate` | Hand self-contained subtasks to throwaway sub-coworkers, up to four running at a time. They work in its folder, on its own files |
-| **Work with other coworkers** | `callAgent` | Message another coworker of the workspace by its handle. It is told who is calling. A chain of calls stops at 5 coworkers, the first caller included, and a coworker called may answer the one that called it once but never call back a coworker already in the chain, so two coworkers cannot keep calling each other |
+| **Work with other coworkers** | `callAgent` | Message another coworker of the workspace by its handle. It is told who is calling. A chain of calls stops at 5 coworkers, the first caller included, and a coworker called may answer the one that called it once but never call back a coworker already in the chain, so two coworkers cannot keep calling each other. The caller gets back the run it started on the coworker it called, to follow with [`get_run`](/api/tools/runs#get_run) |
 | **See other coworkers** | `team` | Read the other coworkers' status, scheduled tasks, triggers and recent runs. It cannot change anything |
 | **Create other coworkers** | `createAgent` | Create new coworkers in any Box of the workspace, with a name, a role and instructions; in its own Box when it names none. A coworker it creates gets the capabilities it has, except this one, and runs on the workspace default model. Unless you asked for the coworker in the conversation, it asks for your approval first; with **Request approval** off, it only creates the coworkers you ask for. Off by default, and off on a copy installed from a template or a share link. The Chief of Staff always has it |
 | **See its AI providers** | `aiProviders` | See the provider and model it runs on, the other connections of the workspace, and what is left on each. It cannot change anything |
@@ -325,6 +327,10 @@ By default, the coworker's browser accepts a cookie banner for you before it rea
 - **Start each visit without cookies** opens every page without the cookies and sign-ins the browser keeps. The coworker's own cookies and sign-ins stay as they are for the visits that do not start this way. Such a visit opens in a browser of its own, never in the one already on the coworker's screen.
 
 The coworker can also ask for either one on a single visit, whatever the switches say, when your request calls for it ("open this site as a first visitor would").
+
+### Who approves
+
+When **Request approval** is on and at least two members reach the coworker's Box, the card unfolds **Approved by**: **Person in the chat** (the default) or one member, the owner marked **Owner**. With a member picked, every approval of the coworker goes to that member alone, and only their answer resumes the run. See [Who approves](/agents/human-in-the-loop#who-approves). A coworker whose conversations are each member's own, like the Chief of Staff, does not offer it.
 
 ### Paid data
 

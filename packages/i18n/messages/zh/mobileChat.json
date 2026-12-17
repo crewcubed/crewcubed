@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "清除错误",
         "connectChatGpt": "连接 ChatGPT",
         "connectClaude": "连接 Claude",
         "creditsBody": "您本周期的 {brand} 积分已用完。已经在为 Claude 或 ChatGPT 付费？让您的同事使用该订阅运行，这里无需额外付费。",
@@ -243,6 +244,8 @@
         "jobEnded": "#{computer} 上的任务已结束",
         "viewReport": "查看报告",
         "reportOf": "#{computer} 的报告",
+        "callFailed": "失败",
+        "callAnswered": "已回复",
         "smartRouting": "智能路由",
         "routeOtherwise": "其他情况",
         "routeModelOn": "{connection} 上的 {model}",

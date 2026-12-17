@@ -53,6 +53,41 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_click_contexts: {
+        Row: {
+          captured_at: string
+          client_ip: string | null
+          fbc: string | null
+          fbp: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          captured_at?: string
+          client_ip?: string | null
+          fbc?: string | null
+          fbp?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          captured_at?: string
+          client_ip?: string | null
+          fbc?: string | null
+          fbp?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_click_contexts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_shares: {
         Row: {
           archive_bytes: number
@@ -3263,6 +3298,7 @@ export type Database = {
       rerun_usage_events: {
         Row: {
           billed: boolean
+          billed_micros: number | null
           cost_micros: number
           created_at: string
           engine_agent_id: string | null
@@ -3277,6 +3313,7 @@ export type Database = {
         }
         Insert: {
           billed?: boolean
+          billed_micros?: number | null
           cost_micros?: number
           created_at?: string
           engine_agent_id?: string | null
@@ -3291,6 +3328,7 @@ export type Database = {
         }
         Update: {
           billed?: boolean
+          billed_micros?: number | null
           cost_micros?: number
           created_at?: string
           engine_agent_id?: string | null

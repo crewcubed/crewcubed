@@ -3,8 +3,7 @@
 import { useErrorText } from '@/hooks/useErrorText'
 import { APP_INFO } from '@/lib/apps/catalog'
 import { APP_ADDON_KEYS, APP_SLUGS } from '@/lib/apps/types'
-import { errorMessage } from '@rerun/contracts'
-import { reportAdConversion } from '@rerun/contracts/browser'
+import { DAY_MS, errorMessage } from '@rerun/contracts'
 import { useCheckout } from '@stripe/react-stripe-js/checkout'
 import type { StripeExpressCheckoutElementConfirmEvent } from '@stripe/stripe-js'
 import { useLocale, useTranslations } from 'next-intl'
@@ -43,8 +42,6 @@ import { usePlanQuote } from './usePlanQuote'
 const DEFAULT_INTERVAL: BillingInterval = 'yearly'
 
 type Done = 'paid' | 'card_saved' | 'trial_started' | 'restoring'
-
-const DAY_MS = 86_400_000
 
 // A plan already running keeps its add-ons and its machine size: an app slot put on during the trial
 // would otherwise be dropped by the change that ends it.
@@ -132,9 +129,6 @@ export function CheckoutDialog({
     const finish = async (outcome: Done) => {
         // The stopped task picks back up behind the dialog, whether it is then closed or clicked through.
         if (outcome === 'paid') upgrade?.onPaid?.()
-        // The base plan only: what the ad bought is the subscription, not the add-ons picked with it.
-        if (outcome === 'paid') reportAdConversion({ event: 'Subscribe', value: planPriceCents(ZERO_QUANTITIES, interval) / 100, currency: 'USD' })
-        if (outcome === 'trial_started') reportAdConversion({ event: 'StartTrial' })
         await refreshWorkspace()
         onChanged()
         setDone(outcome)

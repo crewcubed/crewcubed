@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "エラーを消去",
         "connectChatGpt": "ChatGPTを接続",
         "connectClaude": "Claudeを接続",
         "creditsBody": "今期の{brand}クレジットを使い切りました。すでにClaudeやChatGPTをお支払い中ですか？そのプランでコワーカーを動かせば、ここでの追加費用はかかりません。",
@@ -243,6 +244,8 @@
         "jobEnded": "#{computer}でジョブが終了しました",
         "viewReport": "レポートを表示",
         "reportOf": "#{computer}からの報告",
+        "callFailed": "失敗",
+        "callAnswered": "回答済み",
         "smartRouting": "スマートルーティング",
         "routeOtherwise": "その他すべて",
         "routeModelOn": "{connection} の {model}",

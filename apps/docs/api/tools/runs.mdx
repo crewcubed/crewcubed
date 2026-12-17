@@ -44,6 +44,9 @@ The answer names the conversation twice: `sessionId` is the engine's id, the one
   "inputTokens": 18422,
   "outputTokens": 913,
   "totalTokens": 19335,
+  "cachedInputTokens": 15360,
+  "cacheWriteTokens": 2048,
+  "reasoningTokens": 240,
   "costUsd": 0.0741,
   "startedAt": "2026-08-15T09:12:04.000Z",
   "finishedAt": "2026-08-15T09:12:41.000Z",
@@ -52,6 +55,8 @@ The answer names the conversation twice: `sessionId` is the engine's id, the one
   "output": "Done. I added 14 rows to the leads table and flagged 3 duplicates."
 }
 ```
+
+`inputTokens` counts the whole input of the run. `cachedInputTokens` is the part of it the provider read from its prompt cache, and `cacheWriteTokens` the part it wrote into it: providers usually bill them at other rates than the rest of the input. `reasoningTokens` is the part of `outputTokens` the model spent thinking. Each one is `null` when the provider did not report it. These are the numbers of [Usage](/usage), its **Cached** column and its CSV (`cached_input_tokens`, `cache_write_tokens`), so `list_runs` and `get_run` give them without opening the app.
 
 ### Writing to the Chief of Staff
 
@@ -104,6 +109,20 @@ The `trigger` field tells you where the run came from:
 
 It is `null` for a run that has only just started and has not recorded where it came from yet.
 
+The `starter` field tells you who started the run, as `{ "kind": "…", "id": "…" }`:
+
+| `kind` | Who started the run | `id` |
+| --- | --- | --- |
+| `person` | A member, from the app | The member's id |
+| `coworker` | Another coworker, or the Chief of Staff, calling this one | The caller's id, as `list_agents` gives it (`foreman` for the Chief of Staff); `null` once that coworker is deleted, or when it sits in a Box your key does not reach |
+| `schedule` | A routine | The routine's slug |
+| `webhook` | A webhook trigger | The trigger's slug |
+| `checkin` | The Chief of Staff waking up on its own | The check-in's slug |
+| `job` | The end of a job on a linked computer | The computer |
+| `api` | A message with no person behind it: `send_message`, an MCP client, the hand-off of a setup | `null` |
+
+`starter` is `null` for a run from before Rerun recorded who started each run.
+
 ## get_run
 
 One execution: its status, output, error, token usage and cost.
@@ -134,6 +153,23 @@ One execution: its status, output, error, token usage and cost.
 }
 ```
 
+A run another coworker called also names the caller and the conversation it called from: `originAgentId` is the caller's id, as in `starter`, and `originSessionId` is its conversation, the same id as the `sessionId` of the caller's runs in `list_runs` and `get_run`. Both are `null` on a run nobody called, and when the caller is deleted or out of your key's reach.
+
+```json Response for a run another coworker called
+{
+  "runId": "…",
+  "status": "done",
+  "sessionId": "…",
+  "trigger": "chat",
+  "starter": { "kind": "coworker", "id": "6f1c…" },
+  "originAgentId": "6f1c…",
+  "originSessionId": "…",
+  "output": "…"
+}
+```
+
+The caller's own tool call says which run it started: read it with `includeToolCalls` on the caller's run, under `call_agent`. Its `result` starts with `Called run: runId …, sessionId …, agentId …`, the run to read with `get_run` and the coworker that runs it.
+
 Run statuses are `running`, `done`, `error` and `cancelled`. `costUsd` is the model cost of that run, and is `null` while it is still running.
 
 A run that is still `running` also returns `toolCallsSoFar`, the number of tools it has called so far, `lastToolCallAt`, when the last of them finished (`null` before the first), and a `note`. On a Claude or ChatGPT subscription the whole turn is one step: `steps`, the tokens and `output` stay empty until it ends, and these two fields are how you tell a run that is working from one that is stuck.
@@ -151,7 +187,7 @@ A run that is still `running` also returns `toolCallsSoFar`, the number of tools
 }
 ```
 
-The run of a [script](/api/tools/schedules) has no model: its `provider`, `model`, tokens and `costUsd` are `null`, its `sessionId` is empty, `exitCode` is the code its command ended with (`124` when it was stopped at its limit, `null` when it never ran or was stopped) and `output` the last 64,000 characters it printed. On any other run `exitCode` is `null`.
+The run of a [script](/api/tools/schedules) has no model: its `provider`, `model`, tokens (the cache and reasoning ones too) and `costUsd` are `null`, its `sessionId` is empty, `exitCode` is the code its command ended with (`124` when it was stopped at its limit, `null` when it never ran or was stopped) and `output` the last 64,000 characters it printed. On any other run `exitCode` is `null`.
 
 ## cancel_run
 
