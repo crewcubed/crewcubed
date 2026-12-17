@@ -5,9 +5,9 @@ import { ServiceError } from './errors.js'
 import { StoreDown } from './redis.js'
 
 export const CHIEF_TEXTS = {
-    paused: 'Crew Cubed tools are paused right now. Give the person the steps from crew-cubed-help instead.',
+    paused: 'Crew Cubed tools are paused right now. Give the person the steps from crew-cubed-app-guide instead.',
     busy: 'Crew Cubed is busy. Try again in a minute.',
-    limited: 'Crew Cubed tools have been used a lot just now. Try again in a minute, or give the steps from crew-cubed-help.',
+    limited: 'Crew Cubed tools have been used a lot just now. Try again in a minute, or give the steps from crew-cubed-app-guide.',
     notActive: 'This workspace is not active, so Crew Cubed tools cannot change it.',
     storeDown: 'Crew Cubed could not check this request. Try again in a minute.',
     installPending: 'The install may still be finishing. Wait a minute and look at the Dept. before adding it again.',

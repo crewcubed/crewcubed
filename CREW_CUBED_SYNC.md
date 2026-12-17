@@ -60,6 +60,15 @@ The script says which of these a sync needs.
 - **Mobile, new build.** When a native file changed (a module, a plugin, `app.json`, a dependency):
   a new build through TestFlight and the stores. Set its number first, see below.
 
+## Keep the App Guide current
+
+The Crew Cubed App Guide (`apps/crew-cubed-service/chief/skills/crew-cubed-app-guide.md`) is what every Crew
+Member reads about the app, and crewcubed.com/help is built from it (`docs/crew-cubed/app-guide.md`). A change a
+customer can notice, ours or one a sync brings in from Rerun (a new button, a moved setting, a price, a renamed
+label), updates the guide in the same pull request, then `pnpm --filter @crew-cubed/service chief:guide` gives it
+a new version; the service's hourly sweep puts that version in every workspace once deployed. After a sync, read
+what changed in Rerun's `apps/docs` pages about the phone and desktop apps and fold it into the guide.
+
 ## Build numbers
 
 The hub answers a mobile build according to its number, so a Crew Cubed build takes the number of

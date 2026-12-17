@@ -2,11 +2,14 @@
     "name": "@crew-cubed/service",
     "private": true,
     "type": "module",
-    "engines": { "node": "22.x" },
+    "engines": {
+        "node": "22.x"
+    },
     "scripts": {
         "test": "vitest run",
         "ts-check": "tsc --noEmit -p tsconfig.json",
-        "chief:trades": "node chief/generate-trades.mjs"
+        "chief:trades": "node chief/generate-trades.mjs",
+        "chief:guide": "node chief/generate-guide.mjs"
     },
     "dependencies": {
         "@rerun/contracts": "workspace:^",
