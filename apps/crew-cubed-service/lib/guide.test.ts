@@ -46,7 +46,7 @@ function fakeHub(skills: Skill[], crew = [{ id: 'c1', name: 'Nora' }, { id: 'chi
 describe('the guide in a workspace', () => {
     it('reads its description and body from the skill file', () => {
         const { description, body } = guideParts()
-        expect(description).toMatch(/^How the Crew Cubed app works/)
+        expect(description).toMatch(/^Crew Cubed's own help/)
         expect(body.startsWith('# Crew Cubed App Guide')).toBe(true)
     })
 
