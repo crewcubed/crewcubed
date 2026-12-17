@@ -84,7 +84,7 @@ jest.mock('@/data/useAgentModels', () => ({ useAgentModels: jest.fn(() => ({ mod
 jest.mock('@/data/useForemanName', () => ({ useForemanName: () => null, foremanLabel: (name: string | null) => name ?? 'Chief of Staff', rememberForemanName: jest.fn() }))
 jest.mock('@/components/layout/useChatBack', () => ({ useChatBack: () => mockChatBack }))
 jest.mock('@/components/orb/ForemanOrb', () => ({ ForemanOrb: () => null }))
-jest.mock('@/config/environment', () => ({ environment: { apiUrl: 'https://app.rerun.build' }, webHost: 'app.rerun.build' }))
+jest.mock('@/config/environment', () => ({ environment: { apiUrl: 'https://app.crewcubed.com' }, webHost: 'app.crewcubed.com' }))
 jest.mock('@/lib/analytics', () => ({ track: () => {} }))
 jest.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
@@ -103,7 +103,7 @@ jest.mock('expo-router', () => {
 })
 
 const AGENT = 'agent-1'
-const WEB = 'https://app.rerun.build'
+const WEB = 'https://app.crewcubed.com'
 
 function conversation(id: string, extra: Partial<Conversation> = {}): Conversation {
     return { id, agentId: AGENT, engineSessionId: `engine-${id}`, title: `Title ${id}`, status: 'idle', source: 'dashboard', updatedAt: '2026-12-01T10:00:00Z', originAgentName: null, kind: 'thread', createdAt: '2026-12-01T09:00:00Z', ...extra }
@@ -413,7 +413,7 @@ describe('the Chief of Staff’s chat', () => {
         hubSays({ surface: 'onboarding' })
         await open('t1')
         expect(screen.queryByTestId('conversation-pane')).toBeNull()
-        expect(screen.getByText('Rerun is setting up your workspace')).toBeTruthy()
+        expect(screen.getByText('Crew Cubed is setting up your workspace')).toBeTruthy()
         expect(header().onOpenDetails).toBeUndefined()
         expect(header().onRenameSession).toBeUndefined()
         expect(header().onArchiveSession).toBeUndefined()
@@ -425,13 +425,13 @@ describe('the Chief of Staff’s chat', () => {
     it('says a workspace has no machine', async () => {
         hubSays({ surface: 'none' })
         await open('general')
-        expect(screen.getByText('Rerun is not running')).toBeTruthy()
+        expect(screen.getByText('Crew Cubed is not running')).toBeTruthy()
     })
 
     it('says the hub could not be reached, and asks again on Retry', async () => {
         jest.mocked(fetchForemanState).mockRejectedValue(new Error('offline'))
         await open('general')
-        expect(screen.getByText('We could not reach Rerun')).toBeTruthy()
+        expect(screen.getByText('We could not reach Crew Cubed')).toBeTruthy()
         hubSays({ surface: 'engine' })
         await fireEvent.press(screen.getByText('Retry'))
         await settle()
@@ -445,6 +445,6 @@ describe('the Chief of Staff’s chat', () => {
         jest.mocked(fetchForemanState).mockRejectedValue(new Error('offline'))
         await open('general')
         expect(screen.getByTestId('conversation-pane')).toBeTruthy()
-        expect(screen.queryByText('We could not reach Rerun')).toBeNull()
+        expect(screen.queryByText('We could not reach Crew Cubed')).toBeNull()
     })
 })
