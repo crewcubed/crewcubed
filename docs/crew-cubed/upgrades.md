@@ -118,7 +118,8 @@ by a test-mode run made the first live checkout fail ("No such customer").
 5. **Webhook** `POST /v1/stripe/webhook`: checked on the raw body with `STRIPE_UPGRADES_WEBHOOK_SECRET`,
    before the hub session check and before the pause switch. Events: `checkout.session.completed`,
    `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`. Each
+   `customer.subscription.updated`, `customer.subscription.deleted`, and `charge.refunded` (credit refunds,
+   below). Each
    is only a signal: the service rereads the subscription and applies it, so a repeat or an out-of-order
    event does no harm. Ignored: a subscription without `crewCubedWorkspaceId` (another brand on the same
    account), and a second subscription while the one on record is active.
@@ -165,8 +166,16 @@ How it reaches the workspace:
    example `UPGRADES_ALERT_WORKSPACE` names a workspace with no Chief of Staff), every sweep tries that alert
    again until it goes through. The log line `credits: not moved yet` carries the hub's status and reason. The sweep (every 15 minutes)
    and every later look at the screen try again, so the credits arrive on their own once he has.
+6. **Refund** (Jason, 2026-12-17). Customers cannot refund anything themselves; Jason may refund a credit pack
+   in Stripe, in full or in part. On `charge.refunded` for a charge tagged `crewCubedKind: credits`, the service
+   takes the same share of the pack back to the reserve with `takeBackCredit` (refund $7.50 of $15 → 500 of
+   1,000 credits), at most what the workspace has not spent. Upstash `upgrades:v1:credits-back:{charge}` keeps
+   what was taken back, and the hub's `requestId` comes from the charge and the share, so a repeated event or a
+   second partial refund never takes back twice. If less came back than was refunded, Chief tells Jason how
+   many had already been used. A failed take-back answers an error, so Stripe sends the event again. A refund
+   of a pack that was still owed (never moved) takes nothing back; its owed entry stays until the sweep moves it.
 
-Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit` and `allocateCredit` as
+Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit`, `allocateCredit` and `takeBackCredit` as
 well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
 
 ## Where the screen lives
@@ -317,7 +326,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 |---|---|---|
 | 10 | Make the owner key `ORG_KEY_BILLING` in Rerun's console and put it in Vercel | Machines and credits stay "Not on sale yet" |
 | 13 | Confirm Rerun's credit price on his invoice ($1 = 100 credits) | As in `billing.ts` |
-| 15 | Refunds on credits | No refund once moved; refund through Stripe by hand if a pack stays owed |
+| 15 | Refunds on credits | No refund for customers to ask in the app. Jason refunds by hand in Stripe when he chooses; the unspent share comes back to the reserve on its own (`charge.refunded`, 2026-12-17) |
 | — | Create the Stripe prices and the webhook (Stripe setup above), test mode first | Nothing for sale |
 | — | Set `UPGRADES_ALERT_WORKSPACE` (his own workspace id) and `CRON_SECRET`, and deploy the service with its cron (every 15 minutes) | No retries and no alerts: refused upgrades stay "Being set up" |
 | — | Set the organization brand's **Payment page** (`billingUrl`) to `https://service.crewcubed.com/v1/pay` | The hub's Billing and "Pay" buttons in a managed workspace point wherever they point now |

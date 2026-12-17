@@ -17,7 +17,7 @@ export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
 // the credit moved from the organization's reserve to a workspace, and `runWorkspaceTool`, used only by
 // lib/upgrade-care.ts to ask Chief, in Jason's workspace, to notify him.
-export const BILLING_OPERATIONS = ['resizeWorkspace', 'getCredit', 'allocateCredit', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
+export const BILLING_OPERATIONS = ['resizeWorkspace', 'getCredit', 'allocateCredit', 'takeBackCredit', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 export type BillingOperation = (typeof BILLING_OPERATIONS)[number]
 
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }
