@@ -123,6 +123,7 @@
         }
     },
     "error": {
+        "clearError": "Clear the error",
         "connectChatGpt": "Connect ChatGPT",
         "connectClaude": "Connect Claude",
         "creditsBody": "You've used up your {brand} credits for this period. Already paying for Claude or ChatGPT? Run your coworkers on that plan, at no extra cost here.",
@@ -243,6 +244,8 @@
         "jobEnded": "Job ended on #{computer}",
         "viewReport": "View report",
         "reportOf": "What #{computer} reported",
+        "callFailed": "Failed",
+        "callAnswered": "Answered",
         "smartRouting": "Smart routing",
         "routeOtherwise": "Anything else",
         "routeModelOn": "{model} on {connection}",

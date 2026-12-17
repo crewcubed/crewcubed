@@ -4,13 +4,15 @@ import { DialogHeaderBar } from '@/components/dialogs/DialogHeaderBar'
 import { KeyboardIcon } from '@/lib/icons'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Kbd } from '@/components/ui/kbd'
+import { PanelList, PanelSection } from '@/components/ui/panel-list'
+import { PanelRow } from '@/components/ui/panel-row'
 import { useModKeyLabel } from '@/hooks/useModKeyLabel'
 import { useShortcutsStore } from '@/stores/shortcuts.store'
 import { useForemanName } from '@/hooks/useForemanName'
 import { useTranslations } from 'next-intl'
 import { useHasChiefOfStaff } from '@/components/foreman/useHasChiefOfStaff'
 
-type ShortcutAction = 'controlCenter' | 'askRerun' | 'askRerunAnywhere' | 'holdToTalk' | 'searchInPage' | 'newConversation' | 'closeTab' | 'sendMessage' | 'newLine' | 'selectMessage' | 'editMessage' | 'regenerateReply' | 'quoteSelection' | 'copyMessage' | 'copyMessageLink' | 'deleteMessage' | 'deselectMessage' | 'previousFile' | 'nextFile' | 'zoomIn' | 'zoomOut' | 'fitBoard' | 'fitBox'
+type ShortcutAction = 'controlCenter' | 'askRerun' | 'askRerunAnywhere' | 'holdToTalk' | 'searchInPage' | 'newConversation' | 'closeTab' | 'sendMessage' | 'newLine' | 'sendNow' | 'selectMessage' | 'editMessage' | 'regenerateReply' | 'quoteSelection' | 'copyMessage' | 'copyMessageLink' | 'deleteMessage' | 'deselectMessage' | 'previousFile' | 'nextFile' | 'zoomIn' | 'zoomOut' | 'fitBoard' | 'fitBox'
 type Shortcut = { keys: string[]; action: ShortcutAction }
 type ShortcutGroup = { title: 'general' | 'chat' | 'files' | 'board'; shortcuts: Shortcut[] }
 
@@ -36,6 +38,7 @@ function buildGroups(mod: string, chiefOfStaff: boolean): ShortcutGroup[] {
                 { keys: [mod, '⌫'], action: 'closeTab' },
                 { keys: ['Enter'], action: 'sendMessage' },
                 { keys: ['Shift', 'Enter'], action: 'newLine' },
+                { keys: [mod, 'Enter'], action: 'sendNow' },
                 { keys: ['↑', '↓'], action: 'selectMessage' },
                 { keys: ['E'], action: 'editMessage' },
                 { keys: ['R'], action: 'regenerateReply' },
@@ -81,21 +84,19 @@ export function ShortcutsDialog() {
 
                 <div className="flex flex-col gap-5 py-2">
                     {groups.map(group => (
-                        <div key={group.title} className="flex flex-col gap-2">
-                            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`groups.${group.title}`)}</span>
-                            <div className="flex flex-col gap-1.5">
+                        <PanelSection key={group.title} label={t(`groups.${group.title}`)}>
+                            <PanelList>
                                 {group.shortcuts.map((sc, i) => (
-                                    <div key={i} className="flex items-center justify-between gap-4">
-                                        <span className="text-sm text-foreground">{t(`actions.${sc.action}`, foremanName)}</span>
-                                        <span className="flex items-center gap-1">
-                                            {sc.keys.map((k, j) => (
-                                                <Kbd key={j}>{k}</Kbd>
-                                            ))}
-                                        </span>
-                                    </div>
+                                    <PanelRow
+                                        key={i}
+                                        title={t(`actions.${sc.action}`, foremanName)}
+                                        actions={sc.keys.map((k, j) => (
+                                            <Kbd key={j}>{k}</Kbd>
+                                        ))}
+                                    />
                                 ))}
-                            </div>
-                        </div>
+                            </PanelList>
+                        </PanelSection>
                     ))}
                 </div>
             </DialogContent>

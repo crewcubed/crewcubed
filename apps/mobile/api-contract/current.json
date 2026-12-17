@@ -2338,6 +2338,27 @@
                                             "properties": {
                                                 "config": {
                                                     "properties": {
+                                                        "approver": {
+                                                            "default": null,
+                                                            "nullable": true,
+                                                            "properties": {
+                                                                "id": {
+                                                                    "maxLength": 64,
+                                                                    "minLength": 1,
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "maxLength": 80,
+                                                                    "minLength": 1,
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ],
+                                                            "type": "object"
+                                                        },
                                                         "backups": {
                                                             "default": null,
                                                             "items": {
@@ -3098,6 +3119,36 @@
                     }
                 },
                 "x-mobile-api": "renameAgent"
+            }
+        },
+        "/api/v1/agents/{id}/clear-error": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "clearCoworkerErrors"
             }
         },
         "/api/v1/agents/{id}/conversations": {
@@ -10913,6 +10964,10 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
+                                        "lastError": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
                                         "runId": {
                                             "nullable": true,
                                             "type": "string"

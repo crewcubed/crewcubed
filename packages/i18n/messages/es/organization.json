@@ -45,14 +45,14 @@
         "count": "{count} de {max}",
         "new": "Nuevo workspace",
         "limitReached": "{max, plural, one {Tu organización está limitada a # workspace} other {Tu organización está limitada a # workspaces}}",
+        "limitReachedTrial": "{max, plural, one {La prueba gratuita incluye # workspace} other {La prueba gratuita incluye # workspaces}}. Paga ahora desde Facturación para abrir los demás.",
         "search": "Buscar un workspace",
         "noMatch": "Ningún workspace coincide con “{query}”",
         "showMore": "Ver más",
         "board": "{count, plural, one {Tablero de {name}, # coworker} other {Tablero de {name}, # coworkers}}",
         "credit": "{count, plural, one {{amount} crédito, {runway}} other {{amount} créditos, {runway}}}",
         "unnamed": "Workspace sin nombre",
-        "ownAi": "Su propia IA · sin crédito dado",
-        "limitReachedTrial": "{max, plural, one {La prueba gratuita incluye # workspace} other {La prueba gratuita incluye # workspaces}}. Paga ahora desde Facturación para abrir los demás."
+        "ownAi": "Su propia IA · sin crédito dado"
     },
     "create": {
         "title": "Nuevo workspace",
@@ -617,6 +617,16 @@
             "team": "Invitar a tu equipo"
         }
     },
+    "agentSetup": {
+        "title": "Deja que tu agente lo configure",
+        "description": "Claude, ChatGPT, Cursor",
+        "copy": "Copiar prompt",
+        "copied": "Copiado",
+        "copyFailed": "No se pudo copiar",
+        "show": "Mostrar prompt",
+        "hide": "Ocultar prompt",
+        "prompt": "Configura mi organización de marca blanca {name} a través de su API de organización.\n\nConéctate primero. Si no puedes conectarte tú mismo, dime cuál de estas opciones seguir:\n- En Claude, ChatGPT o Cursor: añade un conector personalizado con la URL {mcpUrl} e inicia sesión cuando te lo pida.\n- En Claude Code: {command}\n- En Codex: {codex}\n- En cualquier otro sitio: el servidor MCP {mcpUrl} o la API REST {restUrl}, con la cabecera Authorization: Bearer {key}. Referencia: {docs}\n\nDespués, pídeme el sitio web de mi agencia, léelo, pregúntame solo lo que no diga y configura:\n1. La marca: nombre, logotipo, color y tema, correo de soporte, enlaces a los términos, la privacidad, la documentación y la facturación.\n2. Los dominios de la app, de las páginas y de los correos. Dame cada registro DNS que hay que añadir.\n3. El equipo: invita a las personas que nombre.\n4. Un primer workspace de cliente, con las plantillas que le encajen.\n\nAl final, muéstrame lo que has configurado."
+    },
     "setup": {
         "title": "Puesta en línea",
         "progress": "{done} de {total}",
@@ -728,29 +738,27 @@
         "name": "Nombre de la organización",
         "namePlaceholder": "Nordlys Studio",
         "nameInvalid": "Usa de 1 a {max} caracteres, sin '{' '}' < > # ni |.",
-        "slug": "Dirección",
-        "slugHelper": "Podrás conectar tu propio dominio más adelante.",
-        "slugStates": {
-            "available": "Disponible",
-            "taken": "Ya en uso",
-            "reserved": "Esta dirección está reservada",
-            "invalid": "De 3 a 40 letras minúsculas, dígitos y guiones simples"
-        },
         "workspaces": "Workspaces de clientes",
         "workspacesValue": "{count, plural, one {# workspace} other {# workspaces}}",
         "fewer": "Un workspace menos",
         "more": "Un workspace más",
         "moreThanMax": "¿Necesitas más de {max}? <call>Habla con nuestro equipo</call>.",
         "terms": "Acepto los <terms>Términos de servicio</terms> y los <partner>Términos para socios de White Label</partner> en nombre de mi empresa.",
-        "submit": "Continuar al pago",
+        "submitTrial": "Empezar mi prueba gratuita",
+        "cancelAnytime": "Cancela cuando quieras",
+        "noChargeToday": "Sin cargo hoy",
+        "subscribe": "Suscribirme",
+        "next": "Continuar",
+        "back": "Atrás",
+        "edit": "Editar",
+        "payment": "Pago",
+        "email": "Correo de facturación",
+        "chargeLine": "Gratis hasta el {date}, luego <amount></amount> al mes.",
+        "chargeNow": "<amount></amount> hoy, luego cada mes.",
         "missing": {
             "name": "Pon nombre a tu organización",
-            "slug": "Elige una dirección disponible",
-            "terms": "Acepta los términos"
-        },
-        "canceled": {
-            "title": "Pago cancelado",
-            "description": "No se cobró nada. Tus opciones siguen aquí."
+            "terms": "Acepta los términos",
+            "email": "Introduce un correo de facturación"
         },
         "signedInAs": "Sesión iniciada como {email}",
         "summary": {
@@ -761,22 +769,33 @@
             "saved": "Ahorras <amount></amount> al mes",
             "line": "{count, plural, one {<n></n> workspace} other {<n></n> workspaces}} × <price></price>",
             "total": "Total al mes",
+            "dueToday": "A pagar hoy",
             "terms": "Facturado mensualmente en dólares estadounidenses, impuestos no incluidos. El primer mes se cobra hoy, cancela cuando quieras.",
+            "trialTerms": "Gratis durante {days} días con {count, plural, one {# workspace de cliente} other {# workspaces de clientes}}, tarjeta obligatoria. Después se factura cada mes en dólares estadounidenses a partir del {date}, sin impuestos. Cancela antes y no se cobra nada.",
             "included": {
                 "brand": "Tu logo, tu color y tu propio dominio",
                 "clients": "Un workspace y una máquina privada por cliente",
                 "team": "Tu equipo en cada workspace de cliente, invisible para ellos",
                 "credit": "Crédito de modelos comprado aparte, desde $20"
-            },
-            "dueToday": "A pagar hoy",
-            "trialTerms": "Gratis durante {days} días con {count, plural, one {# workspace de cliente} other {# workspaces de clientes}}, tarjeta obligatoria. Después se factura cada mes en dólares estadounidenses a partir del {date}, sin impuestos. Cancela antes y no se cobra nada."
+            }
         },
         "owned": {
             "title": "Ya gestionas {name}",
             "description": "Hazla crecer desde su consola: más workspaces, crédito para tus clientes, tu marca y tu equipo.",
             "open": "Abrir la consola"
         },
-        "submitTrial": "Empezar mi prueba gratuita"
+        "brand": {
+            "title": "Hazlo tuyo",
+            "logo": "Logo",
+            "logoUpload": "Añade tu logo",
+            "custom": "Otro color",
+            "surface": "Pantalla"
+        },
+        "steps": {
+            "details": "Agencia",
+            "brand": "Marca",
+            "trial": "Prueba gratis"
+        }
     },
     "startDone": {
         "title": "Abriendo tu organización",
@@ -806,10 +825,10 @@
         "payment": "Pago",
         "status": {
             "active": "Activa",
+            "trialing": "Prueba gratuita",
             "past_due": "Pago pendiente",
             "canceling": "Cancelada",
-            "ended": "Terminada",
-            "trialing": "Prueba gratuita"
+            "ended": "Terminada"
         },
         "seats": "{count, plural, one {# workspace de cliente} other {# workspaces de clientes}}",
         "running": "{count, plural, =0 {Ninguno en marcha todavía} one {# en marcha} other {# en marcha}}, sin contar los archivados",
@@ -820,6 +839,11 @@
         "perWorkspaceAndMachines": "{workspace} por workspace y {machines} por las máquinas más grandes, sin impuestos",
         "perWorkspaceAppsAndMachines": "{workspace} por workspace, {apps} por las Apps Pro y {machines} por las máquinas más grandes, sin impuestos",
         "renews": "Se renueva el {date}",
+        "trialEnds": "Prueba gratuita hasta el {date}",
+        "trialHint": "Un workspace de cliente hasta entonces. Los workspaces que elegiste se facturan ese día, salvo que canceles antes desde Tarjeta y facturas.",
+        "cancelingTrialHint": "No se cobra nada. Tu workspace de cliente se detiene ese día y se elimina 30 días después.",
+        "payNowLead": "{count, plural, one {Abre hoy tu # workspace de cliente} other {Abre hoy tus # workspaces de clientes}}, sin esperar al final de la prueba.",
+        "payNow": "Pagar ahora",
         "pastDue": "Tu último pago falló",
         "endsOn": "Termina el {date}",
         "deletedOn": "Se elimina el {date}",
@@ -840,14 +864,14 @@
         "manual": {
             "title": "Facturado por nuestro equipo",
             "description": "Tu organización la factura nuestro equipo. Escribe a <email></email> para cambiar tu plan."
-        },
-        "trialEnds": "Prueba gratuita hasta el {date}",
-        "trialHint": "Un workspace de cliente hasta entonces. Los workspaces que elegiste se facturan ese día, salvo que canceles antes desde Tarjeta y facturas.",
-        "cancelingTrialHint": "No se cobra nada. Tu workspace de cliente se detiene ese día y se elimina 30 días después.",
-        "payNowLead": "{count, plural, one {Abre hoy tu # workspace de cliente} other {Abre hoy tus # workspaces de clientes}}, sin esperar al final de la prueba.",
-        "payNow": "Pagar ahora"
+        }
     },
     "seats": {
+        "trial": {
+            "title": "Pagar ahora",
+            "description": "Termina la prueba gratuita y abre todos los workspaces de clientes que pagas.",
+            "due": "Tu prueba gratuita termina ahora: se cobran {amount} hoy, impuestos incluidos, y después cada mes."
+        },
         "title": "Workspaces de clientes",
         "description": "Todos pagan el precio que alcanza el total.",
         "count": "Workspaces que pagas",
@@ -863,14 +887,19 @@
         "unchanged": "Elige otro número",
         "max": "¿Más de {max}? <call>Habla con nuestro equipo</call>.",
         "pay": "Pagar {amount}",
-        "confirm": "Confirmar",
-        "trial": {
-            "title": "Pagar ahora",
-            "description": "Termina la prueba gratuita y abre todos los workspaces de clientes que pagas.",
-            "due": "Tu prueba gratuita termina ahora: se cobran {amount} hoy, impuestos incluidos, y después cada mes."
-        }
+        "confirm": "Confirmar"
+    },
+    "trialEnd": {
+        "title": "¿Terminar tu prueba gratuita?",
+        "description": "Esto supera lo que incluye la prueba gratuita. Tu prueba termina ahora y se cobran {amount} hoy, impuestos incluidos, por cada workspace de cliente que elegiste y por este cambio.",
+        "confirm": "Pagar {amount}"
     },
     "billingNotice": {
+        "trialing": {
+            "title": "Prueba gratuita hasta el {date}",
+            "description": "{taken} de {max, plural, one {# workspace usado} other {# workspaces usados}}. Paga ahora para abrir todos los workspaces que elegiste.",
+            "action": "Pagar ahora"
+        },
         "past_due": {
             "title": "Tu último pago falló",
             "description": "Actualiza tu tarjeta o paga la factura para que tus workspaces de clientes sigan funcionando.",
@@ -885,11 +914,6 @@
             "title": "Tu suscripción terminó",
             "description": "Tus workspaces de clientes están archivados y se eliminan el {date}.",
             "action": "Suscribirme de nuevo"
-        },
-        "trialing": {
-            "title": "Prueba gratuita hasta el {date}",
-            "description": "{taken} de {max, plural, one {# workspace usado} other {# workspaces usados}}. Paga ahora para abrir todos los workspaces que elegiste.",
-            "action": "Pagar ahora"
         }
     },
     "access": {
@@ -1396,10 +1420,5 @@
                 "linux": "App de Linux"
             }
         }
-    },
-    "trialEnd": {
-        "title": "¿Terminar tu prueba gratuita?",
-        "description": "Esto supera lo que incluye la prueba gratuita. Tu prueba termina ahora y se cobran {amount} hoy, impuestos incluidos, por cada workspace de cliente que elegiste y por este cambio.",
-        "confirm": "Pagar {amount}"
     }
 }

@@ -15,22 +15,27 @@ Start from the price of the [white label page](https://rerun.build/white-label),
 
 An account that looks like an agency gets an email about the white label a week after signing up: its line of work at sign-up is an agency, a freelance, a consultancy or a SaaS, and it started two workspaces or more, or answered that it works for clients. If it cancels its plan, it gets one more three days later. Each goes once, and none goes to a workspace an organization already runs.
 
+The form has three steps, numbered at the top of the page: **Agency**, **Brand** and **Free trial** (**Payment** for a card that already had its trial).
+
 <Steps>
   <Step title="Sign in">
-    Your Rerun account becomes the owner of the organization. Without one, you sign up first and come back to the form.
+    Your Rerun account becomes the owner of the organization. Without one, the sign-up page shows the price per client workspace and the free trial, and a new account goes straight to the form, without the onboarding of a workspace. Closing the form before your organization is open takes a new account back to the white label page.
   </Step>
-  <Step title="Name it and pick its address">
-    The **Organization name** is what your clients call the product. The **Address** is where they sign in, `<address>.teamhq.cloud`: 3 to 40 lowercase letters, digits and single dashes, checked while you type. An address already taken, or one that borrows the name of a well-known brand (a bank, a payment service, a large platform), is refused. You can connect your own domain later.
+  <Step title="Name it">
+    The **Organization name** is what your clients call the product. Its address, where they sign in, comes from it: `nordlys-studio.teamhq.cloud` for Nordlys Studio, shown next to the price while you type. If another organization already has it, yours gets `-2`, `-3` and so on. A name that gives no address (too short, in another alphabet, a word reserved for Rerun itself such as Support or Test, or borrowing a well-known brand such as a bank or a payment service) gets `org-` and a few random characters. You can connect your own domain later, in [Domains](#domains).
   </Step>
   <Step title="Choose how many client workspaces">
     From 5 to 60: slide along the price tiers, or add and remove one workspace at a time. The price per workspace and the total per month follow your count, see [Billing](#billing). For more than 60, talk to our team.
   </Step>
-  <Step title="Accept the terms and start your free trial">
-    Tick the [Terms of Service](https://rerun.build/terms) and the [White Label Partner Terms](https://rerun.build/white-label-terms), then **Start my free trial**. On Stripe you add a card, your business details and VAT number: nothing is charged today. See [Free trial](#free-trial).
+  <Step title="Make it yours">
+    Click **Continue**. On **Make it yours**, add your logo (a square PNG, JPEG or WebP image of 512 pixels or more, up to 8 MB) and pick a color, or none. The preview next to it shows the app your clients will use, with your name, logo and color: switch between **Sign-in**, **App** and **Mobile**, in light or dark. Both are optional, and both are waiting in [Brand](#brand) once your organization is open, where you can change them at any time.
+  </Step>
+  <Step title="Add your card and start your free trial">
+    Click **Continue** again. On **Payment**, add a card and your billing address, and your VAT number if you buy as a business. An account created with a phone number also enters a **Billing email**, where the invoices go. Tick the [Terms of Service](https://rerun.build/terms) and the [White Label Partner Terms](https://rerun.build/white-label-terms), then **Start my free trial**: nothing is charged today, and the line under the button says when the first month is billed. **Edit** takes you back to the name and the count, and the arrow at the top back one step: tick the terms again when you return. See [Free trial](#free-trial).
   </Step>
 </Steps>
 
-Back from Stripe, your organization opens in a few seconds and you land in its console. If you leave the payment page, nothing is charged and the form keeps what you chose. An account that already owns an organization is sent to its console instead.
+Your organization then opens in a few seconds and you land in its console. If you leave before starting the trial, nothing is charged. An account that already owns an organization is sent to its console instead. A card that already had a free trial subscribes with **Subscribe** instead, and pays the first month that day.
 
 ## The console
 
@@ -39,6 +44,8 @@ Your team runs everything from the console. Whenever your team opens your organi
 The console has ten sections: **Workspaces**, **Templates**, **Access**, **Models**, **Credit**, **Brand**, **Domains**, **Team**, **API** and, for owners, **Billing**. The credit you can still give shows at the top, with **+** to create a workspace. To work in a workspace, open its page and click **Open**. In the page of a workspace, the name at the top changes it for another.
 
 Until you have a client, the console lists what is left to do: set your brand, connect your domain, create your first workspace and invite your team.
+
+Above that list, **Let your agent set it up** hands the whole setup to an AI agent: Claude, ChatGPT, Cursor, Claude Code or Codex. **Copy prompt** creates a key named `Agent setup`, with read and write access, that expires in 7 days, and copies a prompt that carries it with the address of the [organization MCP server](/api/organization/mcp). Paste it to your agent: it connects, asks for your agency's website, reads it, and asks you only what the site does not say. Then it sets your brand (name, icon, color, links, support email), adds your domains and gives you every DNS record to publish, invites your team and creates a first client workspace with the templates that fit it. **Show prompt** shows the prompt first, its key hidden. Only an owner can copy it; the key shows in **API**, where you can revoke it.
 
 When we ship something for organizations, a **What's new** card waits in the bottom left corner of the console until you open or close it. It only shows to your team, never to your clients, and not on a phone. It speaks each person's language, set in **Preferences**, and English until an announcement is translated.
 
@@ -489,6 +496,8 @@ An organization billed by the Rerun team reads **Billed by our team** and is nev
 ## API
 
 Most of what your team does in the console, your own code can do too: create the workspace of a new client with its people, its Boxes and its coworkers in one call, give it credit, set what its people may do, follow what it spends, and hear what happens in it through webhooks. The API answers in REST and as an MCP server for AI agents. See [Organization API](/api/organization/overview) and [Provision a client in one call](/api/organization/provision).
+
+The API also sets your [brand](#brand), icon included (a link to a public image, or the file itself), and your [domains](#domains): it adds them and answers the DNS records to publish, checks and removes them, for the app, the published pages, the emails and the coworkers' addresses.
 
 The API also manages your [coworker images](#coworker-images): it lists, adds, renames and removes the images of the library and sets the picture of the Chief of Staff, and a coworker created or updated through it can wear an image of the library (`imageId`).
 

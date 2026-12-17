@@ -48,8 +48,9 @@ export const CALL_CHAIN_MAX_COWORKERS = 5
 // is refused, and so is any call past the length a chain may reach.
 function chainOf(ctx: RunContext, target: AgentRow): { chain: string[]; reply: boolean } | { refusal: string } {
     const calledBy = ctx.calledBy
-    const chain = [...(calledBy?.chain ?? []), ctx.agent.id]
+    const chain = [...(calledBy?.chain ?? ctx.callChain ?? []), ctx.agent.id]
     const reply = calledBy?.id === target.id && !calledBy.reply
+    if (ctx.callEndedFrom === target.id) return { refusal: `Coworker "${target.name}" just failed on what you sent it and cannot be called again from this run. Do that part yourself, hand it to another coworker, or tell the user what blocks it.` }
     if (chain.includes(target.id) && !reply) return { refusal: `Coworker "${target.name}" is already part of this chain of calls and cannot be called again from it. Finish the work with what you have.` }
     if (chain.length >= CALL_CHAIN_MAX_COWORKERS) return { refusal: `Coworker "${target.name}" cannot be called: this chain of calls between coworkers already reached ${CALL_CHAIN_MAX_COWORKERS} coworkers. Finish the work with what you have.` }
     return { chain, reply }
@@ -160,11 +161,15 @@ export function callAgentTools(ctx: RunContext): ToolSet {
                     return `(error calling ${calledAs}: ${reason})`
                 }
 
+                // What an API client reading this call (get_run includeToolCalls) follows the called run with.
+                // First, so the 2,000 characters that client gets of a long answer still hold it.
+                const calledRun = `Called run: runId ${run.runId}, sessionId ${session.id}, agentId ${callee.id}.\n\n`
+
                 if (!wait) {
                     // The run drains itself, so a dispatched call needs nothing here to keep going.
                     progress.status = 'dispatched'
                     emit()
-                    return `Message dispatched to ${calledAs}. It is handling it in its own session; you will not receive the answer here.`
+                    return `${calledRun}Message dispatched to ${calledAs}. It is handling it in its own session; you will not receive the answer here.`
                 }
 
                 const stopHeartbeat = startHeartbeat(emit)
@@ -172,12 +177,12 @@ export function callAgentTools(ctx: RunContext): ToolSet {
                     const outcome = await followSubRun(run, progress, { onChange: emit, parentSignal: ctx.abortSignal ?? abortSignal })
                     endSubRun(progress, outcome.stopReason)
                     emit()
-                    return outcome.stopReason === undefined ? outcome.text || '(the coworker returned no text)' : `(error calling ${calledAs}: ${renderSubRunOutcome(outcome, progress)})`
+                    return calledRun + (outcome.stopReason === undefined ? outcome.text || '(the coworker returned no text)' : `(error calling ${calledAs}: ${renderSubRunOutcome(outcome, progress)})`)
                 } catch (err) {
                     const reason = errorMessage(err)
                     endSubRun(progress, reason)
                     emit()
-                    return `(error calling ${calledAs}: ${reason})`
+                    return `${calledRun}(error calling ${calledAs}: ${reason})`
                 } finally {
                     stopHeartbeat()
                 }

@@ -7,6 +7,7 @@ import { callerRateKey } from '@/lib/auth/caller-ip'
 import { isPlaceholderEmail, placeholderEmailFor } from '@/lib/auth/placeholder-email'
 import { isVerificationChannel, type VerificationChannel } from '@/lib/phone/verification'
 import { checkVerification, sendVerification, type VerificationFailure } from '@/lib/sms/bird-verify'
+import { accountEmail } from '@/lib/auth/account-email'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
 import type { ClientPlatform } from '@rerun/contracts'
@@ -16,14 +17,14 @@ const SEND_COLUMNS = ['phone', 'send_count', 'send_window_started_at', 'last_sen
 
 // Wide enough for an office behind one address, and for everybody on a busy day: a script meets
 // the first, and many scripts together meet the second, which is what bounds the bill.
-export const MAX_SENDS_PER_IP = 10
-export const MAX_SENDS_EVERYONE = 400
+const MAX_SENDS_PER_IP = 10
+const MAX_SENDS_EVERYONE = 400
 // The app has no captcha in front of its sends, so a script on its routes runs out well before everybody's.
-export const MAX_SENDS_FROM_APP = 100
+const MAX_SENDS_FROM_APP = 100
 // Tries at a code, before anything is compared: a six-digit code does not survive a loop. Bird counts
 // its own tries too; the App Review code has nothing else.
-export const MAX_VERIFY_PER_PHONE = 5
-export const MAX_VERIFY_PER_IP = 20
+const MAX_VERIFY_PER_PHONE = 5
+const MAX_VERIFY_PER_IP = 20
 export const VERIFY_WINDOW_MS = 15 * 60_000
 
 export type SignInApp = ClientPlatform
@@ -31,7 +32,7 @@ export type SignInApp = ClientPlatform
 type SendUpsert = Database['public']['Tables']['phone_sign_in_sends']['Insert']
 type SendUpdate = Database['public']['Tables']['phone_sign_in_sends']['Update']
 
-export type PhoneSignInFailure = VerificationFailure | 'too_soon' | 'too_many' | 'busy'
+type PhoneSignInFailure = VerificationFailure | 'too_soon' | 'too_many' | 'busy'
 export type PhoneSignInStart = { ok: true; channel: VerificationChannel } | PhoneRefusal<PhoneSignInFailure>
 export type SessionTokens = { accessToken: string; refreshToken: string }
 export type PhoneSignInResult = { ok: true; created: boolean; session: SessionTokens } | PhoneRefusal<PhoneSignInFailure>
@@ -105,8 +106,8 @@ async function accountEmailFor(admin: SupabaseClient<Database>, phone: string): 
     const owner = await phoneOwnerId(admin, phone)
     if (!owner) return null
     if (!owner.userId) return { email: null }
-    const { data } = await admin.auth.admin.getUserById(owner.userId)
-    return data.user?.email ? { email: data.user.email } : null
+    const email = await accountEmail(admin, owner.userId)
+    return email ? { email } : null
 }
 
 type CreatedAccount = { email: string; adopted: boolean }

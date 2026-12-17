@@ -22,7 +22,7 @@ import { track, readAttribution, getCookie, identifyPerson, joinWorkspaceGroup, 
 import { experimentProperties, readExperimentCookie, STALE_EXPERIMENT_PROPERTIES } from '@rerun/analytics/experiments'
 import { SIGNUP_INTENT_COOKIE, prefixedAttribution, type SignupMethod } from '@rerun/analytics'
 import { reportAffiliateSignup } from '@rerun/contracts'
-import { clearSessionHintCookie, reportAdConversion } from '@rerun/contracts/browser'
+import { adEventId, clearSessionHintCookie, reportAdConversion } from '@rerun/contracts/browser'
 import posthog from 'posthog-js'
 import { useRouter } from 'next/navigation'
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
@@ -170,6 +170,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
                 clearTabWorkspace()
                 // Every event until the new workspace loads would otherwise carry the one left behind.
                 posthog.unregister('workspace_id')
+                posthog.resetGroups()
             }
 
             if (event === 'SIGNED_OUT') {
@@ -277,11 +278,15 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
     // reading it again here is what makes the app's events carry the arm, from signup to activation.
     // Relying on PostHog's super property propagation would not be enough, its persistence is
     // `localStorage+cookie` and localStorage does not cross subdomains. Replayed on every identity
-    // change, because `posthog.reset()` clears them.
+    // change, because `posthog.reset()` clears them. The person property, set once, is what splits
+    // `trial_started`, sent by the server without any super property, even when the landing's
+    // anonymous person was never merged into this one.
     useEffect(() => {
         for (const stale of STALE_EXPERIMENT_PROPERTIES) posthog.unregister(stale)
         const properties = experimentProperties(readExperimentCookie())
-        if (Object.keys(properties).length > 0) posthog.register(properties)
+        if (Object.keys(properties).length === 0) return
+        posthog.register(properties)
+        posthog.setPersonProperties(undefined, properties)
     }, [session?.user?.id])
 
     // The trial test is drawn from the workspace, so only a workspace still facing the offer is
@@ -309,13 +314,13 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
             deleteSharedCookie(SIGNUP_INTENT_COOKIE)
             return
         }
-        // The first touch is frozen on the person, the last one follows the latest campaign it came on.
+        // The first touch is frozen on the person and rides every event as `ft_*`, the last one follows the latest campaign it came on.
         const { first, last } = readAttribution()
-        track('account_created', { method, ...first, ...prefixedAttribution('last_', last) }, { setOnce: prefixedAttribution('initial_', first), set: prefixedAttribution('last_', last) })
+        track('account_created', { method, ...prefixedAttribution('last_', last) }, { setOnce: prefixedAttribution('initial_', first), set: prefixedAttribution('last_', last) })
         // The only moment an affiliate can be credited: the referral cookie is still there, and
         // this effect is the one place that knows the account is new rather than merely signed in.
         reportAffiliateSignup({ email: authUser.email, externalUserId: authUser.id })
-        reportAdConversion({ event: 'CompleteRegistration' })
+        reportAdConversion({ event: 'CompleteRegistration', eventId: adEventId.registration(authUser.id) })
         setSharedCookie('rr_signup_at', String(Date.now()))
         deleteSharedCookie(SIGNUP_INTENT_COOKIE)
     }, [session?.user?.id, signedUpAt])

@@ -1,4 +1,4 @@
-import { FORMER_MEMBER, QUOTE_FROM_USER, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, screenSite, buildAttachmentsRef, findPendingAlert, findPendingHitl, findUnknownPendingCall, needsHuman, paidDataSourcesByTurn, pendingTakeover, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type PendingAlert, type SessionStatus, classifyChatError } from '@rerun/contracts'
+import { FORMER_MEMBER, QUOTE_FROM_USER, approvalApproverId, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, screenSite, buildAttachmentsRef, findPendingAlert, findPendingHitl, findUnknownPendingCall, needsHuman, paidDataSourcesByTurn, pendingTakeover, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type PendingAlert, type SessionStatus, classifyChatError } from '@rerun/contracts'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
@@ -11,6 +11,7 @@ import type { Caller } from '@/api/client'
 import { modelChip } from '@/api/models'
 import { transcribeRecording, uploadChatFile, uploadVoiceRecording } from '@/api/uploads'
 import { useAuth } from '@/auth/AuthProvider'
+import { useCaller } from '@/auth/useCaller'
 import { setPendingDesktopOpen } from '@/desktop/pending-open'
 import * as Haptics from '@/lib/haptics'
 import { LIFTS_BY_SLIDING, useKeyboardHeight, useKeyboardLift, useRaiseAtRest } from '@/lib/keyboard-height'
@@ -21,6 +22,7 @@ import { endTiming } from '@/perf/timing'
 import type { ChatEndpoints } from '@/chat/endpoints'
 import type { FileOwner } from '@/api/files'
 import { useConversationDraft, useKeepDraft } from '@/chat/useConversationDraft'
+import { useAcknowledgeSeenError } from '@/chat/useAcknowledgeSeenError'
 import { useCoworkerChat } from '@/chat/useCoworkerChat'
 import { useMessageActions } from '@/chat/useMessageActions'
 import { useMessageTimes } from '@/chat/useMessageTimes'
@@ -35,6 +37,7 @@ import { useMentionComputers } from '@/data/useMentionComputers'
 import { useCoworkerSkills } from '@/data/useCoworkerSkills'
 import { useMentionMembers } from '@/data/useMentionMembers'
 import { foremanLabel, useChiefOfStaff, useForemanName } from '@/data/useForemanName'
+import { useCoworkerApprover } from '@/data/useCoworkerAccess'
 import { useMemberProfiles } from '@/data/useMemberProfiles'
 import { useWorkspaceAgents } from '@/data/useWorkspaceAgents'
 import { CHAT_COLUMN_MAX_WIDTH } from '@/components/layout/split'
@@ -58,7 +61,7 @@ import { HitlBlock, UnknownCallBlock } from './hitl/HitlBlock'
 import { LinkAuthorScope } from './link-origin'
 import { PendingHitlPill } from './hitl/PendingHitlPill'
 import { RISE_IN, ScrollToEndButton, SINK_OUT } from './ScrollToEndButton'
-import { replacesComposer } from './hitl/registry'
+import { replacesComposer, type AwaitedApprover } from './hitl/registry'
 import { HITL_WIDGETS } from './hitl/widgets'
 import { foremanMention, mentionAgentsOf, type MentionPeople, type MentionTrigger } from './mentions'
 import { runPhase, stepGroupShowsActivity } from './run-phase'
@@ -129,8 +132,8 @@ export function ConversationPane(props: ConversationPaneProps) {
 
 function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSessionCreated, models, status, limitResumesAt = null, updatedAt = null, onStatusChange, onRunFinished, webUrl, startedBy = null, initialMessage, canAttach = true, threadFeed, onOpenThread, aboveComposer, focusMessageId }: ConversationPaneProps) {
     noteRender('ConversationPane')
-    const { session, me } = useAuth()
-    const caller = session && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
+    const { me } = useAuth()
+    const caller = useCaller()
     const insets = useSafeAreaInsets()
     const t = useTranslations('mobileChat.pane')
     const tc = useTranslations('mobileCommon.errors')
@@ -235,7 +238,16 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // teammate: what acts on the run waits for the hub's own copy.
     const settled = chat.fresh && !chat.busy && !chat.error
     const pending = !settled || status === 'idle' ? null : findPendingHitl(chat.messages, dismissedCallId)
-    const composerReplaced = replacesComposer(pending, HITL_WIDGETS)
+    // An approval addressed to another member is theirs alone: the card reads as a line, and nothing
+    // sent here under it would be taken (the engine refuses it), so the composer stays, held. Only a
+    // card naming the approver the coworker has now counts, the engine frees the others; until that
+    // setting is known the card is drawn neither way.
+    const approverId = pending?.kind === 'approval' ? approvalApproverId(pending.input) : null
+    const addressedElsewhere = approverId !== null && approverId !== me?.user.id
+    const coworkerApprover = useCoworkerApprover(coworker.id, addressedElsewhere)
+    const approverProfile = useMemberProfiles(addressedElsewhere ? [approverId] : [])(approverId ?? '')
+    const awaitedApprover: AwaitedApprover = !addressedElsewhere ? null : coworkerApprover === undefined ? 'resolving' : coworkerApprover?.id !== approverId ? null : approverProfile && approverProfile !== FORMER_MEMBER ? approverProfile : { id: approverId, name: coworkerApprover.name }
+    const composerReplaced = !awaitedApprover && replacesComposer(pending, HITL_WIDGETS)
     // A request to the Rerun team is sent from its card: the composer under it stays the plain one.
     const answersBlock = pending !== null && pending.kind !== 'feature'
     // Scrolled up past the whole block: the cue says what waits down the thread, as on the web.
@@ -400,8 +412,11 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const selfId = me?.user.id ?? null
     const mentionPeople: MentionPeople | null = mentionMembers.some(member => member.id !== selfId) ? { members: mentionMembers, boxName: boxes.find(box => box.id === coworkerBoxId)?.name ?? '', selfId } : null
     const errorActions = errorCardActions(coworker.id, models, 'chat')
+    // The failure of the run this screen followed, or else the one the newest run stopped on before it was opened.
+    const shownError = chat.error?.message ?? chat.replayedError ?? null
+    useAcknowledgeSeenError({ caller, sessionId: chat.sessionId, status, shown: chat.fresh && !chat.busy && chat.history === 'ready' && shownError !== null, focused, onAcknowledged: statusChanged })
     // Paused on its plan: the line stands for the limit, whether the chat saw the run stop or opened afterwards.
-    const limitPaused = !!limitResumesAt && !chat.busy && (!chat.error || classifyChatError(chat.error.message) === 'usage_limit')
+    const limitPaused = !!limitResumesAt && !chat.busy && (shownError === null || classifyChatError(shownError) === 'usage_limit')
     // The pause lifted: the engine carries the run on, which the chat follows instead of the limit. A
     // pause that ended on the limit after all leaves the conversation in error, and the card stays.
     const pausedUntil = useRef(limitResumesAt)
@@ -516,6 +531,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                                                 agentId={coworker.id}
                                                 coworkerName={coworker.name}
                                                 webUrl={webUrl}
+                                                awaitedApprover={awaitedApprover}
                                                 upload={canAttach && caller ? attachment => uploadChatFile(caller, coworker.id, attachment.uri, attachment.name) : undefined}
                                                 transcribe={caller ? uri => transcribeRecording(caller, uri) : undefined}
                                                 onAnswer={text => send(text)}
@@ -539,7 +555,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                                         </Animated.View>
                                     )}
                                     {unknownCall && <UnknownCallBlock call={unknownCall} coworkerName={coworker.name} webUrl={webUrl} />}
-                                    {limitPaused ? <LimitPauseDivider message={chat.error?.message} resumesAt={limitResumesAt!} onSwitchModel={errorActions.onSwitchModel} /> : chat.error && <ErrorCard message={chat.error.message} onRetry={chat.regenerate} {...errorActions} />}
+                                    {limitPaused ? <LimitPauseDivider message={shownError ?? undefined} resumesAt={limitResumesAt!} onSwitchModel={errorActions.onSwitchModel} /> : shownError !== null && <ErrorCard message={shownError} onRetry={chat.regenerate} {...errorActions} />}
                                     {chat.busy && !liveScreen.inThread && !stepGroupShowsActivity(chat.messages.at(-1)) && <RunStatus coworker={coworker} phase={phase} />}
                                 </View>
                             </LayoutAnimationConfig>
@@ -567,7 +583,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                         side={side} queue={queue} queued={!!queued} busy={chat.busy} stopping={stopping} onSendQueuedNow={sendQueuedNow}
                         editing={!!messageActions.editingId} onCancelEdit={cancelEdit} quote={quote} onShowQuoteSource={showQuoteSource} onRemoveQuote={() => setQuote(null)}
                         sessionId={chat.sessionId} mentionsShown={focused && chat.history === 'ready'}
-                        composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked} />}
+                        composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked || awaitedApprover !== null} />}
                     />
                 </View>
             </Animated.View>

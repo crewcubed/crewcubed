@@ -383,12 +383,14 @@ describe('engine capabilities', () => {
         ['supportsVault', contracts.ENGINE_CAPABILITY_VAULT],
         ['supportsVaultRename', contracts.ENGINE_CAPABILITY_VAULT_RENAME],
         ['supportsVaultInstance', contracts.ENGINE_CAPABILITY_VAULT_INSTANCE],
+        ['supportsVaultOAuthClient', contracts.ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT],
         ['supportsForemanVault', contracts.ENGINE_CAPABILITY_FOREMAN_VAULT],
         ['supportsServiceTarget', contracts.ENGINE_CAPABILITY_SERVICE_TARGET],
         ['supportsForemanToolRules', contracts.ENGINE_CAPABILITY_FOREMAN_TOOL_RULES],
         ['supportsForemanCheckins', contracts.ENGINE_CAPABILITY_FOREMAN_CHECKINS],
         ['supportsForemanCheckinsClear', contracts.ENGINE_CAPABILITY_FOREMAN_CHECKINS_CLEAR],
         ['supportsRemoteComputers', contracts.ENGINE_CAPABILITY_REMOTE_COMPUTERS],
+        ['supportsApprover', contracts.ENGINE_CAPABILITY_APPROVER],
     ]
 
     it.each(CHECK_OF_CAPABILITY)('%s answers for its own capability and no other', async (check, capability) => {
@@ -405,6 +407,7 @@ describe('engine capabilities', () => {
             [
                 'supportsAgentBackups',
                 'supportsAntigravity',
+                'supportsApprover',
                 'supportsAutomationEffort',
                 'supportsBrainSearch',
                 'supportsBrowserAllowedSites',
@@ -446,6 +449,7 @@ describe('engine capabilities', () => {
                 'supportsStreamedUploads',
                 'supportsVault',
                 'supportsVaultInstance',
+                'supportsVaultOAuthClient',
                 'supportsVaultRename',
             ].sort()
         )

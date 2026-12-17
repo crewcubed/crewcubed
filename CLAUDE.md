@@ -61,6 +61,20 @@ Rerun's colours are `brand`, `brand-text` and `brand-tint`.
 - A palette that says nothing about a state (categories, avatars, stars, syntax) stays as it is and
   is listed in `DECORATIVE` of `apps/ui/lib/status-palette.test.ts`, which fails on any other hue.
 
+# Motion is part of the product
+
+Every new or reworked surface ships with its motion, without being asked: what comes in, what
+leaves, what changes state, size or order. Sparingly: an element moves because its state changed or
+because it is alive, never to decorate.
+
+- Motion comes only from `@rerun/ui/motion`: `MOTION.fade|rise|drop|pop|collapse` spread on a
+  `motion.*` element, `Appear`, `AnimatedList`, and the steps of `@rerun/ui/steps` (`StepTransition`,
+  `AnimatedSize`). A CSS transition uses `ease-standard duration-(--motion-fast)`.
+- Never a `transition={{ duration, ease }}` or a spring written in place: a need the presets do not
+  cover becomes a preset of the library, shown on the Motion page of the kit (`/brand/ui/motion`).
+- No easing that overshoots, nothing pulses in unison, no zoom on hover. The Reduce motion setting
+  cuts it all (`MotionGlobalConfig`, `html[data-reduce-motion]`), so nothing checks it by hand.
+
 # Where a UI component lives
 
 `@rerun/ui` (`packages/ui`) is the kit of every app: the web app, the desktop app, the landing and
@@ -74,6 +88,23 @@ the admin.
 - The package never imports `next/*` nor next-intl: its text goes through `useKitTranslations`.
 - A component of the kit is shown in the gallery (`/render/kit` of the admin, `/brand/ui` of the
   landing), and two components never do the same job under two names.
+
+# Lists share one look
+
+Every list of the app, with or without switches (settings, panels, dialogs, the admin), is built
+from the kit's `PanelSection`, `PanelList`, `PanelRow`, `PanelToggle` and `PanelGrid`
+(`packages/ui/src/primitives/panel-list.tsx`, `panel-row.tsx`):
+
+- A group opens on `PanelSection`: a `text-sm font-medium` title and, if needed, one
+  `text-xs text-muted-foreground` line. Never an uppercase label nor a title written by hand.
+- Its rows sit in one `PanelList`: a grey block, no border, a hairline between rows that starts after
+  the icon, a hover that fades in from the left. Never a bordered card per row, never `divide-y`.
+- A setting that is on or off is a `PanelToggle`: the whole row moves the switch, its striped `icon`
+  fades to 35 % while it is off, and what it opens once on goes in its `children`. Never
+  `Field orientation="row"` + `Switch`, nor a `SwitchRow` of your own.
+- Features to switch on that read better side by side go in a `PanelGrid` (tiles, fading in from the
+  top-left corner), one column on a narrow surface.
+- There is one `Switch`, the green chip: it takes no colour of its own.
 
 # Dialogs share one header
 

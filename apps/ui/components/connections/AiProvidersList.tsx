@@ -6,7 +6,7 @@ import { BackupsGroup } from '@/components/connections/BackupsGroup'
 import { RoutesGroup, type RoutesGroupProps } from '@/components/connections/routes/RoutesGroup'
 import { NoPlanNotice } from '@/components/connections/NoPlanNotice'
 import { AddSlot, PlanLimitMeter } from '@/components/connections/SourceBits'
-import { PanelScroller } from '@/components/ui/panel-list'
+import { PanelList, PanelScroller } from '@/components/ui/panel-list'
 import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
@@ -36,7 +36,7 @@ type AiSectionsProps = {
     onPickDefault: (pick: BoxDefault) => void
     onSaveBackups: (next: BoxBackupModels) => void
     // The kinds of task Smart routing tells apart. Absent, the section keeps the default model and the backups only.
-    routes?: { list: ModelRoute[]; onSave: (next: ModelRoute[]) => void } & Pick<RoutesGroupProps, 'enabled' | 'onEnabledChange'>
+    routes?: { list: ModelRoute[]; onSave: (next: ModelRoute[]) => void } & Pick<RoutesGroupProps, 'enabled' | 'onEnabledChange' | 'onUseForAll'>
 }
 
 type ListedSection = Exclude<AiSection, 'included'>
@@ -149,7 +149,7 @@ function ModelsBlock({ connections, current, credit, backups, routes, readOnlyRe
             <Group title={t('panel.groups.default')}>
                 <DefaultRow connections={connections} current={current} credit={credit} onPick={onPickDefault} onFix={onOpen} readOnlyReason={readOnlyReason} />
             </Group>
-            {routes && <RoutesGroup enabled={routes.enabled} onEnabledChange={routes.onEnabledChange} routes={routes.list} connections={connections} current={current} credit={credit} onChange={routes.onSave} readOnlyReason={readOnlyReason} />}
+            {routes && <RoutesGroup enabled={routes.enabled} onEnabledChange={routes.onEnabledChange} onUseForAll={routes.onUseForAll} routes={routes.list} connections={connections} current={current} credit={credit} onChange={routes.onSave} readOnlyReason={readOnlyReason} />}
             <BackupsGroup connections={connections} backups={backups} current={current} credit={credit} onChange={onSaveBackups} readOnlyReason={readOnlyReason} />
         </>
     )
@@ -159,15 +159,19 @@ function SourcesBlock({ only, connections, credit, onAdd, plans, keys, onOpen, r
     const t = useTranslations('connections')
     const sources = connections.filter(c => sourceKind(c.provider) === only)
     return (
-        <div className="space-y-1.5">
-            {sources.map(source => {
-                const tightest = source.connected ? tightestPlanWindow(livePlanWindows(source)) : null
-                return (
-                    <SourceRow key={source.id} source={source} credit={credit} onClick={() => onOpen(source.id)}>
-                        {tightest && <PlanLimitMeter percent={tightest.usedPercent} label={t('meter.planLimit', { name: planWindowName(tightest, t, source.provider) })} className="mt-1.5 max-w-56" />}
-                    </SourceRow>
-                )
-            })}
+        <div className="space-y-2">
+            {sources.length > 0 && (
+                <PanelList>
+                    {sources.map(source => {
+                        const tightest = source.connected ? tightestPlanWindow(livePlanWindows(source)) : null
+                        return (
+                            <SourceRow key={source.id} source={source} credit={credit} onClick={() => onOpen(source.id)}>
+                                {tightest && <PlanLimitMeter percent={tightest.usedPercent} label={t('meter.planLimit', { name: planWindowName(tightest, t, source.provider) })} className="mt-1.5 max-w-56" />}
+                            </SourceRow>
+                        )
+                    })}
+                </PanelList>
+            )}
             {onAdd && <AddTiles only={only} providers={only === 'plan' ? plans : keys} onAdd={onAdd} readOnlyReason={readOnlyReason} />}
         </div>
     )

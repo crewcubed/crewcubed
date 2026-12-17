@@ -6,6 +6,7 @@ import {
     ENGINE_CAPABILITY_BRAIN_SEARCH,
     ENGINE_CAPABILITY_BROWSER_ALLOWED_SITES,
     ENGINE_CAPABILITY_BROWSER_FRESH_SESSION,
+    ENGINE_CAPABILITY_APPROVER,
     ENGINE_CAPABILITY_BROWSER_KEEP_CONSENT_BANNERS,
     ENGINE_CAPABILITY_READ_ONLY,
     ENGINE_CAPABILITY_COWORKER_INTRO,
@@ -44,6 +45,7 @@ import {
     ENGINE_CAPABILITY_SIDE_QUESTION,
     ENGINE_CAPABILITY_VAULT,
     ENGINE_CAPABILITY_VAULT_INSTANCE,
+    ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
     ENGINE_CAPABILITY_VAULT_RENAME,
     type ReasoningEffort,
 } from '@rerun/contracts'
@@ -113,6 +115,8 @@ const CAPABILITY_CHECKS = {
     supportsVaultRename: ENGINE_CAPABILITY_VAULT_RENAME,
     // An account added before its app took several accounts can move to an instance of its own.
     supportsVaultInstance: ENGINE_CAPABILITY_VAULT_INSTANCE,
+    // A Vault item keeps the OAuth app a person registered at the provider, and hands it back to the hub.
+    supportsVaultOAuthClient: ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
     // The Chief of Staff manages the Vault, and its brief may carry more than 64 tools.
     supportsForemanVault: ENGINE_CAPABILITY_FOREMAN_VAULT,
     // The Chief of Staff's suggest_service keeps the coworker its card connects the apps to.
@@ -130,6 +134,8 @@ const CAPABILITY_CHECKS = {
     supportsBrowserKeepConsentBanners: ENGINE_CAPABILITY_BROWSER_KEEP_CONSENT_BANNERS,
     // The coworker's browser may open each visit without cookies: an older box drops the setting without a word.
     supportsBrowserFreshSession: ENGINE_CAPABILITY_BROWSER_FRESH_SESSION,
+    // The coworker addresses its approvals to `approver`: an older box drops the setting without a word.
+    supportsApprover: ENGINE_CAPABILITY_APPROVER,
     // The coworker keeps a backup chain of its own: an older box drops it from the PATCH without a word.
     supportsAgentBackups: ENGINE_CAPABILITY_AGENT_BACKUPS,
     // Smart routing: the workspace's routes, a coworker's own, and a route picked per conversation.
@@ -178,6 +184,7 @@ export const {
     supportsVault,
     supportsVaultRename,
     supportsVaultInstance,
+    supportsVaultOAuthClient,
     supportsForemanVault,
     supportsServiceTarget,
     supportsForemanToolRules,
@@ -187,6 +194,7 @@ export const {
     supportsBrowserAllowedSites,
     supportsBrowserKeepConsentBanners,
     supportsBrowserFreshSession,
+    supportsApprover,
     supportsAgentBackups,
     supportsModelRoutes,
     supportsReadOnly,

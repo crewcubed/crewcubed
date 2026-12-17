@@ -187,7 +187,8 @@
         "deleteFailed": "No se pudo eliminar la conexión",
         "defaultFailed": "No se pudo cambiar el modelo predeterminado",
         "backupsFailed": "No se pudieron guardar los modelos de respaldo",
-        "routesFailed": "No se pudieron guardar las rutas"
+        "routesFailed": "No se pudieron guardar las rutas",
+        "smartRoutingForAllFailed": "No se pudo pasar los coworkers al enrutamiento inteligente"
     },
     "addProvider": {
         "addKey": "Añadir clave"
@@ -368,6 +369,14 @@
             "when": "Cuando el primer mensaje…",
             "toggle": "Enrutamiento automático",
             "autoLead": "Envía cada conversación al modelo adecuado",
+            "forAll": "Usar para todos los coworkers",
+            "forAllNoRoute": "Añade primero una ruta",
+            "forAllTitle": "¿Enrutamiento inteligente para todos los coworkers?",
+            "forAllDescription": "Cada uno conserva su modelo como respaldo.",
+            "forAllConfirm": "Usar para todos",
+            "forAllDone": "{count, plural, one {# coworker ya usa} other {# coworkers ya usan}} el enrutamiento inteligente",
+            "forAllAlready": "Todos los coworkers ya usan el enrutamiento inteligente",
+            "forAllFailed": "{count, plural, one {# coworker no pasó} other {# coworkers no pasaron}} al enrutamiento inteligente: {names}",
             "groupLight": "Más ligero · {model}",
             "groupStrong": "Más potente · {model}"
         },
@@ -550,5 +559,15 @@
         "paste": "Pegar",
         "pasteHint": "Pégalo en el campo con ⌘V o Ctrl+V.",
         "freeTier": "Con la cuota gratuita de Antigravity. Google AI Pro y Ultra se usan con una cuenta de Google personal."
+    },
+    "foundPlans": {
+        "onComputer": "Con sesión iniciada en este ordenador",
+        "connect": "Conectar",
+        "later": "Ahora no",
+        "pair": {
+            "title": "¿Usar {plan} en {brand}?",
+            "titleMany": "¿Usar tus planes de IA en {brand}?",
+            "linked": "Tu plan de IA conectado a {brand}"
+        }
     }
 }

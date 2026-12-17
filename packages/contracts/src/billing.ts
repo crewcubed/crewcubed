@@ -1,5 +1,6 @@
 import { creditsFromUsd } from './credits.js'
 import { INCLUDED_MACHINE_SIZE, MAX_STORAGE_PACKS, type MachineSize, type PaidMachineSize } from './machine.js'
+import { DAY_MS } from './durations.js'
 
 // The subscription plan Rerun sells: one base plan extended by add-on quantities carried as items
 // on the same Stripe subscription. Shared rather than app-local because the landing quotes the same
@@ -26,8 +27,6 @@ export const TRIAL_ACTIVE_AGENTS = 4
 export const TRIAL_CREDIT_USD = 3.5
 
 export const TRIAL_CREDITS = creditsFromUsd(TRIAL_CREDIT_USD)
-
-const DAY_MS = 86_400_000
 
 // When a trial started now is charged: Stripe counts whole days from the moment the card is saved.
 export function trialEndDate(from: Date = new Date()): Date {
@@ -115,7 +114,8 @@ export const CREDIT_USD_PER_PACK = 10
 export const CREDITS_PER_PACK = creditsFromUsd(CREDIT_USD_PER_PACK)
 
 // A pack is bought once, outside the plan, and its credit never expires: no renewal resets it. No
-// discount on it either: model credit is resold at cost.
+// discount on it either: a dollar of the pack is a dollar of credit, and a model call takes off what
+// OpenRouter charged times the hub's RERUN_CREDIT_PRICE_MULTIPLIER.
 export const CREDIT_PACK_PRICE_CENTS = 1000
 
 export const MAX_CREDIT_PACKS_PER_PURCHASE = 100

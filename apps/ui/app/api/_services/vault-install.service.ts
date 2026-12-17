@@ -16,7 +16,8 @@ import { selectAll, selectMany } from '@/supabase/supabase-helpers'
 import { nextServiceInstance } from '@/lib/services/instances'
 import { checkFileCredentials } from '@/lib/services/file-credentials'
 import { checkShopifyCredentials } from '@/lib/services/shopify-credentials'
-import type { AuthMethodSummary, ComposioTarget, ManagedTarget, OAuthTarget } from '@/lib/services/types'
+import type { AuthMethodSummary } from '@/lib/services/types'
+import type { AddVaultMcpInput, EditVaultMcpInput, VaultAddResult, VaultCatalogApp } from '@/lib/vault/types'
 import { VAULT_METHOD_KINDS, compileIntoVault } from '@/lib/vault/install'
 import { vaultServerName } from '@/lib/vault/server-name'
 import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, recordVaultAdded, requireAdmin, rethrowConflict, vaultContext } from './vault.service'
@@ -26,11 +27,8 @@ import { composioProjectOf } from '@/lib/composio/project'
 import { type Edition, manifestForEdition, workspaceEdition } from '@/lib/services/editions'
 import { refuseMaskedKey, testConnection } from './connection-test.service'
 import type { EngineConnection } from '@/lib/engine/types'
-
-export type VaultAddResult =
-    | { status: 'installed'; item: VaultItemSummary; test?: ConnectionTest }
-    | { status: 'needs_config'; item: VaultItemSummary; authMethods: AuthMethodSummary[]; authMethodId: string }
-    | { status: 'needs_auth'; item: VaultItemSummary; oauth?: OAuthTarget; managed?: ManagedTarget; composio?: ComposioTarget }
+import { supportsVaultOAuthClient } from '@/lib/engine/client'
+import { AppError } from '@/lib/i18n/action-error'
 
 export type AddVaultServiceInput = {
     slug: string
@@ -141,9 +139,6 @@ export async function reconfigureVaultService(itemId: string, values: Record<str
     return resultOf(item, toAuthMethodSummaries(manifest), test)
 }
 
-// `paidApp`: a paid app (LinkedIn Pro, WhatsApp Pro), connected in its own window rather than in the Vault's form.
-export type VaultCatalogApp = { slug: string; name: string; icon: string | null; category: string; summary: string; multiInstance: boolean; thirdParty: boolean; authMethods: AuthMethodSummary[]; paidApp?: AppSlug }
-
 const CATALOG_COLUMNS = ['slug', 'name', 'icon', 'category', 'summary', 'manifest'] as const
 
 type CatalogRow = { slug: string; name: string; icon: string | null; category: string; summary: string; manifest: unknown }
@@ -252,29 +247,6 @@ export async function saveSecretsToVault(target: SecretVaultTarget, values: Reco
     return addVaultMcp({ name: target.name ?? 'MCP server', url: server.url, headers, query, agentIds, sharedWithAll }, actor)
 }
 
-export type AddVaultMcpInput = {
-    name: string
-    // A remote server, or a command the box starts.
-    url?: string
-    // Left out, the engine reads it from the address (`/sse` or not).
-    transport?: 'sse' | 'http'
-    command?: string
-    args?: string[]
-    // The linked computer the command starts on, by id; null or left out on add, the workspace's
-    // machine. Left out on edit, the server keeps the one it had.
-    runsOn?: string | null
-    // Headers and environment variables whose values are secrets: kept in the entry's `.env`, the
-    // server only names them.
-    headers?: Array<{ name: string; value: string }>
-    env?: Array<{ name: string; value: string }>
-    // Parameters of the address that carry a key (`?api_key=…`): kept in the entry's `.env` like a
-    // header, the address only names them.
-    query?: Array<{ name: string; value: string }>
-    agentIds?: string[]
-    // Admins only.
-    sharedWithAll?: boolean
-}
-
 function entryVariable(server: string, key: string): string {
     return `VAULT_${server}_${key}`.toUpperCase().replace(/[^A-Z0-9_]/g, '_').slice(0, 120)
 }
@@ -332,14 +304,15 @@ export async function addTestedVaultMcp(input: AddVaultMcpInput, actor?: Actor):
     // Only a header has to fit what fetch can send; a variable of a command may hold any character.
     if (url) refuseMaskedKey(input.name, [...(input.headers ?? []), ...(input.query ?? [])].map(pair => pair.value))
     const signInUrl = signInUrlOf(address, headers)
-    const signInFirst = signInUrl ? await asksForSignIn(signInUrl) : false
+    const oauthClient = signInUrl ? await ownOAuthClient(ctx.conn, serverName, input.oauthClient, env) : undefined
+    const signInFirst = oauthClient ? true : signInUrl ? await asksForSignIn(signInUrl) : false
     const createdBy = signerIdOf(ctx.actor)
     let item = await rethrowConflict(ctx, () =>
         createVaultItem(ctx.conn, {
             kind: 'mcp',
             name: input.name,
             mcpServers: [server],
-            ...(signInUrl ? { oauth: { serverName, url: signInUrl } } : {}),
+            ...(signInUrl ? { oauth: { serverName, url: signInUrl, ...(oauthClient ? { client: oauthClient } : {}) } } : {}),
             ...(signInFirst ? { status: 'needs_auth' as const } : {}),
             env,
             agentIds: coworkers.map(c => c.engineAgentId),
@@ -363,7 +336,18 @@ export async function addTestedVaultMcp(input: AddVaultMcpInput, actor?: Actor):
     return { item, test }
 }
 
-export type EditVaultMcpInput = Omit<AddVaultMcpInput, 'agentIds' | 'sharedWithAll' | 'query'>
+// The person's own OAuth app, its secret written among the entry's variables. Only a box that keeps it:
+// an older one would drop it from `item.json` and the sign-in would fall back on registering a client.
+async function ownOAuthClient(conn: EngineConnection, serverName: string, client: AddVaultMcpInput['oauthClient'], env: Record<string, string>) {
+    const clientId = client?.clientId.trim()
+    if (!client || !clientId) return undefined
+    if (!(await supportsVaultOAuthClient(conn))) throw new AppError('vaultOAuthClientUnsupported')
+    const clientSecret = client.clientSecret?.trim()
+    if (!clientSecret) return { clientId, tokenAuthMethod: client.tokenAuthMethod }
+    const secretVar = entryVariable(serverName, 'OAUTH_CLIENT_SECRET')
+    env[secretVar] = clientSecret
+    return { clientId, tokenAuthMethod: client.tokenAuthMethod, secretVar }
+}
 
 type McpServerOf = VaultItemSummary['mcpServers'][number]
 
@@ -428,7 +412,8 @@ export async function editVaultMcp(itemId: string, input: EditVaultMcpInput, act
     const dropsToken = !keepsToken && current.tokens.includes(server.name)
     if (dropsToken) await deleteVaultToken(ctx.conn, itemId, server.name)
     if (Object.keys(written).length > 0) await updateVaultItemEnv(ctx.conn, itemId, { set: written })
-    const oauth = signInUrl ? (keepsToken ? current.oauth : { serverName: server.name, url: signInUrl }) : null
+    // The person's own OAuth app stays with the entry: the edit form does not show it.
+    const oauth = signInUrl ? (keepsToken ? current.oauth : { serverName: server.name, url: signInUrl, ...(current.oauth?.client ? { client: current.oauth.client } : {}) }) : null
     const status = keepsToken ? current.status : signInFirst ? 'needs_auth' : 'active'
     // The entry as it was, its last verdict included: the patch to `active` cleared it. A token
     // already forgot leaves it signed out, lost from the moment the box recorded.
@@ -454,7 +439,9 @@ export async function editVaultMcp(itemId: string, input: EditVaultMcpInput, act
                   ...(signInUrl && !keepsToken ? { waitForSignIn: async () => void (edited = await patchVaultItem(ctx.conn, itemId, { status: 'needs_auth' })) } : {}),
               })
     const stillUsed = new Set(referencedVariables({ url, headers, env }))
-    const unused = referencedVariables(server).filter(variable => !stillUsed.has(variable))
+    // The secret of the person's own OAuth app goes with the sign-in it was for.
+    const ownClientSecret = oauth ? undefined : current.oauth?.client?.secretVar
+    const unused = [...referencedVariables(server).filter(variable => !stillUsed.has(variable)), ...(ownClientSecret ? [ownClientSecret] : [])]
     if (unused.length > 0) await updateVaultItemEnv(ctx.conn, itemId, { remove: unused })
     return { item: edited, test }
 }
