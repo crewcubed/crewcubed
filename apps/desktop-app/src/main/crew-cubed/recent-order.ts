@@ -17,6 +17,7 @@ import { serverOrigin } from '../server'
 import { onConversationsOverview, readConversationsOverview } from './conversations-overview'
 import { coworkerCubes, coworkerPictures } from './portrait-cubes'
 import { isMainPage, recentOrder, shortAge, type RecentRow } from './recent-order-model'
+import { knownChiefId, onChiefLearnt } from './chief-identity'
 
 const REFRESH_MS = 30_000
 
@@ -37,7 +38,7 @@ function rowsFor(workspace: string): (RecentRow & { age: string; cube: number | 
     const pictures = coworkerPictures()
     const now = Date.now()
     const known = overview?.workspace === workspace ? overview.rows : []
-    return recentOrder(shown.coworkers, known).map((row) => ({ ...row, age: shortAge(row.updatedAt, now), cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
+    return recentOrder(shown.coworkers, known, knownChiefId(workspace)).map((row) => ({ ...row, age: shortAge(row.updatedAt, now), cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
 }
 
 export function tellPageRecent(contents: WebContents | undefined = getMainWindow()?.webContents): void {
@@ -101,3 +102,5 @@ ipcMain.handle(CREW_CUBED_PAGE_IPC.listOrder, (event, wanted: unknown) => {
     if (due()) void refresh()
     schedule()
 })
+
+onChiefLearnt(() => tellPageRecent())

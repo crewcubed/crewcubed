@@ -12,6 +12,9 @@ export const CREW_SHELL_PAGES = {
     dock: '/coworker-dock.html',
 } as const
 
+// The dock's view, and our Chief, who wears the gold star on it whatever his name (crew-cubed-chief.ts).
+export type CrewDockView = CoworkerDockView & { chiefId?: string | null }
+
 export type CrewShellPage = keyof typeof CREW_SHELL_PAGES
 
 export function crewShellPageOf(pathname: string): CrewShellPage | null {
@@ -69,8 +72,8 @@ export type CrewShellApi = {
         onHidden(callback: () => void): () => void
     }
     dock: {
-        get(): Promise<CoworkerDockView | null>
-        onChange(callback: (view: CoworkerDockView) => void): () => void
+        get(): Promise<CrewDockView | null>
+        onChange(callback: (view: CrewDockView) => void): () => void
         open(agentId: string): void
         openNote(noteId: string): void
         markRead(noteId: string): void

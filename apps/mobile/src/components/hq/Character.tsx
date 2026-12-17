@@ -18,6 +18,7 @@ import type { HqFace } from './adapt'
 import { HqCastContext, useHeld, type HqLimbValues, type HqRig } from './cast'
 import { MarkIcon, PropIcon } from './Decor'
 import { Hat } from './season'
+import { ChiefStarBadge } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
 
 export const CHARACTER_SIZE = 50
 const S = CHARACTER_SIZE
@@ -159,9 +160,10 @@ function Bubble({ glyph, ms }: { glyph: string; ms: number }) {
     )
 }
 
-type Props = { id: string; label: string; face: HqFace; status: HqStatus; x: number; y: number; back: boolean; onPick(id: string): void }
+// `starred`: our Chief, who wears the gold star whatever he is called (crew-cubed-chief.ts).
+type Props = { id: string; label: string; starred?: boolean; face: HqFace; status: HqStatus; x: number; y: number; back: boolean; onPick(id: string): void }
 
-function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
+function CharacterView({ id, label, starred = false, face, status, x, y, back, onPick }: Props) {
     const theme = useTheme()
     const look = hqPoseFor(status)
     const base = useMemo(() => ({ x, y }), [x, y])
@@ -181,6 +183,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
         <Animated.View style={[styles.character, { left: x - S / 2, top: y - S, zIndex: held.acting ? 6 : back ? 1 : 3 }, moved]}>
             <Pressable testID={`hq-character-${id}`} onPress={() => onPick(id)} accessibilityRole="button" accessibilityLabel={label} style={StyleSheet.absoluteFill}>
                 <Figure id={id} rig={rig} face={face} colour={face.colour} armInset={face.body} greyed={look.greyed} />
+                {starred && <ChiefStarBadge size={16} style={{ top: -14, left: S / 2 - 8 }} />}
                 {look.drawing === 'smoke-puff' && (
                     <View pointerEvents="none" style={styles.smoke}>
                         <View style={[styles.puff, { width: 18, height: 12 }]} />

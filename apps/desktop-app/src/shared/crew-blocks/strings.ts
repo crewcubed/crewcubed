@@ -22,6 +22,8 @@ const en = {
     unpinNamed: 'Unpin {name}',
     pinsReorder: 'Drag to reorder, or press Alt with the arrow keys',
     chief: 'Chief of Staff',
+    // [CREW-CUBED] What the gold star on our Chief says to a screen reader and on hover, whatever his name.
+    chiefStar: 'Chief',
     unnamedBox: 'Untitled Dept.',
     signedOut: 'Signed out',
     noWorkspace: 'Open a workspace in the main window to see its Crew HQ',

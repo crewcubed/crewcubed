@@ -1,5 +1,5 @@
 import { BrowserWindow, Menu, screen, type IpcMainInvokeEvent, type MenuItemConstructorOptions, type WebContents } from 'electron'
-import { COWORKER_DOCK_PATH, type CoworkerDockRect, type CoworkerDockState, type CoworkerDockView } from '@rerun/contracts'
+import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, COWORKER_DOCK_PATH, type CoworkerDockRect, type CoworkerDockState } from '@rerun/contracts'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { arrangeDock, arrangementKey, cleanArrangements, EMPTY_ARRANGEMENT, reorderArrangement, setHidden, withArrangement, type DockArrangement } from './coworker-dock-arrangement'
 import { clamp01, dockBounds, dockDisplay, dockMaxHeight, dockTakesPointer, dropPlacement, pointInRect, storedDockPlacement, type DockPlacement } from './coworker-dock-placement'
@@ -11,6 +11,8 @@ import { partitionFor } from './server'
 import { readSettings, updateSettings, type StoredCoworkerDock } from './settings'
 import { decideNavigation } from './url-policy'
 import { crewShellUrl, isCrewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
+import { knownChiefId, onChiefLearnt } from './crew-cubed/chief-identity' // [CREW-CUBED] Chief's star
+import type { CrewDockView } from '../shared/crew-shell/channels' // [CREW-CUBED] Chief's star
 
 // The coworkers on the edge of the screen, above every app: a transparent strip as tall as the
 // display, glued to an edge. The page draws the rail, the bubbles and the card; outside them, clicks
@@ -80,9 +82,11 @@ function shownState(): CoworkerDockState {
     return { ...state, coworkers: arrangeDock(state.coworkers, current.arrangement) }
 }
 
-function view(): CoworkerDockView {
+function view(): CrewDockView {
     const { edge, y, collapsed, maxHeight } = placement()
-    return { state: shownState(), edge, y, collapsed, maxHeight }
+    const state = shownState()
+    const listed = state?.coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID) ?? []
+    return { state, edge, y, collapsed, maxHeight, chiefId: chiefIdOf(listed, knownChiefId(state?.workspaceKey)) } // [CREW-CUBED] Chief's star
 }
 
 function liveWindow(): BrowserWindow | null {
@@ -92,6 +96,8 @@ function liveWindow(): BrowserWindow | null {
 function sendView(): void {
     liveWindow()?.webContents.send(IPC_EVENTS.coworkerDockView, view())
 }
+
+onChiefLearnt(() => sendView()) // [CREW-CUBED] Chief's star
 
 function place(window: BrowserWindow): void {
     const { edge, displayId } = placement()
@@ -333,7 +339,7 @@ export function toMainWindow(channel: string, ...args: unknown[]): void {
 
 export const coworkerDockHandlers = {
     publish,
-    get: (event: IpcMainInvokeEvent): CoworkerDockView | null => (fromDock(event) ? view() : null),
+    get: (event: IpcMainInvokeEvent): CrewDockView | null => (fromDock(event) ? view() : null),
     open: (event: IpcMainInvokeEvent, agentId: unknown) => {
         if (!fromDock(event) || typeof agentId !== 'string' || !agentId) return
         toMainWindow(IPC_EVENTS.coworkerDockOpen, agentId.slice(0, 100))

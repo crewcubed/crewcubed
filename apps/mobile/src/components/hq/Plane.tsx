@@ -22,7 +22,7 @@ import { DeskFolder, DeskItem, Extras } from './Props'
 import { Floor, type RoomView } from './Room'
 import { inside } from './visible'
 
-export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
+export type Seated = { id: string; label: string; face: HqFace; status: HqStatus; starred?: boolean }
 
 type Props = {
     plane: HqPlane
@@ -124,7 +124,7 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
                 {[...seats].map(([id, seat]) => {
                     const who = seated.get(id)
                     if (!who || (!inside(mounted, seat.x, seat.y) && !acting(id))) return null
-                    return <Character key={id} id={id} label={who.label} face={who.face} status={who.status} x={seat.x} y={seat.y} back={seat.back} onPick={onPick} />
+                    return <Character key={id} id={id} label={who.label} starred={who.starred} face={who.face} status={who.status} x={seat.x} y={seat.y} back={seat.back} onPick={onPick} />
                 })}
                 <Extras />
                 {[...folders.keys()].map(memberId => {

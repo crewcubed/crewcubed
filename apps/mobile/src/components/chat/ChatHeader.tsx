@@ -11,6 +11,8 @@ import { GlassSurface } from '@/components/ui/GlassSurface'
 import { Icon } from '@/components/ui/Icon'
 import { CircleTrigger, MenuItem, MenuSection, NativeMenu } from '@/components/ui/NativeMenu'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { ChiefStarBadge, ChiefStarText, chiefLabel } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
+import { chiefIdOf } from '@rerun/contracts' // [CREW-CUBED] Chief's star
 import type { Coworker } from '@/types/coworker'
 import { useTheme } from '@/theme/theme'
 import { fonts, spacing } from '@/theme/tokens'
@@ -27,7 +29,7 @@ const BADGE = 20
 export type HeaderConversation = { kind: 'general' } | { kind: 'thread'; title: string | null; loading?: boolean }
 
 type ChatHeaderProps = {
-    coworker: Coworker
+    coworker: Coworker & { role?: string } // [CREW-CUBED] Chief's star: `role` is the hub's description
     conversation: HeaderConversation
     running: boolean
     // Absent beside the sidebar of a wide window, where General is the root of its pane.
@@ -70,14 +72,20 @@ export function ChatHeader({ coworker, conversation, running, onBack, onOpenDeta
     const general = conversation.kind === 'general'
     const title = general ? t('general') : (conversation.title ?? t('newThread'))
     const loading = conversation.kind === 'thread' && conversation.loading
-    const identityLabel = t('identityLabel', { name: coworker.name, title })
+    // [CREW-CUBED] Our Chief, found as everywhere (crew-cubed-chief.ts): `role` is the hub's description.
+    const chief = coworker.kind === 'coworker' && chiefIdOf([{ id: coworker.id, name: coworker.name, description: coworker.role }]) === coworker.id
+    const identityLabel = t('identityLabel', { name: chief ? chiefLabel(coworker.name) : coworker.name, title })
     const hasMenu = !general && Boolean(onRenameSession || onArchiveSession || onDeleteSession)
     // The coworker's face beside its name and the conversation, in one glass pill; a tap opens the coworker.
     const pill = (
         <GlassSurface isInteractive={Boolean(onOpenDetails)} colorScheme={theme.scheme} glassEffectStyle={glass} style={{ height: PILL_HEIGHT, maxWidth: pillWidth, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: AVATAR_INSET, paddingRight: spacing.lg, borderRadius: PILL_HEIGHT / 2, overflow: 'hidden' }}>
-            <CoworkerAvatar coworker={{ ...coworker, status: running ? 'working' : coworker.status === 'working' ? 'idle' : coworker.status }} size={AVATAR} />
+            <View>
+                <CoworkerAvatar coworker={{ ...coworker, status: running ? 'working' : coworker.status === 'working' ? 'idle' : coworker.status }} size={AVATAR} />
+                {chief && <ChiefStarBadge size={14} style={{ top: -2, right: -3 }} /> /* [CREW-CUBED] Chief's star */}
+            </View>
             <View testID="chat-header-titles" style={{ flexShrink: 1 }}>
                 <AppText variant="caption" tone="muted" medium numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                    {chief && <ChiefStarText /> /* [CREW-CUBED] Chief's star */}
                     {coworker.name}
                 </AppText>
                 {loading ? (

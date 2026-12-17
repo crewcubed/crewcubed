@@ -26,7 +26,7 @@ export function hqInputFrom(board: HqBoard): HqInput {
     return {
         workspaceName: board.workspaceName,
         depts: board.boxes.map(box => ({ id: box.id, name: box.name, createdAt: box.createdAt })),
-        members: board.coworkers.map((coworker, order) => ({ id: coworker.id, name: coworker.name, deptId: coworker.spaceId || null, status: hqStatusOf(coworker.status, null, coworker.paused), order, picture: null, look: coworker.look ?? null })),
+        members: board.coworkers.map((coworker, order) => ({ id: coworker.id, name: coworker.name, deptId: coworker.spaceId || null, status: hqStatusOf(coworker.status, null, coworker.paused), order, picture: null, look: coworker.look ?? null, description: coworker.description ?? null })),
         chiefOfStaff: board.chiefOfStaff ? { status: board.chiefOfStaff.running ? 'working' : 'idle' } : null,
         healthy: board.healthy,
         setId: 'corporate',

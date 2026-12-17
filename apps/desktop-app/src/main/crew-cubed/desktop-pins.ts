@@ -14,6 +14,7 @@ import { partitionFor, serverOrigin } from '../server'
 import { coworkerCubes, coworkerPictures } from './portrait-cubes'
 import { isMainPage } from './recent-order-model'
 import { accessTokenOf, pinnedRows, pinsServiceFor } from './pins-model'
+import { knownChiefId, onChiefLearnt } from './chief-identity'
 
 const SERVICE_TIMEOUT_MS = 10_000
 const TRIES = 3
@@ -62,7 +63,7 @@ export function tellPagePins(contents: WebContents | undefined = getMainWindow()
     const cubes = coworkerCubes()
     const pictures = coworkerPictures()
     const pins = stored?.workspace === shown.workspace ? shownPins(stored.list) : []
-    const rows = pinnedRows(shown.coworkers, pins).map(row => ({ ...row, cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
+    const rows = pinnedRows(shown.coworkers, pins, knownChiefId(shown.workspace)).map(row => ({ ...row, cube: cubes[row.id] ?? null, picture: pictures[row.id] ?? null }))
     const payload = { workspace: shown.workspace, ready: stored?.workspace === shown.workspace, rows }
     bestEffort(contents.executeJavaScript(`window.__crewCubedPins?.(${JSON.stringify(payload)})`, true), 'crew-cubed pins')
 }
@@ -136,3 +137,5 @@ ipcMain.handle(CREW_CUBED_PAGE_IPC.orderPins, (event, ids: unknown) => {
     const order = ids.map(agentIdOf).filter((id): id is string => id !== null)
     change({ kind: 'order', ids: order })
 })
+
+onChiefLearnt(() => tellPagePins())

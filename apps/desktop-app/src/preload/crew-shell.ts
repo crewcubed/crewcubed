@@ -6,8 +6,8 @@
 // on every call.
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
-import { CREW_CUBED_PAGE_IPC, CREW_SHELL_IPC, crewShellPageOf, type CrewCubedPageApi, type CrewShellApi, type CrewPictures, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
+import type { NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
+import { CREW_CUBED_PAGE_IPC, CREW_SHELL_IPC, crewShellPageOf, type CrewCubedPageApi, type CrewDockView, type CrewShellApi, type CrewPictures, type IslandAnswerResult, type IslandAsk, type QuickAskChief, type QuickAskSendResult } from '../shared/crew-shell/channels'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { LOCAL_ORIGIN } from '../main/url-policy'
 
@@ -34,8 +34,8 @@ const api: CrewShellApi = {
         onHidden: (callback) => listen<void>(IPC_EVENTS.quickAskHidden, () => callback()),
     },
     dock: {
-        get: () => ipcRenderer.invoke(CREW_SHELL_IPC.dockGet) as Promise<CoworkerDockView | null>,
-        onChange: (callback) => listen<CoworkerDockView>(IPC_EVENTS.coworkerDockView, callback),
+        get: () => ipcRenderer.invoke(CREW_SHELL_IPC.dockGet) as Promise<CrewDockView | null>,
+        onChange: (callback) => listen<CrewDockView>(IPC_EVENTS.coworkerDockView, callback),
         open: (agentId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockOpen, String(agentId)),
         openNote: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockOpenNote, String(noteId)),
         markRead: (noteId) => void ipcRenderer.invoke(CREW_SHELL_IPC.dockMarkRead, String(noteId)),
