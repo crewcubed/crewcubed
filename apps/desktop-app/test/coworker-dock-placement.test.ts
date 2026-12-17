@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { COWORKER_DOCK_MIN_HEIGHT } from '@rerun/contracts'
-import { DOCK_WINDOW_WIDTH, dockBounds, dockDisplay, dropPlacement, pointInRect, storedDockPlacement } from '../src/main/coworker-dock-placement'
+import { DOCK_REGION_MARGIN, DOCK_WINDOW_WIDTH, dockBounds, dockDisplay, dockTakesPointer, dropPlacement, pointInRect, storedDockPlacement } from '../src/main/coworker-dock-placement'
+import { pointerOver } from '../src/shared/crew-shell/dock-pointer'
 
 const main = { id: 1, workArea: { x: 0, y: 25, width: 1440, height: 875 } }
 const external = { id: 2, workArea: { x: 1440, y: 0, width: 1920, height: 1080 } }
@@ -65,5 +66,50 @@ describe('pointInRect', () => {
         const rail = { x: 200, y: 300, width: 52, height: 240 }
         expect(pointInRect({ x: 220, y: 310 }, rail)).toBe(true)
         expect(pointInRect({ x: 120, y: 310 }, rail)).toBe(false)
+    })
+})
+
+// The strip is 440 px wide and as tall as the screen: a page stuck on "wants the pointer" used to
+// make all of it swallow the clicks meant for the apps under it.
+describe('dockTakesPointer', () => {
+    const rail = { x: 390, y: 300, width: 50, height: 200 }
+
+    it('takes the pointer over the rail, and just around it', () => {
+        expect(dockTakesPointer(true, { x: 410, y: 400 }, [rail])).toBe(true)
+        expect(dockTakesPointer(true, { x: 390 - DOCK_REGION_MARGIN, y: 400 }, [rail])).toBe(true)
+    })
+
+    it('lets the clicks through anywhere else in the strip, even when the page still asks for the pointer', () => {
+        expect(dockTakesPointer(true, { x: 100, y: 60 }, [rail])).toBe(false)
+        expect(dockTakesPointer(true, { x: 420, y: 900 }, [rail])).toBe(false)
+        expect(dockTakesPointer(true, { x: 389 - DOCK_REGION_MARGIN, y: 400 }, [rail])).toBe(false)
+    })
+
+    it('takes it over an open card too', () => {
+        const card = { x: 30, y: 200, width: 352, height: 400 }
+        expect(dockTakesPointer(true, { x: 100, y: 250 }, [rail, card])).toBe(true)
+    })
+
+    it('never takes it when the page does not ask', () => {
+        expect(dockTakesPointer(false, { x: 410, y: 400 }, [rail])).toBe(false)
+    })
+
+    it('trusts the page before it reported what it draws', () => {
+        expect(dockTakesPointer(true, { x: 100, y: 60 }, [])).toBe(true)
+    })
+})
+
+describe('pointerOver', () => {
+    const rail = { x: 390, y: 300, width: 50, height: 200 }
+
+    it('is a hit test of where the pointer is, so a card closed under the pointer cannot leave the strip taking clicks', () => {
+        const card = { x: 30, y: 200, width: 352, height: 400 }
+        const onCard = { x: 100, y: 250 }
+        expect(pointerOver(onCard, [rail, card])).toBe(true)
+        expect(pointerOver(onCard, [rail])).toBe(false)
+    })
+
+    it('is false once the pointer left the window', () => {
+        expect(pointerOver(null, [rail])).toBe(false)
     })
 })

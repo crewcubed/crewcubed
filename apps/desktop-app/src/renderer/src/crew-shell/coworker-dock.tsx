@@ -10,6 +10,7 @@ import { AgentBuddy, BuddyLooksProvider } from '@rerun/ui/iso-grid'
 import { Button, CountPip } from '@rerun/ui/primitives'
 import { ArrowRight, ChevronLeft, ChevronRight, GripVertical, Inbox as InboxIcon, Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { pointerOver } from '../../../shared/crew-shell/dock-pointer'
 import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
 import { CrewPortraits } from './portraits'
@@ -100,7 +101,7 @@ function Dock() {
     const shell = crewShell()
     const [view, setView] = useState<CoworkerDockView | null>(null)
     const [inboxOpen, setInboxOpen] = useState(false)
-    const [hovering, setHovering] = useState(false)
+    const pointer = useRef<{ x: number; y: number } | null>(null)
     const rail = useRef<HTMLDivElement>(null)
     const panel = useRef<HTMLDivElement>(null)
     const area = useRef<HTMLDivElement>(null)
@@ -119,14 +120,39 @@ function Dock() {
     const names = useMemo(() => new Map(coworkers.map((coworker) => [coworker.id, coworker.name])), [coworkers])
     const pending = coworkers.reduce((sum, coworker) => sum + coworker.pending, 0)
 
-    const sendRegions = useCallback(
-        (interactive: boolean) => {
-            shell?.dock.setRegions(interactive, [...rectOf(rail.current), ...rectOf(panel.current)])
-        },
-        [shell],
-    )
+    const sent = useRef('')
+    // Hit-tested from where the pointer is, never from enter and leave events: a card that closes
+    // under the pointer never says it was left, and the whole strip would keep the clicks.
+    const sendRegions = useCallback(() => {
+        const rects = [...rectOf(rail.current), ...rectOf(panel.current)]
+        const interactive = grab.current !== null || pointerOver(pointer.current, rects)
+        const key = JSON.stringify([interactive, rects])
+        if (key === sent.current) return
+        sent.current = key
+        shell?.dock.setRegions(interactive, rects)
+    }, [shell])
 
-    useLayoutEffect(() => sendRegions(hovering), [hovering, inboxOpen, view, sendRegions])
+    // The window gets the pointer's moves even while it lets the clicks through.
+    useEffect(() => {
+        const move = (event: globalThis.PointerEvent) => {
+            pointer.current = { x: event.clientX, y: event.clientY }
+            sendRegions()
+        }
+        const leave = () => {
+            pointer.current = null
+            sendRegions()
+        }
+        window.addEventListener('pointermove', move)
+        document.documentElement.addEventListener('pointerleave', leave)
+        window.addEventListener('blur', leave)
+        return () => {
+            window.removeEventListener('pointermove', move)
+            document.documentElement.removeEventListener('pointerleave', leave)
+            window.removeEventListener('blur', leave)
+        }
+    }, [sendRegions])
+
+    useLayoutEffect(sendRegions, [inboxOpen, view, dragY, sendRegions])
 
     useEffect(() => {
         if (!inboxOpen) return
@@ -153,8 +179,8 @@ function Dock() {
         if (grab.current && dragY !== null) shell?.dock.move(dragY)
         grab.current = null
         setDragY(null)
+        sendRegions()
     }
-    const hover = { onPointerEnter: () => setHovering(true), onPointerLeave: () => setHovering(false) }
     const menu = (agentId?: string) => (event: MouseEvent) => {
         event.preventDefault()
         event.stopPropagation()
@@ -167,7 +193,7 @@ function Dock() {
             <div ref={area} className="absolute inset-x-0" style={{ top: MARGIN, bottom: MARGIN }}>
                 <div className={`absolute flex max-h-full items-start gap-2 ${side === 'right' ? 'right-0 flex-row-reverse' : 'left-0'}`} style={position}>
                     {view.collapsed ? (
-                        <div ref={rail} {...hover}>
+                        <div ref={rail}>
                             <button type="button" aria-label={words.expand} title={words.expand} onClick={() => shell?.dock.setCollapsed(false)} onContextMenu={menu()} className={`flex w-6 flex-col items-center gap-1.5 py-3 text-muted-foreground hover:text-foreground ${SURFACE} ${glued(side, 'xl')}`}>
                                 {pending > 0 ? <CountPip count={pending} className="ring-0" /> : <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground/40" />}
                                 {side === 'right' ? <ChevronLeft aria-hidden className="size-3.5" /> : <ChevronRight aria-hidden className="size-3.5" />}
@@ -175,7 +201,7 @@ function Dock() {
                         </div>
                     ) : (
                         <>
-                            <div ref={rail} {...hover} onContextMenu={menu()} className={`flex max-h-full min-h-0 flex-col items-center gap-1 px-1 pt-1 pb-1.5 ${SURFACE} ${glued(side, '2xl')}`}>
+                            <div ref={rail} onContextMenu={menu()} className={`flex max-h-full min-h-0 flex-col items-center gap-1 px-1 pt-1 pb-1.5 ${SURFACE} ${glued(side, '2xl')}`}>
                                 <button type="button" aria-label={words.grip} title={words.grip} onPointerDown={onGrab} onPointerMove={onDrag} onPointerUp={onDrop} onPointerCancel={onDrop} onDoubleClick={() => shell?.dock.setCollapsed(true)} className="flex h-4 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground/60 hover:text-muted-foreground active:cursor-grabbing">
                                     <GripVertical aria-hidden className="size-3.5 rotate-90" />
                                 </button>
@@ -197,7 +223,7 @@ function Dock() {
                                 )}
                             </div>
                             {inboxOpen ? (
-                                <div ref={panel} {...hover} className="flex max-h-[min(80vh,100%)] w-[22rem] flex-col overflow-hidden rounded-2xl border bg-popover/95 text-popover-foreground shadow-xl backdrop-blur">
+                                <div ref={panel} className="flex max-h-[min(80vh,100%)] w-[22rem] flex-col overflow-hidden rounded-2xl border bg-popover/95 text-popover-foreground shadow-xl backdrop-blur">
                                     <Inbox
                                         notes={notes}
                                         names={names}
