@@ -34,12 +34,16 @@ pages and the dock use it, and redraw when it is learnt (`onChiefLearnt`). A fai
 | Crew dock | badge (`crew-shell/coworker-dock.tsx`, `CoworkerDockView.chiefId`) | (no dock) |
 | Crew HQ list | badge + star (`CampusList.tsx`) | (no list rows drawn) |
 | Crew HQ building | star over his head (`hq/Character.tsx`) | star over his head (`hq/Character.tsx`) |
+| Chat header | (Rerun's screen, below) | badge + star (`chat/ChatHeader.tsx`, by `role`, the hub's description) |
 
 The star is drawn only; screen readers hear "Chief" after a name of the workspace's own (phone
 `chiefLabel`, desktop `chiefStar` strings). Rerun's Chief of Staff, where a workspace has one, is HQ's Chief
 and wears the star in HQ.
 
+Pinned or not, Chief keeps the star: the pinned strip, the pinned grid and its reorder mode all draw it.
+
 ## Not covered
 
 - Rerun's own screens inside the desktop's hosted page (its board, its chat header) are Rerun's code: no star.
-- The phone's chat header and conversation screens: no star yet.
+
+Rerun files newly touched: `apps/mobile/src/components/chat/ChatHeader.tsx` (and its test), marked lines only.
