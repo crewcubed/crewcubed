@@ -1,3 +1,4 @@
+import { CHIEF_STAR, CHIEF_STAR_COLOUR } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 
 // Drawn with the theme's own variables: the page's stylesheet holds only the utility classes Rerun uses.
@@ -12,6 +13,10 @@ export const RECENT_LIST_CSS = [
     '.crew-cubed-recent-row:hover { background: var(--accent) }',
     '.crew-cubed-recent-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px }',
     '.crew-cubed-recent-face { width: 24px; height: 24px; flex-shrink: 0; object-fit: contain }',
+    // [CREW-CUBED] Our Chief's gold star (crew-cubed-chief.ts), on his picture and before his name.
+    '.crew-cubed-face-wrap { position: relative; display: inline-flex; flex-shrink: 0 }',
+    `.crew-cubed-chief-badge { position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%; background: ${CHIEF_STAR_COLOUR}; color: #fff; font-size: 9px; line-height: 13px; text-align: center; box-shadow: 0 0 0 2px var(--background); pointer-events: none }`,
+    `.crew-cubed-chief-star { margin-inline-end: 4px; color: ${CHIEF_STAR_COLOUR} }`,
     '.crew-cubed-recent-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }',
     '.crew-cubed-recent-waiting { flex-shrink: 0; border-radius: 9999px; padding: 0 6px; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--attention); color: var(--background) }',
     '.crew-cubed-recent-age { flex-shrink: 0; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted-foreground) }',
@@ -33,6 +38,8 @@ export function recentListScript(): string {
     const RECENT_LABEL = ${JSON.stringify(strings.listRecent)}
     const DEPT_LABEL = ${JSON.stringify(strings.listDept)}
     const WAITING_LABEL = ${JSON.stringify(strings.listWaiting)}
+    const CHIEF_STAR = ${JSON.stringify(CHIEF_STAR)}
+    const CHIEF_STAR_LABEL = ${JSON.stringify(strings.chiefStar)}
     let recent = null
     let drawnKey = ''
     let toldOrder = ''
@@ -113,7 +120,23 @@ export function recentListScript(): string {
         const name = document.createElement('span')
         name.className = 'crew-cubed-recent-name'
         name.textContent = row.name
-        button.append(face, name)
+        if (row.chief) {
+            const wrap = document.createElement('span')
+            wrap.className = 'crew-cubed-face-wrap'
+            const badge = document.createElement('span')
+            badge.className = 'crew-cubed-chief-badge'
+            badge.setAttribute('aria-hidden', 'true')
+            badge.textContent = CHIEF_STAR
+            wrap.append(face, badge)
+            const star = document.createElement('span')
+            star.className = 'crew-cubed-chief-star'
+            star.setAttribute('role', 'img')
+            star.setAttribute('aria-label', CHIEF_STAR_LABEL)
+            star.title = CHIEF_STAR_LABEL
+            star.textContent = CHIEF_STAR
+            name.prepend(star)
+            button.append(wrap, name)
+        } else button.append(face, name)
         if (row.pending > 0) {
             const waiting = document.createElement('span')
             waiting.className = 'crew-cubed-recent-waiting'

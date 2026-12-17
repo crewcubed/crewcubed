@@ -38,6 +38,8 @@ export type SnapshotAgent = {
     cube: number | null
     templateId: string | null
     look: CoworkerLook | null
+    // [CREW-CUBED] The hub's description: a renamed Chief is still found by the install's (crew-cubed-chief.ts).
+    description?: string | null
 }
 
 export type Snapshot = {

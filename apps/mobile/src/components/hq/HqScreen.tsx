@@ -27,6 +27,7 @@ import { useDeptService } from './useDeptService'
 import { HqHandoffFeed } from './handoffFeed'
 import { hqPhoneListFrom } from './list'
 import { NeedYouChip } from './NeedYouChip'
+import { chiefLabel } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
 import { Plane, type Seated } from './Plane'
 import type { RoomView } from './Room'
 import { Sky, useSkyPhase } from './Sky'
@@ -155,7 +156,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
                     const status = id ? statuses.get(id) : undefined
                     if (!id || !face || !status) continue
                     const name = id === HQ_CHIEF_OF_STAFF_ID ? null : board.coworkers.find(coworker => coworker.id === id)?.name
-                    byId.set(id, { id, status, face, label: t('characterLabel', { name: name ?? t('chiefOfStaff'), dept: room.kind === 'dept' || room.kind === 'executive' ? deptName(room.deptId) : t('chiefsOffice'), status: t(`status.${status}` as 'status.idle') }) })
+                    byId.set(id, { id, status, face, starred: id === plane.chief?.id, label: t('characterLabel', { name: id === plane.chief?.id && name ? chiefLabel(name) : (name ?? t('chiefOfStaff')), dept: room.kind === 'dept' || room.kind === 'executive' ? deptName(room.deptId) : t('chiefsOffice'), status: t(`status.${status}` as 'status.idle') }) })
                 }
         return byId
         // eslint-disable-next-line react-hooks/exhaustive-deps -- deptName reads the list and t, both covered

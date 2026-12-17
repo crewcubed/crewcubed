@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl'
 
 import { AppText } from '@/components/ui/AppText'
 import { CoworkerAvatar } from '@/components/ui/CoworkerAvatar'
+import { ChiefStarBadge, ChiefStarText, chiefLabel } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
 import { Icon } from '@/components/ui/Icon'
 import { UnreadDot } from '@/components/ui/UnreadDot'
 import * as Haptics from '@/lib/haptics'
@@ -41,6 +42,7 @@ type CoworkerRowProps = {
     // A swipe to the left pins the row to the top of the list, or unpins it.
     pin?: PinControl
     onLongPress?: () => void // [CREW-CUBED] row menu
+    chief?: boolean // [CREW-CUBED] Chief's star
 }
 
 export function PinSwipe({ pin, children }: { pin: PinControl; children: ReactNode }) {
@@ -75,7 +77,7 @@ export function PinSwipe({ pin, children }: { pin: PinControl; children: ReactNo
     )
 }
 
-export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = false, onPress, onPressIn, pin, onLongPress }: CoworkerRowProps) { // [CREW-CUBED] row menu
+export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = false, onPress, onPressIn, pin, onLongPress, chief = false }: CoworkerRowProps) { // [CREW-CUBED] row menu
     const theme = useTheme()
     const timeAgo = useTimeAgo()
     const t = useTranslations('mobileHome')
@@ -86,7 +88,7 @@ export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = fal
             onLongPress={onLongPress} // [CREW-CUBED] row menu
             unstable_pressDelay={80}
             accessibilityRole="button"
-            accessibilityLabel={line.text ? t('row.label', { name: coworker.name, line: line.text }) : coworker.name}
+            accessibilityLabel={line.text ? t('row.label', { name: chief ? chiefLabel(coworker.name) : coworker.name, line: line.text }) : chief ? chiefLabel(coworker.name) : coworker.name}
             accessibilityHint={t('row.opensConversation')}
             accessibilityActions={pin ? [{ name: 'togglePin', label: pin.pinned ? t('row.unpin') : t('row.pinToTop') }] : undefined}
             onAccessibilityAction={event => event.nativeEvent.actionName === 'togglePin' && pin?.onToggle()}
@@ -96,10 +98,14 @@ export function CoworkerRow({ coworker, line, minutesAgo, unread, selected = fal
         >
             {({ pressed }) => (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: ROW_PADDING, paddingHorizontal: HOME_GUTTER, opacity: pressed ? 0.6 : 1 }}>
-                    <CoworkerAvatar coworker={coworker} size={AVATAR} facing="right" />
+                    <View>
+                        <CoworkerAvatar coworker={coworker} size={AVATAR} facing="right" />
+                        {chief && <ChiefStarBadge size={18} style={{ top: -4, right: -4 }} /> /* [CREW-CUBED] Chief's star */}
+                    </View>
                     <View style={{ flex: 1, gap: ROW_LINE_GAP }}>
                         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                             <AppText variant="headline" numberOfLines={1} maxFontSizeMultiplier={1.4} style={[ROW_TITLE, { flex: 1 }]}>
+                                {chief && <ChiefStarText /> /* [CREW-CUBED] Chief's star */}
                                 {coworker.name}
                             </AppText>
                             {minutesAgo !== null && (

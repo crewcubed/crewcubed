@@ -30,9 +30,10 @@ export function isCrewShellUrl(raw: string, page: CrewShellPage): boolean {
     return !!url && originOf(url) === LOCAL_ORIGIN && url.pathname === CREW_SHELL_PAGES[page]
 }
 
-// Crew Cubed's install names its lead coworker Chief: the same rule as Crew HQ's top floor.
-export function chiefOf(state: CoworkerDockState): { id: string; name: string } | null {
-    const chiefId = chiefIdOf(state?.coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID) ?? [])
+// Crew Cubed's lead coworker, Chief, whatever he is called now: the same rule as Crew HQ's top floor.
+// `knownChief`: chief-identity.ts's id for the workspace.
+export function chiefOf(state: CoworkerDockState, knownChief: string | null = null): { id: string; name: string } | null {
+    const chiefId = chiefIdOf(state?.coworkers.filter((coworker) => coworker.id !== COWORKER_DOCK_FOREMAN_ID) ?? [], knownChief)
     const chief = state?.coworkers.find((coworker) => coworker.id === chiefId)
     return chief ? { id: chief.id, name: chief.name } : null
 }

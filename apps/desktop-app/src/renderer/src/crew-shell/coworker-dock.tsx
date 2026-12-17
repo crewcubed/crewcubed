@@ -4,7 +4,7 @@
 // what each is doing, and an inbox of the notes the main window publishes. Clicks open them in the
 // main window; the right-click menu is Rerun's own.
 
-import { messagePreview, type CoworkerDockCoworker, type CoworkerDockNote, type CoworkerDockRect, type CoworkerDockView } from '@rerun/contracts'
+import { CHIEF_STAR, CHIEF_STAR_COLOUR, messagePreview, type CoworkerDockCoworker, type CoworkerDockNote, type CoworkerDockRect } from '@rerun/contracts'
 import { InboxRow, type InboxEntry } from '@rerun/ui/inbox'
 import { AgentBuddy, BuddyLooksProvider } from '@rerun/ui/iso-grid'
 import { Button, CountPip } from '@rerun/ui/primitives'
@@ -14,6 +14,7 @@ import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
 import { CrewPortraits } from './portraits'
 import { crewShell, looksOf } from './shell'
+import type { CrewDockView } from '../../../shared/crew-shell/channels'
 
 const words = crewShellStrings().dock
 const MARGIN = 40
@@ -43,13 +44,14 @@ function rectOf(element: HTMLElement | null): CoworkerDockRect[] {
     return [{ x, y, width, height }]
 }
 
-function Buddy({ coworker, side, onOpen, onMenu }: { coworker: CoworkerDockCoworker; side: 'left' | 'right'; onOpen: () => void; onMenu: (event: MouseEvent) => void }) {
-    const label = labelOf(coworker)
+function Buddy({ coworker, side, chief, onOpen, onMenu }: { coworker: CoworkerDockCoworker; side: 'left' | 'right'; chief: boolean; onOpen: () => void; onMenu: (event: MouseEvent) => void }) {
+    const label = chief ? `${labelOf(coworker)} (${words.chiefStar})` : labelOf(coworker)
     return (
         <div className="group relative">
             <button type="button" aria-label={label} onClick={onOpen} onContextMenu={onMenu} className="relative flex size-11 items-center justify-center rounded-xl hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none">
                 <AgentBuddy agentId={coworker.id} mood={coworker.mood} size={36} facing={side === 'right' ? 'left' : 'right'} closesEyesAtRest />
                 <CountPip count={coworker.pending} className="absolute -top-0.5 -right-0.5" />
+                {chief ? <span aria-hidden className="absolute -top-0.5 -left-0.5 flex size-3.5 items-center justify-center rounded-full text-[9px] leading-none text-white ring-2 ring-popover" style={{ background: CHIEF_STAR_COLOUR }}>{CHIEF_STAR}</span> : null}
                 {coworker.mood === 'error' ? <span aria-hidden className="absolute bottom-1 left-1 size-2 rounded-full bg-destructive ring-2 ring-popover" /> : null}
             </button>
             <span
@@ -98,7 +100,7 @@ function Inbox({ notes, names, onOpen, onRead, onClose, onOpenApp }: { notes: Co
 
 function Dock() {
     const shell = crewShell()
-    const [view, setView] = useState<CoworkerDockView | null>(null)
+    const [view, setView] = useState<CrewDockView | null>(null)
     const [inboxOpen, setInboxOpen] = useState(false)
     const [hovering, setHovering] = useState(false)
     const rail = useRef<HTMLDivElement>(null)
@@ -186,7 +188,7 @@ function Dock() {
                                 <span aria-hidden className="my-0.5 h-px w-7 bg-border" />
                                 <div className="flex min-h-0 flex-col items-center gap-1 overflow-y-auto overscroll-contain [scrollbar-width:none]">
                                 {coworkers.map((coworker) => (
-                                    <Buddy key={coworker.id} coworker={coworker} side={side} onOpen={() => shell?.dock.open(coworker.id)} onMenu={menu(coworker.id)} />
+                                    <Buddy key={coworker.id} coworker={coworker} side={side} chief={coworker.id === view?.chiefId} onOpen={() => shell?.dock.open(coworker.id)} onMenu={menu(coworker.id)} />
                                 ))}
                                 </div>
                                 <span aria-hidden className="my-0.5 h-px w-7 bg-border" />

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 
 import { ChatHeader } from './ChatHeader'
 
+import { CHIEF_DESCRIPTION } from '@rerun/contracts' // [CREW-CUBED] Chief's star
+
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('@/components/ui/GlassButton', () => {
     const { Pressable } = jest.requireActual('react-native')
@@ -60,5 +62,17 @@ describe('the header of a thread', () => {
         await render(<ChatHeader coworker={coworker} conversation={{ kind: 'thread', title: null }} running={false} onBack={() => {}} />)
         expect(screen.getByLabelText('Support, New thread')).toBeTruthy()
         expect(screen.queryByText('Rename')).toBeNull()
+    })
+
+    // [CREW-CUBED] Chief's star
+    it('stars a renamed Chief, found by the install description', async () => {
+        await render(<ChatHeader coworker={{ ...coworker, name: 'Max', role: CHIEF_DESCRIPTION }} conversation={{ kind: 'general' }} running={false} onBack={() => {}} />)
+        expect(screen.getByTestId('chief-star', { includeHiddenElements: true })).toBeTruthy()
+        expect(screen.getByLabelText('Max (Chief), General')).toBeTruthy()
+    })
+
+    it('stars nobody else', async () => {
+        await render(<ChatHeader coworker={coworker} conversation={{ kind: 'general' }} running={false} onBack={() => {}} />)
+        expect(screen.queryByTestId('chief-star', { includeHiddenElements: true })).toBeNull()
     })
 })

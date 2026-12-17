@@ -12,6 +12,7 @@ import { AppText } from '@/components/ui/AppText'
 import { CoworkerAvatar, moodOf } from '@/components/ui/CoworkerAvatar'
 import { LongPressMenu, MenuItem } from '@/components/ui/NativeMenu'
 import { UnreadDot } from '@/components/ui/UnreadDot'
+import { ChiefStarBadge, ChiefStarText, chiefLabel } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
 
@@ -19,6 +20,7 @@ const FEWEST_COLUMNS = 3
 const MIN_CELL = 108
 const DISC_MAX = 88
 const UNREAD_DOT = 14
+const CHIEF_BADGE = 22 // [CREW-CUBED] Chief's star
 
 export type PinnedCell = { width: number; disc: number; columns: number }
 
@@ -33,7 +35,7 @@ export function usePinnedCell(): PinnedCell {
 }
 
 // A pinned coworker as iMessage draws a pinned contact: a round disc, the name under it.
-export function PinnedAvatar({ coworker, cell, animated = true }: { coworker: HomeCoworker; cell: PinnedCell; animated?: boolean }) {
+export function PinnedAvatar({ coworker, cell, animated = true, chief = false }: { coworker: HomeCoworker; cell: PinnedCell; animated?: boolean; chief?: boolean /* [CREW-CUBED] Chief's star */ }) {
     const theme = useTheme()
     const unread = coworker.pending > 0
     const dotInset = Math.round((cell.disc / 2) * (1 - Math.SQRT1_2) - UNREAD_DOT / 2)
@@ -42,8 +44,10 @@ export function PinnedAvatar({ coworker, cell, animated = true }: { coworker: Ho
             <View style={{ width: cell.disc, height: cell.disc, borderRadius: cell.disc / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.muted }}>
                 {coworker.id === FOREMAN_AGENT_ID ? <CoworkerAvatar coworker={{ id: coworker.id, kind: 'foreman', status: coworker.status === 'working' ? 'working' : 'idle' }} size={Math.round(cell.disc * 0.7)} animated={animated} /> : <AgentBuddy agentId={coworker.id} size={Math.round(cell.disc * 0.7)} mood={moodOf(moodStatus(coworker))} animated={animated} />}
                 {unread && <UnreadDot style={{ position: 'absolute', top: dotInset, left: dotInset, width: UNREAD_DOT, height: UNREAD_DOT, borderRadius: UNREAD_DOT / 2, borderWidth: 2, borderColor: theme.background }} />}
+                {chief && <ChiefStarBadge size={CHIEF_BADGE} style={{ top: dotInset - 2, right: dotInset - 2 }} /> /* [CREW-CUBED] Chief's star */}
             </View>
             <AppText variant="footnote" tone={unread ? 'default' : 'muted'} medium={unread} numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ maxWidth: cell.width - spacing.sm, textAlign: 'center' }}>
+                {chief && <ChiefStarText /> /* [CREW-CUBED] Chief's star */}
                 {coworker.name}
             </AppText>
         </View>
@@ -72,7 +76,7 @@ export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chie
                 <LongPressMenu
                     key={coworker.id}
                     onPress={() => onOpen(coworker)}
-                    label={coworker.pending > 0 ? t('pinned.unreadLabel', { name: coworker.name }) : coworker.name}
+                    label={((name: string) => (coworker.pending > 0 ? t('pinned.unreadLabel', { name }) : name))(coworker.id === chiefId ? chiefLabel(coworker.name) : coworker.name) /* [CREW-CUBED] Chief's star */}
                     items={
                         crewCubedItems ? crewCubedItems(coworker) /* [CREW-CUBED] Crew Member menu */ : <>
                             {coworker.id === chiefId ? null /* [CREW-CUBED] Chief */ : <MenuItem label={t('pinned.unpin')} icon="pin-off" onPress={() => onUnpin(coworker)} />}
@@ -81,7 +85,7 @@ export function PinnedGrid({ coworkers, onOpen, onUnpin, onDetails, onEdit, chie
                         </>
                     }
                 >
-                    <PinnedAvatar coworker={coworker} cell={cell} />
+                    <PinnedAvatar coworker={coworker} cell={cell} chief={coworker.id === chiefId} />
                 </LongPressMenu>
             ))}
         </View>

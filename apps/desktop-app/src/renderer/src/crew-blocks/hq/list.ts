@@ -5,12 +5,13 @@
 // Office wherever Crew Cubed writes the words; its name on the hub is kept for the steps that send the
 // customer to the main app. Pure, so it is tested in Node.
 
-import { hqListGroups, type HqListGroupKind } from '@rerun/contracts'
+import { hqChief, hqListGroups, type HqListGroupKind } from '@rerun/contracts'
 import type { BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import { CHIEF_ID, type Snapshot, type StatusLook } from '../../../../shared/crew-blocks/types'
 import { hqInputFrom } from './adapt'
 
-export type ListAgent = { id: string; name: string; status: StatusLook; picture: string | null; boxLabel: string; createdOrder: number }
+// `chief`: our Chief or Rerun's Chief of Staff, who wears the gold star.
+export type ListAgent = { id: string; name: string; status: StatusLook; picture: string | null; boxLabel: string; createdOrder: number; chief: boolean }
 
 // `deptId`: the Dept. its menu acts on, null for a group that is no Dept.
 export type ListBuilding = { key: string; kind: HqListGroupKind; label: string; deptId: string | null; agents: ListAgent[] }
@@ -23,6 +24,7 @@ export type HqList = { buildings: ListBuilding[]; agents: ReadonlyMap<string, Li
 export function hqListFrom(snapshot: Snapshot | null, strings: BlocksStrings, chiefPicture: string): HqList {
     const input = hqInputFrom(snapshot)
     const groups = hqListGroups(input)
+    const chiefId = hqChief(input)?.id ?? null
     const chiefDeptId = groups.find((group) => group.kind === 'chiefs-office')?.deptId ?? null
     const depts = new Map<string, ListDept>(
         input.depts.map((dept) => {
@@ -31,9 +33,9 @@ export function hqListFrom(snapshot: Snapshot | null, strings: BlocksStrings, ch
         }),
     )
     const agents = new Map<string, ListAgent>()
-    if (input.chiefOfStaff) agents.set(CHIEF_ID, { id: CHIEF_ID, name: strings.chief, status: input.chiefOfStaff.status, picture: chiefPicture, boxLabel: strings.chiefsOffice, createdOrder: -1 })
+    if (input.chiefOfStaff) agents.set(CHIEF_ID, { id: CHIEF_ID, name: strings.chief, status: input.chiefOfStaff.status, picture: chiefPicture, boxLabel: strings.chiefsOffice, createdOrder: -1, chief: true })
     for (const agent of snapshot?.agents ?? []) {
-        agents.set(agent.id, { id: agent.id, name: agent.name, status: agent.status, picture: agent.pictureUrl, boxLabel: depts.get(agent.boxId)?.label ?? strings.noDept, createdOrder: agent.createdOrder })
+        agents.set(agent.id, { id: agent.id, name: agent.name, status: agent.status, picture: agent.pictureUrl, boxLabel: depts.get(agent.boxId)?.label ?? strings.noDept, createdOrder: agent.createdOrder, chief: agent.id === chiefId })
     }
     const labelOf = (kind: HqListGroupKind, deptId: string | null) =>
         kind === 'chiefs-office' ? strings.chiefsOffice : kind === 'executive' ? strings.executiveSuite : kind === 'no-dept' ? strings.noDept : (depts.get(deptId ?? '')?.label ?? strings.unnamedBox)

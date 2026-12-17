@@ -102,7 +102,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
             const agent = list.agents.get(id)
             const face = faces.get(id)
             if (!agent || !face) continue
-            byId.set(id, { id, status, face, label: fill(strings.characterLabel, { name: agent.name, dept: agent.boxLabel, status: strings.look[status] }) })
+            byId.set(id, { id, status, face, starred: agent.chief, label: fill(strings.characterLabel, { name: agent.chief ? `${agent.name} (${strings.chiefStar})` : agent.name, dept: agent.boxLabel, status: strings.look[status] }) })
         }
         return byId
     }, [statusOf, list, faces, strings])

@@ -19,6 +19,7 @@ import { hubSessionFetch } from '../hub-session'
 import { resizePicture } from '../picture-resize'
 import { cubePicture } from '../cubes'
 import { askCoworker, readRequest, sendReply } from './hub-calls'
+import { knownChiefId } from '../chief-identity'
 import { chiefOf, isCrewShellUrl, pictureAddressesOf, replyBodyOf, workspaceIdOf, type ReadRequest } from './model'
 
 const MAX_READ_REQUESTS = 50
@@ -75,7 +76,7 @@ async function crewPictures(): Promise<CrewPictures> {
 function quickAskChief(): QuickAskChief {
     const state = coworkerDockState()
     if (!state) return { status: 'no-workspace' }
-    const chief = chiefOf(state)
+    const chief = chiefOf(state, knownChiefId(state?.workspaceKey))
     return chief ? { status: 'ready', name: chief.name } : { status: 'no-chief' }
 }
 
@@ -83,7 +84,7 @@ async function quickAskSend(text: unknown): Promise<QuickAskSendResult> {
     const origin = currentServer()
     const state = coworkerDockState()
     if (!origin || !state) return { status: 'no-workspace' }
-    const chief = chiefOf(state)
+    const chief = chiefOf(state, knownChiefId(state?.workspaceKey))
     if (!chief) return { status: 'no-chief' }
     const result = await askCoworker(hubSessionFetch(origin), origin, workspaceIdOf(state), chief.id, typeof text === 'string' ? text : '')
     if (result.status !== 'sent') return { status: result.status }

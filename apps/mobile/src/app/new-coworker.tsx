@@ -1,4 +1,4 @@
-import { bestEffort, lookWearingCube, type Box } from '@rerun/contracts'
+import { bestEffort, HASHED_CUBES, lookWearingCube, type Box } from '@rerun/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
@@ -10,7 +10,7 @@ import { createCoworker, fetchBoard, fetchBoxes } from '@/api/board'
 import { boxForNewCoworker, manageableBoxes, newCoworkerBlocker } from '@/auth/access'
 import { useAuth, useIsWorkspaceAdmin } from '@/auth/AuthProvider'
 import { AgentBuddy } from '@/components/buddy/AgentBuddy'
-import { CUBES, triedCube } from '@/components/buddy/cubes'
+import { triedCube } from '@/components/buddy/cubes'
 import { hashedLook } from '@/components/coworker/CoworkerLookEditor'
 import { CubePicker } from '@/components/coworker/CubePicker'
 import { SheetChrome } from '@/components/layout/SheetChrome'
@@ -64,7 +64,7 @@ export default function NewCoworker() {
     const [name, setName] = useState('')
     // The coworker does not exist yet: its look is read from an id drawn now, and sent as it is shown.
     const [previewId] = useState(() => `new-${Math.random().toString(36).slice(2)}`)
-    const [cube, setCube] = useState(() => Math.floor(Math.random() * CUBES.length))
+    const [cube, setCube] = useState(() => Math.floor(Math.random() * HASHED_CUBES)) // [CREW-CUBED] never starts on Chief's cube
     const [step, setStep] = useState<Step>('name')
     const [creating, setCreating] = useState(false)
     const [failed, setFailed] = useState(false)
