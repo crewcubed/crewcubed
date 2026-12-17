@@ -82,6 +82,9 @@ endpoint, not part of `mobileApi`, so the mobile contract snapshot does not chan
   Crew Member or use case installs its whole template, as on the web.
 - The cards, Crew Members and use cases still come from Rerun's public `templates` rows, so a copy shows
   where Rerun's library shows (`templateLibraryScope`: `rerunTemplates` on, or the organization's team).
+- A copied Rerun template that Rerun keeps out of its library (published, `show_in_library` off: the
+  E-Commerce AI Agents Starter Pack) is read by its slug beside the listed ones
+  (`data/crew-cubed-templates.ts`, `fetchRerunRows`), so its page and its Add to My Crew show too.
 
 ## Desktop
 
@@ -97,6 +100,16 @@ script goes by slug: our copy has a slug of its own. The list is `LIBRARY_COPIES
 (`packages/contracts/src/crew-cubed-library-copies.ts`), which the service reads too
 (`apps/crew-cubed-service/catalog/library.ts` re-exports it). A new copy reaches the desktop with its next
 release.
+
+That alone left the library wrong (Jason, 2026-12-16): the hub files every organization template under
+"other", so each category held only hidden originals (SaaS 21, an empty page) and every count held both
+(Crew Members 328, Use Cases 1235). The desktop now sets the library's list right as it arrives
+(`apps/desktop-app/src/main/crew-cubed/library-catalogue.ts`): the hosted page's `fetch` reads the answer of
+`listLibraryTemplatesAction` only (its action id is found in the page's scripts), drops every copied
+original, and files each copy in its original's category (`UNLISTED_ORIGINAL_CATEGORIES` for an original
+Rerun does not list). The Core Crews, which have their own tab, get a category the library does not
+know, so no shelf counts them, "Other" included (Jason, 2026-12-16); the tab's search still finds them. The rail, the counts, the category pages, the search and the use cases then all read
+the same 215 templates. `hideCopiedOriginals` stays for an original reached any other way.
 
 Each card's credit line is the web's "{brand} team", which our organization's name fills as "Crew Cubed team". On
 the desktop it reads "Crew Cubed Team" (Jason, 2026-12-16): one more English label of `labelTexts`
