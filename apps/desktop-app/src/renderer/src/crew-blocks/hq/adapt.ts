@@ -67,7 +67,11 @@ export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, lib
     if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, chief)
     for (const agent of snapshot.agents) {
         const copied = agent.cube === null ? libraryCubes.get(agent.id) : undefined
-        faces.set(agent.id, copied === 'chief' ? chief : hqFaceOf({ ...agent, cube: copied ?? agent.cube }))
+        // Chief's library picture is the copy that matches its cube least well (libraryCubes.ts), and a miss
+        // drew his own body on plain limbs of another colour (Jason, 2026-12-17: "green arms and legs again").
+        // Whoever sits in Chief's Office in a library picture no cube claims is drawn as Chief.
+        const chiefUnmatched = agent.id === snapshot.chief?.agentId && agent.cube === null && copied === undefined && agent.pictureKind === 'cutout'
+        faces.set(agent.id, copied === 'chief' || chiefUnmatched ? chief : hqFaceOf({ ...agent, cube: copied ?? agent.cube }))
     }
     return faces
 }
