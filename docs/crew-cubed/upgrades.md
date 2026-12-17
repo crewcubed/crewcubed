@@ -227,7 +227,8 @@ Older app builds do not know the new codes; every error carries its message, whi
 ## Stripe setup (Jason, test mode first, then live)
 
 1. One product, "Crew Cubed machine", two **monthly, per-unit, USD** prices: Medium **$29** and Large
-   **$99** (Jason, 2026-12-15).
+   **$89** (Jason, 2026-12-15; Large lowered from $99 on 2026-12-17, new price `price_1UnaJXCg2wR2dUUtfpO8xQvB`,
+   the $99 one archived with no subscription on it).
    No Pro app prices in v1. For credits: one product, "Crew Cubed AI credits", one **one-time** USD price
    per pack, each with metadata `crewCubedCredits` = its credits: 1,000 credits **$15**, 5,000 **$65**,
    20,000 **$240** (Jason, 2026-12-15).
@@ -295,7 +296,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | # | Question | Decision |
 |---|---|---|
 | 1 | Is his "Rerun Lifetime" plan charged for bigger machines? | **Yes:** +$20 a month for each Medium, +$70 for each Large, charged by Rerun at once and prorated |
-| 2 | Our monthly price for Medium and Large | **Medium $29/month, Large $99/month.** Rerun charges him +$20 and +$70 a month, so he keeps $9 and $29 a month before Stripe's fees |
+| 2 | Our monthly price for Medium and Large | **Medium $29/month, Large $89/month** (Large was $99 until 2026-12-17). Rerun charges him +$20 and +$70 a month, so he keeps $9 and $19 a month before Stripe's fees |
 | 3 | Proration when a customer upgrades mid-month | Charge the prorated difference **at once** |
 | 4 | Smaller size or back to Small | **No refund.** The machine stays as it is until the period ends, then gets smaller |
 | 6 | Failed payment | Stripe retries; when it gives up, **back to Small** |
