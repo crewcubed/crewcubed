@@ -2,7 +2,7 @@ import { BrowserWindow, Menu, screen, type IpcMainInvokeEvent, type MenuItemCons
 import { COWORKER_DOCK_PATH, type CoworkerDockRect, type CoworkerDockState, type CoworkerDockView } from '@rerun/contracts'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { arrangeDock, arrangementKey, cleanArrangements, EMPTY_ARRANGEMENT, reorderArrangement, setHidden, withArrangement, type DockArrangement } from './coworker-dock-arrangement'
-import { clamp01, dockBounds, dockDisplay, dockMaxHeight, dropPlacement, pointInRect, storedDockPlacement, type DockPlacement } from './coworker-dock-placement'
+import { clamp01, dockBounds, dockDisplay, dockMaxHeight, dockTakesPointer, dropPlacement, pointInRect, storedDockPlacement, type DockPlacement } from './coworker-dock-placement'
 import { cleanDockState, cleanRect, cleanRects } from './coworker-dock-state'
 import { crewBlocksDockState } from './crew-blocks/data' // [CREW-CUBED] Blocks
 import { currentServer, getMainWindow, openExternal, PRELOAD_PATH, showMainWindow } from './main-window'
@@ -21,7 +21,9 @@ import { crewShellUrl, isCrewShellUrl } from './crew-cubed/local-shell/url' // [
 // for it to publish again before it goes, so a reload does not make it blink.
 const HIDE_DELAY_MS = 10_000
 // Linux has no forwarded mouse moves on a window that lets clicks through: the pointer is polled.
-const LINUX_POLL_MS = 100
+// Elsewhere it is polled too while the page asks for the pointer, so the strip lets clicks through
+// again as soon as the pointer is away from what the page draws, even when the page missed it leaving.
+const POINTER_POLL_MS = 100
 
 let dockWindow: BrowserWindow | null = null
 let state: CoworkerDockState = null
@@ -31,6 +33,7 @@ let interactive = false
 let pageWantsInput = false
 let regions: CoworkerDockRect[] = []
 let pollTimer: ReturnType<typeof setInterval> | null = null
+let guardTimer: ReturnType<typeof setInterval> | null = null
 let watchingDisplays = false
 const stateListeners = new Set<(state: CoworkerDockState) => void>()
 
@@ -104,13 +107,28 @@ function setInteractiveNow(next: boolean): void {
     else window.setIgnoreMouseEvents(true, { forward: true })
 }
 
+function pointerInWindow(window: BrowserWindow): { x: number; y: number } {
+    const bounds = window.getBounds()
+    const pointer = screen.getCursorScreenPoint()
+    return { x: pointer.x - bounds.x, y: pointer.y - bounds.y }
+}
+
 function pollPointer(): void {
     const window = liveWindow()
     if (!window || !window.isVisible()) return
-    const bounds = window.getBounds()
-    const pointer = screen.getCursorScreenPoint()
-    const point = { x: pointer.x - bounds.x, y: pointer.y - bounds.y }
+    const point = pointerInWindow(window)
     setInteractiveNow(pageWantsInput || regions.some((region) => pointInRect(point, region)))
+}
+
+function guardPointer(): void {
+    const window = liveWindow()
+    if (!window || !window.isVisible()) return setInteractiveNow(false)
+    setInteractiveNow(dockTakesPointer(pageWantsInput, pointerInWindow(window), regions))
+}
+
+function stopGuard(): void {
+    if (guardTimer) clearInterval(guardTimer)
+    guardTimer = null
 }
 
 function watchDisplays(): void {
@@ -165,10 +183,11 @@ function createDockWindow(origin: string): BrowserWindow {
         void openExternal(url)
         return { action: 'deny' }
     })
-    if (process.platform === 'linux') pollTimer = setInterval(pollPointer, LINUX_POLL_MS)
+    if (process.platform === 'linux') pollTimer = setInterval(pollPointer, POINTER_POLL_MS)
     window.on('closed', () => {
         if (pollTimer) clearInterval(pollTimer)
         pollTimer = null
+        stopGuard()
         if (dockWindow === window) dockWindow = null
     })
     void window.loadURL(crewShellUrl('dock', origin) ?? new URL(COWORKER_DOCK_PATH, origin).toString()) // [CREW-CUBED] local shell pages
@@ -202,6 +221,7 @@ function scheduleHide(): void {
         setState(null)
         crewBlocksDockState(null) // [CREW-CUBED] Blocks
         liveWindow()?.hide()
+        applyInteractive(false, [])
         sendView()
     }, HIDE_DELAY_MS)
 }
@@ -215,6 +235,7 @@ export function resetCoworkerDock(): void {
     publisher = null
     regions = []
     pageWantsInput = false
+    stopGuard()
 }
 
 // The Desktop tab of the settings and "Hide Dock" both land here.
@@ -395,6 +416,8 @@ export function setPanelFocusable(window: BrowserWindow, focusable: boolean): vo
 function applyInteractive(wanted: boolean, next: CoworkerDockRect[]): void {
     pageWantsInput = wanted
     regions = next
-    if (process.platform === 'linux') pollPointer()
-    else setInteractiveNow(pageWantsInput)
+    if (process.platform === 'linux') return pollPointer()
+    guardPointer()
+    if (pageWantsInput && !guardTimer) guardTimer = setInterval(guardPointer, POINTER_POLL_MS)
+    else if (!pageWantsInput) stopGuard()
 }
