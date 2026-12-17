@@ -1,4 +1,4 @@
-import type { BoardAgent } from '@rerun/contracts'
+import { pickHidesPicture, type BoardAgent } from '@rerun/contracts'
 import { useMemo, type ReactNode } from 'react'
 
 import { fetchBoard } from '@/api/board'
@@ -16,7 +16,7 @@ import { useTemplateCubes } from '@/data/useTemplateCubes' // [CREW-CUBED] templ
 function lookOf({ look }: BoardAgent, icons: ReadonlyMap<string, string | null>): BuddyLook | null {
     if (!look) return null
     const { sticker, image, upload: _upload, ...worn } = look
-    const picture = pictureAddress(image?.url, environment.apiUrl)
+    const picture = pickHidesPicture(look) ? undefined : pictureAddress(image?.url, environment.apiUrl) // [CREW-CUBED] a picked cube over a library picture
     const rest: BuddyLook = picture ? { ...worn, picture } : worn
     if (!sticker) return rest
     if (sticker.kind !== 'icon') return { ...rest, sticker }

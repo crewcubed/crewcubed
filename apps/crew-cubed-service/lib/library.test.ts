@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { coreTemplates, offeredTemplates } from './depts.js'
+import { coreTemplates, offeredTemplates, plainCoreCrewFirst } from './depts.js'
 import { catalog, installTemplate } from './handlers.js'
 import type { OrgCall } from './hub.js'
 
@@ -54,5 +54,12 @@ describe('the library map', () => {
         const slugs = Object.values(actual.LIBRARY_COPIES)
         expect(new Set(slugs).size).toBe(slugs.length)
         for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    })
+})
+
+describe('plainCoreCrewFirst', () => {
+    it('puts the plain Core Crew first and keeps the others in order', () => {
+        const names = ['Core Crew · Barbershops', 'Core Crew · Agencies', 'Core Crew'].map(name => ({ name }))
+        expect(plainCoreCrewFirst(names).map(entry => entry.name)).toEqual(['Core Crew', 'Core Crew · Barbershops', 'Core Crew · Agencies'])
     })
 })

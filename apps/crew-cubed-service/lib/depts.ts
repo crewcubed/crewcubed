@@ -21,10 +21,17 @@ export type LibraryCopy = { id: string; slug: string }
 export type Offered = { core: OrganizationTemplate[]; library: LibraryCopy[] }
 
 // The templates every workspace may install: the Core Crew, and our copies of Rerun's library.
+// The plain "Core Crew" (no trade after it) leads the list, as on the desktop (Jason, 2026-12-17): the hub
+// lists it last, being the newest.
+export function plainCoreCrewFirst<T extends { name: string }>(templates: T[]): T[] {
+    const isPlain = (template: T) => template.name.trim().toLowerCase() === 'core crew'
+    return [...templates.filter(isPlain), ...templates.filter(template => !isPlain(template))]
+}
+
 export async function offeredTemplates(org: Call<'listTemplates'>): Promise<Offered> {
     const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')
     return {
-        core: everywhere.filter(template => !(template.id in LIBRARY_COPIES)),
+        core: plainCoreCrewFirst(everywhere.filter(template => !(template.id in LIBRARY_COPIES))),
         library: everywhere.flatMap(template => (LIBRARY_COPIES[template.id] ? [{ id: template.id, slug: LIBRARY_COPIES[template.id] as string }] : [])),
     }
 }

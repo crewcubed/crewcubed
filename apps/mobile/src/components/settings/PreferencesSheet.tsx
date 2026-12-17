@@ -17,7 +17,7 @@ import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
 import { workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
 import { GlassButton, GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
-import { AccountPhoto, AiProvidersRow, StrongValueRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
+import { AccountPhoto, AiProvidersRow, StrongLinkRow, StrongValueRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Section, SectionTitle, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -114,6 +114,13 @@ export function PreferencesSheet() {
                 <StrongValueRow label={t('workspace')} value={workspaceLabel(me?.workspace)} /> {/* [CREW-CUBED] Preferences */}
                 <Separator />
                 <AiProvidersRow label={t('aiProviders')} onPress={openAiProviders} /> {/* [CREW-CUBED] Preferences */}
+                {/* [CREW-CUBED] Preferences: Notifications, Storage and Upgrades under AI Providers, in bold */}
+                <Separator />
+                <StrongLinkRow testID="row-notifications" label={t('notifications')} value={push.status !== null && (push.status !== 'granted' || push.on === false) ? t('pushOff') : undefined} onPress={() => router.push('/settings/notifications')} />
+                <Separator />
+                <StrongLinkRow testID="row-storage" label={t('storage')} onPress={() => router.push('/settings/storage')} />
+                {SERVICE_ORIGIN && <Separator />}
+                {SERVICE_ORIGIN && <StrongLinkRow testID="row-upgrades" label={tUpgrades('title')} onPress={() => router.push('/settings/upgrades')} />}
             </Card>
 
             <View style={{ gap: spacing.sm }}>
@@ -139,14 +146,6 @@ export function PreferencesSheet() {
 
             <Section>
                 <SettingsRow testID="row-language" label={t('language')} value={LANGUAGE_NAMES[locale]} accessory="external" onPress={() => Linking.openSettings()} />
-            </Section>
-
-            <Section>
-                <SettingsRow testID="row-notifications" label={t('notifications')} value={push.status !== null && (push.status !== 'granted' || push.on === false) ? t('pushOff') : undefined} accessory="chevron" onPress={() => router.push('/settings/notifications')} />
-                <Separator />
-                <SettingsRow testID="row-storage" label={t('storage')} accessory="chevron" onPress={() => router.push('/settings/storage')} />
-                {SERVICE_ORIGIN && <Separator />}
-                {SERVICE_ORIGIN && <SettingsRow testID="row-upgrades" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} />} {/* [CREW-CUBED] Upgrades */}
             </Section>
 
             <Section title={t('support')}>

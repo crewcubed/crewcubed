@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUBE_NAMES, cubeIndexOf, lookWearingCube, pickedCubeIndex, HASHED_CUBES } from './crew-cubed-cubes.js'
+import { CUBE_NAMES, cubeIndexOf, lookWearingCube, pickedCubeIndex, pickHidesPicture, HASHED_CUBES } from './crew-cubed-cubes.js'
 
 const base = { eyes: 'pill', mouth: 'smile', color: '#0f52ff' } as const
 
@@ -29,5 +29,20 @@ describe('cube faces', () => {
         expect(chief).toBe(HASHED_CUBES)
         expect(pickedCubeIndex(lookWearingCube({ eyes: 'pill', mouth: 'none', color: '#000000' }, chief))).toBe(chief)
         for (const hash of [0, 0.5, 0.9999]) expect(cubeIndexOf(null, hash)).toBeLessThan(HASHED_CUBES)
+    })
+})
+
+describe('pickHidesPicture', () => {
+    const image = { id: 'lib-leo', url: 'https://x/leo.png' }
+    const picked = lookWearingCube({ eyes: 'pill', mouth: 'none', color: '#0f52ff' }, 3)
+    it('shows a picked cube over a library picture', () => {
+        expect(pickHidesPicture({ ...picked, image })).toBe(true)
+    })
+    it('keeps a photo uploaded for the coworker alone', () => {
+        expect(pickHidesPicture({ ...picked, image, upload: image })).toBe(false)
+    })
+    it('keeps the picture of a coworker with no pick', () => {
+        expect(pickHidesPicture({ eyes: 'pill', mouth: 'none', image })).toBe(false)
+        expect(pickHidesPicture(null)).toBe(false)
     })
 })
