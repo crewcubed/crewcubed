@@ -14,12 +14,19 @@
     "functions": {
         "api/mcp.ts": {
             "maxDuration": 60
+        },
+        "api/v1.ts": {
+            "maxDuration": 300
         }
     },
     "crons": [
         {
             "path": "/v1/upgrades/sweep",
             "schedule": "*/15 * * * *"
+        },
+        {
+            "path": "/v1/guide/sweep",
+            "schedule": "41 * * * *"
         }
     ]
 }

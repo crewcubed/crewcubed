@@ -9,6 +9,7 @@ import { forStripeMode, upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
+import { sweepGuides } from './guide.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -76,6 +77,15 @@ async function sweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise
     return Response.json(await sweepUpgrades(upgradeDeps(env, org, send)))
 }
 
+// Its own path and cron, so a slow workspace never holds up the upgrades' sweep (docs/crew-cubed/app-guide.md).
+async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
+    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
+    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
+    const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
+    return Response.json(await sweepGuides(org, kv, Math.floor(Date.now() / 1000)))
+}
+
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
 export function pathOf(url: URL): string {
     const rewritten = url.pathname === '/api/v1' ? url.searchParams.get('path') : null
@@ -95,6 +105,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (req.method === 'GET' && requested === '/v1/returned') return returnedPage(new URL(req.url).searchParams, req.headers.get('user-agent') ?? '')
         // Vercel Cron calls with GET (vercel.json, every 15 minutes); a scheduler may also POST.
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
+        if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/guide/sweep') return await guideSweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
