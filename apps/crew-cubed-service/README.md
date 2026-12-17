@@ -41,7 +41,7 @@ domain and the keys wait on Jason's go. To roll back, promote the previous deplo
 ## Chief's words (`chief/`)
 
 The text the service will put in each workspace's Chief (`docs/crew-cubed/chief-powers.md`, section 1):
-`soul.md` (our rules block, versioned in `rules-versions.json`), the skills `crew-cubed-help`,
+`soul.md` (our rules block, versioned in `rules-versions.json`), the skills `crew-cubed-app-guide` (also shared with every Crew Member by `lib/guide.ts`),
 `crew-cubed-tools` and `crew-cubed-trades`, and `trades.json` (101 trades and their Core Crews).
 `pnpm chief:trades` rewrites the trades skill after `trades.json` changes. `chief/chief.test.ts` fails on a
 forbidden word (`chief/words.ts`), a changed block without a new version, or a stale trades skill.
