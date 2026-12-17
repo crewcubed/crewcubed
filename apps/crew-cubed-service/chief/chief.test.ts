@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import versions from './rules-versions.json' with { type: 'json' }
@@ -7,7 +8,7 @@ import { ALLOW_MARKER, forbiddenIn, readable, REQUIRED } from './words'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const soul = read('./soul.md')
-const skills = ['crew-cubed-help', 'crew-cubed-tools', 'crew-cubed-trades'].map(name => ({ name, text: read(`./skills/${name}.md`) }))
+const skills = ['crew-cubed-app-guide', 'crew-cubed-tools', 'crew-cubed-trades'].map(name => ({ name, text: read(`./skills/${name}.md`) }))
 
 describe("Chief's soul", () => {
     it('holds our rules block once, as a version we shipped', () => {
@@ -90,5 +91,21 @@ describe('the trade map', () => {
         expect(matchTrades('Accountants')[0]?.key).toBe('accountants')
         expect(matchTrades('   ')).toEqual([])
         expect(matchTrades('something nobody sells')).toEqual([])
+    })
+})
+
+describe('the app guide', () => {
+    const markdown = read('./skills/crew-cubed-app-guide.md')
+
+    it('ships as the generated module, under a version for its exact text', async () => {
+        const { APP_GUIDE_MARKDOWN } = await import('./app-guide.generated')
+        expect(APP_GUIDE_MARKDOWN, 'run pnpm chief:guide').toBe(markdown)
+        const guideVersions = JSON.parse(read('./guide-versions.json')) as Record<string, string>
+        const latest = Math.max(...Object.keys(guideVersions).map(Number))
+        expect(guideVersions[String(latest)], 'run pnpm chief:guide').toBe(createHash('sha256').update(markdown).digest('hex'))
+    })
+
+    it('tells a Crew Member where its address is', () => {
+        expect(markdown).toContain('`crew-email-addresses`')
     })
 })
