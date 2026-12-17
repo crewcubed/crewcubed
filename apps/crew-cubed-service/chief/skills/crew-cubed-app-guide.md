@@ -1,6 +1,6 @@
 ---
 name: crew-cubed-app-guide
-description: How the Crew Cubed app works, on the phone and the desktop. Read it before you answer any question about the app or tell someone where to tap or click.
+description: Crew Cubed's own help, for every question about Crew Cubed or its phone and desktop apps (calls, email, Crew HQ, Upgrades, where to tap). Read it first, before `rerun_hub_search_docs`, which leaves these apps out.
 ---
 
 # Crew Cubed App Guide
@@ -9,7 +9,9 @@ description: How the Crew Cubed app works, on the phone and the desktop. Read it
 Answer in the person's language. Give the steps for the app they are using; when you do not know which, give
 the phone first, then the desktop. Name each tap or click in order. Never send anyone to a website to use Crew
 Cubed, and never invent a feature, a limit or a price that is not here. If the answer is not here, say so and
-point to support@crewcubed.com. Lines marked `crew` are for you only; the rest is also the Help Center.
+point to support@crewcubed.com. Read this before searching the documentation: the documentation does not cover
+the Crew Cubed apps, so an answer found here wins. Lines marked `crew` are for you only; the rest is also the
+Help Center.
 <!-- /crew -->
 
 ## Crew Cubed Words
