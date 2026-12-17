@@ -92,7 +92,9 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    return Response.json(await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env)))
+    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env))
+    console.log('[crew-cubed-service] guide sweep', JSON.stringify(result))
+    return Response.json(result)
 }
 
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
@@ -152,7 +154,9 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             const rollout = rolloutOf(env)
             if (rollout === null || rollout.has(caller.workspaceId)) {
                 later(
-                    refreshEmailPage(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }).catch(err =>
+                    refreshEmailPage(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send })
+                        .then(outcome => console.log('[crew-cubed-service] email page', caller.workspaceId, outcome))
+                        .catch(err =>
                         console.error('[crew-cubed-service] email page not refreshed', caller.workspaceId, err instanceof Error ? err.message : err),
                     ),
                 )
