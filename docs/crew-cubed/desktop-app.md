@@ -193,6 +193,9 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   Template; a New Dept. item is added after the first and opens the hub's own New Dept. screen through the
   page's dialogs store (found in the page's React tree by its `setNewBoxOpen`). If the store is not found,
   the item is not added.
+- **Core Crew in a narrow library** (`core-crews-nav-script.ts`): a narrow window shows the library's modes
+  as a row of buttons in place of the side menu; a Core Crew button is added first in that row and does what
+  the side menu's Core Crews tab does.
 - **What's new** (`whats-new-script.ts`): in the hub's What's new dialog (the one that links to a
   `/changelog` page) every "Rerun" reads "Crew Cubed" and the "See all updates" link is hidden.
 

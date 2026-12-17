@@ -64,6 +64,40 @@ export function coreCrewsNavScript(): string {
         return tab
     }
 
+    // A narrow window shows the library's modes as a row of two buttons in place of the side menu
+    // (Jason, 2026-12-17: Core Crew there too, as on the phone). A third button, first in the row, does
+    // what the side menu's tab does.
+    const SEGMENT_ON = ['bg-foreground/[0.09]', 'text-foreground']
+    const SEGMENT_OFF = ['text-muted-foreground', 'hover:text-foreground']
+    function drawCompactCoreCrews(nav, tab, on) {
+        const first = nav.closest('[role="dialog"]')?.querySelector('div.grid > button[aria-pressed]')
+        const row = first?.parentElement
+        if (!row) return
+        let segment = row.querySelector('[data-crew-cubed-core-crews]')
+        if (!segment) {
+            segment = first.cloneNode(true)
+            segment.dataset.crewCubedCoreCrews = ''
+            const [label, ...rest] = segment.querySelectorAll('span')
+            if (label) label.textContent = CORE_CREW_QUERY
+            for (const extra of rest) extra.remove()
+            segment.addEventListener('click', () => tab.click())
+            row.addEventListener('click', (event) => {
+                const button = event.target.closest?.('button')
+                if (button && button !== segment && showingCoreCrews(nav)) search(nav, '')
+            }, true)
+            row.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'
+            row.prepend(segment)
+        }
+        segment.setAttribute('aria-pressed', String(on))
+        segment.classList.remove(...(on ? SEGMENT_OFF : SEGMENT_ON))
+        segment.classList.add(...(on ? SEGMENT_ON : SEGMENT_OFF))
+        if (on) for (const button of row.querySelectorAll('button')) {
+            if (button === segment || !button.classList.contains(SEGMENT_ON[0])) continue
+            button.classList.remove(...SEGMENT_ON)
+            button.classList.add(...SEGMENT_OFF)
+        }
+    }
+
     function drawCoreCrewsNav() {
         const found = libraryNav()
         if (!found) return
@@ -74,6 +108,7 @@ export function coreCrewsNavScript(): string {
             discover.after(tab)
         }
         const on = showingCoreCrews(nav)
+        drawCompactCoreCrews(nav, tab, on)
         look(tab, on)
         look(discover, !on && discover.getAttribute('aria-current') === 'page')
         // The library's search lights Crew up too: only Core Crews shows as open.

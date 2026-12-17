@@ -4,7 +4,6 @@ import { useTranslations } from 'use-intl'
 import { AccountMenu } from '@/components/home/AccountMenu'
 import { HOME_GUTTER } from '@/components/home/CoworkerRow'
 import { InboxButton } from '@/components/home/InboxButton'
-import { UpgradesButton } from '@/components/settings/upgrades/UpgradesButton' // [CREW-CUBED] Upgrades
 import { TemplatesButton } from '@/components/templates/CrewCubedTemplateEntry' // [CREW-CUBED] template library
 import { CircleTrigger, MenuItem, NativeMenu } from '@/components/ui/NativeMenu'
 import { spacing } from '@/theme/tokens'
@@ -27,7 +26,6 @@ export function HomeHeader({ inboxCount, onInbox, onNewCoworker, onNewBox }: Hom
 
             <InboxButton count={inboxCount} onPress={onInbox} />
             {/* [CREW-CUBED] template library */}<TemplatesButton />
-            {/* [CREW-CUBED] Upgrades */}<UpgradesButton />
             <NativeMenu glass="circle" label={t('add')} trigger={<CircleTrigger symbol="plus" />}>
                 <MenuItem label={t('newCoworker')} icon="users" onPress={onNewCoworker} />
                 <MenuItem label={tBoxes('newBox')} icon="folder" onPress={onNewBox} />
