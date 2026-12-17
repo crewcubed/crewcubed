@@ -117,4 +117,5 @@ export const LIBRARY_COPIES: Record<string, string> = {
   '87365fb0-3c00-4283-9696-4cb0071f4de5': 'real-estate-investment-analyst',
   '425ccb0f-005f-40a0-bb0c-4f167ae3fec4': 'presales-engineer',
   '1ca7be59-37c2-4411-9f0f-ab18d3f7c8c2': 'brand-manager',
+  '47c2f343-9f14-4776-8964-c42efda02202': 'ecommerce-starter-pack',
 }
