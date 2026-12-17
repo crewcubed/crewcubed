@@ -44,6 +44,13 @@ ${coreCrewsNavScript()}
 ${upgradesNavScript()}
 ${barHoleScript()}
 
+    // The template library's own "Coworkers" (its menu and the heading of that view) says Crew Members, as the
+    // phone's library does; a lone "Coworkers" elsewhere stays Crew (crew-dept-words.md).
+    function inTemplateLibrary(element) {
+        const dialog = element?.closest?.('[role="dialog"]')
+        return !!dialog && [...dialog.querySelectorAll('h2')].some((title) => title.textContent.trim() === 'Templates')
+    }
+
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
     const stillBox = new Set()
     function buildingText(text, element) {
@@ -51,6 +58,7 @@ ${barHoleScript()}
         const lang = document.documentElement.lang
         const trimmed = text.trim()
         const label = lang.startsWith('en') ? LABEL_TEXTS.get(trimmed) : undefined
+        if (lang.startsWith('en') && trimmed === 'Coworkers' && inTemplateLibrary(element)) return text.replace(trimmed, () => 'Crew Members')
         if (label !== undefined) return text.replace(trimmed, () => label)
         if (!BOX_WORD.test(text)) return null
         for (const { pattern, parts, oneWord } of patternsOf(lang)) {
