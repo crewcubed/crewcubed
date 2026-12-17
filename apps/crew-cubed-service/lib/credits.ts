@@ -6,12 +6,12 @@
 import { MICROS_PER_CREDIT, type CreditPack, type UpgradeCredits } from '@rerun/contracts'
 
 import { ServiceError } from './errors.js'
-import type { BillingOperation, OrgCall } from './hub.js'
+import { HubFailed, type BillingOperation, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
 import type { StripeClient } from './stripe.js'
-import { clearProblem, noteProblem, tellJason } from './upgrade-care.js'
+import { clearProblem, noteProblem, tellAtOnce } from './upgrade-care.js'
 
 export type CreditDeps = {
     stripe: StripeClient
@@ -69,7 +69,8 @@ async function allocate(deps: CreditDeps, workspaceId: number, owed: Owed): Prom
         await deps.billingOrg('allocateCredit', { params: { workspaceId }, body: { credits: owed.credits, requestId: await requestIdOf(owed.sessionId) } })
         return true
     } catch (err) {
-        console.error('[crew-cubed-service] credits: not moved yet', workspaceId, owed.sessionId, owed.credits, err instanceof ServiceError ? err.code : 'unexpected')
+        const why = err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof ServiceError ? err.code : 'unexpected'
+        console.error('[crew-cubed-service] credits: not moved yet', workspaceId, owed.sessionId, owed.credits, why)
         return false
     }
 }
@@ -83,8 +84,8 @@ export async function settleOwed(deps: CreditDeps, workspaceId: number): Promise
     if (left.length !== owed.length) await saveOwed(deps.kv, workspaceId, left)
     const credits = left.reduce((sum, entry) => sum + entry.credits, 0)
     if (credits > 0) {
-        const first = await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
-        if (first) await tellJason(deps, `Workspace ${workspaceId} paid for ${credits.toLocaleString('en-US')} AI credits that could not be moved yet: the reserve is probably too low. Add credit in the Rerun console; the service moves them within 15 minutes.`)
+        await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
+        await tellAtOnce(deps, workspaceId, 'credits', `Workspace ${workspaceId} paid for ${credits.toLocaleString('en-US')} AI credits that could not be moved yet: the reserve is probably too low. Add credit in the Rerun console; the service moves them within 15 minutes.`)
     } else await clearProblem(deps, workspaceId, 'credits')
     return credits
 }

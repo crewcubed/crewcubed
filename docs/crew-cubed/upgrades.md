@@ -161,7 +161,9 @@ How it reaches the workspace:
    `upgrades:v1:credits-owed:{workspace}`) and calls `allocateCredit` with a `requestId` made from the
    Checkout session id, so a repeated webhook or retry never moves it twice.
 5. If the hub refuses (the reserve is too low), the pack stays owed, the screen says "N credits you paid for
-   are on the way", and Jason is told **at once** through Chief to add credit. The sweep (every 15 minutes)
+   are on the way", and Jason is told **at once** through Chief to add credit. If Chief cannot pass it on (for
+   example `UPGRADES_ALERT_WORKSPACE` names a workspace with no Chief of Staff), every sweep tries that alert
+   again until it goes through. The log line `credits: not moved yet` carries the hub's status and reason. The sweep (every 15 minutes)
    and every later look at the screen try again, so the credits arrive on their own once he has.
 
 Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit` and `allocateCredit` as

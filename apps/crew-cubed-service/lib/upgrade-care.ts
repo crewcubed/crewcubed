@@ -4,7 +4,7 @@
 // reserve under the buffer once a day: the hub has no way for the service to refill it.
 import { FOREMAN_AGENT_ID } from '@rerun/contracts'
 
-import type { BillingOperation, OrgCall } from './hub.js'
+import { HubFailed, type BillingOperation, type OrgCall } from './hub.js'
 import type { KvCommand } from './kv.js'
 
 export type CareDeps = {
@@ -15,19 +15,27 @@ export type CareDeps = {
 }
 
 export type ProblemKind = 'resize' | 'credits'
-type Problem = { since: number; alerted: boolean; detail: string }
+// `toldAtOnce`: the first alert reached Jason; until it has, every sweep tries it again.
+type Problem = { since: number; alerted: boolean; detail: string; toldAtOnce?: boolean }
 
 export const RETRY_FOR_MS = 24 * 60 * 60 * 1000
 const PROBLEMS = 'upgrades:v1:problems'
 const RESERVE_ALERTED = 'upgrades:v1:reserve-alerted'
 const field = (workspaceId: number, kind: ProblemKind) => `${workspaceId}:${kind}`
 
-// Answers true when the problem is new.
-export async function noteProblem(deps: CareDeps, workspaceId: number, kind: ProblemKind, detail: string, now = Date.now()): Promise<boolean> {
+export async function noteProblem(deps: CareDeps, workspaceId: number, kind: ProblemKind, detail: string, now = Date.now()): Promise<void> {
     const raw = await deps.kv(['HGET', PROBLEMS, field(workspaceId, kind)])
-    if (typeof raw === 'string') return false
+    if (typeof raw === 'string') return
     await deps.kv(['HSET', PROBLEMS, field(workspaceId, kind), JSON.stringify({ since: now, alerted: false, detail } satisfies Problem)])
-    return true
+}
+
+// Told as soon as the problem is noted, and again on each later try until Chief has passed it on.
+export async function tellAtOnce(deps: CareDeps, workspaceId: number, kind: ProblemKind, text: string): Promise<void> {
+    const raw = await deps.kv(['HGET', PROBLEMS, field(workspaceId, kind)])
+    if (typeof raw !== 'string') return
+    const problem = JSON.parse(raw) as Problem
+    if (problem.toldAtOnce) return
+    if (await tellJason(deps, text)) await deps.kv(['HSET', PROBLEMS, field(workspaceId, kind), JSON.stringify({ ...problem, toldAtOnce: true })])
 }
 
 export const clearProblem = (deps: CareDeps, workspaceId: number, kind: ProblemKind) => deps.kv(['HDEL', PROBLEMS, field(workspaceId, kind)])
@@ -56,7 +64,7 @@ export async function tellJason(deps: CareDeps, text: string): Promise<boolean> 
         await deps.billingOrg('runWorkspaceTool', { params: { workspaceId: deps.alertWorkspace, tool: 'send_message' }, body: { agentId: FOREMAN_AGENT_ID, message, waitSeconds: 1 } })
         return true
     } catch (err) {
-        console.error('[crew-cubed-service] upgrades: Chief could not be reached', err)
+        console.error('[crew-cubed-service] upgrades: Chief could not be reached', deps.alertWorkspace, err instanceof HubFailed ? `${err.status} ${err.reason ?? ''} ${err.message}` : err)
         return false
     }
 }
