@@ -23,6 +23,8 @@ export type HqMember = {
     order: number
     picture: string | null
     look: CoworkerLook | null
+    // The hub's description, by which a renamed Chief is still found (crew-cubed-chief.ts).
+    description?: string | null
 }
 
 // `chiefOfStaff` is null when the workspace has none; his status is only ever working or idle.
@@ -77,8 +79,8 @@ export function hqIsCrewHqDept(dept: { name: string | null }): boolean {
     return dept.name?.trim().toLowerCase() === CREW_HQ_DEPT
 }
 
-// Rerun's Chief of Staff where the workspace has one, even beside a Crew Member named Chief; else the
-// first Crew Member named Chief; else nobody.
+// Rerun's Chief of Staff where the workspace has one, even beside a Crew Member named Chief; else our
+// Chief (by the install's description, then by name); else nobody.
 export function hqChief(input: Pick<HqInput, 'members' | 'chiefOfStaff'>): HqChief | null {
     if (input.chiefOfStaff) return { id: HQ_CHIEF_OF_STAFF_ID, isChiefOfStaff: true, status: input.chiefOfStaff.status }
     const members = [...input.members].sort((a, b) => a.order - b.order)

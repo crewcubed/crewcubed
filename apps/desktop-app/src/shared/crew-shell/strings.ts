@@ -42,6 +42,8 @@ const en = {
         working: '{name} is working',
         error: '{name} stopped',
         idle: '{name}',
+        // [CREW-CUBED] Said after our Chief's name, whatever it is, beside his gold star.
+        chiefStar: 'Chief',
         expand: 'Show coworkers',
         grip: 'Move (double-click to fold)',
         add: 'New coworker',

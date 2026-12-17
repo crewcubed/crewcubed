@@ -23,6 +23,11 @@ describe('recentOrder', () => {
         expect(order.map((entry) => entry.id)).toEqual(['chief', 'a'])
     })
 
+    it('keeps a renamed Chief first by the id the app learnt for him', () => {
+        const order = recentOrder([cube('a'), cube('max', 'Max')], [row('a', '2026-12-15T10:00:00Z')], 'max')
+        expect(order.map((entry) => [entry.id, entry.chief])).toEqual([['max', true], ['a', false]])
+    })
+
     it('lists Crew Members with no conversation last, in the dock order', () => {
         const order = recentOrder([cube('x'), cube('a'), cube('y')], [row('a', '2026-12-15T10:00:00Z')])
         expect(order.map((entry) => entry.id)).toEqual(['a', 'x', 'y'])

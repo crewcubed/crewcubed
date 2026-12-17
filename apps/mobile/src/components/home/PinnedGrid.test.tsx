@@ -37,4 +37,11 @@ describe('PinnedGrid', () => {
         await render(<PinnedGrid coworkers={[coworker('chief-1', 'Chief'), coworker('ava-1', 'Ava')]} onOpen={() => {}} onUnpin={() => {}} onDetails={() => {}} />)
         expect(screen.getAllByText('Unpin')).toHaveLength(2)
     })
+
+    it('stars a renamed Chief, and only him', async () => {
+        await render(<PinnedGrid coworkers={[coworker('chief-1', 'Max'), coworker('ava-1', 'Ava')]} onOpen={() => {}} onUnpin={() => {}} onDetails={() => {}} chiefId="chief-1" />)
+        expect(screen.getAllByTestId('chief-star', { includeHiddenElements: true })).toHaveLength(1)
+        expect(within(screen.getByLabelText('Max (Chief)')).getByTestId('chief-star', { includeHiddenElements: true })).toBeTruthy()
+        expect(within(screen.getByLabelText('Max (Chief)')).queryByText('Unpin')).toBeNull()
+    })
 })

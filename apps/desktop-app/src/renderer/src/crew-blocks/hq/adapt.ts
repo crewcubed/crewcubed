@@ -17,7 +17,7 @@ export function hqInputFrom(snapshot: Snapshot | null): HqInput {
     return {
         workspaceName: snapshot.workspaceName,
         depts: snapshot.boxes,
-        members: snapshot.agents.map((agent) => ({ id: agent.id, name: agent.name, deptId: agent.boxId, status: agent.status, order: agent.createdOrder, picture: agent.pictureUrl, look: agent.look })),
+        members: snapshot.agents.map((agent) => ({ id: agent.id, name: agent.name, deptId: agent.boxId, status: agent.status, order: agent.createdOrder, picture: agent.pictureUrl, look: agent.look, description: agent.description })),
         chiefOfStaff: snapshot.chief?.agentId === CHIEF_ID ? { status: snapshot.chief.status } : null,
         healthy: snapshot.note === null,
         setId: 'corporate',

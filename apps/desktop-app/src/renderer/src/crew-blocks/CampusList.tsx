@@ -3,7 +3,7 @@
 // Every Crew Member as text: search, the ones that need you, then one group per Crew HQ group (Chief's
 // Office, Executive Suite, each Dept., No Dept.).
 
-import { hqFilterList } from '@rerun/contracts'
+import { CHIEF_STAR, hqFilterList } from '@rerun/contracts'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { fill, type BlocksStrings } from '../../../shared/crew-blocks/strings'
 import type { Handoff } from '../../../shared/crew-blocks/types'
@@ -27,8 +27,14 @@ function Row({ agent, strings, selected, onSelect }: { agent: ListAgent; strings
     return (
         <li>
             <button type="button" className={`campus-row ${selected ? 'is-selected' : ''}`} data-agent={agent.id} aria-current={selected || undefined} onClick={() => onSelect(agent.id)}>
-                {agent.picture ? <img src={agent.picture} alt="" className="campus-avatar" /> : <span className="campus-avatar campus-avatar-empty" aria-hidden="true" />}
-                <span className="campus-row-name">{agent.name}</span>
+                <span className="campus-avatar-wrap">
+                    {agent.picture ? <img src={agent.picture} alt="" className="campus-avatar" /> : <span className="campus-avatar campus-avatar-empty" aria-hidden="true" />}
+                    {agent.chief && <span className="chief-star-badge" aria-hidden="true">{CHIEF_STAR}</span>}
+                </span>
+                <span className="campus-row-name">
+                    {agent.chief && <span className="chief-star-inline" role="img" aria-label={strings.chiefStar} title={strings.chiefStar}>{CHIEF_STAR}</span>}
+                    {agent.name}
+                </span>
                 <span className={`campus-status campus-status-${agent.status}`}>{strings.look[agent.status]}</span>
             </button>
         </li>

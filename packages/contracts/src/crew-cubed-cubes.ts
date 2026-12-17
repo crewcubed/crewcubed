@@ -11,7 +11,13 @@ export const CUBE_NAMES = [
     'Judd', 'Belle', 'Sparky', 'Hue', 'Winston', 'Gizmo', 'Sprocket', 'Stanley', 'Atlas', 'Stella',
     'Penny', 'Trek', 'Tempo', 'Poppy', 'Morgan', 'Bishop', 'Ellie', 'Flick', 'Goldie', 'Haven',
     'Roger', 'Buck', 'Page', 'Bobbi', 'Rudy', 'Shay', 'Sunny', 'Gem', 'Biscuit', 'Ivy',
+    // Chief's own cube (Jason, 2026-12-16): any Crew Member may pick it, nobody is hashed to it.
+    'Chief',
 ] as const
+
+// The cubes a coworker nobody dressed is hashed to: the first 40, as before Chief's cube was added, so
+// no undressed coworker changes face.
+export const HASHED_CUBES = 40
 
 // The salt of the FNV `hashUnit` the apps already carry (`@rerun/ui/iso-grid`, the phone's buddy look).
 export const CUBE_SALT = 7
@@ -31,7 +37,7 @@ export function pickedCubeIndex(look: CubeFields | null | undefined): number | n
 
 // `idHash` is `hashUnit(agentId, CUBE_SALT)`, in [0, 1).
 export function cubeIndexOf(look: CubeFields | null | undefined, idHash: number): number {
-    return pickedCubeIndex(look) ?? Math.floor(idHash * CUBE_NAMES.length)
+    return pickedCubeIndex(look) ?? Math.floor(idHash * HASHED_CUBES)
 }
 
 // The look to save so the coworker wears cube `index`: its colour and sticker are kept, and the

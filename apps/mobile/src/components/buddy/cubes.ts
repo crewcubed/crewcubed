@@ -44,6 +44,7 @@ const CUBE_IMAGES: Record<(typeof CUBE_NAMES)[number], number> = {
     Gem: require('../../../assets/images/cubes/gem.png'),
     Biscuit: require('../../../assets/images/cubes/biscuit.png'),
     Ivy: require('../../../assets/images/cubes/ivy.png'),
+    Chief: require('../../../assets/images/cubes/chief.png'), // Chief's own cube, pick-only
 }
 
 export const CUBES: readonly { name: string; image: number }[] = CUBE_NAMES.map(name => ({ name, image: CUBE_IMAGES[name] }))
