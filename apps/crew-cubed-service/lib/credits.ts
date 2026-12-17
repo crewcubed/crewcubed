@@ -11,7 +11,7 @@ import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
 import type { StripeClient } from './stripe.js'
-import { clearProblem, noteProblem, tellAtOnce } from './upgrade-care.js'
+import { clearProblem, noteProblem, tellAtOnce, tellJason } from './upgrade-care.js'
 
 export type CreditDeps = {
     stripe: StripeClient
@@ -135,5 +135,31 @@ export async function grantPaidCredits(deps: CreditDeps, session: CheckoutSessio
     const owed = await loadOwed(deps.kv, workspaceId)
     if (!owed.some(entry => entry.sessionId === session.id)) await saveOwed(deps.kv, workspaceId, [...owed, { sessionId: session.id, credits }])
     await settleOwed(deps, workspaceId)
+    return true
+}
+
+export type RefundedCharge = { object?: string; id?: string; amount?: number; amount_refunded?: number; metadata?: Record<string, string> | null }
+const takenBackKey = (chargeId: string) => `upgrades:v1:credits-back:${chargeId}`
+
+// A refunded credits payment (Jason, 2026-12-17): the share of its credits matching the share refunded goes
+// back to the reserve, at most what the workspace has not spent, and Jason is told what had been spent
+// already. A failed take-back answers an error, so Stripe sends the event again. Answers false for any other charge.
+export async function takeBackRefundedCredits(deps: CreditDeps, charge: RefundedCharge): Promise<boolean> {
+    if (charge.object !== 'charge' || charge.metadata?.crewCubedKind !== CREDITS_KIND) return false
+    const workspaceId = Number(charge.metadata.crewCubedWorkspaceId)
+    const credits = Number(charge.metadata.crewCubedCredits)
+    const { id, amount = 0, amount_refunded: refunded = 0 } = charge
+    if (!id || !deps.billingOrg || !Number.isInteger(workspaceId) || workspaceId <= 0 || !Number.isSafeInteger(credits) || credits <= 0 || amount <= 0) return true
+    const target = Math.min(credits, Math.floor((credits * refunded) / amount))
+    const already = Number(await deps.kv(['GET', takenBackKey(id)])) || 0
+    if (target <= already) return true
+    const asked = target - already
+    const answer = (await deps.billingOrg('takeBackCredit', { params: { workspaceId }, body: { credits: asked, requestId: await requestIdOf(`${id}:refund:${target}`) } })) as { micros?: number }
+    await deps.kv(['SET', takenBackKey(id), String(target)])
+    const moved = Math.floor((answer?.micros ?? 0) / MICROS_PER_CREDIT)
+    if (moved < asked) {
+        const used = (asked - moved).toLocaleString('en-US')
+        await tellJason(deps, `Workspace ${workspaceId} was refunded for ${asked.toLocaleString('en-US')} AI credits; ${moved.toLocaleString('en-US')} came back to the reserve and ${used} had already been used.`)
+    }
     return true
 }

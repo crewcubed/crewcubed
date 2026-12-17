@@ -25,10 +25,10 @@ type Sub = { id: string; status: string; customer: string; cancel_at_period_end?
 const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
 const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
 
-function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0 } = {}) {
+function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0, unspentCredits = 1_000_000 } = {}) {
     const kv = new Map<string, string>()
     const subs = new Map<string, Sub>()
-    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, allocations: [] as { credits: number; requestId: string }[] }
+    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, unspentCredits, takenBack: [] as { credits: number; requestId: string }[], allocations: [] as { credits: number; requestId: string }[] }
     const calls: { method: string; url: string; body?: string }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -96,6 +96,17 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
             return json({ content: [{ type: 'text', text: 'ok' }] })
         }
         if (url.pathname === '/api/organization/v1/credit') return json({ balanceMicros: state.reserveMicros, movements: [], nextCursor: null })
+        if (url.pathname === '/api/organization/v1/workspaces/7/credit/take-back') {
+            if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'wrong key' } }, 403)
+            const change = JSON.parse(String(init?.body)) as { credits: number; requestId: string }
+            const seen = state.takenBack.find(each => each.requestId === change.requestId)
+            const moved = seen ? seen.credits : Math.min(change.credits, state.unspentCredits)
+            if (!seen) {
+                state.takenBack.push({ credits: moved, requestId: change.requestId })
+                state.unspentCredits -= moved
+            }
+            return json({ micros: moved * 10_000, balanceMicros: state.reserveMicros })
+        }
         if (url.pathname === '/api/organization/v1/workspaces/7/credit') {
             if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'wrong key' } }, 403)
             if (state.allocationFails > 0) {
@@ -457,6 +468,35 @@ describe('When the hub refuses after payment', () => {
         await sweep(w)
         expect(chief(w)).toHaveLength(2)
         expect(JSON.parse(chief(w)[1]!.body!).message).toContain('paid for 1,000 AI credits that could not be moved yet')
+    })
+
+    const refunded = (amountRefunded: number, over: Record<string, unknown> = {}) => ({
+        id: `evt_refund_${amountRefunded}`,
+        type: 'charge.refunded',
+        data: { object: { object: 'charge', id: 'ch_credits_1', amount: 1500, amount_refunded: amountRefunded, metadata: { crewCubedWorkspaceId: '7', crewCubedKind: 'credits', crewCubedCredits: '1000' }, ...over } },
+    })
+
+    it('takes the refunded share of a credit pack back to the reserve, once however often Stripe says so', async () => {
+        const w = world()
+        expect((await handle(await signedEvent(refunded(750)), ENV, w.send)).status).toBe(200)
+        await handle(await signedEvent(refunded(750)), ENV, w.send)
+        expect(w.state.takenBack.map(each => each.credits)).toEqual([500])
+        await handle(await signedEvent(refunded(1500)), ENV, w.send)
+        expect(w.state.takenBack.map(each => each.credits)).toEqual([500, 500])
+        expect(chief(w)).toHaveLength(0)
+    })
+
+    it('tells Jason how many refunded credits had already been used', async () => {
+        const w = world({ unspentCredits: 400 })
+        await handle(await signedEvent(refunded(1500)), ENV, w.send)
+        expect(w.state.takenBack.map(each => each.credits)).toEqual([400])
+        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('refunded for 1,000 AI credits; 400 came back to the reserve and 600 had already been used')
+    })
+
+    it('leaves a refund of anything else alone', async () => {
+        const w = world()
+        await handle(await signedEvent(refunded(2900, { metadata: {} })), ENV, w.send)
+        expect(w.state.takenBack).toHaveLength(0)
     })
 
     it('clears the problem once the credits move', async () => {

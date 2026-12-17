@@ -16,7 +16,7 @@ import {
     type UpgradesView,
 } from '@rerun/contracts'
 
-import { creditsView, grantPaidCredits, settleOwed, type CheckoutSession } from './credits.js'
+import { creditsView, grantPaidCredits, settleOwed, takeBackRefundedCredits, type CheckoutSession, type RefundedCharge } from './credits.js'
 import { ServiceError } from './errors.js'
 import type { BillingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
@@ -324,14 +324,18 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
 
 // Since API version 2025-03-31 an invoice names its subscription under `parent`, no longer at the top.
 type InvoiceParent = { parent?: { subscription_details?: { subscription?: string | null } | null } | null }
-type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & InvoiceParent & CheckoutSession } }
+type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & InvoiceParent & CheckoutSession & RefundedCharge } }
 
-export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'] as const
+export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'charge.refunded'] as const
 
 export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): Promise<void> {
     if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return
     const object = event.data.object
     if (object.object === 'checkout.session' && (await grantPaidCredits(deps, object))) return
+    if (object.object === 'charge') {
+        await takeBackRefundedCredits(deps, object)
+        return
+    }
     const subscriptionId = object.object === 'subscription' ? object.id : (object.subscription ?? object.parent?.subscription_details?.subscription)
     if (!subscriptionId) return
     await applySubscription(deps, await deps.stripe.subscription(subscriptionId))
