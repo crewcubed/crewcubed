@@ -84,6 +84,10 @@ phone / desktop ── /v1/upgrades ──▶ service ──▶ Stripe (Praesepe
                             upgrades:v1:pay:{id}, upgrades:v1:problems, upgrades:v1:credits-owed:{ws}
 ```
 
+A live Stripe key reads and writes those keys under `upgrades:live:v1:` instead (`forStripeMode`,
+`lib/kv.ts`), except pay links: Preview and Production share one store, and on 2026-12-17 a customer saved
+by a test-mode run made the first live checkout fail ("No such customer").
+
 1. **One record of truth**: the workspace's Stripe subscription, tagged `crewCubedWorkspaceId`. The service
    keeps a copy in Upstash (customer, subscription, status, paid size, renewal date, "ends at period
    end") and drives the machine toward it. A record it cannot read is an error, never "no upgrades"

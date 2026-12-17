@@ -5,7 +5,7 @@ import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './h
 import { getPins, storePins, upstashStore } from './pins.js'
 import { lendAccount, markSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
-import { upstashCommands } from './kv.js'
+import { forStripeMode, upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
@@ -47,7 +47,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
     const payOrigin = (env.SERVICE_ORIGIN ?? 'https://service.crewcubed.com').replace(/\/+$/, '')
     return {
         stripe: stripeClient(key, send),
-        kv: upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach your upgrades. Try again in a moment.'),
+        kv: forStripeMode(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach your upgrades. Try again in a moment.'), isLiveKey(key)),
         org,
         billingOrg: env.ORG_KEY_BILLING ? orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_BILLING, fetch: send }, BILLING_OPERATIONS) : null,
         prices,
