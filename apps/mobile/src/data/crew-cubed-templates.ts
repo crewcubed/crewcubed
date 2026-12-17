@@ -2,7 +2,7 @@
 // The hub's library is read by the web through server actions the phone cannot call, and Crew Cubed
 // does not run the hub, so the phone reads the same `templates` rows through its own Supabase session,
 // scoped by the web's rule (`templateLibraryScope`, shared through @rerun/contracts).
-import { TEMPLATE_CATEGORIES, templateAgentSchema, templateConnectorSchema, templateLibraryRows, templateLibraryScope, type TemplateAgent, type TemplateCategory, type TemplateConnector, type TemplateLibraryScope } from '@rerun/contracts'
+import { LIBRARY_COPIES, TEMPLATE_CATEGORIES, templateAgentSchema, templateConnectorSchema, templateLibraryRows, templateLibraryScope, type TemplateAgent, type TemplateCategory, type TemplateConnector, type TemplateLibraryScope } from '@rerun/contracts'
 
 import { selectMany, selectMaybeSingle } from '@rerun/db/helpers'
 
@@ -99,9 +99,15 @@ async function fetchOrganizationRows(scope: TemplateLibraryScope) {
 
 async function fetchRerunRows(scope: TemplateLibraryScope) {
     if (!scope.rerunTemplates) return []
-    const { data, error } = await selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true, organization_id: { isNull: true } }, { column: 'published_at', ascending: false })
-    if (error) throw new Error(error.message)
-    return (data ?? []).map(row => ({ ...row, organization_id: null, organization_reach: null, organization_workspace_ids: [] }))
+    // A template we copied that Rerun keeps out of its library (the E-Commerce AI Agents Starter Pack) is read
+    // by its slug, so its page, which offers our copy (docs/crew-cubed/own-library.md), is listed too.
+    const [listed, unlisted] = await Promise.all([
+        selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: true, organization_id: { isNull: true } }, { column: 'published_at', ascending: false }),
+        selectMany(supabase, 'templates', TEMPLATE_COLUMNS, { status: 'published', show_in_library: false, organization_id: { isNull: true }, slug: Object.values(LIBRARY_COPIES) }, { column: 'published_at', ascending: false }),
+    ])
+    if (listed.error) throw new Error(listed.error.message)
+    if (unlisted.error) console.warn('[templates] unlisted library templates are not readable from the phone', unlisted.error.message)
+    return [...(listed.data ?? []), ...(unlisted.data ?? [])].map(row => ({ ...row, organization_id: null, organization_reach: null, organization_workspace_ids: [] }))
 }
 
 export async function fetchPhoneTemplates(viewer: TemplateViewer): Promise<{ scope: TemplateLibraryScope; templates: PhoneTemplate[] }> {
