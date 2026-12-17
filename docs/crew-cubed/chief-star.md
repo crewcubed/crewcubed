@@ -47,3 +47,17 @@ Pinned or not, Chief keeps the star: the pinned strip, the pinned grid and its r
 - Rerun's own screens inside the desktop's hosted page (its board, its chat header) are Rerun's code: no star.
 
 Rerun files newly touched: `apps/mobile/src/components/chat/ChatHeader.tsx` (and its test), marked lines only.
+
+## Chief's cube, for anyone to pick (Jason, 2026-12-16)
+
+- **The cube list:** `CUBE_NAMES` gains `'Chief'` at index 40, after the 40 cubes.
+- **No face changes:** `HASHED_CUBES` (40) keeps the id hash on the first 40, so no undressed Crew Member changes face. Template word matching (`CUBE_WORDS_BY_INDEX`) and the phone's new Crew Member screen keep to those 40 as well, so Chief's cube is only ever picked, never handed out.
+- **The art:**
+  - It is `chief.png` cut to 256 px.
+  - Copies are in `apps/mobile/assets/images/cubes/chief.png` and `apps/desktop-app/resources/crew-cubed/cubes/chief.png`.
+  - Its Crew HQ body is the Chief of Staff's, in both `cube-bodies.json` files.
+  - Its arms and legs are the existing `chief` ones.
+- **Phone:** the cube picker (`CubePicker.tsx`) lists it last.
+- **Desktop:** pictures are picked from the organization's library, which already holds a copy of Chief, and Crew HQ draws that copy as Chief (`libraryCubes.ts`).
+
+A Crew Member wearing Chief's cube is not Chief: the gold star still follows the install's description.

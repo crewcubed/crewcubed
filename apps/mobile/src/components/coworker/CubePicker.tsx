@@ -1,6 +1,6 @@
 // [CREW-CUBED] Cube faces. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The 40 cube agents to pick from, wrapped in rows that fit the screen.
+// The cube agents to pick from (the 40, then Chief's), wrapped in rows that fit the screen.
 import { Image, Pressable, View } from 'react-native'
 
 import { CUBES } from '@/components/buddy/cubes'

@@ -3,9 +3,10 @@
 // What each cube agent holds, and the words that call for it, so a template's coworkers wear the cube
 // that fits their job and tools: Dash's magnifier for a lead scout, Leo's calculator for a bookkeeper.
 
-import { CUBE_NAMES } from './crew-cubed-cubes.js'
+import { CUBE_NAMES, HASHED_CUBES } from './crew-cubed-cubes.js'
 
-type CubeName = (typeof CUBE_NAMES)[number]
+// Chief's cube is picked only: no word and no hash ever lands a template's coworker on it.
+type CubeName = Exclude<(typeof CUBE_NAMES)[number], 'Chief'>
 
 const CUBE_WORDS: Record<CubeName, readonly string[]> = {
     Chase: ['phone', 'call', 'calls', 'sms', 'text', 'texting', 'whatsapp', 'twilio', 'voice', 'receptionist', 'dialer'],
@@ -50,7 +51,7 @@ const CUBE_WORDS: Record<CubeName, readonly string[]> = {
     Ivy: ['health', 'medical', 'clinic', 'doctor', 'dental', 'dentist', 'patient', 'patients', 'wellness', 'nurse', 'therapy', 'fitness'],
 }
 
-export const CUBE_WORDS_BY_INDEX: readonly (readonly string[])[] = CUBE_NAMES.map(name => CUBE_WORDS[name])
+export const CUBE_WORDS_BY_INDEX: readonly (readonly string[])[] = CUBE_NAMES.slice(0, HASHED_CUBES).map(name => CUBE_WORDS[name as CubeName])
 
 // One cube index per coworker name of a template, never twice inside it: the cube whose words the
 // name says most, a tie or no word at all falling to the free cube hashed from the name. The names

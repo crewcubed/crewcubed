@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUBE_NAMES, cubeIndexOf, lookWearingCube, pickedCubeIndex } from './crew-cubed-cubes.js'
+import { CUBE_NAMES, cubeIndexOf, lookWearingCube, pickedCubeIndex, HASHED_CUBES } from './crew-cubed-cubes.js'
 
 const base = { eyes: 'pill', mouth: 'smile', color: '#0f52ff' } as const
 
@@ -17,10 +17,17 @@ describe('cube faces', () => {
     it('hashes a coworker nobody dressed from its id', () => {
         expect(pickedCubeIndex(base)).toBeNull()
         expect(cubeIndexOf(base, 0.5)).toBe(20)
-        expect(cubeIndexOf(null, 0.999)).toBe(CUBE_NAMES.length - 1)
+        expect(cubeIndexOf(null, 0.999)).toBe(HASHED_CUBES - 1)
     })
 
     it('ignores a marked look whose number is past the last cube', () => {
         expect(pickedCubeIndex({ eyes: 'line', mouth: 'flat', material: 'knit' })).toBeNull()
+    })
+
+    it("offers Chief's cube to pick, and hashes nobody to it", () => {
+        const chief = CUBE_NAMES.indexOf('Chief')
+        expect(chief).toBe(HASHED_CUBES)
+        expect(pickedCubeIndex(lookWearingCube({ eyes: 'pill', mouth: 'none', color: '#000000' }, chief))).toBe(chief)
+        for (const hash of [0, 0.5, 0.9999]) expect(cubeIndexOf(null, hash)).toBeLessThan(HASHED_CUBES)
     })
 })
