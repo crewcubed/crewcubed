@@ -8,7 +8,7 @@ import { decideSkillProposal, EngineRequestError, getRunSteps, listRuns, runHeld
 import { ApiError } from '@/lib/api-error'
 import { AppError, refusal } from '@/lib/i18n/action-error'
 import type { EngineConnection, EngineModelPick, EngineRun, EngineSkillProposal, SessionSource } from '@/lib/engine/types'
-import { FOREMAN_AGENT_ID, agentKindPolicy, type AgentKind, type SessionKind, type Usage, reportBestEffortFailure } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, agentKindPolicy, bestEffort, type AgentKind, type SessionKind, type Usage, reportBestEffortFailure } from '@rerun/contracts'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMany, selectManyWithJoins, selectMaybeSingle, selectMaybeSingleWithJoins } from '@/supabase/supabase-helpers'
 import { isPlanLimited } from './capacity.service'
@@ -110,9 +110,13 @@ export async function resolveAgentTargetForTrigger(segment: string): Promise<Age
 
 // Resolve an existing Supabase session row to its engine session id.
 // `archived`: the conversation refuses every turn until it is restored.
-export async function getExistingSession(sessionId: string, actor?: Actor): Promise<{ sessionId: string; agentId: string; engineSessionId: string | null; archived: boolean }> {
+// `formerGeneral`: archived by Reset General, so a client that has not heard of the reset yet still
+// names it for General.
+export async function getExistingSession(sessionId: string, actor?: Actor): Promise<{ sessionId: string; agentId: string; engineSessionId: string | null; archived: boolean; formerGeneral: boolean }> {
     const session = await assertSessionInWorkspace(sessionId, actor)
-    return { sessionId: session.id, agentId: session.agent_id, engineSessionId: session.engine_session_id || null, archived: !!session.archived_at }
+    const archived = !!session.archived_at
+    const formerGeneral = archived && !!(await selectMaybeSingle(createServiceRoleClient(), 'sessions', ['general_reset_at'] as const, { id: session.id })).data?.general_reset_at
+    return { sessionId: session.id, agentId: session.agent_id, engineSessionId: session.engine_session_id || null, archived, formerGeneral }
 }
 
 export const GENERAL_SESSION_TITLE = 'General'
@@ -134,7 +138,7 @@ export class GeneralAlreadyOpenError extends Error {
 export const FIRST_MESSAGE_MAX_CHARS = 300
 
 // A conversation of a coworker whose conversations are each member's own is opened by its own route,
-// which names the member who holds it: a row written here would be shared with every member. A row
+// or names the member who holds it: a row written without one would be shared with every member. A row
 // that is not there is left to the foreign key.
 async function opensSharedConversations(agentId: string): Promise<boolean> {
     const { data } = await selectMaybeSingle(createServiceRoleClient(), 'agents', ['kind'] as const, { id: agentId })
@@ -143,14 +147,15 @@ async function opensSharedConversations(agentId: string): Promise<boolean> {
 
 // Persist a Supabase session row pointing at the engine-created session. A `general` row is the
 // coworker's main conversation: fixed title, one per coworker, and no opening message to show.
-export async function createSessionRow(agentId: string, engineSessionId: string, title: string, originAgentId?: string | null, source?: SessionSource, kind: SessionKind = 'thread', firstMessage?: string | null): Promise<string> {
+export async function createSessionRow(agentId: string, engineSessionId: string, title: string, originAgentId?: string | null, source?: SessionSource, kind: SessionKind = 'thread', firstMessage?: string | null, ownerUserId?: string | null): Promise<string> {
     const supabase = createServiceRoleClient()
-    if (!(await opensSharedConversations(agentId))) throw new AuthorizationError(COWORKER_NOT_FOUND)
+    if (!ownerUserId && !(await opensSharedConversations(agentId))) throw new AuthorizationError(COWORKER_NOT_FOUND)
 
     const { data: session, error } = await supabase
         .from('sessions')
         .insert<Database['public']['Tables']['sessions']['Insert']>({
             agent_id: agentId,
+            owner_user_id: ownerUserId ?? null,
             engine_session_id: engineSessionId,
             title: kind === 'general' ? GENERAL_SESSION_TITLE : seedSessionTitle(title),
             origin_agent_id: originAgentId ?? null,
@@ -243,9 +248,11 @@ export async function claimWaitingSession(sessionId: string, waitingAs: SessionS
 // What a message sent to a running coworker leaves behind: the conversation working, its author a
 // participant who has read it, and, for anything but an install's guide, the line under the coworker.
 // The preview is not awaited: it would land after the reply it asked for.
+// The status is awaited: it has to land before the run can end and set it back. The participant and
+// the read are not: the reply's stream does not wait on them, and a failed one does not fail the send.
 export async function recordMessageSent(sessionId: string, sender: MessageSender, preview: string | null) {
+    bestEffort(Promise.all([recordSessionParticipant(sessionId, participantIdOf(sender)), recordSessionRead(sessionId, sender.userId)]), 'participant or read not recorded', { sessionId })
     await updateSessionStatus(sessionId, 'working')
-    await Promise.all([recordSessionParticipant(sessionId, participantIdOf(sender)), recordSessionRead(sessionId, sender.userId)])
     if (preview !== null) void recordSentMessage(sessionId, preview, sender.userId)
 }
 
@@ -380,16 +387,22 @@ export async function findSessionActiveRun(sessionId: string): Promise<string | 
 // Which of these sessions the engine confirms has no run in flight: one listing of the running runs
 // per agent rather than one per session. A session never mirrored to the engine, or on a workspace
 // that has no machine anymore, counts as idle; one whose agent could not be asked is left out, so it
-// stays as it was. Sessions of another workspace, or of a Box the caller cannot see, are ignored.
+// stays as it was. Sessions of another workspace, of a Box the caller cannot see, or a thread of the
+// Chief of Staff that is not the caller's own, are ignored.
 export async function findIdleSessions(sessionIds: string[], actor?: Actor): Promise<string[]> {
     const callerActor = actor ? Promise.resolve(actor) : requireLightSessionActor()
     const [resolvedActor, { data: rows }, engine] = await Promise.all([
         callerActor,
-        selectManyWithJoins(createServiceRoleClient(), 'sessions', ['id', 'engine_session_id'] as const, { agent: { table: 'agents', foreignKey: 'agents!sessions_agent_id_fkey', columns: ['workspace_id', 'space_id', 'engine_agent_id'] } } as const, { id: sessionIds }),
+        selectManyWithJoins(createServiceRoleClient(), 'sessions', ['id', 'engine_session_id', 'owner_user_id'] as const, { agent: { table: 'agents', foreignKey: 'agents!sessions_agent_id_fkey', columns: ['workspace_id', 'space_id', 'engine_agent_id', 'kind'] } } as const, { id: sessionIds }),
         callerActor.then(a => findWorkspaceEngine(a.workspaceId)),
     ])
     const visible = await visibleSpaceIds(resolvedActor)
-    const owned = (rows ?? []).filter(row => row.agent?.workspace_id === resolvedActor.workspaceId && row.agent.space_id !== null && (visible === 'all' || visible.has(row.agent.space_id)))
+    const callerId = resolvedActor.kind === 'user' ? resolvedActor.userId : null
+    const owned = (rows ?? []).filter(row => {
+        if (row.agent?.workspace_id !== resolvedActor.workspaceId) return false
+        if (row.agent.kind === 'foreman') return callerId !== null && row.owner_user_id === callerId
+        return row.agent.space_id !== null && (visible === 'all' || visible.has(row.agent.space_id))
+    })
     if (!engine) return owned.map(row => row.id)
 
     const idle: string[] = []

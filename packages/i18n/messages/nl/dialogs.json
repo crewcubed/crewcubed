@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Nog één stap",
-        "subtitle": "Voeg je telefoonnummer toe."
-    },
     "boxAccess": {
         "title": "Toegang tot {box}",
         "description": "Toegang geldt voor elke coworker in deze Box",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Een nummer dat niet in de lijst staat",
             "unlistedHint": "Klanten, leveranciers, nieuwe contacten",
             "everyone": "Elke coworker op dit nummer",
-            "nobody": "Niemand, negeren"
+            "nobody": "Niemand, negeren",
+            "coworkers": "Coworkers",
+            "reach": "Ziet {seen} van {total} chats",
+            "readOnly": "Alleen lezen",
+            "coworkersHint": "Wat ieder leest en of die antwoordt",
+            "sendersHint": "Hun berichten wekken de gekozen coworker",
+            "anyoneElseHint": "Elk ander nummer dat schrijft"
+        },
+        "access": {
+            "seesOf": "Ziet {count} van {total} chats",
+            "hideAll": "Alles verbergen",
+            "showAll": "Alles tonen",
+            "hide": "{name} verbergen",
+            "show": "{name} tonen",
+            "keyword": "Trefwoord",
+            "removeKeyword": "{word} verwijderen",
+            "anyWord": "Elk woord",
+            "anyType": "Elk type",
+            "type": {
+                "text": "Tekst",
+                "voice": "Spraakbericht",
+                "document": "Document",
+                "image": "Afbeelding"
+            },
+            "canReply": "Mag antwoorden",
+            "wakesOn": "Wordt wakker bij",
+            "wakesOnHint": "Alleen berichten die overeenkomen",
+            "chats": "Gelezen chats",
+            "chatsHint": "Een verborgen chat blijft privé",
+            "replies": "Antwoordt",
+            "repliesHint": "Uit: alleen lezen",
+            "group": "Groep",
+            "noChats": "Nog geen chats"
         }
     },
     "subscriptionOffer": {
-        "title": "Laat je coworkers draaien op je Claude- of ChatGPT-abonnement",
-        "titleWithoutClaude": "Laat je coworkers draaien op je ChatGPT-abonnement of een API-sleutel",
-        "back": "Terug",
         "connect": "Koppelen",
         "or": "of",
         "useApiKey": "API-sleutel gebruiken",
         "plans": {
             "claude": "Claude Pro of Max",
             "codex": "ChatGPT Plus of Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "Ik blijf liever op {brand}-credits",
-            "selfHosted": "Ik blijf liever op OpenRouter"
-        },
-        "offer": {
-            "title": "{brand} werkt beter met je Claude- of ChatGPT-abonnement",
-            "description": "Koppel het en je coworkers draaien op het abonnement waar je al voor betaalt.",
-            "titleWithoutClaude": "Je coworkers draaien op je eigen AI",
-            "descriptionWithoutClaude": "Koppel je ChatGPT-abonnement of een API-sleutel, en je coworkers draaien erop."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Boekhouding"
             }
         },
-        "plan": {
-            "title": "Koppel je {name}-abonnement",
-            "linked": "Je coworkers draaien op {name}",
-            "switching": "Je coworkers stappen over op {name}"
-        },
-        "key": {
-            "title": "API-sleutel gebruiken",
-            "detail": "Je coworkers draaien op je sleutel, per token gefactureerd door de provider.",
-            "opencodeTitle": "OpenCode koppelen",
-            "opencodeDetail": "Plak je OpenCode-sleutel: de Go-modellen draaien op je abonnement, de Console-modellen op je credits.",
-            "field": "API-sleutel",
-            "placeholder": "Plak je sleutel",
-            "add": "Sleutel toevoegen",
-            "connecting": "Verbinden…",
-            "failed": "Sleutel toevoegen mislukt",
-            "somethingWentWrong": "Er ging iets mis. Probeer het opnieuw."
-        },
-        "connected": {
-            "title": "{name} is gekoppeld",
-            "planDetail": "Je coworkers draaien nu op je {name}-abonnement.",
-            "opencodeDetail": "Je coworkers draaien nu op je OpenCode Go-abonnement.",
-            "keyDetail": "Je coworkers draaien nu op deze sleutel.",
-            "done": "Klaar"
+        "nudge": {
+            "title": "Geef je coworkers je eigen AI",
+            "description": "Koppel het AI-abonnement waarvoor je al betaalt: je coworkers gebruiken sterkere modellen en verbruiken je {brand}-credits niet meer.",
+            "later": "Later"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "Heeft gewijzigd wie {target} kan gebruiken",
             "soulChanged": "Heeft de soul van {target} bewerkt"
         }
+    },
+    "phonePrompt": {
+        "title": "Hulp via WhatsApp tijdens je proefperiode",
+        "description": "We sturen je een paar tips via WhatsApp om het meeste uit je proefperiode te halen, plus de link naar de mobiele app.",
+        "later": "Later",
+        "descriptionUnblock": "Je coworker stuurt je een bericht via WhatsApp als er iets ontbreekt om te starten, zoals je AI of een tool om te koppelen."
     }
 }

@@ -39,6 +39,7 @@ jest.mock('@/components/ui/SegmentedControl', () => {
     }
 })
 jest.mock('@/components/home/AccountMenu', () => ({ AccountMenu: () => null }))
+jest.mock('@/components/ui/NativeMenu', () => ({ NativeMenu: () => null, MenuItem: () => null, CircleTrigger: () => null }))
 jest.mock('@/lib/in-app-browser', () => ({ openInAppBrowser: jest.fn() }))
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
     // The scope a client of an organization gets with Rerun's templates switched off: none of them.
@@ -64,7 +65,7 @@ beforeEach(() => {
 
 describe('the Home header', () => {
     it('opens the library from its Templates button, with no bare text beside it', async () => {
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         await fireEvent.press(screen.getByLabelText('Browse Templates'))
         expect(router.push).toHaveBeenCalledWith('/templates')
@@ -72,25 +73,22 @@ describe('the Home header', () => {
 
     it('has no Templates button where the scope holds no template', async () => {
         mockWorkspace = { id: 7, features: { rerunTemplates: false } }
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
         expect(screen.queryByLabelText('Browse Templates')).toBeNull()
     })
 
     it("keeps the Templates button in an organization's workspace without a Chief of Staff", async () => {
         mockWorkspace = { id: 7, chiefOfStaff: false }
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
         expect(screen.getByLabelText('Browse Templates')).toBeTruthy()
     })
 })
 
 describe('the library', () => {
-    it('lists the templates, their Crew Members and their use cases', async () => {
+    it('lists the Specialists and their use cases', async () => {
         await render(<TemplateLibrary />)
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         expect(screen.getByText('Lead Desk')).toBeTruthy()
-        await fireEvent.press(screen.getByText('Crew Members'))
-        expect(screen.getByText('Scout')).toBeTruthy()
-        expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         await fireEvent.press(screen.getByText('Use Cases'))
         expect(screen.getByText('Chase invoices')).toBeTruthy()
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
@@ -99,13 +97,13 @@ describe('the library', () => {
     it('puts Core Crew first, even while it loads', async () => {
         mockCatalog = { state: 'loading' }
         await render(<TemplateLibrary />)
-        expect(screen.getAllByText(/^(Core Crew|Templates|Crew Members|Use Cases)$/).map(node => node.props.children)).toEqual(['Core Crew', 'Templates', 'Crew Members', 'Use Cases'])
+        expect(screen.getAllByText(/^(Core Crew|Specialists|Crew Members|Use Cases)$/).map(node => node.props.children)).toEqual(['Core Crew', 'Specialists', 'Use Cases'])
     })
 
     it('opens a template the service offers on its own page, where the phone adds it', async () => {
         mockCatalog = { state: 'ready', items: [{ id: 't2', name: 'Lead Desk', description: 'd', members: [], art: null }], library: {} }
         await render(<TemplateLibrary />)
-        await fireEvent.press(screen.getByText('Templates'))
+        await fireEvent.press(screen.getByText('Specialists'))
         await fireEvent.press(screen.getByText('Lead Desk'))
         expect(router.push).toHaveBeenCalledWith({ pathname: '/templates/core/[id]', params: { id: 't2' } })
     })

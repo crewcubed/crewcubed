@@ -41,7 +41,9 @@
         "openConversation": "Deschideți conversația",
         "chatWith": "Discută cu {name}",
         "addApp": "Adaugă o aplicație",
-        "appearance": "Schimbați aspectul"
+        "appearance": "Schimbați aspectul",
+        "copyEmail": "Copiază adresa {address}",
+        "emailCopied": "Adresă copiată"
     },
     "apps": {
         "title": "Aplicații",
@@ -76,7 +78,10 @@
         "empty": "Încă nicio rutină.",
         "askInChat": "Cereți-i lui {name} în chat să configureze una.",
         "turnOnFailed": "Nu s-a putut activa {name}",
-        "turnOffFailed": "Nu s-a putut dezactiva {name}"
+        "turnOffFailed": "Nu s-a putut dezactiva {name}",
+        "runNow": "Rulează acum",
+        "runFailed": "{name} nu a putut fi rulat",
+        "runStarted": "{name} a pornit"
     },
     "create": {
         "title": "Coworker nou",

@@ -16,6 +16,7 @@ import { startScheduler } from '../../runtime/scheduler.js'
 import { reconcileInterruptedRuns } from '../../runtime/reconcile.js'
 import { installBrowserInBackground, installDesktopInBackground, installPipInBackground, updateCliToolsInBackground } from './update.js'
 import { CODEX_VERSION } from '../../runtime/codex-cli.js'
+import { AGY_VERSION, updateInstalledAgy } from '../../runtime/agy-cli.js'
 import { forgetConnectionCache, listConnections } from '../../connections/registry.js'
 import { reconcileConnections } from '../../connections/migrate.js'
 import { forgetVaultCache } from '../../vault/store.js'
@@ -27,6 +28,9 @@ import { refreshStaleGrokModels } from '../../connections/grok-models.js'
 import { env, remoteComputersEnabled } from '../../config/env.js'
 import { logger } from '../../lib/logger.js'
 import { closeAllMcp } from '../../tools/mcp-pool.js'
+import { clearAbandonedAgySignIns, closeAgySignIns } from '../../connections/agy-sign-in.js'
+import { stopAllAgyHosts } from '../../agents/acp/host.js'
+import { closeAllCalls } from '../../runtime/call/call-session.js'
 import { resetCredentialFiles } from '../../tools/mcp-file-secrets.js'
 import { loadPairingIdentity, pairWithHub } from '../../pairing/pairing.js'
 import { settleLastUpdateOnBoot } from '../../runtime/last-update.js'
@@ -95,6 +99,7 @@ export async function runCommand(): Promise<void> {
     if (secrets.state === 'locked') logger.warn({ sealedFiles: secrets.sealedFiles, reason: secrets.reason }, 'credentials sealed and no key yet: serving /health, every route that needs a credential answers 503 until the app hands it')
     else logger.info({ state: secrets.state, reason: secrets.reason }, 'credentials')
     await prepareDataDir()
+    await clearAbandonedAgySignIns()
     await resetCredentialFiles()
     const lastUpdate = settleLastUpdateOnBoot()
     if (lastUpdate?.status === 'error') logger.warn({ error: lastUpdate.error, commit: lastUpdate.commit }, 'last update did not land')
@@ -108,6 +113,12 @@ export async function runCommand(): Promise<void> {
     const cliTools = updateCliToolsInBackground()
     if (cliTools === 'spawned') logger.info({ codex: CODEX_VERSION }, 'codex CLI off its pin: installing it in the background')
     if (cliTools === 'no-root') logger.warn({ codex: CODEX_VERSION }, 'codex CLI off its pin and the service user cannot sudo: run `sudo rerun update-cli-tools`')
+    // By the engine itself rather than `update-cli-tools`, which may run as root: the CLI lives in the data
+    // dir, which belongs to the service user. Only a box that already has one moves it to the pin.
+    void updateInstalledAgy().then(
+        outcome => outcome === 'updated' && logger.info({ agy: AGY_VERSION }, 'antigravity CLI moved to its pin'),
+        err => logger.warn({ err, agy: AGY_VERSION }, 'antigravity CLI not moved to its pin'),
+    )
     let stopScheduler = () => {}
     if (secrets.state === 'locked') {
         onSecretsUnlocked(async () => {
@@ -130,7 +141,9 @@ export async function runCommand(): Promise<void> {
     const { RERUN_PORT, RERUN_HOST, RERUN_API_KEY } = env()
     // Node closes any request that takes more than 5 minutes, which a 100 MB upload on a slow link
     // reaches. Raised rather than disabled: a zero here would drop the Slowloris guard with it.
-    const serverOptions = { requestTimeout: 30 * 60 * 1000, headersTimeout: 60_000 }
+    // The hub calls a box every few seconds per open tab: a connection kept a minute is reused
+    // instead of a new TCP handshake per call. The hub reads the `Keep-Alive: timeout` this sends.
+    const serverOptions = { requestTimeout: 30 * 60 * 1000, headersTimeout: 66_000, keepAliveTimeout: 65_000 }
     const server = serve({ fetch: createServer().fetch, port: RERUN_PORT, hostname: RERUN_HOST, serverOptions }, info => {
         logger.info({ port: info.port, host: RERUN_HOST, authenticated: Boolean(RERUN_API_KEY) }, 'rerun-engine listening')
         void pairWithHub()
@@ -144,6 +157,9 @@ export async function runCommand(): Promise<void> {
     const shutdown = () => {
         stopAskingForKeys()
         stopScheduler()
+        closeAllCalls()
+        void closeAgySignIns()
+        stopAllAgyHosts()
         const grace = new Promise<void>(resolve => setTimeout(resolve, 2_000).unref())
         void Promise.race([closeAllMcp(), grace]).finally(() => process.exit(0))
     }

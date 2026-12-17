@@ -5,7 +5,7 @@ import { claimInstallSession } from '../../agents/setup.js'
 import { touchMember } from '../../db/repos/members.js'
 import { createSession, getSession, isArchived } from '../../db/repos/sessions.js'
 import { truncateSessionFrom } from '../../db/repos/messages.js'
-import { forgetCodexThread } from '../../agents/codex-threads.js'
+import { forgetCliThread } from '../../agents/cli-threads.js'
 import { startRun } from '../../db/repos/runs.js'
 import { agentDisabled } from '../../lib/errors.js'
 import { logger } from '../../lib/logger.js'
@@ -27,6 +27,7 @@ async function resolveSession(agentId: string, sessionId: string | undefined, so
 }
 
 chatRoutes.post('/chat', async c => {
+    const receivedAt = Date.now()
     const agentId = c.req.param('id')!
     const agent = await getAgent(agentId)
     if (!agent.config.enabled) throw agentDisabled()
@@ -65,7 +66,7 @@ chatRoutes.post('/chat', async c => {
             releaseSession(runId)
             return c.json({ error: 'message not found', code: MESSAGE_NOT_FOUND }, 404)
         }
-        forgetCodexThread(agentId, session.id)
+        forgetCliThread(agentId, session.id)
     }
     const run = await startRun(agent.id, session.id, runId).catch(err => {
         releaseSession(runId)
@@ -73,7 +74,7 @@ chatRoutes.post('/chat', async c => {
     })
     const response = toResumableStreamResponse(run.id, async writer => {
         try {
-            const agentRun = await runAgent(runAgentView, session.id, body.message, override, writer, run.id, { source: 'chat', author: body.author, userLanguage: claim || isCoworkerIntro(body.message) ? body.userLanguage : undefined, callableAgentIds: body.callableAgentIds, teamRequests: body.teamRequests, privateSetup: body.privateSetup })
+            const agentRun = await runAgent(runAgentView, session.id, body.message, override, writer, run.id, { source: 'chat', author: body.author, userLanguage: claim || isCoworkerIntro(body.message) ? body.userLanguage : undefined, callableAgentIds: body.callableAgentIds, teamRequests: body.teamRequests, privateSetup: body.privateSetup, call: body.call, receivedAt })
             mergeRunStream(writer, agentRun)
         } catch (err) {
             // runAgent registers the run's abort controller itself, and unregistering it is what

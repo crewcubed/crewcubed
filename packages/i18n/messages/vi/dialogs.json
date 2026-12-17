@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Bước cuối cùng",
-        "subtitle": "Thêm số điện thoại của bạn."
-    },
     "boxAccess": {
         "title": "Quyền truy cập {box}",
         "description": "Quyền truy cập áp dụng cho mọi coworker trong Box này",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Một số không có trong danh sách trên",
             "unlistedHint": "Khách hàng, nhà cung cấp, bất kỳ ai mới",
             "everyone": "Mọi coworker đang dùng số này",
-            "nobody": "Không ai, bỏ qua"
+            "nobody": "Không ai, bỏ qua",
+            "coworkers": "Coworker",
+            "reach": "Xem được {seen} trên {total} cuộc chat",
+            "readOnly": "Chỉ đọc",
+            "coworkersHint": "Mỗi coworker đọc gì, và có trả lời không",
+            "sendersHint": "Tin nhắn của họ đánh thức coworker được chọn",
+            "anyoneElseHint": "Mọi số khác nhắn tới"
+        },
+        "access": {
+            "seesOf": "Xem được {count} trên {total} cuộc chat",
+            "hideAll": "Ẩn tất cả",
+            "showAll": "Hiện tất cả",
+            "hide": "Ẩn {name}",
+            "show": "Hiện {name}",
+            "keyword": "Từ khóa",
+            "removeKeyword": "Xóa {word}",
+            "anyWord": "Bất kỳ từ nào",
+            "anyType": "Bất kỳ loại nào",
+            "type": {
+                "text": "Văn bản",
+                "voice": "Giọng nói",
+                "document": "Tài liệu",
+                "image": "Hình ảnh"
+            },
+            "canReply": "Có thể trả lời",
+            "wakesOn": "Thức dậy khi có",
+            "wakesOnHint": "Chỉ những tin nhắn khớp",
+            "chats": "Cuộc chat được đọc",
+            "chatsHint": "Cuộc chat bị ẩn vẫn riêng tư",
+            "replies": "Trả lời",
+            "repliesHint": "Tắt thì chỉ đọc",
+            "group": "Nhóm",
+            "noChats": "Chưa có cuộc chat nào"
         }
     },
     "subscriptionOffer": {
-        "title": "Chạy coworker của bạn bằng gói Claude hoặc ChatGPT",
-        "titleWithoutClaude": "Chạy coworker của bạn bằng gói ChatGPT hoặc API key",
-        "back": "Quay lại",
         "connect": "Kết nối",
         "or": "hoặc",
         "useApiKey": "Dùng API key",
         "plans": {
             "claude": "Claude Pro hoặc Max",
             "codex": "ChatGPT Plus hoặc Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "Tôi muốn tiếp tục dùng credit {brand}",
-            "selfHosted": "Tôi muốn tiếp tục dùng OpenRouter"
-        },
-        "offer": {
-            "title": "{brand} chạy tốt hơn với gói Claude hoặc ChatGPT của bạn",
-            "description": "Kết nối và coworker của bạn sẽ chạy trên gói bạn đang trả phí.",
-            "titleWithoutClaude": "Coworker của bạn chạy trên AI của riêng bạn",
-            "descriptionWithoutClaude": "Kết nối gói ChatGPT hoặc API key, và coworker của bạn sẽ chạy trên đó."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Kế toán"
             }
         },
-        "plan": {
-            "title": "Kết nối gói {name} của bạn",
-            "linked": "Coworker của bạn chạy trên {name}",
-            "switching": "Coworker của bạn chuyển sang {name}"
-        },
-        "key": {
-            "title": "Dùng API key",
-            "detail": "Coworker của bạn chạy trên key của bạn, nhà cung cấp tính phí theo token.",
-            "opencodeTitle": "Kết nối OpenCode",
-            "opencodeDetail": "Dán key OpenCode của bạn: các model Go chạy trên gói của bạn, các model Console chạy trên credit của bạn.",
-            "field": "API key",
-            "placeholder": "Dán key của bạn",
-            "add": "Thêm key",
-            "connecting": "Đang kết nối…",
-            "failed": "Không thể thêm key",
-            "somethingWentWrong": "Đã xảy ra lỗi. Vui lòng thử lại."
-        },
-        "connected": {
-            "title": "Đã kết nối {name}",
-            "planDetail": "Coworker của bạn giờ chạy trên gói {name} của bạn.",
-            "opencodeDetail": "Coworker của bạn giờ chạy trên gói OpenCode Go của bạn.",
-            "keyDetail": "Coworker của bạn giờ chạy trên key này.",
-            "done": "Xong"
+        "nudge": {
+            "title": "Cho coworker của bạn dùng AI của chính bạn",
+            "description": "Kết nối gói AI bạn đã trả phí: coworker dùng các mô hình mạnh hơn và không tiêu credit {brand} của bạn nữa.",
+            "later": "Để sau"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "Đã đổi người có thể dùng {target}",
             "soulChanged": "Đã chỉnh sửa soul của {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "Nhận trợ giúp qua WhatsApp khi dùng thử",
+        "description": "Chúng tôi gửi bạn vài mẹo qua WhatsApp để tận dụng tối đa bản dùng thử, kèm liên kết đến ứng dụng di động.",
+        "later": "Để sau",
+        "descriptionUnblock": "Coworker của bạn nhắn cho bạn qua WhatsApp khi thiếu thứ gì đó để bắt đầu, như AI của bạn hoặc một công cụ cần kết nối."
     }
 }

@@ -83,15 +83,6 @@
             "addedTitle": "Đã thêm credit",
             "addedBody": "{count, plural, other {# credit}} đã có trong workspace của bạn. Credit không hết hạn, và các coworker sẽ tiếp tục từ chỗ đã dừng.",
             "title": "Mua credit {brand}",
-            "eachPack": "Mỗi gói thêm {count, plural, other {# credit}} với giá {price}, thanh toán một lần. Credit không hết hạn.",
-            "packs": "{count, plural, other {# gói}}",
-            "packCredits": "{count, plural, other {# credit}}, không hết hạn",
-            "lessAria": "Bớt một gói",
-            "moreAria": "Thêm một gói",
-            "dueBeforeTax": "Thanh toán hôm nay, chưa gồm thuế",
-            "buy": "Mua credit",
-            "payOnStripe": "Thanh toán trên Stripe",
-            "chargedOnce": "Chỉ tính phí một lần vào thẻ này.",
             "checkoutFootnote": "Bạn thanh toán trên trang Stripe bảo mật, rồi quay lại đây."
         }
     },
@@ -259,7 +250,7 @@
                 "title": "Bắt đầu dùng thử miễn phí",
                 "subtitle": "Cần có thẻ, 0 $ hôm nay. {price} sẽ được tính vào {date} nếu bạn không hủy trước đó.",
                 "cta": "Dùng thử miễn phí",
-                "footnote": "0 $ hôm nay. Hủy trước {date} thì bạn không bị tính phí."
+                "footnote": "Hôm nay 0 $. Chúng tôi gửi email cho bạn một ngày trước lần trừ tiền đầu tiên vào {date}, và bạn hủy chỉ với một cú nhấp."
             },
             "trialCardless": {
                 "title": "Nâng cấp lên Pro",
@@ -526,7 +517,7 @@
             "sunkPaidDescription": "Gói vẫn là của bạn đến {date}, dù bạn chọn thế nào. Credit chưa dùng sẽ mất theo.",
             "reasonTitle": "Vì sao bạn rời đi?",
             "reasonDescription": "Hãy nói theo cách của bạn. Điều này giúp chúng tôi biết nên sửa gì trước.",
-            "offerDescription": "Gói và các coworker của bạn vẫn giữ nguyên như hiện tại.",
+            "offerDescription": "Không bị tính phí khi đang nghỉ, và không mất gì cả.",
             "farewellTitle": "Các coworker của bạn sẽ ngừng hoạt động vào {date}",
             "farewellDescription": "Các lịch chạy sẽ dừng và workspace của bạn sẽ bị tạm dừng.",
             "claimedTitle": "Cảm ơn bạn đã ở lại",
@@ -534,12 +525,15 @@
             "remindedTitle": "Chúng tôi sẽ nhắc bạn vào {date}",
             "remindedDescription": "Không có gì thay đổi cho đến lúc đó. Các coworker của bạn vẫn tiếp tục làm việc.",
             "cancelledTitle": "Đã xác nhận hủy gói",
-            "cancelledDescription": "Bạn sẽ không bị tính phí nữa. Các coworker của bạn làm việc đến {date}."
+            "cancelledDescription": "Bạn sẽ không bị tính phí nữa. Các coworker của bạn làm việc đến {date}.",
+            "offerTrialDescription": "Bản dùng thử và các coworker của bạn vẫn giữ nguyên như hiện tại.",
+            "pausedTitle": "Workspace của bạn sẽ nghỉ một thời gian",
+            "pausedDescription": "Không bị tính phí trong thời gian tạm dừng."
         },
         "offerTitle": {
-            "too_expensive": "Chúng tôi thà giảm giá còn hơn mất bạn",
-            "unused": "Hãy thử thêm một tháng nữa",
-            "too_complex": "Hãy dành thêm một tháng để thiết lập",
+            "too_expensive": "Nghỉ một thời gian thay vì trả phí",
+            "unused": "Tạm dừng cho đến khi bạn cần",
+            "too_complex": "Tạm dừng rồi quay lại sau",
             "low_quality": "Rất tiếc đã làm bạn thất vọng",
             "missing_features": "Tuần nào chúng tôi cũng ra tính năng mới",
             "switched_service": "Trước khi bạn chuyển đi",
@@ -573,22 +567,20 @@
             "runsSoFar": "{count, plural, other {<figure>#</figure> lượt chạy từ đầu}}",
             "runsThisWeek": "{count, plural, other {<figure>#</figure> lượt chạy tuần này}}"
         },
-        "offerCard": {
-            "billedOn": "vào {date}"
-        },
         "offer": {
-            "trialHalf": {
-                "headline": "Giảm 50% tháng đầu tiên",
-                "terms": "Sau đó {full}/tháng từ {fullFrom}. Chúng tôi sẽ gửi email cho bạn trước {endsOn}, và bạn vẫn có thể hủy miễn phí đến lúc đó.",
-                "claim": "Nhận giảm 50%",
-                "claimed": "Hóa đơn đầu tiên của bạn là {price} vào {endsOn}, sau đó {full}/tháng."
+            "trialDays": {
+                "headline": "{count, plural, other {Thêm # ngày dùng thử}}",
+                "terms": "Bản dùng thử của bạn giờ kết thúc vào {date} thay vì {endsOn}. Sẽ không bị trừ tiền trước đó, và bạn vẫn có thể hủy chỉ với một cú nhấp.",
+                "claim": "{count, plural, other {Nhận thêm # ngày}}",
+                "claimedTitle": "{count, plural, other {Đã thêm # ngày}}",
+                "claimed": "Bản dùng thử của bạn giờ kết thúc vào {date}. Chúng tôi sẽ gửi email cho bạn trước đó một ngày."
             },
-            "nextMonth": {
-                "headline": "Tháng sau chỉ $1",
-                "terms": "Sau đó {full}/tháng từ {fullFrom}.",
-                "termsWithAddons": "Các tiện ích bổ sung của bạn giữ nguyên {addons}/tháng. Sau đó {full}/tháng từ {fullFrom}.",
-                "claim": "Nhận tháng sau với giá $1",
-                "claimed": "Hóa đơn tiếp theo của bạn là {price}. Thanh toán sẽ quay lại {full}/tháng vào {fullFrom}."
+            "pause": {
+                "headline": "Tạm dừng thay vì rời đi",
+                "terms": "Không bị tính phí khi đang tạm dừng. Workspace của bạn chạy đến {startsOn}, rồi nghỉ cùng các coworker và tệp của họ được giữ lại, và tự quay lại khi thời gian tạm dừng kết thúc.",
+                "claim": "{count, plural, other {Tạm dừng # tháng, quay lại vào {date}}}",
+                "claimedTitle": "Tạm dừng đến {date}",
+                "claimed": "Workspace của bạn chạy đến {startsOn}, rồi nghỉ đến {date}, khi việc tính phí bắt đầu lại. Không bị tính phí trước đó, và bạn có thể tiếp tục sớm hơn từ board của mình."
             }
         },
         "sunk": {
@@ -628,6 +620,20 @@
             "noThanks": "Không, cảm ơn",
             "cancelTrial": "Hủy dùng thử",
             "cancelSubscription": "Hủy gói đăng ký"
+        },
+        "trialOfferTitle": {
+            "too_expensive": "AI có thể là của riêng bạn",
+            "unused": "Nhận thêm vài ngày để thử",
+            "too_complex": "Nhận thêm vài ngày để thiết lập",
+            "low_quality": "Rất tiếc đã làm bạn thất vọng",
+            "missing_features": "Tuần nào chúng tôi cũng ra tính năng mới",
+            "switched_service": "Trước khi bạn chuyển đi",
+            "other": "Trước khi bạn đi"
+        },
+        "ownAi": {
+            "title": "Không có hóa đơn AI ngoài gói",
+            "description": "Kết nối gói đăng ký Claude hoặc ChatGPT của bạn, hoặc một khóa API: các coworker của bạn chạy trên đó, nên AI không tốn thêm của bạn khoản nào ngoài gói.",
+            "button": "Kết nối AI của tôi"
         }
     },
     "usage": {
@@ -967,6 +973,7 @@
                 "endsTitle": "Gói của bạn kết thúc vào {date}.",
                 "trialEndsTitle": "Bản dùng thử của bạn kết thúc vào {date}.",
                 "endsBody": "Sau đó workspace sẽ tạm dừng và được lưu trong {days} ngày.",
+                "pauseTitle": "Tạm dừng từ {start} đến {end}",
                 "resumePro": "Tiếp tục Pro",
                 "resumeTrial": "Tiếp tục dùng thử",
                 "trialResumedTitle": "Đã tiếp tục dùng thử",
@@ -1011,7 +1018,8 @@
                 "change": "Đổi cấu hình",
                 "locked": {
                     "pastDue": "Hãy thanh toán hóa đơn bị từ chối trước.",
-                    "canceling": "Hãy tiếp tục Pro để đổi máy."
+                    "canceling": "Hãy tiếp tục Pro để đổi máy.",
+                    "paused": "Hãy tiếp tục Pro để đổi máy."
                 },
                 "from": "{size} từ {date}",
                 "usage": {
@@ -1078,7 +1086,8 @@
             "yourRenewal": "kỳ gia hạn của bạn",
             "locked": {
                 "pastDue": "Hãy thanh toán hóa đơn bị từ chối trước khi thay đổi cách thanh toán.",
-                "canceling": "Hãy tiếp tục Pro trước khi thay đổi cách thanh toán."
+                "canceling": "Hãy tiếp tục Pro trước khi thay đổi cách thanh toán.",
+                "paused": "Hãy tiếp tục Pro trước khi thay đổi cách thanh toán."
             },
             "success": {
                 "proTitle": "Chào mừng đến với Pro",
@@ -1098,16 +1107,7 @@
             "thisMonthResets": "Tháng này, đặt lại vào {date}",
             "monthOf": "{left} trên {total}",
             "fromPacks": "Từ các gói, không bao giờ hết hạn",
-            "packs": "Gói credit",
-            "packLine": "{count, plural, other {# credit}} giá {price}, trả một lần",
-            "lessAria": "Bớt một gói",
-            "moreAria": "Thêm một gói",
-            "addsCredits": "+<n></n> {count, plural, other {credit}}",
             "seeUsage": "Xem mức sử dụng",
-            "pay": "Thanh toán <amount></amount>",
-            "payOnStripe": "Thanh toán trên Stripe",
-            "chargedOnce": "Chỉ tính phí một lần. Credit được cộng ngay.",
-            "checkoutFootnote": "Bạn thanh toán trên một trang Stripe bảo mật, rồi quay lại đây.",
             "acceptTerms": "Hãy chấp nhận điều khoản trước",
             "trialLeft": "Credit dùng thử còn lại, trên tổng {trial}. Pro cộng thêm {monthly} mỗi tháng.",
             "packsAfterTrial": "Gói credit sẽ mở khi Pro bắt đầu.",
@@ -1120,7 +1120,10 @@
                 "title": "{count, plural, other {Đã thêm # credit}}",
                 "body": "Bạn hiện có {count, plural, other {# credit}}.",
                 "chargedTo": "Đã tính vào {card}"
-            }
+            },
+            "popular": "Phổ biến nhất",
+            "creditsWord": "{count, plural, other {credit}}",
+            "payAmount": "Thanh toán {amount}"
         },
         "usage": {
             "lastDays": "{count, plural, other {# ngày}} qua · {credits} credit",
@@ -1152,7 +1155,8 @@
             "yourRenewal": "kỳ gia hạn của bạn",
             "locked": {
                 "pastDue": "Hãy thanh toán hóa đơn bị từ chối trước khi thay đổi slot.",
-                "canceling": "Hãy tiếp tục Pro trước khi thay đổi slot."
+                "canceling": "Hãy tiếp tục Pro trước khi thay đổi slot.",
+                "paused": "Hãy tiếp tục Pro trước khi thay đổi slot."
             },
             "success": {
                 "title": "Đã cập nhật slot",
@@ -1248,7 +1252,8 @@
         "lifetimeTrialReason": "Bản dùng thử ứng dụng của bạn vẫn đang chạy. Hãy chọn kích cỡ máy sau khi nó kết thúc.",
         "locked": {
             "pastDue": "Hãy thanh toán hóa đơn bị từ chối trước.",
-            "canceling": "Hãy tiếp tục Pro để đổi máy."
+            "canceling": "Hãy tiếp tục Pro để đổi máy.",
+            "paused": "Hãy tiếp tục Pro để đổi máy."
         },
         "yourRenewal": "kỳ gia hạn của bạn",
         "tooFull": "Máy của bạn đang chứa {used} GB, quá nhiều cho {size} GB.",
@@ -1306,5 +1311,51 @@
             "add": "Thêm phương thức thanh toán",
             "change": "Đổi"
         }
+    },
+    "actionLink": {
+        "pageTitle": "Workspace của bạn",
+        "yourWorkspace": "workspace của bạn",
+        "openApp": "Mở {brand}",
+        "invalid": {
+            "title": "Liên kết này không còn hoạt động",
+            "subtitle": "Liên kết đã hết hạn hoặc dành cho tài khoản khác. Hãy mở ứng dụng để tiếp tục từ chỗ bạn đã dừng."
+        },
+        "checkout": {
+            "title": "Giữ coworker của bạn luôn chạy",
+            "subtitle": "Thêm thẻ cho {workspace} trên trang bảo mật của Stripe. Gói của bạn tiếp tục như bạn đã để lại.",
+            "button": "Tiếp tục thanh toán",
+            "doneTitle": "Gói của bạn đã được kích hoạt",
+            "doneSubtitle": "Không cần làm gì ở đây: coworker của bạn vẫn đang chạy."
+        },
+        "trial": {
+            "title": "Bắt đầu dùng thử miễn phí",
+            "subtitle": "Bắt đầu dùng thử {workspace} ngay, không cần thẻ.",
+            "button": "Bắt đầu dùng thử miễn phí",
+            "doneTitle": "Bạn đã bắt đầu dùng thử",
+            "doneSubtitle": "Hãy mở ứng dụng để xem coworker của bạn."
+        },
+        "more_time": {
+            "title": "Nhận thêm 3 ngày dùng thử",
+            "subtitle": "Bạn đã quay lại {workspace} nhiều lần: bản dùng thử của bạn được thêm 3 ngày, miễn phí. Thẻ của bạn chỉ bị trừ tiền khi bản dùng thử kết thúc.",
+            "button": "Thêm 3 ngày vào bản dùng thử của tôi",
+            "doneTitle": "3 ngày thêm của bạn đã được thêm",
+            "doneSubtitle": "Bản dùng thử của bạn dài thêm 3 ngày. Hãy mở ứng dụng để tiếp tục cùng các coworker của bạn.",
+            "subtitleLight": "Bản dùng thử {workspace} của bạn được thêm 3 ngày, miễn phí. Thẻ của bạn chỉ bị trừ tiền khi bản dùng thử kết thúc."
+        }
+    },
+    "moreTime": {
+        "title": "Cần thêm thời gian?",
+        "description": "{count, plural, other {Bản dùng thử của bạn kết thúc trong chưa đầy một ngày. Nhận thêm # ngày, miễn phí.}}",
+        "claim": "{count, plural, other {Thêm # ngày}}",
+        "notNow": "Để sau",
+        "addedTitle": "{count, plural, other {Đã thêm # ngày}}",
+        "addedDescription": "Bản dùng thử của bạn giờ kết thúc vào {date}.",
+        "close": "Đóng",
+        "failed": "Không thể thêm các ngày"
+    },
+    "pause": {
+        "resumeNow": "Tiếp tục ngay",
+        "resumed": "Workspace của bạn đang quay lại",
+        "resumeFailed": "Không thể tiếp tục workspace của bạn"
     }
 }

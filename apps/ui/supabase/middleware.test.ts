@@ -49,7 +49,7 @@ vi.mock('./serviceRole', () => ({ createServiceRoleClient: () => ({ from: () => 
 vi.mock('./supabase-helpers', () => ({ selectMaybeSingle: mocks.selectMaybeSingle }))
 vi.mock('@rerun/cloud/organizations.server', () => ({ joinOrganization: mocks.joinOrganization, reachesBeyondOrganization: mocks.reachesBeyond }))
 
-const { arrivesByInvite, isPublicPath, provisioningNeeded, updateSession } = await import('./middleware')
+const { isPublicPath, provisioningNeeded, updateSession } = await import('./middleware')
 
 const DOCUMENT = { 'sec-fetch-dest': 'document' }
 // What a navigation looks like from a browser older than Sec-Fetch-Dest (Safari before 16.4).
@@ -423,6 +423,9 @@ describe('isPublicPath', () => {
         expect(isPublicPath('/auth/callback')).toBe(true)
         expect(isPublicPath('/invite/abc')).toBe(true)
         expect(isPublicPath('/organization/invite/abc')).toBe(true)
+        expect(isPublicPath('/go/token.signature')).toBe(true)
+        expect(isPublicPath('/get-app')).toBe(true)
+        expect(isPublicPath('/gold')).toBe(false)
         expect(isPublicPath('/organization')).toBe(false)
         expect(isPublicPath('/organization/team')).toBe(false)
         expect(isPublicPath('/')).toBe(false)
@@ -445,24 +448,6 @@ describe('provisioningNeeded', () => {
     it('runs again for an account whose signup is not stamped yet', () => {
         expect(provisioningNeeded('user-1.0', account)).toBe(true)
         expect(provisioningNeeded('user-1.1', account)).toBe(false)
-    })
-})
-
-describe('arrivesByInvite', () => {
-    const request = (path: string, cookie?: string) => new NextRequest(`https://app.rerun.build${path}`, { headers: cookie ? { cookie } : undefined })
-
-    it('recognises the invite cookie on its way through /auth', () => {
-        expect(arrivesByInvite(request('/', 'pending_invite=/invite/abc'))).toBe(true)
-    })
-
-    it('recognises the landing on an invite once the callback has cleared the cookie', () => {
-        expect(arrivesByInvite(request('/invite/abc'))).toBe(true)
-        expect(arrivesByInvite(request('/organization/invite/abc'))).toBe(true)
-        expect(arrivesByInvite(request('/offer/claim?session_id=cs_test_1'))).toBe(true)
-    })
-
-    it('leaves a plain signup alone', () => {
-        expect(arrivesByInvite(request('/'))).toBe(false)
     })
 })
 

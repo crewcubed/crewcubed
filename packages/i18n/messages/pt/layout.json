@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "Pagamento recusado, workspace pausado.",
         "savedUntil": "Seus coworkers e os dados deles estão salvos até {date}.",
-        "updatePayment": "Atualizar pagamento"
+        "updatePayment": "Atualizar pagamento",
+        "pausedUntil": "Pausado até {date}. Seus coworkers e os arquivos deles ficam guardados, e nada é cobrado até lá."
     },
     "restoring": {
         "waitingPaid": "Pagamento recebido, você é o primeiro da fila.",
@@ -267,7 +268,21 @@
         "scan": "Escaneie com a câmera do celular",
         "qrLabel": "QR code para baixar o app para celular",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Baixar o app para celular",
+        "cornerTitle": "Seus coworkers, no seu celular",
+        "scanShort": "Escaneie com o celular",
+        "action": "Baixar o app",
+        "dismiss": "Agora não"
+    },
+    "discordCard": {
+        "title": "Junte-se a nós no Discord",
+        "description": "A comunidade {brand}",
+        "join": "Entrar",
+        "dismiss": "Agora não"
     },
     "academy": {
         "title": "{brand} Academy",

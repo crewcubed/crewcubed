@@ -1,4 +1,4 @@
-import { conversationListQueryOf, TRANSCRIPT_UPDATED_AT_HEADER, mobileApi, type AgentView, type ConversationListPage, type ConversationReply, type ConversationReplyResult, type Conversation, type ConversationMessage, type GeneralThreadPage, type MessageFeedbackCategory, type MessageFeedbackEntry, type MessageFeedbackRating, type MessageFeedbackScope, type RoutineRef, type SkillProposal, type SkillProposalDecision, type ThreadOrigin, type ThreadPlaces } from '@rerun/contracts'
+import { conversationListQueryOf, TRANSCRIPT_UPDATED_AT_HEADER, mobileApi, type AgentView, type ConversationListPage, type ConversationReply, type ConversationReplyResult, type Conversation, type ConversationMessage, type ForkedThread, type GeneralThreadPage, type MessageFeedbackCategory, type MessageFeedbackEntry, type MessageFeedbackRating, type MessageFeedbackScope, type RoutineOfferDecision, type RoutineRef, type SkillProposal, type SkillProposalDecision, type ThreadOrigin, type ThreadPlaces } from '@rerun/contracts'
 
 import { hub, hubConditional, type Caller } from '@/api/client'
 
@@ -51,6 +51,11 @@ export async function deleteConversationMessage(caller: Caller, sessionId: strin
     await hub(mobileApi.deleteConversationMessage, { ...caller, params: { id: sessionId, messageId } })
 }
 
+// A new thread of the same coworker that opens on a copy of the message. `messageId` as above.
+export async function forkConversationMessage(caller: Caller, sessionId: string, messageId: string): Promise<ForkedThread> {
+    return hub(mobileApi.forkConversationMessage, { ...caller, params: { id: sessionId, messageId } })
+}
+
 export async function stopConversation(caller: Caller, sessionId: string): Promise<void> {
     await hub(mobileApi.stopConversation, { ...caller, params: { id: sessionId } })
 }
@@ -83,6 +88,14 @@ export async function fetchSkillProposals(caller: Caller, sessionId: string): Pr
 
 export async function decideSkillProposal(caller: Caller, sessionId: string, proposalId: string, decision: SkillProposalDecision): Promise<SkillProposal> {
     return (await hub(mobileApi.decideSkillProposal, { ...caller, params: { id: sessionId }, body: { proposalId, decision } })).proposal
+}
+
+export async function fetchRoutineOffer(caller: Caller, sessionId: string): Promise<{ coworkerName: string } | null> {
+    return (await hub(mobileApi.getRoutineOffer, { ...caller, params: { id: sessionId } })).offer
+}
+
+export async function decideRoutineOffer(caller: Caller, sessionId: string, decision: RoutineOfferDecision, timezone: string): Promise<string | null> {
+    return (await hub(mobileApi.decideRoutineOffer, { ...caller, params: { id: sessionId }, body: { decision, timezone } })).slug
 }
 
 // The chat's Undo on a Brain change. A 409 means the page changed again since.

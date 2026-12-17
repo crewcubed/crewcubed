@@ -34,8 +34,8 @@ start. The desktop WebSocket is the one exception: it takes a signed ticket (see
 
 `foreman` is the agent id of the Chief of Staff, the built-in agent whose configuration the engine
 rewrites from code at every boot. It is not in `GET /agents`. Under `/agents/foreman` it answers
-every route a coworker answers, plus `GET /checkins` (its check-ins and their settings) and
-`POST /checkins/run` (a check-in now, see [Check-ins](#check-ins)), except what its kind does not do
+every route a coworker answers, plus `GET /checkins` (its check-ins and their settings),
+`POST /checkins/run` (a check-in now) and `DELETE /checkins` (clears its list, see [Check-ins](#check-ins)), except what its kind does not do
 (`AGENT_KIND_POLICY.foreman` in `@rerun/contracts`):
 
 - `DELETE` itself, `POST /duplicate`, `GET /archive` and `/archive/plan`, `POST /automations/activate`;
@@ -109,8 +109,8 @@ version the folder is at against the one this build takes it to.
   running after its turn (`nohup … &`) and started less than 12 hours ago, which hold an update back like a
   run, `desktopViewers` the open screen connections.
 - `capabilities`: `files.stream` (`PUT .../files/raw`), `files.zip` (`GET .../files/zip`), `foreman.files` (the Chief of Staff's file
-  routes), `foreman.coworker` (its memories, skills, routines and connectors, and the routes for them), `foreman.checkins` (its check-ins and their settings, see [Check-ins](#check-ins)), `schedules.rename` (a schedule `PATCH` takes `name`), `schedules.script` (a schedule can be a script, `kind: "script"`, see [Script tasks](#script-tasks)), `schedules.weeks` (a cron can run one week out of N, see [Every N weeks](#every-n-weeks)), `update.artifact` (`POST /update`
-  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `vault`, `vault.rename` (a
+  routes), `foreman.coworker` (its memories, skills, routines and connectors, and the routes for them), `foreman.checkins` (its check-ins and their settings, see [Check-ins](#check-ins)), `foreman.checkins.clear` (`DELETE /agents/foreman/checkins`), `schedules.rename` (a schedule `PATCH` takes `name`), `schedules.script` (a schedule can be a script, `kind: "script"`, see [Script tasks](#script-tasks)), `schedules.weeks` (a cron can run one week out of N, see [Every N weeks](#every-n-weeks)), `update.artifact` (`POST /update`
+  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `vault`, `vault.rename` (a
   Vault item takes `customLabel`), `vault.instance` (`POST /vault/:id/instance`), `foreman.vault`, `foreman.agent` (the Chief of
   Staff answers every coworker route but what its kind does not do, see above), `messages.edit`
   (`replaceFrom` on a chat message and `DELETE .../sessions/:sid/messages/:mid`), `messages.page`
@@ -122,7 +122,8 @@ version the folder is at against the one this build takes it to.
   `agents.deep-effort` (an agent's `effort` and a chat turn's take `xhigh`, `max` and `ultra`),
   `automations.effort` (a schedule and a trigger keep an `effort` of their own, see
   [`POST /agents/:id/schedules`](#post-agentsidschedules)), `brain.skills.audience` (a skill of the Brain has an
-  audience), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
+  audience), `brain.skills.editors` (a skill of the Brain has editors, see
+  [`PUT /brain/skills/:slug/editors`](#put-brainskillsslugeditors)), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
   its card connects the apps to, the hub's id that `get_team_status` gives), `agent.backups` (an agent's
   config keeps its own `backups`, see [`PATCH /agents/:id`](#patch-agentsid)), and `desktop`
   only when the desktop packages are installed.
@@ -194,6 +195,10 @@ hash; otherwise `400`. Answers:
   of a routine included), a command a coworker left running for less than 12 hours, a screen viewer or a
   browser takeover is live, unless `force` is true
 - `200 { "started": false, "reason": "already-updating" }`
+
+A run, a command left running or a screen viewer that starts while the update downloads and installs holds
+the restart back until `GET /health` reports none, for 10 minutes at most. After that the engine restarts
+anyway. `force` skips this wait.
 
 ---
 
@@ -307,7 +312,8 @@ Every computer the hub registered, online or not, read from the live socket:
 { "computers": [{ "id": "c1", "handle": "studio-pc", "name": "Studio PC", "online": true, "paused": false,
   "connectedAt": "…", "lastSeenAt": "…", "appVersion": "0.2.0", "protocol": 1,
   "capabilities": ["shell", "files", "jobs"], "facts": { "os": "mac", "shell": "zsh", "workDir": "/Users/claire/Rerun", "…": "…" },
-  "settings": { "mode": "remember", "unattended": true, "allowedPrograms": ["ffmpeg"], "allowedFolders": [], "screenAlways": false },
+  "settings": { "mode": "remember", "unattended": true, "allowedPrograms": ["ffmpeg"], "allowedFolders": [], "screenAlways": false,
+    "screenGrants": [{ "id": "…", "agentId": "a1", "agentName": "Julia", "app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z", "grantedAt": "…" }] },
   "runningJobs": 0 }] }
 ```
 
@@ -320,6 +326,17 @@ Only the settings sent change. Answers the computer as listed above.
 
 An "always allow" answered on a card: `{ "kind": "program", "program": "ffmpeg" }`,
 `{ "kind": "folder", "folder": "/Volumes/Rushes" }` or `{ "kind": "screen" }`. `404` for a computer it does not know.
+
+A window of the screen kept for one coworker for longer: `{ "kind": "window", "agentId": "a1", "agentName": "Julia",
+"app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z" }` (`until` null: until removed). It
+replaces the one kept before for the same coworker and window, and drops the kept windows whose time ran out. That
+coworker's `request_computer_access` for that window then answers without a card, in a chat and, when `unattended` is
+on, in a run with nobody there. `PUT /remote/computers/:id` never changes them.
+
+### `DELETE /remote/computers/:id/screen-grants/:grantId`
+
+Takes one kept window off, by its `id`, leaving the others. Answers the computer as listed above, `404` for a
+computer it does not know.
 
 ### `DELETE /remote/computers/:id`
 
@@ -415,9 +432,10 @@ once makes it available to every agent, and each agent points at one through `co
 Several connections can share a provider, which is the point: one Claude subscription per person.
 
 `provider` is one of `rerun`, `anthropic`, `claude`, `codex`, `openai`, `google`, `openrouter`,
-`opencode`, `custom`, `grok` (`providerSchema` in `packages/contracts/src/agent.ts`). `claude` and
+`opencode`, `custom`, `grok`, `antigravity` (`providerSchema` in `packages/contracts/src/agent.ts`). `claude` and
 `codex` are the Claude and ChatGPT subscriptions, run through the Claude Code and Codex CLIs; `grok`
-is the Grok subscription, run in the engine's own loop (see Grok connections below).
+is the Grok subscription, run in the engine's own loop (see Grok connections below); `antigravity` is
+a Google AI plan, run through Antigravity's CLI (see Antigravity connections below).
 
 Credentials live in `connections/<id>/.env` (chmod 600) and are **never returned** by any
 endpoint. A Codex connection also owns `connections/<id>/.codex/`, so the agents sharing a
@@ -453,6 +471,7 @@ Readings are kept in memory and taken:
   `ai_status` and at boot when the last attempt is more than 5 minutes old.
 - `opencode`: see OpenCode connections below.
 - `grok`: see Grok connections below.
+- `antigravity`: see Antigravity connections below.
 
 The list answers with the reading it holds, after waiting at most 5 seconds for one already under way.
 With `?fresh=1` it starts the reads that are due first, then waits for them (5 seconds at most), so
@@ -597,6 +616,75 @@ the proxy asks for.
 - Grok 4.5 does not see images: `fs_read` of an image says so, `vision_analyze` asks the first model
   of the connection that does, and the computer tools are not offered on it.
 
+### Antigravity connections
+
+`provider: "antigravity"` is a Google AI plan (Pro, Ultra, or the free tier of any Google account),
+run through Antigravity's CLI (`agy`). The engine pins one version (`AGY_VERSION` in
+`src/runtime/agy-cli.ts`) and downloads it from the GitHub release, checksum checked, on the first
+sign-in of a box or the first run after a restore: 126 MB, 355 MB once unpacked under
+`<data dir>/tools/agy/<version>/`, which the backups leave out. A box that never connects Google never
+downloads it. An engine that boots with an older version moves to the pin; `RERUN_AGY_PATH` points at
+another binary instead.
+
+The sign-in happens on the box, because the code Google shows can only be redeemed by the process
+that printed the link (PKCE). The tokens never leave the box.
+
+- `POST /connections/antigravity/sign-in` starts `agy acp --login` in a folder of its own and answers
+  `201 { signInId, verificationUrl, expiresAt }` (ms): the Google link to open, with the account
+  chooser. The process waits 10 minutes for its code. At most 4 sign-ins at once (`429`); a box that
+  cannot run the CLI answers `503 { code: "runtime_unavailable" }`.
+- `POST /connections/antigravity/sign-in/:signInId/code` with `{ code, connectionId?, name? }`: the
+  code Google shows, or the whole address of the page it is shown on. Accepted, it creates the
+  connection (`201`), or signs `connectionId` in again (`200`), and answers its summary. Errors carry a
+  `code`: `expired` (`410`, the process is gone: start again), `code_refused` (`400`),
+  `account_already_connected` (`409`, one Google account per connection), `not_antigravity` (`400`).
+- `DELETE /connections/antigravity/sign-in/:signInId` lets the process go (`204`).
+
+The connection keeps the refresh token in `.env` (`ANTIGRAVITY_OAUTH_REFRESH_TOKEN`, and
+`ANTIGRAVITY_ACCOUNT_EMAIL`), and owns `connections/<id>/.agy/`, the `HOME` of every `agy` process
+it runs: the CLI's token file (chmod 600, written back from `.env` when it is missing), its settings
+and its conversations. Every process gets an emptied environment (no variable of the engine), its
+updater off and its telemetry off. A refresh token the CLI was handed since is copied back to `.env`
+after each run. `DELETE /connections/:id` stops its process and removes the folder with the token.
+It does not revoke the token at Google: a revocation ends the grant of Antigravity's own client, so it
+would also sign the person out of Antigravity on their own computer.
+
+A run goes through `agy acp`, one process per connection (closed after 5 minutes without a session),
+over the Agent Client Protocol:
+
+- The process runs as a custom agent with none of Antigravity's own tools but `read_file`, in an empty
+  folder, so no `AGENTS.md` of anyone's becomes a second prompt. `read_file` asks no permission and reads
+  whatever the engine's user can, so only a coworker that has the shell keeps it: a read-only run, a
+  coworker without the shell and every one-shot call run with none of Antigravity's tools. The
+  run's prompt is appended (`_meta.antigravity.systemPrompt.append`), Rerun's tools are served to it on
+  an MCP server over loopback HTTP behind a token of the run (`eagerMcpServers: ["rerun"]`, so the model
+  sees them as `mcp_rerun_<tool>`), and the coworker's servers go through the engine's relays, reached
+  through Antigravity's `call_mcp_tool`. Every MCP call it asks permission for is approved, nothing else.
+- Antigravity cuts a tool call at 180 s: a Rerun tool still running at 165 s answers with an id and goes
+  on, and `tool_result_wait` waits for its result. A result past 10 KiB would be set aside where the
+  model cannot read it: Rerun's are cut below 9,000 bytes and saved whole, read on with
+  `tool_result_read`. An image a tool returns is opened by the model with `read_file`; a run without it
+  is sent to `vision_analyze`, which hands the picture to the model in its prompt, and is not offered the
+  computer tools.
+- A conversation keeps its session: the next message resumes it (`session/resume`) and sends only
+  itself. A session gone (an engine restart, a compaction, a turn on another model) starts again from
+  the conversation written as text.
+- `cliModels` and `accountTier` (`free-tier` "Antigravity Starter Quota", `g1-pro-tier` "Google AI
+  Pro"…) are read off every session it opens, on create (a session opened and closed at once, no model
+  call) and once a day on `GET /connections`. A model outside them is locked; a run refused on a model
+  locks it for 6 hours.
+- `planLimits` reads `agy usage --json`: the Gemini models and the Claude and GPT models each have a
+  `session` (5 hours) and a `weekly` window, the latter two labelled `Claude and GPT`; a window nothing
+  was spent from yet has no reset time. A spent window holds the models of its group only: Gemini runs
+  on when Claude's window is out.
+- The context window is 500k, under the point where Antigravity would compact a session on its own.
+- What Antigravity says instead of running a turn is rewritten into a sentence the chat knows: a spent
+  quota → "Google AI plan limit reached: <window>, <group> · resets …" (read again from `agy usage`), a
+  model outside the account → "Google AI plan does not include" and its id, an account Google wants
+  verified → "Google needs to verify this account" and Google's link, a model with no room → a retry,
+  a 429 with room left in the plan → a refusal never retried, a sign-in refused (`-32000`) → "Antigravity
+  sign-in refused (401)" once it failed again at 5, 10 and 20 seconds.
+
 ### Custom connections
 
 `provider: "custom"` is any server that speaks the OpenAI chat format or the Responses API: Ollama,
@@ -705,10 +793,10 @@ Every route under `/agents/:id` answers `404 { "error": "agent not found" }` for
 
 ### `GET /agents`
 
-List the agent index (the Chief of Staff is not in it).
+List the agent index (the Chief of Staff is not in it). A busy agent also carries `calledBy`: the id of the agent whose `call_agent` its live run answers, or `null` when a person, a schedule or a trigger started it.
 
 ```json
-{ "agents": [ { "id": "abc...", "name": "Scout", "status": "idle", "createdAt": "2026-06-02T..." } ] }
+{ "agents": [ { "id": "abc...", "name": "Scout", "status": "busy", "createdAt": "2026-06-02T...", "calledBy": "def..." } ] }
 ```
 
 ### `POST /agents`
@@ -784,7 +872,7 @@ A new `name` is rewritten wherever the other agents mention the old one; a new `
 { "connectionId": null, "provider": null, "model": null }
 ```
 
-`effort` is how long the pinned model thinks before it answers, from the lightest level to the deepest: `low`, `medium`, `high`, `xhigh`, `max` or `ultra`, or `null` for the provider's own default. Each model takes its own slice of these (`reasoningEffortsOf` in `@rerun/contracts`): a level it does not take runs at the deepest one below it that it does, so `xhigh` runs Sonnet 4.6 at `high`, and `ultra` runs a Claude model at `max`. It belongs to the model it was set with: a `PATCH` that changes `model` or `connectionId` without naming an `effort` puts it back to `null`. A model that takes no effort (the `rerun` tiers, OpenCode, custom endpoints, Haiku 4.5) runs without one whatever the config says.
+`effort` is how long the pinned model thinks before it answers, from the lightest level to the deepest: `low`, `medium`, `high`, `xhigh`, `max` or `ultra`, or `null` for the provider's own default. Each model takes its own slice of these (`reasoningEffortsOf` in `@rerun/contracts`): a level it does not take runs at the deepest one below it that it does, so `xhigh` runs Sonnet 4.6 at `high`, and `ultra` runs a Claude model at `max`. A custom endpoint's model takes `low`, `medium` and `high`, sent as `reasoning_effort` over chat and `reasoning.effort` over the Responses API. It belongs to the model it was set with: a `PATCH` that changes `model` or `connectionId` without naming an `effort` puts it back to `null`. A model that takes no effort (the `rerun` tiers, OpenCode, Haiku 4.5) runs without one whatever the config says.
 
 ```json
 { "connectionId": "abc...", "provider": "anthropic", "model": "claude-opus-5-5", "effort": "high" }
@@ -1654,10 +1742,11 @@ in the `capabilities` of `/health`.
 ### `GET /brain/skills` · `GET /brain/skills/:slug`
 
 ```json
-{ "skills": [ { "slug": "brand-voice", "name": "Brand voice", "description": "...", "body": "...", "files": [], "author": "user:ada@acme.com", "addedAt": "...", "updatedAt": "...", "audience": null } ] }
+{ "skills": [ { "slug": "brand-voice", "name": "Brand voice", "description": "...", "body": "...", "files": [], "author": "user:ada@acme.com", "addedAt": "...", "updatedAt": "...", "audience": null, "editors": [] } ] }
 ```
 
-One skill answers the object alone, `404` for an unknown slug.
+One skill answers the object alone, `404` for an unknown slug. `editors` lists the coworkers (engine agent
+ids) that may change its content; an entry written before them has none.
 
 ### `POST /brain/skills`
 
@@ -1673,6 +1762,13 @@ away from every coworker that used it.
 
 `{ "audience": null | { "boxes": [...], "coworkers": [...] } }`: who uses the skill from now on, ids
 deduplicated. `200` with the skill, `404` for an unknown slug.
+
+### `PUT /brain/skills/:slug/editors`
+
+`{ "editors": [...] }`: the coworkers that change the skill's body, description and bundled files from now
+on, with `skill_edit`, `skill_update`, `skill_write_file` and `skill_delete_file`, ids deduplicated. They
+never delete it nor change its audience. `200` with the skill, `404` for an unknown slug. Announced by the
+capability `brain.skills.editors`.
 
 ### `POST /brain/skills/share`
 
@@ -1901,7 +1997,9 @@ them out: it only holds the agent's own turns.
 ### `GET /agents/:id/runs/:rid`
 
 One run plus its final assistant `output` (the text produced during the run, from the session
-transcript). For a script's run, `output` is the end of what the command printed. `404` if the run is unknown or belongs to another agent.
+transcript). For a script's run, `output` is the end of what the command printed. `toolCallCount` and
+`lastToolCallAt` are the tool calls written so far and when the last of them came back (`null` before
+the first): on `claude` and `codex` they move while the turn runs, see `/tools` below. `404` if the run is unknown or belongs to another agent.
 
 To see the full transcript (tool calls included), use the run's `sessionId` with
 `GET /agents/:id/sessions/:sid/messages`.
@@ -1927,7 +2025,11 @@ it shares that number with a model step.
 ### `GET /agents/:id/runs/:rid/tools`
 
 `{ "tools": [...] }`, one per tool call in order: `stepNumber`, `toolCallId`, `toolName`,
-`inputJson`, `resultJson`, `isError`, `durationMs`.
+`inputJson`, `resultJson`, `isError`, `durationMs`, `createdAt`.
+
+A call is written once its step ends, except on `claude` and `codex`: the CLI runs its own tools inside
+one step that lasts the whole turn, so each of them is written as soon as its result comes back, a
+failed one included (`isError: 1`), and a run read in the middle of its turn already lists what it did.
 
 ### `POST /agents/:id/runs/:rid/cancel`
 
@@ -1998,7 +2100,7 @@ foreman busy tries again on the next tick.
 
 What the card of the Chief of Staff reads: `{ "proactive", "available", "checkins", "nextAt" }`.
 `proactive` is its settings, `available` is `false` when `RERUN_FOREMAN_CHECKINS=off`, `checkins` its
-last 20 check-ins, newest first (`{ runId, sessionId, status, startedAt, reason, note?, title?,
+last 20 check-ins not cleared, newest first (`{ runId, sessionId, status, startedAt, reason, note?, title?,
 reportedTo?, announcedAt? }`: `status` is the run's, `running` while it is under way, `title` and
 `reportedTo` only when it decided to speak, `announcedAt` once the app was told), and `nextAt` the
 earliest of its next pulse and its own promises, `null` while its check-ins are off. Any other agent
@@ -2008,6 +2110,14 @@ answers `404`.
 
 Starts a check-in now. `202 { "runId", "sessionId" }`, the one already running when there is one.
 `403` (`checkins_disabled`) when they are switched off. Any other agent answers `404`.
+
+#### `DELETE /agents/foreman/checkins`
+
+Clears its list of check-ins: `200 { "cleared": 2 }`, how many left it. A check-in under way, or one
+still writing what it concluded, stays and ends as usual. A cleared check-in leaves `GET` and what
+the next check-ins know of what was already raised, so they may bring it up again; its run stays,
+with its usage, and still counts against the daily cap of promises. One that spoke and that the app
+never heard is still sent on the next ticks. Any other agent answers `404`.
 
 ---
 

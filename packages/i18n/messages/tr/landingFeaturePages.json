@@ -19,13 +19,13 @@
                 "5": "{connectors}+ uygulama",
                 "6": "Kendi yapay zekanız, ek ücret olmadan"
             },
-            "extras": "LinkedIn Pro ve WhatsApp Pro ücretli uygulamalardır; ek krediler {packCredits} kredilik paketlerle {packPrice} fiyatına alınır.",
+            "extras": "LinkedIn Pro, WhatsApp Pro ve Slack Pro ücretli uygulamalardır; ek krediler {packCredits} kredilik paketlerle {packPrice} fiyatına alınır.",
             "cta": "Planları görün"
         },
         "faq": {
             "1": {
                 "question": "Bu özelliklerin hepsi tek bir planda mı?",
-                "answer": "Evet. Pro, bu sayfadaki tüm özellikleri sınırsız Coworker, sınırsız kullanıcı ve ayda {monthlyCredits} Rerun kredisiyle sunar. Yalnızca LinkedIn Pro, WhatsApp Pro ve ek krediler ayrıca faturalandırılır."
+                "answer": "Evet. Pro, bu sayfadaki tüm özellikleri sınırsız Coworker, sınırsız kullanıcı ve ayda {monthlyCredits} Rerun kredisiyle sunar. Yalnızca LinkedIn Pro, WhatsApp Pro, Slack Pro ve ek krediler ayrıca faturalandırılır."
             },
             "2": {
                 "question": "Ödemeden önce deneyebilir miyim?",
@@ -614,7 +614,7 @@
                 },
                 "3": {
                     "question": "Bağlı uygulamalar ek ücretli mi?",
-                    "answer": "Hayır. Kitaplıktaki her uygulama plana dahildir; kendiniz bağladığınız her MCP sunucusu ya da API de öyle. Yalnızca LinkedIn Pro ve WhatsApp Pro, bağlı hesap başına ayrıca satılır."
+                    "answer": "Hayır. Kitaplıktaki her uygulama plana dahildir; kendiniz bağladığınız her MCP sunucusu ya da API de öyle. Yalnızca LinkedIn Pro ve WhatsApp Pro bağlı hesap başına, Slack Pro ise Slack'e eklenen coworker başına ayrıca satılır."
                 },
                 "4": {
                     "question": "LinkedIn Pro ve WhatsApp Pro ne kadar?",
@@ -860,7 +860,7 @@
             "faq": {
                 "1": {
                     "question": "Android uygulaması var mı?",
-                    "answer": "Evet. Rerun, iPhone ve iPad için App Store'da, Android için Google Play'de. İkisi de web uygulamasıyla aynı çalışma alanını açar; birinden gönderilen mesaj diğerinde görünür."
+                    "answer": "Evet. Rerun, iPhone ve iPad için App Store'da (AB'de TestFlight'ta), Android için Google Play'de. İkisi de web uygulamasıyla aynı çalışma alanını açar; birinden gönderilen mesaj diğerinde görünür."
                 },
                 "2": {
                     "question": "Uygulamayı açmadan bir şeyi onaylayabilir miyim?",
@@ -1080,7 +1080,7 @@
                 },
                 "3": {
                     "title": "Bir yedek ekleyin",
-                    "body": "Yedekler altında, biri sınırına ulaştığında devreye girecek planları ekleyin. Coworker aynı sohbette devam eder.",
+                    "body": "Yedekler altında, bir plan sınırına ulaştığında ya da bir model hata verdiğinde devreye girecek modelleri ekleyin. Coworker aynı sohbette devam eder.",
                     "ui": {
                         "1": "Yapay zeka sağlayıcıları",
                         "2": "Yedekler",
@@ -1100,7 +1100,7 @@
                 },
                 "backups": {
                     "title": "Yedek modeller",
-                    "line": "En fazla {maxBackups} yedek; bir plan sınırına ulaştığında, plan sıfırlanana kadar sırayla denenir."
+                    "line": "En fazla {maxBackups} yedek; bir plan sınırına ulaştığında ya da bir model hata verdiğinde sırayla denenir."
                 },
                 "reasoning": {
                     "title": "Akıl yürütme düzeyi",

@@ -14,7 +14,8 @@
         "alerts": "{count, plural, other {# 项需要您处理}}",
         "billing": "账单",
         "offer": "白标",
-        "templates": "模板"
+        "templates": "模板",
+        "apps": "应用"
     },
     "suspended": {
         "title": "此组织已被暂停",
@@ -50,7 +51,8 @@
         "board": "{count, plural, other {{name} 的看板，# 位同事}}",
         "credit": "{count, plural, other {{amount} 积分，{runway}}}",
         "unnamed": "未命名工作区",
-        "ownAi": "自有 AI · 未分配积分"
+        "ownAi": "自有 AI · 未分配积分",
+        "limitReachedTrial": "{max, plural, other {免费试用最多包含 # 个工作区}}。请在“账单”中立即付款，以开通其余工作区。"
     },
     "create": {
         "title": "新建工作区",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "无：他们的同事使用自己的 Claude 或 ChatGPT 运行。",
         "templates": "模板",
-        "templatesHint": "工作区设置完成后安装。每个模板都是一份副本。"
+        "templatesHint": "工作区设置完成后安装。每个模板都是一份副本。",
+        "region": "区域",
+        "regionFull": "此处暂无空闲机器",
+        "regionsFull": "所有区域暂无空闲机器"
     },
     "detail": {
         "open": "打开",
@@ -364,6 +369,13 @@
             "name": "图片名称",
             "namePlaceholder": "名称",
             "remove": "移除 {name}",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "显示在您为其配备的工作区中。",
+            "chiefOfStaffInitials": "没有图片时，显示其首字母。",
+            "upload": "上传",
+            "replace": "替换",
+            "useInitials": "使用首字母",
             "problems": {
                 "type": "{name} 不是 PNG、JPEG 或 WebP 图片。",
                 "tooLarge": "{name} 超过 {max} MB。"
@@ -392,6 +404,8 @@
         },
         "checkedAt": "上次检查：{time}",
         "check": "立即检查",
+        "copyPrompt": "复制提示词",
+        "prompt": "请在管理 {domain} DNS 的地方添加以下 DNS 记录。每条记录都按原样创建，TTL 设为 Auto。在 Cloudflare 上，每条记录都设为 DNS only，不要设为 Proxied。不以该区域结尾的名称是相对于该区域的。\n\n{records}\n\n然后检查每个名称是否返回对应的值（dig +short TYPE NAME），全部返回后告诉我。",
         "remove": "移除",
         "removeConfirm": {
             "title": "移除 {hostname}？",
@@ -461,6 +475,30 @@
                 "domain": "域名",
                 "invalid": "请输入域名，例如 mail.acme.com",
                 "apex": "请使用子域名，例如 mail.{hostname}",
+                "submit": "添加域名"
+            }
+        },
+        "coworkerEmail": {
+            "title": "同事地址",
+            "add": "使用您的域名",
+            "shared": "共享域名",
+            "own": "您的域名",
+            "unavailable": "此处不支持自有域名。",
+            "moving": "正在迁移到 {domain}",
+            "steps": {
+                "verified": "您的同事的地址以 @{domain} 结尾"
+            },
+            "removeDescription": "您的同事将回到共享域名。",
+            "problems": {
+                "records": "记录尚未生效或不正确。请检查后重试。",
+                "removed": "此域名已不再设置。请移除后重新添加。"
+            },
+            "dialog": {
+                "title": "您域名上的同事地址",
+                "description": "您的同事通过它收发邮件。",
+                "domain": "域名",
+                "invalid": "请输入域名，例如 agents.acme.com",
+                "apex": "请使用子域名，例如 agents.{hostname}",
                 "submit": "添加域名"
             }
         }
@@ -600,11 +638,13 @@
             "app": "应用预览",
             "auth": "登录页面预览",
             "components": "应用组件预览",
-            "dialog": "对话框预览"
+            "dialog": "对话框预览",
+            "phone": "移动应用预览"
         },
         "admin": "管理员",
         "search": "搜索",
         "inbox": "收件箱",
+        "chief": "Chief of Staff",
         "credits": "积分",
         "creditsLeft": "剩余 {amount}",
         "tier": "均衡",
@@ -618,6 +658,7 @@
         "optionSmall": "38 个小团队",
         "optionHiring": "7 家正在招聘的公司",
         "lines": {
+            "chief": "早间例行查看已完成。",
             "nova": "草稿已就绪：900 字，三个部分。",
             "ledger": "十月发票",
             "pulse": "批准里昂的潜在客户",
@@ -726,29 +767,37 @@
                 "clients": "每个客户一个工作区和一台专属机器",
                 "team": "您的团队可进入每个客户工作区，客户看不到",
                 "credit": "模型积分单独购买，$20 起"
-            }
+            },
+            "dueToday": "今日应付",
+            "trialTerms": "免费 {days} 天，含 {count, plural, other {# 个客户工作区}}，需绑定银行卡。之后自 {date} 起按月以美元计费，不含税。在此之前取消，不会收取任何费用。"
         },
         "owned": {
             "title": "您已经在运营 {name}",
             "description": "在其控制台中扩容：更多工作区、为客户购买积分、管理您的品牌和团队。",
             "open": "打开控制台"
-        }
+        },
+        "submitTrial": "开始我的免费试用"
     },
     "startDone": {
         "title": "正在开通您的组织",
-        "pending": "您的付款已成功。您的组织将在几秒钟内开通。",
+        "pending": "一切就绪。您的组织将在几秒钟内开通。",
         "slow": {
             "title": "耗时比平时更长",
-            "description": "您的付款是安全的，您的组织会自动开通。开通后我们会发邮件通知您，您也可以<contact>联系我们</contact>。"
+            "description": "不会丢失任何内容，您的组织会自动开通。准备好后我们会通过邮件通知您，您也可以<contact>联系我们</contact>。"
         },
         "failed": {
             "title": "暂时无法检查您的组织",
-            "description": "您的付款是安全的。请稍后刷新此页面，或<contact>联系我们</contact>。"
+            "description": "不会丢失任何内容。请稍后刷新此页面，或<contact>联系我们</contact>。"
         },
         "canceled": {
             "title": "付款已取消",
             "description": "未扣任何款项。",
             "back": "返回表单"
+        },
+        "trialUsed": {
+            "title": "此银行卡已使用过免费试用",
+            "description": "未收取任何费用，也未开通组织。您可以使用同一张银行卡订阅，首月费用今天支付。",
+            "back": "订阅"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "生效中",
             "past_due": "待付款",
             "canceling": "已取消",
-            "ended": "已结束"
+            "ended": "已结束",
+            "trialing": "免费试用"
         },
         "seats": "{count, plural, other {# 个客户工作区}}",
         "running": "{count, plural, =0 {暂无运行中} other {# 个运行中}}，不含已归档",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "由我们的团队开具账单",
             "description": "您的组织由我们的团队开具账单。如需更改方案，请写信至 <email></email>。"
-        }
+        },
+        "trialEnds": "免费试用至 {date}",
+        "trialHint": "在此之前仅有一个客户工作区。您选择的工作区将在当天计费，除非您提前在“银行卡和账单”中取消。",
+        "cancelingTrialHint": "不会收取任何费用。您的客户工作区将在当天停止，30 天后删除。",
+        "payNowLead": "{count, plural, other {今天就开通您的 # 个客户工作区}}，无需等到试用结束。",
+        "payNow": "立即付款"
     },
     "seats": {
         "title": "客户工作区",
@@ -808,7 +863,12 @@
         "unchanged": "请选择其他数量",
         "max": "超过 {max} 个？<call>联系我们的团队</call>。",
         "pay": "支付 {amount}",
-        "confirm": "确认"
+        "confirm": "确认",
+        "trial": {
+            "title": "立即付款",
+            "description": "结束免费试用，并开通您付费的所有客户工作区。",
+            "due": "您的免费试用即将结束：今天将扣款 {amount}（含税），之后每月扣款。"
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "您的订阅已结束",
             "description": "您的客户工作区已归档，并将于 {date} 删除。",
             "action": "重新订阅"
+        },
+        "trialing": {
+            "title": "免费试用至 {date}",
+            "description": "{max, plural, other {# 个工作区}}中已使用 {taken} 个。立即付款，开通您选择的所有工作区。",
+            "action": "立即付款"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "审计日志",
                 "description": "谁在工作区里做了什么"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "组建并管理团队的助手"
             },
             "createCoworkers": {
                 "label": "创建同事",
@@ -1150,7 +1219,8 @@
             "app": "应用",
             "auth": "登录",
             "components": "组件",
-            "dialog": "对话框"
+            "dialog": "对话框",
+            "phone": "移动端"
         },
         "split": "分屏",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "已在 {name} 中安装 {count, plural, other {# 位同事}}"
         }
     },
+    "replays": {
+        "title": "会话回放",
+        "label": "录制屏幕"
+    },
     "proApps": {
         "title": "Pro 应用",
         "perMonth": "每月 {amount}",
@@ -1246,5 +1320,86 @@
             "hint": "每月计入您的白标账单。您的客户最多可使用您提供的数量，使用您的品牌。",
             "hintManual": "每月计入您的合同账单。您的客户最多可使用您提供的数量，使用您的品牌。"
         }
+    },
+    "apps": {
+        "title": "应用",
+        "renews": "将于 {date} 续订",
+        "ends": "{date} 结束",
+        "progress": "{done} / {total}",
+        "guide": "打开指南",
+        "store": "商店",
+        "download": "下载",
+        "editBrand": "在品牌中编辑",
+        "sections": {
+            "setup": "设置",
+            "apps": "您的应用",
+            "usage": "使用情况"
+        },
+        "usage": {
+            "installs": "安装量",
+            "active": "7 天活跃",
+            "mobileOnly": "iPhone 和 Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "准备中",
+            "review": "审核中",
+            "live": "已上线"
+        },
+        "owner": {
+            "you": "轮到您",
+            "us": "Rerun",
+            "done": "已完成"
+        },
+        "steps": {
+            "duns": "D-U-N-S 编号",
+            "apple": "Apple Developer 账号",
+            "google": "Google Play 账号",
+            "azure": "Azure Artifact Signing",
+            "invite": "邀请 {email}",
+            "holder": "Apple 账号持有人的步骤",
+            "icon": "品牌中的方形标志，1024 px",
+            "build": "构建应用",
+            "test": "测试版本",
+            "submit": "商店审核"
+        },
+        "offer": {
+            "title": "{name}，装进客户的口袋",
+            "lead": "您的应用将上架 <appStore>App Store</appStore>、<googlePlay>Google Play</googlePlay>、<mac>Mac</mac> 和 <windows>Windows</windows>。",
+            "packs": {
+                "mobile": "移动端",
+                "desktop": "桌面端",
+                "pack": "移动端 + 桌面端"
+            },
+            "perYear": "/ 年",
+            "save": "立省 {amount}",
+            "setup": "设置费 <strike>{amount}</strike> 免费",
+            "buy": "购买",
+            "ask": "联系我们",
+            "asked": "请求已发送",
+            "store": {
+                "where": "App Store",
+                "get": "获取"
+            },
+            "choose": "选择您的应用",
+            "included": {
+                "ios": "App Store 上的 iPhone 应用",
+                "android": "Google Play 上的 Android 应用",
+                "mac": "Mac 应用",
+                "windows": "Windows 应用",
+                "linux": "Linux 应用"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "结束您的免费试用？",
+        "description": "这超出了免费试用的范围。您的试用将立即结束，今天将为您选择的所有客户工作区和本次更改扣款 {amount}（含税）。",
+        "confirm": "支付 {amount}"
     }
 }

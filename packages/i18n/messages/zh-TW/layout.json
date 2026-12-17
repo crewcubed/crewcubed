@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "付款失敗，工作區已暫停。",
         "savedUntil": "您的同事及其資料會保留到 {date}。",
-        "updatePayment": "更新付款方式"
+        "updatePayment": "更新付款方式",
+        "pausedUntil": "已暫停至 {date}。您的同事和他們的檔案會保留，在此之前不會扣款。"
     },
     "restoring": {
         "waitingPaid": "已收到付款，您排在第一位。",
@@ -267,7 +268,21 @@
         "scan": "用手機相機掃描",
         "qrLabel": "下載行動版 App 的 QR 碼",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "下載行動版 App",
+        "cornerTitle": "您的同事，就在手機上",
+        "scanShort": "用手機掃描",
+        "action": "下載 App",
+        "dismiss": "以後再說"
+    },
+    "discordCard": {
+        "title": "在 Discord 上加入我們",
+        "description": "{brand} 社群",
+        "join": "加入",
+        "dismiss": "以後再說"
     },
     "academy": {
         "title": "{brand} Academy",

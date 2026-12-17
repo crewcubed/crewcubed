@@ -12,7 +12,7 @@ import { requireActiveOrganization, requireOrganizationContext } from '@/ee/serv
 import { confirmOrganizationCreditCheckout, createOrganizationCreditCheckout } from '@/ee/services/organization-credit-purchase.service'
 import { allocateOrganizationCredit, loadOrganizationCredit, MAX_CREDITS_PER_MOVEMENT, takeBackOrganizationCredit, type OrganizationCredit } from '@/ee/services/organization-credit.service'
 import { addOrganizationDomain, checkOrganizationDomain, listOrganizationDomains, removeOrganizationDomain, type OrganizationDomains } from '@/ee/services/organization-domains.service'
-import { checkOrganizationEmailDomain, removeOrganizationEmailDomain, setOrganizationEmailDomain } from '@/ee/services/organization-email-domain.service'
+import { checkOrganizationEmailDomain, removeOrganizationEmailDomain, setOrganizationEmailDomain, type EmailDomainPurpose } from '@/ee/services/organization-email-domain.service'
 import { inviteOrganizationWorkspaceMember, listOrganizationWorkspaceMembers, readOrganizationWorkspaceInvitationUrl, removeOrganizationWorkspaceMember, resendOrganizationWorkspaceInvitation, revokeOrganizationWorkspaceInvitation, setOrganizationWorkspaceMemberRole } from '@/ee/services/organization-members.service'
 import { loadOrganizationOverview, type OrganizationOverview } from '@/ee/services/organization-overview.service'
 import { loadOrganizationModels, saveOrganizationModels } from '@/ee/services/organization-models.service'
@@ -42,6 +42,7 @@ import { readChangelogFeed, type ChangelogFeed } from '@/lib/changelog/feed.serv
 import { hostOrganizationId } from '@/lib/brand/request-site'
 import { AppError, failure, type ActionFailure, type ErrorCode } from '@/lib/i18n/action-error'
 import { WORKSPACE_PARAM } from '@/lib/workspace/workspace-header'
+import { refused } from './console-refusal'
 import { getAuthUser } from '@/supabase/session/getServerSession'
 
 type Result<T = unknown> = ({ ok: true } & T) | ActionFailure
@@ -62,14 +63,6 @@ const seqSchema = z.number().int().positive().optional()
 const proAppSlotSchema = z.number().int().min(0).max(ADDON_MAX_QUANTITIES.whatsapp_slot)
 const proAppSlotsSchema = z.object({ whatsapp: proAppSlotSchema, linkedin: proAppSlotSchema, slack: proAppSlotSchema })
 const newApiKeySchema = z.object({ name: z.string().max(1_000), access: z.enum(ORGANIZATION_API_ACCESS), expiresInDays: z.number().int().positive().nullable() })
-
-// What a person in an agency reads is one of ours: a database or a machine error stays in the logs.
-function refused(err: unknown, fallback: ErrorCode = 'generic'): ActionFailure {
-    if (err instanceof AppError) return failure(err.code, err.params)
-    if (err instanceof z.ZodError) return failure('invalidRequest')
-    console.error('[organizations] action failed', err)
-    return failure(fallback)
-}
 
 function answered(result: { ok: true; inviteUrl?: string } | ActionFailure | { ok: false; code: ErrorCode }): Result<{ inviteUrl?: string }> {
     if (result.ok) return result
@@ -105,7 +98,7 @@ export async function loadOrganizationWorkspaceAction(workspaceId: number): Prom
     }
 }
 
-// name, adminEmail, locale and the logo of a workspace form (iconFile, logoFile or logoLink). The
+// name, adminEmail, locale, region and the logo of a workspace form (iconFile, logoFile or logoLink). The
 // templates are installed by the setup, in the background, once the workspace exists.
 export async function createOrganizationWorkspaceAction(formData: FormData, starting?: { credits: number; requestId: string }, templateIds: string[] = []): Promise<Result<CreatedWorkspace>> {
     try {
@@ -447,28 +440,30 @@ export async function removeOrganizationDomainAction(domainId: string): Promise<
     }
 }
 
-export async function setOrganizationEmailDomainAction(domain: string): Promise<Result> {
+const emailDomainPurposeSchema = z.enum(['sending', 'coworkers'])
+
+export async function setOrganizationEmailDomainAction(domain: string, purpose: EmailDomainPurpose = 'sending'): Promise<Result> {
     try {
         const ctx = await requireActiveOrganization('owner')
-        await setOrganizationEmailDomain(ctx, hostnameSchema.parse(domain))
+        await setOrganizationEmailDomain(ctx, hostnameSchema.parse(domain), emailDomainPurposeSchema.parse(purpose))
         return { ok: true }
     } catch (err) {
         return refused(err)
     }
 }
 
-export async function checkOrganizationEmailDomainAction(): Promise<Result> {
+export async function checkOrganizationEmailDomainAction(purpose: EmailDomainPurpose = 'sending'): Promise<Result> {
     try {
-        await checkOrganizationEmailDomain(await requireActiveOrganization('owner'))
+        await checkOrganizationEmailDomain(await requireActiveOrganization('owner'), emailDomainPurposeSchema.parse(purpose))
         return { ok: true }
     } catch (err) {
         return refused(err)
     }
 }
 
-export async function removeOrganizationEmailDomainAction(): Promise<Result> {
+export async function removeOrganizationEmailDomainAction(purpose: EmailDomainPurpose = 'sending'): Promise<Result> {
     try {
-        await removeOrganizationEmailDomain(await requireActiveOrganization('owner'))
+        await removeOrganizationEmailDomain(await requireActiveOrganization('owner'), emailDomainPurposeSchema.parse(purpose))
         return { ok: true }
     } catch (err) {
         return refused(err)
@@ -548,11 +543,12 @@ export async function loadWorkspaceProAppsAction(workspaceId: number): Promise<R
 }
 
 // The accounts it gives a workspace are billed to the organization: owners only. `requestId` is minted
-// once per save, so a retry of the same click charges once.
-export async function saveWorkspaceProAppsAction(workspaceId: number, slots: ProAppSlots, requestId: string): Promise<Result<{ proApps: WorkspaceProAppsView }>> {
+// once per save, so a retry of the same click charges once. `endTrial`: the agency confirmed that these
+// accounts end its free trial.
+export async function saveWorkspaceProAppsAction(workspaceId: number, slots: ProAppSlots, requestId: string, endTrial = false): Promise<Result<{ proApps: WorkspaceProAppsView }>> {
     try {
         const ctx = await requireActiveOrganization('owner')
-        return { ok: true, proApps: await saveWorkspaceProApps(ctx, workspaceIdSchema.parse(workspaceId), proAppSlotsSchema.parse(slots), uuidSchema.parse(requestId)) }
+        return { ok: true, proApps: await saveWorkspaceProApps(ctx, workspaceIdSchema.parse(workspaceId), proAppSlotsSchema.parse(slots), uuidSchema.parse(requestId), { endTrial: z.boolean().parse(endTrial) }) }
     } catch (err) {
         return refused(err)
     }

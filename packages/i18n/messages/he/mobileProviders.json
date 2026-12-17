@@ -115,6 +115,8 @@
         "workspaceDefault": "ברירת המחדל של סביבת העבודה",
         "smartRouting": "ניתוב חכם",
         "smartRoutingLead": "שולח כל שיחה למודל המתאים",
+        "smartRoutingFallback": "חוזר אל {model} דרך {connection}",
+        "smartRoutingFallbackModel": "חוזר אל {model}",
         "smartRoutingNoRoute": "קודם צריך להוסיף נתיב בספקי AI באתר",
         "addProvider": "להוסיף ספק",
         "reasoning": "חשיבה",
@@ -197,5 +199,22 @@
         "enterHint": "הדביקו את הקוד בדף של xAI ואשרו. המסך הזה יזהה זאת לבד.",
         "plans": "עובד עם מינוי Grok שכולל את Grok Build, כמו SuperGrok.",
         "expired": "תוקף הקוד הזה פג. קבלו קוד חדש."
+    },
+    "nudge": {
+        "heading": "תנו לעמיתים שלכם את ה-AI שלכם",
+        "description": "מחברים את תוכנית ה-AI שאתם כבר משלמים עליה: העמיתים שלכם עובדים עם מודלים חזקים יותר ומפסיקים לצרוך את הקרדיטים של {brand}.",
+        "apiKey": "להשתמש במפתח API",
+        "later": "אחר כך"
+    },
+    "antigravity": {
+        "signInStep": "התחברו ל-Google",
+        "open": "התחברות עם Google",
+        "openAgain": "פתיחת Google שוב",
+        "newLink": "קבלת קישור חדש",
+        "pasteStep": "הדביקו את הקוד",
+        "codeLabel": "קוד מ-Google",
+        "checking": "בודק את הקוד…",
+        "paste": "להדביק",
+        "connect": "לחבר"
     }
 }

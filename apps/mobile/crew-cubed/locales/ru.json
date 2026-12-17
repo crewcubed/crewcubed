@@ -1,0 +1,7 @@
+{
+    "ios": {
+        "NSPhotoLibraryUsageDescription": "Crew Cubed использует вашу медиатеку, чтобы прикреплять фото к сообщениям.",
+        "NSCameraUsageDescription": "Crew Cubed использует камеру, чтобы прикреплять фото к сообщениям.",
+        "NSMicrophoneUsageDescription": "Crew Cubed использует микрофон, чтобы записывать голосовые сообщения."
+    }
+}

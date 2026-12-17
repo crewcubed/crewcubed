@@ -3,6 +3,9 @@
         "attach": "إرفاق",
         "camera": "الكاميرا",
         "coworkers": "الزملاء",
+        "people": "أعضاء الفريق",
+        "coworkersAndPeople": "الزملاء وأعضاء الفريق",
+        "cantSee": "لا يرى {box}",
         "discardRecording": "حذف التسجيل",
         "files": "الملفات",
         "modelLabel": "النموذج، {model}",
@@ -47,9 +50,6 @@
                 "description": "سؤال سريع، ويواصل زميلك عمله"
             }
         },
-        "people": "أعضاء الفريق",
-        "coworkersAndPeople": "الزملاء وأعضاء الفريق",
-        "cantSee": "لا يرى {box}",
         "defaultFor": "افتراضي لـ {name}"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "ستُحذف رسائلها نهائيًا. أرشفها بدلًا من ذلك للاحتفاظ بها.",
         "deleteTitle": "حذف هذه السلسلة؟",
         "general": "عام",
+        "generalActions": "إجراءات عام",
         "identityLabel": "{name}، {title}",
         "newThread": "سلسلة جديدة",
         "rename": "إعادة تسمية",
         "renameConversation": "إعادة تسمية المحادثة",
         "renameFailed": "تعذّرت إعادة التسمية",
+        "resetConfirm": "إعادة التعيين",
+        "resetFailed": "تعذّرت إعادة التعيين",
+        "resetGeneral": "إعادة تعيين عام",
+        "resetMessage": "تمسح المحادثة للجميع.",
+        "resetMessageOwn": "تمسح محادثتك.",
+        "resetTitle": "إعادة تعيين عام؟",
         "save": "حفظ",
         "threadActions": "إجراءات السلسلة",
         "threads": "السلاسل",
@@ -238,6 +245,7 @@
         "reportOf": "ما أبلغ عنه #{computer}",
         "smartRouting": "التوجيه الذكي",
         "routeOtherwise": "أي شيء آخر",
+        "routeModelOn": "{model} عبر {connection}",
         "routeWhy": "لماذا",
         "routeWhyTitle": "لماذا {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "أجب {name}",
         "attachFailed": "تعذّر إرفاق الملفات",
+        "attachConnectionLost": "انقطع الاتصال أثناء إرسال الملفات. حاول مرة أخرى باتصال أكثر استقرارًا.",
         "defaultModel": "افتراضي · {model}",
         "smartRouting": "التوجيه الذكي",
         "loadFailed": "تعذّر علينا تحميل هذه المحادثة.",
@@ -374,6 +383,7 @@
         "regenerate": "إعادة الإنشاء",
         "copy": "نسخ",
         "copyLink": "نسخ الرابط",
+        "fork": "تفريع",
         "delete": "حذف",
         "cancel": "إلغاء",
         "editing": "تعديل الرسالة",
@@ -386,6 +396,13 @@
         "engineOutdated": "حدّث جهاز مساحة العمل هذه لتعديل الرسائل.",
         "notReady": "لا يزال حفظ هذه الرسالة جاريًا. أعد المحاولة بعد قليل.",
         "failed": "تعذّر تغيير الرسالة. أعد المحاولة."
+    },
+    "fork": {
+        "forkedNew": "تم التفريع إلى سلسلة جديدة",
+        "open": "فتح",
+        "dismiss": "حسنًا",
+        "forkedFrom": "متفرّع من",
+        "failed": "تعذّر تفريع الرسالة."
     },
     "limitPause": {
         "resumesAt": "يستأنف عند {time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "لا سلاسل هنا بعد",
         "showOlder": "عرض السلاسل الأقدم",
         "title": "السلاسل"
+    },
+    "call": {
+        "call": "اتصال",
+        "noMachine": "تحتاج المكالمات إلى جهاز مساحة العمل",
+        "calling": "جارٍ الاتصال…",
+        "listening": "يستمع",
+        "thinking": "يفكر…",
+        "speaking": "يتحدث",
+        "muted": "تم كتم الصوت",
+        "mute": "كتم الصوت",
+        "unmute": "إلغاء الكتم",
+        "end": "إنهاء المكالمة",
+        "showCaptions": "إظهار الترجمة",
+        "hideCaptions": "إخفاء الترجمة",
+        "interrupt": "مقاطعة",
+        "microphoneBlocked": "اسمح بالميكروفون والتعرف على الكلام في الإعدادات",
+        "recognitionFailed": "توقف التعرف على الكلام",
+        "stillAnswering": "ما زال يجيب. قلها مرة أخرى.",
+        "sendFailed": "تعذر الإرسال. قلها مرة أخرى.",
+        "ack1": "أها.",
+        "ack2": "طبعًا، دعني أرى.",
+        "ack3": "همم، لحظة.",
+        "ack4": "حسنًا، سأتحقق.",
+        "hangingWords": "و, لكن, لذلك, أو, لأن, أن, إن, في, من, إلى, على, مع, يعني, إيه"
     }
 }

@@ -1,11 +1,11 @@
 // Must stay the first import: it registers the mocks the modules imported below are bound to.
 import { m, PERIOD_END, useDb, sub, resetBillingMocks } from './billing.harness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PHONE_REQUIRED_MESSAGE } from '@/lib/phone/verification'
 import { stripe } from '@/ee/lib/billing/stripe'
 import { trialArm } from '@/ee/lib/billing/trial-experiment'
 import { TRIAL_DAYS } from '@rerun/contracts'
 import { extendTrial, startCardlessTrial } from '@/ee/services/billing'
+import { fakeSupabase, writeMethodOf } from '@/test/supabase-fake'
 
 beforeEach(resetBillingMocks)
 
@@ -59,13 +59,6 @@ describe('startCardlessTrial', () => {
         expect(stripe.subscriptions.create).not.toHaveBeenCalled()
     })
 
-    it('waits for a pending phone step', async () => {
-        useDb({ row: freshWorkspace })
-        m.isPhoneStepPending.mockResolvedValueOnce(true)
-        await expect(startCardlessTrial()).rejects.toThrow(PHONE_REQUIRED_MESSAGE)
-        expect(stripe.subscriptions.create).not.toHaveBeenCalled()
-    })
-
     it('refuses a trial while every machine is taken', async () => {
         useDb({ row: freshWorkspace })
         m.resolveEngineWaitlist.mockResolvedValue(true)
@@ -100,20 +93,59 @@ describe('startCardlessTrial', () => {
         )
         expect(db.updates()).toContainEqual(expect.objectContaining({ subscription_status: 'trialing', stripe_subscription_id: 'sub_1' }))
     })
+
+    it('carries how the owner reached Rerun, first and last touch, without an empty key', async () => {
+        useDb({ row: { ...freshWorkspace, attribution: { first: { utm_source: 'meta', utm_content: 'ad_b', fbclid: 'abc123' }, last: { utm_source: 'google', gclid: 'g1', utm_term: 'dropped' } } } })
+
+        await expect(startCardlessTrial()).resolves.toBe(true)
+
+        expect(vi.mocked(stripe.subscriptions.create).mock.calls[0][0]!.metadata).toEqual({
+            workspace_id: String(cardlessId),
+            plan: 'base',
+            origin: 'web',
+            first_utm_source: 'meta',
+            first_utm_content: 'ad_b',
+            first_fbclid: 'abc123',
+            last_utm_source: 'google',
+            last_gclid: 'g1',
+        })
+    })
 })
 
 describe('extendTrial', () => {
+    const DAY = 86_400
+    const TRIAL_END = 1_000_000
+    let leased: boolean
+
+    beforeEach(() => {
+        leased = true
+        const fake = fakeSupabase((table, calls) => (table === 'workspaces' && writeMethodOf(calls) === 'update' ? { data: leased ? [{ id: 42 }] : [], error: null } : undefined))
+        m.createServiceRoleClient.mockReturnValue(fake.client)
+    })
+
     it('pushes the trial end back by whole days, idempotently', async () => {
-        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'trialing', trial_end: 1_000_000 }) as never)
-        await expect(extendTrial('sub_1', 2, 'extend-1')).resolves.toBe(true)
-        expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { trial_end: 1_000_000 + 2 * 86_400, proration_behavior: 'none' }, { idempotencyKey: 'extend-1' })
+        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'trialing', trial_start: TRIAL_END - 5 * DAY, trial_end: TRIAL_END }) as never)
+        await expect(extendTrial(42, 'sub_1', 2, 'extend-1')).resolves.toBe(true)
+        expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { trial_end: TRIAL_END + 2 * DAY, proration_behavior: 'none' }, { idempotencyKey: 'extend-1' })
     })
 
     it('has nothing to extend outside a trial', async () => {
-        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'active', trial_end: 1_000_000 }) as never)
-        await expect(extendTrial('sub_1', 2, 'extend-1')).resolves.toBe(false)
+        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'active', trial_start: TRIAL_END - 5 * DAY, trial_end: TRIAL_END }) as never)
+        await expect(extendTrial(42, 'sub_1', 2, 'extend-1')).resolves.toBe(false)
         vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'trialing', trial_end: null }) as never)
-        await expect(extendTrial('sub_1', 2, 'extend-1')).resolves.toBe(false)
+        await expect(extendTrial(42, 'sub_1', 2, 'extend-1')).resolves.toBe(false)
         expect(stripe.subscriptions.update).not.toHaveBeenCalled()
+    })
+
+    it("keeps under the ten days every extension shares, counted on Stripe's dates", async () => {
+        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(sub({ status: 'trialing', trial_start: TRIAL_END - 9 * DAY, trial_end: TRIAL_END }) as never)
+        await expect(extendTrial(42, 'sub_1', 2, 'extend-1')).resolves.toBe(false)
+        expect(stripe.subscriptions.update).not.toHaveBeenCalled()
+    })
+
+    it('leaves its days for the next attempt while another extension runs', async () => {
+        leased = false
+        await expect(extendTrial(42, 'sub_1', 2, 'extend-1')).resolves.toBe(false)
+        expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled()
     })
 })

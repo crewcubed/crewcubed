@@ -41,6 +41,10 @@
             "grok": {
                 "title": "SuperGrok",
                 "hint": "Sign in with your xAI account"
+            },
+            "antigravity": {
+                "title": "Google AI Pro or Ultra",
+                "hint": "Sign in with your Google account"
             }
         },
         "summary": "{kind} · {count, plural, one {# model} other {# models}}",
@@ -55,6 +59,7 @@
         "windows": {
             "session": "Session",
             "fiveHour": "5-hour",
+            "groupFiveHour": "{label} 5-hour",
             "weekly": "Weekly",
             "monthly": "Monthly",
             "modelWeekly": "{label} weekly",
@@ -76,7 +81,8 @@
             "opencodeRetired": "No longer offered by OpenCode",
             "codexOutdated": "Codex CLI outdated on this box",
             "notInChatgptPlan": "Not in your ChatGPT plan",
-            "notInGrokPlan": "Not in your Grok plan"
+            "notInGrokPlan": "Not in your Grok plan",
+            "notInGooglePlan": "Not in your Google AI plan"
         },
         "pricePerMillion": "{input} in · {output} out /M",
         "guide": {
@@ -190,7 +196,11 @@
         "sources.creditBackManaged": "Completes the sentence \"Credits used up, back ...\" of the mobile app.",
         "sources.pitch.grok.title": "SuperGrok is the name of xAI's paid Grok plan: keep it as it is.",
         "panel.pitch.plans": "{tools} is a list of the coding tools whose plans connect, joined with \"or\" in the reader's language: \"Claude Code, Codex or Grok Build\".",
-        "grok.plans": "Grok Build is xAI's coding agent, SuperGrok a paid Grok plan: product names, keep them as they are."
+        "grok.plans": "Grok Build is xAI's coding agent, SuperGrok a paid Grok plan: product names, keep them as they are.",
+        "sources.pitch.antigravity.title": "Google AI Pro and Google AI Ultra are the names of Google's paid AI plans: keep them as they are.",
+        "sources.windows.groupFiveHour": "{label} names a group of models that share a limit, e.g. 'Claude and GPT'. The window lasts 5 hours.",
+        "antigravity.freeTier": "Antigravity is Google's coding agent; its free quota is what an account without a paid plan gets. Google AI Pro and Ultra are Google's paid plans. A Google Workspace (work) account always gets the free quota.",
+        "antigravity.open": "Google's own wording on its sign-in buttons."
     },
     "noPlan": {
         "trialText": "Start your free trial to connect your own Claude plan, ChatGPT plan or API key.",
@@ -539,7 +549,6 @@
         "done": "Done",
         "helper": "Shown in every coworker's model picker."
     },
-    "letsGo": "Let's go",
     "custom": {
         "server": "Server",
         "other": "Other",
@@ -601,5 +610,26 @@
             "retry": "Let's try again.",
             "grabCode": "Grab a code first."
         }
+    },
+    "antigravity": {
+        "remarks": {
+            "idle": "I’ll wait right here.",
+            "waiting": "Paste what Google gave you.",
+            "checking": "Checking",
+            "expired": "That link ran out.",
+            "connected": "All set!"
+        },
+        "signInStep": "Sign in to Google",
+        "opening": "Google is opening in a new tab",
+        "open": "Sign in with Google",
+        "openAgain": "Open Google again",
+        "newLink": "Get a new link",
+        "pasteStep": "Paste the code",
+        "checkingCode": "Checking the code…",
+        "codeAccepted": "Code accepted",
+        "codePlaceholder": "Code from Google",
+        "paste": "Paste",
+        "pasteHint": "Paste it in the field with ⌘V or Ctrl+V.",
+        "freeTier": "On the free quota of Antigravity. Google AI Pro and Ultra come with a personal Google account."
     }
 }

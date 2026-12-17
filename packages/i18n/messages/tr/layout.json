@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "Ödeme başarısız, çalışma alanı duraklatıldı.",
         "savedUntil": "Coworker'larınız ve verileri şu tarihe kadar kayıtlı: {date}.",
-        "updatePayment": "Ödemeyi güncelle"
+        "updatePayment": "Ödemeyi güncelle",
+        "pausedUntil": "{date} tarihine kadar duraklatıldı. Coworker'larınız ve dosyaları saklanır, o zamana kadar hiçbir ücret alınmaz."
     },
     "restoring": {
         "waitingPaid": "Ödeme alındı, sıradaki ilk sizsiniz.",
@@ -267,7 +268,21 @@
         "scan": "Telefonunuzun kamerasıyla tarayın",
         "qrLabel": "Mobil uygulamayı indirmek için QR kodu",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Mobil uygulamayı edinin",
+        "cornerTitle": "Coworker'larınız telefonunuzda",
+        "scanShort": "Telefonunuzla tarayın",
+        "action": "Uygulamayı edinin",
+        "dismiss": "Şimdi değil"
+    },
+    "discordCard": {
+        "title": "Discord'da bize katıl",
+        "description": "{brand} topluluğu",
+        "join": "Katıl",
+        "dismiss": "Şimdi değil"
     },
     "academy": {
         "title": "{brand} Academy",

@@ -83,15 +83,6 @@
             "addedTitle": "クレジットを追加しました",
             "addedBody": "{count, plural, other {#クレジット}}がワークスペースに追加されました。有効期限はなく、コワーカーは中断したところから再開します。",
             "title": "{brand}クレジットを購入",
-            "eachPack": "1パックで{count, plural, other {#クレジット}}が{price}で追加されます。お支払いは1回のみで、有効期限はありません。",
-            "packs": "{count, plural, other {#パック}}",
-            "packCredits": "{count, plural, other {#クレジット}}、有効期限なし",
-            "lessAria": "1パック減らす",
-            "moreAria": "1パック増やす",
-            "dueBeforeTax": "本日のお支払い（税抜）",
-            "buy": "クレジットを購入",
-            "payOnStripe": "Stripeで支払う",
-            "chargedOnce": "このカードに1回だけ請求されます。",
             "checkoutFootnote": "安全なStripeのページでお支払い後、こちらに戻ります。"
         }
     },
@@ -259,7 +250,7 @@
                 "title": "無料トライアルを開始",
                 "subtitle": "カードの登録が必要です。本日は$0です。それまでに解約しない限り、{date}に{price}が請求されます。",
                 "cta": "無料トライアルを開始",
-                "footnote": "本日は$0です。{date}より前に解約すれば請求されません。"
+                "footnote": "今日は0ドルです。最初の請求日{date}の前日にメールでお知らせします。解約はワンクリックでできます。"
             },
             "trialCardless": {
                 "title": "Proにアップグレード",
@@ -526,7 +517,7 @@
             "sunkPaidDescription": "いずれにしても{date}まではご利用いただけます。使わなかったクレジットはそのまま失われます。",
             "reasonTitle": "解約の理由を教えてください",
             "reasonDescription": "ご自身の言葉でお聞かせください。何から改善すべきかの参考になります。",
-            "offerDescription": "プランとコワーカーは今のまま変わりません。",
+            "offerDescription": "休止中は請求されず、何も失われません。",
             "farewellTitle": "コワーカーは{date}に停止します",
             "farewellDescription": "スケジュールは実行されなくなり、ワークスペースは一時停止されます。",
             "claimedTitle": "続けていただきありがとうございます",
@@ -534,12 +525,15 @@
             "remindedTitle": "{date}にお知らせします",
             "remindedDescription": "それまでは何も変わりません。コワーカーは働き続けます。",
             "cancelledTitle": "解約が完了しました",
-            "cancelledDescription": "今後請求されることはありません。コワーカーは{date}まで働きます。"
+            "cancelledDescription": "今後請求されることはありません。コワーカーは{date}まで働きます。",
+            "offerTrialDescription": "トライアルとコワーカーは今のまま変わりません。",
+            "pausedTitle": "ワークスペースが一休みします",
+            "pausedDescription": "一時停止中は請求されません。"
         },
         "offerTitle": {
-            "too_expensive": "解約されるより、値下げさせてください",
-            "unused": "もう1か月試してみませんか",
-            "too_complex": "セットアップにもう1か月かけてみませんか",
+            "too_expensive": "支払う代わりに、一休みしましょう",
+            "unused": "必要になるまで一時停止",
+            "too_complex": "一時停止して、また戻ってくる",
             "low_quality": "ご期待に沿えず申し訳ありません",
             "missing_features": "毎週新しい機能をリリースしています",
             "switched_service": "乗り換える前に",
@@ -573,22 +567,20 @@
             "runsSoFar": "{count, plural, other {これまでに<figure>#</figure>回実行}}",
             "runsThisWeek": "{count, plural, other {今週<figure>#</figure>回実行}}"
         },
-        "offerCard": {
-            "billedOn": "{date}に請求"
-        },
         "offer": {
-            "trialHalf": {
-                "headline": "初月50%オフ",
-                "terms": "その後は{fullFrom}から月額{full}です。{endsOn}より前にメールでお知らせし、それまでは無料で解約できます。",
-                "claim": "50%オフを受け取る",
-                "claimed": "初回の請求は{endsOn}に{price}で、その後は月額{full}です。"
+            "trialDays": {
+                "headline": "{count, plural, other {トライアルをあと#日}}",
+                "terms": "トライアルの終了日が{endsOn}から{date}に変わりました。それまで請求は発生せず、ワンクリックでいつでも解約できます。",
+                "claim": "{count, plural, other {あと#日延長する}}",
+                "claimedTitle": "{count, plural, other {#日を追加しました}}",
+                "claimed": "トライアルは{date}に終了します。前日にメールでお知らせします。"
             },
-            "nextMonth": {
-                "headline": "来月は$1",
-                "terms": "その後は{fullFrom}から月額{full}です。",
-                "termsWithAddons": "アドオンは月額{addons}のままです。その後は{fullFrom}から月額{full}です。",
-                "claim": "来月を$1で利用する",
-                "claimed": "次回の請求は{price}です。{fullFrom}から月額{full}に戻ります。"
+            "pause": {
+                "headline": "解約せずに一時停止",
+                "terms": "一時停止中は請求されません。ワークスペースは{startsOn}まで動き、その後はコワーカーとファイルを保持したまま休止し、一時停止が終わると自動で戻ります。",
+                "claim": "{count, plural, other {#か月一時停止、{date}に再開}}",
+                "claimedTitle": "{date}まで一時停止中",
+                "claimed": "ワークスペースは{startsOn}まで動き、その後{date}まで休止します。その日から請求が再開され、それまでは請求されません。ボードからいつでも早めに再開できます。"
             }
         },
         "sunk": {
@@ -628,6 +620,20 @@
             "noThanks": "結構です",
             "cancelTrial": "トライアルを解約",
             "cancelSubscription": "サブスクリプションを解約"
+        },
+        "trialOfferTitle": {
+            "too_expensive": "AIをご自分のものにできます",
+            "unused": "試すために、あと数日どうぞ",
+            "too_complex": "セットアップのために、あと数日どうぞ",
+            "low_quality": "ご期待に沿えず申し訳ありません",
+            "missing_features": "毎週新しい機能をリリースしています",
+            "switched_service": "乗り換える前に",
+            "other": "解約する前に"
+        },
+        "ownAi": {
+            "title": "プランに加えたAI料金はかかりません",
+            "description": "ClaudeまたはChatGPTのサブスクリプション、あるいはAPIキーを接続してください。コワーカーはそれで動くので、プラン料金のほかにAIの費用はかかりません。",
+            "button": "自分のAIを接続する"
         }
     },
     "usage": {
@@ -967,6 +973,7 @@
                 "endsTitle": "プランは{date}に終了します。",
                 "trialEndsTitle": "トライアルは{date}に終了します。",
                 "endsBody": "その後ワークスペースは一時停止され、{days}日間保存されます。",
+                "pauseTitle": "{start}から{end}まで一時停止",
                 "resumePro": "Proを再開",
                 "resumeTrial": "トライアルを再開",
                 "trialResumedTitle": "トライアルを再開しました",
@@ -1011,7 +1018,8 @@
                 "change": "サイズを変更",
                 "locked": {
                     "pastDue": "先に拒否された請求をお支払いください。",
-                    "canceling": "マシンを変更するにはProを再開してください。"
+                    "canceling": "マシンを変更するにはProを再開してください。",
+                    "paused": "マシンを変更するにはProを再開してください。"
                 },
                 "from": "{date}から{size}",
                 "usage": {
@@ -1078,7 +1086,8 @@
             "yourRenewal": "次回の更新日",
             "locked": {
                 "pastDue": "請求方法を変更する前に、拒否された請求をお支払いください。",
-                "canceling": "請求方法を変更する前に、Proを再開してください。"
+                "canceling": "請求方法を変更する前に、Proを再開してください。",
+                "paused": "請求方法を変更する前に、Proを再開してください。"
             },
             "success": {
                 "proTitle": "Proへようこそ",
@@ -1098,16 +1107,7 @@
             "thisMonthResets": "今月、{date}にリセット",
             "monthOf": "{total}中{left}",
             "fromPacks": "パック分、有効期限なし",
-            "packs": "クレジットパック",
-            "packLine": "{count, plural, other {#クレジット}}で{price}、1回払い",
-            "lessAria": "1パック減らす",
-            "moreAria": "1パック増やす",
-            "addsCredits": "+<n></n>{count, plural, other {クレジット}}",
             "seeUsage": "使用状況を見る",
-            "pay": "<amount></amount>を支払う",
-            "payOnStripe": "Stripeで支払う",
-            "chargedOnce": "1回のみの請求です。クレジットはすぐに追加されます。",
-            "checkoutFootnote": "安全なStripeのページでお支払い後、こちらに戻ります。",
             "acceptTerms": "先に利用規約に同意してください",
             "trialLeft": "トライアルの{trial}クレジットの残りです。Proでは毎月{monthly}クレジットが追加されます。",
             "packsAfterTrial": "クレジットパックはProの開始後に購入できます。",
@@ -1120,7 +1120,10 @@
                 "title": "{count, plural, other {#クレジットを追加しました}}",
                 "body": "現在のクレジットは{count, plural, other {#クレジット}}です。",
                 "chargedTo": "{card}に請求"
-            }
+            },
+            "popular": "一番人気",
+            "creditsWord": "{count, plural, other {クレジット}}",
+            "payAmount": "{amount}を支払う"
         },
         "usage": {
             "lastDays": "{count, plural, =1 {過去1日} other {過去#日間}} · {credits}クレジット",
@@ -1152,7 +1155,8 @@
             "yourRenewal": "次回の更新日",
             "locked": {
                 "pastDue": "枠を変更する前に、拒否された請求をお支払いください。",
-                "canceling": "枠を変更する前に、Proを再開してください。"
+                "canceling": "枠を変更する前に、Proを再開してください。",
+                "paused": "枠を変更する前に、Proを再開してください。"
             },
             "success": {
                 "title": "枠を更新しました",
@@ -1248,7 +1252,8 @@
         "lifetimeTrialReason": "アプリのトライアルはまだ続いています。終了後にマシンサイズを選んでください。",
         "locked": {
             "pastDue": "先に拒否された請求をお支払いください。",
-            "canceling": "マシンを変更するにはProを再開してください。"
+            "canceling": "マシンを変更するにはProを再開してください。",
+            "paused": "マシンを変更するにはProを再開してください。"
         },
         "yourRenewal": "次回の更新日",
         "tooFull": "マシンには{used}GBのデータがあり、{size}GBには収まりません。",
@@ -1306,5 +1311,51 @@
             "add": "支払い方法を追加",
             "change": "変更"
         }
+    },
+    "actionLink": {
+        "pageTitle": "あなたのワークスペース",
+        "yourWorkspace": "あなたのワークスペース",
+        "openApp": "{brand}を開く",
+        "invalid": {
+            "title": "このリンクは使えなくなりました",
+            "subtitle": "有効期限が切れているか、別のアカウント宛てのリンクです。アプリを開いて続きから進めてください。"
+        },
+        "checkout": {
+            "title": "コワーカーを動かし続けましょう",
+            "subtitle": "Stripeの安全なページで{workspace}のカードを追加してください。プランはそのまま続きます。",
+            "button": "支払いに進む",
+            "doneTitle": "プランはすでに有効です",
+            "doneSubtitle": "ここでの操作は不要です。コワーカーは動き続けています。"
+        },
+        "trial": {
+            "title": "無料トライアルを始めましょう",
+            "subtitle": "カード不要で、今すぐ{workspace}のトライアルを始められます。",
+            "button": "無料トライアルを始める",
+            "doneTitle": "トライアルはすでに始まっています",
+            "doneSubtitle": "アプリを開いてコワーカーを確認してください。"
+        },
+        "more_time": {
+            "title": "トライアルをあと3日延長",
+            "subtitle": "{workspace}に何度も来てくださいました。トライアルが無料で3日延びます。カードに請求されるのは終了時だけです。",
+            "button": "トライアルを3日延長する",
+            "doneTitle": "追加の3日を反映しました",
+            "doneSubtitle": "トライアルが3日長くなりました。アプリを開いて、コワーカーとの作業を続けましょう。",
+            "subtitleLight": "{workspace}のトライアルが無料で3日延びます。カードに請求されるのは終了時だけです。"
+        }
+    },
+    "moreTime": {
+        "title": "もっと時間が必要ですか？",
+        "description": "{count, plural, other {トライアルは1日以内に終了します。無料で#日延長できます。}}",
+        "claim": "{count, plural, other {#日追加}}",
+        "notNow": "今はしない",
+        "addedTitle": "{count, plural, other {#日を追加しました}}",
+        "addedDescription": "トライアルは{date}に終了します。",
+        "close": "閉じる",
+        "failed": "日数を追加できませんでした"
+    },
+    "pause": {
+        "resumeNow": "今すぐ再開",
+        "resumed": "ワークスペースが戻ってきます",
+        "resumeFailed": "ワークスペースを再開できませんでした"
     }
 }

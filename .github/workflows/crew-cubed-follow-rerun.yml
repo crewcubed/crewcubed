@@ -89,7 +89,6 @@ jobs:
           git config user.name 'Crew Cubed sync'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node scripts/crew-cubed-sync.mjs --or-campus-off
-          node scripts/crew-cubed-sync.mjs --check
 
       - name: Only Rerun-guarded workflows come in
         if: steps.plan.outputs.action == 'sync'
@@ -132,6 +131,10 @@ jobs:
           set -euo pipefail
           pnpm install --frozen-lockfile --ignore-scripts --filter rerun-desktop...
           pnpm --filter @rerun/contracts build
+          # After the install: the check of the texts runs the contracts test. A "Box" text not yet written
+          # again in a language holds no release (it shows as Rerun wrote it): it is listed for a person below.
+          node scripts/crew-cubed-sync.mjs --check --texts-warn 2> >(tee /tmp/crew-cubed-check.txt >&2)
+          if grep -q '⚠' /tmp/crew-cubed-check.txt; then echo "texts_later=true" >> "$GITHUB_OUTPUT"; fi
           gate() { pnpm --filter rerun-desktop ts-check && pnpm --filter rerun-desktop test && pnpm --filter rerun-desktop build; }
           if gate; then :
           elif [ -d apps/desktop-app/src/main/crew-blocks ]; then
@@ -187,6 +190,24 @@ jobs:
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$title\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
           else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label crew-campus --body "$body"; fi
+
+      - name: Tell a person texts wait to be written
+        if: steps.tests.outputs.texts_later == 'true' && !inputs.dry_run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Dept. texts wait to be written in other languages'
+          body="Rerun's desktop ${VERSION} was released. Some texts Rerun added or changed still say Box in other languages: ${RUN_URL}
+
+          $(grep '⚠' /tmp/crew-cubed-check.txt | head -60)
+
+          Write them again (docs/crew-cubed/building-languages.md), then \`node scripts/crew-cubed-sync.mjs --check\`."
+          n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q '.[0].number')"
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
 
       - name: Dry run result
         if: inputs.dry_run

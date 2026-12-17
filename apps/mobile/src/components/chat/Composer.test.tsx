@@ -157,3 +157,53 @@ describeOnIos('the model chip', () => {
         expect(screen.getByLabelText('Model, Opus')).toBeTruthy()
     })
 })
+
+describeOnIos('Composer while a turn runs', () => {
+    const voice = { transcribe: async () => '', send: async () => {} }
+    const renderRunning = (side?: { mode: boolean; enter: () => void }) =>
+        render(<Composer value="" onChangeText={() => {}} onSend={() => {}} onStop={() => {}} running placeholder="Message Pulse" voice={voice} side={side} />)
+
+    it('keeps Stop alone for a message', async () => {
+        await renderRunning({ mode: false, enter: () => {} })
+        expect(screen.getByLabelText('Stop')).toBeTruthy()
+        expect(screen.queryByLabelText('Record a voice message')).toBeNull()
+    })
+
+    it('lets a question on the side be spoken beside Stop', async () => {
+        await renderRunning({ mode: true, enter: () => {} })
+        expect(screen.getByLabelText('Stop')).toBeTruthy()
+        expect(screen.getByLabelText('Record a voice message')).toBeTruthy()
+    })
+})
+
+describeOnIos('while the files of a message are on their way', () => {
+    afterEach(() => mockComposerModule.listeners.clear())
+
+    const brief = { uri: 'file:///cache/brief.pdf', name: 'brief.pdf', mimeType: 'application/pdf' }
+    const voice = { transcribe: async () => '', send: async () => {} }
+    const renderSending = async (running: boolean) => {
+        const onSend = jest.fn()
+        await render(<Composer value="" onChangeText={() => {}} attachments={[brief]} onSend={onSend} onStop={() => {}} running={running} sending placeholder="Message Pulse" voice={voice} />)
+        return onSend
+    }
+
+    it('shows send busy, alone: no stop for a run that is not there, no voice message to send the files twice', async () => {
+        await renderSending(false)
+        expect(screen.getByLabelText('Send')).toBeBusy()
+        expect(screen.queryByLabelText('Stop')).toBeNull()
+        expect(screen.queryByLabelText('Record a voice message')).toBeNull()
+    })
+
+    it('keeps stop next to it while a run goes on', async () => {
+        await renderSending(true)
+        expect(screen.getByLabelText('Send')).toBeBusy()
+        expect(screen.getByLabelText('Stop')).toBeTruthy()
+    })
+
+    it('takes no second send from the hardware Return', async () => {
+        const onSend = await renderSending(false)
+        await fireEvent(screen.getByTestId('composer-input'), 'focus')
+        pressHardwareReturn()
+        expect(onSend).not.toHaveBeenCalled()
+    })
+})

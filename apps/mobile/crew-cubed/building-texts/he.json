@@ -555,6 +555,30 @@
   "from": "3ccc1ef1",
   "to": "כדי להוסיף עמית צריך בניין שבניהולך. אפשר ליצור אחד ב-{host} או לפנות לאדמין."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "c8c8e4c1",
+  "to": "לא ניתן ליצור את הבניין"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "6fdb8477",
+  "to": "בניין מקבץ עמיתים על הלוח. כולם חולקים את אותה מכונה."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "7f9f3f98",
+  "to": "תנו שם לבניין"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "3876d4ca",
+  "to": "יצירת בניין"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "7bca2fab",
+  "to": "בניין חדש"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "7bca2fab",
+  "to": "בניין חדש"
+ },
  "mobileHome.untitledBox": {
   "from": "cf5721a0",
   "to": "בניין ללא שם"

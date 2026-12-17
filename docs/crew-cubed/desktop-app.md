@@ -187,6 +187,21 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   already in front: on macOS `webContents.focus()` also focuses its window, which pulled the app over other
   apps. Only a click, a notification, the tray, Quick ask or a deep link brings the window forward.
 
+### With Rerun desktop 0.14.0 (2026-12-17)
+
+- **New Dept. in the + menu** (`new-dept-menu-script.ts`): the hub's + menu offers New Crew Member and
+  Template; a New Dept. item is added after the first and opens the hub's own New Dept. screen through the
+  page's dialogs store (found in the page's React tree by its `setNewBoxOpen`). If the store is not found,
+  the item is not added.
+- **Core Crew in a narrow library** (`core-crews-nav-script.ts`): a narrow window shows the library's modes
+  as a row of buttons in place of the side menu; a Core Crew button is added first in that row and does what
+  the side menu's Core Crews tab does.
+- **Specialists** (`core-crews-nav-script.ts`): in the library, the hub's list of templates (Rerun:
+  "Coworkers", after our rename "Crew Members") reads "Specialists" on its tab, its heading and its count,
+  as on the phone. English only; other languages keep their own word.
+- **What's new** (`whats-new-script.ts`): in the hub's What's new dialog (the one that links to a
+  `/changelog` page) every "Rerun" reads "Crew Cubed" and the "See all updates" link is hidden.
+
 ## Release
 
 ```bash

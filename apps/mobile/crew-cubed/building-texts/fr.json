@@ -555,6 +555,30 @@
   "from": "91d1c007",
   "to": "Il vous faut un Bâtiment que vous gérez pour ajouter un coworker. Créez-en un sur {host}, ou demandez à un admin."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "94b2ce2e",
+  "to": "Impossible de créer le Bâtiment"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "5d9363cd",
+  "to": "Un Bâtiment regroupe des coworkers sur le board. Ils partagent tous la même machine."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "a4678afa",
+  "to": "Nommez votre Bâtiment"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "3a7659d2",
+  "to": "Créer le Bâtiment"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "6c4ed896",
+  "to": "Nouveau Bâtiment"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "6c4ed896",
+  "to": "Nouveau Bâtiment"
+ },
  "mobileHome.untitledBox": {
   "from": "fc04e173",
   "to": "Bâtiment sans nom"

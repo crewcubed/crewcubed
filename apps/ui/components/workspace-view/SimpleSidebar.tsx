@@ -12,8 +12,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { TooltipDisabledReason, TooltipLabeled } from '@/components/ui/tooltip'
 import { useWorkspaceFeature } from '@/components/workspace/workspace-features'
 import { WhatsNewCornerCard } from '@/components/changelog/WhatsNewCorner'
+import { DiscordInviteCornerCard } from '@/components/community/DiscordCornerCard'
 import { RewindCornerCard } from '@/components/rewind/RewindEntry'
 import { GettingStartedPill } from '@/components/foreman/getting-started/GettingStartedPill'
+import { MobileAppPill } from '@/components/mobile-app/MobileAppNudge'
 import { HelpButton } from '@/components/layout/HelpButton'
 import { WorkspaceInbox } from '@/components/notifications/WorkspaceInbox'
 import { WorkspaceSwitcher } from '@/components/layout/WorkspaceSwitcher'
@@ -229,11 +231,13 @@ function SidebarFoot() {
             <div className="flex flex-col gap-2 pb-2 empty:hidden max-sm:hidden">
                 <RewindCornerCard className="w-full" />
                 <WhatsNewCornerCard className="w-full" />
+                <DiscordInviteCornerCard className="w-full" />
             </div>
             {/* Empty once both have nothing to show, and then it takes no room. */}
             <div className="flex flex-wrap items-center gap-2 empty:hidden has-[>*]:pb-2">
                 <GettingStartedPill />
                 <UpgradePill />
+                <MobileAppPill />
             </div>
             <div className="flex items-center gap-1">
                 <button type="button" onClick={() => openAccount()} className="-ms-1 flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-start text-sm transition-colors hover:bg-accent">

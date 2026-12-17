@@ -1,7 +1,6 @@
 // Must stay the first import: it registers the mocks the modules imported below are bound to.
 import { m, WORKSPACE_ID, useDb, sub, resetBillingMocks } from './billing.harness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PHONE_REQUIRED_MESSAGE } from '@/lib/phone/verification'
 import { stripe } from '@/ee/lib/billing/stripe'
 import { fakeSupabase } from '@/test/supabase-fake'
 import { TRIAL_DAYS } from '@rerun/contracts'
@@ -43,14 +42,6 @@ describe('createPlanCheckoutSession', () => {
         vi.mocked(stripe.subscriptions.list).mockResolvedValue({ data: [] } as never)
         vi.mocked(stripe.checkout.sessions.create).mockResolvedValue({ id: 'cs_1', client_secret: 'secret_1' } as never)
         vi.mocked(stripe.customers.retrieve).mockResolvedValue({ email: 'a@b.co' } as never)
-    })
-
-    it('turns away an account that still owes its phone number, before anything reaches Stripe', async () => {
-        useDb({ row: { ...FRESH_WORKSPACE, stripe_customer_id: null } })
-        m.isPhoneStepPending.mockResolvedValueOnce(true)
-        await expect(createPlanCheckoutSession(BASE_SELECTION)).rejects.toThrow(PHONE_REQUIRED_MESSAGE)
-        expect(stripe.customers.create).not.toHaveBeenCalled()
-        expect(stripe.checkout.sessions.create).not.toHaveBeenCalled()
     })
 
     it.each(['lifetime', 'lifetime_restricted'])('turns away a workspace on the %s plan, before anything reaches Stripe', async plan => {
@@ -101,6 +92,14 @@ describe('createPlanCheckoutSession', () => {
         expect(params.metadata).toMatchObject({ card_trial: '1', workspace_id: '7' })
         expect(params.subscription_data).toMatchObject({ trial_period_days: TRIAL_DAYS })
         expect(params.payment_method_types).toEqual(['card', 'link'])
+    })
+
+    it('puts how the owner reached Rerun on the subscription', async () => {
+        useDb({ row: { stripe_customer_id: 'cus_1', trial_ends_at: null, subscription_status: null, attribution: { first: { utm_content: 'ad_b', fbclid: 'abc123' }, last: { utm_content: 'ad_c' } } } })
+        await createPlanCheckoutSession(BASE_SELECTION)
+
+        const params = vi.mocked(stripe.checkout.sessions.create).mock.calls[0][0]!
+        expect(params.subscription_data?.metadata).toMatchObject({ workspace_id: '7', first_utm_content: 'ad_b', first_fbclid: 'abc123', last_utm_content: 'ad_c' })
     })
 
     it('refuses a trial while every machine is taken', async () => {

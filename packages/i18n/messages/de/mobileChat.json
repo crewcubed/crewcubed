@@ -3,6 +3,9 @@
         "attach": "Anhängen",
         "camera": "Kamera",
         "coworkers": "Coworker",
+        "people": "Personen",
+        "coworkersAndPeople": "Coworker und Personen",
+        "cantSee": "Sieht {box} nicht",
         "discardRecording": "Aufnahme verwerfen",
         "files": "Dateien",
         "modelLabel": "Modell, {model}",
@@ -47,9 +50,6 @@
                 "description": "Kurze Frage, dein Coworker arbeitet weiter"
             }
         },
-        "people": "Personen",
-        "coworkersAndPeople": "Coworker und Personen",
-        "cantSee": "Sieht {box} nicht",
         "defaultFor": "Standard für {name}"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "Seine Nachrichten sind dann endgültig weg. Archiviere ihn stattdessen, um sie zu behalten.",
         "deleteTitle": "Diesen Thread löschen?",
         "general": "Allgemein",
+        "generalActions": "Aktionen für Allgemein",
         "identityLabel": "{name}, {title}",
         "newThread": "Neuer Thread",
         "rename": "Umbenennen",
         "renameConversation": "Unterhaltung umbenennen",
         "renameFailed": "Umbenennen fehlgeschlagen",
+        "resetConfirm": "Zurücksetzen",
+        "resetFailed": "Zurücksetzen fehlgeschlagen",
+        "resetGeneral": "Allgemein zurücksetzen",
+        "resetMessage": "Leert die Unterhaltung für alle.",
+        "resetMessageOwn": "Leert deine Unterhaltung.",
+        "resetTitle": "Allgemein zurücksetzen?",
         "save": "Speichern",
         "threadActions": "Thread-Aktionen",
         "threads": "Threads",
@@ -238,6 +245,7 @@
         "reportOf": "Was #{computer} gemeldet hat",
         "smartRouting": "Intelligentes Routing",
         "routeOtherwise": "Alles andere",
+        "routeModelOn": "{model} über {connection}",
         "routeWhy": "Warum",
         "routeWhyTitle": "Warum {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "{name} antworten",
         "attachFailed": "Die Dateien konnten nicht angehängt werden",
+        "attachConnectionLost": "Die Verbindung ist beim Senden der Dateien abgebrochen. Versuche es mit einer stabileren Verbindung erneut.",
         "defaultModel": "Standard · {model}",
         "smartRouting": "Intelligentes Routing",
         "loadFailed": "Diese Unterhaltung konnte nicht geladen werden.",
@@ -374,6 +383,7 @@
         "regenerate": "Neu generieren",
         "copy": "Kopieren",
         "copyLink": "Link kopieren",
+        "fork": "Abzweigen",
         "delete": "Löschen",
         "cancel": "Abbrechen",
         "editing": "Nachricht wird bearbeitet",
@@ -386,6 +396,13 @@
         "engineOutdated": "Aktualisiere die Maschine dieses Workspace, um Nachrichten zu bearbeiten.",
         "notReady": "Diese Nachricht wird noch gespeichert. Versuch es gleich noch einmal.",
         "failed": "Die Nachricht konnte nicht geändert werden. Versuch es erneut."
+    },
+    "fork": {
+        "forkedNew": "In einen neuen Thread abgezweigt",
+        "open": "Öffnen",
+        "dismiss": "OK",
+        "forkedFrom": "Abgezweigt aus",
+        "failed": "Die Nachricht konnte nicht abgezweigt werden."
     },
     "limitPause": {
         "resumesAt": "geht um {time} weiter",
@@ -406,5 +423,29 @@
         "emptyPlace": "Noch keine Threads hier",
         "showOlder": "Ältere Threads anzeigen",
         "title": "Threads"
+    },
+    "call": {
+        "call": "Anrufen",
+        "noMachine": "Anrufe brauchen die Maschine des Workspace",
+        "calling": "Anruf läuft…",
+        "listening": "Hört zu",
+        "thinking": "Denkt nach…",
+        "speaking": "Spricht",
+        "muted": "Stumm",
+        "mute": "Stummschalten",
+        "unmute": "Stummschaltung aufheben",
+        "end": "Anruf beenden",
+        "showCaptions": "Untertitel anzeigen",
+        "hideCaptions": "Untertitel ausblenden",
+        "interrupt": "Unterbrechen",
+        "microphoneBlocked": "Erlaube Mikrofon und Spracherkennung in den Einstellungen",
+        "recognitionFailed": "Die Spracherkennung wurde beendet",
+        "stillAnswering": "Antwortet noch. Sag es nochmal.",
+        "sendFailed": "Senden fehlgeschlagen. Sag es nochmal.",
+        "ack1": "Mhm.",
+        "ack2": "Klar, ich schau mal.",
+        "ack3": "Hm, einen Moment.",
+        "ack4": "Okay, ich prüfe das.",
+        "hangingWords": "und, aber, also, oder, weil, dass, der, die, das, ein, zu, mit, äh, ähm"
     }
 }

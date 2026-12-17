@@ -1,8 +1,9 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
+import { formatResetTime } from '../lib/reset-time.js'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAI } from '@ai-sdk/openai'
 import type { LanguageModelMiddleware, wrapLanguageModel } from 'ai'
-import { CONNECTION_TOKEN_KEY, grokSeesImages, OPENCODE_CREDITS_USED_UP, OPENCODE_GO_LIMIT, OPENCODE_SESSION_HEADER, isFreeOpencodeModel, type OpencodeModel, type OpencodeWire, type PlanLimitWindow, type Provider } from '@rerun/contracts'
+import { CONNECTION_TOKEN_KEY, antigravitySeesImages, grokSeesImages, OPENCODE_CREDITS_USED_UP, OPENCODE_GO_LIMIT, OPENCODE_SESSION_HEADER, isFreeOpencodeModel, type OpencodeModel, type OpencodeWire, type PlanLimitWindow, type Provider } from '@rerun/contracts'
 import { forceOpencodeCatalogRefresh, opencodeModel } from '../connections/opencode-catalog.js'
 import { opencodePlanLimits } from '../connections/opencode-plan-limits.js'
 import { spentPlanWindow } from '../connections/plan-limits.js'
@@ -53,6 +54,7 @@ export function behaviourOf(provider: Provider, model: string): Provider {
 export function modelSeesImages(provider: Provider, model: string, connection?: LoadedConnection | null): boolean {
     if (provider === 'custom') return connection?.config.vision === true
     if (provider === 'grok') return grokSeesImages(model)
+    if (provider === 'antigravity') return antigravitySeesImages(model)
     if (provider !== 'opencode') return true
     return opencodeModel(model)?.images ?? true
 }
@@ -72,12 +74,11 @@ export function opencodeVisionModel(connection: LoadedConnection | null): string
 // tool call in the middle of its argument.
 const MAX_OUTPUT_TOKENS_CEILING = 32_000
 
-const RESET_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' })
 
 const WINDOW_NAME: Record<PlanLimitWindow['kind'], string> = { session: '5-hour', weekly: 'weekly', monthly: 'monthly', model: 'model' }
 
 function goLimitMessage(window: PlanLimitWindow): string {
-    const reset = window.resetsAt ? ` · resets ${RESET_FORMAT.format(new Date(window.resetsAt))}` : ''
+    const reset = window.resetsAt ? ` · resets ${formatResetTime(new Date(window.resetsAt))}` : ''
     return `${OPENCODE_GO_LIMIT}: ${WINDOW_NAME[window.kind]} window${reset}`
 }
 

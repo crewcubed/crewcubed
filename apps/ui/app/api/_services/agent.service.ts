@@ -17,7 +17,8 @@ import { agentKindPolicy, FOREMAN_AGENT_ID, parseCoworkerLook, type CoworkerImag
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { UNPLACED_COL, agentsOverlap, isPlaced } from '@/lib/board/iso'
 import { agentAnchorRange, grownSpaceRect, spaceBounds, type NewSpaceRect } from '@/lib/board/space-layout'
-import type { GridPosition } from '@/lib/board/types'
+import { BOARD_AGENT_COLUMNS, agentFromRow, type GridPosition, type IsoAgent } from '@/lib/board/types'
+import { sitsInABox } from '@/lib/agents/in-box'
 import { workspaceTimezoneFor } from '@/app/api/_services/agent-timezone.service'
 import { coworkerLanguageFor } from '@/app/api/_services/coworker-language.service'
 import { syncCoworkerBoxes } from '@/app/api/_services/coworker-box.service'
@@ -31,6 +32,7 @@ import { getSpaceConnection } from './space.service'
 import { getWorkspaceConnection } from './workspace-engine.service'
 import { AppError, failure, type ActionFailure } from '@/lib/i18n/action-error'
 import { emitCoworkerChange, emitCoworkerDeleted } from '@/lib/webhooks/hub-events'
+import { reportWorkspaceEvent } from '@/lib/apps/analytics'
 
 type CreateAgentParams = {
     name: string
@@ -246,6 +248,7 @@ export async function createAgent(params: CreateAgentParams) {
 
     await syncCoworkerBoxes(workspaceId)
     void emitCoworkerChange(agent.id, 'coworker.created', { how: 'built', enabled })
+    void reportWorkspaceEvent(supabase, workspaceId, 'coworker_created', { workspace_id: workspaceId, origin: 'blank' })
     return agent
 }
 
@@ -315,6 +318,8 @@ export async function importAgent(params: ImportAgentParams) {
 
     await syncCoworkerBoxes(workspaceId)
     void emitCoworkerChange(agent.id, 'coworker.created', { how: templateId ? 'template' : 'imported', template_id: templateId ?? null, enabled })
+    // A template installs with its id; the only archive imported without one is a share link's.
+    void reportWorkspaceEvent(supabase, workspaceId, 'coworker_created', { workspace_id: workspaceId, origin: templateId ? 'template' : 'share' })
     return { agent, imported }
 }
 
@@ -401,6 +406,7 @@ export async function duplicateAgent(params: DuplicateAgentParams): Promise<Dupl
     if (!enabled) await pauseAgentSchedules(agent.id).catch(err => console.error('[activation] failed to pause the schedules of a duplicated agent', agent.id, err))
 
     void emitCoworkerChange(agent.id, 'coworker.created', { how: 'duplicated', duplicated_from: agentRowId, enabled })
+    void reportWorkspaceEvent(supabase, workspaceId, 'coworker_created', { workspace_id: workspaceId, origin: 'duplicate' })
     return { agent, schedules: copy.schedules, triggers: copy.triggers }
 }
 
@@ -556,4 +562,13 @@ export async function deleteAgent(id: string) {
     void emitCoworkerDeleted(agent.workspace_id, { id, name: agent.name })
 
     return { success: true }
+}
+
+// The coworkers a creation from the board just made, as the board draws them. The action hands them
+// back so the board shows them at once: its Realtime channel can miss the insert (a tab that loads
+// while its session refreshes reads and joins without it), and nothing else would bring them in.
+export async function readBoardAgents(ids: string[]): Promise<IsoAgent[]> {
+    if (ids.length === 0) return []
+    const { data } = await selectMany(createServiceRoleClient(), 'agents', BOARD_AGENT_COLUMNS, { id: ids })
+    return (data ?? []).filter(sitsInABox).map(agentFromRow)
 }

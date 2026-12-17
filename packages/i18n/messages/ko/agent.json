@@ -294,6 +294,11 @@
                 "blurb": "작업 공간의 파일로 작업",
                 "help": "동료가 자기 작업 공간에서 파일을 열고, 만들고, 편집할 수 있어요."
             },
+            "shared": {
+                "label": "공유 파일",
+                "blurb": "모든 동료가 공유하는 파일로 작업",
+                "help": "동료가 워크스페이스의 모든 동료가 공유하는 폴더에서 파일을 열고, 만들고, 편집할 수 있어요."
+            },
             "shell": {
                 "label": "명령 실행",
                 "blurb": "머신에서 명령 실행",
@@ -408,11 +413,6 @@
                 "label": "인증 정보 요청",
                 "blurb": "멈추고 키를 안전하게 입력받기",
                 "help": "동료가 멈추고 가려진 입력란으로 API 키나 토큰을 요청할 수 있어요. 값은 동료 변수로 저장되고 대화에는 절대 들어가지 않아요."
-            },
-            "shared": {
-                "label": "공유 파일",
-                "blurb": "모든 동료가 공유하는 파일로 작업",
-                "help": "동료가 워크스페이스의 모든 동료가 공유하는 폴더에서 파일을 열고, 만들고, 편집할 수 있어요."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "워크스페이스 기본값",
         "smartRouting": "스마트 라우팅",
         "smartRoutingLead": "대화마다 알맞은 모델로 보내요",
+        "smartRoutingFallback": "{connection}의 {model}(으)로 대체",
+        "smartRoutingFallbackModel": "{model}(으)로 대체",
         "smartRoutingNoRoute": "먼저 AI 제공업체에서 라우트를 추가하세요",
         "pinned": "고정됨",
         "pin": "{model} 고정",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "xAI 계정으로 로그인",
                 "nudge": "SuperGrok을 쓰고 있나요?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro 또는 Ultra",
+                "hint": "Google 계정으로 로그인",
+                "nudge": "Google AI Pro를 쓰고 있나요?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "GPT 모델",
             "google": "Gemini 모델",
             "openrouter": "모든 모델",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro 또는 Ultra"
         },
         "pitchHeading": "이미 결제 중인 요금제로 실행",
         "connect": "연결",
@@ -975,7 +983,8 @@
             "subscribeToResume": "구독하면 {name}님이 멈춘 곳에서 그대로 이어가요.",
             "updatePaymentToResume": "결제 정보를 업데이트하면 {name}님이 멈춘 곳에서 그대로 이어가요.",
             "updatePayment": "결제 정보 업데이트",
-            "subscribe": "구독하고 복원"
+            "subscribe": "구독하고 복원",
+            "backOn": "{name}은(는) {date}에 워크스페이스와 함께 돌아와요."
         },
         "restoring": {
             "title": "{name}님이 돌아오는 중이에요",
@@ -1383,6 +1392,52 @@
             "moveUp": "{model} 위로 이동",
             "moveDown": "{model} 아래로 이동",
             "remove": "{model} 제거"
+        }
+    },
+    "resetGeneral": {
+        "menu": "일반 재설정…",
+        "title": "일반을 재설정할까요?",
+        "description": "모두에게서 대화를 지웁니다.",
+        "descriptionOwn": "내 대화를 지웁니다.",
+        "goes": {
+            "title": "삭제됨",
+            "messages": "{count, plural, other {메시지 #개}}",
+            "messagesUnknown": "메시지",
+            "context": "컨텍스트, {percent}%",
+            "contextUnknown": "컨텍스트"
+        },
+        "stays": {
+            "title": "유지됨",
+            "memory": "메모리",
+            "skills": "스킬",
+            "files": "파일",
+            "routines": "루틴",
+            "threads": "다른 대화"
+        },
+        "confirm": "재설정",
+        "cancel": "취소",
+        "done": "일반 재설정됨",
+        "formerTitle": "일반, {date}"
+    },
+    "coworkerEmail": {
+        "title": "이메일",
+        "open": "{address} 이메일, 보낼 수 있는 사람 설정",
+        "addressLabel": "{name}의 주소",
+        "copy": "주소 복사",
+        "allowedLabel": "추가 허용",
+        "allowedHelper": "워크스페이스 멤버는 항상 보낼 수 있어요.",
+        "addSender": "발신자 추가",
+        "addPlaceholder": "name@company.com 또는 @company.com",
+        "add": "추가",
+        "remove": "{sender} 제거",
+        "senderError": {
+            "invalid": "주소나 @company.com 같은 도메인을 입력하세요",
+            "duplicate": "이미 목록에 있어요"
+        },
+        "unknownLabel": "그 외 모든 사람",
+        "unknown": {
+            "ask": "먼저 물어보기",
+            "ignore": "무시"
         }
     }
 }

@@ -115,6 +115,8 @@
         "workspaceDefault": "افتراضي مساحة العمل",
         "smartRouting": "التوجيه الذكي",
         "smartRoutingLead": "يرسل كل محادثة إلى النموذج المناسب",
+        "smartRoutingFallback": "يعود إلى {model} عبر {connection}",
+        "smartRoutingFallbackModel": "يعود إلى {model}",
         "smartRoutingNoRoute": "أضف مسارًا في مزوّدي الذكاء الاصطناعي على الويب أولًا",
         "addProvider": "إضافة مزوّد",
         "reasoning": "الاستدلال",
@@ -197,5 +199,22 @@
         "enterHint": "الصق الرمز في صفحة xAI ووافق. ستلتقط هذه الشاشة ذلك تلقائيًا.",
         "plans": "يعمل مع اشتراك Grok يشمل Grok Build، مثل SuperGrok.",
         "expired": "انتهت صلاحية هذا الرمز. احصل على رمز جديد."
+    },
+    "nudge": {
+        "heading": "امنح زملاءك الذكاء الاصطناعي الخاص بك",
+        "description": "اربط خطة الذكاء الاصطناعي التي تدفع ثمنها بالفعل: يستخدم زملاؤك نماذج أقوى ولا يستهلكون أرصدة {brand} الخاصة بك.",
+        "apiKey": "استخدام مفتاح API",
+        "later": "لاحقًا"
+    },
+    "antigravity": {
+        "signInStep": "سجّل الدخول إلى Google",
+        "open": "سجّل الدخول عبر Google",
+        "openAgain": "افتح Google مجددًا",
+        "newLink": "احصل على رابط جديد",
+        "pasteStep": "الصق الرمز",
+        "codeLabel": "الرمز من Google",
+        "checking": "جارٍ التحقق من الرمز…",
+        "paste": "لصق",
+        "connect": "ربط"
     }
 }

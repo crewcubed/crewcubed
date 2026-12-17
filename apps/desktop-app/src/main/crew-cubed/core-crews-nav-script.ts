@@ -64,16 +64,72 @@ export function coreCrewsNavScript(): string {
         return tab
     }
 
+    // A narrow window shows the library's modes as a row of two buttons in place of the side menu
+    // (Jason, 2026-12-17: Core Crew there too, as on the phone). A third button, first in the row, does
+    // what the side menu's tab does.
+    const SEGMENT_ON = ['bg-foreground/[0.09]', 'text-foreground']
+    const SEGMENT_OFF = ['text-muted-foreground', 'hover:text-foreground']
+    function drawCompactCoreCrews(nav, tab, on) {
+        const first = nav.closest('[role="dialog"]')?.querySelector('div.grid > button[aria-pressed]')
+        const row = first?.parentElement
+        if (!row) return
+        let segment = row.querySelector('[data-crew-cubed-core-crews]')
+        if (!segment) {
+            segment = first.cloneNode(true)
+            segment.dataset.crewCubedCoreCrews = ''
+            const [label, ...rest] = segment.querySelectorAll('span')
+            if (label) label.textContent = CORE_CREW_QUERY
+            for (const extra of rest) extra.remove()
+            segment.addEventListener('click', () => tab.click())
+            row.addEventListener('click', (event) => {
+                const button = event.target.closest?.('button')
+                if (button && button !== segment && showingCoreCrews(nav)) search(nav, '')
+            }, true)
+            row.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'
+            row.prepend(segment)
+        }
+        segment.setAttribute('aria-pressed', String(on))
+        segment.classList.remove(...(on ? SEGMENT_OFF : SEGMENT_ON))
+        segment.classList.add(...(on ? SEGMENT_ON : SEGMENT_OFF))
+        if (on) for (const button of row.querySelectorAll('button')) {
+            if (button === segment || !button.classList.contains(SEGMENT_ON[0])) continue
+            button.classList.remove(...SEGMENT_ON)
+            button.classList.add(...SEGMENT_OFF)
+        }
+    }
+
+    // In the library, Rerun's list of templates reads "Crew Members" after our rename (Rerun: "Coworkers"),
+    // which is what the phone calls the people of a workspace. Jason, 2026-12-17: the list is "Specialists"
+    // on both apps. Only the text nodes of the library that are that label, or a count of it, change.
+    const SPECIALISTS = ${JSON.stringify(strings.specialists)}
+    const SPECIALIST = ${JSON.stringify(strings.specialist)}
+    const MEMBER_COUNT = /^(\\d[\\d,.\\s]*) Crew Members?$/
+    function drawSpecialists(dialog) {
+        const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.nodeValue.trim()
+            if (text === 'Crew Members' || text === 'Crew') {
+                if (!node.parentElement?.closest('button, h1, h2, h3')) continue
+                node.nodeValue = node.nodeValue.replace(text, SPECIALISTS)
+            } else if (MEMBER_COUNT.test(text)) {
+                const count = text.match(MEMBER_COUNT)[1].trim()
+                node.nodeValue = node.nodeValue.replace(text, count + ' ' + (count === '1' ? SPECIALIST : SPECIALISTS))
+            }
+        }
+    }
+
     function drawCoreCrewsNav() {
         const found = libraryNav()
         if (!found) return
         const { nav, discover } = found
+        drawSpecialists(nav.closest('[role="dialog"]'))
         let tab = nav.querySelector('[data-crew-cubed-core-crews]')
         if (!tab) {
             tab = coreCrewsTab(nav, discover)
             discover.after(tab)
         }
         const on = showingCoreCrews(nav)
+        drawCompactCoreCrews(nav, tab, on)
         look(tab, on)
         look(discover, !on && discover.getAttribute('aria-current') === 'page')
         // The library's search lights Crew up too: only Core Crews shows as open.

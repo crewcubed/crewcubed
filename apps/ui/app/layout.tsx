@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter, Noto_Sans_Arabic, Noto_Sans_Hebrew } from "next/font/google";
+import { Geist_Mono, Inter, Noto_Sans_Arabic, Noto_Sans_Hebrew } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { site } from "@/lib/site";
+import { landingUrl, site } from "@/lib/site";
 import { brandIcons } from "@/lib/brand/icons";
 import { getBrand } from "@/lib/brand/server";
 import { getPageBrand } from "@/lib/brand/page";
@@ -12,16 +12,20 @@ import { ThemeSheet } from "@/components/brand/ThemeSheet";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AffiliateTracking } from "@rerun/cloud/support";
+import { RERUN_CLOUD } from "@rerun/cloud/edition";
 import { AppChrome } from "@/components/layout/AppChrome";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { DeployUpdateWatcher } from "@/components/deploy-update/DeployUpdateWatcher";
 import { DesktopShellBridge } from "@/components/desktop-shell/DesktopShellBridge";
+import { BrowserWindowsHost } from "@/components/browser/BrowserWindowsHost";
 import { DesktopBrowserHost } from "@/components/desktop-shell/browser/DesktopBrowserHost";
 import { OpenInDesktopPrompt } from "@/components/desktop-shell/OpenInDesktopPrompt";
 import { PageAttentionWatcher } from "@/components/layout/PageAttentionWatcher";
 import { ShellTitleBar } from "@/components/desktop-shell/ShellTitleBar";
 import { requestDesktopShell } from "@/lib/desktop-shell/server";
-import { DESKTOP_SHELL_ATTRIBUTE, isWhiteLabel, TRIAL_DAYS, WHITE_LABEL_ATTRIBUTE } from "@rerun/contracts";
+import { sessionReplays } from "@/lib/workspace/replays.server";
+import { requestSite } from "@/lib/brand/request-site";
+import { ANALYTICS_OFF_ATTRIBUTE, DESKTOP_SHELL_ATTRIBUTE, isWhiteLabel, SESSION_REPLAY_OFF_ATTRIBUTE, SESSION_REPLAY_WORKSPACE_ATTRIBUTE, TRIAL_DAYS } from "@rerun/contracts";
 import { DomMutationGuard } from "@rerun/ui/dom-guard";
 import { RegisterSW } from "@/components/pwa/RegisterSW";
 import { ThemeCookieBootstrap, ThemeProvider } from "@rerun/ui/theme";
@@ -33,6 +37,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { TimeZoneCookie } from "@/components/layout/TimeZoneCookie";
 import { UiLocaleProvider } from "@rerun/ui/locale";
 import { localeDirection } from "@rerun/i18n";
+import { pickMessageBranches, ROOT_MESSAGES } from "@/lib/i18n/route-messages";
 
 const inter = Inter({subsets:['latin'],variable:'--font-inter'});
 
@@ -40,11 +45,6 @@ const inter = Inter({subsets:['latin'],variable:'--font-inter'});
 // them off the wire for a page that has none of those letters. Chinese uses the system's fonts.
 const notoArabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-noto-arabic", preload: false });
 const notoHebrew = Noto_Sans_Hebrew({ subsets: ["hebrew"], variable: "--font-noto-hebrew", preload: false });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -112,15 +112,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, messages, desktopShell, brand, pageBrand] = await Promise.all([getLocale(), getMessages(), requestDesktopShell(), getBrand(), getPageBrand()]);
+  const [locale, messages, desktopShell, brand, pageBrand, replays, site] = await Promise.all([getLocale(), getMessages(), requestDesktopShell(), getBrand(), getPageBrand(), sessionReplays(), requestSite()]);
   return (
     <html
       lang={locale}
       dir={localeDirection(locale)}
       suppressHydrationWarning
-      {...(isWhiteLabel(pageBrand) ? { [WHITE_LABEL_ATTRIBUTE]: '' } : {})}
+      {...(site.kind === 'published' ? { [ANALYTICS_OFF_ATTRIBUTE]: '' } : {})}
+      {...(replays.on ? {} : { [SESSION_REPLAY_OFF_ATTRIBUTE]: '' })}
+      {...(replays.workspaceId === null ? {} : { [SESSION_REPLAY_WORKSPACE_ATTRIBUTE]: replays.workspaceId })}
       {...(desktopShell ? { [DESKTOP_SHELL_ATTRIBUTE]: desktopShell.platform } : {})}
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable, notoArabic.variable, notoHebrew.variable)}
+      className={cn("h-full", "antialiased", geistMono.variable, "font-sans", inter.variable, notoArabic.variable, notoHebrew.variable)}
     >
       <head>
         <BrandStyle brand={brand} />
@@ -138,7 +140,8 @@ export default async function RootLayout({
           }}
         />
         <BrandProvider brand={brand}>
-          <NextIntlClientProvider>
+          {/* The root's own chrome only: each segment sends what its pages read (RouteMessages). */}
+          <NextIntlClientProvider messages={pickMessageBranches(messages, ROOT_MESSAGES)}>
             <UiLocaleProvider locale={locale} messages={{ kit: messages.kit }}>
               <TimeZoneCookie />
               <ThemeProvider>
@@ -147,11 +150,15 @@ export default async function RootLayout({
                     {children}
                     <Toaster />
                     <AppChrome>
-                      <CookieConsent />
+                      <CookieConsent
+                        policyHref={isWhiteLabel(pageBrand) ? pageBrand.links.privacy : landingUrl("/cookies")}
+                        ads={!isWhiteLabel(pageBrand) && RERUN_CLOUD}
+                      />
                       {!isWhiteLabel(pageBrand) && <AffiliateTracking />}
                       <DeployUpdateWatcher />
                       <DesktopShellBridge brandName={isWhiteLabel(pageBrand) ? pageBrand.name : null} />
                       <DesktopBrowserHost />
+                      <BrowserWindowsHost />
                       <PageAttentionWatcher />
                       {!isWhiteLabel(pageBrand) && <OpenInDesktopPrompt />}
                       <RegisterSW />

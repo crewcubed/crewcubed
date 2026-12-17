@@ -555,6 +555,30 @@
   "from": "fc38e054",
   "to": "Pentru a adăuga un coworker aveți nevoie de o Clădire pe care o gestionați. Creați una pe {host} sau întrebați un administrator."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "45e6dfb2",
+  "to": "Clădirea nu a putut fi creată"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "9b576087",
+  "to": "O Clădire grupează coworkeri pe board. Toți folosesc aceeași mașină."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "e5bea6fc",
+  "to": "Denumește Clădirea"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "0eafb313",
+  "to": "Creează Clădirea"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "6450d930",
+  "to": "Clădire nouă"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "6450d930",
+  "to": "Clădire nouă"
+ },
  "mobileHome.untitledBox": {
   "from": "bfa488ed",
   "to": "Clădire fără nume"

@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { mentionMenuBox, useMentionAutocomplete, type MentionMenuBox } from '@/components/chat/MentionAutocomplete'
 import { useMentionComputers } from '@/components/computers/useMentionComputers'
@@ -50,14 +50,15 @@ type ForemanComposerSlotProps = Omit<ForemanComposerProps, keyof ForemanComposer
 
 const NO_SKILLS: ReturnType<typeof useAgentSkillSummaries> = []
 
-export function ForemanComposerSlot({ aside, sessionId, framed = false, above, onComposerKeyDown, fieldRef, ref, ...composer }: ForemanComposerSlotProps) {
+function ComposerSlot({ aside, sessionId, framed = false, above, onComposerKeyDown, fieldRef, ref, ...composer }: ForemanComposerSlotProps) {
     const bare = aside
 
     const { composerRef } = composer
     const mentionAgents = useForemanMentionAgents()
     // Its skills, as a coworker's `/` offers them: on an engine that keeps none of its own, the list is empty.
     const hasCard = useForemanStore(state => state.hasCard)
-    const skills = useAgentSkillSummaries(FOREMAN_AGENT_ID)
+    // Read once the card is known: an engine that keeps none of its own has nothing to list.
+    const skills = useAgentSkillSummaries(hasCard ? FOREMAN_AGENT_ID : null)
     const mentionSkills = hasCard ? skills : NO_SKILLS
     // Picking a mention writes `el.value` directly, which fires no React change event.
     const syncComposer = useCallback((text: string) => composerRef.current?.sync(text), [composerRef])
@@ -122,3 +123,7 @@ export function ForemanComposerSlot({ aside, sessionId, framed = false, above, o
         </div>
     )
 }
+
+// The column renders again with every word the Chief of Staff streams: the composer, its mentions and
+// its menus only when one of their own props moves.
+export const ForemanComposerSlot = memo(ComposerSlot)

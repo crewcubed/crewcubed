@@ -14,6 +14,7 @@
         "copy": "Copiar",
         "copyLink": "Copiar enlace",
         "link": "Enlace",
+        "fork": "Bifurcar",
         "delete": "Eliminar",
         "editHint": "Las respuestas posteriores a este mensaje se reemplazan.",
         "cancel": "Cancelar",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Enrutamiento inteligente",
         "otherwise": "Todo lo demás",
+        "modelOn": "{model} en {connection}",
         "why": "Por qué",
         "whyTitle": "Por qué {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Límite de {plan} alcanzado · {model}",
         "limitUntil": "Límite de {plan} alcanzado · {model} hasta las {time}",
         "limitUntilDate": "Límite de {plan} alcanzado · {model} hasta el {date}, {time}",
-        "back": "{plan} se restableció. De vuelta en {model}."
+        "back": "{plan} se restableció. De vuelta en {model}.",
+        "failed": "{plan} no disponible · {model}"
     },
     "limitPause": {
         "resumesAt": "se reanuda a las {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Continuar la ejecución",
             "cta": "Continuar",
-            "description": "Retoma donde se interrumpió el coworker."
+            "description": "Retoma la ejecución donde se interrumpió."
         },
         "retry": {
             "title": "Intentar de nuevo",
@@ -687,7 +690,17 @@
         "inFolder": "En {folder}",
         "titleWindow": "{coworker, select, none {Usar {app} en <computer></computer>} other {{coworker} quiere usar {app} en <computer></computer>}}",
         "onlyThisWindow": "Solo esta ventana",
-        "screenNote": "Usa tu ratón y tu teclado hasta terminar. Mueve el ratón para recuperarlos."
+        "screenNote": "Usa tu ratón y tu teclado hasta terminar. Mueve el ratón para recuperarlos.",
+        "screenGrant": {
+            "allowOnce": "Permitir una vez",
+            "moreDurations": "Permitir por más tiempo",
+            "routinesOff": "Las rutinas seguirán sin usarla: esta computadora solo funciona mientras alguien está en un chat",
+            "menu": {
+                "hour": "Durante 1 hora",
+                "tonight": "Hasta esta noche",
+                "always": "Siempre"
+            }
+        }
     },
     "computerLink": {
         "title": "Vincula tu computadora",
@@ -760,7 +773,7 @@
             "needsYes": "Pidió la pantalla de #{computer}",
             "outsideWindow": "Clic fuera de {app} rechazado",
             "locked": "#{computer} está bloqueada",
-            "asleep": "#{computer} está en reposo",
+            "asleep": "La pantalla de #{computer} está apagada",
             "paused": "#{computer} está en pausa",
             "offline": "#{computer} está sin conexión",
             "screenRecordingOff": "La grabación de pantalla está desactivada en #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Solo la ventana elegida: {title}",
             "locked": "Desbloquéala y vuelve a pedirlo",
-            "asleep": "Actívala y vuelve a pedirlo",
+            "asleep": "Que alguien mueva el ratón en ella y vuelve a pedirlo",
             "paused": "Alguien la pausó desde la computadora",
             "offline": "La app de {brand} no se está ejecutando en ella",
             "screenRecordingOff": "Actívalo en tu cuenta, pestaña App de escritorio",
@@ -787,5 +800,10 @@
         "pause": "Pausar {name}",
         "seek": "Avanzar en {name}",
         "download": "Descargar {name}"
+    },
+    "fork": {
+        "forkedNew": "Bifurcado a un nuevo hilo",
+        "open": "Abrir",
+        "forkedFrom": "Bifurcado de"
     }
 }

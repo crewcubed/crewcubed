@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "Betaling mislukt, workspace gepauzeerd.",
         "savedUntil": "Je coworkers en hun gegevens worden bewaard tot {date}.",
-        "updatePayment": "Betaling bijwerken"
+        "updatePayment": "Betaling bijwerken",
+        "pausedUntil": "Gepauzeerd tot {date}. Je coworkers en hun bestanden blijven bewaard, en tot dan wordt er niets afgeschreven."
     },
     "restoring": {
         "waitingPaid": "Betaling ontvangen, je bent als eerste aan de beurt.",
@@ -267,7 +268,21 @@
         "scan": "Scan met de camera van je telefoon",
         "qrLabel": "QR-code om de mobiele app te downloaden",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Mobiele app downloaden",
+        "cornerTitle": "Je coworkers op je telefoon",
+        "scanShort": "Scan met je telefoon",
+        "action": "Download de app",
+        "dismiss": "Niet nu"
+    },
+    "discordCard": {
+        "title": "Doe mee op Discord",
+        "description": "De {brand}-community",
+        "join": "Meedoen",
+        "dismiss": "Niet nu"
     },
     "academy": {
         "title": "{brand} Academy",

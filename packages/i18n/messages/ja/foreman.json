@@ -18,16 +18,8 @@
     "history": {
         "title": "会話",
         "moreForGeneral": "全般のその他の操作",
-        "clear": "会話をクリア",
-        "clearEmpty": "クリアする内容はまだありません",
-        "clearBusy": "回答が終わるまでお待ちください",
-        "clearOutdated": "全般をクリアするには、このワークスペースのマシンを更新してください。",
-        "cleared": "全般をクリアしました",
-        "clearConfirm": {
-            "title": "全般をクリアしますか？",
-            "description": "全般のメッセージはすべて完全に削除されます。あなたと{named, select, yes {{name}} other {Chief of Staff}}の両方から消えます。スレッドは残ります。",
-            "confirm": "クリア"
-        }
+        "resetEmpty": "リセットする内容はまだありません",
+        "resetBusy": "回答が終わるまでお待ちください"
     },
     "resize": "チャットのサイズを変更",
     "dock": {
@@ -78,48 +70,45 @@
     "gettingStarted": {
         "title": "はじめに",
         "hide": "非表示",
+        "skip": "スキップ",
+        "skipLabel": "スキップ：{step}",
         "pillLabel": "はじめに：{total}件中{done}件完了",
         "steps": {
             "phone": {
                 "title": "電話番号を認証",
-                "description": "アカウントを保護し、WhatsAppやSMSでコワーカーから連絡を受け取れます。"
-            },
-            "first_agent": {
-                "title": "最初のコワーカーを作成",
-                "description": "あなたの不在中も働くチームメイトです。"
+                "description": "トライアルを活用できるよう、WhatsAppでいくつかのヒントとモバイルアプリへのリンクをお送りします。",
+                "descriptionUnblock": "コワーカーは、AIや接続するツールなど、始めるのに足りないものがあるとWhatsAppでメッセージを送ります。"
             },
             "ai_provider": {
                 "title": "AIサブスクリプションを接続",
-                "description": "Claude、ChatGPT、SuperGrok、またはご自身のAPIキー。"
+                "description": "Claude、ChatGPT、SuperGrok、Google AI、またはご自身のAPIキー。"
             },
             "invite": {
                 "title": "チームメイトを招待",
                 "description": "一緒に働く人とコワーカーを共有しましょう。"
             },
-            "schedule": {
-                "title": "定期タスクをスケジュール",
-                "description": "コワーカーの1人を自動運転にしましょう。"
+            "work_tool": {
+                "title": "仕事のツールをコワーカーに接続",
+                "description": "LinkedIn、WhatsApp、Gmail…普段の仕事の場でコワーカーが働きます。",
+                "titleNamed": "{tool} をコワーカーに接続する"
             },
-            "payment_method": {
-                "title": "支払い方法を追加",
-                "description": "トライアル終了後もコワーカーが動き続けます。今日は請求されません。"
+            "mobile_app": {
+                "title": "モバイルアプリをインストール",
+                "description": "コワーカーをいつもポケットに。リクエストは通知で届きます。"
             }
         },
-        "reward": {
-            "grantedTitle": "トライアルが{days}日延長されました",
-            "grantedDescription": "ワークスペースの準備が整いました。追加の期間をお楽しみください。",
-            "claimingTitle": "トライアルを{days}日延長しています",
-            "claimingDescription": "少々お待ちください。",
-            "doneTitle": "ワークスペースの準備が整いました",
-            "doneDescription": "コワーカーが自分で動けるようになりました。",
-            "lockedTitle": "無料トライアルをさらに{days}日延長",
-            "lockedDescription": "上の{total}つのステップを完了してください。残り{remaining}つです。"
-        },
         "prompts": {
-            "first_agent": "最初のコワーカーを作るのを手伝って",
-            "ai_provider": "Claude、ChatGPT、SuperGrokのサブスクリプション、またはAPIキーの接続を手伝って",
+            "ai_provider": "Claude、ChatGPT、SuperGrok、Google AIのサブスクリプション、またはAPIキーの接続を手伝って",
             "invite": "ワークスペースにチームメイトを招待するのを手伝って",
-            "schedule": "コワーカーの1人に定期タスクをスケジュールして"
+            "work_tool": "LinkedIn、WhatsApp、Gmail などの仕事のツールをコワーカーに接続するのを手伝ってください"
+        },
+        "day": {
+            "available": "+{days, plural, other {#日}}プレゼント",
+            "granted": "{days, plural, other {#日}}追加"
+        },
+        "done": {
+            "title": "ワークスペースの準備が整いました",
+            "description": "コワーカーが自分で動けるようになりました。"
         }
     },
     "agentTabs": {

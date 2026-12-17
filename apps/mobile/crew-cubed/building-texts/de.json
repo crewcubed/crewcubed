@@ -555,6 +555,30 @@
   "from": "6b8b9cad",
   "to": "Du brauchst ein Gebäude, das du verwaltest, um einen Coworker hinzuzufügen. Erstelle eins auf {host} oder frag einen Admin."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "3b7ce9e9",
+  "to": "Das Gebäude konnte nicht erstellt werden"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "364363b5",
+  "to": "Ein Gebäude gruppiert Coworker auf dem Board. Sie teilen sich alle dieselbe Maschine."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "9d801af2",
+  "to": "Benenne dein Gebäude"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "aebd86ee",
+  "to": "Gebäude erstellen"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "8c6ed8bb",
+  "to": "Neues Gebäude"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "8c6ed8bb",
+  "to": "Neues Gebäude"
+ },
  "mobileHome.untitledBox": {
   "from": "b64a53d7",
   "to": "Gebäude ohne Namen"

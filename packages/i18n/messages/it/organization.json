@@ -14,7 +14,8 @@
         "alerts": "{count, plural, one {# ha bisogno di te} other {# hanno bisogno di te}}",
         "billing": "Fatturazione",
         "offer": "White label",
-        "templates": "Template"
+        "templates": "Template",
+        "apps": "App"
     },
     "suspended": {
         "title": "Questa organizzazione è sospesa",
@@ -50,7 +51,8 @@
         "board": "{count, plural, one {Board di {name}, # coworker} other {Board di {name}, # coworker}}",
         "credit": "{count, plural, one {{amount} credito, {runway}} other {{amount} crediti, {runway}}}",
         "unnamed": "Workspace senza titolo",
-        "ownAi": "AI propria · nessun credito assegnato"
+        "ownAi": "AI propria · nessun credito assegnato",
+        "limitReachedTrial": "{max, plural, one {La prova gratuita include # workspace} other {La prova gratuita include # workspace}}. Paga ora da Fatturazione per aprire gli altri."
     },
     "create": {
         "title": "Nuovo workspace",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "Nessuno: i suoi coworker usano il suo Claude o ChatGPT.",
         "templates": "Template",
-        "templatesHint": "Installati dopo la configurazione del workspace. Ognuno è una copia."
+        "templatesHint": "Installati dopo la configurazione del workspace. Ognuno è una copia.",
+        "region": "Regione",
+        "regionFull": "Nessuna macchina libera qui al momento",
+        "regionsFull": "Nessuna regione ha una macchina libera al momento"
     },
     "detail": {
         "open": "Apri",
@@ -364,6 +369,13 @@
             "name": "Nome dell'immagine",
             "namePlaceholder": "Nome",
             "remove": "Rimuovi {name}",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Mostrato nei workspace a cui lo assegni.",
+            "chiefOfStaffInitials": "Senza immagine, mostra le sue iniziali.",
+            "upload": "Carica",
+            "replace": "Sostituisci",
+            "useInitials": "Usa le iniziali",
             "problems": {
                 "type": "{name} non è un'immagine PNG, JPEG o WebP.",
                 "tooLarge": "{name} supera {max} MB."
@@ -392,6 +404,8 @@
         },
         "checkedAt": "Ultimo controllo: {time}",
         "check": "Controlla ora",
+        "copyPrompt": "Copia il prompt",
+        "prompt": "Aggiungi questi record DNS per {domain} dove è gestito il suo DNS. Crea ciascuno esattamente come è scritto, TTL Auto. Su Cloudflare, imposta ogni record su DNS only, mai Proxied. Un nome che non termina con la zona è relativo a essa.\n\n{records}\n\nPoi controlla che ogni nome risponda con il suo valore (dig +short TYPE NAME) e avvisami quando tutti lo fanno.",
         "remove": "Rimuovi",
         "removeConfirm": {
             "title": "Rimuovere {hostname}?",
@@ -461,6 +475,30 @@
                 "domain": "Dominio",
                 "invalid": "Inserisci un dominio, come mail.acme.com",
                 "apex": "Usa un sottodominio, come mail.{hostname}",
+                "submit": "Aggiungi il dominio"
+            }
+        },
+        "coworkerEmail": {
+            "title": "Indirizzi dei coworker",
+            "add": "Usa il tuo dominio",
+            "shared": "Dominio condiviso",
+            "own": "Il tuo dominio",
+            "unavailable": "I domini propri non sono disponibili qui.",
+            "moving": "Passaggio a {domain}",
+            "steps": {
+                "verified": "Gli indirizzi dei tuoi coworker finiscono con @{domain}"
+            },
+            "removeDescription": "I tuoi coworker tornano al dominio condiviso.",
+            "problems": {
+                "records": "I record non ci sono ancora, o non sono corretti. Controllali e riprova.",
+                "removed": "Questo dominio non è più configurato. Rimuovilo e aggiungilo di nuovo."
+            },
+            "dialog": {
+                "title": "Indirizzi dei coworker sul tuo dominio",
+                "description": "I tuoi coworker ricevono e inviano email con esso.",
+                "domain": "Dominio",
+                "invalid": "Inserisci un dominio, come agents.acme.com",
+                "apex": "Usa un sottodominio, come agents.{hostname}",
                 "submit": "Aggiungi il dominio"
             }
         }
@@ -600,11 +638,13 @@
             "app": "Anteprima dell'app",
             "auth": "Anteprima della pagina di accesso",
             "components": "Anteprima dei componenti dell'app",
-            "dialog": "Anteprima di una finestra di dialogo"
+            "dialog": "Anteprima di una finestra di dialogo",
+            "phone": "Anteprima dell'app mobile"
         },
         "admin": "Admin",
         "search": "Cerca",
         "inbox": "Inbox",
+        "chief": "Chief of Staff",
         "credits": "Crediti",
         "creditsLeft": "{amount} rimasti",
         "tier": "Bilanciato",
@@ -618,6 +658,7 @@
         "optionSmall": "Le 38 piccole squadre",
         "optionHiring": "Le 7 che assumono",
         "lines": {
+            "chief": "Check-in del mattino completato.",
             "nova": "La bozza è pronta: 900 parole, tre sezioni.",
             "ledger": "Fatture di ottobre",
             "pulse": "Approva i prospect di Lione",
@@ -726,29 +767,37 @@
                 "clients": "Un workspace e una macchina privata per cliente",
                 "team": "Il tuo team in ogni workspace dei clienti, invisibile a loro",
                 "credit": "Credito per i modelli acquistato a parte, da $20"
-            }
+            },
+            "dueToday": "Da pagare oggi",
+            "trialTerms": "Gratis per {days} giorni con {count, plural, one {# workspace cliente} other {# workspace cliente}}, carta richiesta. Poi fatturazione mensile in dollari USA dal {date}, tasse escluse. Disdici prima e non ti viene addebitato nulla."
         },
         "owned": {
             "title": "Gestisci già {name}",
             "description": "Fallo crescere dalla sua console: più workspace, credito per i tuoi clienti, il tuo brand e il tuo team.",
             "open": "Apri la console"
-        }
+        },
+        "submitTrial": "Inizia la mia prova gratuita"
     },
     "startDone": {
         "title": "Apertura della tua organizzazione",
-        "pending": "Il pagamento è andato a buon fine. La tua organizzazione si apre tra pochi secondi.",
+        "pending": "Tutto pronto. La tua organizzazione si apre tra pochi secondi.",
         "slow": {
             "title": "Ci sta mettendo più del solito",
-            "description": "Il pagamento è al sicuro e la tua organizzazione si aprirà da sola. Ti scriviamo quando è pronta, oppure <contact>scrivici</contact>."
+            "description": "Non si perde nulla e la tua organizzazione si aprirà da sola. Ti scriviamo quando è pronta, oppure <contact>scrivici</contact>."
         },
         "failed": {
             "title": "Non riusciamo a controllare la tua organizzazione in questo momento",
-            "description": "Il pagamento è al sicuro. Ricarica questa pagina tra poco, oppure <contact>scrivici</contact>."
+            "description": "Non si perde nulla. Ricarica questa pagina tra poco, oppure <contact>scrivici</contact>."
         },
         "canceled": {
             "title": "Pagamento annullato",
             "description": "Non è stato addebitato nulla.",
             "back": "Torna al modulo"
+        },
+        "trialUsed": {
+            "title": "Questa carta ha già avuto una prova gratuita",
+            "description": "Non è stato addebitato nulla e nessuna organizzazione è stata aperta. Puoi abbonarti con la stessa carta, il primo mese si paga oggi.",
+            "back": "Abbonati"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "Attivo",
             "past_due": "Pagamento in sospeso",
             "canceling": "Annullato",
-            "ended": "Terminato"
+            "ended": "Terminato",
+            "trialing": "Prova gratuita"
         },
         "seats": "{count, plural, one {# workspace cliente} other {# workspace cliente}}",
         "running": "{count, plural, =0 {Nessuno ancora in esecuzione} one {# in esecuzione} other {# in esecuzione}}, esclusi quelli archiviati",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "Fatturato dal nostro team",
             "description": "La tua organizzazione è fatturata dal nostro team. Scrivi a <email></email> per cambiare piano."
-        }
+        },
+        "trialEnds": "Prova gratuita fino al {date}",
+        "trialHint": "Fino ad allora un solo workspace cliente. I workspace che hai scelto vengono fatturati quel giorno, a meno che tu non disdica prima da Carta e fatture.",
+        "cancelingTrialHint": "Non viene addebitato nulla. Il workspace del tuo cliente si ferma quel giorno, poi viene eliminato 30 giorni dopo.",
+        "payNowLead": "{count, plural, one {Apri oggi il tuo # workspace cliente} other {Apri oggi i tuoi # workspace cliente}}, senza aspettare la fine della prova.",
+        "payNow": "Paga ora"
     },
     "seats": {
         "title": "Workspace dei clienti",
@@ -808,7 +863,12 @@
         "unchanged": "Scegli un altro numero",
         "max": "Più di {max}? <call>Parla con il nostro team</call>.",
         "pay": "Paga {amount}",
-        "confirm": "Conferma"
+        "confirm": "Conferma",
+        "trial": {
+            "title": "Paga ora",
+            "description": "Termina la prova gratuita e apri ogni workspace cliente che paghi.",
+            "due": "La tua prova gratuita termina ora: oggi vengono addebitati {amount}, tasse incluse, poi ogni mese."
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "Il tuo abbonamento è terminato",
             "description": "I workspace dei tuoi clienti sono archiviati, e verranno eliminati il {date}.",
             "action": "Riabbonati"
+        },
+        "trialing": {
+            "title": "Prova gratuita fino al {date}",
+            "description": "{taken} di {max, plural, one {# workspace} other {# workspace}} usati. Paga ora per aprire ogni workspace che hai scelto.",
+            "action": "Paga ora"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "Registro di controllo",
                 "description": "Chi ha fatto cosa nel workspace"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "L’assistente che crea e guida il team"
             },
             "createCoworkers": {
                 "label": "Creare coworker",
@@ -1150,7 +1219,8 @@
             "app": "App",
             "auth": "Accesso",
             "components": "Componenti",
-            "dialog": "Dialogo"
+            "dialog": "Dialogo",
+            "phone": "Mobile"
         },
         "split": "Dividi",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "{count, plural, one {# coworker installato} other {# coworker installati}} in {name}"
         }
     },
+    "replays": {
+        "title": "Registrazioni di sessione",
+        "label": "Registra lo schermo"
+    },
     "proApps": {
         "title": "App Pro",
         "perMonth": "{amount} al mese",
@@ -1246,5 +1320,86 @@
             "hint": "Aggiunto ogni mese alla tua fattura white label. Il tuo cliente usa fino a quanto gli assegni, con il tuo brand.",
             "hintManual": "Aggiunto ogni mese alla fattura del tuo contratto. Il tuo cliente usa fino a quanto gli assegni, con il tuo brand."
         }
+    },
+    "apps": {
+        "title": "App",
+        "renews": "Si rinnova il {date}",
+        "ends": "Termina il {date}",
+        "progress": "{done}/{total}",
+        "guide": "Apri la guida",
+        "store": "Store",
+        "download": "Scarica",
+        "editBrand": "Modifica in Brand",
+        "sections": {
+            "setup": "Configurazione",
+            "apps": "Le tue app",
+            "usage": "Utilizzo"
+        },
+        "usage": {
+            "installs": "Installazioni",
+            "active": "Attivi, 7 giorni",
+            "mobileOnly": "iPhone e Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "In preparazione",
+            "review": "In revisione",
+            "live": "Online"
+        },
+        "owner": {
+            "you": "Tocca a te",
+            "us": "Rerun",
+            "done": "Fatto"
+        },
+        "steps": {
+            "duns": "Numero D-U-N-S",
+            "apple": "Account Apple Developer",
+            "google": "Account Google Play",
+            "azure": "Azure Artifact Signing",
+            "invite": "Invita {email}",
+            "holder": "Passaggi del titolare dell'account Apple",
+            "icon": "Logo quadrato, 1024 px, in Brand",
+            "build": "Crea le app",
+            "test": "Versione di prova",
+            "submit": "Revisione dello store"
+        },
+        "offer": {
+            "title": "{name}, nelle tasche dei tuoi clienti",
+            "lead": "Le tue app su <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac> e <windows>Windows</windows>.",
+            "packs": {
+                "mobile": "Mobile",
+                "desktop": "Desktop",
+                "pack": "Mobile + Desktop"
+            },
+            "perYear": "/ anno",
+            "save": "Risparmia {amount}",
+            "setup": "Configurazione <strike>{amount}</strike> offerta",
+            "buy": "Acquista",
+            "ask": "Scrivici",
+            "asked": "Richiesta inviata",
+            "store": {
+                "where": "App Store",
+                "get": "Ottieni"
+            },
+            "choose": "Scegli le tue app",
+            "included": {
+                "ios": "App per iPhone, sull'App Store",
+                "android": "App per Android, su Google Play",
+                "mac": "App per Mac",
+                "windows": "App per Windows",
+                "linux": "App per Linux"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "Terminare la prova gratuita?",
+        "description": "Questo va oltre ciò che include la prova gratuita. La tua prova termina ora e oggi vengono addebitati {amount}, tasse incluse, per ogni workspace cliente che hai scelto e per questa modifica.",
+        "confirm": "Paga {amount}"
     }
 }

@@ -27,7 +27,11 @@ vi.stubGlobal(
     })
 )
 
+// The build the island's page was loaded from.
+vi.stubEnv('NEXT_PUBLIC_BUILD_SHA', 'build-loaded')
+
 const { NotchIslandWindow } = await import('./NotchIslandWindow')
+const { VERSION_CHECK_INTERVAL_MS } = await import('@/components/deploy-update/deployed-build')
 
 let container: HTMLDivElement
 let root: Root
@@ -279,5 +283,115 @@ describe('NotchIslandWindow', () => {
         expect(island.setInteractive).toHaveBeenLastCalledWith(true)
         await act(async () => container.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })))
         expect(island.setInteractive).toHaveBeenLastCalledWith(false)
+    })
+
+    describe('after a deploy', () => {
+        const reload = vi.fn()
+        const fetchBefore = globalThis.fetch
+        const serverRuns = (buildSha: string) => void (globalThis.fetch = vi.fn(async () => ({ ok: true, json: async () => ({ buildSha }) })) as unknown as typeof fetch)
+        const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+        const waitForTheCheck = () => wait(VERSION_CHECK_INTERVAL_MS)
+        // How long the island rests before it reloads.
+        const REST_MS = 10_000
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+            vi.setSystemTime(new Date(OPENED_AT))
+            vi.spyOn(window.location, 'reload').mockImplementation(reload)
+            sessionStorage.clear()
+        })
+
+        afterEach(() => {
+            globalThis.fetch = fetchBefore
+        })
+
+        it('reloads once it has rested a few seconds after the server runs another build', async () => {
+            serverRuns('build-deployed')
+            await renderIsland(viewWith([]))
+            await waitForTheCheck()
+            expect(reload).not.toHaveBeenCalled()
+            await wait(REST_MS)
+            expect(reload).toHaveBeenCalledTimes(1)
+            await waitForTheCheck()
+            expect(reload).toHaveBeenCalledTimes(1)
+        })
+
+        it('stays as it is while the server runs the build it was loaded from', async () => {
+            serverRuns('build-loaded')
+            await renderIsland(viewWith([]))
+            await waitForTheCheck()
+            await wait(REST_MS)
+            expect(reload).not.toHaveBeenCalled()
+        })
+
+        it('never reloads under a request, nor right after it goes', async () => {
+            serverRuns('build-deployed')
+            await renderIsland(viewWith([]))
+            await waitForTheCheck()
+            peekState.current = secretPeek
+            await publish(viewWith([question]))
+            await wait(REST_MS - 1_000)
+            expect(reload).not.toHaveBeenCalled()
+            await act(async () => dismissButton()?.click())
+            await wait(REST_MS - 100)
+            expect(reload).not.toHaveBeenCalled()
+            await wait(100)
+            expect(reload).toHaveBeenCalledTimes(1)
+        })
+
+        it('waits for the pointer to leave, then rests again before it reloads', async () => {
+            serverRuns('build-deployed')
+            await renderIsland(viewWith([]))
+            await waitForTheCheck()
+            await pointAtIsland()
+            await wait(30_000)
+            expect(reload).not.toHaveBeenCalled()
+            await act(async () => container.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })))
+            await wait(REST_MS - 100)
+            expect(reload).not.toHaveBeenCalled()
+            await wait(100)
+            expect(reload).toHaveBeenCalledTimes(1)
+        })
+    })
+
+    describe('a request left alone', () => {
+        const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+            vi.setSystemTime(new Date(OPENED_AT))
+        })
+
+        it('folds away after ten seconds, without answering it nor opening the app', async () => {
+            await renderIsland(viewWith([]))
+            peekState.current = secretPeek
+            await publish(viewWith([question]))
+            await wait(9_900)
+            expect(container.textContent).toContain('Book the flight?')
+            await wait(100)
+            expect(container.textContent).not.toContain('Book the flight?')
+            expect(answer).not.toHaveBeenCalled()
+            expect(island.openNote).not.toHaveBeenCalled()
+        })
+
+        it('stays open while the pointer is over it, then folds away once the pointer leaves', async () => {
+            await renderIsland(viewWith([]))
+            peekState.current = secretPeek
+            await publish(viewWith([question]))
+            await pointAtIsland()
+            await wait(30_000)
+            expect(container.textContent).toContain('Book the flight?')
+            await act(async () => container.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })))
+            await wait(10_000)
+            expect(container.textContent).not.toContain('Book the flight?')
+        })
+
+        it('gives its turn to the next request', async () => {
+            await renderIsland(viewWith([]))
+            peekState.current = secretPeek
+            await publish(viewWith([approval, question]))
+            await wait(10_000)
+            expect(container.textContent).toContain('Book the flight?')
+        })
     })
 })

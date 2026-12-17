@@ -19,13 +19,13 @@
                 "5": "{connectors}+ 款应用",
                 "6": "自带 AI，无需额外付费"
             },
-            "extras": "LinkedIn Pro 和 WhatsApp Pro 为付费应用，更多积分以 {packCredits} 积分一包购买，每包 {packPrice}。",
+            "extras": "LinkedIn Pro、WhatsApp Pro 和 Slack Pro 为付费应用，更多积分以 {packCredits} 积分一包购买，每包 {packPrice}。",
             "cta": "查看套餐"
         },
         "faq": {
             "1": {
                 "question": "这些功能都在同一个套餐里吗？",
-                "answer": "是的。Pro 包含本页的所有功能，同事和成员席位不限数量，每月还有 {monthlyCredits} Rerun 积分。只有 LinkedIn Pro、WhatsApp Pro 和额外积分另行计费。"
+                "answer": "是的。Pro 包含本页的所有功能，同事和成员席位不限数量，每月还有 {monthlyCredits} Rerun 积分。只有 LinkedIn Pro、WhatsApp Pro、Slack Pro 和额外积分另行计费。"
             },
             "2": {
                 "question": "付费前可以先试用吗？",
@@ -614,7 +614,7 @@
                 },
                 "3": {
                     "question": "连接的应用需要额外付费吗？",
-                    "answer": "不需要。应用库中的每个应用都包含在套餐中，您自己接入的任何 MCP 服务器或 API 也一样。只有 LinkedIn Pro 和 WhatsApp Pro 按已连接账户单独收费。"
+                    "answer": "不需要。应用库中的每个应用都包含在套餐中，您自己接入的任何 MCP 服务器或 API 也一样。只有 LinkedIn Pro、WhatsApp Pro 和 Slack Pro 单独收费：前两者按已连接账户，Slack Pro 按加入 Slack 的同事。"
                 },
                 "4": {
                     "question": "LinkedIn Pro 和 WhatsApp Pro 多少钱？",
@@ -860,7 +860,7 @@
             "faq": {
                 "1": {
                     "question": "有 Android 应用吗？",
-                    "answer": "有。Rerun 已在 App Store 上架 iPhone 和 iPad 版，在 Google Play 上架 Android 版。两者打开的都是与网页版相同的工作区，在一端发送的消息会出现在另一端。"
+                    "answer": "有。Rerun 已在 App Store 上架 iPhone 和 iPad 版（欧盟地区通过 TestFlight），在 Google Play 上架 Android 版。两者打开的都是与网页版相同的工作区，在一端发送的消息会出现在另一端。"
                 },
                 "2": {
                     "question": "不打开应用也能批准吗？",
@@ -1080,7 +1080,7 @@
                 },
                 "3": {
                     "title": "添加备用模型",
-                    "body": "在“备用模型”下添加某个套餐达到上限时可切换的套餐。同事会在同一个聊天中继续工作。",
+                    "body": "在“备用模型”下添加套餐达到上限或模型出错时可切换的模型。同事会在同一个聊天中继续工作。",
                     "ui": {
                         "1": "AI 服务商",
                         "2": "备用模型",
@@ -1100,7 +1100,7 @@
                 },
                 "backups": {
                     "title": "备用模型",
-                    "line": "最多 {maxBackups} 个备用模型，套餐达到上限时按顺序尝试，直到套餐额度重置。"
+                    "line": "最多 {maxBackups} 个备用模型，套餐达到上限或模型出错时按顺序尝试。"
                 },
                 "reasoning": {
                     "title": "推理强度",

@@ -1,16 +1,18 @@
 import 'server-only'
 
-import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, FOREMAN_AGENT_ID, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, reportBestEffortFailure } from '@rerun/contracts'
+import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, FOREMAN_AGENT_ID, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, reportBestEffortFailure, CALL_SESSION_TITLE, isCallPickUp } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
 
 import { workspaceFounderUserId, type WorkspaceContext } from '@/app/api/_auth/ownership'
 import { selectWorkspaceMembers } from '@/app/api/_auth/workspace-members'
-import { FIRST_MESSAGE_MAX_CHARS, GENERAL_SESSION_TITLE, GeneralAlreadyOpenError, lastRunError, listSessionRuns, readUsageSeed, type GeneralSession, type SessionUsageSeed } from '@/app/api/_services/chat.service'
+import { actorFromContext } from '@/app/api/_auth/access'
+import { FIRST_MESSAGE_MAX_CHARS, GENERAL_SESSION_TITLE, GeneralAlreadyOpenError, findIdleSessions, lastRunError, listSessionRuns, readUsageSeed, type GeneralSession, type SessionUsageSeed } from '@/app/api/_services/chat.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import type { Database } from '@/app/api/database.types'
 import { generateSessionTitle } from '@/lib/ai/generate-title'
 import { seedSessionTitle } from '@/lib/chat/session-title'
 import { transformEngineMessages } from '@/lib/chat/engine-history'
+import { sweepZombieSessions } from '@/lib/board/live-sessions'
 import { openSkillProposal, pendingRequestPeek } from '@/lib/chat/pending-request-peek'
 import { cancelRun, getSessionMessagePage, getSessionMessages, listRuns, listSkillProposals } from '@/lib/engine/client'
 import { EMPTY_MESSAGE_PAGE } from '@/lib/engine/message-page'
@@ -255,9 +257,11 @@ export async function cancelForemanSessionRuns(ctx: WorkspaceContext, sessionId:
 // The engine session a conversation of the caller continues: null for a conversation that is not
 // theirs, `engineSessionId` null for one that has not started yet.
 // `archived`: the conversation refuses every turn until it is restored.
-export async function engineSessionOf(ctx: WorkspaceContext, sessionId: string): Promise<{ engineSessionId: string | null; archived: boolean } | null> {
-    const { data } = await selectMaybeSingle(createServiceRoleClient(), 'sessions', ['engine_session_id', 'archived_at'] as const, { ...(await ownedBy(ctx)), id: sessionId })
-    return data ? { engineSessionId: data.engine_session_id, archived: !!data.archived_at } : null
+// `formerGeneral`: archived by Reset General, so a client that has not heard of the reset yet still
+// names it for General.
+export async function engineSessionOf(ctx: WorkspaceContext, sessionId: string): Promise<{ engineSessionId: string | null; archived: boolean; formerGeneral: boolean } | null> {
+    const { data } = await selectMaybeSingle(createServiceRoleClient(), 'sessions', ['engine_session_id', 'archived_at', 'general_reset_at'] as const, { ...(await ownedBy(ctx)), id: sessionId })
+    return data ? { engineSessionId: data.engine_session_id, archived: !!data.archived_at, formerGeneral: !!data.archived_at && !!data.general_reset_at } : null
 }
 
 // This person's General, once they have spoken in it.
@@ -266,11 +270,30 @@ export async function findForemanGeneral(ctx: WorkspaceContext): Promise<General
     return data ? { id: data.id, engineSessionId: data.engine_session_id } : null
 }
 
+// The caller's conversations left `working` with no run on the engine: the end of a run the hub never
+// heard of, or a thread it mirrored only once the run was over (RER-1169). The board sweeps the
+// coworkers of a Box the same way; nothing else ever puts these back. Never thrown.
+export async function sweepForemanThreads(ctx: WorkspaceContext): Promise<void> {
+    try {
+        const supabase = createServiceRoleClient()
+        const { data, error } = await selectMany(supabase, 'sessions', ['id', 'agent_id'] as const, { ...(await ownedBy(ctx)), status: 'working', archived_at: { isNull: true } })
+        if (error) throw error
+        const working = (data ?? []).map(row => ({ id: row.id, agentId: row.agent_id, originAgentId: null, status: 'working' as const }))
+        const actor = actorFromContext(ctx)
+        const swept = await sweepZombieSessions(supabase, working, sessionIds => findIdleSessions(sessionIds, actor))
+        for (const id of swept) await copyToShippedForemanRow(id)
+    } catch (err) {
+        reportBestEffortFailure(err, 'foreman threads not swept', { workspaceId: ctx.workspace.id })
+    }
+}
+
 // Throws GeneralAlreadyOpenError when a General is inserted for a member who already has one: two
 // tabs raced to open it, and the one that lost is told which row won so the message can start over there.
 export async function startEngineConversation(ctx: WorkspaceContext, sessionId: string, engineSessionId: string, firstText: string, kind: SessionKind, source: SessionSource = 'dashboard'): Promise<void> {
     const supabase = createServiceRoleClient()
-    const seed = stripVoiceMarker(stripAttachmentsRef(firstText)).trim()
+    // A call opens on the cue of its pick-up, which nobody said: it is named a call, never after the cue.
+    const pickUp = isCallPickUp(firstText)
+    const seed = pickUp ? CALL_SESSION_TITLE : stripVoiceMarker(stripAttachmentsRef(firstText)).trim()
     const { error } = await supabase.from('sessions').insert<SessionInsert>({
         id: sessionId,
         ...(await ownedBy(ctx)),
@@ -279,7 +302,7 @@ export async function startEngineConversation(ctx: WorkspaceContext, sessionId: 
         status: 'working',
         source,
         title: kind === 'general' ? GENERAL_SESSION_TITLE : seedSessionTitle(seed),
-        first_message: kind === 'general' ? null : seed.slice(0, FIRST_MESSAGE_MAX_CHARS) || null,
+        first_message: kind === 'general' || pickUp ? null : seed.slice(0, FIRST_MESSAGE_MAX_CHARS) || null,
     })
     if (error) {
         if (kind === 'general' && error.code === UNIQUE_VIOLATION) {
@@ -292,11 +315,17 @@ export async function startEngineConversation(ctx: WorkspaceContext, sessionId: 
 
     // General keeps its name; a thread is named after what it opens with, unless someone renamed it
     // first. Not awaited: the stream is waiting on this row, not on its title.
-    if (kind === 'general' || !seed) return
+    if (kind === 'general' || pickUp || !seed) return
+    nameThreadAfter(sessionId, seed)
+}
+
+// Not awaited: the thread's row is there, only its title comes later, and only if nobody renamed it
+// in the meantime.
+export function nameThreadAfter(sessionId: string, seed: string): void {
     bestEffort(
         generateSessionTitle(seed).then(async title => {
             if (!title) return
-            const { data } = await supabase.from('sessions').update<SessionUpdate>({ title }).eq('id', sessionId).eq('title', seedSessionTitle(seed)).select('id')
+            const { data } = await createServiceRoleClient().from('sessions').update<SessionUpdate>({ title }).eq('id', sessionId).eq('title', seedSessionTitle(seed)).select('id')
             if (data?.length) await copyToShippedForemanRow(sessionId)
         }),
         'session title not written',

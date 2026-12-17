@@ -115,6 +115,8 @@
         "workspaceDefault": "Implicit pentru spațiul de lucru",
         "smartRouting": "Rutare inteligentă",
         "smartRoutingLead": "Trimite fiecare chat la modelul potrivit",
+        "smartRoutingFallback": "Revine la {model} prin {connection}",
+        "smartRoutingFallbackModel": "Revine la {model}",
         "smartRoutingNoRoute": "Adăugați mai întâi o rută în Furnizori AI, pe web",
         "addProvider": "Adăugați un furnizor",
         "reasoning": "Raționament",
@@ -197,5 +199,22 @@
         "enterHint": "Lipiți codul pe pagina xAI și aprobați. Acest ecran îl preia singur.",
         "plans": "Funcționează cu un abonament Grok care include Grok Build, cum ar fi SuperGrok.",
         "expired": "Codul a expirat. Obțineți unul nou."
+    },
+    "nudge": {
+        "heading": "Dați coworkerilor dumneavoastră propriul AI",
+        "description": "Conectați planul de AI pe care îl plătiți deja: coworkerii folosesc modele mai puternice și nu vă mai consumă creditele {brand}.",
+        "apiKey": "Folosiți o cheie API",
+        "later": "Mai târziu"
+    },
+    "antigravity": {
+        "signInStep": "Conectați-vă la Google",
+        "open": "Conectare cu Google",
+        "openAgain": "Deschideți din nou Google",
+        "newLink": "Obțineți un link nou",
+        "pasteStep": "Lipiți codul",
+        "codeLabel": "Codul de la Google",
+        "checking": "Se verifică codul…",
+        "paste": "Lipiți",
+        "connect": "Conectați"
     }
 }

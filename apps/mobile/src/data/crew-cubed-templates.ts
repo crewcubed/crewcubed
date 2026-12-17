@@ -130,7 +130,7 @@ const includes = (fields: readonly string[], query: string) => {
 }
 
 export function matchesTemplate(template: PhoneTemplate, query: string): boolean {
-    return includes([template.title, template.tagline, ...template.agents.map(agent => agent.name), ...template.connectors.map(connector => connector.name), ...template.tags], query)
+    return includes([template.title, template.tagline, ...template.agents.flatMap(agent => [agent.name, agent.role]), ...template.connectors.map(connector => connector.name), ...template.tags], query)
 }
 
 export function categoriesIn(templates: readonly PhoneTemplate[]): TemplateCategory[] {
@@ -147,10 +147,6 @@ export const agentConnectors = (template: PhoneTemplate, agent: TemplateAgent) =
 // Every coworker of the library, each with the template it comes from.
 export function crewMembersOf(templates: readonly PhoneTemplate[]): CrewMember[] {
     return templates.flatMap(template => template.agents.map(agent => ({ key: `${template.slug}:${agent.key}`, agent, template, connectors: agentConnectors(template, agent) })))
-}
-
-export function matchesCrewMember(member: CrewMember, query: string): boolean {
-    return includes([member.agent.name, member.agent.role, member.agent.description, member.template.title, ...member.connectors.map(connector => connector.name)], query)
 }
 
 // The use cases below follow the web's library (apps/ui/lib/templates/use-cases.ts), which the phone

@@ -14,22 +14,31 @@ import { selectMany, selectMaybeSingle } from '@/supabase/supabase-helpers'
 
 type Client = SupabaseClient<Database>
 
-const BRAND_COLUMNS = ['id', 'name', 'slug', 'status', 'icon_url', 'color', 'support_email', 'docs_url', 'terms_url', 'privacy_url', 'billing_url', 'theme'] as const
+const BRAND_COLUMNS = ['id', 'name', 'slug', 'status', 'icon_url', 'color', 'chief_of_staff_image_url', 'support_email', 'docs_url', 'terms_url', 'privacy_url', 'billing_url', 'theme', 'apps_pack'] as const
 
 type BrandRow = Pick<Database['public']['Tables']['organizations']['Row'], (typeof BRAND_COLUMNS)[number]>
 
-// `hostname` is the domain of theirs being served, `emailDomain` the one their emails leave from.
-export function organizationBrand(row: Omit<BrandRow, 'status'>, hostname: string | null = null, emailDomain: string | null = null): Brand {
+// Their verified email domains: the one their emails leave from, the one their coworkers' addresses are on.
+type EmailDomains = { sending: string | null; coworkers: string | null }
+const NO_EMAIL_DOMAINS: EmailDomains = { sending: null, coworkers: null }
+
+const NO_STORES: Brand['stores'] = { ios: null, android: null }
+
+// `hostname` is the domain of theirs being served.
+export function organizationBrand(row: Omit<BrandRow, 'status'>, hostname: string | null = null, emailDomains: EmailDomains = NO_EMAIL_DOMAINS, stores: Brand['stores'] = NO_STORES): Brand {
     return {
         organizationId: row.id,
         name: row.name,
         iconUrl: row.icon_url,
         color: row.color,
+        chiefOfStaffImageUrl: row.chief_of_staff_image_url,
         supportEmail: row.support_email,
-        emailDomain,
+        emailDomain: emailDomains.sending,
+        coworkerEmailDomain: emailDomains.coworkers,
         appUrl: organizationOrigin(row.slug, hostname),
         links: { docs: row.docs_url, terms: row.terms_url, privacy: row.privacy_url, billing: row.billing_url },
         theme: brandThemeOfRow(row.theme),
+        stores,
     }
 }
 
@@ -51,14 +60,24 @@ function brandThemeOfRow(value: unknown): BrandTheme | null {
 }
 
 export async function brandOfOrganization(supabase: Client, row: Omit<BrandRow, 'status'>): Promise<Brand> {
-    const [hostname, emailDomain] = await Promise.all([organizationDefaultOrigin(row.slug) ? readServedHostname(supabase, row.id) : null, readEmailDomain(supabase, row.id)])
-    return organizationBrand(row, hostname, emailDomain)
+    const [hostname, emailDomains, stores] = await Promise.all([organizationDefaultOrigin(row.slug) ? readServedHostname(supabase, row.id) : null, readEmailDomains(supabase, row.id), readStores(supabase, row)])
+    return organizationBrand(row, hostname, emailDomains, stores)
 }
 
-async function readEmailDomain(supabase: Client, organizationId: string): Promise<string | null> {
-    const { data, error } = await selectMaybeSingle(supabase, 'organization_email_domains', ['domain'] as const, { organization_id: organizationId, status: 'verified' })
-    if (error) throw new Error(`Could not read the email domain of organization ${organizationId}: ${error.message}`)
-    return data?.domain ?? null
+// Its phone apps its clients are offered: those published, while it holds a pack with them.
+async function readStores(supabase: Client, row: Pick<BrandRow, 'id' | 'apps_pack'>): Promise<Brand['stores']> {
+    if (row.apps_pack !== 'mobile' && row.apps_pack !== 'pack') return NO_STORES
+    const { data, error } = await selectMany(supabase, 'organization_apps', ['platform', 'url'] as const, { organization_id: row.id, status: 'live', platform: ['ios', 'android'] })
+    if (error) throw new Error(`Could not read the apps of organization ${row.id}: ${error.message}`)
+    const url = (platform: string) => data?.find(app => app.platform === platform)?.url ?? null
+    return { ios: url('ios'), android: url('android') }
+}
+
+async function readEmailDomains(supabase: Client, organizationId: string): Promise<EmailDomains> {
+    const { data, error } = await selectMany(supabase, 'organization_email_domains', ['domain', 'purpose'] as const, { organization_id: organizationId, status: 'verified' })
+    if (error) throw new Error(`Could not read the email domains of organization ${organizationId}: ${error.message}`)
+    const verified = (purpose: string) => data?.find(domain => domain.purpose === purpose)?.domain ?? null
+    return { sending: verified('sending'), coworkers: verified('coworkers') }
 }
 
 // The first domain they had served keeps being the one they are reached at, while it points here: one

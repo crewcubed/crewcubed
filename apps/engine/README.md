@@ -44,7 +44,7 @@ engine.key, hub.json        a paired server's own API key and the app it paired 
 update.log                  output of the self-updater
 config.env                  a link to /etc/rerun/config.env, the environment file of the systemd unit (release layout)
 agents/<id>/                one folder per coworker (below); agents/foreman/ is the Chief of Staff
-connections/<id>/           an AI provider credential: connection.json, .env (0600), .codex/
+connections/<id>/           an AI provider credential: connection.json, .env (0600), .codex/, .agy/ (the HOME of Antigravity's CLI on a Google AI plan)
 connections/default.json    the connection and model a coworker with no pin of its own runs on
 connections/backups.json    the models a run moves to, in order, when its subscription hits its limit
 vault/<id>/                 the Vault: item.json, .env (0600), tokens/<server>.json
@@ -55,6 +55,8 @@ brain/<slug>.md             pages of the company brain, the source of truth
 brain-db/brain.db           brain index: chunks and embeddings, links, proposals, revisions
 brain-skills/<slug>/        skills of the Brain every coworker uses, beside .brain-skills.json (author, date)
 mcp-packages/               MCP servers declared as `npx <package>`, installed once
+tools/agy/<version>/        Antigravity's CLI, downloaded on the first Google AI plan connected (left out of the backups)
+agy-sign-in/<id>/           a Google sign-in under way, moved into its connection once it went through; emptied at start
 mcp-credentials/            empty since the files of `${file:VAR}` moved to memory; removed at start
 ```
 
@@ -178,7 +180,9 @@ rerun mcp status <agentId>      Check an agent's MCP server connections
 rerun mcp logout <id> <server>  Clear a stored MCP token
 rerun doctor                    Check the data-dir without changing it (exits 1 on a failure)
 rerun unseal [--forget]         Put the sealed credentials back in clear (engine stopped)
-rerun update [--no-restart]     Pull, rebuild, migrate and restart the service (git checkout)
+rerun update [--no-restart] [--force]
+                                Pull, rebuild, migrate and restart the service (git checkout),
+                                once no run is in flight (10 min at most; --force: at once)
 rerun update --artifact <url> --sha256 <hex> --commit <sha>
                                 Install a prebuilt release, migrate and restart the service
 rerun rollback                  Go back to the previous release and restart the service (kept
@@ -286,8 +290,8 @@ are not sent to the model on every step: it finds them with `tool_search` and ru
 `tool_call` ([docs/GUIDE.md](./docs/GUIDE.md#tools-on-demand)).
 
 With `selfImprovement.enabled`, a coworker can also rewrite its soul, set its answer length,
-install packages and register MCP servers, and after each run a curator can keep a durable memory
-(`autoMemory`). Skills are written by the coworker with its skill tools, or offered with
+install packages and register MCP servers, and a curator reading its turns a few at a time can keep
+durable memories (`autoMemory`). Skills are written by the coworker with its skill tools, or offered with
 `skill_propose` for the user to accept or dismiss.
 
 The shell runs in the coworker's workspace behind a command-policy denylist. Run the engine in its
@@ -422,6 +426,7 @@ with room (the inotify watches, a full `/tmp`) is left as it was said.
 | `RERUN_HUB_BASE_URL` | _unset_ | Base URL of the app, for embeddings, notifications and the hub tools |
 | `RERUN_LOG_LEVEL` | `info` | pino log level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`) |
 | `RERUN_CODEX_PATH` | _unset_ (`/usr/local/bin/codex` in the image) | Absolute path to the Codex CLI, when it is not on the service user's `PATH` |
+| `RERUN_AGY_PATH` | _unset_ | Absolute path to Antigravity's CLI. Unset, the engine downloads the version it pins on the first Google AI plan connected |
 | `RERUN_DESKTOP` | _unset_ | `off` keeps the screen and the computer tools shut on this engine |
 | `RERUN_REMOTE_COMPUTERS` | _unset_ | `off` refuses linked computers on this engine: no `/remote/*`, no `remote_*` tools |
 | `RERUN_FOREMAN_CHECKINS` | _unset_ | `off` stops every check-in of the Chief of Staff on this engine, whatever its own switch says |

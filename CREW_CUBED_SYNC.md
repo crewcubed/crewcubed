@@ -29,6 +29,12 @@ A JSON file both sides changed (a language pack, `app.json`, the i18n lock) is m
 key both sides changed differently is left for a person, as is any other file. The rule for those:
 keep Rerun's change, keep the Crew Cubed name.
 
+`--check` also lists every "Box" text Rerun added or changed that is not yet written again in a language
+(`docs/crew-cubed/building-languages.md`), and a new language with no texts at all. By hand they fail the
+check. The hourly job passes `--texts-warn`: those texts show as Rerun wrote them, the release goes out, and
+the job opens the issue "Dept. texts wait to be written in other languages". The job runs the check after
+its install, because the check of the texts needs vitest (until 2026-12-17 it ran before, and failed every hour).
+
 A file Crew Cubed replaced whole (`CREW_CUBED_OWN` in the script: the Chief in
 `apps/mobile/src/components/orb/ForemanOrb.tsx`, in place of Rerun's ball; the group of cube
 agents in `apps/mobile/src/components/auth/AuthBoard.tsx`, in place of Rerun's board on the sign-in

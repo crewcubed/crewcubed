@@ -1,4 +1,4 @@
-# [CREW-CUBED] "Box" becomes "Building" in the other 16 languages
+# [CREW-CUBED] "Box" becomes "Building" in the other 17 languages
 
 Status: built 2026-12-14 (texts machine-written, checked by `problemsOf` of the repo's i18n check; no native
 speaker has read them yet). Reviews: `docs/egm/2026-12-14_BUILDING_LANGUAGES.md`. Follows `building-rename.md` (English, shipped in desktop 0.13.4). Jason,
@@ -24,6 +24,9 @@ Box is rewritten whole.
 | ar | مبنى | مباني | ja | ビル | ビル |
 | zh | 大楼 | 大楼 | it | Edificio | Edifici |
 | zh-TW | 大樓 | 大樓 | he | בניין | בניינים |
+| ru | Здание | Здания | | | |
+
+Russian came with Rerun desktop 0.14.0 (2026-12-17): 164 texts, written the same way.
 
 Capitalised like Rerun's "Box", where the language has capitals, because it names a thing of the
 product. One table in code (`BUILDING_WORDS`), so a word can change in one place and the texts are

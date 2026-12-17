@@ -14,7 +14,8 @@
         "alerts": "{count, plural, other {#件の対応が必要}}",
         "billing": "請求",
         "offer": "ホワイトラベル",
-        "templates": "テンプレート"
+        "templates": "テンプレート",
+        "apps": "アプリ"
     },
     "suspended": {
         "title": "この組織は停止されています",
@@ -50,7 +51,8 @@
         "board": "{count, plural, other {{name}のボード、コワーカー#人}}",
         "credit": "{count, plural, other {{amount}クレジット、{runway}}}",
         "unnamed": "無題のワークスペース",
-        "ownAi": "独自のAI · クレジット付与なし"
+        "ownAi": "独自のAI · クレジット付与なし",
+        "limitReachedTrial": "{max, plural, other {無料トライアルで使えるワークスペースは#件までです}}。ほかを開くには、請求から今すぐ支払ってください。"
     },
     "create": {
         "title": "新しいワークスペース",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "なし：コワーカーはクライアント自身のClaudeまたはChatGPTで動きます。",
         "templates": "テンプレート",
-        "templatesHint": "ワークスペースの準備が整うとインストールされます。それぞれが個別のコピーです。"
+        "templatesHint": "ワークスペースの準備が整うとインストールされます。それぞれが個別のコピーです。",
+        "region": "リージョン",
+        "regionFull": "現在ここに空いているマシンはありません",
+        "regionsFull": "現在、空いているマシンがあるリージョンはありません"
     },
     "detail": {
         "open": "開く",
@@ -364,6 +369,13 @@
             "name": "画像の名前",
             "namePlaceholder": "名前",
             "remove": "{name}を削除",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "付与したワークスペースに表示されます。",
+            "chiefOfStaffInitials": "画像がない場合はイニシャルが表示されます。",
+            "upload": "アップロード",
+            "replace": "置き換え",
+            "useInitials": "イニシャルを使用",
             "problems": {
                 "type": "{name}はPNG、JPEG、WebPの画像ではありません。",
                 "tooLarge": "{name}は{max} MBを超えています。"
@@ -392,6 +404,8 @@
         },
         "checkedAt": "最終確認：{time}",
         "check": "今すぐ確認",
+        "copyPrompt": "プロンプトをコピー",
+        "prompt": "{domain} のDNSを管理しているサービスで、次のDNSレコードを追加してください。各レコードは書かれているとおりに作成し、TTLはAutoにしてください。Cloudflareでは、すべてのレコードをDNS onlyにし、Proxiedにはしないでください。ゾーンで終わらない名前は、そのゾーンからの相対名です。\n\n{records}\n\nその後、各名前が値を返すことを確認し（dig +short TYPE NAME）、すべて返るようになったら教えてください。",
         "remove": "削除",
         "removeConfirm": {
             "title": "{hostname}を削除しますか？",
@@ -461,6 +475,30 @@
                 "domain": "ドメイン",
                 "invalid": "mail.acme.comのようなドメインを入力してください",
                 "apex": "mail.{hostname}のようなサブドメインを使用してください",
+                "submit": "ドメインを追加"
+            }
+        },
+        "coworkerEmail": {
+            "title": "コワーカーのアドレス",
+            "add": "独自ドメインを使用",
+            "shared": "共有ドメイン",
+            "own": "独自ドメイン",
+            "unavailable": "独自ドメインはここでは利用できません。",
+            "moving": "{domain}に移行中",
+            "steps": {
+                "verified": "コワーカーのアドレスは@{domain}で終わります"
+            },
+            "removeDescription": "コワーカーは共有ドメインに戻ります。",
+            "problems": {
+                "records": "レコードがまだないか、正しくありません。確認してから再試行してください。",
+                "removed": "このドメインは設定されていません。削除してから再度追加してください。"
+            },
+            "dialog": {
+                "title": "独自ドメインのコワーカーアドレス",
+                "description": "コワーカーはこのドメインでメールを送受信します。",
+                "domain": "ドメイン",
+                "invalid": "agents.acme.comのようなドメインを入力してください",
+                "apex": "agents.{hostname}のようなサブドメインを使用してください",
                 "submit": "ドメインを追加"
             }
         }
@@ -600,11 +638,13 @@
             "app": "アプリのプレビュー",
             "auth": "サインインページのプレビュー",
             "components": "アプリのコンポーネントのプレビュー",
-            "dialog": "ダイアログのプレビュー"
+            "dialog": "ダイアログのプレビュー",
+            "phone": "モバイルアプリのプレビュー"
         },
         "admin": "管理者",
         "search": "検索",
         "inbox": "受信箱",
+        "chief": "Chief of Staff",
         "credits": "クレジット",
         "creditsLeft": "残り{amount}",
         "tier": "バランス",
@@ -618,6 +658,7 @@
         "optionSmall": "38社の小規模チーム",
         "optionHiring": "採用中の7社",
         "lines": {
+            "chief": "朝の確認が完了しました。",
             "nova": "下書きができました：900語、3セクションです。",
             "ledger": "10月の請求書",
             "pulse": "リヨンの見込み客を承認",
@@ -726,29 +767,37 @@
                 "clients": "クライアントごとにワークスペースと専用マシン",
                 "team": "クライアントからは見えない形で、すべてのワークスペースにあなたのチームが参加",
                 "credit": "モデル用クレジットは別途購入、$20から"
-            }
+            },
+            "dueToday": "本日のお支払い",
+            "trialTerms": "{days}日間無料で、{count, plural, other {クライアントのワークスペース#件}}をお試しいただけます。カードが必要です。{date}から米ドルで毎月請求、税抜。それまでに解約すれば請求されません。"
         },
         "owned": {
             "title": "すでに{name}を運営しています",
             "description": "コンソールから拡大しましょう：ワークスペースの追加、クライアントへのクレジット、ブランド、チーム。",
             "open": "コンソールを開く"
-        }
+        },
+        "submitTrial": "無料トライアルを始める"
     },
     "startDone": {
         "title": "組織を開設しています",
-        "pending": "お支払いが完了しました。数秒で組織が開設されます。",
+        "pending": "準備完了です。数秒で組織が開設されます。",
         "slow": {
             "title": "通常より時間がかかっています",
-            "description": "お支払いは問題なく、組織は自動的に開設されます。準備ができたらメールでお知らせします。<contact>お問い合わせ</contact>もご利用ください。"
+            "description": "失われたものはなく、組織は自動的に開設されます。準備ができたらメールでお知らせします。<contact>お問い合わせ</contact>もご利用ください。"
         },
         "failed": {
             "title": "現在、組織を確認できません",
-            "description": "お支払いは問題ありません。しばらくしてからこのページを再読み込みするか、<contact>お問い合わせ</contact>ください。"
+            "description": "失われたものはありません。しばらくしてからこのページを再読み込みするか、<contact>お問い合わせ</contact>ください。"
         },
         "canceled": {
             "title": "お支払いがキャンセルされました",
             "description": "料金は請求されていません。",
             "back": "フォームに戻る"
+        },
+        "trialUsed": {
+            "title": "このカードでは無料トライアルを利用済みです",
+            "description": "請求はなく、組織も開設されていません。同じカードで契約できます。初月分は本日のお支払いになります。",
+            "back": "契約する"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "有効",
             "past_due": "支払い期限超過",
             "canceling": "解約済み",
-            "ended": "終了"
+            "ended": "終了",
+            "trialing": "無料トライアル"
         },
         "seats": "{count, plural, other {#件のクライアントワークスペース}}",
         "running": "{count, plural, =0 {稼働中のものはまだありません} other {#件が稼働中}}（アーカイブ済みを除く）",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "当社チームによる請求",
             "description": "この組織は当社チームから請求されます。プランを変更するには<email></email>までご連絡ください。"
-        }
+        },
+        "trialEnds": "無料トライアルは{date}まで",
+        "trialHint": "それまではクライアントのワークスペースは1つです。選択したワークスペースはその日に請求されます。それまでにカードと請求書から解約した場合は請求されません。",
+        "cancelingTrialHint": "請求はありません。クライアントのワークスペースはその日に停止し、30日後に削除されます。",
+        "payNowLead": "{count, plural, other {クライアントのワークスペース#件}}を、トライアルの終了を待たずに今日開きます。",
+        "payNow": "今すぐ支払う"
     },
     "seats": {
         "title": "クライアントのワークスペース",
@@ -808,7 +863,12 @@
         "unchanged": "別の数を選んでください",
         "max": "{max}を超える数が必要ですか？<call>チームにご相談ください</call>。",
         "pay": "{amount}を支払う",
-        "confirm": "確定"
+        "confirm": "確定",
+        "trial": {
+            "title": "今すぐ支払う",
+            "description": "無料トライアルを終了し、お支払いのクライアントのワークスペースをすべて開きます。",
+            "due": "無料トライアルは今終了します。税込で{amount}が本日請求され、その後は毎月請求されます。"
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "ご契約は終了しました",
             "description": "クライアントのワークスペースはアーカイブされ、{date}に削除されます。",
             "action": "再度契約"
+        },
+        "trialing": {
+            "title": "無料トライアルは{date}まで",
+            "description": "{max, plural, other {#個のワークスペース}}のうち{taken}個を使用中です。選択したすべてのワークスペースを開くには、今すぐ支払ってください。",
+            "action": "今すぐ支払う"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "監査ログ",
                 "description": "ワークスペースで誰が何をしたか"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "チームを作り、運営するアシスタント"
             },
             "createCoworkers": {
                 "label": "コワーカーの作成",
@@ -1150,7 +1219,8 @@
             "app": "アプリ",
             "auth": "サインイン",
             "components": "コンポーネント",
-            "dialog": "ダイアログ"
+            "dialog": "ダイアログ",
+            "phone": "モバイル"
         },
         "split": "分割",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "{name}に{count, plural, other {#人のコワーカーをインストールしました}}"
         }
     },
+    "replays": {
+        "title": "セッションリプレイ",
+        "label": "画面を記録"
+    },
     "proApps": {
         "title": "Proアプリ",
         "perMonth": "月額{amount}",
@@ -1246,5 +1320,86 @@
             "hint": "毎月、ホワイトラベルの請求に加算されます。クライアントは、あなたが付与した範囲内で、あなたのブランドで利用できます。",
             "hintManual": "毎月、契約の請求書に加算されます。クライアントは、あなたが付与した範囲内で、あなたのブランドで利用できます。"
         }
+    },
+    "apps": {
+        "title": "アプリ",
+        "renews": "{date}に更新",
+        "ends": "{date}に終了",
+        "progress": "{done}/{total}",
+        "guide": "ガイドを開く",
+        "store": "ストア",
+        "download": "ダウンロード",
+        "editBrand": "ブランドで編集",
+        "sections": {
+            "setup": "セットアップ",
+            "apps": "あなたのアプリ",
+            "usage": "使用量"
+        },
+        "usage": {
+            "installs": "インストール数",
+            "active": "アクティブ、7日間",
+            "mobileOnly": "iPhoneとAndroid"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "準備中",
+            "review": "審査中",
+            "live": "公開中"
+        },
+        "owner": {
+            "you": "あなたの番",
+            "us": "Rerun",
+            "done": "完了"
+        },
+        "steps": {
+            "duns": "D-U-N-S番号",
+            "apple": "Apple Developerアカウント",
+            "google": "Google Playアカウント",
+            "azure": "Azure Artifact Signing",
+            "invite": "{email}を招待",
+            "holder": "Appleアカウント保有者の手順",
+            "icon": "正方形のロゴ、1024 px、ブランドで設定",
+            "build": "アプリのビルド",
+            "test": "テスト版",
+            "submit": "ストア審査"
+        },
+        "offer": {
+            "title": "{name}を、お客様のポケットに",
+            "lead": "あなたのアプリを<appStore>App Store</appStore>、<googlePlay>Google Play</googlePlay>、<mac>Mac</mac>、<windows>Windows</windows>で。",
+            "packs": {
+                "mobile": "モバイル",
+                "desktop": "デスクトップ",
+                "pack": "モバイル + デスクトップ"
+            },
+            "perYear": "/ 年",
+            "save": "{amount}お得",
+            "setup": "セットアップ費用<strike>{amount}</strike>は無料",
+            "buy": "購入",
+            "ask": "問い合わせ",
+            "asked": "リクエストを送信しました",
+            "store": {
+                "where": "App Store",
+                "get": "入手"
+            },
+            "choose": "アプリを選択",
+            "included": {
+                "ios": "iPhoneアプリ、App Storeで配信",
+                "android": "Androidアプリ、Google Playで配信",
+                "mac": "Macアプリ",
+                "windows": "Windowsアプリ",
+                "linux": "Linuxアプリ"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "無料トライアルを終了しますか？",
+        "description": "無料トライアルの範囲を超えています。トライアルは今終了し、選択したすべてのクライアントのワークスペースとこの変更の分として、税込で{amount}が本日請求されます。",
+        "confirm": "{amount}を支払う"
     }
 }

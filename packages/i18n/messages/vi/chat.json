@@ -14,6 +14,7 @@
         "copy": "Sao chép",
         "copyLink": "Sao chép liên kết",
         "link": "Liên kết",
+        "fork": "Tách nhánh",
         "delete": "Xóa",
         "editHint": "Các câu trả lời sau tin nhắn này sẽ bị thay thế.",
         "cancel": "Hủy",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Định tuyến thông minh",
         "otherwise": "Mọi trường hợp khác",
+        "modelOn": "{model} qua {connection}",
         "why": "Vì sao",
         "whyTitle": "Vì sao {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Đã đạt giới hạn {plan} · {model}",
         "limitUntil": "Đã đạt giới hạn {plan} · {model} đến {time}",
         "limitUntilDate": "Đã đạt giới hạn {plan} · {model} đến {date}, {time}",
-        "back": "{plan} đã đặt lại. Quay về {model}."
+        "back": "{plan} đã đặt lại. Quay về {model}.",
+        "failed": "{plan} không khả dụng · {model}"
     },
     "limitPause": {
         "resumesAt": "tiếp tục lúc {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Tiếp tục lượt chạy",
             "cta": "Tiếp tục",
-            "description": "Làm tiếp từ chỗ coworker bị ngắt."
+            "description": "Làm tiếp từ chỗ lượt chạy bị ngắt."
         },
         "retry": {
             "title": "Thử lại",
@@ -687,7 +690,17 @@
         "inFolder": "Trong {folder}",
         "titleWindow": "{coworker, select, none {Dùng {app} trên <computer></computer>} other {{coworker} muốn dùng {app} trên <computer></computer>}}",
         "onlyThisWindow": "Chỉ cửa sổ này",
-        "screenNote": "Nó dùng chuột và bàn phím của bạn cho đến khi xong. Di chuyển chuột để lấy lại."
+        "screenNote": "Nó dùng chuột và bàn phím của bạn cho đến khi xong. Di chuyển chuột để lấy lại.",
+        "screenGrant": {
+            "allowOnce": "Cho phép một lần",
+            "moreDurations": "Cho phép lâu hơn",
+            "routinesOff": "Các tác vụ định kỳ vẫn sẽ không dùng nó: máy tính này chỉ hoạt động khi có người trong chat",
+            "menu": {
+                "hour": "Trong 1 giờ",
+                "tonight": "Đến tối nay",
+                "always": "Luôn luôn"
+            }
+        }
     },
     "computerLink": {
         "title": "Liên kết máy tính của bạn",
@@ -760,7 +773,7 @@
             "needsYes": "Đã xin dùng màn hình của #{computer}",
             "outsideWindow": "Đã từ chối nhấp ngoài {app}",
             "locked": "#{computer} đang bị khóa",
-            "asleep": "#{computer} đang ở chế độ ngủ",
+            "asleep": "Màn hình của #{computer} đang tắt",
             "paused": "#{computer} đang tạm dừng",
             "offline": "#{computer} đang ngoại tuyến",
             "screenRecordingOff": "Ghi màn hình đang tắt trên #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Chỉ cửa sổ đã chọn: {title}",
             "locked": "Hãy mở khóa rồi hỏi lại",
-            "asleep": "Hãy đánh thức nó rồi hỏi lại",
+            "asleep": "Nhờ ai đó ngồi trước máy di chuột rồi hỏi lại",
             "paused": "Ai đó đã tạm dừng nó từ máy tính",
             "offline": "Ứng dụng {brand} không chạy trên đó",
             "screenRecordingOff": "Hãy bật trong tài khoản của bạn, tab Ứng dụng desktop",
@@ -787,5 +800,10 @@
         "pause": "Tạm dừng {name}",
         "seek": "Tua trong {name}",
         "download": "Tải xuống {name}"
+    },
+    "fork": {
+        "forkedNew": "Đã tách sang chuỗi trò chuyện mới",
+        "open": "Mở",
+        "forkedFrom": "Tách nhánh từ"
     }
 }

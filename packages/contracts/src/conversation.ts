@@ -90,6 +90,10 @@ export const CONVERSATION_TITLE_MAX = 80
 // The name a person gives a conversation. The hub cuts it to CONVERSATION_TITLE_MAX.
 export const renameConversationSchema = z.object({ title: z.string().trim().min(1) })
 
+// The thread a message was forked into, under the title it has until it is named.
+export const forkedConversationSchema = z.object({ sessionId: z.string(), title: z.string() })
+export type ForkedThread = z.infer<typeof forkedConversationSchema>
+
 export const adoptConversationSchema = z.object({ engineSessionId: z.string().min(1), title: z.string() })
 
 export const conversationAttachmentSchema = z.object({
@@ -264,6 +268,11 @@ export const agentConversationsOverviewSchema = z.array(
         latest: conversationSchema.nullable(),
         pending: z.number(),
         generalSessionId: z.string().nullable().optional(),
+        // Its conversations waiting on an answer (`NEEDS_YOU_STATUSES`): `pending` without the heads-ups,
+        // which only ask to be read. Optional for a hub older than it.
+        needsYou: z.number().optional(),
+        // Its conversations that stopped on an error. Optional for a hub older than it.
+        stopped: z.number().optional(),
     }),
 )
 export type AgentConversationsOverview = z.infer<typeof agentConversationsOverviewSchema>

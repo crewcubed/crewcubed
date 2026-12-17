@@ -181,11 +181,18 @@
         "deleteMessage": "Các tin nhắn của nó sẽ mất vĩnh viễn. Hãy lưu trữ thay vì xóa để giữ lại.",
         "deleteTitle": "Xóa chuỗi trò chuyện này?",
         "general": "Chung",
+        "generalActions": "Hành động của Chung",
         "identityLabel": "{name}, {title}",
         "newThread": "Chuỗi trò chuyện mới",
         "rename": "Đổi tên",
         "renameConversation": "Đổi tên cuộc trò chuyện",
         "renameFailed": "Không thể đổi tên",
+        "resetConfirm": "Đặt lại",
+        "resetFailed": "Không thể đặt lại",
+        "resetGeneral": "Đặt lại Chung",
+        "resetMessage": "Xóa cuộc trò chuyện cho mọi người.",
+        "resetMessageOwn": "Xóa cuộc trò chuyện của bạn.",
+        "resetTitle": "Đặt lại Chung?",
         "save": "Lưu",
         "threadActions": "Thao tác với chuỗi trò chuyện",
         "threads": "Cuộc trò chuyện",
@@ -238,6 +245,7 @@
         "reportOf": "Báo cáo của #{computer}",
         "smartRouting": "Định tuyến thông minh",
         "routeOtherwise": "Mọi trường hợp khác",
+        "routeModelOn": "{model} qua {connection}",
         "routeWhy": "Vì sao",
         "routeWhyTitle": "Vì sao {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "Trả lời {name}",
         "attachFailed": "Không thể đính kèm file",
+        "attachConnectionLost": "Kết nối bị ngắt khi đang gửi tệp. Hãy thử lại với kết nối ổn định hơn.",
         "defaultModel": "Mặc định · {model}",
         "smartRouting": "Định tuyến thông minh",
         "loadFailed": "Chúng tôi không thể tải cuộc trò chuyện này.",
@@ -374,6 +383,7 @@
         "regenerate": "Tạo lại",
         "copy": "Sao chép",
         "copyLink": "Sao chép liên kết",
+        "fork": "Tách nhánh",
         "delete": "Xóa",
         "cancel": "Hủy",
         "editing": "Đang sửa tin nhắn",
@@ -386,6 +396,13 @@
         "engineOutdated": "Hãy cập nhật máy chủ của workspace này để sửa tin nhắn.",
         "notReady": "Tin nhắn này vẫn đang được lưu. Hãy thử lại sau ít phút.",
         "failed": "Không thể thay đổi tin nhắn. Hãy thử lại."
+    },
+    "fork": {
+        "forkedNew": "Đã tách sang chuỗi trò chuyện mới",
+        "open": "Mở",
+        "dismiss": "OK",
+        "forkedFrom": "Tách nhánh từ",
+        "failed": "Không thể tách nhánh tin nhắn."
     },
     "limitPause": {
         "resumesAt": "tiếp tục lúc {time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "Chưa có luồng nào ở đây",
         "showOlder": "Hiện các luồng cũ hơn",
         "title": "Luồng"
+    },
+    "call": {
+        "call": "Gọi",
+        "noMachine": "Cuộc gọi cần máy của workspace",
+        "calling": "Đang gọi…",
+        "listening": "Đang nghe",
+        "thinking": "Đang suy nghĩ…",
+        "speaking": "Đang nói",
+        "muted": "Đã tắt tiếng",
+        "mute": "Tắt tiếng",
+        "unmute": "Bật tiếng",
+        "end": "Kết thúc cuộc gọi",
+        "showCaptions": "Hiện phụ đề",
+        "hideCaptions": "Ẩn phụ đề",
+        "interrupt": "Ngắt lời",
+        "microphoneBlocked": "Cho phép micrô và nhận dạng giọng nói trong Cài đặt",
+        "recognitionFailed": "Nhận dạng giọng nói đã dừng",
+        "stillAnswering": "Vẫn đang trả lời. Hãy nói lại.",
+        "sendFailed": "Không gửi được. Hãy nói lại.",
+        "ack1": "Ừm.",
+        "ack2": "Được, để mình xem.",
+        "ack3": "Ừm, đợi chút.",
+        "ack4": "Ok, để mình kiểm tra.",
+        "hangingWords": "và, nhưng, nên, hoặc, vì, mà, là, của, với, thì, ờ, ừm, à"
     }
 }

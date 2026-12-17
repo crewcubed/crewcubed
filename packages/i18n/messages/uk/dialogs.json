@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Останній крок",
-        "subtitle": "Додайте номер телефону."
-    },
     "boxAccess": {
         "title": "Доступ до Box {box}",
         "description": "Доступ діє для кожного колеги в цьому Box",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Номер, якого немає в списку вище",
             "unlistedHint": "Клієнти, постачальники, будь-хто новий",
             "everyone": "Усі колеги з цим номером",
-            "nobody": "Ніхто, ігнорувати"
+            "nobody": "Ніхто, ігнорувати",
+            "coworkers": "Колеги",
+            "reach": "Бачить чати: {seen} з {total}",
+            "readOnly": "Лише читання",
+            "coworkersHint": "Що читає кожен і чи відповідає",
+            "sendersHint": "Їхні повідомлення будять вибраного колегу",
+            "anyoneElseHint": "Будь-який інший номер, що пише"
+        },
+        "access": {
+            "seesOf": "Бачить чати: {count} з {total}",
+            "hideAll": "Приховати все",
+            "showAll": "Показати все",
+            "hide": "Приховати {name}",
+            "show": "Показати {name}",
+            "keyword": "Ключове слово",
+            "removeKeyword": "Видалити {word}",
+            "anyWord": "Будь-яке слово",
+            "anyType": "Будь-який тип",
+            "type": {
+                "text": "Текст",
+                "voice": "Голос",
+                "document": "Документ",
+                "image": "Зображення"
+            },
+            "canReply": "Може відповідати",
+            "wakesOn": "Прокидається від",
+            "wakesOnHint": "Лише повідомлення, що збігаються",
+            "chats": "Чати, які він читає",
+            "chatsHint": "Прихований чат лишається приватним",
+            "replies": "Відповідає",
+            "repliesHint": "Вимкнено: лише читає",
+            "group": "Група",
+            "noChats": "Чатів ще немає"
         }
     },
     "subscriptionOffer": {
-        "title": "Запускайте колег на своєму плані Claude або ChatGPT",
-        "titleWithoutClaude": "Запускайте колег на плані ChatGPT або з API-ключем",
-        "back": "Назад",
         "connect": "Підключити",
         "or": "або",
         "useApiKey": "Використати API-ключ",
         "plans": {
             "claude": "Claude Pro або Max",
             "codex": "ChatGPT Plus або Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "Краще залишуся на кредитах {brand}",
-            "selfHosted": "Краще залишуся на OpenRouter"
-        },
-        "offer": {
-            "title": "{brand} працює краще з вашою підпискою Claude або ChatGPT",
-            "description": "Підключіть її, і ваші колеги працюватимуть на плані, за який ви вже платите.",
-            "titleWithoutClaude": "Ваші колеги працюють на вашому AI",
-            "descriptionWithoutClaude": "Підключіть план ChatGPT або API-ключ, і ваші колеги працюватимуть на ньому."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Бухгалтерія"
             }
         },
-        "plan": {
-            "title": "Підключіть план {name}",
-            "linked": "Ваші колеги працюють на {name}",
-            "switching": "Ваші колеги переходять на {name}"
-        },
-        "key": {
-            "title": "Використати API-ключ",
-            "detail": "Ваші колеги працюють на вашому ключі, провайдер рахує оплату за токени.",
-            "opencodeTitle": "Підключити OpenCode",
-            "opencodeDetail": "Вставте ключ OpenCode: моделі Go працюють на вашому плані, моделі Console на ваших кредитах.",
-            "field": "API-ключ",
-            "placeholder": "Вставте ключ",
-            "add": "Додати ключ",
-            "connecting": "Підключення…",
-            "failed": "Не вдалося додати ключ",
-            "somethingWentWrong": "Щось пішло не так. Спробуйте ще раз."
-        },
-        "connected": {
-            "title": "{name} підключено",
-            "planDetail": "Тепер ваші колеги працюють на вашому плані {name}.",
-            "opencodeDetail": "Тепер ваші колеги працюють на вашому плані OpenCode Go.",
-            "keyDetail": "Тепер ваші колеги працюють на цьому ключі.",
-            "done": "Готово"
+        "nudge": {
+            "title": "Дайте вашим колегам власний ШІ",
+            "description": "Підключіть план ШІ, за який ви вже платите: колеги працюватимуть на потужніших моделях і більше не витрачатимуть ваші кредити {brand}.",
+            "later": "Пізніше"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "Змінили, хто може використовувати {target}",
             "soulChanged": "Відредагували душу для: {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "Допомога у WhatsApp під час пробного періоду",
+        "description": "Ми надсилаємо кілька порад у WhatsApp, щоб ви отримали максимум від пробного періоду, і посилання на мобільний застосунок.",
+        "later": "Пізніше",
+        "descriptionUnblock": "Ваш колега пише вам у WhatsApp, коли йому чогось бракує для старту, наприклад вашого ШІ чи інструмента для підключення."
     }
 }

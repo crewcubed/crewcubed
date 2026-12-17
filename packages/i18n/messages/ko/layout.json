@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "결제에 실패해 워크스페이스가 일시 중지되었어요.",
         "savedUntil": "동료와 데이터는 {date}까지 저장돼요.",
-        "updatePayment": "결제 정보 업데이트"
+        "updatePayment": "결제 정보 업데이트",
+        "pausedUntil": "{date}까지 일시 중지됨. 동료와 파일은 그대로 보관되고, 그때까지 아무것도 청구되지 않아요."
     },
     "restoring": {
         "waitingPaid": "결제를 받았어요. 대기 순서 1번이에요.",
@@ -267,7 +268,21 @@
         "scan": "휴대폰 카메라로 스캔하세요",
         "qrLabel": "모바일 앱 다운로드 QR 코드",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "모바일 앱 받기",
+        "cornerTitle": "휴대폰 속 내 동료",
+        "scanShort": "휴대폰으로 스캔하세요",
+        "action": "앱 받기",
+        "dismiss": "나중에"
+    },
+    "discordCard": {
+        "title": "Discord에서 함께해요",
+        "description": "{brand} 커뮤니티",
+        "join": "참여하기",
+        "dismiss": "나중에"
     },
     "academy": {
         "title": "{brand} Academy",

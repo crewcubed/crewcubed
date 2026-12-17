@@ -1,3 +1,4 @@
+import { callVoiceFor } from '@rerun/contracts'
 import type { Locale } from '@rerun/i18n'
 import * as Application from 'expo-application'
 import { router } from 'expo-router'
@@ -9,7 +10,9 @@ import { useLocale, useTranslations } from 'use-intl'
 
 import { appBuild } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
+import { useCallPrefs } from '@/call/call-prefs'
 import { useLegalUrl } from '@/data/useBrand'
+import { useMentionComputers } from '@/data/useMentionComputers'
 import { useHolidaySeason, useHolidayThemeChoice } from '@/components/festive/holiday-theme'
 import { hqSeasonOn } from '@rerun/contracts' // [CREW-CUBED] Seasonal themes
 import { askToDeleteAccount, askToLeaveServer, supportAction } from '@/components/home/account-actions'
@@ -47,7 +50,7 @@ const LINK_TARGETS: { value: LinkTarget; label: 'linksBrowser' | 'linksRerun' }[
 ]
 
 // Each language in its own words, whatever the current one: Hermes has no Intl.DisplayNames.
-const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', de: 'Deutsch', tr: 'Türkçe', ar: 'العربية', zh: '简体中文', 'zh-TW': '繁體中文 (台灣)', he: 'עברית', ko: '한국어', ro: 'Română', uk: 'Українська', nl: 'Nederlands', vi: 'Tiếng Việt', ja: '日本語', it: 'Italiano' }
+const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', de: 'Deutsch', tr: 'Türkçe', ar: 'العربية', zh: '简体中文', 'zh-TW': '繁體中文 (台灣)', he: 'עברית', ko: '한국어', ro: 'Română', uk: 'Українська', nl: 'Nederlands', vi: 'Tiếng Việt', ja: '日本語', it: 'Italiano', ru: 'Русский' }
 
 const AVATAR_SIZE = 44
 
@@ -63,9 +66,12 @@ export function PreferencesSheet() {
     const holidaySeason = useHolidaySeason() || hqSeasonOn(new Date()) !== null // [CREW-CUBED] Seasonal themes: the switch shows in every Crew HQ season
     const [holidayTheme, chooseHolidayTheme] = useHolidayThemeChoice()
     const push = usePushPermission()
+    const computers = useMentionComputers()
     const t = useTranslations('mobileSettings.preferences')
     const tUpgrades = useTranslations('mobileUpgrades.screen') // [CREW-CUBED] Upgrades
+    const tVoice = useTranslations('mobileSettings.voice')
     const locale = useLocale()
+    const callVoice = callVoiceFor(locale, useCallPrefs().voices[locale])
 
     const user = me?.user
     // An organization's own pages under its brand, and none of Rerun's.
@@ -119,6 +125,8 @@ export function PreferencesSheet() {
                 <StrongLinkRow testID="row-notifications" label={t('notifications')} value={push.status !== null && (push.status !== 'granted' || push.on === false) ? t('pushOff') : undefined} onPress={() => router.push('/settings/notifications')} />
                 <Separator />
                 <StrongLinkRow testID="row-storage" label={t('storage')} onPress={() => router.push('/settings/storage')} />
+                {computers && computers.length > 0 && <Separator />}
+                {computers && computers.length > 0 && <StrongLinkRow testID="row-computers" label={t('computers')} onPress={() => router.push('/settings/computers')} />}
                 {SERVICE_ORIGIN && <Separator />}
                 {SERVICE_ORIGIN && <StrongLinkRow testID="row-upgrades" label={tUpgrades('title')} onPress={() => router.push('/settings/upgrades')} />}
             </Card>
@@ -146,6 +154,8 @@ export function PreferencesSheet() {
 
             <Section>
                 <SettingsRow testID="row-language" label={t('language')} value={LANGUAGE_NAMES[locale]} accessory="external" onPress={() => Linking.openSettings()} />
+                <Separator />
+                <SettingsRow testID="row-voice" label={t('voice')} value={callVoice?.name ?? tVoice('phone')} accessory="chevron" onPress={() => router.push('/settings/voice')} />
             </Section>
 
             <Section title={t('support')}>

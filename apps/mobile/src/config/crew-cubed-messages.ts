@@ -84,14 +84,12 @@ const TEMPLATE_TEXTS = {
         title: 'Templates',
         browse: 'Browse Templates',
         search: 'Search Templates',
-        templates: 'Templates',
-        crewMembers: 'Crew Members',
+        specialists: 'Specialists',
         useCases: 'Use Cases',
         all: 'All',
         loadFailed: "Couldn't load the templates.",
         retry: 'Try Again',
         noTemplates: 'No template matches your search.',
-        noCrewMembers: 'No Crew Member matches your search.',
         noUseCases: 'No use case matches your search.',
         coreCrew: 'Core Crew',
         fromTemplate: 'From {title}',
@@ -214,6 +212,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     vi: { mobileCoworker: { look: { cubeHint: "Chạm vào một khối để khoác lên. Ảnh đã tải lên trên web vẫn hiển thị thay cho nó.", pickCube: "Chọn một khối", saveFailed: "Không lưu được khối. Hãy thử lại." } }, mobileSettings: { preferences: { sourceCode: 'Mã nguồn', holidayTheme: 'Chủ đề theo mùa' } } },
     ja: { mobileCoworker: { look: { cubeHint: "キューブをタップして身につけます。ウェブでアップロードした写真は引き続きその場所に表示されます。", pickCube: "キューブを選ぶ", saveFailed: "キューブを保存できませんでした。もう一度お試しください。" } }, mobileSettings: { preferences: { sourceCode: 'ソースコード', holidayTheme: '季節のテーマ' } } },
     it: { mobileCoworker: { look: { cubeHint: "Tocca un cubo per farglielo indossare. Una foto caricata sul web resta mostrata al suo posto.", pickCube: "Scegli un cubo", saveFailed: "Impossibile salvare il cubo. Riprova." } }, mobileSettings: { preferences: { sourceCode: 'Codice sorgente', holidayTheme: 'Temi stagionali' } } },
+    ru: { mobileCoworker: { look: { cubeHint: "Коснитесь куба, чтобы надеть его. Фото, загруженное в веб-версии, по-прежнему показывается вместо него.", pickCube: "Выберите куб", saveFailed: "Не удалось сохранить куб. Попробуйте ещё раз." } }, mobileSettings: { preferences: { sourceCode: 'Исходный код', holidayTheme: 'Сезонные темы' } } },
 }
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.

@@ -1,27 +1,58 @@
-import { WHITE_LABEL_ATTRIBUTE } from '@rerun/contracts'
+import { ANALYTICS_OFF_ATTRIBUTE, SESSION_REPLAY_OFF_ATTRIBUTE, SESSION_REPLAY_WORKSPACE_ATTRIBUTE } from '@rerun/contracts'
 import { startAnalytics, startSessionReplay, stopAnalytics } from '@rerun/analytics/client'
+
+import { isAdminEmail } from '@/lib/auth/admin-emails'
+import { readTabWorkspace, readUrlWorkspace } from '@/lib/workspace/tab-workspace'
 
 // The `/render/` and `/og/` routes are captured by a headless browser: no banner in the screenshots,
 // no fake pageviews. `/desktop-view` is a coworker's screen in the iOS app, which has its own
-// consent. A white-label host is not measured either: its visitors are the organisation's, and the
-// banner would quote Rerun's policy to them.
+// consent. An organization's pages are measured like Rerun's: its members' bugs are ours to fix. A
+// page a coworker published is not: its visitors are its author's, the server marks it on <html>.
 const NON_ANALYTICS_PREFIXES = ['/render/', '/og/', '/desktop-view']
 
 export function isAnalyticsSurface(): boolean {
     if (typeof window === 'undefined') return false
-    if (document.documentElement.hasAttribute(WHITE_LABEL_ATTRIBUTE)) return false
+    if (document.documentElement.hasAttribute(ANALYTICS_OFF_ATTRIBUTE)) return false
     return !NON_ANALYTICS_PREFIXES.some(prefix => window.location.pathname.startsWith(prefix))
 }
 
-const POSTHOG_RUNTIME = {
-    // No token in dev: analytics is deliberately off there, but the `rr_*` cookies are still written,
-    // which makes the funnel testable locally.
-    token: process.env.NODE_ENV === 'development' ? undefined : process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN,
+// The flag PostHog's internal cohort reads, set only when it holds: a `false` would clear it on a
+// person the team flagged by hand.
+export function personProperties(email: string) {
+    return { email, ...(isAdminEmail(email) && { $internal_or_test_user: true }) }
+}
+
+// What the server answered for the workspace it drew the page for (none when signed out).
+export function drawnReplay(): { workspaceId: number | null; on: boolean } {
+    const root = document.documentElement
+    const workspaceId = Number(root.getAttribute(SESSION_REPLAY_WORKSPACE_ATTRIBUTE))
+    return { workspaceId: workspaceId > 0 ? workspaceId : null, on: !root.hasAttribute(SESSION_REPLAY_OFF_ATTRIBUTE) }
+}
+
+// Read when PostHog starts: a workspace whose organization turned replays off keeps its events, never
+// its screen. A tab pinned to another workspace than the page was drawn for waits for its own answer
+// (`useSessionReplay`).
+function startingReplay(): boolean {
+    const drawn = drawnReplay()
+    const tab = readUrlWorkspace() ?? readTabWorkspace()
+    return drawn.on && (drawn.workspaceId === null || tab === null || tab === drawn.workspaceId)
+}
+
+function posthogRuntime() {
+    return {
+        // No token in dev: analytics is deliberately off there, but the `rr_*` cookies are still written,
+        // which makes the funnel testable locally.
+        token: process.env.NODE_ENV === 'development' ? undefined : process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN,
+        // The recorder, heatmaps and dead clicks wait for the first gesture, or a few seconds after load:
+        // they were two long tasks in front of the board's first clicks.
+        lateExtensions: true,
+        replay: startingReplay(),
+    }
 }
 
 export function startAppAnalytics() {
     startAnalytics({
-        ...POSTHOG_RUNTIME,
+        ...posthogRuntime(),
         // A campaign may point straight at the app: without this flag its UTMs stayed in memory and never
         // reached account_created. First-write-wins, the landing keeps priority when both run.
         captureAttribution: true,
@@ -30,9 +61,9 @@ export function startAppAnalytics() {
 
 // What remains after a refusal: replay alone, with no cookie, no localStorage and no identity.
 export function startAppSessionReplay() {
-    startSessionReplay(POSTHOG_RUNTIME)
+    startSessionReplay(posthogRuntime())
 }
 
 export function stopAppAnalytics() {
-    stopAnalytics(POSTHOG_RUNTIME)
+    stopAnalytics(posthogRuntime())
 }

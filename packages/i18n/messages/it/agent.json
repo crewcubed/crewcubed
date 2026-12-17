@@ -634,6 +634,8 @@
         "workspaceDefault": "Predefinito del workspace",
         "smartRouting": "Smart routing",
         "smartRoutingLead": "Manda ogni chat al modello giusto",
+        "smartRoutingFallback": "Ripiega su {model} tramite {connection}",
+        "smartRoutingFallbackModel": "Ripiega su {model}",
         "smartRoutingNoRoute": "Aggiungi prima una route in Provider AI",
         "pinned": "Fissati",
         "pin": "Fissa {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "Accedi con il tuo account xAI",
                 "nudge": "Hai SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro o Ultra",
+                "hint": "Accedi con il tuo account Google",
+                "nudge": "Hai Google AI Pro?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "Modelli GPT",
             "google": "Modelli Gemini",
             "openrouter": "Tutti i modelli",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro o Ultra"
         },
         "pitchHeading": "Usa il piano che già paghi",
         "connect": "Collega",
@@ -975,7 +983,8 @@
             "subscribeToResume": "Abbonati e {name} riprende esattamente da dove si era fermato.",
             "updatePaymentToResume": "Aggiorna il pagamento e {name} riprende esattamente da dove si era fermato.",
             "updatePayment": "Aggiorna il pagamento",
-            "subscribe": "Abbonati per ripristinare"
+            "subscribe": "Abbonati per ripristinare",
+            "backOn": "{name} torna con il tuo workspace il {date}."
         },
         "restoring": {
             "title": "{name} sta tornando",
@@ -1383,6 +1392,52 @@
             "moveUp": "Sposta {model} su",
             "moveDown": "Sposta {model} giù",
             "remove": "Rimuovi {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "Reimposta Generale…",
+        "title": "Reimpostare Generale?",
+        "description": "Cancella la conversazione per tutti.",
+        "descriptionOwn": "Cancella la tua conversazione.",
+        "goes": {
+            "title": "Se ne va",
+            "messages": "{count, plural, one {# messaggio} other {# messaggi}}",
+            "messagesUnknown": "Messaggi",
+            "context": "Contesto, {percent}%",
+            "contextUnknown": "Contesto"
+        },
+        "stays": {
+            "title": "Resta",
+            "memory": "Memoria",
+            "skills": "Skill",
+            "files": "File",
+            "routines": "Routine",
+            "threads": "Altre conversazioni"
+        },
+        "confirm": "Reimposta",
+        "cancel": "Annulla",
+        "done": "Generale reimpostato",
+        "formerTitle": "Generale, {date}"
+    },
+    "coworkerEmail": {
+        "title": "Email",
+        "open": "Email {address}, chi può scrivere",
+        "addressLabel": "Indirizzo di {name}",
+        "copy": "Copia l'indirizzo",
+        "allowedLabel": "Autorizzati anche",
+        "allowedHelper": "I membri del workspace possono sempre scrivere.",
+        "addSender": "Aggiungi un mittente",
+        "addPlaceholder": "name@company.com o @company.com",
+        "add": "Aggiungi",
+        "remove": "Rimuovi {sender}",
+        "senderError": {
+            "invalid": "Inserisci un indirizzo, o un dominio come @company.com",
+            "duplicate": "Già nell'elenco"
+        },
+        "unknownLabel": "Chiunque altro",
+        "unknown": {
+            "ask": "Chiedimi prima",
+            "ignore": "Ignora"
         }
     }
 }

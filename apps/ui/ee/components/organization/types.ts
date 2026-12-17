@@ -6,7 +6,7 @@ import type { CreditMovement as OrganizationCreditMovement } from '@/ee/services
 import type { DnsRecord } from '@/components/domains/DnsRecordFields'
 import type { Refusal } from '@/hooks/useErrorText'
 
-export type ConsoleSection = 'workspaces' | 'templates' | 'access' | 'models' | 'credit' | 'team' | 'brand' | 'domains' | 'api' | 'billing'
+export type ConsoleSection = 'workspaces' | 'templates' | 'access' | 'models' | 'credit' | 'team' | 'brand' | 'domains' | 'api' | 'billing' | 'apps'
 
 export type OrganizationRole = 'owner' | 'admin'
 
@@ -67,6 +67,9 @@ export type ConsoleEmailDomain = { domain: string; address: string; status: 'pen
 
 // `address` is what the emails leave from today, `available` whether a domain of their own may be added here.
 export type ConsoleEmailSending = { domain: ConsoleEmailDomain | null; address: string; available: boolean }
+
+// `current` is the domain its coworkers' addresses are on today.
+export type ConsoleCoworkerEmail = { domain: ConsoleEmailDomain | null; current: string; available: boolean }
 
 // Who may install a template of the agency: its own team only, every client workspace, or a few.
 export type TemplateReach = OrganizationTemplateReach

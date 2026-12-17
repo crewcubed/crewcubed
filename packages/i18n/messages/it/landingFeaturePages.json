@@ -19,13 +19,13 @@
                 "5": "Oltre {connectors} app",
                 "6": "La tua AI senza costi extra"
             },
-            "extras": "LinkedIn Pro e WhatsApp Pro sono app a pagamento, e altri crediti arrivano in pacchetti da {packCredits} a {packPrice}.",
+            "extras": "LinkedIn Pro, WhatsApp Pro e Slack Pro sono app a pagamento, e altri crediti arrivano in pacchetti da {packCredits} a {packPrice}.",
             "cta": "Vedi i piani"
         },
         "faq": {
             "1": {
                 "question": "Tutte queste funzionalità sono in un unico piano?",
-                "answer": "Sì. Pro include ogni funzionalità di questa pagina, con Coworker e postazioni illimitati e {monthlyCredits} crediti Rerun al mese. Solo LinkedIn Pro, WhatsApp Pro e i crediti extra si pagano a parte."
+                "answer": "Sì. Pro include ogni funzionalità di questa pagina, con Coworker e postazioni illimitati e {monthlyCredits} crediti Rerun al mese. Solo LinkedIn Pro, WhatsApp Pro, Slack Pro e i crediti extra si pagano a parte."
             },
             "2": {
                 "question": "Posso provarle prima di pagare?",
@@ -614,7 +614,7 @@
                 },
                 "3": {
                     "question": "Le app collegate costano di più?",
-                    "answer": "No. Ogni app della libreria è nel piano, così come qualsiasi server MCP o API che colleghi tu. Solo LinkedIn Pro e WhatsApp Pro si vendono a parte, per account collegato."
+                    "answer": "No. Ogni app della libreria è nel piano, così come qualsiasi server MCP o API che colleghi tu. Solo LinkedIn Pro, WhatsApp Pro e Slack Pro si vendono a parte, per account collegato o per ogni Coworker aggiunto a Slack."
                 },
                 "4": {
                     "question": "Quanto costano LinkedIn Pro e WhatsApp Pro?",
@@ -860,7 +860,7 @@
             "faq": {
                 "1": {
                     "question": "Esiste un'app Android?",
-                    "answer": "Sì. Rerun è sull'App Store per iPhone e iPad e su Google Play per Android. Entrambe aprono lo stesso workspace dell'app web e un messaggio inviato da una compare sull'altra."
+                    "answer": "Sì. Rerun è sull'App Store per iPhone e iPad (su TestFlight nell'UE) e su Google Play per Android. Entrambe aprono lo stesso workspace dell'app web e un messaggio inviato da una compare sull'altra."
                 },
                 "2": {
                     "question": "Posso approvare qualcosa senza aprire l'app?",
@@ -1080,7 +1080,7 @@
                 },
                 "3": {
                     "title": "Aggiungi un backup",
-                    "body": "Sotto Backup, aggiungi i piani su cui ripiegare quando uno raggiunge il limite. Il Coworker prosegue nella stessa chat.",
+                    "body": "Sotto Backup, aggiungi i modelli su cui ripiegare quando un piano raggiunge il limite o un modello non risponde. Il Coworker prosegue nella stessa chat.",
                     "ui": {
                         "1": "Provider AI",
                         "2": "Backup",
@@ -1100,7 +1100,7 @@
                 },
                 "backups": {
                     "title": "Modelli di backup",
-                    "line": "Fino a {maxBackups} backup, provati in ordine quando un piano raggiunge il limite, finché il piano non si azzera."
+                    "line": "Fino a {maxBackups} backup, provati in ordine quando un piano raggiunge il limite o un modello non risponde."
                 },
                 "reasoning": {
                     "title": "Livello di ragionamento",

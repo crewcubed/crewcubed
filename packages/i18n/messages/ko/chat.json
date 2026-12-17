@@ -14,6 +14,7 @@
         "copy": "복사",
         "copyLink": "링크 복사",
         "link": "링크",
+        "fork": "포크",
         "delete": "삭제",
         "editHint": "이 메시지 뒤의 답변은 새로 바뀌어요.",
         "cancel": "취소",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "스마트 라우팅",
         "otherwise": "그 밖의 경우",
+        "modelOn": "{connection}의 {model}",
         "why": "이유",
         "whyTitle": "{route} 선택 이유",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "{plan} 한도 도달 · {model}",
         "limitUntil": "{plan} 한도 도달 · {time}까지 {model}",
         "limitUntilDate": "{plan} 한도 도달 · {date} {time}까지 {model}",
-        "back": "{plan} 한도 초기화. 다시 {model} 사용."
+        "back": "{plan} 한도 초기화. 다시 {model} 사용.",
+        "failed": "{plan} 사용 불가 · {model}"
     },
     "limitPause": {
         "resumesAt": "{time}에 재개",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "실행 이어가기",
             "cta": "계속",
-            "description": "동료가 끊긴 곳부터 이어서 해요."
+            "description": "실행이 끊긴 곳부터 이어서 해요."
         },
         "retry": {
             "title": "다시 시도",
@@ -687,7 +690,17 @@
         "inFolder": "위치: {folder}",
         "titleWindow": "{coworker, select, none {<computer></computer>에서 {app} 사용} other {{coworker} 동료가 <computer></computer>에서 {app} 사용을 요청해요}}",
         "onlyThisWindow": "이 창만",
-        "screenNote": "작업이 끝날 때까지 마우스와 키보드를 사용해요. 마우스를 움직이면 다시 가져올 수 있어요."
+        "screenNote": "작업이 끝날 때까지 마우스와 키보드를 사용해요. 마우스를 움직이면 다시 가져올 수 있어요.",
+        "screenGrant": {
+            "allowOnce": "한 번 허용",
+            "moreDurations": "더 오래 허용",
+            "routinesOff": "루틴은 계속 사용할 수 없어요: 이 컴퓨터는 누군가 대화 중일 때만 작동해요",
+            "menu": {
+                "hour": "1시간 동안",
+                "tonight": "오늘 밤까지",
+                "always": "항상"
+            }
+        }
     },
     "computerLink": {
         "title": "내 컴퓨터 연결",
@@ -760,7 +773,7 @@
             "needsYes": "#{computer} 화면 사용을 요청함",
             "outsideWindow": "{app} 밖 클릭 거부됨",
             "locked": "#{computer} 잠김",
-            "asleep": "#{computer} 잠자기 상태",
+            "asleep": "#{computer}의 화면이 꺼져 있음",
             "paused": "#{computer} 일시 중지됨",
             "offline": "#{computer} 오프라인",
             "screenRecordingOff": "#{computer}의 화면 기록이 꺼져 있음",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "선택한 창만 가능: {title}",
             "locked": "잠금을 해제한 뒤 다시 요청하세요",
-            "asleep": "깨운 뒤 다시 요청하세요",
+            "asleep": "컴퓨터 앞에서 마우스를 움직인 뒤 다시 요청하세요",
             "paused": "누군가 컴퓨터에서 일시 중지했어요",
             "offline": "{brand} 앱이 실행 중이 아니에요",
             "screenRecordingOff": "계정의 데스크톱 앱 탭에서 켜세요",
@@ -787,5 +800,10 @@
         "pause": "{name} 일시 정지",
         "seek": "{name} 재생 위치 이동",
         "download": "{name} 다운로드"
+    },
+    "fork": {
+        "forkedNew": "새 스레드로 포크됨",
+        "open": "열기",
+        "forkedFrom": "포크한 위치"
     }
 }

@@ -14,7 +14,7 @@ export function dbTools(ctx: RunContext): ToolSet {
     return {
         db_query: tool({
             description:
-                'Run a single read-only SQL SELECT against your own SQLite database and get the rows back as JSON. Use ? placeholders with the params array for values instead of concatenating them into the SQL. This database is your own and persists across conversations. Create or change tables with db_execute first.',
+                'Run a single read-only SQL SELECT against your own SQLite database, which persists across conversations, and get the rows back as JSON. Create or change tables with db_execute first.',
             inputSchema: z.object({
                 sql: z.string().describe('A single SELECT statement. Use ? placeholders for values.'),
                 params: paramSchema.describe('Values bound to the ? placeholders, in order'),
@@ -35,7 +35,7 @@ export function dbTools(ctx: RunContext): ToolSet {
         }),
         db_execute: tool({
             description:
-                'Execute SQL that changes your private database: CREATE/ALTER/DROP tables, or INSERT/UPDATE/DELETE rows. Pass one statement in sql, or an ordered list in statements to run atomically in one transaction (a CREATE TABLE and its INSERTs), never both. Use ? placeholders with params for values.',
+                'Execute SQL that changes your private database: CREATE/ALTER/DROP tables, or INSERT/UPDATE/DELETE rows. Pass one statement in sql, or an ordered list in statements to run atomically in one transaction (a CREATE TABLE and its INSERTs), never both. This database is the default home for the data you produce or collect (records, lists, results, extracted facts, intermediate outputs), never a JSON, CSV, Markdown or text file your db_ tools cannot query: files are for deliverables the user opens and a script\'s scratch. It keeps your data apart but does not lock it: any coworker with a shell here can open its file, so never offer it to hide data from other members; such data needs a workspace of its own.',
             inputSchema: z.object({
                 sql: z.string().optional().describe('A single SQL statement to run'),
                 params: paramSchema.describe('Values bound to ? placeholders in sql, in order'),

@@ -115,6 +115,8 @@
         "workspaceDefault": "Çalışma alanı varsayılanı",
         "smartRouting": "Akıllı yönlendirme",
         "smartRoutingLead": "Her sohbeti doğru modele gönderir",
+        "smartRoutingFallback": "Yedek olarak {connection} üzerinde {model} kullanılır",
+        "smartRoutingFallbackModel": "Yedek olarak {model} kullanılır",
         "smartRoutingNoRoute": "Önce web'de Yapay zeka sağlayıcıları bölümünde bir rota ekleyin",
         "addProvider": "Sağlayıcı ekle",
         "reasoning": "Akıl yürütme",
@@ -197,5 +199,22 @@
         "enterHint": "Kodu xAI sayfasına yapıştırın ve onaylayın. Bu ekran bunu kendiliğinden algılar.",
         "plans": "SuperGrok gibi Grok Build içeren bir Grok planıyla çalışır.",
         "expired": "Bu kodun süresi doldu. Yeni bir kod alın."
+    },
+    "nudge": {
+        "heading": "Coworker'larınıza kendi yapay zekânızı verin",
+        "description": "Zaten ödediğiniz yapay zekâ planını bağlayın: coworker'larınız daha güçlü modeller kullanır ve {brand} kredilerinizi harcamaz.",
+        "apiKey": "API anahtarı kullan",
+        "later": "Daha sonra"
+    },
+    "antigravity": {
+        "signInStep": "Google'da giriş yapın",
+        "open": "Google ile giriş yap",
+        "openAgain": "Google'ı yeniden aç",
+        "newLink": "Yeni bağlantı al",
+        "pasteStep": "Kodu yapıştırın",
+        "codeLabel": "Google'dan gelen kod",
+        "checking": "Kod kontrol ediliyor…",
+        "paste": "Yapıştır",
+        "connect": "Bağla"
     }
 }

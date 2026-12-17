@@ -273,6 +273,14 @@ describe('a coworker’s chat', () => {
         expect(mockPane.mounts).toEqual([null])
     })
 
+    it('empties the pane of a General born here when it is reset on another device', async () => {
+        await open('general')
+        await act(async () => pane().onSessionCreated('g9'))
+        await act(async () => mockList.set({ ...mockList.state, conversations: [general('g9')] }))
+        await act(async () => mockList.set({ ...mockList.state, conversations: [] }))
+        expect(mockPane.mounts).toEqual([null, null])
+    })
+
     it('opens the pane again on a General born on another device', async () => {
         await open('general')
         await act(async () => mockList.set({ ...mockList.state, conversations: [general('g2')] }))

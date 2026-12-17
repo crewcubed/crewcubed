@@ -1,3 +1,5 @@
+import { isRecord } from '@rerun/contracts'
+
 export type SignupMethod = 'google' | 'apple' | 'email' | 'phone'
 
 // Holds the SignupMethod of an account about to be born, until the app sees it born and emits
@@ -33,13 +35,17 @@ export function expertDistinctId(expert: { id: string; email?: string | null }):
     return expert.email?.trim().toLowerCase() || `expert:${expert.id}`
 }
 
-// A phone number typed to sign in, the one the wall asks of an account that already exists, or the
-// one an account moves to from its settings.
-export type PhoneVerificationContext = 'sign_in' | 'wall' | 'settings'
+// A phone number typed to sign in, the one the prompt asks a trial owner for after their first
+// coworker, or the one an account moves to from its settings.
+export type PhoneVerificationContext = 'sign_in' | 'prompt' | 'settings'
 export type CaptchaProvider = 'turnstile' | 'hcaptcha'
 export type PhoneDeliveryStatus = 'sent' | 'delivered' | 'undelivered' | 'failed' | 'verified'
 
 export type OnboardingArrival = 'template' | 'share' | 'prompt' | 'none'
+
+// How a coworker came to be: a template installed, built from nothing (a prompt, a suggestion, the
+// Chief of Staff), a copy of another one, or a share link.
+export type CoworkerOrigin = 'template' | 'blank' | 'duplicate' | 'share'
 
 export type AgentRunProps = {
     agent_id: string
@@ -51,10 +57,67 @@ export type AgentRunProps = {
     cost_micros?: number
 }
 
-export type Attribution = {
-    referrer_domain?: string
-    utm_source?: string
-    utm_campaign?: string
+// The click ids are the ones the ad networks append (Meta, Google, X, LinkedIn): without them two ads
+// of the same campaign cannot be told apart.
+export const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid', 'gclid', 'twclid', 'li_fat_id', 'referrer_domain'] as const
+export type AttributionKey = (typeof ATTRIBUTION_KEYS)[number]
+export type Attribution = Partial<Record<AttributionKey, string>>
+
+// The visit a person first came on, never rewritten, and the last one a campaign or an ad brought
+// them on, which is the first one until another comes.
+export type AttributionTouches = { first: Attribution; last: Attribution }
+
+export const ATTRIBUTION_COOKIE = 'rr_attribution'
+export const LAST_ATTRIBUTION_COOKIE = 'rr_last_attribution'
+
+// Every key at this length, once the JSON is URL-encoded, stays under the 4 KB of a cookie, and under
+// the 500 characters Stripe takes per metadata value. A real click id is under 200.
+const ATTRIBUTION_VALUE_MAX = 255
+
+// A control character (NUL) or half of an emoji makes `jsonb` refuse the whole row, and the workspace
+// would never be born: both are dropped, and the cut never splits a character in two.
+function cleanAttributionValue(value: string): string {
+    let cleaned = ''
+    for (const char of value.trim()) {
+        const code = char.codePointAt(0) ?? 0
+        if (code < 0x20 || code === 0x7f || (code >= 0xd800 && code <= 0xdfff)) continue
+        if (cleaned.length + char.length > ATTRIBUTION_VALUE_MAX) break
+        cleaned += char
+    }
+    return cleaned.trim()
+}
+
+export function toAttribution(value: unknown): Attribution {
+    if (!isRecord(value)) return {}
+    const attribution: Attribution = {}
+    for (const key of ATTRIBUTION_KEYS) {
+        const field = value[key]
+        const cleaned = typeof field === 'string' ? cleanAttributionValue(field) : ''
+        if (cleaned) attribution[key] = cleaned
+    }
+    return attribution
+}
+
+// Read on both sides: the browser for the events, the server when the workspace is born.
+export function parseAttribution(raw: string | null | undefined): Attribution {
+    if (!raw) return {}
+    try {
+        return toAttribution(JSON.parse(raw))
+    } catch {
+        return {}
+    }
+}
+
+// `last` is the first touch until a campaign brings the person back. Null when nothing is known.
+export function attributionTouches(first: Attribution, last: Attribution): AttributionTouches | null {
+    if (Object.keys(first).length === 0 && Object.keys(last).length === 0) return null
+    return { first, last: Object.keys(last).length > 0 ? last : first }
+}
+
+export type PrefixedAttribution<P extends string> = { [K in AttributionKey as `${P}${K}`]?: string }
+
+export function prefixedAttribution<P extends string>(prefix: P, attribution: Attribution): PrefixedAttribution<P> {
+    return Object.fromEntries(Object.entries(attribution).map(([key, value]) => [`${prefix}${key}`, value])) as PrefixedAttribution<P>
 }
 
 // The shared payload of every server-side Stripe lifecycle event, so any of them can be joined
@@ -92,7 +155,7 @@ export type HeroCta =
 export type AppDownloadPlatform = 'mac' | 'windows' | 'linux' | 'ios' | 'android'
 // Where the link sits: the top bar, a hero, a section's own button, the tiles of the download section
 // or of the /download page, the devices named under the workspace picture, the web app's own dialog.
-export type AppDownloadPlacement = 'nav' | 'hero' | 'section' | 'tiles' | 'devices' | 'download_page' | 'web_app'
+export type AppDownloadPlacement = 'nav' | 'hero' | 'section' | 'tiles' | 'devices' | 'download_page' | 'web_app' | 'install_banner'
 
 // A paying customer, or a trial whose end charges a card.
 export type CancelFlowPhase = 'paid' | 'trial'
@@ -100,17 +163,23 @@ export type CancelFlowPhase = 'paid' | 'trial'
 // `oauth` is a sign-in the app ran (Claude's "Get token", Codex's device code), `token` a Claude
 // setup-token pasted by hand, `api_key` any provider billed per token.
 export type AiConnectionMethod = 'oauth' | 'token' | 'api_key'
-// The AI providers panel, the sign-in again of a connection the provider turned away, or the offer
-// made over the first install.
-export type AiConnectionSurface = 'add_provider' | 'reconnect' | 'subscription_offer'
+// The AI providers panel, or the sign-in again of a connection the provider turned away.
+export type AiConnectionSurface = 'add_provider' | 'reconnect'
 // `rejected` is the engine or the hub refusing the credential; the others fail in the browser,
 // before anything is saved.
 export type AiConnectionFailureReason = 'rejected' | 'invalid_token' | 'oauth_exchange_failed' | 'code_expired' | 'device_auth_failed' | 'start_failed'
 
 export type AiConnectionProps = { provider: string; method: AiConnectionMethod; surface: AiConnectionSurface }
 
+// `workspaces`: how many client workspaces the end of the trial bills.
+export type WhiteLabelTrialProps = { organization_id: string; subscription_id: string; workspaces: number }
+
+// Where the white label page's button sits: its hero, the price card, the steps, the top bar.
+export type WhiteLabelCtaPlacement = 'hero' | 'pricing' | 'steps' | 'nav'
+
 export interface AnalyticsEventMap {
-    account_created: { method: SignupMethod } & Attribution
+    // The plain fields are the first touch, as they were before the last one was added.
+    account_created: { method: SignupMethod } & Attribution & PrefixedAttribution<'last_'>
     // The card form opening. The lifecycle events below come from the webhook, so this is the only
     // place an abandoned checkout leaves a trace. A trial started without a card never opens it,
     // and is not counted here.
@@ -118,12 +187,31 @@ export interface AnalyticsEventMap {
     paywall_viewed: { trigger: string; addon_shown?: string; variant?: string }
     // `origin` is where the trial was started: the app's are all cardless, whatever the test's arm.
     trial_started: SubscriptionLifecycleProps & { trial_type: TrialType; origin?: 'web' | 'ios' | 'android' }
+    // The trial turning into the plan, before its first charge: read as a funnel into `trial_converted`
+    // or `trial_payment_failed`. The counts are what the trial ran, taken before the coworkers its cap
+    // switched off come back on, to see whether trials convert from the fourth coworker (RER-1054).
+    // Absent when they could not be read.
+    trial_ended: SubscriptionLifecycleProps & { active_coworkers?: number; switched_off_coworkers?: number }
     trial_converted: SubscriptionLifecycleProps
     trial_payment_failed: SubscriptionLifecycleProps & { invoice_id: string; amount_due: number }
     // A trial ended the second it began, because the card had already spent one elsewhere. Not a
     // fraud verdict: one person with one card and two workspaces lands here too, and is simply
     // billed from day one. The card fingerprint stays out of it, PostHog has no business holding it.
     trial_skipped_card_reused: SubscriptionLifecycleProps
+    // The free trial of the white label (RER-1149), told apart from a workspace plan's: an organization
+    // opened on it, paid its first invoice, cancelled before its end, or had its first invoice refused.
+    white_label_trial_started: WhiteLabelTrialProps
+    white_label_trial_converted: WhiteLabelTrialProps
+    white_label_trial_canceled: WhiteLabelTrialProps
+    white_label_trial_failed: WhiteLabelTrialProps
+    // The way to it, from the landing to Stripe (RER-1272). `workspaces` on the click is the count picked
+    // on the price card, absent elsewhere. `created` on the form is an account born on the way to it.
+    white_label_cta_clicked: { placement: WhiteLabelCtaPlacement; workspaces?: number; locale: string }
+    white_label_start_viewed: { account: 'signed_in' | 'created' }
+    white_label_start_submitted: { workspaces: number; trial: boolean }
+    // A Checkout of the white label that expired unpaid. `organization_id` is an ended organization
+    // renewing; without it, an agency that never opened one.
+    white_label_checkout_abandoned: { checkout_session_id: string; workspaces: number; organization_id?: string }
     // A subscription that opens directly on `active`, without a trial. The trial path emits
     // `trial_started` then `trial_converted` instead.
     subscription_started: SubscriptionLifecycleProps
@@ -167,13 +255,11 @@ export interface AnalyticsEventMap {
     captcha_puzzle_solved: Record<string, never>
     // `code` is the one typed in the form, `link` the button of the same email.
     email_verification_completed: { via: 'code' | 'link'; delay_seconds?: number }
-    // The wall a new account meets once it exists, whichever door it was born through. Viewed is not
-    // sent: the gap between the two is the accounts that stop at the phone number.
-    phone_wall_viewed: Record<string, never>
-    // "Skip for now" on the wall: the account enters without a number, the checklist asks again.
-    phone_wall_skipped: Record<string, never>
-    // A number given on the wall, kept as typed without a code.
-    phone_wall_submitted: { country: string }
+    // The number asked once in the app, right after the first coworker of a trial. Viewed and
+    // dismissed here, its code sent and verified under `phone_verification_*` with context `prompt`.
+    // `ab_phone_copy` is the arm of the test on the prompt's sentence (`results` | `unblock`).
+    phone_prompt_viewed: { ab_phone_copy: 'results' | 'unblock' }
+    phone_prompt_dismissed: { ab_phone_copy: 'results' | 'unblock' }
     phone_verification_sent: { channel: 'sms' | 'whatsapp'; context: PhoneVerificationContext }
     phone_verification_completed: { channel: 'sms' | 'whatsapp'; context: PhoneVerificationContext }
     // A "Send by…" that sent nothing: `reason` is the server's refusal, or `captcha_timeout`,
@@ -221,13 +307,17 @@ export interface AnalyticsEventMap {
     // The chips under a freshly built team: 'open_chat', 'billing', or the label of a request sent to the foreman.
     onboarding_next_step_clicked: { step: string }
     // The board's getting-started checklist. `completed` is server-side, the moment the thing exists;
-    // `clicked` is the step handed to the Foreman. Kept apart from `onboarding_step_*`, the funnel's.
+    // `clicked` is the step handed to the Foreman, `skipped` one passed by someone who works alone,
+    // never reported as completed. Kept apart from `onboarding_step_*`, the funnel's.
     getting_started_step_completed: { step: string }
     getting_started_step_clicked: { step: string }
+    getting_started_step_skipped: { step: string }
     // The 3D board or the Simple view, picked by hand in the workspace menu.
     workspace_view_switched: { view: 'board' | 'simple' }
     // Days added to a running trial, and what earned them.
-    trial_extended: { days: number; source: 'getting_started' }
+    trial_extended: { days: number; source: 'getting_started' | 'more_time'; step?: 'ai_provider' | 'work_tool' | 'invite' }
+    // The logos ticked under the line of work: how many, and whether they changed the guess of the sector.
+    onboarding_tools_answered: { count: number; changed: boolean }
     // The welcome card's submit. `industry` is where the card ended: picked by hand, or decided from
     // their site while they answered.
     onboarding_website_submitted: { provided: boolean; industry?: string }
@@ -256,6 +346,9 @@ export interface AnalyticsEventMap {
     // returning anything; `failed` counts the agents that could not be created in a build that did.
     onboarding_team_built: { agents: number; failed: number; error: boolean }
     first_agent_created: { template: string }
+    // Every coworker, sent by the hub where its row is created, so each path counts: web, mobile, the
+    // Chief of Staff, the MCP. `first_agent_created` stays for the funnels that read it.
+    coworker_created: { workspace_id: number; origin: CoworkerOrigin }
     agent_run_started: { agent_id: string }
     // A chat run that ended, captured by the hub when the engine reports it, so it counts whether or
     // not a tab was open: the lead's first run is started by the server. Activation is the first of
@@ -270,6 +363,12 @@ export interface AnalyticsEventMap {
     agent_install_skipped: { agent_id: string }
 
     connection_cta_clicked: { source: string }
+    // The pop-in asking a workspace that runs on nothing of its own to connect its plan (RER-1053).
+    // `show` is 1 the first time, 2 the one return; a pick goes out as `connection_cta_clicked` with
+    // `source: 'plan_nudge_<plan>'` (`ios_plan_nudge_<plan>` on the phone), and whether it ended
+    // connected as `ai_connection_connected`.
+    plan_nudge_shown: { show: number; plans: string[] }
+    plan_nudge_later: { show: number }
     // A workspace's own AI credential saved, which is what `connection_cta_clicked` cannot say. A
     // `reconnect` is the same connection signed in again, so a first connection is the first of
     // these for a person, or any with another surface.
@@ -328,7 +427,8 @@ export interface AnalyticsEventMap {
     // workspace trial's, the subscriber's free week. `app_trial_converted` reads the end of that week.
     // `restored_coworkers` and `restore_failures`: a number or profile connected again after a
     // disconnect, given back to the coworkers that held it (RER-734).
-    app_connected: { app: string; allowance: string; reconnect: boolean; restored_coworkers?: number; restore_failures?: number }
+    // `workspace_id` so a connection reads against its workspace, the distinct_id being its owner's.
+    app_connected: { workspace_id: number; app: string; allowance: string; reconnect: boolean; restored_coworkers?: number; restore_failures?: number }
     app_slot_added: { app: string; trial_slot: boolean }
     // A lifetime workspace sent to Checkout for its first slot.
     app_slot_checkout: { app: string; trial: boolean }
@@ -349,6 +449,10 @@ export interface AnalyticsEventMap {
     // how many items or fields went, once per call for as long as the app runs. A hub change a shipped
     // build does not know shows here first.
     api_answer_salvaged: { call: string; dropped: number }
+    // A voice call from the mobile app, once it hangs up: how long it lasted, how many turns the caller
+    // spoke, and the median wait from the end of their sentence to the first sound of the answer, the
+    // latency people feel (null when no answer was heard). `voice`: ElevenLabs or the phone's own.
+    call_ended: { seconds: number; turns: number; median_reply_ms: number | null; voice: 'hub' | 'phone'; foreman: boolean }
 }
 
 export type EventName = keyof AnalyticsEventMap

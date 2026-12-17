@@ -1,4 +1,4 @@
-import { FOREMAN_AGENT_ID, sectionsByBox, withPinned } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, withPinned } from '@rerun/contracts'
 import { router, useFocusEffect, useGlobalSearchParams, usePathname, type Href } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
@@ -9,8 +9,9 @@ import { useTranslations } from 'use-intl'
 import { useAuth } from '@/auth/AuthProvider'
 import { BuddyClock } from '@/components/buddy/motion'
 import { readCoworkerPage } from '@/chat/endpoints'
+import { HomeBoxes, useFoldedBoxes } from '@/components/boxes/HomeBoxes'
 import { preloadGenerals } from '@/chat/preload'
-import { foremanOnBoard, lineOf, minutesSince, moodStatus, recentCoworkers, suggestedGroup, type HomeCoworker } from '@/components/home/board'
+import { foremanOnBoard, homeBoxSections, lineOf, minutesSince, moodStatus, recentCoworkers, suggestedGroup, type HomeCoworker } from '@/components/home/board'
 import { SkeletonFade, useBootFill } from '@/components/home/BootFill'
 import { generalHref, LAST_CONVERSATION } from '@/components/chat/conversation-pages'
 import { CoworkerRow, HOME_GUTTER } from '@/components/home/CoworkerRow'
@@ -22,8 +23,6 @@ import { MachineBanner } from '@/components/home/MachineBanner'
 import { useMachineAway } from '@/data/machine-transition'
 import { RewindBanner } from '@/components/home/RewindBanner'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
-import { SectionHeader } from '@/components/home/SectionHeader'
-import { useAddMenu } from '@/components/home/crew-cubed-add-menu' // [CREW-CUBED] + makes a Crew Member or a Dept.
 import { CrewMemberRowMenu, useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
 import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
@@ -66,8 +65,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const { session, me } = useAuth()
     const board = useBoard()
     const inbox = useInbox()
-    const [group] = useGroupMode(board.state === 'ready' ? suggestedGroup(board.coworkers, board.boxes) : undefined)
-    const [collapsed, setCollapsed] = useState<string[]>([])
+    const [group] = useGroupMode(board.state === 'ready' ? suggestedGroup(board.boxes) : undefined)
+    const [folded, toggleFolded] = useFoldedBoxes()
     const fill = useBootFill(board.state === 'ready')
     const t = useTranslations('mobileHome')
     const tHq = useTranslations('mobileHq') // [CREW-CUBED] Crew HQ
@@ -98,7 +97,6 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foreman = useForemanLast()
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
-    const openAddMenu = useAddMenu(board.reload, chiefOfStaff) // [CREW-CUBED] + makes a Crew Member or a Dept.
     const memberMenu = useCrewMemberMenu(board.reload, board.state === 'ready' ? board.boxes : []) // [CREW-CUBED] row menu
     const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
     const pins = withChiefPinned(useServicePins(usePinnedAgents(), chiefId), chiefId) // [CREW-CUBED] Chief, pins saved to the person's account
@@ -106,7 +104,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const [reordering, setReordering] = useState(false)
     const foremanPinned = pins.pinned.includes(FOREMAN_AGENT_ID)
     const { pinned, others } = withPinned(board.state === 'ready' ? board.coworkers : [], pins.pinned, board.state === 'ready' && chiefOfStaff ? foremanOnBoard(foreman.running, foremanName) : undefined)
-    const sections = board.state === 'ready' && group === 'box' ? sectionsByBox(others, withChiefsOffice(board.boxes, board.coworkers, chiefOfStaff, tHq('hq.chiefsOffice')), t('untitledBox')) : [] // [CREW-CUBED] Chief's Office
+    const sections = board.state === 'ready' && group === 'box' ? homeBoxSections(board.coworkers, others, withChiefsOffice(board.boxes, board.coworkers, chiefOfStaff, tHq('hq.chiefsOffice')), t('untitledBox')) : [] // [CREW-CUBED] Chief's Office
     const recent = board.state === 'ready' && group === 'recent' ? recentCoworkers(others) : []
 
     // Once the Home has the hub's rows, the Generals of the coworkers talked to last are read in the
@@ -145,7 +143,6 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     }
     const coworkerRow = (coworker: HomeCoworker) => <CrewMemberRowMenu items={memberMenu.items(rowMenuInput(coworker))} label={coworker.name} onPress={() => { warmUp(coworker); open(coworker) }} /* [CREW-CUBED] row menu */><CoworkerRow coworker={{ id: coworker.id, kind: 'coworker', name: coworker.name, status: machineAway ? 'offline' : moodStatus(coworker) }} line={machineAway ? { text: t(`machineState.tile.${machineAway}`), tone: 'muted' } : lineOf(coworker, t)} minutesAgo={minutesSince(coworker.latest?.updatedAt)} unread={coworker.pending > 0} selected={openAgentId === coworker.id} onPress={() => open(coworker)} onPressIn={() => warmUp(coworker)} pin={{ pinned: pins.pinned.includes(coworker.id), onToggle: () => togglePin(coworker) }} onLongPress={memberMenu.rowLongPress(rowMenuInput(coworker))} /* [CREW-CUBED] row menu */ chief={coworker.id === chiefId} /* [CREW-CUBED] Chief's star */ /></CrewMemberRowMenu>
 
-    const toggle = (key: string) => setCollapsed(current => (current.includes(key) ? current.filter(entry => entry !== key) : [...current, key]))
     const headerHeight = insets.top + spacing.sm + GLASS_BUTTON_SIZE + (sidebar ? 0 : VIEW_SWITCH_SPACE) // [CREW-CUBED] Crew HQ
     const crewHq = !sidebar && homeView === 'crew-hq' && board.state === 'ready' // [CREW-CUBED] Crew HQ
 
@@ -212,17 +209,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                             </Animated.View>
                         ))}
 
-                        {sections.map((section, index) => (
-                            <Animated.View key={`box:${section.key}`} layout={layout} entering={fill.playing ? fill.rowEntering(index + 1) : undefined}>
-                                <SectionHeader label={section.label} count={section.members.length} collapsed={collapsed.includes(section.key)} onToggle={() => toggle(section.key)} />
-                                {!collapsed.includes(section.key) &&
-                                    section.members.map(coworker => (
-                                        <Animated.View key={coworker.id} layout={layout} entering={fill.playing ? undefined : FadeIn.duration(180)} exiting={FadeOut.duration(120)}>
-                                            {coworkerRow(coworker)}
-                                        </Animated.View>
-                                    ))}
-                            </Animated.View>
-                        ))}
+                        {sections.length > 0 && <HomeBoxes sections={sections} fill={fill} collapsed={folded} onToggle={toggleFolded} row={coworkerRow} onOpen={boxId => router.push({ pathname: '/box/[id]', params: { id: boxId } })} />}
 
                         {fill.playing && <SkeletonFade reveal={fill.reveal} staggered={fill.staggered} />}
                     </View>
@@ -232,7 +219,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                 <EdgeFade edge="top" height={headerHeight + spacing.xl} />
                 <EdgeFade edge="bottom" height={insets.bottom + 90} />
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + spacing.sm, left: topBar.left, right: topBar.right }}>
-                    <HomeHeader inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={openAddMenu /* [CREW-CUBED] + makes a Crew Member or a Dept. */} />
+                    <HomeHeader inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={() => router.push('/new-coworker')} onNewBox={() => router.push('/new-box')} />
                     {!sidebar && <View style={{ marginTop: spacing.sm, paddingHorizontal: HOME_GUTTER }}><SegmentedControl options={[{ value: 'conversation', label: tHq('home.conversation') }, { value: 'crew-hq', label: tHq('home.crewHq') }]} value={homeView} onChange={setHomeView} /></View>}{/* [CREW-CUBED] Crew HQ */}
                 </Animated.View>
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', left: pane.left, right: pane.right, bottom: bottomBarInset(insets.bottom) }}>

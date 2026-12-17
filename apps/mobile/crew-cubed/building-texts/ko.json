@@ -555,6 +555,30 @@
   "from": "8307e3e0",
   "to": "동료를 추가하려면 내가 관리하는 건물이 필요해요. {host}에서 만들거나 관리자에게 요청하세요."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "3dfb272f",
+  "to": "건물을 만들 수 없습니다"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "b6c6ff39",
+  "to": "건물은 보드에서 동료를 묶습니다. 모두 같은 머신을 공유합니다."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "e4010f35",
+  "to": "건물 이름 정하기"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "dbc5c4ea",
+  "to": "건물 만들기"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "9d781cc2",
+  "to": "새 건물"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "9d781cc2",
+  "to": "새 건물"
+ },
  "mobileHome.untitledBox": {
   "from": "7ba14378",
   "to": "이름 없는 건물"

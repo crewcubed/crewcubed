@@ -101,7 +101,8 @@
     "paused": {
         "paymentFailed": "Payment failed, workspace paused.",
         "savedUntil": "Your coworkers and their data are saved until {date}.",
-        "updatePayment": "Update payment"
+        "updatePayment": "Update payment",
+        "pausedUntil": "Paused until {date}. Your coworkers and their files are kept, and nothing is charged until then."
     },
     "restoring": {
         "waitingPaid": "Payment received, you're first in line.",
@@ -320,7 +321,21 @@
         "scan": "Scan with your phone's camera",
         "qrLabel": "QR code to download the mobile app",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Get the mobile app",
+        "cornerTitle": "Your coworkers, on your phone",
+        "scanShort": "Scan with your phone",
+        "action": "Get the app",
+        "dismiss": "Not now"
+    },
+    "discordCard": {
+        "title": "Join us on Discord",
+        "description": "The {brand} community",
+        "join": "Join",
+        "dismiss": "Not now"
     },
     "academy": {
         "title": "{brand} Academy",

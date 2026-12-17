@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "עוד שלב אחד",
-        "subtitle": "להוסיף את מספר הטלפון שלך."
-    },
     "boxAccess": {
         "title": "גישה אל {box}",
         "description": "הגישה חלה על כל העמיתים ב-Box הזה",
@@ -779,30 +775,50 @@
             "unlistedTitle": "מספר שלא מופיע ברשימה למעלה",
             "unlistedHint": "לקוחות, ספקים, כל מי שחדש",
             "everyone": "כל העמיתים במספר הזה",
-            "nobody": "אף אחד, להתעלם"
+            "nobody": "אף אחד, להתעלם",
+            "coworkers": "עמיתים",
+            "reach": "רואה {seen} מתוך {total} שיחות",
+            "readOnly": "קריאה בלבד",
+            "coworkersHint": "מה כל אחד קורא, והאם הוא עונה",
+            "sendersHint": "ההודעות שלהם מעירות את העמית שנבחר",
+            "anyoneElseHint": "כל מספר אחר שכותב"
+        },
+        "access": {
+            "seesOf": "רואה {count} מתוך {total} שיחות",
+            "hideAll": "הסתר הכול",
+            "showAll": "הצג הכול",
+            "hide": "להסתיר את {name}",
+            "show": "להציג את {name}",
+            "keyword": "מילת מפתח",
+            "removeKeyword": "להסיר את {word}",
+            "anyWord": "כל מילה",
+            "anyType": "כל סוג",
+            "type": {
+                "text": "טקסט",
+                "voice": "קול",
+                "document": "מסמך",
+                "image": "תמונה"
+            },
+            "canReply": "יכול לענות",
+            "wakesOn": "מה מעיר אותו",
+            "wakesOnHint": "רק ההודעות שתואמות",
+            "chats": "שיחות שהוא קורא",
+            "chatsHint": "שיחה מוסתרת נשארת פרטית",
+            "replies": "עונה",
+            "repliesHint": "כשכבוי, הוא רק קורא",
+            "group": "קבוצה",
+            "noChats": "אין עדיין שיחות"
         }
     },
     "subscriptionOffer": {
-        "title": "להריץ את העמיתים שלך על מינוי Claude או ChatGPT",
-        "titleWithoutClaude": "להריץ את העמיתים שלך על מינוי ChatGPT או מפתח API",
-        "back": "חזרה",
         "connect": "לחבר",
         "or": "או",
         "useApiKey": "להשתמש במפתח API",
         "plans": {
             "claude": "Claude Pro או Max",
             "codex": "ChatGPT Plus או Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "אני מעדיף להישאר עם הקרדיטים של {brand}",
-            "selfHosted": "אני מעדיף להישאר עם OpenRouter"
-        },
-        "offer": {
-            "title": "{brand} עובדת טוב יותר עם מינוי Claude או ChatGPT שלך",
-            "description": "מחברים אותו, והעמיתים שלך פועלים על המינוי שאתה כבר משלם עליו.",
-            "titleWithoutClaude": "העמיתים שלך פועלים על ה-AI שלך",
-            "descriptionWithoutClaude": "מחברים את מינוי ה-ChatGPT שלך או מפתח API, והעמיתים שלך פועלים עליו."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "הנהלת חשבונות"
             }
         },
-        "plan": {
-            "title": "לחבר את מינוי ה-{name} שלך",
-            "linked": "העמיתים שלך פועלים על {name}",
-            "switching": "העמיתים שלך עוברים ל-{name}"
-        },
-        "key": {
-            "title": "להשתמש במפתח API",
-            "detail": "העמיתים שלך פועלים על המפתח שלך, בחיוב לפי טוקן אצל הספק שלו.",
-            "opencodeTitle": "לחבר את OpenCode",
-            "opencodeDetail": "להדביק את מפתח ה-OpenCode שלך: מודלי Go פועלים על המינוי שלך, ומודלי Console על הקרדיטים שלך.",
-            "field": "מפתח API",
-            "placeholder": "להדביק את המפתח שלך",
-            "add": "להוסיף מפתח",
-            "connecting": "מתחבר…",
-            "failed": "הוספת המפתח נכשלה",
-            "somethingWentWrong": "משהו השתבש. כדאי לנסות שוב."
-        },
-        "connected": {
-            "title": "{name} מחובר",
-            "planDetail": "העמיתים שלך פועלים עכשיו על מינוי ה-{name} שלך.",
-            "opencodeDetail": "העמיתים שלך פועלים עכשיו על מינוי ה-OpenCode Go שלך.",
-            "keyDetail": "העמיתים שלך פועלים עכשיו על המפתח הזה.",
-            "done": "סיום"
+        "nudge": {
+            "title": "תנו לעמיתים שלכם את ה-AI שלכם",
+            "description": "מחברים את תוכנית ה-AI שאתם כבר משלמים עליה: העמיתים שלכם עובדים עם מודלים חזקים יותר ומפסיקים לצרוך את הקרדיטים של {brand}.",
+            "later": "אחר כך"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "שינה מי יכול להשתמש ב-{target}",
             "soulChanged": "ערך את הנשמה של {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "קבל עזרה ב-WhatsApp במהלך הניסיון",
+        "description": "אנחנו שולחים לך כמה טיפים ב-WhatsApp כדי להפיק את המרב מהניסיון, ואת הקישור לאפליקציית המובייל.",
+        "later": "אחר כך",
+        "descriptionUnblock": "העמית שלך שולח לך הודעה ב-WhatsApp כשחסר לו משהו כדי להתחיל, כמו ה-AI שלך או כלי לחבר."
     }
 }

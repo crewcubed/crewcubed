@@ -19,13 +19,13 @@
                 "5": "{connectors}+ apps",
                 "6": "Votre propre IA sans surcoût"
             },
-            "extras": "LinkedIn Pro et WhatsApp Pro sont des apps payantes, et des crédits supplémentaires s’achètent par packs de {packCredits} pour {packPrice}.",
+            "extras": "LinkedIn Pro, WhatsApp Pro et Slack Pro sont des apps payantes, et des crédits supplémentaires s’achètent par packs de {packCredits} pour {packPrice}.",
             "cta": "Voir les offres"
         },
         "faq": {
             "1": {
                 "question": "Toutes ces fonctionnalités sont-elles dans une seule offre ?",
-                "answer": "Oui. Pro inclut chaque fonctionnalité de cette page, avec des Coworkers et des places illimités et {monthlyCredits} crédits Rerun par mois. Seuls LinkedIn Pro, WhatsApp Pro et les crédits supplémentaires se facturent à part."
+                "answer": "Oui. Pro inclut chaque fonctionnalité de cette page, avec des Coworkers et des places illimités et {monthlyCredits} crédits Rerun par mois. Seuls LinkedIn Pro, WhatsApp Pro, Slack Pro et les crédits supplémentaires se facturent à part."
             },
             "2": {
                 "question": "Puis-je les essayer avant de payer ?",
@@ -614,7 +614,7 @@
                 },
                 "3": {
                     "question": "Les apps connectées coûtent-elles en plus ?",
-                    "answer": "Non. Chaque app de la bibliothèque est dans l’offre, tout comme tout serveur MCP ou API que vous branchez vous-même. Seuls LinkedIn Pro et WhatsApp Pro se vendent à part, par compte connecté."
+                    "answer": "Non. Chaque app de la bibliothèque est dans l’offre, tout comme tout serveur MCP ou API que vous branchez vous-même. Seuls LinkedIn Pro, WhatsApp Pro et Slack Pro se vendent à part, par compte connecté ou par Coworker ajouté à Slack."
                 },
                 "4": {
                     "question": "Combien coûtent LinkedIn Pro et WhatsApp Pro ?",
@@ -860,7 +860,7 @@
             "faq": {
                 "1": {
                     "question": "Existe-t-il une app Android ?",
-                    "answer": "Oui. Rerun est sur l’App Store pour iPhone et iPad, et sur Google Play pour Android. Les deux ouvrent le même workspace que l’app web, et un message envoyé depuis l’une apparaît sur l’autre."
+                    "answer": "Oui. Rerun est sur l’App Store pour iPhone et iPad (sur TestFlight dans l’UE), et sur Google Play pour Android. Les deux ouvrent le même workspace que l’app web, et un message envoyé depuis l’une apparaît sur l’autre."
                 },
                 "2": {
                     "question": "Puis-je valider quelque chose sans ouvrir l’app ?",
@@ -1080,7 +1080,7 @@
                 },
                 "3": {
                     "title": "Ajoutez un secours",
-                    "body": "Sous Secours, ajoutez les offres sur lesquelles basculer quand l’une atteint sa limite. Le Coworker continue dans le même chat.",
+                    "body": "Sous Secours, ajoutez les modèles sur lesquels basculer quand une offre atteint sa limite ou qu’un modèle échoue. Le Coworker continue dans le même chat.",
                     "ui": {
                         "1": "Fournisseurs d’IA",
                         "2": "Secours",
@@ -1100,7 +1100,7 @@
                 },
                 "backups": {
                     "title": "Modèles de secours",
-                    "line": "Jusqu’à {maxBackups} secours, essayés dans l’ordre quand une offre atteint sa limite, jusqu’à sa réinitialisation."
+                    "line": "Jusqu’à {maxBackups} secours, essayés dans l’ordre quand une offre atteint sa limite ou qu’un modèle échoue."
                 },
                 "reasoning": {
                     "title": "Effort de raisonnement",

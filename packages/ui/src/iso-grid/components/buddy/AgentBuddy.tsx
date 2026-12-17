@@ -33,6 +33,7 @@ function smallLook(agentId: string, look: BuddyLook): BuddyLook {
 
 const MARGIN = 2
 const MOTION: Partial<Record<BuddyMood, 'bob' | 'shudder'>> = { working: 'bob', error: 'shudder' }
+const MIRRORED: CSSProperties = { transform: 'scaleX(-1)', willChange: 'transform' }
 
 type AgentBuddyProps = {
     agentId: string
@@ -70,8 +71,9 @@ export function AgentBuddy(props: AgentBuddyProps) {
 
 function BuddyFigure({ agentId, look: shownLook, mood = 'idle', size, animated = true, alive = false, facing = 'left', closesEyesAtRest = false, badge, className }: AgentBuddyProps) {
     const worn = useBuddyLookOf(agentId)
-    const santaHat = useFestive()
     const look = shownLook ?? worn
+    // The hat would cover the sticker printed on the top.
+    const santaHat = useFestive() && !look.sticker
     const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
     const reducedMotion = usePrefersReducedMotion()
     useBuddyBlinks()
@@ -102,7 +104,9 @@ function BuddyFigure({ agentId, look: shownLook, mood = 'idle', size, animated =
                 } as CSSProperties
             }
         >
-            <svg viewBox={viewBox} width="100%" height="100%" style={{ overflow: 'visible', transform: facing === 'right' ? 'scaleX(-1)' : undefined }}>
+            {/* Chrome paints a material's lighting filters black in an SVG it mirrors while painting: on a layer of
+                its own, the buddy is painted facing left and the compositor mirrors it. */}
+            <svg viewBox={viewBox} width="100%" height="100%" style={{ overflow: 'visible', ...(facing === 'right' && MIRRORED) }}>
                 <BuddyArt uid={uid} id={agentId} mood={mood} look={small ? smallLook(agentId, look) : look} geometry={geometry} lit={!small} faceScale={small ? SMALL_FACE_SCALE : 1} detail={size / side} closesEyesAtRest={closesEyesAtRest} sticker={size >= STICKER_MIN_SIZE ? look.sticker : undefined} stickerMirrored={facing === 'right'} santaHat={santaHat} />
             </svg>
             {badge && <span className={cn('absolute -bottom-1 flex', facing === 'right' ? '-left-1' : '-right-1')}>{badge}</span>}

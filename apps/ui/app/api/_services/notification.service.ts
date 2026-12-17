@@ -1,5 +1,5 @@
 import { after } from 'next/server'
-import { agentAddress, agentKindOfEngineId, agentKindPolicy, FOREMAN_AGENT_ID, ORGANIZATION_AUTHOR_ID, parseCoworkerLook, RERUN_BUDGET_ERROR_CODE, RERUN_CONNECTION_ID, RUN_ERROR_CODES, type AgentKind, type Brand, type CoworkerLook } from '@rerun/contracts'
+import { agentAddress, agentKindOfEngineId, agentKindPolicy, FOREMAN_AGENT_ID, isScheduledSource, ORGANIZATION_AUTHOR_ID, parseCoworkerLook, RERUN_BUDGET_ERROR_CODE, RERUN_CONNECTION_ID, RUN_ERROR_CODES, type AgentKind, type Brand, type CoworkerLook } from '@rerun/contracts'
 
 import { memberActor } from '@/app/api/_auth/access'
 import { membersReachingBox } from '@/app/api/_auth/box-reach'
@@ -11,17 +11,16 @@ import { brandAppUrl, brandNotificationUrl } from '@/lib/brand/urls'
 import { workspaceBrand } from '@/lib/brand/workspace'
 import { seedSessionTitle } from '@/lib/chat/session-title'
 import type { NotificationPayload } from '@/lib/engine/types'
-import { suppressesErrorEmail } from '@/lib/notifications/budget-notice'
 import { recipientLocale } from '@/lib/i18n/recipient-locale'
+import { offerRoutineAfterRun } from '@/app/api/_services/routine-offer.service'
 import { ALERT_STATE_OF_KIND, awaitedApp, holdsARun, incidentMessage, opensConversation } from '@/lib/notifications/incident-email'
 import { incidentKeyFor, resolvedIncidentKeysFor } from '@/lib/notifications/incidents'
 import { agentReplyOf, automatedRunOutcome, automatedRunReport, completionStatus, endsWell, isCancelled, isQuietCompletion, isRunCompletion, isSilentRoutineEnd, limitResumesAt, storedKind, type StoredNotification } from '@/lib/notifications/inbound'
 import { coworkerRuleOf, normalizeNotificationPrefs } from '@/lib/notifications/prefs'
 import { isPresent } from '@/lib/notifications/presence'
 import { emailReasonSentence } from '@/lib/notifications/reason-copy'
-import { computeRecipients, isUrgentKind, needsOwnerFollow, wantsIncidentEmail, type IncidentKind, type NotificationReason, type NotificationRecipients, type RoutedEvent, type RoutedMember } from '@/lib/notifications/routing'
+import { computeRecipients, isEmailedKind, needsOwnerFollow, wantsIncidentEmail, type EmailedKind, type NotificationReason, type NotificationRecipients, type RoutedEvent, type RoutedMember } from '@/lib/notifications/routing'
 import { loadEmailRecipient } from '@/lib/email/recipient'
-import { translatorFor } from '@/lib/i18n/server-translator'
 import { coworkerAlertBoard } from '@/lib/og/alert-crew'
 import { loadServiceCatalog } from '@/lib/templates/catalog'
 import { copyToShippedForemanRow, openForemanRoutineThread } from '@/lib/foreman/conversation'
@@ -63,7 +62,7 @@ export async function recordNotification(token: string, payload: NotificationPay
 
     const engine = await authenticateEngineToken(token)
     if (!engine) return { ok: false, status: 401, error: 'Unauthorized' }
-    // A white label workspace has no Chief of Staff to hear from, even on a machine that still runs one.
+    // A white label workspace its organization gave no Chief of Staff has none to hear from, even on a machine that still runs one.
     if (agentKindOfEngineId(payload.agentId) === 'foreman' && !(await workspaceHasChiefOfStaff(engine.workspaceId))) return { ok: true }
 
     const agent = await notifyingAgent(supabase, engine.workspaceId, payload.agentId)
@@ -88,6 +87,7 @@ export async function recordNotification(token: string, payload: NotificationPay
     // does a run paused on its plan: the chat says when it carries on, and nothing failed.
     if (isCancelled(notification) || limitResumesAt(notification)) {
         await applySessionStatus(supabase, agent ?? null, notification)
+        if (agent) await refreshCrewOnPhones(supabase, engine.workspaceId, { ...agent, address: agentAddress(agent) }, notification)
         return { ok: true }
     }
     if (isQuietCompletion(notification)) {
@@ -135,6 +135,8 @@ export async function recordNotification(token: string, payload: NotificationPay
 
     // A run of the Chief of Staff says nothing about whether the team the workspace hired is put to use.
     if (agent?.kind !== 'foreman') await reportChatRun(engine.workspaceId, agent?.id ?? notification.agentId, notification)
+    // The first real mission of a trial offers to run again every morning, the Chief of Staff's too.
+    if (agent && notification.kind === 'done') after(() => offerRoutineAfterRun(supabase, engine.workspaceId, { id: agent.id, engineAgentId: payload.agentId }, notification))
 
     // Best-effort: a delivery failure must never fail the webhook, the notification is already
     // stored.
@@ -146,10 +148,10 @@ export async function recordNotification(token: string, payload: NotificationPay
     // A conversation started in Slack answers there too, from the coworker's own app.
     const conversationId = audience.conversationId
     if (agent && conversationId) after(() => relayToSlack(supabase, { workspaceId: engine.workspaceId, agent: { id: agent.id, engine_agent_id: payload.agentId }, conversationId, notification }).catch(err => console.error('[apps:slack] the answer did not reach Slack', err)))
-    if (!isSilentRoutineEnd(notification)) {
-        const sourceKey = incidentKeyFor({ event: notification.event, kind: notification.kind, agentId: notification.agentId, source: notification.source, metadata: notification.metadata, sessionId: notification.sessionId })
-        await pushNotification(supabase, { workspaceId: engine.workspaceId, agentId: address, agentName: agent?.name ?? 'your coworker', conversationId: audience.conversationId, sourceKey, notification, recipients, members: audience.members, notificationIds: Object.fromEntries(Object.keys(recipients).map(userId => [userId, stored.id])) })
-    }
+    // A routine that ended in silence rings nobody, but the phones still follow the status it left.
+    const ringing = isSilentRoutineEnd(notification) ? {} : recipients
+    const sourceKey = incidentKeyFor({ event: notification.event, kind: notification.kind, agentId: notification.agentId, source: notification.source, metadata: notification.metadata, sessionId: notification.sessionId })
+    await pushNotification(supabase, { workspaceId: engine.workspaceId, agentId: address, agentName: agent?.name ?? 'your coworker', conversationId: audience.conversationId, sourceKey, notification, recipients: ringing, members: audience.members, notificationIds: Object.fromEntries(Object.keys(ringing).map(userId => [userId, stored.id])), refreshesCrew: completionStatus(notification) !== null })
 
     return { ok: true }
 }
@@ -255,6 +257,24 @@ export async function liftLimitPause(workspaceId: number, engineAgentId: string,
     if (agent.kind === 'foreman') for (const row of updated ?? []) await copyToShippedForemanRow(row.id)
 }
 
+// A routine created from a chat runs in that chat (RER-1186): nothing creates a session, so the
+// conversation is marked working here for an open chat to attach to the run. True when it was one.
+export async function markRunInConversation(workspaceId: number, engineAgentId: string, engineSessionId: string): Promise<boolean> {
+    const supabase = createServiceRoleClient()
+    const agent = await notifyingAgent(supabase, workspaceId, engineAgentId)
+    if (!agent) return false
+    const { data: updated, error } = await supabase
+        .from('sessions')
+        .update<SessionUpdate>({ status: 'working' })
+        .eq('agent_id', agent.id)
+        .eq('engine_session_id', engineSessionId)
+        .not('source', 'in', '(schedule,trigger)')
+        .select('id')
+    if (error) console.error('[notification] failed to mark the conversation of a routine run', error)
+    if (agent.kind === 'foreman') for (const row of updated ?? []) await copyToShippedForemanRow(row.id)
+    return (updated ?? []).length > 0
+}
+
 async function applySessionStatus(supabase: ServiceRoleClient, agent: { id: string; kind: AgentKind } | null, notification: StoredNotification): Promise<void> {
     const status = completionStatus(notification)
     const agentId = agent?.id
@@ -296,8 +316,9 @@ async function retitleAutomatedRun(supabase: ServiceRoleClient, agentId: string 
     const run = automatedRunReport(notification)
     if (!run || !agentId || !notification.sessionId) return
     try {
-        const { data: session } = await selectMaybeSingle(supabase, 'sessions', ['id', 'title', 'automation_name'] as const, { agent_id: agentId, engine_session_id: notification.sessionId })
-        if (!session) return
+        const { data: session } = await selectMaybeSingle(supabase, 'sessions', ['id', 'title', 'automation_name', 'source'] as const, { agent_id: agentId, engine_session_id: notification.sessionId })
+        // A routine run in the chat it was created from (RER-1186) leaves that chat's title alone.
+        if (!session || !isScheduledSource(session.source)) return
         const routineName = session.automation_name ?? session.title
         const generated = run.report ? await generateRunTitle(routineName, run.report, run.failed) : null
         const renamed = session.title !== seedSessionTitle(routineName)
@@ -317,7 +338,10 @@ type Audience = { event: RoutedEvent; source: SessionSource | null; members: Rou
 // and the source that tells a cron from a chat. Every id is checked against the workspace members
 // who reach the coworker's Box, so an engine can never route a notification to someone outside it,
 // nor to a member the Box is closed to.
-async function resolveAudience(supabase: ServiceRoleClient, workspaceId: number, agent: { id: string; space_id: string | null; kind: AgentKind; address: string } | null, notification: StoredNotification): Promise<Audience> {
+type AudienceAgent = { id: string; space_id: string | null; kind: AgentKind }
+
+// The conversation a notification is about and the members who reach it.
+async function reachOf(supabase: ServiceRoleClient, workspaceId: number, agent: AudienceAgent | null, notification: StoredNotification) {
     const agentId = agent?.id ?? null
     const [{ data: session }, { data: memberships }] = await Promise.all([
         agentId && notification.sessionId ? selectMaybeSingle(supabase, 'sessions', ['id', 'source', 'owner_user_id'] as const, { agent_id: agentId, engine_session_id: notification.sessionId }) : Promise.resolve({ data: null }),
@@ -329,7 +353,20 @@ async function resolveAudience(supabase: ServiceRoleClient, workspaceId: number,
         agent && agentKindPolicy(agent.kind).conversations === 'per-member'
             ? (memberships ?? []).filter(m => m.user_id === session?.owner_user_id)
             : await membersReachingBox(supabase, workspaceId, agent?.space_id ?? null, memberships ?? [])
-    const memberIds = new Set(reaching.map(m => m.user_id))
+    return { session, memberIds: new Set(reaching.map(m => m.user_id)) }
+}
+
+// A run stopped or paused on its plan is no news, but its conversation left `working`: the phones of the
+// members it reaches read their crew again, without anything to show.
+async function refreshCrewOnPhones(supabase: ServiceRoleClient, workspaceId: number, agent: AudienceAgent & { name: string; address: string }, notification: StoredNotification): Promise<void> {
+    const { session, memberIds } = await reachOf(supabase, workspaceId, agent, notification)
+    const members: RoutedMember[] = [...memberIds].map(id => ({ id, prefs: null }))
+    const sourceKey = incidentKeyFor({ event: notification.event, kind: notification.kind, agentId: notification.agentId, source: notification.source, metadata: notification.metadata, sessionId: notification.sessionId })
+    await pushNotification(supabase, { workspaceId, agentId: agent.address, agentName: agent.name, conversationId: session?.id ?? null, sourceKey, notification, recipients: {}, members, refreshesCrew: true })
+}
+
+async function resolveAudience(supabase: ServiceRoleClient, workspaceId: number, agent: (AudienceAgent & { address: string }) | null, notification: StoredNotification): Promise<Audience> {
+    const { session, memberIds } = await reachOf(supabase, workspaceId, agent, notification)
     const [{ data: participants }, members] = await Promise.all([
         session ? selectMany(supabase, 'session_participants', ['user_id'] as const, { session_id: session.id }, { column: 'last_message_at', ascending: false }) : Promise.resolve({ data: [] }),
         // Unread settings reach nobody: the account's in their place would send what a workspace turned
@@ -399,9 +436,7 @@ async function emailIncidents(supabase: ServiceRoleClient, context: IncidentCont
             return
         }
         const { kind } = notification
-        if (!isUrgentKind(kind) || !holdsARun(notification)) return
-        // A failure that has an alert of its own keeps its in-app row but never emails per occurrence.
-        if (suppressesErrorEmail(kind, notification.metadata)) return
+        if (!isEmailedKind(kind) || !holdsARun(notification)) return
 
         const prefsOf = new Map(context.members.map(m => [m.id, m.prefs]))
         const wanting = Object.entries(context.recipients).flatMap(([userId, reason]) => (wantsIncidentEmail(prefsOf.get(userId), reason, kind, context.agentId) ? [{ userId, reason }] : []))
@@ -423,7 +458,7 @@ async function emailIncidents(supabase: ServiceRoleClient, context: IncidentCont
     }
 }
 
-type IncidentEmail = { kind: IncidentKind; key: string; userId: string; reason: NotificationReason; now: Date; content: () => Promise<IncidentContent>; brand: Brand }
+type IncidentEmail = { kind: EmailedKind; key: string; userId: string; reason: NotificationReason; now: Date; content: () => Promise<IncidentContent>; brand: Brand }
 
 async function emailIncident(supabase: ServiceRoleClient, context: IncidentContext, { kind, key, userId, reason, now, content, brand }: IncidentEmail): Promise<void> {
     const recipient = await loadEmailRecipient(supabase, userId)
@@ -443,7 +478,7 @@ async function emailIncident(supabase: ServiceRoleClient, context: IncidentConte
             to: recipient.email,
             kind,
             agentName: context.agentName,
-            message: incidentMessage(context.notification, await translatorFor(locale, 'chatErrors', brand.name)),
+            message: incidentMessage(context.notification),
             app,
             opensConversation: opensConversation(context.notification),
             reason: emailReasonSentence(reason, context.agentName, emailTranslator(locale, brand.name)),
@@ -470,12 +505,12 @@ type IncidentContent = { app: string | undefined; look: CoworkerLook | null; boa
 
 // The same picture and the same words of the catalog whoever the notification goes to, read by the
 // first email that leaves.
-function lazyContent(supabase: ServiceRoleClient, context: IncidentContext, kind: IncidentKind, brand: Brand): () => Promise<IncidentContent> {
+function lazyContent(supabase: ServiceRoleClient, context: IncidentContext, kind: EmailedKind, brand: Brand): () => Promise<IncidentContent> {
     let content: Promise<IncidentContent> | undefined
     return () => (content ??= loadContent(supabase, context, kind, brand))
 }
 
-async function loadContent(supabase: ServiceRoleClient, { workspaceId, boardAgentId, agentId, notification }: IncidentContext, kind: IncidentKind, brand: Brand): Promise<IncidentContent> {
+async function loadContent(supabase: ServiceRoleClient, { workspaceId, boardAgentId, agentId, notification }: IncidentContext, kind: EmailedKind, brand: Brand): Promise<IncidentContent> {
     const awaited = kind === 'connector' ? awaitedApp(notification) : {}
     const [catalog, { data: agent }] = await Promise.all([
         awaited.slug ? loadServiceCatalog(supabase, [awaited.slug]) : null,

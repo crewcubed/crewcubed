@@ -14,6 +14,7 @@
         "copy": "نسخ",
         "copyLink": "نسخ الرابط",
         "link": "رابط",
+        "fork": "تفريع",
         "delete": "حذف",
         "editHint": "تُستبدل الردود التي تلي هذه الرسالة.",
         "cancel": "إلغاء",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "التوجيه الذكي",
         "otherwise": "أي شيء آخر",
+        "modelOn": "{model} عبر {connection}",
         "why": "لماذا",
         "whyTitle": "لماذا {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "تم بلوغ حد {plan} · {model}",
         "limitUntil": "تم بلوغ حد {plan} · {model} حتى {time}",
         "limitUntilDate": "تم بلوغ حد {plan} · {model} حتى {date}، {time}",
-        "back": "تمت إعادة ضبط {plan}. العودة إلى {model}."
+        "back": "تمت إعادة ضبط {plan}. العودة إلى {model}.",
+        "failed": "{plan} غير متاح · {model}"
     },
     "limitPause": {
         "resumesAt": "يستأنف في {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "متابعة التشغيل",
             "cta": "متابعة",
-            "description": "يستأنف من حيث توقف الزميل."
+            "description": "يستأنف التشغيل من حيث توقف."
         },
         "retry": {
             "title": "حاول مجددًا",
@@ -687,7 +690,17 @@
         "inFolder": "في {folder}",
         "titleWindow": "{coworker, select, none {استخدام {app} على <computer></computer>} other {يريد {coworker} استخدام {app} على <computer></computer>}}",
         "onlyThisWindow": "هذه النافذة فقط",
-        "screenNote": "يستخدم الفأرة ولوحة المفاتيح إلى أن ينتهي. حرّك الفأرة لاستعادتهما."
+        "screenNote": "يستخدم الفأرة ولوحة المفاتيح إلى أن ينتهي. حرّك الفأرة لاستعادتهما.",
+        "screenGrant": {
+            "allowOnce": "السماح مرة واحدة",
+            "moreDurations": "السماح لمدة أطول",
+            "routinesOff": "لن تستخدمه الروتينات رغم ذلك: يعمل هذا الكمبيوتر فقط أثناء وجود أحد في محادثة",
+            "menu": {
+                "hour": "لمدة ساعة واحدة",
+                "tonight": "حتى هذه الليلة",
+                "always": "دائمًا"
+            }
+        }
     },
     "computerLink": {
         "title": "اربط جهازك",
@@ -760,7 +773,7 @@
             "needsYes": "طلب شاشة #{computer}",
             "outsideWindow": "تم رفض النقر خارج {app}",
             "locked": "#{computer} مقفل",
-            "asleep": "#{computer} في وضع السكون",
+            "asleep": "شاشة #{computer} مطفأة",
             "paused": "#{computer} متوقف مؤقتًا",
             "offline": "#{computer} غير متصل",
             "screenRecordingOff": "تسجيل الشاشة متوقف على #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "النافذة المختارة فقط: {title}",
             "locked": "افتح القفل ثم اطلب مجددًا",
-            "asleep": "أيقظه ثم اطلب مجددًا",
+            "asleep": "ليحرّك شخص أمامه الفأرة، ثم اطلب مجددًا",
             "paused": "أوقفه أحدهم مؤقتًا من الكمبيوتر نفسه",
             "offline": "تطبيق {brand} لا يعمل عليه",
             "screenRecordingOff": "فعّلها من حسابك، في تبويب تطبيق سطح المكتب",
@@ -787,5 +800,10 @@
         "pause": "إيقاف {name} مؤقتًا",
         "seek": "التنقل في {name}",
         "download": "تنزيل {name}"
+    },
+    "fork": {
+        "forkedNew": "تم التفريع إلى سلسلة جديدة",
+        "open": "فتح",
+        "forkedFrom": "متفرّع من"
     }
 }

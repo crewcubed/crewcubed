@@ -14,6 +14,7 @@
         "copy": "Copiar",
         "copyLink": "Copiar link",
         "link": "Link",
+        "fork": "Bifurcar",
         "delete": "Excluir",
         "editHint": "As respostas depois desta mensagem são substituídas.",
         "cancel": "Cancelar",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Roteamento inteligente",
         "otherwise": "Todo o resto",
+        "modelOn": "{model} em {connection}",
         "why": "Por quê",
         "whyTitle": "Por que {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Limite do {plan} atingido · {model}",
         "limitUntil": "Limite do {plan} atingido · {model} até {time}",
         "limitUntilDate": "Limite do {plan} atingido · {model} até {date}, {time}",
-        "back": "{plan} foi redefinido. De volta ao {model}."
+        "back": "{plan} foi redefinido. De volta ao {model}.",
+        "failed": "{plan} indisponível · {model}"
     },
     "limitPause": {
         "resumesAt": "retoma às {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Continuar a execução",
             "cta": "Continuar",
-            "description": "Retoma de onde o coworker parou."
+            "description": "Retoma a execução de onde ela parou."
         },
         "retry": {
             "title": "Tentar de novo",
@@ -687,7 +690,17 @@
         "inFolder": "Em {folder}",
         "titleWindow": "{coworker, select, none {Usar {app} em <computer></computer>} other {{coworker} quer usar {app} em <computer></computer>}}",
         "onlyThisWindow": "Somente esta janela",
-        "screenNote": "Ele usa seu mouse e seu teclado até terminar. Mova o mouse para retomá-los."
+        "screenNote": "Ele usa seu mouse e seu teclado até terminar. Mova o mouse para retomá-los.",
+        "screenGrant": {
+            "allowOnce": "Permitir uma vez",
+            "moreDurations": "Permitir por mais tempo",
+            "routinesOff": "As rotinas ainda não vão usá-lo: este computador só funciona enquanto alguém está em um chat",
+            "menu": {
+                "hour": "Por 1 hora",
+                "tonight": "Até hoje à noite",
+                "always": "Sempre"
+            }
+        }
     },
     "computerLink": {
         "title": "Vincule seu computador",
@@ -760,7 +773,7 @@
             "needsYes": "Pediu a tela de #{computer}",
             "outsideWindow": "Clique fora de {app} recusado",
             "locked": "#{computer} está bloqueado",
-            "asleep": "#{computer} está em repouso",
+            "asleep": "A tela de #{computer} está desligada",
             "paused": "#{computer} está em pausa",
             "offline": "#{computer} está offline",
             "screenRecordingOff": "A Gravação de Tela está desativada em #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Somente a janela escolhida: {title}",
             "locked": "Desbloqueie e peça de novo",
-            "asleep": "Ative o computador e peça de novo",
+            "asleep": "Alguém no computador mexe o mouse e peça de novo",
             "paused": "Alguém pausou pelo próprio computador",
             "offline": "O app {brand} não está em execução nele",
             "screenRecordingOff": "Ative em sua conta, aba App para desktop",
@@ -787,5 +800,10 @@
         "pause": "Pausar {name}",
         "seek": "Avançar em {name}",
         "download": "Baixar {name}"
+    },
+    "fork": {
+        "forkedNew": "Bifurcado para um novo tópico",
+        "open": "Abrir",
+        "forkedFrom": "Bifurcado de"
     }
 }

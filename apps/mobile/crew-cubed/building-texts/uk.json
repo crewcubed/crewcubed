@@ -555,6 +555,30 @@
   "from": "77fb2af0",
   "to": "Щоб додати колегу, потрібна Будівля, якою ви керуєте. Створіть її на {host} або зверніться до адміністратора."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "f86e1914",
+  "to": "Не вдалося створити Будівлю"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "9104a885",
+  "to": "Будівля групує колег на дошці. Усі вони користуються однією машиною."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "3fde74a7",
+  "to": "Назвіть свою Будівлю"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "5497be19",
+  "to": "Створити Будівлю"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "b696dc69",
+  "to": "Нова Будівля"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "b696dc69",
+  "to": "Нова Будівля"
+ },
  "mobileHome.untitledBox": {
   "from": "f4190f4d",
   "to": "Будівля без назви"

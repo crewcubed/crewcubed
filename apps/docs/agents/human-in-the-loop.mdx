@@ -74,6 +74,10 @@ A notification is one of these kinds: `info`, something to look at, sent by the 
 
 Everything waiting for you is collected in the coworker's **Threads**, under **Needs you**, and in the workspace inbox. A request answered in one place leaves the others on its own: answer it in the conversation, in another tab or from your phone, or let a teammate answer it, and its card in the inbox closes, without a reload.
 
+### Glance at a coworker
+
+Keep the pointer on a coworker for a moment, on the board or in the [Classic view](/concepts#classic-view), and a card opens above it or beside it with what it waits on: its requests first, then an error or a heads-up, a mention, and the finished runs you have not opened, the newest first. Each card shows its kind, the conversation and when. Answer a single question or approve or decline a single approval right there; mark an error, a mention or a finished run as read. The dots at the bottom, or the arrow keys, go from one card to the next, and **Open chat** opens the conversation of the card shown. On the board, a coworker with nothing waiting shows what it is doing or did last; in the Classic view, it opens no card, its line already says it. The card closes once the pointer leaves the coworker and the card. The Chief of Staff has the same card in the Classic view. A touch screen has no hover: a tap opens the coworker as before.
+
 ## Mentions from a teammate
 
 In the conversation of a coworker, type `@` and pick a teammate under **People** to call them in. The message goes to the coworker as usual: it reads the mention as text and starts nothing more. The teammate gets **Alice mentioned you** (your name) in their inbox, under **Needs you**, with the start of your message, and a push on their phone. Opening it takes them to the conversation, on your message. Under your message, a line says who was notified.
@@ -112,7 +116,7 @@ A coworker called for you, by the Chief of Staff or by a coworker you asked, eve
 - **Toast in the app**: pops up above your inbox while Rerun is open.
 - **Browser notifications**: once you allow notifications in your browser, a question, an approval, an error and whatever else your rule lets through show as a system notification, even with every Rerun tab closed. Click it to open the conversation. While a Rerun tab of that workspace is on screen, the toast shows instead (Safari shows both). They work in Chrome, Edge and Firefox while the browser runs (on Android even with it closed), and in Safari on a Mac. On an iPhone or iPad, add Rerun to your Home Screen from Safari's Share menu first, then allow notifications from it. They follow the same limits as the phone app's push notifications. Signing out of Rerun stops them in that browser.
 - **Sound**: only when a coworker needs you, a teammate mentions you, or something breaks.
-- **Email**: when a coworker asks a question, needs an approval or an app, or breaks while you are away. A mention is never emailed. Off until you turn it on. One email per incident, never more than 3 a day. A run that goes well is never emailed.
+- **Email**: when a coworker asks a question, needs an approval or an app while you are away. A mention is never emailed, nor a coworker that breaks: its failures show in the app, and in the [alerts](#alerts) you set. Off until you turn it on. One email per incident, never more than 3 a day. A run that goes well is never emailed.
 
 ### Alerts
 
@@ -130,7 +134,7 @@ Click **New alert** and pick one of three kinds, or one of the suggestions when 
 
 Under the sentence, **Would have gone off N times in the last 7 days** replays the alert on your coworkers' last week. In the list, each alert says how many times it **Went off this week**, and its switch turns it off without deleting it. The bin at the top of an alert deletes it, after a confirmation. Clicking an alert that went off opens the last failure or the oldest request it is about.
 
-**Account emails**, under **My account** > **Emails** in **Settings**, turns **Trial & billing** and **Product updates** on or off. **Trial & billing** includes the alerts sent to admins when something stops coworkers: an AI account that is signed out or a key its provider refuses (one email per account, until it works again), an app or MCP server of the [Vault](/vault#when-a-connection-stops-working) that stopped working (one email per entry, until it works again), Rerun credits that run out, and the disk of the machine once it is 80% full, then 95% full (one email each time the disk crosses the line). They are sent even when **Email** is off. A declined payment is always emailed to admins.
+**Account emails**, under **My account** > **Emails** in **Settings**, turns **Trial & billing** and **Product updates** on or off. **Trial & billing** includes the alerts sent to admins when something stops coworkers: an AI account that is signed out or a key its provider refuses (one email per account, until it works again), an app or MCP server of the [Vault](/vault#when-a-connection-stops-working) that stopped working (one email per entry, until it works again), Rerun credits that run out, and the disk of the machine once it is 90% full (one email a month at most, with how to free space and, on a plan that can buy them, the extra storage and the bigger machines with their prices). They are sent even when **Email** is off. A declined payment is always emailed to admins.
 
 The [desktop app](/desktop-app) shows notifications from your system, and the [iPhone and Android app](/iphone-app) sends push notifications. An approval, a spend or a question can be [answered from the push](/iphone-app#what-you-can-do) without opening the app.
 

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Crew Cubed",
     "slug": "crew-cubed",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "crewcubed",
@@ -73,7 +73,14 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Crew Cubed uses the microphone to record voice messages."
+          "microphonePermission": "Crew Cubed uses the microphone for voice messages and calls."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Crew Cubed uses the microphone for voice messages and calls.",
+          "speechRecognitionPermission": "Crew Cubed turns what you say into text when you call a coworker."
         }
       ],
       "./plugins/with-notification-service",

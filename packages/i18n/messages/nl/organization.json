@@ -14,7 +14,8 @@
         "alerts": "{count, plural, one {# heeft je nodig} other {# hebben je nodig}}",
         "billing": "Facturatie",
         "offer": "White label",
-        "templates": "Templates"
+        "templates": "Templates",
+        "apps": "Apps"
     },
     "suspended": {
         "title": "Deze organisatie is opgeschort",
@@ -50,7 +51,8 @@
         "board": "{count, plural, one {Bord van {name}, # coworker} other {Bord van {name}, # coworkers}}",
         "credit": "{count, plural, one {{amount} credit, {runway}} other {{amount} credits, {runway}}}",
         "unnamed": "Naamloze workspace",
-        "ownAi": "Eigen AI · geen tegoed gegeven"
+        "ownAi": "Eigen AI · geen tegoed gegeven",
+        "limitReachedTrial": "{max, plural, one {De gratis proefperiode bevat # workspace} other {De gratis proefperiode bevat # workspaces}}. Betaal nu via Facturatie om de andere te openen."
     },
     "create": {
         "title": "Nieuwe workspace",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "Geen: hun coworkers draaien op hun eigen Claude of ChatGPT.",
         "templates": "Templates",
-        "templatesHint": "Geïnstalleerd zodra de workspace klaarstaat. Elke template is een kopie."
+        "templatesHint": "Geïnstalleerd zodra de workspace klaarstaat. Elke template is een kopie.",
+        "region": "Regio",
+        "regionFull": "Hier is nu geen machine vrij",
+        "regionsFull": "In geen enkele regio is nu een machine vrij"
     },
     "detail": {
         "open": "Openen",
@@ -364,6 +369,13 @@
             "name": "Naam van afbeelding",
             "namePlaceholder": "Naam",
             "remove": "{name} verwijderen",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Te zien in de workspaces waaraan je er een geeft.",
+            "chiefOfStaffInitials": "Zonder afbeelding toont hij zijn initialen.",
+            "upload": "Uploaden",
+            "replace": "Vervangen",
+            "useInitials": "Initialen gebruiken",
             "problems": {
                 "type": "{name} is geen PNG-, JPEG- of WebP-afbeelding.",
                 "tooLarge": "{name} is groter dan {max} MB."
@@ -392,6 +404,8 @@
         },
         "checkedAt": "Laatste controle: {time}",
         "check": "Nu controleren",
+        "copyPrompt": "Prompt kopiëren",
+        "prompt": "Voeg deze DNS-records voor {domain} toe waar de DNS ervan beheerd wordt. Maak elk record precies zoals het geschreven staat, TTL Auto. Zet in Cloudflare elk record op DNS only, nooit Proxied. Een naam die niet op de zone eindigt, is relatief ten opzichte ervan.\n\n{records}\n\nControleer daarna of elke naam zijn waarde teruggeeft (dig +short TYPE NAME), en laat het me weten zodra ze dat allemaal doen.",
         "remove": "Verwijderen",
         "removeConfirm": {
             "title": "{hostname} verwijderen?",
@@ -461,6 +475,30 @@
                 "domain": "Domein",
                 "invalid": "Vul een domein in, zoals mail.acme.com",
                 "apex": "Gebruik een subdomein, zoals mail.{hostname}",
+                "submit": "Domein toevoegen"
+            }
+        },
+        "coworkerEmail": {
+            "title": "Coworker-adressen",
+            "add": "Je domein gebruiken",
+            "shared": "Gedeeld domein",
+            "own": "Je domein",
+            "unavailable": "Eigen domeinen zijn hier niet beschikbaar.",
+            "moving": "Verhuizen naar {domain}",
+            "steps": {
+                "verified": "De adressen van je coworkers eindigen op @{domain}"
+            },
+            "removeDescription": "Je coworkers gaan terug naar het gedeelde domein.",
+            "problems": {
+                "records": "De records staan er nog niet, of niet goed. Controleer ze en probeer het opnieuw.",
+                "removed": "Dit domein is niet meer ingesteld. Verwijder het en voeg het opnieuw toe."
+            },
+            "dialog": {
+                "title": "Coworker-adressen op je domein",
+                "description": "Je coworkers ontvangen en versturen e-mail via dit domein.",
+                "domain": "Domein",
+                "invalid": "Vul een domein in, zoals agents.acme.com",
+                "apex": "Gebruik een subdomein, zoals agents.{hostname}",
                 "submit": "Domein toevoegen"
             }
         }
@@ -600,11 +638,13 @@
             "app": "Voorbeeld van de app",
             "auth": "Voorbeeld van de inlogpagina",
             "components": "Voorbeeld van de componenten van de app",
-            "dialog": "Voorbeeld van een dialoogvenster"
+            "dialog": "Voorbeeld van een dialoogvenster",
+            "phone": "Voorbeeld van de mobiele app"
         },
         "admin": "Admin",
         "search": "Zoeken",
         "inbox": "Inbox",
+        "chief": "Chief of Staff",
         "credits": "Credits",
         "creditsLeft": "{amount} over",
         "tier": "Gebalanceerd",
@@ -618,6 +658,7 @@
         "optionSmall": "De 38 kleine teams",
         "optionHiring": "De 7 met vacatures",
         "lines": {
+            "chief": "Ochtendcheck gedaan.",
             "nova": "Het concept is klaar: 900 woorden, drie secties.",
             "ledger": "Facturen van oktober",
             "pulse": "Prospects in Lyon goedkeuren",
@@ -726,29 +767,37 @@
                 "clients": "Een workspace en een privémachine per klant",
                 "team": "Je team in elke klantworkspace, onzichtbaar voor hen",
                 "credit": "Modeltegoed apart te koop, vanaf $20"
-            }
+            },
+            "dueToday": "Vandaag verschuldigd",
+            "trialTerms": "{days} dagen gratis met {count, plural, one {# klantworkspace} other {# klantworkspaces}}, kaart vereist. Daarna maandelijks gefactureerd in Amerikaanse dollars vanaf {date}, excl. btw. Zeg eerder op en er wordt niets afgeschreven."
         },
         "owned": {
             "title": "Je beheert {name} al",
             "description": "Laat hem groeien vanuit de console: meer workspaces, tegoed voor je klanten, je merk en je team.",
             "open": "Console openen"
-        }
+        },
+        "submitTrial": "Mijn gratis proefperiode starten"
     },
     "startDone": {
         "title": "Je organisatie wordt geopend",
-        "pending": "Je betaling is gelukt. Je organisatie gaat over een paar seconden open.",
+        "pending": "Alles klaar. Je organisatie gaat over een paar seconden open.",
         "slow": {
             "title": "Dit duurt langer dan normaal",
-            "description": "Je betaling is veilig en je organisatie gaat vanzelf open. We mailen je zodra hij klaar is, of <contact>schrijf ons</contact>."
+            "description": "Er gaat niets verloren en je organisatie gaat vanzelf open. We mailen je zodra hij klaar is, of <contact>schrijf ons</contact>."
         },
         "failed": {
             "title": "We kunnen je organisatie nu niet controleren",
-            "description": "Je betaling is veilig. Laad deze pagina zo opnieuw, of <contact>schrijf ons</contact>."
+            "description": "Er gaat niets verloren. Laad deze pagina zo opnieuw, of <contact>schrijf ons</contact>."
         },
         "canceled": {
             "title": "Betaling geannuleerd",
             "description": "Er is niets afgeschreven.",
             "back": "Terug naar het formulier"
+        },
+        "trialUsed": {
+            "title": "Met deze kaart is al een gratis proefperiode gebruikt",
+            "description": "Er is niets afgeschreven en er is geen organisatie geopend. Je kunt je met dezelfde kaart abonneren, de eerste maand wordt vandaag betaald.",
+            "back": "Abonneren"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "Actief",
             "past_due": "Betaling openstaand",
             "canceling": "Opgezegd",
-            "ended": "Beëindigd"
+            "ended": "Beëindigd",
+            "trialing": "Gratis proefperiode"
         },
         "seats": "{count, plural, one {# klantworkspace} other {# klantworkspaces}}",
         "running": "{count, plural, =0 {Nog geen actief} one {# actief} other {# actief}}, gearchiveerde niet meegeteld",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "Gefactureerd door ons team",
             "description": "Je organisatie wordt door ons team gefactureerd. Schrijf naar <email></email> om je abonnement te wijzigen."
-        }
+        },
+        "trialEnds": "Gratis proefperiode tot {date}",
+        "trialHint": "Tot dan één klantworkspace. De workspaces die je hebt gekozen worden die dag gefactureerd, tenzij je eerder opzegt via Kaart en facturen.",
+        "cancelingTrialHint": "Er wordt niets afgeschreven. Je klantworkspace stopt die dag en wordt 30 dagen later verwijderd.",
+        "payNowLead": "{count, plural, one {Open vandaag je # klantworkspace} other {Open vandaag je # klantworkspaces}}, zonder het einde van de proefperiode af te wachten.",
+        "payNow": "Nu betalen"
     },
     "seats": {
         "title": "Klantworkspaces",
@@ -808,7 +863,12 @@
         "unchanged": "Kies een ander aantal",
         "max": "Meer dan {max}? <call>Praat met ons team</call>.",
         "pay": "{amount} betalen",
-        "confirm": "Bevestigen"
+        "confirm": "Bevestigen",
+        "trial": {
+            "title": "Nu betalen",
+            "description": "Beëindig de gratis proefperiode en open elke klantworkspace waarvoor je betaalt.",
+            "due": "Je gratis proefperiode eindigt nu: {amount} wordt vandaag afgeschreven, incl. btw, daarna elke maand."
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "Je abonnement is beëindigd",
             "description": "Je klantworkspaces zijn gearchiveerd en worden verwijderd op {date}.",
             "action": "Opnieuw abonneren"
+        },
+        "trialing": {
+            "title": "Gratis proefperiode tot {date}",
+            "description": "{taken} van {max, plural, one {# workspace} other {# workspaces}} gebruikt. Betaal nu om elke workspace die je hebt gekozen te openen.",
+            "action": "Nu betalen"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "Auditlog",
                 "description": "Wie wat deed in de workspace"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "De assistent die het team opzet en aanstuurt"
             },
             "createCoworkers": {
                 "label": "Coworkers maken",
@@ -1150,7 +1219,8 @@
             "app": "App",
             "auth": "Inloggen",
             "components": "Componenten",
-            "dialog": "Dialoogvenster"
+            "dialog": "Dialoogvenster",
+            "phone": "Mobiel"
         },
         "split": "Gesplitst",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "{count, plural, one {# coworker geïnstalleerd} other {# coworkers geïnstalleerd}} in {name}"
         }
     },
+    "replays": {
+        "title": "Sessie-opnames",
+        "label": "Scherm opnemen"
+    },
     "proApps": {
         "title": "Pro-apps",
         "perMonth": "{amount} per maand",
@@ -1246,5 +1320,86 @@
             "hint": "Elke maand bovenop je white label-factuur. Je klant gebruikt maximaal wat je geeft, onder jouw merk.",
             "hintManual": "Elke maand bovenop de factuur van je contract. Je klant gebruikt maximaal wat je geeft, onder jouw merk."
         }
+    },
+    "apps": {
+        "title": "Apps",
+        "renews": "Wordt verlengd op {date}",
+        "ends": "Eindigt op {date}",
+        "progress": "{done}/{total}",
+        "guide": "Open de gids",
+        "store": "Store",
+        "download": "Downloaden",
+        "editBrand": "Bewerken in Merk",
+        "sections": {
+            "setup": "Instellen",
+            "apps": "Jouw apps",
+            "usage": "Gebruik"
+        },
+        "usage": {
+            "installs": "Installaties",
+            "active": "Actief, 7 dagen",
+            "mobileOnly": "iPhone en Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "In voorbereiding",
+            "review": "In review",
+            "live": "Live"
+        },
+        "owner": {
+            "you": "Jouw beurt",
+            "us": "Rerun",
+            "done": "Klaar"
+        },
+        "steps": {
+            "duns": "D-U-N-S-nummer",
+            "apple": "Apple Developer-account",
+            "google": "Google Play-account",
+            "azure": "Azure Artifact Signing",
+            "invite": "Nodig {email} uit",
+            "holder": "Stappen van de Apple-accounthouder",
+            "icon": "Vierkant logo, 1024 px, in Merk",
+            "build": "De apps bouwen",
+            "test": "Testversie",
+            "submit": "Store-review"
+        },
+        "offer": {
+            "title": "{name}, in de zak van je klanten",
+            "lead": "Jouw apps op <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac> en <windows>Windows</windows>.",
+            "packs": {
+                "mobile": "Mobiel",
+                "desktop": "Desktop",
+                "pack": "Mobiel + Desktop"
+            },
+            "perYear": "/ jaar",
+            "save": "Bespaar {amount}",
+            "setup": "Setup <strike>{amount}</strike> gratis",
+            "buy": "Kopen",
+            "ask": "Vraag het ons",
+            "asked": "Aanvraag verstuurd",
+            "store": {
+                "where": "App Store",
+                "get": "Download"
+            },
+            "choose": "Kies je apps",
+            "included": {
+                "ios": "iPhone-app, in de App Store",
+                "android": "Android-app, op Google Play",
+                "mac": "Mac-app",
+                "windows": "Windows-app",
+                "linux": "Linux-app"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "Je gratis proefperiode beëindigen?",
+        "description": "Dit gaat verder dan wat de gratis proefperiode bevat. Je proefperiode eindigt nu en {amount} wordt vandaag afgeschreven, incl. btw, voor elke klantworkspace die je hebt gekozen en deze wijziging.",
+        "confirm": "{amount} betalen"
     }
 }

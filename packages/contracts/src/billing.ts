@@ -16,10 +16,10 @@ export const PLAN_CURRENCY = 'usd'
 // lifecycle emails and every line of copy that states it, so the number is written once.
 export const TRIAL_DAYS = 5
 
-// Three agents is what it takes to see a workspace work rather than a single agent in isolation. The
-// paid plan has no cap: a trial builds every agent it plans, the ones past the third wait switched
-// off until the trial converts.
-export const TRIAL_ACTIVE_AGENTS = 3
+// Four agents is when a workspace becomes a team people rely on, and the point trials convert from
+// (RER-1054). The paid plan has no cap: a trial builds every agent it plans, the ones past the fourth
+// wait switched off until the trial converts.
+export const TRIAL_ACTIVE_AGENTS = 4
 
 // The one credit a new account gets, from signup through the end of its trial. The trial adds no
 // monthly budget on top: the plan's monthly credit starts with the first charge.
@@ -120,6 +120,9 @@ export const CREDIT_PACK_PRICE_CENTS = 1000
 
 export const MAX_CREDIT_PACKS_PER_PURCHASE = 100
 
+// The amounts the Rerun credits page sells, in whole dollars: each one is a number of packs.
+export const CREDIT_PACK_OFFERS_USD = [10, 20, 50, 100, 200, 500] as const
+
 // What an organization buys for its reserve, in whole dollars at the same price as a workspace's
 // credit. The ceiling bounds one payment, not the reserve: a team buys again past it.
 export const ORGANIZATION_CREDIT_PACKS_USD = [50, 100, 250, 500] as const
@@ -156,6 +159,12 @@ export function monthlyTotalCents(quantities: AddonQuantities): number {
 export function perMonthCents(quantities: AddonQuantities, interval: BillingInterval, machineSize: MachineSize = INCLUDED_MACHINE_SIZE): number {
     const total = planPriceCents(quantities, interval, machineSize)
     return interval === 'yearly' ? Math.round(total / 12) : total
+}
+
+// The yearly saving on a whole plan (the base, its machine, its add-ons) as a whole percentage, rounded
+// down like the toggle's: the add-ons carry no yearly discount, so a plan with some saves less.
+export function yearlySavingPercent(quantities: AddonQuantities, machineSize: MachineSize = INCLUDED_MACHINE_SIZE): number {
+    return Math.floor((1 - planPriceCents(quantities, 'yearly', machineSize) / (12 * planPriceCents(quantities, 'monthly', machineSize))) * 100)
 }
 
 // The yearly saving on the base plan, as a whole percentage, for the interval toggle. Rounded down:

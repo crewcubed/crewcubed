@@ -4,13 +4,13 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAI } from '@ai-sdk/openai'
 import { generateText, type LanguageModel, type ModelMessage } from 'ai'
 import { modelContextWindow } from '@rerun/contracts'
-import { COMPACTION_MAX_TRIGGER_TOKENS, COMPACTION_TRIGGER_RATIO } from './config.js'
+import { COMPACTION_CLI_MAX_TRIGGER_TOKENS, COMPACTION_MAX_TRIGGER_TOKENS, COMPACTION_TRIGGER_RATIO } from './config.js'
 import { estimateTokens } from './estimate.js'
 import { tailStartIndex } from './split.js'
 import { pruneToolOutputs, withSavedResultsAsPointers } from './prune.js'
 import { repairToolPairs, withToolResultsInToolMessages } from './repair.js'
 import { withoutReasoning } from '../replayed-reasoning.js'
-import { compactionThreshold } from './compact.js'
+import { compactionThreshold, summaryAsk } from './compact.js'
 
 function assistantCall(id: string, name = 'shell_exec'): ModelMessage {
     return { role: 'assistant', content: [{ type: 'tool-call', toolCallId: id, toolName: name, input: { command: 'ls' } }] } as ModelMessage
@@ -42,12 +42,18 @@ describe('estimateTokens', () => {
 })
 
 describe('compactionThreshold', () => {
-    it('caps an API model well under its window, and leaves a CLI on the ratio of its plan window', () => {
+    it('caps an API model well under its window, and a CLI at the ratio of its plan window up to 200K', () => {
         expect(compactionThreshold(922_000, 'rerun')).toBe(COMPACTION_MAX_TRIGGER_TOKENS)
         expect(compactionThreshold(1_000_000, 'anthropic')).toBe(COMPACTION_MAX_TRIGGER_TOKENS)
         expect(compactionThreshold(128_000, 'openai')).toBe(96_000)
-        expect(compactionThreshold(272_000, 'codex')).toBe(204_000)
         expect(compactionThreshold(200_000, 'claude')).toBe(150_000)
+    })
+
+    // A million-token Claude compacted at 750,000, and every turn up to there carried the whole of it.
+    it('compacts a million-token CLI model and Codex at 200K', () => {
+        expect(compactionThreshold(1_000_000, 'claude', 'claude-sonnet-5-5[1m]')).toBe(COMPACTION_CLI_MAX_TRIGGER_TOKENS)
+        expect(compactionThreshold(272_000, 'codex')).toBe(COMPACTION_CLI_MAX_TRIGGER_TOKENS)
+        expect(COMPACTION_CLI_MAX_TRIGGER_TOKENS).toBe(200_000)
     })
 
     // Haiku 5.5 bills every token of a call five times over past 100K of prompt.
@@ -96,6 +102,30 @@ describe('withSavedResultsAsPointers', () => {
         const out = sent(withSavedResultsAsPointers(history, everyCopy).messages)
         expect(out).toContain('old old')
         expect(out).not.toContain('new new')
+    })
+
+    // A result the history would prune is kept whole under the id of its call (capToolSet).
+    it('sends an old result with no copy of its own as a stub of the copy of its call', () => {
+        const rows = Array.from({ length: 120 }, (_, i) => ({ id: i, name: `lead ${i}` }))
+        const history: ModelMessage[] = [
+            userText('read'),
+            { role: 'assistant', content: [{ type: 'tool-call', toolCallId: 'r1', toolName: 'fs_read', input: { path: 'notes/prices.md' } }] } as ModelMessage,
+            { role: 'tool', content: [{ type: 'tool-result', toolCallId: 'r1', toolName: 'fs_read', output: { type: 'text', value: `# Prices\n${'- item\n'.repeat(500)}- Rye loaf: 4.20 €` } }] } as ModelMessage,
+            assistantCall('q1', 'db_query'),
+            toolResult('q1', `120 row(s)\n${JSON.stringify(rows)}`, 'db_query'),
+            userText('next'),
+            assistantCall('s1'),
+            toolResult('s1', 'x'.repeat(3_000)),
+        ]
+        const copies = { exists: (path: string) => path.includes('--') }
+        const out = withSavedResultsAsPointers(history, copies).messages
+        const read = JSON.stringify(out[2])
+        expect(read).toContain('of notes/prices.md; 502 lines; first: # Prices; last: - Rye loaf: 4.20 €')
+        expect(read).toMatch(/saved at \.rerun\/tool-results\/fs_read--[0-9a-f]{24}\.txt: read it with tool_result_read, and call fs_read again only for a fresher answer/)
+        expect(JSON.stringify(out[4])).toContain('first: 120 row(s)')
+        expect(sent(withSavedResultsAsPointers(history, { ...copies, keepLastTurn: true }).messages.slice(5))).toBe(sent(history.slice(5)))
+        expect(sent(withSavedResultsAsPointers(history, copies).messages)).toBe(sent(out))
+        expect(sent(withSavedResultsAsPointers(history, { exists: () => false }).messages)).toBe(sent(history))
     })
 
     it('leaves the turn a run carries on whole, and counts what the last turn gave up', () => {
@@ -469,5 +499,15 @@ describe('withoutReasoning', () => {
         const input = body!.input
         expect(input.some(item => item.type === 'item_reference')).toBe(false)
         expect(input).toContainEqual(expect.objectContaining({ type: 'function_call', call_id: 'call_1', name: 'brain_search' }))
+    })
+})
+
+describe('summaryAsk', () => {
+    it('asks for a summary of everything, and carries an earlier summary over rather than starting again', () => {
+        expect(summaryAsk()).toContain('Summarise everything above.')
+        expect(summaryAsk()).not.toContain('start from that summary')
+        expect(summaryAsk(true)).toContain('start from that summary, keep every fact of it that still stands')
+        expect(summaryAsk(true)).toContain("Leave out its sections of identifiers and of the user's own words")
+        expect(summaryAsk(true)).toContain('Write the handoff summary now')
     })
 })

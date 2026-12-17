@@ -222,13 +222,68 @@ describe('POST /api/mcp/composio/[slug]', () => {
         [{ http_error: '429 Client Error: Too Many Requests for url: https://oauth.reddit.com/search.json?q=Aftershock', message: '', status_code: 429 }, 'Gmail is rate limiting requests (HTTP 429). Wait a few minutes, then retry with fewer calls at once.'],
         [{ status_code: 500, http_error: '500 Server Error for url: https://api.example.com/v1/items?key=secret' }, 'Gmail answered HTTP 500: 500 Server Error for url: https://api.example.com'],
         [{ status_code: 404, http_error: '404 Client Error: Not Found for url: https://api.telegram.org/bot123:SECRET/sendMessage' }, 'Gmail answered HTTP 404: 404 Client Error: Not Found for url: https://api.telegram.org'],
-        [{ status_code: 403, message: '{"error":{"errors":[{"domain":"youtube.quota","reason":"quotaExceeded"}]}}' }, expect.stringMatching(/^Gmail's daily API quota is used up\. It resets at midnight Pacific time, in about \d+ h\./)],
-        [{ status_code: 429, message: "Quota exceeded for quota metric 'Search Queries' and limit 'Search Queries per day'" }, expect.stringMatching(/^Gmail's daily API quota is used up\./)],
-    ])('names the HTTP status Composio leaves out of an empty error (RER-959, RER-1064): %j', async (data, error) => {
+    ])('names the HTTP status Composio leaves out of an empty error (RER-959): %j', async (data, error) => {
         vi.mocked(executeTool).mockResolvedValue({ successful: false, error: '', data })
         const body = await (await POST(request(toolCall('GMAIL_LIST_THREADS')), context())).json()
         expect(body.result.isError).toBe(true)
         expect(JSON.parse(body.result.content[0].text)).toEqual({ error })
+    })
+
+    // Composio sends the Customer ID typed when Google Ads was connected as the login-customer-id of every
+    // call, so a connection reads that account and its sub-accounts only (RER-1165).
+    describe('a Google Ads account the connection does not reach', () => {
+        const googleAds = serviceManifestSchema.parse({
+            slug: 'google-ads',
+            name: 'Google Ads',
+            authMethods: [{ id: 'composio', kind: 'composio', composio: { toolkit: 'googleads', authConfigId: 'ac_1', allowedTools: ['GOOGLEADS_SEARCH_GAQL'] } }],
+        })
+        const googleError = (errorCode: Record<string, string>, message: string) =>
+            JSON.stringify({ error: { code: 403, message: 'The caller does not have permission', status: 'PERMISSION_DENIED', details: [{ '@type': 'type.googleapis.com/google.ads.googleads.v26.errors.GoogleAdsFailure', errors: [{ errorCode, message }] }] } })
+        const managerRefusal = googleError(
+            { authorizationError: 'USER_PERMISSION_DENIED' },
+            "User doesn't have permission to access customer. Note: If you're accessing a client customer, the manager's customer id must be set in the 'login-customer-id' header.",
+        )
+        const search = (args: Record<string, unknown>) => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'GOOGLEADS_SEARCH_GAQL', arguments: args } })
+
+        async function errorOf(body: unknown, toolkitManifest = googleAds): Promise<string> {
+            vi.mocked(loadManifest).mockResolvedValue(toolkitManifest)
+            const result = (await (await POST(request(body), context(toolkitManifest.slug))).json()).result
+            expect(result.isError).toBe(true)
+            return JSON.parse(result.content[0].text).error
+        }
+
+        it('tells the coworker to have Google Ads reconnected with the manager account ID', async () => {
+            vi.mocked(executeTool).mockResolvedValue({ successful: false, data: null, error: managerRefusal })
+
+            const error = await errorOf(search({ customer_id: '7994573397', query: 'SELECT customer.id FROM customer' }))
+
+            expect(error).toContain('Google Ads refused account 7994573397')
+            expect(error).toContain('only when this Google login opens it directly')
+            expect(error).toContain("enter the manager (MCC) account's ID as Customer ID")
+            expect(error).toContain('Never ask them to add a login to each client account')
+            expect(error).not.toContain('login-customer-id')
+            expect(upsertRegistryEntry).not.toHaveBeenCalled()
+            expect(patchVaultItem).not.toHaveBeenCalled()
+        })
+
+        it('points at the account entered at connection when the call targeted no customer_id', async () => {
+            vi.mocked(executeTool).mockResolvedValue({ successful: false, data: null, error: managerRefusal })
+
+            expect(await errorOf(search({ query: 'SELECT customer.id FROM customer' }))).toContain('Google Ads refused the account entered as Customer ID')
+        })
+
+        it('keeps any other Google Ads refusal as Google wrote it', async () => {
+            const notEnabled = googleError({ authorizationError: 'CUSTOMER_NOT_ENABLED' }, "The customer account can't be accessed because it is not yet enabled or has been deactivated.")
+            vi.mocked(executeTool).mockResolvedValue({ successful: false, data: null, error: notEnabled })
+
+            expect(await errorOf(search({ customer_id: '7409338888' }))).toBe(notEnabled)
+        })
+
+        it('keeps the same refusal from another app as it came', async () => {
+            vi.mocked(executeTool).mockResolvedValue({ successful: false, data: null, error: managerRefusal })
+
+            expect(await errorOf(toolCall('GMAIL_LIST_THREADS'), manifest)).toBe(managerRefusal)
+        })
     })
 
     describe('a Composio account that is not connected', () => {
@@ -339,7 +394,7 @@ describe('POST /api/mcp/composio/[slug]', () => {
         })
     })
 
-    describe('a connection that signing in again would fix', () => {
+    describe('a connection missing a permission', () => {
         // What Composio answered for the Google Slides connection of RER-528, granted the email only.
         const SCOPE_INSUFFICIENT = JSON.stringify({
             error: {
@@ -437,42 +492,6 @@ describe('POST /api/mcp/composio/[slug]', () => {
             expect(await errorText(await POST(request(toolCall('GMAIL_LIST_THREADS')), context()))).toBe(SCOPE_INSUFFICIENT)
             expect(deleteConnectedAccount).not.toHaveBeenCalled()
             expect(upsertRegistryEntry).not.toHaveBeenCalled()
-        })
-
-        describe('on a used up daily quota (RER-1064)', () => {
-            const QUOTA = '{"error":{"code":403,"errors":[{"domain":"youtube.quota","reason":"quotaExceeded"}]}}'
-            const throughConfig = (id: string, userId: string, authConfigId: string) =>
-                vi.mocked(getConnectedAccount).mockResolvedValue({ id, userId, authConfigId, status: 'ACTIVE', toolkit: 'gmail', grantedScopes: REQUESTED })
-
-            beforeEach(() => vi.mocked(executeTool).mockResolvedValue({ successful: false, data: null, error: QUOTA }))
-
-            it('sends a connection made through the auth config the app has left back to Connect', async () => {
-                throughConfig('ca_partial', composioUserId('agent-own'), 'ac_shared')
-
-                expect(await errorText(await POST(request(toolCall('GMAIL_LIST_THREADS')), context()))).toBe(
-                    'Gmail\'s connection still goes through an older sign-in, whose daily quota is used up. Connected again, it gets Rerun\'s own quota. Call suggest_service with slug "gmail" so the user gets a Connect card, then end your turn.',
-                )
-                expect(deleteConnectedAccount).toHaveBeenCalledWith('rerun', 'ca_partial')
-                expect(upsertRegistryEntry).toHaveBeenCalledWith(conn, 'engine-own', 'gmail', { ...entry, status: 'needs_auth', composio: { toolkit: 'gmail', serverName: 'gmail' } })
-            })
-
-            it('keeps a connection made through the current auth config, and says when the quota comes back', async () => {
-                throughConfig('ca_partial', composioUserId('agent-own'), 'ac_1')
-
-                expect(await errorText(await POST(request(toolCall('GMAIL_LIST_THREADS')), context()))).toMatch(/^Gmail's daily API quota is used up\./)
-                expect(deleteConnectedAccount).not.toHaveBeenCalled()
-                expect(upsertRegistryEntry).not.toHaveBeenCalled()
-            })
-
-            it('sends a Vault entry back to its sign-in when Google names the quota in the data only', async () => {
-                vi.mocked(getVaultItem).mockResolvedValue(vaultEntry as never)
-                throughConfig('ca_vault_partial', composioVaultOwnUserId(WORKSPACE_ID, 'item-1'), 'ac_shared')
-                vi.mocked(executeTool).mockResolvedValue({ successful: false, error: '', data: { status_code: 403, message: QUOTA } })
-
-                expect(await errorText(await POST(request(toolCall('GMAIL_LIST_THREADS'), { 'x-rerun-vault-item': 'item-1' }), context()))).toMatch(/still goes through an older sign-in/)
-                expect(patchVaultItem).toHaveBeenCalledWith(conn, 'item-1', { status: 'needs_auth' })
-                expect(deleteConnectedAccount).not.toHaveBeenCalled()
-            })
         })
     })
 

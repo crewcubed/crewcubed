@@ -41,6 +41,9 @@ type ChatHeaderProps = {
     onRenameSession?: () => void
     onArchiveSession?: () => void
     onDeleteSession?: () => void
+    // `callable` shows the Call button; without `onCall` it stays off (the Chief of Staff before its machine).
+    onCall?: () => void
+    callable?: boolean
 }
 
 function ThreadsButton({ waiting, onOpen }: { waiting: number; onOpen: () => void }) {
@@ -61,15 +64,18 @@ function ThreadsButton({ waiting, onOpen }: { waiting: number; onOpen: () => voi
     )
 }
 
-export function ChatHeader({ coworker, conversation, running, onBack, onOpenDetails, threads, onRenameSession, onArchiveSession, onDeleteSession }: ChatHeaderProps) {
+export function ChatHeader({ coworker, conversation, running, onBack, onOpenDetails, threads, onRenameSession, onArchiveSession, onDeleteSession, onCall, callable = false }: ChatHeaderProps) {
     const theme = useTheme()
     const glass = useGlassStyle()
     const insets = useSafeAreaInsets()
     const pane = usePaneInsets({ clearWindowControls: true })
     const t = useTranslations('mobileChat.header')
+    const tCall = useTranslations('mobileChat.call')
     const { width: paneWidth } = usePaneSize()
-    const pillWidth = Math.min(PILL_MAX_WIDTH, paneWidth - pane.left - pane.right - 2 * (spacing.lg + GLASS_BUTTON_SIZE + spacing.sm))
     const general = conversation.kind === 'general'
+    // The Call button sits beside the last button: the side across holds as much room, so the pill stays centred.
+    const sideWidth = GLASS_BUTTON_SIZE + (callable ? GLASS_BUTTON_SIZE + spacing.sm : 0)
+    const pillWidth = Math.min(PILL_MAX_WIDTH, paneWidth - pane.left - pane.right - 2 * (spacing.lg + sideWidth + spacing.sm))
     const title = general ? t('general') : (conversation.title ?? t('newThread'))
     const loading = conversation.kind === 'thread' && conversation.loading
     // [CREW-CUBED] Our Chief, found as everywhere (crew-cubed-chief.ts): `role` is the hub's description.
@@ -107,7 +113,7 @@ export function ChatHeader({ coworker, conversation, running, onBack, onOpenDeta
             {/* Android's pill is opaque, not glass: what scrolls under it is hidden down to its bottom, then fades. */}
             <EdgeFade edge="top" height={insets.top + CHAT_HEADER_HEIGHT + 16} solid={Platform.OS === 'android' ? insets.top + spacing.xs + PILL_HEIGHT : undefined} />
             <View pointerEvents="box-none" style={{ paddingTop: insets.top + spacing.xs, paddingLeft: spacing.lg + pane.left, paddingRight: spacing.lg + pane.right, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                {onBack ? <GlassButton symbol="chevron-left" label={t('back')} onPress={onBack} /> : <View style={{ width: GLASS_BUTTON_SIZE }} />}
+                <View style={{ width: sideWidth, alignItems: 'flex-start' }}>{onBack && <GlassButton symbol="chevron-left" label={t('back')} onPress={onBack} />}</View>
                 <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center' }}>
                     {onOpenDetails ? (
                         <Pressable onPress={onOpenDetails} accessibilityRole="button" accessibilityLabel={identityLabel} accessibilityHint={t('coworkerDetails')}>
@@ -119,6 +125,11 @@ export function ChatHeader({ coworker, conversation, running, onBack, onOpenDeta
                         </View>
                     )}
                 </View>
+                {callable && (
+                    <View style={{ opacity: onCall ? 1 : 0.4 }}>
+                        <GlassButton symbol="phone" label={onCall ? tCall('call') : tCall('noMachine')} onPress={onCall ?? (() => {})} disabled={!onCall} />
+                    </View>
+                )}
                 {general && threads ? (
                     <ThreadsButton waiting={threads.waiting} onOpen={threads.onOpen} />
                 ) : hasMenu ? (

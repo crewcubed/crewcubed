@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "Thanh toán thất bại, workspace đã tạm dừng.",
         "savedUntil": "Các coworker và dữ liệu của bạn được lưu đến {date}.",
-        "updatePayment": "Cập nhật thanh toán"
+        "updatePayment": "Cập nhật thanh toán",
+        "pausedUntil": "Tạm dừng đến {date}. Các coworker và tệp của họ được giữ lại, và không bị tính phí cho đến lúc đó."
     },
     "restoring": {
         "waitingPaid": "Đã nhận thanh toán, bạn đang đứng đầu hàng chờ.",
@@ -267,7 +268,21 @@
         "scan": "Quét bằng camera điện thoại",
         "qrLabel": "Mã QR để tải ứng dụng di động",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Tải ứng dụng di động",
+        "cornerTitle": "Coworker của bạn, ngay trên điện thoại",
+        "scanShort": "Quét bằng điện thoại",
+        "action": "Tải ứng dụng",
+        "dismiss": "Để sau"
+    },
+    "discordCard": {
+        "title": "Tham gia cùng chúng tôi trên Discord",
+        "description": "Cộng đồng {brand}",
+        "join": "Tham gia",
+        "dismiss": "Để sau"
     },
     "academy": {
         "title": "{brand} Academy",

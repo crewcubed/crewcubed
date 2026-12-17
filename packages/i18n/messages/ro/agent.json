@@ -294,6 +294,11 @@
                 "blurb": "Lucrează cu fișierele din spațiul său de lucru",
                 "help": "Permite coworkerului să deschidă, să creeze și să editeze fișiere în propriul spațiu de lucru."
             },
+            "shared": {
+                "label": "Fișiere partajate",
+                "blurb": "Lucrează cu fișierele partajate de toți coworkerii",
+                "help": "Permite coworkerului să deschidă, să creeze și să editeze fișierele din dosarul partajat de toți coworkerii spațiului de lucru."
+            },
             "shell": {
                 "label": "Executare comenzi",
                 "blurb": "Execută comenzi pe mașina sa",
@@ -408,11 +413,6 @@
                 "label": "Cerere de date de acces",
                 "blurb": "Așteaptă o cheie, introdusă în siguranță",
                 "help": "Permite coworkerului să se oprească și să vă ceară o cheie API sau un token într-un formular mascat. Valoarea este stocată ca variabilă a coworkerului și nu ajunge niciodată în conversație."
-            },
-            "shared": {
-                "label": "Fișiere partajate",
-                "blurb": "Lucrează cu fișierele partajate de toți coworkerii",
-                "help": "Permite coworkerului să deschidă, să creeze și să editeze fișierele din dosarul partajat de toți coworkerii spațiului de lucru."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "Implicit al spațiului de lucru",
         "smartRouting": "Rutare inteligentă",
         "smartRoutingLead": "Trimite fiecare chat la modelul potrivit",
+        "smartRoutingFallback": "Revine la {model} prin {connection}",
+        "smartRoutingFallbackModel": "Revine la {model}",
         "smartRoutingNoRoute": "Adăugați mai întâi o rută în Furnizori AI",
         "pinned": "Fixate",
         "pin": "Fixează {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "Conectați-vă cu contul xAI",
                 "nudge": "Aveți SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro sau Ultra",
+                "hint": "Conectați-vă cu contul Google",
+                "nudge": "Aveți Google AI Pro?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "Modele GPT",
             "google": "Modele Gemini",
             "openrouter": "Toate modelele",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro sau Ultra"
         },
         "pitchHeading": "Folosiți abonamentul pe care îl plătiți deja",
         "connect": "Conectați",
@@ -975,7 +983,8 @@
             "subscribeToResume": "Abonați-vă, iar {name} continuă exact de unde a rămas.",
             "updatePaymentToResume": "Actualizați metoda de plată, iar {name} continuă exact de unde a rămas.",
             "updatePayment": "Actualizați plata",
-            "subscribe": "Abonați-vă pentru restaurare"
+            "subscribe": "Abonați-vă pentru restaurare",
+            "backOn": "{name} revine cu spațiul dumneavoastră de lucru pe {date}."
         },
         "restoring": {
             "title": "{name} revine",
@@ -1383,6 +1392,52 @@
             "moveUp": "Mutați {model} mai sus",
             "moveDown": "Mutați {model} mai jos",
             "remove": "Eliminați {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "Resetați General…",
+        "title": "Resetați General?",
+        "description": "Șterge conversația pentru toți.",
+        "descriptionOwn": "Vă șterge conversația.",
+        "goes": {
+            "title": "Dispare",
+            "messages": "{count, plural, one {# mesaj} few {# mesaje} other {# de mesaje}}",
+            "messagesUnknown": "Mesaje",
+            "context": "Context, {percent}%",
+            "contextUnknown": "Context"
+        },
+        "stays": {
+            "title": "Rămâne",
+            "memory": "Memorie",
+            "skills": "Skill-uri",
+            "files": "Fișiere",
+            "routines": "Rutine",
+            "threads": "Alte conversații"
+        },
+        "confirm": "Resetați",
+        "cancel": "Anulează",
+        "done": "General resetat",
+        "formerTitle": "General, {date}"
+    },
+    "coworkerEmail": {
+        "title": "E-mail",
+        "open": "E-mail {address}, cine poate scrie",
+        "addressLabel": "Adresa lui {name}",
+        "copy": "Copiați adresa",
+        "allowedLabel": "Permise în plus",
+        "allowedHelper": "Membrii spațiului de lucru pot scrie oricând.",
+        "addSender": "Adăugați un expeditor",
+        "addPlaceholder": "name@company.com sau @company.com",
+        "add": "Adăugați",
+        "remove": "Eliminați {sender}",
+        "senderError": {
+            "invalid": "Introduceți o adresă sau un domeniu precum @company.com",
+            "duplicate": "Este deja în listă"
+        },
+        "unknownLabel": "Oricine altcineva",
+        "unknown": {
+            "ask": "Întreabă-mă întâi",
+            "ignore": "Ignoră"
         }
     }
 }

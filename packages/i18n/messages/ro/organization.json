@@ -14,7 +14,8 @@
         "alerts": "{count, plural, one {# vă așteaptă} few {# vă așteaptă} other {# vă așteaptă}}",
         "billing": "Facturare",
         "offer": "White label",
-        "templates": "Șabloane"
+        "templates": "Șabloane",
+        "apps": "Aplicații"
     },
     "suspended": {
         "title": "Această organizație este suspendată",
@@ -50,7 +51,8 @@
         "board": "{count, plural, one {Panoul pentru {name}, # coworker} few {Panoul pentru {name}, # coworkeri} other {Panoul pentru {name}, # de coworkeri}}",
         "credit": "{count, plural, one {{amount} credit, {runway}} few {{amount} credite, {runway}} other {{amount} de credite, {runway}}}",
         "unnamed": "Spațiu de lucru fără nume",
-        "ownAi": "AI propriu · fără credit acordat"
+        "ownAi": "AI propriu · fără credit acordat",
+        "limitReachedTrial": "{max, plural, one {Perioada de probă gratuită include # spațiu de lucru} few {Perioada de probă gratuită include # spații de lucru} other {Perioada de probă gratuită include # de spații de lucru}}. Plătiți acum din Facturare pentru a le deschide pe celelalte."
     },
     "create": {
         "title": "Spațiu de lucru nou",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "Fără: coworkerii lor rulează pe propriul Claude sau ChatGPT.",
         "templates": "Șabloane",
-        "templatesHint": "Se instalează după ce spațiul de lucru este configurat. Fiecare este o copie."
+        "templatesHint": "Se instalează după ce spațiul de lucru este configurat. Fiecare este o copie.",
+        "region": "Regiune",
+        "regionFull": "Nicio mașină liberă aici momentan",
+        "regionsFull": "Nicio regiune nu are o mașină liberă momentan"
     },
     "detail": {
         "open": "Deschideți",
@@ -364,6 +369,13 @@
             "name": "Numele imaginii",
             "namePlaceholder": "Nume",
             "remove": "Eliminați {name}",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Afișat în spațiile de lucru cărora le dați unul.",
+            "chiefOfStaffInitials": "Fără imagine, afișează inițialele.",
+            "upload": "Încărcați",
+            "replace": "Înlocuiți",
+            "useInitials": "Folosiți inițialele",
             "problems": {
                 "type": "{name} nu este o imagine PNG, JPEG sau WebP.",
                 "tooLarge": "{name} depășește {max} MB."
@@ -392,6 +404,8 @@
         },
         "checkedAt": "Ultima verificare: {time}",
         "check": "Verificați acum",
+        "copyPrompt": "Copiați promptul",
+        "prompt": "Adăugați aceste înregistrări DNS pentru {domain} acolo unde este gestionat DNS-ul său. Creați fiecare exact cum este scrisă, TTL Auto. În Cloudflare, setați fiecare înregistrare pe DNS only, niciodată Proxied. Un nume care nu se termină cu zona este relativ la ea.\n\n{records}\n\nApoi verificați că fiecare nume răspunde cu valoarea sa (dig +short TYPE NAME) și spuneți-mi când toate răspund.",
         "remove": "Eliminați",
         "removeConfirm": {
             "title": "Eliminați {hostname}?",
@@ -461,6 +475,30 @@
                 "domain": "Domeniu",
                 "invalid": "Introduceți un domeniu, de exemplu mail.acme.com",
                 "apex": "Folosiți un subdomeniu, de exemplu mail.{hostname}",
+                "submit": "Adăugați domeniul"
+            }
+        },
+        "coworkerEmail": {
+            "title": "Adresele coworkerilor",
+            "add": "Folosiți domeniul dvs.",
+            "shared": "Domeniu comun",
+            "own": "Domeniul dvs.",
+            "unavailable": "Domeniile proprii nu sunt disponibile aici.",
+            "moving": "Se mută pe {domain}",
+            "steps": {
+                "verified": "Adresele coworkerilor dvs. se termină cu @{domain}"
+            },
+            "removeDescription": "Coworkerii dvs. revin la domeniul comun.",
+            "problems": {
+                "records": "Înregistrările nu sunt încă acolo sau nu sunt corecte. Verificați-le și încercați din nou.",
+                "removed": "Acest domeniu nu mai este configurat. Eliminați-l și adăugați-l din nou."
+            },
+            "dialog": {
+                "title": "Adresele coworkerilor pe domeniul dvs.",
+                "description": "Coworkerii dvs. primesc și trimit e-mailuri prin el.",
+                "domain": "Domeniu",
+                "invalid": "Introduceți un domeniu, de exemplu agents.acme.com",
+                "apex": "Folosiți un subdomeniu, de exemplu agents.{hostname}",
                 "submit": "Adăugați domeniul"
             }
         }
@@ -600,11 +638,13 @@
             "app": "Previzualizarea aplicației",
             "auth": "Previzualizarea paginii de conectare",
             "components": "Previzualizarea componentelor aplicației",
-            "dialog": "Previzualizarea unei ferestre de dialog"
+            "dialog": "Previzualizarea unei ferestre de dialog",
+            "phone": "Previzualizare a aplicației mobile"
         },
         "admin": "Administrator",
         "search": "Căutare",
         "inbox": "Inbox",
+        "chief": "Chief of Staff",
         "credits": "Credite",
         "creditsLeft": "Rămas: {amount}",
         "tier": "Echilibrat",
@@ -618,6 +658,7 @@
         "optionSmall": "Celor 38 de echipe mici",
         "optionHiring": "Celor 7 care angajează",
         "lines": {
+            "chief": "Verificarea de dimineață este gata.",
             "nova": "Ciorna este gata: 900 de cuvinte, trei secțiuni.",
             "ledger": "Facturile din octombrie",
             "pulse": "Aprobați prospecții din Cluj",
@@ -726,29 +767,37 @@
                 "clients": "Un spațiu de lucru și o mașină privată pentru fiecare client",
                 "team": "Echipa dumneavoastră în fiecare spațiu de lucru al clienților, invizibilă pentru ei",
                 "credit": "Creditele pentru modele se cumpără separat, de la 20 $"
-            }
+            },
+            "dueToday": "De plată astăzi",
+            "trialTerms": "Gratuit timp de {days, plural, one {# zi} few {# zile} other {# de zile}}, cu {count, plural, one {# spațiu de lucru pentru clienți} few {# spații de lucru pentru clienți} other {# de spații de lucru pentru clienți}}, cardul este necesar. Apoi se facturează lunar în dolari americani începând cu {date}, taxe excluse. Anulați înainte și nu se percepe nimic."
         },
         "owned": {
             "title": "Administrați deja {name}",
             "description": "Dezvoltați-o din consola ei: mai multe spații de lucru, credit pentru clienți, brandul și echipa dumneavoastră.",
             "open": "Deschideți consola"
-        }
+        },
+        "submitTrial": "Începeți perioada de probă gratuită"
     },
     "startDone": {
         "title": "Deschidem organizația",
-        "pending": "Plata a fost efectuată. Organizația se deschide în câteva secunde.",
+        "pending": "Totul este gata. Organizația se deschide în câteva secunde.",
         "slow": {
             "title": "Durează mai mult decât de obicei",
-            "description": "Plata este în siguranță, iar organizația se va deschide singură. Vă trimitem un e-mail când este gata, sau <contact>scrieți-ne</contact>."
+            "description": "Nu s-a pierdut nimic, iar organizația se va deschide singură. Vă trimitem un e-mail când este gata, sau <contact>scrieți-ne</contact>."
         },
         "failed": {
             "title": "Nu putem verifica organizația acum",
-            "description": "Plata este în siguranță. Reîncărcați pagina peste câteva momente sau <contact>scrieți-ne</contact>."
+            "description": "Nu s-a pierdut nimic. Reîncărcați această pagină peste puțin timp sau <contact>scrieți-ne</contact>."
         },
         "canceled": {
             "title": "Plată anulată",
             "description": "Nu s-a încasat nimic.",
             "back": "Înapoi la formular"
+        },
+        "trialUsed": {
+            "title": "Acest card a avut deja o perioadă de probă gratuită",
+            "description": "Nu s-a perceput nimic și nu s-a deschis nicio organizație. Vă puteți abona cu același card, iar prima lună se plătește astăzi.",
+            "back": "Abonați-vă"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "Activ",
             "past_due": "Plată restantă",
             "canceling": "Anulat",
-            "ended": "Încheiat"
+            "ended": "Încheiat",
+            "trialing": "Probă gratuită"
         },
         "seats": "{count, plural, one {# spațiu de lucru pentru clienți} few {# spații de lucru pentru clienți} other {# de spații de lucru pentru clienți}}",
         "running": "{count, plural, =0 {Niciunul activ deocamdată} one {# activ} few {# active} other {# de active}}, fără cele arhivate",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "Facturat de echipa noastră",
             "description": "Organizația este facturată de echipa noastră. Scrieți la <email></email> ca să schimbați abonamentul."
-        }
+        },
+        "trialEnds": "Perioadă de probă gratuită până la {date}",
+        "trialHint": "Un singur spațiu de lucru pentru clienți până atunci. Spațiile de lucru alese de dumneavoastră se facturează în acea zi, dacă nu anulați înainte din Card și facturi.",
+        "cancelingTrialHint": "Nu se percepe nimic. Spațiul de lucru pentru clienți se oprește în acea zi, apoi este șters după 30 de zile.",
+        "payNowLead": "{count, plural, one {Deschideți astăzi # spațiu de lucru pentru clienți} few {Deschideți astăzi # spații de lucru pentru clienți} other {Deschideți astăzi # de spații de lucru pentru clienți}}, fără să așteptați sfârșitul perioadei de probă.",
+        "payNow": "Plătiți acum"
     },
     "seats": {
         "title": "Spații de lucru pentru clienți",
@@ -808,7 +863,12 @@
         "unchanged": "Alegeți alt număr",
         "max": "Mai mult de {max}? <call>Vorbiți cu echipa noastră</call>.",
         "pay": "Plătiți {amount}",
-        "confirm": "Confirmați"
+        "confirm": "Confirmați",
+        "trial": {
+            "title": "Plătiți acum",
+            "description": "Încheiați perioada de probă și deschideți fiecare spațiu de lucru pentru clienți pe care îl plătiți.",
+            "due": "Perioada de probă se încheie acum: {amount} se percep astăzi, taxe incluse, apoi în fiecare lună."
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "Abonamentul s-a încheiat",
             "description": "Spațiile de lucru ale clienților sunt arhivate și vor fi șterse pe {date}.",
             "action": "Abonați-vă din nou"
+        },
+        "trialing": {
+            "title": "Probă gratuită până la {date}",
+            "description": "{taken} din {max, plural, one {# spațiu de lucru} few {# spații de lucru} other {# de spații de lucru}} folosite. Plătiți acum pentru a deschide toate spațiile de lucru alese.",
+            "action": "Plătiți acum"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "Jurnal de audit",
                 "description": "Cine ce a făcut în spațiul de lucru"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "Asistentul care construiește și conduce echipa"
             },
             "createCoworkers": {
                 "label": "Creați coworkeri",
@@ -1150,7 +1219,8 @@
             "app": "Aplicație",
             "auth": "Conectare",
             "components": "Componente",
-            "dialog": "Dialog"
+            "dialog": "Dialog",
+            "phone": "Mobil"
         },
         "split": "Împărțit",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "{count, plural, one {# coworker instalat} few {# coworkeri instalați} other {# de coworkeri instalați}} în {name}"
         }
     },
+    "replays": {
+        "title": "Înregistrări de sesiune",
+        "label": "Înregistrează ecranul"
+    },
     "proApps": {
         "title": "Aplicații Pro",
         "perMonth": "{amount} pe lună",
@@ -1246,5 +1320,86 @@
             "hint": "Adăugat lunar la factura white label. Clientul dvs. folosește cel mult ce îi oferiți, sub marca dvs.",
             "hintManual": "Adăugat lunar la factura contractului dvs. Clientul dvs. folosește cel mult ce îi oferiți, sub marca dvs."
         }
+    },
+    "apps": {
+        "title": "Aplicații",
+        "renews": "Se reînnoiește pe {date}",
+        "ends": "Se încheie pe {date}",
+        "progress": "{done}/{total}",
+        "guide": "Deschideți ghidul",
+        "store": "Magazin",
+        "download": "Descărcare",
+        "editBrand": "Editați în Brand",
+        "sections": {
+            "setup": "Configurare",
+            "apps": "Aplicațiile dumneavoastră",
+            "usage": "Utilizare"
+        },
+        "usage": {
+            "installs": "Instalări",
+            "active": "Active, 7 zile",
+            "mobileOnly": "iPhone și Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "În pregătire",
+            "review": "În verificare",
+            "live": "Activ"
+        },
+        "owner": {
+            "you": "Rândul dvs.",
+            "us": "Rerun",
+            "done": "Gata"
+        },
+        "steps": {
+            "duns": "Număr D-U-N-S",
+            "apple": "Cont Apple Developer",
+            "google": "Cont Google Play",
+            "azure": "Azure Artifact Signing",
+            "invite": "Invitați {email}",
+            "holder": "Pașii titularului contului Apple",
+            "icon": "Logo pătrat, 1024 px, în Brand",
+            "build": "Construirea aplicațiilor",
+            "test": "Versiune de test",
+            "submit": "Verificare în magazin"
+        },
+        "offer": {
+            "title": "{name}, în buzunarul clienților dumneavoastră",
+            "lead": "Aplicațiile dumneavoastră pe <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac> și <windows>Windows</windows>.",
+            "packs": {
+                "mobile": "Mobil",
+                "desktop": "Desktop",
+                "pack": "Mobil + Desktop"
+            },
+            "perYear": "/ an",
+            "save": "Economisiți {amount}",
+            "setup": "Configurare <strike>{amount}</strike> oferită",
+            "buy": "Cumpărați",
+            "ask": "Contactați-ne",
+            "asked": "Cerere trimisă",
+            "store": {
+                "where": "App Store",
+                "get": "Obțineți"
+            },
+            "choose": "Alegeți aplicațiile",
+            "included": {
+                "ios": "Aplicație iPhone, pe App Store",
+                "android": "Aplicație Android, pe Google Play",
+                "mac": "Aplicație Mac",
+                "windows": "Aplicație Windows",
+                "linux": "Aplicație Linux"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "Încheiați perioada de probă gratuită?",
+        "description": "Aceasta depășește ce include perioada de probă. Perioada de probă se încheie acum și se percep astăzi {amount}, taxe incluse, pentru fiecare spațiu de lucru pentru clienți ales și pentru această modificare.",
+        "confirm": "Plătiți {amount}"
     }
 }

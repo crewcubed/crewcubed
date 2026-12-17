@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "支払いに失敗したため、ワークスペースを一時停止しました。",
         "savedUntil": "コワーカーとそのデータは{date}まで保存されます。",
-        "updatePayment": "支払い情報を更新"
+        "updatePayment": "支払い情報を更新",
+        "pausedUntil": "{date}まで一時停止中です。コワーカーとそのファイルは保持され、それまで請求は発生しません。"
     },
     "restoring": {
         "waitingPaid": "お支払いを確認しました。順番は最優先です。",
@@ -267,7 +268,21 @@
         "scan": "スマホのカメラでスキャン",
         "qrLabel": "モバイルアプリをダウンロードする QR コード",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "モバイルアプリを入手",
+        "cornerTitle": "あなたのコワーカーを、スマホで",
+        "scanShort": "スマホでスキャン",
+        "action": "アプリを入手",
+        "dismiss": "今はしない"
+    },
+    "discordCard": {
+        "title": "Discord で参加しよう",
+        "description": "{brand} コミュニティ",
+        "join": "参加する",
+        "dismiss": "今はしない"
     },
     "academy": {
         "title": "{brand} Academy",

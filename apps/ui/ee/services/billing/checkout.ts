@@ -3,6 +3,7 @@ import { requireWorkspaceId } from '@/app/api/_auth/ownership'
 import { getAppOrigin } from '@/lib/app-origin'
 import { BASE_PLAN_SLUG, INCLUDED_MACHINE_SIZE, PLAN_CURRENCY, ZERO_QUANTITIES, isLifetimePlan } from '@/ee/lib/billing/plans'
 import { affiliateReferralMetadata } from '@/ee/lib/billing/affiliate'
+import { attributionMetadata } from '@/ee/lib/billing/attribution'
 import { isSubscriptionEntitled } from '@/ee/lib/billing/entitlement'
 import { isTemplateSubscription } from '@/ee/lib/billing/marketplace'
 import { isLifetimeAddonsSubscription } from '@/ee/lib/billing/lifetime-addons'
@@ -11,12 +12,11 @@ import { basePriceId, stripe } from '@/ee/lib/billing/stripe'
 import { TRIAL_DAYS, type ForemanClient } from '@rerun/contracts'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { getServerSession } from '@/supabase/session/getServerSession'
-import { isPhoneStepPending } from '@/app/api/_services/phone-gate.service'
 import { AppError } from '@/lib/i18n/action-error'
 import { selectMaybeSingle, selectSingle } from '@/supabase/supabase-helpers'
 import { resolveEngineWaitlist } from '@/app/api/_services/waitlist.service'
 import type Stripe from 'stripe'
-import { ensureCustomerEmail, ensureStripeCustomer } from './customer'
+import { ensureCustomerEmail, ensureStripeCustomer, ensureStripeCustomerFor } from './customer'
 import { assertValidSelection, type FullPlanSelection, fullSelection, planLineItems, type PlanSelection } from './selection'
 import { requireEditablePlanSubscription } from './subscription'
 import { adoptCheckoutPaymentMethodAsDefault, applySubscriptionToWorkspace, checkoutPaymentMethodId } from './webhooks'
@@ -36,19 +36,22 @@ export const ENGINE_WAITLIST_MESSAGE = 'Every machine is taken right now. Your t
 // trial when the workspace has never had one, billed today otherwise, and the card collected either
 // way. The limits are only applied to the workspace once the session completes, via the webhook.
 async function basePlanCheckoutParams(): Promise<Omit<Stripe.Checkout.SessionCreateParams, 'line_items'>> {
-    // Before the customer: a refused account leaves no orphan behind in Stripe.
-    const { session } = await getServerSession()
-    if (session && (await isPhoneStepPending(createServiceRoleClient(), session.id))) throw new AppError('phoneRequired')
     // The webhook writes the base plan over the workspace, so cancelling Pro later would take the
     // lifetime access away with it.
     const { data: current } = await selectSingle(createServiceRoleClient(), 'workspaces', ['plan'] as const, { id: await requireWorkspaceId() })
     if (isLifetimePlan(current)) throw new AppError('lifetimePlan')
 
     const { workspaceId, customerId } = await ensureStripeCustomer()
-    if (await resolveEngineWaitlist(workspaceId)) throw new AppError('engineWaitlist')
-
-    await refuseSecondPlanSubscription(workspaceId, customerId)
+    const params = await planCheckoutParamsFor(workspaceId, customerId, await affiliateReferralMetadata())
     await ensureCustomerEmail(customerId)
+    return params
+}
+
+// The same params for a workspace named by something other than the browser's session: the signed
+// link of an email (`/go`), which has no affiliate cookie to read.
+export async function planCheckoutParamsFor(workspaceId: number, customerId: string, referral: Record<string, string>): Promise<Omit<Stripe.Checkout.SessionCreateParams, 'line_items'>> {
+    if (await resolveEngineWaitlist(workspaceId)) throw new AppError('engineWaitlist')
+    await refuseSecondPlanSubscription(workspaceId, customerId)
 
     // One trial per workspace, marked by `trial_ends_at`: the column is never cleared by the Stripe
     // sync (applySubscriptionToWorkspace), so non-null means the trial is spent, whatever came after.
@@ -57,10 +60,9 @@ async function basePlanCheckoutParams(): Promise<Omit<Stripe.Checkout.SessionCre
     // the other way in here, and it must be billed from day one: a redeemed code left `trial_ends_at`
     // null, so without this check it would be handed a trial on top of the plan it already has.
     const supabase = createServiceRoleClient()
-    const { data: workspace } = await selectSingle(supabase, 'workspaces', ['trial_ends_at', 'subscription_status'] as const, { id: workspaceId })
+    const { data: workspace } = await selectSingle(supabase, 'workspaces', ['trial_ends_at', 'subscription_status', 'attribution'] as const, { id: workspaceId })
     const trialEligible = !workspace?.trial_ends_at && !isSubscriptionEntitled(workspace?.subscription_status)
 
-    const referral = await affiliateReferralMetadata()
     const params: Omit<Stripe.Checkout.SessionCreateParams, 'line_items'> = {
         mode: 'subscription',
         customer: customerId,
@@ -73,7 +75,7 @@ async function basePlanCheckoutParams(): Promise<Omit<Stripe.Checkout.SessionCre
         // sold in two currencies, so a European buyer would be charged in euros.
         currency: PLAN_CURRENCY,
         subscription_data: {
-            metadata: { workspace_id: String(workspaceId), plan: BASE_PLAN_SLUG, ...referral },
+            metadata: { workspace_id: String(workspaceId), plan: BASE_PLAN_SLUG, ...referral, ...attributionMetadata(workspace?.attribution) },
             ...(trialEligible ? { trial_period_days: TRIAL_DAYS } : {}),
         },
         // Stripe's default in subscription mode, spelled out because it is the whole point: a trial
@@ -108,19 +110,23 @@ async function basePlanCheckoutParams(): Promise<Omit<Stripe.Checkout.SessionCre
 export async function startCardlessTrial(client: ForemanClient = 'web'): Promise<boolean> {
     const { session } = await getServerSession()
     if (!session || session.is_anonymous) return false
-
     const workspaceId = await requireWorkspaceId()
+    if (client === 'web' && trialArm(workspaceId) === 'card') return false
+    return startCardlessTrialFor(workspaceId, client, session.email ?? null)
+}
+
+// The trial itself, for a workspace however it was named: the browser's session above, or the signed
+// link of an email (`/go`), which starts it without a card whatever the arm of the workspace.
+export async function startCardlessTrialFor(workspaceId: number, client: ForemanClient, email: string | null): Promise<boolean> {
     const supabase = createServiceRoleClient()
-    const { data: workspace } = await selectSingle(supabase, 'workspaces', ['trial_ends_at', 'subscription_status', 'organization_id'] as const, { id: workspaceId })
+    const { data: workspace } = await selectSingle(supabase, 'workspaces', ['trial_ends_at', 'subscription_status', 'organization_id', 'attribution'] as const, { id: workspaceId })
     if (!workspace) return false
     refuseManagedWorkspace(workspace)
     if (isSubscriptionEntitled(workspace.subscription_status)) return true
     if (workspace.trial_ends_at) return false
-    if (client === 'web' && trialArm(workspaceId) === 'card') return false
-    if (await isPhoneStepPending(supabase, session.id)) throw new AppError('phoneRequired')
     if (await resolveEngineWaitlist(workspaceId)) throw new AppError('engineWaitlist')
 
-    const { customerId } = await ensureStripeCustomer()
+    const customerId = await ensureStripeCustomerFor(workspaceId, email)
     await refuseSecondPlanSubscription(workspaceId, customerId)
 
     const referral = await affiliateReferralMetadata()
@@ -133,7 +139,7 @@ export async function startCardlessTrial(client: ForemanClient = 'web'): Promise
             currency: PLAN_CURRENCY,
             trial_period_days: TRIAL_DAYS,
             trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
-            metadata: { workspace_id: String(workspaceId), plan: BASE_PLAN_SLUG, origin: client, ...referral },
+            metadata: { workspace_id: String(workspaceId), plan: BASE_PLAN_SLUG, origin: client, ...referral, ...attributionMetadata(workspace.attribution) },
             // No address yet, so there is nothing to calculate: tax is switched back on when the card
             // is collected (applyCardSetupSession).
             automatic_tax: { enabled: false },
@@ -148,7 +154,7 @@ export async function startCardlessTrial(client: ForemanClient = 'web'): Promise
 }
 
 // The card trial sells one plan, with nothing to pick: the base plan, billed monthly once it ends.
-const CARD_TRIAL_SELECTION: FullPlanSelection = { quantities: ZERO_QUANTITIES, interval: 'monthly', machineSize: INCLUDED_MACHINE_SIZE }
+export const CARD_TRIAL_SELECTION: FullPlanSelection = { quantities: ZERO_QUANTITIES, interval: 'monthly', machineSize: INCLUDED_MACHINE_SIZE }
 
 // Marks the session of a card trial, whose line items the dialog may not change.
 const CARD_TRIAL_METADATA_KEY = 'card_trial'

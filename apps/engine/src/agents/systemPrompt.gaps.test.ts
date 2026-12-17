@@ -54,8 +54,9 @@ vi.mock('../memory/store.js', () => ({
 }))
 
 const { beforeEach, describe, expect, it } = await import('vitest')
-const { agentConfigSchema } = await import('@rerun/contracts')
-const { buildSystemPrompt: buildSystemPromptBlocks, systemPromptText, recallMemories, recallSection } = await import('./systemPrompt.js')
+const { agentConfigSchema, serializeAnswers } = await import('@rerun/contracts')
+const { buildSystemPrompt: buildSystemPromptBlocks, coworkerIntroBlock, systemPromptText, recallMemories, recallSection } = await import('./systemPrompt.js')
+const { turnContext } = await import('../runtime/run/turn-message.js')
 const recallContext = async (agent: Parameters<typeof recallMemories>[0], userText: string, history?: ModelMessage[]) => recallSection(await recallMemories(agent, userText), history)
 const { contextTextPart, COWORKER_INTRO_MARKER } = await import('@rerun/contracts')
 
@@ -104,7 +105,7 @@ describe('buildSystemPrompt state sections', () => {
         expect(prompt).toContain('<scheduled_tasks>\n- daily-digest: every day at 09:00 UTC\n</scheduled_tasks>')
         expect(prompt).toContain('<webhook_triggers>\n- stripe-webhook: POST /t/abc\n</webhook_triggers>')
         expect(prompt).toContain('<memory_index>\n- (preference) prefers bullet points\n</memory_index>')
-        expect(prompt).toMatch(/<database>[\s\S]*\n\nleads\(id INTEGER PK, name TEXT\)\n<\/database>/)
+        expect(prompt).toContain('<database>\nleads(id INTEGER PK, name TEXT)\n</database>')
         expect(prompt).toContain('<connected_services>\n- notion (http): authenticated (OAuth)\n</connected_services>')
         expect(prompt).not.toContain('You have no skill yet')
     })
@@ -140,8 +141,9 @@ describe('buildSystemPrompt state sections', () => {
         expect(prompt).not.toContain('<webhook_triggers>')
         expect(prompt).not.toContain('<memory_index>')
         expect(prompt).not.toContain('<connected_services>')
-        expect(prompt).toMatch(/<database>[\s\S]*ask the user before choosing\.\n<\/database>/)
-        expect(prompt).toMatch(/<shared_database>[\s\S]*at the same time\.\n<\/shared_database>/)
+        // With no schema to read there is nothing to say: the rules are in the db_ tools.
+        expect(prompt).not.toContain('<database>')
+        expect(prompt).not.toContain('<shared_database>')
     })
 
     it('logs each section it leaves out, with its name and the error', async () => {
@@ -395,6 +397,27 @@ describe('buildSystemPrompt for the foreman', () => {
         expect(prompt).not.toContain('```draft')
     })
 
+    // Each card carries its own rules, and the rules of a skip ride on the message that answers with one.
+    it('keeps to what holds for every card, and reads the rules of a skip on the turn that skips', async () => {
+        const prompt = await buildSystemPrompt(foreman())
+        const section = prompt.slice(prompt.indexOf('<asking_the_user>'), prompt.indexOf('</asking_the_user>'))
+        expect(section).toContain('never a sentence of your message ending in a question mark')
+        expect(section).not.toContain('a skip is never a yes')
+        expect(prompt).not.toContain('<chat_cards>')
+        const skipped = serializeAnswers([{ question: 'Format?', answers: [] }])
+        const after = JSON.stringify(turnContext({ recall: '', stateUpdate: '', shared: false, author: undefined, memberInstructions: '', trigger: { source: 'chat' }, timezone: null, userText: skipped, coworker: false }).after)
+        expect(after).toContain('<skipped_answers>')
+    })
+
+    it('names call_agent only when the run holds it, and leaves reading the memory first to memory_recall', async () => {
+        const notesOf = (prompt: string) => prompt.slice(prompt.indexOf('<operating_notes>'), prompt.indexOf('</operating_notes>'))
+        const without = notesOf(await buildSystemPrompt(foreman()))
+        expect(without).not.toContain('call_agent')
+        expect(without).not.toContain('call memory_recall first')
+        const withCalls = notesOf(systemPromptText(await buildSystemPromptBlocks(foreman() as never, { source: 'chat' }, 'rerun', 'message-first', Promise.resolve({ callAgent: true }))))
+        expect(withCalls).toContain('use call_agent with wait set to true')
+    })
+
     it('ends a message on the replies a person sends in one click, like a coworker', async () => {
         expect(await buildSystemPrompt(foreman())).toContain('<quick_replies>\nWhen your message ends on a result')
         expect(await buildSystemPrompt(foreman({ tools: { quickReplies: false } }))).not.toContain('<quick_replies>\nWhen your message ends')
@@ -468,10 +491,15 @@ describe('buildSystemPrompt for the foreman', () => {
     // New coworker creates a coworker from a name, a look and a Box: the hub then opens its chat with
     // a hidden cue, and the coworker speaks first to ask what it should do (RER-909).
     it('has a coworker opened on the introduction cue speak first and ask what it should do', async () => {
-        const vocabulary = await vocabularyOf(true)
-        expect(vocabulary).toContain(`opens on the message ${COWORKER_INTRO_MARKER} was opened by Rerun`)
-        expect(vocabulary).toContain('ask what they want you to take care of')
+        expect(coworkerIntroBlock(true)).toContain('Rerun sent this message, not the user')
+        expect(coworkerIntroBlock(true)).toContain('ask what they want you to take care of')
+        expect(coworkerIntroBlock(false)).toBe('')
+        expect(await vocabularyOf(true)).not.toContain(COWORKER_INTRO_MARKER)
         expect(await buildSystemPrompt(foreman())).not.toContain(COWORKER_INTRO_MARKER)
+        const contextOf = (userText: string, coworker = true) => JSON.stringify(turnContext({ recall: '', stateUpdate: '', shared: false, author: undefined, memberInstructions: '', trigger: { source: 'chat' }, timezone: null, userText, coworker }).after)
+        expect(contextOf(COWORKER_INTRO_MARKER)).toContain('<coworker_intro>')
+        expect(contextOf('Hello')).not.toContain('<coworker_intro>')
+        expect(contextOf(COWORKER_INTRO_MARKER, false)).not.toContain('<coworker_intro>')
     })
 
     // New coworker sends what the user typed ("a coworker that…") as the first message of a coworker

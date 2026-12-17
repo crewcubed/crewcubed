@@ -6,7 +6,8 @@ import { createVaultItem, deleteVaultItem, getVaultItem, getVaultItemMcpStatuses
 import { selectAll, selectMany } from '@/supabase/supabase-helpers'
 import { serviceManifestSchema } from '@/lib/services/manifest'
 import { fetchPublic } from '@/lib/net/public-fetch'
-import { addTestedVaultMcp, addVaultMcp, addVaultSecret, addVaultService, reconfigureVaultService, saveSecretsToVault, vaultCatalog, vaultServerName } from './vault-install.service'
+import { addTestedVaultMcp, addVaultMcp, addVaultSecret, addVaultService, reconfigureVaultService, saveSecretsToVault, vaultCatalog } from './vault-install.service'
+import { vaultServerName } from '@/lib/vault/server-name'
 import { loadManifest, toAuthMethodSummaries } from './services.service'
 import { assertManagesCoworker, shareVaultEntry } from './vault.service'
 
@@ -359,6 +360,13 @@ describe('addVaultMcp', () => {
     it('takes back a server nobody answers at, naming its address', async () => {
         vi.mocked(getVaultItemMcpStatuses).mockResolvedValueOnce([{ name: 'acme-crm', status: 'error', transport: 'http', toolCount: 0, error: 'fetch failed (ENOTFOUND)' }])
         await expect(addVaultMcp({ name: 'Acme CRM', url: 'https://mcp.acme-crm.test/sse', headers: [{ name: 'Authorization', value: 'Bearer abc' }] })).rejects.toMatchObject({ code: 'serviceUnreachable', params: { name: 'Acme CRM', host: 'mcp.acme-crm.test' } })
+        expect(deleteVaultItem).toHaveBeenCalledWith({}, 'new')
+    })
+
+    it('takes back a server whose Cloudflare challenges Rerun, saying it blocks Rerun rather than blaming a key', async () => {
+        vi.mocked(fetchPublic).mockResolvedValueOnce(new Response('<title>Just a moment...</title>', { status: 403, headers: { 'cf-mitigated': 'challenge' } }))
+        vi.mocked(getVaultItemMcpStatuses).mockResolvedValueOnce([{ name: 'intermak', status: 'error', transport: 'http', toolCount: 0, error: 'Streamable HTTP error: Error POSTing to endpoint: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head></html> (HTTP 403)' }])
+        await expect(addVaultMcp({ name: 'Intermak', url: 'https://intermak.net/wp-json/akiso-yz-mcp/v1/public' })).rejects.toMatchObject({ code: 'serviceBlocked', params: { name: 'Intermak', host: 'intermak.net' } })
         expect(deleteVaultItem).toHaveBeenCalledWith({}, 'new')
     })
 

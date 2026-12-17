@@ -20,6 +20,7 @@ import { WaitlistNotice } from '@/components/onboarding/notices'
 import { Onboarding } from '@/components/onboarding/Onboarding'
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { useOnboardingRoute } from '@/components/onboarding/useOnboardingRoute'
+import { PlanNudgeWatch } from '@/components/plan-nudge/PlanNudgeWatch'
 import { SystemDialogHost } from '@/components/ui/system-dialogs'
 import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] app sign-in on app.crewcubed.com
 import { UpdateRequired } from '@/components/update/UpdateRequired'
@@ -140,6 +141,7 @@ function App() {
                                             <Stack.Screen name="coworker/[id]/table" options={sheetOptions(scheme, [0.6, 1])} />
                                             <Stack.Screen name="coworker/[id]/apps" />
                                             <Stack.Screen name="coworker/[id]/catalog" />
+                                            <Stack.Screen name="box/[id]" />
                                             <Stack.Screen name="coworker/[id]/add-app" />
                                             <Stack.Screen name="coworker/[id]/routines" />
                                             <Stack.Screen name="coworker/[id]/notifications" />
@@ -150,9 +152,12 @@ function App() {
                                             <Stack.Screen name="desktop" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="browser" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="rewind" options={{ presentation: 'fullScreenModal' }} />
+                                            <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', statusBarStyle: 'light' }} />
                                             <Stack.Screen name="settings" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="new-coworker" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="new-box" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="providers" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="plan-nudge" options={sheetOptions(scheme, [1])} />
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/index" />
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/[slug]" />
                                             {/* [CREW-CUBED] Core Crew from the Crew Cubed service */}<Stack.Screen name="templates/core/[id]" />
@@ -166,6 +171,7 @@ function App() {
                                 <SystemDialogHost />
                                 {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
                                 <WebConnectHost />
+                                {signedIn && <PlanNudgeWatch />}
                                 {PERF_LOG && <FrameMonitor top={4} />}
                                 <OpenStartRoute />
                             </InboxProvider>

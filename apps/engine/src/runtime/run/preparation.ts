@@ -1,12 +1,18 @@
-import type { UIMessageStreamWriter } from 'ai'
-import { bestEffort, RERUN_CONNECTION_ID, visibleText, type MessageAuthor } from '@rerun/contracts'
+import { wrapLanguageModel, type ModelMessage, type UIMessageStreamWriter } from 'ai'
+import { existsSync } from 'node:fs'
+import { bestEffort, effortFor, RERUN_CONNECTION_ID, visibleText, type MessageAuthor, type PromptCacheTtl, type Provider } from '@rerun/contracts'
 import type { RunModel } from '../../agents/availability.js'
-import { hasBackups, servedRunModel, switchOpeningTurn } from '../../agents/backups.js'
-import { codexThreadToResume } from '../../agents/codex-threads.js'
+import { hasBackups, servedRunModel, switchOpeningTurn, triedModelKey } from '../../agents/backups.js'
+import { cliThreadToResume } from '../../agents/cli-threads.js'
 import { providerRuntime } from '../../agents/provider-registry.js'
-import type { ModelOverride } from '../../agents/providers.js'
-import { runEffort } from '../../agents/reasoning.js'
+import { applyCaching, unattendedCacheKey } from '../../agents/caching.js'
+import { chatCacheTtl, pausedLong } from '../../agents/chat-cache-ttl.js'
+import { resolveModel, type ModelOverride } from '../../agents/providers.js'
+import { requestProviderOptions, runEffort } from '../../agents/reasoning.js'
+import { CALL_EFFORT } from '../call/call-session.js'
 import { answeringModel } from '../../agents/rerun-upstream.js'
+import { behaviourOf } from '../../agents/opencode.js'
+import { agentDir } from '../../config/paths.js'
 import { buildSystemPrompt, memberInstructionsBlock, recallMemories, recallSection, systemPromptText } from '../../agents/systemPrompt.js'
 import { turnOrder } from '../../agents/turn-order.js'
 import type { LoadedAgent } from '../../agents/types.js'
@@ -16,7 +22,7 @@ import { listAgentIndex, setAgentStatus } from '../../db/repos/agents.js'
 import { getLatestCheckpoint } from '../../db/repos/checkpoints.js'
 import { lastMessage, lastMessageId, lastProviderSwitch, listSessionAuthorIds } from '../../db/repos/messages.js'
 import { readMemberInstructions } from '../../db/repos/members.js'
-import { setRunContext } from '../../db/repos/runs.js'
+import { addRunCost, listRunsByAgent, setRunContext } from '../../db/repos/runs.js'
 import type { MessageRow } from '../../db/schema.js'
 import { logger } from '../../lib/logger.js'
 import { guardText } from '../../security/guard.js'
@@ -30,10 +36,13 @@ import { serveRelaysOverHttp, withPooledRelays } from '../../tools/mcp-relay.js'
 import { readingRunServers } from '../../tools/read-only.js'
 import { toolPayloadChars } from '../../tools/payload.js'
 import { buildTools } from '../../tools/registry.js'
-import { heldToolsOf } from '../../tools/tool-search.js'
+import { heldToolsOf, toolWire } from '../../tools/tool-search.js'
+import { heldCallMiddleware } from '../../tools/held-wire.js'
+import { mcpWire } from '../../tools/mcp-wire.js'
 import { agentMcpServers } from '../../vault/runtime.js'
-import { prepareRunHistory } from '../compaction/compact.js'
+import { compactIdleConversation, prepareRunHistory, summarizesFromCache } from '../compaction/compact.js'
 import { repairToolPairs, withToolResultsInToolMessages } from '../compaction/repair.js'
+import type { LastCall } from '../compaction/summary-from-cache.js'
 import { cachesBriefly, offersTeamRequests, routineOf, runsUnattended, type PartialResult, type RunContext, type RunTrigger, type SkillProposalNotice } from '../context.js'
 import { isSharedConversation } from '../message-authors.js'
 import { createScreenBudget } from '../screen-budget.js'
@@ -56,6 +65,8 @@ type AttemptSetup = {
     readOnly: boolean
     // The connections the run has tried so far, backups included.
     tried: Set<string>
+    // The connection:model pairs the run already ran on, which a model that failed skips.
+    triedModels: Set<string>
     attemptSignal: AbortSignal
     partialResults: PartialResult[]
     skillProposals: SkillProposalNotice[]
@@ -93,6 +104,18 @@ async function servedOpening(state: AttemptState, { baseAgent, override, session
     return served
 }
 
+// Only a Claude model keeps a conversation in its cache for an hour (`agents/caching.ts`): an OpenAI or a
+// Gemini cache lives minutes, and a summary taken on its edge would read the conversation at full price.
+function cachesForAnHour(provider: Provider, model: string, answering: string): boolean {
+    return summarizesFromCache(provider) && (behaviourOf(provider, model) === 'anthropic' || /^(anthropic\/)?claude-/.test(answering))
+}
+
+// A person in the chat: the tail lives five minutes until the conversation shows a longer pause.
+async function chatTurnCacheTtl(agentId: string, sessionId: string): Promise<PromptCacheTtl> {
+    const runs = await listRunsByAgent(agentId, { sessionId, limit: 50 }).catch(() => [])
+    return chatCacheTtl(agentId, sessionId, pausedLong(runs))
+}
+
 // Everything a turn needs before the model is called: the model and the connection it bills, the
 // tools, the MCP servers and their relays, the prompt and the history. Whatever has to be closed at
 // the end of the run lands in `state` as soon as it exists, so a preparation that throws half way
@@ -107,18 +130,26 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     // off a view of the agent bound to the connection it will actually bill. The connection object
     // itself stays the shared instance, so a token refreshed here is refreshed for everyone.
     const resolved = setup.handedTo ?? (await servedOpening(state, setup))
-    const agent: LoadedAgent = { ...baseAgent, resolved, runClass: runsUnattended(trigger) ? 'background' : 'interactive', runSessionId: sessionId, ...(cachesBriefly(trigger) ? { promptCacheTtl: '5m' as const } : {}) }
     const { connection, provider, model } = resolved
-    state.agent = agent
     state.connection = connection
     state.provider = provider
     state.model = model
     const runtime = providerRuntime(provider)
-    if (connection) setup.tried.add(connection.id)
+    if (connection) {
+        setup.tried.add(connection.id)
+        setup.triedModels.add(triedModelKey(connection.id, model))
+    }
     const preparedSince = Date.now()
-    const [order] = await Promise.all([answeringModel(provider, model).then(answering => turnOrder(provider, answering)), refreshBrand()])
+    const [answering] = await Promise.all([answeringModel(provider, model), refreshBrand()])
+    const cachedForAnHour = cachesForAnHour(provider, model, answering)
+    // Only where the engine chooses the lifetime of a Claude cache: a CLI and an OpenAI model keep their own.
+    const promptCacheTtl = cachesBriefly(trigger) ? '5m' : trigger.source === 'chat' && cachedForAnHour ? await chatTurnCacheTtl(baseAgent.id, sessionId) : undefined
+    const agent: LoadedAgent = { ...baseAgent, resolved, runClass: runsUnattended(trigger) ? 'background' : 'interactive', runSessionId: sessionId, ...(promptCacheTtl ? { promptCacheTtl } : {}) }
+    state.agent = agent
+    const order = turnOrder(provider, answering)
     const callableAgentIds = trigger.source === 'chat' ? trigger.callableAgentIds : undefined
-    const effort = runEffort(baseAgent, state.runOverride, provider, model)
+    // A call answers fast on the coworker's own model: at the lowest effort it takes, whatever its own.
+    const effort = (trigger.source === 'chat' && trigger.call ? effortFor(provider, model, CALL_EFFORT) : null) ?? runEffort(baseAgent, state.runOverride, provider, model)
     const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, privateSetup: trigger.source === 'chat' ? trigger.privateSetup : undefined, hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), readOnly, routine: routineOf(trigger), called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
 
     ctx.runId = runId
@@ -139,14 +170,18 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
         return buildTools(ctx)
     })
     // A check-in hands a CLI none of the servers it would start on its own: only the bridged tools.
-    const preparedP = runtime.cli && !readOnly ? Promise.all(agentMcpServers(agent).map(s => prepareMcpServer(agent.id, s, agent.env, agent.hubAgentId))) : Promise.resolve([])
+    const declaredMcp = runtime.cli && !readOnly ? agentMcpServers(agent) : []
+    const preparedP = Promise.all(declaredMcp.map(s => prepareMcpServer(agent.id, s, agent.env, agent.hubAgentId)))
     // Both CLIs reach their servers through the engine's connections, whose relay cuts and saves a
     // long result (RER-587: Codex dialing them itself never saved one). Claude takes the relay in
     // process, Codex over loopback HTTP, which closes with the run even when it ends before the
     // servers are reached. A call Codex makes on the relay stops with the run.
-    const pooledRelaysP = runtime.mcpRelay !== 'none' ? preparedP.then(servers => withPooledRelays(agent, servers, guardText({ caller: agent, signal: attemptSignal }))) : preparedP
+    // On a call, the CLI keeps the relays its first turn handed it: a turn stopped there (the caller
+    // cutting in) must not end the tool calls of the turns after it.
+    const relaySignal = runtime.cli && trigger.source === 'chat' && trigger.call ? undefined : attemptSignal
+    const pooledRelaysP = runtime.mcpRelay !== 'none' ? preparedP.then(servers => withPooledRelays(agent, servers, guardText({ caller: agent, signal: relaySignal }), declaredMcp)) : preparedP
     const relayedP = agent.config.readOnly ? pooledRelaysP.then(readingRunServers) : pooledRelaysP
-    const httpRelaysP = runtime.mcpRelay === 'loopback-http' ? relayedP.then(servers => serveRelaysOverHttp(servers, { ...MCP_TOOL_CALL_OPTIONS, signal: attemptSignal })) : undefined
+    const httpRelaysP = runtime.mcpRelay === 'loopback-http' ? relayedP.then(servers => serveRelaysOverHttp(servers, { ...MCP_TOOL_CALL_OPTIONS, signal: relaySignal })) : undefined
     if (httpRelaysP) state.closeRelays = () => httpRelaysP.then(relays => relays.close(), () => {})
     const mcpServersP = httpRelaysP ? httpRelaysP.then(relays => relays.servers) : relayedP
     const cliAuthP = ensureCliAuth(provider, connection)
@@ -159,7 +194,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
         trigger,
         provider,
         order,
-        toolsP.then(built => ({ mcp: built.heldBackMcp, tools: built.heldBackTools })),
+        toolsP.then(built => ({ mcp: built.heldBackMcp, tools: built.heldBackTools, callAgent: Object.hasOwn(built.tools, 'call_agent') })),
     )
     // In a conversation the state of the workspace rides in the turn, so a change to it never moves
     // the start of the requests. A run nobody waits on opens a session of its own and is its only
@@ -189,7 +224,30 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
                   return undefined
               })
             : undefined
-    const stored = await prepareRunHistory(ctx, systemPromptText(system), state.runOverride, shared, toolChars, repeatId, continuing)
+    // The request the previous run last sent, as this run sends its own: a summary taken before the turn
+    // is asked at the end of it, and the provider reads the conversation back from its cache.
+    // The calls of a held tool go out under the name of the tool that runs them: the rebuilt request too.
+    const wires = [...(heldBackMcp ? [mcpWire(heldBackMcp)] : []), ...(heldBackTools ? [toolWire(heldBackTools)] : [])]
+    const heldCalls = wires.length > 0 ? heldCallMiddleware(wires) : null
+    const cacheKey = stateInSystem ? unattendedCacheKey(agent.id, sentSystem.stable, sentNames ?? Object.keys(tools)) : undefined
+    const lastCall = (): LastCall => {
+        const caching = (messages: ModelMessage[]) => applyCaching(provider, { system: sentSystem, messages, sessionId, model, ttl: agent.promptCacheTtl, cacheKey })
+        const { system: cachedSystem, providerOptions } = caching([])
+        const opened = resolveModel(agent, state.runOverride, tools, undefined, { system: systemText, sessionId, effort })
+        return { model: heldCalls ? wrapLanguageModel({ model: opened.model, middleware: heldCalls }) : opened.model, system: cachedSystem, tools, activeTools: sentNames, providerOptions: requestProviderOptions(provider, model, effort, providerOptions), messagesOf: conversation => caching(repairToolPairs(withToolResultsInToolMessages(conversation))).messages }
+    }
+    const stored = await prepareRunHistory(ctx, systemPromptText(system), state.runOverride, shared, toolChars, repeatId, continuing, runtime.cli ? undefined : lastCall)
+    // The run is over by then: its summary streams to nobody, and its cost is added to the run's. A
+    // summary that cannot read the cache costs about what it would save: none is armed.
+    const compactWhenIdle = cachedForAnHour
+        ? async (): Promise<void> => {
+              // A coworker deleted since is left alone: reading its database would bring its folder back.
+              if (!existsSync(agentDir(agent.id))) return
+              const idle: RunContext = { ...ctx, writer: undefined, abortSignal: undefined, compactionCostMicros: undefined }
+              await compactIdleConversation(idle, systemPromptText(system), { override: state.runOverride, signSenders: shared, toolChars, lastCall })
+              if (idle.compactionCostMicros) await addRunCost(agent.id, runId, idle.compactionCostMicros)
+          }
+        : undefined
     const history = repairToolPairs(runtime.cli ? stored : withToolResultsInToolMessages(stored))
 
     const [memories, mcpServers] = await Promise.all([memoriesP, mcpServersP, cliAuthP])
@@ -197,7 +255,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
 
     // Read before the turn is stored: a resumed thread only gets this turn, so the session must
     // hold nothing the thread has not seen.
-    const resumeThreadId = runtime.keepsThread ? codexThreadToResume(agent.id, sessionId, connection?.id ?? RERUN_CONNECTION_ID, await lastMessageId(agent.id, sessionId)) : undefined
+    const resumeThreadId = runtime.keepsThread ? cliThreadToResume(agent.id, sessionId, connection?.id ?? RERUN_CONNECTION_ID, await lastMessageId(agent.id, sessionId)) : undefined
 
-    return { ctx, effort, system, sentSystem, systemText, stateInSystem, shared, tools, heldBackMcp, heldBackTools, sentNames, sentTools, toolChars, repeatId, history, recall, mcpServers, resumeThreadId, memberInstructionsP, preparedSince }
+    return { ctx, effort, system, sentSystem, systemText, stateInSystem, shared, tools, heldBackMcp, heldBackTools, sentNames, sentTools, toolChars, repeatId, history, recall, mcpServers, resumeThreadId, memberInstructionsP, preparedSince, heldCalls, compactWhenIdle, cacheKey }
 }

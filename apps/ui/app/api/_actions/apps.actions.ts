@@ -23,16 +23,17 @@ import {
     submitAppCheckpoint,
     type AddSlotOutcome,
     type AgentAppAccount,
-    type AppsOverview,
     type ConnectOutcome,
 } from '@/app/api/_services/apps.service'
-import { addSenderRoute, getSenderRouting, removeSenderRoute, setSenderRouteAgent, setUnlistedRoute, type SenderRoutingView, type UnlistedRoute } from '@/app/api/_services/sender-routes.service'
+import { addSenderRoute, getSenderRouting, getWhatsappChats, removeSenderRoute, setChatAccess, setSenderRouteAgent, setUnlistedRoute, type SenderRoutingView, type UnlistedRoute } from '@/app/api/_services/sender-routes.service'
+import { MAX_ALLOWED_CHATS, MAX_KEYWORD_LENGTH, MAX_KEYWORDS, MESSAGE_TYPES, type WhatsappChatAccess } from '@/lib/apps/whatsapp/chat-access'
+import type { WhatsappChat } from '@/lib/apps/whatsapp/inbox'
 import { appInfo } from '@/lib/apps/catalog'
 import { isLinkupSlug } from '@/lib/apps/registry'
 import { refreshTokenIn } from '@/lib/apps/slack/token-input'
 import { addCoworkerToSlack, connectSlackWorkspace, getSlackWorkspace, removeCoworkerFromSlack, type AddToSlackOutcome, type SlackWorkspaceView } from '@/app/api/_services/slack-apps.service'
 import type { LinkupLinkCode } from '@/lib/apps/linkup/client'
-import { APP_SLUGS, isOrganizationAppSlug, type AppSlug } from '@/lib/apps/types'
+import { APP_SLUGS, isOrganizationAppSlug, type AppSlug, type AppsOverview } from '@/lib/apps/types'
 import { failure, failureOf, type ActionFailure, type ErrorCode } from '@/lib/i18n/action-error'
 
 type Result<T> = { ok: true; value: T } | (ActionFailure & { reason?: AppActionError['reason'] })
@@ -218,4 +219,21 @@ export async function removeSenderRouteAction(routeId: string): Promise<Result<S
 
 export async function setUnlistedRouteAction(connectionId: string, unlisted: UnlistedRoute): Promise<Result<SenderRoutingView>> {
     return runAsAdmin('whatsapp', 'saveSenderRoutesFailed', () => setUnlistedRoute(id.parse(connectionId), unlistedRouteSchema.parse(unlisted)))
+}
+
+// What a coworker reads on a WhatsApp number and whether it may reply: a setting of the number too.
+const chatAccessSchema = z.object({
+    chats: z.array(z.string().trim().min(1).max(120)).max(MAX_ALLOWED_CHATS).nullable(),
+    hidden: z.array(z.string().trim().min(1).max(120)).max(MAX_ALLOWED_CHATS),
+    keywords: z.array(z.string().max(MAX_KEYWORD_LENGTH)).max(MAX_KEYWORDS * 2),
+    types: z.array(z.enum(MESSAGE_TYPES)),
+    readOnly: z.boolean(),
+})
+
+export async function getWhatsappChatsAction(connectionId: string): Promise<Result<WhatsappChat[]>> {
+    return runAsAdmin('whatsapp', 'loadWhatsappChatsFailed', () => getWhatsappChats(id.parse(connectionId)))
+}
+
+export async function setChatAccessAction(connectionId: string, agentId: string, access: WhatsappChatAccess): Promise<Result<SenderRoutingView>> {
+    return runAsAdmin('whatsapp', 'saveSenderRoutesFailed', () => setChatAccess(id.parse(connectionId), id.parse(agentId), chatAccessSchema.parse(access)))
 }
