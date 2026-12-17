@@ -61,3 +61,17 @@ export function dropPlacement(point: { x: number; y: number }, workArea: Area, r
 export function pointInRect(point: { x: number; y: number }, rect: Area): boolean {
     return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height
 }
+
+// How far around the parts it draws the dock still takes the pointer: the edge of a bubble, a resize
+// handle drawn just outside the rail, a pointer that runs ahead of a dragged rail.
+export const DOCK_REGION_MARGIN = 24
+
+// Whether the dock takes the pointer at `point` (relative to its window): only when its page asks for
+// it and the pointer is on or next to something it draws. A page that missed the pointer leaving (the
+// card it was over closed under it) never turns the whole strip into a wall over the apps under it.
+// Without regions yet, the page is trusted.
+export function dockTakesPointer(pageWantsInput: boolean, point: { x: number; y: number }, regions: readonly Area[], margin = DOCK_REGION_MARGIN): boolean {
+    if (!pageWantsInput) return false
+    if (regions.length === 0) return true
+    return regions.some((region) => pointInRect(point, { x: region.x - margin, y: region.y - margin, width: region.width + margin * 2, height: region.height + margin * 2 }))
+}
