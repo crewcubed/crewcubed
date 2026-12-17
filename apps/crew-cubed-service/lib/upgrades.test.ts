@@ -322,14 +322,19 @@ const creditsSession = (over: Record<string, unknown> = {}) => ({
 })
 
 describe('AI credits', () => {
-    it('lists the packs the reserve can cover, with what the workspace has left', async () => {
+    const allPacks = [
+        { priceId: 'price_credits_small', credits: 1000, cents: 1500 },
+        { priceId: 'price_credits_big', credits: 100000, cents: 60000 },
+    ]
+
+    it('lists every pack, whatever the reserve holds, with what the workspace has left', async () => {
         const view = await (await handle(req('GET', '/v1/upgrades'), ENV, world({ role: 'member' }).send)).json()
-        expect(view.credits).toEqual({ left: 250, packs: [{ priceId: 'price_credits_small', credits: 1000, cents: 1500 }], owed: 0 })
+        expect(view.credits).toEqual({ left: 250, packs: allPacks, owed: 0 })
+        expect((await (await handle(req('GET', '/v1/upgrades'), ENV, world({ reserveMicros: 0 }).send)).json()).credits.packs).toEqual(allPacks)
     })
 
-    it('sells no credits without the owner key or with an empty reserve', async () => {
+    it('sells no credits without the owner key', async () => {
         expect((await (await handle(req('GET', '/v1/upgrades'), { ...ENV, ORG_KEY_BILLING: undefined }, world().send)).json()).credits.packs).toEqual([])
-        expect((await (await handle(req('GET', '/v1/upgrades'), ENV, world({ reserveMicros: 0 }).send)).json()).credits.packs).toEqual([])
     })
 
     it('opens a one-time checkout for an admin, and refuses a member or a pack not on sale', async () => {
@@ -343,7 +348,7 @@ describe('AI credits', () => {
         expect(form.get('metadata[crewCubedCredits]')).toBe('1000')
         expect(form.get('metadata[crewCubedKind]')).toBe('credits')
         expect((await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_small' }), ENV, world({ role: 'member' }).send)).status).toBe(403)
-        expect((await (await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_credits_big' }), ENV, w.send)).json()).error.code).toBe('notForSale')
+        expect((await (await handle(req('POST', '/v1/upgrades/credits', { priceId: 'price_unknown' }), ENV, w.send)).json()).error.code).toBe('notForSale')
     })
 
     it('moves paid credits into the workspace once, however often Stripe says so', async () => {
@@ -421,20 +426,21 @@ describe('When the hub refuses after payment', () => {
         expect((await sweep(world(), 'wrong')).status).toBe(401)
     })
 
-    it('keeps trying owed credits, tells Jason through Chief after a day, and only once', async () => {
-        const w = world({ allocationFails: 100 })
+    it('tells Jason at once when paid credits cannot move, again after a day, and no more', async () => {
+        const w = world({ allocationFails: 100, reserveMicros: 1_000_000_000 })
         await handle(await signedEvent(creditsSession()), ENV, w.send)
         await sweep(w)
-        expect(chief(w)).toHaveLength(0)
+        expect(chief(w)).toHaveLength(1)
+        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('paid for 1,000 AI credits that could not be moved yet')
         const key = 'upgrades:v1:problems'
         const problems = JSON.parse(w.kv.get(key)!) as Record<string, string>
         const aged = { ...JSON.parse(problems['7:credits']!), since: Date.now() - 25 * 60 * 60 * 1000 }
         w.kv.set(key, JSON.stringify({ ...problems, '7:credits': JSON.stringify(aged) }))
         await sweep(w)
         await sweep(w)
-        expect(chief(w)).toHaveLength(1)
-        expect(JSON.parse(chief(w)[0]!.body!)).toMatchObject({ agentId: 'foreman' })
-        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('Workspace 7 still has not got AI credits')
+        expect(chief(w)).toHaveLength(2)
+        expect(JSON.parse(chief(w)[1]!.body!)).toMatchObject({ agentId: 'foreman' })
+        expect(JSON.parse(chief(w)[1]!.body!).message).toContain('Workspace 7 still has not got AI credits')
     })
 
     it('clears the problem once the credits move', async () => {
@@ -445,7 +451,7 @@ describe('When the hub refuses after payment', () => {
         expect(w.state.allocations).toHaveLength(1)
     })
 
-    it('tells Jason once a day when the reserve cannot cover the smallest pack', async () => {
+    it('tells Jason once a day when the reserve is under the buffer', async () => {
         const w = world({ reserveMicros: 0 })
         await sweep(w)
         await sweep(w)

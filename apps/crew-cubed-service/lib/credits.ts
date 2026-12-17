@@ -11,7 +11,7 @@ import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
 import type { StripeClient } from './stripe.js'
-import { clearProblem, noteProblem } from './upgrade-care.js'
+import { clearProblem, noteProblem, tellJason } from './upgrade-care.js'
 
 export type CreditDeps = {
     stripe: StripeClient
@@ -36,23 +36,18 @@ export async function requestIdOf(sessionId: string): Promise<string> {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`
 }
 
-async function reserveCredits(deps: CreditDeps): Promise<number | null> {
-    if (!deps.billingOrg) return null
-    const credit = (await deps.billingOrg('getCredit', {}).catch(() => null)) as { balanceMicros?: number } | null
-    return typeof credit?.balanceMicros === 'number' ? Math.floor(credit.balanceMicros / MICROS_PER_CREDIT) : null
-}
-
-// The packs on sale: each price set, active, with a whole number of credits the reserve can cover.
+// The packs on sale: each price set and active, with a whole number of credits. Always on sale, whatever the
+// reserve holds (Jason, 2026-12-17): a pack the reserve cannot cover yet is paid, kept owed, and Jason is told
+// at once to add credit; the sweep moves it once he has.
 export async function creditPacks(deps: CreditDeps): Promise<CreditPack[]> {
     if (!deps.billingOrg || deps.creditPrices.length === 0) return []
-    const [reserve, prices] = await Promise.all([reserveCredits(deps), Promise.all(deps.creditPrices.map(id => deps.stripe.price(id).catch(() => null)))])
-    if (reserve === null) return []
+    const prices = await Promise.all(deps.creditPrices.map(id => deps.stripe.price(id).catch(() => null)))
     return prices
         .map(price => {
             const credits = Number(price?.metadata?.crewCubedCredits)
             return price && price.active && price.unit_amount && Number.isSafeInteger(credits) && credits > 0 ? { priceId: price.id, credits, cents: price.unit_amount } : null
         })
-        .filter((pack): pack is CreditPack => pack !== null && pack.credits <= reserve)
+        .filter((pack): pack is CreditPack => pack !== null)
         .sort((a, b) => a.credits - b.credits)
 }
 
@@ -87,8 +82,10 @@ export async function settleOwed(deps: CreditDeps, workspaceId: number): Promise
     for (const entry of owed) if (!(await allocate(deps, workspaceId, entry))) left.push(entry)
     if (left.length !== owed.length) await saveOwed(deps.kv, workspaceId, left)
     const credits = left.reduce((sum, entry) => sum + entry.credits, 0)
-    if (credits > 0) await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
-    else await clearProblem(deps, workspaceId, 'credits')
+    if (credits > 0) {
+        const first = await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
+        if (first) await tellJason(deps, `Workspace ${workspaceId} paid for ${credits.toLocaleString('en-US')} AI credits that could not be moved yet: the reserve is probably too low. Add credit in the Rerun console; the service moves them within 15 minutes.`)
+    } else await clearProblem(deps, workspaceId, 'credits')
     return credits
 }
 

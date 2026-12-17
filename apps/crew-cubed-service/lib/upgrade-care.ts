@@ -1,7 +1,7 @@
 // [CREW-CUBED] Upgrades after the payment (docs/crew-cubed/upgrades.md, "When the hub refuses"): a paid resize
 // or credit move the hub refused is tried again for a day, then Jason hears of it through Chief, who sends him
-// a phone notification; he decides to fix it or refund. A reserve too low for the smallest pack is told the
-// same way, once a day: the hub has no way for the service to refill it.
+// a phone notification; he decides to fix it or refund. Credits that could not move are told at once, and a
+// reserve under the buffer once a day: the hub has no way for the service to refill it.
 import { FOREMAN_AGENT_ID } from '@rerun/contracts'
 
 import type { BillingOperation, OrgCall } from './hub.js'
@@ -22,10 +22,12 @@ const PROBLEMS = 'upgrades:v1:problems'
 const RESERVE_ALERTED = 'upgrades:v1:reserve-alerted'
 const field = (workspaceId: number, kind: ProblemKind) => `${workspaceId}:${kind}`
 
-export async function noteProblem(deps: CareDeps, workspaceId: number, kind: ProblemKind, detail: string, now = Date.now()): Promise<void> {
+// Answers true when the problem is new.
+export async function noteProblem(deps: CareDeps, workspaceId: number, kind: ProblemKind, detail: string, now = Date.now()): Promise<boolean> {
     const raw = await deps.kv(['HGET', PROBLEMS, field(workspaceId, kind)])
-    if (typeof raw === 'string') return
+    if (typeof raw === 'string') return false
     await deps.kv(['HSET', PROBLEMS, field(workspaceId, kind), JSON.stringify({ since: now, alerted: false, detail } satisfies Problem)])
+    return true
 }
 
 export const clearProblem = (deps: CareDeps, workspaceId: number, kind: ProblemKind) => deps.kv(['HDEL', PROBLEMS, field(workspaceId, kind)])
@@ -71,9 +73,12 @@ export async function alertIfOverdue(deps: CareDeps, workspaceId: number, kind: 
     }
 }
 
+// The reserve Jason keeps so a paid pack moves at once (Jason, 2026-12-17: about $200 of credit).
+export const RESERVE_BUFFER_CREDITS = 20_000
+
 // Told at most once a day.
-export async function alertLowReserve(deps: CareDeps, reserveCredits: number, smallestPack: number): Promise<void> {
-    if (reserveCredits >= smallestPack) return
+export async function alertLowReserve(deps: CareDeps, reserveCredits: number): Promise<void> {
+    if (reserveCredits >= RESERVE_BUFFER_CREDITS) return
     if ((await deps.kv(['SET', RESERVE_ALERTED, '1', 'NX', 'EX', 24 * 60 * 60])) !== 'OK') return
-    await tellJason(deps, `The AI credit reserve is down to ${reserveCredits} credits, under the smallest pack (${smallestPack}). Credit packs are hidden from customers until you add credit in the Rerun console.`)
+    await tellJason(deps, `The AI credit reserve is down to ${reserveCredits.toLocaleString('en-US')} credits, under the ${RESERVE_BUFFER_CREDITS.toLocaleString('en-US')} you keep. Packs stay on sale; add credit in the Rerun console so paid packs keep moving at once.`)
 }
