@@ -16,3 +16,19 @@ export function upstashCommands(config: RedisConfig, unreachable: string): KvCom
         }
     }
 }
+
+const TEST_PREFIX = 'upgrades:v1:'
+const LIVE_PREFIX = 'upgrades:live:v1:'
+const PAY_LINK_PREFIX = 'upgrades:v1:pay:'
+
+// Preview and production share one store, so a live key keeps its upgrades apart from what test keys
+// saved: a test-mode customer, subscription or credit owed never reaches live Stripe (2026-12-17, a
+// test customer made the first live checkout fail). Pay links are one-time random ids and stay shared.
+export function forStripeMode(kv: KvCommand, live: boolean): KvCommand {
+    if (!live) return kv
+    return command => {
+        const [name, key, ...rest] = command
+        if (typeof key !== 'string' || !key.startsWith(TEST_PREFIX) || key.startsWith(PAY_LINK_PREFIX)) return kv(command)
+        return kv([name, `${LIVE_PREFIX}${key.slice(TEST_PREFIX.length)}`, ...rest])
+    }
+}
