@@ -25,10 +25,10 @@ type Sub = { id: string; status: string; customer: string; cancel_at_period_end?
 const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
 const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
 
-function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0 } = {}) {
+function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0 } = {}) {
     const kv = new Map<string, string>()
     const subs = new Map<string, Sub>()
-    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, allocations: [] as { credits: number; requestId: string }[] }
+    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, allocations: [] as { credits: number; requestId: string }[] }
     const calls: { method: string; url: string; body?: string }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -88,7 +88,13 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
-        if (url.pathname === '/api/organization/v1/workspaces/900/tools/send_message') return json({ content: [{ type: 'text', text: 'ok' }] })
+        if (url.pathname === '/api/organization/v1/workspaces/900/tools/send_message') {
+            if (state.chiefFails > 0) {
+                state.chiefFails--
+                return json({ error: { message: 'This workspace has no Chief of Staff: talk to one of its coworkers instead.' } }, 400)
+            }
+            return json({ content: [{ type: 'text', text: 'ok' }] })
+        }
         if (url.pathname === '/api/organization/v1/credit') return json({ balanceMicros: state.reserveMicros, movements: [], nextCursor: null })
         if (url.pathname === '/api/organization/v1/workspaces/7/credit') {
             if (headers.get('authorization') !== 'Bearer rko_owner') return json({ error: { code: 'forbidden', message: 'wrong key' } }, 403)
@@ -441,6 +447,16 @@ describe('When the hub refuses after payment', () => {
         expect(chief(w)).toHaveLength(2)
         expect(JSON.parse(chief(w)[1]!.body!)).toMatchObject({ agentId: 'foreman' })
         expect(JSON.parse(chief(w)[1]!.body!).message).toContain('Workspace 7 still has not got AI credits')
+    })
+
+    it('tries the first alert again on the next sweep when Chief could not pass it on', async () => {
+        const w = world({ allocationFails: 100, reserveMicros: 1_000_000_000, chiefFails: 1 })
+        await handle(await signedEvent(creditsSession()), ENV, w.send)
+        expect(chief(w)).toHaveLength(1)
+        await sweep(w)
+        await sweep(w)
+        expect(chief(w)).toHaveLength(2)
+        expect(JSON.parse(chief(w)[1]!.body!).message).toContain('paid for 1,000 AI credits that could not be moved yet')
     })
 
     it('clears the problem once the credits move', async () => {
