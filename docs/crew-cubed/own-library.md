@@ -43,7 +43,7 @@ only. Once the service that knows `catalog/library.ts` is deployed, each copy's 
 workspace** (Organization → Templates → the template). Until then shipped phones and Chief cannot list it as
 Core Crew by mistake.
 
-All 113 templates of Rerun's library were copied on 2026-12-16 (Library Copies is left empty); a template Rerun adds later is copied the same way.
+All 113 templates of Rerun's library were copied on 2026-12-16 (Library Copies is left empty). A template Rerun adds later is copied the same way: Chief's daily watcher (in the Rerun account) files a hand-off row for each new one; the first, the 5-member E-Commerce AI Agents Starter Pack, was copied the same day.
 
 A copy is a snapshot: when Rerun improves a template, the copy stays as it was. To copy it again, install
 the template in Library Copies again, then Capture (Organization → Templates → the template → Capture),
