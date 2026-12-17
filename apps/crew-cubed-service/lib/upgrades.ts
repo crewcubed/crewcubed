@@ -304,7 +304,7 @@ async function bringToPaidSize(deps: UpgradeDeps, workspaceId: number, size: Upg
 }
 
 // Run on a schedule: every refused resize or credit move tried again, told to Jason once it is a day old,
-// and a reserve too low for the smallest pack told once a day.
+// and a reserve under the buffer told once a day.
 export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promise<{ problems: number }> {
     const problems = await openProblems(deps)
     for (const { workspaceId, kind } of problems) {
@@ -317,9 +317,7 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
     }
     if (deps.billingOrg && deps.creditPrices.length > 0) {
         const credit = (await deps.billingOrg('getCredit', {}).catch(() => null)) as { balanceMicros?: number } | null
-        const sizes = await Promise.all(deps.creditPrices.map(async id => Number((await deps.stripe.price(id).catch(() => null))?.metadata?.crewCubedCredits)))
-        const smallest = Math.min(...sizes.filter(size => Number.isSafeInteger(size) && size > 0))
-        if (typeof credit?.balanceMicros === 'number' && Number.isFinite(smallest)) await alertLowReserve(deps, Math.floor(credit.balanceMicros / MICROS_PER_CREDIT), smallest)
+        if (typeof credit?.balanceMicros === 'number') await alertLowReserve(deps, Math.floor(credit.balanceMicros / MICROS_PER_CREDIT))
     }
     return { problems: (await openProblems(deps)).length }
 }

@@ -15,5 +15,11 @@
         "api/mcp.ts": {
             "maxDuration": 60
         }
-    }
+    },
+    "crons": [
+        {
+            "path": "/v1/upgrades/sweep",
+            "schedule": "*/15 * * * *"
+        }
+    ]
 }

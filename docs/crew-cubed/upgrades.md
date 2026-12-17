@@ -151,17 +151,18 @@ How it reaches the workspace:
    fill it (table above), so it is a manual step; he is billed by Rerun when he fills it, not when a
    customer buys.
 2. The service shows a pack only when its Stripe price is set, is active, carries
-   `metadata.crewCubedCredits`, and the reserve (`getCredit`) covers it. An empty reserve shows "No credit
-   packs on sale right now" instead of selling credit it cannot deliver.
+   `metadata.crewCubedCredits`, and the owner key is set. Packs are **always on sale**, whatever the reserve
+   holds (Jason, 2026-12-17): a pack the reserve cannot cover yet is still sold and delivered once Jason adds
+   credit. He keeps a buffer of `RESERVE_BUFFER_CREDITS` = 20,000 credits ($200) so that almost never happens.
 3. **Buy** opens a hosted Checkout in **payment** mode (one charge), tagged `crewCubedWorkspaceId`,
    `crewCubedKind: credits` and `crewCubedCredits`.
 4. On `checkout.session.completed` (or `checkout.session.async_payment_succeeded`) with
    `payment_status: paid`, the service records the pack as **owed** (Upstash
    `upgrades:v1:credits-owed:{workspace}`) and calls `allocateCredit` with a `requestId` made from the
    Checkout session id, so a repeated webhook or retry never moves it twice.
-5. If the hub refuses (the reserve ran out between sale and payment), the pack stays owed, the screen says
-   "N credits you paid for are on the way", and every later look at the screen tries again. Jason fills
-   the reserve; the credits then arrive on their own.
+5. If the hub refuses (the reserve is too low), the pack stays owed, the screen says "N credits you paid for
+   are on the way", and Jason is told **at once** through Chief to add credit. The sweep (every 15 minutes)
+   and every later look at the screen try again, so the credits arrive on their own once he has.
 
 Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit` and `allocateCredit` as
 well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
@@ -205,7 +206,7 @@ Both call the same endpoints, so both show the same thing.
 | `POST /v1/upgrades/credits` `{ priceId }` | admins | `{ url }` of a one-time Checkout for that pack |
 | `GET /v1/pay/<id>` | anyone with the link | Crew Cubed's pay page (HTML): what is bought, a button to Stripe's Checkout; "expired" after 30 minutes |
 | `GET /v1/pay` | anyone | a page saying where upgrades live in the apps, for the hub's payment link (below) |
-| `POST /v1/upgrades/sweep` | a scheduler, `Authorization: Bearer <CRON_SECRET>` | `{ problems }`: retries refused resizes and credit moves, tells Jason after a day, and tells him once a day when the reserve is below the smallest pack |
+| `POST /v1/upgrades/sweep` | a scheduler, `Authorization: Bearer <CRON_SECRET>` | `{ problems }`: retries refused resizes and credit moves, tells Jason after a day, and tells him once a day when the reserve is below the 20,000-credit buffer |
 | `POST /v1/stripe/webhook` | Stripe | `{ received: true }`; 400 on a bad signature, 503 when not set up |
 
 ## Error codes the apps get
@@ -213,7 +214,7 @@ Both call the same endpoints, so both show the same thing.
 | Code | HTTP | When | The app says |
 |---|---|---|---|
 | `notAdmin` | 403 | a member tries a change | Only an admin of your workspace can do this |
-| `notForSale` | 409 | a size with no price or no owner key; any Pro app place; a credit pack not on sale or more than the reserve holds; Billing with no purchase yet | That upgrade is not on sale yet |
+| `notForSale` | 409 | a size with no price or no owner key; any Pro app place; a credit pack not on sale; Billing with no purchase yet | That upgrade is not on sale yet |
 | `paymentDeclined` | 402 | the card declined or needs a check | Your card was declined or needs a check. Update it under Billing and try again |
 | `machineTooFull` | 409 | a smaller machine would not hold the data | Free some space first, then try again |
 | `upgradeInProgress` | 409 | a change is already on its way | Try again in a minute |
@@ -273,7 +274,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | Rerun charges Jason before our customer has paid | Bigger sizes are resized only after Stripe confirms payment |
 | Paid, but the hub refuses the resize or credit move | Retried by the sweep; after a day Jason is told through Chief and fixes or refunds (question 9) |
 | A cancelled or smaller workspace the hub will not shrink keeps costing Jason | Same: retried, then told after a day; Jason frees space or keeps it |
-| The sweep's schedule is not on | Nothing is retried and nobody is told; the screen still says "Being set up". The schedule waits on Jason's go |
+| The sweep's schedule is not on | Nothing is retried; the screen still says "Being set up". It is Vercel Cron, every 15 minutes (`apps/crew-cubed-service/vercel.json`, GET with `CRON_SECRET`), on from the deploy that carries it |
 | Chief cannot be reached | The alert is logged (`UPGRADES NEEDS JASON`) and tried again by the next sweep |
 | Rerun's console changes a size without our subscription | The view shows the running size beside the paid one; no automatic correction |
 | A missed webhook | The next event, change or Checkout completion rereads Stripe; drift accepted for v1 |
@@ -315,7 +316,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | 13 | Confirm Rerun's credit price on his invoice ($1 = 100 credits) | As in `billing.ts` |
 | 15 | Refunds on credits | No refund once moved; refund through Stripe by hand if a pack stays owed |
 | — | Create the Stripe prices and the webhook (Stripe setup above), test mode first | Nothing for sale |
-| — | Set `UPGRADES_ALERT_WORKSPACE` (his own workspace id) and `CRON_SECRET`, and switch on a schedule for the sweep (every 15 minutes) | No retries and no alerts: refused upgrades stay "Being set up" |
+| — | Set `UPGRADES_ALERT_WORKSPACE` (his own workspace id) and `CRON_SECRET`, and deploy the service with its cron (every 15 minutes) | No retries and no alerts: refused upgrades stay "Being set up" |
 | — | Set the organization brand's **Payment page** (`billingUrl`) to `https://service.crewcubed.com/v1/pay` | The hub's Billing and "Pay" buttons in a managed workspace point wherever they point now |
 
 ### The hub's own payment buttons (question 16)
@@ -336,9 +337,9 @@ credit. Where they would be:
 Checked in the hub's code: the organization's reserve is bought only with `buyOrganizationCreditAction`, a
 Stripe Checkout at Rerun that a person pays in the console ($20 to $10,000). There is **no automatic recharge**
 for the reserve (the workspace "top-up" budget is a different thing), and **no organization API operation** to
-buy reserve credit. So the service cannot top it up. What it does instead: the sweep tells Jason through Chief,
-at most once a day, when the reserve is below the smallest pack (packs above the reserve are already hidden from
-customers). An automatic top-up needs Rerun to add one; ask through Zoe.
+buy reserve credit. So the service cannot top it up. What it does instead: packs stay on sale, a pack that cannot move is owed and
+told to Jason at once, and the sweep tells him at most once a day when the reserve is below the 20,000-credit
+buffer. An automatic top-up needs Rerun to add one; ask through Zoe.
 
 ### Pro app places (question 5)
 
@@ -371,9 +372,9 @@ form encoding; offer from Stripe prices, no owner key, an unknown price id, the 
 Pro app places refused; one Checkout per workspace; bigger charged then resized; decline then retry with a
 new key; smaller cheaper from the next invoice, the machine kept until the period ends then made smaller; back to Small as a cancel at period end and undone; the
 lock; webhook while paused; cancel brings back Small, a refused shrink still answers 200; a second
-subscription ignored; another brand ignored; credit packs listed only within the reserve, one-time Checkout
+subscription ignored; another brand ignored; credit packs always listed (an empty reserve too), one-time Checkout
 for admins only, paid credits moved once however often Stripe says so, owed credits moved on the next look; the pay page (what it charges, expired links, no framing); the sweep
-(scheduler secret, retries, Jason told through Chief once after a day, low reserve told once a day).
+(scheduler secret, retries, credits that cannot move told at once and again after a day, a reserve under the buffer told once a day).
 Phone: `UpgradesScreen.test.tsx` (pays in the phone's browser, notice for a smaller size). Desktop: the
 window's model test (only the pay page and Stripe's pages open in the payment window, the pay page with
 `?go=1`; leaving Stripe closes it; windows centred over the workspace).

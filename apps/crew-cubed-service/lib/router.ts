@@ -93,7 +93,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null, new URL(req.url).searchParams.get('go') === '1')
         }
         if (req.method === 'GET' && requested === '/v1/returned') return returnedPage(new URL(req.url).searchParams, req.headers.get('user-agent') ?? '')
-        if (req.method === 'POST' && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
+        // Vercel Cron calls with GET (vercel.json, every 15 minutes); a scheduler may also POST.
+        if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
