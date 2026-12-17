@@ -155,7 +155,8 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         const [width, height] = main.getContentSize()
         if (chatPart() === null) view.setBounds(campusBounds({ width, height }, 0, 1, top()))
         void place()
-        contents.focus()
+        // On macOS webContents.focus() also brings its window forward: focus only a window already in front.
+        if (main.isFocused()) contents.focus()
         onChange()
     }
 
@@ -165,7 +166,7 @@ export function createCampusView(main: BrowserWindow, origin: string, onChange: 
         restoreMainPage()
         if (!main.isDestroyed()) {
             main.contentView.removeChildView(view)
-            main.webContents.focus()
+            if (main.isFocused()) main.webContents.focus()
         }
         onChange()
     }

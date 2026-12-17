@@ -4,7 +4,7 @@
 // and the reads that keep its building current. Called once from index.ts (a marked line).
 
 import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
-import { pickedCubeIndex } from '@rerun/contracts'
+import { pickHidesPicture } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState, WindowStatus } from '../../shared/crew-blocks/types'
 import { dividerAt, dividerOf, viewOf, withDivider, withView, type CrewView, type ViewStatus } from '../../shared/crew-blocks/views'
@@ -148,9 +148,11 @@ function forWindow(current: Snapshot | null): Snapshot | null {
         ...current,
         pending,
         agents: current.agents.map((agent) => {
-            const sized = agent.pictureUrl ? cachedPicture(agent.pictureUrl) : null
-            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128, cube: agent.pictureKind === 'cutout' ? pickedCubeIndex(agent.look) : null }
-            const cube = agent.pictureUrl && !pictureFailed(agent.pictureUrl) ? null : cubePicture(agent.id, agent.look)
+            // [CREW-CUBED] A picked cube over a library picture, body and limbs alike (Jason, 2026-12-17).
+            const shown = agent.pictureUrl && !pickHidesPicture(agent.look) ? agent.pictureUrl : null
+            const sized = shown ? cachedPicture(shown) : null
+            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128, cube: null }
+            const cube = shown && !pictureFailed(shown) ? null : cubePicture(agent.id, agent.look)
             return { ...agent, pictureUrl: cube, pictureTile: cube, pictureKind: cube ? 'cutout' : 'buddy', cube: cube ? cubeIndexFor(agent.id, agent.look) : null }
         }),
     }
@@ -319,7 +321,9 @@ function onDock(): void {
     if (!latestDockState()) restoredFor = null
     else if (origin && restoredFor !== origin) {
         restoredFor = origin
-        if (wantedView() === 'board' && !live()?.shown()) showBoard()
+        // Put back as the page comes back, never brought forward: a reload in the background is not a click
+        // (Jason, 2026-12-17: the app jumped in front of other apps).
+        if (wantedView() === 'board' && !live()?.shown()) showBoard({ raise: false })
     }
     if (!live() || state() === 'hidden') return
     const dock = latestDockState()
@@ -337,10 +341,10 @@ export function toggleCrewBlocks(): void {
 }
 
 // Shows Crew HQ inside the main window: beside the chat when the window is wide enough.
-function showBoard(): void {
+function showBoard({ raise = true }: { raise?: boolean } = {}): void {
     const current = live()
     remember('board')
-    showMainWindow()
+    if (raise) showMainWindow()
     const main = getMainWindow()
     const origin = currentServer()
     if (!main || !origin) return

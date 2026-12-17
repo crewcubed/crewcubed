@@ -3,7 +3,7 @@
 // The phone's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): the board Home already
 // holds as the model's HqInput, and how each character is drawn. Pure, so it is tested without a screen.
 
-import { HQ_CHIEF_OF_STAFF_ID, hqStatusOf, pickedCubeIndex, type Box, type HqInput, type HqStatus } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type HqInput, type HqStatus } from '@rerun/contracts'
 
 import { CUBES as CUBES_BUNDLED, cubeOf } from '@/components/buddy/cubes'
 import { pictureAddress } from '@/components/buddy/picture'
@@ -52,10 +52,10 @@ const CHIEF_FACE: HqFace = { source: CHIEF_PICTURE, kind: 'cube', body: bodies.c
 // `names`: the library's picture names by id; a library picture named after a cube (or Chief, the 41st) is that cube.
 export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}): HqFace {
     const look = coworker.look ?? null
-    const picture = pictureAddress(look?.image?.url, apiUrl)
+    const picture = pickHidesPicture(look) ? undefined : pictureAddress(look?.image?.url, apiUrl)
     const named = picture?.toLowerCase().match(/(?:^|\/)(?:cube-)?([a-z]+)(?:@\dx)?\.(?:png|webp|jpe?g)(?:[?#].*)?$/)?.[1]
     const servedCube = named ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === named) : undefined
-    const libraryName = look?.image?.id ? names[look.image.id]?.trim().toLowerCase() : undefined
+    const libraryName = picture && look?.image?.id ? names[look.image.id]?.trim().toLowerCase() : undefined
     const namedCube = libraryName ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === libraryName) : undefined
     const picked = pickedCubeIndex(look) === null ? undefined : cubeOf(coworker.id, look)
     const uploaded = !!picture && !!look?.upload?.id && look.upload.id === look.image?.id

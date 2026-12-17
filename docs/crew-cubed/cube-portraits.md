@@ -71,6 +71,19 @@ Coworkers made anywhere else (the phone, Chief, a template, another desktop) kee
 phone's pick, the template's cube, or the checker's random cube with the id-hashed cube until then (D14).
 The mini's checker is unchanged.
 
+## A picked cube over a library picture (Jason, 2026-12-17)
+
+A coworker can carry both a picked cube (its look's `knit` material with eyes and mouth) and a library
+picture (`look.image`, which only the hub writes and which every look save keeps). Chief got a library
+picture at install, so the cube the phone picked for him was saved but never shown.
+`pickHidesPicture` (`packages/contracts/src/crew-cubed-cubes.ts`) is the one rule: a picked cube shows over
+a library picture, and only a photo uploaded for that coworker alone (`look.upload` worn) wins over a pick.
+The phone (`CoworkerLooks.tsx`, its Crew HQ `adapt.ts`) and desktop Crew HQ (`register.ts`, body, arms and
+legs from the same cube) follow it. The other way round, a library picture worn from the hub's picture editor
+in the desktop app drops the pick (`look-picture-script.ts` watches the editor's answer, then
+`forgetCubePick` in `template-cubes.ts` saves the look without its pick), so the mini's checker does not
+put the picked cube's picture back over it.
+
 ## The use case picture (P4)
 
 `drawTemplateCards` also covers an `aspect-video` frame whose props reach a template (the use case and

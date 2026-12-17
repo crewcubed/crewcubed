@@ -176,6 +176,17 @@ The server picker page still opens if the configured server is not a Crew Cubed 
   open workspace (`brand.set`), a right-click menu
   (editing, spelling, links, images).
 
+## Crew Cubed changes on top (2026-12-17)
+
+- **App up to date:** after Check for updates finds nothing, a green "✓ App up to date" note shows beside the
+  button for six seconds (`update-check-script.ts`, drawn into the hub's settings page; it watches
+  `rerunShell.update` go from checking back to idle after a click on the button). A check the app runs by
+  itself shows nothing.
+- **Never in front on its own:** Crew HQ comes back after the hosted page reloads without bringing the
+  window forward (`showBoard({ raise: false })`), and its views take the keyboard only in a window that is
+  already in front: on macOS `webContents.focus()` also focuses its window, which pulled the app over other
+  apps. Only a click, a notification, the tray, Quick ask or a deep link brings the window forward.
+
 ## Release
 
 ```bash

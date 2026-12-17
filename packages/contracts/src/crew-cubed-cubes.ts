@@ -36,6 +36,13 @@ export function pickedCubeIndex(look: CubeFields | null | undefined): number | n
 }
 
 // `idHash` is `hashUnit(agentId, CUBE_SALT)`, in [0, 1).
+// A picked cube is shown over a picture from the organization's library (Jason, 2026-12-17: Chief kept his
+// install picture whatever cube the phone gave him); a photo uploaded for the coworker alone still wins.
+export function pickHidesPicture(look: (CubeFields & Partial<Pick<CoworkerLook, 'image' | 'upload'>>) | null | undefined): boolean {
+    if (pickedCubeIndex(look) === null) return false
+    return !(look?.image && look.upload && look.upload.id === look.image.id)
+}
+
 export function cubeIndexOf(look: CubeFields | null | undefined, idHash: number): number {
     return pickedCubeIndex(look) ?? Math.floor(idHash * HASHED_CUBES)
 }

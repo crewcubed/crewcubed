@@ -6,6 +6,8 @@ import { faceMenuScript } from './face-menu-script'
 import { newDeptScript } from './new-dept-script'
 import { coreCrewsNavScript } from './core-crews-nav-script'
 import { upgradesNavScript } from './upgrades-nav-script'
+import { updateCheckScript } from './update-check-script'
+import { lookPictureScript } from './look-picture-script'
 import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
@@ -181,6 +183,8 @@ ${barHoleScript()}
         location.reload()
     }
 ${faceMenuScript()}
+${updateCheckScript()}
+${lookPictureScript()}
 ${recentListScript()}
 ${pinsScript()}
 
@@ -191,6 +195,8 @@ ${pinsScript()}
         drawPortraitCubes()
         drawNewDept()
         drawUpgradesRow()
+        watchUpdateChecks()
+        watchLookPictures()
         drawBarHole()
         keepChiefFirst()
         keepFaceMenu()

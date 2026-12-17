@@ -1,5 +1,6 @@
 // [CREW-CUBED] Preferences, Jason 2026-12-14: the account's own photo in the profile circle, "Workspace" and
-// "AI Providers" in bold, and the logos of the workspace's providers beside "AI Providers".
+// "AI Providers" in bold, and the logos of the workspace's providers beside "AI Providers". Jason 2026-12-17:
+// Notifications, Storage and Upgrades right under "AI Providers", in bold.
 import type { Me, Provider } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { useState } from 'react'
@@ -54,6 +55,23 @@ export function StrongValueRow({ label, value }: { label: string; value: string 
                 {value}
             </AppText>
         </View>
+    )
+}
+
+// Notifications, Storage and Upgrades sit under "AI Providers", in bold too (Jason, 2026-12-17).
+export function StrongLinkRow({ testID, label, value, onPress }: { testID: string; label: string; value?: string; onPress: () => void }) {
+    const theme = useTheme()
+    return (
+        <Pressable testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [ROW_STYLE, { backgroundColor: pressed ? theme.muted : 'transparent' }]}>
+            <StrongLabel>{label}</StrongLabel>
+            <View style={{ flex: 1 }} />
+            {value ? (
+                <AppText variant="body" tone="muted" numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>
+                    {value}
+                </AppText>
+            ) : null}
+            <Icon name="chevron-right" size={13} color={theme.mutedForeground} />
+        </Pressable>
     )
 }
 

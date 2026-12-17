@@ -7,13 +7,15 @@
 
 import { COWORKER_COLORS, COWORKER_EYES, COWORKER_MOUTHS, dialogCubesToWear, lookWearingCube, pickedCubeIndex, noteSeenCoworkers, savedCoworkerLookSchema, templateCubesToWear, type CoworkerDockState, type CoworkerLook } from '@rerun/contracts'
 import { hashUnit } from '@rerun/ui/iso-grid/iso'
-import { app } from 'electron'
+import { app, ipcMain } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { hubGet, onDockState, readAgents, resolveWorkspace, type HubFetcher } from '../crew-blocks/data'
 import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'
 import { hubSessionFetch } from './hub-session'
+import { isMainPage } from './recent-order-model'
+import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 
 const FILE_NAME = 'crew-cubed-seen-coworkers.json'
 // The e2e waits less than a minute (e2e/crew-cubed-local-shell.mjs).
@@ -103,6 +105,7 @@ async function dress(workspaceKey: string): Promise<void> {
 // up again at the next start.
 function noteDock(state: CoworkerDockState | null): void {
     const key = state?.workspaceKey
+    if (key) shownWorkspaceKey = key
     if (!state) return
     if (!key) return
     const current = state.coworkers.map((coworker) => coworker.id)
@@ -118,3 +121,31 @@ function noteDock(state: CoworkerDockState | null): void {
 }
 
 onDockState(noteDock)
+
+let shownWorkspaceKey: string | null = null
+
+// A library picture worn from the hub's picture editor drops the coworker's picked cube, or the cube would
+// show over it and the mini's checker would put the cube's picture back (Jason, 2026-12-17: Chief's look
+// switched back over time).
+async function forgetCubePick(agentId: string): Promise<void> {
+    const origin = serverOrigin()
+    if (!origin || !shownWorkspaceKey) return
+    const fetch = hubSessionFetch(origin)
+    const workspaces = await hubGet(fetch as HubFetcher, origin, '/api/v1/workspaces', null)
+    const workspaceId = workspaces.status === 'ok' ? resolveWorkspace(shownWorkspaceKey, workspaces.body) : null
+    if (!workspaceId) return
+    const headers = { accept: 'application/json', 'content-type': 'application/json', 'x-workspace-id': workspaceId }
+    const id = encodeURIComponent(agentId)
+    const read = await fetch(`${origin}/api/v1/agents/${id}/look`, { method: 'GET', headers, credentials: 'include' })
+    if (!read.ok) return
+    const saved = savedCoworkerLookSchema.parse(await read.json()).look
+    if (!saved || pickedCubeIndex(saved) === null) return
+    const { material: _picked, image: _image, upload: _upload, ...rest } = saved
+    const write = await fetch(`${origin}/api/v1/agents/${id}`, { method: 'PATCH', headers, credentials: 'include', body: JSON.stringify({ look: rest }) })
+    if (!write.ok) console.warn('[crew-cubed] cube pick not dropped', agentId, write.status)
+}
+
+ipcMain.handle(CREW_CUBED_PAGE_IPC.forgetCubePick, (event, agentId: unknown) => {
+    if (typeof agentId !== 'string' || !isMainPage(event.sender, getMainWindow()?.webContents, serverOrigin())) return
+    void forgetCubePick(agentId).catch((error) => console.warn('[crew-cubed] cube pick not dropped', agentId, error instanceof Error ? error.message : error))
+})

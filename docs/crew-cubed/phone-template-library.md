@@ -27,6 +27,9 @@ The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.
   `organization_members` is closed to every browser session (revoked from `authenticated`), so an
   organization member who is not marked staff of the workspace counts as a client there; with the feature
   absent (the organization's own workspace), that changes nothing.
+- **Core Crew order:** the plain "Core Crew" leads the Core Crew tab, as on the desktop, then the trades
+  in the hub's order. The service sorts it (`plainCoreCrewFirst`, `apps/crew-cubed-service/lib/depts.ts`), so
+  the phone needs no update for it, and the phone titles it "Core Crew" (not "Core Crew · Core Crew").
 - **Entry points** (`useTemplateLibrary().entry`): the Templates button and Browse Templates show once the
   scope holds at least one template. A Chief of Staff is no longer required to browse, so the owner of a
   white-label organization sees the library on the phone as on the web.
