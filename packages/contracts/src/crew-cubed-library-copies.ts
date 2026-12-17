@@ -119,3 +119,10 @@ export const LIBRARY_COPIES: Record<string, string> = {
   '1ca7be59-37c2-4411-9f0f-ab18d3f7c8c2': 'brand-manager',
   '47c2f343-9f14-4776-8964-c42efda02202': 'ecommerce-starter-pack',
 }
+
+// The category of a copied Rerun template that Rerun's library does not list (it is published but kept out
+// of the library), so the desktop cannot read it from the original: our copies are filed in the original's
+// category, as the hub files every organization template under "other".
+export const UNLISTED_ORIGINAL_CATEGORIES: Record<string, string> = {
+  'ecommerce-starter-pack': 'ecommerce',
+}

@@ -10,6 +10,8 @@ import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
+import { libraryCatalogueScript } from './library-catalogue'
+import { LIBRARY_COPIES, UNLISTED_ORIGINAL_CATEGORIES } from '@rerun/contracts'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
 // per document and keeps itself in step with the page's own navigation, which is client-side.
@@ -18,6 +20,7 @@ export function hostedPageScript(): string {
     return `(() => {
     if (window.__crewCubedHosted) return
     window.__crewCubedHosted = true
+    ${libraryCatalogueScript(LIBRARY_COPIES, UNLISTED_ORIGINAL_CATEGORIES)}
     const SIGN_IN = ${SIGN_IN_PATHS.toString()}
     const CREW = ${JSON.stringify(crew)}
     const MIN_WIDTH = ${SIGN_IN_MIN_WIDTH}
