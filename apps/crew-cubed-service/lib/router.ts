@@ -10,6 +10,7 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
+import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -93,7 +94,10 @@ export function pathOf(url: URL): string {
     return path.replace(/\/+$/, '')
 }
 
-export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch): Promise<Response> {
+// `later` keeps the function alive for work done after the answer (Vercel's waitUntil, api/v1.ts).
+export type Later = (work: Promise<unknown>) => void
+
+export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch, later: Later = () => {}): Promise<Response> {
     try {
         const requested = pathOf(new URL(req.url))
         if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
@@ -134,7 +138,15 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (path === '/v1/pins' && (req.method === 'GET' || req.method === 'PUT')) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
-            return jsonResponse(req.method === 'GET' ? await getPins(store, caller) : await storePins(store, caller, body))
+            if (req.method === 'PUT') return jsonResponse(await storePins(store, caller, body))
+            const pins = await getPins(store, caller)
+            const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
+            later(
+                refreshEmailPage(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }).catch(err =>
+                    console.error('[crew-cubed-service] email page not refreshed', caller.workspaceId, err instanceof Error ? err.message : err),
+                ),
+            )
+            return jsonResponse(pins)
         }
         const member = path.match(/^\/v1\/crew-members\/([^/]+)\/(dept|template|active)$/)
         if (member?.[2] === 'dept' && req.method === 'PATCH') return jsonResponse(await moveCrewMember(org, caller, decodeURIComponent(member[1]), body))
