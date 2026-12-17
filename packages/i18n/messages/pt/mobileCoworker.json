@@ -41,7 +41,9 @@
         "openConversation": "Abrir conversa",
         "chatWith": "Conversar com {name}",
         "addApp": "Adicionar app",
-        "appearance": "Alterar aparência"
+        "appearance": "Alterar aparência",
+        "copyEmail": "Copiar o endereço {address}",
+        "emailCopied": "Endereço copiado"
     },
     "apps": {
         "title": "Apps",
@@ -76,7 +78,10 @@
         "empty": "Nenhuma rotina ainda.",
         "askInChat": "Peça a {name} no chat para configurar uma.",
         "turnOnFailed": "Não foi possível ativar {name}",
-        "turnOffFailed": "Não foi possível desativar {name}"
+        "turnOffFailed": "Não foi possível desativar {name}",
+        "runNow": "Executar agora",
+        "runFailed": "Não foi possível executar {name}",
+        "runStarted": "{name} foi iniciado"
     },
     "create": {
         "title": "Novo coworker",

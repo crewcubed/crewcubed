@@ -54,7 +54,7 @@ You do not have to write it yourself. A coworker created from a description writ
 - **Name**: what you see on the board. See [Name and handle](#name-and-handle).
 - **Soul (system prompt)**: see [The soul](#the-soul).
 - **Verbosity**: how long its replies are, not how much work it does. Pick **Minimal**, **Concise**, **Normal** or **Detailed**. **Normal** is the default and adds no instruction to the prompt.
-- **Backups**, titled after its model (**When Opus 5.5 runs out**): the path its runs take when the plan they run on hits its limit, from its model through each backup to the Rerun credit. See [Its own backups](#its-own-backups).
+- **Backups**, titled after its model (**When Opus 5.5 runs out**): the path its runs take when the plan they run on hits its limit or their model fails, from its model through each backup to the Rerun credit. See [Its own backups](#its-own-backups).
 - **Variables**: the keys the coworker keeps on its machine, by name only, with the apps or servers that read each one. See [Its variables](/agents/apps#its-variables).
 - **Share links**: the links you created to [share the coworker](#share-a-coworker), with how many times each was used. Shown once there is one.
 - **Access**: who can use and manage the coworker, through its Box. **Manage access** changes it.
@@ -76,7 +76,7 @@ Click the model pill in the message box to change the model. The picker lists:
 - **Workspace default**, with the model it stands for. A check on the left marks it when the coworker follows it.
 - **Pinned**, the models you pinned, whatever their provider. See [Pin your models to the top](#pin-your-models-to-the-top).
 - One group per AI connection of the workspace, under its name, with what is left of its credit or of its plan beside it. A brain at the end of each row rates the model's intelligence: the more of its four lines are lit, from the bottom up, the more capable the model. Hover it for the level (**Light**, **Balanced**, **Smart** or **Smartest**, out of 6).
-- **Add a provider**, to connect a **Subscription** (**Claude Pro or Max**, **ChatGPT Plus or Pro**, **SuperGrok**) or an **API key** (Anthropic, OpenAI, Google, OpenRouter, or a **Custom endpoint** for your own model), and **Manage connections**.
+- **Add a provider**, to connect a **Subscription** (**Claude Pro or Max**, **ChatGPT Plus or Pro**, **SuperGrok**, **Google AI Pro or Ultra**) or an **API key** (Anthropic, OpenAI, Google, OpenRouter, or a **Custom endpoint** for your own model), and **Manage connections**.
 
 When you create a coworker, the model on the left of **Next**, under its name, is the one it runs by default, its first message included. Leave it on the workspace default and the coworker follows the workspace's default model. The list is the same as in the chat, and you can still change the model afterwards.
 
@@ -123,10 +123,17 @@ Each level goes to the provider under the same name, in the field its API or com
 | | GPT-5.5 and earlier | Low, Medium, High, Extra high | the same |
 | OpenAI key | GPT-5 and GPT-6 | Low, Medium, High | `reasoningEffort` of the OpenAI API |
 | Grok plan | every model | Low, Medium, High | `reasoningEffort` of the Responses API |
+| Google AI plan | Gemini 4 Neon and Hydrogen | Low, Medium, High, Extra high | the reasoning level of the model |
+| | Gemini 4 Carbon, Claude models | Low, Medium, High | the same |
+| | Gemini 4 Argon | Medium, High | the same |
+| | GPT-OSS 120B | none | |
 | Google key | Gemini | Low, Medium, High | `thinkingLevel` of the Gemini API |
 | OpenRouter | Claude (except Haiku 4.5), OpenAI and Google models | Low, Medium, High | `reasoning.effort` of the OpenRouter request |
+| Custom endpoint | every model | Low, Medium, High | `reasoning_effort` over the OpenAI chat format, `reasoning.effort` over the Responses API |
 
-The **Rerun** models, OpenCode and custom endpoints have no **Reasoning** levels: they run at the level their provider picks.
+The **Rerun** models and OpenCode have no **Reasoning** levels: they run at the level their provider picks.
+
+On a custom endpoint, **Default** sends no level and the model thinks as long as its server decides: MiniMax, for one, thinks at its deepest level unless asked otherwise, and **Low** makes it answer faster and spend fewer tokens. A server that does not know the field may refuse the request: pick **Default** again on that model.
 
 <Note>
   Connecting your own subscription or API key needs an active plan or a running trial. The picker offers **Start free trial** or **Subscribe** until then.
@@ -136,7 +143,7 @@ The **Rerun** models, OpenCode and custom endpoints have no **Reasoning** levels
 
 A model running in Ollama on your own computer can run your coworkers through a **Custom endpoint**. On Rerun Cloud, your coworkers run on a machine of ours, which cannot reach your computer: expose Ollama through a tunnel first.
 
-1. Start Ollama with a context long enough for a coworker: its instructions and tools alone take about 28k tokens, and Ollama keeps 4k by default. Set `OLLAMA_CONTEXT_LENGTH=32768` (or more) before you start it. The **Context window** field of the connection only tells Rerun when to compact a conversation: it does not change Ollama's.
+1. Start Ollama with a context long enough for a coworker: its instructions and tools alone take about 21k tokens, and Ollama keeps 4k by default. Set `OLLAMA_CONTEXT_LENGTH=32768` (or more) before you start it. The **Context window** field of the connection only tells Rerun when to compact a conversation: it does not change Ollama's.
 2. Pick a model that can call tools, which a coworker does all the time. A model without them (`qwen:latest`) fails with "does not support tools". A model of 30B parameters or more gives far better results than a 4B one.
 3. Open the tunnel with Cloudflare's `cloudflared`, and give it `localhost` as the host Ollama sees, or Ollama refuses every request with a 403:
 
@@ -161,12 +168,12 @@ Rerun sends these headers with every request to the server: the model list, the 
 
 ### The AI providers dialog
 
-Open the workspace menu and click **AI providers**. Only an admin can change it. The [Chief of Staff](/chief-of-staff#run-your-coworkers-on-your-own-plan) also opens it on a plan, from the card it leaves after your first coworker. A menu on the side (tabs on a phone) holds its sections:
+Open the workspace menu and click **AI providers**. Only an admin can change it. The [Chief of Staff](/chief-of-staff#run-your-coworkers-on-your-own-plan) also opens it on a plan, from the card it leaves after your first coworker, and so does the [reminder pop-in](/chief-of-staff#the-reminder-pop-in) a workspace with nothing of its own gets after a while of use. A menu on the side (tabs on a phone) holds its sections:
 
 | Section | What it holds |
 | --- | --- |
-| **Routing** | **Default model**: what every coworker with no model of its own runs on, click **Change** to pick another one. **Routes**: the kinds of task [Smart routing](#smart-routing) sends to another model. **Backups**: where a coworker carries on when a subscription hits its usage limit, in order; click **Add backup**, then move or remove each one. **Last resort**: the **Rerun credit as last resort** switch |
-| **Subscriptions** | A Claude, ChatGPT or Grok plan you already pay for. Your plans, then one tile per provider under **Add subscription**: click one and sign in once |
+| **Routing** | **Default model**: what every coworker with no model of its own runs on, click **Change** to pick another one. **Routes**: the kinds of task [Smart routing](#smart-routing) sends to another model. **Backups**: where a coworker carries on when a subscription hits its usage limit or its model fails, in order; click **Add backup**, then move or remove each one. **Last resort**: the **Rerun credit as last resort** switch |
+| **Subscriptions** | A Claude, ChatGPT, Grok or Google AI plan you already pay for. Your plans, then one tile per provider under **Add subscription**: click one and sign in once |
 | **API keys** | Your own Anthropic, OpenAI, Google or OpenRouter key, or a custom endpoint. Your keys, then one tile per provider under **Add API key** |
 
 Each tile shows the strongest models of its provider. On Rerun Cloud, the foot of the menu shows the **Rerun** model and how much of the monthly credit of your plan is used: click it to open its page, with the credits of the month and **Top up**. No key, nothing to set up.
@@ -188,14 +195,14 @@ Smart routing sends each conversation to the model its first message needs: a sh
 
 A workspace starts with no route. It holds up to 6, and two routes cannot share a name. **Anything else**, at the end of the tree, is the model a conversation keeps when no route fits. Switched off, the routes stay saved and every coworker runs on its own model. Only an admin changes them.
 
-**Put a coworker on it.** Pick **Smart routing** at the top of its model picker. Its model stays as the one **Anything else** runs on. Picking a model takes it off Smart routing again. The entry is greyed, with the reason, until the workspace has a route. The Chief of Staff can be on Smart routing too, with the workspace's routes.
+**Put a coworker on it.** Pick **Smart routing** at the top of its model picker. Its model stays as the one **Anything else** runs on, and the entry names it with its connection, for example *Falls back to GPT-6 Astra on OpenAI*. Picking a model takes it off Smart routing again. The entry is greyed, with the reason, until the workspace has a route. The Chief of Staff can be on Smart routing too, with the workspace's routes.
 
-**How a route is picked.** A small decision model reads the first message of the conversation, and only that: never a file or what a tool returned. It picks the route whose sentence fits, and the conversation stays on that model. When it is unsure, or does not answer, the conversation runs on the coworker's own model. A line in the chat says **Smart routing · Code · Opus 5.5**: click **Why** to see the sentence it matched and how sure it was. The route is also in the coworker's **Logs**, next to the model of each run.
+**How a route is picked.** A small decision model reads the first message of the conversation, and only that: never a file or what a tool returned. It picks the route whose sentence fits, and the conversation stays on that model. When it is unsure, or does not answer, the conversation runs on the coworker's own model. A line in the chat says **Smart routing · Code · Opus 5.5 on Claude**, with the name of the connection the conversation runs through: a ChatGPT plan and an OpenAI key serve the same models, and only one of them bills it. Click **Why** to see the sentence it matched and how sure it was. The route is also in the coworker's **Logs**, next to the model of each run.
 
 **When it changes.** Changing the model in the middle of a conversation makes the provider read the whole conversation again without its cache, which costs more than a lighter model saves. So a conversation keeps its route, and the route is only read again:
 
 - after the conversation was summarized because it grew too long;
-- after a pause longer than an hour, once the cache is gone.
+- after a pause longer than the provider keeps the conversation in its cache: five minutes while its messages have followed each other quickly, an hour once it has had a longer pause.
 
 The line appears again only when the route changes. A conversation that started before its coworker was put on Smart routing keeps its model until one of these moments.
 
@@ -207,15 +214,18 @@ On a self-hosted install, Smart routing needs `OPENROUTER_API_KEY` (see [Configu
 
 ### Backups
 
-When the Claude, ChatGPT or Grok plan a coworker runs on hits its usage limit (the 5-hour or the weekly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
+When the Claude, ChatGPT, Grok or Google AI plan a coworker runs on hits its usage limit (the 5-hour or the weekly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
 
-- Backups are tried in their order. One on the plan that ran out, one at its own limit, one that is not connected or one whose provider turned its key or sign-in away is skipped.
+A model that fails on the provider's side moves along the same list: a rate limit, a server error, a timeout or a connection cut midway. That is what moves a coworker on an API key, which never reports a usage limit. There, another model of the same connection can take over too, and the chat says, for example, **OpenRouter unavailable · DeepSeek V3**. The next message tries the coworker's own model again, and the line only comes back if it fails again. The Rerun credit is never spent for it. A request the provider turns down (a malformed request, a context too long, a key it refuses) moves nowhere: the backup would get the same answer.
+
+- Backups are tried in their order. One on the plan that ran out, a model that already failed in the run, one at its own limit, one that is not connected or one whose provider turned its key or sign-in away is skipped.
 - They apply to every coworker that has no backups of its own, whether it follows the default model or has one of its own, and to automated runs: a scheduled task, a webhook trigger or a check-in of the Chief of Staff starts on a backup instead of waiting for the reset. With no backup free, a scheduled task or a check-in does not start and waits for the reset, while the run of a webhook call starts and pauses until then, so the call is not lost.
 - They also write a skill you accepted with **Remember** when the plan the conversation ran on is out, unless you moved the coworker to another model since: that model writes it. A coworker that follows a **Rerun** workspace default does not spend the credit for it.
 - You can add up to 5 backups, for the workspace and for each coworker.
 - **Rerun credit as last resort** is off by default. It is set for the whole workspace, and a coworker with backups of its own falls back on it too. Switched on, the coworker moves to Rerun only once every plan in the list is out, and the credit is never spent otherwise.
-- With no backup free, the run pauses instead of failing, and carries on by itself from where it stopped as soon as its plan or one of its backups resets, without you sending anything. A line in the chat says until when, for example **ChatGPT usage limit reached · resumes at 4:40 PM · Switch model**. When the plan gave no reset time, the coworker tries again after 30 minutes, and waits again if the plan is still out. The same goes for scheduled runs and webhooks that hit the limit midway. A run that waited a week in all stops on the limit after all.
+- With no backup free after a limit, the run pauses instead of failing, and carries on by itself from where it stopped as soon as its plan or one of its backups resets, without you sending anything. A line in the chat says until when, for example **ChatGPT usage limit reached · resumes at 4:40 PM · Switch model**. When the plan gave no reset time, the coworker tries again after 30 minutes, and waits again if the plan is still out. The same goes for scheduled runs and webhooks that hit the limit midway. A run that waited a week in all stops on the limit after all.
 - Sending a message during the pause, or clicking **Switch model**, takes its place: pick a model and the coworker carries on from where it stopped right away. **Switch model** is greyed for someone who cannot change the coworker's model: an admin or a manager of its Box picks one. A ChatGPT workspace out of credits or at its spend cap does not refill with the plan's window: there, the run stops and the chat offers **Switch**.
+- A Google key reads each of Google's quotas for what it is. Its per-minute limit frees up within the minute: the engine waits as long as Google asks, up to a minute, and sends the request again. A run still refused after that moves to a backup, or stops on **Provider overloaded** with none free, try again in a moment. Its per-day limit pauses the run like a plan's limit. A model Google leaves out of the free tier of an AI Studio key without billing, such as Gemini 4 Carbon, never comes back by waiting: the run stops on **Gemini 4 Carbon isn't in Google's free tier**. Turn on billing for the key in Google AI Studio, or pick a Flash model or Gemini 4 Hydrogen.
 
 #### Its own backups
 
@@ -343,7 +353,7 @@ Before it spends, the coworker asks you to approve an estimated cost. Switch on 
 | --- | --- | --- |
 | **Install tools & MCP** | `allowToolInstall` | The coworker may install packages and register MCP servers |
 | **Edit own soul** | `allowSoulEdit` | The coworker may rewrite its own system prompt |
-| **Auto-memory** | `autoMemory` | After each turn, the coworker reviews it and may store, update or delete a memory on its own |
+| **Auto-memory** | `autoMemory` | Every five turns, or two minutes after the last one, the coworker reviews them and may store, update or delete memories on its own |
 
 All of these are on by default. A coworker that must stay exactly as you wrote it needs **Install tools & MCP** and **Edit own soul** off.
 
@@ -370,7 +380,7 @@ A coworker looks at its screen once per call: one screenshot, after the action i
 | The coworker runs on | Screenshots in one run |
 | --- | --- |
 | A Claude or ChatGPT subscription | 600. Every 60, it starts a new session on its own with what it did so far and none of the old screenshots, and carries on in the same answer |
-| An API key, OpenRouter, OpenCode, a Grok plan, the Rerun models or a custom endpoint | 200 |
+| An API key, OpenRouter, OpenCode, a Grok plan, a Google AI plan, the Rerun models or a custom endpoint | 200 |
 
 On a subscription, a coworker whose screen showed almost nothing new over its last 60 screenshots is going in circles: it stops there and tells you what blocks it. You can also stop it yourself at any time.
 
@@ -426,7 +436,7 @@ Click the character at the top of the coworker's card to change it: it stands up
 
 **Material** is what its block is made of, from the softest to the hardest: **Classic** (the plain block every coworker starts with), **Fluffy**, **Plush**, **Felt**, **Knit**, **Clay**, **Rubber**, **Glass** and **Chrome**. With a material, the whole block wears the coworker's color while it rests; with Classic, only its top does. Each cell of the row is the character itself in that material. The iPhone app draws a simpler version of each material: no frayed hair nor lit edges.
 
-**Sticker** prints a small mark flat on the top of the character, turned the way its face looks, so a board of many coworkers reads at a glance. On the board, the coworker's name rests on the back of its head, above the sticker, so it never covers it. Pick it from one search field, with three buttons inside it: **Icons** (every icon of the app's icon pack, the popular ones first), **Emoji** (1,870, by category; type or paste any other emoji in the field to use it) and **Picture**, where you drop or browse for a PNG, JPEG or WebP image. A picture is shrunk to 64×64 pixels in your browser and keeps its transparency, so a PNG with a clear background prints best; one too detailed to fit is refused with a message. An icon prints as a white line, an emoji or a picture in its own colors. **Remove** takes the sticker off. While the **Sticker** tab is open, the character on the card turns back to its board pose so you see its top. The sticker shows wherever the character does in the web and desktop apps: the board, the sidebar, the chat header, the inbox, mentions and notifications. Drawn very small (under 18 pixels), the character goes without it, and so do emails. The iPhone and Android apps draw it from the version that knows it; on a self-hosted install, that version is the one named in [`MOBILE_IOS_STICKER_BUILD` and `MOBILE_ANDROID_STICKER_BUILD`](/self-host/mobile). Their widgets and the Live Activity show it too, once the app has been opened since the sticker changed.
+**Sticker** prints a small mark flat on the top of the character, turned the way its face looks, so a board of many coworkers reads at a glance. On the board, the coworker's name rests on the back of its head, above the sticker, so it never covers it. Pick it from one search field, with three buttons inside it: **Icons** (every icon of the app's icon pack, the popular ones first), **Emoji** (1,870, by category; type or paste any other emoji in the field to use it) and **Picture**, where you drop or browse for a PNG, JPEG or WebP image. A picture is shrunk to 64×64 pixels in your browser and keeps its transparency, so a PNG with a clear background prints best; one too detailed to fit is refused with a message. An icon prints as a white line, an emoji or a picture in its own colors. **Remove** takes the sticker off. While the **Sticker** tab is open, the character on the card turns back to its board pose so you see its top. During the [holiday theme](/teams#holiday-theme), a coworker wearing a sticker goes without the Santa hat, so the sticker stays in view. The sticker shows wherever the character does in the web and desktop apps: the board, the sidebar, the chat header, the inbox, mentions and notifications. Drawn very small (under 18 pixels), the character goes without it, and so do emails. The iPhone and Android apps draw it from the version that knows it; on a self-hosted install, that version is the one named in [`MOBILE_IOS_STICKER_BUILD` and `MOBILE_ANDROID_STICKER_BUILD`](/self-host/mobile). Their widgets and the Live Activity show it too, once the app has been opened since the sticker changed.
 
 On the board the whole character turns amber while it works, red when it is in error and cyan while it waits for you. The palette leaves those three out, and a free color close to one of them shows a warning under the picker: a coworker in that color is harder to tell apart when its state changes. While it rests, the character closes its eyes on the board, on its card and wherever else its state shows, and opens them when a run starts; the iPhone app keeps them open. Below a certain size, in the sidebar or a chat header, the character is drawn without its mouth so its face stays readable.
 

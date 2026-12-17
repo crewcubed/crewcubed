@@ -94,6 +94,14 @@
             "empty": "Chưa có dòng nào.",
             "more": "+ {count} nữa",
             "rating": "{value} trên 5"
+        },
+        "routineOffer": {
+            "title": "{name} đã hoàn thành tác vụ đầu tiên",
+            "text": "Muốn lặp lại mỗi sáng mà không cần nhờ? Biến nó thành tác vụ định kỳ chỉ với một cú nhấp.",
+            "accept": "Có, mỗi sáng",
+            "notNow": "Để sau",
+            "created": "Đã tạo tác vụ định kỳ: mỗi sáng lúc 8 giờ",
+            "view": "Xem"
         }
     },
     "canvas": {
@@ -546,6 +554,14 @@
             "headOfGrowth": "Trưởng bộ phận tăng trưởng",
             "accountExecutive": "Chuyên viên kinh doanh",
             "operationsSpecialist": "Chuyên viên vận hành"
+        }
+    },
+    "mobileApp": {
+        "installBanner": {
+            "region": "Tải ứng dụng {brand}",
+            "title": "{brand}",
+            "line": "Tốt hơn trong ứng dụng",
+            "install": "Tải"
         }
     }
 }

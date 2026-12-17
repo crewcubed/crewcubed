@@ -294,6 +294,11 @@
                 "blurb": "العمل على الملفات في مساحة عمله",
                 "help": "يتيح للزميل فتح الملفات وإنشاءها وتعديلها في مساحة عمله الخاصة."
             },
+            "shared": {
+                "label": "الملفات المشتركة",
+                "blurb": "العمل على الملفات التي يتشاركها كل الزملاء",
+                "help": "يتيح للزميل فتح الملفات وإنشاءها وتعديلها في المجلد الذي يتشاركه كل زملاء مساحة العمل."
+            },
             "shell": {
                 "label": "تشغيل الأوامر",
                 "blurb": "تنفيذ الأوامر على جهازه",
@@ -408,11 +413,6 @@
                 "label": "طلب بيانات اعتماد",
                 "blurb": "التوقف لطلب مفتاح يُدخل بأمان",
                 "help": "يتيح للزميل التوقف وطلب مفتاح API أو رمز منك في نموذج مخفي. تُحفظ القيمة كمتغير للزميل ولا تدخل المحادثة أبدًا."
-            },
-            "shared": {
-                "label": "الملفات المشتركة",
-                "blurb": "العمل على الملفات التي يتشاركها كل الزملاء",
-                "help": "يتيح للزميل فتح الملفات وإنشاءها وتعديلها في المجلد الذي يتشاركه كل زملاء مساحة العمل."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "الافتراضي لمساحة العمل",
         "smartRouting": "التوجيه الذكي",
         "smartRoutingLead": "يرسل كل محادثة إلى النموذج المناسب",
+        "smartRoutingFallback": "يعود إلى {model} عبر {connection}",
+        "smartRoutingFallbackModel": "يعود إلى {model}",
         "smartRoutingNoRoute": "أضف مسارًا في مزوّدي الذكاء الاصطناعي أولًا",
         "pinned": "المثبّتة",
         "pin": "تثبيت {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "سجّل الدخول بحساب xAI الخاص بك",
                 "nudge": "هل لديك SuperGrok؟"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro أو Ultra",
+                "hint": "سجّل الدخول بحساب Google",
+                "nudge": "هل لديك Google AI Pro؟"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "نماذج GPT",
             "google": "نماذج Gemini",
             "openrouter": "كل النماذج",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro أو Ultra"
         },
         "pitchHeading": "اعمل على الخطة التي تدفع مقابلها بالفعل",
         "connect": "ربط",
@@ -975,7 +983,8 @@
             "subscribeToResume": "اشترك وسيكمل {name} من حيث توقف تمامًا.",
             "updatePaymentToResume": "حدّث وسيلة الدفع وسيكمل {name} من حيث توقف تمامًا.",
             "updatePayment": "تحديث وسيلة الدفع",
-            "subscribe": "الاشتراك للاستعادة"
+            "subscribe": "الاشتراك للاستعادة",
+            "backOn": "يعود {name} مع مساحة العمل الخاصة بك في {date}."
         },
         "restoring": {
             "title": "{name} في طريق العودة",
@@ -1383,6 +1392,52 @@
             "moveUp": "انقل {model} للأعلى",
             "moveDown": "انقل {model} للأسفل",
             "remove": "أزل {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "إعادة تعيين عام…",
+        "title": "إعادة تعيين عام؟",
+        "description": "تمسح المحادثة للجميع.",
+        "descriptionOwn": "تمسح محادثتك.",
+        "goes": {
+            "title": "يُحذف",
+            "messages": "{count, plural, one {رسالة #} two {رسالتان} few {# رسائل} many {# رسالة} other {# رسالة}}",
+            "messagesUnknown": "الرسائل",
+            "context": "السياق، {percent}%",
+            "contextUnknown": "السياق"
+        },
+        "stays": {
+            "title": "يبقى",
+            "memory": "الذاكرة",
+            "skills": "المهارات",
+            "files": "الملفات",
+            "routines": "الروتينات",
+            "threads": "محادثات أخرى"
+        },
+        "confirm": "إعادة التعيين",
+        "cancel": "إلغاء",
+        "done": "تمت إعادة تعيين عام",
+        "formerTitle": "عام، {date}"
+    },
+    "coworkerEmail": {
+        "title": "البريد الإلكتروني",
+        "open": "البريد الإلكتروني {address}، من يمكنه الكتابة",
+        "addressLabel": "عنوان {name}",
+        "copy": "نسخ العنوان",
+        "allowedLabel": "مسموح أيضًا",
+        "allowedHelper": "يمكن لأعضاء مساحة العمل الكتابة دائمًا.",
+        "addSender": "إضافة مرسل",
+        "addPlaceholder": "name@company.com أو @company.com",
+        "add": "إضافة",
+        "remove": "إزالة {sender}",
+        "senderError": {
+            "invalid": "أدخل عنوانًا، أو نطاقًا مثل @company.com",
+            "duplicate": "موجود بالفعل في القائمة"
+        },
+        "unknownLabel": "أي شخص آخر",
+        "unknown": {
+            "ask": "اسألني أولًا",
+            "ignore": "تجاهل"
         }
     }
 }

@@ -3,6 +3,9 @@
         "attach": "Adjuntar",
         "camera": "Cámara",
         "coworkers": "Coworkers",
+        "people": "Personas",
+        "coworkersAndPeople": "Coworkers y personas",
+        "cantSee": "No ve {box}",
         "discardRecording": "Descartar la grabación",
         "files": "Archivos",
         "modelLabel": "Modelo, {model}",
@@ -47,9 +50,6 @@
                 "description": "Pregunta rápida, tu coworker sigue trabajando"
             }
         },
-        "people": "Personas",
-        "coworkersAndPeople": "Coworkers y personas",
-        "cantSee": "No ve {box}",
         "defaultFor": "Predeterminado para {name}"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "Sus mensajes desaparecen para siempre. Archívalo en su lugar para conservarlos.",
         "deleteTitle": "¿Eliminar este hilo?",
         "general": "General",
+        "generalActions": "Acciones de General",
         "identityLabel": "{name}, {title}",
         "newThread": "Nuevo hilo",
         "rename": "Renombrar",
         "renameConversation": "Renombrar conversación",
         "renameFailed": "No se pudo renombrar",
+        "resetConfirm": "Restablecer",
+        "resetFailed": "No se pudo restablecer",
+        "resetGeneral": "Restablecer General",
+        "resetMessage": "Borra la conversación para todos.",
+        "resetMessageOwn": "Borra tu conversación.",
+        "resetTitle": "¿Restablecer General?",
         "save": "Guardar",
         "threadActions": "Acciones del hilo",
         "threads": "Hilos",
@@ -238,6 +245,7 @@
         "reportOf": "Lo que informó #{computer}",
         "smartRouting": "Enrutamiento inteligente",
         "routeOtherwise": "Todo lo demás",
+        "routeModelOn": "{model} en {connection}",
         "routeWhy": "Por qué",
         "routeWhyTitle": "Por qué {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "Responder a {name}",
         "attachFailed": "No se pudieron adjuntar los archivos",
+        "attachConnectionLost": "La conexión se cortó mientras se enviaban los archivos. Vuelve a intentarlo con una conexión más estable.",
         "defaultModel": "Predeterminado · {model}",
         "smartRouting": "Enrutamiento inteligente",
         "loadFailed": "No pudimos cargar esta conversación.",
@@ -374,6 +383,7 @@
         "regenerate": "Regenerar",
         "copy": "Copiar",
         "copyLink": "Copiar enlace",
+        "fork": "Bifurcar",
         "delete": "Eliminar",
         "cancel": "Cancelar",
         "editing": "Editando el mensaje",
@@ -386,6 +396,13 @@
         "engineOutdated": "Actualiza la máquina de este workspace para editar mensajes.",
         "notReady": "Este mensaje todavía se está guardando. Inténtalo de nuevo en un momento.",
         "failed": "No se pudo cambiar el mensaje. Inténtalo de nuevo."
+    },
+    "fork": {
+        "forkedNew": "Bifurcado a un nuevo hilo",
+        "open": "Abrir",
+        "dismiss": "OK",
+        "forkedFrom": "Bifurcado de",
+        "failed": "No se pudo bifurcar el mensaje."
     },
     "limitPause": {
         "resumesAt": "se reanuda a las {time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "Aún no hay hilos aquí",
         "showOlder": "Ver hilos anteriores",
         "title": "Hilos"
+    },
+    "call": {
+        "call": "Llamar",
+        "noMachine": "Las llamadas necesitan la máquina del workspace",
+        "calling": "Llamando…",
+        "listening": "Escuchando",
+        "thinking": "Pensando…",
+        "speaking": "Hablando",
+        "muted": "Silenciado",
+        "mute": "Silenciar",
+        "unmute": "Activar sonido",
+        "end": "Colgar",
+        "showCaptions": "Mostrar subtítulos",
+        "hideCaptions": "Ocultar subtítulos",
+        "interrupt": "Interrumpir",
+        "microphoneBlocked": "Permite el micrófono y el reconocimiento de voz en Ajustes",
+        "recognitionFailed": "El reconocimiento de voz se detuvo",
+        "stillAnswering": "Sigo respondiendo. Repítelo.",
+        "sendFailed": "No se pudo enviar. Repítelo.",
+        "ack1": "Aja.",
+        "ack2": "Claro, déjame ver.",
+        "ack3": "Mmm, un segundo.",
+        "ack4": "Vale, lo reviso.",
+        "hangingWords": "y, pero, entonces, o, porque, que, el, la, un, de, con, eh, este"
     }
 }

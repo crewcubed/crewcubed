@@ -3,6 +3,9 @@
         "attach": "Joindre",
         "camera": "Appareil photo",
         "coworkers": "Coworkers",
+        "people": "Personnes",
+        "coworkersAndPeople": "Coworkers et personnes",
+        "cantSee": "Ne voit pas {box}",
         "discardRecording": "Supprimer l'enregistrement",
         "files": "Fichiers",
         "modelLabel": "Modèle, {model}",
@@ -47,9 +50,6 @@
                 "description": "Question rapide, votre coworker continue de travailler"
             }
         },
-        "people": "Personnes",
-        "coworkersAndPeople": "Coworkers et personnes",
-        "cantSee": "Ne voit pas {box}",
         "defaultFor": "Par défaut pour {name}"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "Ses messages disparaissent pour de bon. Archivez-le plutôt pour les garder.",
         "deleteTitle": "Supprimer ce fil ?",
         "general": "Général",
+        "generalActions": "Actions de Général",
         "identityLabel": "{name}, {title}",
         "newThread": "Nouveau fil",
         "rename": "Renommer",
         "renameConversation": "Renommer la conversation",
         "renameFailed": "Impossible de renommer",
+        "resetConfirm": "Réinitialiser",
+        "resetFailed": "Échec de la réinitialisation",
+        "resetGeneral": "Réinitialiser Général",
+        "resetMessage": "Efface la conversation pour tout le monde.",
+        "resetMessageOwn": "Efface votre conversation.",
+        "resetTitle": "Réinitialiser Général ?",
         "save": "Enregistrer",
         "threadActions": "Actions du fil",
         "threads": "Fils",
@@ -238,6 +245,7 @@
         "reportOf": "Ce que #{computer} a renvoyé",
         "smartRouting": "Routage intelligent",
         "routeOtherwise": "Tout le reste",
+        "routeModelOn": "{model} via {connection}",
         "routeWhy": "Pourquoi",
         "routeWhyTitle": "Pourquoi {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "Répondre à {name}",
         "attachFailed": "Impossible de joindre les fichiers",
+        "attachConnectionLost": "La connexion a coupé pendant l’envoi des fichiers. Réessayez avec une connexion plus stable.",
         "defaultModel": "Par défaut · {model}",
         "smartRouting": "Routage intelligent",
         "loadFailed": "Impossible de charger cette conversation.",
@@ -374,6 +383,7 @@
         "regenerate": "Régénérer",
         "copy": "Copier",
         "copyLink": "Copier le lien",
+        "fork": "Bifurquer",
         "delete": "Supprimer",
         "cancel": "Annuler",
         "editing": "Modification du message",
@@ -386,6 +396,13 @@
         "engineOutdated": "Mettez à jour la machine de ce workspace pour modifier les messages.",
         "notReady": "Ce message est encore en cours d'enregistrement. Réessayez dans un instant.",
         "failed": "Le message n'a pas pu être modifié. Réessayez."
+    },
+    "fork": {
+        "forkedNew": "Bifurqué vers un nouveau fil",
+        "open": "Ouvrir",
+        "dismiss": "OK",
+        "forkedFrom": "Bifurqué depuis",
+        "failed": "Le message n'a pas pu être bifurqué."
     },
     "limitPause": {
         "resumesAt": "reprise à {time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "Aucun fil ici pour l’instant",
         "showOlder": "Voir les fils plus anciens",
         "title": "Fils"
+    },
+    "call": {
+        "call": "Appeler",
+        "noMachine": "Les appels nécessitent la machine du workspace",
+        "calling": "Appel en cours…",
+        "listening": "À l’écoute",
+        "thinking": "Réflexion…",
+        "speaking": "Parle",
+        "muted": "Micro coupé",
+        "mute": "Couper le micro",
+        "unmute": "Réactiver le micro",
+        "end": "Raccrocher",
+        "showCaptions": "Afficher les sous-titres",
+        "hideCaptions": "Masquer les sous-titres",
+        "interrupt": "Interrompre",
+        "microphoneBlocked": "Autorisez le micro et la reconnaissance vocale dans les Réglages",
+        "recognitionFailed": "La reconnaissance vocale s’est arrêtée",
+        "stillAnswering": "Réponse en cours. Répétez.",
+        "sendFailed": "Envoi impossible. Répétez.",
+        "ack1": "Mm, d’accord.",
+        "ack2": "Bien sûr, je regarde.",
+        "ack3": "Hum, une seconde.",
+        "ack4": "D’accord, je vérifie.",
+        "hangingWords": "et, mais, donc, ou, car, parce, que, qui, le, la, les, un, une, de, du, des, pour, avec, alors, enfin, euh, heu, bah, ben"
     }
 }

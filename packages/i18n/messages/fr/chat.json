@@ -14,6 +14,7 @@
         "copy": "Copier",
         "copyLink": "Copier le lien",
         "link": "Lien",
+        "fork": "Bifurquer",
         "delete": "Supprimer",
         "editHint": "Les réponses après ce message sont remplacées.",
         "cancel": "Annuler",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Routage intelligent",
         "otherwise": "Tout le reste",
+        "modelOn": "{model} via {connection}",
         "why": "Pourquoi",
         "whyTitle": "Pourquoi {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Limite {plan} atteinte · {model}",
         "limitUntil": "Limite {plan} atteinte · {model} jusqu’à {time}",
         "limitUntilDate": "Limite {plan} atteinte · {model} jusqu’au {date}, {time}",
-        "back": "{plan} est réinitialisé. Retour sur {model}."
+        "back": "{plan} est réinitialisé. Retour sur {model}.",
+        "failed": "{plan} indisponible · {model}"
     },
     "limitPause": {
         "resumesAt": "reprise à {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Reprendre l'exécution",
             "cta": "Continuer",
-            "description": "Reprend là où le coworker a été interrompu."
+            "description": "Reprend l'exécution là où elle a été interrompue."
         },
         "retry": {
             "title": "Réessayer",
@@ -687,7 +690,17 @@
         "inFolder": "Dans {folder}",
         "titleWindow": "{coworker, select, none {Utiliser {app} sur <computer></computer>} other {{coworker} veut utiliser {app} sur <computer></computer>}}",
         "onlyThisWindow": "Cette fenêtre seulement",
-        "screenNote": "Il utilise votre souris et votre clavier jusqu'à la fin. Bougez la souris pour les reprendre."
+        "screenNote": "Il utilise votre souris et votre clavier jusqu'à la fin. Bougez la souris pour les reprendre.",
+        "screenGrant": {
+            "allowOnce": "Autoriser une fois",
+            "moreDurations": "Autoriser plus longtemps",
+            "routinesOff": "Les routines ne l'utiliseront pas pour autant : cet ordinateur ne fonctionne que si quelqu'un est dans un chat",
+            "menu": {
+                "hour": "Pendant 1 heure",
+                "tonight": "Jusqu'à ce soir",
+                "always": "Toujours"
+            }
+        }
     },
     "computerLink": {
         "title": "Liez votre ordinateur",
@@ -760,7 +773,7 @@
             "needsYes": "A demandé l'écran de #{computer}",
             "outsideWindow": "Clic hors de {app} refusé",
             "locked": "#{computer} est verrouillé",
-            "asleep": "#{computer} est en veille",
+            "asleep": "L'écran de #{computer} est éteint",
             "paused": "#{computer} est en pause",
             "offline": "#{computer} est hors ligne",
             "screenRecordingOff": "L'enregistrement de l'écran est désactivé sur #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Seulement la fenêtre choisie : {title}",
             "locked": "Déverrouillez-le, puis redemandez",
-            "asleep": "Réveillez-le, puis redemandez",
+            "asleep": "Quelqu'un devant bouge la souris, puis redemandez",
             "paused": "Quelqu'un l'a mis en pause depuis l'ordinateur",
             "offline": "L'app {brand} n'y est pas lancée",
             "screenRecordingOff": "Activez-la dans votre compte, onglet App de bureau",
@@ -787,5 +800,10 @@
         "pause": "Mettre {name} en pause",
         "seek": "Se déplacer dans {name}",
         "download": "Télécharger {name}"
+    },
+    "fork": {
+        "forkedNew": "Bifurqué vers un nouveau fil",
+        "open": "Ouvrir",
+        "forkedFrom": "Bifurqué depuis"
     }
 }

@@ -1,6 +1,8 @@
 {
     "untitledBox": "Untitled Box",
     "_context": {
+        "modelSelector.smartRoutingFallbackModel": "Same line as modelSelector.smartRoutingFallback, for the product's own models: {model} already carries the product name (e.g. \"Falls back to Rerun Smart\"), so no connection is named. No final period.",
+        "modelSelector.smartRoutingFallback": "Under \"Smart routing\" in the model picker, once it is on: the model and the AI connection (as the user named it in AI providers) a chat runs on when no route fits it, e.g. \"Falls back to GPT-6 Astra on OpenAI\". No final period.",
         "mcpOAuthAuthorize.useBrowserPrompt": "Sent in the chat as the person's own message to a coworker (an AI agent): informal, addressed to the coworker. {app} is the app's name, {brand} the product name. MCP is a protocol name, kept as is.",
         "mcpOAuthAuthorize.askNamed": "Button that sends that message to {name}, a coworker or the Chief of Staff.",
         "shareCta.planAdd": "Button adding a coworker shared through a link. {price} is the monthly plan price like \"$49\".",
@@ -109,7 +111,9 @@
         "memberInstructions.label": "Field in the Chief of Staff's settings where a person writes their own standing instructions to it (an AI assistant).",
         "memberInstructions.helper": "Under that field. \"it\" is the Chief of Staff. {max} is a number of characters.",
         "memberInstructions.placeholder": "Example instructions, written by the person to the Chief of Staff, in the first person.",
-        "modelSelector.defaultFor": "Shown for a few seconds in the model pill of the chat composer, with a check, once the picked model is saved as the coworker's own model for every conversation. {name} is the coworker's name."
+        "modelSelector.defaultFor": "Shown for a few seconds in the model pill of the chat composer, with a check, once the picked model is saved as the coworker's own model for every conversation. {name} is the coworker's name.",
+        "resetGeneral.formerTitle": "Name given to a coworker's former main conversation (General) once it was reset and archived, so it can be told apart from the new General. {date} is a short day and month already formatted for the language, e.g. \"Dec 15\".",
+        "modelPickerProviders.pitch.antigravity.plan": "Google AI Pro and Google AI Ultra are the names of Google's paid AI plans: keep them as they are."
     },
     "agentCard": {
         "destinations": {
@@ -745,6 +749,8 @@
         "workspaceDefault": "Workspace default",
         "smartRouting": "Smart routing",
         "smartRoutingLead": "Sends each chat to the right model",
+        "smartRoutingFallback": "Falls back to {model} on {connection}",
+        "smartRoutingFallbackModel": "Falls back to {model}",
         "smartRoutingNoRoute": "Add a route in AI providers first",
         "pinned": "Pinned",
         "pin": "Pin {model}",
@@ -786,6 +792,11 @@
                 "plan": "SuperGrok",
                 "hint": "Sign in with your xAI account",
                 "nudge": "Have SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro or Ultra",
+                "hint": "Sign in with your Google account",
+                "nudge": "Have Google AI Pro?"
             }
         },
         "hints": {
@@ -795,7 +806,8 @@
             "openai": "GPT models",
             "google": "Gemini models",
             "openrouter": "Every model",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro or Ultra"
         },
         "pitchHeading": "Run on the plan you already pay for",
         "connect": "Connect",
@@ -1086,7 +1098,8 @@
             "subscribeToResume": "Subscribe and {name} picks up exactly where it stopped.",
             "updatePaymentToResume": "Update your payment and {name} picks up exactly where it stopped.",
             "updatePayment": "Update payment",
-            "subscribe": "Subscribe to restore"
+            "subscribe": "Subscribe to restore",
+            "backOn": "{name} comes back with your workspace on {date}."
         },
         "restoring": {
             "title": "{name} is on its way back",
@@ -1494,6 +1507,52 @@
             "moveUp": "Move {model} up",
             "moveDown": "Move {model} down",
             "remove": "Remove {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "Reset General…",
+        "title": "Reset General?",
+        "description": "Clears the conversation for everyone.",
+        "descriptionOwn": "Clears your conversation.",
+        "goes": {
+            "title": "Leaves",
+            "messages": "{count, plural, one {# message} other {# messages}}",
+            "messagesUnknown": "Messages",
+            "context": "Context, {percent}%",
+            "contextUnknown": "Context"
+        },
+        "stays": {
+            "title": "Stays",
+            "memory": "Memory",
+            "skills": "Skills",
+            "files": "Files",
+            "routines": "Routines",
+            "threads": "Other conversations"
+        },
+        "confirm": "Reset",
+        "cancel": "Cancel",
+        "done": "General reset",
+        "formerTitle": "General, {date}"
+    },
+    "coworkerEmail": {
+        "title": "Email",
+        "open": "Email {address}, who can write",
+        "addressLabel": "{name}'s address",
+        "copy": "Copy the address",
+        "allowedLabel": "Also allowed",
+        "allowedHelper": "Workspace members can always write.",
+        "addSender": "Add a sender",
+        "addPlaceholder": "name@company.com or @company.com",
+        "add": "Add",
+        "remove": "Remove {sender}",
+        "senderError": {
+            "invalid": "Enter an address, or a domain like @company.com",
+            "duplicate": "Already in the list"
+        },
+        "unknownLabel": "Anyone else",
+        "unknown": {
+            "ask": "Ask me first",
+            "ignore": "Ignore"
         }
     }
 }

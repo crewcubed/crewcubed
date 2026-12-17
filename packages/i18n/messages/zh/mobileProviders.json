@@ -115,6 +115,8 @@
         "workspaceDefault": "工作区默认",
         "smartRouting": "智能路由",
         "smartRoutingLead": "将每个对话交给合适的模型",
+        "smartRoutingFallback": "回退到 {connection} 上的 {model}",
+        "smartRoutingFallbackModel": "回退到 {model}",
         "smartRoutingNoRoute": "请先在网页版的 AI 服务商中添加路由",
         "addProvider": "添加服务商",
         "reasoning": "推理",
@@ -197,5 +199,22 @@
         "enterHint": "在 xAI 页面上粘贴代码并批准。此屏幕会自动检测。",
         "plans": "适用于包含 Grok Build 的 Grok 套餐，例如 SuperGrok。",
         "expired": "该代码已过期。请获取新代码。"
+    },
+    "nudge": {
+        "heading": "让您的同事用上您自己的 AI",
+        "description": "连接您已在付费的 AI 套餐：您的同事将使用更强的模型，不再消耗您的 {brand} 积分。",
+        "apiKey": "使用 API 密钥",
+        "later": "稍后"
+    },
+    "antigravity": {
+        "signInStep": "登录 Google",
+        "open": "使用 Google 登录",
+        "openAgain": "再次打开 Google",
+        "newLink": "获取新链接",
+        "pasteStep": "粘贴代码",
+        "codeLabel": "来自 Google 的代码",
+        "checking": "正在检查代码…",
+        "paste": "粘贴",
+        "connect": "连接"
     }
 }

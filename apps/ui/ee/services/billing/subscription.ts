@@ -1,6 +1,6 @@
 import { requireWorkspaceId } from '@/app/api/_auth/ownership'
 import { INCLUDED_MACHINE_SIZE, PLAN_CURRENCY, ZERO_QUANTITIES, baseLimitsToColumns, compareMachineSizes, largerMachineSize, parseMachineSize, type AddonKey, type AddonQuantities, type BillingInterval, type MachineSize, type WorkspaceLimitColumns } from '@/ee/lib/billing/plans'
-import { cancelFlowPhase, retentionOfferOfCoupon, type CancelPhase, type RetentionOfferKind } from '@/ee/lib/billing/cancel-flow'
+import { cancelFlowPhase, retentionOfferOfCoupon, type CancelPhase, type RetentionCouponKind } from '@/ee/lib/billing/cancel-flow'
 import { isTemplateSubscription, stripeTimestampIso } from '@/ee/lib/billing/marketplace'
 import { invoiceItemsOf, type InvoiceItems } from '@/ee/lib/billing/invoice-items'
 import { addonForPriceId, intervalOfItems, isBasePriceId, isYearlyBasePriceId, legacyBaseDiscountCents, machineOfItems, machineSizeForPriceId, quantitiesFromItems, stripe } from '@/ee/lib/billing/stripe'
@@ -52,11 +52,14 @@ export type SubscriptionState = {
     // Cancellation already requested: the subscription runs to the end of the period and stops.
     // Nothing that bills a new cycle is offered on top of that.
     cancelAtPeriodEnd: boolean
+    // A pause taken from the cancel flow, under way or still to start: Stripe voids every invoice
+    // until it ends, so nothing is sold on top of it until the plan is resumed.
+    paused: boolean
     // Where the cancel flow can be opened from, and which one. null for a trial without a card,
     // which ends on its own.
     cancelPhase: CancelPhase | null
     // A retention offer claimed and still waiting for the invoice it discounts.
-    retentionOffer: RetentionOfferKind | null
+    retentionOffer: RetentionCouponKind | null
     business: BusinessDetails
 }
 
@@ -155,6 +158,7 @@ export async function getSubscriptionState(): Promise<SubscriptionState | null> 
         openInvoice,
         hasPaymentMethod,
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        paused: !!subscription.pause_collection,
         cancelPhase: cancelFlowPhase(subscription.status, hasPaymentMethod),
         retentionOffer: pendingRetentionOffer(subscription),
         business: businessDetailsOf(customer),
@@ -207,7 +211,7 @@ export async function listInvoices(): Promise<InvoiceSummary[]> {
         }))
 }
 
-function pendingRetentionOffer(subscription: Stripe.Subscription): RetentionOfferKind | null {
+function pendingRetentionOffer(subscription: Stripe.Subscription): RetentionCouponKind | null {
     for (const discount of subscription.discounts ?? []) {
         const coupon = typeof discount === 'string' ? null : discount.source?.coupon
         const kind = retentionOfferOfCoupon(typeof coupon === 'string' ? coupon : coupon?.id)

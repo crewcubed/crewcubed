@@ -75,6 +75,8 @@
         "notchIslandHint": "העמיתים שלך סביב החריץ בראש המסך.",
         "notchIslandSounds": "צלילי האי",
         "notchIslandSoundsHint": "צליל קצר כשעמית צריך אותך או מסיים משימה.",
+        "reduceMotionOnBattery": "הפחתת תנועה בסוללה",
+        "reduceMotionOnBatteryHint": "האנימציות נעצרות כשהמחשב פועל על סוללה, וחוזרות ברגע שהוא מחובר לחשמל.",
         "links": "פתיחת קישורים",
         "linksHint": "היכן נפתח קישור מצ׳אט. התחברות לאפליקציה תמיד עוברת דרך הדפדפן שלך.",
         "linksInApp": "ב־{brand}",
@@ -151,5 +153,16 @@
         "askChief": "לשאול את Chief of Staff",
         "openInRerun": "לפתוח ב-{brand}",
         "dismiss": "הסתרה"
+    },
+    "window": {
+        "keepInView": "להשאיר מול העיניים",
+        "move": "גרירה להזזה",
+        "enlarge": "הגדלה",
+        "shrink": "הקטנה",
+        "minimize": "מזעור",
+        "restore": "שחזור",
+        "updated": "עודכן עכשיו",
+        "blockedTitle": "אי אפשר להציג את {host} בתוך {brand}",
+        "blockedHint": "האתר הזה לא מאפשר לאפליקציות אחרות להציג אותו. אפשר לפתוח אותו בדפדפן."
     }
 }

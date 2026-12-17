@@ -32,6 +32,7 @@ const engine = vi.hoisted(() => ({
     supportsForemanVault: vi.fn(async () => false),
     supportsBrainSkillAudience: vi.fn(async () => false),
     supportsServiceTarget: vi.fn(async () => false),
+    supportsForemanToolRules: vi.fn(async () => false),
 }))
 
 vi.mock('@/app/api/_auth/ownership', async importOriginal => (await import('@/test/mobile-contract')).ownershipMock(state, importOriginal))
@@ -45,8 +46,10 @@ beforeEach(() => {
 
 vi.mock('@/lib/engine/client', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/engine/client')>()), ...engine }))
 vi.mock('@/lib/services/embed', () => ({ embedTextShared: async () => null }))
+// What a route does once it answered is not part of its answer.
+vi.mock('next/server', async importOriginal => ({ ...(await importOriginal<typeof import('next/server')>()), after: () => undefined }))
 vi.mock('@/lib/ai/generate-title', () => ({ generateSessionTitle: async () => 'Bakeries to call' }))
-vi.mock('@rerun/cloud/phone.server', () => ({ isPhoneStepPending: async () => false, phoneOwnerId: async () => ({ userId: null }) }))
+vi.mock('@rerun/cloud/phone.server', () => ({ phoneOwnerId: async () => ({ userId: null }) }))
 vi.mock('@rerun/cloud/engines', () => ({
     claimPoolEngine: async () => ({ ok: false, error: 'The pool is empty', raced: false }),
     desktopRelayBase: async () => null,

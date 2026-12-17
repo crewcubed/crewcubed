@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { z } from 'zod'
 import { CONNECTION_TOKEN_KEY, RERUN_CONNECTION_ID, boxBackupsSchema, boxDefaultModelSchema, boxRoutesSchema, createConnectionSchema, customProbeInputSchema, openaiRegionProblem, trimBaseUrl, updateConnectionKeysSchema, updateConnectionSchema } from '@rerun/contracts'
 import { connectionExists, isConnected, toSummary } from '../../connections/loader.js'
 import { findConnection, getConnection, listConnections } from '../../connections/registry.js'
@@ -15,9 +16,13 @@ import { refreshOpencodeCatalog, refreshStaleOpencodeCatalog } from '../../conne
 import { opencodePlanLimits } from '../../connections/opencode-plan-limits.js'
 import { grokPlanLimits } from '../../connections/grok-plan-limits.js'
 import { refreshGrokModels, refreshStaleGrokModels } from '../../connections/grok-models.js'
+import { refreshAgyModels, refreshStaleAgyModels } from '../../connections/agy-models.js'
+import { antigravityPlanLimits } from '../../connections/agy-plan-limits.js'
 import { awaitPendingPlanLimits, refreshStalePlanLimits } from '../../connections/plan-limit-readers.js'
 import { probeConnectionBaseUrl, probeCustomEndpoint, refreshCustomCatalog, refreshStaleCustomCatalogs } from '../../connections/custom-catalog.js'
 import type { LoadedConnection } from '../../connections/types.js'
+import { AgySignInError, cancelAgySignIn, finishAgySignIn, startAgySignIn } from '../../connections/agy-sign-in.js'
+import { AgyUnavailableError } from '../../runtime/agy-cli.js'
 import { sendNotification } from '../../runtime/notify.js'
 import { logger } from '../../lib/logger.js'
 
@@ -46,6 +51,7 @@ connectionRoutes.get('/', async c => {
     if (connections.some(connection => connection.config.provider === 'opencode')) refreshStaleOpencodeCatalog()
     refreshStaleCustomCatalogs(connections)
     refreshStaleGrokModels(connections)
+    refreshStaleAgyModels(connections)
     // A picker lists the models of the organization's catalogue too: read them, within the hub's 2 s.
     if (connections.some(connection => connection.id === RERUN_CONNECTION_ID)) await rerunCatalog()
     return c.json({ connections: connections.map(toSummary), default: await readBoxDefault(), backups: await readBoxBackups(), routes: await readBoxRoutes() })
@@ -81,6 +87,49 @@ connectionRoutes.put('/routes', async c => {
     const refused = await refuseRoutes(next.routes, (await readBoxRoutes()).routes)
     if (refused) return c.json({ error: refused.error }, refused.status)
     return c.json(await writeBoxRoutes(next))
+})
+
+// A Google AI plan signs in on the box itself: Antigravity's CLI prints the Google link and only that
+// process can redeem the code Google shows (PKCE). The tokens never leave the box.
+const AGY_SIGN_IN_STATUS: Record<AgySignInError['code'], 400 | 409 | 410 | 429> = { expired: 410, code_refused: 400, account_already_connected: 409, not_antigravity: 400, busy: 429 }
+
+function agySignInFailure(error: unknown): { body: { error: string; code: string }; status: 400 | 409 | 410 | 429 | 503 } | null {
+    if (error instanceof AgySignInError) return { body: { error: error.message, code: error.code }, status: AGY_SIGN_IN_STATUS[error.code] }
+    if (error instanceof AgyUnavailableError) return { body: { error: error.message, code: 'runtime_unavailable' }, status: 503 }
+    return null
+}
+
+const agyCodeSchema = z.object({ code: z.string().min(1), connectionId: z.string().optional(), name: z.string().trim().min(1).optional() })
+
+connectionRoutes.post('/antigravity/sign-in', async c => {
+    try {
+        return c.json(await startAgySignIn(), 201)
+    } catch (error) {
+        const failure = agySignInFailure(error)
+        if (failure) return c.json(failure.body, failure.status)
+        logger.warn({ err: error }, 'antigravity sign-in did not start')
+        return c.json({ error: error instanceof Error ? error.message : 'The Google sign-in did not start', code: 'runtime_unavailable' }, 503)
+    }
+})
+
+connectionRoutes.post('/antigravity/sign-in/:signInId/code', async c => {
+    const input = agyCodeSchema.parse(await c.req.json())
+    try {
+        const connection = await finishAgySignIn(c.req.param('signInId'), input)
+        await readCliModelsBeforeAdopting(connection)
+        await adoptBoxDefault(connection)
+        announceConnected(connection)
+        return c.json(toSummary(connection), input.connectionId ? 200 : 201)
+    } catch (error) {
+        const failure = agySignInFailure(error)
+        if (failure) return c.json(failure.body, failure.status)
+        throw error
+    }
+})
+
+connectionRoutes.delete('/antigravity/sign-in/:signInId', async c => {
+    await cancelAgySignIn(c.req.param('signInId'))
+    return c.body(null, 204)
 })
 
 // Asked from the box rather than from the hub: on a self-hosted install the endpoint sits on the
@@ -158,12 +207,14 @@ connectionRoutes.delete('/:id', async c => {
 // that can say so is the one taken against the credential that just arrived. Awaited here, a few
 // seconds at most, because the adoption below is the one write that cannot wait for the next list.
 // OpenCode's live catalog says the same of a model it stopped publishing, Grok Build's list of the
-// models the account is served. Nothing to read for the other providers: Claude refuses nothing, a key has no CLI.
+// models the account is served, and a Google AI plan its tier and models. Nothing to read for the other providers:
+// Claude refuses nothing, a key has no CLI.
 async function readCliModelsBeforeAdopting(connection: LoadedConnection): Promise<void> {
     if (connection.config.provider === 'codex') await codexPlanLimits.refresh(connection)
     if (connection.config.provider === 'opencode') await Promise.all([refreshOpencodeCatalog(), opencodePlanLimits.refresh(connection)])
     if (connection.config.provider === 'custom') await refreshCustomCatalog(connection)
     if (connection.config.provider === 'grok') await Promise.all([refreshGrokModels(connection), grokPlanLimits.refresh(connection)])
+    if (connection.config.provider === 'antigravity') await Promise.all([refreshAgyModels(connection), antigravityPlanLimits.refresh(connection)])
 }
 
 // Plugging the first credential into a box is the whole setup, and on its own it changes nothing:

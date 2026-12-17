@@ -8,7 +8,9 @@ import { ForemanDropPreview } from '@/components/foreman/ForemanDropPreview'
 import { useForemanThreadsSync } from '@/components/foreman/useForemanThreads'
 import { AppBootCover } from '@/components/layout/AppBootCover'
 import { MachineHealthBanner } from '@/components/layout/MachineHealthBanner'
+import { MobileAppInstallBanner } from '@/components/mobile-app/MobileAppInstallBanner'
 import { ProviderStatusBanner } from '@/components/layout/ProviderStatusBanner'
+import { TrialMoreTimeBanner } from '@rerun/cloud/billing.client'
 import { useForemanInCenter } from '@/components/workspace-view/useForemanInCenter'
 import { useWorkspaceView } from '@/components/workspace-view/WorkspaceViewProvider'
 import { DEFAULT_FOREMAN_PLACEMENT, type ForemanPlacement, dockedForemanSide, loadForemanPlacement } from '@/lib/foreman-layout'
@@ -19,8 +21,7 @@ import { useBoardStore } from '@/stores/board.store'
 import { useForemanStore } from '@/stores/foreman.store'
 import { useForemanVisible } from '@/components/foreman/useForemanVisible'
 import { ForemanSurfaceSync } from '@/components/foreman/useForemanSurface'
-import { useBrand } from '@/components/brand/BrandProvider'
-import { hasChiefOfStaff } from '@rerun/contracts'
+import { useHasChiefOfStaff } from '@/components/foreman/useHasChiefOfStaff'
 
 /**
  * The dashboard frame: the board card and, docked to its right or left, the orb's chat. Docked,
@@ -39,7 +40,7 @@ import { hasChiefOfStaff } from '@rerun/contracts'
 export function BoardChatSplit({ initialOpen, initialPlacement, children }: { initialOpen: boolean | null; initialPlacement: ForemanPlacement | null; children: ReactNode }) {
     useForemanThreadsSync()
     const visible = useForemanVisible()
-    const chiefOfStaff = hasChiefOfStaff(useBrand())
+    const chiefOfStaff = useHasChiefOfStaff()
     const requested = useForemanStore(state => state.open)
     const resolved = requested ?? initialOpen
     // The Simple view, from `md`: the column takes the middle beside the list, and only while no coworker
@@ -102,8 +103,10 @@ export function BoardChatSplit({ initialOpen, initialPlacement, children }: { in
                 simple ? '[--simple-list-track:calc(var(--simple-list-w,288px)+2px)] [--foreman-dock-track:calc(100vw-1rem-var(--simple-list-track))]' : '[--foreman-dock-track:min(var(--foreman-dock-w),60vw)]'
             )}
         >
+            <MobileAppInstallBanner />
             {onboarded && <ProviderStatusBanner />}
             {onboarded && <MachineHealthBanner />}
+            {onboarded && <TrialMoreTimeBanner />}
             <div
                 data-foreman-grid
                 className={cn(

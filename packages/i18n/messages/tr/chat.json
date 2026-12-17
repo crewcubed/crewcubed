@@ -14,6 +14,7 @@
         "copy": "Kopyala",
         "copyLink": "Bağlantıyı kopyala",
         "link": "Bağlantı",
+        "fork": "Dallandır",
         "delete": "Sil",
         "editHint": "Bu mesajdan sonraki yanıtlar değiştirilir.",
         "cancel": "İptal",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Akıllı yönlendirme",
         "otherwise": "Diğer her şey",
+        "modelOn": "{connection} üzerinde {model}",
         "why": "Neden",
         "whyTitle": "Neden {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "{plan} sınırına ulaşıldı · {model}",
         "limitUntil": "{plan} sınırına ulaşıldı · {time} saatine kadar {model}",
         "limitUntilDate": "{plan} sınırına ulaşıldı · {date}, {time} saatine kadar {model}",
-        "back": "{plan} sıfırlandı. Yine {model} kullanılıyor."
+        "back": "{plan} sıfırlandı. Yine {model} kullanılıyor.",
+        "failed": "{plan} kullanılamıyor · {model}"
     },
     "limitPause": {
         "resumesAt": "{time} saatinde devam eder",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Çalıştırmaya devam edin",
             "cta": "Devam et",
-            "description": "Coworker'ın kesildiği yerden devam eder."
+            "description": "Çalıştırmanın kesildiği yerden devam eder."
         },
         "retry": {
             "title": "Tekrar deneyin",
@@ -687,7 +690,17 @@
         "inFolder": "Klasör: {folder}",
         "titleWindow": "{coworker, select, none {<computer></computer> üzerinde {app} kullan} other {{coworker}, <computer></computer> üzerinde {app} kullanmak istiyor}}",
         "onlyThisWindow": "Yalnızca bu pencere",
-        "screenNote": "Bitirene kadar farenizi ve klavyenizi kullanır. Geri almak için fareyi oynatın."
+        "screenNote": "Bitirene kadar farenizi ve klavyenizi kullanır. Geri almak için fareyi oynatın.",
+        "screenGrant": {
+            "allowOnce": "Bir kez izin ver",
+            "moreDurations": "Daha uzun süre izin ver",
+            "routinesOff": "Rutinler yine de kullanmaz: bu bilgisayar yalnızca sohbette biri varken çalışır",
+            "menu": {
+                "hour": "1 saatliğine",
+                "tonight": "Bu akşama kadar",
+                "always": "Her zaman"
+            }
+        }
     },
     "computerLink": {
         "title": "Bilgisayarınızı bağlayın",
@@ -760,7 +773,7 @@
             "needsYes": "#{computer} ekranı istendi",
             "outsideWindow": "{app} dışına tıklama reddedildi",
             "locked": "#{computer} kilitli",
-            "asleep": "#{computer} uykuda",
+            "asleep": "#{computer} ekranı kapalı",
             "paused": "#{computer} duraklatıldı",
             "offline": "#{computer} çevrimdışı",
             "screenRecordingOff": "#{computer} üzerinde Ekran Kaydı kapalı",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Yalnızca seçilen pencere: {title}",
             "locked": "Kilidini açın, sonra yeniden isteyin",
-            "asleep": "Uyandırın, sonra yeniden isteyin",
+            "asleep": "Başındaki biri fareyi oynatsın, sonra yeniden isteyin",
             "paused": "Biri bilgisayarın kendisinden duraklattı",
             "offline": "{brand} uygulaması üzerinde çalışmıyor",
             "screenRecordingOff": "Hesabınızda, Masaüstü uygulaması sekmesinde açın",
@@ -787,5 +800,10 @@
         "pause": "Duraklat: {name}",
         "seek": "İlerlet: {name}",
         "download": "İndir: {name}"
+    },
+    "fork": {
+        "forkedNew": "Yeni bir konuya dallandırıldı",
+        "open": "Aç",
+        "forkedFrom": "Şuradan dallandırıldı"
     }
 }

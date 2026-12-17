@@ -14,6 +14,7 @@
         "copy": "コピー",
         "copyLink": "リンクをコピー",
         "link": "リンク",
+        "fork": "フォーク",
         "delete": "削除",
         "editHint": "このメッセージ以降の返信は置き換えられます。",
         "cancel": "キャンセル",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "スマートルーティング",
         "otherwise": "その他すべて",
+        "modelOn": "{connection} の {model}",
         "why": "理由",
         "whyTitle": "{route}が選ばれた理由",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "{plan}の上限に到達・{model}",
         "limitUntil": "{plan}の上限に到達・{time}まで{model}",
         "limitUntilDate": "{plan}の上限に到達・{date} {time}まで{model}",
-        "back": "{plan}がリセットされました。{model}に戻りました。"
+        "back": "{plan}がリセットされました。{model}に戻りました。",
+        "failed": "{plan}が利用できません・{model}"
     },
     "limitPause": {
         "resumesAt": "{time}に再開",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "実行を続ける",
             "cta": "続ける",
-            "description": "コワーカーが中断したところから再開します。"
+            "description": "実行が中断したところから再開します。"
         },
         "retry": {
             "title": "もう一度試す",
@@ -687,7 +690,17 @@
         "inFolder": "{folder}内",
         "titleWindow": "{coworker, select, none {<computer></computer>で{app}を使用} other {{coworker}が<computer></computer>で{app}の使用を求めています}}",
         "onlyThisWindow": "このウィンドウのみ",
-        "screenNote": "完了するまでマウスとキーボードを使用します。マウスを動かすと操作を取り戻せます。"
+        "screenNote": "完了するまでマウスとキーボードを使用します。マウスを動かすと操作を取り戻せます。",
+        "screenGrant": {
+            "allowOnce": "今回のみ許可",
+            "moreDurations": "より長く許可",
+            "routinesOff": "ルーティンでは引き続き使用されません：このコンピューターは誰かがチャットにいるときだけ動作します",
+            "menu": {
+                "hour": "1時間",
+                "tonight": "今夜まで",
+                "always": "常に"
+            }
+        }
     },
     "computerLink": {
         "title": "コンピューターをリンク",
@@ -760,7 +773,7 @@
             "needsYes": "#{computer}の画面の使用を求めました",
             "outsideWindow": "{app}の外でのクリックは拒否されました",
             "locked": "#{computer}はロックされています",
-            "asleep": "#{computer}はスリープ中です",
+            "asleep": "#{computer}の画面がオフです",
             "paused": "#{computer}は一時停止中です",
             "offline": "#{computer}はオフラインです",
             "screenRecordingOff": "#{computer}で画面収録がオフになっています",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "選択したウィンドウのみ：{title}",
             "locked": "ロックを解除してから、もう一度依頼してください",
-            "asleep": "スリープを解除してから、もう一度依頼してください",
+            "asleep": "その場の誰かがマウスを動かしてから、もう一度依頼してください",
             "paused": "誰かがコンピューターから一時停止しました",
             "offline": "{brand}アプリが起動していません",
             "screenRecordingOff": "アカウントの「デスクトップアプリ」タブでオンにしてください",
@@ -787,5 +800,10 @@
         "pause": "{name}を一時停止",
         "seek": "{name}の再生位置を移動",
         "download": "{name}をダウンロード"
+    },
+    "fork": {
+        "forkedNew": "新しいスレッドにフォークしました",
+        "open": "開く",
+        "forkedFrom": "フォーク元"
     }
 }

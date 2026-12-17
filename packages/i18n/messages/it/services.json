@@ -134,7 +134,7 @@
         "fromVault": "Già nel Vault",
         "useAccount": "Usa {label}",
         "connectNew": "Nuovo account",
-        "otherAccountHint": "Esci prima da {name} in questo browser per scegliere un altro account.",
+        "otherAccountHint": "Esci prima da {name} nel tuo browser, oppure scegli l'altro account se {name} te lo chiede.",
         "computer": {
             "divider": "Oppure gratis",
             "or": "Oppure",
@@ -195,6 +195,10 @@
             "unreachable": {
                 "title": "Server non raggiungibile.",
                 "detail": "Nessuna risposta da {host}."
+            },
+            "blocked": {
+                "title": "{name} blocca {brand}.",
+                "detail": "La sua protezione anti-bot respinge i server di {brand}. Chiedi al proprietario di lasciarli passare, o eseguilo su un computer collegato."
             },
             "outage": {
                 "title": "{name} non risponde.",

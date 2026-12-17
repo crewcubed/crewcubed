@@ -555,6 +555,30 @@
   "from": "46f38e79",
   "to": "Você precisa de um Prédio que você gerencia para adicionar um coworker. Crie um em {host} ou peça a um admin."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "b42bca6b",
+  "to": "Não foi possível criar o Prédio"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "2671d933",
+  "to": "Um Prédio agrupa coworkers no quadro. Todos compartilham a mesma máquina."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "994eeece",
+  "to": "Dê um nome ao seu Prédio"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "00cd28a5",
+  "to": "Criar Prédio"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "11ef894a",
+  "to": "Novo Prédio"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "11ef894a",
+  "to": "Novo Prédio"
+ },
  "mobileHome.untitledBox": {
   "from": "ffeb1156",
   "to": "Prédio sem nome"

@@ -12,10 +12,11 @@ import ko from '../../crew-cubed/building-texts/ko.json'
 import nl from '../../crew-cubed/building-texts/nl.json'
 import pt from '../../crew-cubed/building-texts/pt.json'
 import ro from '../../crew-cubed/building-texts/ro.json'
+import ru from '../../crew-cubed/building-texts/ru.json'
 import tr from '../../crew-cubed/building-texts/tr.json'
 import uk from '../../crew-cubed/building-texts/uk.json'
 import vi from '../../crew-cubed/building-texts/vi.json'
 import zh from '../../crew-cubed/building-texts/zh.json'
 import zhTW from '../../crew-cubed/building-texts/zh-TW.json'
 
-export const BUILDING_REWRITES: Partial<Record<Locale, BuildingRewrites>> = { ar, de, es, fr, he, it, ja, ko, nl, pt, ro, tr, uk, vi, zh, 'zh-TW': zhTW }
+export const BUILDING_REWRITES: Partial<Record<Locale, BuildingRewrites>> = { ar, de, es, fr, he, it, ja, ko, nl, pt, ro, ru, tr, uk, vi, zh, 'zh-TW': zhTW }

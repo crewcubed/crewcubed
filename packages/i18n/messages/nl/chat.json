@@ -14,6 +14,7 @@
         "copy": "Kopiëren",
         "copyLink": "Link kopiëren",
         "link": "Link",
+        "fork": "Afsplitsen",
         "delete": "Verwijderen",
         "editHint": "De antwoorden na dit bericht worden vervangen.",
         "cancel": "Annuleren",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Slimme routering",
         "otherwise": "Al het andere",
+        "modelOn": "{model} via {connection}",
         "why": "Waarom",
         "whyTitle": "Waarom {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Limiet van {plan} bereikt · {model}",
         "limitUntil": "Limiet van {plan} bereikt · {model} tot {time}",
         "limitUntilDate": "Limiet van {plan} bereikt · {model} tot {date}, {time}",
-        "back": "{plan} is gereset. Weer op {model}."
+        "back": "{plan} is gereset. Weer op {model}.",
+        "failed": "{plan} niet beschikbaar · {model}"
     },
     "limitPause": {
         "resumesAt": "gaat verder om {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "De run voortzetten",
             "cta": "Doorgaan",
-            "description": "Gaat verder waar de coworker werd onderbroken."
+            "description": "Gaat verder waar de run werd onderbroken."
         },
         "retry": {
             "title": "Opnieuw proberen",
@@ -687,7 +690,17 @@
         "inFolder": "In {folder}",
         "titleWindow": "{coworker, select, none {{app} gebruiken op <computer></computer>} other {{coworker} wil {app} gebruiken op <computer></computer>}}",
         "onlyThisWindow": "Alleen dit venster",
-        "screenNote": "Het gebruikt je muis en toetsenbord tot het klaar is. Beweeg de muis om ze terug te nemen."
+        "screenNote": "Het gebruikt je muis en toetsenbord tot het klaar is. Beweeg de muis om ze terug te nemen.",
+        "screenGrant": {
+            "allowOnce": "Eén keer toestaan",
+            "moreDurations": "Langer toestaan",
+            "routinesOff": "Routines gebruiken hem nog steeds niet: deze computer werkt alleen als er iemand in een chat is",
+            "menu": {
+                "hour": "1 uur lang",
+                "tonight": "Tot vanavond",
+                "always": "Altijd"
+            }
+        }
     },
     "computerLink": {
         "title": "Je computer koppelen",
@@ -760,7 +773,7 @@
             "needsYes": "Het scherm van #{computer} gevraagd",
             "outsideWindow": "Klik buiten {app} geweigerd",
             "locked": "#{computer} is vergrendeld",
-            "asleep": "#{computer} slaapt",
+            "asleep": "Het scherm van #{computer} is uit",
             "paused": "#{computer} is gepauzeerd",
             "offline": "#{computer} is offline",
             "screenRecordingOff": "Schermopname staat uit op #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Alleen het gekozen venster: {title}",
             "locked": "Ontgrendel hem en vraag het opnieuw",
-            "asleep": "Maak hem wakker en vraag het opnieuw",
+            "asleep": "Iemand bij de computer beweegt de muis, vraag het dan opnieuw",
             "paused": "Iemand heeft hem gepauzeerd vanaf de computer",
             "offline": "De {brand}-app draait er niet op",
             "screenRecordingOff": "Zet het aan in je account, tabblad Desktop-app",
@@ -787,5 +800,10 @@
         "pause": "{name} pauzeren",
         "seek": "Spoelen in {name}",
         "download": "{name} downloaden"
+    },
+    "fork": {
+        "forkedNew": "Afgesplitst naar een nieuwe thread",
+        "open": "Openen",
+        "forkedFrom": "Afgesplitst van"
     }
 }

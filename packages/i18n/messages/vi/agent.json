@@ -294,6 +294,11 @@
                 "blurb": "Làm việc với các tệp trong workspace của nó",
                 "help": "Cho phép coworker mở, tạo và chỉnh sửa tệp trong workspace riêng của nó."
             },
+            "shared": {
+                "label": "Tệp dùng chung",
+                "blurb": "Làm việc với các tệp mà mọi coworker dùng chung",
+                "help": "Cho phép coworker mở, tạo và chỉnh sửa tệp trong thư mục mà mọi coworker của workspace dùng chung."
+            },
             "shell": {
                 "label": "Chạy lệnh",
                 "blurb": "Thực thi lệnh trên máy của nó",
@@ -408,11 +413,6 @@
                 "label": "Yêu cầu thông tin xác thực",
                 "blurb": "Tạm dừng để nhận khóa, nhập an toàn",
                 "help": "Cho phép coworker tạm dừng và yêu cầu bạn nhập khóa API hoặc token trong một ô được ẩn. Giá trị được lưu thành biến của coworker và không bao giờ xuất hiện trong cuộc trò chuyện."
-            },
-            "shared": {
-                "label": "Tệp dùng chung",
-                "blurb": "Làm việc với các tệp mà mọi coworker dùng chung",
-                "help": "Cho phép coworker mở, tạo và chỉnh sửa tệp trong thư mục mà mọi coworker của workspace dùng chung."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "Mặc định của workspace",
         "smartRouting": "Định tuyến thông minh",
         "smartRoutingLead": "Gửi mỗi cuộc trò chuyện đến đúng model",
+        "smartRoutingFallback": "Dự phòng: {model} qua {connection}",
+        "smartRoutingFallbackModel": "Dự phòng: {model}",
         "smartRoutingNoRoute": "Hãy thêm một tuyến trong Nhà cung cấp AI trước",
         "pinned": "Đã ghim",
         "pin": "Ghim {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "Đăng nhập bằng tài khoản xAI của bạn",
                 "nudge": "Bạn có SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro hoặc Ultra",
+                "hint": "Đăng nhập bằng tài khoản Google của bạn",
+                "nudge": "Bạn có Google AI Pro?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "Các model GPT",
             "google": "Các model Gemini",
             "openrouter": "Mọi model",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro hoặc Ultra"
         },
         "pitchHeading": "Chạy bằng gói bạn đã trả tiền",
         "connect": "Kết nối",
@@ -975,7 +983,8 @@
             "subscribeToResume": "Đăng ký và {name} sẽ tiếp tục đúng chỗ đã dừng.",
             "updatePaymentToResume": "Cập nhật thanh toán và {name} sẽ tiếp tục đúng chỗ đã dừng.",
             "updatePayment": "Cập nhật thanh toán",
-            "subscribe": "Đăng ký để khôi phục"
+            "subscribe": "Đăng ký để khôi phục",
+            "backOn": "{name} sẽ quay lại cùng workspace của bạn vào {date}."
         },
         "restoring": {
             "title": "{name} sắp quay lại",
@@ -1383,6 +1392,52 @@
             "moveUp": "Chuyển {model} lên",
             "moveDown": "Chuyển {model} xuống",
             "remove": "Xóa {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "Đặt lại Chung…",
+        "title": "Đặt lại Chung?",
+        "description": "Xóa cuộc trò chuyện cho mọi người.",
+        "descriptionOwn": "Xóa cuộc trò chuyện của bạn.",
+        "goes": {
+            "title": "Sẽ mất",
+            "messages": "{count, plural, other {# tin nhắn}}",
+            "messagesUnknown": "Tin nhắn",
+            "context": "Ngữ cảnh, {percent}%",
+            "contextUnknown": "Ngữ cảnh"
+        },
+        "stays": {
+            "title": "Được giữ",
+            "memory": "Bộ nhớ",
+            "skills": "Skills",
+            "files": "Tệp",
+            "routines": "Tác vụ định kỳ",
+            "threads": "Các cuộc trò chuyện khác"
+        },
+        "confirm": "Đặt lại",
+        "cancel": "Hủy",
+        "done": "Đã đặt lại Chung",
+        "formerTitle": "Chung, {date}"
+    },
+    "coworkerEmail": {
+        "title": "Email",
+        "open": "Email {address}, ai có thể gửi thư",
+        "addressLabel": "Địa chỉ của {name}",
+        "copy": "Sao chép địa chỉ",
+        "allowedLabel": "Được phép thêm",
+        "allowedHelper": "Thành viên workspace luôn có thể gửi thư.",
+        "addSender": "Thêm người gửi",
+        "addPlaceholder": "name@company.com hoặc @company.com",
+        "add": "Thêm",
+        "remove": "Xóa {sender}",
+        "senderError": {
+            "invalid": "Nhập một địa chỉ, hoặc một tên miền như @company.com",
+            "duplicate": "Đã có trong danh sách"
+        },
+        "unknownLabel": "Bất kỳ ai khác",
+        "unknown": {
+            "ask": "Hỏi tôi trước",
+            "ignore": "Bỏ qua"
         }
     }
 }

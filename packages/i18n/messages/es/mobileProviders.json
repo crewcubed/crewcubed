@@ -115,6 +115,8 @@
         "workspaceDefault": "Predeterminado del workspace",
         "smartRouting": "Enrutamiento inteligente",
         "smartRoutingLead": "Envía cada conversación al modelo adecuado",
+        "smartRoutingFallback": "Recurre a {model} en {connection}",
+        "smartRoutingFallbackModel": "Recurre a {model}",
         "smartRoutingNoRoute": "Primero añade una ruta en Proveedores de IA, en la web",
         "addProvider": "Añadir un proveedor",
         "reasoning": "Razonamiento",
@@ -197,5 +199,22 @@
         "enterHint": "Pega el código en la página de xAI y apruébalo. Esta pantalla lo detecta sola.",
         "plans": "Funciona con un plan de Grok que incluya Grok Build, como SuperGrok.",
         "expired": "Ese código caducó. Obtén uno nuevo."
+    },
+    "nudge": {
+        "heading": "Dale a tus coworkers tu propia IA",
+        "description": "Conecta el plan de IA que ya pagas: tus coworkers usan modelos más potentes y dejan de gastar tus créditos de {brand}.",
+        "apiKey": "Usar una clave API",
+        "later": "Más tarde"
+    },
+    "antigravity": {
+        "signInStep": "Inicia sesión en Google",
+        "open": "Iniciar sesión con Google",
+        "openAgain": "Abrir Google de nuevo",
+        "newLink": "Obtener un enlace nuevo",
+        "pasteStep": "Pega el código",
+        "codeLabel": "Código de Google",
+        "checking": "Comprobando el código…",
+        "paste": "Pegar",
+        "connect": "Conectar"
     }
 }

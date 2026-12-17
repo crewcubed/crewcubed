@@ -555,6 +555,30 @@
   "from": "6b7c6420",
   "to": "Je hebt een Gebouw nodig dat je beheert om een coworker toe te voegen. Maak er een aan op {host} of vraag het een admin."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "68ac644b",
+  "to": "Kan het Gebouw niet maken"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "ab1b5354",
+  "to": "Een Gebouw groepeert coworkers op het board. Ze delen allemaal dezelfde machine."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "81d005ed",
+  "to": "Geef je Gebouw een naam"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "e56ed7f6",
+  "to": "Gebouw maken"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "8656d1a3",
+  "to": "Nieuw Gebouw"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "8656d1a3",
+  "to": "Nieuw Gebouw"
+ },
  "mobileHome.untitledBox": {
   "from": "89483e6f",
   "to": "Naamloos Gebouw"

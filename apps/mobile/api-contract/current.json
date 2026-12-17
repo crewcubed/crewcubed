@@ -33,6 +33,31 @@
                                         "minLength": 1,
                                         "type": "string"
                                     },
+                                    "call": {
+                                        "properties": {
+                                            "id": {
+                                                "maxLength": 64,
+                                                "minLength": 1,
+                                                "type": "string"
+                                            },
+                                            "language": {
+                                                "maxLength": 16,
+                                                "minLength": 2,
+                                                "type": "string"
+                                            },
+                                            "thinking": {
+                                                "enum": [
+                                                    "on",
+                                                    "off"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "id"
+                                        ],
+                                        "type": "object"
+                                    },
                                     "connectionId": {
                                         "type": "string"
                                     },
@@ -517,6 +542,31 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "call": {
+                                        "properties": {
+                                            "id": {
+                                                "maxLength": 64,
+                                                "minLength": 1,
+                                                "type": "string"
+                                            },
+                                            "language": {
+                                                "maxLength": 16,
+                                                "minLength": 2,
+                                                "type": "string"
+                                            },
+                                            "thinking": {
+                                                "enum": [
+                                                    "on",
+                                                    "off"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "id"
+                                        ],
+                                        "type": "object"
+                                    },
                                     "connectionId": {
                                         "type": "string"
                                     },
@@ -1971,7 +2021,13 @@
                                                 ],
                                                 "type": "object"
                                             },
+                                            "needsYou": {
+                                                "type": "number"
+                                            },
                                             "pending": {
+                                                "type": "number"
+                                            },
+                                            "stopped": {
                                                 "type": "number"
                                             }
                                         },
@@ -2469,7 +2525,8 @@
                                                                 "openrouter",
                                                                 "opencode",
                                                                 "custom",
-                                                                "grok"
+                                                                "grok",
+                                                                "antigravity"
                                                             ],
                                                             "nullable": true,
                                                             "type": "string"
@@ -2773,7 +2830,8 @@
                                                         "openrouter",
                                                         "opencode",
                                                         "custom",
-                                                        "grok"
+                                                        "grok",
+                                                        "antigravity"
                                                     ],
                                                     "nullable": true,
                                                     "type": "string"
@@ -3402,6 +3460,52 @@
                     }
                 },
                 "x-mobile-api": "startTakeover"
+            }
+        },
+        "/api/v1/agents/{id}/email": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "address": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "address"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getAgentEmail"
             }
         },
         "/api/v1/agents/{id}/files": {
@@ -4321,7 +4425,8 @@
                                                             "openrouter",
                                                             "opencode",
                                                             "custom",
-                                                            "grok"
+                                                            "grok",
+                                                            "antigravity"
                                                         ],
                                                         "type": "string"
                                                     }
@@ -4940,6 +5045,72 @@
                     }
                 },
                 "x-mobile-api": "setAgentRoutineEnabled"
+            }
+        },
+        "/api/v1/agents/{id}/routines/{kind}/{slug}/run": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "runId": {
+                                            "type": "string"
+                                        },
+                                        "sessionId": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "runId",
+                                        "sessionId"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "runAgentRoutine"
             }
         },
         "/api/v1/agents/{id}/runs/{runId}/tasks/{taskId}/cancel": {
@@ -6631,7 +6802,8 @@
                                                             "openrouter",
                                                             "opencode",
                                                             "custom",
-                                                            "grok"
+                                                            "grok",
+                                                            "antigravity"
                                                         ],
                                                         "type": "string"
                                                     },
@@ -6758,7 +6930,8 @@
                                                             "openrouter",
                                                             "opencode",
                                                             "custom",
-                                                            "grok"
+                                                            "grok",
+                                                            "antigravity"
                                                         ],
                                                         "type": "string"
                                                     },
@@ -6901,7 +7074,8 @@
                                             "openrouter",
                                             "opencode",
                                             "custom",
-                                            "grok"
+                                            "grok",
+                                            "antigravity"
                                         ],
                                         "type": "string"
                                     }
@@ -6968,6 +7142,219 @@
                     }
                 },
                 "x-mobile-api": "createAiConnection"
+            }
+        },
+        "/api/v1/ai-connections/antigravity/finish": {
+            "post": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "code": {
+                                        "maxLength": 2048,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "connectionId": {
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "ticket": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "ticket",
+                                    "code"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "connectionId": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "connectionId"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        },
+                                        "reason": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "finishAntigravitySignIn"
+            }
+        },
+        "/api/v1/ai-connections/antigravity/start": {
+            "post": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "expiresAt": {
+                                            "type": "number"
+                                        },
+                                        "ticket": {
+                                            "type": "string"
+                                        },
+                                        "verificationUrl": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "ticket",
+                                        "verificationUrl",
+                                        "expiresAt"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        },
+                                        "reason": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "startAntigravitySignIn"
             }
         },
         "/api/v1/ai-connections/claude/finish": {
@@ -9313,6 +9700,9 @@
                                                         "brain": {
                                                             "type": "boolean"
                                                         },
+                                                        "chiefOfStaff": {
+                                                            "type": "boolean"
+                                                        },
                                                         "computer": {
                                                             "type": "boolean"
                                                         },
@@ -9372,6 +9762,7 @@
                                                         "computer",
                                                         "connectApps",
                                                         "routines",
+                                                        "chiefOfStaff",
                                                         "shareLinks",
                                                         "publish",
                                                         "apiKeys",
@@ -9523,6 +9914,107 @@
                     }
                 },
                 "x-mobile-api": "listBoxes"
+            },
+            "post": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "maxLength": 60,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "access": {
+                                            "enum": [
+                                                "use",
+                                                "manage"
+                                            ],
+                                            "type": "string"
+                                        },
+                                        "createdAt": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "managed": {
+                                            "type": "boolean"
+                                        },
+                                        "name": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "visibility": {
+                                            "enum": [
+                                                "workspace",
+                                                "restricted"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "createdAt",
+                                        "managed"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "createBox"
             }
         },
         "/api/v1/brain/pages/{slug}/revert": {
@@ -9716,6 +10208,288 @@
                 "x-mobile-api": "listComputers"
             }
         },
+        "/api/v1/computers/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "canManage": {
+                                            "type": "boolean"
+                                        },
+                                        "handle": {
+                                            "type": "string"
+                                        },
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "settings": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "askAlways": {
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "coworkers": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "agentId": {
+                                                                "maxLength": 128,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "expiresAt": {
+                                                                "format": "date-time",
+                                                                "nullable": true,
+                                                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                                "type": "string"
+                                                            },
+                                                            "mode": {
+                                                                "enum": [
+                                                                    "ask",
+                                                                    "remember",
+                                                                    "full"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "agentId",
+                                                            "mode",
+                                                            "expiresAt"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "mode": {
+                                                    "enum": [
+                                                        "ask",
+                                                        "remember",
+                                                        "full"
+                                                    ],
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "mode",
+                                                "coworkers",
+                                                "askAlways"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "handle",
+                                        "canManage",
+                                        "settings"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getComputerApprovals"
+            },
+            "patch": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "askAlways": {
+                                        "items": {
+                                            "maxLength": 4096,
+                                            "minLength": 1,
+                                            "type": "string"
+                                        },
+                                        "maxItems": 200,
+                                        "type": "array"
+                                    },
+                                    "coworkers": {
+                                        "items": {
+                                            "properties": {
+                                                "agentId": {
+                                                    "maxLength": 128,
+                                                    "minLength": 1,
+                                                    "type": "string"
+                                                },
+                                                "expiresAt": {
+                                                    "format": "date-time",
+                                                    "nullable": true,
+                                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                    "type": "string"
+                                                },
+                                                "mode": {
+                                                    "enum": [
+                                                        "ask",
+                                                        "remember",
+                                                        "full"
+                                                    ],
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "agentId",
+                                                "mode",
+                                                "expiresAt"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "maxItems": 200,
+                                        "type": "array"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "canManage": {
+                                            "type": "boolean"
+                                        },
+                                        "handle": {
+                                            "type": "string"
+                                        },
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "settings": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "askAlways": {
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "coworkers": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "agentId": {
+                                                                "maxLength": 128,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "expiresAt": {
+                                                                "format": "date-time",
+                                                                "nullable": true,
+                                                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                                "type": "string"
+                                                            },
+                                                            "mode": {
+                                                                "enum": [
+                                                                    "ask",
+                                                                    "remember",
+                                                                    "full"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "agentId",
+                                                            "mode",
+                                                            "expiresAt"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "mode": {
+                                                    "enum": [
+                                                        "ask",
+                                                        "remember",
+                                                        "full"
+                                                    ],
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "mode",
+                                                "coworkers",
+                                                "askAlways"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "handle",
+                                        "canManage",
+                                        "settings"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "updateComputerApprovals"
+            }
+        },
         "/api/v1/computers/{id}/rules": {
             "post": {
                 "parameters": [
@@ -9783,6 +10557,49 @@
                                             }
                                         },
                                         "required": [
+                                            "kind"
+                                        ],
+                                        "type": "object"
+                                    },
+                                    {
+                                        "properties": {
+                                            "agentId": {
+                                                "maxLength": 64,
+                                                "minLength": 1,
+                                                "type": "string"
+                                            },
+                                            "agentName": {
+                                                "maxLength": 100,
+                                                "type": "string"
+                                            },
+                                            "app": {
+                                                "maxLength": 200,
+                                                "minLength": 1,
+                                                "type": "string"
+                                            },
+                                            "kind": {
+                                                "enum": [
+                                                    "window"
+                                                ],
+                                                "type": "string"
+                                            },
+                                            "title": {
+                                                "maxLength": 500,
+                                                "type": "string"
+                                            },
+                                            "until": {
+                                                "format": "date-time",
+                                                "nullable": true,
+                                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "agentId",
+                                            "agentName",
+                                            "app",
+                                            "title",
+                                            "until",
                                             "kind"
                                         ],
                                         "type": "object"
@@ -10751,6 +11568,101 @@
                 "x-mobile-api": "deleteConversationMessage"
             }
         },
+        "/api/v1/conversations/{id}/messages/{messageId}/fork": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "messageId",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "sessionId": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "sessionId",
+                                        "title"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "forkConversationMessage"
+            }
+        },
         "/api/v1/conversations/{id}/page": {
             "get": {
                 "parameters": [
@@ -11091,6 +12003,219 @@
                     }
                 },
                 "x-mobile-api": "replyToConversation"
+            }
+        },
+        "/api/v1/conversations/{id}/reset": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "resetGeneral"
+            }
+        },
+        "/api/v1/conversations/{id}/routine-offer": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "offer": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "coworkerName": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "coworkerName"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "offer"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getRoutineOffer"
+            },
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "decision": {
+                                        "enum": [
+                                            "create",
+                                            "dismiss"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "timezone": {
+                                        "maxLength": 64,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "decision",
+                                    "timezone"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "slug": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "slug"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "decideRoutineOffer"
             }
         },
         "/api/v1/conversations/{id}/skill-proposals": {
@@ -12873,6 +13998,9 @@
                                                         "brain": {
                                                             "type": "boolean"
                                                         },
+                                                        "chiefOfStaff": {
+                                                            "type": "boolean"
+                                                        },
                                                         "computer": {
                                                             "type": "boolean"
                                                         },
@@ -12932,6 +14060,7 @@
                                                         "computer",
                                                         "connectApps",
                                                         "routines",
+                                                        "chiefOfStaff",
                                                         "shareLinks",
                                                         "publish",
                                                         "apiKeys",
@@ -14064,6 +15193,86 @@
                     }
                 },
                 "x-mobile-api": "startOnboardingTrial"
+            }
+        },
+        "/api/v1/plan-nudge": {
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "shownAt": {
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "shownAt"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getPlanNudge"
+            },
+            "post": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "recorded": {
+                                            "type": "boolean"
+                                        },
+                                        "shownAt": {
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "shownAt",
+                                        "recorded"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "recordPlanNudgeShown"
             }
         },
         "/api/v1/published/{slug}": {
@@ -15378,6 +16587,9 @@
                                                     "brain": {
                                                         "type": "boolean"
                                                     },
+                                                    "chiefOfStaff": {
+                                                        "type": "boolean"
+                                                    },
                                                     "computer": {
                                                         "type": "boolean"
                                                     },
@@ -15437,6 +16649,7 @@
                                                     "computer",
                                                     "connectApps",
                                                     "routines",
+                                                    "chiefOfStaff",
                                                     "shareLinks",
                                                     "publish",
                                                     "apiKeys",
@@ -15497,6 +16710,224 @@
                     }
                 },
                 "x-mobile-api": "listWorkspaces"
+            }
+        },
+        "/api/voice/call": {
+            "post": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "agentId": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "callId": {
+                                        "maxLength": 64,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "agentId",
+                                    "callId"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "speech": {
+                                            "type": "boolean"
+                                        },
+                                        "token": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "token",
+                                        "speech"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "startCall"
+            }
+        },
+        "/api/voice/call/end": {
+            "post": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "agentId": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "callId": {
+                                        "maxLength": 64,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "agentId",
+                                    "callId"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "closed": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "closed"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "endCall"
+            }
+        },
+        "/api/voice/speak": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "token",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "text",
+                        "required": true,
+                        "schema": {
+                            "maxLength": 600,
+                            "minLength": 1,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "voice",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lang",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "prev",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "501": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "speakSentence"
             }
         },
         "/api/voice/transcribe": {

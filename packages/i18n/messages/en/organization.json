@@ -1,5 +1,7 @@
 {
     "_context": {
+        "replays.title": "Section of a client workspace in the agency console: whether the product records video replays of its users' sessions, for debugging.",
+        "replays.label": "Switch label: record what the users of this workspace see on screen (session replay).",
         "nav.label": "Accessibility name of the navigation of the console an agency manages its clients' workspaces from.",
         "workspaces.count": "How many workspaces the agency has out of its limit, next to the page title.",
         "credit.reserve": "The credit the agency bought and has not given to a workspace yet.",
@@ -9,6 +11,8 @@
         "brand.guarded": "{status} is error, waiting or running: what this color already means in the app.",
         "brand.billing": "Title of the section where the agency sets the page its clients pay it on.",
         "domains.record.name": "The Name column of a DNS record.",
+        "domains.copyPrompt": "Button: copies every DNS record of the domain as a prompt to paste to an AI assistant.",
+        "domains.prompt": "Copied to the clipboard and pasted to an AI assistant that manages DNS. Keep {records} alone between two blank lines. Keep DNS only, Proxied, TTL Auto and dig as they are: they are names in Cloudflare and commands.",
         "machine.states.none": "The workspace has no server yet.",
         "nav.reserve": "The credit the agency can still give, at the top of its console. The <hint> part is dropped on a phone.",
         "nav.switch": "Accessibility name of the menu that changes the workspace being looked at.",
@@ -91,7 +95,8 @@
         "alerts": "{count, plural, one {# needs you} other {# need you}}",
         "billing": "Billing",
         "offer": "White label",
-        "templates": "Templates"
+        "templates": "Templates",
+        "apps": "Apps"
     },
     "suspended": {
         "title": "This organization is suspended",
@@ -121,6 +126,7 @@
         "count": "{count} of {max}",
         "new": "New workspace",
         "limitReached": "{max, plural, one {Your organization is limited to # workspace} other {Your organization is limited to # workspaces}}",
+        "limitReachedTrial": "{max, plural, one {The free trial holds # workspace} other {The free trial holds # workspaces}}. Pay now from Billing to open the others.",
         "search": "Find a workspace",
         "noMatch": "No workspace matches “{query}”",
         "showMore": "Show more",
@@ -161,7 +167,10 @@
         },
         "noCreditHint": "None: their coworkers run on their own Claude or ChatGPT.",
         "templates": "Templates",
-        "templatesHint": "Installed once the workspace is set up. Each one is a copy."
+        "templatesHint": "Installed once the workspace is set up. Each one is a copy.",
+        "region": "Region",
+        "regionFull": "No machine free here right now",
+        "regionsFull": "No region has a machine free right now"
     },
     "detail": {
         "open": "Open",
@@ -441,6 +450,13 @@
             "name": "Image name",
             "namePlaceholder": "Name",
             "remove": "Remove {name}",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Shown in the workspaces you give one.",
+            "chiefOfStaffInitials": "Without an image, it shows its initials.",
+            "upload": "Upload",
+            "replace": "Replace",
+            "useInitials": "Use initials",
             "problems": {
                 "type": "{name} is not a PNG, JPEG or WebP image.",
                 "tooLarge": "{name} is over {max} MB."
@@ -469,6 +485,8 @@
         },
         "checkedAt": "Last check: {time}",
         "check": "Check now",
+        "copyPrompt": "Copy prompt",
+        "prompt": "Add these DNS records for {domain} where its DNS is managed. Create each one exactly as written, TTL Auto. On Cloudflare, set every record to DNS only, never Proxied. A name that does not end with the zone is relative to it.\n\n{records}\n\nThen check that each name answers its value (dig +short TYPE NAME), and tell me once they all do.",
         "remove": "Remove",
         "removeConfirm": {
             "title": "Remove {hostname}?",
@@ -538,6 +556,30 @@
                 "domain": "Domain",
                 "invalid": "Enter a domain, like mail.acme.com",
                 "apex": "Use a subdomain, like mail.{hostname}",
+                "submit": "Add domain"
+            }
+        },
+        "coworkerEmail": {
+            "title": "Coworker addresses",
+            "add": "Use your domain",
+            "shared": "Shared domain",
+            "own": "Your domain",
+            "unavailable": "Domains of your own are not available here.",
+            "moving": "Moving to {domain}",
+            "steps": {
+                "verified": "Your coworkers' addresses end with @{domain}"
+            },
+            "removeDescription": "Your coworkers go back to the shared domain.",
+            "problems": {
+                "records": "The records are not there yet, or not right. Check them and try again.",
+                "removed": "This domain is no longer set up. Remove it and add it again."
+            },
+            "dialog": {
+                "title": "Coworker addresses on your domain",
+                "description": "Your coworkers receive and send mail on it.",
+                "domain": "Domain",
+                "invalid": "Enter a domain, like agents.acme.com",
+                "apex": "Use a subdomain, like agents.{hostname}",
                 "submit": "Add domain"
             }
         }
@@ -677,11 +719,13 @@
             "app": "Preview of the app",
             "auth": "Preview of the sign-in page",
             "components": "Preview of the app's components",
-            "dialog": "Preview of a dialog"
+            "dialog": "Preview of a dialog",
+            "phone": "Preview of the mobile app"
         },
         "admin": "Admin",
         "search": "Search",
         "inbox": "Inbox",
+        "chief": "Chief of Staff",
         "credits": "Credits",
         "creditsLeft": "{amount} left",
         "tier": "Balanced",
@@ -695,6 +739,7 @@
         "optionSmall": "The 38 small teams",
         "optionHiring": "The 7 that are hiring",
         "lines": {
+            "chief": "Morning check-in done.",
             "nova": "The draft is ready: 900 words, three sections.",
             "ledger": "October invoices",
             "pulse": "Approve the Lyon prospects",
@@ -779,6 +824,7 @@
         "moreThanMax": "Need more than {max}? <call>Talk to our team</call>.",
         "terms": "I accept the <terms>Terms of Service</terms> and the <partner>White Label Partner Terms</partner> on behalf of my business.",
         "submit": "Continue to payment",
+        "submitTrial": "Start my free trial",
         "missing": {
             "name": "Name your organization",
             "slug": "Choose an address that is available",
@@ -797,7 +843,9 @@
             "saved": "You save <amount></amount> a month",
             "line": "{count, plural, one {<n></n> workspace} other {<n></n> workspaces}} × <price></price>",
             "total": "Total per month",
+            "dueToday": "Due today",
             "terms": "Billed monthly in US dollars, taxes excluded. First month charged today, cancel anytime.",
+            "trialTerms": "Free for {days} days with {count, plural, one {# client workspace} other {# client workspaces}}, card required. Then billed monthly in US dollars from {date}, taxes excluded. Cancel before and nothing is charged.",
             "included": {
                 "brand": "Your logo, your colour and your own domain",
                 "clients": "A workspace and a private machine per client",
@@ -813,19 +861,24 @@
     },
     "startDone": {
         "title": "Opening your organization",
-        "pending": "Your payment went through. Your organization opens in a few seconds.",
+        "pending": "All set. Your organization opens in a few seconds.",
         "slow": {
             "title": "This is taking longer than usual",
-            "description": "Your payment is safe and your organization will open on its own. We email you when it is ready, or <contact>write to us</contact>."
+            "description": "Nothing is lost and your organization will open on its own. We email you when it is ready, or <contact>write to us</contact>."
         },
         "failed": {
             "title": "We can’t check your organization right now",
-            "description": "Your payment is safe. Reload this page in a moment, or <contact>write to us</contact>."
+            "description": "Nothing is lost. Reload this page in a moment, or <contact>write to us</contact>."
         },
         "canceled": {
             "title": "Payment canceled",
             "description": "Nothing was charged.",
             "back": "Back to the form"
+        },
+        "trialUsed": {
+            "title": "This card already had a free trial",
+            "description": "Nothing was charged and no organization was opened. You can subscribe with the same card, the first month paid today.",
+            "back": "Subscribe"
         }
     },
     "billing": {
@@ -834,6 +887,7 @@
         "payment": "Payment",
         "status": {
             "active": "Active",
+            "trialing": "Free trial",
             "past_due": "Payment due",
             "canceling": "Canceled",
             "ended": "Ended"
@@ -847,6 +901,11 @@
         "perWorkspaceAndMachines": "{workspace} per workspace and {machines} for larger machines, taxes excluded",
         "perWorkspaceAppsAndMachines": "{workspace} per workspace, {apps} for Pro apps and {machines} for larger machines, taxes excluded",
         "renews": "Renews on {date}",
+        "trialEnds": "Free trial until {date}",
+        "trialHint": "One client workspace until then. The workspaces you chose are billed that day, unless you cancel from Card and invoices before.",
+        "cancelingTrialHint": "Nothing is charged. Your client workspace stops that day, then is deleted 30 days later.",
+        "payNowLead": "{count, plural, one {Open your # client workspace today} other {Open your # client workspaces today}}, without waiting for the end of the trial.",
+        "payNow": "Pay now",
         "pastDue": "Your last payment failed",
         "endsOn": "Ends on {date}",
         "deletedOn": "Deleted on {date}",
@@ -870,6 +929,11 @@
         }
     },
     "seats": {
+        "trial": {
+            "title": "Pay now",
+            "description": "End the free trial and open every client workspace you pay for.",
+            "due": "Your free trial ends now: {amount} is charged today, taxes included, then every month."
+        },
         "title": "Client workspaces",
         "description": "Everyone pays the price the total reaches.",
         "count": "Workspaces you pay for",
@@ -887,7 +951,17 @@
         "pay": "Pay {amount}",
         "confirm": "Confirm"
     },
+    "trialEnd": {
+        "title": "End your free trial?",
+        "description": "This goes beyond what the free trial holds. Your trial ends now and {amount} is charged today, taxes included, for every client workspace you chose and this change.",
+        "confirm": "Pay {amount}"
+    },
     "billingNotice": {
+        "trialing": {
+            "title": "Free trial until {date}",
+            "description": "{taken} of {max, plural, one {# workspace} other {# workspaces}} used. Pay now to open every workspace you chose.",
+            "action": "Pay now"
+        },
         "past_due": {
             "title": "Your last payment failed",
             "description": "Update your card or pay the invoice to keep your client workspaces running.",
@@ -960,6 +1034,10 @@
             "auditLog": {
                 "label": "Audit log",
                 "description": "Who did what in the workspace"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "The assistant that builds and runs the team"
             },
             "createCoworkers": {
                 "label": "Create coworkers",
@@ -1227,7 +1305,8 @@
             "app": "App",
             "auth": "Sign-in",
             "components": "Components",
-            "dialog": "Dialog"
+            "dialog": "Dialog",
+            "phone": "Mobile"
         },
         "split": "Split",
         "groupHints": {
@@ -1304,6 +1383,10 @@
             "done": "{count, plural, one {# coworker installed} other {# coworkers installed}} in {name}"
         }
     },
+    "replays": {
+        "title": "Session replays",
+        "label": "Record screen"
+    },
     "proApps": {
         "title": "Pro apps",
         "perMonth": "{amount} per month",
@@ -1322,6 +1405,82 @@
             "pricePerCoworker": "{price} per coworker per month",
             "hint": "Added to your white label bill every month. Your client uses up to what you give, under your brand.",
             "hintManual": "Added to the invoice of your contract every month. Your client uses up to what you give, under your brand."
+        }
+    },
+    "apps": {
+        "title": "Apps",
+        "renews": "Renews on {date}",
+        "ends": "Ends on {date}",
+        "progress": "{done}/{total}",
+        "guide": "Open the guide",
+        "store": "Store",
+        "download": "Download",
+        "editBrand": "Edit in Brand",
+        "sections": {
+            "setup": "Setup",
+            "apps": "Your apps",
+            "usage": "Usage"
+        },
+        "usage": {
+            "installs": "Installs",
+            "active": "Active, 7 days",
+            "mobileOnly": "iPhone and Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "Preparing",
+            "review": "In review",
+            "live": "Live"
+        },
+        "owner": {
+            "you": "Your turn",
+            "us": "Rerun",
+            "done": "Done"
+        },
+        "steps": {
+            "duns": "D-U-N-S number",
+            "apple": "Apple Developer account",
+            "google": "Google Play account",
+            "azure": "Azure Artifact Signing",
+            "invite": "Invite {email}",
+            "holder": "Apple account holder's steps",
+            "icon": "Square logo, 1024 px, in Brand",
+            "build": "Build the apps",
+            "test": "Test version",
+            "submit": "Store review"
+        },
+        "offer": {
+            "title": "{name}, in your clients' pockets",
+            "lead": "Your apps on <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac> and <windows>Windows</windows>.",
+            "packs": {
+                "mobile": "Mobile",
+                "desktop": "Desktop",
+                "pack": "Mobile + Desktop"
+            },
+            "perYear": "/ year",
+            "save": "Save {amount}",
+            "setup": "Setup <strike>{amount}</strike> offered",
+            "buy": "Buy",
+            "ask": "Ask us",
+            "asked": "Request sent",
+            "store": {
+                "where": "App Store",
+                "get": "Get"
+            },
+            "choose": "Choose your apps",
+            "included": {
+                "ios": "iPhone app, on the App Store",
+                "android": "Android app, on Google Play",
+                "mac": "Mac app",
+                "windows": "Windows app",
+                "linux": "Linux app"
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import type { ThreadFeed } from '@/hooks/useAgentThreads'
+import type { GeneralReset } from '@/components/agent/sheet/ResetGeneralDialog'
 import { AgentChat } from '@/components/chat/AgentChat'
 import type { MentionAgent, MentionPeople } from '@/components/chat/MentionAutocomplete'
 import { useAgentSkillSummaries } from '@/hooks/useAgentSkillSummaries'
@@ -13,12 +14,12 @@ import { useBoardStore } from '@/stores/board.store'
 import { useSession } from '@/supabase/session/SessionProvider'
 import { createClient } from '@/supabase/client'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
-import { AGENT_KIND_POLICY, FOREMAN_AGENT_ID, hasChiefOfStaff } from '@rerun/contracts'
-import { useBrand } from '@/components/brand/BrandProvider'
+import { AGENT_KIND_POLICY, FOREMAN_AGENT_ID } from '@rerun/contracts'
 import { AgentBuddy } from '@rerun/ui/iso-grid'
 import { Stripes } from '@rerun/ui/primitives'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useHasChiefOfStaff } from '@/components/foreman/useHasChiefOfStaff'
 
 type AgentSheetChatProps = {
     uid: string
@@ -41,11 +42,13 @@ type AgentSheetChatProps = {
     kind?: 'general'
     title?: string
     threadFeed?: ThreadFeed
+    // General once it has a row: its context gauge offers to start it over.
+    generalReset?: GeneralReset
     onOpenThread?: (sessionId: string, title: string) => void
     aboveComposer?: ReactNode
 }
 
-export function AgentSheetChat({ uid, active, onScreen, agentId, sessionId, sessionPending, onSessionCreated, initialRunId, arrival, focusMessageId, setup, onSetupSkipped, onOpenInstall, onRunFinished, onNewConversation, kind, title, threadFeed, onOpenThread, aboveComposer }: AgentSheetChatProps) {
+export function AgentSheetChat({ uid, active, onScreen, agentId, sessionId, sessionPending, onSessionCreated, initialRunId, arrival, focusMessageId, setup, onSetupSkipped, onOpenInstall, onRunFinished, onNewConversation, kind, title, threadFeed, generalReset, onOpenThread, aboveComposer }: AgentSheetChatProps) {
     const t = useTranslations('agent')
     const boardAgents = useBoardStore(s => s.agents)
     const spaces = useBoardStore(s => s.spaces)
@@ -54,8 +57,8 @@ export function AgentSheetChat({ uid, active, onScreen, agentId, sessionId, sess
     // Every agent of the workspace answers to `call_agent`, whichever Box it sits in. Its own Box
     // opens the list, and only the others carry a Box name, so a single-Box workspace sees none.
     // The Chief of Staff answers too, under its fixed id: the engine does not know the name the
-    // workspace gave it, so the mention is `@foreman`. An organization's workspace has none.
-    const chiefOfStaff = hasChiefOfStaff(useBrand())
+    // workspace gave it, so the mention is `@foreman`. An organization's workspace has one only once the organization gave it.
+    const chiefOfStaff = useHasChiefOfStaff()
     const mentionAgents = useMemo<MentionAgent[]>(() => {
         const self = boardAgents.find(a => a.id === agentId)
         if (!self) return []
@@ -153,6 +156,7 @@ export function AgentSheetChat({ uid, active, onScreen, agentId, sessionId, sess
             onSessionInserted={onSessionInsert}
             onSessionStatusChange={setSessionStatus}
             threadFeed={threadFeed}
+            generalReset={generalReset}
             onOpenThread={onOpenThread}
             composerPlaceholder={composerPlaceholder}
             aboveComposer={aboveComposer}

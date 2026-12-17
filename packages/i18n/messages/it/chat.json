@@ -14,6 +14,7 @@
         "copy": "Copia",
         "copyLink": "Copia link",
         "link": "Link",
+        "fork": "Dirama",
         "delete": "Elimina",
         "editHint": "Le risposte dopo questo messaggio vengono sostituite.",
         "cancel": "Annulla",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "Smart routing",
         "otherwise": "Tutto il resto",
+        "modelOn": "{model} tramite {connection}",
         "why": "Perché",
         "whyTitle": "Perché {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "Limite di {plan} raggiunto · {model}",
         "limitUntil": "Limite di {plan} raggiunto · {model} fino alle {time}",
         "limitUntilDate": "Limite di {plan} raggiunto · {model} fino al {date}, {time}",
-        "back": "{plan} azzerato. Di nuovo su {model}."
+        "back": "{plan} azzerato. Di nuovo su {model}.",
+        "failed": "{plan} non disponibile · {model}"
     },
     "limitPause": {
         "resumesAt": "riprende alle {time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "Continua l'esecuzione",
             "cta": "Continua",
-            "description": "Riprende da dove il coworker si era interrotto."
+            "description": "Riprende l'esecuzione da dove si era interrotta."
         },
         "retry": {
             "title": "Riprova",
@@ -687,7 +690,17 @@
         "inFolder": "In {folder}",
         "titleWindow": "{coworker, select, none {Usa {app} su <computer></computer>} other {{coworker} vuole usare {app} su <computer></computer>}}",
         "onlyThisWindow": "Solo questa finestra",
-        "screenNote": "Usa il tuo mouse e la tua tastiera finché non ha finito. Muovi il mouse per riprenderli."
+        "screenNote": "Usa il tuo mouse e la tua tastiera finché non ha finito. Muovi il mouse per riprenderli.",
+        "screenGrant": {
+            "allowOnce": "Consenti una volta",
+            "moreDurations": "Consenti più a lungo",
+            "routinesOff": "Le routine non lo useranno comunque: questo computer funziona solo mentre qualcuno è in chat",
+            "menu": {
+                "hour": "Per 1 ora",
+                "tonight": "Fino a stasera",
+                "always": "Sempre"
+            }
+        }
     },
     "computerLink": {
         "title": "Collega il tuo computer",
@@ -760,7 +773,7 @@
             "needsYes": "Ha chiesto lo schermo di #{computer}",
             "outsideWindow": "Clic fuori da {app} rifiutato",
             "locked": "#{computer} è bloccato",
-            "asleep": "#{computer} è in stop",
+            "asleep": "Lo schermo di #{computer} è spento",
             "paused": "#{computer} è in pausa",
             "offline": "#{computer} è offline",
             "screenRecordingOff": "Registrazione schermo off su #{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "Solo la finestra scelta: {title}",
             "locked": "Sbloccalo, poi chiedi di nuovo",
-            "asleep": "Riattivalo, poi chiedi di nuovo",
+            "asleep": "Qualcuno davanti muove il mouse, poi chiedi di nuovo",
             "paused": "Qualcuno l'ha messo in pausa dal computer",
             "offline": "L'app {brand} non è in esecuzione",
             "screenRecordingOff": "Attivala nel tuo account, scheda App desktop",
@@ -787,5 +800,10 @@
         "pause": "Metti in pausa {name}",
         "seek": "Cerca in {name}",
         "download": "Scarica {name}"
+    },
+    "fork": {
+        "forkedNew": "Diramato in un nuovo thread",
+        "open": "Apri",
+        "forkedFrom": "Diramato da"
     }
 }

@@ -555,6 +555,30 @@
   "from": "fb101463",
   "to": "Coworker eklemek için yönettiğiniz bir Bina gerekir. Şu adreste oluşturun: {host}. Ya da bir yöneticiye sorun."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "2ca52f69",
+  "to": "Bina oluşturulamadı"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "8e97d176",
+  "to": "Bir Bina, panodaki coworker'ları gruplar. Hepsi aynı makineyi paylaşır."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "d8c9af76",
+  "to": "Binanıza bir ad verin"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "3afb0748",
+  "to": "Bina oluştur"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "7a02d1eb",
+  "to": "Yeni Bina"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "7a02d1eb",
+  "to": "Yeni Bina"
+ },
  "mobileHome.untitledBox": {
   "from": "0860aa97",
   "to": "Adsız Bina"

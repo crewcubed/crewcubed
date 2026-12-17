@@ -28,6 +28,25 @@
         "buildType": "apk"
       }
     },
+    "development-device": {
+      "extends": "development",
+      "env": {
+        "RERUN_ANDROID_DEV_CLIENT": "1",
+        "RERUN_PERSONAL_TEAM": "1"
+      },
+      "ios": {
+        "simulator": false
+      }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "channel": "production",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
     "preview": {
       "extends": "base",
       "distribution": "internal",
@@ -40,15 +59,6 @@
       "extends": "preview",
       "ios": {
         "simulator": true
-      }
-    },
-    "production": {
-      "extends": "base",
-      "distribution": "store",
-      "channel": "production",
-      "autoIncrement": true,
-      "android": {
-        "buildType": "app-bundle"
       }
     }
   },

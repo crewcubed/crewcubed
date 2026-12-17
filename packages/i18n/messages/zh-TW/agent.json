@@ -294,6 +294,11 @@
                 "blurb": "處理其工作區中的檔案",
                 "help": "讓同事在自己的工作區中開啟、建立和編輯檔案。"
             },
+            "shared": {
+                "label": "共用檔案",
+                "blurb": "處理所有同事共用的檔案",
+                "help": "讓同事開啟、建立和編輯工作區中所有同事共用的資料夾裡的檔案。"
+            },
             "shell": {
                 "label": "執行指令",
                 "blurb": "在其機器上執行指令",
@@ -408,11 +413,6 @@
                 "label": "索取憑證",
                 "blurb": "暫停以安全輸入金鑰",
                 "help": "讓同事暫停，透過遮罩表單向您索取 API 金鑰或權杖。此值會儲存為同事變數，絕不會進入對話。"
-            },
-            "shared": {
-                "label": "共用檔案",
-                "blurb": "處理所有同事共用的檔案",
-                "help": "讓同事開啟、建立和編輯工作區中所有同事共用的資料夾裡的檔案。"
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "工作區預設",
         "smartRouting": "智慧路由",
         "smartRoutingLead": "把每段對話交給合適的模型",
+        "smartRoutingFallback": "改用 {connection} 上的 {model}",
+        "smartRoutingFallbackModel": "改用 {model}",
         "smartRoutingNoRoute": "請先在 AI 供應商中新增路由",
         "pinned": "已釘選",
         "pin": "釘選 {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "使用您的 xAI 帳號登入",
                 "nudge": "有 SuperGrok 嗎？"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro 或 Ultra",
+                "hint": "使用您的 Google 帳號登入",
+                "nudge": "有 Google AI Pro 嗎？"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "GPT 模型",
             "google": "Gemini 模型",
             "openrouter": "所有模型",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro 或 Ultra"
         },
         "pitchHeading": "使用您已付費的方案執行",
         "connect": "連結",
@@ -975,7 +983,8 @@
             "subscribeToResume": "訂閱後，{name} 會從停下的地方繼續。",
             "updatePaymentToResume": "更新付款資訊後，{name} 會從停下的地方繼續。",
             "updatePayment": "更新付款資訊",
-            "subscribe": "訂閱以恢復"
+            "subscribe": "訂閱以恢復",
+            "backOn": "{name} 將於 {date} 隨您的工作區一起回來。"
         },
         "restoring": {
             "title": "{name} 正在回來的路上",
@@ -1383,6 +1392,52 @@
             "moveUp": "將 {model} 上移",
             "moveDown": "將 {model} 下移",
             "remove": "移除 {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "重設一般…",
+        "title": "重設一般？",
+        "description": "為所有人清空對話。",
+        "descriptionOwn": "清空你的對話。",
+        "goes": {
+            "title": "清除",
+            "messages": "{count, plural, other {# 則訊息}}",
+            "messagesUnknown": "訊息",
+            "context": "上下文，{percent}%",
+            "contextUnknown": "上下文"
+        },
+        "stays": {
+            "title": "保留",
+            "memory": "記憶",
+            "skills": "技能",
+            "files": "檔案",
+            "routines": "例行工作",
+            "threads": "其他對話"
+        },
+        "confirm": "重設",
+        "cancel": "取消",
+        "done": "一般已重設",
+        "formerTitle": "一般（{date}）"
+    },
+    "coworkerEmail": {
+        "title": "電子郵件",
+        "open": "電子郵件 {address}，設定誰可以寫信給它",
+        "addressLabel": "{name} 的電子郵件地址",
+        "copy": "複製地址",
+        "allowedLabel": "另外允許",
+        "allowedHelper": "工作區成員一律可以寄信。",
+        "addSender": "新增寄件者",
+        "addPlaceholder": "name@company.com 或 @company.com",
+        "add": "新增",
+        "remove": "移除 {sender}",
+        "senderError": {
+            "invalid": "請輸入電子郵件地址，或類似 @company.com 的網域",
+            "duplicate": "已在清單中"
+        },
+        "unknownLabel": "其他任何人",
+        "unknown": {
+            "ask": "先問我",
+            "ignore": "忽略"
         }
     }
 }

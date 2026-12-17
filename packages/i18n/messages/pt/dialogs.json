@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Uma última etapa",
-        "subtitle": "Adicione seu número de telefone."
-    },
     "boxAccess": {
         "title": "Acesso a {box}",
         "description": "O acesso vale para todos os coworkers desta Box",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Um número fora da lista",
             "unlistedHint": "Clientes, fornecedores, contatos novos",
             "everyone": "Todos os coworkers do número",
-            "nobody": "Ninguém, ignorar"
+            "nobody": "Ninguém, ignorar",
+            "coworkers": "Coworkers",
+            "reach": "Vê {seen} de {total} conversas",
+            "readOnly": "Somente leitura",
+            "coworkersHint": "O que cada um lê e se responde",
+            "sendersHint": "As mensagens deles acionam o coworker escolhido",
+            "anyoneElseHint": "Qualquer outro número que escreva"
+        },
+        "access": {
+            "seesOf": "Vê {count} de {total} conversas",
+            "hideAll": "Ocultar tudo",
+            "showAll": "Mostrar tudo",
+            "hide": "Ocultar {name}",
+            "show": "Mostrar {name}",
+            "keyword": "Palavra-chave",
+            "removeKeyword": "Remover {word}",
+            "anyWord": "Qualquer palavra",
+            "anyType": "Qualquer tipo",
+            "type": {
+                "text": "Texto",
+                "voice": "Voz",
+                "document": "Documento",
+                "image": "Imagem"
+            },
+            "canReply": "Pode responder",
+            "wakesOn": "É acionado por",
+            "wakesOnHint": "Só as mensagens que correspondem",
+            "chats": "Conversas que lê",
+            "chatsHint": "Uma conversa oculta continua privada",
+            "replies": "Responde",
+            "repliesHint": "Desativado, só lê",
+            "group": "Grupo",
+            "noChats": "Nenhuma conversa ainda"
         }
     },
     "subscriptionOffer": {
-        "title": "Rode seus coworkers no seu plano do Claude ou do ChatGPT",
-        "titleWithoutClaude": "Rode seus coworkers no seu plano do ChatGPT ou com uma chave de API",
-        "back": "Voltar",
         "connect": "Conectar",
         "or": "ou",
         "useApiKey": "Usar uma chave de API",
         "plans": {
             "claude": "Claude Pro ou Max",
             "codex": "ChatGPT Plus ou Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "Prefiro ficar nos créditos {brand}",
-            "selfHosted": "Prefiro ficar no OpenRouter"
-        },
-        "offer": {
-            "title": "O {brand} funciona melhor com sua assinatura do Claude ou do ChatGPT",
-            "description": "Conecte-a e seus coworkers rodam no plano que você já paga.",
-            "titleWithoutClaude": "Seus coworkers rodam na sua própria IA",
-            "descriptionWithoutClaude": "Conecte seu plano do ChatGPT ou uma chave de API, e seus coworkers rodam nele."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Contabilidade"
             }
         },
-        "plan": {
-            "title": "Conecte seu plano {name}",
-            "linked": "Seus coworkers rodam no {name}",
-            "switching": "Seus coworkers passam para o {name}"
-        },
-        "key": {
-            "title": "Usar uma chave de API",
-            "detail": "Seus coworkers rodam na sua chave, cobrada por token pelo provedor.",
-            "opencodeTitle": "Conectar o OpenCode",
-            "opencodeDetail": "Cole sua chave do OpenCode: os modelos Go rodam no seu plano, os do Console nos seus créditos.",
-            "field": "Chave de API",
-            "placeholder": "Cole sua chave",
-            "add": "Adicionar chave",
-            "connecting": "Conectando…",
-            "failed": "Não foi possível adicionar a chave",
-            "somethingWentWrong": "Algo deu errado. Tente de novo."
-        },
-        "connected": {
-            "title": "{name} está conectado",
-            "planDetail": "Seus coworkers agora rodam no seu plano {name}.",
-            "opencodeDetail": "Seus coworkers agora rodam no seu plano OpenCode Go.",
-            "keyDetail": "Seus coworkers agora rodam nesta chave.",
-            "done": "Concluído"
+        "nudge": {
+            "title": "Dê aos seus coworkers a sua própria IA",
+            "description": "Conecte o plano de IA que você já paga: seus coworkers usam modelos mais fortes e param de gastar seus créditos {brand}.",
+            "later": "Depois"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "Mudou quem pode usar {target}",
             "soulChanged": "Editou o soul de {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "Receba ajuda no WhatsApp durante seu teste",
+        "description": "Enviamos algumas dicas no WhatsApp para você aproveitar ao máximo seu teste, e o link do app mobile.",
+        "later": "Mais tarde",
+        "descriptionUnblock": "Seu coworker manda mensagem no WhatsApp quando falta algo para começar, como sua IA ou uma ferramenta para conectar."
     }
 }

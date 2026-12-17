@@ -555,6 +555,30 @@
   "from": "322a0569",
   "to": "Necesitas un Edificio que gestiones para añadir un coworker. Crea uno en {host} o pídeselo a un admin."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "e2f612d7",
+  "to": "No se pudo crear el Edificio"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "7094d572",
+  "to": "Un Edificio agrupa coworkers en el tablero. Todos comparten la misma máquina."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "5a43a005",
+  "to": "Ponle nombre a tu Edificio"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "bd580481",
+  "to": "Crear Edificio"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "4200e243",
+  "to": "Nuevo Edificio"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "4200e243",
+  "to": "Nuevo Edificio"
+ },
  "mobileHome.untitledBox": {
   "from": "807c1af9",
   "to": "Edificio sin nombre"

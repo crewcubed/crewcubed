@@ -5,6 +5,7 @@ import { deepLinkInArgv, parseDeepLink } from './deep-links'
 import { APP_ID, CHANNEL, EXECUTABLE_NAME, PRODUCT_NAME, SCHEMES, shellUserAgent } from './identity'
 import { registerIpcHandlers } from './ipc-handlers'
 import { startNotchIsland } from './notch-island'
+import { startBatteryMotion } from './battery-motion'
 import { IPC_EVENTS } from '../shared/ipc-channels'
 import { registerLocalScheme } from './local-pages'
 import { openFindBar } from './find-bar'
@@ -143,6 +144,7 @@ function start(): void {
     app.userAgentFallback = shellUserAgent(app.userAgentFallback)
     registerIpcHandlers()
     startNotchIsland()
+    startBatteryMotion()
     registerCrewBlocks() // [CREW-CUBED] Blocks
     registerCrewShell() // [CREW-CUBED] local shell pages
     registerCrewUpgrades() // [CREW-CUBED] Upgrades

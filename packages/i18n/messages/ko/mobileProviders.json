@@ -115,6 +115,8 @@
         "workspaceDefault": "워크스페이스 기본값",
         "smartRouting": "스마트 라우팅",
         "smartRoutingLead": "대화마다 알맞은 모델로 보내요",
+        "smartRoutingFallback": "{connection}의 {model}(으)로 대체",
+        "smartRoutingFallbackModel": "{model}(으)로 대체",
         "smartRoutingNoRoute": "먼저 웹의 AI 제공업체에서 라우트를 추가하세요",
         "addProvider": "제공자 추가",
         "reasoning": "추론",
@@ -197,5 +199,22 @@
         "enterHint": "xAI 페이지에 코드를 붙여 넣고 승인하세요. 이 화면이 자동으로 인식해요.",
         "plans": "SuperGrok처럼 Grok Build가 포함된 Grok 요금제에서 작동해요.",
         "expired": "코드가 만료되었어요. 새 코드를 받으세요."
+    },
+    "nudge": {
+        "heading": "동료에게 내 AI를 연결해 주세요",
+        "description": "이미 결제 중인 AI 요금제를 연결해 보세요. 동료가 더 강력한 모델을 쓰고 {brand} 크레딧은 더 이상 쓰지 않아요.",
+        "apiKey": "API 키 사용",
+        "later": "나중에"
+    },
+    "antigravity": {
+        "signInStep": "Google에 로그인",
+        "open": "Google로 로그인",
+        "openAgain": "Google 다시 열기",
+        "newLink": "새 링크 받기",
+        "pasteStep": "코드 붙여 넣기",
+        "codeLabel": "Google에서 받은 코드",
+        "checking": "코드를 확인하는 중…",
+        "paste": "붙여 넣기",
+        "connect": "연결"
     }
 }

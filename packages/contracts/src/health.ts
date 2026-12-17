@@ -100,6 +100,9 @@ export const ENGINE_CAPABILITY_FOREMAN_COWORKER = 'foreman.coworker'
 // `/agents/foreman/checkins`. A hub shows their settings only to a box that says so.
 export const ENGINE_CAPABILITY_FOREMAN_CHECKINS = 'foreman.checkins'
 
+// DELETE /agents/foreman/checkins clears its Recent list: an older box answers 404.
+export const ENGINE_CAPABILITY_FOREMAN_CHECKINS_CLEAR = 'foreman.checkins.clear'
+
 // The box has a window manager and a VNC server, so its screen can be watched and driven.
 export const ENGINE_CAPABILITY_DESKTOP = 'desktop'
 
@@ -122,6 +125,10 @@ export const ENGINE_CAPABILITY_OPENCODE = 'connections.opencode'
 
 // The engine runs Grok subscription connections: the hub offers Grok only to a box that says so.
 export const ENGINE_CAPABILITY_GROK = 'connections.grok'
+
+// The engine runs Google AI plan connections through Antigravity's CLI and signs them in on the box
+// (`POST /connections/antigravity/sign-in`): the hub offers Gemini by subscription only to a box that says so.
+export const ENGINE_CAPABILITY_ANTIGRAVITY = 'connections.antigravity'
 
 // The engine runs custom OpenAI-compatible connections and answers `POST /connections/probe`.
 export const ENGINE_CAPABILITY_CUSTOM = 'connections.custom'
@@ -209,6 +216,15 @@ export const ENGINE_CAPABILITY_BRAIN_SEARCH = 'brain.search'
 // its run nor its history.
 export const ENGINE_CAPABILITY_SIDE_QUESTION = 'chat.side-question'
 
+// `POST /agents/:id/triggers/:slug/fire` takes `hold`: the call opens its conversation held, with no
+// run, until a person runs it anyway (a mail from someone outside the workspace). A hub never asks an
+// older box to hold: that box would run the call.
+export const ENGINE_CAPABILITY_HELD_TRIGGER = 'triggers.hold'
+
+// `POST /agents/:id/sessions/:sid/messages/:mid/fork` opens a new conversation of the coworker on a
+// copy of that message, without a run.
+export const ENGINE_CAPABILITY_MESSAGE_FORK = 'messages.fork'
+
 // `GET`/`PUT /members/:id/instructions` answer, and the Chief of Staff reads a member's instructions on
 // each of their turns and saves them with save_instructions. A hub shows the field only to a box that says so.
 export const ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS = 'members.instructions'
@@ -229,10 +245,17 @@ export const ENGINE_CAPABILITY_AUTOMATION_EFFORT = 'automations.effort'
 // takes one, and a coworker only uses the skills of the Brain it is in the audience of.
 export const ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE = 'brain.skills.audience'
 
+// A skill of the Brain has editors: `PUT /brain/skills/:slug/editors` answers, and the coworkers named
+// change its content with their own skill tools.
+export const ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS = 'brain.skills.editors'
+
 // The Chief of Staff's suggest_service keeps an `agentId`, the coworker its card connects the apps to,
 // and refuses one that is not the hub's id of a coworker. An older box drops the field, and the card
 // connects the apps to the Chief of Staff itself.
 export const ENGINE_CAPABILITY_SERVICE_TARGET = 'hitl.service.target'
+
+// The Chief of Staff's prompt and tools carry the rules the hub's instructions used to say for them.
+export const ENGINE_CAPABILITY_FOREMAN_TOOL_RULES = 'foreman.tool-rules'
 
 // What the mobile app shows about the machine of the workspace: the hub picks the one alert that stops
 // the coworkers soonest. A shipped build parses `kind` strictly: a new kind goes only to the builds

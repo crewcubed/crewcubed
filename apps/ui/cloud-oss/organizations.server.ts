@@ -34,6 +34,11 @@ export async function organizationOfPagesHost(_hostname: string): Promise<{ orga
     return null
 }
 
+// No organization has a domain of its own for its coworkers' addresses.
+export async function organizationsOfCoworkerDomains(_domains: string[]): Promise<Map<string, string>> {
+    return new Map()
+}
+
 // Whether the edge may get a certificate for a name.
 export async function isServedHostname(_hostname: string): Promise<boolean> {
     return false
@@ -90,7 +95,8 @@ export async function restartOrganizationMachine(_workspaceId: number): Promise<
     throw new Error(NO_ORGANIZATIONS)
 }
 
-export type NewOrganization = { organizationId: string; name: string; slug: string; workspaces: number; email: string | null; ownerMissing: boolean }
+// `trial`: it opened on the free trial, nothing is paid before its end.
+export type NewOrganization = { organizationId: string; name: string; slug: string; workspaces: number; email: string | null; ownerMissing: boolean; trial: boolean }
 
 // No workspace answers to an organization here, so none has a library of coworker images.
 export async function coworkerImagesOfWorkspace(_workspaceId: number): Promise<{ organizationId: string; images: OrganizationCoworkerImage[] } | null> {
@@ -103,3 +109,9 @@ export async function hostCoworkerImage(_organizationId: string, _folder: string
 
 // Who would be told: nobody runs organizations here.
 export async function announceNewOrganization(_organization: NewOrganization): Promise<void> {}
+
+// An agency bought its apps pack (`paid`), or asked for it while billed by hand. `duplicateOf`: the
+// subscription its pack already holds, when `subscriptionId` paid for it a second time.
+export type AppsPackNews = { organizationId: string; name: string; pack: string; email: string | null; paid: boolean; duplicateOf?: string; subscriptionId?: string }
+
+export async function announceAppsPack(_news: AppsPackNews): Promise<void> {}

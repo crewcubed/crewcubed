@@ -2,10 +2,12 @@
 
 import { BillingDialog } from '@rerun/cloud/billing.client'
 import { ToolbarAcademyDialog } from '@/components/academy/AcademyDialog'
+import { DISCORD_INVITE_URL } from '@/components/community/DiscordCornerCard'
 import { NotificationPermissionDialog } from '@/components/dialogs/NotificationPermissionDialog'
+import { PlanNudge } from '@/components/dialogs/subscription-offer/PlanNudge'
 import { ShortcutsDialog } from '@/components/dialogs/ShortcutsDialog'
 import { MobileAppDialog } from '@/components/mobile-app/MobileAppDialog'
-import { SubscriptionOfferDialog } from '@/components/dialogs/SubscriptionOfferDialog'
+import { useOfferMobileApp } from '@/components/mobile-app/MobileAppNudge'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useInstallPrompt } from '@/components/pwa/useInstallPrompt'
 import { selectHasEntries, selectUnreadCount, useChangelogStore } from '@/stores/changelog.store'
@@ -88,7 +90,7 @@ export function HelpMenuItems({ onOpenGettingStarted }: { onOpenGettingStarted: 
             )}
             {!isWhiteLabel(brand) && (
                 <DropdownMenuItem asChild className="gap-2 text-muted-foreground">
-                    <a href="https://discord.gg/cJUUgdTg5p" target="_blank" rel="noopener noreferrer">
+                    <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
                         <UsersIcon className="size-4" />
                         {t('community')}
                     </a>
@@ -122,12 +124,6 @@ export function HelpMenuItems({ onOpenGettingStarted }: { onOpenGettingStarted: 
     )
 }
 
-// Rerun Cloud publishes the mobile app on the stores: offered on a computer, in the desktop app and on a phone alike.
-function useOfferMobileApp() {
-    const brand = useBrand()
-    return RERUN_CLOUD && !isWhiteLabel(brand)
-}
-
 export function ToolbarDialogs() {
     const billing = useWorkspaceFeature('billing')
     const offerMobileApp = useOfferMobileApp()
@@ -136,7 +132,7 @@ export function ToolbarDialogs() {
             {billing && <BillingDialog />}
             {offerMobileApp && <MobileAppDialog />}
             <NotificationPermissionDialog />
-            <SubscriptionOfferDialog />
+            <PlanNudge />
             <ShortcutsDialog />
             {RERUN_CLOUD && <ToolbarAcademyDialog />}
         </>

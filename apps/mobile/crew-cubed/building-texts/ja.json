@@ -555,6 +555,30 @@
   "from": "450c3932",
   "to": "コワーカーを追加するには、管理しているビルが必要です。{host}で作成するか、管理者に依頼してください。"
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "2cb6b40f",
+  "to": "ビルを作成できませんでした"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "a423b189",
+  "to": "ビルはボード上でコワーカーをまとめます。全員が同じマシンを共有します。"
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "4dfc9493",
+  "to": "ビルに名前を付ける"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "ae05cdcc",
+  "to": "ビルを作成"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "b3f5428d",
+  "to": "新しいビル"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "b3f5428d",
+  "to": "新しいビル"
+ },
  "mobileHome.untitledBox": {
   "from": "e5a87b97",
   "to": "無題のビル"

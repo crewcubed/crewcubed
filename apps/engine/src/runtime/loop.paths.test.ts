@@ -18,6 +18,8 @@ const { sent, stream, prep, curator, recalls } = vi.hoisted(() => ({
         toolsGate: null as Promise<void> | null,
         closeError: null as Error | null,
         onContext: null as ((ctx: { abortSignal?: AbortSignal }) => void) | null,
+        // Called as a turn starts to settle, before anything of it is written.
+        onFileRunWrites: null as (() => void) | null,
         callTargets: [] as string[],
         // The MCP tools of the run and, when it holds them back, the catalog `buildTools` hands the loop.
         mcp: null as { tools: Record<string, unknown>; heldBackMcp?: unknown; heldBackTools?: unknown } | null,
@@ -45,8 +47,19 @@ vi.mock('./notify.js', async importOriginal => ({
     },
 }))
 
-vi.mock('./curator.js', () => ({
-    runCurator: async (...args: unknown[]) => {
+vi.mock('../brain/files.js', async importOriginal => {
+    const actual = await importOriginal<typeof import('../brain/files.js')>()
+    return {
+        ...actual,
+        fileRunWrites: async (...args: Parameters<typeof actual.fileRunWrites>) => {
+            prep.onFileRunWrites?.()
+            return actual.fileRunWrites(...args)
+        },
+    }
+})
+
+vi.mock('./curator-batch.js', () => ({
+    curateWhenDue: async (...args: unknown[]) => {
         curator.calls.push(args)
     },
 }))
@@ -199,6 +212,7 @@ describe('run loop paths', () => {
         prep.toolsGate = null
         prep.closeError = null
         prep.onContext = null
+        prep.onFileRunWrites = null
         prep.mcp = null
         curator.calls = []
         recalls.length = 0
@@ -381,7 +395,7 @@ describe('run loop paths', () => {
             )
             const signIn = { request_mcp_sign_in: tool({ description: 'A card.', inputSchema: z.record(z.string(), z.unknown()), execute: async () => ({ status: 'delivered' }) }) }
             const heldBackTools = [heldGroup('trigger', 'Webhook triggers.', own), heldGroup('self', 'Self-improvement.', signIn)]
-            prep.mcp = { tools: { ...own, ...signIn, ...toolSearchTool(heldBackTools), ...toolCallTool(heldBackTools, name => name === 'ask_user', () => false) }, heldBackTools }
+            prep.mcp = { tools: { ...own, ...signIn, ...toolSearchTool(heldBackTools), ...toolCallTool(name => name === 'ask_user', () => false) }, heldBackTools }
         }
 
         const searchThenCreate = () => [
@@ -828,6 +842,18 @@ describe('run loop paths', () => {
         })
     })
 
+    it('sends an OpenAI model the coworker’s cache key on a routine, and the conversation’s in a chat', async () => {
+        stream.parts = textTurn('Done.')
+        const routine = await run('send the digest', { override: { provider: 'openai' }, trigger: { source: 'schedule', slug: 'digest', name: 'Morning digest' } })
+        const routineCalls = stream.calls.length
+        const chat = await run('hello', { override: { provider: 'openai' } })
+        const keyOf = (call: Record<string, unknown> | undefined) => (call?.providerOptions as { openai?: { promptCacheKey?: string } } | undefined)?.openai?.promptCacheKey
+
+        expect(keyOf(stream.calls[0])).toMatch(/^pck_[0-9a-f]{40}$/)
+        expect(keyOf(stream.calls[0])).not.toBe(routine.sessionId)
+        expect(keyOf(stream.calls[routineCalls])).toBe(chat.sessionId)
+    })
+
     it('keeps the reason a provider gave for turning the request down', async () => {
         const reason = 'tools.0.custom.input_schema: input_schema does not support oneOf, allOf, or anyOf at the top level'
         const refusal = new APICallError({
@@ -966,19 +992,62 @@ describe('run loop paths', () => {
                     keys: { CLAUDE_CODE_OAUTH_TOKEN: 'spawn-token', CLAUDE_CODE_OAUTH_REFRESH_TOKEN: 'refresh-token', CLAUDE_CODE_OAUTH_EXPIRES_AT: String(Date.now() + 8 * 3_600_000) },
                 })
 
-            it('reads a 401 on a token renewed mid-run as an interruption, not a signed-out connection', async () => {
+            // RER-1188: a five-hour turn outlived its token, and the run failed instead of going on.
+            it('picks a turn whose token was renewed mid-run back up on a fresh CLI, in the same run', async () => {
                 const cnx = await claudeSignIn()
-                stream.parts = revoked()
+                stream.turns = [revoked(), textTurn('carried on')]
                 stream.beforeStream = () => {
                     cnx.env.CLAUDE_CODE_OAUTH_TOKEN = 'renewed-token'
                 }
 
-                const { outcome } = await run('renewed under the run', { override: { connectionId: cnx.id } })
+                const { started, outcome } = await run('renewed under the run', { override: { connectionId: cnx.id } })
                 stream.beforeStream = null
 
+                expect(outcome.kind).toBe('done')
+                expect(stream.calls).toHaveLength(2)
+                expect((await getRun(id, started.runId))?.status).toBe('done')
+                expect(completions()).toHaveLength(1)
+                expect(completions()[0]).toMatchObject({ runId: started.runId, message: 'carried on' })
+                expect(isCredentialRejected(cnx.id)).toBe(false)
+            })
+
+            it('reads a second renewal in the same run as an interruption, without starting again', async () => {
+                const cnx = await claudeSignIn()
+                stream.parts = revoked()
+                let renewals = 0
+                stream.beforeStream = () => {
+                    cnx.env.CLAUDE_CODE_OAUTH_TOKEN = `renewed-token-${++renewals}`
+                }
+
+                const { outcome } = await run('renewed twice', { override: { connectionId: cnx.id } })
+                stream.beforeStream = null
+
+                expect(stream.calls).toHaveLength(2)
                 expect(outcome.errorCode).toBe('provider_auth_renewed')
                 expect(outcome.error).toContain('interrupted: Claude sign-in renewed during the run')
                 expect(isCredentialRejected(cnx.id)).toBe(false)
+            })
+
+            it('does not pick the turn back up when Stop lands while it settles', async () => {
+                const cnx = await claudeSignIn()
+                stream.parts = revoked()
+                const session = await createSession(id, 'stopped while renewed')
+                const row = await startRun(id, session.id)
+                claimSession(session.id, row.id)
+                stream.beforeStream = () => {
+                    cnx.env.CLAUDE_CODE_OAUTH_TOKEN = 'renewed-token'
+                }
+                prep.onFileRunWrites = () => {
+                    prep.onFileRunWrites = null
+                    void abortRun(row.id)
+                }
+
+                const started = await runAgent(await getAgent(id), session.id, 'stopped while renewed', { connectionId: cnx.id } as never, undefined, row.id)
+                const outcome = await started.settled
+                stream.beforeStream = null
+
+                expect(stream.calls).toHaveLength(1)
+                expect(outcome.errorCode).toBe('provider_auth_renewed')
             })
 
             it('still flags the connection when the token it ran on is the current one', async () => {
@@ -1023,17 +1092,15 @@ describe('run loop paths', () => {
     })
 
     describe('the curator', () => {
-        it('reviews a finished turn with what was asked and answered', async () => {
+        it('hands a finished turn of the conversation to the curator', async () => {
             stream.parts = textTurn('Noted, you prefer mornings.')
 
             const { sessionId } = await run('I prefer mornings')
 
             expect(curator.calls).toHaveLength(1)
-            const [agent, calledSession, userText, assistantText] = curator.calls[0] as [{ id: string }, string, string, string]
+            const [agent, calledSession] = curator.calls[0] as [{ id: string }, string]
             expect(agent.id).toBe(id)
             expect(calledSession).toBe(sessionId)
-            expect(userText).toBe('I prefer mornings')
-            expect(assistantText).toBe('Noted, you prefer mornings.')
         })
 
         it('stays out of a failed turn', async () => {

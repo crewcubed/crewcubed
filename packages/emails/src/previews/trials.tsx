@@ -1,11 +1,13 @@
 import ArchiveExpiring from "../../emails/archive-expiring";
 import PaymentFailed from "../../emails/payment-failed";
+import PauseResuming from "../../emails/pause-resuming";
 import RenewalReminder from "../../emails/renewal-reminder";
 import SubscriptionEnding from "../../emails/subscription-ending";
 import TrialEnded from "../../emails/trial-ended";
 import TrialEnding from "../../emails/trial-ending";
 import TrialFinalNotice from "../../emails/trial-final-notice";
 import TrialStarted from "../../emails/trial-started";
+import WorkspacePaused from "../../emails/workspace-paused";
 import { alertSampleUrl, boardSampleUrl } from "../../assets";
 import { type EmailPreview, APP_URL, BILLING_URL } from "./shared";
 
@@ -14,14 +16,14 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
   {
     id: "trial-started/default",
     group: "Trial started",
-    label: "Seven days",
+    label: "Five days",
     element: (
       <TrialStarted
         workspaceName="Acme"
         trialDays={5}
         trialEndsLabel="12 March"
-        monthlyPriceLabel="$49"
-        includedLabel="3 coworkers and 350 credits"
+        monthlyPriceLabel="$29"
+        includedLabel="4 coworkers and 350 credits"
         workspaceUrl={APP_URL}
         appUrl={APP_URL}
         unsubscribeUrl={`${APP_URL}/unsubscribe`}
@@ -38,7 +40,7 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
         trialDays={5}
         trialEndsLabel="12 March"
         monthlyPriceLabel="$29"
-        includedLabel="3 coworkers and 350 credits"
+        includedLabel="4 coworkers and 350 credits"
         hasCard={false}
         workspaceUrl={APP_URL}
         appUrl={APP_URL}
@@ -56,6 +58,24 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
         trialEndsLabel="12 March"
         daysLeft={1}
         keptUntilLabel="10 June"
+        billingUrl={BILLING_URL}
+        appUrl={APP_URL}
+      />
+    ),
+  },
+  {
+    id: "trial-ending/card",
+    group: "Trial ending",
+    label: "The reminder of a trial with a card",
+    element: (
+      <TrialEnding
+        workspaceName="Acme"
+        trialEndsLabel="12 March"
+        daysLeft={1}
+        keptUntilLabel="10 June"
+        hasCard
+        chargeLabel="12 March, 14:00 UTC"
+        amountLabel="$29.00"
         billingUrl={BILLING_URL}
         appUrl={APP_URL}
       />
@@ -83,23 +103,6 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
     label: "No card",
     element: (
       <TrialFinalNotice
-        hasCard={false}
-        workspaceName="Acme"
-        trialEndsLabel="12 March, 14:00 UTC"
-        pausedLabel="12 March, 16:00 UTC"
-        keptUntilLabel="10 June"
-        billingUrl={BILLING_URL}
-        appUrl={APP_URL}
-      />
-    ),
-  },
-  {
-    id: "trial-final-notice/card",
-    group: "Trial final notice",
-    label: "Card on file",
-    element: (
-      <TrialFinalNotice
-        hasCard
         workspaceName="Acme"
         trialEndsLabel="12 March, 14:00 UTC"
         pausedLabel="12 March, 16:00 UTC"
@@ -234,6 +237,12 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
     ),
   },
   {
+    id: "workspace-paused",
+    group: "Workspace paused",
+    label: "After a declined payment",
+    element: <WorkspacePaused workspaceName="Acme" pausedLabel="12 March" keptUntilLabel="10 June" billingUrl={BILLING_URL} appUrl={APP_URL} />,
+  },
+  {
     id: "archive-expiring/with-agents",
     group: "Archive expiring",
     label: "With coworkers",
@@ -272,9 +281,25 @@ export const TRIAL_AND_BILLING_PREVIEWS: EmailPreview[] = [
         workspaceName="Acme"
         renewsLabel="29 October"
         daysLeft={7}
-        amountLabel="$49.00"
+        amountLabel="$29.00"
         billingUrl={BILLING_URL}
         appUrl={APP_URL}
+      />
+    ),
+  },
+  {
+    id: "pause-resuming/three-days",
+    group: "Pause ending",
+    label: "Three days before it comes back",
+    element: (
+      <PauseResuming
+        workspaceName="Acme"
+        backLabel="29 October"
+        daysLeft={3}
+        amountLabel="$29.00"
+        billingUrl={BILLING_URL}
+        appUrl={APP_URL}
+        unsubscribeUrl={`${APP_URL}/unsubscribe`}
       />
     ),
   },

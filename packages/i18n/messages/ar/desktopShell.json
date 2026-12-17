@@ -75,6 +75,8 @@
         "notchIslandHint": "زملاؤك حول الحاجز أعلى الشاشة.",
         "notchIslandSounds": "أصوات الجزيرة",
         "notchIslandSoundsHint": "صوت قصير عندما يحتاج إليك زميل أو ينهي مهمة.",
+        "reduceMotionOnBattery": "تقليل الحركة عند العمل على البطارية",
+        "reduceMotionOnBatteryHint": "تتوقف الرسوم المتحركة أثناء عمل هذا الكمبيوتر على البطارية، وتعود بمجرد توصيله بالشاحن.",
         "links": "فتح الروابط",
         "linksHint": "مكان فتح رابط من محادثة. تسجيل الدخول إلى تطبيق يتم دائمًا عبر متصفحك.",
         "linksInApp": "في {brand}",
@@ -151,5 +153,16 @@
         "askChief": "اسأل Chief of Staff",
         "openInRerun": "فتح في {brand}",
         "dismiss": "إخفاء"
+    },
+    "window": {
+        "keepInView": "إبقاؤها ظاهرة",
+        "move": "اسحب للنقل",
+        "enlarge": "تكبير",
+        "shrink": "تصغير",
+        "minimize": "تصغير إلى شريط",
+        "restore": "استعادة",
+        "updated": "تم التحديث للتو",
+        "blockedTitle": "لا يمكن عرض {host} داخل {brand}",
+        "blockedHint": "لا يسمح هذا الموقع للتطبيقات الأخرى بعرضه. افتحه في متصفحك."
     }
 }

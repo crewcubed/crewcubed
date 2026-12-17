@@ -14,6 +14,7 @@
         "copy": "להעתיק",
         "copyLink": "להעתיק קישור",
         "link": "קישור",
+        "fork": "פיצול",
         "delete": "למחוק",
         "editHint": "התשובות שאחרי ההודעה הזו יוחלפו.",
         "cancel": "ביטול",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "ניתוב חכם",
         "otherwise": "כל דבר אחר",
+        "modelOn": "{model} דרך {connection}",
         "why": "למה",
         "whyTitle": "למה {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "הגעת למגבלת {plan} · {model}",
         "limitUntil": "הגעת למגבלת {plan} · {model} עד {time}",
         "limitUntilDate": "הגעת למגבלת {plan} · {model} עד {date}, {time}",
-        "back": "{plan} התאפס. חזרה ל-{model}."
+        "back": "{plan} התאפס. חזרה ל-{model}.",
+        "failed": "{plan} לא זמין · {model}"
     },
     "limitPause": {
         "resumesAt": "ימשיך ב-{time}",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "להמשיך את ההרצה",
             "cta": "להמשיך",
-            "description": "ממשיך מהמקום שבו העמית נקטע."
+            "description": "ממשיך את ההרצה מהמקום שבו היא נקטעה."
         },
         "retry": {
             "title": "לנסות שוב",
@@ -687,7 +690,17 @@
         "inFolder": "ב-{folder}",
         "titleWindow": "{coworker, select, none {להשתמש ב-{app} ב-<computer></computer>} other {{coworker} רוצה להשתמש ב-{app} ב-<computer></computer>}}",
         "onlyThisWindow": "רק החלון הזה",
-        "screenNote": "הוא משתמש בעכבר ובמקלדת שלך עד שיסיים. הזיזו את העכבר כדי לקחת אותם בחזרה."
+        "screenNote": "הוא משתמש בעכבר ובמקלדת שלך עד שיסיים. הזיזו את העכבר כדי לקחת אותם בחזרה.",
+        "screenGrant": {
+            "allowOnce": "לאפשר פעם אחת",
+            "moreDurations": "לאפשר לזמן ארוך יותר",
+            "routinesOff": "שגרות עדיין לא ישתמשו בו: המחשב הזה פועל רק כשמישהו נמצא בצ'אט",
+            "menu": {
+                "hour": "לשעה אחת",
+                "tonight": "עד הערב",
+                "always": "תמיד"
+            }
+        }
     },
     "computerLink": {
         "title": "לקשר את המחשב שלך",
@@ -760,7 +773,7 @@
             "needsYes": "ביקש את המסך של #{computer}",
             "outsideWindow": "לחיצה מחוץ ל-{app} נדחתה",
             "locked": "#{computer} נעול",
-            "asleep": "#{computer} במצב שינה",
+            "asleep": "המסך של #{computer} כבוי",
             "paused": "#{computer} מושהה",
             "offline": "#{computer} לא מחובר",
             "screenRecordingOff": "הקלטת מסך כבויה ב-#{computer}",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "רק החלון שנבחר: {title}",
             "locked": "יש לבטל את הנעילה ואז לבקש שוב",
-            "asleep": "יש להעיר אותו ואז לבקש שוב",
+            "asleep": "מישהו ליד המחשב יזיז את העכבר, ואז יש לבקש שוב",
             "paused": "מישהו השהה אותו מהמחשב עצמו",
             "offline": "אפליקציית {brand} לא רצה עליו",
             "screenRecordingOff": "הפעילו אותה בחשבון, בלשונית אפליקציית מחשב",
@@ -787,5 +800,10 @@
         "pause": "להשהות את {name}",
         "seek": "לדלג בתוך {name}",
         "download": "להוריד את {name}"
+    },
+    "fork": {
+        "forkedNew": "פוצל לשרשור חדש",
+        "open": "לפתוח",
+        "forkedFrom": "פוצל מתוך"
     }
 }

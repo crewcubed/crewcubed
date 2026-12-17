@@ -1,6 +1,6 @@
 'use client'
 
-import { isAdminEmail } from '@/lib/auth/admin-emails'
+import { personProperties } from '@/lib/analytics'
 import { Database } from '@/app/api/database.types'
 import { routes } from '@/lib/routes'
 import { resetCrisp } from '@/lib/crisp'
@@ -10,6 +10,7 @@ import { createClient } from '@/supabase/client'
 import { useBoardStore } from '@/stores/board.store'
 import { useForemanStore } from '@/stores/foreman.store'
 import { usePresenceHeartbeat } from '@/hooks/usePresenceHeartbeat'
+import { useSessionReplay } from '@/hooks/useSessionReplay'
 import { useRealtimeSubscription } from '@/supabase/useRealtimeSubscription'
 import { enterActiveWorkspace, isWorkspaceSwitchInFlight } from '@/lib/workspace/workspace-switch'
 import { opensOnHost, pickHostWorkspace, type HostMembership, type HostScope } from '@/lib/workspace/host-workspace'
@@ -17,16 +18,17 @@ import { clearTabWorkspace, forgetHostWorkspace, installWorkspaceHeader, pinTabW
 import { PHONE_STATUS_COLUMNS, phoneStatusOf, type PhoneStatus } from '@rerun/cloud/phone'
 import { awaitSignupStamp } from '@/supabase/session/signup-stamp'
 import { Session } from '@supabase/supabase-js'
-import { track, readAttribution, getCookie, identifyPerson, setSharedCookie, deleteSharedCookie } from '@rerun/analytics/client'
+import { track, readAttribution, getCookie, identifyPerson, joinWorkspaceGroup, setSharedCookie, deleteSharedCookie } from '@rerun/analytics/client'
 import { experimentProperties, readExperimentCookie, STALE_EXPERIMENT_PROPERTIES } from '@rerun/analytics/experiments'
-import { SIGNUP_INTENT_COOKIE, type SignupMethod } from '@rerun/analytics'
+import { SIGNUP_INTENT_COOKIE, prefixedAttribution, type SignupMethod } from '@rerun/analytics'
 import { reportAffiliateSignup } from '@rerun/contracts'
 import { clearSessionHintCookie, reportAdConversion } from '@rerun/contracts/browser'
 import posthog from 'posthog-js'
 import { useRouter } from 'next/navigation'
-import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { selectMany, selectMaybeSingle, selectSingle } from '../supabase-helpers'
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { selectManyWithJoins, selectMaybeSingle, selectSingle } from '../supabase-helpers'
 import { SESSION_USER_COLUMNS, SESSION_WORKSPACE_COLUMNS } from './session-columns'
+import { creditOf, sameApartFromCredit, useWorkspaceCreditStore } from '@/stores/workspace-credit.store'
 
 type Workspace = Pick<
     Database['public']['Tables']['workspaces']['Row'],
@@ -49,6 +51,8 @@ type Workspace = Pick<
     | 'rerun_credit_paused_at'
     | 'onboarded_at'
     | 'boxes_archived_at'
+    | 'pause_starts_at'
+    | 'pause_ends_at'
     | 'locale'
     | 'timezone'
     | 'organization_id'
@@ -65,12 +69,13 @@ function toBoxScope(value: string | null | undefined): BoxScope {
 
 const FRESH_SIGNUP_MS = 60 * 60 * 1000
 
-installWorkspaceHeader()
+type PhoneRead = { userId: string; status: PhoneStatus; number: string | null; promptDismissed: boolean }
 
-// Whether a verified phone number stands between this account and the app. `unknown` is the gap
-// between an account being born and its signup reaching this tab: nothing may start on its own
-// until it is settled, or the foreman would open the conversation under the wall about to rise.
-export type PhoneStep = 'unknown' | 'pending' | 'clear'
+function phoneReadOf(userId: string, row: { verified_at: string | null; skipped_at: string | null; unverifiable_at: string | null; phone: string | null; prompt_dismissed_at: string | null } | null): PhoneRead {
+    return { userId, status: phoneStatusOf(row), number: row?.phone ?? null, promptDismissed: !!row?.prompt_dismissed_at }
+}
+
+installWorkspaceHeader()
 
 export type SessionContextValue = {
     user: User | null
@@ -94,10 +99,13 @@ export type SessionContextValue = {
     memberNotificationPrefs?: MemberNotificationPrefs
     workspaces: Workspace[]
     session: Session | null
-    phoneStep: PhoneStep
-    // `null` until it is read, like `unknown` for the wall.
+    // `null` until it is read.
     phoneStatus: PhoneStatus | null
-    refreshPhoneStep: () => Promise<void>
+    // The number on the account's row, verified or not: the prompt fills its field with it.
+    phoneNumber: string | null
+    // "Later" was answered to the prompt that asks for the number.
+    phonePromptDismissed: boolean
+    refreshPhoneStatus: () => Promise<void>
     loading: boolean
     signOut: () => Promise<void>
     // On-demand re-read of the workspace row, for a caller that just changed it server-side and
@@ -123,7 +131,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
     const [answersReads, setAnswersReads] = useState(0)
     const [workspaces, setWorkspaces] = useState<Workspace[]>([])
     const [session, setSession] = useState<Session | null>(null)
-    const [phoneRead, setPhoneRead] = useState<{ userId: string; status: PhoneStatus } | null>(null)
+    const [phoneRead, setPhoneRead] = useState<PhoneRead | null>(null)
     const [userLoading, setUserLoading] = useState(true)
     const [workspaceLoading, setWorkspaceLoading] = useState(true)
     const supabase = createClient()
@@ -134,6 +142,8 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
     const loadedWorkspaceRef = useRef<{ userId: string; workspaceId: number } | null>(null)
     const storedWorkspaceIdRef = useRef<number | null>(null)
     const initialRef = useRef(initial)
+    // The workspace the server's render already read, with the caller's role in it: not read again.
+    const givenWorkspaceRef = useRef<number | null>(null)
 
     // The `users` row is read from the auth events alone: INITIAL_SESSION fires as soon as the
     // listener is attached, so a read on mount on top of it fetched the same row twice.
@@ -180,7 +190,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
             // A refreshed token carries the same account: the row it would read back is the one in
             // hand, and the realtime channel below already follows its changes.
             if (event === 'TOKEN_REFRESHED' && !switchedAccount && loadedUserIdRef.current === nextUserId) return
-            if (event === 'INITIAL_SESSION') applyInitialSession(nextUserId)
+            if (event === 'INITIAL_SESSION' && applyInitialSession(nextUserId)) return
             fetchUser()
         })
 
@@ -202,6 +212,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
         loadedWorkspaceRef.current = { userId: user.id, workspaceId: user.workspace_id }
         pinTabWorkspace(user.workspace_id)
         if (hostScope?.organizationId) rememberHostWorkspace(user.workspace_id)
+        if (givenWorkspaceRef.current === user.workspace_id) return
         fetchWorkspace()
     }, [user?.id, user?.workspace_id])
 
@@ -219,6 +230,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
     const memberNotificationPrefs = loadedRole && loadedRole.workspaceId === workspaceId ? loadedRole.notificationPrefs : undefined
     useEffect(() => {
         if (!memberId || workspaceId === null) return
+        if (roleReads === 0 && givenWorkspaceRef.current === workspaceId) return
         let cancelled = false
         void selectMaybeSingle(supabase, 'workspace_members', ['role', 'box_scope', 'organization_staff', 'notification_prefs'] as const, { user_id: memberId, workspace_id: workspaceId }).then(({ data }) => {
             if (!cancelled && data) setLoadedRole({ workspaceId, role: data.role, boxScope: toBoxScope(data.box_scope), organizationStaff: data.organization_staff, notificationPrefs: data.notification_prefs })
@@ -242,30 +254,24 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
     }, [workspaceId, workspace?.onboarded_at, answersReads])
     const refreshWorkspaceAnswers = useCallback(() => setAnswersReads(reads => reads + 1), [])
 
-    // `is_internal` lets PostHog filter the team out of every funnel, and the $set_once UTMs
+    // `personProperties` flags the team so PostHog filters it out of every funnel, and the $set_once UTMs
     // freeze first-touch attribution on the person even when the event-level cookie is gone.
     useEffect(() => {
         const email = session?.user?.email
         if (email) {
-            const attribution = readAttribution()
-            identifyPerson(
-                email,
-                { email, is_internal: isAdminEmail(email) },
-                {
-                    initial_utm_source: attribution.utm_source,
-                    initial_utm_campaign: attribution.utm_campaign,
-                    initial_referrer_domain: attribution.referrer_domain,
-                },
-            )
+            identifyPerson(email, personProperties(email), prefixedAttribution('initial_', readAttribution().first))
         }
     }, [session?.user?.email])
 
     // Super property: every client event carries the workspace it happened in, which is the id
-    // Stripe metadata and the server-side lifecycle events are keyed on. Cleared by
+    // Stripe metadata and the server-side lifecycle events are keyed on. The group is what PostHog
+    // counts per workspace with, the server's events joining the same one. Both cleared by
     // posthog.reset() on sign-out.
     useEffect(() => {
-        if (workspace?.id) posthog.register({ workspace_id: workspace.id })
-    }, [workspace?.id])
+        if (!workspace?.id) return
+        posthog.register({ workspace_id: workspace.id })
+        joinWorkspaceGroup(workspace.id, { name: workspace.name })
+    }, [workspace?.id, workspace?.name])
 
     // The A/B test arm is drawn on the landing and lives in the `rerun-ab` cookie, set on `.rerun.build`:
     // reading it again here is what makes the app's events carry the arm, from signup to activation.
@@ -303,7 +309,9 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
             deleteSharedCookie(SIGNUP_INTENT_COOKIE)
             return
         }
-        track('account_created', { method, ...readAttribution() })
+        // The first touch is frozen on the person, the last one follows the latest campaign it came on.
+        const { first, last } = readAttribution()
+        track('account_created', { method, ...first, ...prefixedAttribution('last_', last) }, { setOnce: prefixedAttribution('initial_', first), set: prefixedAttribution('last_', last) })
         // The only moment an affiliate can be credited: the referral cookie is still there, and
         // this effect is the one place that knows the account is new rather than merely signed in.
         reportAffiliateSignup({ email: authUser.email, externalUserId: authUser.id })
@@ -326,34 +334,35 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
         return () => controller.abort()
     }, [accountId, user?.id, user?.signed_up_at])
 
-    // The server requires the phone before it stamps the signup, so by the time `signed_up_at`
-    // reaches this tab the row is there to be read, or never will be. A failed read leaves the app
-    // open rather than lock someone behind a wall that cannot tell whether it applies.
-    const readPhoneStep = useCallback(async () => {
+    // Where this account stands with its phone number, for the getting-started list and the prompt
+    // that asks for it. Read once the signup is stamped, so an account being born is read as itself.
+    const readPhoneStatus = useCallback(async () => {
         if (!accountId) return null
-        const { data } = await selectMaybeSingle(supabase, 'user_phones', PHONE_STATUS_COLUMNS, { user_id: accountId })
-        return { userId: accountId, status: phoneStatusOf(data) }
+        const { data, error } = await selectMaybeSingle(supabase, 'user_phones', [...PHONE_STATUS_COLUMNS, 'phone', 'prompt_dismissed_at'] as const, { user_id: accountId })
+        // Unknown rather than "no number": a failed read must not ask a verified account again.
+        if (error) return null
+        return phoneReadOf(accountId, data)
     }, [accountId])
     useEffect(() => {
-        if (signedUpAt) void readPhoneStep().then(setPhoneRead)
-    }, [signedUpAt, readPhoneStep])
-    const refreshPhoneStep = useCallback(async () => setPhoneRead(await readPhoneStep()), [readPhoneStep])
+        if (signedUpAt) void readPhoneStatus().then(setPhoneRead)
+    }, [signedUpAt, readPhoneStatus])
+    const refreshPhoneStatus = useCallback(async () => setPhoneRead(await readPhoneStatus()), [readPhoneStatus])
 
-    // Another tab, the installed app or a phone sign-in can verify the number: the wall follows the
-    // row. A resync waits for the signup like the first read, or it would find no row yet and clear.
+    // Another tab, the installed app or a phone sign-in can verify the number: the status follows the
+    // row. A resync waits for the signup like the first read.
     useRealtimeSubscription('user_phones', {
         channelId: 'phone-step-provider',
         filter: accountId ? { column: 'user_id', value: accountId } : undefined,
         enabled: !!accountId,
-        onInsert: row => setPhoneRead({ userId: row.user_id, status: phoneStatusOf(row) }),
-        onUpdate: row => setPhoneRead({ userId: row.user_id, status: phoneStatusOf(row) }),
+        // The first read above runs once the signup is known, alongside the join.
+        resyncOnFirstJoin: false,
+        onInsert: row => setPhoneRead(phoneReadOf(row.user_id, row)),
+        onUpdate: row => setPhoneRead(phoneReadOf(row.user_id, row)),
         onResync: () => {
-            if (signedUpAt) void refreshPhoneStep()
+            if (signedUpAt) void refreshPhoneStatus()
         },
     })
-    const phoneStatus = accountId && phoneRead?.userId === accountId ? phoneRead.status : null
-    // Nobody owes an organization's address a number.
-    const phoneStep: PhoneStep = !accountId || hostScope?.organizationId ? 'clear' : !phoneStatus ? 'unknown' : phoneStatus === 'pending' ? 'pending' : 'clear'
+    const phone = accountId && phoneRead?.userId === accountId ? phoneRead : null
 
     useRealtimeSubscription('users', {
         channelId: 'user-provider',
@@ -391,18 +400,23 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
             if (row.user_id === user?.id) void fetchWorkspaces()
         },
         onResync: () => setRoleReads(reads => reads + 1),
+        // The role came with the page or from the read above.
+        resyncOnFirstJoin: false,
     })
 
     // Applied once the browser knows its own account, never at the first render: the server's HTML
     // stays the one it drew, and a session of another account, or a tab pinned to another workspace,
     // keeps the reads below. They still run behind it and replace it with what they find.
-    function applyInitialSession(accountId: string | null) {
+    // The server verified this session and read its rows for the page it renders: they stand as they
+    // are, and only a change, which realtime brings, is read again. Answers whether it applied.
+    function applyInitialSession(accountId: string | null): boolean {
         const given = initialRef.current
         initialRef.current = null
-        if (!given || given.user.id !== accountId) return
-        if (readUrlWorkspace() !== null) return
+        if (!given || given.user.id !== accountId) return false
+        if (readUrlWorkspace() !== null) return false
         const pinned = readTabWorkspace()
-        if (pinned !== null && pinned !== given.workspace.id) return
+        if (pinned !== null && pinned !== given.workspace.id) return false
+        givenWorkspaceRef.current = given.workspace.id
         loadedUserIdRef.current = given.user.id
         storedWorkspaceIdRef.current = given.user.workspace_id
         setUser(given.user)
@@ -410,6 +424,7 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
         setWorkspace(given.workspace)
         setWorkspaceLoading(false)
         setLoadedRole({ workspaceId: given.workspace.id, role: given.role, boxScope: toBoxScope(given.boxScope), organizationStaff: given.organizationStaff, notificationPrefs: given.notificationPrefs })
+        return true
     }
 
     // Only the latest read lands: an older one still in flight, the one SIGNED_IN fired before the
@@ -450,21 +465,24 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
 
     async function readMemberships(userId: string): Promise<HostMembership[]> {
         const rows = await readOwnRows(userId)
-        if (rows.length === 0) return []
-        const { data } = await selectMany(supabase, 'workspaces', ['id', 'organization_id'] as const, { id: rows.map(row => row.workspace_id) })
-        const organizations = new Map((data ?? []).map(workspace => [workspace.id, workspace.organization_id]))
-        return rows.flatMap(row => (organizations.has(row.workspace_id) ? [{ workspaceId: row.workspace_id, organizationId: organizations.get(row.workspace_id) ?? null, joinedAt: row.created_at }] : []))
+        return rows.flatMap(row => (row.workspace ? [{ workspaceId: row.workspace_id, organizationId: row.workspace.organization_id ?? null, joinedAt: row.created_at }] : []))
     }
 
+    // The caller's memberships with their workspaces, in one read.
     async function readOwnRows(userId: string) {
-        const { data } = await selectMany(supabase, 'workspace_members', ['workspace_id', 'created_at'] as const, { user_id: userId })
-        return data ?? []
+        const { data } = await selectManyWithJoins(supabase, 'workspace_members', ['workspace_id', 'created_at'] as const, { workspace: { table: 'workspaces', foreignKey: 'workspaces!workspace_members_workspace_id_fkey', columns: SESSION_WORKSPACE_COLUMNS } } as const, { user_id: userId })
+        return (data ?? []).sort((a, b) => a.workspace_id - b.workspace_id)
     }
 
-    // The list of workspaces carries the open one too: a rename shows in both.
+    // The list of workspaces carries the open one too: a rename shows in both. A row whose credit alone
+    // moved keeps its object, so nothing that reads the session renders again for it: the credit goes
+    // to its own store (`useRerunCredit`).
     function showWorkspace(row: Workspace | null) {
-        setWorkspace(row)
-        if (row) setWorkspaces(list => list.map(item => (item.id === row.id ? row : item)))
+        const shown = row && (Object.fromEntries(SESSION_WORKSPACE_COLUMNS.map(column => [column, (row as Record<string, unknown>)[column]])) as Workspace)
+        if (shown) useWorkspaceCreditStore.setState({ workspaceId: shown.id, credit: creditOf(shown) })
+        const unchanged = (current: Workspace | null) => !!current && !!shown && current.id === shown.id && sameApartFromCredit(current, shown, SESSION_WORKSPACE_COLUMNS)
+        setWorkspace(current => (unchanged(current) ? current : shown))
+        if (shown) setWorkspaces(list => (list.some(item => item.id === shown.id && !unchanged(item)) ? list.map(item => (item.id === shown.id ? shown : item)) : list))
     }
 
     async function fetchWorkspace() {
@@ -475,7 +493,8 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
 
     async function fetchWorkspaces() {
         if (!user?.id) return
-        const ids = (await readOwnRows(user.id)).map(row => row.workspace_id)
+        const rows = await readOwnRows(user.id)
+        const ids = rows.map(row => row.workspace_id)
         // Removed from the workspace this tab is on: it reloads onto the one the server moved the
         // account to. Not when that is the stored one, which would reload into the same place.
         const tabWorkspaceId = user.workspace_id
@@ -483,15 +502,11 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
             enterActiveWorkspace()
             return
         }
-        if (ids.length === 0) {
-            setWorkspaces([])
-            return
-        }
-        const { data } = await selectMany(supabase, 'workspaces', SESSION_WORKSPACE_COLUMNS, { id: ids })
-        setWorkspaces((data ?? []).filter(row => opensOnHost(hostScope, row.organization_id)))
+        setWorkspaces(rows.flatMap(row => (row.workspace && opensOnHost(hostScope, row.workspace.organization_id) ? [row.workspace] : [])))
     }
 
     usePresenceHeartbeat(!!user?.id)
+    useSessionReplay(workspace)
 
     const signOut = async () => {
         await dropWebPush()
@@ -499,7 +514,21 @@ export function SessionProvider({ children, initial = null, hostScope = null }: 
         router.push(routes.auth)
     }
 
-    return <SessionContext.Provider value={{ user, workspace, workspaceAnswers, refreshWorkspaceAnswers, role, boxScope, organizationStaff, memberNotificationPrefs, workspaces, session, phoneStep, phoneStatus, refreshPhoneStep, loading: userLoading || workspaceLoading, signOut, refreshWorkspace: fetchWorkspace, refreshUser: fetchUser }}>{children}</SessionContext.Provider>
+    // The reads close over this render's rows; the callbacks handed out stay the same object.
+    const latest = useRef({ signOut, fetchWorkspace, fetchUser })
+    latest.current = { signOut, fetchWorkspace, fetchUser }
+    const stableSignOut = useCallback(() => latest.current.signOut(), [])
+    const refreshWorkspace = useCallback(() => latest.current.fetchWorkspace(), [])
+    const refreshUser = useCallback(() => latest.current.fetchUser(), [])
+    const loading = userLoading || workspaceLoading
+
+    // A new value only when something in it changed: every `useSession()` renders again with it.
+    const value = useMemo<SessionContextValue>(
+        () => ({ user, workspace, workspaceAnswers, refreshWorkspaceAnswers, role, boxScope, organizationStaff, memberNotificationPrefs, workspaces, session, phoneStatus: phone?.status ?? null, phoneNumber: phone?.number ?? null, phonePromptDismissed: phone?.promptDismissed ?? false, refreshPhoneStatus, loading, signOut: stableSignOut, refreshWorkspace, refreshUser }),
+        [user, workspace, workspaceAnswers, refreshWorkspaceAnswers, role, boxScope, organizationStaff, memberNotificationPrefs, workspaces, session, phone, refreshPhoneStatus, loading, stableSignOut, refreshWorkspace, refreshUser],
+    )
+
+    return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 
 // For the render labs, which draw session-bound components with no signed-in user behind them.

@@ -75,6 +75,8 @@
         "notchIslandHint": "Deine Coworker rund um die Notch am oberen Bildschirmrand.",
         "notchIslandSounds": "Insel-Töne",
         "notchIslandSoundsHint": "Ein kurzer Ton, wenn ein Coworker dich braucht oder eine Aufgabe abschließt.",
+        "reduceMotionOnBattery": "Bewegung im Akkubetrieb reduzieren",
+        "reduceMotionOnBatteryHint": "Animationen stoppen, solange dieser Computer im Akkubetrieb läuft, und kehren zurück, sobald er angeschlossen ist.",
         "links": "Links öffnen",
         "linksHint": "Wo sich ein Link aus einem Chat öffnet. Die Anmeldung bei einer App läuft immer über deinen Browser.",
         "linksInApp": "In {brand}",
@@ -151,5 +153,16 @@
         "askChief": "Den Chief of Staff fragen",
         "openInRerun": "In {brand} öffnen",
         "dismiss": "Ausblenden"
+    },
+    "window": {
+        "keepInView": "Im Blick behalten",
+        "move": "Zum Verschieben ziehen",
+        "enlarge": "Vergrößern",
+        "shrink": "Verkleinern",
+        "minimize": "Minimieren",
+        "restore": "Wiederherstellen",
+        "updated": "Gerade aktualisiert",
+        "blockedTitle": "{host} kann nicht in {brand} angezeigt werden",
+        "blockedHint": "Diese Website lässt sich nicht in anderen Apps anzeigen. Öffne sie in deinem Browser."
     }
 }

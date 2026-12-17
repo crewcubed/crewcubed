@@ -555,6 +555,30 @@
   "from": "78b35817",
   "to": "您需要一棟由您管理的大樓才能新增同事。請前往 {host} 建立，或詢問管理員。"
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "b00cfa11",
+  "to": "無法建立大樓"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "7fae5377",
+  "to": "大樓用來在看板上將同事分組。他們共用同一台機器。"
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "58b50a92",
+  "to": "為你的大樓命名"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "8745f6e3",
+  "to": "建立大樓"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "5dbebbb6",
+  "to": "新增大樓"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "5dbebbb6",
+  "to": "新增大樓"
+ },
  "mobileHome.untitledBox": {
   "from": "19b49a9c",
   "to": "未命名的大樓"

@@ -1,7 +1,7 @@
+import { markWorkToolConnected } from '@/app/api/_services/getting-started.service'
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { z } from 'zod'
-import { PLAN_PRICES_CENTS, TRIAL_DAYS } from '@rerun/contracts'
+import { PLAN_PRICES_CENTS, TRIAL_DAYS, basePriceCents } from '@rerun/contracts'
 import { assertAgentAccess, assertAgentInWorkspace, type Actor } from '@/app/api/_auth/access'
 import { AuthorizationError, requireWorkspaceContext } from '@/app/api/_auth/ownership'
 import type { Database } from '@/app/api/database.types'
@@ -9,6 +9,8 @@ import { auditByOfCaller, recordAudit } from '@/app/api/_services/audit.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { reportWorkspaceEvent } from '@/lib/apps/analytics'
 import { dropWakeTrigger, syncAppConnector, unbindAccount, unbindConnection } from '@/lib/apps/bindings'
+import { parseDisconnectedSetup, readSetup } from '@/lib/apps/disconnected-setup'
+import type { ChatAccessRow } from '@/lib/apps/whatsapp/chat-access'
 import { claimQuota, updateConnection, workspaceScope } from '@/lib/apps/connections'
 import { appInfo, isWakeEventOf } from '@/lib/apps/catalog'
 import { workspaceBrand } from '@/lib/brand/workspace'
@@ -21,7 +23,7 @@ import { appDefinition, linkupApp } from '@/lib/apps/registry'
 import { canRemoveSlot, type ConnectAllowance } from '@/lib/apps/slots'
 import { SLOT_PAUSE_REASONS, subscriberTrialOpen } from '@/lib/apps/slots-sync'
 import { addPaidSlot, addTrialSlot, slotQuantity } from '@/lib/apps/stripe-slots'
-import { APP_CONNECTION_COLUMNS, SLOT_HOLDING_STATUSES, type AppConnectionStatus, type AppSlug } from '@/lib/apps/types'
+import { APP_CONNECTION_COLUMNS, SLOT_HOLDING_STATUSES, type AppConnectionStatus, type AppSlug, type AppsOverview } from '@/lib/apps/types'
 import { subscriptionPeriodEndIso } from '@/ee/lib/billing/marketplace'
 import {
     adoptPendingLifetimeAddonsSubscription,
@@ -80,45 +82,6 @@ function slotsInUseOf(state: SlotState): number {
     return Math.max(0, occupying - (subscriberTrialOpen(state.app) ? 1 : 0))
 }
 
-export type AppConnectionView = {
-    id: string
-    label: string | null
-    status: AppConnectionStatus
-    pauseReason: string | null
-    pausedUntil: string | null
-    createdAt: string
-    agents: { id: string; name: string }[]
-}
-
-export type AppsOverview = {
-    slug: AppSlug
-    name: string
-    stripeSlots: number
-    heldSlots: number
-    slotPriceCents: number
-    interval: 'monthly' | 'yearly'
-    workspaceTrialing: boolean
-    subscribed: boolean
-    // A lifetime workspace with no slots subscription yet: its next slot is bought through Checkout,
-    // with `slotsCheckoutTrialDays` free when it is its first one.
-    slotsCheckout: boolean
-    slotsCheckoutTrialDays: number
-    // Lifetime: slots are given back from the app, and every one ends with the period once the last
-    // is given back.
-    lifetime: boolean
-    // The accounts are given by the organization that runs the workspace: no price, nothing to buy.
-    managed: boolean
-    slotsEndAt: string | null
-    paused: boolean
-    subscriberTrialEndsAt: string | null
-    allowance: ConnectAllowance
-    // The accounts a paid slot holds: the subscriber trial's and the ones paused for want of a slot
-    // are not on the bill, so they do not hold the billing dialog's "−" back.
-    slotsInUse: number
-    canRemoveSlot: boolean
-    connections: AppConnectionView[]
-}
-
 export async function getAppsOverview(slug: AppSlug): Promise<AppsOverview> {
     const { workspace, supabase } = await requireWorkspaceContext()
     const state = await readSlotState(supabase, workspace.id, slug)
@@ -136,6 +99,7 @@ export async function getAppsOverview(slug: AppSlug): Promise<AppsOverview> {
         stripeSlots: state.stripeSlots,
         heldSlots: state.app?.slots ?? state.stripeSlots,
         slotPriceCents: PLAN_PRICES_CENTS[interval][appDefinition(slug).addonKey],
+        planPriceCents: basePriceCents(interval),
         interval,
         workspaceTrialing: state.workspaceTrialing,
         subscribed: state.entitled,
@@ -174,7 +138,7 @@ export async function addAppSlot(slug: AppSlug, requestId: string): Promise<AddS
     const app = appDefinition(slug)
     if (state.organization) throw new AuthorizationError('managedWorkspace')
     if (!state.entitled) throw new AppActionError('not_entitled', 'appSubscribeToAddSlot', { provider: app.providerLabel })
-    if (state.boxesArchived) throw new AppActionError('paused', 'workspacePaused')
+    if (state.boxesArchived || state.paused) throw new AppActionError('paused', state.boxesArchived ? 'workspacePaused' : 'subscriptionPaused')
 
     // A Checkout already paid whose webhook has not landed holds the slot this click asks for.
     if (state.lifetime && !state.subscription && (await adoptPendingLifetimeAddonsSubscription())) state = await readSlotState(supabase, workspace.id, slug)
@@ -401,7 +365,9 @@ async function finishConnection(supabase: Client, slug: AppSlug, workspaceId: nu
     }
     await updateConnection(supabase, connectionId, { status: 'connected', label, provider_member_id: memberId, connected_by: userId, pause_reason: null, paused_until: null })
     const restore = reconnecting ? null : await restorePreviousSetup(supabase, slug, workspaceId, connectionId, memberId)
+    markWorkToolConnected(workspaceId)
     await reportWorkspaceEvent(supabase, workspaceId, 'app_connected', {
+        workspace_id: workspaceId,
         app: slug,
         allowance,
         reconnect: reconnecting,
@@ -450,30 +416,6 @@ export async function disconnectConnection(slug: AppSlug, connectionId: string):
 
 // --- An account connected again ---
 
-// A number frozen at Linkup stays "connected" and is only fixed by disconnecting it and connecting it
-// again, which makes a new connection (RER-734): what held the old one is kept on its row for that.
-const disconnectedSetupSchema = z.object({
-    coworkers: z.array(z.object({ agentId: z.string(), wakeOnEvents: z.array(z.string()) })),
-    routes: z.array(z.object({ agentId: z.string(), senderNumber: z.string(), senderName: z.string().nullable() })),
-    unlistedAgentId: z.string().nullable(),
-    ignoreUnlisted: z.boolean(),
-})
-type DisconnectedSetup = z.infer<typeof disconnectedSetupSchema>
-
-async function readSetup(supabase: Client, connectionId: string, connection: { unlisted_agent_id: string | null; ignore_unlisted: boolean }): Promise<DisconnectedSetup | null> {
-    const [{ data: bindings }, { data: routes }] = await Promise.all([
-        selectMany(supabase, 'app_connection_agents', ['agent_id', 'wake_on_events'] as const, { connection_id: connectionId }),
-        selectMany(supabase, 'app_connection_routes', ['agent_id', 'sender_number', 'sender_name'] as const, { connection_id: connectionId }),
-    ])
-    if (!bindings?.length) return null
-    return {
-        coworkers: bindings.map(binding => ({ agentId: binding.agent_id, wakeOnEvents: binding.wake_on_events })),
-        routes: (routes ?? []).map(route => ({ agentId: route.agent_id, senderNumber: route.sender_number, senderName: route.sender_name })),
-        unlistedAgentId: connection.unlisted_agent_id,
-        ignoreUnlisted: connection.ignore_unlisted,
-    }
-}
-
 // Long enough for a disconnect followed by a connect; past it, a number connected again for another
 // use does not wake its former coworkers behind the user's back.
 const RESTORE_WINDOW_DAYS = 7
@@ -498,7 +440,7 @@ async function restorePreviousSetup(supabase: Client, slug: AppSlug, workspaceId
         )
         const previous = candidates?.[0]
         if (!previous) return null
-        const setup = disconnectedSetupSchema.safeParse(previous.disconnected_setup)
+        const setup = parseDisconnectedSetup(previous.disconnected_setup)
         await updateConnection(supabase, previous.id, { disconnected_setup: null })
         if (!setup.success) return null
         pending = setup.data.coworkers.length
@@ -514,7 +456,8 @@ async function restorePreviousSetup(supabase: Client, slug: AppSlug, workspaceId
             try {
                 // An app uninstalled from the coworker meanwhile would wake it with no tools to answer.
                 if (!(await readRegistry(conn, agent.engine_agent_id)).services[serviceSlug]?.app) continue
-                await bindAccount(supabase, agent.id, slug, connectionId)
+                // The private chats stay private: given back with the line itself, never after it.
+                await bindAccount(supabase, agent.id, slug, connectionId, coworker.access)
                 restored.add(agent.id)
                 if (coworker.wakeOnEvents.length > 0) await applyWakeEvents(supabase, workspaceId, agent, slug, connectionId, coworker.wakeOnEvents)
                 outcome.restored += 1
@@ -571,8 +514,8 @@ export async function attachAgentToConnection(slug: AppSlug, agentId: string, co
     void recordAccountHolders(resolved, slug, connectionId, agent.id, 'given')
 }
 
-async function bindAccount(supabase: Client, agentId: string, slug: AppSlug, connectionId: string): Promise<void> {
-    const { error } = await supabase.from('app_connection_agents').upsert<BindingInsert>({ agent_id: agentId, app_slug: slug, connection_id: connectionId }, { onConflict: 'agent_id,connection_id', ignoreDuplicates: true })
+async function bindAccount(supabase: Client, agentId: string, slug: AppSlug, connectionId: string, access?: ChatAccessRow): Promise<void> {
+    const { error } = await supabase.from('app_connection_agents').upsert<BindingInsert>({ agent_id: agentId, app_slug: slug, connection_id: connectionId, ...access }, { onConflict: 'agent_id,connection_id', ignoreDuplicates: true })
     if (error) throw new Error(error.message)
     await syncAppConnector(supabase, agentId, slug)
 }

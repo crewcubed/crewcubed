@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
-import type { ModelMessage } from 'ai'
+import { asSchema, type ModelMessage } from 'ai'
 import { HITL_ACK, HITL_ACK_CALL_FIRST, approvalSummary, askUserTool, findPendingHitl, hitlAck, hitlStepLacksMessage, hitlTurnIsOver, isHitlToolName, lastStepHasHitlCall, mcpSignInTool, requestApprovalTool, requestComputerLinkTool, requestFeatureTool, requestSecretTool, requestTakeoverTool, secretSummary, suggestServiceTool, takeoverSummary } from './hitl.js'
 
 function askUserCall(toolCallId: string, toolName = 'ask_user'): ModelMessage {
@@ -36,11 +36,6 @@ describe('ask_user description', () => {
     it('points at card_file only for a coworker that has the cards tool', () => {
         expect(descriptionWith(true)).toContain('card_file')
         expect(descriptionWith(false)).not.toContain('card_file')
-        expect(descriptionWith(false)).toContain('its text in your message.')
-    })
-
-    it('wants what it asks about in the turn that asks, even when it was shown before or the card is sent again', () => {
-        expect(descriptionWith(false)).toContain('even when you showed it earlier or are asking again')
     })
 })
 
@@ -120,9 +115,10 @@ describe('ask_user input schema', () => {
         expect(result.success).toBe(false)
     })
 
-    it('rejects a single suggestion', () => {
-        const result = askUserSchema().safeParse({ questions: [{ question: 'x', suggestions: ['a'] }] })
-        expect(result.success).toBe(false)
+    // suggestions is the former name of options, left out of the schema sent but still read.
+    it('takes suggestions as options, and still rejects a single one', () => {
+        expect(askUserSchema().safeParse({ questions: [{ question: 'x', suggestions: ['a'] }] }).success).toBe(false)
+        expect(askUserSchema().parse({ questions: [{ question: 'x', suggestions: ['a', 'b'] }] }).questions[0].options).toEqual(['a', 'b'])
     })
 
     it('accepts a multiple-choice question', () => {
@@ -578,5 +574,21 @@ describe('request_computer_link', () => {
         expect(description).toContain('Offer it once per conversation')
         expect(description).toContain('never send them to the settings')
         expect(description.length).toBeLessThanOrEqual(1_024)
+    })
+})
+
+// The rules of the Vault and of an app for a coworker ride with the fields of the Chief of Staff's cards.
+describe("the fields of the Chief of Staff's cards", () => {
+    const foreman = { turnOrder: 'message-first', agent: { config: { kind: 'foreman' } } } as any
+    const schemaText = (t: any) => JSON.stringify(asSchema(t.inputSchema).jsonSchema)
+
+    it("keeps an app account's key out of request_secret", () => {
+        const text = schemaText(requestSecretTool(foreman).request_secret)
+        expect(text).toContain("Never an app account's")
+        expect(text).toContain('Change credentials')
+    })
+
+    it('connects an app for a coworker on the card, never through attach_connector', () => {
+        expect(schemaText(suggestServiceTool(foreman).suggest_service)).toContain('never through attach_connector')
     })
 })

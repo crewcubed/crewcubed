@@ -44,6 +44,17 @@ describe('the header of General', () => {
     })
 })
 
+describe('the buttons of General', () => {
+    it('offers a call beside the threads, and no menu', async () => {
+        const call = jest.fn()
+        await render(<ChatHeader coworker={coworker} conversation={{ kind: 'general' }} running={false} onBack={() => {}} threads={{ waiting: 0, onOpen: () => {} }} callable onCall={call} />)
+        expect(screen.getByLabelText('Threads')).toBeTruthy()
+        expect(screen.queryByText('Reset General')).toBeNull()
+        await fireEvent.press(screen.getByLabelText('Call'))
+        expect(call).toHaveBeenCalledTimes(1)
+    })
+})
+
 describe('the header of a thread', () => {
     it('names the thread beside the coworker and acts on it', async () => {
         const rename = jest.fn()

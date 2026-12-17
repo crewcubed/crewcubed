@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "خطوة أخيرة",
-        "subtitle": "أضف رقم هاتفك."
-    },
     "boxAccess": {
         "title": "الوصول إلى {box}",
         "description": "ينطبق الوصول على كل زميل في هذا الـ Box",
@@ -779,30 +775,50 @@
             "unlistedTitle": "رقم غير مدرج أعلاه",
             "unlistedHint": "العملاء، الموردون، أي شخص جديد",
             "everyone": "كل الزملاء على هذا الرقم",
-            "nobody": "لا أحد، تجاهله"
+            "nobody": "لا أحد، تجاهله",
+            "coworkers": "الزملاء",
+            "reach": "يرى {seen} من {total} من الدردشات",
+            "readOnly": "قراءة فقط",
+            "coworkersHint": "ما يقرأه كل زميل، وهل يرد",
+            "sendersHint": "رسائلهم توقظ الزميل المختار",
+            "anyoneElseHint": "أي رقم آخر يراسل"
+        },
+        "access": {
+            "seesOf": "يرى {count} من {total} من الدردشات",
+            "hideAll": "إخفاء الكل",
+            "showAll": "إظهار الكل",
+            "hide": "إخفاء {name}",
+            "show": "إظهار {name}",
+            "keyword": "كلمة مفتاحية",
+            "removeKeyword": "إزالة {word}",
+            "anyWord": "أي كلمة",
+            "anyType": "أي نوع",
+            "type": {
+                "text": "نص",
+                "voice": "صوت",
+                "document": "مستند",
+                "image": "صورة"
+            },
+            "canReply": "يمكنه الرد",
+            "wakesOn": "يستيقظ عند",
+            "wakesOnHint": "الرسائل المطابقة فقط",
+            "chats": "الدردشات التي يقرأها",
+            "chatsHint": "تبقى الدردشة المخفية خاصة",
+            "replies": "الرد",
+            "repliesHint": "عند الإيقاف، يقرأ فقط",
+            "group": "مجموعة",
+            "noChats": "لا توجد دردشات بعد"
         }
     },
     "subscriptionOffer": {
-        "title": "شغّل زملاءك على خطة Claude أو ChatGPT الخاصة بك",
-        "titleWithoutClaude": "شغّل زملاءك على خطة ChatGPT أو مفتاح API",
-        "back": "رجوع",
         "connect": "ربط",
         "or": "أو",
         "useApiKey": "استخدام مفتاح API",
         "plans": {
             "claude": "Claude Pro أو Max",
             "codex": "ChatGPT Plus أو Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "أفضّل البقاء على أرصدة {brand}",
-            "selfHosted": "أفضّل البقاء على OpenRouter"
-        },
-        "offer": {
-            "title": "يعمل {brand} بشكل أفضل مع اشتراك Claude أو ChatGPT",
-            "description": "اربطه وسيعمل زملاؤك على الخطة التي تدفع ثمنها أصلًا.",
-            "titleWithoutClaude": "يعمل زملاؤك على ذكائك الاصطناعي الخاص",
-            "descriptionWithoutClaude": "اربط خطة ChatGPT أو مفتاح API، وسيعمل زملاؤك عليه."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "المحاسبة"
             }
         },
-        "plan": {
-            "title": "اربط خطة {name}",
-            "linked": "يعمل زملاؤك على {name}",
-            "switching": "ينتقل زملاؤك إلى {name}"
-        },
-        "key": {
-            "title": "استخدام مفتاح API",
-            "detail": "يعمل زملاؤك على مفتاحك، ويحاسبك مزوّده حسب الرموز.",
-            "opencodeTitle": "ربط OpenCode",
-            "opencodeDetail": "الصق مفتاح OpenCode: تعمل نماذج Go على خطتك، ونماذج Console على رصيدك.",
-            "field": "مفتاح API",
-            "placeholder": "الصق مفتاحك",
-            "add": "إضافة المفتاح",
-            "connecting": "جارٍ الربط…",
-            "failed": "تعذّرت إضافة المفتاح",
-            "somethingWentWrong": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
-        },
-        "connected": {
-            "title": "تم ربط {name}",
-            "planDetail": "يعمل زملاؤك الآن على خطة {name} الخاصة بك.",
-            "opencodeDetail": "يعمل زملاؤك الآن على خطة OpenCode Go الخاصة بك.",
-            "keyDetail": "يعمل زملاؤك الآن على هذا المفتاح.",
-            "done": "تم"
+        "nudge": {
+            "title": "امنح زملاءك الذكاء الاصطناعي الخاص بك",
+            "description": "اربط خطة الذكاء الاصطناعي التي تدفع ثمنها بالفعل: يستخدم زملاؤك نماذج أقوى ولا يستهلكون أرصدة {brand} الخاصة بك.",
+            "later": "لاحقًا"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "غيّر مَن يمكنه استخدام {target}",
             "soulChanged": "عدّل روح {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "احصل على مساعدة عبر WhatsApp خلال تجربتك",
+        "description": "نرسل لك بعض النصائح عبر WhatsApp لتستفيد من تجربتك إلى أقصى حد، مع رابط تطبيق الجوال.",
+        "later": "لاحقًا",
+        "descriptionUnblock": "يراسلك زميلك على WhatsApp عندما ينقصه شيء ليبدأ، مثل ذكائك الاصطناعي أو أداة تربطها."
     }
 }

@@ -41,7 +41,9 @@
         "openConversation": "Sohbeti aç",
         "chatWith": "{name} ile sohbet et",
         "addApp": "Uygulama ekle",
-        "appearance": "Görünümü değiştir"
+        "appearance": "Görünümü değiştir",
+        "copyEmail": "{address} adresini kopyala",
+        "emailCopied": "Adres kopyalandı"
     },
     "apps": {
         "title": "Uygulamalar",
@@ -76,7 +78,10 @@
         "empty": "Henüz rutin yok.",
         "askInChat": "Kurmak için sohbette {name} adlı coworker'a sorun.",
         "turnOnFailed": "Açılamadı: {name}",
-        "turnOffFailed": "Kapatılamadı: {name}"
+        "turnOffFailed": "Kapatılamadı: {name}",
+        "runNow": "Şimdi çalıştır",
+        "runFailed": "{name} çalıştırılamadı",
+        "runStarted": "{name} başlatıldı"
     },
     "create": {
         "title": "Yeni coworker",

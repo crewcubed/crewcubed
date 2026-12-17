@@ -65,15 +65,6 @@
             "addedTitle": "Guthaben hinzugefügt",
             "addedBody": "{count, plural, one {# Credit ist} other {# Credits sind}} in deinem Workspace. Sie verfallen nie, und deine Coworker machen dort weiter, wo sie aufgehört haben.",
             "title": "{brand}-Guthaben kaufen",
-            "eachPack": "Jedes Paket fügt {count, plural, one {# Credit} other {# Credits}} für {price} hinzu, einmal bezahlt. Sie verfallen nie.",
-            "packs": "{count, plural, one {# Paket} other {# Pakete}}",
-            "packCredits": "{count, plural, one {# Credit} other {# Credits}}, verfallen nie",
-            "lessAria": "Ein Paket weniger",
-            "moreAria": "Ein Paket mehr",
-            "dueBeforeTax": "Heute fällig, zzgl. Steuern",
-            "buy": "Guthaben kaufen",
-            "payOnStripe": "Bei Stripe bezahlen",
-            "chargedOnce": "Einmalig von dieser Karte abgebucht.",
             "checkoutFootnote": "Du bezahlst auf einer sicheren Stripe-Seite und kommst dann hierher zurück."
         },
         "referrals": {
@@ -259,7 +250,7 @@
                 "title": "Starte deine kostenlose Testphase",
                 "subtitle": "Karte erforderlich, heute 0 $. {price} wird am {date} berechnet, wenn du nicht vorher kündigst.",
                 "cta": "Kostenlos testen",
-                "footnote": "Heute 0 $. Kündige vor dem {date} und dir wird nichts berechnet."
+                "footnote": "Heute 0 $. Wir schreiben dir am Tag vor der ersten Abbuchung am {date}, und du kündigst mit einem Klick."
             },
             "trialCardless": {
                 "title": "Auf Pro upgraden",
@@ -526,7 +517,7 @@
             "sunkPaidDescription": "Es gehört dir so oder so bis {date}. Das Guthaben, das du nicht nutzt, verfällt damit.",
             "reasonTitle": "Warum gehst du?",
             "reasonDescription": "In deinen eigenen Worten. So wissen wir, was wir zuerst verbessern sollen.",
-            "offerDescription": "Dein Tarif und deine Coworker bleiben genau, wie sie sind.",
+            "offerDescription": "Solange er pausiert, wird nichts abgebucht, und nichts geht verloren.",
             "farewellTitle": "Deine Coworker verstummen am {date}",
             "farewellDescription": "Zeitpläne lösen nicht mehr aus und dein Workspace wird pausiert.",
             "claimedTitle": "Danke, dass du bleibst",
@@ -534,12 +525,15 @@
             "remindedTitle": "Wir erinnern dich am {date}",
             "remindedDescription": "Bis dahin ändert sich nichts. Deine Coworker arbeiten weiter.",
             "cancelledTitle": "Kündigung bestätigt",
-            "cancelledDescription": "Dir wird nichts mehr berechnet. Deine Coworker arbeiten bis {date}."
+            "cancelledDescription": "Dir wird nichts mehr berechnet. Deine Coworker arbeiten bis {date}.",
+            "offerTrialDescription": "Deine Testphase und deine Coworker bleiben genau so, wie sie sind.",
+            "pausedTitle": "Dein Workspace macht eine Pause",
+            "pausedDescription": "Während der Pause wird nichts abgebucht."
         },
         "offerTitle": {
-            "too_expensive": "Lieber senken wir den Preis, als dich zu verlieren",
-            "unused": "Gib ihm noch einen Monat",
-            "too_complex": "Nimm dir noch einen Monat für die Einrichtung",
+            "too_expensive": "Mach eine Pause, statt zu zahlen",
+            "unused": "Pausiere, bis du es brauchst",
+            "too_complex": "Pausiere ihn und komm später zurück",
             "low_quality": "Tut uns leid, dass es dich enttäuscht hat",
             "missing_features": "Wir liefern jede Woche Neues",
             "switched_service": "Bevor du wechselst",
@@ -573,22 +567,20 @@
             "runsSoFar": "{count, plural, one {<figure>#</figure> Ausführung bisher} other {<figure>#</figure> Ausführungen bisher}}",
             "runsThisWeek": "{count, plural, one {<figure>#</figure> Ausführung diese Woche} other {<figure>#</figure> Ausführungen diese Woche}}"
         },
-        "offerCard": {
-            "billedOn": "am {date}"
-        },
         "offer": {
-            "trialHalf": {
-                "headline": "50 % Rabatt auf deinen ersten Monat",
-                "terms": "Danach {full}/Monat ab {fullFrom}. Wir schreiben dir vor dem {endsOn}, und bis dahin kannst du noch kostenlos kündigen.",
-                "claim": "50 % Rabatt sichern",
-                "claimed": "Deine erste Rechnung beträgt {price} am {endsOn}, danach {full}/Monat."
+            "trialDays": {
+                "headline": "{count, plural, one {# Tag mehr Testphase} other {# Tage mehr Testphase}}",
+                "terms": "Deine Testphase endet jetzt am {date} statt am {endsOn}. Bis dahin wird nichts berechnet, und du kannst weiterhin mit einem Klick kündigen.",
+                "claim": "{count, plural, one {# Tag mehr nehmen} other {# Tage mehr nehmen}}",
+                "claimedTitle": "{count, plural, one {# Tag hinzugefügt} other {# Tage hinzugefügt}}",
+                "claimed": "Deine Testphase endet jetzt am {date}. Wir schreiben dir am Tag vorher."
             },
-            "nextMonth": {
-                "headline": "Nächster Monat für 1 $",
-                "terms": "Danach {full}/Monat ab {fullFrom}.",
-                "termsWithAddons": "Deine Add-ons bleiben bei {addons}/Monat. Danach {full}/Monat ab {fullFrom}.",
-                "claim": "Nächsten Monat für 1 $ holen",
-                "claimed": "Deine nächste Rechnung beträgt {price}. Ab {fullFrom} gilt wieder {full}/Monat."
+            "pause": {
+                "headline": "Pausieren statt kündigen",
+                "terms": "Während der Pause wird nichts abgebucht. Dein Workspace läuft bis zum {startsOn}, ruht dann mit deinen Coworkern und ihren Dateien und kommt von selbst zurück, wenn die Pause endet.",
+                "claim": "{count, plural, one {# Monat pausieren, zurück am {date}} other {# Monate pausieren, zurück am {date}}}",
+                "claimedTitle": "Pausiert bis {date}",
+                "claimed": "Dein Workspace läuft bis zum {startsOn}, ruht dann bis zum {date}, wenn die Abrechnung wieder beginnt. Davor wird nichts abgebucht, und du kannst früher von deinem Board aus fortsetzen."
             }
         },
         "sunk": {
@@ -628,6 +620,20 @@
             "noThanks": "Nein danke",
             "cancelTrial": "Testphase kündigen",
             "cancelSubscription": "Abo kündigen"
+        },
+        "trialOfferTitle": {
+            "too_expensive": "Deine KI kann deine eigene sein",
+            "unused": "Nimm dir ein paar Tage mehr zum Ausprobieren",
+            "too_complex": "Nimm dir ein paar Tage mehr für die Einrichtung",
+            "low_quality": "Tut uns leid, dass es dich enttäuscht hat",
+            "missing_features": "Wir liefern jede Woche Neues",
+            "switched_service": "Bevor du wechselst",
+            "other": "Bevor du gehst"
+        },
+        "ownAi": {
+            "title": "Keine KI-Rechnung zusätzlich zum Tarif",
+            "description": "Verbinde dein Claude- oder ChatGPT-Abo oder einen API-Schlüssel: Deine Coworker laufen damit, die KI kostet dich also nichts zusätzlich zum Tarif.",
+            "button": "Meine KI verbinden"
         }
     },
     "usage": {
@@ -967,6 +973,7 @@
                 "endsTitle": "Dein Tarif endet am {date}.",
                 "trialEndsTitle": "Deine Testphase endet am {date}.",
                 "endsBody": "Danach wird der Workspace pausiert und {days} Tage lang aufbewahrt.",
+                "pauseTitle": "Pausiert vom {start} bis {end}",
                 "resumePro": "Pro fortsetzen",
                 "resumeTrial": "Testphase fortsetzen",
                 "trialResumedTitle": "Testphase fortgesetzt",
@@ -1011,7 +1018,8 @@
                 "change": "Größe ändern",
                 "locked": {
                     "pastDue": "Bezahle zuerst die abgelehnte Rechnung.",
-                    "canceling": "Setze Pro fort, um die Maschine zu ändern."
+                    "canceling": "Setze Pro fort, um die Maschine zu ändern.",
+                    "paused": "Setze Pro fort, um die Maschine zu ändern."
                 },
                 "from": "{size} ab {date}",
                 "usage": {
@@ -1078,7 +1086,8 @@
             "yourRenewal": "deiner Verlängerung",
             "locked": {
                 "pastDue": "Bezahle die abgelehnte Rechnung, bevor du deine Abrechnung änderst.",
-                "canceling": "Setze Pro fort, bevor du deine Abrechnung änderst."
+                "canceling": "Setze Pro fort, bevor du deine Abrechnung änderst.",
+                "paused": "Setze Pro fort, bevor du deine Abrechnung änderst."
             },
             "success": {
                 "proTitle": "Willkommen bei Pro",
@@ -1098,16 +1107,7 @@
             "thisMonthResets": "Diesen Monat, setzt sich am {date} zurück",
             "monthOf": "{left} von {total}",
             "fromPacks": "Aus Paketen, verfallen nie",
-            "packs": "Guthabenpakete",
-            "packLine": "{count, plural, one {# Credit} other {# Credits}} für {price}, einmal bezahlt",
-            "lessAria": "Ein Paket weniger",
-            "moreAria": "Ein Paket mehr",
-            "addsCredits": "+<n></n> {count, plural, one {Credit} other {Credits}}",
             "seeUsage": "Nutzung ansehen",
-            "pay": "<amount></amount> bezahlen",
-            "payOnStripe": "Bei Stripe bezahlen",
-            "chargedOnce": "Einmalig berechnet. Das Guthaben ist sofort da.",
-            "checkoutFootnote": "Du bezahlst auf einer sicheren Stripe-Seite und kommst dann hierher zurück.",
             "acceptTerms": "Akzeptiere zuerst die Bedingungen",
             "trialLeft": "Verbleibendes Testguthaben, von {trial}. Pro fügt jeden Monat {monthly} hinzu.",
             "packsAfterTrial": "Guthabenpakete gibt es, sobald Pro startet.",
@@ -1120,7 +1120,10 @@
                 "title": "{count, plural, one {# Credit hinzugefügt} other {# Credits hinzugefügt}}",
                 "body": "Du hast jetzt {count, plural, one {# Credit} other {# Credits}}.",
                 "chargedTo": "Abgebucht von {card}"
-            }
+            },
+            "popular": "Am beliebtesten",
+            "creditsWord": "{count, plural, one {Credit} other {Credits}}",
+            "payAmount": "{amount} bezahlen"
         },
         "usage": {
             "lastDays": "{count, plural, one {Letzter Tag} other {Letzte # Tage}} · {credits} Credits",
@@ -1152,7 +1155,8 @@
             "yourRenewal": "zu deiner Verlängerung",
             "locked": {
                 "pastDue": "Bezahle die abgelehnte Rechnung, bevor du deine Slots änderst.",
-                "canceling": "Setze Pro fort, bevor du deine Slots änderst."
+                "canceling": "Setze Pro fort, bevor du deine Slots änderst.",
+                "paused": "Setze Pro fort, bevor du deine Slots änderst."
             },
             "success": {
                 "title": "Slots aktualisiert",
@@ -1248,7 +1252,8 @@
         "lifetimeTrialReason": "Deine App-Testphase läuft noch. Wähle eine Maschinengröße, sobald sie endet.",
         "locked": {
             "pastDue": "Bezahle zuerst die abgelehnte Rechnung.",
-            "canceling": "Setze Pro fort, um die Maschine zu ändern."
+            "canceling": "Setze Pro fort, um die Maschine zu ändern.",
+            "paused": "Setze Pro fort, um die Maschine zu ändern."
         },
         "yourRenewal": "deiner Verlängerung",
         "tooFull": "Deine Maschine belegt {used} GB, zu viel für {size} GB.",
@@ -1306,5 +1311,51 @@
             "add": "Zahlungsmethode hinzufügen",
             "change": "Ändern"
         }
+    },
+    "actionLink": {
+        "pageTitle": "Dein Workspace",
+        "yourWorkspace": "dein Workspace",
+        "openApp": "{brand} öffnen",
+        "invalid": {
+            "title": "Dieser Link funktioniert nicht mehr",
+            "subtitle": "Er ist abgelaufen oder war für ein anderes Konto gedacht. Öffne die App, um dort weiterzumachen, wo du aufgehört hast."
+        },
+        "checkout": {
+            "title": "Halte deine Coworker am Laufen",
+            "subtitle": "Füge für {workspace} auf der sicheren Seite von Stripe eine Karte hinzu. Dein Plan läuft mit allem weiter, wie du ihn verlassen hast.",
+            "button": "Weiter zur Zahlung",
+            "doneTitle": "Dein Plan ist bereits aktiv",
+            "doneSubtitle": "Hier ist nichts zu tun: Deine Coworker laufen weiter."
+        },
+        "trial": {
+            "title": "Starte deine kostenlose Testphase",
+            "subtitle": "Starte jetzt die Testphase von {workspace}, ohne Karte.",
+            "button": "Meine kostenlose Testphase starten",
+            "doneTitle": "Deine Testphase hat bereits begonnen",
+            "doneSubtitle": "Öffne die App, um deine Coworker zu sehen."
+        },
+        "more_time": {
+            "title": "Hol dir 3 Tage mehr Testphase",
+            "subtitle": "Du bist immer wieder zu {workspace} zurückgekommen: Deine Testphase bekommt 3 Tage dazu, kostenlos. Deine Karte wird erst belastet, wenn sie endet.",
+            "button": "3 Tage zu meiner Testphase hinzufügen",
+            "doneTitle": "Deine 3 zusätzlichen Tage sind hinzugefügt",
+            "doneSubtitle": "Deine Testphase läuft 3 Tage länger. Öffne die App, um mit deinen Coworkern weiterzumachen.",
+            "subtitleLight": "Deine Testphase von {workspace} bekommt 3 Tage dazu, kostenlos. Deine Karte wird erst belastet, wenn sie endet."
+        }
+    },
+    "moreTime": {
+        "title": "Brauchst du mehr Zeit?",
+        "description": "{count, plural, one {Deine Testphase endet in weniger als einem Tag. Hol dir # Tag mehr, kostenlos.} other {Deine Testphase endet in weniger als einem Tag. Hol dir # Tage mehr, kostenlos.}}",
+        "claim": "{count, plural, one {# Tag hinzufügen} other {# Tage hinzufügen}}",
+        "notNow": "Jetzt nicht",
+        "addedTitle": "{count, plural, one {# Tag hinzugefügt} other {# Tage hinzugefügt}}",
+        "addedDescription": "Deine Testphase endet jetzt am {date}.",
+        "close": "Schließen",
+        "failed": "Die Tage konnten nicht hinzugefügt werden"
+    },
+    "pause": {
+        "resumeNow": "Jetzt fortsetzen",
+        "resumed": "Dein Workspace kommt zurück",
+        "resumeFailed": "Dein Workspace konnte nicht fortgesetzt werden"
     }
 }

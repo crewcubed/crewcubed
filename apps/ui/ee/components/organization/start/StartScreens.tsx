@@ -1,5 +1,7 @@
 'use client'
 
+import { SIGNUP_INTENT_COOKIE } from '@rerun/analytics'
+import { getCookie, identifyPerson, track } from '@rerun/analytics/client'
 import { Logo } from '@rerun/ui/logo'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -9,7 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { checkOrganizationSlugAction, readOrganizationCheckoutAction, startOrganizationAction } from '@/ee/actions/organization-billing.actions'
-import { CONSOLE_HOME } from '@/ee/lib/organizations/console-routes'
+import { CONSOLE_HOME, startWithoutTrialPath } from '@/ee/lib/organizations/console-routes'
+import { personProperties } from '@/lib/analytics'
 import { ClockIcon, InfoIcon, XIcon } from '@/lib/icons'
 
 import { StartView, type StartValues } from './StartView'
@@ -17,6 +20,14 @@ import { StartView, type StartValues } from './StartView'
 type StartScreenProps = { initial: StartValues; canceled: boolean; rootDomain: string | null; email: string | null; closeHref: string }
 
 export function StartScreen(props: StartScreenProps) {
+    const { email } = props
+    // The page has no session provider: it names the person itself, which merges the visitor of the
+    // landing into the account, under the email the payment is told by too. The intent cookie is
+    // only read, the console still needs it to report the account born.
+    useEffect(() => {
+        if (email) identifyPerson(email, personProperties(email))
+        track('white_label_start_viewed', { account: getCookie(SIGNUP_INTENT_COOKIE) ? 'created' : 'signed_in' })
+    }, [email])
     return (
         <StartView
             {...props}
@@ -25,6 +36,7 @@ export function StartScreen(props: StartScreenProps) {
                 return result.ok ? result.availability : null
             }}
             onStart={async values => {
+                track('white_label_start_submitted', { workspaces: values.workspaces, trial: values.trial }, { leavingPage: true })
                 const result = await startOrganizationAction(values)
                 if (result.ok) window.location.assign(result.url)
                 return result
@@ -69,19 +81,20 @@ export function OwnedView({ name, closeHref }: { name: string; closeHref: string
     )
 }
 
-export type StartDoneState = 'pending' | 'slow' | 'canceled' | 'failed'
+export type StartDoneState = 'pending' | 'slow' | 'canceled' | 'trialUsed' | 'failed'
 
 // Back from Stripe. `pending` while the organization is being opened, `slow` past the time it
-// normally takes, `canceled` for a payment left, `failed` for a check that keeps failing.
+// normally takes, `canceled` for a payment left, `trialUsed` for a card that already had its trial,
+// `failed` for a check that keeps failing.
 export function StartDoneView({ state, retryHref, closeHref }: { state: StartDoneState; retryHref: string; closeHref: string }) {
     const t = useTranslations('organization.startDone')
-    if (state === 'canceled')
+    if (state === 'canceled' || state === 'trialUsed')
         return (
             <StartFrame closeHref={closeHref}>
-                <h1 className="text-3xl font-medium tracking-tight text-balance">{t('canceled.title')}</h1>
-                <p className="text-sm text-muted-foreground">{t('canceled.description')}</p>
+                <h1 className="text-3xl font-medium tracking-tight text-balance">{t(`${state}.title`)}</h1>
+                <p className="text-sm text-muted-foreground text-pretty">{t(`${state}.description`)}</p>
                 <Button asChild>
-                    <Link href={retryHref}>{t('canceled.back')}</Link>
+                    <Link href={retryHref}>{t(`${state}.back`)}</Link>
                 </Button>
             </StartFrame>
         )
@@ -129,8 +142,9 @@ const MAX_FAILURES = 5
 // Asks the server every two seconds, then every ten once it is slow; the server opens the organization
 // itself as soon as Stripe says the payment went through, without waiting for the webhook. A check that
 // keeps failing stops asking: the page says to reload.
-export function StartDoneScreen({ sessionId, initial, retryHref, closeHref }: { sessionId: string; initial: 'pending' | 'canceled'; retryHref: string; closeHref: string }) {
+export function StartDoneScreen({ sessionId, initial, retryHref: initialRetryHref, closeHref }: { sessionId: string; initial: 'pending' | 'canceled' | 'trialUsed'; retryHref: string; closeHref: string }) {
     const [state, setState] = useState<StartDoneState>(initial)
+    const [retryHref, setRetryHref] = useState(initialRetryHref)
     useEffect(() => {
         if (initial !== 'pending') return
         const startedAt = Date.now()
@@ -142,6 +156,10 @@ export function StartDoneScreen({ sessionId, initial, retryHref, closeHref }: { 
             if (stopped) return
             if (result?.ok && result.state === 'ready') return window.location.assign(CONSOLE_HOME)
             if (result?.ok && result.state === 'canceled') return setState('canceled')
+            if (result?.ok && result.state === 'trialUsed') {
+                setRetryHref(startWithoutTrialPath(result.workspaces))
+                return setState('trialUsed')
+            }
             failures = result?.ok ? 0 : failures + 1
             if (failures >= MAX_FAILURES) return setState('failed')
             const slow = Date.now() - startedAt > SLOW_AFTER_MS

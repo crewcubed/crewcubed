@@ -15,6 +15,11 @@
             "anyone": "Mọi doanh nghiệp",
             "title": "Đội của bạn thay đổi theo lĩnh vực.",
             "line": "Một agency bắt đầu với người tìm khách hàng, một cửa hàng với người đọc doanh số, một văn phòng luật với người xem xét hợp đồng. Bạn có thể đổi từng người sau."
+        },
+        "forClients": {
+            "label": "Bạn làm việc này cho khách hàng?",
+            "yes": "Có",
+            "no": "Không"
         }
     },
     "sectors": {
@@ -144,6 +149,7 @@
     "view": {
         "title": "Bạn muốn xem đội của mình như thế nào?",
         "description": "Chọn một kiểu, bạn có thể đổi bất cứ lúc nào.",
+        "popular": "Phổ biến nhất",
         "options": {
             "simple": {
                 "line": "Các coworker của bạn trong một danh sách, chat nằm bên cạnh."
@@ -222,7 +228,7 @@
         "connect": {
             "tab": "Gói AI của bạn",
             "title": "Kết nối gói đăng ký AI của bạn.",
-            "line": "Các coworker của bạn chạy trên gói Claude, ChatGPT, SuperGrok hoặc OpenCode mà bạn đang trả phí. Thích tính phí theo token? Hãy dùng khóa Anthropic, OpenAI, Google hoặc OpenRouter, hoặc một model bạn tự lưu trữ."
+            "line": "Các coworker của bạn chạy trên gói Claude, ChatGPT, SuperGrok, Google AI hoặc OpenCode mà bạn đang trả phí. Thích tính phí theo token? Hãy dùng khóa Anthropic, OpenAI, Google hoặc OpenRouter, hoặc một model bạn tự lưu trữ."
         },
         "create": {
             "tab": "Coworker",
@@ -272,5 +278,9 @@
     },
     "trust": {
         "users": "<b>Hơn {count} người dùng</b> tin tưởng {brand} cho công việc kinh doanh của họ"
+    },
+    "tools": {
+        "title": "Bạn dùng những công cụ nào?",
+        "optional": "Không bắt buộc, bỏ chọn những gì bạn không dùng"
     }
 }

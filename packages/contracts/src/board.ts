@@ -24,7 +24,7 @@ export const workspaceSummarySchema = z.object({
     // What the organization that runs the workspace leaves its client, where one does. Absent
     // elsewhere, and from a server older than these settings: every feature is open.
     features: workspaceFeaturesSchema.optional(),
-    // Whether the workspace has a Chief of Staff: an organization's has none. Absent from a server
+    // Whether the workspace has a Chief of Staff: an organization's once it gave one. Absent from a server
     // older than this, and from the list of workspaces: it has one.
     chiefOfStaff: z.boolean().optional(),
     // The organization that runs the workspace: the name the app gives the product there, the address
@@ -92,3 +92,8 @@ export const agentViewSchema = z.object({
     lastError: z.object({ message: z.string(), conversationId: z.string() }).nullable().optional(),
 })
 export type AgentView = z.infer<typeof agentViewSchema>
+
+// A coworker's own email address, read apart from its sheet so the Chief of Staff, who sits in no Box,
+// has one too. Null when the install sends no mail.
+export const coworkerEmailViewSchema = z.object({ address: z.string().nullable() })
+export type CoworkerEmailView = z.infer<typeof coworkerEmailViewSchema>

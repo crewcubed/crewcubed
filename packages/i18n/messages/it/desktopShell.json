@@ -75,6 +75,8 @@
         "notchIslandHint": "I tuoi coworker attorno al notch in alto sullo schermo.",
         "notchIslandSounds": "Suoni dell'island",
         "notchIslandSoundsHint": "Un breve suono quando un coworker ha bisogno di te o finisce un'attività.",
+        "reduceMotionOnBattery": "Riduci le animazioni a batteria",
+        "reduceMotionOnBatteryHint": "Le animazioni si fermano mentre questo computer funziona a batteria e tornano appena viene collegato alla corrente.",
         "links": "Apri i link",
         "linksHint": "Dove si apre un link di una chat. L'accesso a un'app usa sempre il browser.",
         "linksInApp": "In {brand}",
@@ -151,5 +153,16 @@
         "askChief": "Chiedi al Chief of Staff",
         "openInRerun": "Apri in {brand}",
         "dismiss": "Nascondi"
+    },
+    "window": {
+        "keepInView": "Tieni in vista",
+        "move": "Trascina per spostare",
+        "enlarge": "Ingrandisci",
+        "shrink": "Riduci",
+        "minimize": "Riduci a icona",
+        "restore": "Ripristina",
+        "updated": "Aggiornato ora",
+        "blockedTitle": "{host} non può essere mostrato in {brand}",
+        "blockedHint": "Questo sito non permette ad altre app di mostrarlo. Aprilo nel browser."
     }
 }

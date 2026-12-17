@@ -88,6 +88,8 @@ export const engineSessionSchema = sessionSchema
 export const engineSessionsListSchema = sessionsListSchema
 export const engineMessagesListSchema = messagesListSchema
 export const engineDeletedMessagesSchema = z.object({ deletedIds: z.array(z.string()) })
+export const engineForkedConversationSchema = z.object({ sessionId: z.string(), text: z.string(), role: z.enum(['user', 'assistant']) })
+export type EngineForkedConversation = z.infer<typeof engineForkedConversationSchema>
 export const engineMemoriesListSchema = memoriesListSchema
 export const engineFileEntriesListSchema = fileEntriesListSchema
 export const engineFileContentSchema = fileContentSchema
@@ -122,7 +124,7 @@ export type BoxConnection = ConnectionSummary
 export type BoxConnectionUsage = ConnectionUsage
 // The connection and model an agent runs on when it has picked none. Set once per box.
 export type BoxDefault = BoxDefaultModel
-// The models a run moves to, in order, when its subscription hits its usage limit.
+// The models a run moves to, in order, when its subscription hits its usage limit or its model fails.
 export type BoxBackupModels = BoxBackups
 export type BoxConnectionsList = ConnectionsList
 export type CreateBoxConnectionInput = CreateConnectionInput

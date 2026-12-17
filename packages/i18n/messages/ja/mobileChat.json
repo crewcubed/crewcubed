@@ -181,11 +181,18 @@
         "deleteMessage": "メッセージは完全に削除されます。残したい場合はアーカイブしてください。",
         "deleteTitle": "このスレッドを削除しますか？",
         "general": "全般",
+        "generalActions": "全般の操作",
         "identityLabel": "{name}、{title}",
         "newThread": "新しいスレッド",
         "rename": "名前を変更",
         "renameConversation": "会話の名前を変更",
         "renameFailed": "名前を変更できませんでした",
+        "resetConfirm": "リセット",
+        "resetFailed": "リセットできませんでした",
+        "resetGeneral": "全般をリセット",
+        "resetMessage": "全員の会話を消去します。",
+        "resetMessageOwn": "あなたの会話を消去します。",
+        "resetTitle": "全般をリセットしますか？",
         "save": "保存",
         "threadActions": "スレッドの操作",
         "threads": "スレッド",
@@ -238,6 +245,7 @@
         "reportOf": "#{computer}からの報告",
         "smartRouting": "スマートルーティング",
         "routeOtherwise": "その他すべて",
+        "routeModelOn": "{connection} の {model}",
         "routeWhy": "理由",
         "routeWhyTitle": "{route}が選ばれた理由",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "{name}に回答",
         "attachFailed": "ファイルを添付できませんでした",
+        "attachConnectionLost": "ファイルの送信中に接続が切れました。より安定した接続でもう一度お試しください。",
         "defaultModel": "デフォルト・{model}",
         "smartRouting": "スマートルーティング",
         "loadFailed": "この会話を読み込めませんでした。",
@@ -374,6 +383,7 @@
         "regenerate": "再生成",
         "copy": "コピー",
         "copyLink": "リンクをコピー",
+        "fork": "フォーク",
         "delete": "削除",
         "cancel": "キャンセル",
         "editing": "メッセージを編集中",
@@ -386,6 +396,13 @@
         "engineOutdated": "メッセージを編集するには、このワークスペースのマシンを更新してください。",
         "notReady": "このメッセージはまだ保存中です。しばらくしてからもう一度お試しください。",
         "failed": "メッセージを変更できませんでした。もう一度お試しください。"
+    },
+    "fork": {
+        "forkedNew": "新しいスレッドにフォークしました",
+        "open": "開く",
+        "dismiss": "OK",
+        "forkedFrom": "フォーク元",
+        "failed": "メッセージをフォークできませんでした。"
     },
     "limitPause": {
         "resumesAt": "{time}に再開",
@@ -406,5 +423,29 @@
         "emptyPlace": "ここにはまだスレッドがありません",
         "showOlder": "以前のスレッドを表示",
         "title": "スレッド"
+    },
+    "call": {
+        "call": "通話",
+        "noMachine": "通話にはワークスペースのマシンが必要です",
+        "calling": "発信中…",
+        "listening": "聞いています",
+        "thinking": "考え中…",
+        "speaking": "話しています",
+        "muted": "ミュート中",
+        "mute": "ミュート",
+        "unmute": "ミュート解除",
+        "end": "通話を終了",
+        "showCaptions": "字幕を表示",
+        "hideCaptions": "字幕を非表示",
+        "interrupt": "割り込む",
+        "microphoneBlocked": "設定でマイクと音声認識を許可してください",
+        "recognitionFailed": "音声認識が停止しました",
+        "stillAnswering": "まだ回答中です。もう一度話してください。",
+        "sendFailed": "送信できませんでした。もう一度話してください。",
+        "ack1": "うんうん。",
+        "ack2": "はい、確認しますね。",
+        "ack3": "えっと、少々お待ちください。",
+        "ack4": "わかりました、確認します。",
+        "hangingWords": "そして, でも, だから, または, なぜなら, が, を, に, は, の, と, で, えー, あの, えっと"
     }
 }

@@ -3,6 +3,9 @@
         "attach": "附加",
         "camera": "相機",
         "coworkers": "同事",
+        "people": "團隊成員",
+        "coworkersAndPeople": "同事與團隊成員",
+        "cantSee": "無法查看 {box}",
         "discardRecording": "捨棄錄音",
         "files": "檔案",
         "modelLabel": "模型，{model}",
@@ -47,9 +50,6 @@
                 "description": "快速提問，你的同事會繼續工作"
             }
         },
-        "people": "團隊成員",
-        "coworkersAndPeople": "同事與團隊成員",
-        "cantSee": "無法查看 {box}",
         "defaultFor": "{name} 的預設模型"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "其中的訊息將永久刪除。若要保留，請改為封存。",
         "deleteTitle": "要刪除這個討論串嗎？",
         "general": "一般",
+        "generalActions": "一般操作",
         "identityLabel": "{name}，{title}",
         "newThread": "新討論串",
         "rename": "重新命名",
         "renameConversation": "重新命名對話",
         "renameFailed": "無法重新命名",
+        "resetConfirm": "重設",
+        "resetFailed": "無法重設",
+        "resetGeneral": "重設一般",
+        "resetMessage": "為所有人清空對話。",
+        "resetMessageOwn": "清空你的對話。",
+        "resetTitle": "重設一般？",
         "save": "儲存",
         "threadActions": "討論串動作",
         "threads": "討論串",
@@ -238,6 +245,7 @@
         "reportOf": "#{computer} 回報的內容",
         "smartRouting": "智慧路由",
         "routeOtherwise": "其他情況",
+        "routeModelOn": "{connection} 上的 {model}",
         "routeWhy": "原因",
         "routeWhyTitle": "為什麼是 {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "回覆 {name}",
         "attachFailed": "無法附加檔案",
+        "attachConnectionLost": "傳送檔案時連線中斷。請在更穩定的網路下再試一次。",
         "defaultModel": "預設 · {model}",
         "smartRouting": "智慧路由",
         "loadFailed": "無法載入此對話。",
@@ -374,6 +383,7 @@
         "regenerate": "重新產生",
         "copy": "複製",
         "copyLink": "複製連結",
+        "fork": "分岔",
         "delete": "刪除",
         "cancel": "取消",
         "editing": "正在編輯訊息",
@@ -386,6 +396,13 @@
         "engineOutdated": "請更新這個工作區的機器，才能編輯訊息。",
         "notReady": "這則訊息仍在儲存中，請稍後再試。",
         "failed": "無法修改這則訊息，請再試一次。"
+    },
+    "fork": {
+        "forkedNew": "已分岔到新討論串",
+        "open": "開啟",
+        "dismiss": "好",
+        "forkedFrom": "分岔自",
+        "failed": "無法分岔這則訊息。"
     },
     "limitPause": {
         "resumesAt": "{time} 恢復",
@@ -406,5 +423,29 @@
         "emptyPlace": "這裡還沒有討論串",
         "showOlder": "顯示較早的討論串",
         "title": "討論串"
+    },
+    "call": {
+        "call": "通話",
+        "noMachine": "通話需要工作區的機器",
+        "calling": "撥打中…",
+        "listening": "聆聽中",
+        "thinking": "思考中…",
+        "speaking": "說話中",
+        "muted": "已靜音",
+        "mute": "靜音",
+        "unmute": "取消靜音",
+        "end": "結束通話",
+        "showCaptions": "顯示字幕",
+        "hideCaptions": "隱藏字幕",
+        "interrupt": "打斷",
+        "microphoneBlocked": "請在「設定」中允許使用麥克風和語音辨識",
+        "recognitionFailed": "語音辨識已停止",
+        "stillAnswering": "還在回答，請再說一次。",
+        "sendFailed": "傳送失敗，請再說一次。",
+        "ack1": "嗯嗯。",
+        "ack2": "好的，我看看。",
+        "ack3": "嗯，等我一下。",
+        "ack4": "好，我查一下。",
+        "hangingWords": "和, 但是, 所以, 或者, 因為, 那, 這, 一個, 的, 跟, 呃, 嗯, 就是, 然後"
     }
 }

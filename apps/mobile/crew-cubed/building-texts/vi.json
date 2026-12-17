@@ -555,6 +555,30 @@
   "from": "24e73a42",
   "to": "Bạn cần một Tòa nhà do bạn quản lý để thêm coworker. Hãy tạo một Tòa nhà tại {host}, hoặc nhờ quản trị viên."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "8c1fdab1",
+  "to": "Không thể tạo Tòa nhà"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "af894d8e",
+  "to": "Tòa nhà nhóm các coworker trên bảng. Tất cả dùng chung một máy."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "a8e10dcd",
+  "to": "Đặt tên cho Tòa nhà"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "1cde53de",
+  "to": "Tạo Tòa nhà"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "8abf6cc5",
+  "to": "Tòa nhà mới"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "8abf6cc5",
+  "to": "Tòa nhà mới"
+ },
  "mobileHome.untitledBox": {
   "from": "9b25080a",
   "to": "Tòa nhà chưa đặt tên"

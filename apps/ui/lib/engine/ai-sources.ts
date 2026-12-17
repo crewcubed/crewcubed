@@ -1,6 +1,7 @@
 import { BILLING_ENABLED, isLifetimePlan, rerunCreditTotalMicros, type RerunCreditColumns } from '@rerun/cloud/billing'
 import { catalogFor, modelLabel, modelPower, type CatalogModel } from '@/lib/engine/models'
 import type { BoxConnection, BoxConnectionsList, BoxDefault } from '@/lib/engine/types'
+import type { SubscriptionProvider } from '@/lib/engine/subscription-providers'
 import { shortUntil } from '@/lib/time'
 import { isManagedWorkspace } from '@/lib/workspace/managed'
 import { formatNumber, shortDate } from '@rerun/i18n/format'
@@ -14,7 +15,7 @@ export type AddableProvider = Exclude<Provider, 'rerun'>
 
 // The API key providers with a key to fetch from a console. A custom endpoint is listed beside them
 // but asks for its address first, and its key is optional.
-export type KeyProvider = Exclude<AddableProvider, 'claude' | 'codex' | 'grok' | 'opencode' | 'custom'>
+export type KeyProvider = Exclude<AddableProvider, 'claude' | 'codex' | 'grok' | 'antigravity' | 'opencode' | 'custom'>
 
 // The providers connected by pasting a key, whose page walks the user through getting one. OpenCode
 // is one of them while it sells a plan: it sits with the subscriptions, not with the API keys.
@@ -27,24 +28,25 @@ export function sourceKind(provider: string): SourceKind {
 
 // How a provider is connected, and therefore how it is connected again once its credential is
 // turned away. A comparison on the provider name alone sent OpenCode to Claude's sign-in.
-export type ConnectMethod = 'oauth-claude' | 'device-codex' | 'device-grok' | 'key'
+export type ConnectMethod = 'oauth-claude' | 'device-codex' | 'device-grok' | 'paste-antigravity' | 'key'
 
 export function connectMethod(provider: string): ConnectMethod {
     if (provider === 'claude') return 'oauth-claude'
     if (provider === 'codex') return 'device-codex'
     if (provider === 'grok') return 'device-grok'
+    if (provider === 'antigravity') return 'paste-antigravity'
     return 'key'
 }
 
-const PLAN_OF_METHOD: Record<Exclude<ConnectMethod, 'key'>, 'claude' | 'codex' | 'grok'> = { 'oauth-claude': 'claude', 'device-codex': 'codex', 'device-grok': 'grok' }
+const PLAN_OF_METHOD: Record<Exclude<ConnectMethod, 'key'>, SubscriptionProvider> = { 'oauth-claude': 'claude', 'device-codex': 'codex', 'device-grok': 'grok', 'paste-antigravity': 'antigravity' }
 
 // The subscription whose sign-in a connect method runs.
-export function signInProviderOf(method: Exclude<ConnectMethod, 'key'>): 'claude' | 'codex' | 'grok' {
+export function signInProviderOf(method: Exclude<ConnectMethod, 'key'>): SubscriptionProvider {
     return PLAN_OF_METHOD[method]
 }
 
-type PlanWindowCopy = 'session' | 'fiveHour' | 'weekly' | 'monthly' | 'modelWeekly' | 'modelWeeklyUnnamed' | 'monthlyCredit' | 'credit'
-type CliUnavailableCopy = 'opencodeRetired' | 'codexOutdated' | 'notInChatgptPlan' | 'notInGrokPlan'
+type PlanWindowCopy = 'session' | 'fiveHour' | 'groupFiveHour' | 'weekly' | 'monthly' | 'modelWeekly' | 'modelWeeklyUnnamed' | 'monthlyCredit' | 'credit'
+type CliUnavailableCopy = 'opencodeRetired' | 'codexOutdated' | 'notInChatgptPlan' | 'notInGrokPlan' | 'notInGooglePlan'
 
 export type SourceCopy = (
     key:
@@ -82,14 +84,14 @@ export function providerGuide(provider: GuidedProvider, t: SourceCopy): { title:
     return { title: t(`sources.guide.${provider}.title`), steps: steps.join('\n') }
 }
 
-export const PLAN_PROVIDERS: AddableProvider[] = ['claude', 'codex', 'grok']
+export const PLAN_PROVIDERS: AddableProvider[] = ['claude', 'codex', 'grok', 'antigravity']
 
-// OpenCode and Grok join the subscriptions only where they can run: on a machine whose engine says it
-// knows the provider. A workspace on the restricted lifetime plan is not offered the Claude plan:
-// AppSumo will not list a deal that signs buyers in with their Claude subscription.
-export function planProviders(opencodeOffered: boolean, { claude = true, grok = false }: { claude?: boolean; grok?: boolean } = {}): AddableProvider[] {
+// OpenCode, Grok and a Google AI plan join the subscriptions only where they can run: on a machine whose
+// engine says it knows the provider. A workspace on the restricted lifetime plan is not offered the Claude
+// plan: AppSumo will not list a deal that signs buyers in with their Claude subscription.
+export function planProviders(opencodeOffered: boolean, { claude = true, grok = false, antigravity = false }: { claude?: boolean; grok?: boolean; antigravity?: boolean } = {}): AddableProvider[] {
     const providers = opencodeOffered ? [...PLAN_PROVIDERS, 'opencode' as const] : PLAN_PROVIDERS
-    return providers.filter(provider => (claude || provider !== 'claude') && (grok || provider !== 'grok'))
+    return providers.filter(provider => (claude || provider !== 'claude') && (grok || provider !== 'grok') && (antigravity || provider !== 'antigravity'))
 }
 export const KEY_PROVIDERS: KeyProvider[] = ['anthropic', 'openai', 'google', 'openrouter']
 
@@ -98,7 +100,7 @@ export function keyProviders(customOffered: boolean): AddableProvider[] {
     return customOffered ? [...KEY_PROVIDERS, 'custom'] : KEY_PROVIDERS
 }
 
-const PLAN_NAMES: Partial<Record<Provider, string>> = { claude: 'Claude', codex: 'ChatGPT', grok: 'Grok', opencode: 'OpenCode' }
+const PLAN_NAMES: Partial<Record<Provider, string>> = { claude: 'Claude', codex: 'ChatGPT', grok: 'Grok', antigravity: 'Google AI', opencode: 'OpenCode' }
 
 // What a person calls the plan behind a connection: "Claude", "ChatGPT", or the connection's own name.
 // Rerun's own connection is named by the machine, which knows no other brand.
@@ -243,6 +245,7 @@ export function cliUnavailableReason(connection: Pick<BoxConnection, 'provider' 
     if (!opencodeServesModel(connection.provider, connection.providerModels, model)) return t('sources.unavailable.opencodeRetired')
     if (cliServesModel(connection.provider, connection.cliModels, model)) return undefined
     if (connection.provider === 'grok') return t('sources.unavailable.notInGrokPlan')
+    if (connection.provider === 'antigravity') return t('sources.unavailable.notInGooglePlan')
     return connection.cliModels?.outdated ? t('sources.unavailable.codexOutdated') : t('sources.unavailable.notInChatgptPlan')
 }
 
@@ -353,9 +356,12 @@ export function pillUsage(group: { connectionId: string; planWindows: PlanLimitW
     return planRings(group.planWindows)
 }
 
-// OpenCode Go's rolling window is five hours long, and its plan says so.
+// OpenCode Go's and a Google AI plan's rolling windows are five hours long, and their plans say so. A
+// Google AI plan meters Claude and GPT apart: those windows carry the name of their group.
 export function planWindowName(window: PlanLimitWindow, t: SourceCopy, provider?: string): string {
-    if (window.kind === 'session') return provider === 'opencode' ? t('sources.windows.fiveHour') : t('sources.windows.session')
+    if (window.kind === 'session' && window.label) return t('sources.windows.groupFiveHour', { label: window.label })
+    if (window.kind === 'session') return provider === 'opencode' || provider === 'antigravity' ? t('sources.windows.fiveHour') : t('sources.windows.session')
+    if (window.kind === 'weekly' && window.label) return t('sources.windows.modelWeekly', { label: window.label })
     if (window.kind === 'weekly') return t('sources.windows.weekly')
     if (window.kind === 'monthly') return t('sources.windows.monthly')
     return window.label ? t('sources.windows.modelWeekly', { label: window.label }) : t('sources.windows.modelWeeklyUnnamed')

@@ -555,6 +555,30 @@
   "from": "52f3be45",
   "to": "تحتاج إلى مبنى تديره لإضافة زميل. أنشئ واحدًا على {host}، أو اطلب ذلك من مسؤول."
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "93a411d3",
+  "to": "تعذّر إنشاء المبنى"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "5e9816bd",
+  "to": "يجمع المبنى الزملاء على اللوحة. وجميعهم يتشاركون الجهاز نفسه."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "ca6a43b2",
+  "to": "سمِّ المبنى"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "30a06bdb",
+  "to": "إنشاء مبنى"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "79be325c",
+  "to": "مبنى جديد"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "79be325c",
+  "to": "مبنى جديد"
+ },
  "mobileHome.untitledBox": {
   "from": "2e9d563e",
   "to": "مبنى بلا اسم"

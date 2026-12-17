@@ -537,7 +537,7 @@ export async function installService(
         }
     }
     // A paid app is logged when an account is picked for the coworker (`attachAgentToConnection`).
-    if (!app) recordInstalled(agentId, manifest.name, actor, vault, intoVault?.item ?? null)
+    if (!app) recordInstalled(agentId, manifest.name, actor, vault, intoVault?.item ?? null, Object.values(checked).some(value => value.trim() !== ''))
     if (test?.outcome === 'outage') {
         return { status: 'installed', key, slug: manifest.slug, name: manifest.name, toolNames, test, message: `${manifest.name} installed with the key the user typed, but ${manifest.name} did not answer the connection test (down or slow). The key is kept: tell the user to try again in a minute if its tools fail.` }
     }
@@ -845,12 +845,12 @@ async function recordUninstalled(workspaceId: number, agentId: string, engineAge
 }
 
 // An app a coworker can use from now on, connected from its panel, the API or its own run: a new
-// entry of the Vault, or one of the Vault it joins.
-function recordInstalled(agentId: string, app: string, actor: Actor | undefined, vault: VaultInstallTarget | null, item: VaultItemSummary | null) {
+// entry of the Vault, or one of the Vault it joins. `workTool`: something was typed for it, so it counts.
+function recordInstalled(agentId: string, app: string, actor: Actor | undefined, vault: VaultInstallTarget | null, item: VaultItemSummary | null, workTool = true) {
     const by = auditByOfCaller(actor, { agentId })
     if (vault && item) {
         if (vault.joining) return recordVaultAccess(vault.ctx, { ...item, agentIds: item.agentIds.filter(id => id !== vault.engineAgentId) }, item, { engineAgentId: vault.engineAgentId }, by)
-        return recordVaultAdded(vault.ctx, item, by)
+        return recordVaultAdded(vault.ctx, item, by, workTool && item.status === 'active')
     }
     void resolveAgentTarget(agentId, 'use', actor)
         .then(({ conn }) => {

@@ -10,7 +10,7 @@ process.env.RERUN_LOG_LEVEL = 'fatal'
 const { calls } = vi.hoisted(() => ({ calls: [] as Array<{ prompt: unknown }> }))
 
 vi.mock('./notify.js', async importOriginal => ({ ...(await importOriginal<typeof import('./notify.js')>()), sendNotification: async () => ({ delivered: true }) }))
-vi.mock('./curator.js', () => ({ runCurator: async () => {} }))
+vi.mock('./curator.js', () => ({ curate: async () => {} }))
 vi.mock('../tools/registry.js', () => ({ buildTools: async () => ({ tools: {}, close: async () => {} }) }))
 
 vi.mock('../agents/providers.js', async importOriginal => (await import('./__fixtures__/text-model.js')).providersWithTextModel(await importOriginal<object>(), options => void calls.push({ prompt: options.prompt }), () => `answer ${calls.length}`))
@@ -25,15 +25,10 @@ const { getAgent } = await import('../agents/registry.js')
 const { createSession } = await import('../db/repos/sessions.js')
 const { writeMemory } = await import('../memory/store.js')
 const { runAgent } = await import('./loop.js')
+const { withoutCacheMarkers } = await import('./__fixtures__/cache-markers.js')
 
 const id = 'prefixagent'
 
-// The cache breakpoints move from one request to the next on purpose: only what the model reads counts.
-function withoutCacheMarkers(value: unknown): unknown {
-    if (Array.isArray(value)) return value.map(withoutCacheMarkers)
-    if (!value || typeof value !== 'object') return value
-    return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'providerOptions').map(([key, inner]) => [key, withoutCacheMarkers(inner)]))
-}
 
 describe('the prefix a provider caches', () => {
     beforeAll(async () => {

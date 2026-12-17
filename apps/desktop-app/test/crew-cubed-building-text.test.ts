@@ -11,8 +11,8 @@ const renamed = (locale: string, text: string) => {
 }
 
 describe('Building texts of the hosted page', () => {
-    it('has patterns for English and the 16 other languages', () => {
-        expect(Object.keys(byLocale).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'he', 'it', 'ja', 'ko', 'nl', 'pt', 'ro', 'tr', 'uk', 'vi', 'zh', 'zh-TW'])
+    it('has patterns for English and the 17 other languages', () => {
+        expect(Object.keys(byLocale).sort()).toEqual(['ar', 'de', 'en', 'es', 'fr', 'he', 'it', 'ja', 'ko', 'nl', 'pt', 'ro', 'ru', 'tr', 'uk', 'vi', 'zh', 'zh-TW'])
         expect(byLocale.zh).not.toEqual(byLocale['zh-TW'])
     })
 

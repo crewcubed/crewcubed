@@ -94,6 +94,14 @@
             "empty": "Noch keine Zeilen.",
             "more": "+ {count} weitere",
             "rating": "{value} von 5"
+        },
+        "routineOffer": {
+            "title": "{name} hat die erste Aufgabe erledigt",
+            "text": "Soll sie jeden Morgen automatisch wiederholt werden? Mit einem Klick wird daraus eine Routine.",
+            "accept": "Ja, jeden Morgen",
+            "notNow": "Nicht jetzt",
+            "created": "Routine erstellt: jeden Morgen um 8 Uhr",
+            "view": "Ansehen"
         }
     },
     "canvas": {
@@ -546,6 +554,14 @@
             "headOfGrowth": "Head of Growth",
             "accountExecutive": "Account Executive",
             "operationsSpecialist": "Operations-Spezialist"
+        }
+    },
+    "mobileApp": {
+        "installBanner": {
+            "region": "Hol dir die {brand}-App",
+            "title": "{brand}",
+            "line": "Besser in der App",
+            "install": "Laden"
         }
     }
 }

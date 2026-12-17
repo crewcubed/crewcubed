@@ -69,6 +69,12 @@
         "runNow": "今すぐチェックイン",
         "started": "チェックインしています。伝えることがある場合のみメッセージが届きます。",
         "empty": "チェックインはまだありません",
+        "clear": "クリア",
+        "clearTitle": "最近のチェックインをクリアしますか？",
+        "clearDescription": "このリストから消え、次のチェックインはこれらがすでに伝えた内容を把握できなくなります。全般にあるスレッドは残ります。",
+        "nothingToClear": "クリアするものはありません",
+        "clearUnsupported": "チェックインをクリアするにはマシンを更新してください",
+        "cleared": "チェックインをクリアしました",
         "reasons": {
             "pulse": "毎日の確認、特に報告なし",
             "promise": "約束どおり再確認、新しい情報なし",
@@ -77,5 +83,30 @@
         "failed": "チェックインが完了しませんでした",
         "running": "チェックイン中",
         "stopped": "チェックインを停止しました"
+    },
+    "glance": {
+        "kind": {
+            "question": "質問",
+            "approval": "承認",
+            "connector": "接続するアプリ",
+            "headsUp": "お知らせ",
+            "error": "エラー",
+            "mention": "メンション",
+            "done": "完了",
+            "waiting": "あなたの対応待ち"
+        },
+        "action": {
+            "approve": "承認",
+            "decline": "却下",
+            "markRead": "既読にする"
+        },
+        "openChat": "チャットを開く",
+        "working": "作業中 · {detail}",
+        "last": "最近 · {detail}",
+        "asleep": "スリープ中",
+        "paused": "一時停止中",
+        "nothing": "対応待ちはありません",
+        "replyTo": "{name}に返信…",
+        "send": "送信"
     }
 }

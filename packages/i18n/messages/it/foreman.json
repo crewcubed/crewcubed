@@ -18,16 +18,8 @@
     "history": {
         "title": "Conversazioni",
         "moreForGeneral": "Altro per Generale",
-        "clear": "Cancella conversazione",
-        "clearEmpty": "Niente da cancellare",
-        "clearBusy": "Aspetta che la risposta sia finita",
-        "clearOutdated": "Aggiorna la macchina di questo workspace per cancellare Generale.",
-        "cleared": "Generale cancellato",
-        "clearConfirm": {
-            "title": "Cancellare Generale?",
-            "description": "Tutti i messaggi di Generale vengono eliminati definitivamente, per te e per {named, select, yes {{name}} other {il Chief of Staff}}. I tuoi thread restano.",
-            "confirm": "Cancella"
-        }
+        "resetEmpty": "Ancora niente da reimpostare",
+        "resetBusy": "Aspetta che la risposta sia finita"
     },
     "resize": "Ridimensiona la chat",
     "dock": {
@@ -78,48 +70,45 @@
     "gettingStarted": {
         "title": "Per iniziare",
         "hide": "Nascondi",
+        "skip": "Salta",
+        "skipLabel": "Salta: {step}",
         "pillLabel": "Per iniziare: {done} su {total} completati",
         "steps": {
             "phone": {
                 "title": "Verifica il tuo numero di telefono",
-                "description": "Proteggi il tuo account e ricevi i messaggi dei tuoi coworker su WhatsApp o SMS."
-            },
-            "first_agent": {
-                "title": "Crea il tuo primo coworker",
-                "description": "Un collega che lavora anche quando non ci sei."
+                "description": "Ti mandiamo qualche consiglio su WhatsApp per sfruttare al meglio la prova, e il link all'app mobile.",
+                "descriptionUnblock": "Il tuo coworker ti scrive su WhatsApp quando gli manca qualcosa per partire, come la tua AI o uno strumento da collegare."
             },
             "ai_provider": {
                 "title": "Collega il tuo abbonamento AI",
-                "description": "Claude, ChatGPT, SuperGrok o la tua chiave API."
+                "description": "Claude, ChatGPT, SuperGrok, Google AI o la tua chiave API."
             },
             "invite": {
                 "title": "Invita un collega",
                 "description": "Condividi i tuoi coworker con le persone con cui lavori."
             },
-            "schedule": {
-                "title": "Pianifica un'attività ricorrente",
-                "description": "Metti uno dei tuoi coworker in pilota automatico."
+            "work_tool": {
+                "title": "Collega uno strumento di lavoro al tuo coworker",
+                "description": "LinkedIn, WhatsApp, Gmail… così lavora dove lavori tu.",
+                "titleNamed": "Collega {tool} al tuo coworker"
             },
-            "payment_method": {
-                "title": "Aggiungi un metodo di pagamento",
-                "description": "Tieni attivi i tuoi coworker quando finisce la prova. Oggi non ti viene addebitato nulla."
+            "mobile_app": {
+                "title": "Installa l'app mobile",
+                "description": "I tuoi coworker in tasca, le loro richieste nelle notifiche."
             }
         },
-        "reward": {
-            "grantedTitle": "{days} giorni aggiunti alla tua prova",
-            "grantedDescription": "Il tuo workspace è pronto. Goditi il tempo in più.",
-            "claimingTitle": "Aggiungo {days} giorni alla tua prova",
-            "claimingDescription": "Un attimo.",
-            "doneTitle": "Il tuo workspace è pronto",
-            "doneDescription": "Ora i tuoi coworker possono lavorare da soli.",
-            "lockedTitle": "{days} giorni di prova in più",
-            "lockedDescription": "Completa i {total} passaggi qui sopra. Ne mancano {remaining}."
-        },
         "prompts": {
-            "first_agent": "Aiutami a creare il mio primo coworker",
-            "ai_provider": "Aiutami a collegare il mio abbonamento Claude, ChatGPT o SuperGrok, o una chiave API",
+            "ai_provider": "Aiutami a collegare il mio abbonamento Claude, ChatGPT, SuperGrok o Google AI, o una chiave API",
             "invite": "Aiutami a invitare un collega nel mio workspace",
-            "schedule": "Pianifica un'attività ricorrente per uno dei miei coworker"
+            "work_tool": "Aiutami a collegare uno strumento di lavoro al mio coworker, come LinkedIn, WhatsApp o Gmail"
+        },
+        "day": {
+            "available": "+{days, plural, one {# giorno} other {# giorni}} in regalo",
+            "granted": "{days, plural, one {# giorno aggiunto} other {# giorni aggiunti}}"
+        },
+        "done": {
+            "title": "Il tuo workspace è pronto",
+            "description": "Ora i tuoi coworker possono lavorare da soli."
         }
     },
     "agentTabs": {

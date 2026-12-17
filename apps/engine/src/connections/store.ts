@@ -27,6 +27,8 @@ import { forgetPlanLimitAttempts } from './plan-limit-readers.js'
 import { forgetCustomCatalog } from './custom-catalog.js'
 import { forgetGrokTokenState, revokeGrokTokens } from './grok-token.js'
 import { forgetGrokModelsAttempt } from './grok-models.js'
+import { forgetAgyAccount } from './agy-account.js'
+import { runConnectionDeleting } from './connection-hooks.js'
 import { getConnection, reloadConnection, unloadConnection } from './registry.js'
 import type { LoadedConnection } from './types.js'
 import { productText } from '../brand/brand.js'
@@ -108,6 +110,7 @@ export async function updateConnectionKeys(id: string, { set, remove }: UpdateCo
         forgetCredentialRejected(id)
         forgetGrokTokenState(id)
         forgetGrokModelsAttempt(id)
+        forgetAgyAccount(id)
         await reloadConnection(id)
         return Object.keys(next).sort()
     })
@@ -130,6 +133,7 @@ async function grokSignInOf(id: string): Promise<Record<string, string> | null> 
 // xAI out of reach must not hold the delete, nor the answer to whoever asked for it.
 export async function deleteConnection(id: string): Promise<void> {
     assertConnectionDeletable(id)
+    await runConnectionDeleting(id)
     const grokSignIn = await withConnectionLock(id, async () => {
         const signIn = await grokSignInOf(id)
         await rm(connectionDir(id), { recursive: true, force: true })
@@ -144,6 +148,7 @@ export async function deleteConnection(id: string): Promise<void> {
     forgetCredentialRejected(id)
     forgetGrokTokenState(id)
     forgetGrokModelsAttempt(id)
+    forgetAgyAccount(id)
 }
 
 // The keyless connection every box carries. Provisioned on boot rather than special-cased at read

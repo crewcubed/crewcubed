@@ -15,6 +15,11 @@
             "anyone": "あらゆるビジネス",
             "title": "業種に合わせてチームが変わります。",
             "line": "代理店なら顧客を探す担当、ショップなら売上を読む担当、法律事務所なら契約書を確認する担当から始まります。どれも後から変更できます。"
+        },
+        "forClients": {
+            "label": "クライアント向けにされていますか？",
+            "yes": "はい",
+            "no": "いいえ"
         }
     },
     "sectors": {
@@ -144,6 +149,7 @@
     "view": {
         "title": "チームをどのように表示しますか？",
         "description": "ひとつ選んでください。いつでも切り替えられます。",
+        "popular": "いちばん人気",
         "options": {
             "simple": {
                 "line": "コワーカーを一覧で表示し、その横にチャット。"
@@ -222,7 +228,7 @@
         "connect": {
             "tab": "AIプラン",
             "title": "AIのサブスクリプションを接続。",
-            "line": "コワーカーは、すでにお支払いのClaude、ChatGPT、SuperGrok、OpenCodeのプランで動きます。トークン単位の課金がよければ、Anthropic、OpenAI、Google、OpenRouterのキー、またはご自身でホストするモデルも使えます。"
+            "line": "コワーカーは、すでにお支払いのClaude、ChatGPT、SuperGrok、Google AI、OpenCodeのプランで動きます。トークン単位の課金がよければ、Anthropic、OpenAI、Google、OpenRouterのキー、またはご自身でホストするモデルも使えます。"
         },
         "create": {
             "tab": "コワーカー",
@@ -272,5 +278,9 @@
     },
     "trust": {
         "users": "<b>{count}人以上のユーザー</b>がビジネスに{brand}を活用しています"
+    },
+    "tools": {
+        "title": "どのツールを使っていますか？",
+        "optional": "任意です。使っていないものはチェックを外してください"
     }
 }

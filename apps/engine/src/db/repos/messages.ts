@@ -1,7 +1,8 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, like, sql } from 'drizzle-orm'
 import type { ModelMessage } from 'ai'
-import { PROVIDER_SWITCH_ENTRY, readProviderSwitchEntry, visibleText, type MessageAuthor, type ProviderSwitch } from '@rerun/contracts'
+import { buildForkedFromMessage, isContextPart, PROVIDER_SWITCH_ENTRY, readProviderSwitchEntry, visibleText, type ForkedFrom, type MessageAuthor, type ProviderSwitch } from '@rerun/contracts'
 import { getSystemDb } from '../systemDb.js'
+import { createSession } from './sessions.js'
 import { compactionCheckpoints, messages, type MessageRow } from '../schema.js'
 import { newId, nowIso } from '../../lib/ids.js'
 import { matchTerms, toMatchQuery } from '../../lib/fts.js'
@@ -42,19 +43,25 @@ export async function setMessageToolCalls(agentId: string, messageId: string, ca
     await db.update(messages).set({ toolCallsJson: JSON.stringify(calls) }).where(eq(messages.id, messageId))
 }
 
+const SWITCH_ROWS_READ = 50
+
 // The last time this conversation moved between a subscription and a backup, read off the markers
-// stored beside its messages.
+// stored beside its messages. A move after a model that failed is left out: the next turn tries that
+// model again, so it says nothing of where the conversation stands.
 export async function lastProviderSwitch(agentId: string, sessionId: string): Promise<ProviderSwitch | null> {
     const { db } = await getSystemDb(agentId)
-    const [row] = await db
+    const rows = await db
         .select({ toolCallsJson: messages.toolCallsJson })
         .from(messages)
         .where(and(eq(messages.sessionId, sessionId), like(messages.toolCallsJson, `%"${PROVIDER_SWITCH_ENTRY}"%`)))
         .orderBy(desc(messages.createdAt), desc(sql`rowid`))
-        .limit(1)
-    if (!row?.toolCallsJson) return null
-    const entries = JSON.parse(row.toolCallsJson) as unknown[]
-    return entries.map(readProviderSwitchEntry).filter(change => change !== null).at(-1) ?? null
+        .limit(SWITCH_ROWS_READ)
+    for (const row of rows) {
+        const entries = row.toolCallsJson ? (JSON.parse(row.toolCallsJson) as unknown[]) : []
+        const standing = entries.map(readProviderSwitchEntry).findLast(change => change !== null && change.reason !== 'error')
+        if (standing) return standing
+    }
+    return null
 }
 
 export async function listMessages(agentId: string, sessionId: string): Promise<MessageRow[]> {
@@ -119,6 +126,20 @@ export async function listMessagesFrom(agentId: string, sessionId: string, from:
     const start = await positionOf(agentId, sessionId, from)
     if (!start) return null
     return pageFrom(agentId, sessionId, start, null)
+}
+
+// The messages a person sees in the conversation: each message of the user, and each answer, an answer
+// being every assistant row that follows a user message (one per step of a run) taken together.
+export async function countSessionMessages(agentId: string, sessionId: string): Promise<number> {
+    const { client } = await getSystemDb(agentId)
+    const { rows } = await client.execute({
+        sql: `SELECT COUNT(*) AS shown FROM (
+                SELECT role, LAG(role) OVER (ORDER BY created_at, rowid) AS previous
+                FROM messages WHERE session_id = ? AND role IN ('user', 'assistant')
+              ) WHERE role = 'user' OR previous IS NULL OR previous != 'assistant'`,
+        args: [sessionId],
+    })
+    return Number(rows[0]?.shown ?? 0)
 }
 
 export type MessageHit = { id: string; role: string; createdAt: string; authorName: string | null; excerpt: string }
@@ -202,6 +223,31 @@ export async function readMessageInContext(agentId: string, sessionId: string, m
         .limit(around)
     const spoken = (rows: MessageRow[]) => rows.flatMap(row => spokenOf(row) ?? [])
     return [...spoken(earlier).reverse(), own, ...spoken(later)]
+}
+
+export type ForkedConversation = { sessionId: string; text: string; role: 'user' | 'assistant' }
+
+// A new conversation of the coworker that opens on where it came from, then the message copied as
+// it was said: its text parts and its author, never its tool calls nor the context the engine added.
+// Null when the message is not of this conversation, or says nothing a fork could carry.
+export async function forkConversationMessage(agentId: string, sessionId: string, messageId: string, origin: ForkedFrom): Promise<ForkedConversation | null> {
+    const { db } = await getSystemDb(agentId)
+    const [source] = await db
+        .select()
+        .from(messages)
+        .where(and(eq(messages.sessionId, sessionId), eq(messages.id, messageId)))
+        .limit(1)
+    if (!source || (source.role !== 'user' && source.role !== 'assistant')) return null
+    const content: unknown = JSON.parse(source.contentJson)
+    const parts = typeof content === 'string' ? [{ type: 'text' as const, text: content }] : Array.isArray(content) ? content.filter(part => part?.type === 'text' && !isContextPart(part)).map(part => ({ type: 'text' as const, text: String(part.text ?? '') })) : []
+    const text = extractText(parts)
+    if (!text.trim()) return null
+    const session = await createSession(agentId, origin.title)
+    await appendMessage(agentId, session.id, { role: 'user', content: [{ type: 'text', text: buildForkedFromMessage(origin) }] })
+    const author = source.authorId ? { id: source.authorId, ...(source.authorName && { name: source.authorName }), ...(source.authorVia === 'foreman' && { via: 'foreman' as const }) } : undefined
+    if (source.role === 'user') await appendMessage(agentId, session.id, { role: 'user', content: parts }, author)
+    else await appendMessage(agentId, session.id, { role: 'assistant', content: parts })
+    return { sessionId: session.id, text, role: source.role }
 }
 
 // Two messages of one turn can share a millisecond, so the insertion order breaks the tie.

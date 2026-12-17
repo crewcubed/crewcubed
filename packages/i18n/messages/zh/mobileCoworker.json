@@ -41,7 +41,9 @@
         "openConversation": "打开对话",
         "chatWith": "与 {name} 聊天",
         "addApp": "添加应用",
-        "appearance": "更改外观"
+        "appearance": "更改外观",
+        "copyEmail": "复制地址 {address}",
+        "emailCopied": "地址已复制"
     },
     "apps": {
         "title": "应用",
@@ -76,7 +78,10 @@
         "empty": "还没有例行任务。",
         "askInChat": "在聊天中让 {name} 设置一个。",
         "turnOnFailed": "无法开启 {name}",
-        "turnOffFailed": "无法关闭 {name}"
+        "turnOffFailed": "无法关闭 {name}",
+        "runNow": "立即运行",
+        "runFailed": "无法运行 {name}",
+        "runStarted": "{name} 已开始运行"
     },
     "create": {
         "title": "新同事",

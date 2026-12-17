@@ -13,7 +13,6 @@
             "more": "o<openrouter></openrouter><opencode></opencode>y modelos de código abierto como<ollama></ollama>"
         }
     },
-    "partner": "Hazte partner",
     "control": {
         "title": "Una consola <fade>para todos tus clientes.</fade>",
         "lead": "Tu plataforma de IA en marca blanca incluye una consola: ve a cada cliente de un vistazo, decide qué puede hacer cada uno y con qué IA funciona.",
@@ -171,7 +170,7 @@
             },
             "trial": {
                 "question": "¿Puedo probarlo antes de suscribirme?",
-                "answer": "La marca blanca en sí no tiene prueba gratuita. Para ver cómo funcionan los agentes, empieza un workspace normal de Rerun con su prueba gratuita: si después te suscribes a la marca blanca, movemos ese workspace a tu organización si lo pides."
+                "answer": "Sí: {days} días gratis con un workspace de cliente, tarjeta obligatoria. No se cobra nada antes del final de la prueba y puedes cancelar antes desde tu consola. Al terminar, los workspaces de clientes que elegiste se facturan cada mes, o al momento si pagas antes para abrirlos todos."
             },
             "oneClient": {
                 "question": "¿Puedo empezar con un solo cliente?",
@@ -251,7 +250,7 @@
             },
             "languages": {
                 "question": "¿Qué idiomas habla la app?",
-                "answer": "{languages} idiomas: inglés, francés, español, portugués, alemán, turco, árabe, chino simplificado y tradicional, hebreo, coreano, rumano, ucraniano, neerlandés, vietnamita y japonés. Cada persona elige el suyo."
+                "answer": "{languages} idiomas: inglés, francés, español, portugués, alemán, turco, árabe, chino simplificado y tradicional, hebreo, coreano, rumano, ucraniano, neerlandés, vietnamita, japonés, italiano y ruso. Cada persona elige el suyo."
             },
             "firstLogin": {
                 "question": "¿Qué ve un cliente la primera vez que inicia sesión?",
@@ -373,7 +372,7 @@
     },
     "pricing": {
         "title": "Precio de la marca blanca, por cliente.",
-        "lead": "Cuantos más clientes gestionas, menos cuesta cada uno. Elige cuántos tienes y empieza: tu organización se abre en cuanto te suscribes.",
+        "lead": "Cuantos más clientes gestionas, menos cuesta cada uno. Elige cuántos tienes y empieza tu prueba gratuita: {days} días con un workspace de cliente, sin cobros antes del final.",
         "costAnswer": "Un precio por workspace de cliente, facturado al mes, desde {min} workspaces: {start} cada uno con {min}, {firstStep} menos por cada workspace que añades hasta {breakPrice} con {breakAt}, y luego {secondStep} menos por cada uno más, hasta {floor} desde {floorFrom}. Cada workspace paga el precio del número que alcances: {exampleCount} workspaces cuestan {examplePrice} cada uno, {exampleTotal} al mes.",
         "card": {
             "title": "Marca blanca",
@@ -387,7 +386,7 @@
             "perMonth": "/mes",
             "total": "<total></total> al mes por {count, plural, one {# cliente} many {# clientes} other {# clientes}}",
             "totalAtLeast": "<total></total> al mes por {count, plural, one {# cliente} many {# clientes} other {# clientes}}, luego {price} por cada uno más",
-            "start": "Empezar",
+            "start": "Empezar mi prueba gratuita",
             "included": {
                 "label": "Lo que incluye",
                 "brand": "<b>Tu URL, colores y logo</b>: tus clientes nunca ven Rerun",

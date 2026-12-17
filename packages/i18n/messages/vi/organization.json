@@ -14,7 +14,8 @@
         "alerts": "{count, plural, other {# cần bạn}}",
         "billing": "Thanh toán",
         "offer": "White label",
-        "templates": "Mẫu"
+        "templates": "Mẫu",
+        "apps": "Ứng dụng"
     },
     "suspended": {
         "title": "Tổ chức này đã bị tạm ngưng",
@@ -50,7 +51,8 @@
         "board": "{count, plural, other {Board của {name}, # coworker}}",
         "credit": "{count, plural, other {{amount} credit, {runway}}}",
         "unnamed": "Workspace chưa đặt tên",
-        "ownAi": "AI riêng · không cấp credit"
+        "ownAi": "AI riêng · không cấp credit",
+        "limitReachedTrial": "{max, plural, other {Bản dùng thử miễn phí chứa # workspace}}. Hãy thanh toán ngay từ mục Thanh toán để mở các workspace còn lại."
     },
     "create": {
         "title": "Workspace mới",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "Không có: coworker của họ chạy bằng Claude hoặc ChatGPT của riêng họ.",
         "templates": "Mẫu",
-        "templatesHint": "Được cài sau khi workspace thiết lập xong. Mỗi cái là một bản sao."
+        "templatesHint": "Được cài sau khi workspace thiết lập xong. Mỗi cái là một bản sao.",
+        "region": "Khu vực",
+        "regionFull": "Hiện không có máy trống ở đây",
+        "regionsFull": "Hiện không khu vực nào có máy trống"
     },
     "detail": {
         "open": "Mở",
@@ -364,6 +369,13 @@
             "name": "Tên ảnh",
             "namePlaceholder": "Tên",
             "remove": "Xóa {name}",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Hiển thị trong các workspace bạn cấp cho.",
+            "chiefOfStaffInitials": "Nếu không có ảnh, nó sẽ hiện chữ cái đầu.",
+            "upload": "Tải lên",
+            "replace": "Thay thế",
+            "useInitials": "Dùng chữ cái đầu",
             "problems": {
                 "type": "{name} không phải ảnh PNG, JPEG hoặc WebP.",
                 "tooLarge": "{name} vượt quá {max} MB."
@@ -392,6 +404,8 @@
         },
         "checkedAt": "Lần kiểm tra gần nhất: {time}",
         "check": "Kiểm tra ngay",
+        "copyPrompt": "Sao chép prompt",
+        "prompt": "Thêm các bản ghi DNS này cho {domain} tại nơi quản lý DNS của nó. Tạo từng bản ghi đúng như đã viết, TTL Auto. Trên Cloudflare, đặt mọi bản ghi ở chế độ DNS only, không bao giờ Proxied. Một tên không kết thúc bằng vùng thì là tên tương đối theo vùng đó.\n\n{records}\n\nSau đó kiểm tra rằng mỗi tên trả về giá trị của nó (dig +short TYPE NAME), và báo cho tôi khi tất cả đều trả về.",
         "remove": "Xóa",
         "removeConfirm": {
             "title": "Xóa {hostname}?",
@@ -461,6 +475,30 @@
                 "domain": "Tên miền",
                 "invalid": "Hãy nhập một tên miền, như mail.acme.com",
                 "apex": "Hãy dùng tên miền phụ, như mail.{hostname}",
+                "submit": "Thêm tên miền"
+            }
+        },
+        "coworkerEmail": {
+            "title": "Địa chỉ coworker",
+            "add": "Dùng tên miền của bạn",
+            "shared": "Tên miền dùng chung",
+            "own": "Tên miền của bạn",
+            "unavailable": "Tên miền riêng không khả dụng ở đây.",
+            "moving": "Đang chuyển sang {domain}",
+            "steps": {
+                "verified": "Địa chỉ của các coworker kết thúc bằng @{domain}"
+            },
+            "removeDescription": "Các coworker sẽ quay về tên miền dùng chung.",
+            "problems": {
+                "records": "Các bản ghi chưa có hoặc chưa đúng. Hãy kiểm tra và thử lại.",
+                "removed": "Tên miền này không còn được thiết lập. Hãy xóa và thêm lại."
+            },
+            "dialog": {
+                "title": "Địa chỉ coworker trên tên miền của bạn",
+                "description": "Các coworker nhận và gửi email qua đó.",
+                "domain": "Tên miền",
+                "invalid": "Hãy nhập một tên miền, như agents.acme.com",
+                "apex": "Hãy dùng tên miền phụ, như agents.{hostname}",
                 "submit": "Thêm tên miền"
             }
         }
@@ -600,11 +638,13 @@
             "app": "Xem trước app",
             "auth": "Xem trước trang đăng nhập",
             "components": "Xem trước các thành phần của app",
-            "dialog": "Xem trước một hộp thoại"
+            "dialog": "Xem trước một hộp thoại",
+            "phone": "Xem trước ứng dụng di động"
         },
         "admin": "Quản trị",
         "search": "Tìm kiếm",
         "inbox": "Hộp thư",
+        "chief": "Chief of Staff",
         "credits": "Credit",
         "creditsLeft": "Còn {amount}",
         "tier": "Cân bằng",
@@ -618,6 +658,7 @@
         "optionSmall": "38 đội nhỏ",
         "optionHiring": "7 đội đang tuyển dụng",
         "lines": {
+            "chief": "Đã điểm danh buổi sáng xong.",
             "nova": "Bản nháp đã sẵn sàng: 900 từ, ba phần.",
             "ledger": "Hóa đơn tháng Mười",
             "pulse": "Duyệt các khách hàng tiềm năng ở Lyon",
@@ -726,29 +767,37 @@
                 "clients": "Một workspace và một máy riêng cho mỗi khách hàng",
                 "team": "Đội của bạn có mặt trong mọi workspace khách hàng, mà khách không thấy",
                 "credit": "Credit model mua riêng, từ 20 $"
-            }
+            },
+            "dueToday": "Cần thanh toán hôm nay",
+            "trialTerms": "Miễn phí {days} ngày với {count, plural, other {# workspace khách hàng}}, cần có thẻ. Sau đó tính phí hằng tháng bằng đô la Mỹ từ {date}, chưa gồm thuế. Hủy trước đó thì sẽ không bị tính phí."
         },
         "owned": {
             "title": "Bạn đã vận hành {name}",
             "description": "Mở rộng từ bảng điều khiển của nó: thêm workspace, credit cho khách hàng, thương hiệu và đội của bạn.",
             "open": "Mở bảng điều khiển"
-        }
+        },
+        "submitTrial": "Bắt đầu dùng thử miễn phí"
     },
     "startDone": {
         "title": "Đang mở tổ chức của bạn",
-        "pending": "Thanh toán của bạn đã hoàn tất. Tổ chức của bạn sẽ mở sau vài giây.",
+        "pending": "Xong rồi. Tổ chức của bạn sẽ mở sau vài giây.",
         "slow": {
             "title": "Việc này đang mất nhiều thời gian hơn thường lệ",
-            "description": "Thanh toán của bạn an toàn và tổ chức sẽ tự mở. Chúng tôi sẽ gửi email khi sẵn sàng, hoặc bạn có thể <contact>viết thư cho chúng tôi</contact>."
+            "description": "Không có gì bị mất và tổ chức của bạn sẽ tự mở. Chúng tôi sẽ gửi email khi sẵn sàng, hoặc bạn có thể <contact>viết thư cho chúng tôi</contact>."
         },
         "failed": {
             "title": "Chúng tôi chưa thể kiểm tra tổ chức của bạn lúc này",
-            "description": "Thanh toán của bạn an toàn. Hãy tải lại trang này sau giây lát, hoặc <contact>viết thư cho chúng tôi</contact>."
+            "description": "Không có gì bị mất. Hãy tải lại trang này sau giây lát, hoặc <contact>viết thư cho chúng tôi</contact>."
         },
         "canceled": {
             "title": "Đã hủy thanh toán",
             "description": "Chưa có khoản nào bị trừ.",
             "back": "Quay lại biểu mẫu"
+        },
+        "trialUsed": {
+            "title": "Thẻ này đã dùng thử miễn phí rồi",
+            "description": "Không có khoản nào bị tính phí và không có tổ chức nào được mở. Bạn có thể đăng ký bằng cùng thẻ này, tháng đầu tiên thanh toán hôm nay.",
+            "back": "Đăng ký"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "Đang hoạt động",
             "past_due": "Đến hạn thanh toán",
             "canceling": "Đã hủy",
-            "ended": "Đã kết thúc"
+            "ended": "Đã kết thúc",
+            "trialing": "Dùng thử miễn phí"
         },
         "seats": "{count, plural, other {# workspace khách hàng}}",
         "running": "{count, plural, =0 {Chưa có workspace nào đang chạy} other {# đang chạy}}, không tính các workspace đã lưu trữ",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "Do đội ngũ của chúng tôi lập hóa đơn",
             "description": "Tổ chức của bạn được đội ngũ của chúng tôi lập hóa đơn. Hãy viết thư đến <email></email> để thay đổi gói."
-        }
+        },
+        "trialEnds": "Dùng thử miễn phí đến {date}",
+        "trialHint": "Đến lúc đó chỉ có một workspace khách hàng. Các workspace bạn đã chọn sẽ được tính phí vào ngày đó, trừ khi bạn hủy trước từ Thẻ và hóa đơn.",
+        "cancelingTrialHint": "Không có khoản nào bị tính phí. Workspace khách hàng của bạn sẽ dừng vào ngày đó, rồi bị xóa sau 30 ngày.",
+        "payNowLead": "{count, plural, other {Mở # workspace khách hàng của bạn ngay hôm nay}}, không cần chờ hết thời gian dùng thử.",
+        "payNow": "Thanh toán ngay"
     },
     "seats": {
         "title": "Workspace của khách hàng",
@@ -808,7 +863,12 @@
         "unchanged": "Hãy chọn một số khác",
         "max": "Hơn {max}? <call>Liên hệ đội ngũ của chúng tôi</call>.",
         "pay": "Thanh toán {amount}",
-        "confirm": "Xác nhận"
+        "confirm": "Xác nhận",
+        "trial": {
+            "title": "Thanh toán ngay",
+            "description": "Kết thúc dùng thử miễn phí và mở mọi workspace khách hàng bạn trả phí.",
+            "due": "Bản dùng thử miễn phí của bạn kết thúc ngay bây giờ: {amount} được tính hôm nay, đã gồm thuế, rồi hằng tháng."
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "Gói đăng ký của bạn đã kết thúc",
             "description": "Các workspace khách hàng của bạn đã được lưu trữ, và sẽ bị xóa vào {date}.",
             "action": "Đăng ký lại"
+        },
+        "trialing": {
+            "title": "Dùng thử miễn phí đến {date}",
+            "description": "Đã dùng {taken} trên {max, plural, other {# workspace}}. Hãy thanh toán ngay để mở mọi workspace bạn đã chọn.",
+            "action": "Thanh toán ngay"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "Nhật ký kiểm tra",
                 "description": "Ai đã làm gì trong workspace"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "Trợ lý xây dựng và điều hành đội ngũ"
             },
             "createCoworkers": {
                 "label": "Tạo coworker",
@@ -1150,7 +1219,8 @@
             "app": "Ứng dụng",
             "auth": "Đăng nhập",
             "components": "Thành phần",
-            "dialog": "Hộp thoại"
+            "dialog": "Hộp thoại",
+            "phone": "Di động"
         },
         "split": "Chia đôi",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "Đã cài {count, plural, other {# coworker}} vào {name}"
         }
     },
+    "replays": {
+        "title": "Phát lại phiên",
+        "label": "Ghi lại màn hình"
+    },
     "proApps": {
         "title": "Ứng dụng Pro",
         "perMonth": "{amount} mỗi tháng",
@@ -1246,5 +1320,86 @@
             "hint": "Được cộng vào hóa đơn white label của bạn mỗi tháng. Khách hàng của bạn dùng tối đa số bạn cấp, dưới thương hiệu của bạn.",
             "hintManual": "Được cộng vào hóa đơn hợp đồng của bạn mỗi tháng. Khách hàng của bạn dùng tối đa số bạn cấp, dưới thương hiệu của bạn."
         }
+    },
+    "apps": {
+        "title": "Ứng dụng",
+        "renews": "Gia hạn vào {date}",
+        "ends": "Kết thúc vào {date}",
+        "progress": "{done}/{total}",
+        "guide": "Mở hướng dẫn",
+        "store": "Store",
+        "download": "Tải xuống",
+        "editBrand": "Sửa trong Thương hiệu",
+        "sections": {
+            "setup": "Thiết lập",
+            "apps": "Ứng dụng của bạn",
+            "usage": "Mức dùng"
+        },
+        "usage": {
+            "installs": "Lượt cài đặt",
+            "active": "Hoạt động, 7 ngày",
+            "mobileOnly": "iPhone và Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "Đang chuẩn bị",
+            "review": "Đang duyệt",
+            "live": "Đã lên"
+        },
+        "owner": {
+            "you": "Đến lượt bạn",
+            "us": "Rerun",
+            "done": "Xong"
+        },
+        "steps": {
+            "duns": "Mã D-U-N-S",
+            "apple": "Tài khoản Apple Developer",
+            "google": "Tài khoản Google Play",
+            "azure": "Azure Artifact Signing",
+            "invite": "Mời {email}",
+            "holder": "Các bước của chủ tài khoản Apple",
+            "icon": "Logo vuông, 1024 px, trong Thương hiệu",
+            "build": "Xây dựng ứng dụng",
+            "test": "Bản thử nghiệm",
+            "submit": "Duyệt trên store"
+        },
+        "offer": {
+            "title": "{name}, trong túi khách hàng của bạn",
+            "lead": "Ứng dụng của bạn trên <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac> và <windows>Windows</windows>.",
+            "packs": {
+                "mobile": "Di động",
+                "desktop": "Máy tính",
+                "pack": "Di động + Máy tính"
+            },
+            "perYear": "/ năm",
+            "save": "Tiết kiệm {amount}",
+            "setup": "Phí thiết lập <strike>{amount}</strike> được tặng",
+            "buy": "Mua",
+            "ask": "Liên hệ chúng tôi",
+            "asked": "Đã gửi yêu cầu",
+            "store": {
+                "where": "App Store",
+                "get": "Tải"
+            },
+            "choose": "Chọn ứng dụng của bạn",
+            "included": {
+                "ios": "Ứng dụng iPhone, trên App Store",
+                "android": "Ứng dụng Android, trên Google Play",
+                "mac": "Ứng dụng Mac",
+                "windows": "Ứng dụng Windows",
+                "linux": "Ứng dụng Linux"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "Kết thúc dùng thử miễn phí?",
+        "description": "Thay đổi này vượt quá những gì bản dùng thử miễn phí có. Bản dùng thử của bạn kết thúc ngay và {amount} được tính hôm nay, đã gồm thuế, cho mọi workspace khách hàng bạn đã chọn và thay đổi này.",
+        "confirm": "Thanh toán {amount}"
     }
 }

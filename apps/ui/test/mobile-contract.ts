@@ -94,6 +94,8 @@ export const CONTRACT_WORKSPACE = {
     rerun_credit_paused_at: null,
     boxes_disabled_at: null,
     boxes_archived_at: null,
+    pause_starts_at: null,
+    pause_ends_at: null,
     onboarded_at: '2026-11-02T09:00:00.000Z',
     locale: 'en',
     timezone: null,
@@ -149,7 +151,7 @@ export async function workspaceSessionMock(state: ContractState, importOriginal:
         getAuthUser: async () => state.ctx?.authUser,
         getSessionWorkspace: async (): ReturnType<typeof original.getSessionWorkspace> => {
             const ctx = state.ctx!
-            return { supabase: ctx.supabase, user: contractSessionUser(ctx.userId, ctx.workspace.id), workspaceRefused: false, membership: { role: ctx.role, box_scope: ctx.boxScope, organization_staff: false, notification_prefs: null } }
+            return { supabase: ctx.supabase, user: contractSessionUser(ctx.userId, ctx.workspace.id), workspaceRefused: false, membership: { role: ctx.role, box_scope: ctx.boxScope, organization_staff: false, notification_prefs: null }, workspace: ctx.workspace }
         },
     }
 }

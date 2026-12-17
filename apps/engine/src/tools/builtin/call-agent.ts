@@ -2,7 +2,7 @@ import { errorMessage, FOREMAN_AGENT_ID, FOREMAN_DISPLAY_NAME } from '@rerun/con
 import { tool, type ToolSet } from 'ai'
 import { z } from 'zod'
 import { getAgent } from '../../agents/registry.js'
-import { boxBrand } from '../../brand/brand.js'
+import { boxHasChiefOfStaff } from '../../brand/brand.js'
 import { createSession } from '../../db/repos/sessions.js'
 import { startHeadlessRun } from '../../runtime/headless-run.js'
 import type { AgentRun } from '../../runtime/loop.js'
@@ -14,10 +14,10 @@ import { beginSubRun, endSubRun, followSubRun, renderSubRunOutcome, snapshotSubR
 type CallProgress = SubRunProgress & { agentName: string; sessionId?: string }
 
 // The Chief of Staff lives outside the agent index but answers a call like any coworker: under its
-// fixed id, as the workspace's assistant, run with what a coworker holds (no account tools). An
-// organization's machine has no Chief of Staff to call.
+// fixed id, as the workspace's assistant, run with what a coworker holds (no account tools). A machine
+// whose organization gave it no Chief of Staff has none to call.
 export function withForeman(index: AgentRow[]): AgentRow[] {
-    if (boxBrand().whiteLabel) return index
+    if (!boxHasChiefOfStaff()) return index
     return [...index, { id: FOREMAN_AGENT_ID, name: FOREMAN_DISPLAY_NAME, status: 'idle', createdAt: '' }]
 }
 
@@ -61,7 +61,7 @@ export function callAgentTools(ctx: RunContext): ToolSet {
     return {
         call_agent: tool({
             description:
-                'Send a one-shot message to another persistent coworker on this engine. Use it whenever your instructions name another coworker to contact (e.g. @someAgent), including from a scheduled task. The called coworker runs in its own fresh session with its own personality, tools and memory. By default the message is dispatched and you move on without waiting; set wait to true when you need the coworker\'s answer to continue. Use delegate_tasks for subtasks of your own work instead.' +
+                'Send a one-shot message to another persistent coworker on this engine. Use it whenever your instructions name another coworker to contact (e.g. @someAgent), including from a scheduled task, rather than doing their part yourself. The called coworker runs in its own fresh session with its own personality, tools and memory. By default the message is dispatched and you move on without waiting; set wait to true when you need the coworker\'s answer to continue. Use delegate_tasks for subtasks of your own work instead.' +
                 (roster ? ` Coworkers you can call: ${roster}.` : ''),
             inputSchema: z.object({
                 agent: z.string().describe('Name or id of the target coworker, as mentioned by the user'),

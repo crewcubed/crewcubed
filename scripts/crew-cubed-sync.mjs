@@ -5,6 +5,7 @@
 //   node scripts/crew-cubed-sync.mjs            merge Rerun's released code (master)
 //   node scripts/crew-cubed-sync.mjs --from dev merge Rerun's development branch
 //   node scripts/crew-cubed-sync.mjs --check    only check that the tree is still Crew Cubed
+//   --texts-warn (with --check)  texts not yet written again in a language are listed, and do not fail the check
 //   node scripts/crew-cubed-sync.mjs --campus-off  take Crew HQ out (files and marked lines), commit nothing
 //   --or-campus-off (with a merge)  if the merge only breaks Crew HQ's marked lines, take it out and commit
 import { execFileSync } from 'node:child_process'
@@ -43,7 +44,7 @@ const BRAND_RULES = [
     ['apps/desktop-app/src/shared/messages.ts', /renameRerun\(/, "the desktop texts rename Rerun's leftover names (shared/crew-cubed-messages.ts)"],
     ['apps/mobile/src/i18n/messages.ts', /withCrewCubedTexts\('en'/, 'the mobile app carries the Crew Cubed texts (config/crew-cubed-messages.ts)'],
     ['apps/mobile/app.config.ts', /\.\/crew-cubed\/locales\//, 'the iOS permission prompts come from apps/mobile/crew-cubed/locales'],
-    ['apps/mobile/src/components/home/HomeScreen.tsx', /withChiefPinned\(usePinnedAgents\(\)/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
+    ['apps/mobile/src/components/home/HomeScreen.tsx', /= withChiefPinned\(/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
 ]
 
 // Crew Cubed's own copies of files Rerun ships with its name in them: none may say Rerun.
@@ -317,7 +318,12 @@ function main() {
     }
 
     if (checkOnly) {
-        const problems = brandProblems()
+        // --texts-warn (the hourly job): a "Box" text Rerun added or changed, not yet written again in a
+        // language, shows as Rerun wrote it until someone writes it. It is listed, and holds no release.
+        const all = brandProblems()
+        const later = args.includes('--texts-warn') ? all.filter(problem => problem.startsWith('Building texts:')) : []
+        const problems = all.filter(problem => !later.includes(problem))
+        for (const problem of later) console.error(`  ⚠ ${problem}`)
         for (const problem of problems) console.error(`  ✗ ${problem}`)
         console.log(problems.length === 0 ? 'Still Crew Cubed: every brand check passes.' : `\n${count(problems.length, 'brand check')} failed.`)
         process.exit(problems.length === 0 ? 0 : 1)

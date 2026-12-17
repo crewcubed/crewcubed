@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "付款失败，工作区已暂停。",
         "savedUntil": "您的同事及其数据将保存至 {date}。",
-        "updatePayment": "更新付款方式"
+        "updatePayment": "更新付款方式",
+        "pausedUntil": "已暂停至 {date}。您的同事和他们的文件会保留，在此之前不会扣费。"
     },
     "restoring": {
         "waitingPaid": "已收到付款，您排在第一位。",
@@ -267,7 +268,21 @@
         "scan": "用手机相机扫描",
         "qrLabel": "下载移动应用的二维码",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "获取移动应用",
+        "cornerTitle": "您的同事，就在手机上",
+        "scanShort": "用手机扫描",
+        "action": "获取应用",
+        "dismiss": "以后再说"
+    },
+    "discordCard": {
+        "title": "在 Discord 上加入我们",
+        "description": "{brand} 社区",
+        "join": "加入",
+        "dismiss": "以后再说"
     },
     "academy": {
         "title": "{brand} Academy",

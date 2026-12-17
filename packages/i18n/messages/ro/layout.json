@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "Plată eșuată, spațiu de lucru suspendat.",
         "savedUntil": "Coworkerii și datele lor sunt salvate până la {date}.",
-        "updatePayment": "Actualizați plata"
+        "updatePayment": "Actualizați plata",
+        "pausedUntil": "Pus pe pauză până pe {date}. Coworkerii dumneavoastră și fișierele lor sunt păstrate, iar până atunci nu se percepe nimic."
     },
     "restoring": {
         "waitingPaid": "Plată primită, sunteți primul la rând.",
@@ -267,7 +268,21 @@
         "scan": "Scanați cu camera telefonului",
         "qrLabel": "Cod QR pentru descărcarea aplicației mobile",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "Descărcați aplicația mobilă",
+        "cornerTitle": "Coworkerii dvs., pe telefon",
+        "scanShort": "Scanați cu telefonul",
+        "action": "Descărcați aplicația",
+        "dismiss": "Nu acum"
+    },
+    "discordCard": {
+        "title": "Alătură-te nouă pe Discord",
+        "description": "Comunitatea {brand}",
+        "join": "Alătură-te",
+        "dismiss": "Nu acum"
     },
     "academy": {
         "title": "{brand} Academy",

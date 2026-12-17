@@ -1,3 +1,4 @@
+import { cleanWorkTools } from '@/lib/onboarding/work-tools'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
@@ -16,7 +17,6 @@ import { SessionProvider } from '@/supabase/session/SessionProvider'
 import { WorkspaceSwitchLoader } from '@/components/layout/WorkspaceSwitchLoader'
 import { selectMany } from '@/supabase/supabase-helpers'
 import { BILLING_ENABLED, isSubscriptionEntitled } from '@rerun/cloud/billing'
-import { isPhoneStepPending } from '@rerun/cloud/phone.server'
 import { isTemplateCategory } from '@rerun/contracts'
 import { WelcomeFlow } from './WelcomeFlow'
 
@@ -56,9 +56,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
     const state = await readWelcomeState(ctx)
     if (!state.needed) redirect(next)
 
-    const [{ data: pending }, phonePending, waitlisted, canSwitchWorkspace, starterRoles] = await Promise.all([
+    const [{ data: pending }, waitlisted, canSwitchWorkspace, starterRoles] = await Promise.all([
         selectMany(ctx.supabase, 'workspace_invitations', ['email'] as const, { workspace_id: ctx.workspace.id, status: 'pending' }),
-        isPhoneStepPending(ctx.supabase, ctx.userId),
         resolveEngineWaitlist(ctx.workspace.id),
         hasAnotherWorkspace(ctx),
         readStarterRoles(ctx.supabase),
@@ -77,11 +76,12 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
                     industry,
                     view: answers.onboarding?.view ?? 'simple',
                     invites: (pending ?? []).map(invite => ({ email: invite.email })),
+                    tools: cleanWorkTools(answers.tools ?? []),
+                    forClients: answers.onboarding?.forClients ?? null,
                 }}
                 starterRoles={starterRoles}
                 firstName={state.firstName}
                 next={next}
-                phonePending={phonePending}
                 waitlisted={waitlisted}
                 canSwitchWorkspace={canSwitchWorkspace}
             />

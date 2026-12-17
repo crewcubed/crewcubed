@@ -6,17 +6,19 @@ import { HOME_GUTTER } from '@/components/home/CoworkerRow'
 import { InboxButton } from '@/components/home/InboxButton'
 import { UpgradesButton } from '@/components/settings/upgrades/UpgradesButton' // [CREW-CUBED] Upgrades
 import { TemplatesButton } from '@/components/templates/CrewCubedTemplateEntry' // [CREW-CUBED] template library
-import { GlassButton } from '@/components/ui/GlassButton'
+import { CircleTrigger, MenuItem, NativeMenu } from '@/components/ui/NativeMenu'
 import { spacing } from '@/theme/tokens'
 
 type HomeHeaderProps = {
     inboxCount: number
     onInbox: () => void
     onNewCoworker: () => void
+    onNewBox: () => void
 }
 
-export function HomeHeader({ inboxCount, onInbox, onNewCoworker }: HomeHeaderProps) {
+export function HomeHeader({ inboxCount, onInbox, onNewCoworker, onNewBox }: HomeHeaderProps) {
     const t = useTranslations('mobileHome')
+    const tBoxes = useTranslations('mobileHome.boxes')
     return (
         <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: HOME_GUTTER }}>
             <AccountMenu />
@@ -26,7 +28,10 @@ export function HomeHeader({ inboxCount, onInbox, onNewCoworker }: HomeHeaderPro
             <InboxButton count={inboxCount} onPress={onInbox} />
             {/* [CREW-CUBED] template library */}<TemplatesButton />
             {/* [CREW-CUBED] Upgrades */}<UpgradesButton />
-            <GlassButton symbol="plus" label={t('newCoworker')} onPress={onNewCoworker} />
+            <NativeMenu glass="circle" label={t('add')} trigger={<CircleTrigger symbol="plus" />}>
+                <MenuItem label={t('newCoworker')} icon="users" onPress={onNewCoworker} />
+                <MenuItem label={tBoxes('newBox')} icon="folder" onPress={onNewBox} />
+            </NativeMenu>
         </View>
     )
 }

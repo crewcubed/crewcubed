@@ -48,7 +48,8 @@
     "paused": {
         "paymentFailed": "התשלום נכשל, סביבת העבודה הושהתה.",
         "savedUntil": "העמיתים שלך והנתונים שלהם שמורים עד {date}.",
-        "updatePayment": "לעדכן את אמצעי התשלום"
+        "updatePayment": "לעדכן את אמצעי התשלום",
+        "pausedUntil": "מושהה עד {date}. העמיתים שלך והקבצים שלהם נשמרים, ושום סכום לא יחויב עד אז."
     },
     "restoring": {
         "waitingPaid": "התשלום התקבל, אתה ראשון בתור.",
@@ -267,7 +268,21 @@
         "scan": "לסרוק במצלמה של הטלפון",
         "qrLabel": "קוד QR להורדת האפליקציה לנייד",
         "appStore": "App Store",
+        "testFlight": "TestFlight",
         "playStore": "Google Play"
+    },
+    "mobileAppNudge": {
+        "menuTitle": "להוריד את האפליקציה לנייד",
+        "cornerTitle": "העמיתים שלך, בטלפון שלך",
+        "scanShort": "לסרוק בטלפון",
+        "action": "להוריד את האפליקציה",
+        "dismiss": "לא עכשיו"
+    },
+    "discordCard": {
+        "title": "הצטרפו אלינו ב-Discord",
+        "description": "קהילת {brand}",
+        "join": "הצטרפות",
+        "dismiss": "לא עכשיו"
     },
     "academy": {
         "title": "האקדמיה של {brand}",

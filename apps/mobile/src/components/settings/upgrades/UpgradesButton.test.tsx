@@ -17,13 +17,14 @@ jest.mock('@/components/ui/GlassButton', () => {
     return { GLASS_BUTTON_SIZE: 44, GlassButton: ({ label, onPress }: { label: string; onPress: () => void }) => <Pressable accessibilityLabel={label} onPress={onPress} /> }
 })
 jest.mock('@/components/home/AccountMenu', () => ({ AccountMenu: () => null }))
+jest.mock('@/components/ui/NativeMenu', () => ({ NativeMenu: () => null, MenuItem: () => null, CircleTrigger: () => null }))
 jest.mock('@/components/home/InboxButton', () => ({ InboxButton: () => null }))
 jest.mock('@/components/templates/CrewCubedTemplateEntry', () => {
     const { Pressable } = jest.requireActual('react-native')
     return { TemplatesButton: () => <Pressable accessibilityLabel="Browse Templates" /> }
 })
 
-const header = () => <HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} />
+const header = () => <HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />
 
 describe('Upgrades on Home', () => {
     beforeEach(() => {

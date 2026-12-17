@@ -181,11 +181,18 @@
         "deleteMessage": "I suoi messaggi spariscono per sempre. Archivia invece per conservarli.",
         "deleteTitle": "Eliminare questo thread?",
         "general": "Generale",
+        "generalActions": "Azioni di Generale",
         "identityLabel": "{name}, {title}",
         "newThread": "Nuovo thread",
         "rename": "Rinomina",
         "renameConversation": "Rinomina conversazione",
         "renameFailed": "Impossibile rinominare",
+        "resetConfirm": "Reimposta",
+        "resetFailed": "Impossibile reimpostare",
+        "resetGeneral": "Reimposta Generale",
+        "resetMessage": "Cancella la conversazione per tutti.",
+        "resetMessageOwn": "Cancella la tua conversazione.",
+        "resetTitle": "Reimpostare Generale?",
         "save": "Salva",
         "threadActions": "Azioni del thread",
         "threads": "Thread",
@@ -238,6 +245,7 @@
         "reportOf": "Cosa ha riferito #{computer}",
         "smartRouting": "Smart routing",
         "routeOtherwise": "Tutto il resto",
+        "routeModelOn": "{model} tramite {connection}",
         "routeWhy": "Perché",
         "routeWhyTitle": "Perché {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "Rispondi a {name}",
         "attachFailed": "Impossibile allegare i file",
+        "attachConnectionLost": "La connessione si è interrotta durante l’invio dei file. Riprova con una connessione più stabile.",
         "defaultModel": "Predefinito · {model}",
         "smartRouting": "Smart routing",
         "loadFailed": "Non siamo riusciti a caricare questa conversazione.",
@@ -374,6 +383,7 @@
         "regenerate": "Rigenera",
         "copy": "Copia",
         "copyLink": "Copia link",
+        "fork": "Dirama",
         "delete": "Elimina",
         "cancel": "Annulla",
         "editing": "Modifica del messaggio",
@@ -386,6 +396,13 @@
         "engineOutdated": "Aggiorna la macchina di questo workspace per modificare i messaggi.",
         "notReady": "Questo messaggio è ancora in fase di salvataggio. Riprova tra un attimo.",
         "failed": "Non è stato possibile modificare il messaggio. Riprova."
+    },
+    "fork": {
+        "forkedNew": "Diramato in un nuovo thread",
+        "open": "Apri",
+        "dismiss": "OK",
+        "forkedFrom": "Diramato da",
+        "failed": "Non è stato possibile diramare il messaggio."
     },
     "limitPause": {
         "resumesAt": "riprende alle {time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "Ancora nessun thread qui",
         "showOlder": "Mostra thread meno recenti",
         "title": "Thread"
+    },
+    "call": {
+        "call": "Chiama",
+        "noMachine": "Le chiamate richiedono la macchina del workspace",
+        "calling": "Chiamata in corso…",
+        "listening": "Ascolta",
+        "thinking": "Sta pensando…",
+        "speaking": "Parla",
+        "muted": "Muto",
+        "mute": "Silenzia",
+        "unmute": "Riattiva audio",
+        "end": "Termina chiamata",
+        "showCaptions": "Mostra sottotitoli",
+        "hideCaptions": "Nascondi sottotitoli",
+        "interrupt": "Interrompi",
+        "microphoneBlocked": "Consenti microfono e riconoscimento vocale in Impostazioni",
+        "recognitionFailed": "Il riconoscimento vocale si è interrotto",
+        "stillAnswering": "Sta ancora rispondendo. Ripeti.",
+        "sendFailed": "Invio non riuscito. Ripeti.",
+        "ack1": "Mm-hmm.",
+        "ack2": "Certo, controllo.",
+        "ack3": "Mmm, un secondo.",
+        "ack4": "Ok, verifico.",
+        "hangingWords": "e, ma, quindi, o, perché, che, il, la, un, di, con, ehm, eh, cioè"
     }
 }

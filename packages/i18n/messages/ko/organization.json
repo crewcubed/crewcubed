@@ -14,7 +14,8 @@
         "alerts": "{count, plural, other {#건 확인 필요}}",
         "billing": "결제",
         "offer": "White label",
-        "templates": "템플릿"
+        "templates": "템플릿",
+        "apps": "앱"
     },
     "suspended": {
         "title": "이 조직은 정지되었어요",
@@ -50,7 +51,8 @@
         "board": "{count, plural, other {{name} 보드, 동료 #명}}",
         "credit": "{count, plural, other {크레딧 {amount}, {runway}}}",
         "unnamed": "이름 없는 워크스페이스",
-        "ownAi": "자체 AI · 크레딧 없음"
+        "ownAi": "자체 AI · 크레딧 없음",
+        "limitReachedTrial": "{max, plural, other {무료 체험에서는 워크스페이스를 #개까지 쓸 수 있어요}}. 나머지를 열려면 결제에서 지금 결제하세요."
     },
     "create": {
         "title": "새 워크스페이스",
@@ -84,7 +86,10 @@
         },
         "noCreditHint": "없음: 동료가 자체 Claude 또는 ChatGPT로 실행돼요.",
         "templates": "템플릿",
-        "templatesHint": "워크스페이스 설정이 끝나면 설치돼요. 각각 사본이에요."
+        "templatesHint": "워크스페이스 설정이 끝나면 설치돼요. 각각 사본이에요.",
+        "region": "지역",
+        "regionFull": "지금 이곳에는 사용 가능한 머신이 없어요",
+        "regionsFull": "지금 사용 가능한 머신이 있는 지역이 없어요"
     },
     "detail": {
         "open": "열기",
@@ -364,6 +369,13 @@
             "name": "이미지 이름",
             "namePlaceholder": "이름",
             "remove": "{name} 제거",
+            "chiefOfStaff": "Chief of Staff",
+            "chiefOfStaffName": "Chief of Staff",
+            "chiefOfStaffHint": "Chief of Staff를 준 워크스페이스에 표시돼요.",
+            "chiefOfStaffInitials": "이미지가 없으면 이니셜이 표시돼요.",
+            "upload": "업로드",
+            "replace": "바꾸기",
+            "useInitials": "이니셜 사용",
             "problems": {
                 "type": "PNG, JPEG, WebP 이미지가 아니에요: {name}",
                 "tooLarge": "{max}MB를 넘어요: {name}"
@@ -392,6 +404,8 @@
         },
         "checkedAt": "마지막 확인: {time}",
         "check": "지금 확인",
+        "copyPrompt": "프롬프트 복사",
+        "prompt": "DNS를 관리하는 곳에서 다음 도메인의 DNS 레코드를 추가하세요: {domain}. 각 레코드는 적힌 그대로 만들고 TTL은 Auto로 하세요. Cloudflare에서는 모든 레코드를 DNS only로 두고, Proxied로 하지 마세요. 영역으로 끝나지 않는 이름은 그 영역을 기준으로 해요.\n\n{records}\n\n그다음 각 이름이 해당 값을 반환하는지 확인하고(dig +short TYPE NAME), 모두 반환되면 알려 주세요.",
         "remove": "제거",
         "removeConfirm": {
             "title": "{hostname} 도메인을 제거할까요?",
@@ -461,6 +475,30 @@
                 "domain": "도메인",
                 "invalid": "mail.acme.com 같은 도메인을 입력하세요",
                 "apex": "mail.{hostname} 같은 하위 도메인을 사용하세요",
+                "submit": "도메인 추가"
+            }
+        },
+        "coworkerEmail": {
+            "title": "동료 주소",
+            "add": "내 도메인 사용",
+            "shared": "공유 도메인",
+            "own": "내 도메인",
+            "unavailable": "여기서는 내 도메인을 사용할 수 없어요.",
+            "moving": "이전 중: {domain}",
+            "steps": {
+                "verified": "동료 주소는 모두 @{domain} 형식이에요"
+            },
+            "removeDescription": "동료가 다시 공유 도메인을 사용해요.",
+            "problems": {
+                "records": "레코드가 아직 없거나 올바르지 않아요. 확인한 뒤 다시 시도하세요.",
+                "removed": "이 도메인은 더 이상 설정되어 있지 않아요. 삭제한 뒤 다시 추가하세요."
+            },
+            "dialog": {
+                "title": "내 도메인의 동료 주소",
+                "description": "동료가 이 도메인으로 메일을 받고 보내요.",
+                "domain": "도메인",
+                "invalid": "agents.acme.com 같은 도메인을 입력하세요",
+                "apex": "agents.{hostname} 같은 하위 도메인을 사용하세요",
                 "submit": "도메인 추가"
             }
         }
@@ -600,11 +638,13 @@
             "app": "앱 미리보기",
             "auth": "로그인 페이지 미리보기",
             "components": "앱 구성 요소 미리보기",
-            "dialog": "대화상자 미리보기"
+            "dialog": "대화상자 미리보기",
+            "phone": "모바일 앱 미리보기"
         },
         "admin": "관리자",
         "search": "검색",
         "inbox": "받은편지함",
+        "chief": "Chief of Staff",
         "credits": "크레딧",
         "creditsLeft": "{amount} 남음",
         "tier": "균형",
@@ -618,6 +658,7 @@
         "optionSmall": "소규모 팀 38곳",
         "optionHiring": "채용 중인 7곳",
         "lines": {
+            "chief": "아침 점검 완료.",
             "nova": "초안이 준비됐어요. 900단어, 세 섹션이에요.",
             "ledger": "10월 청구서",
             "pulse": "리옹 잠재 고객 승인",
@@ -726,29 +767,37 @@
                 "clients": "고객마다 워크스페이스와 전용 머신 하나",
                 "team": "모든 고객 워크스페이스에 내 팀 참여, 고객에게는 보이지 않아요",
                 "credit": "모델 크레딧은 $20부터 별도 구매"
-            }
+            },
+            "dueToday": "오늘 결제 금액",
+            "trialTerms": "{days}일 동안 고객 워크스페이스 {count, plural, other {#개}}를 무료로 써요. 카드 등록이 필요해요. 이후 {date}부터 매달 미국 달러로 청구되며, 세금은 별도예요. 그 전에 취소하면 아무것도 청구되지 않아요."
         },
         "owned": {
             "title": "이미 {name}을 운영 중이에요",
             "description": "콘솔에서 키워 보세요. 워크스페이스 추가, 고객용 크레딧, 브랜드, 팀 관리까지 할 수 있어요.",
             "open": "콘솔 열기"
-        }
+        },
+        "submitTrial": "무료 체험 시작"
     },
     "startDone": {
         "title": "조직을 여는 중",
-        "pending": "결제가 완료됐어요. 몇 초 안에 조직이 열려요.",
+        "pending": "준비 완료. 몇 초 안에 조직이 열려요.",
         "slow": {
             "title": "평소보다 오래 걸리고 있어요",
-            "description": "결제는 안전하고 조직은 자동으로 열려요. 준비되면 이메일로 알려 드리고, <contact>문의</contact>도 할 수 있어요."
+            "description": "잃어버린 건 없고 조직은 자동으로 열려요. 준비되면 이메일로 알려 드리고, <contact>문의</contact>도 할 수 있어요."
         },
         "failed": {
             "title": "지금은 조직을 확인할 수 없어요",
-            "description": "결제는 안전해요. 잠시 후 이 페이지를 새로고침하거나 <contact>문의</contact>해 주세요."
+            "description": "잃어버린 건 없어요. 잠시 후 이 페이지를 새로 고치거나 <contact>문의</contact>해 주세요."
         },
         "canceled": {
             "title": "결제가 취소됐어요",
             "description": "청구된 금액은 없어요.",
             "back": "양식으로 돌아가기"
+        },
+        "trialUsed": {
+            "title": "이 카드는 이미 무료 체험을 사용했어요",
+            "description": "청구된 금액은 없고 조직도 열리지 않았어요. 같은 카드로 구독할 수 있고, 첫 달은 오늘 결제돼요.",
+            "back": "구독"
         }
     },
     "billing": {
@@ -759,7 +808,8 @@
             "active": "활성",
             "past_due": "결제 필요",
             "canceling": "취소됨",
-            "ended": "종료됨"
+            "ended": "종료됨",
+            "trialing": "무료 체험"
         },
         "seats": "{count, plural, other {고객 워크스페이스 #개}}",
         "running": "{count, plural, =0 {아직 실행 중인 것 없음} other {#개 실행 중}}, 보관된 것 제외",
@@ -790,7 +840,12 @@
         "manual": {
             "title": "저희 팀이 청구해요",
             "description": "조직은 저희 팀이 직접 청구해요. 요금제를 바꾸려면 <email></email>로 문의하세요."
-        }
+        },
+        "trialEnds": "무료 체험 종료일: {date}",
+        "trialHint": "그때까지는 고객 워크스페이스 1개만 쓸 수 있어요. 선택한 워크스페이스는 그날 청구되며, 그 전에 카드 및 청구서에서 취소하면 청구되지 않아요.",
+        "cancelingTrialHint": "청구되는 금액은 없어요. 그날 고객 워크스페이스가 중지되고, 30일 뒤 삭제돼요.",
+        "payNowLead": "체험이 끝나길 기다리지 않고 {count, plural, other {고객 워크스페이스 #개}}를 오늘 열어요.",
+        "payNow": "지금 결제"
     },
     "seats": {
         "title": "고객 워크스페이스",
@@ -808,7 +863,12 @@
         "unchanged": "다른 숫자를 선택하세요",
         "max": "{max}개가 넘나요? <call>팀에 문의하세요</call>.",
         "pay": "{amount} 결제",
-        "confirm": "확인"
+        "confirm": "확인",
+        "trial": {
+            "title": "지금 결제",
+            "description": "무료 체험을 끝내고 결제한 고객 워크스페이스를 모두 열어요.",
+            "due": "무료 체험이 지금 끝나요. 오늘 청구 금액(세금 포함): {amount}. 이후 매달 청구돼요."
+        }
     },
     "billingNotice": {
         "past_due": {
@@ -825,6 +885,11 @@
             "title": "구독이 종료됐어요",
             "description": "고객 워크스페이스는 보관되며 {date}에 삭제돼요.",
             "action": "다시 구독"
+        },
+        "trialing": {
+            "title": "무료 체험 종료일: {date}",
+            "description": "워크스페이스 {max, plural, other {#개}} 중 {taken}개를 사용 중이에요. 지금 결제하면 선택한 워크스페이스를 모두 열 수 있어요.",
+            "action": "지금 결제"
         }
     },
     "access": {
@@ -883,6 +948,10 @@
             "auditLog": {
                 "label": "감사 로그",
                 "description": "워크스페이스에서 누가 무엇을 했는지"
+            },
+            "chiefOfStaff": {
+                "label": "Chief of Staff",
+                "description": "팀을 만들고 운영하는 어시스턴트"
             },
             "createCoworkers": {
                 "label": "동료 만들기",
@@ -1150,7 +1219,8 @@
             "app": "앱",
             "auth": "로그인",
             "components": "구성 요소",
-            "dialog": "대화상자"
+            "dialog": "대화상자",
+            "phone": "모바일"
         },
         "split": "분할",
         "groupHints": {
@@ -1227,6 +1297,10 @@
             "done": "{name}에 {count, plural, other {동료 #명 설치됨}}"
         }
     },
+    "replays": {
+        "title": "세션 리플레이",
+        "label": "화면 녹화"
+    },
     "proApps": {
         "title": "Pro 앱",
         "perMonth": "월 {amount}",
@@ -1246,5 +1320,86 @@
             "hint": "매월 화이트 라벨 청구서에 추가됩니다. 고객은 귀사가 제공한 수만큼 귀사 브랜드로 사용할 수 있습니다.",
             "hintManual": "매월 계약 청구서에 추가됩니다. 고객은 귀사가 제공한 수만큼 귀사 브랜드로 사용할 수 있습니다."
         }
+    },
+    "apps": {
+        "title": "앱",
+        "renews": "{date}에 갱신",
+        "ends": "{date}에 종료",
+        "progress": "{done}/{total}",
+        "guide": "가이드 열기",
+        "store": "스토어",
+        "download": "다운로드",
+        "editBrand": "브랜드에서 편집",
+        "sections": {
+            "setup": "설정",
+            "apps": "내 앱",
+            "usage": "사용량"
+        },
+        "usage": {
+            "installs": "설치",
+            "active": "활성, 7일",
+            "mobileOnly": "iPhone 및 Android"
+        },
+        "platforms": {
+            "ios": "iPhone",
+            "android": "Android",
+            "mac": "Mac",
+            "windows": "Windows",
+            "linux": "Linux"
+        },
+        "status": {
+            "preparing": "준비 중",
+            "review": "심사 중",
+            "live": "출시됨"
+        },
+        "owner": {
+            "you": "내 차례",
+            "us": "Rerun",
+            "done": "완료"
+        },
+        "steps": {
+            "duns": "D-U-N-S 번호",
+            "apple": "Apple Developer 계정",
+            "google": "Google Play 계정",
+            "azure": "Azure Artifact Signing",
+            "invite": "{email} 초대",
+            "holder": "Apple 계정 소유자 단계",
+            "icon": "정사각형 로고, 1024px, 브랜드에서",
+            "build": "앱 빌드",
+            "test": "테스트 버전",
+            "submit": "스토어 심사"
+        },
+        "offer": {
+            "title": "{name}, 고객의 주머니 속으로",
+            "lead": "내 앱을 <appStore>App Store</appStore>, <googlePlay>Google Play</googlePlay>, <mac>Mac</mac>, <windows>Windows</windows>에서 만나보세요.",
+            "packs": {
+                "mobile": "모바일",
+                "desktop": "데스크톱",
+                "pack": "모바일 + 데스크톱"
+            },
+            "perYear": "/ 년",
+            "save": "{amount} 절약",
+            "setup": "설정비 <strike>{amount}</strike> 무료",
+            "buy": "구매",
+            "ask": "문의하기",
+            "asked": "요청을 보냈어요",
+            "store": {
+                "where": "App Store",
+                "get": "받기"
+            },
+            "choose": "앱 선택",
+            "included": {
+                "ios": "iPhone 앱, App Store",
+                "android": "Android 앱, Google Play",
+                "mac": "Mac 앱",
+                "windows": "Windows 앱",
+                "linux": "Linux 앱"
+            }
+        }
+    },
+    "trialEnd": {
+        "title": "무료 체험을 끝낼까요?",
+        "description": "무료 체험 한도를 넘는 변경이에요. 체험이 지금 끝나고, 선택한 모든 고객 워크스페이스와 이번 변경에 대해 오늘 청구 금액(세금 포함): {amount}.",
+        "confirm": "{amount} 결제"
     }
 }

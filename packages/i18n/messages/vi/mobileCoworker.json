@@ -41,7 +41,9 @@
         "openConversation": "Mở cuộc trò chuyện",
         "chatWith": "Trò chuyện với {name}",
         "addApp": "Thêm ứng dụng",
-        "appearance": "Đổi diện mạo"
+        "appearance": "Đổi diện mạo",
+        "copyEmail": "Sao chép địa chỉ {address}",
+        "emailCopied": "Đã sao chép địa chỉ"
     },
     "apps": {
         "title": "Ứng dụng",
@@ -76,7 +78,10 @@
         "empty": "Chưa có tác vụ định kỳ nào.",
         "askInChat": "Hãy nhờ {name} trong chat để thiết lập một routine.",
         "turnOnFailed": "Không thể bật {name}",
-        "turnOffFailed": "Không thể tắt {name}"
+        "turnOffFailed": "Không thể tắt {name}",
+        "runNow": "Chạy ngay",
+        "runFailed": "Không thể chạy {name}",
+        "runStarted": "Đã bắt đầu {name}"
     },
     "create": {
         "title": "Coworker mới",

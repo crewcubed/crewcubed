@@ -43,7 +43,20 @@ export function useConversationPages(list: LiveConversations, { agentId, session
     const [openedAsGeneral] = useState(() => opensGeneral(sessionId, knownGeneralId))
     const [bornId, setBornId] = useState<string | null>(null)
     const [bornGeneralId, setBornGeneralId] = useState<string | null>(null)
-    const { generalId, general, conversationId } = pageOf(conversations, { sessionId, knownGeneralId, openedAsGeneral, bornId })
+    // A General the hub no longer names since the screen opened was reset, here or elsewhere: the id the
+    // route carried is not it anymore.
+    const generalNamed = conversations.some(item => item.kind === 'general')
+    const routeGeneralId = loaded && list.fresh && !generalNamed ? null : knownGeneralId
+    const { generalId, general, conversationId } = pageOf(conversations, { sessionId, knownGeneralId: routeGeneralId, openedAsGeneral, bornId })
+    // Each time General goes, its pane mounts again empty, whichever key it had. Followed while rendering,
+    // so the pane mounts once on its new key.
+    const [restarts, setRestarts] = useState(0)
+    const [seenGeneralId, setSeenGeneralId] = useState(generalId)
+    if (generalId !== seenGeneralId) {
+        setSeenGeneralId(generalId)
+        if (seenGeneralId) setBornGeneralId(null)
+        if (seenGeneralId && !generalId) setRestarts(count => count + 1)
+    }
     const conversation = conversationId ? conversations.find(item => item.id === conversationId) : undefined
     const { resume, select: pickChat, dismiss: dismissResume, settle: settleResume } = useOpenChats(agentId, { openedOn: general ? null : conversationId, activeId: general ? null : (conversationId ?? undefined) })
     const generalThreads = useGeneralThreads(caller, agentId, conversations, list.complete)
@@ -110,7 +123,9 @@ export function useConversationPages(list: LiveConversations, { agentId, session
         conversation,
         // General has no id the app knows yet, and no list to say it has none: its page waits.
         waitingForGeneral: general && !generalId && !loaded,
-        paneKey: !openedAsGeneral ? 'thread' : holdGeneralPane ? GENERAL_PAGE_ID : generalPaneKey(generalId, bornGeneralId),
+        paneKey: !openedAsGeneral ? 'thread' : `${holdGeneralPane ? GENERAL_PAGE_ID : generalPaneKey(generalId, bornGeneralId)}${restarts ? `:${restarts}` : ''}`,
+        // General was started over while on screen: what it owed on opening is not owed again.
+        restarted: restarts > 0,
         initialSessionId: general ? generalId : sessionId,
         onSessionCreated: general ? onGeneralCreated : onThreadCreated,
         threadFeed: general ? generalThreads : undefined,

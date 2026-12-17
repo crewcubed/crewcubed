@@ -555,6 +555,30 @@
   "from": "d451e179",
   "to": "您需要一栋由您管理的大楼才能添加同事。请在 {host} 创建，或联系管理员。"
  },
+ "mobileHome.boxes.create.failed": {
+  "from": "62bdab4a",
+  "to": "无法创建大楼"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "d0614a4a",
+  "to": "大楼用于在看板上将同事分组。他们共用同一台机器。"
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "61b32a12",
+  "to": "为你的大楼命名"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "6c9ab449",
+  "to": "创建大楼"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "028af8fa",
+  "to": "新建大楼"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "028af8fa",
+  "to": "新建大楼"
+ },
  "mobileHome.untitledBox": {
   "from": "5e72c982",
   "to": "未命名大楼"

@@ -28,6 +28,7 @@ import { useMessageFeedback } from '@/chat/useMessageFeedback'
 import { useQueueFlush } from '@/chat/useQueueFlush'
 import { useQueuedMessage } from '@/chat/useQueuedMessage'
 import { useSideQuestion } from '@/chat/useSideQuestion'
+import { useRoutineOffer } from '@/chat/useRoutineOffer'
 import { useSkillProposals } from '@/chat/useSkillProposals'
 import { cachedBoard } from '@/data/local-cache'
 import { useMentionComputers } from '@/data/useMentionComputers'
@@ -42,7 +43,7 @@ import { moodOf } from '@/components/ui/CoworkerAvatar'
 import { PillButton } from '@/components/ui/PillButton'
 import { spacing } from '@/theme/tokens'
 
-import { uploadAttachments, type ComposerAttachment } from './attachments'
+import { attachFailureMessage, uploadAttachments, type ComposerAttachment } from './attachments'
 import { CHAT_HEADER_HEIGHT } from './ChatHeader'
 import { Composer, type ComposerHandle } from './Composer'
 import { useChatMachineGate } from './MachineComposerNotice'
@@ -167,6 +168,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const queue = useQueuedMessage(`${coworker.id}-${chat.sessionId ?? 'new'}`)
     const side = useSideQuestion(caller, { kind: coworker.kind, agentId: coworker.id }, chat.sessionId)
     const proposals = useSkillProposals(coworker.kind === 'coworker' ? chat.sessionId : null, chat.busy)
+    const routineOffer = useRoutineOffer(chat.sessionId, chat.busy)
     // A decision lifts the wait the proposal raised on the session, as on the web.
     const statusChanged = useStableCallback(onStatusChange)
     const runFinished = useStableCallback(() => onRunFinished?.())
@@ -184,6 +186,8 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const machine = useChatMachineGate()
     const [attachments, setAttachments] = useState<ComposerAttachment[]>([])
     const [uploading, setUploading] = useState(false)
+    // A tap lands before the re-render that marks the files as on their way: the ref holds them back at once.
+    const uploadingRef = useRef(false)
     const [footerHeight, setFooterHeight] = useState(0)
     const thread = useThreadScroll({ initialSessionId, sessionId: chat.sessionId, history: chat.history, messageCount: chat.messages.length, focusMessageId, topInset: insets.top, footerHeight })
     const { scroll, stick } = thread
@@ -339,6 +343,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
             return
         }
         if (!message && attachments.length === 0 && !quote) return
+        if (uploadingRef.current) return
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
         if (caller) askForPushOnce(caller).catch(() => {})
         if (attachments.length === 0 || !caller) {
@@ -347,35 +352,39 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
             send(prependQuote(message, quote))
             return
         }
+        uploadingRef.current = true
         setUploading(true)
         try {
             await sendWithAttachments(caller, message)
             setDraft('')
-        } catch {
-            Alert.alert(t('attachFailed'), tc('tryAgainShortly'))
+        } catch (error) {
+            Alert.alert(t('attachFailed'), attachFailureMessage(error))
         } finally {
+            uploadingRef.current = false
             setUploading(false)
         }
     }
 
     // A voice message carries the attachments picked before it, their marker after its own, as on the web.
-    // A throw keeps the recording for a retry.
-    const voice: VoiceSender | undefined = caller
-        ? {
-              upload: uri => uploadVoiceRecording(caller, endpoints.fileOwner(chat.sessionId), uri),
-              transcribe: uri => transcribeRecording(caller, uri),
-              send: async text => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                  askForPushOnce(caller).catch(() => {})
-                  if (attachments.length === 0) {
-                      setQuote(null)
-                      send(prependQuote(text, quote))
-                      return
-                  }
-                  await sendWithAttachments(caller, text)
-              },
-          }
-        : undefined
+    // A throw keeps the recording for a retry. On the side it is a dictation: no audio kept, only the question.
+    const voice: VoiceSender | undefined = !caller
+        ? undefined
+        : side.mode
+          ? { transcribe: uri => transcribeRecording(caller, uri), send: async text => side.ask(text) }
+          : {
+                upload: uri => uploadVoiceRecording(caller, endpoints.fileOwner(chat.sessionId), uri),
+                transcribe: uri => transcribeRecording(caller, uri),
+                send: async text => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+                    askForPushOnce(caller).catch(() => {})
+                    if (attachments.length === 0) {
+                        setQuote(null)
+                        send(prependQuote(text, quote))
+                        return
+                    }
+                    await sendWithAttachments(caller, text)
+                },
+            }
 
     const model = modelChip(models, label => t('defaultModel', { model: label }), t('smartRouting'))
 
@@ -430,6 +439,8 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
             composer.current?.focus()
         },
         replyTo,
+        onOpenThread: openThread,
+        foreman: isForeman,
     })
     const cancelEdit = () => {
         messageActions.cancelEdit()
@@ -442,7 +453,12 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         if (isForeman || !lastReply) return void chat.regenerate()
         void messageActions.regenerateReply(lastReply.id)
     })
-    const transcript = { messages: shownMessages, busy: chat.busy, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: isForeman ? undefined : messageActions.open, focusMessageId, focusRef: thread.focusRef }
+    // The names of the connections a route line names, keyed on the names alone: the models are read again
+    // after every run, their plan usage moving, and a new object here would draw every message again.
+    const connectionNamesKey = models?.groups.map(group => `${group.connectionId}\u0000${group.label}`).join('\u0001') ?? ''
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the names matter, and the key holds them all
+    const connectionNames = useMemo(() => new Map(models?.groups.map(group => [group.connectionId, group.label])), [connectionNamesKey])
+    const transcript = { messages: shownMessages, busy: chat.busy, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: messageActions.open, focusMessageId, focusRef: thread.focusRef }
     const placeholder = answersBlock || unknownCall ? t('answerPlaceholder', { name: coworker.name }) : side.mode ? tSide('placeholder', { name: coworker.name }) : quote ? tQuote('placeholder') : tComposer(isForeman ? 'placeholderNoSkill' : 'placeholder')
 
     const timeChatOpen = () => {
@@ -547,11 +563,11 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
 
                     <ConversationFooter
                         onHeight={setFooterHeight} coworkerName={coworker.name} composerReplaced={composerReplaced} alert={alert} onAcknowledgeAlert={acknowledgeShownAlert}
-                        skillProposals={skillProposals} aboveComposer={aboveComposer} machineNotice={machine.notice} replies={draft || queued ? [] : replies} onPickReply={pickReply}
+                        skillProposals={skillProposals} routineOffer={routineOffer} aboveComposer={aboveComposer} machineNotice={machine.notice} replies={draft || queued ? [] : replies} onPickReply={pickReply}
                         side={side} queue={queue} queued={!!queued} busy={chat.busy} stopping={stopping} onSendQueuedNow={sendQueuedNow}
                         editing={!!messageActions.editingId} onCancelEdit={cancelEdit} quote={quote} onShowQuoteSource={showQuoteSource} onRemoveQuote={() => setQuote(null)}
                         sessionId={chat.sessionId} mentionsShown={focused && chat.history === 'ready'}
-                        composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy || uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked} />}
+                        composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked} />}
                     />
                 </View>
             </Animated.View>

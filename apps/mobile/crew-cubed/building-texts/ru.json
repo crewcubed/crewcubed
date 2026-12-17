@@ -1,0 +1,658 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "67a10b1f",
+  "to": "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}} через Здание «{box}»"
+ },
+ "agent.accessSummary.viaBox": {
+  "from": "708519b1",
+  "to": "через Здание «{box}»"
+ },
+ "agent.accessSummary.youCanUseViaBox": {
+  "from": "be4a691b",
+  "to": "Вы можете пользоваться этим коллегой через Здание «{box}»"
+ },
+ "agent.accessSummary.youManageViaBox": {
+  "from": "bface4a2",
+  "to": "Вы управляете этим коллегой через Здание «{box}»"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "c2a6d3e8",
+  "to": "Приходит вместе со Зданием «{box}». Меняйте в Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "8f5b4346",
+  "to": "Добавляет коллег в Здание"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "eae83851",
+  "to": "Позволяет коллеге создавать новых коллег в любом Здании рабочего пространства: с именем, ролью и инструкциями. Они получают те же возможности, что и он, кроме этой. Если вы не разрешили иначе, он сначала просит вашего подтверждения. По умолчанию выключено."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "e321fd48",
+  "to": "{model} · {reason}. Выбрать другую модель может только администратор или менеджер этого Здания."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "e2501b5f",
+  "to": "Это может изменить только администратор или менеджер этого Здания"
+ },
+ "agent.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "brain.box.empty": {
+  "from": "431e3dda",
+  "to": "В этом Здании пока ничего нет"
+ },
+ "brain.box.noCoworkers": {
+  "from": "0d927168",
+  "to": "В этом Здании пока нет коллег"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "brain.filing.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "brain.import.filingFailed": {
+  "from": "099b3ce9",
+  "to": "Не удалось разложить файлы: они импортированы без тегов и Здания."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "brain.skills.audience.search": {
+  "from": "b2331c44",
+  "to": "Найти Здание или коллегу"
+ },
+ "brain.skills.audience.summary": {
+  "from": "1deadcf7",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} few {# Здания} many {# Зданий} other {# Здания}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} few {# коллеги} many {# коллег} other {# коллеги}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "47450db0",
+  "to": "Делиться навыками коллеги {name} может только тот, кто управляет его Зданием"
+ },
+ "brain.skills.subtitle": {
+  "from": "27713553",
+  "to": "Каждый навык используется всем рабочим пространством либо выбранными Зданиями и коллегами."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "a0ec3c93",
+  "to": "Не удалось удалить Здание"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "b5289668",
+  "to": "Не удалось переместить Здание"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "db659cf9",
+  "to": "Нажмите на свободное место внутри Здания"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "b101ff99",
+  "to": "Не удалось подготовить Здание"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "5b7c0ba6",
+  "to": "Не удалось переименовать Здание"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "28bd6582",
+  "to": "Не удалось изменить размер Здания"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "9df98c40",
+  "to": "Менять доступ к Зданию может только администратор"
+ },
+ "builder.contextMenu.manageReason": {
+  "from": "a1b28299",
+  "to": "Это может сделать только администратор или менеджер этого Здания"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "8c2ee8c7",
+  "to": "Переместить в Здание"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "eb5eab0c",
+  "to": "Нет других Зданий под вашим управлением"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "b532679b",
+  "to": "Добавить Здание с этой стороны"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "0749a86b",
+  "to": "Нажмите, чтобы создать Здание"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "34b58ad9",
+  "to": "Нет Здания {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "d133b673",
+  "to": "Разместите {name} в Здании"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "082b8e73",
+  "to": "Разместите коллегу в Здании"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "709c499c",
+  "to": "{name} не видит Здание «{box}», поэтому не получит это"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "9e0c32f0",
+  "to": "Изменил(а) Здания, доступные для {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "adf31316",
+  "to": "Изменил(а), кто может открыть Здание {target}"
+ },
+ "dialogs.auditLog.detail.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "dialogs.auditLog.table.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "afcbd94e",
+  "to": "Менять, кто имеет доступ к Зданию, может только администратор"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "6475f72f",
+  "to": "Создал(а) это Здание"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "9f386709",
+  "to": "Доступ действует для всех коллег этого Здания"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "576828a4",
+  "to": "Укажите людей, чтобы они могли управлять этим Зданием."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "40933a13",
+  "to": "Пока этим Зданием могут пользоваться только администраторы."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "c33c0bfb",
+  "to": "Не видит это Здание"
+ },
+ "dialogs.boxAccess.manageReason": {
+  "from": "3a78c7f0",
+  "to": "Менять это может только администратор или управляющий этим Зданием"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "e63282b5",
+  "to": "Администраторы сохраняют доступ к каждому Зданию; так убирается только строка."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "b0d9dd49",
+  "to": "Доступ к этому Зданию и его коллегам пропадёт сразу."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "cf3ffc34",
+  "to": "Человек перестанет управлять этим Зданием. Здание останется открытым для всех в рабочем пространстве."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "b0d9dd49",
+  "to": "Доступ к этому Зданию и его коллегам пропадёт сразу."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "4784fb21",
+  "to": "Останутся только перечисленные ниже Здания. Все Здания, открытые для всех, станут недоступны сразу."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "d68582e1",
+  "to": "Личный доступ пропадёт. Здание останется открытым для всех в рабочем пространстве."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "a4f6bb21",
+  "to": "Кто может пользоваться этим Зданием"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "b25df23f",
+  "to": "Что такое Здание?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "35613850",
+  "to": "Выберите Здание"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "e8ee9250",
+  "to": "Сначала создайте Здание"
+ },
+ "dialogs.claimBox.description": {
+  "from": "3ce734ff",
+  "to": "Назовите Здание или выберите предложенное название."
+ },
+ "dialogs.claimBox.title": {
+  "from": "2f996b71",
+  "to": "Новое Здание"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "6748b798",
+  "to": "Рабочее пространство объединяет ваши Здания, коллег и команду. Название можно изменить позже."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "1ae32b61",
+  "to": "Это действие нельзя отменить. Здание будет удалено навсегда."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "4c2102a9",
+  "to": "В этом Здании ещё {count, plural, one {# коллега. Сначала переместите его в другое Здание или удалите.} few {# коллеги. Сначала переместите их в другое Здание или удалите.} many {# коллег. Сначала переместите их в другое Здание или удалите.} other {# коллеги. Сначала переместите их в другое Здание или удалите.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "61cc8d2b",
+  "to": "Удалить Здание?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "08b472bf",
+  "to": "Администраторам доступно каждое Здание"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "0d83b1c9",
+  "to": "Зданий пока нет"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "c4c9197a",
+  "to": "Могут пользоваться, Здание открыто для рабочего пространства"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "6ca5252b",
+  "to": "Ограничить {person} только указанными Зданиями?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "d3d86e68",
+  "to": "Ограничить это Здание"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "93056e3c",
+  "to": "Использует все Здания, открытые для всех"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "9caa03ea",
+  "to": "Использует только перечисленные ниже Здания"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "7faca5f3",
+  "to": "Здания, общие для рабочего пространства"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "fac53813",
+  "to": "Здания: {person}"
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "6da28de5",
+  "to": "Каждое Здание, открытое для рабочего пространства"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "b8b52896",
+  "to": "Все Здания"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "9f974a75",
+  "to": "Только те Здания, которые вы выдадите"
+ },
+ "dialogs.newBox.create": {
+  "from": "14f52e94",
+  "to": "Создать Здание"
+ },
+ "dialogs.newBox.description": {
+  "from": "2c3a4783",
+  "to": "Здание это название на вашей доске, место, где коллеги распределены по отделам."
+ },
+ "dialogs.newBox.failed": {
+  "from": "3974e455",
+  "to": "Не удалось создать Здание"
+ },
+ "dialogs.newBox.heading": {
+  "from": "2816ca2c",
+  "to": "Назовите новое Здание"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "d0bd88d0",
+  "to": "Название Здания"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "1d587d21",
+  "to": "Дайте ему имя, внешность и Здание. Потом он спросит вас о работе в своём чате."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "dialogs.renameBox.title": {
+  "from": "509d51cb",
+  "to": "Переименовать Здание"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "fd715b68",
+  "to": "Показать Здания с 1 по 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "2512694a",
+  "to": "Происходит, когда меняются его имя, модель, душа или Здание."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "9df98c40",
+  "to": "Менять доступ к Зданию может только администратор"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "0b280850",
+  "to": "Видеть Здания другого участника может только администратор"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "ac00996b",
+  "to": "У администраторов всегда есть доступ ко всем Зданиям"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "8e3d2b75",
+  "to": "Администраторы имеют доступ ко всем Зданиям"
+ },
+ "errors.boxAccessLost": {
+  "from": "0fffe56a",
+  "to": "У вас больше нет доступа к этому Зданию"
+ },
+ "errors.boxCreateFailed": {
+  "from": "ee03ada1",
+  "to": "Не удалось создать Здание."
+ },
+ "errors.boxFull": {
+  "from": "e2a4008a",
+  "to": "В этом Здании не осталось места. Сначала освободите в нём ячейку."
+ },
+ "errors.boxManagerOnly": {
+  "from": "a1b28299",
+  "to": "Это может сделать только администратор или менеджер этого Здания"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "f12e1a8b",
+  "to": "Изменить это может только администратор или менеджер этого Здания"
+ },
+ "errors.boxNotFound": {
+  "from": "6bbbf3fa",
+  "to": "Здание не найдено"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "a538d74e",
+  "to": "Это Здание не относится к вашему рабочему пространству"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "7120d6bc",
+  "to": "В этом Здании ещё {count, plural, one {# коллега} few {# коллеги} many {# коллег} other {# коллеги}}. Сначала переместите или удалите {count, plural, =1 {его} one {их} few {их} many {их} other {их}}."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "a4ba4955",
+  "to": "Не удалось создать Здания."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "a5c4ed63",
+  "to": "Этот коллега получает навык от своего Здания или от всего рабочего пространства. Измените его в Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "08ba2ef7",
+  "to": "Не удалось изменить, у кого есть доступ к этому Зданию"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "c29bbe5a",
+  "to": "Не удалось изменить Здания этого участника"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "1e60c666",
+  "to": "Этот коллега уже в этом Здании"
+ },
+ "errors.createBoxFailed": {
+  "from": "3974e455",
+  "to": "Не удалось создать Здание"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "a0ec3c93",
+  "to": "Не удалось удалить Здание"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "6c7d4800",
+  "to": "Не удалось удалить Здание: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "00fa818d",
+  "to": "Не удалось изменить теги или Здание"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "fa0c6f8a",
+  "to": "Не удалось дать доступ к этому Зданию"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "6c6aad4a",
+  "to": "Не удалось загрузить, у кого есть доступ к этому Зданию"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "67dfb7fb",
+  "to": "Не удалось загрузить Здания этого участника"
+ },
+ "errors.noManagedBox": {
+  "from": "e206a62b",
+  "to": "Вы пока не управляете ни одним Зданием в этом рабочем пространстве. Сначала создайте его."
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "e545497b",
+  "to": "Не удалось переименовать Здание: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "544c5f7a",
+  "to": "Не удалось убрать доступ к этому Зданию"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "83a34c96",
+  "to": "Один из выбранных коллег больше не находится в этом Здании."
+ },
+ "errors.vaultManageOnly": {
+  "from": "ee04accc",
+  "to": "Чтобы добавлять в Vault, нужно управлять хотя бы одним Зданием"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "ba51871c",
+  "to": "Коллеги, Здания, рутины за две минуты"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Здание: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "7fe67528",
+  "to": "Переместить в другое Здание"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "2f996b71",
+  "to": "Новое Здание"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "a3885132",
+  "to": "В этом Здании пока нет коллег."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "ead8fb50",
+  "to": "Искать коллег в этом Здании…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "7dd981c2",
+  "to": "Выберите Здание…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "f24c875f",
+  "to": "Ваши Здания и коллеги в {brand}."
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "ba51871c",
+  "to": "Коллеги, Здания, рутины за две минуты"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "d8d4bf31",
+  "to": "Вы не управляете Зданием этого коллеги"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "53378e4a",
+  "to": "Менять это может только админ или менеджер этого Здания."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "98c5880e",
+  "to": "Не удалось загрузить ваши Здания. Попробуйте чуть позже."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "1b8519e1",
+  "to": "В этом рабочем пространстве пока нет Здания. Создайте его на {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "f630985a",
+  "to": "Чтобы добавить коллегу, нужно Здание, которым вы управляете. Создайте его на {host} или попросите админа."
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "3974e455",
+  "to": "Не удалось создать Здание"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "412afce3",
+  "to": "Здание объединяет коллег на доске. У всех них одна общая машина."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "db14a0fb",
+  "to": "Назовите Здание"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "14f52e94",
+  "to": "Создать Здание"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "2f996b71",
+  "to": "Новое Здание"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "2f996b71",
+  "to": "Новое Здание"
+ },
+ "mobileHome.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "47617068",
+  "to": "Команда на 3D-доске, по Зданию на команду или клиента."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "6a060b1e",
+  "to": "Ваши коллеги живут в Зданиях, по одному на команду или клиента, а рядом работают ваши сотрудники. Они светятся за работой и поднимают руку, когда нужны вам."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "0b6101bd",
+  "to": "Добавление, установка и удаление коллег и Зданий"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "4a51d825",
+  "to": "Выберите Здание с коллегами"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "2b897e00",
+  "to": "Сначала создайте коллегу в Здании, а потом возвращайтесь сюда."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "3ba9b5a7",
+  "to": "Не удалось подготовить ваше Здание"
+ },
+ "tools.labels.create_boxes": {
+  "from": "be70deac",
+  "to": "Создание Зданий"
+ },
+ "tools.labels.delete_box": {
+  "from": "64afca0b",
+  "to": "Удаление Здания"
+ },
+ "tools.labels.list_spaces": {
+  "from": "526d6827",
+  "to": "Список Зданий"
+ },
+ "tools.labels.rename_box": {
+  "from": "a56c73c5",
+  "to": "Переименование Здания"
+ },
+ "vault.detail.boxHolders": {
+  "from": "810dc18e",
+  "to": "{count, plural, =0 {Ни у одного коллеги этого Здания нет доступа} one {Доступ есть у {count} из {total}} few {Доступ есть у {count} из {total}} many {Доступ есть у {count} из {total}} other {Доступ есть у {count} из {total}}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "3f5585b6",
+  "to": "{count, plural, one {# коллега} few {# коллеги} many {# коллег} other {# коллеги}} в недоступных вам Зданиях"
+ },
+ "vault.reasons.manageAny": {
+  "from": "9cdaf43d",
+  "to": "Чтобы добавлять в Vault, нужно управлять Зданием"
+ },
+ "vault.reasons.manageBox": {
+  "from": "d8d4bf31",
+  "to": "Вы не управляете Зданием этого коллеги"
+ },
+ "workspaceView.list.newBox": {
+  "from": "2f996b71",
+  "to": "Новое Здание"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "5b352519",
+  "to": "По Зданиям"
+ }
+}

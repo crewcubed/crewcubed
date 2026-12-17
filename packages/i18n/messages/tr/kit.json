@@ -94,6 +94,14 @@
             "empty": "Henüz satır yok.",
             "more": "+ {count} tane daha",
             "rating": "5 üzerinden {value}"
+        },
+        "routineOffer": {
+            "title": "{name} ilk işini tamamladı",
+            "text": "Her sabah, istemeden tekrar yapılsın mı? Tek tıkla rutine dönüştürün.",
+            "accept": "Evet, her sabah",
+            "notNow": "Şimdi değil",
+            "created": "Rutin oluşturuldu: her sabah 08.00",
+            "view": "Görüntüle"
         }
     },
     "canvas": {
@@ -546,6 +554,14 @@
             "headOfGrowth": "Büyüme lideri",
             "accountExecutive": "Satış temsilcisi",
             "operationsSpecialist": "Operasyon uzmanı"
+        }
+    },
+    "mobileApp": {
+        "installBanner": {
+            "region": "{brand} uygulamasını edinin",
+            "title": "{brand}",
+            "line": "Uygulamada daha iyi",
+            "install": "Al"
         }
     }
 }

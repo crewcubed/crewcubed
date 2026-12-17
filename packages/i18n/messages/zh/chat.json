@@ -14,6 +14,7 @@
         "copy": "复制",
         "copyLink": "复制链接",
         "link": "链接",
+        "fork": "分叉",
         "delete": "删除",
         "editHint": "此消息之后的回复将被替换。",
         "cancel": "取消",
@@ -232,6 +233,7 @@
     "routeDivider": {
         "label": "智能路由",
         "otherwise": "其他情况",
+        "modelOn": "{connection} 上的 {model}",
         "why": "原因",
         "whyTitle": "为什么是 {route}",
         "boundary": {
@@ -249,7 +251,8 @@
         "limit": "已达到 {plan} 限额 · {model}",
         "limitUntil": "已达到 {plan} 限额 · {model}，直到 {time}",
         "limitUntilDate": "已达到 {plan} 限额 · {model}，直到 {date} {time}",
-        "back": "{plan} 已重置。已切回 {model}。"
+        "back": "{plan} 已重置。已切回 {model}。",
+        "failed": "{plan} 不可用 · {model}"
     },
     "limitPause": {
         "resumesAt": "{time} 恢复",
@@ -486,7 +489,7 @@
         "continue": {
             "title": "继续运行",
             "cta": "继续",
-            "description": "从同事中断的地方继续。"
+            "description": "从运行中断的地方继续。"
         },
         "retry": {
             "title": "重试",
@@ -687,7 +690,17 @@
         "inFolder": "位于 {folder}",
         "titleWindow": "{coworker, select, none {在 <computer></computer> 上使用 {app}} other {{coworker} 想在 <computer></computer> 上使用 {app}}}",
         "onlyThisWindow": "仅限此窗口",
-        "screenNote": "它会使用您的鼠标和键盘，直到完成。移动鼠标即可收回控制。"
+        "screenNote": "它会使用您的鼠标和键盘，直到完成。移动鼠标即可收回控制。",
+        "screenGrant": {
+            "allowOnce": "允许一次",
+            "moreDurations": "允许更长时间",
+            "routinesOff": "例行任务仍不会使用它：这台电脑只在有人在聊天中时工作",
+            "menu": {
+                "hour": "1 小时",
+                "tonight": "直到今晚",
+                "always": "始终"
+            }
+        }
     },
     "computerLink": {
         "title": "关联您的电脑",
@@ -760,7 +773,7 @@
             "needsYes": "请求使用 #{computer} 的屏幕",
             "outsideWindow": "已拒绝在 {app} 之外点击",
             "locked": "#{computer} 已锁定",
-            "asleep": "#{computer} 已休眠",
+            "asleep": "#{computer} 的屏幕已关闭",
             "paused": "#{computer} 已暂停",
             "offline": "#{computer} 已离线",
             "screenRecordingOff": "#{computer} 上的屏幕录制已关闭",
@@ -772,7 +785,7 @@
         "why": {
             "outsideWindow": "仅限所选窗口：{title}",
             "locked": "请先解锁，然后再次请求",
-            "asleep": "请先唤醒，然后再次请求",
+            "asleep": "请有人在电脑前移动鼠标，然后再次请求",
             "paused": "有人在这台电脑上将其暂停",
             "offline": "{brand} 应用未在其上运行",
             "screenRecordingOff": "请在您的账号的“桌面应用”标签页中开启",
@@ -787,5 +800,10 @@
         "pause": "暂停 {name}",
         "seek": "在 {name} 中跳转",
         "download": "下载 {name}"
+    },
+    "fork": {
+        "forkedNew": "已分叉到新话题",
+        "open": "打开",
+        "forkedFrom": "分叉自"
     }
 }

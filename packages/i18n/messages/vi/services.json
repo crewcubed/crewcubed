@@ -134,7 +134,7 @@
         "fromVault": "Đã có trong Vault",
         "useAccount": "Dùng {label}",
         "connectNew": "Tài khoản mới",
-        "otherAccountHint": "Hãy đăng xuất khỏi {name} trong trình duyệt này trước để chọn tài khoản khác.",
+        "otherAccountHint": "Hãy đăng xuất khỏi {name} trong trình duyệt của bạn trước, hoặc chọn tài khoản khác nếu {name} hỏi.",
         "computer": {
             "divider": "Hoặc miễn phí",
             "or": "Hoặc",
@@ -195,6 +195,10 @@
             "unreachable": {
                 "title": "Không truy cập được máy chủ.",
                 "detail": "Không có phản hồi nào tại {host}."
+            },
+            "blocked": {
+                "title": "{name} chặn {brand}.",
+                "detail": "Lớp chống bot của nó từ chối máy chủ của {brand}. Hãy nhờ chủ sở hữu cho phép, hoặc chạy nó trên một máy tính đã liên kết."
             },
             "outage": {
                 "title": "{name} không phản hồi.",

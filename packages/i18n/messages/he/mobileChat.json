@@ -3,6 +3,9 @@
         "attach": "לצרף",
         "camera": "מצלמה",
         "coworkers": "עמיתים",
+        "people": "אנשי צוות",
+        "coworkersAndPeople": "עמיתים ואנשי צוות",
+        "cantSee": "ללא גישה: {box}",
         "discardRecording": "למחוק את ההקלטה",
         "files": "קבצים",
         "modelLabel": "מודל, {model}",
@@ -47,9 +50,6 @@
                 "description": "שאלה מהירה, העמית שלך ממשיך לעבוד"
             }
         },
-        "people": "אנשי צוות",
-        "coworkersAndPeople": "עמיתים ואנשי צוות",
-        "cantSee": "ללא גישה: {box}",
         "defaultFor": "ברירת מחדל עבור {name}"
     },
     "desktop": {
@@ -181,11 +181,18 @@
         "deleteMessage": "ההודעות שלו יימחקו לתמיד. כדי לשמור אותן, אפשר להעביר אותו לארכיון במקום.",
         "deleteTitle": "למחוק את השרשור הזה?",
         "general": "כללי",
+        "generalActions": "פעולות עבור כללי",
         "identityLabel": "{name}, {title}",
         "newThread": "שרשור חדש",
         "rename": "שינוי שם",
         "renameConversation": "לשנות את שם השיחה",
         "renameFailed": "לא ניתן לשנות את השם",
+        "resetConfirm": "איפוס",
+        "resetFailed": "האיפוס נכשל",
+        "resetGeneral": "איפוס כללי",
+        "resetMessage": "מנקה את השיחה עבור כולם.",
+        "resetMessageOwn": "מנקה את השיחה שלך.",
+        "resetTitle": "לאפס את כללי?",
         "save": "לשמור",
         "threadActions": "פעולות לשרשור",
         "threads": "שרשורים",
@@ -238,6 +245,7 @@
         "reportOf": "מה ש-#{computer} דיווח",
         "smartRouting": "ניתוב חכם",
         "routeOtherwise": "כל דבר אחר",
+        "routeModelOn": "{model} דרך {connection}",
         "routeWhy": "למה",
         "routeWhyTitle": "למה {route}",
         "routeBoundary": {
@@ -259,6 +267,7 @@
     "pane": {
         "answerPlaceholder": "לענות ל-{name}",
         "attachFailed": "לא ניתן היה לצרף את הקבצים",
+        "attachConnectionLost": "החיבור נותק בזמן שליחת הקבצים. נסו שוב עם חיבור יציב יותר.",
         "defaultModel": "ברירת מחדל · {model}",
         "smartRouting": "ניתוב חכם",
         "loadFailed": "לא הצלחנו לטעון את השיחה הזו.",
@@ -374,6 +383,7 @@
         "regenerate": "ליצור מחדש",
         "copy": "להעתיק",
         "copyLink": "להעתיק קישור",
+        "fork": "פיצול",
         "delete": "למחוק",
         "cancel": "ביטול",
         "editing": "עריכת הודעה",
@@ -386,6 +396,13 @@
         "engineOutdated": "יש לעדכן את המכונה של סביבת העבודה הזו כדי לערוך הודעות.",
         "notReady": "ההודעה הזו עדיין נשמרת. יש לנסות שוב בעוד רגע.",
         "failed": "לא ניתן היה לשנות את ההודעה. יש לנסות שוב."
+    },
+    "fork": {
+        "forkedNew": "פוצל לשרשור חדש",
+        "open": "לפתוח",
+        "dismiss": "אישור",
+        "forkedFrom": "פוצל מתוך",
+        "failed": "לא ניתן היה לפצל את ההודעה."
     },
     "limitPause": {
         "resumesAt": "ממשיך ב-{time}",
@@ -406,5 +423,29 @@
         "emptyPlace": "עדיין אין כאן שרשורים",
         "showOlder": "להציג שרשורים ישנים יותר",
         "title": "שרשורים"
+    },
+    "call": {
+        "call": "שיחה",
+        "noMachine": "שיחות דורשות את המכונה של סביבת העבודה",
+        "calling": "מתקשר…",
+        "listening": "מקשיב",
+        "thinking": "חושב…",
+        "speaking": "מדבר",
+        "muted": "מושתק",
+        "mute": "השתק",
+        "unmute": "בטל השתקה",
+        "end": "סיים שיחה",
+        "showCaptions": "הצג כתוביות",
+        "hideCaptions": "הסתר כתוביות",
+        "interrupt": "קטע",
+        "microphoneBlocked": "אפשר גישה למיקרופון ולזיהוי דיבור בהגדרות",
+        "recognitionFailed": "זיהוי הדיבור נעצר",
+        "stillAnswering": "עדיין עונה. אמור שוב.",
+        "sendFailed": "השליחה נכשלה. אמור שוב.",
+        "ack1": "אהה.",
+        "ack2": "בטח, אני בודק.",
+        "ack3": "הממ, שנייה.",
+        "ack4": "אוקיי, אני בודק.",
+        "hangingWords": "ו, אבל, אז, או, כי, ש, של, עם, את, אה, אמ, כאילו"
     }
 }

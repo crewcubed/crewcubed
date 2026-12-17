@@ -17,14 +17,16 @@ import type { RestoreStage } from '@/lib/archive/restore-stage'
 import { ExternalLinkIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { useBillingStore } from '@/stores/billing.store'
+import { ResumePauseButton } from '@rerun/cloud/billing.client'
 import { useIsWorkspaceAdmin } from '@/supabase/session/SessionProvider'
 
 const RESTORE_STEPS: readonly Exclude<RestoreStage, 'waiting' | 'failed'>[] = ['machine', 'data', 'agents']
 
 const STAGE_POLL_MS = 4000
 
+// A long month: the sentences end on the date, and a short one ends on its own period in fr, de, nl, pt ("15 janv..").
 export function formatKeptUntil(date: Date, locale: string): string {
-    return formatDate(date, locale, { month: 'short', day: 'numeric' })
+    return formatDate(date, locale, { month: 'long', day: 'numeric' })
 }
 
 // The card in the middle of the board while the workspace's machine is away: the one place that says
@@ -50,7 +52,7 @@ function ShownCard({ state, eta }: { state: MachineTransitionState; eta: Machine
 }
 
 function ArchivedCard() {
-    const { keptUntil, paymentFailed, manager } = useWorkspaceAccess()
+    const { keptUntil, paymentFailed, pausedUntil, manager } = useWorkspaceAccess()
     const t = useTranslations('layout')
     const tManaged = useTranslations('managed.paused')
     const locale = useLocale()
@@ -71,6 +73,8 @@ function ArchivedCard() {
             />
         )
     }
+
+    if (pausedUntil) return <MachineTransitionCard state="archived" eta={null} description={t('paused.pausedUntil', { date: formatKeptUntil(pausedUntil, locale) })} action={<ResumePauseButton />} />
 
     const description = paymentFailed ? t('paused.paymentFailed') : keptUntil ? t('paused.savedUntil', { date: formatKeptUntil(keptUntil, locale) }) : undefined
     return <MachineTransitionCard state="archived" eta={null} description={description} action={<Button onClick={() => useBillingStore.getState().openBilling(undefined, 'paused_banner')}>{paymentFailed ? t('paused.updatePayment') : t('machineState.reactivate')}</Button>} />

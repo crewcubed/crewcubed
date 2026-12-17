@@ -294,6 +294,11 @@
                 "blurb": "Trabalha com arquivos do seu workspace",
                 "help": "Permite que o coworker abra, crie e edite arquivos no próprio workspace."
             },
+            "shared": {
+                "label": "Arquivos compartilhados",
+                "blurb": "Trabalha com os arquivos que todos os coworkers compartilham",
+                "help": "Permite que o coworker abra, crie e edite os arquivos da pasta que todos os coworkers do workspace compartilham."
+            },
             "shell": {
                 "label": "Executar comandos",
                 "blurb": "Executa comandos na sua máquina",
@@ -408,11 +413,6 @@
                 "label": "Pedir uma credencial",
                 "blurb": "Pausa por uma chave, digitada com segurança",
                 "help": "Permite que o coworker pause e peça uma chave de API ou token em um formulário mascarado. O valor é guardado como variável do coworker e nunca entra na conversa."
-            },
-            "shared": {
-                "label": "Arquivos compartilhados",
-                "blurb": "Trabalha com os arquivos que todos os coworkers compartilham",
-                "help": "Permite que o coworker abra, crie e edite os arquivos da pasta que todos os coworkers do workspace compartilham."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "Padrão do workspace",
         "smartRouting": "Roteamento inteligente",
         "smartRoutingLead": "Envia cada conversa ao modelo certo",
+        "smartRoutingFallback": "Recorre a {model} em {connection}",
+        "smartRoutingFallbackModel": "Recorre a {model}",
         "smartRoutingNoRoute": "Adicione primeiro uma rota em Provedores de IA",
         "pinned": "Fixados",
         "pin": "Fixar {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "Entre com sua conta xAI",
                 "nudge": "Tem SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro ou Ultra",
+                "hint": "Entre com sua conta do Google",
+                "nudge": "Tem Google AI Pro?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "Modelos GPT",
             "google": "Modelos Gemini",
             "openrouter": "Todos os modelos",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro ou Ultra"
         },
         "pitchHeading": "Use o plano que você já paga",
         "connect": "Conectar",
@@ -975,7 +983,8 @@
             "subscribeToResume": "Assine e {name} continua exatamente de onde parou.",
             "updatePaymentToResume": "Atualize seu pagamento e {name} continua exatamente de onde parou.",
             "updatePayment": "Atualizar pagamento",
-            "subscribe": "Assinar para restaurar"
+            "subscribe": "Assinar para restaurar",
+            "backOn": "{name} volta com seu workspace em {date}."
         },
         "restoring": {
             "title": "{name} está voltando",
@@ -1383,6 +1392,52 @@
             "moveUp": "Subir {model}",
             "moveDown": "Descer {model}",
             "remove": "Remover {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "Redefinir Geral…",
+        "title": "Redefinir Geral?",
+        "description": "Apaga a conversa para todos.",
+        "descriptionOwn": "Apaga a sua conversa.",
+        "goes": {
+            "title": "Sai",
+            "messages": "{count, plural, one {# mensagem} other {# mensagens}}",
+            "messagesUnknown": "Mensagens",
+            "context": "Contexto, {percent}%",
+            "contextUnknown": "Contexto"
+        },
+        "stays": {
+            "title": "Fica",
+            "memory": "Memória",
+            "skills": "Skills",
+            "files": "Arquivos",
+            "routines": "Rotinas",
+            "threads": "Outras conversas"
+        },
+        "confirm": "Redefinir",
+        "cancel": "Cancelar",
+        "done": "Geral redefinido",
+        "formerTitle": "Geral, {date}"
+    },
+    "coworkerEmail": {
+        "title": "E-mail",
+        "open": "E-mail {address}, quem pode escrever",
+        "addressLabel": "Endereço de {name}",
+        "copy": "Copiar o endereço",
+        "allowedLabel": "Também permitidos",
+        "allowedHelper": "Os membros do workspace sempre podem escrever.",
+        "addSender": "Adicionar um remetente",
+        "addPlaceholder": "name@company.com ou @company.com",
+        "add": "Adicionar",
+        "remove": "Remover {sender}",
+        "senderError": {
+            "invalid": "Informe um endereço, ou um domínio como @company.com",
+            "duplicate": "Já está na lista"
+        },
+        "unknownLabel": "Qualquer outra pessoa",
+        "unknown": {
+            "ask": "Perguntar antes",
+            "ignore": "Ignorar"
         }
     }
 }

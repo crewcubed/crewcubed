@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Son bir adım",
-        "subtitle": "Telefon numaranızı ekleyin."
-    },
     "boxAccess": {
         "title": "Erişim: {box}",
         "description": "Erişim bu Box'taki her coworker için geçerlidir",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Yukarıda listelenmeyen bir numara",
             "unlistedHint": "Müşteriler, tedarikçiler, yeni gelen herkes",
             "everyone": "Numaradaki tüm coworker'lar",
-            "nobody": "Hiç kimse, yok say"
+            "nobody": "Hiç kimse, yok say",
+            "coworkers": "Coworker'lar",
+            "reach": "{seen}/{total} sohbeti görüyor",
+            "readOnly": "Salt okunur",
+            "coworkersHint": "Her biri neyi okur, yanıt verir mi",
+            "sendersHint": "Mesajları seçilen coworker'ı uyandırır",
+            "anyoneElseHint": "Yazan diğer tüm numaralar"
+        },
+        "access": {
+            "seesOf": "{count}/{total} sohbeti görüyor",
+            "hideAll": "Tümünü gizle",
+            "showAll": "Tümünü göster",
+            "hide": "Gizle: {name}",
+            "show": "Göster: {name}",
+            "keyword": "Anahtar kelime",
+            "removeKeyword": "Kaldır: {word}",
+            "anyWord": "Herhangi bir kelime",
+            "anyType": "Herhangi bir tür",
+            "type": {
+                "text": "Metin",
+                "voice": "Sesli mesaj",
+                "document": "Belge",
+                "image": "Görsel"
+            },
+            "canReply": "Yanıt verebilir",
+            "wakesOn": "Şunlarla uyanır",
+            "wakesOnHint": "Yalnızca eşleşen mesajlar",
+            "chats": "Okuduğu sohbetler",
+            "chatsHint": "Gizlenen sohbet gizli kalır",
+            "replies": "Yanıt verir",
+            "repliesHint": "Kapalıyken yalnızca okur",
+            "group": "Grup",
+            "noChats": "Henüz sohbet yok"
         }
     },
     "subscriptionOffer": {
-        "title": "Coworker'larınızı Claude veya ChatGPT planınızla çalıştırın",
-        "titleWithoutClaude": "Coworker'larınızı ChatGPT planınızla veya bir API anahtarıyla çalıştırın",
-        "back": "Geri",
         "connect": "Bağla",
         "or": "veya",
         "useApiKey": "API anahtarı kullan",
         "plans": {
             "claude": "Claude Pro veya Max",
             "codex": "ChatGPT Plus veya Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "{brand} kredileriyle devam edeyim",
-            "selfHosted": "OpenRouter ile devam edeyim"
-        },
-        "offer": {
-            "title": "{brand}, Claude veya ChatGPT aboneliğinizle daha iyi çalışır",
-            "description": "Bağlayın, coworker'larınız zaten ödediğiniz planla çalışsın.",
-            "titleWithoutClaude": "Coworker'larınız kendi yapay zekanızla çalışır",
-            "descriptionWithoutClaude": "ChatGPT planınızı veya bir API anahtarını bağlayın, coworker'larınız onunla çalışsın."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Muhasebe"
             }
         },
-        "plan": {
-            "title": "{name} planınızı bağlayın",
-            "linked": "Coworker'larınız {name} ile çalışıyor",
-            "switching": "Coworker'larınız {name} planına geçiyor"
-        },
-        "key": {
-            "title": "API anahtarı kullan",
-            "detail": "Coworker'larınız anahtarınızla çalışır, sağlayıcısı token başına faturalandırır.",
-            "opencodeTitle": "OpenCode'u bağla",
-            "opencodeDetail": "OpenCode anahtarınızı yapıştırın: Go modelleri planınızla, Console modelleri kredilerinizle çalışır.",
-            "field": "API anahtarı",
-            "placeholder": "Anahtarınızı yapıştırın",
-            "add": "Anahtar ekle",
-            "connecting": "Bağlanıyor…",
-            "failed": "Anahtar eklenemedi",
-            "somethingWentWrong": "Bir sorun oluştu. Lütfen tekrar deneyin."
-        },
-        "connected": {
-            "title": "{name} bağlandı",
-            "planDetail": "Coworker'larınız artık {name} planınızla çalışıyor.",
-            "opencodeDetail": "Coworker'larınız artık OpenCode Go planınızla çalışıyor.",
-            "keyDetail": "Coworker'larınız artık bu anahtarla çalışıyor.",
-            "done": "Bitti"
+        "nudge": {
+            "title": "Coworker'larınıza kendi yapay zekânızı verin",
+            "description": "Zaten ödediğiniz yapay zekâ planını bağlayın: coworker'larınız daha güçlü modeller kullanır ve {brand} kredilerinizi harcamaz.",
+            "later": "Daha sonra"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "{target} öğesini kimlerin kullanabileceği değiştirildi",
             "soulChanged": "{target} için Soul düzenlendi"
         }
+    },
+    "phonePrompt": {
+        "title": "Denemeniz sırasında WhatsApp'ta yardım alın",
+        "description": "Denemenizden en iyi şekilde yararlanmanız için WhatsApp'ta birkaç ipucu ve mobil uygulamanın bağlantısını gönderiyoruz.",
+        "later": "Daha sonra",
+        "descriptionUnblock": "Coworker'ınız başlamak için bir şey eksik olduğunda, örneğin yapay zekanız ya da bağlanacak bir araç, size WhatsApp'tan yazar."
     }
 }

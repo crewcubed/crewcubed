@@ -1,7 +1,6 @@
 import type { Database } from '@/app/api/database.types'
 import { provisionUser } from '@/app/api/_services/user-provisioning.service'
 import type { HostSite } from '@/lib/brand/site'
-import { PENDING_INVITE_COOKIE } from '@/lib/auth/pending-invite'
 import { REFERRAL_COOKIE, REFERRAL_PATH } from '@/ee/lib/billing/referral'
 import { joinOrganization, reachesBeyondOrganization } from '@rerun/cloud/organizations.server'
 import { internalPath } from '@/lib/auth/internal-path'
@@ -11,18 +10,21 @@ import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { requestHost, requestProtocol } from '@/lib/request-host'
 import { MOVED_PARAM } from '@/lib/brand/host-paths'
 import { MCP_AUTHORIZE_PATH } from '@/lib/mcp/connect'
+import { MOBILE_APP_PATH } from '@/lib/mobile-app'
 import { LAST_WORKSPACE_COOKIE } from '@/lib/workspace/host-workspace'
 import { routes } from '@/lib/routes'
 import { DESKTOP_AUTH_PATH, SESSION_HINT_COOKIE, SESSION_HINT_MAX_AGE, SESSION_HINT_VALUE, parseSessionHintCookie, sharedCookieDomain } from '@rerun/contracts'
 import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { LOCALE_COOKIE, resolveLocale } from '@rerun/i18n'
+import { ATTRIBUTION_COOKIE, LAST_ATTRIBUTION_COOKIE, attributionTouches, parseAttribution } from '@rerun/analytics'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Every page of the app needs an account. These are the ones a visitor without a session may open:
 // the sign-in itself, and the doors that bring someone to it with something to join (a workspace or a
-// team invitation, an AppSumo code, a friend's referral link) or to leave (an
-// unsubscribe link). Everything outside the matcher of proxy.ts (published pages, the OG renders, the public and
+// team invitation, an AppSumo code, a friend's referral link, the billing link of an email) or to
+// leave (an unsubscribe link), and /app, which a phone opens from an organization's QR code to reach its store.
+// Everything outside the matcher of proxy.ts (published pages, the OG renders, the public and
 // mobile APIs) never gets here.
 // The start and the callbacks of an app's sign-in check for themselves who they are for: the browser an
 // organization's address sends here has no session on this one.
@@ -30,7 +32,7 @@ const SELF_CHECKED_PATHS = ['/api/oauth/host', '/api/oauth/claim', '/api/oauth/m
 // Pages under the sign-in that a signed-in browser opens on purpose, to hand an app a sign-in: the
 // desktop app's, and the consent an MCP client (Claude, ChatGPT) asks for.
 const HANDOFF_PATHS = [DESKTOP_AUTH_PATH, MCP_AUTHORIZE_PATH]
-const PUBLIC_PATHS = [...SELF_CHECKED_PATHS, routes.auth, '/invite', '/organization/invite', '/redeem', '/offer', '/unsubscribe', REFERRAL_PATH]
+const PUBLIC_PATHS = [...SELF_CHECKED_PATHS, routes.auth, '/invite', '/organization/invite', '/redeem', '/offer', '/go', '/get-app', '/unsubscribe', MOBILE_APP_PATH, REFERRAL_PATH]
 
 export function isPublicPath(pathname: string): boolean {
     return PUBLIC_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`))
@@ -156,17 +158,6 @@ function isPage(request: NextRequest): boolean {
     return request.method === 'GET' && !request.nextUrl.pathname.startsWith('/api/')
 }
 
-const INVITE_PATHS = ['/invite/', '/organization/invite/', '/redeem', '/offer/']
-
-// Whoever signs up through a workspace invite joins something that already
-// exists, and is not asked for a phone number, nor is whoever comes to redeem a code they paid
-// AppSumo for, or to claim a partner's offer they just paid for. These pages set the cookie on their
-// way to /auth, but the Google callback and the email button clear it as they redirect back, so the
-// first request that carries the new account is recognised by where it lands as well.
-export function arrivesByInvite(request: NextRequest): boolean {
-    return request.cookies.has(PENDING_INVITE_COOKIE) || INVITE_PATHS.some(path => request.nextUrl.pathname.startsWith(path))
-}
-
 const PROVISIONED_COOKIE = 'rerun-provisioned'
 const PROVISIONED_MAX_AGE = 30 * 24 * 60 * 60
 
@@ -195,9 +186,9 @@ async function provision(request: NextRequest, supabase: SupabaseClient<Database
     const locale = resolveLocale({ cookie: request.cookies.get(LOCALE_COOKIE)?.value, acceptLanguage: request.headers.get('accept-language') })
     if (site.kind === 'organization') return joinOrganization(user, site.organizationId, { locale })
     return provisionUser(supabase, user, {
-        phoneStep: !arrivesByInvite(request),
         locale,
         referralCode: request.cookies.get(REFERRAL_COOKIE)?.value,
+        attribution: attributionTouches(parseAttribution(request.cookies.get(ATTRIBUTION_COOKIE)?.value), parseAttribution(request.cookies.get(LAST_ATTRIBUTION_COOKIE)?.value)),
     })
 }
 

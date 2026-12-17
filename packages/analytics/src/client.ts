@@ -1,7 +1,19 @@
 import posthog from 'posthog-js'
 import type { BeforeSendFn } from 'posthog-js'
 import { readCookie, sharedCookieDomain, writeSharedCookie } from '@rerun/contracts'
-import { SIGNUP_INTENT_COOKIE, type AnalyticsEventMap, type Attribution, type EventName } from './index'
+import {
+    ATTRIBUTION_COOKIE,
+    ATTRIBUTION_KEYS,
+    LAST_ATTRIBUTION_COOKIE,
+    SIGNUP_INTENT_COOKIE,
+    attributionTouches,
+    parseAttribution,
+    toAttribution,
+    type AnalyticsEventMap,
+    type Attribution,
+    type AttributionTouches,
+    type EventName,
+} from './index'
 
 // Nothing in here is allowed to touch the browser storage before `startAnalytics` has been called,
 // which the apps do on load for everyone who has not refused: the consent model is opt-out, so
@@ -24,11 +36,10 @@ type AnalyticsMode = 'off' | 'replay' | 'full'
 let storageAllowed = false
 let mode: AnalyticsMode = 'off'
 
-const ATTRIBUTION_COOKIE = 'rr_attribution'
-
 // Every cookie this module writes, cleared when consent is withdrawn.
 const FUNNEL_COOKIES = [
     ATTRIBUTION_COOKIE,
+    LAST_ATTRIBUTION_COOKIE,
     SIGNUP_INTENT_COOKIE,
     'rr_verif_sent_at',
     'rr_signup_at',
@@ -63,6 +74,9 @@ const POSTHOG_BASE_CONFIG = {
     cross_subdomain_cookie: true,
     persistence: 'localStorage+cookie',
     before_send: dropHydrationNoiseOnTranslatedPage,
+    // Whether web vitals are captured stays the project's setting; this only adds to each one the
+    // element behind the LCP and the target of the INP.
+    capture_performance: { web_vitals_attribution: true },
 } as const
 
 // PostHog builds the properties of a `$snapshot` from the replay payload and a distinct id alone,
@@ -129,6 +143,30 @@ function referrerDomain(): string | undefined {
 
 let pendingAttribution: Attribution | undefined
 
+// The landing's own buttons send to the app with `utm_source=landing_hero_cta` and the like: a label of
+// the button, not of the campaign that brought the visitor to the landing.
+const LANDING_BUTTON_SOURCE = 'landing_'
+
+// Everything but the referrer and a landing button says a campaign or an ad brought the visit.
+function carriesCampaign(attribution: Attribution): boolean {
+    return ATTRIBUTION_KEYS.some(key => {
+        if (key === 'referrer_domain') return false
+        if (key === 'utm_source') return !!attribution.utm_source && !attribution.utm_source.startsWith(LANDING_BUTTON_SOURCE)
+        return !!attribution[key]
+    })
+}
+
+// A visitor sent to the sign-in carries the page they were going to, query included, in `next`.
+function nextPathParams(params: URLSearchParams): Record<string, string> {
+    const next = params.get('next')
+    if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return {}
+    try {
+        return Object.fromEntries(new URL(next, window.location.origin).searchParams)
+    } catch {
+        return {}
+    }
+}
+
 // Read on arrival, kept in memory only. Without this a visitor landing with `?utm_source=x` who
 // navigates client-side before accepting would lose their UTMs: by then the URL no longer carries
 // them and the cookie was never allowed to be written.
@@ -136,29 +174,59 @@ export function rememberAttribution() {
     if (typeof window === 'undefined' || pendingAttribution) return
 
     const params = new URLSearchParams(window.location.search)
-    const attribution: Attribution = {
-        utm_source: params.get('utm_source') ?? undefined,
-        utm_campaign: params.get('utm_campaign') ?? undefined,
-        referrer_domain: referrerDomain(),
-    }
-
-    const hasSignal = attribution.utm_source || attribution.utm_campaign || attribution.referrer_domain
-    if (!hasSignal) return
+    const attribution = toAttribution({ ...nextPathParams(params), ...Object.fromEntries(params), referrer_domain: referrerDomain() })
+    if (Object.keys(attribution).length === 0) return
 
     pendingAttribution = attribution
 }
 
+// The first touch is written once. The last one is written again by every visit a campaign or an ad
+// brings, never by a bare referrer: the return from a Google sign-in or a Stripe page carries one.
 export function persistAttribution() {
     if (!pendingAttribution) return
-    if (readCookie(ATTRIBUTION_COOKIE)) return
-    setSharedCookie(ATTRIBUTION_COOKIE, JSON.stringify(pendingAttribution))
+    const arrival = JSON.stringify(pendingAttribution)
+    if (!readCookie(ATTRIBUTION_COOKIE)) setSharedCookie(ATTRIBUTION_COOKIE, arrival)
+    if (carriesCampaign(pendingAttribution)) setSharedCookie(LAST_ATTRIBUTION_COOKIE, arrival)
 }
 
 // `lateExtensions` is for a page that has to paint fast on a modest phone: the recorder, the
 // heatmaps and the dead clicks script they pull in (~70 KB and two long tasks) wait for the
 // visitor's first gesture, or a few seconds after `load`, and surveys are not loaded at all. The
 // replay then starts from that moment, not from the first millisecond.
-type PosthogRuntime = { token?: string; debug?: boolean; lateExtensions?: boolean }
+// `replay: false` keeps the screen from being recorded at all, while events and errors still go out: an
+// organization may ask it for one of its workspaces.
+type PosthogRuntime = { token?: string; debug?: boolean; lateExtensions?: boolean; replay?: boolean }
+
+const NO_REPLAY_CONFIG = { disable_session_recording: true } as const
+
+// The page's own answer, once it knows the workspace the tab is in (`setSessionReplay`): it outlives the
+// `replay` a later start is handed, read off the page before that was known.
+let decidedReplay: boolean | null = null
+let replayOn = true
+// Whether the recorder may be started or stopped yet: never before `init`, and with `lateExtensions` not
+// before the first gesture.
+let recorderArmed = false
+// A refusal's replay held back while the page did not allow it: started if it comes to allow it.
+let heldReplayOnly: PosthogRuntime | null = null
+
+function applyReplay() {
+    if (mode === 'off' || !recorderArmed) return
+    if (replayOn) posthog.startSessionRecording()
+    else posthog.stopSessionRecording()
+}
+
+export function setSessionReplay(on: boolean) {
+    const changed = decidedReplay !== on
+    decidedReplay = on
+    replayOn = on
+    if (on && heldReplayOnly) {
+        const runtime = heldReplayOnly
+        heldReplayOnly = null
+        startSessionReplay(runtime)
+        return
+    }
+    if (changed) applyReplay()
+}
 
 const LATE_EXTENSIONS_CONFIG = {
     disable_session_recording: true,
@@ -166,6 +234,13 @@ const LATE_EXTENSIONS_CONFIG = {
     capture_dead_clicks: false,
     disable_surveys: true,
 } as const
+
+// A build running on this machine (a local `next start`, a test run) is never a visitor, whatever token
+// it was built with.
+function onLoopbackHost(): boolean {
+    const host = location.hostname
+    return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(host)
+}
 
 const LATE_EXTENSIONS_FALLBACK_MS = 6000
 const FIRST_GESTURES = ['pointerdown', 'mousemove', 'keydown', 'scroll', 'touchstart'] as const
@@ -196,13 +271,15 @@ export function startAnalytics({
     debug = false,
     captureAttribution = false,
     lateExtensions = false,
+    replay = true,
 }: PosthogRuntime & { captureAttribution?: boolean }) {
     storageAllowed = true
     if (captureAttribution) persistAttribution()
 
     // A deployment without a token has analytics deliberately off (staging, local dev). The `rr_*`
-    // cookies still work there, which is what makes the funnel testable without a PostHog project.
-    if (!token || mode === 'full') return
+    // cookies still work there, which is what makes the funnel testable without a PostHog project. A
+    // loopback host gets the same.
+    if (!token || mode === 'full' || onLoopbackHost()) return
 
     // An instance already running for the replay alone cannot be widened in place: its persistence,
     // its autocapture and its `before_send` are all read at `init`. So the visitor who accepts
@@ -214,35 +291,50 @@ export function startAnalytics({
     }
 
     mode = 'full'
+    replayOn = decidedReplay ?? replay
     if (!lateExtensions) {
-        posthog.init(token, { ...POSTHOG_BASE_CONFIG, debug })
+        posthog.init(token, { ...POSTHOG_BASE_CONFIG, ...(replayOn ? {} : NO_REPLAY_CONFIG), debug })
+        recorderArmed = true
         return
     }
 
     posthog.init(token, { ...POSTHOG_BASE_CONFIG, ...LATE_EXTENSIONS_CONFIG, debug })
     // Heatmaps and dead clicks go back to the project settings. `set_config` skips `undefined`, so
     // the client-side `false` is cleared on the config itself; the `set_config` inside
-    // `startSessionRecording` then has every extension read it again.
+    // `startSessionRecording`, or `stopSessionRecording` without a replay, then has every extension
+    // read it again.
     onFirstGestureOrLater(() => {
         posthog.config.capture_heatmaps = undefined
         posthog.config.capture_dead_clicks = undefined
-        posthog.startSessionRecording()
+        recorderArmed = true
+        applyReplay()
     })
 }
 
 // The one measurement a refusal does not switch off. Only ever called for a visitor who refused,
 // so it must stay storage-free and anonymous: see `POSTHOG_REPLAY_ONLY_CONFIG`.
-export function startSessionReplay({ token, debug = false, lateExtensions = false }: PosthogRuntime) {
-    if (!token || mode !== 'off') return
+// With the replay off, a refusal leaves nothing to run until the page allows it.
+export function startSessionReplay(runtime: PosthogRuntime) {
+    const { token, debug = false, lateExtensions = false, replay = true } = runtime
+    if (!token || mode !== 'off' || onLoopbackHost()) return
+    replayOn = decidedReplay ?? replay
+    if (!replayOn) {
+        heldReplayOnly = runtime
+        return
+    }
     mode = 'replay'
     if (!lateExtensions) {
         posthog.init(token, { ...POSTHOG_REPLAY_ONLY_CONFIG, debug })
+        recorderArmed = true
         return
     }
 
     // `before_send` refuses heatmaps and dead clicks here anyway, so they are never loaded.
     posthog.init(token, { ...POSTHOG_REPLAY_ONLY_CONFIG, ...LATE_EXTENSIONS_CONFIG, debug })
-    onFirstGestureOrLater(() => posthog.startSessionRecording())
+    onFirstGestureOrLater(() => {
+        recorderArmed = true
+        applyReplay()
+    })
 }
 
 // Gated like the cookies rather than like `capture`: an `identify` writes the email into the
@@ -255,6 +347,27 @@ export function identifyPerson(
 ) {
     if (!storageAllowed) return
     posthog.identify(distinctId, properties, propertiesSetOnce)
+}
+
+let sentGroupProperties: { key: string; json: string } | null = null
+
+// Gated like `identifyPerson`: the group is written into the persistence, and in replay-only mode it
+// would end up on a recording. `posthog.reset()` drops it on sign-out.
+// Properties make posthog-js send a `$groupidentify` even for the group it already holds, so they go
+// out only for a group new to this person or a change seen in this page, never on every load.
+export function joinWorkspaceGroup(workspaceId: number, properties?: Record<string, unknown>) {
+    if (!storageAllowed) return
+    const key = String(workspaceId)
+    const json = JSON.stringify(properties ?? {})
+    const isNewGroup = posthog.getGroups().workspace !== key
+    const changedHere = sentGroupProperties?.key === key && sentGroupProperties.json !== json
+    if (properties && (isNewGroup || changedHere)) {
+        posthog.group('workspace', key, properties)
+        sentGroupProperties = { key, json }
+        return
+    }
+    if (sentGroupProperties?.key !== key) sentGroupProperties = { key, json }
+    posthog.group('workspace', key)
 }
 
 function deleteEverywhere(name: string) {
@@ -299,19 +412,17 @@ export function stopAnalytics(replay?: PosthogRuntime) {
     if (replay) startSessionReplay(replay)
 }
 
-export function readAttribution(): Attribution {
-    const raw = readCookie(ATTRIBUTION_COOKIE)
-    if (raw) {
-        try {
-            return JSON.parse(raw) as Attribution
-        } catch {
-            // fall through to posthog-native props
-        }
-    }
-    return {
-        utm_source: (posthog.get_property('$initial_utm_source') as string | undefined) ?? undefined,
-        utm_campaign: (posthog.get_property('$initial_utm_campaign') as string | undefined) ?? undefined,
-        referrer_domain:
-            (posthog.get_property('$initial_referring_domain') as string | undefined) ?? undefined,
-    }
+// What PostHog kept of the first visit, for a person whose cookie is gone.
+function posthogFirstTouch(): Attribution {
+    return toAttribution(
+        Object.fromEntries(
+            ATTRIBUTION_KEYS.map(key => [key, posthog.get_property(key === 'referrer_domain' ? '$initial_referring_domain' : `$initial_${key}`)]),
+        ),
+    )
+}
+
+export function readAttribution(): AttributionTouches {
+    const cookie = parseAttribution(readCookie(ATTRIBUTION_COOKIE))
+    const first = Object.keys(cookie).length > 0 ? cookie : posthogFirstTouch()
+    return attributionTouches(first, parseAttribution(readCookie(LAST_ATTRIBUTION_COOKIE))) ?? { first, last: first }
 }

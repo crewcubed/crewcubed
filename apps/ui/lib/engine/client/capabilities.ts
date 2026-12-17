@@ -10,6 +10,7 @@ import {
     ENGINE_CAPABILITY_READ_ONLY,
     ENGINE_CAPABILITY_COWORKER_INTRO,
     ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
+    ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
     ENGINE_CAPABILITY_CUSTOM,
     ENGINE_CAPABILITY_CUSTOM_HEADERS,
     ENGINE_CAPABILITY_OPENAI_BASE_URL,
@@ -19,14 +20,19 @@ import {
     ENGINE_CAPABILITY_FILES_ZIP,
     ENGINE_CAPABILITY_FOREMAN_AGENT,
     ENGINE_CAPABILITY_FOREMAN_CHECKINS,
+    ENGINE_CAPABILITY_FOREMAN_CHECKINS_CLEAR,
     ENGINE_CAPABILITY_FOREMAN_COWORKER,
     ENGINE_CAPABILITY_FOREMAN_FILES,
+    ENGINE_CAPABILITY_FOREMAN_TOOL_RULES,
     ENGINE_CAPABILITY_FOREMAN_VAULT,
     ENGINE_CAPABILITY_GROK,
+    ENGINE_CAPABILITY_ANTIGRAVITY,
+    ENGINE_CAPABILITY_HELD_TRIGGER,
     ENGINE_CAPABILITY_MCP_FILE_SECRETS,
     ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
     ENGINE_CAPABILITY_MEMORY_UPDATE,
     ENGINE_CAPABILITY_MESSAGE_EDIT,
+    ENGINE_CAPABILITY_MESSAGE_FORK,
     ENGINE_CAPABILITY_MESSAGE_PAGE,
     ENGINE_CAPABILITY_OPENCODE,
     ENGINE_CAPABILITY_REMOTE_COMPUTERS,
@@ -75,6 +81,7 @@ const CAPABILITY_CHECKS = {
     supportsStreamedUploads: ENGINE_CAPABILITY_FILES_STREAM,
     supportsFolderZip: ENGINE_CAPABILITY_FILES_ZIP,
     supportsMessageEdit: ENGINE_CAPABILITY_MESSAGE_EDIT,
+    supportsMessageFork: ENGINE_CAPABILITY_MESSAGE_FORK,
     supportsMessagePaging: ENGINE_CAPABILITY_MESSAGE_PAGE,
     supportsSessionArchive: ENGINE_CAPABILITY_SESSION_ARCHIVE,
     supportsSideQuestion: ENGINE_CAPABILITY_SIDE_QUESTION,
@@ -85,6 +92,7 @@ const CAPABILITY_CHECKS = {
     supportsDesktop: ENGINE_CAPABILITY_DESKTOP,
     supportsOpencode: ENGINE_CAPABILITY_OPENCODE,
     supportsGrok: ENGINE_CAPABILITY_GROK,
+    supportsAntigravity: ENGINE_CAPABILITY_ANTIGRAVITY,
     supportsCustomProvider: ENGINE_CAPABILITY_CUSTOM,
     supportsCustomHeaders: ENGINE_CAPABILITY_CUSTOM_HEADERS,
     supportsOpenaiBaseUrl: ENGINE_CAPABILITY_OPENAI_BASE_URL,
@@ -93,6 +101,7 @@ const CAPABILITY_CHECKS = {
     supportsMemberInstructions: ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
     supportsBrainSearch: ENGINE_CAPABILITY_BRAIN_SEARCH,
     supportsBrainSkillAudience: ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
+    supportsBrainSkillEditors: ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
     supportsScriptRoutines: ENGINE_CAPABILITY_SCRIPT_ROUTINES,
     supportsScheduleWeeks: ENGINE_CAPABILITY_SCHEDULE_WEEKS,
     supportsAutomationEffort: ENGINE_CAPABILITY_AUTOMATION_EFFORT,
@@ -108,8 +117,12 @@ const CAPABILITY_CHECKS = {
     supportsForemanVault: ENGINE_CAPABILITY_FOREMAN_VAULT,
     // The Chief of Staff's suggest_service keeps the coworker its card connects the apps to.
     supportsServiceTarget: ENGINE_CAPABILITY_SERVICE_TARGET,
+    // The Chief of Staff's prompt and tools carry their own rules: an older box gets them in the instructions.
+    supportsForemanToolRules: ENGINE_CAPABILITY_FOREMAN_TOOL_RULES,
     // The Chief of Staff wakes on its own, and its settings and log answer under /checkins.
     supportsForemanCheckins: ENGINE_CAPABILITY_FOREMAN_CHECKINS,
+    // Its Recent list of check-ins can be cleared: an older box answers 404.
+    supportsForemanCheckinsClear: ENGINE_CAPABILITY_FOREMAN_CHECKINS_CLEAR,
     supportsRemoteComputers: ENGINE_CAPABILITY_REMOTE_COMPUTERS,
     // The coworker's browser holds to `browserAllowedSites`: an older box drops the list without a word.
     supportsBrowserAllowedSites: ENGINE_CAPABILITY_BROWSER_ALLOWED_SITES,
@@ -124,6 +137,8 @@ const CAPABILITY_CHECKS = {
     // A read-only coworker only reads on a box that lists this: an older one keeps every tool.
     supportsReadOnly: ENGINE_CAPABILITY_READ_ONLY,
     supportsCoworkerIntro: ENGINE_CAPABILITY_COWORKER_INTRO,
+    // A trigger call may ask to wait for a person: an older box would run it at once.
+    supportsHeldTrigger: ENGINE_CAPABILITY_HELD_TRIGGER,
 } as const
 
 type CapabilityCheck = (conn: EngineConnection) => Promise<boolean>
@@ -136,6 +151,7 @@ export const {
     supportsStreamedUploads,
     supportsFolderZip,
     supportsMessageEdit,
+    supportsMessageFork,
     supportsMessagePaging,
     supportsSessionArchive,
     supportsSideQuestion,
@@ -145,6 +161,7 @@ export const {
     supportsDesktop,
     supportsOpencode,
     supportsGrok,
+    supportsAntigravity,
     supportsCustomProvider,
     supportsCustomHeaders,
     supportsOpenaiBaseUrl,
@@ -153,6 +170,7 @@ export const {
     supportsMemberInstructions,
     supportsBrainSearch,
     supportsBrainSkillAudience,
+    supportsBrainSkillEditors,
     supportsScriptRoutines,
     supportsScheduleWeeks,
     supportsAutomationEffort,
@@ -162,7 +180,9 @@ export const {
     supportsVaultInstance,
     supportsForemanVault,
     supportsServiceTarget,
+    supportsForemanToolRules,
     supportsForemanCheckins,
+    supportsForemanCheckinsClear,
     supportsRemoteComputers,
     supportsBrowserAllowedSites,
     supportsBrowserKeepConsentBanners,
@@ -171,6 +191,7 @@ export const {
     supportsModelRoutes,
     supportsReadOnly,
     supportsCoworkerIntro,
+    supportsHeldTrigger,
 } = capabilityChecks(CAPABILITY_CHECKS)
 
 // A box older than ENGINE_CAPABILITY_DEEP_EFFORT refuses an effort past `high`, in an agent's config as

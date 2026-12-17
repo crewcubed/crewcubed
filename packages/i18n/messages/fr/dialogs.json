@@ -173,10 +173,6 @@
             }
         }
     },
-    "phoneVerification": {
-        "title": "Une dernière étape",
-        "subtitle": "Ajoutez votre numéro de téléphone."
-    },
     "boxAccess": {
         "title": "Accès à {box}",
         "description": "L’accès vaut pour chaque coworker de cette Box",
@@ -779,30 +775,50 @@
             "unlistedTitle": "Un numéro absent de la liste",
             "unlistedHint": "Clients, fournisseurs, nouveaux contacts",
             "everyone": "Tous les coworkers du numéro",
-            "nobody": "Personne, l’ignorer"
+            "nobody": "Personne, l’ignorer",
+            "coworkers": "Coworkers",
+            "reach": "Voit {seen} sur {total} discussions",
+            "readOnly": "Lecture seule",
+            "coworkersHint": "Ce que chacun lit, et s’il répond",
+            "sendersHint": "Leurs messages réveillent le coworker choisi",
+            "anyoneElseHint": "Tout autre numéro qui écrit"
+        },
+        "access": {
+            "seesOf": "Voit {count} sur {total} discussions",
+            "hideAll": "Tout masquer",
+            "showAll": "Tout afficher",
+            "hide": "Masquer {name}",
+            "show": "Afficher {name}",
+            "keyword": "Mot-clé",
+            "removeKeyword": "Retirer {word}",
+            "anyWord": "N’importe quel mot",
+            "anyType": "N’importe quel type",
+            "type": {
+                "text": "Texte",
+                "voice": "Vocal",
+                "document": "Document",
+                "image": "Image"
+            },
+            "canReply": "Peut répondre",
+            "wakesOn": "Réveillé par",
+            "wakesOnHint": "Seulement les messages qui correspondent",
+            "chats": "Discussions qu’il lit",
+            "chatsHint": "Une discussion masquée reste privée",
+            "replies": "Répond",
+            "repliesHint": "Désactivé, il lit seulement",
+            "group": "Groupe",
+            "noChats": "Aucune discussion pour l’instant"
         }
     },
     "subscriptionOffer": {
-        "title": "Faites tourner vos coworkers sur votre abonnement Claude ou ChatGPT",
-        "titleWithoutClaude": "Faites tourner vos coworkers sur votre abonnement ChatGPT ou une clé API",
-        "back": "Retour",
         "connect": "Connecter",
         "or": "ou",
         "useApiKey": "Utiliser une clé API",
         "plans": {
             "claude": "Claude Pro ou Max",
             "codex": "ChatGPT Plus ou Pro",
-            "grok": "SuperGrok"
-        },
-        "decline": {
-            "cloud": "Je préfère rester sur les crédits {brand}",
-            "selfHosted": "Je préfère rester sur OpenRouter"
-        },
-        "offer": {
-            "title": "{brand} fonctionne mieux avec votre abonnement Claude ou ChatGPT",
-            "description": "Connectez-le et vos coworkers tournent sur l'abonnement que vous payez déjà.",
-            "titleWithoutClaude": "Vos coworkers tournent sur votre propre IA",
-            "descriptionWithoutClaude": "Connectez votre abonnement ChatGPT ou une clé API, et vos coworkers tournent dessus."
+            "grok": "SuperGrok",
+            "antigravity": "Google AI"
         },
         "arguments": {
             "ownPlan": {
@@ -828,29 +844,10 @@
                 "accounting": "Comptabilité"
             }
         },
-        "plan": {
-            "title": "Connectez votre abonnement {name}",
-            "linked": "Vos coworkers tournent sur {name}",
-            "switching": "Vos coworkers passent sur {name}"
-        },
-        "key": {
-            "title": "Utiliser une clé API",
-            "detail": "Vos coworkers tournent sur votre clé, facturée au token par son fournisseur.",
-            "opencodeTitle": "Connecter OpenCode",
-            "opencodeDetail": "Collez votre clé OpenCode : les modèles Go tournent sur votre abonnement, ceux de la Console sur vos crédits.",
-            "field": "Clé API",
-            "placeholder": "Collez votre clé",
-            "add": "Ajouter la clé",
-            "connecting": "Connexion…",
-            "failed": "Impossible d'ajouter la clé",
-            "somethingWentWrong": "Une erreur est survenue. Veuillez réessayer."
-        },
-        "connected": {
-            "title": "{name} est connecté",
-            "planDetail": "Vos coworkers tournent désormais sur votre abonnement {name}.",
-            "opencodeDetail": "Vos coworkers tournent désormais sur votre abonnement OpenCode Go.",
-            "keyDetail": "Vos coworkers tournent désormais sur cette clé.",
-            "done": "Terminé"
+        "nudge": {
+            "title": "Donnez à vos coworkers votre propre IA",
+            "description": "Connectez l'abonnement IA que vous payez déjà : vos coworkers passent sur des modèles plus puissants et ne consomment plus vos crédits {brand}.",
+            "later": "Plus tard"
         }
     },
     "boxPicker": {
@@ -1009,5 +1006,11 @@
             "vaultAccessChanged": "A modifié qui peut utiliser {target}",
             "soulChanged": "A modifié le soul de {target}"
         }
+    },
+    "phonePrompt": {
+        "title": "Votre essai accompagné sur WhatsApp",
+        "description": "On vous envoie sur WhatsApp quelques conseils pour bien profiter de votre essai, et le lien de l'app mobile.",
+        "later": "Plus tard",
+        "descriptionUnblock": "Votre coworker vous écrit sur WhatsApp quand il lui manque quelque chose pour avancer, comme votre IA ou un outil à connecter."
     }
 }

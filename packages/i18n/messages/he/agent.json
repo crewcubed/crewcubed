@@ -294,6 +294,11 @@
                 "blurb": "לעבוד עם קבצים בסביבת העבודה שלו",
                 "help": "מאפשר לעמית לפתוח, ליצור ולערוך קבצים בסביבת העבודה שלו."
             },
+            "shared": {
+                "label": "קבצים משותפים",
+                "blurb": "לעבוד עם הקבצים שכל העמיתים משתפים",
+                "help": "מאפשר לעמית לפתוח, ליצור ולערוך קבצים בתיקייה שכל העמיתים בסביבת העבודה משתפים."
+            },
             "shell": {
                 "label": "להריץ פקודות",
                 "blurb": "להריץ פקודות על המכונה שלו",
@@ -408,11 +413,6 @@
                 "label": "לבקש פרטי גישה",
                 "blurb": "לעצור ולבקש מפתח, שמוזן בצורה מאובטחת",
                 "help": "מאפשר לעמית לעצור ולבקש ממך מפתח API או טוקן בטופס מוסתר. הערך נשמר כמשתנה של העמית ואף פעם לא נכנס לשיחה."
-            },
-            "shared": {
-                "label": "קבצים משותפים",
-                "blurb": "לעבוד עם הקבצים שכל העמיתים משתפים",
-                "help": "מאפשר לעמית לפתוח, ליצור ולערוך קבצים בתיקייה שכל העמיתים בסביבת העבודה משתפים."
             }
         },
         "paidDataAlwaysAllow": {
@@ -634,6 +634,8 @@
         "workspaceDefault": "ברירת המחדל של סביבת העבודה",
         "smartRouting": "ניתוב חכם",
         "smartRoutingLead": "שולח כל שיחה למודל המתאים",
+        "smartRoutingFallback": "חוזר אל {model} דרך {connection}",
+        "smartRoutingFallbackModel": "חוזר אל {model}",
         "smartRoutingNoRoute": "קודם צריך להוסיף נתיב בספקי AI",
         "pinned": "מוצמדים",
         "pin": "הצמדת {model}",
@@ -675,6 +677,11 @@
                 "plan": "SuperGrok",
                 "hint": "התחברו עם חשבון ה-xAI שלכם",
                 "nudge": "יש לכם SuperGrok?"
+            },
+            "antigravity": {
+                "plan": "Google AI Pro או Ultra",
+                "hint": "התחברו עם חשבון Google שלכם",
+                "nudge": "יש לכם Google AI Pro?"
             }
         },
         "hints": {
@@ -684,7 +691,8 @@
             "openai": "מודלים של GPT",
             "google": "מודלים של Gemini",
             "openrouter": "כל המודלים",
-            "grok": "SuperGrok"
+            "grok": "SuperGrok",
+            "antigravity": "Pro או Ultra"
         },
         "pitchHeading": "לפעול על התוכנית שאתה כבר משלם עליה",
         "connect": "להתחבר",
@@ -975,7 +983,8 @@
             "subscribeToResume": "אפשר להירשם למינוי, ו-{name} ימשיך בדיוק מאיפה שעצר.",
             "updatePaymentToResume": "אפשר לעדכן את אמצעי התשלום, ו-{name} ימשיך בדיוק מאיפה שעצר.",
             "updatePayment": "לעדכן תשלום",
-            "subscribe": "להירשם כדי לשחזר"
+            "subscribe": "להירשם כדי לשחזר",
+            "backOn": "{name} חוזר עם סביבת העבודה שלך ב-{date}."
         },
         "restoring": {
             "title": "{name} בדרך חזרה",
@@ -1383,6 +1392,52 @@
             "moveUp": "להזיז את {model} למעלה",
             "moveDown": "להזיז את {model} למטה",
             "remove": "להסיר את {model}"
+        }
+    },
+    "resetGeneral": {
+        "menu": "איפוס כללי…",
+        "title": "לאפס את כללי?",
+        "description": "מנקה את השיחה עבור כולם.",
+        "descriptionOwn": "מנקה את השיחה שלך.",
+        "goes": {
+            "title": "יימחק",
+            "messages": "{count, plural, one {הודעה #} two {# הודעות} other {# הודעות}}",
+            "messagesUnknown": "הודעות",
+            "context": "הקשר, {percent}%",
+            "contextUnknown": "הקשר"
+        },
+        "stays": {
+            "title": "יישאר",
+            "memory": "זיכרון",
+            "skills": "מיומנויות",
+            "files": "קבצים",
+            "routines": "שגרות",
+            "threads": "שיחות אחרות"
+        },
+        "confirm": "איפוס",
+        "cancel": "ביטול",
+        "done": "כללי אופס",
+        "formerTitle": "כללי, {date}"
+    },
+    "coworkerEmail": {
+        "title": "אימייל",
+        "open": "אימייל {address}, מי יכול לכתוב",
+        "addressLabel": "הכתובת של {name}",
+        "copy": "העתקת הכתובת",
+        "allowedLabel": "מורשים נוספים",
+        "allowedHelper": "חברי סביבת העבודה תמיד יכולים לכתוב.",
+        "addSender": "הוספת שולח",
+        "addPlaceholder": "name@company.com או @company.com",
+        "add": "הוספה",
+        "remove": "הסרת {sender}",
+        "senderError": {
+            "invalid": "יש להזין כתובת, או דומיין כמו @company.com",
+            "duplicate": "כבר ברשימה"
+        },
+        "unknownLabel": "כל השאר",
+        "unknown": {
+            "ask": "לשאול אותי קודם",
+            "ignore": "להתעלם"
         }
     }
 }

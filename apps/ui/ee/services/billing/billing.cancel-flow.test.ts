@@ -3,7 +3,8 @@ import { m, WORKSPACE_ID, useDb, sub, resetBillingMocks } from './billing.harnes
 import type Stripe from 'stripe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { stripe } from '@/ee/lib/billing/stripe'
-import { cancelSubscription, claimRetentionOffer, getCancelFlowState, requestRenewalReminder, resumeSubscription } from '@/ee/services/billing'
+import { addMonthsOnDay } from '@/ee/lib/billing/cancel-flow'
+import { cancelSubscription, claimRetentionOffer, getCancelFlowState, requestRenewalReminder, resumePausedSubscription, resumeSubscription } from '@/ee/services/billing'
 
 beforeEach(resetBillingMocks)
 
@@ -21,37 +22,50 @@ describe('the cancel flow', () => {
     }
 
     describe('getCancelFlowState', () => {
-        it('quotes the share of the month already paid, the reminder and the $1 offer', async () => {
+        it('quotes the share of the month already paid, the reminder and a pause of one or two months', async () => {
             useDb({ row: paidRow })
-            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying() as never)
-
-            const state = await getCancelFlowState()
-
-            expect(state.phase).toBe('paid')
-            expect(state.paidLeftCents).toBe(2610)
-            expect(Date.parse(state.endsAt) - Date.parse(state.reminderAt ?? '')).toBe(7 * DAY_S * 1000)
-            expect(state.offer).toMatchObject({ kind: 'base_1usd', priceCents: 100, fullPriceCents: 2900, basePriceCents: 2900 })
-        })
-
-        it('words the $1 offer against $49 for a workspace still billed $49', async () => {
-            useDb({ row: paidRow })
-            const subscription = paying() as unknown as { items: { data: { price: { id: string; unit_amount: number } }[] } }
-            subscription.items.data[0].price.id = 'price_base_49'
-            subscription.items.data[0].price.unit_amount = 4900
+            const subscription = paying()
             vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(subscription as never)
 
             const state = await getCancelFlowState()
 
-            expect(state.offer).toMatchObject({ kind: 'base_1usd', priceCents: 100, fullPriceCents: 4900, basePriceCents: 4900 })
+            const end = new Date((subscription.items.data[0] as unknown as { current_period_end: number }).current_period_end * 1000)
+            const monthsLater = (months: number) => addMonthsOnDay(end, months).toISOString()
+            expect(state.phase).toBe('paid')
+            expect(state.paidLeftCents).toBe(2610)
+            expect(Date.parse(state.endsAt) - Date.parse(state.reminderAt ?? '')).toBe(7 * DAY_S * 1000)
+            expect(state.offer).toEqual({ kind: 'pause', startsAt: end.toISOString(), options: [{ months: 1, endsAt: monthsLater(1) }, { months: 2, endsAt: monthsLater(2) }] })
         })
 
-        it('offers half off the first month to a trial with a card, and no reminder in its last day', async () => {
+        it('offers no pause to a yearly plan, nor to one already paused', async () => {
+            useDb({ row: paidRow })
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(paying({ pause_collection: { behavior: 'void', resumes_at: nowS() + 60 * DAY_S } }) as never)
+            expect((await getCancelFlowState()).offer).toBeNull()
+
+            const yearly = paying() as unknown as { items: { data: { price: Record<string, unknown> }[] } }
+            yearly.items.data[0].price.recurring = { interval: 'year' }
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(yearly as never)
+            expect((await getCancelFlowState()).offer).toBeNull()
+        })
+
+        it('offers five more days to a trial with a card, and no reminder in its last day', async () => {
             useDb({ row: { ...paidRow, subscription_status: 'trialing' } })
-            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ status: 'trialing', trial_end: nowS() + 12 * 3600 }) as never)
+            const trialEnd = nowS() + 12 * 3600
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ status: 'trialing', trial_start: trialEnd - 5 * DAY_S, trial_end: trialEnd }) as never)
 
             const state = await getCancelFlowState()
 
-            expect(state).toMatchObject({ phase: 'trial', reminderAt: null, paidLeftCents: 0, offer: { kind: 'trial_half', priceCents: 1450 } })
+            expect(state).toMatchObject({ phase: 'trial', reminderAt: null, paidLeftCents: 0, offer: { kind: 'trial_days', days: 5, endsAt: new Date((trialEnd + 5 * DAY_S) * 1000).toISOString() } })
+        })
+
+        it('offers only the days that still fit under the ceiling of every extension, and none past it', async () => {
+            useDb({ row: { ...paidRow, subscription_status: 'trialing' } })
+            const trialEnd = nowS() + 12 * 3600
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(paying({ status: 'trialing', trial_start: trialEnd - 8 * DAY_S, trial_end: trialEnd }) as never)
+            expect((await getCancelFlowState()).offer).toMatchObject({ kind: 'trial_days', days: 2 })
+
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(paying({ status: 'trialing', trial_start: trialEnd - 10 * DAY_S, trial_end: trialEnd }) as never)
+            expect((await getCancelFlowState()).offer).toBeNull()
         })
 
         it('makes no offer to a workspace that already had one', async () => {
@@ -95,40 +109,112 @@ describe('the cancel flow', () => {
         expect(stripe.subscriptions.update).not.toHaveBeenCalled()
     })
 
+    it('ends the plan at once when it is left during its pause, and tells the dialog so', async () => {
+        useDb({ row: paidRow })
+        const startsAt = new Date((nowS() - 3 * DAY_S) * 1000).toISOString()
+        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ pause_collection: { behavior: 'void', resumes_at: nowS() + 27 * DAY_S }, metadata: { pause_starts_at: startsAt } }) as never)
+
+        expect(await getCancelFlowState()).toMatchObject({ paused: true, paidLeftCents: 0, offer: null })
+        await cancelSubscription({ reason: 'unused', comeback: 'not_coming_back', comment: 'We stopped the project', check: 'genuine' })
+
+        expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { metadata: { cancel_comeback: 'not_coming_back', cancel_reason_check: 'genuine' } })
+        expect(stripe.subscriptions.cancel).toHaveBeenCalledWith('sub_1', { invoice_now: false, prorate: false, cancellation_details: { feedback: 'unused', comment: 'We stopped the project' } }, { idempotencyKey: 'cancel-paused:sub_1' })
+    })
+
+    it('lets the period already paid run when the pause it is left in has not started', async () => {
+        useDb({ row: paidRow })
+        const startsAt = new Date((nowS() + 20 * DAY_S) * 1000).toISOString()
+        vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ pause_collection: { behavior: 'void', resumes_at: nowS() + 50 * DAY_S }, metadata: { pause_starts_at: startsAt } }) as never)
+
+        expect(await getCancelFlowState()).toMatchObject({ paused: false })
+        await cancelSubscription({ reason: 'unused', comeback: 'not_coming_back', comment: 'We stopped the project', check: 'genuine' })
+
+        expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', expect.objectContaining({ cancel_at_period_end: true }))
+        expect(stripe.subscriptions.cancel).not.toHaveBeenCalled()
+    })
+
     describe('claimRetentionOffer', () => {
-        it('mints the base-plan coupon once and stamps the claim on the subscription', async () => {
-            useDb({ row: paidRow })
-            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying() as never)
-            vi.mocked(stripe.coupons.retrieve).mockRejectedValue(Object.assign(new Error('No such coupon'), { code: 'resource_missing' }))
-            vi.mocked(stripe.coupons.create).mockResolvedValue({ id: 'rerun_retention_base_1usd_29' } as never)
+        it('pauses from the end of the period paid, voiding the invoices until billing resumes, and stamps the claim', async () => {
+            const db = useDb({ row: paidRow })
+            const subscription = paying()
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(subscription as never)
 
-            await expect(claimRetentionOffer()).resolves.toBe('base_1usd')
+            await expect(claimRetentionOffer(2)).resolves.toBe('pause')
 
-            expect(stripe.coupons.create).toHaveBeenCalledWith(expect.objectContaining({ id: 'rerun_retention_base_1usd_29', amount_off: 2800, duration: 'once', applies_to: { products: ['prod_base'] } }))
+            const end = new Date((subscription.items.data[0] as unknown as { current_period_end: number }).current_period_end * 1000)
+            // Lifted an hour before the renewal it ends on, so that renewal is billed.
+            const resumes = new Date(addMonthsOnDay(end, 2).getTime() - 60 * 60_000)
             const [id, params, options] = vi.mocked(stripe.subscriptions.update).mock.calls[0]
             expect(id).toBe('sub_1')
-            expect(params).toMatchObject({ discounts: [{ coupon: 'rerun_retention_base_1usd_29' }], metadata: { retention_offer_claimed_at: expect.any(String) } })
+            expect(params).toEqual({ pause_collection: { behavior: 'void', resumes_at: Math.floor(resumes.getTime() / 1000) }, metadata: { retention_offer_claimed_at: expect.any(String), pause_starts_at: end.toISOString() } })
+            expect(options).toEqual({ idempotencyKey: 'retention-offer:sub_1' })
+            expect(stripe.coupons.create).not.toHaveBeenCalled()
+            expect(db.updates()).toEqual([{ pause_starts_at: end.toISOString(), pause_ends_at: resumes.toISOString() }])
+        })
+
+        it('refuses a pause of a length it does not offer', async () => {
+            useDb({ row: paidRow })
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying() as never)
+
+            await expect(claimRetentionOffer()).rejects.toThrow(/no longer available/)
+            await expect(claimRetentionOffer(3 as never)).rejects.toThrow(/no longer available/)
+            expect(stripe.subscriptions.update).not.toHaveBeenCalled()
+        })
+
+        it('gives a trial its days by moving the end of the trial and stamping the claim in one update', async () => {
+            useDb({ row: { ...paidRow, subscription_status: 'trialing' } })
+            const trialEnd = nowS() + 2 * DAY_S
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ status: 'trialing', trial_start: trialEnd - 5 * DAY_S, trial_end: trialEnd }) as never)
+
+            await expect(claimRetentionOffer()).resolves.toBe('trial_days')
+
+            expect(stripe.coupons.create).not.toHaveBeenCalled()
+            const [id, params, options] = vi.mocked(stripe.subscriptions.update).mock.calls[0]
+            expect(id).toBe('sub_1')
+            expect(params).toEqual({ trial_end: trialEnd + 5 * DAY_S, proration_behavior: 'none', metadata: { retention_offer_claimed_at: expect.any(String) } })
             expect(options).toEqual({ idempotencyKey: 'retention-offer:sub_1' })
         })
 
-        it('reuses the coupon that already exists', async () => {
-            useDb({ row: { ...paidRow, subscription_status: 'trialing' } })
-            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ status: 'trialing', trial_end: nowS() + 2 * DAY_S }) as never)
-            vi.mocked(stripe.coupons.retrieve).mockResolvedValue({ id: 'rerun_retention_trial_half' } as never)
-
-            await expect(claimRetentionOffer()).resolves.toBe('trial_half')
-            expect(stripe.coupons.create).not.toHaveBeenCalled()
-        })
-
-        it('refuses a second claim, and never stacks on another discount', async () => {
+        it('refuses a second claim', async () => {
             useDb({ row: paidRow })
             vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(paying({ metadata: { retention_offer_claimed_at: '2026-09-01T00:00:00Z' } }) as never)
-            await expect(claimRetentionOffer()).rejects.toThrow(/no longer available/)
-
-            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(paying({ discounts: ['di_1'] }) as never)
-            await expect(claimRetentionOffer()).rejects.toThrow(/no longer available/)
+            await expect(claimRetentionOffer(1)).rejects.toThrow(/no longer available/)
 
             expect(stripe.subscriptions.update).not.toHaveBeenCalled()
+        })
+    })
+
+    describe('resumePausedSubscription', () => {
+        it('lifts a pause that has not started yet: the period already paid runs on', async () => {
+            const db = useDb({ row: paidRow })
+            const startsAt = new Date((nowS() + 20 * DAY_S) * 1000).toISOString()
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ pause_collection: { behavior: 'void', resumes_at: nowS() + 50 * DAY_S }, metadata: { pause_starts_at: startsAt } }) as never)
+
+            await resumePausedSubscription()
+
+            expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { pause_collection: '', metadata: { pause_starts_at: '' } }, { idempotencyKey: `resume-pause:sub_1:${startsAt}` })
+            expect(db.updates()).toEqual([{ pause_starts_at: null, pause_ends_at: null }])
+        })
+
+        it('bills a new month from today when the pause had started', async () => {
+            useDb({ row: paidRow })
+            const startsAt = new Date((nowS() - 3 * DAY_S) * 1000).toISOString()
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying({ pause_collection: { behavior: 'void', resumes_at: nowS() + 27 * DAY_S }, metadata: { pause_starts_at: startsAt } }) as never)
+
+            await resumePausedSubscription()
+
+            // One key for the pause it lifts: a second click at the same moment starts no second month.
+            expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { pause_collection: '', metadata: { pause_starts_at: '' }, billing_cycle_anchor: 'now', proration_behavior: 'none' }, { idempotencyKey: `resume-pause:sub_1:${startsAt}` })
+        })
+
+        it('leaves a subscription that is not paused alone', async () => {
+            const db = useDb({ row: paidRow })
+            vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue(paying() as never)
+
+            await resumePausedSubscription()
+
+            expect(stripe.subscriptions.update).not.toHaveBeenCalled()
+            expect(db.updates()).toEqual([])
         })
     })
 
