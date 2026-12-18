@@ -178,6 +178,20 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
                 )}
             </View>
 
+            {view.credits.left !== null && (
+                <Card>
+                    <View testID="credits-balance" style={{ padding: spacing.lg, gap: spacing.xs }}>
+                        <AppText variant="footnote" tone="muted">
+                            {t('balance')}
+                        </AppText>
+                        <AppText variant="largeTitle">{formatNumber(view.credits.left, locale)}</AppText>
+                        <AppText variant="footnote" tone="muted">
+                            {view.credits.owed > 0 ? t('creditsOwed', { count: view.credits.owed }) : t('balanceNote')}
+                        </AppText>
+                    </View>
+                </Card>
+            )}
+
             <Section title={t('machine')}>
                 {view.offer.machines.map((machine, index) => (
                     <View key={machine.size}>
@@ -245,9 +259,9 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
                     ))
                 )}
             </Section>
-            {(view.credits.left !== null || view.credits.owed > 0) && (
-                <AppText testID="credits-left" variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
-                    {[view.credits.left !== null ? t('creditsLeft', { count: view.credits.left }) : null, view.credits.owed > 0 ? t('creditsOwed', { count: view.credits.owed }) : null].filter(Boolean).join(' ')}
+            {view.credits.left === null && view.credits.owed > 0 && (
+                <AppText testID="credits-owed" variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
+                    {t('creditsOwed', { count: view.credits.owed })}
                 </AppText>
             )}
 

@@ -67,6 +67,11 @@ function Upgrades() {
         return (
             <main className="upgrades">
                 <h1>{t('title')}</h1>
+                {loaded.state === 'loading' && (
+                    <p className="upgrades-muted upgrades-loading" role="status">
+                        {t('loading')}
+                    </p>
+                )}
                 {loaded.state === 'error' && (
                     <>
                         <p className="upgrades-muted">{loaded.message ?? t('loadFailed')}</p>
@@ -88,7 +93,6 @@ function Upgrades() {
     const changed = !sameUpgradeChoice(choice, view.paid)
     const notice = noticeOf(view, locale)
     const count = (value: number) => formatNumber(value, locale)
-    const creditLines = [view.credits.left !== null ? t('creditsLeft', { count: count(view.credits.left) }) : null, view.credits.owed > 0 ? t('creditsOwed', { count: count(view.credits.owed) }) : null].filter(Boolean).join(' ')
 
     const submit = async () => {
         if (!api) return
@@ -128,6 +132,13 @@ function Upgrades() {
                 <p className="upgrades-notice" data-tone={notice.tone}>
                     {notice.text}
                 </p>
+            )}
+            {view.credits.left !== null && (
+                <div className="upgrades-card upgrades-balance" data-testid="credits-balance">
+                    <span className="upgrades-balance-label">{t('balance')}</span>
+                    <span className="upgrades-balance-count">{count(view.credits.left)}</span>
+                    <span className="upgrades-muted">{view.credits.owed > 0 ? t('creditsOwed', { count: count(view.credits.owed) }) : t('balanceNote')}</span>
+                </div>
             )}
 
             <section>
@@ -198,7 +209,7 @@ function Upgrades() {
                         ))
                     )}
                 </div>
-                {creditLines && <p className="upgrades-muted">{creditLines}</p>}
+                {view.credits.left === null && view.credits.owed > 0 && <p className="upgrades-muted">{t('creditsOwed', { count: count(view.credits.owed) })}</p>}
             </section>
 
             <div className="upgrades-card">

@@ -88,6 +88,7 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
+        if (url.pathname === '/api/organization/v1/workspaces/900/coworkers') return json({ agents: [{ id: 'agt_scott', name: 'Scott', description: null }, { id: 'agt_chief', name: 'Chief', description: null }] })
         if (url.pathname === '/api/organization/v1/workspaces/900/tools/send_message') {
             if (state.chiefFails > 0) {
                 state.chiefFails--
@@ -456,7 +457,7 @@ describe('When the hub refuses after payment', () => {
         await sweep(w)
         await sweep(w)
         expect(chief(w)).toHaveLength(2)
-        expect(JSON.parse(chief(w)[1]!.body!)).toMatchObject({ agentId: 'foreman' })
+        expect(JSON.parse(chief(w)[1]!.body!)).toMatchObject({ agentId: 'agt_chief' })
         expect(JSON.parse(chief(w)[1]!.body!).message).toContain('Workspace 7 still has not got AI credits')
     })
 

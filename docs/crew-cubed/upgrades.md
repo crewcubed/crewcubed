@@ -127,8 +127,9 @@ by a test-mode run made the first live checkout fail ("No such customer").
    Stripe retries, each one charging Jason's organization again). It is kept as a problem in Upstash
    (`upgrades:v1:problems`) and the screen shows "Being set up" or "on the way". The sweep
    (`POST /v1/upgrades/sweep`, below) tries it again; **after a day** Jason is told once, through Chief:
-   the service asks Chief in his own workspace (`UPGRADES_ALERT_WORKSPACE`, the hub's `send_message`
-   tool) to send him a phone notification with the workspace and what is missing. He fixes it in Rerun's
+   the service finds our Chief Crew Member in his own workspace (`UPGRADES_ALERT_WORKSPACE`, by
+   `listCoworkers` and `chiefIdOf`) and asks him, through the hub's `send_message` tool with that Crew
+   Member's id, to send him a phone notification with the workspace and what is missing. He fixes it in Rerun's
    console or refunds it in Stripe (Jason, 2026-12-15).
 7. **Failed payments** (Jason, 2026-12-15): Stripe's retries (the account's settings). Status `pastDue`; the machine stays.
    When Stripe gives up, the subscription ends and the machine goes back to Small (if the hub refuses, it
@@ -163,7 +164,7 @@ How it reaches the workspace:
    Checkout session id, so a repeated webhook or retry never moves it twice.
 5. If the hub refuses (the reserve is too low), the pack stays owed, the screen says "N credits you paid for
    are on the way", and Jason is told **at once** through Chief to add credit. If Chief cannot pass it on (for
-   example `UPGRADES_ALERT_WORKSPACE` names a workspace with no Chief of Staff), every sweep tries that alert
+   example `UPGRADES_ALERT_WORKSPACE` names a workspace with no Chief Crew Member), every sweep tries that alert
    again until it goes through. The log line `credits: not moved yet` carries the hub's status and reason. The sweep (every 15 minutes)
    and every later look at the screen try again, so the credits arrive on their own once he has.
 6. **Refund** (Jason, 2026-12-17). Customers cannot refund anything themselves; Jason may refund a credit pack
@@ -258,9 +259,14 @@ Older app builds do not know the new codes; every error carries its message, whi
    (`pastDue` relies on it).
 7. Tax: Stripe Tax off (Jason, 2026-12-15).
 
+The balance (`credits.left`, the workspace's unspent credit) is a card at the top of Upgrades on the phone and
+the desktop: "AI credits left", the number, and "Credits you buy never expire." (or the credits still on the
+way). The desktop window says "Loading your upgrades…" until the service answers.
+
 ## Settings (Vercel, set by Jason)
 
-`ORG_KEY_BILLING` (owner key, reaches `resizeWorkspace` only, `BILLING_OPERATIONS` in `lib/hub.ts`),
+`ORG_KEY_BILLING` (owner key, reaches only `BILLING_OPERATIONS` in `lib/hub.ts`: resize, the credit calls, and
+`listCoworkers` with `runWorkspaceTool` to reach Chief),
 `STRIPE_UPGRADES_KEY`, `STRIPE_UPGRADES_WEBHOOK_SECRET`, `UPGRADE_PRICE_MEDIUM`, `UPGRADE_PRICE_LARGE`,
 `UPGRADE_CREDIT_PRICES` (comma-separated price ids of the credit packs), `UPGRADES_ALERT_WORKSPACE` (Jason's
 own workspace, where Chief tells him of a paid upgrade the hub refused), `CRON_SECRET` (what a scheduler

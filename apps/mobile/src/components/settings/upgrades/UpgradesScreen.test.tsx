@@ -73,7 +73,7 @@ describe('Settings → Upgrades', () => {
     it('buys a pack of credits in the hosted checkout, and says what is left and owed', async () => {
         const fake = actions(view({ credits: { left: 250, packs: [{ priceId: 'price_credits', credits: 1000, cents: 1500 }], owed: 1000 } }))
         await render(<UpgradesScreen actions={fake} />)
-        expect(await screen.findByTestId('credits-left')).toHaveTextContent('250 credits left this month 1,000 credits you paid for are on the way.')
+        expect(await screen.findByTestId('credits-balance')).toHaveTextContent('AI credits left2501,000 credits you paid for are on the way.')
         await fireEvent.press(screen.getByText('Buy'))
         expect(fake.buyCredits).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'price_credits')
         await screen.findByText('Buy')

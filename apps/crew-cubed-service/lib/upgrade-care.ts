@@ -2,7 +2,8 @@
 // or credit move the hub refused is tried again for a day, then Jason hears of it through Chief, who sends him
 // a phone notification; he decides to fix it or refund. Credits that could not move are told at once, and a
 // reserve under the buffer once a day: the hub has no way for the service to refill it.
-import { FOREMAN_AGENT_ID } from '@rerun/contracts'
+import { chiefIdOf } from '@rerun/contracts'
+import { z } from 'zod'
 
 import { HubFailed, type BillingOperation, type OrgCall } from './hub.js'
 import type { KvCommand } from './kv.js'
@@ -55,13 +56,21 @@ export async function openProblems(deps: CareDeps): Promise<{ workspaceId: numbe
     return found
 }
 
-// Chief is asked, in Jason's workspace, to send him a phone notification with the text as it is.
+const crewList = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish() })) })
+
+// Our Chief, a Crew Member of Jason's workspace, is asked to send him a phone notification with the text as it
+// is. Crew Cubed workspaces have no built-in Chief of Staff, so the message goes to that Crew Member by id.
 export async function tellJason(deps: CareDeps, text: string): Promise<boolean> {
     console.error(`[crew-cubed-service] UPGRADES NEEDS JASON: ${text}`)
     if (!deps.billingOrg || deps.alertWorkspace === null) return false
     const message = `Crew Cubed billing needs Jason. Send him a phone notification (notify_user) with this text, word for word, and do nothing else: "${text}"`
     try {
-        await deps.billingOrg('runWorkspaceTool', { params: { workspaceId: deps.alertWorkspace, tool: 'send_message' }, body: { agentId: FOREMAN_AGENT_ID, message, waitSeconds: 1 } })
+        const chiefId = chiefIdOf(crewList.parse(await deps.billingOrg('listCoworkers', { params: { workspaceId: deps.alertWorkspace } })).agents)
+        if (!chiefId) {
+            console.error('[crew-cubed-service] upgrades: no Chief in the alert workspace', deps.alertWorkspace)
+            return false
+        }
+        await deps.billingOrg('runWorkspaceTool', { params: { workspaceId: deps.alertWorkspace, tool: 'send_message' }, body: { agentId: chiefId, message, waitSeconds: 1 } })
         return true
     } catch (err) {
         console.error('[crew-cubed-service] upgrades: Chief could not be reached', deps.alertWorkspace, err instanceof HubFailed ? `${err.status} ${err.reason ?? ''} ${err.message}` : err)
