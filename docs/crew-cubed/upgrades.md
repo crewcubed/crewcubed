@@ -218,7 +218,7 @@ Both call the same endpoints, so both show the same thing.
 | `POST /v1/upgrades/credits` `{ priceId }` | admins | `{ url }` of a one-time Checkout for that pack |
 | `GET /v1/pay/<id>` | anyone with the link | Crew Cubed's pay page (HTML): what is bought, a button to Stripe's Checkout; "expired" after 30 minutes |
 | `GET /v1/pay` | anyone | a page saying where upgrades live in the apps, for the hub's payment link (below) |
-| `POST /v1/upgrades/sweep` | a scheduler, `Authorization: Bearer <CRON_SECRET>` | `{ problems }`: retries refused resizes and credit moves, tells Jason after a day, and tells him once a day when the reserve is below the 20,000-credit buffer |
+| `POST /v1/upgrades/sweep` | a scheduler, `Authorization: Bearer <CRON_SECRET>` | `{ problems }`: retries refused resizes and credit moves, tells Jason after a day, and tells him once a day when the reserve is below the 20,000-credit buffer (an alert Chief could not pass on is tried again at the next sweep, not a day later) |
 | `POST /v1/stripe/webhook` | Stripe | `{ received: true }`; 400 on a bad signature, 503 when not set up |
 
 ## Error codes the apps get
@@ -401,7 +401,7 @@ new key; smaller cheaper from the next invoice, the machine kept until the perio
 lock; webhook while paused; cancel brings back Small, a refused shrink still answers 200; a second
 subscription ignored; another brand ignored; credit packs always listed (an empty reserve too), one-time Checkout
 for admins only, paid credits moved once however often Stripe says so, owed credits moved on the next look; the pay page (what it charges, expired links, no framing); the sweep
-(scheduler secret, retries, credits that cannot move told at once and again after a day, a reserve under the buffer told once a day).
+(scheduler secret, retries, credits that cannot move told at once and again after a day, a reserve under the buffer told once a day, and tried again at the next sweep when Chief could not pass it on).
 Phone: `UpgradesScreen.test.tsx` (pays in the phone's browser, notice for a smaller size). Desktop: the
 window's model test (only the pay page and Stripe's pages open in the payment window, the pay page with
 `?go=1`; leaving Stripe closes it; windows centred over the workspace).

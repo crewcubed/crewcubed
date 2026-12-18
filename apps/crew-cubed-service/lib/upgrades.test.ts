@@ -515,4 +515,13 @@ describe('When the hub refuses after payment', () => {
         expect(chief(w)).toHaveLength(1)
         expect(JSON.parse(chief(w)[0]!.body!).message).toContain('reserve is down to 0 credits')
     })
+
+    it('tries the reserve alert again at the next sweep when Chief could not pass it on', async () => {
+        const w = world({ reserveMicros: 0, chiefFails: 1 })
+        await sweep(w)
+        await sweep(w)
+        await sweep(w)
+        expect(chief(w)).toHaveLength(2)
+        expect(JSON.parse(chief(w)[1]!.body!).message).toContain('reserve is down to 0 credits')
+    })
 })
