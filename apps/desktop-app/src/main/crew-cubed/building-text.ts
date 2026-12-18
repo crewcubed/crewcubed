@@ -87,5 +87,10 @@ export function labelTexts(): Record<string, string> {
     cased['Santa hats and snow, until January 6'] = 'Hats and snow on the days of each season'
     // The library's credit line, "{brand} team" with our organization's name filled in.
     cased['Crew Cubed team'] = 'Crew Cubed Team'
+    // The library is the Crew Library (Jason, 2026-12-17): its sidebar row, its title, its search and its call to browse.
+    cased['Templates'] = 'Crew Library'
+    cased['Template library'] = 'Crew Library'
+    cased['Browse templates'] = 'Open Crew Library'
+    cased['Search templates'] = 'Search Crew Library'
     return cased
 }

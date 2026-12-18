@@ -67,20 +67,20 @@ describe('the Home header', () => {
     it('opens the library from its Templates button, with no bare text beside it', async () => {
         await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
-        await fireEvent.press(screen.getByLabelText('Browse Templates'))
+        await fireEvent.press(screen.getByLabelText('Open Crew Library'))
         expect(router.push).toHaveBeenCalledWith('/templates')
     })
 
     it('has no Templates button where the scope holds no template', async () => {
         mockWorkspace = { id: 7, features: { rerunTemplates: false } }
         await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
-        expect(screen.queryByLabelText('Browse Templates')).toBeNull()
+        expect(screen.queryByLabelText('Open Crew Library')).toBeNull()
     })
 
     it("keeps the Templates button in an organization's workspace without a Chief of Staff", async () => {
         mockWorkspace = { id: 7, chiefOfStaff: false }
         await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
-        expect(screen.getByLabelText('Browse Templates')).toBeTruthy()
+        expect(screen.getByLabelText('Open Crew Library')).toBeTruthy()
     })
 })
 
