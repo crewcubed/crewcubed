@@ -263,6 +263,13 @@ The balance (`credits.left`, the workspace's unspent credit) is a card at the to
 the desktop: "AI credits left", the number, and "Credits you buy never expire." (or the credits still on the
 way). The desktop window says "Loading your upgrades…" until the service answers.
 
+The same number shows in **AI Providers**, under the Crew Cubed row, while the workspace runs on our included AI
+credits (Jason, 2026-12-18): "N AI credits left". On the phone, `CrewCubedCreditsLeft.tsx` (the hook) and
+`CrewCubedCreditsLeftLine.tsx` (the line) under the Included row of `ProvidersList.tsx`. On the desktop, the hub's
+AI providers panel is Rerun's hosted page: `drawCreditsLine()` in `upgrades-nav-script.ts` adds the line under
+the Crew Cubed row at the foot of the panel's menu, from `window.crewCubedPage.creditsLeft()`, asked of the
+service at most once a minute.
+
 ## Settings (Vercel, set by Jason)
 
 `ORG_KEY_BILLING` (owner key, reaches only `BILLING_OPERATIONS` in `lib/hub.ts`: resize, the credit calls, and

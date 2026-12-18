@@ -145,6 +145,7 @@ const UPGRADES_TEXTS = {
         intro: 'A bigger machine and more AI credits for your crew. A machine is charged now, then every month; credits once.',
         credits: 'AI credits',
         balance: 'AI credits left',
+        balanceShort: '{count, plural, one {# AI credit} other {# AI credits}} left',
         balanceNote: 'Credits you buy never expire.',
         creditPack: '{count, plural, one {# credit} other {# credits}}',
         creditPrice: '{price}, once. Never expires.',

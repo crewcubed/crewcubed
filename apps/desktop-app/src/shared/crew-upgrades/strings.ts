@@ -10,6 +10,7 @@ export const UPGRADES_STRINGS = {
     intro: 'A bigger machine and more AI credits for your crew. A machine is charged now, then every month; credits once.',
     credits: 'AI credits',
     balance: 'AI credits left',
+    balanceShort: '{count} AI credits left',
     balanceNote: 'Credits you buy never expire.',
     loading: 'Loading your upgrades…',
     creditPack: '{count} credits',

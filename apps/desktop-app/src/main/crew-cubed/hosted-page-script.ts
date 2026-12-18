@@ -199,6 +199,7 @@ ${pinsScript()}
         drawPortraitCubes()
         drawNewDept()
         drawUpgradesRow()
+        drawCreditsLine()
         watchUpdateChecks()
         watchLookPictures()
         drawWhatsNew()

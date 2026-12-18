@@ -16,6 +16,7 @@ import { AddProvider } from './AddProvider'
 import { describeUsage, ReadOnlyNote, SheetFrame } from './bits'
 import { ConnectionDetail } from './ConnectionDetail'
 import { DefaultModelPicker } from './DefaultModelPicker'
+import { useCrewCubedCreditsLeft } from './CrewCubedCreditsLeft' // [CREW-CUBED] Upgrades
 import { ProvidersList } from './ProvidersList'
 import { connectHref, leave } from './routes'
 
@@ -35,8 +36,10 @@ export function ProvidersAdminOnly() {
 export function ProvidersListScreen() {
     const { view, failed } = useAiConnections()
     const readOnlyReason = useReadOnlyReason()
+    const creditsLeft = useCrewCubedCreditsLeft() // [CREW-CUBED] Upgrades
     return (
         <ProvidersList
+            creditsLeft={creditsLeft} // [CREW-CUBED] Upgrades
             view={view}
             failed={failed}
             readOnlyReason={readOnlyReason}
