@@ -241,8 +241,10 @@ Older app builds do not know the new codes; every error carries its message, whi
    **$89** (Jason, 2026-12-15; Large lowered from $99 on 2026-12-17, new price `price_1UnaJXCg2wR2dUUtfpO8xQvB`,
    the $99 one archived with no subscription on it).
    No Pro app prices in v1. For credits: one product, "Crew Cubed AI credits", one **one-time** USD price
-   per pack, each with metadata `crewCubedCredits` = its credits: 1,000 credits **$15**, 5,000 **$65**,
-   20,000 **$240** (Jason, 2026-12-15).
+   per pack, each with metadata `crewCubedCredits` = its credits: 500 credits **$10**, 1,000 **$20**,
+   2,000 **$40**, 3,000 **$60**, 5,000 **$100**, 10,000 **$200**: twice Rerun's cost, $1 = 50 credits
+   (Jason, 2026-12-17, replacing 1,000 $15, 5,000 $65 and 20,000 $240 of 2026-12-15, now archived).
+   Doubled so a store's fee (15%, or even 30%) never makes a pack lose money.
 2. Statement descriptor and public business name: Praesepe AI / Crew Cubed, never Rerun.
 3. A **restricted key** with: Checkout Sessions write, Subscriptions write, Prices read, Customer portal
    write. Nothing else.
@@ -315,7 +317,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | 8 | Buying on the phone | **Link out** to Crew Cubed's own web page in the browser. No Stripe inside the app, no Apple or Google in-app purchase |
 | 9 | Paid, but the hub refuses the resize or the credit move | **Retry for a day, then alert Jason** (phone notification through Chief); he decides fix or refund |
 | 11 | Yearly prices | **Monthly only** |
-| 12 | Credit packs and our prices | **1,000 credits $15, 5,000 $65, 20,000 $240.** Rerun's cost: $10, $50, $200 |
+| 12 | Credit packs and our prices | **500 credits $10, 1,000 $20, 2,000 $40, 3,000 $60, 5,000 $100, 10,000 $200** (2026-12-17; were 1,000 $15, 5,000 $65, 20,000 $240). Rerun's cost: half |
 | 14 | The reserve | **Start with $100**; add an automatic top-up once live. Finding: Rerun has none for the organization's reserve, and no route the service may call to buy reserve credit (below) |
 | 16 | The hub's own "buy credit" buttons | Replace them with ours (below) |
 | 5 | Pro app places (WhatsApp, LinkedIn, Slack Pro) | Recommendation below: **not automated yet**; Jason sets places by hand after a paid order, until Rerun adds an organization operation |
