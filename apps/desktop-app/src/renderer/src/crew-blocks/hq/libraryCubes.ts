@@ -17,7 +17,8 @@ const GAP = 6
 export type LibraryCube = number | 'chief'
 const PRINTS = prints.prints as Record<string, number[]>
 const CUBE_PRINTS: { cube: LibraryCube; print: number[] }[] = [
-    ...CUBE_NAMES.flatMap((name, index) => (PRINTS[name.toLowerCase()] ? [{ cube: index, print: PRINTS[name.toLowerCase()] }] : [])),
+    // Chief is one of CUBE_NAMES too (#147): his print is listed once, as 'chief', or the two would tie.
+    ...CUBE_NAMES.flatMap((name, index) => (name !== 'Chief' && PRINTS[name.toLowerCase()] ? [{ cube: index, print: PRINTS[name.toLowerCase()] }] : [])),
     ...(PRINTS.chief ? [{ cube: 'chief' as const, print: PRINTS.chief }] : []),
 ]
 const known = new Map<string, Promise<LibraryCube | null>>()

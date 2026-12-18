@@ -50,8 +50,8 @@ describe('reading the hub', () => {
             { name: 'no id' },
         ])
         expect(agents).toEqual([
-            { id: 'a', name: 'Ava', boxId: 'box', status: 'brand-new-status', disabled: false, picture: '/coworker-images/a.png', pictureKind: 'cutout', templateId: null, look: null },
-            { id: 'b', name: 'b', boxId: 'box', status: null, disabled: true, picture: null, pictureKind: 'buddy', templateId: null, look: null },
+            { id: 'a', name: 'Ava', boxId: 'box', status: 'brand-new-status', disabled: false, picture: '/coworker-images/a.png', pictureKind: 'cutout', templateId: null, look: null, description: null },
+            { id: 'b', name: 'b', boxId: 'box', status: null, disabled: true, picture: null, pictureKind: 'buddy', templateId: null, look: null, description: null },
         ])
     })
     it('reads Boxes and drops junk', () => {

@@ -16,7 +16,7 @@ describe('library pictures that are cubes', () => {
         expect(nearestCube(library.chaseCopy)).toBe(CUBE_NAMES.indexOf('Chase'))
         expect(nearestCube(library.chiefCopy)).toBe('chief')
         expect(nearestCube(new Array(prints.size * prints.size * 3).fill(255))).toBeNull()
-        for (const [index, name] of CUBE_NAMES.entries()) expect(nearestCube((prints.prints as Record<string, number[]>)[name.toLowerCase()])).toBe(index)
+        for (const [index, name] of CUBE_NAMES.entries()) expect(nearestCube((prints.prints as Record<string, number[]>)[name.toLowerCase()])).toBe(name === 'Chief' ? 'chief' : index)
     })
 
     it('draws such a Crew Member as its cube, arms and legs included', () => {
