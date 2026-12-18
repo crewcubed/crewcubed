@@ -1,10 +1,12 @@
 // [CREW-CUBED] The Crew Cubed App Guide in every workspace (docs/crew-cubed/app-guide.md): a Brain skill shared
-// with the whole workspace, one skill per version, brought up to date by its own hourly sweep.
+// with the whole workspace, one skill per version, brought up to date by its own hourly sweep. The same visit keeps
+// Chief's rules block current (chief-rules.ts).
 import { chiefIdOf } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { APP_GUIDE_MARKDOWN } from '../chief/app-guide.generated.js'
 import versions from '../chief/guide-versions.json' with { type: 'json' }
+import { bringChiefRulesUpToDate, RULES_VERSION, type RulesOutcome } from './chief-rules.js'
 import type { OrgCall } from './hub.js'
 import type { KvCommand } from './kv.js'
 
@@ -30,7 +32,7 @@ const workspacePage = z.object({ data: z.array(z.looseObject({ id: z.number(), s
 const brainSkills = z.object({ skills: z.array(z.looseObject({ slug: z.string(), name: z.string(), audience: z.looseObject({ wholeWorkspace: z.boolean() }) })) })
 const crewList = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish() })) })
 const upserted = z.looseObject({ slug: z.string() })
-const stored = z.object({ version: z.number(), checkedAt: z.number() })
+const stored = z.object({ version: z.number(), checkedAt: z.number(), rules: z.number().optional() })
 
 type GuideRecord = z.infer<typeof stored>
 
@@ -45,8 +47,13 @@ async function readRecord(kv: KvCommand, workspaceId: number): Promise<GuideReco
     }
 }
 
+async function markRules(kv: KvCommand, workspaceId: number): Promise<void> {
+    const record = await readRecord(kv, workspaceId)
+    if (record) await kv(['SET', recordKey(workspaceId), JSON.stringify({ ...record, rules: RULES_VERSION } satisfies GuideRecord)])
+}
+
 export function needsVisit(record: GuideRecord | null, nowSeconds: number): boolean {
-    return !record || record.version !== GUIDE_VERSION || nowSeconds - record.checkedAt >= DAY_SECONDS
+    return !record || record.version !== GUIDE_VERSION || record.rules !== RULES_VERSION || nowSeconds - record.checkedAt >= DAY_SECONDS
 }
 
 export type GuideOutcome = 'current' | 'shared' | 'widened' | 'noCrew' | 'locked'
@@ -80,12 +87,12 @@ export async function bringGuideUpToDate(org: OrgCall, kv: KvCommand, workspaceI
     }
 }
 
-export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; more: boolean; skipped?: { workspaceId: number; reason: string }[] }
+export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; rules: Partial<{ [key in RulesOutcome | 'failed']: number }>; more: boolean; skipped?: { workspaceId: number; reason: string }[] }
 
 // One page walk of the organization's workspaces; only those due a visit cost hub calls, at most
 // WRITES_PER_RUN of them, and the next hourly run picks up the rest.
 export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number, only: ReadonlySet<number> | null = null): Promise<GuideSweep> {
-    const sweep: GuideSweep = { visited: 0, outcomes: {}, more: false }
+    const sweep: GuideSweep = { visited: 0, outcomes: {}, rules: {}, more: false }
     let cursor: string | null = null
     do {
         const page = workspacePage.parse(await org('listWorkspaces', { query: cursor ? { cursor } : {} }))
@@ -106,6 +113,13 @@ export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: numbe
                 return 'failed' as const
             })
             sweep.outcomes[outcome] = (sweep.outcomes[outcome] ?? 0) + 1
+            if (outcome === 'locked' || outcome === 'failed') continue
+            const rules = await bringChiefRulesUpToDate(org, workspace.id).catch(err => {
+                console.error('[crew-cubed-service] chief rules: workspace not brought up to date', workspace.id, err instanceof Error ? `${err.name} ${err.message}` : err)
+                return 'failed' as const
+            })
+            sweep.rules[rules] = (sweep.rules[rules] ?? 0) + 1
+            if (rules !== 'failed') await markRules(kv, workspace.id)
         }
         cursor = page.nextCursor
     } while (cursor)

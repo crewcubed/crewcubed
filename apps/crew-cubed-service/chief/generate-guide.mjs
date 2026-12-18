@@ -14,3 +14,18 @@ if (versions[latest] !== sha256) {
     writeFileSync(versionsUrl, `${JSON.stringify(versions, null, 4)}\n`)
 }
 writeFileSync(new URL('./app-guide.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from skills/crew-cubed-app-guide.md. Do not edit.\nexport const APP_GUIDE_MARKDOWN = ${JSON.stringify(markdown)}\n`)
+
+// [CREW-CUBED] Chief's rules block, for the hourly reconcile of every live Chief (lib/chief-rules.ts): its text
+// ships in the service, and a new block gets its version's hash in rules-versions.json.
+const soul = readFileSync(new URL('./soul.md', import.meta.url), 'utf8')
+const block = soul.match(/<!-- crew-cubed:rules v(\d+) -->[\s\S]*?<!-- \/crew-cubed:rules -->/)
+if (!block) throw new Error('soul.md has no rules block')
+const rulesUrl = new URL('./rules-versions.json', import.meta.url)
+const rules = JSON.parse(readFileSync(rulesUrl, 'utf8'))
+const blockSha = createHash('sha256').update(block[0]).digest('hex')
+if (rules[block[1]] !== blockSha) {
+    if (rules[block[1]]) throw new Error(`rules v${block[1]} changed after it shipped: raise the version in soul.md`)
+    rules[block[1]] = blockSha
+    writeFileSync(rulesUrl, `${JSON.stringify(rules, null, 4)}\n`)
+}
+writeFileSync(new URL('./rules-block.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from soul.md. Do not edit.\nexport const RULES_VERSION = ${Number(block[1])}\nexport const RULES_BLOCK_TEXT = ${JSON.stringify(block[0])}\n`)

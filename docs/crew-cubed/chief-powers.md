@@ -99,7 +99,7 @@ copies, hub changes, any desktop or phone screen change, any live change. S2b's 
 | File | What |
 |---|---|
 | `soul.md` | Chief's whole soul: today's soul (`biz-in-a-box/core-crew/skill/chief-soul.md`) rewritten in Crew Cubed words, every section kept (check-in steps, `ask_user` then end the turn, Brain, what waits on the person), with Rules 1-9 below as one section. All of it sits between `<!-- crew-cubed:rules v1 -->` and `<!-- /crew-cubed:rules -->`. |
-| `rules-versions.json` | `{ "1": "<sha256 of the block>" }`. The test fails if the block changes without a new version and hash, so a later reconcile can replace only a block whose text equals a version we shipped. |
+| `rules-versions.json` | `{ "1": "<sha256 of the block>", ... }`. The test fails if the block changes without a new version and hash, so the reconcile (`lib/chief-rules.ts`, in the hourly guide sweep since 2026-12-17) replaces only a block whose text equals a version we shipped. |
 | `skills/crew-cubed-help.md` | Our own steps (from `crew-hq.md`, `phone-template-library.md`, `desktop-docs.md`, `two-views.md`): add a template, add or rename a Dept., switch a Crew Member on or off (phone and desktop), pins, apps. Source for crewcubed.com/help. |
 | `skills/crew-cubed-tools.md` | When to use each `crew_*` tool, and what to say when they are off. |
 | `skills/crew-cubed-trades.md` | Generated from `trades.json`: each trade, its aliases and its Core Crew. |

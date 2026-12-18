@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import versions from './rules-versions.json' with { type: 'json' }
+import { RULES_BLOCK_TEXT, RULES_VERSION } from './rules-block.generated'
 import { rulesBlocks } from './rules'
 import { matchTrades, renderTradesSkill, TRADES } from './trades'
 import { ALLOW_MARKER, forbiddenIn, readable, REQUIRED } from './words'
@@ -22,6 +23,11 @@ describe("Chief's soul", () => {
     it('says no forbidden word, outside its two marked lines', () => {
         expect(forbiddenIn(rulesBlocks(soul)[0].text)).toEqual([])
         expect(soul.split('\n').filter(line => line.includes(ALLOW_MARKER))).toHaveLength(2)
+    })
+
+    it('ships its block to the reconcile of live Chiefs (pnpm chief:guide)', () => {
+        expect(RULES_BLOCK_TEXT).toBe(rulesBlocks(soul)[0].text)
+        expect(RULES_VERSION).toBe(rulesBlocks(soul)[0].version)
     })
 
     it('uses every required word', () => {

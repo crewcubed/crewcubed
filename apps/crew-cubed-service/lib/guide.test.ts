@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { bringGuideUpToDate, GUIDE_NAME, GUIDE_NAME_PREFIX, GUIDE_VERSION, guideParts, needsVisit, sweepGuides } from './guide'
+import { RULES_BLOCK_TEXT, RULES_VERSION } from '../chief/rules-block.generated'
 import type { OrgCall } from './hub'
 import type { KvCommand } from './kv'
 
@@ -28,6 +29,7 @@ function fakeHub(skills: Skill[], crew = [{ id: 'c1', name: 'Nora' }, { id: 'chi
     const org = (async (operation: string, input?: { params?: { workspaceId?: number; tool?: string }; body?: Record<string, unknown> }) => {
         if (operation === 'listWorkspaces') return { data: [1, 2].map(id => ({ id, name: null, externalId: null, locale: 'en', status: 'active', machine: id === 2 ? 'none' : 'running', createdAt: '2026-12-17T00:00:00Z' })), nextCursor: null }
         if (operation === 'listCoworkers') return { agents: crew }
+        if (operation === 'getCoworker') return { soul: RULES_BLOCK_TEXT }
         const tool = input?.params?.tool
         const body = input?.body ?? {}
         calls.push(`${tool}${body.slug ? ` ${body.slug}` : ''}${body.agentId ? ` on ${body.agentId}` : ''}`)
@@ -74,16 +76,19 @@ describe('the guide in a workspace', () => {
 
     it('visits a workspace once a version or a day has passed', () => {
         expect(needsVisit(null, 0)).toBe(true)
-        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0 }, 60)).toBe(false)
-        expect(needsVisit({ version: GUIDE_VERSION - 1, checkedAt: 0 }, 60)).toBe(true)
-        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0 }, 24 * 60 * 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION }, 60)).toBe(false)
+        expect(needsVisit({ version: GUIDE_VERSION - 1, checkedAt: 0, rules: RULES_VERSION }, 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION - 1 }, 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0 }, 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION }, 24 * 60 * 60)).toBe(true)
     })
 
     it('sweeps only running workspaces that are due', async () => {
         const { org } = fakeHub([])
         const kv = fakeKv()
-        expect(await sweepGuides(org, kv, 100)).toEqual({ visited: 1, outcomes: { shared: 1 }, more: false })
-        expect(await sweepGuides(org, kv, 200)).toEqual({ visited: 0, outcomes: {}, more: false })
-        expect(await sweepGuides(org, fakeKv(), 100, new Set([3]))).toEqual({ visited: 0, outcomes: {}, more: false })
+        expect(await sweepGuides(org, kv, 100)).toEqual({ visited: 1, outcomes: { shared: 1 }, rules: { current: 1 }, more: false })
+        expect(JSON.parse(kv.data.get('guide:v1:1') as string)).toEqual({ version: GUIDE_VERSION, checkedAt: 100, rules: RULES_VERSION })
+        expect(await sweepGuides(org, kv, 200)).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
+        expect(await sweepGuides(org, fakeKv(), 100, new Set([3]))).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
     })
 })
