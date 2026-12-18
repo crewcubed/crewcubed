@@ -81,9 +81,9 @@ type TranslatedTexts = { mobileCoworker: { look: { cubeHint: string; pickCube: s
 // until it is translated.
 const TEMPLATE_TEXTS = {
     library: {
-        title: 'Templates',
-        browse: 'Browse Templates',
-        search: 'Search Templates',
+        title: 'Crew Library',
+        browse: 'Open Crew Library',
+        search: 'Search Crew Library',
         specialists: 'Specialists',
         useCases: 'Use Cases',
         all: 'All',

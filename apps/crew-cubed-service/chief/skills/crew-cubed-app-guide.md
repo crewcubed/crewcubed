@@ -53,10 +53,10 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 ## Crew Members and Chief
 
 - **Talk to one:** tap or click it, in Crew HQ or in the list; its chat opens. Chief is always first.
-- **Add a Core Crew, a Specialist or a Use Case:** on the phone, tap **Templates** at the top of Home. The
+- **Add a Core Crew, a Specialist or a Use Case:** on the phone, tap **Crew Library** at the top of Home. The
   library has three tabs: **Core Crew**, **Specialists** and **Use Cases**, with search. Tap a card, then
   **Add to My Crew** (it goes into the first Dept.) or **Add to a Dept.** (pick one, or **New Dept.**). On the
-  desktop, **+**, then **Template**, with the same three tabs. Only an admin can add; anyone else is told
+  desktop, **Crew Library** in the sidebar (or **+**, then **Template**), with the same three tabs. Only an admin can add; anyone else is told
   to ask an admin. New Crew Members from a Core Crew start switched on.
 - **Switch one on or off:** on the phone, press and hold it on Home, then **Switch On** or **Switch Off**. On
   the desktop, open it, then **Settings**. Only an admin can. Switching on needs a free Crew Member slot.

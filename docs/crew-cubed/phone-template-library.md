@@ -1,4 +1,6 @@
-# [CREW-CUBED] The template library on the phone
+# [CREW-CUBED] The Crew Library on the phone (the template library)
+
+Its button and title say **Crew Library** (Jason, 2026-12-17; it said Templates before).
 
 Jason (2026-12-15): "Make sure we also ship the templates, co-workers and use cases on mobile too!"
 
@@ -7,8 +9,8 @@ with the Crew badge cards of `template-cards.md` (decisions T1–T7).
 
 ## Where it opens
 
-- **Home header**: a Templates button (layout-grid glass button) after the inbox button.
-- **Empty board**: a Browse Templates pill under the empty text, when the workspace has no coworker yet.
+- **Home header**: a Crew Library button (layout-grid glass button) after the inbox button.
+- **Empty board**: an Open Crew Library pill under the empty text, when the workspace has no coworker yet.
 - Routes: `/templates` (the library) and `/templates/[slug]` (one template). Both are declared inside the
   signed-in `Stack.Protected` of `src/app/_layout.tsx`, so a signed-out phone never reaches them.
 
@@ -30,7 +32,7 @@ The phone follows the web's library scope (`apps/ui/lib/templates/library-scope.
 - **Core Crew order:** the plain "Core Crew" leads the Core Crew tab, as on the desktop, then the trades
   in the hub's order. The service sorts it (`plainCoreCrewFirst`, `apps/crew-cubed-service/lib/depts.ts`), so
   the phone needs no update for it, and the phone titles it "Core Crew" (not "Core Crew · Core Crew").
-- **Entry points** (`useTemplateLibrary().entry`): the Templates button and Browse Templates show once the
+- **Entry points** (`useTemplateLibrary().entry`): the Crew Library button and Open Crew Library show once the
   scope holds at least one template. A Chief of Staff is no longer required to browse, so the owner of a
   white-label organization sees the library on the phone as on the web.
 - **Screens** (`useTemplateLibrary().screens`): open while the library loads or fails; a scope with no

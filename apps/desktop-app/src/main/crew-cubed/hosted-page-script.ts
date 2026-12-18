@@ -55,7 +55,7 @@ ${barHoleScript()}
     // phone's library does; a lone "Coworkers" elsewhere stays Crew (crew-dept-words.md).
     function inTemplateLibrary(element) {
         const dialog = element?.closest?.('[role="dialog"]')
-        return !!dialog && [...dialog.querySelectorAll('h2')].some((title) => title.textContent.trim() === 'Templates')
+        return !!dialog && [...dialog.querySelectorAll('h2')].some((title) => ['Templates', 'Crew Library'].includes(title.textContent.trim()))
     }
 
     // A known text that says Box for a group of coworkers, with Building instead, in the page's language (building-text.ts, picked each time: a language changes without a reload); null for anything else.
