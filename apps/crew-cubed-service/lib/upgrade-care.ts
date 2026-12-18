@@ -93,9 +93,10 @@ export async function alertIfOverdue(deps: CareDeps, workspaceId: number, kind: 
 // The reserve Jason keeps so a paid pack moves at once (Jason, 2026-12-17: about $200 of credit).
 export const RESERVE_BUFFER_CREDITS = 20_000
 
-// Told at most once a day.
+// Told at most once a day; an alert Chief could not pass on is tried again at the next sweep.
 export async function alertLowReserve(deps: CareDeps, reserveCredits: number): Promise<void> {
     if (reserveCredits >= RESERVE_BUFFER_CREDITS) return
     if ((await deps.kv(['SET', RESERVE_ALERTED, '1', 'NX', 'EX', 24 * 60 * 60])) !== 'OK') return
-    await tellJason(deps, `The AI credit reserve is down to ${reserveCredits.toLocaleString('en-US')} credits, under the ${RESERVE_BUFFER_CREDITS.toLocaleString('en-US')} you keep. Packs stay on sale; add credit in the Rerun console so paid packs keep moving at once.`)
+    const told = await tellJason(deps, `The AI credit reserve is down to ${reserveCredits.toLocaleString('en-US')} credits, under the ${RESERVE_BUFFER_CREDITS.toLocaleString('en-US')} you keep. Packs stay on sale; add credit in the Rerun console so paid packs keep moving at once.`)
+    if (!told) await deps.kv(['DEL', RESERVE_ALERTED])
 }
