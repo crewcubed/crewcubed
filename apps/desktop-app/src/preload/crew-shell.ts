@@ -74,6 +74,7 @@ const page: CrewCubedPageApi = {
     unpin: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.unpin, String(agentId)),
     orderPins: (agentIds) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.orderPins, Array.isArray(agentIds) ? agentIds.map(String) : []),
     openUpgrades: () => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.openUpgrades),
+    creditsLeft: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.creditsLeft) as Promise<number | null>,
     forgetCubePick: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.forgetCubePick, String(agentId)),
 }
 

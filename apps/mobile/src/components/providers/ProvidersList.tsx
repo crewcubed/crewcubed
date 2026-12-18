@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 import { useBrandName } from '@/data/useBrand'
 
+import { CrewCubedCreditsLeft } from './CrewCubedCreditsLeftLine' // [CREW-CUBED] Upgrades
 import { ConnectionBadge, LOGO_TILE, ProviderRow, ReadOnlyNote, SheetFrame, UsageBar } from './bits'
 import { signsIn } from './routes'
 
@@ -29,11 +30,12 @@ type ProvidersListProps = {
     onChangeDefault: () => void
     // Why the caller can only read the providers (a member), or null when they run them.
     readOnlyReason?: AccessReason | null
+    creditsLeft?: number | null // [CREW-CUBED] Upgrades
 }
 
 // The web's AI providers panel: the default model, what comes with Rerun, then the user's own plans
 // and keys. An empty group offers its providers in place, a full one ends on its Add row.
-export function ProvidersList({ view, failed, onClose, onOpen, onAdd, onAddKind, onChangeDefault, readOnlyReason }: ProvidersListProps) {
+export function ProvidersList({ view, failed, onClose, onOpen, onAdd, onAddKind, onChangeDefault, readOnlyReason, creditsLeft }: ProvidersListProps) {
     const t = useTranslations('mobileProviders.list')
     const readOnly = !!readOnlyReason
     const of = (kind: AiConnectionKind) => view?.connections.filter(connection => connection.kind === kind) ?? []
@@ -63,6 +65,8 @@ export function ProvidersList({ view, failed, onClose, onOpen, onAdd, onAddKind,
                                 <View style={{ marginTop: spacing.xs, maxWidth: 200 }}>
                                     <UsageBar percent={view.credit.percent} />
                                 </View>
+                                {/* [CREW-CUBED] Upgrades */}
+                                <CrewCubedCreditsLeft left={creditsLeft} />
                             </ProviderRow>
                         ))}
                     </Section>

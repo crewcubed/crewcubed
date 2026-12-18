@@ -110,6 +110,8 @@ export const CREW_CUBED_PAGE_IPC = {
     orderPins: 'crew-cubed:page:order-pins',
     // The sidebar's Upgrades row (upgrades-nav-script.ts).
     openUpgrades: 'crew-cubed:page:open-upgrades',
+    // The workspace's AI credits left, under Crew Cubed in the AI providers panel (upgrades-nav-script.ts).
+    creditsLeft: 'crew-cubed:page:credits-left',
     // A library picture worn from the hub's picture editor (look-picture-script.ts).
     forgetCubePick: 'crew-cubed:page:forget-cube-pick',
 } as const
@@ -123,5 +125,6 @@ export type CrewCubedPageApi = {
     unpin: (agentId: string) => void
     orderPins: (agentIds: string[]) => void
     openUpgrades: () => void
+    creditsLeft: () => Promise<number | null>
     forgetCubePick: (agentId: string) => void
 }

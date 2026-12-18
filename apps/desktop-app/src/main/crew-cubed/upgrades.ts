@@ -180,6 +180,11 @@ export function registerCrewUpgrades(): void {
         ipcMain.handle(CREW_CUBED_PAGE_IPC.openUpgrades, event => {
             if (isMainPage(event.sender, getMainWindow()?.webContents, serverOrigin())) openUpgrades()
         })
+        ipcMain.handle(CREW_CUBED_PAGE_IPC.creditsLeft, async event => {
+            if (!isMainPage(event.sender, getMainWindow()?.webContents, serverOrigin())) return null
+            const answer = await call('/v1/upgrades', upgradesViewSchema)
+            return answer.ok ? answer.value.credits.left : null
+        })
     } catch (error) {
         console.error('[crew-upgrades] not available:', error)
     }

@@ -11,6 +11,9 @@ export const UPGRADES_ICON =
     '<svg xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>'
 
 export const UPGRADES_ROW_ATTRIBUTE = 'data-crew-cubed-upgrades'
+export const CREDITS_LINE_ATTRIBUTE = 'data-crew-cubed-credits'
+// The balance is asked of the service at most this often while the AI providers panel is open.
+const CREDITS_REFRESH_MS = 60_000
 
 export function upgradesNavScript(): string {
     return `
@@ -43,6 +46,46 @@ export function upgradesNavScript(): string {
         row.querySelector('span').textContent = UPGRADES_LABEL
         row.addEventListener('click', () => window.crewCubedPage?.openUpgrades?.())
         templates.after(row)
+    }
+
+    // The AI providers panel's Crew Cubed row, at the foot of its menu: shown by the hub only while the
+    // workspace runs on the included AI credits. The balance goes under its meter.
+    const CREDITS_TEXT = ${JSON.stringify(UPGRADES_STRINGS.balanceShort)}
+    let creditsLeft = null
+    let creditsAskedAt = 0
+    function creditsRow() {
+        for (const button of document.querySelectorAll('nav > div.border-t > button')) {
+            if (button.querySelector(':scope > span > span.font-medium')) return button
+        }
+        return null
+    }
+
+    function drawCreditsLine() {
+        if (!window.crewCubedPage?.creditsLeft) return
+        const row = creditsRow()
+        if (!row) return
+        if (Date.now() - creditsAskedAt > ${CREDITS_REFRESH_MS}) {
+            creditsAskedAt = Date.now()
+            window.crewCubedPage.creditsLeft().then((left) => {
+                creditsLeft = typeof left === 'number' ? left : null
+                drawCreditsLine()
+            }).catch(() => {})
+        }
+        const column = row.querySelector(':scope > span')
+        let line = column.querySelector('[${CREDITS_LINE_ATTRIBUTE}]')
+        if (creditsLeft === null) {
+            line?.remove()
+            return
+        }
+        const text = CREDITS_TEXT.replace('{count}', creditsLeft.toLocaleString(navigator.language))
+        if (line?.textContent === text) return
+        if (!line) {
+            line = document.createElement('span')
+            line.setAttribute('${CREDITS_LINE_ATTRIBUTE}', '1')
+            line.className = 'truncate text-[11px] tabular-nums text-muted-foreground'
+            column.append(line)
+        }
+        line.textContent = text
     }
 `
 }
