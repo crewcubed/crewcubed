@@ -9,7 +9,10 @@ of `PreferencesSheet.tsx`.
 - **Workspace** and **AI Providers** are in bold (Inter SemiBold).
 - **Notifications**, **Storage** and **Upgrades** sit right under AI Providers, in the same card and in bold
   too (`StrongLinkRow`, Jason 2026-12-17). Everything under that card keeps its order: Appearance, Seasonal
-  themes, Open links in, Crew, Language, Support, About, Sign out.
+  themes, Open links in, Crew, Language, Call voice, Support, About, Sign out.
 - **AI Providers** carries the logos of the workspace's connected providers, each once, four at most, custom
   endpoints left out. With none connected it shows Claude, OpenAI, Google and Grok.
 - "Coworkers" and "By box" read "Crew" and "By Dept." through the word rule (`crew-dept-words.md`).
+- **Call voice** (Rerun's, from 0.15.0): the voice of a call with a Crew Member, in the app's language. Two voices
+  per language plus **Phone voice**, the phone's own; tapping one plays it. The App Guide tells customers the same
+  (`apps/crew-cubed-service/chief/skills/crew-cubed-app-guide.md`, "Change the voice").
