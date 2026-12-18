@@ -61,7 +61,7 @@ Open the workspace pill, then your name at the foot of the menu, then **Preferen
 
 <Shot src="/images/desktop-app/desktop-settings" alt="The Desktop app tab of the account: this computer linked to Acme Studio, Open at login, the Quick ask shortcuts, the Crew dock and Open links" />
 
-In a workspace run by an [organization](/organizations), the app's menus, its tray and these settings say the organization's name instead of Crew Cubed, and the **Help** menu is gone. The system still lists the app as Rerun, in its settings and its permissions.
+In a workspace run by an [organization](/organizations), the app's menus, its tray and these settings say the organization's name instead of Crew Cubed, and the **Help** menu is gone. The system still lists the app as Crew Cubed, in its settings and its permissions.
 
 ## Your own server
 
