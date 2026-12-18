@@ -124,7 +124,9 @@ function read(file) {
     return existsSync(path) ? readFileSync(path, 'utf8') : null
 }
 
-function brandProblems() {
+// `texts`: the Building texts check needs the desktop app's packages, so a merge (run before `pnpm install` in CI)
+// leaves it to the `--check` that follows the install.
+function brandProblems({ texts = true } = {}) {
     const problems = []
     for (const [file, pattern, meaning] of BRAND_RULES) {
         const text = read(file)
@@ -145,7 +147,7 @@ function brandProblems() {
     for (const language of appLanguages) {
         if (!existsSync(join(ROOT, `apps/mobile/crew-cubed/locales/${language}.json`))) problems.push(`apps/mobile/crew-cubed/locales/${language}.json is missing: copy apps/mobile/locales/${language}.json with Rerun replaced by Crew Cubed`)
     }
-    problems.push(...buildingTextProblems())
+    if (texts) problems.push(...buildingTextProblems())
     // With Crew HQ taken out, no marked line may be left behind.
     const present = campusPresent()
     for (const [file, wired] of BLOCKS_MARKED_LINES) {
@@ -365,13 +367,13 @@ function main() {
         }
     }
 
-    let problems = brandProblems()
+    let problems = brandProblems({ texts: false })
     let message = `chore: sync with Rerun ${from} (${upstreamSha})`
     if (orCampusOff && problems.length > 0 && problems.every(problem => problem.includes(BLOCKS_MARK)) && campusPresent()) {
         console.log('The merge only breaks Crew HQ\'s marked lines: taking Crew HQ out so Rerun\'s update can ship.')
         campusOff()
         git('add', '-A')
-        problems = brandProblems()
+        problems = brandProblems({ texts: false })
         message += ', without Crew Campus'
     }
     if (problems.length > 0) {

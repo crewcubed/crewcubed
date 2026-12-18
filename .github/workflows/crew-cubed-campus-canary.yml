@@ -52,7 +52,6 @@ jobs:
           git config user.name 'Crew Campus canary'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node scripts/crew-cubed-sync.mjs --from "$FROM"
-          node scripts/crew-cubed-sync.mjs --check
           # Crew HQ finds the Coworkers sidebar as an <aside> holding a <nav> (crew-blocks/window.ts).
           sidebar=apps/ui/components/workspace-view/SimpleSidebar.tsx
           grep -q '<aside' "$sidebar" && grep -q '<nav' "$sidebar" || { echo "::error::$sidebar no longer renders an <aside> holding a <nav>: Crew HQ would cover the sidebar"; exit 1; }
@@ -69,6 +68,8 @@ jobs:
           set -euo pipefail
           pnpm install --frozen-lockfile --ignore-scripts --filter rerun-desktop...
           pnpm --filter @rerun/contracts build
+          # After the install: its Building texts check runs vitest from the desktop app (scripts/crew-cubed-sync.mjs).
+          node scripts/crew-cubed-sync.mjs --check
           (cd packages/contracts && ../../apps/desktop-app/node_modules/.bin/vitest run src/crew-cubed-hq src/crew-cubed-hash)
           pnpm --filter rerun-desktop ts-check
           pnpm --filter rerun-desktop test
