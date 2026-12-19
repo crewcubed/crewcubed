@@ -14,7 +14,7 @@ import { WEB_ORIGIN } from '@/config/brand'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { callService, ServiceCallError } from '@/data/crew-cubed-service'
 import { translatorFor } from '@/i18n/translator'
-import { runWebConnect, webConnectAvailable, type WebConnectEnd } from '@/lib/crew-cubed-web-connect'
+import { browserSignInAvailable, runWebConnect, webConnectAvailable, type WebConnectEnd } from '@/lib/crew-cubed-web-connect'
 import type { ConnectOutcome } from '@/lib/oauth-connect'
 
 // The hub can take several seconds to record a sign-in that has reached its end page, whether or not
@@ -23,6 +23,9 @@ const READBACK_TRIES = 10
 const READBACK_DELAY_MS = 1000
 
 type ServiceRead = Awaited<ReturnType<typeof readService>>
+
+// The service's refusal when it cannot name the app's server (apps/crew-cubed-service/lib/sign-in.ts).
+const SERVER_UNKNOWN = 'signInUnknown'
 
 // A sign-in runs in the sheet on app.crewcubed.com, where the app's consent screen names Crew Cubed. Its "Use your
 // browser" link (iOS) hands it to Rerun's own route instead, which is closed on white-label addresses
@@ -85,16 +88,17 @@ const readVaultEntry = async (caller: Caller, itemId: string) => (await readWork
 const markVaultSignedIn = (caller: Caller, itemId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/vault/${encodeURIComponent(itemId)}/signed-in`, null, { method: 'POST' })
 
 async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome | null> {
-    // A server the service cannot name (ElevenLabs, 2026-12-19) signs in on Rerun's route, in the browser. A refusal
+    // A server the service cannot name (ElevenLabs, 2026-12-19) signs in on Rerun's route, in the browser, where the
+    // app can take the return (iOS). A refusal
     // with a reason (no access to the Crew Member) is shown.
     let target: SignInTarget | null
     try {
         target = await signInTarget(caller, agentId, key)
     } catch (err) {
-        if (err instanceof ServiceCallError && err.code) return { status: 'error', message: err.message }
+        if (err instanceof ServiceCallError && err.code && (err.code !== SERVER_UNKNOWN || !browserSignInAvailable())) return { status: 'error', message: err.message }
         target = null
     }
-    if (target?.kind !== 'oauth') return null
+    if (target?.kind !== 'oauth') return browserSignInAvailable() ? null : { status: 'error', message: connectText('notYet', service.name) }
     const ended = await runWebConnect({ kind: 'mcp', agentId, serverName: target.serverName, mcpUrl: target.mcpUrl, workspaceId: caller.workspaceId, title: service.name })
     if (ended.status === 'browser') return null
     // The hub stores the token but marks the app connected only from its web app: the service runs that step
