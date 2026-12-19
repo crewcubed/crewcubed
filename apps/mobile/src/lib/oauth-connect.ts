@@ -3,9 +3,8 @@ import * as WebBrowser from 'expo-web-browser'
 import type { Caller } from '@/api/client'
 import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
 import { claimServiceSignIn, connectService, readService } from '@/api/services'
-import { claimVaultSignIn, connectVaultEntry } from '@/api/vault'
 import { translatorFor } from '@/i18n/translator'
-import { connectOnCrewCubedHub } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
 
 export type ConnectOutcome = { status: 'connected' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
@@ -55,14 +54,12 @@ export function runMcpConnect(caller: Caller, agentId: string, name: string): Pr
     })
 }
 
-// An entry of the workspace's Vault: the claim lands on the entry, which the hub turns active.
+// An entry of the workspace's Vault. [CREW-CUBED] Rerun's Vault sign-in route answers "Not found" on
+// app.crewcubed.com: the entry signs in through our sheet instead (crew-cubed-connect.ts).
 export function runVaultConnect(caller: Caller, itemId: string): Promise<ConnectOutcome> {
     return exclusive(async () => {
         try {
-            const ended = await signInClaim(await connectVaultEntry(caller, itemId))
-            if (ended.status !== 'claim') return ended
-            await claimVaultSignIn(caller, itemId, ended.claim)
-            return { status: 'connected' }
+            return await connectVaultOnCrewCubedHub(caller, itemId)
         } catch (err) {
             return { status: 'error', message: err instanceof Error ? err.message : oauthText('startFailed') }
         }

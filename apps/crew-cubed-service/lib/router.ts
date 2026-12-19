@@ -3,7 +3,7 @@ import { bearerOf, callerOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
-import { lendAccount, markSignedIn, signInTarget } from './sign-in.js'
+import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { forStripeMode, upstashCommands } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
@@ -172,6 +172,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const session = { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }
         if (signIn && req.method === 'GET') return jsonResponse(await signInTarget(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
         if (signIn && req.method === 'POST') return jsonResponse(await markSignedIn(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
+        const vaultSignedIn = path.match(/^\/v1\/vault\/([^/]+)\/signed-in$/)?.[1]
+        if (vaultSignedIn && req.method === 'POST') return jsonResponse(await markVaultSignedIn(caller, session, decodeURIComponent(vaultSignedIn)))
         const accounts = path.match(/^\/v1\/crew-members\/([^/]+)\/accounts$/)?.[1]
         if (accounts && req.method === 'POST') return jsonResponse(await lendAccount(org, caller, decodeURIComponent(accounts), body))
         return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
