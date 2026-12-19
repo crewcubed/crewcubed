@@ -265,6 +265,14 @@
         "viewPrompt": "Показать промпт",
         "promptTitle": "Промпт: {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, =1 {Проверено в {time} · ничего нового} other {Проверок: # · ничего нового · {time}}}",
+        "nextRun": "Далее в {time}",
+        "failedSummary": "Запуск в {time} не удался · повтор в {next}",
+        "checking": "Проверка…",
+        "paused": "Приостановлено",
+        "failedSummaryNoRetry": "Запуск в {time} не удался"
+    },
     "steps": {
         "count": "{count, plural, one {# шаг} few {# шага} many {# шагов} other {# шага}}",
         "countWithFailures": "{count, plural, one {# шаг} few {# шага} many {# шагов} other {# шага}}, с ошибкой: {failed}",
@@ -482,7 +490,7 @@
             "description": "Откроет новый разговор с этим коллегой."
         },
         "restore": {
-            "title": "Вернуть эту ветку",
+            "title": "Восстановить эту беседу",
             "cta": "Вернуть",
             "description": "Вернёт её в список и отправит ваше сообщение снова."
         },
@@ -807,8 +815,21 @@
         "download": "Скачать {name}"
     },
     "fork": {
-        "forkedNew": "Ответвлено в новую ветку",
+        "forkedNew": "Ветка перенесена в новую беседу",
         "open": "Открыть",
         "forkedFrom": "Ответвлено от"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}{mine, select, true {, включая вас} other {}}",
+        "names": {
+            "thumbsUp": "Большой палец вверх",
+            "heart": "Сердце",
+            "laugh": "Смех",
+            "surprise": "Удивление",
+            "sad": "Грусть",
+            "thanks": "Спасибо",
+            "fire": "Огонь",
+            "party": "Праздник"
+        }
     }
 }

@@ -12,6 +12,11 @@
         "small": "صغير",
         "default": "افتراضي",
         "large": "كبير",
+        "enterKey": "مفتاح Enter",
+        "enterKeySend": "إرسال",
+        "enterKeyNewLine": "سطر جديد",
+        "enterKeySendHint": "Shift + Enter لسطر جديد",
+        "enterKeyNewLineHint": "{mod} + Enter للإرسال",
         "reduceMotion": "تقليل الحركة",
         "reduceMotionHint": "على هذا الجهاز فقط",
         "reduceMotionSystem": "نظامك يقلّل الحركة بالفعل",
@@ -27,9 +32,7 @@
         "removePhoto": "إزالة",
         "name": "الاسم",
         "namePlaceholder": "مثل Ada Lovelace",
-        "save": "حفظ",
         "notAnImage": "يرجى اختيار ملف صورة.",
-        "nameUpdated": "تم تحديث الاسم",
         "failed": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     },
     "signIn": {

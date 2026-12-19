@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "これを変更できるのは、このBoxの管理者またはマネージャーのみです。",
-        "aiProvidersAdminOnly": "AIプロバイダーを変更できるのは管理者のみです。",
+        "role": "お使いのロールでは許可されていません",
         "noManagedBox": "コワーカーを追加するには、管理しているBoxが必要です。{host}で作成するか、管理者に依頼してください。",
         "boxesFailed": "Boxesを読み込めませんでした。しばらくしてから再試行してください。",
-        "noBoxYet": "このワークスペースにはまだBoxがありません。{host}で作成してください。",
-        "foremanAdminOnly": "Chief of Staffを変更できるのは管理者のみです。"
+        "noBoxYet": "このワークスペースにはまだBoxがありません。{host}で作成してください。"
     },
     "page": {
         "loadFailed": "読み込めませんでした。しばらくしてから再試行してください。"
     },
     "details": {
         "back": "戻る",
-        "more": "その他",
+        "share": "共有",
         "delete": "コワーカーを削除",
         "model": "モデル",
         "backups": "バックアップ",
         "backupsWorkspace": "ワークスペース：{chain}",
-        "files": "ファイル",
-        "apps": "アプリ",
-        "routines": "ルーティン",
-        "computer": "コンピューター",
         "notifications": "通知",
-        "working": "作業中",
-        "idle": "待機中",
-        "off": "オフ",
         "none": "なし",
-        "appsToConnect": "{count}件が未接続",
-        "appsConnected": "{count}件を接続済み",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count}件がオン",
         "renameTitle": "名前を変更",
         "save": "保存",
         "renameFailed": "名前を変更できませんでした",
@@ -40,8 +27,6 @@
         "deleteFailed": "削除できませんでした",
         "clearErrorFailed": "エラーを消去できませんでした",
         "openConversation": "会話を開く",
-        "chatWith": "{name}とチャット",
-        "addApp": "アプリを追加",
         "appearance": "外観を変更",
         "copyEmail": "アドレス{address}をコピー",
         "emailCopied": "アドレスをコピーしました"
@@ -57,7 +42,9 @@
         "connectNew": "新しいアカウント",
         "empty": "アプリはまだありません。",
         "connectFailed": "{name}を接続できませんでした",
-        "add": "アプリを追加"
+        "add": "アプリを追加",
+        "inYourVault": "Vault内",
+        "addFromVault": "追加"
     },
     "files": {
         "title": "ファイル",
@@ -82,45 +69,18 @@
         "turnOffFailed": "{name}をオフにできませんでした",
         "runNow": "今すぐ実行",
         "runFailed": "{name} を実行できませんでした",
-        "runStarted": "{name} を開始しました"
+        "runStarted": "{name} を開始しました",
+        "edit": "編集"
     },
     "create": {
         "title": "新しいコワーカー",
         "nameLabel": "名前",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "私の名前は？",
-            "look": "私の見た目は？",
-            "box": "私はどこで働く？"
-        },
-        "next": "次へ",
-        "back": "戻る",
-        "chatWith": "{name}とチャット",
-        "pausedTitle": "{name}は一時停止中です",
-        "pausedMessage": "ご利用のプランには空きのコワーカー枠がありません。rerun.buildでProを開始すると、コワーカーを無制限に使えます。",
+        "boxLabel": "Box",
+        "create": "作成",
+        "createNamed": "{name}を作成",
+        "creating": "作成中…",
         "failed": "コワーカーを作成できませんでした"
-    },
-    "catalog": {
-        "title": "{name}にアプリを追加",
-        "back": "戻る",
-        "search": "アプリを検索",
-        "add": "追加",
-        "added": "追加済み",
-        "empty": "追加できるアプリはありません。",
-        "noMatch": "「{query}」に一致するアプリはありません。",
-        "webOnly": "このアプリはウェブでアカウントを選びます。{host} から追加してください。",
-        "addFailed": "{name}を追加できませんでした",
-        "categories": {
-            "payments": "決済",
-            "ecommerce": "EC",
-            "crm": "CRM",
-            "marketing": "マーケティング",
-            "seo": "SEO",
-            "analytics": "分析",
-            "dev": "開発者",
-            "productivity": "生産性",
-            "other": "その他"
-        }
     },
     "look": {
         "title": "外観",
@@ -129,8 +89,9 @@
         "saveFailed": "外観を保存できませんでした",
         "readFailed": "見た目を読み込めませんでした",
         "close": "閉じる",
-        "shuffle": "シャッフル",
-        "reset": "デフォルト",
+        "done": "完了",
+        "roll": "別の見た目をランダムに選ぶ",
+        "faceAndSticker": "顔とステッカー",
         "color": "色",
         "material": "素材",
         "face": "顔",
@@ -223,5 +184,79 @@
             "teal": "ティール",
             "graphite": "グラファイト"
         }
+    },
+    "share": {
+        "title": "{name}を共有",
+        "story": "ストーリー",
+        "square": "正方形",
+        "card": "{label}、{index}/{count}枚目",
+        "label": {
+            "portrait": "お仕事",
+            "start": "入社したて",
+            "work": "お仕事ぶり",
+            "apps": "よく使うアプリ",
+            "hour": "活動時間",
+            "invite": "あなたも迎えよう"
+        },
+        "publishTitle": "{name}のページを公開しますか？",
+        "publishBody": "リンクを知っている人は、名前、顔、数字のカードを見られます。会話は見られません。",
+        "publish": "公開",
+        "cancel": "キャンセル",
+        "stopSharing": "共有を停止",
+        "more": "その他",
+        "shareMessage": "AIコワーカーの{name}を紹介します：{link}",
+        "loadFailed": "カードを準備できませんでした。",
+        "retry": "再試行",
+        "failed": "共有できませんでした。もう一度お試しください。"
+    },
+    "profile": {
+        "tabs": {
+            "apps": "アプリ",
+            "routines": "ルーティン",
+            "files": "ファイル",
+            "computer": "コンピューター",
+            "settings": "設定"
+        },
+        "chat": "チャット",
+        "chatWith": "{name}とチャット",
+        "call": "通話",
+        "callName": "{name}に通話",
+        "waiting": "あなたを待っています",
+        "working": "作業中",
+        "error": "問題が発生しました",
+        "off": "オフ",
+        "paused": "一時停止中",
+        "name": "名前",
+        "appearance": "外観",
+        "box": "Box",
+        "openScreen": "画面を開く",
+        "computerLive": "ライブ",
+        "computerIdle": "待機中",
+        "computerOff": "オフ",
+        "computerWorking": "{name}は自分の画面で作業中です。",
+        "computerWakes": "{name}が作業すると画面が起動します。"
+    },
+    "routineEdit": {
+        "title": "ルーティンを編集",
+        "save": "保存",
+        "saveFailed": "ルーティンを保存できませんでした",
+        "name": "名前",
+        "rhythm": "実行",
+        "day": "曜日",
+        "time": "時刻",
+        "runsOn": "実行先",
+        "rhythms": {
+            "every10min": "10分ごと",
+            "hourly": "1時間ごと",
+            "daily": "毎日",
+            "weekdays": "月曜から金曜",
+            "weekly": "毎週"
+        },
+        "body": "やること",
+        "scriptOnWeb": "このルーティンはスクリプトを実行します。Webで変更してください。",
+        "delete": "ルーティンを削除",
+        "deleteTitle": "{name}を削除しますか？",
+        "deleteConfirm": "削除",
+        "deleteFailed": "ルーティンを削除できませんでした"
     }
 }

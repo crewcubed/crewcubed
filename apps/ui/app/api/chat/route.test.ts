@@ -17,7 +17,11 @@ vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(async () => (key: st
 vi.mock('@/app/api/_auth/ownership', () => ({ requireWorkspaceContext: vi.fn().mockResolvedValue({ userId: 'me', workspace: { id: 7 }, authUser: { app_metadata: {}, user_metadata: {} } }) }))
 vi.mock('@/lib/brand/workspace', () => ({ workspaceBrand: async () => ({ name: 'Nordlys' }) }))
 vi.mock('@/lib/services/embed', () => ({ embedTextShared: vi.fn().mockResolvedValue(null) }))
-vi.mock('@/app/api/_auth/access', () => ({ actorFromContext: vi.fn(() => ({ kind: 'user', userId: 'me', workspaceId: 7, role: 'member', boxScope: 'assigned' })), callableEngineAgentIds: vi.fn() }))
+vi.mock('@/app/api/_auth/permissions', async () => {
+    const access = await import('@/app/api/_auth/access')
+    return { personRunParams: async (actor: never) => ({ callableAgentIds: await access.callableEngineAgentIds(actor) }), personRunIn: <T,>(person: T) => person }
+})
+vi.mock('@/app/api/_auth/access', () => ({ actorFromContext: vi.fn(() => ({ kind: 'user', userId: 'me', workspaceId: 7, role: 'member', boxScope: 'assigned' })), callableEngineAgentIds: vi.fn(), MissingPermissionError: class MissingPermissionError extends Error {} }))
 vi.mock('@/app/api/_services/notification-audience.service', () => ({ recordSessionParticipant: vi.fn(), recordSessionRead: vi.fn() }))
 vi.mock('@/app/api/_services/chat.service', async importOriginal => ({
     ...(await importOriginal<typeof import('@/app/api/_services/chat.service')>()),
@@ -29,6 +33,8 @@ vi.mock('@/app/api/_services/chat.service', async importOriginal => ({
 }))
 vi.mock('@/app/api/_services/session-preview.service', () => ({ recordSentMessage: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('@/lib/ai/generate-title', () => ({ generateSessionTitle: vi.fn().mockResolvedValue('Title') }))
+// The workspace of these tests runs on the Europe route: what reads its content goes there.
+vi.mock('@/lib/workspace/ai-data.server', () => ({ workspaceAiRegion: vi.fn(async () => 'eu'), aiHelperOn: vi.fn(async () => true) }))
 vi.mock('@/supabase/serviceRole', () => import('@/test/service-role'))
 vi.mock('@/lib/engine/client', () => ({ chat: vi.fn(), reconnectRun: vi.fn(), cancelRun: vi.fn().mockResolvedValue(undefined), supportsMessageEdit: vi.fn() }))
 
@@ -97,7 +103,7 @@ describe('POST /api/chat', () => {
         await settle(POST(request({})))
 
         const actor = { kind: 'user', userId: 'me', workspaceId: 7, role: 'member', boxScope: 'assigned' }
-        expect(resolveAgentTarget).toHaveBeenCalledWith('agent', 'use', actor)
+        expect(resolveAgentTarget).toHaveBeenCalledWith('agent', 'coworkers.use', actor)
         expect(getExistingSession).toHaveBeenCalledWith(SESSION, actor)
     })
 
@@ -353,7 +359,7 @@ describe('POST /api/chat', () => {
 
             expect(response.status).toBe(200)
             expect(createSessionRow).toHaveBeenCalledWith('agent', 'engine-session', 'ship it', null, undefined, 'thread', 'ship it')
-            expect(generateSessionTitle).toHaveBeenCalledWith('ship it')
+            expect(generateSessionTitle).toHaveBeenCalledWith('ship it', 'eu')
         })
 
         it('writes the generated title only on a thread still named after its first message', async () => {
@@ -378,7 +384,7 @@ describe('POST /api/chat', () => {
             await settle(POST(request({ sessionId: undefined })))
             await vi.runAllTimersAsync()
 
-            expect(generateSessionTitle).toHaveBeenCalledWith('ship it')
+            expect(generateSessionTitle).toHaveBeenCalledWith('ship it', 'eu')
             expect(db.writes('sessions')).toEqual([])
         })
     })

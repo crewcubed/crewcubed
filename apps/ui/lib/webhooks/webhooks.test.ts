@@ -62,9 +62,9 @@ describe('the attempts', () => {
 })
 
 describe('the catalog', () => {
-    it('holds the 42 events of the design, each once', () => {
-        expect(WEBHOOK_EVENT_TYPES).toHaveLength(42)
-        expect(new Set(WEBHOOK_EVENT_TYPES).size).toBe(42)
+    it('holds the 43 events of the design, each once', () => {
+        expect(WEBHOOK_EVENT_TYPES).toHaveLength(43)
+        expect(new Set(WEBHOOK_EVENT_TYPES).size).toBe(43)
     })
 
     it('names a request after the card the run stopped on', () => {
@@ -99,6 +99,12 @@ describe('what an engine message stands for', () => {
         const events = webhookEventsOfNotification(payload({ message: 'Here is the report.' }), AGENT, ORIGIN)
         expect(events.map(event => event.type)).toEqual(['run.completed', 'message.created'])
         expect(events[0]).toMatchObject({ agentId: 'agent-row', dedupKey: 'run:run-1:run.completed', data: { run: { id: 'run-1', status: 'completed', answer: 'Here is the report.', url: `${ORIGIN}/?agent=agent-row&session=session-1` } } })
+    })
+
+    // RER-1295
+    it('ends a routine check in its conversation that found nothing new, with no answer', () => {
+        const events = webhookEventsOfNotification(payload({ event: 'agent.schedule.completed', source: 'schedule', message: 'Schedule "Refunds" completed', metadata: { status: 'done', scheduleSlug: 'refunds', outcome: 'nothing_new' } }), AGENT, ORIGIN)
+        expect(events).toEqual([expect.objectContaining({ type: 'run.completed', data: { run: expect.objectContaining({ status: 'completed', source: 'schedule', answer: null, outcome: 'nothing_new' }) } })])
     })
 
     it('tells a failure and a stop apart, with nothing said', () => {

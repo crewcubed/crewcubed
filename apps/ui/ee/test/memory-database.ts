@@ -27,7 +27,8 @@ export function memoryDatabase(tables: MemoryTables, { unique = {}, defaults = {
         if (calls.some(call => call.method === 'maybeSingle')) return { data: copies[0] ?? null }
         return { data: copies }
     }
-    const matching = (table: string, calls: readonly SupabaseCall[]) => rowsOf(table).filter(row => calls.every(call => keeps(row, call)))
+    // A read never creates the table it reads: a test compares the tables before and after.
+    const matching = (table: string, calls: readonly SupabaseCall[]) => (tables[table] ?? []).filter(row => calls.every(call => keeps(row, call)))
 
     function read(table: string, calls: readonly SupabaseCall[]): SupabaseResult {
         let rows = matching(table, calls)
@@ -45,14 +46,21 @@ export function memoryDatabase(tables: MemoryTables, { unique = {}, defaults = {
         return shape(calls, rows)
     }
 
+    // An upsert leaves a row already there as it is, as `ignoreDuplicates` does.
     function insert(table: string, calls: readonly SupabaseCall[], call: SupabaseCall): SupabaseResult {
-        drawn += 1
-        const row: MemoryRow = { ...defaults[table]?.(), ...(call.args[0] as MemoryRow) }
-        if (row.id === undefined) row.id = `${table}-${drawn}`
-        const taken = (unique[table] ?? []).some(columns => rowsOf(table).some(other => columns.every(column => row[column] != null && other[column] === row[column])))
-        if (taken) return call.method === 'upsert' ? { data: null } : UNIQUE_VIOLATION
-        rowsOf(table).push(row)
-        return shape(calls, [row])
+        const payload = call.args[0] as MemoryRow | MemoryRow[]
+        const written: MemoryRow[] = []
+        for (const values of Array.isArray(payload) ? payload : [payload]) {
+            drawn += 1
+            const row: MemoryRow = { ...defaults[table]?.(), ...values }
+            if (row.id === undefined) row.id = `${table}-${drawn}`
+            const taken = (unique[table] ?? []).some(columns => rowsOf(table).some(other => columns.every(column => row[column] != null && other[column] === row[column])))
+            if (taken && call.method !== 'upsert') return UNIQUE_VIOLATION
+            if (taken) continue
+            rowsOf(table).push(row)
+            written.push(row)
+        }
+        return Array.isArray(payload) || written.length > 0 ? shape(calls, written) : { data: null }
     }
 
     // As the RPC does: false while the person's alert under that key is still open.
@@ -63,6 +71,17 @@ export function memoryDatabase(tables: MemoryTables, { unique = {}, defaults = {
         if (incident) Object.assign(incident, opened)
         else rowsOf('notification_incidents').push({ user_id: p_user_id, source_key: p_source_key, ...opened })
         return { data: true }
+    }
+
+    // As delete_workspace_role(): the invitations and the members move, then the role goes.
+    function deleteWorkspaceRole({ p_workspace_id, p_role_id, p_replacement_id }: { p_workspace_id: number; p_role_id: string; p_replacement_id?: string }): SupabaseResult {
+        const holding = (row: MemoryRow) => row.workspace_id === p_workspace_id && row.role_id === p_role_id
+        const fallback = p_replacement_id ?? rowsOf('workspace_roles').find(row => row.workspace_id === p_workspace_id && row.default_key === 'member')?.id
+        for (const row of rowsOf('workspace_invitations').filter(holding)) row.role_id = fallback
+        const moved = p_replacement_id ? rowsOf('workspace_members').filter(holding) : []
+        for (const row of moved) row.role_id = p_replacement_id
+        tables.workspace_roles = rowsOf('workspace_roles').filter(row => row.id !== p_role_id)
+        return { data: moved.map(row => row.user_id) }
     }
 
     const db = fakeSupabase((table, calls) => {
@@ -76,6 +95,7 @@ export function memoryDatabase(tables: MemoryTables, { unique = {}, defaults = {
         }
         if (table === 'rpc:email_domain_is_blocked') return { data: false }
         if (table === 'rpc:open_notification_incident') return openIncident(calls[0].args[1] as { p_user_id: string; p_source_key: string })
+        if (table === 'rpc:delete_workspace_role') return deleteWorkspaceRole(calls[0].args[1] as { p_workspace_id: number; p_role_id: string; p_replacement_id?: string })
         const method = writeMethodOf(calls)
         if (!method) return read(table, calls)
         const write = calls.find(call => call.method === method)!

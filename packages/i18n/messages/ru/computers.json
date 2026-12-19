@@ -41,6 +41,45 @@
             "saved": "В связке ключей",
             "change": "Изменить",
             "forget": "Удалить"
+        },
+        "macApps": {
+            "heading": "Приложения Mac",
+            "turnAllOn": "Включить все",
+            "allowed": "Разрешено",
+            "openSettings": "Открыть системные настройки",
+            "apps": {
+                "reminders": {
+                    "label": "Напоминания",
+                    "does": "Создавать и отмечать"
+                },
+                "notes": {
+                    "label": "Заметки",
+                    "does": "Читать и писать"
+                },
+                "messages": {
+                    "label": "Сообщения",
+                    "does": "Читать и отправлять"
+                },
+                "mail": {
+                    "label": "Почта",
+                    "does": "Читать, черновики"
+                },
+                "contacts": {
+                    "label": "Контакты",
+                    "does": "Искать"
+                },
+                "calendar": {
+                    "label": "Календарь",
+                    "does": "Читать и добавлять"
+                }
+            },
+            "permissions": {
+                "reminders": "Напоминания",
+                "calendars": "Календари",
+                "contacts": "Контакты",
+                "automation": "Автоматизация",
+                "fullDiskAccess": "Доступ к диску"
+            }
         }
     },
     "linked": "Подключён",
@@ -134,6 +173,10 @@
             "until": "До {time}",
             "always": "Всегда",
             "remove": "Больше не разрешать: {app}"
+        },
+        "mcpLaunches": {
+            "title": "Серверы MCP",
+            "remove": "Больше не разрешать {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Машина рабочего пространства",
         "linkedComputer": "{name} (подключённый компьютер)",
         "unlinkedComputer": "Компьютер больше не подключён"
+    },
+    "mcpLaunch": {
+        "title": "Запустить {server} на <computer></computer>?",
+        "exact": "Только эта точная команда",
+        "hidden": "Скрытое значение",
+        "vault": "Vault",
+        "deny": "Отклонить",
+        "allow": "Разрешить этот запуск",
+        "allowed": "Разрешено",
+        "denied": "Отклонено",
+        "failed": "Не сохранено на компьютере. Попробуйте ещё раз."
     }
 }

@@ -4,12 +4,14 @@ import { pushWorkspaceNotice } from '@/app/api/_services/push.service'
 import { sendPaymentFailedEmail } from '@/ee/lib/email/lifecycle-emails'
 import { fakeSupabase, type SupabaseResult } from '@/test/supabase-fake'
 import { sendPaymentFailedNotice, type DeclinedInvoice } from './payment-failed-notice'
+import { reportLifecycleEmailSent } from './analytics'
 import { loadRecipient } from './recipient'
 
 vi.mock('@/ee/lib/email/lifecycle-emails', () => ({ sendPaymentFailedEmail: vi.fn() }))
 vi.mock('@/app/api/_services/push.service', () => ({ pushWorkspaceNotice: vi.fn(async () => true) }))
 vi.mock('@/lib/brand/workspace', async () => ({ workspaceBrand: async () => (await import('@rerun/contracts')).RERUN_BRAND }))
 vi.mock('./recipient', () => ({ loadRecipient: vi.fn() }))
+vi.mock('./analytics', () => ({ reportLifecycleEmailSent: vi.fn() }))
 vi.mock('@/lib/email/board-banner', () => ({ BANNER_WARM_INLINE_MS: 0, alertBanner: vi.fn(async () => 'https://app.rerun.build/og/board?sig=banner') }))
 
 type Tables = { workspaces?: SupabaseResult; workspace_members?: SupabaseResult; lifecycle_emails?: SupabaseResult }
@@ -20,7 +22,7 @@ const INVOICE: DeclinedInvoice = { id: 'in_1', amountDueCents: 1762, currency: '
 function database(overrides: Tables = {}) {
     const tables: Tables = {
         workspaces: { data: { id: 1, name: 'Acme', trial_ends_at: '2026-06-30T00:00:00Z', first_paid_at: '2026-07-05T06:10:00.000Z' } },
-        workspace_members: { data: [{ user_id: 'owner' }] },
+        workspace_members: { data: [{ user_id: 'owner', role: 'admin' }] },
         lifecycle_emails: {},
         ...overrides,
     }
@@ -58,12 +60,21 @@ describe('sendPaymentFailedNotice', () => {
     })
 
     it('writes to every admin', async () => {
-        const db = database({ workspace_members: { data: [{ user_id: 'owner' }, { user_id: 'second' }] } })
+        const db = database({ workspace_members: { data: [{ user_id: 'owner', role: 'admin' }, { user_id: 'second', role: 'admin' }] } })
 
         await sendPaymentFailedNotice(db.client, 1, INVOICE, NOW)
 
         expect(sendPaymentFailedEmail).toHaveBeenCalledTimes(2)
         expect(db.writes('lifecycle_emails').map(write => (write.payload as { user_id: string }).user_id)).toEqual(['owner', 'second'])
+    })
+
+    it('writes to the roles that pay, never to a member whose role does not', async () => {
+        const billing = { id: 'role-billing', kind: 'default', permissions: ['workspace.usage', 'workspace.billing'] }
+        const db = database({ workspace_members: { data: [{ user_id: 'owner', role: 'admin' }, { user_id: 'teammate', role: 'member' }, { user_id: 'accountant', role: 'member', roleRow: billing }] } })
+
+        await sendPaymentFailedNotice(db.client, 1, INVOICE, NOW)
+
+        expect(db.writes('lifecycle_emails').map(write => (write.payload as { user_id: string }).user_id)).toEqual(['owner', 'accountant'])
     })
 
     it('emails a first charge no trial_ended email would ever follow', async () => {
@@ -116,6 +127,13 @@ describe('sendPaymentFailedNotice', () => {
         await sendPaymentFailedNotice(db.client, 1, INVOICE, NOW)
 
         expect(db.writes('lifecycle_emails')[0].payload).toMatchObject({ status: 'failed' })
+        expect(reportLifecycleEmailSent).not.toHaveBeenCalled()
+    })
+
+    it('reports each email that left to PostHog, like the sweep does', async () => {
+        await sendPaymentFailedNotice(database().client, 1, INVOICE, NOW)
+
+        expect(reportLifecycleEmailSent).toHaveBeenCalledWith('owner@example.com', 'payment_failed', 'email_1', 1)
     })
 
     it('skips a workspace an organization runs, whose card it is not', async () => {

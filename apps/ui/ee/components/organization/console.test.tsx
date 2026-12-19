@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { MICROS_PER_CREDIT } from '@rerun/contracts'
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MotionGlobalConfig } from 'motion'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BRAND, button, buttons, clear, click, container, isOff, item, lastButton, menu, noop, ok, reasonOf, render, submit, type } from '@/ee/test/console-dom'
 
@@ -12,7 +13,7 @@ import { NewWorkspaceView } from './NewWorkspaceView'
 import { INVITED_WORKSPACE } from '@/ee/lib/organizations/invitation-preview'
 import { TeamView } from './TeamView'
 import { consoleStatusOf, type BrandFields, type ConsolePerson, type ConsoleResult, type ConsoleWorkspace, type ConsoleWorkspaceStatus, type ConsoleRefusal, type CreditTransfer, type OrganizationRole } from './types'
-import { WorkspaceDetailView, type ClientRole } from './WorkspaceDetailView'
+import { WorkspaceDetailView } from './WorkspaceDetailView'
 import { WorkspacesView } from './WorkspacesView'
 
 const workspace = (name: string, creditCount = 100, status: ConsoleWorkspaceStatus = 'active', overrides: Partial<ConsoleWorkspace> = {}): ConsoleWorkspace => ({ id: 7, name: `Client ${name}`, iconUrl: null, status, memberCount: 2, coworkerCount: 1, coworkers: [{ id: 'c1', name: 'Nova', look: null, status: 'idle' }], pendingAdmin: null, creditMicros: creditCount * MICROS_PER_CREDIT, creditGiven: true, spentPerDayMicros: 0, machine: 'running', diskPercent: null, lastActivityAt: null, ...overrides })
@@ -141,7 +142,7 @@ describe('NewWorkspaceView', () => {
         await click(button('250'))
         expect(container.textContent).toContain('450 left in reserve')
         await submit()
-        expect(onCreate).toHaveBeenCalledExactlyOnceWith({ name: 'Globex', adminEmail: 'hank@globex.test', logo: null, starting: { credits: 250, requestId: expect.any(String) }, templateIds: [], region: null })
+        expect(onCreate).toHaveBeenCalledExactlyOnceWith({ name: 'Globex', adminEmail: 'hank@globex.test', logo: null, starting: { credits: 250, requestId: expect.any(String) }, templateIds: [], region: null, aiRegion: 'global' })
         expect(container.textContent).toContain('Globex is ready.')
         expect(container.textContent).toContain('https://x.test/invite/abc')
         expect(container.querySelector('a[href="/organization/workspaces/9"]')?.textContent).toBe('See workspace')
@@ -457,7 +458,7 @@ function detail(props: Partial<Parameters<typeof WorkspaceDetailView>[0]> = {}) 
 }
 
 describe('WorkspaceDetailView', () => {
-    const member = (userId: string, role: ClientRole): ConsolePerson<ClientRole> => ({ userId, name: userId, email: `${userId}@acme.com`, photo: null, role, isSelf: false })
+    const member = (userId: string, role: 'admin' | 'member'): ConsolePerson<string> => ({ userId, name: userId, email: `${userId}@acme.com`, photo: null, role, isSelf: false })
 
     const pick = async (name: string) => {
         await menu('More')
@@ -652,7 +653,17 @@ describe('TeamView', () => {
 
 describe('BrandView', () => {
     const FIELDS: BrandFields = { name: 'Nordlys', color: '#1668e3', supportEmail: '', docsUrl: '', termsUrl: '', privacyUrl: '', billingUrl: '' }
-    const bar = () => document.body.textContent?.includes('Unsaved changes')
+    // With motion cut, as the Reduce motion setting does, the bar leaves the page once its exit has run.
+    beforeAll(() => {
+        MotionGlobalConfig.skipAnimations = true
+    })
+    afterAll(() => {
+        MotionGlobalConfig.skipAnimations = false
+    })
+    const bar = async () => {
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+        return document.body.textContent?.includes('Unsaved changes')
+    }
     const view = (onSave = vi.fn(ok), block: 'ownerOnly' | null = null) => (
         <>
             <a href="#elsewhere">Elsewhere</a>
@@ -662,26 +673,26 @@ describe('BrandView', () => {
 
     it('shows the save bar only once something changed', async () => {
         await render(view())
-        expect(bar()).toBe(false)
+        expect(await bar()).toBe(false)
         await type('#brand-name', 'Nordlys 2')
-        expect(bar()).toBe(true)
+        expect(await bar()).toBe(true)
         await type('#brand-name', 'Nordlys')
-        expect(bar()).toBe(false)
+        expect(await bar()).toBe(false)
     })
 
     it('takes a space after the name, or the same color written another way, for no change', async () => {
         await render(view())
         await type('#brand-name', 'Nordlys ')
-        expect(bar()).toBe(false)
+        expect(await bar()).toBe(false)
         await type('#brand-color', '#1668E3')
-        expect(bar()).toBe(false)
+        expect(await bar()).toBe(false)
     })
 
     it('discards back to what is saved', async () => {
         await render(view())
         await type('#brand-name', 'Other')
         await click(button('Discard'))
-        expect(bar()).toBe(false)
+        expect(await bar()).toBe(false)
         expect(document.querySelector<HTMLInputElement>('#brand-name')!.value).toBe('Nordlys')
     })
 

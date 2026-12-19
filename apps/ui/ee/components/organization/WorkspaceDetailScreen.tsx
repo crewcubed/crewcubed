@@ -43,6 +43,7 @@ import { useConsole, useWriteBlock } from './ConsoleProvider'
 import { useBlockReason } from './useBlockReason'
 import { WorkspaceProApps } from './ProApps'
 import { WorkspaceReplays } from './WorkspaceReplays'
+import { WorkspaceAiDataSection } from './ConsoleAiData'
 import { Section } from './parts'
 import { WorkspaceAccess } from './WorkspaceAccess'
 import { consoleStatusOf, isBusy, type CreditTransfer, type WriteBlock } from './types'
@@ -162,6 +163,7 @@ export function WorkspaceDetailScreen({ initial, initialPeople, usage, templates
                 models={<ModelsOfWorkspace workspaceId={workspace.id} />}
                 proApps={<ProAppsOfWorkspace workspaceId={workspace.id} />}
                 replays={<ReplaysOfWorkspace workspaceId={workspace.id} block={block} />}
+                aiData={<AiDataOfWorkspace workspaceId={workspace.id} block={block} />}
                 usage={
                     <Suspense fallback={<WorkspaceUsage balance={null} usage={null} />}>
                         <SpentCredit usage={usage} usedMicros={workspace.usedMicros} leftMicros={workspace.leftMicros} />
@@ -172,7 +174,7 @@ export function WorkspaceDetailScreen({ initial, initialPeople, usage, templates
                 onOpenWorkspace={openWorkspace}
                 onInvite={(email, role) => access.submit(() => inviteOrganizationWorkspaceMemberAction(workspaceId, email, role))}
                 onRoleChange={(person, role) => {
-                    const undo = expectMembers(members => members.map(member => (member.userId === person.userId ? { ...member, role } : member)))
+                    const undo = expectMembers(members => members.map(member => (member.userId === person.userId ? { ...member, roleId: role } : member)))
                     void access.change(() => setOrganizationWorkspaceMemberRoleAction(workspaceId, person.userId, role), undo)
                 }}
                 onRemove={person => {
@@ -215,6 +217,10 @@ function SpentCredit({ usage, usedMicros, leftMicros }: { usage: Promise<CreditU
 
 function AccessOfWorkspace({ workspaceId, block }: { workspaceId: number; block: WriteBlock | null }) {
     return <WorkspaceAccess workspaceId={workspaceId} blockReason={useBlockReason(block)} />
+}
+
+function AiDataOfWorkspace({ workspaceId, block }: { workspaceId: number; block: WriteBlock | null }) {
+    return <WorkspaceAiDataSection workspaceId={workspaceId} blockReason={useBlockReason(block)} />
 }
 
 function ReplaysOfWorkspace({ workspaceId, block }: { workspaceId: number; block: WriteBlock | null }) {

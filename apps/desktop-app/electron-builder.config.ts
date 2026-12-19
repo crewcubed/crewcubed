@@ -91,11 +91,21 @@ const config: Configuration = {
         entitlementsInherit: 'resources/entitlements.mac.plist',
         notarize,
         ...(developerId ? {} : { identity: '-' }),
-        // The helper of screen control, out of the asar: it is a program the app starts, signed with it.
-        extraResources: [{ from: 'native/mac/build/crew-cubed-screen-helper', to: 'crew-cubed-screen-helper' }],
+        // The helpers of screen control and of the Mac apps, out of the asar: programs the app starts, signed with it.
+        extraResources: [
+            { from: 'native/mac/build/crew-cubed-screen-helper', to: 'crew-cubed-screen-helper' },
+            { from: 'native/mac/build/crew-cubed-apps-helper', to: 'crew-cubed-apps-helper' },
+        ],
         extendInfo: {
             NSMicrophoneUsageDescription: 'Crew Cubed uses the microphone for voice notes and push to talk.',
             NSScreenCaptureUsageDescription: 'Crew Cubed shows a coworker the one window you let it use, when you allow it.',
+            // The Mac apps a coworker may use, each turned on by the person in the app's settings.
+            NSRemindersUsageDescription: 'Crew Cubed lets your coworkers read and add reminders, once you turn Reminders on.',
+            NSRemindersFullAccessUsageDescription: 'Crew Cubed lets your coworkers read and add reminders, once you turn Reminders on.',
+            NSCalendarsUsageDescription: 'Crew Cubed lets your coworkers read and add events, once you turn Calendar on.',
+            NSCalendarsFullAccessUsageDescription: 'Crew Cubed lets your coworkers read and add events, once you turn Calendar on.',
+            NSContactsUsageDescription: 'Crew Cubed lets your coworkers look up your contacts, once you turn Contacts on.',
+            NSAppleEventsUsageDescription: 'Crew Cubed lets your coworkers use Notes, Mail and Messages, once you turn them on.',
             // The window takes the system's appearance before the page loads.
             NSRequiresAquaSystemAppearance: false,
         },

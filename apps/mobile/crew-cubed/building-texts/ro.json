@@ -351,9 +351,13 @@
   "from": "bf80db60",
   "to": "Numele Clădirii"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
  "dialogs.newCoworker.description": {
-  "from": "56c016e8",
-  "to": "Dați-i un nume, un aspect și o Clădire. Apoi vă întreabă despre job în chatul său."
+  "from": "574c8ad8",
+  "to": "Alegeți un aspect, un nume și o Clădire. Apoi se prezintă în chatul său."
  },
  "dialogs.renameBox.placeholder": {
   "from": "bfa488ed",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "eb1dd96d",
   "to": "Redenumiți Clădirea"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "baf3645b",
+  "to": "Doar în Clădirile pe care le administrează"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "ae632293",
+  "to": "Doar în Clădirile la care au acces"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "ef73a3ce",
+  "to": "Administrarea accesului la o Clădire"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "5042f758",
+  "to": "Crearea de Clădiri"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "4ef4c989",
+  "to": "Redenumirea și ștergerea Clădirilor"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "1c152e5a",
+  "to": "Administrarea oricărei Clădiri"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "66c503e1",
+  "to": "Vedeți Clădirile restricționate"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "a7ed0f73",
@@ -467,6 +503,10 @@
   "from": "61ff1d19",
   "to": "Clădirile acestui membru nu au putut fi încărcate"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "709deee1",
+  "to": "Clădirea nu a putut fi mutată: {message}"
+ },
  "errors.noManagedBox": {
   "from": "fae18745",
   "to": "Nu gestionați încă nicio Clădire în acest spațiu de lucru. Creați mai întâi una."
@@ -531,6 +571,22 @@
   "from": "c20f5612",
   "to": "Clădirile și coworkerii dumneavoastră pe {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "073ef2bc",
+  "to": "Nimic în această Clădire"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "15ec5a04",
+  "to": "Clădire fără titlu"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "b0884f81",
   "to": "Coworkeri, Clădiri, rutine, în două minute"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "baaf889f",
   "to": "Nu gestionați această Clădire"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "dc840e0e",
+  "to": "Toată Clădirea {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "00e1007e",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "fc38e054",
   "to": "Pentru a adăuga un coworker aveți nevoie de o Clădire pe care o gestionați. Creați una pe {host} sau întrebați un administrator."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Clădire"
  },
  "mobileHome.boxes.create.failed": {
   "from": "45e6dfb2",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "f2a36138",
   "to": "Listare Clădiri"
+ },
+ "tools.labels.move_box": {
+  "from": "a88cc9c4",
+  "to": "Mutare Clădire"
  },
  "tools.labels.rename_box": {
   "from": "a6a5fe6c",

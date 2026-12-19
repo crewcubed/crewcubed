@@ -7,11 +7,11 @@ import { DeleteSpaceDialog } from '@/components/dialogs/DeleteSpaceDialog'
 import { RenameBoxDialog } from '@/components/dialogs/RenameBoxDialog'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
 import { useWorkspaceFeatures } from '@/components/workspace/workspace-features'
-import { useBoxViewer, useCanManageSpace } from '@/hooks/useBoxAccess'
+import { useBoxViewer, useCan, useCanInSpace } from '@/hooks/useBoxAccess'
+import { useSpacePermissionReason } from '@/hooks/useBoxManageReason'
 import { useWorkspaceAccess } from '@/hooks/useWorkspaceAccess'
 import { CirclePlusIcon, PencilIcon, Trash2Icon, UsersIcon } from '@/lib/icons'
 import { useBoardStore } from '@/stores/board.store'
-import { useIsWorkspaceAdmin } from '@/supabase/session/SessionProvider'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 
@@ -50,12 +50,15 @@ export function BoardContextMenu({ children, target, onTargetClear, onNewCoworke
     const agentsInSpaceToDelete = deleteSpaceId ? agents.filter(agent => agent.spaceId === deleteSpaceId).length : 0
     const spaceToRename = renameSpaceId ? spaces.find(space => space.id === renameSpaceId) : undefined
     const spaceForAccess = accessSpaceId ? spaces.find(space => space.id === accessSpaceId) : undefined
-    const workspaceAdmin = useIsWorkspaceAdmin()
-    const canManageSpace = useCanManageSpace(targetSpace?.id)
+    const canChangeAccess = useCan('boxes.access')
+    const canCreateHere = useCanInSpace('coworkers.create', targetSpace?.id)
+    const createReason = useSpacePermissionReason('coworkers.create', targetSpace?.id)
+    const canManageSpace = useCanInSpace('boxes.delete', targetSpace?.id)
+    const manageReason = useSpacePermissionReason('boxes.delete', targetSpace?.id)
     const viewer = useBoxViewer()
     const { needsMachineReason } = useWorkspaceAccess()
     const features = useWorkspaceFeatures()
-    const spaceReason = canManageSpace ? undefined : t('manageReason')
+    const spaceReason = canManageSpace ? undefined : manageReason
 
     return (
         <>
@@ -80,8 +83,8 @@ export function BoardContextMenu({ children, target, onTargetClear, onNewCoworke
                         <ContextMenuSeparator />
                         {features.createCoworkers && (
                             <>
-                                <Forbidden reason={spaceReason ?? needsMachineReason ?? undefined}>
-                                    <ContextMenuItem disabled={!canManageSpace || !!needsMachineReason} className="w-full" onSelect={() => onNewCoworker(targetSpace.id)}>
+                                <Forbidden reason={(canCreateHere ? undefined : createReason) ?? needsMachineReason ?? undefined}>
+                                    <ContextMenuItem disabled={!canCreateHere || !!needsMachineReason} className="w-full" onSelect={() => onNewCoworker(targetSpace.id)}>
                                         <CirclePlusIcon className="size-4" />
                                         {t('newCoworker')}
                                     </ContextMenuItem>
@@ -95,8 +98,8 @@ export function BoardContextMenu({ children, target, onTargetClear, onNewCoworke
                                 </Forbidden>
                             </>
                         )}
-                        <Forbidden reason={workspaceAdmin ? undefined : t('boxAccessAdminOnly')}>
-                            <ContextMenuItem disabled={!workspaceAdmin} className="w-full" onSelect={() => setAccessSpaceId(targetSpace.id)}>
+                        <Forbidden reason={canChangeAccess ? undefined : t('boxAccessAdminOnly')}>
+                            <ContextMenuItem disabled={!canChangeAccess} className="w-full" onSelect={() => setAccessSpaceId(targetSpace.id)}>
                                 <UsersIcon className="size-4" />
                                 {t('manageAccess')}
                             </ContextMenuItem>

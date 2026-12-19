@@ -1,3 +1,4 @@
+import { engineToolsDenied } from '@rerun/contracts'
 import { asSchema, jsonSchema, type Tool, type ToolSet } from 'ai'
 import { filesystemTools } from './builtin/filesystem.js'
 import { sharedTools } from './builtin/shared.js'
@@ -32,6 +33,7 @@ import { installTools } from './builtin/install.js'
 import { foremanToolGroups, foremanTools } from './builtin/foreman.js'
 import { memberInstructionsTools } from './builtin/member-instructions.js'
 import { reportToMemberTool } from './builtin/checkin.js'
+import { routineOutcomeTools } from './builtin/routine-outcome.js'
 import { agentFilesTools } from './builtin/agent-files.js'
 import { conversationTools } from './builtin/conversation.js'
 import { hasPendingSetup } from '../agents/setup.js'
@@ -43,7 +45,7 @@ import { guardText, type UntrustedGuard } from '../security/guard.js'
 import { untrustedSourceOf } from '../security/tool-sources.js'
 import { MCP_CALL_TOOL, MCP_SEARCH_TOOL, mcpSearchTool, mcpToolCatalog, mcpToolsAreDeferred, type McpCatalogEntry } from './mcp-search.js'
 import { mcpCallTool } from './mcp-wire.js'
-import { MAX_SENT_TOOLS, TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, bridgedToolCallTool, checkingItsArguments, heldGroup, heldToolsOf, toolCallTool, toolSearchTool, type HeldGroup } from './tool-search.js'
+import { MAX_SENT_TOOLS, NO_MCP, TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, bridgedToolCallTool, checkingItsArguments, heldGroup, heldToolsOf, toolCallTool, toolSearchTool, type HeldGroup, type McpReach } from './tool-search.js'
 import { onDemandFamilyNote, switchedOffFamilies, type CapabilityKey } from './catalog.js'
 import { productText } from '../brand/brand.js'
 import { CLI_PROVIDERS } from '../agents/providers.js'
@@ -53,8 +55,10 @@ import type { RunContext } from '../runtime/context.js'
 import { noComputerLinked } from '../agents/remote-computers-note.js'
 import { agentMcpServers } from '../vault/runtime.js'
 import { remoteComputerTools } from './builtin/remote.js'
+import { offeredMacApps, remoteMacAppTools } from './builtin/remote-mac-apps.js'
 import { remoteComputersEnabled } from '../config/env.js'
 import { readComputers } from '../remote/store.js'
+import { listComputerViews } from '../remote/registry.js'
 import { readingMcp, runToolsConfig, withoutWritingTools } from './read-only.js'
 
 // The engine's own search and call tools: a server's tool of one of these names is not one the model
@@ -164,7 +168,7 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     // weigh 6K characters on every call. Called by a coworker it holds them as a coworker does.
     if (ctx.agent.config.kind === 'foreman' && !ctx.called) for (const [name, group] of Object.entries(FOREMAN_ENGINE_GROUPS)) onDemand.set(name, group)
     // Called by a coworker it reaches no other coworker's files: only its own, like a coworker.
-    Object.assign(tools, accountTools, ctx.agent.config.kind === 'foreman' && !ctx.called ? agentFilesTools() : {})
+    Object.assign(tools, accountTools, ctx.agent.config.kind === 'foreman' && !ctx.called ? agentFilesTools(ctx.callableAgentIds) : {})
     Object.assign(tools, memberInstructionsTools(ctx))
     if (cfg.filesystem) add('filesystem', filesystemTools(ctx))
     if (cfg.shared) add('shared', sharedTools(ctx))
@@ -202,7 +206,11 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     const computer = runOffersComputer(config, ctx.provider, ctx.model, ctx.agent.resolved.connection) ? computerTools(ctx) : null
     if (computer) add('computer', computer.tools)
     // Only once a computer is linked: a coworker of a workspace without one carries none of these.
-    if (cfg.remoteComputers && remoteComputersEnabled() && (await readComputers()).length > 0) add('remoteComputers', remoteComputerTools(ctx))
+    if (cfg.remoteComputers && remoteComputersEnabled() && (await readComputers()).length > 0) {
+        add('remoteComputers', remoteComputerTools(ctx))
+        // Only while a Mac lends its apps: the coworkers of the other workspaces carry no such tool.
+        if ((await listComputerViews()).some(view => offeredMacApps(view).length > 0)) add('remoteComputers', remoteMacAppTools(ctx))
+    }
     if (cfg.notify) add('notify', notifyTools(ctx))
     if (cfg.hub) add('hub', ctx.agent.config.kind === 'foreman' ? foremanHubTools(ctx) : hubTools(ctx))
     if (cfg.paidData && (await paidDataOffered())) add('paidData', paidDataTools(ctx))
@@ -212,6 +220,7 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     if (cfg.suggestService) add('suggestService', suggestServiceTool(ctx, computer !== null))
     if (cfg.requestSecret) add('requestSecret', requestSecretTool(ctx))
     if (ctx.teamRequests) Object.assign(tools, requestFeatureTool(ctx))
+    Object.assign(tools, routineOutcomeTools(ctx))
     // Not to a delegate either: nobody reads its session, so its run would end on a card nobody sees.
     if (!ctx.unattended && !ctx.agent.config.ephemeral && (await noComputerLinked(cfg.remoteComputers))) Object.assign(tools, requestComputerLinkTool(ctx))
     // Only exists while there is an installation to close, so no other agent carries a tool it
@@ -225,6 +234,9 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     // The hub names the foreman's account tools apart from the engine's (coworker_db_query beside
     // db_query): one sharing a name would be replaced here without a word.
     for (const name of Object.keys(accountTools)) if (tools[name] !== accountTools[name]) ctx.logger.warn({ tool: name }, 'an engine tool replaced a foreman account tool of the same name')
+    // A person behind the run: what their role does not hold is not offered, to this run nor, through
+    // `call_agent`, to the coworkers it calls. The hub checks its own tools again.
+    if (ctx.permissions) for (const name of engineToolsDenied(ctx.permissions, { foreman: ctx.agent.config.kind === 'foreman' })) delete tools[name]
 
     const heldBackTools = [...onDemand].map(([family, { description, names }]) => heldGroup(family, description, Object.fromEntries(names.filter(name => tools[name]).map(name => [name, tools[name]!])))).filter(group => group.tools.length > 0)
     const heldOwn = heldToolsOf(heldBackTools).length
@@ -235,17 +247,27 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
 
     // The connections are the pool's, kept across runs: the run's close leaves them open.
     let heldBackMcp: McpCatalogEntry[] | undefined
+    let mcpReach: McpReach = NO_MCP
     if (!CLI_PROVIDERS.has(ctx.provider) && agentMcpServers(ctx.agent).length > 0) {
         const pooled = await pooledMcpServers(ctx.agent)
         const servers = config.readOnly ? pooled.map(readingMcp) : pooled
         const mcpTools = pooledMcpToolSet(servers)
-        for (const server of servers) for (const t of server.tools) mcpToolServers.set(mcpToolNameFor(undefined, server.name, t.name), server.name)
+        const listed: McpReach['tools'] = []
+        for (const server of servers) {
+            for (const t of server.tools) {
+                const name = mcpToolNameFor(undefined, server.name, t.name)
+                mcpToolServers.set(name, server.name)
+                listed.push({ name, server: server.name, tool: t.name })
+            }
+        }
+        mcpReach = { tools: listed, held: false }
         Object.assign(tools, mcpTools)
         // Too heavy to ride along on every step, or too many for the list a provider takes: the model
         // finds them with a search and runs them through one call, both always in its list. A refusal
         // of a tool it is not sent carries the schema it may not have read.
         if (mcpToolsAreDeferred(mcpTools) || Object.keys(tools).length - heldOwn + ownRouting > MAX_SENT_TOOLS) {
             heldBackMcp = mcpToolCatalog(servers).filter(entry => !ROUTING_TOOL_NAMES.has(entry.name))
+            mcpReach = { tools: heldBackMcp, held: true }
             Object.assign(tools, pooledMcpToolSet(servers, true), mcpSearchTool(heldBackMcp), mcpCallTool())
         }
     }
@@ -253,9 +275,9 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     const heldNames = new Set(heldToolsOf(heldBackTools).map(held => held.name))
     const heldMcpNames = new Set(heldBackMcp?.map(entry => entry.name) ?? [])
     const inList = (name: string): boolean => Object.hasOwn(tools, name) && !heldNames.has(name) && !heldMcpNames.has(name)
-    const offFamilyOf = new Map(switchedOffFamilies(config).flatMap(({ name: family, tools: names }) => names.map(name => [name, family] as const)))
+    const offFamilyOf = new Map(switchedOffFamilies(config, { heldSelfImprovement: ctx.calledBy?.heldSelfImprovement === true }).flatMap(({ name: family, tools: names }) => names.map(name => [name, family] as const)))
     const switchedOff = (name: string): string | null => offFamilyOf.get(name) ?? null
-    if (heldOwn > 0) Object.assign(tools, toolSearchTool(heldBackTools, heldLog), bridged ? {} : toolCallTool(inList, name => heldMcpNames.has(name), switchedOff, heldLog))
+    if (heldOwn > 0) Object.assign(tools, toolSearchTool(heldBackTools, heldLog, mcpReach), bridged ? {} : toolCallTool(inList, mcpReach, switchedOff, heldLog))
 
     const sent = Object.keys(tools).length - heldOwn - (heldBackMcp?.length ?? 0)
     if (!bridged && sent > MAX_SENT_TOOLS) ctx.logger.warn({ agent: ctx.agent.id, sent }, 'more tools sent than a chat completions provider takes')

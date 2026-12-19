@@ -268,7 +268,6 @@
         "scan": "Telefonunuzun kamerasıyla tarayın",
         "qrLabel": "Mobil uygulamayı indirmek için QR kodu",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Genel",
                 "description": "Ad, logo, dil ve saat dilimi."
             },
+            "privacy": {
+                "label": "Gizlilik",
+                "description": "YZ nerede çalışır, neyi okur."
+            },
             "members": {
                 "label": "Üyeler",
                 "description": "Çalışma alanında kimlerin olduğu ve rolleri."
+            },
+            "roles": {
+                "label": "Roller",
+                "description": "Her rolün neler yapabileceği"
             },
             "billing": {
                 "label": "Faturalandırma",

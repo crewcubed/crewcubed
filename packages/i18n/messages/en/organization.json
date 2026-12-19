@@ -96,7 +96,8 @@
         "billing": "Billing",
         "offer": "White label",
         "templates": "Templates",
-        "apps": "Apps"
+        "apps": "Apps",
+        "roles": "Roles"
     },
     "suspended": {
         "title": "This organization is suspended",
@@ -170,7 +171,8 @@
         "templatesHint": "Installed once the workspace is set up. Each one is a copy.",
         "region": "Region",
         "regionFull": "No machine free here right now",
-        "regionsFull": "No region has a machine free right now"
+        "regionsFull": "No region has a machine free right now",
+        "aiRegion": "AI providers"
     },
     "detail": {
         "open": "Open",
@@ -422,8 +424,6 @@
         "paymentPage": "Payment page",
         "paymentPageHint": "Your Stripe customer portal, or any page where your clients pay.",
         "urlInvalid": "Use a full address, starting with https://",
-        "unsaved": "Unsaved changes",
-        "discard": "Discard",
         "leave": {
             "title": "Leave without saving?",
             "description": "Your changes to the brand are lost.",
@@ -1000,7 +1000,6 @@
     "access": {
         "title": "Access",
         "hint": "What your clients can do in their workspaces. Each workspace follows these defaults unless you change its own.",
-        "unsaved": "Unsaved changes",
         "discard": "Discard",
         "presets": {
             "label": "Start from",
@@ -1110,6 +1109,12 @@
     "models": {
         "title": "Models",
         "hint": "Where the coworkers of your workspaces get their models.",
+        "leave": {
+            "title": "Leave without saving?",
+            "description": "Your changes to the models are lost.",
+            "confirm": "Leave",
+            "stay": "Stay"
+        },
         "source": {
             "title": "Paid by",
             "rerunCredit": {
@@ -1500,6 +1505,37 @@
                 "windows": "Windows app",
                 "linux": "Linux app"
             }
+        }
+    },
+    "aiData": {
+        "title": "Privacy"
+    },
+    "consoleRoles": {
+        "title": "Roles",
+        "new": "New role",
+        "empty": {
+            "title": "No roles yet",
+            "description": "Write one, every workspace gets it"
+        },
+        "copyName": "{name} copy",
+        "closed": "Off in your Access defaults",
+        "reach": {
+            "menu": "Workspaces",
+            "title": "Where {name} applies",
+            "label": "Workspaces",
+            "all": {
+                "label": "All workspaces",
+                "summary": "New ones too"
+            },
+            "chosen": {
+                "label": "Chosen workspaces",
+                "summary": "Only the ones you pick"
+            }
+        },
+        "deleteConfirm": {
+            "title": "Delete {name}?",
+            "description": "Its people become Members.",
+            "confirm": "Delete"
         }
     }
 }

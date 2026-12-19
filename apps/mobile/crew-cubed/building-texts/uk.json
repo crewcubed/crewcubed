@@ -351,9 +351,13 @@
   "from": "42a8c0d2",
   "to": "Назва Будівлі"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
  "dialogs.newCoworker.description": {
-  "from": "16ac46b4",
-  "to": "Дайте йому імʼя, вигляд і Будівлю. Потім у чаті він розпитає вас про роботу."
+  "from": "84415b9b",
+  "to": "Дайте їй вигляд, імʼя та Будівлю. Потім вона представиться у своєму чаті."
  },
  "dialogs.renameBox.placeholder": {
   "from": "f4190f4d",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "5be0f367",
   "to": "Перейменувати Будівлю"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "30afd8da",
+  "to": "Лише в Будівлях, якими вони керують"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "8fcab426",
+  "to": "Лише в Будівлях, до яких вони мають доступ"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "b9c42099",
+  "to": "Керувати доступом до Будівлі"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "32e33935",
+  "to": "Створювати Будівлі"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "5d17bbb8",
+  "to": "Перейменовувати й видаляти Будівлі"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "e0582202",
+  "to": "Керувати будь-якою Будівлею"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "86615073",
+  "to": "Бачити закриті Будівлі"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "34ed2b43",
@@ -467,6 +503,10 @@
   "from": "bb6b4d40",
   "to": "Не вдалося завантажити Будівлі цього учасника"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "b3db274e",
+  "to": "Не вдалося перемістити Будівлю: {message}"
+ },
  "errors.noManagedBox": {
   "from": "0186dd88",
   "to": "Ви ще не керуєте жодною Будівлею у цьому робочому просторі. Спершу створіть її."
@@ -531,6 +571,22 @@
   "from": "f03de730",
   "to": "Ваші Будівлі і колеги в {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "492e01db",
+  "to": "У цій Будівлі нічого немає"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "f4190f4d",
+  "to": "Будівля без назви"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "1ab56e37",
   "to": "Колеги, Будівлі, рутини за дві хвилини"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "3a464f6d",
   "to": "Ви не керуєте Будівлею цього колеги"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "5ef6ad48",
+  "to": "Уся Будівля {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "85d148f4",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "77fb2af0",
   "to": "Щоб додати колегу, потрібна Будівля, якою ви керуєте. Створіть її на {host} або зверніться до адміністратора."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Будівля"
  },
  "mobileHome.boxes.create.failed": {
   "from": "f86e1914",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "526d6827",
   "to": "Список Будівель"
+ },
+ "tools.labels.move_box": {
+  "from": "8223b7fa",
+  "to": "Перемістити Будівлю"
  },
  "tools.labels.rename_box": {
   "from": "5be0f367",

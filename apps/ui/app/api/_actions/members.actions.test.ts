@@ -18,7 +18,8 @@ vi.mock('next/server', () => ({ after: (task: () => Promise<unknown>) => void mo
 // The invitation email leaves after the response, so a test reads it once those tasks settled.
 const afterResponse = () => Promise.all(mocks.afterTasks.splice(0))
 
-const { acceptInvitationAction, inviteToWorkspaceAction, joinedWorkspaceForInvitationAction, loadInvitationAction, listMemberProfilesAction, listWorkspaceMembersAction, removeMemberAction, revokeInvitationAction, setMemberBoxScopeAction, setMemberRoleAction } = await import('./members.actions')
+const { acceptInvitationAction, inviteToWorkspaceAction, joinedWorkspaceForInvitationAction, loadInvitationAction, listMemberProfilesAction, listWorkspaceMembersAction, removeMemberAction, revokeInvitationAction, setMemberBoxScopeAction } = await import('./members.actions')
+const { setMemberRoleIdAction } = await import('./roles.actions')
 
 type Row = Record<string, unknown>
 
@@ -73,6 +74,9 @@ const linkedIdentity = (email: string, emailVerified = true) => ({ provider: 'go
 function pendingInvite(overrides: Row = {}): Row {
     return { id: 'invite-1', workspace_id: WORKSPACE_ID, email: 'new@acme.test', token: 'tok', status: 'pending', box_scope: 'all', role: 'member', expires_at: new Date(Date.now() + DAY_MS).toISOString(), ...overrides }
 }
+
+const roleRow = (id: string, kind: 'admin' | 'default', defaultKey: string | null): Row => ({ id, workspace_id: WORKSPACE_ID, kind, default_key: defaultKey, name: null, permissions: [], template_id: null, created_at: '2026-12-01T00:00:00Z' })
+const ROLES = [roleRow('role-admin', 'admin', null), roleRow('role-member', 'default', 'member')]
 
 beforeEach(() => {
     vi.clearAllMocks()
@@ -139,6 +143,22 @@ describe('inviteToWorkspaceAction', () => {
         expect(db.writes('workspace_invitations')).toEqual([{ method: 'update', payload: { box_scope: 'assigned' }, filters: [{ table: 'workspace_invitations', method: 'eq', args: ['id', 'invite-1'] }] }])
     })
 
+    it('leaves a re-sent pending invitation the role it was given when none is named', async () => {
+        const db = database({ workspace_members: [member(ME)], workspace_invitations: [pendingInvite({ role: 'admin', role_id: 'role-admin' })], workspace_roles: ROLES }, { [ME]: 'me@acme.test' })
+
+        await expect(inviteToWorkspaceAction('new@acme.test')).resolves.toEqual({ ok: true })
+
+        expect(db.writes('workspace_invitations')).toHaveLength(0)
+    })
+
+    it('reads an empty role as none named: a new invitation is a Member’s, checked like any role', async () => {
+        const db = database({ workspace_members: [member(ME)], workspace_roles: ROLES }, { [ME]: 'me@acme.test' })
+
+        await expect(inviteToWorkspaceAction('new@acme.test', 'all', '')).resolves.toEqual({ ok: true })
+
+        expect(db.writes('workspace_invitations')[0]).toMatchObject({ method: 'insert', payload: { role_id: 'role-member' } })
+    })
+
     it('refuses someone who is already a member', async () => {
         database({ workspace_members: [member(ME), member('user-2')] }, { [ME]: 'me@acme.test', 'user-2': 'two@acme.test' })
 
@@ -182,7 +202,7 @@ describe('a member', () => {
         await expect(inviteToWorkspaceAction('new@acme.test')).resolves.toEqual(refused)
         await expect(revokeInvitationAction('invite-1')).resolves.toEqual(refused)
         await expect(removeMemberAction('user-2')).resolves.toEqual(refused)
-        await expect(setMemberRoleAction(ME, 'admin')).resolves.toEqual(refused)
+        await expect(setMemberRoleIdAction('user-2', 'role-admin')).resolves.toEqual(refused)
         await expect(setMemberBoxScopeAction(ME, 'all')).resolves.toEqual(refused)
         expect(db.writes('workspace_invitations')).toHaveLength(0)
         expect(db.writes('workspace_members')).toHaveLength(0)
@@ -216,69 +236,8 @@ describe('the staff of an organization', () => {
         const unknown = { ok: false, code: 'userNotMember' }
 
         await expect(removeMemberAction('user-staff')).resolves.toMatchObject(unknown)
-        await expect(setMemberRoleAction('user-staff', 'member')).resolves.toMatchObject(unknown)
         await expect(setMemberBoxScopeAction('user-staff', 'assigned')).resolves.toMatchObject(unknown)
         expect(db.writes('workspace_members')).toHaveLength(0)
-    })
-
-    it('does not count as the admin that lets the last one step down', async () => {
-        const db = database({ workspace_members: [member(ME), staff('user-staff')] })
-
-        await expect(setMemberRoleAction(ME, 'member')).resolves.toMatchObject({ ok: false, code: 'needsAdmin' })
-        expect(db.writes('workspace_members')).toHaveLength(0)
-    })
-})
-
-describe('setMemberRoleAction', () => {
-    it('promotes a member', async () => {
-        const db = database({ workspace_members: [member(ME), plainMember('user-2')] })
-
-        await expect(setMemberRoleAction('user-2', 'admin')).resolves.toEqual({ ok: true })
-
-        const [write] = db.writes('workspace_members')
-        expect(write).toMatchObject({ method: 'update', payload: { role: 'admin' } })
-    })
-
-    it('lets an admin step down while another admin is left', async () => {
-        const db = database({ workspace_members: [member(ME), member('user-2')] })
-
-        await expect(setMemberRoleAction(ME, 'member')).resolves.toEqual({ ok: true })
-        expect(db.writes('workspace_members')[0]).toMatchObject({ method: 'update', payload: { role: 'member' } })
-    })
-
-    it('refuses to demote the last admin', async () => {
-        const db = database({ workspace_members: [member(ME), plainMember('user-2')] })
-
-        await expect(setMemberRoleAction(ME, 'member')).resolves.toEqual({ ok: false, error: 'The workspace needs at least one admin', code: 'needsAdmin' })
-        expect(db.writes('workspace_members')).toHaveLength(0)
-    })
-
-    it('takes the role back when the other admin stepped down in the same instant', async () => {
-        const rows = { workspace_members: [member(ME), member('user-2')] }
-        const resolve = tableResolver(rows)
-        // The other admin's demotion lands between the check and the write: every update of the
-        // workspace_members table is applied, and the first one carries that concurrent demotion too.
-        const db = fakeSupabase((table, calls) => {
-            const update = calls.find(call => call.method === 'update')
-            if (table === 'workspace_members' && update) {
-                const userId = calls.find(call => call.method === 'eq' && call.args[0] === 'user_id')?.args[1]
-                const target = rows.workspace_members.find(row => row.user_id === userId)
-                if (target) Object.assign(target, update.args[0] as Row)
-                if (db.writes('workspace_members').length === 1) rows.workspace_members[1].role = 'member'
-            }
-            return resolve(table, calls)
-        })
-        withServiceRole(db)
-
-        await expect(setMemberRoleAction(ME, 'member')).resolves.toEqual({ ok: false, error: 'The workspace needs at least one admin', code: 'needsAdmin' })
-        expect(db.writes('workspace_members').map(write => write.payload)).toEqual([{ role: 'member' }, { role: 'admin' }])
-        expect(rows.workspace_members[0].role).toBe('admin')
-    })
-
-    it('refuses someone outside the workspace', async () => {
-        database({ workspace_members: [member(ME), member('user-2', 99, 'member')] })
-
-        await expect(setMemberRoleAction('user-2', 'admin')).resolves.toEqual({ ok: false, error: 'This user is not a member of the workspace.', code: 'userNotMember' })
     })
 })
 

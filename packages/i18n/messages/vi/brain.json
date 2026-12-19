@@ -142,7 +142,9 @@
             "pageLink": "Liên kết đến trang",
             "pageLinkHint": "Hoặc gõ [[",
             "file": "Tệp",
-            "fileHint": "Trích dẫn một tệp trong thư mục chung"
+            "fileHint": "Trích dẫn một tệp trong thư mục chung",
+            "diagram": "Sơ đồ",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Dán liên kết",
@@ -156,6 +158,14 @@
             "strikethrough": "Gạch ngang",
             "inlineCode": "Mã nội dòng",
             "link": "Liên kết"
+        },
+        "diagram": {
+            "view": "Chế độ xem",
+            "diagram": "Sơ đồ",
+            "source": "Mã nguồn",
+            "copy": "Sao chép mã nguồn",
+            "cannotDraw": "Không thể vẽ sơ đồ này",
+            "syntaxError": "Lỗi cú pháp"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Hãy viết một skill tại đây, hoặc chia sẻ skill mà một coworker đã có.",
         "usedBy": "Được dùng bởi",
         "canEdit": "Có thể sửa",
+        "selfJoin": "Tự tham gia",
         "addedBy": "Thêm bởi",
         "files": "Tệp",
         "edit": "Chỉnh sửa",
@@ -340,8 +351,7 @@
             "nobody": "Chưa có ai"
         },
         "editors": {
-            "peopleOnly": "Chỉ con người",
-            "adminOnly": "Chỉ quản trị viên mới chọn coworker nào được sửa skill này"
+            "peopleOnly": "Chỉ con người"
         },
         "shareDialog": {
             "title": "Chia sẻ {name} vào Brain",
@@ -351,6 +361,15 @@
             "outdated": "Hãy cập nhật máy của workspace này để chọn ai được dùng. Cho đến lúc đó, skill sẽ dành cho cả workspace.",
             "cancel": "Hủy",
             "confirm": "Chia sẻ"
+        },
+        "history": {
+            "title": "Lịch sử phiên bản",
+            "back": "Quay lại skill",
+            "outside": "Ngoài Brain",
+            "undone": "Đã hoàn tác",
+            "removed": "Đã xóa skill",
+            "restoreDescription": "Skill sẽ trở lại nội dung lúc đó. Phiên bản hiện tại vẫn nằm trong lịch sử.",
+            "empty": "Skill này chưa có phiên bản nào được ghi lại."
         }
     }
 }

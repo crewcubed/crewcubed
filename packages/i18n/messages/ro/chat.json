@@ -265,6 +265,14 @@
         "viewPrompt": "Vedeți promptul",
         "promptTitle": "Promptul {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, one {{time} · nimic nou} few {# ori · nimic nou · {time}} other {# de ori · nimic nou · {time}}}",
+        "nextRun": "Următoarea la {time}",
+        "failedSummary": "Rularea de la {time} a eșuat · reîncercare la {next}",
+        "checking": "Se verifică…",
+        "paused": "În pauză",
+        "failedSummaryNoRetry": "Rularea de la {time} a eșuat"
+    },
     "steps": {
         "count": "{count, plural, one {# pas} few {# pași} other {# de pași}}",
         "countWithFailures": "{count, plural, one {# pas} few {# pași} other {# de pași}}, {failed, plural, one {# eșuat} few {# eșuați} other {# de eșuați}}",
@@ -807,8 +815,21 @@
         "download": "Descărcați {name}"
     },
     "fork": {
-        "forkedNew": "Ramificat într-un fir nou",
+        "forkedNew": "Ramificat într-o conversație nouă",
         "open": "Deschideți",
         "forkedFrom": "Ramificat din"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# persoană} few {# persoane} other {# de persoane}}{mine, select, true {, inclusiv dumneavoastră} other {}}",
+        "names": {
+            "thumbsUp": "Aprobare",
+            "heart": "Inimă",
+            "laugh": "Râs",
+            "surprise": "Surprindere",
+            "sad": "Tristețe",
+            "thanks": "Mulțumiri",
+            "fire": "Foc",
+            "party": "Sărbătoare"
+        }
     }
 }

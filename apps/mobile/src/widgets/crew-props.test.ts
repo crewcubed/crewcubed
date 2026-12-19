@@ -43,8 +43,8 @@ describe('crewWidgetPropsOf', () => {
     it('opens the conversation each coworker waits or works in, and points at its face for its state', () => {
         const [member] = crewWidgetPropsOf([coworker('closer', 'waiting_human', 'Approve 12 emails', '2026-11-19T11:59:00Z')], t, 'file:///group/widgets', 'Crew Cubed', NOW).members
         expect(member.url).toBe('crewcubed://chat/conv-closer?to=closer')
-        expect(member.face).toBe('file:///group/widgets/buddy-closer-waiting-c145h-64.png')
-        expect(faceFileName('closer', 'done')).toBe('buddy-closer-done-c145h-64.png')
+        expect(member.face).toBe('file:///group/widgets/buddy-closer-waiting-c145h-v2-64.png')
+        expect(faceFileName('closer', 'done')).toBe('buddy-closer-done-c145h-v2-64.png')
     })
 
     // [CREW-CUBED] The face is the picture a coworker wears, else its cube agent: only the picture names it.
@@ -54,7 +54,7 @@ describe('crewWidgetPropsOf', () => {
         const pictured = (url: string) => ({ ...look, image: { id: url, url } })
         const faces = [null, pictured('https://pics.example/a.png'), pictured('https://pics.example/b.png')].map(faceOf)
         expect(new Set(faces).size).toBe(faces.length)
-        for (const face of faces) expect(face).toMatch(/^file:\/\/\/group\/widgets\/buddy-closer-waiting-c1[0-9a-z]+-64\.png$/)
+        for (const face of faces) expect(face).toMatch(/^file:\/\/\/group\/widgets\/buddy-closer-waiting-c1[0-9a-z]+-v2-64\.png$/)
         expect(faceOf({ ...look, color: '#f0127f', material: 'chrome' })).toBe(faceOf(null))
         expect(isStaleFace(faceFileName('closer', 'waiting', look))).toBe(false)
     })
@@ -85,10 +85,11 @@ describe('crewWidgetPropsOf', () => {
 })
 
 describe('isStaleFace', () => {
-    it('picks the faces saved at another size, or before the size was in the name, and nothing else', () => {
+    it('picks the faces of an older drawing or another size, and nothing else', () => {
         expect(isStaleFace('buddy-closer-waiting.png')).toBe(true)
-        expect(isStaleFace(`buddy-closer-waiting-${FACE_SIZE + 1}.png`)).toBe(true)
-        expect(isStaleFace(`buddy-closer-waiting-${FACE_SIZE}.png`)).toBe(false)
+        expect(isStaleFace(`buddy-closer-waiting-0-${FACE_SIZE}.png`)).toBe(true)
+        expect(isStaleFace(`buddy-closer-waiting-0-v2-${FACE_SIZE + 1}.png`)).toBe(true)
+        expect(isStaleFace(`buddy-closer-waiting-0-v2-${FACE_SIZE}.png`)).toBe(false)
         expect(isStaleFace('timeline.json')).toBe(false)
     })
 })

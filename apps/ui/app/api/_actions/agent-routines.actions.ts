@@ -2,8 +2,10 @@
 
 import { keepVisible, requireLightSessionActor, visibleAgentIds } from '@/app/api/_auth/access'
 import { requireWorkspaceId } from '@/app/api/_auth/ownership'
+import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
 import { withAutomationRoute, type SmartRoutingAsk } from '@/app/api/_services/automation-route.service'
 import { resolveAgentTarget } from '@/app/api/_services/chat.service'
+import { renameDropped } from '@/app/api/_services/coworker-details.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { followCoworker, participantIdOf } from '@/app/api/_services/notification-audience.service'
 import { getServerSession } from '@/supabase/session/getServerSession'
@@ -171,7 +173,7 @@ function namesEveryWeeks(params: { everyWeeks?: number | null }): boolean {
 export async function createScheduleAction(agentId: string, input: ScheduleCreateParams & SmartRoutingAsk): Promise<SuccessResult & { schedule?: EngineSchedule }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         if (input.kind === 'script' && !(await supportsScriptRoutines(conn))) return { success: false, ...refusal('scriptRoutineNeedsUpdate') }
         if (namesEveryWeeks(input) && !(await supportsScheduleWeeks(conn))) return { success: false, ...refusal('everyWeeksRoutineNeedsUpdate') }
         const schedule = await engineCreateSchedule(conn, engineAgentId, await withAutomationRoute(conn, engineAgentId, input))
@@ -185,13 +187,12 @@ export async function createScheduleAction(agentId: string, input: ScheduleCreat
 export async function updateScheduleAction(agentId: string, slug: string, input: ScheduleUpdateParams & SmartRoutingAsk): Promise<SuccessResult & { schedule?: EngineSchedule }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         if (input.kind === 'script' && !(await supportsScriptRoutines(conn))) return { success: false, ...refusal('scriptRoutineNeedsUpdate') }
         if (namesEveryWeeks(input) && !(await supportsScheduleWeeks(conn))) return { success: false, ...refusal('everyWeeksRoutineNeedsUpdate') }
         const patch = await withAutomationRoute(conn, engineAgentId, input)
         const schedule = await engineUpdateSchedule(conn, engineAgentId, slug, patch)
-        // A box that predates renaming drops the unknown field and still answers 200.
-        if (patch.name !== undefined && schedule.name !== patch.name.trim()) return { success: false, ...refusal('renameRoutineNeedsUpdate') }
+        if (renameDropped(patch.name, schedule)) return { success: false, ...refusal('renameRoutineNeedsUpdate') }
         return { success: true, schedule }
     } catch (err) {
         return { success: false, ...refusalOf(err, 'updateScheduleFailed') }
@@ -199,10 +200,10 @@ export async function updateScheduleAction(agentId: string, slug: string, input:
 }
 
 export async function parseScheduleAction(input: string, ctx: { nowIso: string; timezone: string }): Promise<{ success: true; data: ParsedSchedule } | ({ success: false } & ActionRefusal)> {
-    await requireWorkspaceId()
+    const workspaceId = await requireWorkspaceId()
     const trimmed = input.trim().slice(0, 500)
     if (!trimmed) return { success: false, ...refusal('describeSchedule') }
-    const data = await parseSchedule(trimmed, ctx)
+    const data = await parseSchedule(trimmed, ctx, await workspaceAiRegion(workspaceId))
     if (!data) return { success: false, ...refusal('scheduleNotUnderstood') }
     return { success: true, data }
 }
@@ -210,7 +211,7 @@ export async function parseScheduleAction(input: string, ctx: { nowIso: string; 
 export async function testScheduleAction(agentId: string, slug: string): Promise<SuccessResult & { runId?: string; sessionId?: string }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId)
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.use')
         const { runId, sessionId } = await engineRunScheduleNow(conn, engineAgentId, slug)
         return { success: true, runId, sessionId }
     } catch (err) {
@@ -221,7 +222,7 @@ export async function testScheduleAction(agentId: string, slug: string): Promise
 export async function deleteScheduleAction(agentId: string, slug: string): Promise<SuccessResult> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         await engineDeleteSchedule(conn, engineAgentId, slug)
         return { success: true }
     } catch (err) {
@@ -268,7 +269,7 @@ export async function getTriggerAction(agentId: string, slug: string): Promise<E
 export async function createTriggerAction(agentId: string, input: TriggerCreateParams & SmartRoutingAsk): Promise<SuccessResult & { trigger?: EngineTrigger }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         const trigger = await engineCreateTrigger(conn, engineAgentId, await withAutomationRoute(conn, engineAgentId, input))
         await followAsCaller(agentId)
         return { success: true, trigger }
@@ -280,7 +281,7 @@ export async function createTriggerAction(agentId: string, input: TriggerCreateP
 export async function updateTriggerAction(agentId: string, slug: string, input: TriggerUpdateParams & SmartRoutingAsk): Promise<SuccessResult & { trigger?: EngineTrigger }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         const trigger = await engineUpdateTrigger(conn, engineAgentId, slug, await withAutomationRoute(conn, engineAgentId, input))
         return { success: true, trigger }
     } catch (err) {
@@ -291,7 +292,7 @@ export async function updateTriggerAction(agentId: string, slug: string, input: 
 export async function rotateTriggerTokenAction(agentId: string, slug: string): Promise<SuccessResult & { trigger?: EngineTrigger }> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         const trigger = await engineRotateTriggerToken(conn, engineAgentId, slug)
         return { success: true, trigger }
     } catch (err) {
@@ -302,7 +303,7 @@ export async function rotateTriggerTokenAction(agentId: string, slug: string): P
 export async function deleteTriggerAction(agentId: string, slug: string): Promise<SuccessResult> {
     try {
         await requireFeatureContext('routines')
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage')
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit')
         await engineDeleteTrigger(conn, engineAgentId, slug)
         return { success: true }
     } catch (err) {

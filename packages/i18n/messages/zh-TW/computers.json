@@ -41,6 +41,45 @@
             "saved": "已存入鑰匙圈",
             "change": "變更",
             "forget": "移除"
+        },
+        "macApps": {
+            "heading": "Mac App",
+            "turnAllOn": "全部開啟",
+            "allowed": "已允許",
+            "openSettings": "開啟系統設定",
+            "apps": {
+                "reminders": {
+                    "label": "提醒事項",
+                    "does": "建立與勾選"
+                },
+                "notes": {
+                    "label": "備忘錄",
+                    "does": "讀取與編寫"
+                },
+                "messages": {
+                    "label": "訊息",
+                    "does": "讀取與傳送"
+                },
+                "mail": {
+                    "label": "郵件",
+                    "does": "讀取與起草"
+                },
+                "contacts": {
+                    "label": "聯絡人",
+                    "does": "查詢"
+                },
+                "calendar": {
+                    "label": "行事曆",
+                    "does": "讀取與新增"
+                }
+            },
+            "permissions": {
+                "reminders": "提醒事項",
+                "calendars": "行事曆",
+                "contacts": "聯絡人",
+                "automation": "自動化",
+                "fullDiskAccess": "完整磁碟取用權限"
+            }
         }
     },
     "linked": "已連結",
@@ -134,6 +173,10 @@
             "until": "直到 {time}",
             "always": "永遠",
             "remove": "停止允許 {app}"
+        },
+        "mcpLaunches": {
+            "title": "MCP 伺服器",
+            "remove": "停止允許 {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "工作區機器",
         "linkedComputer": "{name}（已連結的電腦）",
         "unlinkedComputer": "已不再連結的電腦"
+    },
+    "mcpLaunch": {
+        "title": "要在 <computer></computer> 上啟動 {server} 嗎？",
+        "exact": "僅限此完整指令",
+        "hidden": "隱藏的值",
+        "vault": "Vault",
+        "deny": "拒絕",
+        "allow": "允許此次啟動",
+        "allowed": "已允許",
+        "denied": "已拒絕",
+        "failed": "未儲存到電腦。請重試。"
     }
 }

@@ -142,7 +142,9 @@
             "pageLink": "Link para página",
             "pageLinkHint": "Ou digite [[",
             "file": "Arquivo",
-            "fileHint": "Citar um arquivo da pasta compartilhada"
+            "fileHint": "Citar um arquivo da pasta compartilhada",
+            "diagram": "Diagrama",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Cole um link",
@@ -156,6 +158,14 @@
             "strikethrough": "Tachado",
             "inlineCode": "Código inline",
             "link": "Link"
+        },
+        "diagram": {
+            "view": "Visualização",
+            "diagram": "Diagrama",
+            "source": "Código",
+            "copy": "Copiar o código",
+            "cannotDraw": "Este diagrama não pode ser desenhado",
+            "syntaxError": "Erro de sintaxe"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Escreva uma aqui ou compartilhe uma que um coworker já tem.",
         "usedBy": "Usada por",
         "canEdit": "Pode editar",
+        "selfJoin": "Entrar sozinho",
         "addedBy": "Adicionada por",
         "files": "Arquivos",
         "edit": "Editar",
@@ -340,8 +351,7 @@
             "nobody": "Ninguém ainda"
         },
         "editors": {
-            "peopleOnly": "Só pessoas",
-            "adminOnly": "Só um admin escolhe quais coworkers podem editá-la"
+            "peopleOnly": "Só pessoas"
         },
         "shareDialog": {
             "title": "Compartilhar {name} no Brain",
@@ -351,6 +361,15 @@
             "outdated": "Atualize a máquina deste workspace para escolher quem a usa. Até lá, ela vai para todo o workspace.",
             "cancel": "Cancelar",
             "confirm": "Compartilhar"
+        },
+        "history": {
+            "title": "Histórico de versões",
+            "back": "Voltar ao skill",
+            "outside": "Fora do Brain",
+            "undone": "Desfeito",
+            "removed": "Skill removido",
+            "restoreDescription": "O skill volta ao que dizia naquele momento. A versão atual continua no histórico.",
+            "empty": "Nenhuma versão registrada para este skill ainda."
         }
     }
 }

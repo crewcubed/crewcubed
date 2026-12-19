@@ -1,5 +1,6 @@
 import { BILLING_ENABLED, isLifetimePlan, rerunCreditTotalMicros, type RerunCreditColumns } from '@rerun/cloud/billing'
 import { catalogFor, modelLabel, modelPower, type CatalogModel } from '@/lib/engine/models'
+import { withCatalogUpdate } from '@/lib/engine/model-catalog'
 import type { BoxConnection, BoxConnectionsList, BoxDefault } from '@/lib/engine/types'
 import type { SubscriptionProvider } from '@/lib/engine/subscription-providers'
 import { shortUntil } from '@/lib/time'
@@ -15,7 +16,7 @@ export type AddableProvider = Exclude<Provider, 'rerun'>
 
 // The API key providers with a key to fetch from a console. A custom endpoint is listed beside them
 // but asks for its address first, and its key is optional.
-export type KeyProvider = Exclude<AddableProvider, 'claude' | 'codex' | 'grok' | 'antigravity' | 'opencode' | 'custom'>
+export type KeyProvider = Exclude<AddableProvider, 'claude' | 'codex' | 'grok' | 'antigravity' | 'kimi' | 'opencode' | 'custom'>
 
 // The providers connected by pasting a key, whose page walks the user through getting one. OpenCode
 // is one of them while it sells a plan: it sits with the subscriptions, not with the API keys.
@@ -28,17 +29,18 @@ export function sourceKind(provider: string): SourceKind {
 
 // How a provider is connected, and therefore how it is connected again once its credential is
 // turned away. A comparison on the provider name alone sent OpenCode to Claude's sign-in.
-export type ConnectMethod = 'oauth-claude' | 'device-codex' | 'device-grok' | 'paste-antigravity' | 'key'
+export type ConnectMethod = 'oauth-claude' | 'device-codex' | 'device-grok' | 'paste-antigravity' | 'device-kimi' | 'key'
 
 export function connectMethod(provider: string): ConnectMethod {
     if (provider === 'claude') return 'oauth-claude'
     if (provider === 'codex') return 'device-codex'
     if (provider === 'grok') return 'device-grok'
     if (provider === 'antigravity') return 'paste-antigravity'
+    if (provider === 'kimi') return 'device-kimi'
     return 'key'
 }
 
-const PLAN_OF_METHOD: Record<Exclude<ConnectMethod, 'key'>, SubscriptionProvider> = { 'oauth-claude': 'claude', 'device-codex': 'codex', 'device-grok': 'grok', 'paste-antigravity': 'antigravity' }
+const PLAN_OF_METHOD: Record<Exclude<ConnectMethod, 'key'>, SubscriptionProvider> = { 'oauth-claude': 'claude', 'device-codex': 'codex', 'device-grok': 'grok', 'paste-antigravity': 'antigravity', 'device-kimi': 'kimi' }
 
 // The subscription whose sign-in a connect method runs.
 export function signInProviderOf(method: Exclude<ConnectMethod, 'key'>): SubscriptionProvider {
@@ -46,7 +48,7 @@ export function signInProviderOf(method: Exclude<ConnectMethod, 'key'>): Subscri
 }
 
 type PlanWindowCopy = 'session' | 'fiveHour' | 'groupFiveHour' | 'weekly' | 'monthly' | 'modelWeekly' | 'modelWeeklyUnnamed' | 'monthlyCredit' | 'credit'
-type CliUnavailableCopy = 'opencodeRetired' | 'codexOutdated' | 'notInChatgptPlan' | 'notInGrokPlan' | 'notInGooglePlan'
+type CliUnavailableCopy = 'opencodeRetired' | 'codexOutdated' | 'notInChatgptPlan' | 'notInGrokPlan' | 'notInGooglePlan' | 'notInKimiPlan'
 
 export type SourceCopy = (
     key:
@@ -84,14 +86,14 @@ export function providerGuide(provider: GuidedProvider, t: SourceCopy): { title:
     return { title: t(`sources.guide.${provider}.title`), steps: steps.join('\n') }
 }
 
-export const PLAN_PROVIDERS: AddableProvider[] = ['claude', 'codex', 'grok', 'antigravity']
+export const PLAN_PROVIDERS: AddableProvider[] = ['claude', 'codex', 'grok', 'antigravity', 'kimi']
 
-// OpenCode, Grok and a Google AI plan join the subscriptions only where they can run: on a machine whose
+// OpenCode, Grok, a Google AI plan and a Kimi Code plan join the subscriptions only where they can run: on a machine whose
 // engine says it knows the provider. A workspace on the restricted lifetime plan is not offered the Claude
 // plan: AppSumo will not list a deal that signs buyers in with their Claude subscription.
-export function planProviders(opencodeOffered: boolean, { claude = true, grok = false, antigravity = false }: { claude?: boolean; grok?: boolean; antigravity?: boolean } = {}): AddableProvider[] {
+export function planProviders(opencodeOffered: boolean, { claude = true, grok = false, antigravity = false, kimi = false }: { claude?: boolean; grok?: boolean; antigravity?: boolean; kimi?: boolean } = {}): AddableProvider[] {
     const providers = opencodeOffered ? [...PLAN_PROVIDERS, 'opencode' as const] : PLAN_PROVIDERS
-    return providers.filter(provider => (claude || provider !== 'claude') && (grok || provider !== 'grok') && (antigravity || provider !== 'antigravity'))
+    return providers.filter(provider => (claude || provider !== 'claude') && (grok || provider !== 'grok') && (antigravity || provider !== 'antigravity') && (kimi || provider !== 'kimi'))
 }
 export const KEY_PROVIDERS: KeyProvider[] = ['anthropic', 'openai', 'google', 'openrouter']
 
@@ -100,7 +102,7 @@ export function keyProviders(customOffered: boolean): AddableProvider[] {
     return customOffered ? [...KEY_PROVIDERS, 'custom'] : KEY_PROVIDERS
 }
 
-const PLAN_NAMES: Partial<Record<Provider, string>> = { claude: 'Claude', codex: 'ChatGPT', grok: 'Grok', antigravity: 'Google AI', opencode: 'OpenCode' }
+const PLAN_NAMES: Partial<Record<Provider, string>> = { claude: 'Claude', codex: 'ChatGPT', grok: 'Grok', antigravity: 'Google AI', kimi: 'Kimi', opencode: 'OpenCode' }
 
 // What a person calls the plan behind a connection: "Claude", "ChatGPT", or the connection's own name.
 // Rerun's own connection is named by the machine, which knows no other brand.
@@ -184,13 +186,27 @@ export function isHiddenModel(connectionId: string, model: string): boolean {
     return connectionId === RERUN_CONNECTION_ID && HIDDEN_RERUN_MODELS.has(model)
 }
 
+// The name a custom endpoint gives one of its models at `/models`, read on the connection that runs it,
+// or on any connection when only the id is known (usage). Undefined when the server names none.
+export function discoveredModelName(connections: readonly Pick<BoxConnection, 'id' | 'discoveredModels'>[], connectionId: string | null, model: string): string | undefined {
+    // Without the connection, an id the catalog already names keeps that name: an OpenRouter key may serve it too.
+    if (!connectionId && modelLabel(model) !== model) return undefined
+    for (const connection of connections) {
+        if (connectionId && connection.id !== connectionId) continue
+        const name = connection.discoveredModels?.find(entry => entry.id === model)?.name
+        if (name) return name
+    }
+    return undefined
+}
+
 // Extra ids are served on top of `models` by the engine, so they are always on.
 // OpenCode's list is the box's live reading of its catalog when there is one, the snapshot this build
-// was cut with otherwise. A custom endpoint's is what it last listed at `/models`, ids as labels.
+// was cut with otherwise. A custom endpoint's is what it last listed at `/models`, named as the server
+// names them, by their ids otherwise.
 function catalogOf(source: BoxConnection, brandName?: string): CatalogModel[] {
     if (source.providerModels) return source.providerModels.map(m => ({ id: m.id, label: m.label }))
-    if (source.discoveredModels) return source.discoveredModels.map(m => ({ id: m.id, label: m.id }))
-    return catalogFor(source.provider, brandName).models
+    if (source.discoveredModels) return source.discoveredModels.map(m => ({ id: m.id, label: m.name ?? m.id }))
+    return withCatalogUpdate(catalogFor(source.provider, brandName).models, source.catalogUpdate)
 }
 
 // The models an organization lets its workspace pick on the Rerun connection, among those its box runs
@@ -232,7 +248,10 @@ export function enabledModels(source: BoxConnection, brandName?: string): Catalo
 }
 
 // Balanced is labelled with the brand's name already; only a tier pinned before the others were hidden needs the prefix.
-export function modelName(connectionId: string, model: string, brandName: string = RERUN_BRAND.name) {
+// A custom endpoint's model goes by the name its server gives it, when `connections` holds its reading.
+export function modelName(connectionId: string, model: string, brandName: string = RERUN_BRAND.name, connections: readonly Pick<BoxConnection, 'id' | 'discoveredModels'>[] = []) {
+    const discovered = discoveredModelName(connections, connectionId, model)
+    if (discovered) return discovered
     const label = modelLabel(model, brandName)
     return connectionId === RERUN_CONNECTION_ID && canonicalModelId(model) !== RERUN_MODEL ? `${brandName} ${label}` : label
 }
@@ -246,6 +265,7 @@ export function cliUnavailableReason(connection: Pick<BoxConnection, 'provider' 
     if (cliServesModel(connection.provider, connection.cliModels, model)) return undefined
     if (connection.provider === 'grok') return t('sources.unavailable.notInGrokPlan')
     if (connection.provider === 'antigravity') return t('sources.unavailable.notInGooglePlan')
+    if (connection.provider === 'kimi') return t('sources.unavailable.notInKimiPlan')
     return connection.cliModels?.outdated ? t('sources.unavailable.codexOutdated') : t('sources.unavailable.notInChatgptPlan')
 }
 
@@ -356,11 +376,11 @@ export function pillUsage(group: { connectionId: string; planWindows: PlanLimitW
     return planRings(group.planWindows)
 }
 
-// OpenCode Go's and a Google AI plan's rolling windows are five hours long, and their plans say so. A
+// OpenCode Go's, a Google AI plan's and a Kimi Code plan's rolling windows are five hours long, and their plans say so. A
 // Google AI plan meters Claude and GPT apart: those windows carry the name of their group.
 export function planWindowName(window: PlanLimitWindow, t: SourceCopy, provider?: string): string {
     if (window.kind === 'session' && window.label) return t('sources.windows.groupFiveHour', { label: window.label })
-    if (window.kind === 'session') return provider === 'opencode' || provider === 'antigravity' ? t('sources.windows.fiveHour') : t('sources.windows.session')
+    if (window.kind === 'session') return provider === 'opencode' || provider === 'antigravity' || provider === 'kimi' ? t('sources.windows.fiveHour') : t('sources.windows.session')
     if (window.kind === 'weekly' && window.label) return t('sources.windows.modelWeekly', { label: window.label })
     if (window.kind === 'weekly') return t('sources.windows.weekly')
     if (window.kind === 'monthly') return t('sources.windows.monthly')

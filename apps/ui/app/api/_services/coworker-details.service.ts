@@ -1,5 +1,6 @@
 import 'server-only'
 import { actorFromContext, agentRowIdOf, assertAgentAccess, COWORKER_NOT_FOUND } from '@/app/api/_auth/access'
+import { assertPermissionOnAgent } from '@/app/api/_auth/permissions'
 import { AuthorizationError } from '@/app/api/_auth/errors'
 import { agentKindOfEngineId, agentKindPolicy } from '@rerun/contracts'
 import { FOREMAN_NAME_MAX, sanitizeForemanName } from '@/lib/foreman/name'
@@ -7,11 +8,12 @@ import { saveForemanName } from '@/lib/foreman/profile'
 import { ApiError } from '@/lib/api-error'
 import { AppError, refusal } from '@/lib/i18n/action-error'
 import type { WorkspaceContext } from '@/app/api/_auth/ownership'
+import type { EngineSchedule, EngineTrigger } from '@/lib/engine/types'
 import { deleteAgent, renameAgent, setAgentLook } from '@/app/api/_services/agent.service'
 import { adoptEngineSession } from '@/app/api/_services/conversation.service'
 import { resolveAgentTarget } from '@/app/api/_services/chat.service'
 import { patchNotificationPrefs, readNotificationPrefs } from '@/app/api/_services/notification-prefs.service'
-import { agentDataBase, EngineRequestError, engineRefusal, getAgent, getSchedule, listFiles, listSchedules, listSkillSummaries, listTriggers, readDbTableRows, runScheduleNow, SPACE_DATA_BASE, updateSchedule, updateTrigger } from '@/lib/engine/client'
+import { agentDataBase, deleteSchedule, deleteTrigger, EngineRequestError, engineRefusal, getAgent, getSchedule, getTrigger, listFiles, listSchedules, listSkillSummaries, listTriggers, readDbTableRows, runScheduleNow, SPACE_DATA_BASE, supportsScheduleRename, updateSchedule, updateTrigger } from '@/lib/engine/client'
 import { isSetupPending } from '@/lib/engine/setup-pending'
 import { recipientLocale } from '@/lib/i18n/recipient-locale'
 import { translatorFor } from '@/lib/i18n/server-translator'
@@ -19,12 +21,12 @@ import { coworkerRuleOf } from '@/lib/notifications/prefs'
 import { humanCron, routineFrequency } from '@/lib/schedules/cron'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
-import type { CoworkerFile, CoworkerFiles, CoworkerTable, CoworkerNotifications, CoworkerNotifyMode, RoutineKind, RoutineRun, RoutinesView, SkillSummariesView, UpdateCoworkerInput } from '@rerun/contracts'
+import type { CoworkerFile, CoworkerFiles, CoworkerTable, CoworkerNotifications, CoworkerNotifyMode, RoutineDetail, RoutineKind, RoutineRun, RoutinesView, SkillSummariesView, UpdateCoworkerInput, UpdateRoutineInput } from '@rerun/contracts'
 
 // Renaming and deleting reach a coworker the engine may not answer for (switched off, not set up),
 // so they only check the caller's Box, without asking the engine.
 export async function updateCoworker(ctx: WorkspaceContext, agentId: string, input: UpdateCoworkerInput): Promise<void> {
-    const { agent } = await assertAgentAccess(agentId, 'manage', actorFromContext(ctx))
+    const { agent } = await assertPermissionOnAgent(agentId, 'coworkers.edit', actorFromContext(ctx))
     // The Chief of Staff wears its orb, and its name is the one the workspace gave it.
     if (agentKindPolicy(agent.kind).look === 'orb') return renameForeman(ctx, input)
     if (input.name !== undefined) await renameAgent(agentId, input.name)
@@ -40,29 +42,65 @@ async function renameForeman(ctx: WorkspaceContext, input: UpdateCoworkerInput):
 }
 
 export async function deleteCoworker(ctx: WorkspaceContext, agentId: string): Promise<void> {
-    await assertAgentAccess(agentId, 'manage', actorFromContext(ctx))
+    await assertPermissionOnAgent(agentId, 'coworkers.delete', actorFromContext(ctx))
     await deleteAgent(agentId)
 }
 
+type CronLabeler = (schedule: EngineSchedule) => string | null
+
+// cronstrue has no "every other week": only those routines are put in words by the app's own copy.
+async function cronLabeler(ctx: WorkspaceContext, schedules: EngineSchedule[]): Promise<CronLabeler> {
+    const locale = await recipientLocale(ctx.supabase, ctx.userId, ctx.workspace.id)
+    const t = schedules.some(schedule => schedule.everyWeeks) ? await translatorFor(locale, 'agent') : null
+    return schedule => (!schedule.cron ? null : t && schedule.everyWeeks ? routineFrequency(schedule, t, locale) : (humanCron(schedule.cron, locale) ?? schedule.cron))
+}
+
+const scheduleView = (schedule: EngineSchedule, label: CronLabeler) => ({ kind: 'schedule' as const, slug: schedule.slug, name: schedule.name, enabled: schedule.enabled, cronLabel: label(schedule), runAt: schedule.runAt, timezone: schedule.timezone })
+const triggerView = (trigger: EngineTrigger) => ({ kind: 'trigger' as const, slug: trigger.slug, name: trigger.name, enabled: trigger.enabled, cronLabel: null, runAt: null, timezone: null })
+
 export async function listCoworkerRoutines(ctx: WorkspaceContext, agentId: string): Promise<RoutinesView> {
     const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'use', actorFromContext(ctx))
-    const [schedules, triggers, locale] = await Promise.all([listSchedules(conn, engineAgentId), listTriggers(conn, engineAgentId), recipientLocale(ctx.supabase, ctx.userId, ctx.workspace.id)])
-    // cronstrue has no "every other week": only those routines are put in words by the app's own copy.
-    const t = schedules.some(schedule => schedule.everyWeeks) ? await translatorFor(locale, 'agent') : null
-    return {
-        routines: [
-            ...schedules.map(schedule => ({
-                kind: 'schedule' as const,
-                slug: schedule.slug,
-                name: schedule.name,
-                enabled: schedule.enabled,
-                cronLabel: !schedule.cron ? null : t && schedule.everyWeeks ? routineFrequency(schedule, t, locale) : (humanCron(schedule.cron, locale) ?? schedule.cron),
-                runAt: schedule.runAt,
-                timezone: schedule.timezone,
-            })),
-            ...triggers.map(trigger => ({ kind: 'trigger' as const, slug: trigger.slug, name: trigger.name, enabled: trigger.enabled, cronLabel: null, runAt: null, timezone: null })),
-        ],
+    const [schedules, triggers] = await Promise.all([listSchedules(conn, engineAgentId), listTriggers(conn, engineAgentId)])
+    const label = await cronLabeler(ctx, schedules)
+    return { routines: [...schedules.map(schedule => scheduleView(schedule, label)), ...triggers.map(triggerView)] }
+}
+
+// One routine as the phone edits it (RER-1297).
+export async function getCoworkerRoutine(ctx: WorkspaceContext, agentId: string, kind: RoutineKind, slug: string): Promise<RoutineDetail> {
+    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'use', actorFromContext(ctx))
+    if (kind === 'trigger') {
+        const trigger = await onRoutine(() => getTrigger(conn, engineAgentId, slug))
+        return { ...triggerView(trigger), cron: null, everyWeeks: null, body: trigger.body, script: false, canRename: false }
     }
+    const [schedule, canRename] = await Promise.all([onRoutine(() => getSchedule(conn, engineAgentId, slug)), supportsScheduleRename(conn)])
+    return { ...scheduleView(schedule, await cronLabeler(ctx, [schedule])), cron: schedule.cron, everyWeeks: schedule.everyWeeks ?? null, body: schedule.kind === 'script' ? '' : schedule.body, script: schedule.kind === 'script', canRename }
+}
+
+// A box that predates renaming drops the unknown field and still answers 200.
+export function renameDropped(sent: string | undefined, saved: { name: string }): boolean {
+    return sent !== undefined && saved.name !== sent.trim()
+}
+
+export async function updateCoworkerRoutine(ctx: WorkspaceContext, agentId: string, kind: RoutineKind, slug: string, { enabled, name, cron, body }: UpdateRoutineInput): Promise<void> {
+    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit', actorFromContext(ctx))
+    if (kind === 'trigger') {
+        // A trigger's name is set where it is created: the engine renames none.
+        if (cron !== undefined || name !== undefined) throw new ApiError(400, refusal('updateScheduleFailed'))
+        await onRoutine(() => updateTrigger(conn, engineAgentId, slug, { enabled, body }))
+        return
+    }
+    if (body !== undefined) {
+        const current = await onRoutine(() => getSchedule(conn, engineAgentId, slug))
+        // A script's body is its command: the phone never rewrites it.
+        if (current.kind === 'script') throw new ApiError(400, refusal('updateScheduleFailed'))
+    }
+    const schedule = await onRoutine(() => updateSchedule(conn, engineAgentId, slug, { enabled, name, body, ...(cron !== undefined && { cron, runAt: undefined }) }))
+    if (renameDropped(name, schedule)) throw new ApiError(409, refusal('renameRoutineNeedsUpdate'))
+}
+
+export async function deleteCoworkerRoutine(ctx: WorkspaceContext, agentId: string, kind: RoutineKind, slug: string): Promise<void> {
+    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit', actorFromContext(ctx))
+    await onRoutine(() => (kind === 'schedule' ? deleteSchedule(conn, engineAgentId, slug) : deleteTrigger(conn, engineAgentId, slug)))
 }
 
 export async function listCoworkerSkills(ctx: WorkspaceContext, agentId: string): Promise<SkillSummariesView> {
@@ -70,22 +108,24 @@ export async function listCoworkerSkills(ctx: WorkspaceContext, agentId: string)
     return { skills: await listSkillSummaries(conn, engineAgentId) }
 }
 
-export async function setCoworkerRoutineEnabled(ctx: WorkspaceContext, agentId: string, kind: RoutineKind, slug: string, enabled: boolean): Promise<void> {
-    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage', actorFromContext(ctx))
-    if (kind === 'schedule') await updateSchedule(conn, engineAgentId, slug, { enabled })
-    else await updateTrigger(conn, engineAgentId, slug, { enabled })
-}
-
 const missingRoutine = (err: unknown): never => {
     if (err instanceof EngineRequestError && err.status === 404) throw new ApiError(404, refusal('routineNotFound'))
     throw err
+}
+
+async function onRoutine<T>(call: () => Promise<T>): Promise<T> {
+    try {
+        return await call()
+    } catch (err) {
+        return missingRoutine(err)
+    }
 }
 
 // Runs a scheduled task at once, paused or not, the way the web's "Run now" does: using a coworker is
 // enough. Its run is a conversation of the hub, opened like any other.
 export async function runCoworkerRoutine(ctx: WorkspaceContext, agentId: string, slug: string): Promise<RoutineRun> {
     const actor = actorFromContext(ctx)
-    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'use', actor)
+    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.use', actor)
     const [schedule, detail] = await Promise.all([getSchedule(conn, engineAgentId, slug).catch(missingRoutine), getAgent(conn, engineAgentId).catch(() => null)])
     if (!schedule.enabled && detail && isSetupPending(detail)) throw new ApiError(409, refusal('routineSetupPending'))
     const { runId, sessionId } = await runScheduleNow(conn, engineAgentId, slug)
@@ -125,7 +165,7 @@ const kindOf = (name: string): CoworkerFile['kind'] => (MEDIA_EXTENSIONS.has(nam
 const isHidden = (name: string) => name.startsWith('.')
 
 export async function listCoworkerFiles(ctx: WorkspaceContext, agentId: string): Promise<CoworkerFiles> {
-    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'use', actorFromContext(ctx))
+    const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'computers.use', actorFromContext(ctx))
     const base = `/agents/${engineAgentId}/files`
     const files: CoworkerFile[] = []
     let level = ['']

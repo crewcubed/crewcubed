@@ -142,7 +142,9 @@
             "pageLink": "Link a una pagina",
             "pageLinkHint": "Oppure scrivi [[",
             "file": "File",
-            "fileHint": "Cita un file della cartella condivisa"
+            "fileHint": "Cita un file della cartella condivisa",
+            "diagram": "Diagramma",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Incolla un link",
@@ -156,6 +158,14 @@
             "strikethrough": "Barrato",
             "inlineCode": "Codice in linea",
             "link": "Link"
+        },
+        "diagram": {
+            "view": "Vista",
+            "diagram": "Diagramma",
+            "source": "Sorgente",
+            "copy": "Copia il sorgente",
+            "cannotDraw": "Impossibile disegnare questo diagramma",
+            "syntaxError": "Errore di sintassi"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Scrivine una qui, oppure condividine una che un coworker ha già.",
         "usedBy": "Usata da",
         "canEdit": "Può modificare",
+        "selfJoin": "Aggiunta autonoma",
         "addedBy": "Aggiunta da",
         "files": "File",
         "edit": "Modifica",
@@ -340,8 +351,7 @@
             "nobody": "Ancora nessuno"
         },
         "editors": {
-            "peopleOnly": "Solo persone",
-            "adminOnly": "Solo un admin sceglie quali coworker possono modificarla"
+            "peopleOnly": "Solo persone"
         },
         "shareDialog": {
             "title": "Condividi {name} nel Brain",
@@ -351,6 +361,15 @@
             "outdated": "Aggiorna la macchina di questo workspace per scegliere chi la usa. Fino ad allora va a tutto il workspace.",
             "cancel": "Annulla",
             "confirm": "Condividi"
+        },
+        "history": {
+            "title": "Cronologia delle versioni",
+            "back": "Torna alla skill",
+            "outside": "Fuori dal Brain",
+            "undone": "Annullata",
+            "removed": "Skill rimossa",
+            "restoreDescription": "La skill torna a quello che diceva allora. La versione attuale resta nella cronologia.",
+            "empty": "Nessuna versione registrata per questa skill."
         }
     }
 }

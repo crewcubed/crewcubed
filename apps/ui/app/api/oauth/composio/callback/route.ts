@@ -6,6 +6,7 @@ import { authConfigIdFor } from '@/lib/composio/client'
 import { findConnectedAccount, forgetConnectionProject } from '@/lib/composio/project'
 import { composioUserForKey } from '@/lib/vault/composio'
 import { resolveAgentTarget } from '@/app/api/_services/chat.service'
+import { appConnectNeed } from '@/app/api/_auth/permissions'
 import { COMPOSIO_COOKIE_PATH, COMPOSIO_COOKIE_PREFIX, type ComposioOAuthContext, decodeComposioContext } from '@/lib/composio/oauth'
 import { oauthPopupResponse, popupFailureLabel, popupSuccessLabel } from '@/lib/oauth/popup-result'
 import { refusal, refusalOf, type ActionRefusal } from '@/lib/i18n/action-error'
@@ -92,10 +93,10 @@ export async function GET(req: Request) {
             const accountLabel = await connectVaultComposio(await vaultSignInContext(ctx.vault.workspaceId), ctx.vault.itemId, ctx.connectedAccountId)
             return finish({ ok: true, accountLabel })
         }
-        const workspaceId = grant?.workspaceId ?? (await requireAgentWorkspaceId(ctx.agentId, 'manage', ctx.workspaceId))
+        const workspaceId = grant?.workspaceId ?? (await requireAgentWorkspaceId(ctx.agentId, 'apps.connect', ctx.workspaceId))
         // The session passed `manage` on the coworker's Box just above, or the grant was minted for someone who did.
         const actor = workspaceActor(workspaceId)
-        const { conn, engineAgentId } = await resolveAgentTarget(ctx.agentId, 'manage', actor)
+        const { conn, engineAgentId } = await resolveAgentTarget(ctx.agentId, appConnectNeed(actor), actor)
         const userId = await composioUserForKey(conn, workspaceId, engineAgentId, ctx.agentId, ctx.key)
         const method = (await loadManifest(ctx.key))?.authMethods.find(m => m.kind === 'composio' && m.composio)
         if (!method?.composio) return finish({ ok: false, ...refusal('noProviderConnectionToSetUp', { key: ctx.key, provider: 'Composio' }) })

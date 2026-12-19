@@ -351,9 +351,13 @@
   "from": "fd41e55e",
   "to": "Nom du Bâtiment"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
  "dialogs.newCoworker.description": {
-  "from": "541eeec9",
-  "to": "Donnez-lui un nom, un look et un Bâtiment. Il vous interrogera ensuite sur son travail dans son chat."
+  "from": "f7578c09",
+  "to": "Donnez-lui un look, un nom et un Bâtiment. Il se présente ensuite dans son chat."
  },
  "dialogs.renameBox.placeholder": {
   "from": "fc04e173",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "c11df1d0",
   "to": "Renommer le Bâtiment"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "9da6f6f9",
+  "to": "Seulement dans les Bâtiments qu'ils gèrent"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "c6bbf129",
+  "to": "Seulement dans leurs Bâtiments"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "6b1d151e",
+  "to": "Gérer qui accède à un Bâtiment"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "75208d85",
+  "to": "Créer des Bâtiments"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "7aae8c45",
+  "to": "Renommer et supprimer des Bâtiments"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "728a19db",
+  "to": "Gérer tous les Bâtiments"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "9f7f0a60",
+  "to": "Voir les Bâtiments restreints"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "952a1685",
@@ -467,6 +503,10 @@
   "from": "41b84507",
   "to": "Impossible de charger les Bâtiments de ce membre"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "0eab7f30",
+  "to": "Impossible de déplacer le Bâtiment : {message}"
+ },
  "errors.noManagedBox": {
   "from": "d394985d",
   "to": "Vous ne gérez encore aucun Bâtiment dans ce workspace. Créez-en un d'abord."
@@ -531,6 +571,22 @@
   "from": "c016d2ed",
   "to": "Vos Bâtiments et vos coworkers sur {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "67975997",
+  "to": "Rien dans ce Bâtiment"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "2d24461d",
+  "to": "Bâtiment sans titre"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "30eb4450",
   "to": "Coworkers, Bâtiments, routines, en deux minutes"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "2c32ad3f",
   "to": "Vous ne gérez pas le Bâtiment de ce coworker"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "60d6c41e",
+  "to": "Tout le Bâtiment {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "b56c031b",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "91d1c007",
   "to": "Il vous faut un Bâtiment que vous gérez pour ajouter un coworker. Créez-en un sur {host}, ou demandez à un admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Bâtiment"
  },
  "mobileHome.boxes.create.failed": {
   "from": "94b2ce2e",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "9918ef8f",
   "to": "Lister les Bâtiments"
+ },
+ "tools.labels.move_box": {
+  "from": "60ee5cfd",
+  "to": "Déplacer le Bâtiment"
  },
  "tools.labels.rename_box": {
   "from": "c11df1d0",

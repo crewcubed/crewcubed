@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "רק אדמין או מנהל של ה-Box הזה יכולים לשנות את זה.",
-        "aiProvidersAdminOnly": "רק אדמין יכול לשנות את ספקי ה-AI.",
+        "role": "התפקיד שלך לא מאפשר זאת",
         "noManagedBox": "כדי להוסיף עמית צריך Box שבניהולך. אפשר ליצור אחד ב-{host} או לפנות לאדמין.",
         "boxesFailed": "לא הצלחנו לטעון את ה-Boxes שלך. כדאי לנסות שוב בעוד רגע.",
-        "noBoxYet": "בסביבת העבודה הזו עדיין אין Box. אפשר ליצור אחד ב-{host}.",
-        "foremanAdminOnly": "רק אדמין יכול לשנות את ה-Chief of Staff."
+        "noBoxYet": "בסביבת העבודה הזו עדיין אין Box. אפשר ליצור אחד ב-{host}."
     },
     "page": {
         "loadFailed": "לא ניתן לטעון את זה. כדאי לנסות שוב בעוד רגע."
     },
     "details": {
         "back": "חזרה",
-        "more": "עוד",
+        "share": "שיתוף",
         "delete": "למחוק את העמית",
         "model": "מודל",
         "backups": "גיבויים",
         "backupsWorkspace": "סביבת העבודה: {chain}",
-        "files": "קבצים",
-        "apps": "אפליקציות",
-        "routines": "שגרות",
-        "computer": "מחשב",
         "notifications": "התראות",
-        "working": "עובד",
-        "idle": "פנוי",
-        "off": "כבוי",
         "none": "אין",
-        "appsToConnect": "{count} לחיבור",
-        "appsConnected": "{count} מחוברות",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} פעילות",
         "renameTitle": "שינוי שם",
         "save": "לשמור",
         "renameFailed": "לא ניתן לשנות את השם",
@@ -40,8 +27,6 @@
         "deleteFailed": "לא ניתן למחוק",
         "clearErrorFailed": "לא ניתן לנקות את השגיאה",
         "openConversation": "לפתוח שיחה",
-        "chatWith": "צ׳אט עם {name}",
-        "addApp": "הוספת אפליקציה",
         "appearance": "שינוי מראה",
         "copyEmail": "העתקת הכתובת {address}",
         "emailCopied": "הכתובת הועתקה"
@@ -57,7 +42,9 @@
         "connectNew": "חשבון חדש",
         "empty": "עדיין אין אפליקציות.",
         "connectFailed": "לא ניתן לחבר את {name}",
-        "add": "הוספת אפליקציה"
+        "add": "הוספת אפליקציה",
+        "inYourVault": "ב-Vault שלך",
+        "addFromVault": "להוסיף"
     },
     "files": {
         "title": "קבצים",
@@ -82,45 +69,18 @@
         "turnOffFailed": "לא ניתן לכבות את {name}",
         "runNow": "הפעל עכשיו",
         "runFailed": "לא ניתן להפעיל את {name}",
-        "runStarted": "{name} הופעל"
+        "runStarted": "{name} הופעל",
+        "edit": "לערוך"
     },
     "create": {
         "title": "עמית חדש",
         "nameLabel": "שם",
         "namePlaceholder": "סקאוט",
-        "stage": {
-            "name": "איך קוראים לי?",
-            "look": "איך אני נראה?",
-            "box": "איפה אני עובד?"
-        },
-        "next": "הבא",
-        "back": "חזרה",
-        "chatWith": "צ'אט עם {name}",
-        "pausedTitle": "{name} מושהה",
-        "pausedMessage": "בתוכנית שלך אין מקום פנוי לעמית. אפשר להתחיל Pro ב-rerun.build לעמיתים ללא הגבלה.",
+        "boxLabel": "Box",
+        "create": "ליצור",
+        "createNamed": "ליצור את {name}",
+        "creating": "יוצר…",
         "failed": "לא ניתן ליצור את העמית"
-    },
-    "catalog": {
-        "title": "הוספת אפליקציה ל{name}",
-        "back": "חזרה",
-        "search": "חיפוש אפליקציות",
-        "add": "הוספה",
-        "added": "נוספה",
-        "empty": "אין אפליקציה להוספה.",
-        "noMatch": "אין אפליקציה שמתאימה ל“{query}”.",
-        "webOnly": "האפליקציה הזו בוחרת את החשבון שלה באתר. אפשר להוסיף אותה מ{host}.",
-        "addFailed": "לא ניתן להוסיף את {name}",
-        "categories": {
-            "payments": "תשלומים",
-            "ecommerce": "מסחר מקוון",
-            "crm": "CRM",
-            "marketing": "שיווק",
-            "seo": "SEO",
-            "analytics": "אנליטיקה",
-            "dev": "פיתוח",
-            "productivity": "פרודוקטיביות",
-            "other": "אחר"
-        }
     },
     "look": {
         "title": "מראה",
@@ -129,8 +89,9 @@
         "saveFailed": "לא ניתן לשמור את המראה",
         "readFailed": "לא ניתן לקרוא את המראה",
         "close": "סגירה",
-        "shuffle": "ערבוב",
-        "reset": "ברירת מחדל",
+        "done": "סיום",
+        "roll": "מראה אחר באקראי",
+        "faceAndSticker": "פנים וסטיקר",
         "color": "צבע",
         "material": "חומר",
         "face": "פנים",
@@ -223,5 +184,79 @@
             "teal": "טורקיז",
             "graphite": "גרפיט"
         }
+    },
+    "share": {
+        "title": "לשתף את {name}",
+        "story": "סטורי",
+        "square": "ריבוע",
+        "card": "{label}, כרטיס {index} מתוך {count}",
+        "label": {
+            "portrait": "המקצוע",
+            "start": "בדיוק התחיל",
+            "work": "העבודה",
+            "apps": "האפליקציות",
+            "hour": "השעה",
+            "invite": "קבל משלך"
+        },
+        "publishTitle": "להפוך את הדף של {name} לציבורי?",
+        "publishBody": "כל מי שיש לו את הקישור רואה את הכרטיסים: השם, הפנים והמספרים. אף פעם לא את השיחות.",
+        "publish": "לפרסם",
+        "cancel": "ביטול",
+        "stopSharing": "להפסיק לשתף",
+        "more": "עוד",
+        "shareMessage": "הכר את {name}, עמית ה-AI שלי: {link}",
+        "loadFailed": "לא הצלחנו להכין את הכרטיסים.",
+        "retry": "לנסות שוב",
+        "failed": "לא הצלחנו לשתף. נסה שוב."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "אפליקציות",
+            "routines": "שגרות",
+            "files": "קבצים",
+            "computer": "מחשב",
+            "settings": "הגדרות"
+        },
+        "chat": "צ׳אט",
+        "chatWith": "צ׳אט עם {name}",
+        "call": "להתקשר",
+        "callName": "להתקשר אל {name}",
+        "waiting": "מחכה לך",
+        "working": "עובד",
+        "error": "משהו השתבש",
+        "off": "כבוי",
+        "paused": "מושהה",
+        "name": "שם",
+        "appearance": "מראה",
+        "box": "Box",
+        "openScreen": "לפתוח את המסך",
+        "computerLive": "חי",
+        "computerIdle": "לא פעיל",
+        "computerOff": "כבוי",
+        "computerWorking": "{name} עובד על המסך שלו.",
+        "computerWakes": "המסך שלו מתעורר כש-{name} עובד."
+    },
+    "routineEdit": {
+        "title": "לערוך שגרה",
+        "save": "לשמור",
+        "saveFailed": "לא ניתן היה לשמור את השגרה",
+        "name": "שם",
+        "rhythm": "הרצה",
+        "day": "יום",
+        "time": "שעה",
+        "runsOn": "רצה על",
+        "rhythms": {
+            "every10min": "כל 10 דקות",
+            "hourly": "כל שעה",
+            "daily": "כל יום",
+            "weekdays": "מיום שני עד יום שישי",
+            "weekly": "כל שבוע"
+        },
+        "body": "מה הוא עושה",
+        "scriptOnWeb": "השגרה הזו מריצה סקריפט: אפשר לשנות אותה באתר.",
+        "delete": "למחוק שגרה",
+        "deleteTitle": "למחוק את {name}?",
+        "deleteConfirm": "למחוק",
+        "deleteFailed": "לא ניתן היה למחוק את השגרה"
     }
 }

@@ -265,6 +265,14 @@
         "viewPrompt": "Prompt ansehen",
         "promptTitle": "Prompt von {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, one {Um {time} geprüft · nichts Neues} other {# Mal geprüft · nichts Neues · {time}}}",
+        "nextRun": "Nächste um {time}",
+        "failedSummary": "Ausführung {time} fehlgeschlagen · nochmal {next}",
+        "checking": "Wird geprüft…",
+        "paused": "Pausiert",
+        "failedSummaryNoRetry": "Ausführung {time} fehlgeschlagen"
+    },
     "steps": {
         "count": "{count, plural, one {# Schritt} other {# Schritte}}",
         "countWithFailures": "{count, plural, one {# Schritt} other {# Schritte}}, {failed} fehlgeschlagen",
@@ -482,7 +490,7 @@
             "description": "Öffnet eine neue Unterhaltung mit diesem Coworker."
         },
         "restore": {
-            "title": "Diesen Thread wiederherstellen",
+            "title": "Diese Unterhaltung wiederherstellen",
             "cta": "Wiederherstellen",
             "description": "Holt ihn zurück in die Liste und sendet deine Nachricht erneut."
         },
@@ -807,8 +815,21 @@
         "download": "{name} herunterladen"
     },
     "fork": {
-        "forkedNew": "In einen neuen Thread abgezweigt",
+        "forkedNew": "In eine neue Unterhaltung verzweigt",
         "open": "Öffnen",
         "forkedFrom": "Abgezweigt aus"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# Person} other {# Personen}}{mine, select, true {, du auch} other {}}",
+        "names": {
+            "thumbsUp": "Daumen hoch",
+            "heart": "Herz",
+            "laugh": "Lachen",
+            "surprise": "Überraschung",
+            "sad": "Traurig",
+            "thanks": "Danke",
+            "fire": "Feuer",
+            "party": "Party"
+        }
     }
 }

@@ -268,7 +268,6 @@
         "scan": "Mit der Kamera deines Handys scannen",
         "qrLabel": "QR-Code zum Herunterladen der mobilen App",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Allgemein",
                 "description": "Name, Logo, Sprache und Zeitzone."
             },
+            "privacy": {
+                "label": "Datenschutz",
+                "description": "Wo KI läuft und was sie liest."
+            },
             "members": {
                 "label": "Mitglieder",
                 "description": "Wer im Workspace ist und welche Rolle er hat."
+            },
+            "roles": {
+                "label": "Rollen",
+                "description": "Was jede Rolle darf"
             },
             "billing": {
                 "label": "Abrechnung",

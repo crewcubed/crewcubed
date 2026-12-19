@@ -45,12 +45,12 @@
         },
         "emptyNeeds": "没有需要您处理的事项。",
         "emptyChats": "还没有聊天。",
-        "emptyThreads": "还没有对话。",
+        "emptyThreads": "暂无对话。",
         "running": "运行中",
         "notOpened": "尚未打开",
         "startedBy": "由 {name} 发起",
         "moreFor": "{title} 的更多操作",
-        "loadOlderFailed": "无法加载更早的对话，请重试",
+        "loadOlderFailed": "无法加载更早的对话。请重试",
         "fromSlack": "从 Slack 发起",
         "archive": "归档",
         "stopAndArchive": "停止并归档",
@@ -130,7 +130,7 @@
             "trigger": "Webhook 触发 · {name}",
             "askedBy": "由 {name} 请求",
             "askedByUnknown": "由另一位同事请求",
-            "started": "发起了一个对话"
+            "started": "开始了一个对话"
         }
     },
     "floating": {
@@ -687,6 +687,11 @@
                 "plan": "Google AI Pro 或 Ultra",
                 "hint": "使用您的 Google 账号登录",
                 "nudge": "有 Google AI Pro 吗？"
+            },
+            "kimi": {
+                "plan": "Kimi Code",
+                "hint": "使用你的 Kimi 账户登录",
+                "nudge": "有 Kimi Code 吗？"
             }
         },
         "hints": {
@@ -697,7 +702,8 @@
             "google": "Gemini 模型",
             "openrouter": "所有模型",
             "grok": "SuperGrok",
-            "antigravity": "Pro 或 Ultra"
+            "antigravity": "Pro 或 Ultra",
+            "kimi": "Kimi Code"
         },
         "pitchHeading": "使用您已付费的套餐运行",
         "connect": "连接",
@@ -1110,8 +1116,7 @@
             "choose": "选择您要接收的通知"
         },
         "delete": "删除同事",
-        "saved": "已保存",
-        "save": "保存更改"
+        "deleteButton": "删除"
     },
     "coworkerLook": {
         "color": "颜色",

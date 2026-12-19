@@ -16,6 +16,16 @@
         "title": "Anthropic 金鑰未綁定工作區",
         "message": "這把金鑰可用於其 Anthropic 組織的所有工作區。請在 Anthropic Console 中於單一工作區內建立金鑰，然後重新連線。"
     },
+    "kimi": {
+        "concurrency": {
+            "title": "Kimi 帳號忙碌中",
+            "message": "此 Kimi 帳號正在回覆另一個請求。請待其完成後再次傳送訊息。"
+        },
+        "clientRefused": {
+            "title": "Kimi Code 需要更新",
+            "message": "Kimi 已不再支援此版本的 Kimi Code。請更新 engine，然後再試一次。"
+        }
+    },
     "titles": {
         "budget": "{brand} 點數已用完",
         "unauthorized": "連線已登出",
@@ -26,7 +36,7 @@
         "interrupted": "執行已中斷",
         "run_in_flight": "這個對話仍在進行中",
         "session_gone": "無法使用此對話",
-        "session_archived": "討論串已封存",
+        "session_archived": "對話已封存",
         "machine_memory": "機器記憶體已滿",
         "machine_disk": "機器磁碟已滿",
         "machine_busy": "機器太忙",
@@ -42,7 +52,7 @@
         "thinking_replay": "引擎重播這一輪的方式遭到模型供應商拒絕。這是引擎的錯誤，不是模型的問題：更換模型也沒有幫助。請再試一次，如果持續發生，請更新引擎。",
         "interrupted": "執行在完成前就被中斷了。",
         "session_gone": "這位同事已無法存取這個對話，因此訊息未傳送。請開始新的對話以繼續。",
-        "session_archived": "這個討論串已封存，因此訊息未傳送。請還原後在此繼續。",
+        "session_archived": "此對話已封存，訊息未傳送。請先還原，再在此繼續。",
         "machine_memory": "你的機器記憶體已滿，有一個指令被停止。關閉同事不再需要的瀏覽器，把工作拆成更小的步驟，或換一台更大的機器。",
         "machine_disk": "你的機器磁碟已滿，無法再儲存任何內容。刪除同事不再需要的檔案，或新增儲存空間。",
         "machine_busy": "你的機器太忙，沒能及時回應：同時執行的工作太多。請稍後再試，或換一台更大的機器。",
@@ -70,11 +80,14 @@
             "anthropicCredits": "Anthropic API 點數已用完",
             "grokNoSubscription": "沒有 Grok 訂閱",
             "googleFreeTier": "{model} 不在 Google 的免費方案中",
-            "antigravityVerify": "Google 需要驗證此帳號"
+            "antigravityVerify": "Google 需要驗證此帳號",
+            "kimiNoPlan": "沒有 Kimi Code 方案"
         },
         "messages": {
             "openaiCredits": "您的 OpenAI API 帳號已沒有點數。請在 platform.openai.com 加值，或將這位同事切換到其他模型。",
             "anthropicCredits": "您的 Anthropic API 帳號已沒有點數。請在 Anthropic Console 的 Billing 中加值，或將這位同事切換到其他模型。",
+            "grokNoSubscription": "此 xAI 帳號沒有包含 Grok Build 的 Grok 訂閱。請在 grok.com 訂閱，或將這位同事切換到其他供應商。",
+            "googleFreeTier": "Google 的免費方案不包含 {model}。請為你的 AI Studio 金鑰啟用計費，或選擇其他模型。",
             "chatgptCredits": "您的 ChatGPT 工作區已沒有點數。請在 ChatGPT 中加值或請擁有者加值，或將這位同事切換到其他模型。",
             "chatgptSpend": "您的 ChatGPT 工作區已達支出上限。擁有者可以調高上限；在此期間，請將這位同事切換到其他模型。",
             "opencodeCredits": "Console 點數已用完。請在 opencode.ai 加值，或選擇 Go 模型以繼續。",
@@ -93,10 +106,11 @@
             "model": "您的 {plan} 方案已達 {model} 上限。其他 {plan} 模型仍可執行：請切換到其中一個。",
             "sessionResets": "您的 {plan} 方案已用完目前的使用時段。額度將於 {resetsAt} 恢復；在此期間，請將這位同事切換到其他模型。",
             "session": "您的 {plan} 方案已用完目前的使用時段。額度會自動恢復；在此期間，請將這位同事切換到其他模型。",
-            "antigravityVerify": "在您驗證之前，Google 會暫時限制此帳號。請在電腦上用它登入 Antigravity，依照 Google 的步驟操作，然後重新傳送訊息。",
+            "antigravityVerify": "在完成驗證之前，Google 會暫時限制此帳號。請用此帳號開啟 Antigravity 並傳送一則訊息，例如「你好」：Google 接著會開始驗證。完成驗證後，請在這裡重新傳送訊息。如果沒有開始驗證，請在 {url} 確認您的年齡，並在不使用 VPN 或代理伺服器的情況下等待幾分鐘。",
             "antigravityVerifyLink": "在您驗證之前，Google 會暫時限制此帳號。請開啟 {url}，依照 Google 的步驟操作，然後重新傳送訊息。",
-            "grokNoSubscription": "此 xAI 帳號沒有包含 Grok Build 的 Grok 訂閱。請在 grok.com 訂閱，或將這位同事切換到其他供應商。",
-            "googleFreeTier": "Google 的免費方案不包含 {model}。請為你的 AI Studio 金鑰啟用計費，或選擇其他模型。"
+            "kimiNoPlan": "此 Kimi 帳號沒有包含 Kimi Code 的方案。請在 kimi.com 訂閱 Plus 或更高方案，或將這位同事切換到其他供應商。",
+            "monthlyResets": "您的 {plan} 方案已達每月上限。上限將於 {resetsAt} 重置；在那之前，請將這位同事切換到其他模型。",
+            "monthly": "您的 {plan} 方案已達每月上限。在新的一個月開始前，請將這位同事切換到其他模型。"
         }
     }
 }

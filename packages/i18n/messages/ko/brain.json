@@ -142,7 +142,9 @@
             "pageLink": "페이지 링크",
             "pageLinkHint": "또는 [[ 입력",
             "file": "파일",
-            "fileHint": "공유 폴더의 파일 인용"
+            "fileHint": "공유 폴더의 파일 인용",
+            "diagram": "다이어그램",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "링크 붙여넣기",
@@ -156,6 +158,14 @@
             "strikethrough": "취소선",
             "inlineCode": "인라인 코드",
             "link": "링크"
+        },
+        "diagram": {
+            "view": "보기",
+            "diagram": "다이어그램",
+            "source": "소스",
+            "copy": "소스 복사",
+            "cannotDraw": "이 다이어그램을 그릴 수 없습니다",
+            "syntaxError": "구문 오류"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "여기서 직접 쓰거나, 동료가 이미 가진 스킬을 공유하세요.",
         "usedBy": "사용하는 동료",
         "canEdit": "편집 가능",
+        "selfJoin": "자동 참여",
         "addedBy": "추가한 사람",
         "files": "파일",
         "edit": "편집",
@@ -340,8 +351,7 @@
             "nobody": "아직 아무도 없어요"
         },
         "editors": {
-            "peopleOnly": "사람만",
-            "adminOnly": "편집할 수 있는 동료는 관리자만 고를 수 있어요"
+            "peopleOnly": "사람만"
         },
         "shareDialog": {
             "title": "{name}을(를) 브레인에 공유",
@@ -351,6 +361,15 @@
             "outdated": "사용할 대상을 고르려면 이 워크스페이스의 머신을 업데이트하세요. 그전에는 워크스페이스 전체에 공유돼요.",
             "cancel": "취소",
             "confirm": "공유"
+        },
+        "history": {
+            "title": "버전 기록",
+            "back": "스킬로 돌아가기",
+            "outside": "Brain 밖",
+            "undone": "되돌림",
+            "removed": "스킬 삭제됨",
+            "restoreDescription": "스킬이 당시 내용으로 돌아가요. 현재 버전은 기록에 남아요.",
+            "empty": "이 스킬에 기록된 버전이 아직 없어요."
         }
     }
 }

@@ -268,7 +268,6 @@
         "scan": "用手機相機掃描",
         "qrLabel": "下載行動版 App 的 QR 碼",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "一般",
                 "description": "名稱、標誌、語言和時區。"
             },
+            "privacy": {
+                "label": "隱私",
+                "description": "AI 在哪裡執行、讀取什麼。"
+            },
             "members": {
                 "label": "成員",
                 "description": "工作區裡有誰，以及他們的角色。"
+            },
+            "roles": {
+                "label": "角色",
+                "description": "各角色可執行的操作"
             },
             "billing": {
                 "label": "帳務",

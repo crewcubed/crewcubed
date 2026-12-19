@@ -31,6 +31,7 @@ type TeamViewProps = {
 
 export function TeamView({ people, invitations, block, onInvite, onRoleChange, onRemove, onRevoke }: TeamViewProps) {
     const t = useTranslations('organization')
+    const tRoles = useTranslations('organization.roles')
     const blockReason = useBlockReason(block)
     const ownerCount = people.filter(person => person.role === 'owner').length
 
@@ -49,11 +50,11 @@ export function TeamView({ people, invitations, block, onInvite, onRoleChange, o
                 </div>
                 {invitations.length > 0 && (
                     <Section title={t('team.invited')} meta={invitations.length}>
-                        <InvitationList invitations={invitations} lockedReason={blockReason} onRevoke={onRevoke} />
+                        <InvitationList invitations={invitations} labelOf={role => tRoles(role as OrganizationRole)} lockedReason={blockReason} onRevoke={onRevoke} />
                     </Section>
                 )}
                 <Section title={t('team.members')} meta={people.length}>
-                    <PeopleList people={people} roles={ROLES} removeDescription={t('people.removeConfirm.team')} lockedReason={lockedReason} onRoleChange={onRoleChange} onRemove={onRemove} />
+                    <PeopleList people={people} roles={ROLES} labelOf={role => tRoles(role)} removeDescription={t('people.removeConfirm.team')} lockedReason={lockedReason} onRoleChange={onRoleChange} onRemove={onRemove} />
                 </Section>
             </div>
         </Page>
@@ -98,10 +99,10 @@ function InviteForm({ reason, onInvite }: { reason?: string; onInvite: TeamViewP
                         setDraft(event.target.value)
                         setError(null)
                     }}
-                    className="h-9 min-w-0 flex-1 basis-56"
+                    className="min-w-0 flex-1 basis-56"
                 />
                 <Select value={role} onValueChange={next => setRole(next as OrganizationRole)} disabled={!!reason}>
-                    <SelectTrigger aria-label={t('invite.role')} className="data-[size=default]:h-9">
+                    <SelectTrigger aria-label={t('invite.role')}>
                         <SelectValue>{t(`roles.${role}`)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent position="popper" align="end">

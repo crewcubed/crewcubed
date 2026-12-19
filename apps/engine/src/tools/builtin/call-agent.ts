@@ -5,6 +5,7 @@ import { getAgent } from '../../agents/registry.js'
 import { boxHasChiefOfStaff } from '../../brand/brand.js'
 import { createSession } from '../../db/repos/sessions.js'
 import { startHeadlessRun } from '../../runtime/headless-run.js'
+import { runHubToken } from '../../runtime/hub-fetch.js'
 import type { AgentRun } from '../../runtime/loop.js'
 import { sendNotification } from '../../runtime/notify.js'
 import type { RunContext } from '../../runtime/context.js'
@@ -94,6 +95,7 @@ export function callAgentTools(ctx: RunContext): ToolSet {
                 if (!target.config.enabled) return refuse(`Coworker "${target.config.name}" is switched off and cannot be called.`)
                 // The Chief of Staff's handle is its fixed id: it is named as the roster names it.
                 const calledAs = target.config.kind === 'foreman' ? resolved.agent.name : target.config.name
+                const heldSelfImprovement = target.config.selfImprovement.enabled && !target.config.readOnly
                 const config = structuredClone(target.config)
                 config.selfImprovement.enabled = false
                 const callee = { ...target, config }
@@ -141,7 +143,7 @@ export function callAgentTools(ctx: RunContext): ToolSet {
                     if (ctx.abortSignal?.aborted) throw new Error('the call was stopped before it started')
                     // `fullStream` tees, so following the run for the caller's progress block and
                     // publishing it to the run hub can happen side by side.
-                    run = await startHeadlessRun(callee, session.id, prompt, undefined, { source: 'chat', callableAgentIds: ctx.callableAgentIds, privateSetup: ctx.privateSetup, calledBy: { id: ctx.agent.id, name: ctx.agent.config.name, waiting: wait, chain: link.chain, reply: link.reply, ...(memberId ? { memberId } : {}) } })
+                    run = await startHeadlessRun(callee, session.id, prompt, undefined, { source: 'chat', callableAgentIds: ctx.callableAgentIds, permissions: ctx.permissions ? [...ctx.permissions] : undefined, hubToken: runHubToken(ctx.agent), privateSetup: ctx.privateSetup, calledBy: { id: ctx.agent.id, name: ctx.agent.config.name, waiting: wait, chain: link.chain, reply: link.reply, heldSelfImprovement, ...(memberId ? { memberId } : {}) } })
                 } catch (err) {
                     // A run that never started emits no completion event of its own, so the session
                     // just mirrored on the hub would stay `working` forever.

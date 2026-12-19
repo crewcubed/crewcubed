@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { HubMethod } from './hub-endpoint.js'
+import { aiDataSchema } from './ai-data.js'
 import { workspaceRoleSchema } from './board.js'
 import { CREDITS_PER_USD } from './credits.js'
 import { workspaceModelSettingsSchema } from './organization-models.js'
@@ -172,6 +173,7 @@ export const organizationWorkspaceSchema = z.object({
         .string()
         .nullable()
         .describe('The `id` of the region chosen at creation (listRegions): its machine is only ever taken there. Null when none was chosen: its machine then comes from any region.'),
+    aiData: aiDataSchema.nullable().describe('Its own OpenRouter route and features. Null while it follows your defaults (getAiDataDefaults).'),
 })
 export type OrganizationWorkspace = z.infer<typeof organizationWorkspaceSchema>
 
@@ -194,9 +196,13 @@ const machineSizeLine = (size: MachineSize) => {
 
 export const resizeOrganizationWorkspaceSchema = z.object({ size: z.enum(MACHINE_SIZES).describe(MACHINE_SIZES.map(machineSizeLine).join(', ')) })
 
+// A role of the organization names the row it pushed into the workspace.
+export const roleIdSchema = z.guid().describe('A role of the workspace (listWorkspaceRoles) or one of your organization (listRoles). Wins over `role`.')
+
 export const newWorkspaceMemberSchema = z.object({
     email: emailSchema,
     role: workspaceRoleSchema.default('member'),
+    roleId: roleIdSchema.optional(),
     boxScope: boxScopeSchema.default('all'),
     notify: z
         .boolean()
@@ -204,10 +210,17 @@ export const newWorkspaceMemberSchema = z.object({
         .describe('False: Rerun sends no email. The person joins by signing in with this address on your address, or with `inviteUrl`, which you pass on yourself.'),
 })
 
+// `role` reads `admin` for the Admin role and `member` for any other: `roleId` and `roleName` name it.
+const memberRoleFields = {
+    role: workspaceRoleSchema,
+    roleId: z.string().nullable(),
+    roleName: z.string().nullable().describe('In English for the roles Rerun names (Admin, Manager, Member, Viewer, Billing), as written for the others.'),
+}
+
 export const workspaceInvitationSchema = z.object({
     id: z.string(),
     email: z.string(),
-    role: workspaceRoleSchema,
+    ...memberRoleFields,
     boxScope: boxScopeSchema,
     createdAt: z.string(),
 })
@@ -216,7 +229,7 @@ export const workspaceMemberSchema = z.object({
     userId: z.string(),
     email: z.string().nullable(),
     name: z.string().nullable(),
-    role: workspaceRoleSchema,
+    ...memberRoleFields,
     boxScope: boxScopeSchema,
 })
 
@@ -305,6 +318,7 @@ export const createOrganizationWorkspaceSchema = z.object({
         .max(32)
         .optional()
         .describe('Where its machine runs: the `id` of a region of listRegions. Refused when no machine is free there. Left out, the machine comes from any region.'),
+    aiData: aiDataSchema.optional().describe('Its OpenRouter route and features. Left out, it follows your defaults (getAiDataDefaults). A regional route is refused when the key that would pay for it cannot reach it.'),
     credits: creditsSchema.optional().describe('Credit moved from the organization to the new workspace.'),
     members: z.array(newWorkspaceMemberSchema).max(50).default([]),
     boxes: z.array(newBoxSchema).max(20).default([]).describe('Created once the machine of the workspace is up: follow `setup`.'),

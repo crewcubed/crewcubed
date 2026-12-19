@@ -16,6 +16,16 @@
         "title": "Anthropic anahtarı bir çalışma alanına bağlı değil",
         "message": "Bu anahtar, Anthropic kuruluşunun tüm çalışma alanlarında geçerli. Anthropic Console'da tek bir çalışma alanı içinde anahtar oluşturun, ardından yeniden bağlanın."
     },
+    "kimi": {
+        "concurrency": {
+            "title": "Kimi hesabı meşgul",
+            "message": "Bu Kimi hesabı başka bir isteği yanıtlıyor. İşlem bitince mesajınızı yeniden gönderin."
+        },
+        "clientRefused": {
+            "title": "Kimi Code güncellenmeli",
+            "message": "Kimi artık Kimi Code'un bu sürümüne hizmet vermiyor. Engine'i güncelleyin, ardından tekrar deneyin."
+        }
+    },
     "titles": {
         "budget": "{brand} kredileri tükendi",
         "unauthorized": "Bağlantının oturumu kapandı",
@@ -26,7 +36,7 @@
         "interrupted": "Çalıştırma kesildi",
         "run_in_flight": "Bu konuşma hâlâ meşgul",
         "session_gone": "Konuşma kullanılamıyor",
-        "session_archived": "Konu arşivlendi",
+        "session_archived": "Konuşma arşivlendi",
         "machine_memory": "Makinenin belleği dolu",
         "machine_disk": "Makinenin diski dolu",
         "machine_busy": "Makine çok meşgul",
@@ -42,7 +52,7 @@
         "thinking_replay": "Motor bu turu, model sağlayıcısının reddettiği bir şekilde yeniden oynattı. Bu bir motor hatası, modelle ilgili değil: model değiştirmek işe yaramaz. Tekrar deneyin ve sorun sürerse motoru güncelleyin.",
         "interrupted": "Çalıştırma tamamlanamadan kesildi.",
         "session_gone": "Bu coworker artık bu konuşmaya erişemiyor, bu yüzden mesaj gönderilmedi. Devam etmek için yeni bir konuşma başlatın.",
-        "session_archived": "Bu konu arşivlendiği için mesaj gönderilmedi. Burada devam etmek için konuyu geri yükleyin.",
+        "session_archived": "Bu konuşma arşivlenmiş, bu yüzden mesaj gönderilmedi. Burada devam etmek için geri yükleyin.",
         "machine_memory": "Makinenizin belleği doldu ve bir komut durduruldu. Coworker'ların artık ihtiyaç duymadığı tarayıcıları kapatın, onlara daha küçük adımlar verin ya da daha büyük bir makineye geçin.",
         "machine_disk": "Makinenizin diski dolu, artık hiçbir şey kaydedilemiyor. Coworker'ların artık ihtiyaç duymadığı dosyaları silin ya da depolama ekleyin.",
         "machine_busy": "Makineniz zamanında yanıt veremeyecek kadar meşguldü: aynı anda çok fazla şey çalışıyor. Birazdan tekrar deneyin ya da daha büyük bir makineye geçin.",
@@ -70,11 +80,14 @@
             "anthropicCredits": "Anthropic API kredileri tükendi",
             "grokNoSubscription": "Grok aboneliği yok",
             "googleFreeTier": "{model}, Google'ın ücretsiz katmanında yok",
-            "antigravityVerify": "Google bu hesabı doğrulamalı"
+            "antigravityVerify": "Google bu hesabı doğrulamalı",
+            "kimiNoPlan": "Kimi Code planı yok"
         },
         "messages": {
             "openaiCredits": "OpenAI API hesabınızda kredi kalmadı. platform.openai.com üzerinden kredi ekleyin veya bu coworker'ı başka bir modele geçirin.",
             "anthropicCredits": "Anthropic API hesabınızda kredi kalmadı. Anthropic Console'da Billing bölümünden kredi ekleyin veya bu coworker'ı başka bir modele geçirin.",
+            "grokNoSubscription": "Bu xAI hesabının Grok Build'i içeren bir Grok aboneliği yok. grok.com üzerinden abone olun veya bu coworker'ı başka bir sağlayıcıya geçirin.",
+            "googleFreeTier": "Google'ın ücretsiz katmanı {model} modelini içermiyor. AI Studio anahtarın için faturalandırmayı aç veya başka bir model seç.",
             "chatgptCredits": "ChatGPT çalışma alanınızda kredi kalmadı. ChatGPT'den kredi ekleyin, sahibinden isteyin veya bu coworker'ı başka bir modele geçirin.",
             "chatgptSpend": "ChatGPT çalışma alanınız harcama sınırına ulaştı. Sahibi sınırı yükseltebilir; bu arada bu coworker'ı başka bir modele geçirin.",
             "opencodeCredits": "Console kredisi kalmadı. opencode.ai üzerinden kredi ekleyin veya devam etmek için bir Go modeli seçin.",
@@ -93,10 +106,11 @@
             "model": "{plan} planınız {model} sınırına ulaştı. Diğer {plan} modelleri hâlâ çalışıyor: bunlardan birine geçin.",
             "sessionResets": "{plan} planınız mevcut kullanım penceresini tüketti. Yenilenme zamanı: {resetsAt}. Bu arada bu coworker'ı başka bir modele geçirin.",
             "session": "{plan} planınız mevcut kullanım penceresini tüketti. Kendiliğinden yenilenecek; bu arada bu coworker'ı başka bir modele geçirin.",
-            "antigravityVerify": "Google, doğrulayana kadar bu hesabı bekletiyor. Bir bilgisayarda Antigravity'ye bu hesapla giriş yapın, Google'ın adımlarını izleyin, ardından mesajınızı yeniden gönderin.",
+            "antigravityVerify": "Google, doğrulanana kadar bu hesabı bekletiyor. Antigravity'yi bu hesapla açıp ona \"merhaba\" gibi bir mesaj gönderin: Google o zaman doğrulamayı başlatır. Doğrulamayı tamamlayın, ardından mesajınızı burada yeniden gönderin. Doğrulama başlamazsa yaşınızı {url} adresinde onaylayın ve VPN veya proxy olmadan birkaç dakika bekleyin.",
             "antigravityVerifyLink": "Google, doğrulayana kadar bu hesabı bekletiyor. {url} adresini açın, Google'ın adımlarını izleyin, ardından mesajınızı yeniden gönderin.",
-            "grokNoSubscription": "Bu xAI hesabının Grok Build'i içeren bir Grok aboneliği yok. grok.com üzerinden abone olun veya bu coworker'ı başka bir sağlayıcıya geçirin.",
-            "googleFreeTier": "Google'ın ücretsiz katmanı {model} modelini içermiyor. AI Studio anahtarın için faturalandırmayı aç veya başka bir model seç."
+            "kimiNoPlan": "Bu Kimi hesabının Kimi Code içeren bir planı yok. kimi.com üzerinden Plus veya üstüne abone olun ya da bu coworker'ı başka bir sağlayıcıya geçirin.",
+            "monthlyResets": "{plan} planınız aylık sınırına ulaştı. Sıfırlanma zamanı: {resetsAt}. O zamana kadar bu coworker'ı başka bir modele geçirin.",
+            "monthly": "{plan} planınız aylık sınırına ulaştı. Yeni ay başlayana kadar bu coworker'ı başka bir modele geçirin."
         }
     }
 }

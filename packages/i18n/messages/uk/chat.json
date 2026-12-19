@@ -265,6 +265,14 @@
         "viewPrompt": "Переглянути промпт",
         "promptTitle": "Промпт: {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, =1 {Перевірено о {time} · нічого нового} other {Перевірок: # · нічого нового · {time}}}",
+        "nextRun": "Далі о {time}",
+        "failedSummary": "Запуск о {time} не вдався · повтор о {next}",
+        "checking": "Перевірка…",
+        "paused": "Призупинено",
+        "failedSummaryNoRetry": "Запуск о {time} не вдався"
+    },
     "steps": {
         "count": "{count, plural, one {# крок} few {# кроки} many {# кроків} other {# кроку}}",
         "countWithFailures": "{count, plural, one {# крок} few {# кроки} many {# кроків} other {# кроку}}, з помилкою: {failed}",
@@ -482,7 +490,7 @@
             "description": "Відкриває нову розмову з цим колегою."
         },
         "restore": {
-            "title": "Відновити цю гілку",
+            "title": "Відновити цю розмову",
             "cta": "Відновити",
             "description": "Повертає її до списку й знову надсилає ваше повідомлення."
         },
@@ -807,8 +815,21 @@
         "download": "Завантажити {name}"
     },
     "fork": {
-        "forkedNew": "Відгалужено в новий тред",
+        "forkedNew": "Відгалужено в нову розмову",
         "open": "Відкрити",
         "forkedFrom": "Відгалужено з"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# людина} few {# людини} many {# людей} other {# людини}}{mine, select, true {, разом із вами} other {}}",
+        "names": {
+            "thumbsUp": "Великий палець угору",
+            "heart": "Серце",
+            "laugh": "Сміх",
+            "surprise": "Подив",
+            "sad": "Смуток",
+            "thanks": "Дякую",
+            "fire": "Вогонь",
+            "party": "Свято"
+        }
     }
 }

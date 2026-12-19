@@ -130,7 +130,7 @@ async function runTurn(baseAgent: LoadedAgent, sessionId: string, userText: stri
         const starter = starterOf(trigger)
         await setRunStarter(baseAgent.id, run.id, starter).catch(err => logger.warn({ err }, 'run starter not recorded'))
         // A check-in announces nothing of its own: it speaks through settleCheckin, or not at all.
-        const started = trigger.source === 'checkin' ? Promise.resolve() : sendNotification({ event: 'agent.run.started', kind: 'info', agentId: baseAgent.id, sessionId, runId: run.id, message: starter.kind, metadata: { starter, ...(trigger.source === 'schedule' && !resume ? { scheduleSlug: trigger.slug, scheduleName: trigger.name } : {}) }, source: trigger.source }).then(() => {}, () => {})
+        const started = trigger.source === 'checkin' ? Promise.resolve() : sendNotification({ event: 'agent.run.started', kind: 'info', agentId: baseAgent.id, sessionId, runId: run.id, message: starter.kind, metadata: { starter, ...(trigger.source === 'schedule' && !resume ? { scheduleSlug: trigger.slug, scheduleName: trigger.name, ...(trigger.inConversation ? { inConversation: true } : {}) } : {}) }, source: trigger.source }).then(() => {}, () => {})
         // The hub lifts the pause on this start: it has to land before this run, if it pauses again, says so.
         if (resume || liftedPause) await started
     }
@@ -182,6 +182,7 @@ async function runTurn(baseAgent: LoadedAgent, sessionId: string, userText: stri
         cliThreadId: undefined,
         compactWhenIdle: undefined,
         lastContextTokens: 0,
+        nothingNew: false,
         steps: handover?.steps ?? 0,
         writeUnfinishedStep: async () => {},
         afterSignInRenewal: handover?.afterSignInRenewal ?? false,
@@ -338,7 +339,7 @@ async function runTurn(baseAgent: LoadedAgent, sessionId: string, userText: stri
         // of the row and are put back on replay: the signature of a shared conversation
         // (`signHistoryMessage`) and the voice marker turned into prose (`voiceMessageForModel`).
         const stateUpdate = stateInSystem ? '' : workspaceStateUpdate(system.volatile, history)
-        const context = turnContext({ recall, stateUpdate, shared, author, memberInstructions: shared ? '' : await prepared.memberInstructionsP, trigger, timezone: agent.config.timezone, userText, coworker: agent.config.kind !== 'foreman' })
+        const context = turnContext({ recall, stateUpdate, shared, author, memberInstructions: shared ? '' : await prepared.memberInstructionsP, trigger, timezone: agent.config.timezone, userText, coworker: agent.config.kind !== 'foreman', quickReplies: offersQuickReplies(agent.config) })
         if (!continuing) {
             const replaced = repeatId ? deleteMessage(agent.id, repeatId).catch(err => logger.warn({ err, agent: agent.id, session: sessionId }, 'dropping the unanswered repeat failed')) : Promise.resolve()
             state.appendP = replaced.then(() => appendMessage(agent.id, sessionId, userTurn(userText, context), author))
@@ -425,7 +426,7 @@ async function runTurn(baseAgent: LoadedAgent, sessionId: string, userText: stri
                       fit: work => {
                           const contextWindow = runContextWindow(model, provider, connection)
                           const whole = [...cached.messages, ...work]
-                          if (!contextWindow || estimateTokens(whole, systemText, toolChars, modelCharsPerToken(billedModel(provider, model))) < compactionThreshold(contextWindow, provider, model)) return work
+                          if (estimateTokens(whole, systemText, toolChars, modelCharsPerToken(billedModel(provider, model))) < compactionThreshold(contextWindow, provider, model)) return work
                           return pruneToolOutputs(work, work.length).messages
                       },
                   })

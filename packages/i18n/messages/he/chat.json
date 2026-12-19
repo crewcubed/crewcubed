@@ -265,6 +265,14 @@
         "viewPrompt": "להציג את ההנחיה",
         "promptTitle": "ההנחיה של {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, one {נבדק בשעה {time} · אין חדש} two {נבדק פעמיים · אין חדש · {time}} other {נבדק # פעמים · אין חדש · {time}}}",
+        "nextRun": "הבא בשעה {time}",
+        "failedSummary": "ההרצה בשעה {time} נכשלה · ניסיון חוזר בשעה {next}",
+        "checking": "בודק…",
+        "paused": "מושהה",
+        "failedSummaryNoRetry": "ההרצה בשעה {time} נכשלה"
+    },
     "steps": {
         "count": "{count, plural, one {שלב #} two {# שלבים} other {# שלבים}}",
         "countWithFailures": "{count, plural, one {שלב #} two {# שלבים} other {# שלבים}}, {failed} נכשלו",
@@ -482,7 +490,7 @@
             "description": "פותח שיחה חדשה עם העמית הזה."
         },
         "restore": {
-            "title": "לשחזר את השרשור הזה",
+            "title": "שחזור השיחה הזו",
             "cta": "לשחזר",
             "description": "מחזיר אותו לרשימה ושולח שוב את ההודעה שלך."
         },
@@ -807,8 +815,21 @@
         "download": "להוריד את {name}"
     },
     "fork": {
-        "forkedNew": "פוצל לשרשור חדש",
+        "forkedNew": "הועתק לשיחה חדשה",
         "open": "לפתוח",
         "forkedFrom": "פוצל מתוך"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {אדם אחד} two {# אנשים} other {# אנשים}}{mine, select, true {, כולל אותך} other {}}",
+        "names": {
+            "thumbsUp": "לייק",
+            "heart": "לב",
+            "laugh": "צחוק",
+            "surprise": "הפתעה",
+            "sad": "עצב",
+            "thanks": "תודה",
+            "fire": "אש",
+            "party": "חגיגה"
+        }
     }
 }

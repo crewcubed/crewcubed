@@ -12,6 +12,11 @@
         "small": "小",
         "default": "默认",
         "large": "大",
+        "enterKey": "Enter 键",
+        "enterKeySend": "发送",
+        "enterKeyNewLine": "换行",
+        "enterKeySendHint": "Shift + Enter 换行",
+        "enterKeyNewLineHint": "{mod} + Enter 发送",
         "reduceMotion": "减弱动态效果",
         "reduceMotionHint": "仅限此设备",
         "reduceMotionSystem": "您的系统已开启减弱动态效果",
@@ -27,9 +32,7 @@
         "removePhoto": "移除",
         "name": "姓名",
         "namePlaceholder": "例如 Ada Lovelace",
-        "save": "保存",
         "notAnImage": "请选择图片文件。",
-        "nameUpdated": "姓名已更新",
         "failed": "出了点问题，请重试。"
     },
     "signIn": {

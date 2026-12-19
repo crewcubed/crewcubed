@@ -351,9 +351,13 @@
   "from": "b803b3b6",
   "to": "Bina adı"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
  "dialogs.newCoworker.description": {
-  "from": "b2f35408",
-  "to": "Ona bir ad, bir görünüm ve bir Bina verin. Ardından işi sohbetinde size sorar."
+  "from": "5c9c4aa6",
+  "to": "Ona bir görünüm, bir ad ve bir Bina verin. Ardından sohbetinde kendini tanıtır."
  },
  "dialogs.renameBox.placeholder": {
   "from": "0860aa97",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "4ec2b987",
   "to": "Binayı yeniden adlandır"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "5bcb05f3",
+  "to": "Yalnızca yönettikleri Binalar"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "6c5b380c",
+  "to": "Yalnızca eriştikleri Binalar"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "2a4b0e67",
+  "to": "Bina erişimini yönetme"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "6b15d93a",
+  "to": "Bina oluşturma"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "09f93d36",
+  "to": "Binaları silme ve adlandırma"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "092d9fb0",
+  "to": "Tüm Binaları yönetme"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "a3cc0702",
+  "to": "Kısıtlı Binaları görme"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "eeaa45b9",
@@ -467,6 +503,10 @@
   "from": "396ebfac",
   "to": "Bu üyenin Binalar listesi yüklenemedi"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "6ee5c366",
+  "to": "Bina taşınamadı: {message}"
+ },
  "errors.noManagedBox": {
   "from": "0f7bd8b0",
   "to": "Bu çalışma alanında henüz yönettiğiniz bir Bina yok. Önce bir tane oluşturun."
@@ -531,6 +571,22 @@
   "from": "7f47eaa0",
   "to": "{brand}'da Binalar ve coworker'larınız."
  },
+ "mobileBrain.box.empty": {
+  "from": "c6fd3f19",
+  "to": "Bu Bina boş"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "0860aa97",
+  "to": "Adsız Bina"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "df3c70a8",
   "to": "Coworker'lar, Binalar, rutinler, iki dakikada"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "af36d759",
   "to": "Bu coworker'ın Binasını yönetmiyorsunuz"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "7239c8f1",
+  "to": "{name} Binasının tamamı"
  },
  "mobileCoworker.access.boxManage": {
   "from": "48242382",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "fb101463",
   "to": "Coworker eklemek için yönettiğiniz bir Bina gerekir. Şu adreste oluşturun: {host}. Ya da bir yöneticiye sorun."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Bina"
  },
  "mobileHome.boxes.create.failed": {
   "from": "2ca52f69",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "5d31ce11",
   "to": "Binalar listesi"
+ },
+ "tools.labels.move_box": {
+  "from": "85a68075",
+  "to": "Binayı taşı"
  },
  "tools.labels.rename_box": {
   "from": "4ec2b987",

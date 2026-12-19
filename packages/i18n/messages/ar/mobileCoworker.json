@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "لا يمكن تغيير هذا إلا لمسؤول أو مدير هذا الـ Box.",
-        "aiProvidersAdminOnly": "لا يمكن تغيير مزودي الذكاء الاصطناعي إلا لمسؤول.",
+        "role": "دورك لا يسمح بذلك",
         "noManagedBox": "تحتاج إلى Box تديره لإضافة زميل. أنشئ واحدًا على {host}، أو اطلب ذلك من مسؤول.",
         "boxesFailed": "تعذّر تحميل الـ Boxes. حاول مجددًا بعد قليل.",
-        "noBoxYet": "لا يوجد Box في مساحة العمل هذه بعد. أنشئ واحدًا على {host}.",
-        "foremanAdminOnly": "لا يمكن تغيير Chief of Staff إلا لمسؤول."
+        "noBoxYet": "لا يوجد Box في مساحة العمل هذه بعد. أنشئ واحدًا على {host}."
     },
     "page": {
         "loadFailed": "تعذّر التحميل. حاول مجددًا بعد قليل."
     },
     "details": {
         "back": "رجوع",
-        "more": "المزيد",
+        "share": "مشاركة",
         "delete": "حذف الزميل",
         "model": "النموذج",
         "backups": "الاحتياطية",
         "backupsWorkspace": "مساحة العمل: {chain}",
-        "files": "الملفات",
-        "apps": "التطبيقات",
-        "routines": "المهام الدورية",
-        "computer": "الحاسوب",
         "notifications": "الإشعارات",
-        "working": "يعمل",
-        "idle": "خامل",
-        "off": "متوقف",
         "none": "لا شيء",
-        "appsToConnect": "{count} للربط",
-        "appsConnected": "{count} مربوط",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} مفعّل",
         "renameTitle": "إعادة التسمية",
         "save": "حفظ",
         "renameFailed": "تعذّرت إعادة التسمية",
@@ -40,8 +27,6 @@
         "deleteFailed": "تعذّر الحذف",
         "clearErrorFailed": "تعذّر مسح الخطأ",
         "openConversation": "فتح المحادثة",
-        "chatWith": "الدردشة مع {name}",
-        "addApp": "إضافة تطبيق",
         "appearance": "تغيير المظهر",
         "copyEmail": "نسخ العنوان {address}",
         "emailCopied": "تم نسخ العنوان"
@@ -57,7 +42,9 @@
         "connectNew": "حساب جديد",
         "empty": "لا يوجد تطبيق بعد.",
         "connectFailed": "تعذّر ربط {name}",
-        "add": "إضافة تطبيق"
+        "add": "إضافة تطبيق",
+        "inYourVault": "في Vault الخاص بك",
+        "addFromVault": "إضافة"
     },
     "files": {
         "title": "الملفات",
@@ -82,45 +69,18 @@
         "turnOffFailed": "تعذّر إيقاف {name}",
         "runNow": "تشغيل الآن",
         "runFailed": "تعذّر تشغيل {name}",
-        "runStarted": "بدأ تشغيل {name}"
+        "runStarted": "بدأ تشغيل {name}",
+        "edit": "تعديل"
     },
     "create": {
         "title": "زميل جديد",
         "nameLabel": "الاسم",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "ما اسمي؟",
-            "look": "كيف أبدو؟",
-            "box": "أين أعمل؟"
-        },
-        "next": "التالي",
-        "back": "رجوع",
-        "chatWith": "الدردشة مع {name}",
-        "pausedTitle": "{name} متوقف مؤقتًا",
-        "pausedMessage": "لا تتضمن خطتك مكانًا متاحًا لزميل جديد. اشترك في Pro على rerun.build لزملاء بلا حدود.",
+        "boxLabel": "Box",
+        "create": "إنشاء",
+        "createNamed": "إنشاء {name}",
+        "creating": "جارٍ الإنشاء…",
         "failed": "تعذّر إنشاء الزميل"
-    },
-    "catalog": {
-        "title": "إضافة تطبيق إلى {name}",
-        "back": "رجوع",
-        "search": "البحث في التطبيقات",
-        "add": "إضافة",
-        "added": "تمت الإضافة",
-        "empty": "لا يوجد تطبيق لإضافته.",
-        "noMatch": "لا يوجد تطبيق يطابق «{query}».",
-        "webOnly": "يختار هذا التطبيق حسابه على الويب. أضِفه من {host}.",
-        "addFailed": "تعذّرت إضافة {name}",
-        "categories": {
-            "payments": "المدفوعات",
-            "ecommerce": "التجارة الإلكترونية",
-            "crm": "CRM",
-            "marketing": "التسويق",
-            "seo": "SEO",
-            "analytics": "التحليلات",
-            "dev": "المطوّرون",
-            "productivity": "الإنتاجية",
-            "other": "أخرى"
-        }
     },
     "look": {
         "title": "المظهر",
@@ -129,8 +89,9 @@
         "saveFailed": "تعذّر حفظ المظهر",
         "readFailed": "تعذّرت قراءة المظهر",
         "close": "إغلاق",
-        "shuffle": "عشوائي",
-        "reset": "افتراضي",
+        "done": "تم",
+        "roll": "مظهر آخر عشوائي",
+        "faceAndSticker": "الوجه والملصق",
         "color": "اللون",
         "material": "الخامة",
         "face": "الوجه",
@@ -223,5 +184,79 @@
             "teal": "أزرق مخضر",
             "graphite": "غرافيتي"
         }
+    },
+    "share": {
+        "title": "مشاركة {name}",
+        "story": "قصة",
+        "square": "مربع",
+        "card": "{label}، البطاقة {index} من {count}",
+        "label": {
+            "portrait": "وظيفته",
+            "start": "بدأ للتو",
+            "work": "عمله",
+            "apps": "تطبيقاته",
+            "hour": "ساعته",
+            "invite": "احصل على زميلك"
+        },
+        "publishTitle": "هل تجعل صفحة {name} عامة؟",
+        "publishBody": "يرى كل من لديه الرابط بطاقاته: اسمه ووجهه وأرقامه. لا محادثاته أبدًا.",
+        "publish": "نشر",
+        "cancel": "إلغاء",
+        "stopSharing": "إيقاف المشاركة",
+        "more": "المزيد",
+        "shareMessage": "تعرّف على {name}، زميلي بالذكاء الاصطناعي: {link}",
+        "loadFailed": "تعذّر تجهيز البطاقات.",
+        "retry": "أعد المحاولة",
+        "failed": "تعذّرت المشاركة. أعد المحاولة."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "التطبيقات",
+            "routines": "الروتينات",
+            "files": "الملفات",
+            "computer": "الكمبيوتر",
+            "settings": "الإعدادات"
+        },
+        "chat": "محادثة",
+        "chatWith": "محادثة مع {name}",
+        "call": "اتصال",
+        "callName": "اتصل بـ {name}",
+        "waiting": "ينتظرك",
+        "working": "يعمل",
+        "error": "حدث خطأ ما",
+        "off": "متوقف",
+        "paused": "متوقف مؤقتًا",
+        "name": "الاسم",
+        "appearance": "المظهر",
+        "box": "Box",
+        "openScreen": "فتح الشاشة",
+        "computerLive": "مباشر",
+        "computerIdle": "خامل",
+        "computerOff": "متوقف",
+        "computerWorking": "{name} يعمل على شاشته.",
+        "computerWakes": "تستيقظ شاشته عندما يعمل {name}."
+    },
+    "routineEdit": {
+        "title": "تعديل الروتين",
+        "save": "حفظ",
+        "saveFailed": "تعذّر حفظ الروتين",
+        "name": "الاسم",
+        "rhythm": "التشغيل",
+        "day": "اليوم",
+        "time": "الوقت",
+        "runsOn": "يعمل على",
+        "rhythms": {
+            "every10min": "كل 10 دقائق",
+            "hourly": "كل ساعة",
+            "daily": "كل يوم",
+            "weekdays": "من الاثنين إلى الجمعة",
+            "weekly": "كل أسبوع"
+        },
+        "body": "ما يفعله",
+        "scriptOnWeb": "يشغّل هذا الروتين نصًا برمجيًا: غيّره على الويب.",
+        "delete": "حذف الروتين",
+        "deleteTitle": "حذف {name}؟",
+        "deleteConfirm": "حذف",
+        "deleteFailed": "تعذّر حذف الروتين"
     }
 }

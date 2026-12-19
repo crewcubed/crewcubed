@@ -12,7 +12,7 @@ const { generateText, tool } = await import('ai')
 const { z } = await import('zod')
 const { connectionConfigSchema } = await import('@rerun/contracts')
 const { antigravityLanguageModel, agyMcpServers, withoutCodeFence } = await import('./antigravity.js')
-const { stopAllAgyHosts } = await import('./acp/host.js')
+const { stopAllAcpHosts } = await import('./acp/cli-host.js')
 const { readAccountTier } = await import('../connections/agy-account.js')
 const { readCliModels } = await import('../connections/cli-models.js')
 
@@ -50,12 +50,12 @@ const TOOL_TURN = [
 ]
 
 beforeEach(() => {
-    stopAllAgyHosts()
+    stopAllAcpHosts()
     fake.set({ acp: { turn: TOOL_TURN } })
     fake.clearLog()
 })
 
-afterAll(() => stopAllAgyHosts())
+afterAll(() => stopAllAcpHosts())
 
 describe('a turn on Antigravity', () => {
     it('streams the thought, the calls already run, the answer, the usage and the session it ran on', async () => {
@@ -167,6 +167,30 @@ describe('a turn on Antigravity', () => {
         const reader = antigravityLanguageModel({ connection: { ...connection, id: 'agy-reader' }, model: 'agy/gemini-4-hydrogen', agentId: 'agent-1', fileReader: true })
         await partsOf(reader.model, [userTurn('Hello')])
         expect(started()).toEqual([expect.arrayContaining(['--agent', 'rerun-readonly']), expect.arrayContaining(['--agent', 'rerun'])])
+    })
+
+    // agy asks before reading outside its own folders, a file of the coworker's workspace included (RER-1385).
+    it('lets the run that keeps its file reader read a file of its workspace, and no other', async () => {
+        const readFile = { sessionUpdate: 'tool_call', toolCallId: 'call_read', name: 'read_file', title: 'Read image.png', kind: 'read', rawInput: { Path: '/home/rerun/rerun/agents/agent-1/workspace/chat-uploads/image.png' } }
+        fake.set({ acp: { turn: [{ permission: readFile }, { permission: { ...readFile, name: undefined } }, { permission: { sessionUpdate: 'tool_call', toolCallId: 'call_cmd', name: 'run_command', title: 'Run ls', kind: 'execute' } }] } })
+        const outcomes = () => fake.received().flatMap(message => ('permission' in message ? [[message.permission, (message.outcome as { outcome: { optionId?: string } }).outcome.optionId]] : []))
+
+        const reader = antigravityLanguageModel({ connection: { ...connection, id: 'agy-read-file' }, model: 'agy/gemini-4-hydrogen', agentId: 'agent-1', fileReader: true })
+        await partsOf(reader.model, [userTurn('What is in the image?')])
+        expect(outcomes()).toEqual([
+            ['read_file', 'allow'],
+            ['Read image.png', 'allow'],
+            ['run_command', 'deny'],
+        ])
+
+        fake.clearLog()
+        const bare = antigravityLanguageModel({ connection: { ...connection, id: 'agy-read-file-bare' }, model: 'agy/gemini-4-hydrogen', agentId: 'agent-1' })
+        await partsOf(bare.model, [userTurn('What is in the image?')])
+        expect(outcomes()).toEqual([
+            ['read_file', 'deny'],
+            ['Read image.png', 'deny'],
+            ['run_command', 'deny'],
+        ])
     })
 
     // The signal fired before the turn listened to it: without the check Antigravity ran the whole turn.
@@ -323,7 +347,7 @@ describe('MCP servers across runs of one connection', () => {
         const { stream } = await runWithGithub(4006).model.doStream({ prompt: [userTurn('Wait')] } as never)
         await vi.waitFor(() => expect(sent('session/prompt')).toHaveLength(1))
         const [run] = processes()
-        stopAllAgyHosts()
+        stopAllAcpHosts()
         await vi.waitFor(() => expect(alive(run!)).toBe(false))
         await stream.cancel()
     })
@@ -345,5 +369,31 @@ describe('agyMcpServers', () => {
             { name: 'local', command: 'npx', args: ['server'], env: [{ name: 'KEY', value: 'v' }] },
             { type: 'http', name: 'remote', url: 'https://example.com/mcp', headers: [{ name: 'x-key', value: 'k' }] },
         ])
+    })
+
+    // agy drops a tool whose `mcp_<server>_<tool>` is past 64 characters, then refuses every call to it
+    // as "not enabled for server" (RER-1366, two production boxes on 17/12/2026).
+    const SEARCH_CONSOLE = ['GOOGLE_SEARCH_CONSOLE_LIST_SITES', 'GOOGLE_SEARCH_CONSOLE_INSPECT_URL', 'GOOGLE_SEARCH_CONSOLE_SEARCH_ANALYTICS_QUERY']
+    const BUSINESS_PROFILE = ['GOOGLE_BUSINESS_PROFILE_GET_MEDIA', 'GOOGLE_BUSINESS_PROFILE_CREATE_LOCAL_POST', 'GOOGLE_BUSINESS_PROFILE_LIST_SEARCH_KEYWORD_IMPRESSIONS']
+    const relayed = (name: string, tools: string[]) => ({
+        name,
+        url: `https://hub.example/api/mcp/composio/${name}`,
+        relay: { agentId: 'a1', name, tools: tools.map(tool => ({ name: tool, inputSchema: { type: 'object' } })), call: async () => ({ content: [] }) },
+        relayHttp: { url: `http://127.0.0.1:9/${name}`, bearerToken: 't' },
+    })
+    const AGY_TOOL_NAME = /^[a-zA-Z0-9_-]{1,64}$/
+
+    it('names a relayed server so that every tool of it fits the 64 characters agy takes', () => {
+        const servers = [relayed('google-search-console', SEARCH_CONSOLE), relayed('google-business-profile-z9otgd', BUSINESS_PROFILE), relayed('notion', ['search_pages'])]
+        const named = agyMcpServers(servers as never)
+        for (const [index, server] of servers.entries()) {
+            for (const tool of server.relay.tools) expect(`mcp_${named[index]!.name}_${tool.name}`).toMatch(AGY_TOOL_NAME)
+        }
+        expect(named.map(server => server.name)).toEqual(['gsc', 'gbpz', 'notion'])
+    })
+
+    it('tells two short names apart, and from the plain name of another server', () => {
+        const servers = [relayed('google-search-console', SEARCH_CONSOLE), relayed('gsc', ['list']), relayed('global-search-catalog', SEARCH_CONSOLE)]
+        expect(agyMcpServers(servers as never).map(server => server.name)).toEqual(['gs2', 'gsc', 'gs3'])
     })
 })

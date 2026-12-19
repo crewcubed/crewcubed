@@ -110,7 +110,7 @@ version the folder is at against the one this build takes it to.
   run, `desktopViewers` the open screen connections.
 - `capabilities`: `files.stream` (`PUT .../files/raw`), `files.zip` (`GET .../files/zip`), `foreman.files` (the Chief of Staff's file
   routes), `foreman.coworker` (its memories, skills, routines and connectors, and the routes for them), `foreman.checkins` (its check-ins and their settings, see [Check-ins](#check-ins)), `foreman.checkins.clear` (`DELETE /agents/foreman/checkins`), `schedules.rename` (a schedule `PATCH` takes `name`), `schedules.script` (a schedule can be a script, `kind: "script"`, see [Script tasks](#script-tasks)), `schedules.weeks` (a cron can run one week out of N, see [Every N weeks](#every-n-weeks)), `update.artifact` (`POST /update`
-  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `vault`, `vault.rename` (a
+  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `connections.kimi` (a Kimi Code plan runs on the box and signs in there by device code, see Kimi connections; absent on a machine Moonshot publishes no CLI for, unless `RERUN_KIMI_PATH` names one), `vault`, `vault.rename` (a
   Vault item takes `customLabel`), `vault.instance` (`POST /vault/:id/instance`), `foreman.vault`, `foreman.agent` (the Chief of
   Staff answers every coworker route but what its kind does not do, see above), `messages.edit`
   (`replaceFrom` on a chat message and `DELETE .../sessions/:sid/messages/:mid`), `messages.page`
@@ -123,7 +123,8 @@ version the folder is at against the one this build takes it to.
   `automations.effort` (a schedule and a trigger keep an `effort` of their own, see
   [`POST /agents/:id/schedules`](#post-agentsidschedules)), `brain.skills.audience` (a skill of the Brain has an
   audience), `brain.skills.editors` (a skill of the Brain has editors, see
-  [`PUT /brain/skills/:slug/editors`](#put-brainskillsslugeditors)), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
+  [`PUT /brain/skills/:slug/editors`](#put-brainskillsslugeditors)), `brain.skills.history` (a skill of the Brain keeps
+  its versions and a join lock, see [Versions of a skill of the Brain](#versions-of-a-skill-of-the-brain)), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
   its card connects the apps to, the hub's id that `get_team_status` gives), `agent.backups` (an agent's
   config keeps its own `backups`, see [`PATCH /agents/:id`](#patch-agentsid)), and `desktop`
   only when the desktop packages are installed.
@@ -313,7 +314,9 @@ Every computer the hub registered, online or not, read from the live socket:
   "connectedAt": "…", "lastSeenAt": "…", "appVersion": "0.2.0", "protocol": 1,
   "capabilities": ["shell", "files", "jobs"], "facts": { "os": "mac", "shell": "zsh", "workDir": "/Users/claire/Rerun", "…": "…" },
   "settings": { "mode": "remember", "unattended": true, "allowedPrograms": ["ffmpeg"], "allowedFolders": [], "screenAlways": false,
-    "screenGrants": [{ "id": "…", "agentId": "a1", "agentName": "Julia", "app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z", "grantedAt": "…" }] },
+    "screenGrants": [{ "id": "…", "agentId": "a1", "agentName": "Julia", "app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z", "grantedAt": "…" }],
+    "mcpLaunches": [{ "id": "…", "server": "proton-diag", "executable": "/opt/homebrew/bin/python3", "args": ["diagnose.py", "--port", "1143"],
+      "env": [{ "name": "BRIDGE_PASSWORD", "fromVault": true }, { "name": "BRIDGE_HOST", "fromVault": false, "value": "127.0.0.1" }], "grantedAt": "…" }] },
   "runningJobs": 0 }] }
 ```
 
@@ -333,10 +336,20 @@ replaces the one kept before for the same coworker and window, and drops the kep
 coworker's `request_computer_access` for that window then answers without a card, in a chat and, when `unattended` is
 on, in a run with nobody there. `PUT /remote/computers/:id` never changes them.
 
+The launch of one stdio MCP server, answered on its card: `{ "kind": "mcp", "server": "proton-diag", "executable": "…",
+"args": […], "env": […] }`, as the card showed it. A variable that comes from the Vault, or reads a `${VAR}`, is named
+without its value, and an argument that reads one stays written `${VAR}`: nothing kept holds a secret. That exact launch
+then starts on the computer without a card, whatever its mode, as long as `unattended` is on; another executable,
+another argument or another plain value asks again. It replaces the same launch kept before.
+
 ### `DELETE /remote/computers/:id/screen-grants/:grantId`
 
 Takes one kept window off, by its `id`, leaving the others. Answers the computer as listed above, `404` for a
 computer it does not know.
+
+### `DELETE /remote/computers/:id/mcp-launches/:launchId`
+
+Takes one kept MCP launch off, by its `id`, the same way.
 
 ### `DELETE /remote/computers/:id`
 
@@ -352,7 +365,7 @@ capabilities, facts), the engine answers `welcome` with the highest version both
 `req` frames the computer answers with `res`, while the computer sends `event` frames (`job.finished`,
 acknowledged with `ack`, and `status` when the person pauses it or switches a capability on or off).
 A capability newer than version 1 comes in a `status` event once the welcome names its version:
-`mcp` from version 2, `admin` from version 3 (the owner switched on Admin commands on the computer,
+`mcp` from version 2, `admin` from version 3, `apps` from version 4 (the Mac apps the owner switched on, listed in the `apps` field of the `status` event, reached with `apps.call`). `admin`: the owner switched on Admin commands on the computer,
 its sudo password kept in that computer's keychain, never sent to the engine). Both ends ping every 25 s; two
 missed pings close the socket. Close codes: `4001` no hello, `4002` bad hello, `4003` no common
 protocol, `4004` replaced by a newer connection of the same computer, `4005` unlinked, `4006` unresponsive.
@@ -401,6 +414,15 @@ goes through; elsewhere it needs a yes (`request_computer_access` with `paths`),
 yes to a secret (`sensitiveOk`); the computer checks them on the real path, links followed. The prompt
 lists the linked computers in a `linked_computers` section.
 
+While a Mac lends its apps (`apps` capability), the coworker also gets `remote_mac_app`
+(`{ computer, action, … }`, `action` one of `MAC_APP_ACTIONS` of `@rerun/contracts`: Reminders, Notes,
+Messages, Mail, Contacts and Calendar, each only once its owner switched it on in the desktop app).
+Reading runs at once. A write (`MAC_APP_WRITES`: a reminder created or checked off, a note created or
+added to, a message sent, a mail drafted, an event created) goes through the same rules as a command,
+as one line that is never run in a shell (`apple-messages send --to '…' --text '…'`, with a digest
+when a value is cut short): a card in `ask`, a card or "Always allow apple-messages" in `remember`,
+none in `full`. A mail is only drafted, left open in Mail.
+
 While no computer is linked (and the box takes them, `RERUN_REMOTE_COMPUTERS` not `off`, under the Rerun
 brand rather than a white label one), a coworker with the family on gets `request_computer_link` instead,
 in runs someone is in the chat for (never a delegate): a card
@@ -432,10 +454,11 @@ once makes it available to every agent, and each agent points at one through `co
 Several connections can share a provider, which is the point: one Claude subscription per person.
 
 `provider` is one of `rerun`, `anthropic`, `claude`, `codex`, `openai`, `google`, `openrouter`,
-`opencode`, `custom`, `grok`, `antigravity` (`providerSchema` in `packages/contracts/src/agent.ts`). `claude` and
+`opencode`, `custom`, `grok`, `antigravity`, `kimi` (`providerSchema` in `packages/contracts/src/agent.ts`). `claude` and
 `codex` are the Claude and ChatGPT subscriptions, run through the Claude Code and Codex CLIs; `grok`
 is the Grok subscription, run in the engine's own loop (see Grok connections below); `antigravity` is
-a Google AI plan, run through Antigravity's CLI (see Antigravity connections below).
+a Google AI plan, run through Antigravity's CLI (see Antigravity connections below); `kimi` is a Kimi
+Code plan, run through Kimi Code CLI (see Kimi connections below).
 
 Credentials live in `connections/<id>/.env` (chmod 600) and are **never returned** by any
 endpoint. A Codex connection also owns `connections/<id>/.codex/`, so the agents sharing a
@@ -472,6 +495,7 @@ Readings are kept in memory and taken:
 - `opencode`: see OpenCode connections below.
 - `grok`: see Grok connections below.
 - `antigravity`: see Antigravity connections below.
+- `kimi`: see Kimi connections below.
 
 The list answers with the reading it holds, after waiting at most 5 seconds for one already under way.
 With `?fresh=1` it starts the reads that are due first, then waits for them (5 seconds at most), so
@@ -557,6 +581,29 @@ the probe found:
 { "name": "Team plan", "models": ["sonnet"], "baseUrl": "https://router.example.com/v1", "extraModels": ["acme/router-large"] }
 ```
 
+Two more fields are the hub's to write, once a day:
+
+- `modelWindows`: the context window of models this engine has never heard of, read off the
+  providers' catalogues (`{ "gpt-7-nova": 400000 }`). A run reads its window from the engine's own
+  list first, then from here, then assumes 128,000 tokens, so a new model always compacts.
+- `catalogSyncedAt`: when the hub last added the models discovered since to `models`. A model
+  switched off after that is never switched back on.
+
+### `POST /connections/retired-models`
+
+Models their provider stopped serving, each moved to its successor everywhere this engine names it:
+the connections of that provider (`models`, `extraModels`), the engine default, every coworker and the
+Chief of Staff (`model`, its own `backups` and `routes`), their schedules and triggers, and the engine's
+backups and routes. The same id on a connection of another provider (an OpenRouter router, a custom
+endpoint) is left alone. Re-runnable: a second call moves nothing.
+
+```json
+{ "retirements": [ { "provider": "google", "from": "gemini-4-argon", "to": "gemini-4-carbon" } ] }
+```
+
+Answers `{ "agentsMoved": 1 }`, the number of coworkers whose config changed. Up to 50 retirements per
+call. The hub sends them from its daily model sweep.
+
 ### OpenCode connections
 
 `provider: "opencode"` takes one key, `OPENCODE_API_KEY` (`oc_sk_…`), valid on both OpenCode
@@ -619,8 +666,8 @@ the proxy asks for.
 ### Antigravity connections
 
 `provider: "antigravity"` is a Google AI plan (Pro, Ultra, or the free tier of any Google account),
-run through Antigravity's CLI (`agy`). The engine pins one version (`AGY_VERSION` in
-`src/runtime/agy-cli.ts`) and downloads it from the GitHub release, checksum checked, on the first
+run through Antigravity's CLI (`agy`). The engine pins one version (`antigravity` in
+`src/runtime/cli-pins.json`) and downloads it from the GitHub release, checksum checked, on the first
 sign-in of a box or the first run after a restore: 126 MB, 355 MB once unpacked under
 `<data dir>/tools/agy/<version>/`, which the backups leave out. A box that never connects Google never
 downloads it. An engine that boots with an older version moves to the pin; `RERUN_AGY_PATH` points at
@@ -656,13 +703,15 @@ the new session, so the model could no longer call it. One-shot calls share one 
 closed after 5 minutes without a session.
 
 - The process runs as a custom agent with none of Antigravity's own tools but `read_file`, in an empty
-  folder, so no `AGENTS.md` of anyone's becomes a second prompt. `read_file` asks no permission and reads
-  whatever the engine's user can, so only a coworker that has the shell keeps it: a read-only run, a
-  coworker without the shell and every one-shot call run with none of Antigravity's tools. The
-  run's prompt is appended (`_meta.antigravity.systemPrompt.append`), Rerun's tools are served to it on
-  an MCP server over loopback HTTP behind a token of the run (`eagerMcpServers: ["rerun"]`, so the model
-  sees them as `mcp_rerun_<tool>`), and the coworker's servers go through the engine's relays, reached
-  through Antigravity's `call_mcp_tool`. Every MCP call it asks permission for is approved, nothing else.
+  folder, so no `AGENTS.md` of anyone's becomes a second prompt. `read_file` asks a permission to read
+  outside Antigravity's own folders, which the engine grants, and so reads whatever the engine's user
+  can. Only a coworker that has the shell keeps it: a read-only run, a coworker without the shell and
+  every one-shot call run with none of Antigravity's tools. The run's prompt is appended
+  (`_meta.antigravity.systemPrompt.append`), Rerun's tools are served to it on an MCP server over
+  loopback HTTP behind a token of the run (`eagerMcpServers: ["rerun"]`, so the model sees them as
+  `mcp_rerun_<tool>`), and the coworker's servers go through the engine's relays, reached through
+  Antigravity's `call_mcp_tool`. Every MCP call it asks permission for is approved, and `read_file` for
+  a coworker that has the shell; nothing else.
 - Antigravity cuts a tool call at 180 s: a Rerun tool still running at 165 s answers with an id and goes
   on, and `tool_result_wait` waits for its result. A result past 10 KiB would be set aside where the
   model cannot read it: Rerun's are cut below 9,000 bytes and saved whole, read on with
@@ -688,6 +737,91 @@ closed after 5 minutes without a session.
   a 429 with room left in the plan → a refusal never retried, a sign-in refused (`-32000`) → "Antigravity
   sign-in refused (401)" once it failed again at 5, 10 and 20 seconds.
 
+### Kimi connections
+
+`provider: "kimi"` is a Kimi Code plan (Moonshot AI), run through Kimi Code CLI (`kimi`). Kimi's
+guidelines reserve the plan for interactive use and ask not to use it for non-interactive automation:
+the engine runs it only through Kimi's own CLI, unchanged and under its own identity, one turn at a
+time per connection, and what Kimi makes of routines and triggers is on the customer's account. The
+engine pins one version (`kimi` in `src/runtime/cli-pins.json`) and downloads it from
+the GitHub release of `@moonshot-ai/kimi-code`, archive and binary checksums checked, on the first
+sign-in of a box or the first run after a restore: about 65 MB, 185 MB once unpacked under
+`<data dir>/tools/kimi/<version>/`, which the backups leave out (400 MB of free disk asked for). A box
+that never connects Kimi never downloads it. Its updater and its telemetry are off
+(`KIMI_CODE_NO_AUTO_UPDATE`, `KIMI_DISABLE_TELEMETRY`). `RERUN_KIMI_PATH` points at another binary
+instead.
+
+The sign-in happens on the box with a device code (`kimi login --region global`): the person approves
+the code on kimi.ai and pastes nothing back. Only the global region (kimi.ai) signs in; accounts of
+kimi.com (mainland China) are not offered. The tokens never leave the box.
+
+- `POST /connections/kimi/sign-in` starts the sign-in in a folder of its own (`kimi-sign-in/<id>/`,
+  emptied at start) and answers `201 { signInId, verificationUrl, userCode, expiresAt, pollIntervalMs }`:
+  Kimi's link (`https://www.kimi.ai/code/authorize_device?user_code=…`, the code filled in), the code,
+  when the code runs out (ms, 30 minutes or the shorter lifetime Kimi gives it) and how often to poll
+  (5 s). The CLI and `open`/`xdg-open` are kept from opening a browser. At most 4 sign-ins wait at
+  once: a fifth ends the oldest one, and `429 { code: "busy" }` comes only while all 4 are being
+  stored. A box that cannot run the CLI answers `503 { code: "runtime_unavailable" }`.
+- `POST /connections/kimi/sign-in/:signInId/poll` with `{ connectionId?, name? }` answers
+  `{ status: "pending" }` until the code is approved. The poll that finds the CLI signed in creates
+  the connection (named `name`, `Kimi` by default), or signs `connectionId` in again, and answers
+  `{ status: "connected", connectionId, connection }` with its summary; polls in the next 5 minutes get
+  the same answer. Errors carry a `code`: `expired` (`410`, the code ran out, the CLI ended without
+  an account or the engine restarted: start again), `account_already_connected` (`409`, one Kimi
+  account per connection, told apart by the `user_id` of its token), `not_kimi` (`400`).
+- `DELETE /connections/kimi/sign-in/:signInId` ends the sign-in and removes its folder (`204`).
+
+The connection keeps the refresh token in `.env` (`KIMI_OAUTH_REFRESH_TOKEN`, with `KIMI_ACCOUNT_ID`
+and `KIMI_REGION`), and owns `connections/<id>/.kimi-code/`, the `KIMI_CODE_HOME` of every `kimi`
+process it runs: the CLI's token file (chmod 600, written back from `.env` when it is missing), its
+settings (`config.toml`) and its sessions. The access token lives 15 minutes and the refresh token
+turns at every refresh and serves once: the CLI renews them, and the engine copies the CLI's latest
+back to `.env` after each run, so a restore never writes back a spent one. `DELETE /connections/:id`
+stops its process and removes the folder with the tokens. It does not revoke the sign-in at Kimi.
+
+A run goes through `kimi acp`, one process per connection (closed after 5 minutes without a session),
+over the Agent Client Protocol:
+
+- One turn at a time per connection: the coworkers and the Chief of Staff on the same account wait
+  for each other, so Kimi never gets two requests at once from it. What a turn runs itself (a tool
+  that calls another agent on the same connection, a vision question) runs inside that turn.
+- The process runs as the CLI's `agent`, replaced whole (`agents/agent.md`, `override: true`) with
+  none of Kimi's own tools, no sub-agent, in an empty folder, so no `AGENTS.md` of anyone's becomes a
+  second prompt. The run's prompt opens the conversation. Rerun's tools are served to it on an MCP
+  server over loopback HTTP behind a token of the run, the coworker's servers through the engine's
+  relays, every tool loaded at once (`[mcp] default_deferred = false`), with Rerun's tool timeout.
+  Moonshot's own search and fetch are off: Rerun's `web_search` stays. In the `default` mode every tool
+  call asks permission: a tool of a server the run handed over (`mcp__*`) is allowed once, anything
+  else refused.
+- A tool still running at 165 s answers with an id and goes on, and `tool_result_wait` waits for its
+  result; a result is cut below 9,000 bytes and saved whole, read on with `tool_result_read`, as on
+  Antigravity. An image a tool returns, and the image of a `vision_analyze` call, go to the model in
+  the prompt.
+- A conversation keeps its session: the next message resumes it (`session/resume`) and sends only
+  itself. A session gone starts again from the conversation written as text.
+- The model (`kimi/<id>`, set as `kimi-code/<id>`) and its thinking level (`low`, `high`, `max`; none
+  on `kimi-for-coding-highspeed`, never off) are set on the session (`session/set_config_option`).
+  `kimi/kimi-for-coding` (Kimi K2.8) is the default, the one model every coding tier serves.
+- `cliModels` are read off every session it opens, on create (a session opened and closed at once,
+  no model call) and once a day on `GET /connections`. Kimi lists every model of the plan whatever the
+  tier, `k3` and `k3-256k` (retiring) left out: a run refused on a model locks it for 6 hours.
+- `planLimits` reads `GET {base}/usages` (`https://api.kimi.ai/coding/v1/usages`) with the access
+  token the CLI holds and `User-Agent: Rerun/<commit>`, never a model call and never a refresh of the
+  token: `limit_5h` → `session`, `limit_7d` → `weekly` (older plans), `limit_month_code` (or
+  `limit_month_total`) → `monthly`. `{}` is an account without a Kimi Code plan. Extra Usage
+  (`boosterWallet`) is not reported.
+- The context window is 240k for every model, under the 256k Kimi serves below the Pro tier, so
+  Rerun compacts before Kimi refuses a session ("exceeded model token limit").
+- What Kimi says instead of running a turn is rewritten into a sentence the chat knows: an account
+  without Kimi Code (`-32000` "…does not have access to Kimi Code…", "unable to verify your
+  membership") → "No Kimi Code plan on this Kimi account", told apart from a sign-in refused; a spent
+  window → "Kimi Code limit reached: 5-hour window · resets …" (weekly, monthly; read again from
+  `/usages`); a model refused → "Kimi Code plan does not include" and its id; "concurrent request
+  limit" → "Kimi limits how many requests this account runs at once", never retried; a sign-in
+  refused → "Kimi sign-in refused (401)"; `access_terminated_error` → "Kimi refused this version of
+  Kimi Code CLI", logged as an error to move the `kimi` pin. A busy or overloaded service goes on in
+  Kimi's words, retried.
+
 ### Custom connections
 
 `provider: "custom"` is any server that speaks the OpenAI chat format or the Responses API: Ollama,
@@ -709,8 +843,9 @@ other than a tab (fetch could not send it).
   `prompt_cache_key`). A `reasoning_content` the server streams back shows as the model's thought.
 - `GET {baseUrl}/models` is read at boot, on `GET /connections` when older than 30 minutes, on
   create and when `baseUrl` changes. `discoveredModels` on the summary lists what it answered, with
-  the window when the server states one (`context_length`, `max_model_len`). A failed read keeps the
-  previous one.
+  the window when the server states one (`context_length`, `max_model_len`) and the `name` it gives a
+  model (`name`, else `display_name`; absent when it gives none or repeats the id). A failed read keeps
+  the previous one.
 - Compaction, before a turn and in the middle of a long run, budgets against the listed window, then
   the connection's `contextWindow`, then 128k.
 - `vision` (default `false`) says whether the models see images: without it no screenshot is sent
@@ -1750,11 +1885,12 @@ in the `capabilities` of `/health`.
 ### `GET /brain/skills` · `GET /brain/skills/:slug`
 
 ```json
-{ "skills": [ { "slug": "brand-voice", "name": "Brand voice", "description": "...", "body": "...", "files": [], "author": "user:ada@acme.com", "addedAt": "...", "updatedAt": "...", "audience": null, "editors": [] } ] }
+{ "skills": [ { "slug": "brand-voice", "name": "Brand voice", "description": "...", "body": "...", "files": [], "author": "user:ada@acme.com", "addedAt": "...", "updatedAt": "...", "audience": null, "editors": [], "joinLocked": false } ] }
 ```
 
 One skill answers the object alone, `404` for an unknown slug. `editors` lists the coworkers (engine agent
-ids) that may change its content; an entry written before them has none.
+ids) that may change its content; an entry written before them has none. `joinLocked` says a coworker
+outside the audience cannot add itself with `skill_brain_join`.
 
 ### `POST /brain/skills`
 
@@ -1763,7 +1899,8 @@ workspace. `201` with the skill, `409` when the Brain already holds that slug.
 
 ### `PATCH /brain/skills/:slug` · `DELETE /brain/skills/:slug`
 
-`{ "description"?, "body"? }`, the name and the author kept. `DELETE` answers `204` and takes the skill
+`{ "description"?, "body"?, "author"? }`, the name and the author of the skill kept; `author` signs the
+version the change makes. `DELETE` answers `204` and takes the skill
 away from every coworker that used it.
 
 ### `PUT /brain/skills/:slug/audience`
@@ -1777,6 +1914,34 @@ deduplicated. `200` with the skill, `404` for an unknown slug.
 on, with `skill_edit`, `skill_update`, `skill_write_file` and `skill_delete_file`, ids deduplicated. They
 never delete it nor change its audience. `200` with the skill, `404` for an unknown slug. Announced by the
 capability `brain.skills.editors`.
+
+### `PUT /brain/skills/:slug/join-lock`
+
+`{ "locked": true | false }`: with `true`, a coworker outside the audience can no longer add itself to the
+skill; only a person changes the audience. `200` with the skill, `404` for an unknown slug. Announced by the
+capability `brain.skills.history`.
+
+### Versions of a skill of the Brain
+
+Every change made through the Brain (these routes, the editors' skill tools, a share, a restore) is a
+version of the whole folder of the skill, kept in `brain.db` with its author, each file content stored
+once however many versions hold it. Before and after each `shell_exec` and before every read of the
+skills, the engine compares each folder, and `.brain-skills.json`, with what it last wrote: a change made
+outside the Brain is kept as a version of `kind` `outside` (its `author` the coworker whose command was
+running, or `null`), then undone; the same change tried again adds no version, and a file over 10 MB (or
+past 50 MB for the folder) is removed without being kept. A skill folder no version knows is removed, with
+no version. When the engine starts, what the skills hold is taken in as it is, a skill that differs from
+its last version getting a version of `kind` `baseline`: a data-dir from before the versions, or files
+changed while it was not running (an older engine put back, a restore of the machine). The last 100
+versions of a skill are kept and the last 20 changes undone, the one it holds always among them.
+
+- `GET /brain/skills/:slug/revisions`: `{ "revisions": [ { "id", "slug", "hash", "author", "kind", "createdAt" } ] }`,
+  newest first; `kind` is `write`, `restore`, `baseline` or `outside`.
+- `GET /brain/skills/:slug/revisions/:id`: `{ "revision", "description", "body", "files", "restorable" }`;
+  `restorable` is `false` for a version without a `SKILL.md`. `404` for an unknown version.
+- `POST /brain/skills/:slug/revert/:id` with `{ "author", "expectedHash"? }`: the skill goes back to that
+  version, as a new version of `kind` `restore`. `409` when `expectedHash` is not the hash of what the skill
+  holds, `400` for a version without a `SKILL.md`.
 
 ### `POST /brain/skills/share`
 
@@ -2149,11 +2314,16 @@ never reached the model counts in `runCount` with no tokens.
 { "buckets": [ { "day": "2026-11-15", "model": "claude-sonnet-4-6", "inputTokens": 12000, "outputTokens": 3400, "cachedInputTokens": 0, "reasoningTokens": 0, "totalTokens": 15400, "costMicros": 18300, "runCount": 7 } ] }
 ```
 
-### `GET /rewind?from=&to=`
+### `GET /rewind?from=&to=&agentId=`
 
 What every agent of the machine did between `from` and `to` (ISO datetimes, required), for the
 yearly Rewind of the workspace. An engine from before it answers `404`. A window that ends before it
 starts answers `400 { "error": "invalid rewind window" }`. Read only: nothing is kept.
+
+`agentId` keeps only that agent, for the cards of a shared coworker: the answer then carries
+`agentId` back, leaves `filesWritten` at `0`, and an agent the machine does not have answers
+`404 { "error": "agent not found" }`. An engine from before the filter ignores it and answers for
+every agent, without `agentId`.
 
 - `coworkers`: the agents with at least one run, with `runs`, `workMs` (the time their steps took; a
   run whose steps carry no time counts from its start to its end, at most two hours, so a wait for a

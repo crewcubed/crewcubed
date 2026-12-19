@@ -19,7 +19,7 @@ To have an agent set up a new organization, start from the console: **Let your a
 
 ## Claude, ChatGPT and Cursor
 
-Add a custom connector with the address of the server and no key: `https://app.rerun.build/api/mcp/organization`, or the same path on your organization's address. In Claude Desktop or claude.ai, open **Settings**, then **Connectors**, and add a custom connector. In ChatGPT, add a connector from its settings. In Cursor, add the server with its address alone.
+Add a custom connector with the address of the server and no key: `https://app.rerun.build/api/mcp/organization`, or the same path on your organization's address. In Claude Desktop or claude.ai, open **Settings**, then **Connectors**, and add a custom connector. In ChatGPT, on a Business, Enterprise or Edu plan and on chatgpt.com, open **Plugins**, click **+**, then **Add custom MCP server**. In Cursor, add the server with its address alone.
 
 The app opens a Rerun page: sign in as an owner of the organization, pick it and the access, **Read only** or **Read and write**, then **Allow**. A key named after the app is added to the keys of the organization, under **API**: revoke it there to disconnect the app. On your organization's own address, the page offers that organization only.
 
@@ -73,7 +73,7 @@ curl -s https://app.rerun.build/api/mcp/organization \
 `tools/list` answers two kinds of tools, filtered by the key:
 
 - **One tool per operation of the API**, named after it in snake case: [Create workspace](/api/organization/reference/workspaces/create-workspace) is `create_workspace`, [Allocate credit](/api/organization/reference/credit/allocate-credit) is `allocate_credit`. Its arguments are the path parameters, the query and the body of the operation, in one object. Each page of the [reference](/api/organization/overview#reference) names its tool. Only [List workspace tools](/api/organization/reference/workspace-tools/list-workspace-tools) and [Run workspace tool](/api/organization/reference/workspace-tools/run-workspace-tool) have none: here, each workspace tool is a tool of its own.
-- **Every tool of the [workspace MCP server](/api/introduction#tool-index)**, with one more required argument, `workspaceId`, the client's workspace it runs in, by its id from `list_workspaces`. The tools that create, read, change and delete Boxes and coworkers are listed once, as operations (`create_boxes`, `list_coworkers`, `create_coworker`…). The tools of Rerun's template library are not part of it: your own templates are operations (`list_templates`, `create_template`, `install_templates`…).
+- **Every tool of the [workspace MCP server](/api/introduction#tool-index)**, with one more required argument, `workspaceId`, the client's workspace it runs in, by its id from `list_workspaces`. The tools that create, read, change and delete Boxes and coworkers are listed once, as operations (`create_boxes`, `list_coworkers`, `create_coworker`…). The tools of Rerun's template library are not part of it: your own templates are operations (`list_templates`, `create_template`, `install_templates`…), and so are your roles (`list_roles`, `create_role`, `list_workspace_roles`…).
 
 The workspace tools it lists:
 

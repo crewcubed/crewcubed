@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "이 Box의 관리자나 매니저만 변경할 수 있어요.",
-        "aiProvidersAdminOnly": "관리자만 AI 제공자를 변경할 수 있어요.",
+        "role": "내 역할로는 할 수 없어요",
         "noManagedBox": "동료를 추가하려면 내가 관리하는 Box가 필요해요. {host}에서 만들거나 관리자에게 요청하세요.",
         "boxesFailed": "Boxes를 불러오지 못했어요. 잠시 후 다시 시도하세요.",
-        "noBoxYet": "이 워크스페이스에는 아직 Box가 없어요. {host}에서 만드세요.",
-        "foremanAdminOnly": "관리자만 Chief of Staff를 변경할 수 있어요."
+        "noBoxYet": "이 워크스페이스에는 아직 Box가 없어요. {host}에서 만드세요."
     },
     "page": {
         "loadFailed": "불러오지 못했어요. 잠시 후 다시 시도하세요."
     },
     "details": {
         "back": "뒤로",
-        "more": "더 보기",
+        "share": "공유",
         "delete": "동료 삭제",
         "model": "모델",
         "backups": "백업",
         "backupsWorkspace": "워크스페이스: {chain}",
-        "files": "파일",
-        "apps": "앱",
-        "routines": "루틴",
-        "computer": "컴퓨터",
         "notifications": "알림",
-        "working": "작업 중",
-        "idle": "대기 중",
-        "off": "꺼짐",
         "none": "없음",
-        "appsToConnect": "{count}개 연결 필요",
-        "appsConnected": "{count}개 연결됨",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count}개 켜짐",
         "renameTitle": "이름 바꾸기",
         "save": "저장",
         "renameFailed": "이름을 바꾸지 못했어요",
@@ -40,8 +27,6 @@
         "deleteFailed": "삭제하지 못했어요",
         "clearErrorFailed": "오류를 지우지 못했어요",
         "openConversation": "대화 열기",
-        "chatWith": "{name}와(과) 채팅",
-        "addApp": "앱 추가",
         "appearance": "외형 변경",
         "copyEmail": "{address} 주소 복사",
         "emailCopied": "주소를 복사했어요"
@@ -57,7 +42,9 @@
         "connectNew": "새 계정",
         "empty": "아직 앱이 없어요.",
         "connectFailed": "{name} 연결에 실패했어요",
-        "add": "앱 추가"
+        "add": "앱 추가",
+        "inYourVault": "내 Vault에 있음",
+        "addFromVault": "추가"
     },
     "files": {
         "title": "파일",
@@ -82,45 +69,18 @@
         "turnOffFailed": "{name} 루틴을 끄지 못했어요",
         "runNow": "지금 실행",
         "runFailed": "{name}을(를) 실행할 수 없습니다",
-        "runStarted": "{name}을(를) 시작했습니다"
+        "runStarted": "{name}을(를) 시작했습니다",
+        "edit": "편집"
     },
     "create": {
         "title": "새 동료",
         "nameLabel": "이름",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "제 이름은 뭐예요?",
-            "look": "저는 어떻게 생겼나요?",
-            "box": "저는 어디서 일하나요?"
-        },
-        "next": "다음",
-        "back": "이전",
-        "chatWith": "{name} 채팅 시작",
-        "pausedTitle": "{name} 동료가 일시 중지됨",
-        "pausedMessage": "요금제에 남은 동료 자리가 없어요. rerun.build에서 Pro를 시작하면 동료를 무제한으로 쓸 수 있어요.",
+        "boxLabel": "Box",
+        "create": "만들기",
+        "createNamed": "{name} 만들기",
+        "creating": "만드는 중…",
         "failed": "동료를 만들지 못했어요"
-    },
-    "catalog": {
-        "title": "{name}에 앱 추가",
-        "back": "뒤로",
-        "search": "앱 검색",
-        "add": "추가",
-        "added": "추가됨",
-        "empty": "추가할 앱이 없습니다.",
-        "noMatch": "“{query}”와 일치하는 앱이 없습니다.",
-        "webOnly": "이 앱은 웹에서 계정을 선택합니다. {host}에서 추가하세요.",
-        "addFailed": "{name}을(를) 추가할 수 없습니다",
-        "categories": {
-            "payments": "결제",
-            "ecommerce": "이커머스",
-            "crm": "CRM",
-            "marketing": "마케팅",
-            "seo": "SEO",
-            "analytics": "분석",
-            "dev": "개발",
-            "productivity": "생산성",
-            "other": "기타"
-        }
     },
     "look": {
         "title": "외형",
@@ -129,8 +89,9 @@
         "saveFailed": "외형을 저장하지 못했어요",
         "readFailed": "외형을 불러오지 못했어요",
         "close": "닫기",
-        "shuffle": "무작위",
-        "reset": "기본값",
+        "done": "완료",
+        "roll": "다른 외형 무작위로",
+        "faceAndSticker": "얼굴과 스티커",
         "color": "색상",
         "material": "재질",
         "face": "얼굴",
@@ -223,5 +184,79 @@
             "teal": "청록",
             "graphite": "그래파이트"
         }
+    },
+    "share": {
+        "title": "{name} 공유",
+        "story": "스토리",
+        "square": "정사각형",
+        "card": "{label}, {count}장 중 {index}번째 카드",
+        "label": {
+            "portrait": "그들의 직업",
+            "start": "막 입사했어요",
+            "work": "그들의 일",
+            "apps": "그들의 앱",
+            "hour": "그들의 시간",
+            "invite": "나도 만들기"
+        },
+        "publishTitle": "{name} 페이지를 공개할까요?",
+        "publishBody": "링크가 있는 누구나 카드를 볼 수 있어요: 이름, 얼굴, 숫자. 대화는 절대 보이지 않아요.",
+        "publish": "공개",
+        "cancel": "취소",
+        "stopSharing": "공유 중지",
+        "more": "더 보기",
+        "shareMessage": "제 AI 동료 {name}, 소개해요: {link}",
+        "loadFailed": "카드를 준비하지 못했어요.",
+        "retry": "다시 시도",
+        "failed": "공유하지 못했어요. 다시 시도해 주세요."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "앱",
+            "routines": "루틴",
+            "files": "파일",
+            "computer": "컴퓨터",
+            "settings": "설정"
+        },
+        "chat": "채팅",
+        "chatWith": "채팅 상대: {name}",
+        "call": "전화",
+        "callName": "전화: {name}",
+        "waiting": "응답 대기 중",
+        "working": "작업 중",
+        "error": "문제가 발생했어요",
+        "off": "꺼짐",
+        "paused": "일시 중지됨",
+        "name": "이름",
+        "appearance": "외형",
+        "box": "Box",
+        "openScreen": "화면 열기",
+        "computerLive": "라이브",
+        "computerIdle": "대기 중",
+        "computerOff": "꺼짐",
+        "computerWorking": "{name} 화면에서 작업 중이에요.",
+        "computerWakes": "{name} 작업을 시작하면 화면이 켜져요."
+    },
+    "routineEdit": {
+        "title": "루틴 편집",
+        "save": "저장",
+        "saveFailed": "루틴을 저장하지 못했어요",
+        "name": "이름",
+        "rhythm": "실행 주기",
+        "day": "요일",
+        "time": "시간",
+        "runsOn": "실행 대상",
+        "rhythms": {
+            "every10min": "10분마다",
+            "hourly": "매시간",
+            "daily": "매일",
+            "weekdays": "월요일부터 금요일까지",
+            "weekly": "매주"
+        },
+        "body": "하는 일",
+        "scriptOnWeb": "이 루틴은 스크립트를 실행해요. 웹에서 변경하세요.",
+        "delete": "루틴 삭제",
+        "deleteTitle": "{name} 삭제할까요?",
+        "deleteConfirm": "삭제",
+        "deleteFailed": "루틴을 삭제하지 못했어요"
     }
 }

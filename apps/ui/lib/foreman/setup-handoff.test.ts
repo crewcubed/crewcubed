@@ -9,6 +9,10 @@ const selectMany = vi.fn<(...args: unknown[]) => Promise<{ data: { id: string; n
 const callableEngineAgentIds = vi.fn<(...args: unknown[]) => Promise<string[] | undefined>>(async () => undefined)
 const agentRowIdOfAnyId = vi.fn(async (agentId: string) => agentId)
 
+vi.mock('@/app/api/_auth/permissions', async () => {
+    const access = await import('@/app/api/_auth/access')
+    return { personRunParams: async (actor: never) => ({ callableAgentIds: await access.callableEngineAgentIds(actor) }), personRunIn: <T,>(person: T) => person }
+})
 vi.mock('@/app/api/_auth/access', () => ({ workspaceActor: (workspaceId: number) => ({ kind: 'workspace', workspaceId }), agentRowIdOfAnyId, callableEngineAgentIds }))
 vi.mock('@/app/api/_services/chat.service', () => ({ ensureSessionRow, resolveAgentTarget }))
 vi.mock('@/lib/engine/client', () => ({ chat: engineChat, getAgent: engineGetAgent }))
@@ -58,7 +62,7 @@ describe('startAgentSetup', () => {
         expect(selectMany.mock.calls[0][3]).toEqual({ workspace_id: 7, id: ['agent-1', 'agent-2'] })
         expect(result.agents[1]).toMatchObject({ agentId: 'agent-2', started: false, inactive: true })
         expect(resolveAgentTarget).toHaveBeenCalledTimes(1)
-        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'use', { kind: 'workspace', workspaceId: 7 })
+        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'coworkers.use', { kind: 'workspace', workspaceId: 7 })
     })
 
     // The foreman of a member hands over with that member's access: a coworker in a Box closed to
@@ -70,7 +74,7 @@ describe('startAgentSetup', () => {
 
         await startAgentSetup({ ...BASE, actor: member } as never, { agents: [{ agentId: 'agent-1', message: 'Triage the inbox' }] })
 
-        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'use', member)
+        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'coworkers.use', member)
         expect(callableEngineAgentIds).toHaveBeenCalledWith(member)
         expect(engineChat.mock.calls[0][2]).toMatchObject({ callableAgentIds: ['engine-1'] })
     })
@@ -193,7 +197,7 @@ describe('startAgentSetup', () => {
 
         // The engine is only ever asked about the one that can actually work.
         expect(resolveAgentTarget).toHaveBeenCalledTimes(1)
-        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'use', { kind: 'workspace', workspaceId: 7 })
+        expect(resolveAgentTarget).toHaveBeenCalledWith('agent-1', 'coworkers.use', { kind: 'workspace', workspaceId: 7 })
 
         expect(result.next).toContain('1 agent(s) are working')
         expect(result.next).toContain('1 are built but have no free slot')

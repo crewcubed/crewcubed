@@ -4,11 +4,21 @@ import { NO_BOX_ROUTES, boxRoutesSchema } from './model-route.js'
 import { OPENCODE_DEFAULT_MODEL, isFreeOpencodeModel, providerModelSchema, type ProviderModel } from './opencode.js'
 import { OPENCODE_SNAPSHOT } from './opencode-snapshot.js'
 import { AGY_DEFAULT_MODEL, agyModelId } from './antigravity.js'
+import { KIMI_DEFAULT_MODEL, kimiModelId } from './kimi.js'
 import { reasoningEffortSchema } from './reasoning-effort.js'
 
 // The API a `custom` endpoint is spoken to in. Azure's reasoning models refuse tools over chat
 // completions and take them over Responses.
 const customWireSchema = z.enum(['chat', 'responses'])
+
+// What the hub's daily model sweep writes on a connection (RER-1465). `modelWindows`: the windows read off
+// the providers' catalogues for models this build has never heard of, so their runs compact, read after
+// `MODEL_CONTEXT_WINDOW`. `catalogSyncedAt`: when the sweep last added the models discovered since to
+// `models`, so one a member switched off after it is never switched back on.
+const SWEPT_CATALOG_FIELDS = {
+    modelWindows: z.record(z.string(), z.number().int().positive()).optional(),
+    catalogSyncedAt: z.string().optional(),
+}
 
 // A named credential held by the box rather than by an agent. Agents point at one through
 // `config.connectionId`, so plugging a subscription once is enough for every agent on the box, and
@@ -32,6 +42,7 @@ export const connectionConfigSchema = z.object({
     vision: z.boolean().optional(),
     // Absent is `chat`, what every endpoint was spoken to in before the choice existed.
     wire: customWireSchema.optional(),
+    ...SWEPT_CATALOG_FIELDS,
     createdAt: z.string(),
 })
 export type ConnectionConfig = z.infer<typeof connectionConfigSchema>
@@ -99,7 +110,8 @@ export type PlanLimits = z.infer<typeof planLimitsSchema>
 // apart (the binary is not the one this engine release pins). Claude Code only names its own picker,
 // a model it leaves out still runs, so its reading is kept for diagnosis and refuses nothing. Grok
 // has no binary: its list is the account's, read off the subscription's own endpoint. Antigravity
-// answers for the account in the session it opens (`configOptions.model` of `session/new`).
+// answers for the account in the session it opens (`configOptions.model` of `session/new`), and Kimi
+// Code CLI the same way.
 export const cliModelsSchema = z.object({
     models: z.array(z.string()),
     version: z.string().nullable(),
@@ -111,7 +123,7 @@ export type CliModels = z.infer<typeof cliModelsSchema>
 // The 1M-context variants of a Claude model run on the same binary entry as the model itself.
 const cliModelKey = (id: string): string => id.replace(/\[1m\]$/, '')
 
-const ACCOUNT_LISTED_PROVIDERS: ReadonlySet<Provider> = new Set(['codex', 'grok', 'antigravity'])
+const ACCOUNT_LISTED_PROVIDERS: ReadonlySet<Provider> = new Set(['codex', 'grok', 'antigravity', 'kimi'])
 
 // Without a reading nothing is refused: a probe that failed must never lock models that work.
 export function cliServesModel(provider: Provider, cliModels: CliModels | null | undefined, id: string): boolean {
@@ -127,8 +139,9 @@ export function opencodeServesModel(provider: Provider, providerModels: Provider
 }
 
 // One model a custom endpoint lists, with the context window when the server states it (OpenRouter
-// and LM Studio say `context_length`, vLLM `max_model_len`, Ollama nothing).
-export const discoveredModelSchema = z.object({ id: z.string(), contextWindow: z.number().nullable() })
+// and LM Studio say `context_length`, vLLM `max_model_len`, Ollama nothing), and the name it gives a
+// model whose id is no name (a UUID). Absent from an engine older than it.
+export const discoveredModelSchema = z.object({ id: z.string(), contextWindow: z.number().nullable(), name: z.string().optional() })
 export type DiscoveredModel = z.infer<typeof discoveredModelSchema>
 
 // One model of an organization's catalogue a workspace may pick on the Rerun connection, as the
@@ -140,6 +153,17 @@ export type OrganizationCatalogModel = z.infer<typeof organizationCatalogModelSc
 // Starter Quota", `g1-pro-tier` "Google AI Pro"…). Read by the engine, never stored with the keys.
 export const accountTierSchema = z.object({ id: z.string(), name: z.string() })
 export type AccountTier = z.infer<typeof accountTierSchema>
+
+export const discoveredCatalogModelSchema = z.object({
+    id: z.string(),
+    label: z.string(),
+    contextWindow: z.number().int().positive().nullable(),
+    // First seen in the last two weeks: the picker badges it.
+    isNew: z.boolean(),
+})
+export type DiscoveredCatalogModel = z.infer<typeof discoveredCatalogModelSchema>
+export const catalogUpdateSchema = z.object({ added: z.array(discoveredCatalogModelSchema), retired: z.array(z.string()) })
+export type CatalogUpdate = z.infer<typeof catalogUpdateSchema>
 
 export const connectionSummarySchema = connectionConfigSchema.extend({
     id: z.string(),
@@ -167,6 +191,9 @@ export const connectionSummarySchema = connectionConfigSchema.extend({
     // Set by the hub, never the engine, on the Rerun connection of an organization's workspace: the
     // models it may pick, in the organization's order. A picker lists these and nothing else.
     organizationCatalog: z.array(organizationCatalogModelSchema).optional(),
+    // Set by the hub, never the engine: what its daily discovery found for the provider since this build
+    // (RER-1465). `added` joins the catalogue a picker offers, `retired` leaves it.
+    catalogUpdate: catalogUpdateSchema.optional(),
 })
 export type ConnectionSummary = z.infer<typeof connectionSummarySchema>
 
@@ -211,8 +238,16 @@ export const updateConnectionSchema = z.object({
     contextWindow: z.number().int().positive().nullable().optional(),
     vision: z.boolean().optional(),
     wire: customWireSchema.optional(),
+    ...SWEPT_CATALOG_FIELDS,
 })
 export type UpdateConnectionInput = z.infer<typeof updateConnectionSchema>
+
+// A model its provider stopped serving, and the one its pins move to. Scoped to the provider: the same
+// id behind an OpenRouter router or a custom endpoint is whatever that server serves.
+export const modelRetirementSchema = z.object({ provider: providerSchema, from: z.string().min(1), to: z.string().min(1) })
+export type ModelRetirement = z.infer<typeof modelRetirementSchema>
+export const MAX_RETIREMENTS_PER_CALL = 50
+export const retireModelsSchema = z.object({ retirements: z.array(modelRetirementSchema).min(1).max(MAX_RETIREMENTS_PER_CALL) })
 
 export const updateConnectionKeysSchema = z.object({
     set: z.record(z.string(), z.string()).default({}),
@@ -257,6 +292,9 @@ export const CONNECTION_TOKEN_KEY: Record<z.infer<typeof providerSchema>, string
     // The Google refresh token `agy` signed in with. The CLI keeps it in its own file, which the
     // engine writes back from here when the folder is gone (a restored data-dir, a moved box).
     antigravity: 'ANTIGRAVITY_OAUTH_REFRESH_TOKEN',
+    // The Kimi refresh token `kimi` signed in with. It turns at every refresh: the engine copies the
+    // CLI's latest back here after each run, and writes the CLI's file back from here after a restore.
+    kimi: 'KIMI_OAUTH_REFRESH_TOKEN',
 }
 
 // What is wrong with a value about to be stored as a Claude subscription token, or null when it
@@ -288,6 +326,8 @@ export const CONNECTION_SATELLITE_KEYS: Record<z.infer<typeof providerSchema>, s
     grok: ['GROK_OAUTH_REFRESH_TOKEN', 'GROK_OAUTH_ID_TOKEN', 'GROK_OAUTH_ACCOUNT_ID', 'GROK_OAUTH_EXPIRES_AT'],
     // The Google account it signed in as: one account per connection, a second sign-in of it is refused.
     antigravity: ['ANTIGRAVITY_ACCOUNT_EMAIL'],
+    // The Kimi account it signed in as (one account per connection), and the region it signed in on.
+    kimi: ['KIMI_ACCOUNT_ID', 'KIMI_REGION'],
 }
 
 // Every env var name that used to live on an agent and now belongs to a connection. What the boot
@@ -344,11 +384,13 @@ export const DEFAULT_CONNECTION_MODELS: Record<z.infer<typeof providerSchema>, s
     codex: ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.3-astra', 'gpt-6-astra', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'],
     openai: ['gpt-6-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
     google: ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
+    // Sonnet 5.5 leads: on Fable every OpenRouter step billed several times a Sonnet one, for the
+    // Chief of Staff and every coworker of the box that adopted it (RER-1394).
     openrouter: [
+        'anthropic/claude-sonnet-5.5',
         'anthropic/claude-fable-5.2',
         'anthropic/claude-fable-5.1',
         'anthropic/claude-opus-5.5',
-        'anthropic/claude-sonnet-5.5',
         'openai/gpt-6.2-astra',
         'openai/gpt-6.2-sol',
         'openai/gpt-6.3-astra',
@@ -382,6 +424,9 @@ export const DEFAULT_CONNECTION_MODELS: Record<z.infer<typeof providerSchema>, s
     // a connection runs (`cliServesModel`). The Orchestrator models drive Antigravity's own sub-agents,
     // which Rerun closes: they are never offered.
     antigravity: [AGY_DEFAULT_MODEL, agyModelId('gemini-4-neon'), agyModelId('gemini-4-carbon'), agyModelId('claude-sonnet-5-5'), agyModelId('claude-opus-5-5'), agyModelId('gemini-4-argon'), agyModelId('gpt-oss-120b')],
+    // What Kimi Code CLI lists on every account (17/12/2026), K2.8 first: the only model every coding tier
+    // serves. The HighSpeed models come with Pro; the account's own list decides what a connection runs.
+    kimi: [KIMI_DEFAULT_MODEL, kimiModelId('k3.1-pro'), kimiModelId('k3.1-pro-highspeed'), kimiModelId('kimi-for-coding-highspeed')],
 }
 
 // How a connection names itself when nobody has yet: the boot migration builds "Claude (Theo)"
@@ -398,6 +443,7 @@ export const PROVIDER_LABELS: Record<z.infer<typeof providerSchema>, string> = {
     custom: 'Custom',
     grok: 'Grok',
     antigravity: 'Gemini',
+    kimi: 'Kimi',
 }
 
 // The model the app's picker offers for one coworker, grouped and labelled by the hub with the web
@@ -553,42 +599,3 @@ export const workspaceDefaultInputSchema = z.union([modelChoiceSchema, z.object(
 export type WorkspaceDefaultInput = z.infer<typeof workspaceDefaultInputSchema>
 
 export const aiConnectionCreatedSchema = z.object({ connectionId: z.string() })
-
-// `ticket` is what the hub keeps of the sign-in (the PKCE pair, the device code), sealed and bound to
-// the person who started it: the phone carries it back, it never reads it.
-export const claudeSignInStartSchema = z.object({ authorizeUrl: z.string(), ticket: z.string() })
-export type ClaudeSignInStart = z.infer<typeof claudeSignInStartSchema>
-
-// The exchange and the write happen in the same hub call, so the subscription tokens never reach
-// the phone. `connectionId` signs an existing connection in again instead of adding one.
-export const claudeSignInFinishInputSchema = z.object({
-    code: z.string().trim().min(1),
-    ticket: z.string().min(1),
-    connectionId: z.string().optional(),
-    name: z.string().trim().min(1).optional(),
-})
-export type ClaudeSignInFinishInput = z.infer<typeof claudeSignInFinishInputSchema>
-
-export const codexSignInStartSchema = z.object({ ticket: z.string(), userCode: z.string(), verificationUrl: z.string(), pollIntervalMs: z.number(), expiresAt: z.number() })
-export type CodexSignInStart = z.infer<typeof codexSignInStartSchema>
-
-export const codexSignInPollInputSchema = z.object({
-    ticket: z.string().min(1),
-    connectionId: z.string().optional(),
-    name: z.string().trim().min(1).optional(),
-})
-export type CodexSignInPollInput = z.infer<typeof codexSignInPollInputSchema>
-
-export const codexSignInPollSchema = z.discriminatedUnion('status', [z.object({ status: z.literal('pending') }), z.object({ status: z.literal('connected'), connectionId: z.string() })])
-export type CodexSignInPoll = z.infer<typeof codexSignInPollSchema>
-
-// Grok signs in with a device code as well, and the hub answers in the same shapes: the code to type
-// with a sealed ticket, then pending until the connection is stored. The tokens never leave the hub.
-// `slowDown` is xAI asking for more room between polls (RFC 8628): whoever polls adds
-// `GROK_SLOW_DOWN_STEP_MS` to its interval, for this poll and every one after it.
-export const grokSignInStartSchema = codexSignInStartSchema
-export type GrokSignInStart = CodexSignInStart
-export const grokSignInPollInputSchema = codexSignInPollInputSchema
-export type GrokSignInPollInput = CodexSignInPollInput
-export const grokSignInPollSchema = z.discriminatedUnion('status', [z.object({ status: z.literal('pending'), slowDown: z.boolean().optional() }), z.object({ status: z.literal('connected'), connectionId: z.string() })])
-export type GrokSignInPoll = z.infer<typeof grokSignInPollSchema>

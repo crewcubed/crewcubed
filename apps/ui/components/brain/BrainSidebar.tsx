@@ -9,10 +9,10 @@ import type { SharedFilesTree } from '@/components/brain/useSharedFilesTree'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { boxOfItem, fileMetaOf, filesOfBox, pagesOfBox, type BrainFiling } from '@/lib/brain/items'
+import { fileMetaOf, type BrainFiling } from '@/lib/brain/items'
 import { BRAIN_PAGE_ICONS } from '@/lib/brain/page-icons'
 import { isCardType } from '@/lib/brain/labels'
-import { humanizeTableName } from '@rerun/contracts'
+import { boxOfItem, filesOfBox, humanizeTableName, pagesOfBox } from '@rerun/contracts'
 import type { EngineDbTable } from '@/lib/engine/types'
 import { BoxIcon, BrainIcon, DatabaseIcon, FileIcon, FileTextIcon, FolderIcon, GlobeIcon, InboxIcon, LayersIcon, PlusIcon, SearchIcon, Share2Icon, TableIcon, UploadIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -207,7 +207,7 @@ export function BrainSidebar({ pages, skills = NO_SKILLS, skillsAvailable = fals
         )
     }
 
-    const skillRow = (skill: BrainSkill) => <SidebarRow key={skill.slug} icon={LayersIcon} label={skill.name} active={selection?.kind === 'skill' && selection.slug === skill.slug} onClick={() => onSelect({ kind: 'skill', slug: skill.slug })} />
+    const skillRow = (skill: BrainSkill) => <SidebarRow key={skill.slug} icon={LayersIcon} label={skill.name} active={(selection?.kind === 'skill' || selection?.kind === 'skill-history') && selection.slug === skill.slug} onClick={() => onSelect({ kind: 'skill', slug: skill.slug })} />
 
     const tableRow = (table: EngineDbTable) => (
         <SidebarRow

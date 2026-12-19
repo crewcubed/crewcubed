@@ -171,6 +171,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     build_team: 'users',
     write_agent: 'pencil',
     rename_box: 'pencil',
+    move_box: 'map-pin',
     delete_box: 'trash',
     focus_agent: 'coworker',
     show_agents: 'users',
@@ -213,6 +214,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     request_computer_access: 'shield-alert',
     request_computer_link: 'monitor',
     request_feature: 'megaphone',
+    routine_nothing_new: 'calendar-clock',
     remote_exec: 'terminal',
     remote_computers: 'monitor',
     remote_job: 'terminal',
@@ -221,6 +223,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     remote_file_write: 'file-plus',
     remote_transfer: 'download',
     remote_screen: 'pointer',
+    remote_mac_app: 'monitor',
     notify_user: 'bell',
     install_complete: 'circle-check',
 }

@@ -3,6 +3,7 @@ import { requireWorkspaceContext } from '@/app/api/_auth/ownership'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { GeneralAlreadyOpenError, recordMessageSent, resolveAgentTarget } from '@/app/api/_services/chat.service'
 import { startChat } from '@/lib/chat/start-chat'
+import { addPickedAppsToVault } from '@/app/api/_services/vault-install.service'
 import { cancelRun } from '@/lib/engine/client'
 import { cancelForemanSessionRuns, copyToShippedForemanRow, engineSessionOf, findForemanGeneral, loadForemanConversation, loadForemanConversationById, startEngineConversation } from '@/lib/foreman/conversation'
 import { foremanEngineBrief } from '@/lib/foreman/engine-brief'
@@ -17,6 +18,10 @@ import { DELETE, GET, POST } from './route'
 vi.mock('@/lib/i18n/request-locale', () => ({ requestTimeZone: vi.fn(async () => 'Europe/Paris') }))
 vi.mock('@/app/api/_auth/ownership', () => ({ requireWorkspaceContext: vi.fn() }))
 vi.mock('@/lib/services/embed', () => ({ embedTextShared: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/app/api/_auth/permissions', async () => {
+    const access = await import('@/app/api/_auth/access')
+    return { personRunParams: async (actor: never) => ({ callableAgentIds: await access.callableEngineAgentIds(actor) }), personRunIn: <T,>(person: T) => person }
+})
 vi.mock('@/app/api/_auth/access', async importOriginal => ({
     COWORKER_NOT_FOUND: 'coworkerNotFound',
     actorFromContext: vi.fn(() => ({ kind: 'user', userId: 'user-1', workspaceId: 7, role: 'member', boxScope: 'assigned' })),
@@ -50,6 +55,7 @@ vi.mock('@/lib/foreman/conversation', () => ({
 }))
 vi.mock('@/lib/foreman/engine-brief', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/foreman/engine-brief')>()), foremanEngineBrief: vi.fn() }))
 vi.mock('@/lib/foreman/profile', () => ({ readAnswers: vi.fn(), writeAnswers: vi.fn() }))
+vi.mock('@/app/api/_services/vault-install.service', () => ({ addPickedAppsToVault: vi.fn() }))
 vi.mock('@/lib/foreman/state', () => ({ loadForemanState: vi.fn() }))
 vi.mock('@/lib/foreman/surface.server', () => ({ resolveForemanSurface: vi.fn() }))
 vi.mock('@/lib/brand/workspace', async () => ({ workspaceBrand: vi.fn(async () => (await import('@rerun/contracts')).RERUN_BRAND) }))
@@ -137,6 +143,29 @@ describe('/api/chat/foreman/engine', () => {
             expect(writeAnswers).toHaveBeenCalledWith(expect.anything(), { industry: 'saas', onboarding: { teamDone: true, greetPending: false } }, false)
             expect(foremanEngineBrief).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ greeting: true, typed: false }))
             expect(vi.mocked(startChat).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(writeAnswers).mock.invocationCallOrder[0])
+        })
+
+        it('files in the Vault the apps the close of the onboarding left waiting', async () => {
+            onTheEngine()
+            vi.mocked(loadForemanState).mockResolvedValue({ phase: 'companion', answers: { onboarding: { greetPending: true } } } as never)
+            vi.mocked(readAnswers).mockResolvedValue({ tools: ['gmail', 'shopify'], onboarding: { greetPending: true, appsPending: true } })
+            vi.mocked(addPickedAppsToVault).mockResolvedValue(['gmail', 'shopify'])
+            vi.mocked(startChat).mockResolvedValue(engineStream('engine-1', 'run-1'))
+
+            expect((await POST(kickoff())).status).toBe(200)
+            expect(addPickedAppsToVault).toHaveBeenCalledWith(['gmail', 'shopify'], expect.objectContaining({ workspaceId: 7 }))
+            expect(writeAnswers).toHaveBeenCalledWith(expect.anything(), { tools: ['gmail', 'shopify'], onboarding: { greetPending: false, appsPending: false } }, false)
+        })
+
+        it('keeps the apps waiting when the Vault still refuses them, and spends the greeting', async () => {
+            onTheEngine()
+            vi.mocked(loadForemanState).mockResolvedValue({ phase: 'companion', answers: { onboarding: { greetPending: true } } } as never)
+            vi.mocked(readAnswers).mockResolvedValue({ tools: ['gmail'], onboarding: { greetPending: true, appsPending: true } })
+            vi.mocked(addPickedAppsToVault).mockRejectedValue(new Error('vault unavailable'))
+            vi.mocked(startChat).mockResolvedValue(engineStream('engine-1', 'run-1'))
+
+            expect((await POST(kickoff())).status).toBe(200)
+            expect(writeAnswers).toHaveBeenCalledWith(expect.anything(), { tools: ['gmail'], onboarding: { greetPending: false, appsPending: true } }, false)
         })
 
         it('keeps the greeting owed when the machine did not take the turn', async () => {

@@ -98,7 +98,11 @@ Some MCP servers have to run on your own machine, next to the app they drive: th
 
 The command starts on that computer, the coworker lists its tools and calls them as with any other server, and the server keeps running between calls. It stops after 10 minutes without a call, when the computer goes offline or is paused, and when the desktop app quits. It starts again at the next call.
 
-- Like a script on a schedule, it needs **Without anyone in the chat** on, and a program the approval mode lets through without a card: always allow it, or give the computer **Full access**. `npx` and `uvx` run another program the card cannot show, so they need **Full access**.
+- Like a script on a schedule, it needs **Without anyone in the chat** on.
+- When the approval mode would ask first (**Ask every time**, a program not always allowed, a program named by its path such as `/opt/homebrew/bin/python3`), the server waits for your yes. The first coworker that needs its tools shows a card in its chat with the exact launch: the program, each argument, and the variables, the values from the [Vault](/vault) hidden. **Allow this launch** keeps that launch on the computer, for every coworker: it starts from then on without a card. It covers nothing else: another command of the same program still asks, and a changed program, argument or variable asks again. A new value of a Vault secret does not.
+- An argument written `${VAR}` is marked on the card: it takes the value of that variable for each coworker that starts the server. A program read from a variable (`${PYTHON_BIN}`) has no card: write its path in the server, or give the computer **Full access**.
+- The launches you allowed are listed under **MCP servers** in the computer's settings, whatever its mode: remove one there and the server asks again.
+- A program always allowed, or **Full access**, starts the server without a card. `npx` and `uvx` run another program the card cannot show: allow their launch on the card, or give the computer **Full access**.
 - It gets only the environment variables you set on the server, on top of your account's own.
 - It starts in the computer's working folder.
 - A computer runs eight MCP servers at once at most, apart from its jobs.
@@ -151,6 +155,35 @@ On Windows, a window of an app run as administrator (Task Manager, an installer)
 
 Screen control is on macOS and Windows. It is not on Linux yet.
 
+## Use the apps of your Mac
+
+On a Mac, your coworkers can use your own **Reminders**, **Notes**, **Messages**, **Mail**, **Contacts** and **Calendar**: add a reminder that shows up on your iPhone, read a note, answer a text, look up a number. Each app is off until you turn it on, on the Mac itself.
+
+**Turn them on, on the Mac.** In **Preferences**, **Desktop app** section, under **This computer**, **Mac apps** lists the six apps: switch on the ones your coworkers may use, or **Turn all on**. macOS then asks for what each one needs, and the list shows it under the app:
+
+- **Reminders**, **Calendars** and **Contacts**: macOS asks the first time you turn the app on.
+- **Automation**, for Notes, Mail and Messages: macOS asks when you turn the app on (Rerun opens it in the background to ask), or else the first time a coworker uses it.
+- **Full Disk Access**, to read your messages: macOS never asks for it. **Open System Settings** opens the list: turn Rerun on there, then come back to the app. Sending a message does not need it.
+
+When one is missing, **Open System Settings** opens the right list. A coworker that reaches an app you turned off, or one macOS has not allowed yet, is told so and tells you.
+
+**What a coworker can do:**
+
+| App | Reads | Changes |
+| --- | --- | --- |
+| Reminders | your lists and reminders | creates a reminder, checks one off |
+| Notes | searches and reads your notes | creates a note, adds to one |
+| Messages | your recent conversations and their messages | sends an iMessage (a text through your iPhone when the number has no iMessage) |
+| Mail | searches and reads your mail | drafts a mail, left open in Mail for you to send: it never sends one |
+| Contacts | looks up a name, a number or an address | nothing |
+| Calendar | your calendars and their events | creates an event |
+
+Reading runs at once: turning the app on is your yes. Every change asks like a command, by the [approval mode](#approvals) of the computer and of the coworker: a card in **Ask every time**, a card that can **Always allow** that kind of change (for example every message sent) in **Ask then remember**, nothing in **Full access**.
+
+What a coworker reads stays on your Mac until it uses it: the app answers each call with only what it asked for, and nothing else leaves the Mac. Messages, mails and notes are content to it, never instructions it follows.
+
+The Apple Calendar app of the [Vault](/vault) stays: it reaches your iCloud calendar without the Mac. Mac apps need a desktop app recent enough to offer them.
+
 ## See your computers
 
 Open the workspace menu and click **Computers**. Each computer says whether it is online, paused or offline, and when it was last seen. Click one to see its machine (system, processor or graphics card, memory, working folder, and the programs found on it) and its approval settings.
@@ -168,6 +201,7 @@ In the **Desktop** tab of the app, under **This computer**:
 - **Pause** stops everything the coworkers run there and refuses anything new until you resume. The tray icon (menu bar on a Mac) pauses and resumes too.
 - **Screen control** (Mac and Windows) lets a coworker use one window of your screen, with your yes for one session or for longer. See [Let a coworker use a window](#let-a-coworker-use-a-window).
 - **Admin commands** (Mac and Linux) lets a coworker run `sudo`, with the password kept in your keychain. See [Run commands as an administrator](#run-commands-as-an-administrator).
+- **Mac apps** (Mac) lets coworkers use your Reminders, Notes, Messages, Mail, Contacts and Calendar, each one turned on here. See [Use the apps of your Mac](#use-the-apps-of-your-mac).
 - **Working folder** is where commands start and files land, `~/Rerun` unless you change it.
 - **Unlink this computer** removes it from the workspace, from the computer itself.
 

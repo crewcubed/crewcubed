@@ -15,7 +15,8 @@
         "billing": "Thanh toán",
         "offer": "White label",
         "templates": "Mẫu",
-        "apps": "Ứng dụng"
+        "apps": "Ứng dụng",
+        "roles": "Vai trò"
     },
     "suspended": {
         "title": "Tổ chức này đã bị tạm ngưng",
@@ -89,7 +90,8 @@
         "templatesHint": "Được cài sau khi workspace thiết lập xong. Mỗi cái là một bản sao.",
         "region": "Khu vực",
         "regionFull": "Hiện không có máy trống ở đây",
-        "regionsFull": "Hiện không khu vực nào có máy trống"
+        "regionsFull": "Hiện không khu vực nào có máy trống",
+        "aiRegion": "Nhà cung cấp AI"
     },
     "detail": {
         "open": "Mở",
@@ -341,8 +343,6 @@
         "paymentPage": "Trang thanh toán",
         "paymentPageHint": "Cổng khách hàng Stripe của bạn, hoặc bất kỳ trang nào để khách hàng thanh toán.",
         "urlInvalid": "Hãy dùng địa chỉ đầy đủ, bắt đầu bằng https://",
-        "unsaved": "Thay đổi chưa lưu",
-        "discard": "Bỏ thay đổi",
         "leave": {
             "title": "Rời đi mà không lưu?",
             "description": "Các thay đổi đối với thương hiệu của bạn sẽ bị mất.",
@@ -919,7 +919,6 @@
     "access": {
         "title": "Quyền truy cập",
         "hint": "Những gì khách hàng của bạn làm được trong workspace của họ. Mỗi workspace theo các mặc định này trừ khi bạn thay đổi riêng cho nó.",
-        "unsaved": "Thay đổi chưa lưu",
         "discard": "Bỏ thay đổi",
         "presets": {
             "label": "Bắt đầu từ",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "Model",
         "hint": "Nơi các coworker trong workspace của bạn lấy model.",
+        "leave": {
+            "title": "Rời đi mà không lưu?",
+            "description": "Các thay đổi của bạn đối với mô hình sẽ bị mất.",
+            "confirm": "Rời đi",
+            "stay": "Ở lại"
+        },
         "source": {
             "title": "Thanh toán bởi",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "Ứng dụng Windows",
                 "linux": "Ứng dụng Linux"
             }
+        }
+    },
+    "aiData": {
+        "title": "Quyền riêng tư"
+    },
+    "consoleRoles": {
+        "title": "Vai trò",
+        "new": "Vai trò mới",
+        "empty": {
+            "title": "Chưa có vai trò",
+            "description": "Tạo một vai trò, mọi workspace đều nhận được"
+        },
+        "copyName": "Bản sao của {name}",
+        "closed": "Đã tắt trong quyền truy cập mặc định",
+        "reach": {
+            "menu": "Workspace",
+            "title": "Nơi {name} áp dụng",
+            "label": "Workspace",
+            "all": {
+                "label": "Tất cả workspace",
+                "summary": "Cả workspace mới"
+            },
+            "chosen": {
+                "label": "Workspace đã chọn",
+                "summary": "Chỉ những workspace bạn chọn"
+            }
+        },
+        "deleteConfirm": {
+            "title": "Xóa {name}?",
+            "description": "Họ sẽ thành Thành viên.",
+            "confirm": "Xóa"
         }
     }
 }

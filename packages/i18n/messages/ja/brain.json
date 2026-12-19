@@ -142,7 +142,9 @@
             "pageLink": "ページへのリンク",
             "pageLinkHint": "または[[と入力",
             "file": "ファイル",
-            "fileHint": "共有フォルダのファイルを引用"
+            "fileHint": "共有フォルダのファイルを引用",
+            "diagram": "図",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "リンクを貼り付け",
@@ -156,6 +158,14 @@
             "strikethrough": "取り消し線",
             "inlineCode": "インラインコード",
             "link": "リンク"
+        },
+        "diagram": {
+            "view": "表示",
+            "diagram": "図",
+            "source": "ソース",
+            "copy": "ソースをコピー",
+            "cannotDraw": "この図は描画できません",
+            "syntaxError": "構文エラー"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "ここで作成するか、コワーカーがすでに持っているスキルを共有してください。",
         "usedBy": "使用対象",
         "canEdit": "編集できる",
+        "selfJoin": "自動参加",
         "addedBy": "追加者",
         "files": "ファイル",
         "edit": "編集",
@@ -340,8 +351,7 @@
             "nobody": "まだ誰もいません"
         },
         "editors": {
-            "peopleOnly": "人のみ",
-            "adminOnly": "編集できるコワーカーを選べるのは管理者のみです"
+            "peopleOnly": "人のみ"
         },
         "shareDialog": {
             "title": "{name}をBrainに共有",
@@ -351,6 +361,15 @@
             "outdated": "使用対象を選ぶには、このワークスペースのマシンを更新してください。それまではワークスペース全体に共有されます。",
             "cancel": "キャンセル",
             "confirm": "共有"
+        },
+        "history": {
+            "title": "バージョン履歴",
+            "back": "スキルに戻る",
+            "outside": "Brain外",
+            "undone": "取り消し済み",
+            "removed": "スキルを削除しました",
+            "restoreDescription": "スキルは当時の内容に戻ります。現在のバージョンは履歴に残ります。",
+            "empty": "このスキルにはまだ記録されたバージョンがありません。"
         }
     }
 }

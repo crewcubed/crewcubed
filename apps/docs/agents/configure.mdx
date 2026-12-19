@@ -5,7 +5,7 @@ description: "Its prompt, its model, what it is allowed to do, and how to share 
 
 import { Shot } from '/snippets/media.jsx'
 
-Click a coworker on the board. Its panel opens on the conversation you left on screen on this device. A coworker you open here for the first time opens on its newest result you have not read, when it has one. Results you have not read stay counted on the coworker and in your inbox. At the top of the panel, the pill with the coworker's name opens its **coworker card**, and the pill on the left opens its **Threads**.
+Click a coworker on the board. Its panel opens on the conversation you left on screen on this device. A coworker you open here for the first time opens on its newest result you have not read, when it has one. Results you have not read stay counted on the coworker and in your inbox. At the top of the panel, the pill with the coworker's name opens its **coworker card**, and the pill on the left opens its **Conversations**.
 
 The card shows the coworker's name and Box, a thumbnail of its computer, and a door to each of its screens. **Share** and the bell sit at the top of the card, **Delete this coworker** at the bottom.
 
@@ -22,15 +22,16 @@ The card shows the coworker's name and Box, a thumbnail of its computer, and a d
 
 ## Create a coworker
 
-Click **New coworker**, in the board's toolbar or the sidebar, or right-click a Box on the board. The coworker asks you three questions, one after the other:
+Click **New coworker**, in the board's toolbar or the sidebar, or right-click a Box on the board. One page asks for everything:
 
-1. **What's my name?** Type its name, up to 60 characters, then press Enter or click **Next**. Under the field, pick a suggestion to start from a ready-made coworker: it takes that name, the look of its card and its apps, and its job becomes its first message. **Browse templates** opens the template library.
-2. **How do I look?** The same editor as on its card, see [Appearance](#appearance). Click **Next** to keep the look drawn for it.
-3. **Where do I work?** Pick its Box among the ones you manage. Opened from a Box, that Box is already picked, and so is the only one you manage.
+- **Its look**: the character stands at the top. The die beside it draws another look at random and keeps the sticker; seven colors and the rainbow swatch (any other color) sit under it, then the nine materials, and **Face and sticker** opens its eyes, mouth and sticker. See [Appearance](#appearance).
+- **Name**: up to 60 characters. Enter creates the coworker once it has a name.
+- **Box**: one pill per Box you manage. Opened from a Box, that Box is already picked, and so is the only one you manage; with one Box, the pills do not show.
+- **Model**: the model it runs, see [Model and provider](#model-and-provider).
 
-**Chat with** and its name creates the coworker on a free cell of that Box and opens its chat. Nothing is created before that. A coworker without a job speaks first: it says hello and asks what you want it to take care of, in the language you read the app in. Your answer becomes its job. A coworker started from a suggestion starts on that suggestion's job instead. **Back** returns to the question before, with your answers kept.
+**Create** and its name creates the coworker on a free cell of that Box and opens its chat. Nothing is created before that. The coworker speaks first: it says hello, says it has no job yet and asks what you want it to take care of, in the language you read the app in, with three jobs you can give it in one tap under its message. Your answer becomes its job. **Browse templates**, under the page, opens the template library.
 
-In a workspace with no Box yet, the third question is skipped and the first Box is made as it is for any coworker. In a white label workspace, the second question is skipped: the coworker gets its picture from its card once it exists, see [Coworker images](/organizations#coworker-images). The [iPhone and Android app](/iphone-app) asks the same three questions.
+In a workspace with no Box yet, no Box is asked and the first Box is made as it is for any coworker. In a white label workspace, no look is asked: the coworker gets its picture from its card once it exists, see [Coworker images](/organizations#coworker-images). The [iPhone and Android app](/iphone-app) asks the same on one page. When your plan has no free coworker slot, the coworker is created paused: its chat says so above the message box, and it starts once a slot is free.
 
 ## The soul
 
@@ -60,9 +61,9 @@ You do not have to write it yourself. A coworker created from a description writ
 - **Access**: who can use and manage the coworker, through its Box. **Manage access** changes it.
 - **Notifications**: **Choose what reaches you** opens your notification settings for this coworker. See [Human in the loop](/agents/human-in-the-loop#notifications).
 
-Click **Save changes** to save the name, the soul and the verbosity; the backups are saved as you change them. To change only the name, right-click the coworker on the board or in the list of the classic view (or open the **…** of its line there), pick **Rename** and type the new one. That menu is the same in both places: **New conversation**, **Coworker card**, **Rename**, **Share**, **Duplicate**, **Move to Box** and **Delete**. **Delete coworker** removes it for good, after you type its name (click the name to copy it, then paste it); **Delete** in its right-click menu, on the board or in the list of the classic view, does the same. Deleting a coworker first stops its running conversations, and those its calls started on other coworkers, so nothing it set off keeps running after it is gone.
+Change the soul or the verbosity and a bar comes up at the bottom of the settings: **Save** keeps the change, **Discard** puts back what was saved. The name is saved as you leave its field, the backups as you change them. To change only the name, right-click the coworker on the board or in the list of the classic view (or open the **…** of its line there), pick **Rename** and type the new one. That menu is the same in both places: **New conversation**, **Coworker card**, **Rename**, **Share**, **Duplicate**, **Move to Box** and **Delete**. **Delete** on the **Delete coworker** line, at the bottom of the settings, removes it for good, after you type its name (click the name to copy it, then paste it); **Delete** in its right-click menu, on the board or in the list of the classic view, does the same. Deleting a coworker first stops its running conversations, and those its calls started on other coworkers, so nothing it set off keeps running after it is gone.
 
-<Shot src="/images/agents/configure/settings" alt="The General settings of Lead Scout: its name, the Switched on switch, its soul, the verbosity, its access and Save changes" />
+<Shot src="/images/agents/configure/settings" alt="The General settings of Lead Scout: its name, the Switched on switch, its soul, the verbosity and its backup models" />
 
 The **Switched on** switch, under its name, turns the coworker off and back on. A coworker switched off keeps its soul, its skills, its memory, its files and its place on the board, but runs nothing and costs nothing: its running conversations stop, its scheduled tasks and triggers pause, and nobody can talk to it. Switching it back on restarts exactly the scheduled tasks that were running, and needs a free coworker slot when your plan counts them. You need **Can manage** on its Box. While it is off, its other tabs show **Switch on** instead, and the Chief of Staff or [`update_agent`](/api/tools/agents#update_agent) with `active` do the same.
 
@@ -76,11 +77,21 @@ Click the model pill in the message box to change the model. The picker lists:
 - **Workspace default**, with the model it stands for. A check on the left marks it when the coworker follows it.
 - **Pinned**, the models you pinned, whatever their provider. See [Pin your models to the top](#pin-your-models-to-the-top).
 - One group per AI connection of the workspace, under its name, with what is left of its credit or of its plan beside it. A brain at the end of each row rates the model's intelligence: the more of its four lines are lit, from the bottom up, the more capable the model. Hover it for the level (**Light**, **Balanced**, **Smart** or **Smartest**, out of 6).
-- **Add a provider**, to connect a **Subscription** (**Claude Pro or Max**, **ChatGPT Plus or Pro**, **SuperGrok**, **Google AI Pro or Ultra**) or an **API key** (Anthropic, OpenAI, Google, OpenRouter, or a **Custom endpoint** for your own model), and **Manage connections**.
+- **Add a provider**, to connect a **Subscription** (**Claude Pro or Max**, **ChatGPT Plus or Pro**, **SuperGrok**, **Google AI Pro or Ultra**, **Kimi Code**) or an **API key** (Anthropic, OpenAI, Google, OpenRouter, or a **Custom endpoint** for your own model), and **Manage connections**.
 
-When you create a coworker, the model on the left of **Next**, under its name, is the one it runs by default, its first message included. Leave it on the workspace default and the coworker follows the workspace's default model. The list is the same as in the chat, and you can still change the model afterwards.
+When you create a coworker, the **Model** row under its Box is the one it runs by default, its first message included. Leave it on the workspace default and the coworker follows the workspace's default model. The list is the same as in the chat, and you can still change the model afterwards.
 
 Picking a model from the chat changes the model the coworker runs, in every conversation with it, on the web, the desktop app and the [iPhone and Android app](/iphone-app). Pick **Workspace default** to make it follow the workspace again. For a few seconds the pill says **Default for** and the coworker's name, then shows the model again. If the change cannot be saved, the pill goes back to the model the coworker had and a message says why. Only an admin or a manager of the coworker's Box can change its model: for anyone else the rows of the picker are greyed, with the reason when you point at one.
+
+### New and retired models
+
+Every morning, Rerun reads the public model lists of [models.dev](https://models.dev) and OpenRouter. A model Anthropic, OpenAI, Google or OpenRouter released since then shows up in the picker of every connection of that provider the next morning, switched on, with no reconnection and no update of the app. Its row carries a **New** badge for 14 days and no intelligence rating yet. In the [iPhone and Android app](/iphone-app), the row says **New** under its name. A model you switched off on a connection stays off. The model a coworker runs never changes on its own.
+
+A model of a subscription (Claude, ChatGPT, Grok, Google AI, Kimi Code) arrives with the version of that provider's tool that brings it. Rerun moves those tools to their latest versions after testing them on real accounts, and your machine runs them after its next update. A model your plan does not include stays greyed, with the reason when you point at it.
+
+When a provider stops serving a model, and both lists have dropped it for 3 days in a row, Rerun moves everything that ran on it to its successor: the coworkers and the Chief of Staff, their backups and routes, their routines and triggers, the workspace default, and the models you pinned. The successor is the one Rerun names for it, else the newest model of the same line (a newer GPT Sol for a GPT Sol), else the newest of the same name (another GPT), else the provider's first model. When more than 3 models of one provider vanish at once, Rerun reads it as a fault in the lists and moves nothing that day: if they are still missing two weeks later, they move then.
+
+A model too new for Rerun to know its context window runs with the window its provider lists, or 128,000 tokens when none is listed, so a long conversation is still summarized before it overflows.
 
 ### Pin your models to the top
 
@@ -127,6 +138,8 @@ Each level goes to the provider under the same name, in the field its API or com
 | | Gemini 4 Carbon, Claude models | Low, Medium, High | the same |
 | | Gemini 4 Argon | Medium, High | the same |
 | | GPT-OSS 120B | none | |
+| Kimi Code plan | Kimi K2.8, Kimi K3.1 Pro, Kimi K3.1 Pro HighSpeed | Low, High, Max | the `thinking` option of the Kimi Code session |
+| | Kimi K2.7 HighSpeed | none | |
 | Google key | Gemini | Low, Medium, High | `thinkingLevel` of the Gemini API |
 | OpenRouter | Claude (except Haiku 4.5), OpenAI and Google models | Low, Medium, High | `reasoning.effort` of the OpenRouter request |
 | Custom endpoint | every model | Low, Medium, High | `reasoning_effort` over the OpenAI chat format, `reasoning.effort` over the Responses API |
@@ -138,6 +151,10 @@ On a custom endpoint, **Default** sends no level and the model thinks as long as
 <Note>
   Connecting your own subscription or API key needs an active plan or a running trial. The picker offers **Start free trial** or **Subscribe** until then.
 </Note>
+
+### The models of a custom endpoint
+
+A **Custom endpoint** offers the models its server lists at `GET /models`. Each one is shown under the name the server gives it (`name`, else `display_name`), so a model whose id is a UUID reads as its name in the pickers, the connection, a coworker's run log and **Usage**; a model the server does not name is shown by its id. Rerun reads the list again once its last reading is more than 30 minutes old, and whenever you change the address, so a name changed on the server follows without reconnecting. Requests always send the model's id.
 
 ### Your own Ollama
 
@@ -173,8 +190,12 @@ Open the workspace menu and click **AI providers**. Only an admin can change it.
 | Section | What it holds |
 | --- | --- |
 | **Routing** | **Default model**: what every coworker with no model of its own runs on, click **Change** to pick another one. **Routes**: the kinds of task [Smart routing](#smart-routing) sends to another model. **Backups**: where a coworker carries on when a subscription hits its usage limit or its model fails, in order; click **Add backup**, then move or remove each one. **Last resort**: the **Rerun credit as last resort** switch |
-| **Subscriptions** | A Claude, ChatGPT, Grok or Google AI plan you already pay for. Your plans, then one tile per provider under **Add subscription**: click one and sign in once |
+| **Subscriptions** | A Claude, ChatGPT, Grok, Google AI or Kimi plan you already pay for. Your plans, then one tile per provider under **Add subscription**: click one and sign in once |
 | **API keys** | Your own Anthropic, OpenAI, Google or OpenRouter key, or a custom endpoint. Your keys, then one tile per provider under **Add API key** |
+
+<Note>
+  Kimi's guidelines reserve a Kimi Code subscription for interactive use. Rerun runs it one turn at a time per connection, through Kimi's own command-line tool, but a coworker's routines and triggers are automation, and the risk is on your own Kimi account. See [Kimi](/self-host/models#kimi).
+</Note>
 
 Each tile shows the strongest models of its provider. On Rerun Cloud, the foot of the menu shows the **Rerun** model and how much of the monthly credit of your plan is used: click it to open its page, with the credits of the month and **Top up**. No key, nothing to set up.
 
@@ -184,7 +205,7 @@ A plan that includes no Rerun credit shows **Rerun** as **Not included**: its mo
 
 ### Smart routing
 
-Smart routing sends each conversation to the model its first message needs: a short question or a summary to a lighter model, code or an analysis to a stronger one. It saves a plan's quota or credits without losing quality where it matters.
+Smart routing sends each conversation to the model its first message needs: a short question or a summary to a lighter model, code or an analysis to a stronger one. It saves a plan's quota or credits without losing quality where it matters. A workspace admin can turn it off for the whole workspace on the [Privacy](/privacy#features) page; it is off on the Europe region.
 
 **Set the routes.** In **AI providers** > **Routing**, under **Routes**, switch on **Smart routing**, then click **Add route**. The menu offers ready-made routes, grouped under **Lighter** and **Stronger** with the model each one moves to, and **Custom route** at the bottom. A route has:
 
@@ -216,7 +237,7 @@ On a self-hosted install, Smart routing needs `OPENROUTER_API_KEY` (see [Configu
 
 ### Backups
 
-When the Claude, ChatGPT, Grok or Google AI plan a coworker runs on hits its usage limit (the 5-hour, weekly or monthly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
+When the Claude, ChatGPT, Grok, Google AI or Kimi plan a coworker runs on hits its usage limit (the 5-hour, weekly or monthly limit), or its ChatGPT workspace runs out of credits or reaches its spend cap, the coworker carries on with the first backup in the list, in the same conversation, without losing what it already did. A line in the chat says which model took over, and until when if the plan already gave its reset time, for example **Claude limit reached · GPT-6 Sol until 4:40 PM** or **Claude limit reached · GPT-6 Sol**. Once the plan resets, the next message runs on it again and the chat says **Claude reset. Back on Opus 5.5.**
 
 A model that fails on the provider's side moves along the same list: a rate limit, a server error, a timeout or a connection cut midway. That is what moves a coworker on an API key, which never reports a usage limit. There, another model of the same connection can take over too, and the chat says, for example, **OpenRouter unavailable · DeepSeek V3**. The next message tries the coworker's own model again, and the line only comes back if it fails again. The Rerun credit is never spent for it. A request the provider turns down (a malformed request, a context too long, a key it refuses) moves nowhere: the backup would get the same answer.
 
@@ -363,6 +384,8 @@ Before it spends, the coworker asks you to approve an estimated cost. Switch on 
 
 All of these are on by default. A coworker that must stay exactly as you wrote it needs **Install tools & MCP** and **Edit own soul** off.
 
+A coworker never improves itself when another coworker calls it: another coworker's message cannot rewrite its soul or install a tool. To have it change itself, ask it in a conversation with it.
+
 ## Its computer
 
 A coworker has a computer of its own, with a browser, a file manager and a terminal. The thumbnail on its card shows the screen, live while it works. Click it to open the desktop in a window: you can watch, or click **Take control** to drive it yourself. On a phone or a tablet, what you type in the field under the screen is typed on the computer. The coworker finds afterwards what you did there.
@@ -385,10 +408,10 @@ A coworker looks at its screen once per call: one screenshot, after the action i
 
 | The coworker runs on | Screenshots in one run |
 | --- | --- |
-| A Claude or ChatGPT subscription | 600. Every 60, it starts a new session on its own with what it did so far and none of the old screenshots, and carries on in the same answer |
-| An API key, OpenRouter, OpenCode, a Grok plan, a Google AI plan, the Rerun models or a custom endpoint | 200 |
+| A Claude, ChatGPT, Google AI or Kimi subscription | 600. Every 60, it starts a new session on its own with what it did so far and none of the old screenshots, and carries on in the same answer |
+| An API key, OpenRouter, OpenCode, a Grok plan, the Rerun models or a custom endpoint | 200 |
 
-On a subscription, a coworker whose screen showed almost nothing new over its last 60 screenshots is going in circles: it stops there and tells you what blocks it. You can also stop it yourself at any time.
+On a Claude, ChatGPT, Google AI or Kimi subscription, a coworker whose screen showed almost nothing new over its last 60 screenshots is going in circles: it stops there and tells you what blocks it. You can also stop it yourself at any time.
 
 ### What is its own, what is shared
 
@@ -438,7 +461,7 @@ Every coworker is drawn as a small character, the same on the board, in the side
 
 Click the character at the top of the coworker's card to change it: it stands up and turns to face you, and the editor opens under it (from the bottom of the screen on a phone), in four tabs, **Color**, **Material**, **Face** (17 eyes and 5 mouths, including none) and **Sticker**. Every choice shows on the character as you make it, and everywhere else at once. **Shuffle** draws a look at random and keeps the sticker, **Default** gives back the one it was born with, without a sticker. A coworker nobody dressed yet says **Customize me!** on its card. Only the managers of its Box can change it: for anyone else the character stays still and says why.
 
-**Color** offers 13 colors, and the rainbow swatch at the end of the row opens a free color: drag in the square for the shade, along the rail for the hue, or paste a hex code (`ff7a00`, `#FF7A00` and `#f70` all work).
+**Color** offers 13 colors, and the rainbow swatch at the end of the row opens a free color: drag around the wheel for the hue and toward its edge for the saturation, along the rail for the lightness, or paste a hex code (`ff7a00`, `#FF7A00` and `#f70` all work).
 
 **Material** is what its block is made of, from the softest to the hardest: **Classic** (the plain block every coworker starts with), **Fluffy**, **Plush**, **Felt**, **Knit**, **Clay**, **Rubber**, **Glass** and **Chrome**. With a material, the whole block wears the coworker's color while it rests; with Classic, only its top does. Each cell of the row is the character itself in that material. The iPhone app draws a simpler version of each material: no frayed hair nor lit edges.
 

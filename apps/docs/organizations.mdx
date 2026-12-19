@@ -35,7 +35,7 @@ The form has three steps, numbered at the top of the page: **Agency**, **Brand**
   </Step>
 </Steps>
 
-Your organization then opens in a few seconds and you land in its console. If you leave before starting the trial, nothing is charged. An account that already owns an organization is sent to its console instead. A card that already had a free trial subscribes with **Subscribe** instead, and pays the first month that day.
+Your organization then opens in a few seconds and you land in its console. If you leave before starting the trial, nothing is charged: an hour later, then the next day, you get an email that takes you back to the form, filled in with the name and the number of workspaces you chose. Each goes once, and none goes once your organization is open. An account that already owns an organization is sent to its console instead. A card that already had a free trial subscribes with **Subscribe** instead, and pays the first month that day.
 
 ## The console
 
@@ -86,7 +86,7 @@ A workspace you never gave credit reads **Own AI · no credit given**: its peopl
 
 Click **New workspace**. Give the name of the **Client**, the email of **Their admin**, the **Region** its machine runs in, the **Credit to start with** (optional: **None**, 250, 500 or 1,000, out of your reserve) and, if you like, a logo. **None** is picked unless you choose an amount: their coworkers then run on their own Claude or ChatGPT, and the workspace shows them no credit at all. The invitation shows as your client receives it. Click **Create and invite**: their admin gets it by email, valid for 7 days, and you get the link to pass on another way. Only the person invited can use it.
 
-**Region** lists every country Rerun Cloud runs machines in, with the time there. The one closest to you is picked; a region with no machine free right now is greyed out. The machine of the workspace is only ever taken in its region, and the page of the workspace shows it next to the size of its **Machine**.
+**Region** lists the countries a client's machine can be kept in, with the time there. The one closest to you is picked; a region with no machine free right now is greyed out. The machine of the workspace is only ever taken in its region, and the page of the workspace shows it next to the size of its **Machine**.
 
 If the credit cannot be added, the workspace is created without it and the page says so.
 
@@ -131,7 +131,7 @@ The section says **Being resized** until the machine runs at its new size. An ar
 
 ### Members of a workspace
 
-You invite and remove the members of a workspace under **People**, on its page in the console. Its own admins can invite people and change their role from inside the workspace. Removing someone is yours: in the workspace, **Remove** is off and says to ask you.
+You invite and remove the members of a workspace under **People**, on its page in the console, and give each one a [role](/teams#roles): Admin, a role Rerun names, one the workspace wrote, or one of [yours](#roles). A workspace always keeps one Admin. Its own admins can invite people and change their role from inside the workspace. Removing someone is yours: in the workspace, **Remove** is off and says to ask you.
 
 ### Pro apps
 
@@ -176,6 +176,20 @@ Your team installs any of your templates in any of your workspaces, whatever thi
 - Your clients install the templates you offer them from their own library, next to Rerun's free templates unless you turn off **Rerun templates** on [Access](#access).
 
 The [API](/api/organization/overview#templates) does all of this too.
+
+## Roles
+
+**Roles** writes roles once for all your workspaces, with the same table as [Roles](/teams#roles) in a workspace: a column per role, a line per group of permissions, a click climbs a level. Click **New role**, name it, then set what it may do. Each click is saved at once and reaches every workspace it applies to.
+
+Inside a workspace, your role shows with your name: its admins give it to their people but cannot change, rename or delete it. A permission whose feature is off in your [Access](#access) defaults is greyed: nobody holds it while the feature stays off.
+
+Click the name of a role for its menu:
+
+- **Workspaces**: **All workspaces** (the ones you create or bring in later too) or **Chosen workspaces**. A workspace you take out loses the role, and its people holding it become Members. A workspace that leaves your organization keeps your roles as its own: its admins can change them from then on.
+- **Rename**, **Duplicate**.
+- **Delete**: in every workspace, its people become Members.
+
+Your own team keeps everything in your clients' workspaces, whatever the roles. The [API](/api/organization/overview#roles) does all of this too.
 
 ## Credit
 
@@ -238,7 +252,7 @@ The editor points out a text that reads poorly on its background, and a color th
 - A Google font is copied to Rerun when you save: your clients' browsers never call Google. Arabic and Hebrew text keep the app's own fonts.
 - `@import` and any link to another site are removed from the advanced CSS before it is served. What is left is yours to keep working: a rule there can hide part of the app from your clients.
 - The console never wears the full theme nor the advanced CSS, only your color: if a theme breaks the app, you can always come back and fix it.
-- The menu next to **Save** imports or exports the theme as JSON, takes a theme from [ui.shadcn.com](https://ui.shadcn.com/themes) or tweakcn pasted as it is (its `:root` and `.dark` blocks), and resets the whole theme.
+- The menu next to the title imports or exports the theme as JSON, takes a theme from [ui.shadcn.com](https://ui.shadcn.com/themes) or tweakcn pasted as it is (its `:root` and `.dark` blocks), and resets the whole theme.
 
 The brand color of the theme also colors the buttons of the emails your clients receive, the color of the installed app, and the screen of their coworkers. Without a theme, the app keeps your single color.
 
@@ -405,7 +419,7 @@ With Computer off, your clients no longer browse, download or edit a coworker's 
 
 **Coworker setup** decides how much of a coworker your clients reach, its instructions, skills, memory and tools: **Edit**, **View**, or **Hidden**. Hidden also turns off Computer, Share links and API keys, which would read them anyway, and asks each coworker never to reveal how it is set up, whether your client writes to it, the Chief of Staff does for them, or another coworker calls it. That last part is an instruction the coworker follows, not a lock: a determined user may still get some of it out of a conversation, and a routine or a trigger runs without it, so leave Routines off where the setup must stay private.
 
-What you set on **Access** is the default of every workspace. To give one workspace settings of its own, open it and turn off **Use your defaults** in its **Access** section; turn it back on to follow your defaults again. Members keep their roles inside what you leave open: a member still needs an admin's rights for what only admins do.
+What you set on **Access** is the default of every workspace. To give one workspace settings of its own, open it and turn off **Use your defaults** in its **Access** section; turn it back on to follow your defaults again. Members keep their roles inside what you leave open: a person still needs a role that holds a permission to use it. In the workspace's **Roles** page, a permission you turned off shows greyed, with your name.
 
 ## Models
 
@@ -443,6 +457,16 @@ Open a workspace: its **Models** section follows your **Models** page while **Us
 **Its own OpenRouter key** stands apart from **Use your defaults**: a workspace with a key of its own runs on it, even while it follows your defaults, and spends neither your key nor your credit. Rerun keeps it like yours: checked with OpenRouter, encrypted, the last 4 characters shown, never on your client's machine. Without one, the workspace runs on your key, or on your credit. If OpenRouter refuses it, the workspace's page says so.
 
 A workspace's settings follow your **Access** and **Models** pages each on their own: a workspace can have models of its own and still follow your default access, or the other way around.
+
+## Privacy
+
+Under the models, **Privacy** sets where the AI of your workspaces runs and which features may read their content, as the [Privacy](/privacy) page of a workspace does: the **Region** of the OpenRouter route (**Anywhere**, **Europe** or **United States**) and the **Features** that read workspace content. It is for owners, and it is the default of every workspace that has no settings of its own.
+
+**Workspaces can change this** lets the admins of each workspace change it on their own Privacy page. Turn it off and only you set it: their page reads **Set by** and your organization's name. What their admins had chosen is kept, and applies again if you turn it back on.
+
+On your OpenRouter key, a regional route only answers if your OpenRouter account is a Business one: Rerun checks your key on the route when you save it, or save the route, and refuses it otherwise.
+
+To give one workspace a route of its own, open it and turn off **Use your defaults** in its **Privacy** section. When you create a workspace, **AI providers** picks its route; left on yours, it follows your default.
 
 ## Billing
 

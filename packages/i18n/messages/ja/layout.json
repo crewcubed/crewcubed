@@ -268,7 +268,6 @@
         "scan": "スマホのカメラでスキャン",
         "qrLabel": "モバイルアプリをダウンロードする QR コード",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "一般",
                 "description": "名前、ロゴ、言語、タイムゾーン。"
             },
+            "privacy": {
+                "label": "プライバシー",
+                "description": "AIの実行場所と読み取る内容。"
+            },
             "members": {
                 "label": "メンバー",
                 "description": "ワークスペースにいる人と、その役割。"
+            },
+            "roles": {
+                "label": "ロール",
+                "description": "各ロールでできること"
             },
             "billing": {
                 "label": "請求",

@@ -41,6 +41,45 @@
             "saved": "في سلسلة المفاتيح",
             "change": "تغيير",
             "forget": "إزالة"
+        },
+        "macApps": {
+            "heading": "تطبيقات Mac",
+            "turnAllOn": "تفعيل الكل",
+            "allowed": "مسموح",
+            "openSettings": "فتح إعدادات النظام",
+            "apps": {
+                "reminders": {
+                    "label": "التذكيرات",
+                    "does": "إنشاء وإنجاز"
+                },
+                "notes": {
+                    "label": "الملاحظات",
+                    "does": "قراءة وكتابة"
+                },
+                "messages": {
+                    "label": "الرسائل",
+                    "does": "قراءة وإرسال"
+                },
+                "mail": {
+                    "label": "البريد",
+                    "does": "قراءة وكتابة مسودات"
+                },
+                "contacts": {
+                    "label": "جهات الاتصال",
+                    "does": "بحث"
+                },
+                "calendar": {
+                    "label": "التقويم",
+                    "does": "قراءة وإضافة"
+                }
+            },
+            "permissions": {
+                "reminders": "التذكيرات",
+                "calendars": "التقويمات",
+                "contacts": "جهات الاتصال",
+                "automation": "الأتمتة",
+                "fullDiskAccess": "الوصول الكامل إلى القرص"
+            }
         }
     },
     "linked": "مرتبط",
@@ -134,6 +173,10 @@
             "until": "حتى {time}",
             "always": "دائمًا",
             "remove": "إيقاف السماح لـ {app}"
+        },
+        "mcpLaunches": {
+            "title": "خوادم MCP",
+            "remove": "إيقاف السماح: {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "جهاز مساحة العمل",
         "linkedComputer": "{name} (حاسوب مرتبط)",
         "unlinkedComputer": "حاسوب لم يعد مرتبطًا"
+    },
+    "mcpLaunch": {
+        "title": "تشغيل {server} على <computer></computer>؟",
+        "exact": "هذا الأمر بالضبط فقط",
+        "hidden": "قيمة مخفية",
+        "vault": "Vault",
+        "deny": "رفض",
+        "allow": "السماح بهذا التشغيل",
+        "allowed": "تم السماح",
+        "denied": "تم الرفض",
+        "failed": "لم يُحفظ على الكمبيوتر. حاول مرة أخرى."
     }
 }

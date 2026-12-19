@@ -20,7 +20,7 @@ import type { AuthMethodSummary } from '@/lib/services/types'
 import type { AddVaultMcpInput, EditVaultMcpInput, VaultAddResult, VaultCatalogApp } from '@/lib/vault/types'
 import { VAULT_METHOD_KINDS, compileIntoVault } from '@/lib/vault/install'
 import { vaultServerName } from '@/lib/vault/server-name'
-import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, recordVaultAdded, requireAdmin, rethrowConflict, vaultContext } from './vault.service'
+import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, recordVaultAdded, requireManageShared, rethrowConflict, vaultContext } from './vault.service'
 import { loadManifest, loadWorkspaceManifest, toAuthMethodSummaries } from './services.service'
 import { assertSignInConfigured } from './vault-sign-in.service'
 import { composioProjectOf } from '@/lib/composio/project'
@@ -119,6 +119,26 @@ export async function addVaultService(input: AddVaultServiceInput, actor?: Actor
     return resultOf(item, toAuthMethodSummaries(manifest), test)
 }
 
+// The apps picked at the phone's onboarding, filed in the Vault "to connect": added without a key nor a
+// sign-in, held by no coworker, waiting for one to need them. An app the Vault already holds is left as
+// it is; one that cannot be added (gone from the catalog, a sign-in this install lacks) is skipped.
+export async function addPickedAppsToVault(slugs: readonly string[], actor?: Actor): Promise<string[]> {
+    if (slugs.length === 0) return []
+    const ctx = await vaultContext(actor)
+    const held = new Set((await listVaultItems(ctx.conn)).flatMap(item => (item.slug ? [item.slug] : [])))
+    const added: string[] = []
+    for (const slug of new Set(slugs)) {
+        if (held.has(slug)) continue
+        try {
+            await addVaultService({ slug }, ctx.actor)
+            added.push(slug)
+        } catch (err) {
+            console.error(`[vault] ${slug} picked at the onboarding was not filed in the Vault`, err instanceof Error ? err.message : err)
+        }
+    }
+    return added
+}
+
 // The install form of an entry submitted again: new values, another sign-in method. It changes the
 // entry for every coworker using it.
 export async function reconfigureVaultService(itemId: string, values: Record<string, string>, authMethodId: string | undefined, actor?: Actor): Promise<VaultAddResult> {
@@ -176,16 +196,6 @@ export async function vaultCatalog(workspaceId: number, query?: string): Promise
     return toVaultCatalogApps(rows, new Set(paidApps), await workspaceEdition(workspaceId))
 }
 
-// What an empty Vault offers first. The catalog is sorted by name, so its own first apps would be
-// whatever starts with an A.
-const VAULT_POPULAR_SLUGS = ['notion', 'slack', 'hubspot', 'linear', 'github', 'airtable']
-
-export async function vaultPopularApps(workspaceId: number): Promise<VaultCatalogApp[]> {
-    const { data } = await selectMany(createServiceRoleClient(), 'services', CATALOG_COLUMNS, { enabled: true, slug: VAULT_POPULAR_SLUGS })
-    const apps = toVaultCatalogApps(data ?? [], new Set(), await workspaceEdition(workspaceId))
-    return VAULT_POPULAR_SLUGS.flatMap(slug => apps.filter(app => app.slug === slug))
-}
-
 export type AddVaultSecretInput = { name: string; key: string; value: string; agentIds?: string[] }
 
 // A free secret: one variable, read by the attached coworkers in their shell. Its value is never
@@ -197,7 +207,7 @@ export async function addVaultSecret(input: AddVaultSecretInput, actor?: Actor):
 async function addVaultSecrets(input: { name: string; env: Record<string, string>; agentIds?: string[]; sharedWithAll?: boolean }, actor?: Actor): Promise<VaultItemSummary> {
     const ctx = await vaultContext(actor)
     await assertCanAdd(ctx.actor)
-    if (input.sharedWithAll) requireAdmin(ctx.actor)
+    if (input.sharedWithAll) requireManageShared(ctx.actor)
     const coworkers = await Promise.all((input.agentIds ?? []).map(id => assertManagesCoworker(ctx, id)))
     const createdBy = signerIdOf(ctx.actor)
     const item = await rethrowConflict(ctx, () =>
@@ -279,7 +289,7 @@ export async function addVaultMcp(input: AddVaultMcpInput, actor?: Actor): Promi
 export async function addTestedVaultMcp(input: AddVaultMcpInput, actor?: Actor): Promise<{ item: VaultItemSummary; test: ConnectionTest | null }> {
     const ctx = await vaultContext(actor)
     await assertCanAdd(ctx.actor)
-    if (input.sharedWithAll) requireAdmin(ctx.actor)
+    if (input.sharedWithAll) requireManageShared(ctx.actor)
     const coworkers = await Promise.all((input.agentIds ?? []).map(id => assertManagesCoworker(ctx, id)))
     const url = input.url?.trim()
     const command = input.command?.trim()
@@ -421,8 +431,8 @@ export async function editVaultMcp(itemId: string, input: EditVaultMcpInput, act
         await patchVaultItem(ctx.conn, itemId, { name: current.name, mcpServers: current.mcpServers, oauth: current.oauth ?? null, status: dropsToken ? 'needs_auth' : current.status })
         if (Object.keys(written).length > 0) await updateVaultItemEnv(ctx.conn, itemId, { remove: Object.keys(written) })
         if (current.health) {
-            const { testedAt, passedAt, toolCount, problem, error, host, lostAt } = current.health
-            await putVaultItemHealth(ctx.conn, itemId, { testedAt, passedAt, toolCount, problem, error: error ?? null, host, ...(dropsToken ? {} : { lostAt }) })
+            const { testedAt, passedAt, toolCount, tools, problem, error, host, lostAt } = current.health
+            await putVaultItemHealth(ctx.conn, itemId, { testedAt, passedAt, toolCount, tools: tools ?? null, problem, error: error ?? null, host, ...(dropsToken ? {} : { lostAt }) })
         }
     }
     const item = await rethrowConflict(ctx, () => patchVaultItem(ctx.conn, itemId, { name, mcpServers: [next], oauth, status })).catch(err => {

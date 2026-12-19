@@ -265,6 +265,14 @@
         "viewPrompt": "Ver prompt",
         "promptTitle": "Prompt de {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, one {{time} · nada de novo} many {# vezes · nada de novo · {time}} other {# vezes · nada de novo · {time}}}",
+        "nextRun": "Próxima às {time}",
+        "failedSummary": "Falha na execução às {time} · nova tentativa às {next}",
+        "checking": "Verificando…",
+        "paused": "Pausado",
+        "failedSummaryNoRetry": "Falha na execução às {time}"
+    },
     "steps": {
         "count": "{count, plural, one {# etapa} other {# etapas}}",
         "countWithFailures": "{count, plural, one {# etapa} other {# etapas}}, {failed} com falha",
@@ -482,7 +490,7 @@
             "description": "Abre uma nova conversa com este coworker."
         },
         "restore": {
-            "title": "Restaurar este tópico",
+            "title": "Restaurar esta conversa",
             "cta": "Restaurar",
             "description": "Devolve o tópico à lista e envia sua mensagem de novo."
         },
@@ -807,8 +815,21 @@
         "download": "Baixar {name}"
     },
     "fork": {
-        "forkedNew": "Bifurcado para um novo tópico",
+        "forkedNew": "Bifurcada em uma nova conversa",
         "open": "Abrir",
         "forkedFrom": "Bifurcado de"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# pessoa} many {# de pessoas} other {# pessoas}}{mine, select, true {, incluindo você} other {}}",
+        "names": {
+            "thumbsUp": "Joinha",
+            "heart": "Coração",
+            "laugh": "Risada",
+            "surprise": "Surpresa",
+            "sad": "Triste",
+            "thanks": "Obrigado",
+            "fire": "Fogo",
+            "party": "Festa"
+        }
     }
 }

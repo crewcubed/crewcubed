@@ -97,6 +97,7 @@
         "rerun_hub_publish_file": "Bestand publiceren",
         "rerun_hub_unpublish_file": "Publicatie intrekken",
         "rerun_hub_list_published": "Gepubliceerde bestanden tonen",
+        "rerun_hub_show_published": "Gepubliceerde pagina tonen",
         "task_complete": "Taak voltooid",
         "list_spaces": "Boxes tonen",
         "list_agents": "Coworkers tonen",
@@ -144,6 +145,7 @@
         "build_team": "Team samenstellen",
         "write_agent": "Schrijft zijn SOUL en installatie",
         "rename_box": "Box hernoemen",
+        "move_box": "Box verplaatsen",
         "delete_box": "Box verwijderen",
         "focus_agent": "Coworker openen",
         "show_agents": "Coworkers tonen",
@@ -194,8 +196,9 @@
         "remote_file_write": "Schreef een bestand op #{computer}",
         "remote_transfer": "Kopieerde een bestand met #{computer}",
         "remote_screen": "{action, select, look {Keek naar #{computer}} click {Klikte op #{computer}} double_click {Klikte op #{computer}} right_click {Klikte op #{computer}} type {Typte op #{computer}} key {Drukte toetsen in op #{computer}} scroll {Scrolde op #{computer}} done {Gaf het scherm van #{computer} terug} other {Gebruikte het scherm van #{computer}}}",
+        "remote_mac_app": "Gebruikte {app, select, reminders {Herinneringen} notes {Notities} messages {Berichten} mail {Mail} contacts {Contacten} calendar {Agenda} other {een app}} op #{computer}",
         "request_feature": "Schreef een verzoek voor het {brand}-team",
-        "rerun_hub_show_published": "Gepubliceerde pagina tonen"
+        "routine_nothing_new": "Niets nieuws"
     },
     "activities": {
         "shell_exec": "Voert een opdracht uit",
@@ -270,7 +273,8 @@
         "install_template": "Installeert een template",
         "remote_computers": "Bekijkt de gekoppelde computers",
         "remote_exec": "{program, select, none {Voert een opdracht uit} other {Voert {program} uit}} op #{computer}",
-        "remote_screen": "{action, select, look {Kijkt naar #{computer}} type {Typt op #{computer}} done {Geeft het scherm van #{computer} terug} other {Gebruikt het scherm van #{computer}}}"
+        "remote_screen": "{action, select, look {Kijkt naar #{computer}} type {Typt op #{computer}} done {Geeft het scherm van #{computer} terug} other {Gebruikt het scherm van #{computer}}}",
+        "remote_mac_app": "Gebruikt {app, select, reminders {Herinneringen} notes {Notities} messages {Berichten} mail {Mail} contacts {Contacten} calendar {Agenda} other {een app}} op #{computer}"
     },
     "paidData": {
         "people": {

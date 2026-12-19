@@ -12,6 +12,11 @@
         "small": "Klein",
         "default": "Standaard",
         "large": "Groot",
+        "enterKey": "Enter-toets",
+        "enterKeySend": "Versturen",
+        "enterKeyNewLine": "Nieuwe regel",
+        "enterKeySendHint": "Shift + Enter voor een nieuwe regel",
+        "enterKeyNewLineHint": "{mod} + Enter verstuurt",
         "reduceMotion": "Minder beweging",
         "reduceMotionHint": "Alleen op dit apparaat",
         "reduceMotionSystem": "Je systeem beperkt beweging al",
@@ -27,9 +32,7 @@
         "removePhoto": "Verwijderen",
         "name": "Naam",
         "namePlaceholder": "bijv. Ada Lovelace",
-        "save": "Opslaan",
         "notAnImage": "Kies een afbeeldingsbestand.",
-        "nameUpdated": "Naam bijgewerkt",
         "failed": "Er ging iets mis. Probeer het opnieuw."
     },
     "signIn": {

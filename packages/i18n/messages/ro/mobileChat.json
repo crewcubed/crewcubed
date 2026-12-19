@@ -25,8 +25,6 @@
         "tooManyTitle": "Prea multe fișiere",
         "computers": "Calculatoare",
         "offline": "deconectat",
-        "placeholder": "@ coworker, / skill, # calculator",
-        "placeholderNoSkill": "@ coworker, # calculator",
         "commands": {
             "coworker": {
                 "menuLabel": "@ Menționați un coworker",
@@ -50,7 +48,8 @@
                 "description": "O întrebare rapidă, coworkerul continuă să lucreze"
             }
         },
-        "defaultFor": "Implicit pentru {name}"
+        "defaultFor": "Implicit pentru {name}",
+        "request": "Scrieți cererea dumneavoastră"
     },
     "desktop": {
         "connecting": "Se conectează la ecran…",
@@ -180,11 +179,11 @@
         "deleteConversation": "Ștergeți",
         "deleteFailed": "Ștergerea a eșuat",
         "deleteMessage": "Mesajele lui dispar definitiv. Arhivați-l în schimb pentru a le păstra.",
-        "deleteTitle": "Ștergeți acest fir?",
+        "deleteTitle": "Ștergeți această conversație?",
         "general": "General",
         "generalActions": "Acțiuni pentru General",
         "identityLabel": "{name}, {title}",
-        "newThread": "Fir nou",
+        "newThread": "Conversație nouă",
         "rename": "Redenumiți",
         "renameConversation": "Redenumiți conversația",
         "renameFailed": "Redenumirea a eșuat",
@@ -195,16 +194,18 @@
         "resetMessageOwn": "Vă șterge conversația.",
         "resetTitle": "Resetați General?",
         "save": "Salvați",
-        "threadActions": "Acțiuni pentru fir",
-        "threads": "Fire",
-        "threadsWaiting": "Fire, {count} vă așteaptă"
+        "conversations": "Conversații",
+        "conversationsWaiting": "Conversații, {count} în așteptare",
+        "waitingOnYou": "În așteptare"
     },
     "markdown": {
         "code": "cod",
         "copied": "Copiat",
         "copy": "Copiați",
         "draft": "Ciornă",
-        "image": "Imagine"
+        "image": "Imagine",
+        "diagram": "Diagramă",
+        "source": "Sursă"
     },
     "messages": {
         "badResponse": "Răspuns slab",
@@ -260,7 +261,15 @@
         "routeMatchedSure": "S-a potrivit cu ruta, cu o încredere de {percent}%:",
         "routeUnsure": "Nicio rută nu s-a potrivit clar, așa că acest chat rulează pe {model}, modelul de rezervă.",
         "routeUnavailable": "Rutarea inteligentă nu a răspuns la timp, așa că acest chat rulează pe {model}, modelul de rezervă.",
-        "routeStays": "Acest chat rămâne pe {model} până la următoarea pauză sau următorul rezumat, astfel încât cache-ul să funcționeze în continuare."
+        "routeStays": "Acest chat rămâne pe {model} până la următoarea pauză sau următorul rezumat, astfel încât cache-ul să funcționeze în continuare.",
+        "routineRuns": {
+            "quietSummary": "{count, plural, one {{time} · nimic nou} few {# ori · nimic nou · {time}} other {# de ori · nimic nou · {time}}}",
+            "nextRun": "Următoarea la {time}",
+            "failedSummary": "Rularea de la {time} a eșuat · reîncercare la {next}",
+            "failedSummaryNoRetry": "Rularea de la {time} a eșuat",
+            "checking": "Se verifică…",
+            "paused": "În pauză"
+        }
     },
     "paidSources": {
         "count": "{count, plural, one {# sursă} few {# surse} other {# de surse}}",
@@ -342,13 +351,13 @@
         "needs": "Vă așteaptă",
         "error": "Eroare",
         "running": "În curs",
-        "open": "Deschideți firul {title}",
+        "open": "Deschideți conversația {title}",
         "opener": {
             "schedule": "Rulare programată · {name}",
             "trigger": "Webhook · {name}",
             "askedBy": "Cerut de {name}",
             "askedByUnknown": "Cerut de alt coworker",
-            "started": "A pornit un fir"
+            "started": "A început o conversație"
         }
     },
     "voice": {
@@ -398,10 +407,12 @@
         "busy": "Așteptați să se termine răspunsul înainte să modificați un mesaj.",
         "engineOutdated": "Actualizați mașina acestui spațiu de lucru pentru a edita mesaje.",
         "notReady": "Acest mesaj încă se salvează. Încercați din nou peste câteva momente.",
-        "failed": "Mesajul nu a putut fi modificat. Încercați din nou."
+        "failed": "Mesajul nu a putut fi modificat. Încercați din nou.",
+        "select": "Selectați",
+        "share": "Distribuiți"
     },
     "fork": {
-        "forkedNew": "Ramificat într-un fir nou",
+        "forkedNew": "Ramificat într-o conversație nouă",
         "open": "Deschideți",
         "dismiss": "OK",
         "forkedFrom": "Ramificat din",
@@ -411,21 +422,6 @@
         "resumesAt": "se reia la {time}",
         "resumesOn": "se reia pe {date}, {time}",
         "resuming": "se reia acum"
-    },
-    "threadsSheet": {
-        "close": "Închideți",
-        "emptyDescription": "Un fir se deschide când porniți unul sau când o rutină ori alt coworker îi dă de lucru acestui coworker.",
-        "emptyTitle": "Niciun fir deocamdată",
-        "places": {
-            "needsYou": "Vă așteaptă",
-            "chats": "Discuții",
-            "fromCoworkers": "De la coworkeri"
-        },
-        "placesLabel": "Locurile firelor",
-        "emptyNeeds": "Nimic nu vă așteaptă",
-        "emptyPlace": "Niciun fir aici deocamdată",
-        "showOlder": "Afișați firele mai vechi",
-        "title": "Fire"
     },
     "call": {
         "call": "Apel",
@@ -450,5 +446,57 @@
         "ack3": "Hmm, o secundă.",
         "ack4": "Bine, verific.",
         "hangingWords": "și, dar, deci, sau, pentru că, că, un, o, de, cu, ăă, mm, adică"
+    },
+    "paused": {
+        "title": "{name} este în pauză",
+        "body": "Planul dumneavoastră nu are un loc liber pentru coworker. Schimbați-l pe rerun.build."
+    },
+    "panel": {
+        "title": "Conversații",
+        "new": "Conversație nouă",
+        "back": "Conversații",
+        "search": "Căutare",
+        "filters": {
+            "all": "Toate",
+            "chats": "Chaturi",
+            "automatic": "Automate"
+        },
+        "sections": {
+            "today": "Astăzi",
+            "yesterday": "Ieri",
+            "week": "Ultimele 7 zile",
+            "older": "Mai vechi",
+            "routines": "Rutine și declanșatoare",
+            "fromCoworkers": "De la coworkeri"
+        },
+        "results": "{count, plural, one{# rezultat} few{# rezultate} other{# rezultate}}",
+        "noMatch": "Nicio conversație nu se numește „{query}”.",
+        "emptyTitle": "Nicio conversație încă",
+        "emptyDescription": "O conversație ține o cerere separat de General.",
+        "waiting": "În așteptare",
+        "running": "În rulare",
+        "handedBy": "{title}, predată de {from}",
+        "runs": "{count, plural, one{# rulare} few{# rulări} other{# rulări}}",
+        "showOlder": "Afișați conversațiile mai vechi",
+        "close": "Închideți conversațiile"
+    },
+    "reactions": {
+        "close": "Închideți",
+        "more": "Mai multe emoji-uri",
+        "chip": "{emoji}, {count, plural, one {# persoană} few {# persoane} other {# de persoane}}{mine, select, true {, inclusiv dumneavoastră} other {}}",
+        "names": {
+            "thumbsUp": "Aprobare",
+            "heart": "Inimă",
+            "laugh": "Râs",
+            "surprise": "Surprindere",
+            "sad": "Tristețe",
+            "thanks": "Mulțumiri",
+            "fire": "Foc",
+            "party": "Sărbătoare"
+        },
+        "react": "Adăugați o reacție",
+        "recent": "Recente",
+        "title": "Reacții",
+        "all": "Toate"
     }
 }

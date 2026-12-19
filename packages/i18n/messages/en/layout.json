@@ -321,7 +321,6 @@
         "scan": "Scan with your phone's camera",
         "qrLabel": "QR code to download the mobile app",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -360,9 +359,17 @@
                 "label": "General",
                 "description": "Name, logo, language and time zone."
             },
+            "privacy": {
+                "label": "Privacy",
+                "description": "Where AI runs and what it reads."
+            },
             "members": {
                 "label": "Members",
                 "description": "Who is in the workspace, and their role."
+            },
+            "roles": {
+                "label": "Roles",
+                "description": "What each role can do"
             },
             "billing": {
                 "label": "Billing",

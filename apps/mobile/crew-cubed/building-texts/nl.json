@@ -351,9 +351,13 @@
   "from": "4a35306b",
   "to": "Naam van het Gebouw"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
  "dialogs.newCoworker.description": {
-  "from": "2fb1eed6",
-  "to": "Geef je coworker een naam, een uiterlijk en een Gebouw. Daarna vraagt die je in de chat naar het werk."
+  "from": "76e1cbf0",
+  "to": "Geef hem een look, een naam en een Gebouw. Daarna stelt hij zich voor in zijn chat."
  },
  "dialogs.renameBox.placeholder": {
   "from": "89483e6f",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "82c543f9",
   "to": "Naam van Gebouw wijzigen"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "1fecebe9",
+  "to": "Alleen in de Gebouwen die ze beheren"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "156ea22d",
+  "to": "Alleen in de Gebouwen waar ze bij kunnen"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "d46c73a9",
+  "to": "Beheren wie bij een Gebouw kan"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "30f13f36",
+  "to": "Gebouwen maken"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "a11b6131",
+  "to": "Gebouwen hernoemen en verwijderen"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "f63df1fe",
+  "to": "Elk Gebouw beheren"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "ffa10c90",
+  "to": "Beperkte Gebouwen zien"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "6dc72fb8",
@@ -467,6 +503,10 @@
   "from": "c124ae02",
   "to": "Kan de Gebouwen van dit lid niet laden"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "8a2fb83b",
+  "to": "Kan het Gebouw niet verplaatsen: {message}"
+ },
  "errors.noManagedBox": {
   "from": "40670477",
   "to": "Je beheert nog geen Gebouw in deze workspace. Maak er eerst een."
@@ -531,6 +571,22 @@
   "from": "c8de9851",
   "to": "Je Gebouwen en coworkers op {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "fb7ff3c0",
+  "to": "Niets in dit Gebouw"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "89483e6f",
+  "to": "Naamloos Gebouw"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "59375813",
   "to": "Coworkers, Gebouwen en routines in twee minuten"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "160ce448",
   "to": "Je beheert het Gebouw van deze coworker niet"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "03a4a711",
+  "to": "Het hele Gebouw {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "a489c9e8",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "6b7c6420",
   "to": "Je hebt een Gebouw nodig dat je beheert om een coworker toe te voegen. Maak er een aan op {host} of vraag het een admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebouw"
  },
  "mobileHome.boxes.create.failed": {
   "from": "68ac644b",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "136e5720",
   "to": "Gebouwen tonen"
+ },
+ "tools.labels.move_box": {
+  "from": "391e3d6b",
+  "to": "Gebouw verplaatsen"
  },
  "tools.labels.rename_box": {
   "from": "6902dbab",

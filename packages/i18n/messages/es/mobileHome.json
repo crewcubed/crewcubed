@@ -14,7 +14,8 @@
         "unpin": "Desfijar",
         "details": "Detalles del coworker",
         "edit": "Editar fijados",
-        "unreadLabel": "{name}, sin leer"
+        "unreadLabel": "{name}, sin leer",
+        "waitingLabel": "{name}, te espera"
     },
     "row": {
         "label": "{name}, {line}",
@@ -149,6 +150,23 @@
         "asks": "{name} pregunta",
         "othersAtWork": "+{count} trabajando"
     },
+    "boxes": {
+        "newBox": "Nueva Box",
+        "newCoworkerIn": "Nuevo coworker en {box}",
+        "empty": "Aún no hay coworkers",
+        "count": "{count, plural, one {# coworker} other {# coworkers}}",
+        "openToAll": "Abierta al workspace",
+        "restricted": "Restringida",
+        "create": {
+            "title": "Nueva Box",
+            "stage": "Ponle nombre a tu Box",
+            "nameLabel": "Nombre",
+            "placeholder": "Marketing",
+            "hint": "Una Box agrupa coworkers en el tablero. Todos comparten la misma máquina.",
+            "submit": "Crear Box",
+            "failed": "No se pudo crear la Box"
+        }
+    },
     "machine": {
         "saturated": {
             "title": "Tu máquina está saturada",
@@ -230,21 +248,59 @@
         },
         "composer": "Podrás enviar tu mensaje cuando la máquina vuelva."
     },
-    "boxes": {
-        "newBox": "Nueva Box",
-        "newCoworkerIn": "Nuevo coworker en {box}",
-        "empty": "Aún no hay coworkers",
-        "count": "{count, plural, one {# coworker} other {# coworkers}}",
-        "openToAll": "Abierta al workspace",
-        "restricted": "Restringida",
-        "create": {
-            "title": "Nueva Box",
-            "stage": "Ponle nombre a tu Box",
-            "nameLabel": "Nombre",
-            "placeholder": "Marketing",
-            "hint": "Una Box agrupa coworkers en el tablero. Todos comparten la misma máquina.",
-            "submit": "Crear Box",
-            "failed": "No se pudo crear la Box"
-        }
+    "rail": {
+        "menu": "Menú",
+        "close": "Cerrar el menú",
+        "workspaceSection": "Workspace",
+        "moreSection": "Más",
+        "coworkers": "Coworkers",
+        "brain": "Brain",
+        "vault": "Vault y conectores",
+        "settings": "Ajustes",
+        "support": "Ayuda y soporte",
+        "switchWorkspace": "Workspace {name}, cambiar de workspace",
+        "account": "Cuenta, {name}",
+        "plan": "{plan, select, free {Gratis} lifetime {De por vida} lifetime_restricted {De por vida} organization {Organización} other {Pro}}",
+        "noPlan": "Sin plan",
+        "planAndCoworkers": "{plan} · {count, plural, one {# coworker} other {# coworkers}}",
+        "inviteFriends": "Invitar amigos"
+    },
+    "referral": {
+        "title": "Invitar amigos",
+        "offer": "Regala a un amigo un mes de {brand} Pro. Cuando pase a Pro, tú también ganas un mes. Hasta {cap} meses.",
+        "scratch": "Rasca para ver tu enlace",
+        "reveal": "Mostrar mi enlace",
+        "copyLink": "Copiar {link}",
+        "shareMessage": "Un mes de {brand} Pro, por mi cuenta: {link}",
+        "follow": "Tus invitaciones",
+        "monthsEarned": "Meses ganados",
+        "monthsOf": "{earned} de {cap}",
+        "monthsLabel": "{earned} de {cap} meses gratis ganados",
+        "capped": "Has ganado los {cap} meses. Tu enlace sigue regalando un mes a tus amigos.",
+        "empty": "Los amigos que se registren con tu enlace aparecerán aquí.",
+        "more": "{count, plural, one {+# más} many {+# más} other {+# más}}",
+        "status": {
+            "subscribed": "+1 mes",
+            "trial": "Prueba",
+            "signed_up": "Registrado",
+            "canceled": "Cancelado"
+        },
+        "loadFailed": "No se pudieron cargar tus invitaciones",
+        "retry": "Reintentar"
+    },
+    "share": {
+        "more": "Compartir",
+        "messages": "Mensajes",
+        "whatsapp": "WhatsApp",
+        "mail": "Correo",
+        "save": "Guardar",
+        "copy": "Copiar",
+        "copyLink": "Copiar enlace",
+        "saved": "Imagen guardada",
+        "copied": "Enlace copiado"
+    },
+    "whatsNew": {
+        "skip": "Omitir",
+        "done": "Listo"
     }
 }

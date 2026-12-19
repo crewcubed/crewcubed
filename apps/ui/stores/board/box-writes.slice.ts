@@ -1,7 +1,7 @@
 import { claimSpaceAction, deleteSpaceAction, renameSpaceAction } from '@/app/api/_actions/space.actions'
 import type { Database } from '@/app/api/database.types'
 import { RefusalError } from '@/hooks/useErrorText'
-import type { BoxViewer } from '@/lib/board/box-access'
+import { viewerPermissions, type BoxViewer } from '@/lib/board/box-access'
 import { isPlaced } from '@/lib/board/iso'
 import type { SpaceRect, SpaceSide } from '@/lib/board/space-layout'
 import type { SpacePublic } from '@/lib/board/types'
@@ -10,7 +10,7 @@ import type { SidebarOrderWrite } from '@/lib/workspace-view'
 import { bestEffort } from '@rerun/contracts'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
-import { boardDb, managesBoxes, refuseUnmanagedBox, type BoardSlice } from './shared'
+import { boardDb, canInBoxes, refuseGesture, type BoardSlice } from './shared'
 
 type SpaceUpdate = Database['public']['Tables']['spaces']['Update']
 
@@ -51,15 +51,16 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
         const result = await claimSpaceAction({ workspaceId, name: name.trim() || null, from })
         if (!result.ok) throw new RefusalError(result)
         const userId = viewer?.userId
-        if (!userId || viewer.role !== 'member') return
+        // A role that manages every Box needs no row naming it on the new one.
+        if (!userId || !viewer.role || viewerPermissions(viewer).has('boxes.manageAll')) return
         set(state => ({
             spaceGrants: [...state.spaceGrants.filter(row => row.space_id !== result.spaceId || row.user_id !== userId), { space_id: result.spaceId, user_id: userId, access: 'manage' }],
         }))
     },
 
     updateSpace: (id, patch, viewer) => {
-        if (!managesBoxes(get(), viewer, [id])) {
-            refuseUnmanagedBox()
+        if (!canInBoxes(get(), viewer, 'boxes.delete', [id])) {
+            refuseGesture(viewer, 'boxes.delete')
             return
         }
         const current = get().spaces.find(s => s.id === id)
@@ -87,8 +88,8 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
     moveSpace: (id, rect, viewer) => {
         const before = get().spaces.find(s => s.id === id)
         if (!before) return
-        if (!managesBoxes(get(), viewer, [id])) {
-            refuseUnmanagedBox()
+        if (!canInBoxes(get(), viewer, 'boxes.delete', [id])) {
+            refuseGesture(viewer, 'boxes.delete')
             return
         }
         const from: SpaceRect = { col_start: before.col_start, row_start: before.row_start, col_end: before.col_end, row_end: before.row_end }
@@ -96,6 +97,11 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
         const carried = get()
             .agents.filter(a => a.spaceId === id && isPlaced(a.position))
             .map(a => ({ id: a.id, from: a.position, to: { col: a.position.col + delta.col, row: a.position.row + delta.row } }))
+        // Its coworkers move with it, which is configuring them.
+        if (carried.length && !canInBoxes(get(), viewer, 'coworkers.edit', [id])) {
+            refuseGesture(viewer, 'coworkers.edit')
+            return
+        }
 
         const write = (spaceRect: SpaceRect, end: 'from' | 'to') =>
             Promise.all([
@@ -136,8 +142,8 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
     },
 
     renameSpace: (id, name, viewer) => {
-        if (!managesBoxes(get(), viewer, [id])) {
-            refuseUnmanagedBox()
+        if (!canInBoxes(get(), viewer, 'boxes.delete', [id])) {
+            refuseGesture(viewer, 'boxes.delete')
             return
         }
         // The name on the board only changes once the row does, through realtime: a refusal leaves it as it was.
@@ -145,8 +151,8 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
     },
 
     deleteSpace: (id, viewer) => {
-        if (!managesBoxes(get(), viewer, [id])) {
-            refuseUnmanagedBox()
+        if (!canInBoxes(get(), viewer, 'boxes.delete', [id])) {
+            refuseGesture(viewer, 'boxes.delete')
             return
         }
         const removed = get().spaces.find(s => s.id === id)
@@ -167,8 +173,8 @@ export const createBoxWritesSlice: BoardSlice<BoxWritesSlice> = (set, get) => ({
 
     orderSpaces: (writes, viewer) => {
         if (writes.length === 0) return
-        if (!managesBoxes(get(), viewer, writes.map(write => write.id))) {
-            refuseUnmanagedBox()
+        if (!canInBoxes(get(), viewer, 'boxes.delete', writes.map(write => write.id))) {
+            refuseGesture(viewer, 'boxes.delete')
             return
         }
         const previous = new Map(get().spaces.map(space => [space.id, space.sidebar_order ?? null]))

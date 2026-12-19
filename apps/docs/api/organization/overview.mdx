@@ -144,6 +144,10 @@ The API gives and takes back credit already in your reserve. To buy credit, use 
 
 `GET /access` and `PUT /access` read and replace what the clients of your workspaces may do by default: each feature on or off, and `coworkerConfig` (`edit`, `view` or `hidden`). `GET /workspaces/{workspaceId}/access` and `PUT /workspaces/{workspaceId}/access` do the same for one workspace; `settings: null` puts it back on your defaults. Your API key and your team are never held back. See [Access](/organizations#access) for what each feature covers.
 
+## Region and features of your clients
+
+`GET /ai-data` and `PUT /ai-data` (owners) read and replace the defaults of your workspaces: the OpenRouter `region` (`global`, `eu` or `us`), the `helpers` that read workspace content, and `workspacesMayChange`. `GET /workspaces/{workspaceId}/ai-data` and `PUT /workspaces/{workspaceId}/ai-data` do the same for one workspace; `settings: null` puts it back on your defaults. `createWorkspace` takes an `aiData` of its own, and a workspace's `aiData` is null while it follows your defaults. A regional route is refused when the OpenRouter key that pays for it cannot reach it. See [Privacy](/organizations#privacy).
+
 ## Templates
 
 A template copies coworkers of one of your workspaces, to install them in others. It stays in your organization: never reviewed by Rerun, never priced, never listed outside it. See [Templates](/organizations#templates).
@@ -153,6 +157,16 @@ A template copies coworkers of one of your workspaces, to install them in others
 3. Install it: `POST /workspaces/{workspaceId}/templates` in a workspace that exists, or `templates` in [Create workspace](/api/organization/reference/workspaces/create-workspace), installed by its [setup](/api/organization/provision).
 
 `reach` decides who else finds it in their library: `{ "kind": "internal" }` (your team only, the default), `{ "kind": "all" }` (every workspace of your organization), or `{ "kind": "chosen", "workspaceIds": [...] }`. Change it with `PATCH /templates/{templateId}`. Your API key installs any of your templates in any of your workspaces, whatever its reach.
+
+## Roles
+
+Every member of a workspace holds one [role](/teams#roles): Admin, one of the roles Rerun names (Manager, Member, Viewer, Billing), one the workspace wrote, or one of yours. See [Roles](/organizations#roles).
+
+- `GET /roles` lists your organization's roles. `POST /roles` writes one with a `name`, its `permissions` and a `reach`: `{ "kind": "all" }` (every workspace, the ones you create later too) or `{ "kind": "chosen", "workspaceIds": [...] }`. It is pushed at once into every workspace it reaches, where its admins give it but cannot change it.
+- `PUT /roles/{roleId}` replaces the name, the permissions and the reach together: every workspace it reaches holds the new version at once, and the people of a workspace it no longer reaches become members. `DELETE /roles/{roleId}` does the same everywhere.
+- `GET /workspaces/{workspaceId}/roles` lists the roles a workspace holds, each with its `id`. Give one to a person with `roleId`, when you invite them or with [Update workspace member](/api/organization/reference/members/update-workspace-member); the `id` of one of your roles works too. `roleId` wins over `role`, which stays `admin` or `member` and still works alone.
+
+Members and invitations answer `roleId` and `roleName` next to `role`, which reads `admin` for the Admin role and `member` for any other.
 
 ## Models of your clients
 

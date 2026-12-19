@@ -26,10 +26,11 @@ export function whenOf(routine: RoutineView): string {
     return routine.kind === 'trigger' ? t('routines.webhook') : ''
 }
 
-type RoutineRowProps = { routine: RoutineView; saving: boolean; running: boolean; readOnly: boolean; onToggle: (enabled: boolean) => void; onRunNow: () => void }
+type RoutineRowProps = { routine: RoutineView; saving: boolean; running: boolean; readOnly: boolean; onToggle: (enabled: boolean) => void; onRunNow: () => void; onEdit: () => void }
 
-// Running one only takes using the coworker, so a read-only switch leaves "Run now" as it is.
-function RoutineRow({ routine, saving, running, readOnly, onToggle, onRunNow }: RoutineRowProps) {
+// Running one only takes using the coworker, so a read-only switch leaves "Run now" as it is; "Edit"
+// takes managing it.
+function RoutineRow({ routine, saving, running, readOnly, onToggle, onRunNow, onEdit }: RoutineRowProps) {
     const t = useTranslations('mobileCoworker.routines')
     const when = whenOf(routine)
     return (
@@ -43,9 +44,10 @@ function RoutineRow({ routine, saving, running, readOnly, onToggle, onRunNow }: 
                         {when}
                     </AppText>
                 ) : null}
-                {routine.kind === 'schedule' && (
-                    <View style={{ alignSelf: 'flex-start', marginTop: spacing.sm }}>
-                        <Button label={t('runNow')} size="sm" variant="outline" symbol="play-fill" loading={running} onPress={onRunNow} />
+                {(routine.kind === 'schedule' || !readOnly) && (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm }}>
+                        {routine.kind === 'schedule' && <Button label={t('runNow')} size="sm" variant="outline" symbol="play-fill" loading={running} onPress={onRunNow} />}
+                        {!readOnly && <Button label={t('edit')} size="sm" variant="outline" symbol="pencil" onPress={onEdit} />}
                     </View>
                 )}
             </View>
@@ -81,22 +83,25 @@ type CoworkerRoutinesProps = {
     runningKeys: string[]
     onToggle: (routine: RoutineView, enabled: boolean) => void
     onRunNow: (routine: RoutineView) => void
+    onEdit: (routine: RoutineView) => void
     failed?: boolean
+    // The hub refused the list: its sentence stands in for the routines.
+    refusal?: string | null
     // Whether the caller can switch the coworker's routines, and why not when they cannot.
     lock?: ManageLock
     onBack: () => void
 }
 
-// What the coworker runs on its own, each with its switch, a scheduled task with "Run now" too.
-// Creating or changing one goes through the chat.
-export function CoworkerRoutines({ name, routines, savingKeys, runningKeys, onToggle, onRunNow, failed, lock = OPEN_LOCK, onBack }: CoworkerRoutinesProps) {
+// What the coworker runs on its own, each with its switch, "Edit", and "Run now" for a scheduled task.
+// Creating one goes through the chat.
+export function CoworkerRoutines({ name, routines, savingKeys, runningKeys, onToggle, onRunNow, onEdit, failed, refusal, lock = OPEN_LOCK, onBack }: CoworkerRoutinesProps) {
     const t = useTranslations('mobileCoworker.routines')
     const tAccess = useTranslations('mobileCoworker.access')
     return (
         <CoworkerPage title={t('title')} onBack={onBack}>
             <View style={{ gap: spacing.sm }}>
                 {!routines ? (
-                    failed ? <LoadFailed /> : <RoutinesSkeleton />
+                    refusal ? null : failed ? <LoadFailed /> : <RoutinesSkeleton />
                 ) : routines.length === 0 ? (
                     <Card>
                         <View style={{ padding: spacing.lg }}>
@@ -117,6 +122,7 @@ export function CoworkerRoutines({ name, routines, savingKeys, runningKeys, onTo
                                     readOnly={lock.locked}
                                     onToggle={enabled => onToggle(routine, enabled)}
                                     onRunNow={() => onRunNow(routine)}
+                                    onEdit={() => onEdit(routine)}
                                 />
                             </Fragment>
                         ))}
@@ -124,7 +130,7 @@ export function CoworkerRoutines({ name, routines, savingKeys, runningKeys, onTo
                 )}
                 {routines && failed && <LoadFailed />}
                 <AppText variant="footnote" tone="muted" style={{ paddingHorizontal: spacing.lg }}>
-                    {lock.reason ? tAccess(lock.reason, { host: webHost }) : t('askInChat', { name })}
+                    {refusal ?? (lock.reason ? tAccess(lock.reason, { host: webHost }) : t('askInChat', { name }))}
                 </AppText>
             </View>
         </CoworkerPage>

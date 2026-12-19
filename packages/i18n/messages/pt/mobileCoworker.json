@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Só um admin ou um gestor desta Box pode alterar isso.",
-        "aiProvidersAdminOnly": "Só um admin pode alterar os provedores de IA.",
+        "role": "Sua função não permite isso",
         "noManagedBox": "Você precisa de uma Box que você gerencia para adicionar um coworker. Crie uma em {host} ou peça a um admin.",
         "boxesFailed": "Não conseguimos carregar suas Boxes. Tente novamente em instantes.",
-        "noBoxYet": "Este workspace ainda não tem Box. Crie uma em {host}.",
-        "foremanAdminOnly": "Só um admin pode alterar o Chief of Staff."
+        "noBoxYet": "Este workspace ainda não tem Box. Crie uma em {host}."
     },
     "page": {
         "loadFailed": "Não foi possível carregar. Tente novamente em instantes."
     },
     "details": {
         "back": "Voltar",
-        "more": "Mais",
+        "share": "Compartilhar",
         "delete": "Excluir coworker",
         "model": "Modelo",
         "backups": "Reservas",
         "backupsWorkspace": "Workspace: {chain}",
-        "files": "Arquivos",
-        "apps": "Apps",
-        "routines": "Rotinas",
-        "computer": "Computador",
         "notifications": "Notificações",
-        "working": "Trabalhando",
-        "idle": "Ocioso",
-        "off": "Desligado",
         "none": "Nenhum",
-        "appsToConnect": "{count} para conectar",
-        "appsConnected": "{count} conectados",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} ativas",
         "renameTitle": "Renomear",
         "save": "Salvar",
         "renameFailed": "Não foi possível renomear",
@@ -40,8 +27,6 @@
         "deleteFailed": "Não foi possível excluir",
         "clearErrorFailed": "Não foi possível limpar o erro",
         "openConversation": "Abrir conversa",
-        "chatWith": "Conversar com {name}",
-        "addApp": "Adicionar app",
         "appearance": "Alterar aparência",
         "copyEmail": "Copiar o endereço {address}",
         "emailCopied": "Endereço copiado"
@@ -57,7 +42,9 @@
         "connectNew": "Nova conta",
         "empty": "Nenhum app ainda.",
         "connectFailed": "Não foi possível conectar {name}",
-        "add": "Adicionar um app"
+        "add": "Adicionar um app",
+        "inYourVault": "No seu Vault",
+        "addFromVault": "Adicionar"
     },
     "files": {
         "title": "Arquivos",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Não foi possível desativar {name}",
         "runNow": "Executar agora",
         "runFailed": "Não foi possível executar {name}",
-        "runStarted": "{name} foi iniciado"
+        "runStarted": "{name} foi iniciado",
+        "edit": "Editar"
     },
     "create": {
         "title": "Novo coworker",
         "nameLabel": "Nome",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "Qual é o meu nome?",
-            "look": "Como eu sou?",
-            "box": "Onde eu trabalho?"
-        },
-        "next": "Próximo",
-        "back": "Voltar",
-        "chatWith": "Conversar com {name}",
-        "pausedTitle": "{name} está pausado",
-        "pausedMessage": "Seu plano não tem vaga livre para coworker. Assine o Pro em rerun.build para ter coworkers ilimitados.",
+        "boxLabel": "Box",
+        "create": "Criar",
+        "createNamed": "Criar {name}",
+        "creating": "Criando…",
         "failed": "Não foi possível criar o coworker"
-    },
-    "catalog": {
-        "title": "Adicionar um app a {name}",
-        "back": "Voltar",
-        "search": "Buscar apps",
-        "add": "Adicionar",
-        "added": "Adicionado",
-        "empty": "Nenhum app para adicionar.",
-        "noMatch": "Nenhum app corresponde a “{query}”.",
-        "webOnly": "Este app escolhe a conta na web. Adicione-o em {host}.",
-        "addFailed": "Não foi possível adicionar {name}",
-        "categories": {
-            "payments": "Pagamentos",
-            "ecommerce": "E-commerce",
-            "crm": "CRM",
-            "marketing": "Marketing",
-            "seo": "SEO",
-            "analytics": "Analytics",
-            "dev": "Desenvolvedor",
-            "productivity": "Produtividade",
-            "other": "Outros"
-        }
     },
     "look": {
         "title": "Aparência",
@@ -129,8 +89,9 @@
         "saveFailed": "Não foi possível salvar a aparência",
         "readFailed": "Não foi possível ler a aparência",
         "close": "Fechar",
-        "shuffle": "Aleatório",
-        "reset": "Padrão",
+        "done": "Concluir",
+        "roll": "Outro visual aleatório",
+        "faceAndSticker": "Rosto e adesivo",
         "color": "Cor",
         "material": "Material",
         "face": "Rosto",
@@ -223,5 +184,79 @@
             "teal": "Verde-azulado",
             "graphite": "Grafite"
         }
+    },
+    "share": {
+        "title": "Compartilhar {name}",
+        "story": "Story",
+        "square": "Quadrado",
+        "card": "{label}, cartão {index} de {count}",
+        "label": {
+            "portrait": "O trabalho dele",
+            "start": "Acabou de chegar",
+            "work": "O que faz",
+            "apps": "Os apps dele",
+            "hour": "A hora dele",
+            "invite": "Tenha o seu"
+        },
+        "publishTitle": "Tornar pública a página de {name}?",
+        "publishBody": "Qualquer pessoa com o link vê os cartões: nome, rosto e números. Nunca as conversas.",
+        "publish": "Publicar",
+        "cancel": "Cancelar",
+        "stopSharing": "Parar de compartilhar",
+        "more": "Mais",
+        "shareMessage": "Conheça {name}, meu coworker com IA: {link}",
+        "loadFailed": "Não foi possível preparar os cartões.",
+        "retry": "Tentar de novo",
+        "failed": "Falha ao compartilhar."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Apps",
+            "routines": "Rotinas",
+            "files": "Arquivos",
+            "computer": "Computador",
+            "settings": "Configurações"
+        },
+        "chat": "Chat",
+        "chatWith": "Conversar com {name}",
+        "call": "Ligar",
+        "callName": "Ligar para {name}",
+        "waiting": "Esperando você",
+        "working": "Trabalhando",
+        "error": "Algo deu errado",
+        "off": "Desligado",
+        "paused": "Pausado",
+        "name": "Nome",
+        "appearance": "Aparência",
+        "box": "Box",
+        "openScreen": "Abrir tela",
+        "computerLive": "Ao vivo",
+        "computerIdle": "Inativo",
+        "computerOff": "Desligado",
+        "computerWorking": "{name} está trabalhando na tela dele.",
+        "computerWakes": "A tela dele acorda quando {name} trabalha."
+    },
+    "routineEdit": {
+        "title": "Editar rotina",
+        "save": "Salvar",
+        "saveFailed": "Não foi possível salvar a rotina",
+        "name": "Nome",
+        "rhythm": "Executa",
+        "day": "Dia",
+        "time": "Horário",
+        "runsOn": "Executa em",
+        "rhythms": {
+            "every10min": "A cada 10 minutos",
+            "hourly": "A cada hora",
+            "daily": "Todos os dias",
+            "weekdays": "De segunda a sexta",
+            "weekly": "Toda semana"
+        },
+        "body": "O que ela faz",
+        "scriptOnWeb": "Esta rotina executa um script: altere-a na web.",
+        "delete": "Excluir rotina",
+        "deleteTitle": "Excluir {name}?",
+        "deleteConfirm": "Excluir",
+        "deleteFailed": "Não foi possível excluir a rotina"
     }
 }

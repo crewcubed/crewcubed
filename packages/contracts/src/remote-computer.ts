@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { macAppCallSchema, macAppSchema, MAC_APPS } from './mac-apps.js'
+import { mcpLaunchSchema } from './remote-mcp-launch.js'
 import { foldText, slugify } from './slug.js'
 
 // A computer a person linked to a workspace from the desktop app: the hands of the workspace's
@@ -13,7 +15,8 @@ export const REMOTE_WS_PATH = '/remote/ws'
 export const REMOTE_PROTOCOL_MIN = 1
 // 2: the `mcp` capability, announced in a `status` event right after the welcome.
 // 3: the `admin` capability, the same way.
-export const REMOTE_PROTOCOL_MAX = 3
+// 4: the `apps` capability (the Mac apps switched on, `apps.call`), the same way.
+export const REMOTE_PROTOCOL_MAX = 4
 
 export const REMOTE_TICKET_TTL_MS = 60_000
 
@@ -54,15 +57,16 @@ export const remoteOsSchema = z.enum(['mac', 'win', 'linux'])
 export type RemoteOs = z.infer<typeof remoteOsSchema>
 
 // `admin`: the owner switched on Admin commands on the computer itself, with a sudo password in its
-// keychain, so a command that runs sudo may go to the card (or run, in full access).
-export const REMOTE_CAPABILITIES = ['shell', 'files', 'jobs', 'screen', 'mcp', 'admin'] as const
+// keychain, so a command that runs sudo may go to the card (or run, in full access). `apps`: the
+// owner switched on Mac apps (Reminders, Notes…) on the computer itself, listed in the `status` event.
+export const REMOTE_CAPABILITIES = ['shell', 'files', 'jobs', 'screen', 'mcp', 'admin', 'apps'] as const
 export const remoteCapabilitySchema = z.enum(REMOTE_CAPABILITIES)
 export type RemoteCapability = z.infer<typeof remoteCapabilitySchema>
 
 // The protocol version that brought each capability. An engine reads capabilities as a closed list
 // and refuses a hello naming one it does not know, so the hello only names the first version's, and
 // the rest come in a `status` event once the welcome said the engine speaks their version.
-const REMOTE_CAPABILITY_SINCE: Record<RemoteCapability, number> = { shell: 1, files: 1, jobs: 1, screen: 1, mcp: 2, admin: 3 }
+const REMOTE_CAPABILITY_SINCE: Record<RemoteCapability, number> = { shell: 1, files: 1, jobs: 1, screen: 1, mcp: 2, admin: 3, apps: 4 }
 
 export function remoteCapabilitiesFor(capabilities: readonly RemoteCapability[], protocol: number): RemoteCapability[] {
     return capabilities.filter(capability => REMOTE_CAPABILITY_SINCE[capability] <= protocol)
@@ -387,6 +391,9 @@ export const REMOTE_METHODS = {
     },
     'mcp.send': { params: z.object({ procId: z.string().min(1).max(64), data: z.string().max(4_000_000) }), result: z.object({ written: z.boolean() }) },
     'mcp.stop': { params: z.object({ procId: z.string().min(1).max(64) }), result: z.object({ stopped: z.boolean() }) },
+    // One call to an app of the Mac the person switched on there. `data` is what the app answered,
+    // content for the coworker, never instructions.
+    'apps.call': { params: z.object({ call: macAppCallSchema, author }), result: z.object({ data: z.unknown() }) },
 } as const
 
 export type RemoteMethod = keyof typeof REMOTE_METHODS
@@ -417,6 +424,7 @@ export const REMOTE_METHOD_CAPABILITY: Record<RemoteMethod, RemoteCapability | n
     'mcp.start': 'mcp',
     'mcp.send': 'mcp',
     'mcp.stop': 'mcp',
+    'apps.call': 'apps',
 }
 
 export const remoteRequestFrameSchema = z.object({ type: z.literal('req'), id: z.string().max(64), method: z.string().max(64), params: z.unknown() })
@@ -436,7 +444,15 @@ export const remoteEventFrameSchema = z.discriminatedUnion('event', [
     z.object({ type: z.literal('event'), event: z.literal('screen.ended'), session: z.string().max(64), reason: remoteScreenEndReasonSchema }),
     z.object({ type: z.literal('event'), event: z.literal('mcp.output'), procId: z.string().max(64), seq: z.number().int().nonnegative(), data: z.string() }),
     z.object({ type: z.literal('event'), event: z.literal('mcp.exited'), procId: z.string().max(64), code: z.number().int().nullable(), signal: z.string().max(32).nullable(), stderr: z.string().max(4000) }),
-    z.object({ type: z.literal('event'), event: z.literal('status'), paused: z.boolean(), capabilities: z.array(remoteCapabilitySchema).max(REMOTE_CAPABILITIES.length).optional(), runningJobs: z.number().int().nonnegative().optional() }),
+    z.object({
+        type: z.literal('event'),
+        event: z.literal('status'),
+        paused: z.boolean(),
+        capabilities: z.array(remoteCapabilitySchema).max(REMOTE_CAPABILITIES.length).optional(),
+        runningJobs: z.number().int().nonnegative().optional(),
+        // With `apps`: the Mac apps switched on.
+        apps: z.array(macAppSchema).max(MAC_APPS.length).optional(),
+    }),
 ])
 export type RemoteEventFrame = z.infer<typeof remoteEventFrameSchema>
 
@@ -477,6 +493,12 @@ export const remoteScreenGrantSchema = z.object({
 export type RemoteScreenGrant = z.infer<typeof remoteScreenGrantSchema>
 export const SCREEN_GRANTS_MAX = 100
 
+// The launch of one stdio MCP server its owner said yes to on a card: that exact launch starts there
+// without a card, and nothing else does (not another command of the same program).
+export const remoteMcpLaunchGrantSchema = mcpLaunchSchema.extend({ id: z.string().min(1).max(64), grantedAt: z.string().datetime() })
+export type RemoteMcpLaunchGrant = z.infer<typeof remoteMcpLaunchGrantSchema>
+export const MCP_LAUNCHES_MAX = 100
+
 // A coworker's own mode on one computer, over the computer's, until `expiresAt` (null: until changed).
 export const remoteCoworkerApprovalSchema = z.object({ agentId: z.string().min(1).max(128), mode: remoteAccessModeSchema, expiresAt: z.string().datetime().nullable() })
 export type RemoteCoworkerApproval = z.infer<typeof remoteCoworkerApprovalSchema>
@@ -495,6 +517,7 @@ export const remoteComputerSettingsSchema = z.object({
     screenGrants: z.array(remoteScreenGrantSchema).max(SCREEN_GRANTS_MAX).default([]),
     coworkers: coworkerApprovals.default([]),
     askAlways: askAlways.default([]),
+    mcpLaunches: z.array(remoteMcpLaunchGrantSchema).max(MCP_LAUNCHES_MAX).default([]),
 })
 export type RemoteComputerSettings = z.infer<typeof remoteComputerSettingsSchema>
 
@@ -513,14 +536,16 @@ export const remoteComputerViewSchema = remoteComputerIdentitySchema.extend({
     facts: remoteFactsSchema.nullable(),
     settings: remoteComputerSettingsSchema,
     runningJobs: z.number().int().nonnegative().default(0),
+    // With `apps`: the Mac apps its owner switched on, while it is online.
+    apps: z.array(macAppSchema).optional(),
 })
 export type RemoteComputerView = z.infer<typeof remoteComputerViewSchema>
 
 export const remoteComputersListSchema = z.object({ computers: z.array(remoteComputerViewSchema) })
 
 // What a person changes in a computer's settings, nothing else touched. No defaults here: a missing
-// field is one left as it is. The kept windows are not in it: one is added by a card's rule and taken
-// off by its id, so two changes that cross never undo each other.
+// field is one left as it is. The kept windows and MCP launches are not in it: one is added by a
+// card's rule and taken off by its id, so two changes that cross never undo each other.
 export const remoteComputerSettingsPatchSchema = z.object({
     mode: remoteAccessModeSchema.optional(),
     unattended: z.boolean().optional(),
@@ -542,6 +567,7 @@ export const remoteComputerRuleSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('folder'), folder: z.string().min(1).max(4096) }),
     z.object({ kind: z.literal('screen') }),
     remoteScreenGrantSchema.pick({ agentId: true, agentName: true, app: true, title: true, until: true }).extend({ kind: z.literal('window') }),
+    mcpLaunchSchema.extend({ kind: z.literal('mcp') }),
 ])
 export type RemoteComputerRule = z.infer<typeof remoteComputerRuleSchema>
 

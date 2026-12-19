@@ -36,11 +36,11 @@
             "fromCoworkers": "من الزملاء",
             "automations": "الأتمتة"
         },
-        "search": "ابحث في المحادثات",
+        "search": "البحث في المحادثات",
         "noMatch": "لا توجد محادثة مطابقة.",
         "markAllRead": {
             "title": "تعليم الكل كمقروء؟",
-            "description": "{count, plural, zero {لن تغادر أي محادثة} one {ستغادر محادثة واحدة} two {ستغادر محادثتان} few {ستغادر # محادثات} many {ستغادر # محادثة} other {ستغادر # محادثة}} هذه القائمة. تُمسح أيضًا الطلبات التي لا تزال تنتظر إجابة، دون الرد عليها.",
+            "description": "{count, plural, zero {لا محادثات} one {محادثة واحدة} two {محادثتان} few {# محادثات} many {# محادثة} other {# محادثة}} ستغادر هذه القائمة. وستُمسح أيضًا الطلبات التي ما زالت تنتظر ردًا، دون الرد عليها.",
             "confirm": "تعليم الكل كمقروء"
         },
         "emptyNeeds": "لا شيء ينتظرك.",
@@ -50,7 +50,7 @@
         "notOpened": "لم يُفتح بعد",
         "startedBy": "بدأها {name}",
         "moreFor": "المزيد لـ {title}",
-        "loadOlderFailed": "تعذّر تحميل المحادثات الأقدم. حاول مجددًا",
+        "loadOlderFailed": "تعذر تحميل المحادثات الأقدم. حاول مرة أخرى",
         "fromSlack": "بدأت في Slack",
         "archive": "أرشفة",
         "stopAndArchive": "إيقاف وأرشفة",
@@ -687,6 +687,11 @@
                 "plan": "Google AI Pro أو Ultra",
                 "hint": "سجّل الدخول بحساب Google",
                 "nudge": "هل لديك Google AI Pro؟"
+            },
+            "kimi": {
+                "plan": "Kimi Code",
+                "hint": "سجّل الدخول بحساب Kimi الخاص بك",
+                "nudge": "هل لديك Kimi Code؟"
             }
         },
         "hints": {
@@ -697,7 +702,8 @@
             "google": "نماذج Gemini",
             "openrouter": "كل النماذج",
             "grok": "SuperGrok",
-            "antigravity": "Pro أو Ultra"
+            "antigravity": "Pro أو Ultra",
+            "kimi": "Kimi Code"
         },
         "pitchHeading": "اعمل على الخطة التي تدفع مقابلها بالفعل",
         "connect": "ربط",
@@ -1110,8 +1116,7 @@
             "choose": "اختر ما يصلك"
         },
         "delete": "حذف الزميل",
-        "saved": "تم الحفظ",
-        "save": "حفظ التغييرات"
+        "deleteButton": "حذف"
     },
     "coworkerLook": {
         "color": "اللون",

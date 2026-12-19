@@ -268,7 +268,6 @@
         "scan": "Наведите камеру телефона",
         "qrLabel": "QR-код для скачивания мобильного приложения",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Общие",
                 "description": "Название, логотип, язык и часовой пояс."
             },
+            "privacy": {
+                "label": "Конфиденциальность",
+                "description": "Где работает ИИ и что он читает."
+            },
             "members": {
                 "label": "Участники",
                 "description": "Кто в рабочем пространстве и какая у него роль."
+            },
+            "roles": {
+                "label": "Роли",
+                "description": "Что может каждая роль"
             },
             "billing": {
                 "label": "Оплата",

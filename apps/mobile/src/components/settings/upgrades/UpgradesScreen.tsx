@@ -172,7 +172,7 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
                     {t('intro')}
                 </AppText>
                 {notice && (
-                    <AppText testID="upgrades-notice" variant="footnote" tone={view.status === 'pastDue' ? 'destructive' : 'waiting'}>
+                    <AppText testID="upgrades-notice" variant="footnote" tone={view.status === 'pastDue' ? 'destructive' : 'muted'}>
                         {notice}
                     </AppText>
                 )}

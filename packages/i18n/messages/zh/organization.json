@@ -15,7 +15,8 @@
         "billing": "账单",
         "offer": "白标",
         "templates": "模板",
-        "apps": "应用"
+        "apps": "应用",
+        "roles": "角色"
     },
     "suspended": {
         "title": "此组织已被暂停",
@@ -89,7 +90,8 @@
         "templatesHint": "工作区设置完成后安装。每个模板都是一份副本。",
         "region": "区域",
         "regionFull": "此处暂无空闲机器",
-        "regionsFull": "所有区域暂无空闲机器"
+        "regionsFull": "所有区域暂无空闲机器",
+        "aiRegion": "AI 提供商"
     },
     "detail": {
         "open": "打开",
@@ -341,8 +343,6 @@
         "paymentPage": "付款页面",
         "paymentPageHint": "您的 Stripe 客户门户，或客户付款的任意页面。",
         "urlInvalid": "请使用完整地址，以 https:// 开头",
-        "unsaved": "有未保存的更改",
-        "discard": "放弃",
         "leave": {
             "title": "不保存就离开？",
             "description": "您对品牌的更改将丢失。",
@@ -919,7 +919,6 @@
     "access": {
         "title": "访问权限",
         "hint": "您的客户可以在其工作区中做什么。除非您单独更改，每个工作区都沿用这些默认设置。",
-        "unsaved": "有未保存的更改",
         "discard": "放弃",
         "presets": {
             "label": "起始方案",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "模型",
         "hint": "您各工作区的同事从哪里获取模型。",
+        "leave": {
+            "title": "不保存就离开？",
+            "description": "你对模型的更改将丢失。",
+            "confirm": "离开",
+            "stay": "留下"
+        },
         "source": {
             "title": "付费方式",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "Windows 应用",
                 "linux": "Linux 应用"
             }
+        }
+    },
+    "aiData": {
+        "title": "隐私"
+    },
+    "consoleRoles": {
+        "title": "角色",
+        "new": "新建角色",
+        "empty": {
+            "title": "暂无角色",
+            "description": "创建一个，所有工作区都会获得"
+        },
+        "copyName": "{name} 副本",
+        "closed": "在默认访问权限中已关闭",
+        "reach": {
+            "menu": "工作区",
+            "title": "{name} 的适用范围",
+            "label": "工作区",
+            "all": {
+                "label": "所有工作区",
+                "summary": "包括新建的"
+            },
+            "chosen": {
+                "label": "指定工作区",
+                "summary": "仅您选择的工作区"
+            }
+        },
+        "deleteConfirm": {
+            "title": "删除 {name}？",
+            "description": "其成员将变为成员角色。",
+            "confirm": "删除"
         }
     }
 }

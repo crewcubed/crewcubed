@@ -41,6 +41,45 @@
             "saved": "Dans le trousseau",
             "change": "Changer",
             "forget": "Retirer"
+        },
+        "macApps": {
+            "heading": "Apps du Mac",
+            "turnAllOn": "Tout activer",
+            "allowed": "Autorisé",
+            "openSettings": "Ouvrir les Réglages Système",
+            "apps": {
+                "reminders": {
+                    "label": "Rappels",
+                    "does": "Créer et cocher"
+                },
+                "notes": {
+                    "label": "Notes",
+                    "does": "Lire et écrire"
+                },
+                "messages": {
+                    "label": "Messages",
+                    "does": "Lire et envoyer"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Lire et préparer"
+                },
+                "contacts": {
+                    "label": "Contacts",
+                    "does": "Rechercher"
+                },
+                "calendar": {
+                    "label": "Calendrier",
+                    "does": "Lire et ajouter"
+                }
+            },
+            "permissions": {
+                "reminders": "Rappels",
+                "calendars": "Calendriers",
+                "contacts": "Contacts",
+                "automation": "Automatisation",
+                "fullDiskAccess": "Accès complet au disque"
+            }
         }
     },
     "linked": "Liés",
@@ -134,6 +173,10 @@
             "until": "Jusqu'à {time}",
             "always": "Toujours",
             "remove": "Ne plus autoriser {app}"
+        },
+        "mcpLaunches": {
+            "title": "Serveurs MCP",
+            "remove": "Ne plus autoriser {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Machine du workspace",
         "linkedComputer": "{name} (ordinateur lié)",
         "unlinkedComputer": "Un ordinateur qui n'est plus lié"
+    },
+    "mcpLaunch": {
+        "title": "Démarrer {server} sur <computer></computer> ?",
+        "exact": "Cette commande exacte uniquement",
+        "hidden": "Valeur masquée",
+        "vault": "Vault",
+        "deny": "Refuser",
+        "allow": "Autoriser ce lancement",
+        "allowed": "Autorisé",
+        "denied": "Refusé",
+        "failed": "Non enregistré sur l'ordinateur. Réessayez."
     }
 }

@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Only an admin or a manager of this Box can change this.",
-        "aiProvidersAdminOnly": "Only an admin can change the AI providers.",
+        "role": "Your role doesn't allow this",
         "noManagedBox": "You need a Box you manage to add a coworker. Create one at {host}, or ask an admin.",
         "boxesFailed": "We could not load your Boxes. Try again in a moment.",
-        "noBoxYet": "This workspace has no Box yet. Create one at {host}.",
-        "foremanAdminOnly": "Only an admin can change the Chief of Staff."
+        "noBoxYet": "This workspace has no Box yet. Create one at {host}."
     },
     "page": {
         "loadFailed": "Could not load this. Try again in a moment."
     },
     "details": {
         "back": "Back",
-        "more": "More",
+        "share": "Share",
         "delete": "Delete coworker",
         "model": "Model",
         "backups": "Backups",
         "backupsWorkspace": "Workspace: {chain}",
-        "files": "Files",
-        "apps": "Apps",
-        "routines": "Routines",
-        "computer": "Computer",
         "notifications": "Notifications",
-        "working": "Working",
-        "idle": "Idle",
-        "off": "Off",
         "none": "None",
-        "appsToConnect": "{count} to connect",
-        "appsConnected": "{count} connected",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} on",
         "renameTitle": "Rename",
         "save": "Save",
         "renameFailed": "Could not rename",
@@ -40,8 +27,6 @@
         "deleteFailed": "Could not delete",
         "clearErrorFailed": "Could not clear the error",
         "openConversation": "Open conversation",
-        "chatWith": "Chat with {name}",
-        "addApp": "Add app",
         "appearance": "Change appearance",
         "copyEmail": "Copy the address {address}",
         "emailCopied": "Address copied"
@@ -57,7 +42,9 @@
         "connectNew": "New account",
         "empty": "No app yet.",
         "connectFailed": "Could not connect {name}",
-        "add": "Add an app"
+        "add": "Add an app",
+        "inYourVault": "In your Vault",
+        "addFromVault": "Add"
     },
     "files": {
         "title": "Files",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Could not turn off {name}",
         "runNow": "Run now",
         "runFailed": "Could not run {name}",
-        "runStarted": "{name} started"
+        "runStarted": "{name} started",
+        "edit": "Edit"
     },
     "create": {
         "title": "New coworker",
         "nameLabel": "Name",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "What's my name?",
-            "look": "How do I look?",
-            "box": "Where do I work?"
-        },
-        "next": "Next",
-        "back": "Back",
-        "chatWith": "Chat with {name}",
-        "pausedTitle": "{name} is paused",
-        "pausedMessage": "Your plan has no free coworker slot. Start Pro at rerun.build for unlimited coworkers.",
+        "boxLabel": "Box",
+        "create": "Create",
+        "createNamed": "Create {name}",
+        "creating": "Creating…",
         "failed": "Could not create the coworker"
-    },
-    "catalog": {
-        "title": "Add an app to {name}",
-        "back": "Back",
-        "search": "Search apps",
-        "add": "Add",
-        "added": "Added",
-        "empty": "No app to add.",
-        "noMatch": "No app matches “{query}”.",
-        "webOnly": "This app picks its account on the web. Add it from {host}.",
-        "addFailed": "Could not add {name}",
-        "categories": {
-            "payments": "Payments",
-            "ecommerce": "E-commerce",
-            "crm": "CRM",
-            "marketing": "Marketing",
-            "seo": "SEO",
-            "analytics": "Analytics",
-            "dev": "Developer",
-            "productivity": "Productivity",
-            "other": "Other"
-        }
     },
     "_context": {
         "catalog.webOnly": "{host} is the web address of the Rerun server the app is connected to (rerun.build, or a self-hosted one).",
@@ -141,8 +101,9 @@
         "saveFailed": "Could not save the appearance",
         "readFailed": "Could not read the appearance",
         "close": "Close",
-        "shuffle": "Shuffle",
-        "reset": "Default",
+        "done": "Done",
+        "roll": "Another look at random",
+        "faceAndSticker": "Face and sticker",
         "color": "Color",
         "material": "Material",
         "face": "Face",
@@ -235,5 +196,79 @@
             "teal": "Teal",
             "graphite": "Graphite"
         }
+    },
+    "share": {
+        "title": "Share {name}",
+        "story": "Story",
+        "square": "Square",
+        "card": "{label}, card {index} of {count}",
+        "label": {
+            "portrait": "Their job",
+            "start": "Just started",
+            "work": "Their work",
+            "apps": "Their apps",
+            "hour": "Their hour",
+            "invite": "Get yours"
+        },
+        "publishTitle": "Make {name}'s page public?",
+        "publishBody": "Anyone with the link sees its cards: its name, its face and its numbers. Never its conversations.",
+        "publish": "Publish",
+        "cancel": "Cancel",
+        "stopSharing": "Stop sharing",
+        "more": "More",
+        "shareMessage": "Meet {name}, my AI coworker: {link}",
+        "loadFailed": "Couldn't prepare the cards.",
+        "retry": "Try again",
+        "failed": "Couldn't share. Try again."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Apps",
+            "routines": "Routines",
+            "files": "Files",
+            "computer": "Computer",
+            "settings": "Settings"
+        },
+        "chat": "Chat",
+        "chatWith": "Chat with {name}",
+        "call": "Call",
+        "callName": "Call {name}",
+        "waiting": "Waiting for you",
+        "working": "Working",
+        "error": "Something went wrong",
+        "off": "Off",
+        "paused": "Paused",
+        "name": "Name",
+        "appearance": "Appearance",
+        "box": "Box",
+        "openScreen": "Open screen",
+        "computerLive": "Live",
+        "computerIdle": "Idle",
+        "computerOff": "Off",
+        "computerWorking": "{name} is working on its screen.",
+        "computerWakes": "Its screen wakes up when {name} works."
+    },
+    "routineEdit": {
+        "title": "Edit routine",
+        "save": "Save",
+        "saveFailed": "Could not save the routine",
+        "name": "Name",
+        "rhythm": "Runs",
+        "day": "Day",
+        "time": "Time",
+        "runsOn": "Runs on",
+        "rhythms": {
+            "every10min": "Every 10 minutes",
+            "hourly": "Every hour",
+            "daily": "Every day",
+            "weekdays": "Monday to Friday",
+            "weekly": "Every week"
+        },
+        "body": "What it does",
+        "scriptOnWeb": "This routine runs a script: change it on the web.",
+        "delete": "Delete routine",
+        "deleteTitle": "Delete {name}?",
+        "deleteConfirm": "Delete",
+        "deleteFailed": "Could not delete the routine"
     }
 }

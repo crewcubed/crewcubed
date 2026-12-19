@@ -351,9 +351,13 @@
   "from": "8b450872",
   "to": "Nome do Prédio"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
  "dialogs.newCoworker.description": {
-  "from": "036b8598",
-  "to": "Dê a ele um nome, um visual e um Prédio. Depois ele pergunta sobre o trabalho no chat dele."
+  "from": "056170be",
+  "to": "Dê a ele um visual, um nome e um Prédio. Depois ele se apresenta no chat."
  },
  "dialogs.renameBox.placeholder": {
   "from": "ffeb1156",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "06c98e64",
   "to": "Renomear o Prédio"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "0faed46f",
+  "to": "Somente nos Prédios que gerenciam"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "b2a36eab",
+  "to": "Somente nos Prédios que acessam"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "e54319dd",
+  "to": "Gerenciar quem acessa um Prédio"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "de112249",
+  "to": "Criar Prédios"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "ba129fe6",
+  "to": "Renomear e excluir Prédios"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "1f576b1b",
+  "to": "Gerenciar todos os Prédios"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "390c0d82",
+  "to": "Ver Prédios restritos"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "bdd3c87c",
@@ -467,6 +503,10 @@
   "from": "832fc91c",
   "to": "Falha ao carregar os Prédios deste membro"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "a7ff409b",
+  "to": "Falha ao mover o Prédio: {message}"
+ },
  "errors.noManagedBox": {
   "from": "45e51490",
   "to": "Você ainda não gerencia nenhum Prédio neste workspace. Crie um primeiro."
@@ -531,6 +571,22 @@
   "from": "cb0e60fa",
   "to": "Seus Prédios e coworkers no {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "9fd96adb",
+  "to": "Nada neste Prédio"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "f9bd1e0e",
+  "to": "Prédio sem título"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "3e0a9bb1",
   "to": "Coworkers, Prédios, rotinas, em dois minutos"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "092d0134",
   "to": "Você não gerencia o Prédio deste coworker"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "72486212",
+  "to": "Todo o Prédio {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "4e06e9eb",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "46f38e79",
   "to": "Você precisa de um Prédio que você gerencia para adicionar um coworker. Crie um em {host} ou peça a um admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Prédio"
  },
  "mobileHome.boxes.create.failed": {
   "from": "b42bca6b",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "39c54ae7",
   "to": "Listar Prédios"
+ },
+ "tools.labels.move_box": {
+  "from": "aa00c243",
+  "to": "Mover Prédio"
  },
  "tools.labels.rename_box": {
   "from": "e15d7117",

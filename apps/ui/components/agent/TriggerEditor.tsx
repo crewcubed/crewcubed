@@ -18,8 +18,8 @@ import { PanelList } from '@/components/ui/panel-list'
 import { PanelToggle } from '@/components/ui/panel-row'
 import { MarkdownTextarea } from '@/components/ui/markdown-textarea'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
-import { useCanManageAgent } from '@/hooks/useBoxAccess'
-import { useBoxManageReason } from '@/hooks/useBoxManageReason'
+import { useCanOnAgent } from '@/hooks/useBoxAccess'
+import { useAgentPermissionReason } from '@/hooks/useBoxManageReason'
 import type { EngineTrigger, EngineTriggerMethod } from '@/lib/engine/types'
 import { HistoryIcon, TriangleAlertIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -77,7 +77,7 @@ function TriggerVerificationFields({ agentId, draft, onChange, deliveryHeader, o
         <>
             <Field label={t('verification')} htmlFor="trigger-verification" helperText={modeHelper}>
                 <Select value={draft.mode} onValueChange={mode => set({ mode: mode as VerificationMode })} disabled={disabled}>
-                    <SelectTrigger id="trigger-verification" className="h-8 w-full text-sm">
+                    <SelectTrigger id="trigger-verification" className="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -91,7 +91,7 @@ function TriggerVerificationFields({ agentId, draft, onChange, deliveryHeader, o
             {draft.mode !== 'none' && (
                 <Field label={t('secret')} htmlFor="trigger-secret" helperText={secretHelper}>
                     <Select value={draft.secret} onValueChange={secret => set({ secret })} disabled={disabled || choices.length === 0}>
-                        <SelectTrigger id="trigger-secret" className={cn('h-8 w-full text-sm', draft.secret && 'font-mono')} aria-invalid={detached || undefined}>
+                        <SelectTrigger id="trigger-secret" className={cn('w-full', draft.secret && 'font-mono')} aria-invalid={detached || undefined}>
                             <SelectValue placeholder={t('secretPlaceholder')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -150,12 +150,12 @@ type TriggerEditorProps = {
 }
 
 export function TriggerEditor({ agentId, slug, onDone, onBack, onShowHistory }: TriggerEditorProps) {
-    const boxManageReason = useBoxManageReason()
+    const boxManageReason = useAgentPermissionReason('coworkers.edit', agentId)
     const t = useTranslations('agent.triggerEditor')
     const errorText = useErrorText()
     const isEdit = !!slug
     const { pick, setPick, availableGroups, providerFor, agentModel, smartRoutingAvailable } = useRunModel(agentId)
-    const canManage = useCanManageAgent(agentId)
+    const canManage = useCanOnAgent('coworkers.edit', agentId)
     const manageReason = canManage ? undefined : boxManageReason
     const [loading, setLoading] = useState(isEdit)
     const [trigger, setTrigger] = useState<EngineTrigger | null>(null)

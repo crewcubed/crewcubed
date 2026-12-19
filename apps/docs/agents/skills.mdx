@@ -72,7 +72,7 @@ To run a skill on purpose, type `/` in the message box and pick it. **@** at the
 
 ## Skill proposals
 
-When you give a coworker a standing rule, or you finish building a flow together, it can offer to keep it as a skill. A row appears under its message with the name of the skill and one line saying what it will do differently: click **Remember** and the coworker writes the skill, or edits the one that already covers that ground, or click **No**. **Show details** lists the rules it would keep. Nothing is written until you accept. The skill is written with the model the conversation ran on. When that plan has hit its usage limit, it is written with the model you picked in the chat since, then the coworker's own model, then your [backups](/agents/configure#backups); if none is free, the row says why and **Retry** tries again. The proposal also lands in the workspace inbox, where you can decide it without opening the conversation.
+When you give a coworker a standing rule, or you finish building a flow together, it can offer to keep it as a skill. A row appears under its message with the name of the skill and one line saying what it will do differently: click **Remember** and the coworker writes the skill, or edits the one that already covers that ground, or click **No**. **Show details** lists the rules it would keep. Nothing is written until you accept. The skill is written with the model the conversation ran on. When that plan turns the request down, it is written with the model you picked in the chat since, or else the coworker's own model. When that plan has hit its usage limit, it is written with the model you picked in the chat since, then the coworker's own model, then your [backups](/agents/configure#backups); if none is free, the row says why and **Retry** tries again. The proposal also lands in the workspace inbox, where you can decide it without opening the conversation.
 
 A coworker proposes the same thing once, and adds to the proposal already waiting in the conversation rather than raising a second one: the name and the line then cover every rule. Proposals need **Use skills** and **Improve itself** on.
 
@@ -93,7 +93,9 @@ The **Skills** tab lists the coworker's own skills under **Only** and its name, 
 
 A coworker reads a skill of the Brain like one of its own, and cannot change it: its skill tools refuse, and so does a skill proposal that would edit it, so it never rewrites a procedure other coworkers follow. A workspace admin can let chosen coworkers keep a skill of the Brain up to date under **Can edit** on its page in the [Brain](/brain#skills): those coworkers change its description, instructions and files in the Brain itself, without making a copy, while who uses it and deleting it stay with the people of the workspace. When it has a skill of its own under the same name, its own wins.
 
-A coworker can do the same on its own. It lists the skills of the Brain it does not use yet and adds itself to one when it needs it, and it can move one of its own skills to the Brain, for itself, coworkers it names, its Box or the whole workspace. Once in the Brain, only a person or the [Chief of Staff](/chief-of-staff) changes who uses it.
+A coworker can do the same on its own. It lists the skills of the Brain it does not use yet and adds itself to one when it needs it, unless **Self-join** is off on that skill: then it is told to ask a person. It can also move one of its own skills to the Brain, for itself, coworkers it names, its Box or the whole workspace. Once in the Brain, only a person or the [Chief of Staff](/chief-of-staff) changes who uses it.
+
+A coworker with the shell cannot change a skill of the Brain through its files either: Rerun puts the files back after its command, keeps the attempt in the skill's [version history](/brain#versions-of-a-skill) and notifies you.
 
 ## When to write a skill instead of something else
 

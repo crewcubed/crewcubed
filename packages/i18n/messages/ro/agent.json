@@ -36,11 +36,11 @@
             "fromCoworkers": "De la coworkeri",
             "automations": "Automatizări"
         },
-        "search": "Căutați în conversații",
-        "noMatch": "Nicio conversație nu se potrivește.",
+        "search": "Căutați conversații",
+        "noMatch": "Nicio conversație nu corespunde.",
         "markAllRead": {
             "title": "Marcați totul ca citit?",
-            "description": "{count, plural, one {# conversație va dispărea} few {# conversații vor dispărea} other {# de conversații vor dispărea}} din această listă. Cererile care încă așteaptă un răspuns sunt și ele eliminate, fără să primească răspuns.",
+            "description": "{count, plural, one {# conversație va dispărea} few {# conversații vor dispărea} other {# de conversații vor dispărea}} din această listă. Cererile care încă așteaptă un răspuns sunt șterse și ele, fără a primi răspuns.",
             "confirm": "Marcați toate ca citite"
         },
         "emptyNeeds": "Nimic nu vă așteaptă.",
@@ -50,7 +50,7 @@
         "notOpened": "Încă nedeschis",
         "startedBy": "Începută de {name}",
         "moreFor": "Mai multe pentru {title}",
-        "loadOlderFailed": "Conversațiile mai vechi nu au putut fi încărcate. Încercați din nou",
+        "loadOlderFailed": "Conversațiile mai vechi nu au putut fi încărcate. Reîncercați",
         "fromSlack": "Începută în Slack",
         "archive": "Arhivați",
         "stopAndArchive": "Opriți și arhivați",
@@ -687,6 +687,11 @@
                 "plan": "Google AI Pro sau Ultra",
                 "hint": "Conectați-vă cu contul Google",
                 "nudge": "Aveți Google AI Pro?"
+            },
+            "kimi": {
+                "plan": "Kimi Code",
+                "hint": "Conectați-vă cu contul Kimi",
+                "nudge": "Aveți Kimi Code?"
             }
         },
         "hints": {
@@ -697,7 +702,8 @@
             "google": "Modele Gemini",
             "openrouter": "Toate modelele",
             "grok": "SuperGrok",
-            "antigravity": "Pro sau Ultra"
+            "antigravity": "Pro sau Ultra",
+            "kimi": "Kimi Code"
         },
         "pitchHeading": "Folosiți abonamentul pe care îl plătiți deja",
         "connect": "Conectați",
@@ -1110,8 +1116,7 @@
             "choose": "Alegeți ce notificări primiți"
         },
         "delete": "Ștergeți coworkerul",
-        "saved": "Salvat",
-        "save": "Salvați modificările"
+        "deleteButton": "Ștergeți"
     },
     "coworkerLook": {
         "color": "Culoare",

@@ -68,11 +68,13 @@ type TableWithoutId = { [T in TableName]: 'id' extends keyof TableRow<T> ? never
 // typed from the Database type, so a new table without an `id` fails the typecheck until it is listed.
 const PRIMARY_KEYS: { [T in TableWithoutId]: readonly (keyof TableRow<T> & string)[] } = {
     ad_click_contexts: ['user_id'],
+    ai_models: ['provider', 'model_id'],
     app_build_days: ['day', 'platform', 'build', 'user_id'],
     app_connection_agents: ['agent_id', 'connection_id'],
     app_usage_counters: ['scope', 'action', 'period'],
     app_webhook_events: ['event_id'],
     blocked_email_domains: ['domain'],
+    coworker_shares: ['slug'],
     blog_post_translations: ['post_id', 'locale'],
     creator_accounts: ['user_id'],
     desktop_auth_codes: ['code_hash'],
@@ -85,6 +87,7 @@ const PRIMARY_KEYS: { [T in TableWithoutId]: readonly (keyof TableRow<T> & strin
     open_chat_states: ['user_id', 'agent_id'],
     open_chats: ['user_id', 'session_id'],
     organization_apps: ['organization_id', 'platform'],
+    organization_checkout_starts: ['user_id'],
     organization_members: ['organization_id', 'user_id'],
     phone_sign_in_send_limits: ['scope'],
     phone_sign_in_sends: ['phone'],

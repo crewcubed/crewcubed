@@ -351,9 +351,13 @@
   "from": "72d82a30",
   "to": "大樓名稱"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
  "dialogs.newCoworker.description": {
-  "from": "d8beda70",
-  "to": "為它取個名字、選個外觀，再選一棟大樓。接著它會在聊天中詢問您這份工作的內容。"
+  "from": "c98288c0",
+  "to": "為它選擇外觀、名字和大樓，之後它會在自己的聊天中自我介紹。"
  },
  "dialogs.renameBox.placeholder": {
   "from": "19b49a9c",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "cbc554df",
   "to": "重新命名大樓"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "b45565cb",
+  "to": "僅限他們管理的大樓"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "3bfa3869",
+  "to": "僅限他們可存取的大樓"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "d451237d",
+  "to": "管理誰可以存取大樓"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "33394713",
+  "to": "建立大樓"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "da23de6d",
+  "to": "重新命名和刪除大樓"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "c4cc7e1c",
+  "to": "管理所有大樓"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "4c4f915f",
+  "to": "檢視受限的大樓"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "04f1c24c",
@@ -467,6 +503,10 @@
   "from": "0b531ccd",
   "to": "無法載入此成員的大樓"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "3b38ccdf",
+  "to": "無法移動大樓：{message}"
+ },
  "errors.noManagedBox": {
   "from": "49c24267",
   "to": "您在此工作區還沒有負責的大樓。請先建立一棟。"
@@ -531,6 +571,22 @@
   "from": "8d139d44",
   "to": "您在 {brand} 上的大樓和同事。"
  },
+ "mobileBrain.box.empty": {
+  "from": "8feacd18",
+  "to": "此大樓中沒有內容"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大樓"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "61a398c8",
   "to": "同事、大樓、例行任務，兩分鐘看懂"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "ecce1ce1",
   "to": "您不是這位同事所屬大樓的管理者"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "e73ce837",
+  "to": "大樓 {name} 的全部"
  },
  "mobileCoworker.access.boxManage": {
   "from": "7ffa6ba8",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "78b35817",
   "to": "您需要一棟由您管理的大樓才能新增同事。請前往 {host} 建立，或詢問管理員。"
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "大樓"
  },
  "mobileHome.boxes.create.failed": {
   "from": "b00cfa11",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "fcc753c9",
   "to": "列出大樓"
+ },
+ "tools.labels.move_box": {
+  "from": "af9a7c38",
+  "to": "移動大樓"
  },
  "tools.labels.rename_box": {
   "from": "cbc554df",

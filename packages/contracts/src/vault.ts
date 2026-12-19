@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { mcpServerNameSchema, mcpServerSchema, strictMcpServerSchema } from './agent.js'
+import { MCP_TOOLS_KEPT, mcpServerNameSchema, mcpServerSchema, mcpToolSummarySchema, strictMcpServerSchema } from './agent.js'
 import { isMcpPlaceholder } from './mcp-placeholder.js'
 import { tokenAuthMethodSchema } from './mcp-oauth-client.js'
 import { SERVICE_INSTANCE_ID_RE } from './service.js'
@@ -75,6 +75,8 @@ export const vaultItemHealthSchema = z.object({
     testedAt: z.string().nullable().default(null),
     passedAt: z.string().nullable().default(null),
     toolCount: z.number().int().nonnegative().nullable().default(null),
+    // The tools the last test that passed listed; absent before the first one, or from an older engine.
+    tools: z.array(mcpToolSummarySchema).max(MCP_TOOLS_KEPT).optional(),
     problem: connectionProblemSchema.nullable().default(null),
     error: z.string().max(500).optional(),
     host: z.string().nullable().default(null),
@@ -90,6 +92,7 @@ export const updateVaultItemHealthSchema = z.object({
     testedAt: isoOrNull,
     passedAt: isoOrNull,
     toolCount: z.number().int().nonnegative().nullable().optional(),
+    tools: z.array(mcpToolSummarySchema).max(MCP_TOOLS_KEPT).nullable().optional(),
     problem: connectionProblemSchema.nullable().optional(),
     error: z.string().max(500).nullable().optional(),
     host: z.string().nullable().optional(),
@@ -268,11 +271,12 @@ export function redactVaultValue(value: string): string {
 export const isVaultItemId = (value: string): boolean => VAULT_ITEM_ID_RE.test(value)
 
 // An account of an app the user can hand a coworker from the Vault instead of signing in to the app again.
-const vaultAccountSchema = z.object({ id: z.string(), slug: z.string(), label: z.string() })
+// `name` is the app's: a hub older than RER-1297 sends none.
+const vaultAccountSchema = z.object({ id: z.string(), slug: z.string(), label: z.string(), name: z.string().optional() })
 export type VaultAccount = z.infer<typeof vaultAccountSchema>
 
 export function vaultAccounts(items: Pick<VaultItemSummary, 'id' | 'kind' | 'slug' | 'status' | 'name' | 'label' | 'customLabel'>[]): VaultAccount[] {
-    return items.flatMap(item => (item.kind === 'service' && item.slug && item.status === 'active' ? [{ id: item.id, slug: item.slug, label: vaultAccountLabel(item) ?? item.name }] : []))
+    return items.flatMap(item => (item.kind === 'service' && item.slug && item.status === 'active' ? [{ id: item.id, slug: item.slug, label: vaultAccountLabel(item) ?? item.name, name: item.name }] : []))
 }
 
 // The accounts one coworker can be lent, and whether the caller may lend them (they manage its Box).

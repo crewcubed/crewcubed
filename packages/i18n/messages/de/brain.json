@@ -142,7 +142,9 @@
             "pageLink": "Link zu Seite",
             "pageLinkHint": "Oder tippe [[",
             "file": "Datei",
-            "fileHint": "Eine Datei aus dem geteilten Ordner zitieren"
+            "fileHint": "Eine Datei aus dem geteilten Ordner zitieren",
+            "diagram": "Diagramm",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Link einfügen",
@@ -156,6 +158,14 @@
             "strikethrough": "Durchgestrichen",
             "inlineCode": "Inline-Code",
             "link": "Link"
+        },
+        "diagram": {
+            "view": "Ansicht",
+            "diagram": "Diagramm",
+            "source": "Quelltext",
+            "copy": "Quelltext kopieren",
+            "cannotDraw": "Diagramm nicht darstellbar",
+            "syntaxError": "Syntaxfehler"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Schreib hier einen oder teile einen, den ein Coworker schon hat.",
         "usedBy": "Genutzt von",
         "canEdit": "Darf bearbeiten",
+        "selfJoin": "Selbst beitreten",
         "addedBy": "Hinzugefügt von",
         "files": "Dateien",
         "edit": "Bearbeiten",
@@ -340,8 +351,7 @@
             "nobody": "Noch niemand"
         },
         "editors": {
-            "peopleOnly": "Nur Personen",
-            "adminOnly": "Nur ein Admin wählt, welche Coworker ihn bearbeiten dürfen"
+            "peopleOnly": "Nur Personen"
         },
         "shareDialog": {
             "title": "{name} im Brain teilen",
@@ -351,6 +361,15 @@
             "outdated": "Aktualisiere die Maschine dieses Workspace, um zu wählen, wer ihn nutzt. Bis dahin geht er an den ganzen Workspace.",
             "cancel": "Abbrechen",
             "confirm": "Teilen"
+        },
+        "history": {
+            "title": "Versionsverlauf",
+            "back": "Zurück zum Skill",
+            "outside": "Außerhalb des Brain",
+            "undone": "Rückgängig gemacht",
+            "removed": "Skill entfernt",
+            "restoreDescription": "Der Skill kehrt zu seinem damaligen Stand zurück. Die aktuelle Version bleibt im Verlauf.",
+            "empty": "Für diesen Skill ist noch keine Version gespeichert."
         }
     }
 }

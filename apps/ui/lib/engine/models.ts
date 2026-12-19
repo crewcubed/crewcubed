@@ -6,7 +6,7 @@
 // per-agent API key that must be set for its models to be "available". Edit freely to
 // add/remove models.
 
-import { AGY_DEFAULT_MODEL, DEFAULT_CONNECTION_MODELS, MODEL_LABEL, agyModelId, OPENCODE_SNAPSHOT, RERUN_BRAND, isFreeOpencodeModel, modelLabel } from '@rerun/contracts'
+import { AGY_DEFAULT_MODEL, DEFAULT_CONNECTION_MODELS, KIMI_DEFAULT_MODEL, KIMI_PRICING_URL, MODEL_LABEL, agyModelId, kimiModelId, OPENCODE_SNAPSHOT, RERUN_BRAND, isFreeOpencodeModel, modelLabel } from '@rerun/contracts'
 
 import { RERUN_DEMO_MODEL_IDS } from './constants'
 
@@ -18,7 +18,8 @@ export { modelContextWindow, modelLabel } from '@rerun/contracts'
 // Model context windows are not stored here: the authoritative values live in
 // `@rerun/contracts` (MODEL_CONTEXT_WINDOW) so the engine can read them too. Use
 // `modelContextWindow(id)` for the in-chat context gauge.
-export type CatalogModel = { id: string; label: string; power?: number }
+// `isNew` marks a model the daily discovery found in the last two weeks (`model-catalog.ts`).
+export type CatalogModel = { id: string; label: string; power?: number; isNew?: boolean }
 
 // The spelling of every label lives in `@rerun/contracts` (MODEL_LABEL) so the iOS app, which
 // cannot import from here, names the same models the same way.
@@ -146,6 +147,15 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
         ],
     },
     {
+        provider: 'kimi',
+        label: 'Kimi (Subscription)',
+        keyName: 'KIMI_OAUTH_REFRESH_TOKEN',
+        section: 'subscription',
+        apiKeyUrl: KIMI_PRICING_URL,
+        // What Kimi Code CLI lists for the account decides (`cliModels`); K2.8 is on every coding tier.
+        models: [model(KIMI_DEFAULT_MODEL, 3), model(kimiModelId('k3.1-pro'), 4), model(kimiModelId('k3.1-pro-highspeed'), 4), model(kimiModelId('kimi-for-coding-highspeed'), 3)],
+    },
+    {
         provider: 'openai',
         label: 'OpenAI',
         keyName: 'OPENAI_API_KEY',
@@ -188,10 +198,10 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
         section: 'api',
         apiKeyUrl: 'https://openrouter.ai/keys',
         models: [
+            model('anthropic/claude-sonnet-5.5', 4),
             model('anthropic/claude-fable-5.2', 6),
             model('anthropic/claude-fable-5.1', 6),
             model('anthropic/claude-opus-5.5', 5),
-            model('anthropic/claude-sonnet-5.5', 4),
             model('openai/gpt-6.2-astra', 6),
             model('openai/gpt-6.2-sol', 5),
             model('openai/gpt-6.3-astra', 6),

@@ -14,7 +14,8 @@
         "unpin": "Losmaken",
         "details": "Coworker-details",
         "edit": "Vastgezette bewerken",
-        "unreadLabel": "{name}, ongelezen"
+        "unreadLabel": "{name}, ongelezen",
+        "waitingLabel": "{name} wacht op je"
     },
     "row": {
         "label": "{name}, {line}",
@@ -149,6 +150,23 @@
         "asks": "{name} vraagt",
         "othersAtWork": "+{count} aan het werk"
     },
+    "boxes": {
+        "newBox": "Nieuwe Box",
+        "newCoworkerIn": "Nieuwe coworker in {box}",
+        "empty": "Nog geen coworkers",
+        "count": "{count, plural, one {# coworker} other {# coworkers}}",
+        "openToAll": "Open voor de workspace",
+        "restricted": "Beperkt",
+        "create": {
+            "title": "Nieuwe Box",
+            "stage": "Geef je Box een naam",
+            "nameLabel": "Naam",
+            "placeholder": "Marketing",
+            "hint": "Een Box groepeert coworkers op het board. Ze delen allemaal dezelfde machine.",
+            "submit": "Box maken",
+            "failed": "Kan de Box niet maken"
+        }
+    },
     "machine": {
         "saturated": {
             "title": "Je machine is overbelast",
@@ -230,21 +248,59 @@
         },
         "composer": "Je kunt je bericht versturen zodra de machine terug is."
     },
-    "boxes": {
-        "newBox": "Nieuwe Box",
-        "newCoworkerIn": "Nieuwe coworker in {box}",
-        "empty": "Nog geen coworkers",
-        "count": "{count, plural, one {# coworker} other {# coworkers}}",
-        "openToAll": "Open voor de workspace",
-        "restricted": "Beperkt",
-        "create": {
-            "title": "Nieuwe Box",
-            "stage": "Geef je Box een naam",
-            "nameLabel": "Naam",
-            "placeholder": "Marketing",
-            "hint": "Een Box groepeert coworkers op het board. Ze delen allemaal dezelfde machine.",
-            "submit": "Box maken",
-            "failed": "Kan de Box niet maken"
-        }
+    "rail": {
+        "menu": "Menu",
+        "close": "Menu sluiten",
+        "workspaceSection": "Workspace",
+        "moreSection": "Meer",
+        "coworkers": "Coworkers",
+        "brain": "Brain",
+        "vault": "Vault en connectors",
+        "settings": "Instellingen",
+        "support": "Help en support",
+        "switchWorkspace": "Workspace {name}, van workspace wisselen",
+        "account": "Account, {name}",
+        "plan": "{plan, select, free {Free} lifetime {Lifetime} lifetime_restricted {Lifetime} organization {Organization} other {Pro}}",
+        "noPlan": "Geen abonnement",
+        "planAndCoworkers": "{plan} · {count, plural, one {# coworker} other {# coworkers}}",
+        "inviteFriends": "Vrienden uitnodigen"
+    },
+    "referral": {
+        "title": "Vrienden uitnodigen",
+        "offer": "Geef een vriend een maand {brand} Pro. Als die Pro neemt, krijg jij ook een maand. Tot {cap} maanden.",
+        "scratch": "Kras om je link te zien",
+        "reveal": "Mijn link tonen",
+        "copyLink": "{link} kopiëren",
+        "shareMessage": "Een maand {brand} Pro, van mij: {link}",
+        "follow": "Je uitnodigingen",
+        "monthsEarned": "Verdiende maanden",
+        "monthsOf": "{earned} van {cap}",
+        "monthsLabel": "{earned} van {cap} gratis maanden verdiend",
+        "capped": "Alle {cap} maanden verdiend. Je link geeft je vrienden nog steeds een maand.",
+        "empty": "Vrienden die zich met je link aanmelden, verschijnen hier.",
+        "more": "{count, plural, one {+# andere} other {+# anderen}}",
+        "status": {
+            "subscribed": "+1 maand",
+            "trial": "Proef",
+            "signed_up": "Aangemeld",
+            "canceled": "Geannuleerd"
+        },
+        "loadFailed": "Laden mislukt",
+        "retry": "Opnieuw proberen"
+    },
+    "share": {
+        "more": "Delen",
+        "messages": "Berichten",
+        "whatsapp": "WhatsApp",
+        "mail": "Mail",
+        "save": "Opslaan",
+        "copy": "Kopiëren",
+        "copyLink": "Link kopiëren",
+        "saved": "Afbeelding opgeslagen",
+        "copied": "Link gekopieerd"
+    },
+    "whatsNew": {
+        "skip": "Overslaan",
+        "done": "Klaar"
     }
 }

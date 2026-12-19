@@ -1,11 +1,15 @@
 import 'server-only'
-import { COWORKER_IMAGE_LIMIT, EMPTY_THEME, withChiefOfStaffOf, parseCoworkerImageLibrary, parseMachineSize, workspaceSetupSchema, type OrganizationApi, type OrganizationCoworkerImage, type OrganizationOperationName, type OrganizationView, type OrganizationWorkspace, type WorkspaceSetup } from '@rerun/contracts'
+import { COWORKER_IMAGE_LIMIT, EMPTY_THEME, ownAiData, rolePermissions, withChiefOfStaffOf, parseCoworkerImageLibrary, parseMachineSize, workspaceSetupSchema, type OrganizationApi, type OrganizationCoworkerImage, type OrganizationOperationName, type OrganizationView, type OrganizationWorkspace, type WorkspaceSetup } from '@rerun/contracts'
 import { listWorkspaceRegions } from '@rerun/cloud/engines'
 import type { z } from 'zod'
 
 import { workspaceActor } from '@/app/api/_auth/access'
 import { AuthorizationError } from '@/app/api/_auth/errors'
+import type { WorkspaceRole } from '@/app/api/_auth/ownership'
 import type { Database } from '@/app/api/database.types'
+import { resolveWorkspaceRole } from '@/app/api/_services/roles.service'
+import { createOrganizationRole, deleteOrganizationRole, listOrganizationRoles, listOrganizationWorkspaceRoles, updateOrganizationRole } from '@/ee/services/organization-roles.service'
+import { roleLabelOf } from '@/lib/auth/role-permissions'
 import { changeMemberBoxScope } from '@/app/api/_services/members.service'
 import { grantSpaceAccess, listSpaceGrants, revokeSpaceAccess } from '@/app/api/_services/space-access.service'
 import { getCreditUsage } from '@/ee/services/credit-usage.service'
@@ -23,6 +27,7 @@ import { saveOrganizationTheme } from '@/ee/services/organization-theme.service'
 import { forgetOrganizationBrands, storedTheme } from '@/ee/services/organization-brand.service'
 import { loadOrganizationModels, saveOrganizationModels } from '@/ee/services/organization-models.service'
 import { loadOrganizationDefaults, loadWorkspaceAccess, saveOrganizationDefaults, saveWorkspaceAccess } from '@/ee/services/organization-workspace-access.service'
+import { loadOrganizationAiData, loadWorkspaceAiDataFor, saveOrganizationAiData, saveWorkspaceAiDataFor } from '@/ee/services/organization-ai-data.service'
 import { checkWorkspaceModelSettings, loadWorkspaceModels, saveWorkspaceModels, type WorkspaceModelsView } from '@/ee/services/organization-workspace-models.service'
 import { createOrganizationWebhook, deleteOrganizationWebhook, listOrganizationWebhooks } from '@/ee/services/organization-webhooks.service'
 import { inviteTeamMember, listOrganizationTeam, removeTeamMember, revokeTeamInvitation } from '@/ee/services/organization-team.service'
@@ -102,7 +107,7 @@ function setupOf(value: unknown): WorkspaceSetup | null {
     return !ended && Date.now() - Date.parse(setup.updatedAt) > SETUP_STALE_AFTER_MS ? stoppedSetup(setup) : setup
 }
 
-function workspaceView(row: OrganizationWorkspaceRow, summary: OrganizationWorkspaceSummary): OrganizationWorkspace {
+function workspaceView(row: OrganizationWorkspaceRow, summary: OrganizationWorkspaceSummary, organizationAiData: unknown): OrganizationWorkspace {
     return {
         id: row.id,
         name: row.name,
@@ -118,13 +123,14 @@ function workspaceView(row: OrganizationWorkspaceRow, summary: OrganizationWorks
         credit: { usedMicros: summary.usedMicros, leftMicros: summary.leftMicros, given: summary.creditGiven },
         setup: setupOf(row.organization_setup),
         region: row.region,
+        aiData: ownAiData(row.ai_data, organizationAiData),
     }
 }
 
 async function readWorkspace(ctx: OrganizationContext, workspaceId: number): Promise<OrganizationWorkspace> {
     const row = await requireOrganizationWorkspace(ctx, workspaceId)
     const [summary] = await summarizeOrganizationWorkspaces(ctx.supabase, ctx.organization.id, [row])
-    return workspaceView(row, summary)
+    return workspaceView(row, summary, ctx.organization.ai_data)
 }
 
 async function invitationUrl(ctx: OrganizationContext, workspaceId: number, email: string): Promise<string | null> {
@@ -250,7 +256,7 @@ export const ORGANIZATION_HANDLERS: { [N in OrganizationOperationName]: Handler<
         const page = rows.slice(start, start + query.limit)
         const summaries = await summarizeOrganizationWorkspaces(ctx.supabase, ctx.organization.id, page)
         const more = start + query.limit < rows.length
-        return { data: page.map((row, index) => workspaceView(row, summaries[index])), nextCursor: more && page.length > 0 ? String(page[page.length - 1].id) : null }
+        return { data: page.map((row, index) => workspaceView(row, summaries[index], ctx.organization.ai_data)), nextCursor: more && page.length > 0 ? String(page[page.length - 1].id) : null }
     },
 
     listRegions: async () => ({ regions: (await listWorkspaceRegions()).map(({ id, country, city, timeZone, available }) => ({ id, country, city, timeZone, available })) }),
@@ -259,7 +265,7 @@ export const ORGANIZATION_HANDLERS: { [N in OrganizationOperationName]: Handler<
         // Models of its own spend the organization's money, as on the Models page: an owner's key, and
         // checked against the catalogue before anything is made.
         const models = body.models ? await checkWorkspaceModelSettings(ctx, body.models) : null
-        const created = await createOrganizationWorkspaceFor(ctx, { name: body.name, locale: body.locale, externalId: body.externalId ?? null, region: body.region ?? null, members: body.members }, body.credits ? { credits: body.credits, requestId: randomUuid() } : null)
+        const created = await createOrganizationWorkspaceFor(ctx, { name: body.name, locale: body.locale, externalId: body.externalId ?? null, region: body.region ?? null, aiData: body.aiData ?? null, members: body.members }, body.credits ? { credits: body.credits, requestId: randomUuid() } : null)
         if (!created.replayed && models) await saveWorkspaceModels(ctx, created.workspaceId, { settings: models })
         if (!created.replayed && (body.boxes.length > 0 || body.coworkers.length > 0 || body.templates.length > 0)) await startWorkspaceSetup(ctx, created.workspaceId, { boxes: body.boxes, coworkers: body.coworkers, templates: body.templates })
         const members = await Promise.all(created.invited.map(async email => ({ email, inviteUrl: await invitationUrl(ctx, created.workspaceId, email) })))
@@ -293,23 +299,29 @@ export const ORGANIZATION_HANDLERS: { [N in OrganizationOperationName]: Handler<
     },
 
     listWorkspaceMembers: async ({ ctx }, { params }) => {
-        const { members, invites } = await listOrganizationWorkspaceMembers(ctx, params.workspaceId)
+        const { members, invites, roles } = await listOrganizationWorkspaceMembers(ctx, params.workspaceId)
+        const names = new Map(roles.map(role => [role.id, roleLabelOf(role)]))
+        const roleOf = ({ role, roleId }: { role: WorkspaceRole; roleId: string | null }) => ({ role, roleId: roleId ?? null, roleName: roleId ? (names.get(roleId) ?? null) : null })
         return {
-            members: members.map(({ userId, email, name, role, boxScope }) => ({ userId, email, name, role, boxScope })),
-            invitations: invites.map(({ id, email, role, boxScope, createdAt }) => ({ id, email, role, boxScope, createdAt })),
+            members: members.map(member => ({ userId: member.userId, email: member.email, name: member.name, ...roleOf(member), boxScope: member.boxScope })),
+            invitations: invites.map(invite => ({ id: invite.id, email: invite.email, ...roleOf(invite), boxScope: invite.boxScope, createdAt: invite.createdAt })),
         }
     },
 
     addWorkspaceMember: async ({ ctx }, { params, body }) => {
-        settled(await inviteOrganizationWorkspaceMember(ctx, params.workspaceId, body.email, body.role, body.boxScope, { notify: body.notify }))
+        settled(await inviteOrganizationWorkspaceMember(ctx, params.workspaceId, body.email, body.roleId ?? body.role, body.boxScope, { notify: body.notify }))
         return { email: body.email, inviteUrl: await invitationUrl(ctx, params.workspaceId, body.email) }
     },
 
     updateWorkspaceMember: async ({ ctx }, { params, body }) => {
         await requireOrganizationWorkspace(ctx, params.workspaceId)
+        const roleRef = body.roleId ?? body.role
         // Refused before the role is written, so a refusal leaves the member as they were.
-        if (body.role === 'admin' && body.boxScope !== undefined) throw new AppError('adminsReachEveryBox')
-        if (body.role !== undefined) settled(await setOrganizationWorkspaceMemberRole(ctx, params.workspaceId, params.userId, body.role))
+        if (roleRef !== undefined && body.boxScope !== undefined) {
+            const next = await resolveWorkspaceRole(ctx.supabase, params.workspaceId, roleRef)
+            if (next ? rolePermissions(next).has('boxes.manageAll') : roleRef === 'admin') throw new AppError('adminsReachEveryBox')
+        }
+        if (roleRef !== undefined) settled(await setOrganizationWorkspaceMemberRole(ctx, params.workspaceId, params.userId, roleRef))
         if (body.boxScope !== undefined) settled(await changeMemberBoxScope(ctx.supabase, params.workspaceId, params.userId, body.boxScope, BY_ORGANIZATION))
     },
 
@@ -382,6 +394,16 @@ export const ORGANIZATION_HANDLERS: { [N in OrganizationOperationName]: Handler<
 
     installTemplates: async ({ ctx }, { params, body }) => ({ installed: await installOrganizationTemplates(ctx, params.workspaceId, body.templates) }),
 
+    listRoles: async ({ ctx }) => ({ data: await listOrganizationRoles(ctx) }),
+    createRole: async ({ ctx }, { body }) => createOrganizationRole(ctx, body),
+    updateRole: async ({ ctx }, { params, body }) => updateOrganizationRole(ctx, params.roleId, body),
+    deleteRole: async ({ ctx }, { params }) => {
+        await deleteOrganizationRole(ctx, params.roleId)
+    },
+    listWorkspaceRoles: async ({ ctx }, { params }) => ({
+        roles: (await listOrganizationWorkspaceRoles(ctx, params.workspaceId)).map(role => ({ id: role.id, kind: role.kind, name: roleLabelOf(role), permissions: [...rolePermissions(role)], organizationRoleId: role.templateId })),
+    }),
+
     listWorkspaceTools: async ({ ctx, key }, { params }) => {
         await requireOrganizationWorkspace(ctx, params.workspaceId)
         const reach = keyReachOf(key.access)
@@ -434,6 +456,10 @@ export const ORGANIZATION_HANDLERS: { [N in OrganizationOperationName]: Handler<
     getAccessDefaults: async ({ ctx }) => ({ settings: await loadOrganizationDefaults(ctx) }),
     updateAccessDefaults: async ({ ctx }, { body }) => ({ settings: await saveOrganizationDefaults(ctx, withChiefOfStaffOf(body.settings, await loadOrganizationDefaults(ctx))) }),
     getWorkspaceAccess: async ({ ctx }, { params }) => loadWorkspaceAccess(ctx, params.workspaceId),
+    getAiDataDefaults: async ({ ctx }) => ({ aiData: await loadOrganizationAiData(ctx) }),
+    updateAiDataDefaults: async ({ ctx }, { body }) => ({ aiData: await saveOrganizationAiData(ctx, body.aiData) }),
+    getWorkspaceAiData: async ({ ctx }, { params }) => loadWorkspaceAiDataFor(ctx, params.workspaceId),
+    updateWorkspaceAiData: async ({ ctx }, { params, body }) => saveWorkspaceAiDataFor(ctx, params.workspaceId, body.settings),
     updateWorkspaceAccess: async ({ ctx }, { params, body }) => saveWorkspaceAccess(ctx, params.workspaceId, body.settings && withChiefOfStaffOf(body.settings, (await loadWorkspaceAccess(ctx, params.workspaceId)).settings)),
 
     getModels: async ({ ctx }) => loadOrganizationModels(ctx),

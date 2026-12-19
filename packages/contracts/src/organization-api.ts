@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { aiDataSchema, organizationAiDataSchema } from './ai-data.js'
+
 import type { HubMethod } from './hub-endpoint.js'
 import { WEBHOOK_MAX_ENDPOINTS } from './webhooks.js'
 import { COWORKER_IMAGE_LIMIT, organizationCoworkerImageSchema } from './organization-images.js'
@@ -9,6 +11,7 @@ import { workspaceSettingsInputSchema, workspaceSettingsSchema } from './workspa
 import { captureOrganizationTemplateSchema, confirmation, createOrganizationTemplateSchema, creditChangeSchema, creditMovementSchema, emailSchema, imageUploadSchema, installedOrganizationTemplatesSchema, installOrganizationTemplatesSchema, operation, organizationTemplateSchema, organizationUsageSchema, organizationViewSchema, organizationWebhookSchema, pageQuery, teamInvitationSchema, teamMemberSchema, teamRoleSchema, toolArgumentsSchema, toolResultSchema, updateOrganizationBrandSchema, updateOrganizationTemplateSchema, templatePath, workspacePath, workspaceToolSchema, workspaceUsageSchema } from './organization-api-schemas.js'
 import { domainOperations } from './organization-api-domains.js'
 import { workspaceOperations } from './organization-api-workspaces.js'
+import { roleOperations } from './organization-api-roles.js'
 
 // The API of an organization: what an agency runs from its own code (a script, Zapier, its backend) or
 // from an AI agent, on its clients' workspaces. Every operation is declared once here, and the hub
@@ -72,6 +75,8 @@ export type {
     CreateOrganizationTemplateInput,
     CreateOrganizationWorkspaceInput,
 } from './organization-api-schemas.js'
+export { permissionKeySchema, organizationRoleReachSchema, organizationRoleTemplateSchema, organizationRoleTemplateInputSchema, workspaceRoleViewSchema } from './organization-api-roles.js'
+export type { OrganizationRoleReach, OrganizationRoleTemplate, OrganizationRoleTemplateInput } from './organization-api-roles.js'
 
 const coworkerImagesViewSchema = z.object({ images: z.array(organizationCoworkerImageSchema), chiefOfStaffImageUrl: z.string().nullable() })
 const coworkerImagePath = { imageId: z.string().min(1).max(64) }
@@ -142,6 +147,7 @@ export const organizationApi = {
     }),
 
     ...workspaceOperations,
+    ...roleOperations,
 
     listTemplates: operation({
         method: 'GET',
@@ -298,6 +304,40 @@ export const organizationApi = {
         params: workspacePath,
         body: z.object({ settings: workspaceSettingsInputSchema.nullable() }),
         response: z.object({ followsDefaults: z.boolean(), settings: workspaceSettingsSchema }),
+    }),
+
+    getAiDataDefaults: operation({
+        method: 'GET',
+        path: '/ai-data',
+        access: 'read',
+        description: 'Read where the AI of your workspaces runs and what it reads by default: `region` is the OpenRouter route (`global`, `eu` or `us`) of the Rerun credit and of the hub, `helpers` the features that read workspace content (off on `eu`, which has no provider for them), and `workspacesMayChange` whether the admins of a workspace may change it themselves. A workspace with no settings of its own follows these.',
+        response: z.object({ aiData: organizationAiDataSchema }),
+    }),
+    updateAiDataDefaults: operation({
+        method: 'PUT',
+        path: '/ai-data',
+        access: 'write',
+        ownerOnly: true,
+        description: 'Replace these defaults: every workspace that follows them takes the change at once. A regional route is refused when the key that pays for it (your own OpenRouter key, when you use one) is not of an OpenRouter Business account.',
+        body: z.object({ aiData: organizationAiDataSchema }),
+        response: z.object({ aiData: organizationAiDataSchema }),
+    }),
+    getWorkspaceAiData: operation({
+        method: 'GET',
+        path: '/workspaces/{workspaceId}/ai-data',
+        access: 'read',
+        description: 'Read the OpenRouter route and the features of one workspace: `followsDefaults` is true while it has no settings of its own.',
+        params: workspacePath,
+        response: z.object({ followsDefaults: z.boolean(), settings: aiDataSchema }),
+    }),
+    updateWorkspaceAiData: operation({
+        method: 'PUT',
+        path: '/workspaces/{workspaceId}/ai-data',
+        access: 'write',
+        description: 'Give one workspace a route and features of its own, or `settings: null` to put it back on your defaults.',
+        params: workspacePath,
+        body: z.object({ settings: aiDataSchema.nullable() }),
+        response: z.object({ followsDefaults: z.boolean(), settings: aiDataSchema }),
     }),
 
     getModels: operation({

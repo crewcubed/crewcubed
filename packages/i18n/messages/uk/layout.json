@@ -268,7 +268,6 @@
         "scan": "Відскануйте камерою телефона",
         "qrLabel": "QR-код для завантаження мобільного застосунку",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Загальні",
                 "description": "Назва, логотип, мова й часовий пояс."
             },
+            "privacy": {
+                "label": "Конфіденційність",
+                "description": "Де працює ШІ і що він читає."
+            },
             "members": {
                 "label": "Учасники",
                 "description": "Хто є в робочому просторі та яка в нього роль."
+            },
+            "roles": {
+                "label": "Ролі",
+                "description": "Що може кожна роль"
             },
             "billing": {
                 "label": "Оплата",

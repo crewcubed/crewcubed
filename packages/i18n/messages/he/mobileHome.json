@@ -14,7 +14,8 @@
         "unpin": "לבטל הצמדה",
         "details": "פרטי העמית",
         "edit": "לערוך הצמדות",
-        "unreadLabel": "{name}, לא נקרא"
+        "unreadLabel": "{name}, לא נקרא",
+        "waitingLabel": "{name} מחכה לך"
     },
     "row": {
         "label": "{name}, {line}",
@@ -149,6 +150,23 @@
         "asks": "{name} שואל",
         "othersAtWork": "+{count} בעבודה"
     },
+    "boxes": {
+        "newBox": "Box חדש",
+        "newCoworkerIn": "עמית חדש ב-{box}",
+        "empty": "אין עדיין עמיתים",
+        "count": "{count, plural, one {עמית אחד} two {# עמיתים} other {# עמיתים}}",
+        "openToAll": "פתוח לסביבת העבודה",
+        "restricted": "מוגבל",
+        "create": {
+            "title": "Box חדש",
+            "stage": "תנו שם ל-Box",
+            "nameLabel": "שם",
+            "placeholder": "שיווק",
+            "hint": "Box מקבץ עמיתים על הלוח. כולם חולקים את אותה מכונה.",
+            "submit": "יצירת Box",
+            "failed": "לא ניתן ליצור את ה-Box"
+        }
+    },
     "machine": {
         "saturated": {
             "title": "המכונה שלכם עמוסה מדי",
@@ -230,21 +248,59 @@
         },
         "composer": "אפשר לשלוח את ההודעה כשהמכונה תחזור."
     },
-    "boxes": {
-        "newBox": "Box חדש",
-        "newCoworkerIn": "עמית חדש ב-{box}",
-        "empty": "אין עדיין עמיתים",
-        "count": "{count, plural, one {עמית אחד} two {# עמיתים} other {# עמיתים}}",
-        "openToAll": "פתוח לסביבת העבודה",
-        "restricted": "מוגבל",
-        "create": {
-            "title": "Box חדש",
-            "stage": "תנו שם ל-Box",
-            "nameLabel": "שם",
-            "placeholder": "שיווק",
-            "hint": "Box מקבץ עמיתים על הלוח. כולם חולקים את אותה מכונה.",
-            "submit": "יצירת Box",
-            "failed": "לא ניתן ליצור את ה-Box"
-        }
+    "rail": {
+        "menu": "תפריט",
+        "close": "לסגור את התפריט",
+        "workspaceSection": "סביבת העבודה",
+        "moreSection": "עוד",
+        "coworkers": "עמיתים",
+        "brain": "Brain",
+        "vault": "Vault ומחברים",
+        "settings": "הגדרות",
+        "support": "עזרה ותמיכה",
+        "switchWorkspace": "סביבת העבודה {name}, החלפת סביבת עבודה",
+        "account": "חשבון, {name}",
+        "plan": "{plan, select, free {חינם} lifetime {לכל החיים} lifetime_restricted {לכל החיים} organization {ארגון} other {Pro}}",
+        "noPlan": "ללא תוכנית",
+        "planAndCoworkers": "{plan} · {count, plural, one {עמית #} two {# עמיתים} other {# עמיתים}}",
+        "inviteFriends": "להזמין חברים"
+    },
+    "referral": {
+        "title": "להזמין חברים",
+        "offer": "תן לחבר חודש של {brand} Pro. כשהוא עובר ל-Pro, גם אתה מקבל חודש. עד {cap} חודשים.",
+        "scratch": "גרד כדי לראות את הקישור שלך",
+        "reveal": "להציג את הקישור שלי",
+        "copyLink": "להעתיק את {link}",
+        "shareMessage": "חודש של {brand} Pro, ממני: {link}",
+        "follow": "ההפניות שלך",
+        "monthsEarned": "חודשים שהרווחת",
+        "monthsOf": "{earned} מתוך {cap}",
+        "monthsLabel": "הרווחת {earned} מתוך {cap} חודשים חינם",
+        "capped": "הרווחת את כל {cap} החודשים. הקישור שלך עדיין נותן לחברים חודש.",
+        "empty": "חברים שנרשמים דרך הקישור שלך יופיעו כאן.",
+        "more": "{count, plural, one {+# נוסף} two {+# נוספים} other {+# נוספים}}",
+        "status": {
+            "subscribed": "+1 חודש",
+            "trial": "ניסיון",
+            "signed_up": "נרשם",
+            "canceled": "בוטל"
+        },
+        "loadFailed": "לא הצלחנו לטעון את ההפניות",
+        "retry": "לנסות שוב"
+    },
+    "share": {
+        "more": "שיתוף",
+        "messages": "הודעות",
+        "whatsapp": "WhatsApp",
+        "mail": "מייל",
+        "save": "שמירה",
+        "copy": "העתקה",
+        "copyLink": "העתקת קישור",
+        "saved": "התמונה נשמרה",
+        "copied": "הקישור הועתק"
+    },
+    "whatsNew": {
+        "skip": "דילוג",
+        "done": "סיום"
     }
 }

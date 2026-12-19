@@ -1,4 +1,4 @@
-import { actorFromContext, assertAgentAccess, isAdminActor, spaceAccessMap, type Actor, type BoxAccess } from '@/app/api/_auth/access'
+import { actorFromContext, assertAgentAccess, can, spaceAccessMap, type Actor, type BoxAccess } from '@/app/api/_auth/access'
 import { AuthorizationError, type WorkspaceContext } from '@/app/api/_auth/ownership'
 import { heldApprover } from '@/app/api/_services/approver.service'
 import { findIdleSessions, resolveAgentTarget } from '@/app/api/_services/chat.service'
@@ -20,9 +20,9 @@ function boardAgentFromRow(row: Parameters<typeof agentFromRow>[0]): BoardAgent 
     return agent
 }
 
-// The caller's level on each Box of the workspace. An admin manages them all without a read.
+// The caller's level on each Box of the workspace. A role that manages every Box needs no read.
 async function boxAccessOfSpace(actor: Actor): Promise<(spaceId: string) => BoxAccess> {
-    if (isAdminActor(actor)) return () => 'manage'
+    if (can(actor, 'boxes.manageAll')) return () => 'manage'
     const map = await spaceAccessMap(actor)
     return spaceId => map.get(spaceId) ?? 'none'
 }
@@ -78,7 +78,8 @@ export async function clearCoworkerErrors(ctx: WorkspaceContext, agentId: string
     if (error) throw error
 }
 
-async function usableCoworkerRow(ctx: WorkspaceContext, agentId: string) {
+// The coworker a caller may use in its workspace, or a 404 for one it does not reach.
+export async function usableCoworkerRow(ctx: WorkspaceContext, agentId: string) {
     const [{ data: row, error }, { access }] = await Promise.all([selectMaybeSingle(ctx.supabase, 'agents', AGENT_COLUMNS, { id: agentId }), assertAgentAccess(agentId, 'use', actorFromContext(ctx))])
     if (error) throw error
     if (!row || !sitsInABox(row) || row.workspace_id !== ctx.workspace.id || access === 'none') throw new AuthorizationError('coworkerNotFound')

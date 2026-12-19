@@ -1,10 +1,12 @@
 'use server'
 
 import type { Database } from '@/app/api/database.types'
-import { actorFromContext } from '@/app/api/_auth/access'
+import { MissingPermissionError, actorFromContext } from '@/app/api/_auth/access'
 import { reportRequestConversion } from '@/lib/ads/server-conversions'
 import { refuseManagedSession, refuseManagedWorkspace } from '@/app/api/_auth/managed-workspace'
-import { requireAdminContext, requireWorkspaceContext, requireWorkspaceId, type WorkspaceContext } from '@/app/api/_auth/ownership'
+import { requireWorkspaceContext, type WorkspaceContext } from '@/app/api/_auth/ownership'
+import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
+import { contextCan, requirePermission } from '@/app/api/_auth/permissions'
 import {
     acceptPlanTerms,
     cancelPendingSwitch,
@@ -55,13 +57,20 @@ import { AppError, failure, failureOf, type ActionFailure, type ErrorCode } from
 
 const stripeIdSchema = z.string().trim().min(1).max(200)
 
-const requireBillingAdmin = () => requireAdminContext('adminOnlyBilling')
+const requireBilling = () => requirePermission('workspace.billing', 'adminOnlyBilling')
+
+// What the workspace pays and how: its invoices, its plan, what a change would cost. Read by whoever
+// pays, never by an organization's client.
+async function requireBillingReader(): Promise<WorkspaceContext> {
+    await refuseManagedSession()
+    return requireBilling()
+}
 
 // Everything bought or billed. An organization pays for the workspaces it runs: nobody in them buys
 // anything, a direct call included.
 async function requireBuyer(): Promise<WorkspaceContext> {
     refuseWithoutBilling()
-    const ctx = await requireBillingAdmin()
+    const ctx = await requireBilling()
     refuseManagedWorkspace(ctx.workspace)
     return ctx
 }
@@ -133,7 +142,7 @@ export async function confirmCardSetupAction(sessionId: string): Promise<{ ok: t
 // subscription yet.
 export async function getSubscriptionStateAction(): Promise<{ ok: true; state: SubscriptionState | null } | ActionFailure> {
     try {
-        await refuseManagedSession()
+        await requireBillingReader()
         return { ok: true, state: await getSubscriptionState() }
     } catch (err) {
         return failureOf(err, 'loadSubscriptionFailedShort')
@@ -153,7 +162,7 @@ export async function getLifetimeBillingStateAction(): Promise<{ ok: true; state
 // offer if this workspace can still have it.
 export async function getCancelFlowStateAction(): Promise<{ ok: true; state: CancelFlowState } | ActionFailure> {
     try {
-        await refuseManagedSession()
+        await requireBillingReader()
         return { ok: true, state: await getCancelFlowState() }
     } catch (err) {
         return failureOf(err, 'loadSubscriptionFailed')
@@ -164,19 +173,25 @@ export async function getCancelFlowStateAction(): Promise<{ ok: true; state: Can
 // does not answer, and the dialog simply leaves those figures out.
 export async function getCancelFlowActivityAction(): Promise<{ ok: true; activity: CancelFlowActivity | null } | ActionFailure> {
     try {
-        await refuseManagedSession()
-        return { ok: true, activity: await loadCancelFlowActivity(await requireWorkspaceId()) }
+        const { workspace } = await requireBillingReader()
+        return { ok: true, activity: await loadCancelFlowActivity(workspace.id) }
     } catch (err) {
         return failureOf(err, 'loadCoworkersFailed')
     }
+}
+
+// The decision model is served from the global address only: a workspace on the Europe route sends it
+// nothing, and its answer is filed unchecked.
+async function readCancelReasonIn(ctx: WorkspaceContext, text: string) {
+    return (await workspaceAiRegion(ctx.workspace.id)) === 'eu' ? null : readCancelReason(text)
 }
 
 // Whether what the customer wrote reads as a reason, and which one. A model that does not answer
 // lets them through: the dialog counts the refusals and stops refusing, this never holds anyone.
 export async function checkCancelReasonAction(text: string): Promise<{ ok: true; genuine: boolean; reason: CancelReason } | ActionFailure> {
     try {
-        await requireBuyer()
-        const reading = await readCancelReason(cancelReasonTextSchema.parse(text))
+        const ctx = await requireBuyer()
+        const reading = await readCancelReasonIn(ctx, cancelReasonTextSchema.parse(text))
         return { ok: true, genuine: reading?.genuine ?? true, reason: reading?.reason ?? 'other' }
     } catch (err) {
         return failureOf(err, 'readAnswerFailed')
@@ -192,9 +207,9 @@ const cancelInputSchema = z.object({
 // the reading says the cancellation goes through: it only decides how the answer is filed.
 export async function cancelSubscriptionAction(input: z.input<typeof cancelInputSchema>): Promise<{ ok: true } | ActionFailure> {
     try {
-        await requireBuyer()
+        const ctx = await requireBuyer()
         const parsed = cancelInputSchema.parse(input)
-        const reading = await readCancelReason(parsed.comment)
+        const reading = await readCancelReasonIn(ctx, parsed.comment)
         await cancelSubscription({ ...parsed, reason: reading?.reason ?? 'other', check: reading ? (reading.genuine ? 'genuine' : 'rejected') : 'unchecked' })
         return { ok: true }
     } catch (err) {
@@ -293,7 +308,7 @@ export async function createPlanCardSetupAction(): Promise<{ ok: true; clientSec
 
 export async function previewPlanChangeAction(selection: PlanSelection): Promise<{ ok: true; quote: PlanQuote | null } | ActionFailure> {
     try {
-        await refuseManagedSession()
+        await requireBillingReader()
         return { ok: true, quote: await previewPlanChange(planSelectionSchema.parse(selection)) }
     } catch (err) {
         return failureOf(err, 'previewPlanChangeFailed')
@@ -415,18 +430,21 @@ export async function cancelPendingSwitchAction(): Promise<{ ok: true } | Action
 // Where the workspace's Rerun credit went this period, for the billing dialog.
 export async function getCreditUsageAction(): Promise<{ ok: true; usage: CreditUsage } | ActionFailure> {
     try {
-        const ctx = await requireWorkspaceContext()
+        const ctx = await requireBilling()
         return { ok: true, usage: await getCreditUsage(ctx.supabase, actorFromContext(ctx)) }
     } catch (err) {
         return failureOf(err, 'loadCreditUsageFailed')
     }
 }
 
-// An admin can pause the Rerun credit, and resume it: while it is paused the hub refuses every Rerun
-// model and paid data call, so nothing is spent without someone turning it back on.
+// Whoever pays can pause the Rerun credit, and resume it: while it is paused the hub refuses every Rerun
+// model and paid data call, so nothing is spent without someone turning it back on. The role alone: a
+// credit paused before the organization hid billing is still resumed from the chat.
 export async function setRerunCreditPausedAction(paused: boolean): Promise<{ ok: true } | ActionFailure> {
     try {
-        const { workspace, supabase } = await requireBillingAdmin()
+        const ctx = await requireWorkspaceContext()
+        if (!contextCan(ctx, 'workspace.billing')) throw new MissingPermissionError('workspace.billing', 'adminOnlyBilling')
+        const { workspace, supabase } = ctx
         const { error } = await supabase
             .from('workspaces')
             .update<Database['public']['Tables']['workspaces']['Update']>({ rerun_credit_paused_at: paused ? new Date().toISOString() : null })
@@ -440,7 +458,7 @@ export async function setRerunCreditPausedAction(paused: boolean): Promise<{ ok:
 
 export async function listInvoicesAction(): Promise<{ ok: true; invoices: InvoiceSummary[] } | ActionFailure> {
     try {
-        await refuseManagedSession()
+        await requireBillingReader()
         return { ok: true, invoices: await listInvoices() }
     } catch (err) {
         return failureOf(err, 'loadInvoicesFailed')

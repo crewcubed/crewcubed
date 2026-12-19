@@ -14,7 +14,8 @@
         "unpin": "Anulați fixarea",
         "details": "Detaliile coworkerului",
         "edit": "Editați fixările",
-        "unreadLabel": "{name}, necitit"
+        "unreadLabel": "{name}, necitit",
+        "waitingLabel": "{name}, vă așteaptă"
     },
     "row": {
         "label": "{name}, {line}",
@@ -149,6 +150,23 @@
         "asks": "{name} întreabă",
         "othersAtWork": "+{count} lucrează"
     },
+    "boxes": {
+        "newBox": "Box nou",
+        "newCoworkerIn": "Coworker nou în {box}",
+        "empty": "Niciun coworker deocamdată",
+        "count": "{count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}",
+        "openToAll": "Deschis spațiului de lucru",
+        "restricted": "Restricționat",
+        "create": {
+            "title": "Box nou",
+            "stage": "Denumește Box-ul",
+            "nameLabel": "Nume",
+            "placeholder": "Marketing",
+            "hint": "Un Box grupează coworkeri pe board. Toți folosesc aceeași mașină.",
+            "submit": "Creează Box-ul",
+            "failed": "Box-ul nu a putut fi creat"
+        }
+    },
     "machine": {
         "saturated": {
             "title": "Mașina este saturată",
@@ -230,21 +248,59 @@
         },
         "composer": "Puteți trimite mesajul după ce mașina revine."
     },
-    "boxes": {
-        "newBox": "Box nou",
-        "newCoworkerIn": "Coworker nou în {box}",
-        "empty": "Niciun coworker deocamdată",
-        "count": "{count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}",
-        "openToAll": "Deschis spațiului de lucru",
-        "restricted": "Restricționat",
-        "create": {
-            "title": "Box nou",
-            "stage": "Denumește Box-ul",
-            "nameLabel": "Nume",
-            "placeholder": "Marketing",
-            "hint": "Un Box grupează coworkeri pe board. Toți folosesc aceeași mașină.",
-            "submit": "Creează Box-ul",
-            "failed": "Box-ul nu a putut fi creat"
-        }
+    "rail": {
+        "menu": "Meniu",
+        "close": "Închideți meniul",
+        "workspaceSection": "Spațiu de lucru",
+        "moreSection": "Mai multe",
+        "coworkers": "Coworkeri",
+        "brain": "Brain",
+        "vault": "Vault și conectori",
+        "settings": "Setări",
+        "support": "Ajutor și asistență",
+        "switchWorkspace": "{name}, schimbați spațiul",
+        "account": "Cont, {name}",
+        "plan": "{plan, select, free {Free} lifetime {Lifetime} lifetime_restricted {Lifetime} organization {Organization} other {Pro}}",
+        "noPlan": "Fără abonament",
+        "planAndCoworkers": "{plan} · {count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}",
+        "inviteFriends": "Invitați prieteni"
+    },
+    "referral": {
+        "title": "Invitați prieteni",
+        "offer": "Oferiți unui prieten o lună de {brand} Pro. Când trece la Pro, primiți și dumneavoastră o lună. Până la {cap} luni.",
+        "scratch": "Răzuiți pentru a vedea linkul",
+        "reveal": "Afișați linkul",
+        "copyLink": "Copiați {link}",
+        "shareMessage": "O lună de {brand} Pro, din partea mea: {link}",
+        "follow": "Invitațiile dumneavoastră",
+        "monthsEarned": "Luni câștigate",
+        "monthsOf": "{earned} din {cap}",
+        "monthsLabel": "{earned} din {cap} luni gratuite câștigate",
+        "capped": "Toate cele {cap} luni câștigate. Linkul tău tot oferă o lună.",
+        "empty": "Prietenii care se înscriu cu linkul dumneavoastră apar aici.",
+        "more": "{count, plural, one {+# altul} few {+# alții} other {+# de alții}}",
+        "status": {
+            "subscribed": "+1 lună",
+            "trial": "Probă",
+            "signed_up": "Înscris",
+            "canceled": "Anulat"
+        },
+        "loadFailed": "Invitațiile nu s-au putut încărca",
+        "retry": "Reîncercați"
+    },
+    "share": {
+        "more": "Partajați",
+        "messages": "Mesaje",
+        "whatsapp": "WhatsApp",
+        "mail": "E-mail",
+        "save": "Salvați",
+        "copy": "Copiați",
+        "copyLink": "Copiați linkul",
+        "saved": "Imagine salvată",
+        "copied": "Link copiat"
+    },
+    "whatsNew": {
+        "skip": "Omite",
+        "done": "Gata"
     }
 }

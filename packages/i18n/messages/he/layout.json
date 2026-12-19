@@ -268,7 +268,6 @@
         "scan": "לסרוק במצלמה של הטלפון",
         "qrLabel": "קוד QR להורדת האפליקציה לנייד",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "כללי",
                 "description": "שם, לוגו, שפה ואזור זמן."
             },
+            "privacy": {
+                "label": "פרטיות",
+                "description": "היכן ה-AI פועל ומה הוא קורא."
+            },
             "members": {
                 "label": "חברים",
                 "description": "מי נמצא בסביבת העבודה, ומה התפקיד שלו."
+            },
+            "roles": {
+                "label": "תפקידים",
+                "description": "מה כל תפקיד יכול לעשות"
             },
             "billing": {
                 "label": "חיוב",

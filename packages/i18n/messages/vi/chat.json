@@ -265,6 +265,14 @@
         "viewPrompt": "Xem prompt",
         "promptTitle": "Prompt của {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, other {Đã kiểm tra # lần · không có gì mới · {time}}}",
+        "nextRun": "Tiếp theo lúc {time}",
+        "failedSummary": "Lượt chạy lúc {time} thất bại · thử lại lúc {next}",
+        "checking": "Đang kiểm tra…",
+        "paused": "Đã tạm dừng",
+        "failedSummaryNoRetry": "Lượt chạy lúc {time} thất bại"
+    },
     "steps": {
         "count": "{count, plural, other {# bước}}",
         "countWithFailures": "{count, plural, other {# bước}}, {failed} thất bại",
@@ -482,7 +490,7 @@
             "description": "Mở một cuộc trò chuyện mới với coworker này."
         },
         "restore": {
-            "title": "Khôi phục luồng này",
+            "title": "Khôi phục cuộc trò chuyện này",
             "cta": "Khôi phục",
             "description": "Đưa luồng trở lại danh sách và gửi lại tin nhắn của bạn."
         },
@@ -807,8 +815,21 @@
         "download": "Tải xuống {name}"
     },
     "fork": {
-        "forkedNew": "Đã tách sang chuỗi trò chuyện mới",
+        "forkedNew": "Đã tách sang một cuộc trò chuyện mới",
         "open": "Mở",
         "forkedFrom": "Tách nhánh từ"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, other {# người}}{mine, select, true {, gồm cả bạn} other {}}",
+        "names": {
+            "thumbsUp": "Thích",
+            "heart": "Trái tim",
+            "laugh": "Cười",
+            "surprise": "Ngạc nhiên",
+            "sad": "Buồn",
+            "thanks": "Cảm ơn",
+            "fire": "Lửa",
+            "party": "Ăn mừng"
+        }
     }
 }

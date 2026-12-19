@@ -9,13 +9,19 @@ export type { McpServer, AgentConfig, AgentSetup, Verbosity } from '@rerun/contr
 // the server in its config and holds none of its tools.
 export const BRIDGE_SERVER_NAME = 'rerun'
 
+// The bridged server carries Rerun's own tools, so a `tools/call` is a shell command or a whole
+// agent run, not an RPC. The CLIs default to a 300s tool timeout (Kimi Code to 60 s), which abandons
+// work the engine finishes fine and leaves the caller with no way to recover the result.
+export const BRIDGE_TOOL_TIMEOUT_SEC = 3600
+
 // Providers that delegate the whole agentic loop to a local CLI: they run their own tools, so
 // Rerun's tools reach them bridged as an MCP server rather than through the AI SDK `tools` param.
-export const CLI_PROVIDERS = new Set<Provider>(['claude', 'codex', 'antigravity'])
+export const CLI_PROVIDERS = new Set<Provider>(['claude', 'codex', 'antigravity', 'kimi'])
 
-// Antigravity's own `read_file` asks no permission and reads whatever the engine's user can, past the
-// root of the fs tools and the block an outside text is wrapped in. Only a run that already has the
-// shell, and with it the whole machine, keeps it; the others see a picture through vision_analyze.
+// Antigravity's own `read_file`, its permission granted by the engine, reads whatever the engine's
+// user can, past the root of the fs tools and the block an outside text is wrapped in. Only a run that
+// already has the shell, and with it the whole machine, keeps it; the others see a picture through
+// vision_analyze.
 export function keepsAgyFileReader(config: Pick<AgentConfig, 'tools' | 'readOnly'>, readOnly: boolean): boolean {
     return config.tools.shell && !readOnly && !config.readOnly
 }
@@ -42,6 +48,9 @@ export type LoadedAgent = {
     // The foreman's instructions and tools for this one run, handed over by the hub with the chat
     // request. Never on disk, and absent on every other agent.
     brief?: ForemanBrief
+    // Signed by the hub for the person behind this run, handed back on its calls to the hub so it acts
+    // as them. Set per run, never on disk.
+    hubToken?: string
     // The coworker the hub knows this agent as, when it is not itself: a delegate exists only on
     // the engine, so it calls the hub's apps as the coworker that spawned it. Set at runtime, never
     // read from the config, which the agent can edit.

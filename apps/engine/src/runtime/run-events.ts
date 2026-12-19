@@ -31,6 +31,8 @@ export type RunTerminal = {
     // A run that stopped on a spent subscription and carries on by itself at `resumesAt`. It still
     // ends as an error, which is what a hub that does not read the pause shows.
     paused?: { resumesAt: string }
+    // A routine's run in its conversation that found nothing new: it left no message there.
+    outcome?: 'nothing_new'
 }
 
 // A stored run only keeps the trigger's slug, not its display name; the slug is the best label
@@ -80,6 +82,8 @@ export async function emitRunTerminal(terminal: RunTerminal): Promise<void> {
         costMicros: terminal.costMicros ?? null,
     }
     if (trigger.source === 'schedule') metadata.scheduleSlug = trigger.slug
+    // So the hub leaves the title of the conversation the run carried on alone, a routine's thread included.
+    if (trigger.source === 'schedule' && trigger.inConversation) metadata.inConversation = true
     if (trigger.source === 'trigger') metadata.triggerSlug = trigger.slug
     // The routine's display name on its own, so the hub writes the notification in the reader's
     // language instead of parsing the English `message`, which stays for the hubs that still do.
@@ -94,6 +98,7 @@ export async function emitRunTerminal(terminal: RunTerminal): Promise<void> {
     if (terminal.error) metadata.error = terminal.error
     if (terminal.errorCode) metadata.errorCode = terminal.errorCode
     if (terminal.paused) metadata.resumesAt = terminal.paused.resumesAt
+    if (terminal.outcome) metadata.outcome = terminal.outcome
     if (terminal.script) {
         metadata.script = true
         metadata.exitCode = terminal.script.exitCode

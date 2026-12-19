@@ -5,7 +5,6 @@
 //
 // No 'server-only' anywhere in the import graph, see lib/email/client.ts.
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { captureServer, deterministicUuid } from '@rerun/analytics/server'
 import type { Database } from '@/app/api/database.types'
 import { brandAppUrl } from '@/lib/brand/urls'
 import { workspaceBrand } from '@/lib/brand/workspace'
@@ -23,6 +22,7 @@ import {
     sendCardAbandonedEmail,
     sendFounderNoteEmail,
     sendOnboardingResumeEmail,
+    sendOrganizationCheckoutAbandonedEmail,
     sendPauseResumingEmail,
     sendRenewalReminderEmail,
     sendSubscriptionEndingEmail,
@@ -33,6 +33,8 @@ import {
     sendWorkspacePausedEmail,
 } from '@/ee/lib/email/lifecycle-emails'
 import { actionLinkUrl } from '@/ee/lib/billing/action-link'
+import { START_PATH } from '@/ee/lib/organizations/console-routes'
+import { selectMany } from '@/supabase/supabase-helpers'
 import { loadMoreTimeFacts, MORE_TIME_DAYS, moreTimeTier } from '@/ee/lib/billing/more-time'
 import { PLAN_CURRENCY } from '@/ee/lib/billing/plans'
 import { stripe } from '@/ee/lib/billing/stripe'
@@ -50,6 +52,8 @@ import type { TeamStatus } from '@/lib/og/team-board'
 import { BOX_DELETION_GRACE_MS, paymentFailedPauseAt } from '@/ee/lib/billing/grace'
 import { warmTemplateEmailCards } from '@/lib/templates/email-card'
 import { loadRecommendCandidates, recommendTemplates, type TemplateCandidate } from '@/lib/templates/recommend'
+import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
+import { reportLifecycleEmailSent } from './analytics'
 import type { LifecycleCandidate, LifecycleSnapshot } from './decide'
 import { loadRecipient, type LifecycleRecipient } from './recipient'
 import { LIFECYCLE_SEQUENCES } from './sequences'
@@ -177,6 +181,19 @@ async function build(supabase: Client, input: DeliverInput, recipient: Lifecycle
             return { send: () => sendCardAbandonedEmail(to, { variant: reminder ? 'reminder' : 'cardless', actionUrl }) }
         }
 
+        case 'organization_checkout_1h':
+        case 'organization_checkout_24h': {
+            const checkout = snapshot.organizationCheckout
+            if (!checkout) return { skip: 'no checkout left' }
+            if (isWhiteLabel(brand)) return { skip: 'nothing sold under this brand' }
+            // Read again: the trial may have started since the sweep read the organizations.
+            const owns = await ownsOrganization(supabase, candidate.userId)
+            if (owns !== false) return { skip: owns ? 'organization open' : 'organization unknown' }
+            const actionUrl = `${appUrl}${START_PATH}?${new URLSearchParams({ name: checkout.name, workspaces: String(checkout.workspaces) })}`
+            const variant = candidate.sequenceKey === 'organization_checkout_1h' ? 'reminder' : 'lastCall'
+            return { send: () => sendOrganizationCheckoutAbandonedEmail(to, { variant, organizationName: checkout.name, workspaces: checkout.workspaces, actionUrl }) }
+        }
+
         case 'founder_note':
             if (!FOUNDER_SENDER || isWhiteLabel(brand)) return { skip: 'no founder writes here' }
             return { send: () => sendFounderNoteEmail(to, { firstName: recipient.firstName, videoUrl: ACADEMY_FIRST_COWORKER_URL }) }
@@ -184,7 +201,7 @@ async function build(supabase: Client, input: DeliverInput, recipient: Lifecycle
         case 'agent_recommendations': {
             const answers = (workspace?.onboarding_answers ?? null) as Parameters<typeof recommendTemplates>[1]
             const candidates = await loadRecommendCandidates(supabase)
-            const result = await recommendTemplates(candidates, answers, { appUrl, now })
+            const result = await recommendTemplates(candidates, answers, { appUrl, now, region: await workspaceAiRegion(candidate.workspaceId) })
             if (!result.ok) return { skip: 'no solid recommendation' }
             const company = answers as { company_name?: string; company_url?: string } | null
 
@@ -489,6 +506,17 @@ async function build(supabase: Client, input: DeliverInput, recipient: Lifecycle
     }
 }
 
+// Not `ownedOrganization` of the sign-up service: it is server-only, and this module runs in Trigger.dev.
+// Null when it cannot be read: the email waits for the next sweep rather than reaching an agency that paid.
+async function ownsOrganization(supabase: Client, userId: string): Promise<boolean | null> {
+    const { data, error } = await selectMany(supabase, 'organization_members', ['organization_id'] as const, { user_id: userId, role: 'owner' }, undefined, 1)
+    if (error) {
+        console.error('[lifecycle] could not read the organizations of', userId, error)
+        return null
+    }
+    return (data?.length ?? 0) > 0
+}
+
 // Whether doing this step still adds a trial day, as the checklist says it.
 function trialDayOnUs(snapshot: LifecycleSnapshot, workspace: WorkspaceRow | undefined, step: RewardedStepId): boolean {
     const trial = { startedAt: workspace?.trial_started_at ? new Date(workspace.trial_started_at) : null, endsAt: workspace?.trial_ends_at ? new Date(workspace.trial_ends_at) : null }
@@ -535,12 +563,7 @@ export async function deliverLifecycleEmail(supabase: Client, input: DeliverInpu
     const outcome = await recordSent(supabase, input.candidate, result.id)
     if (outcome === 'duplicate') return { sent: false, reason: 'already recorded' }
 
-    await captureServer(
-        recipient.email,
-        'lifecycle_email_sent',
-        { sequence: input.candidate.sequenceKey, category: LIFECYCLE_SEQUENCES[input.candidate.sequenceKey].category },
-        { uuid: result.id ? deterministicUuid(`lifecycle_email_sent:${result.id}`) : undefined, workspaceId: input.candidate.workspaceId },
-    ).catch(err => console.error('[lifecycle] analytics capture failed', err))
+    await reportLifecycleEmailSent(recipient.email, input.candidate.sequenceKey, result.id, input.candidate.workspaceId)
 
     // The email is out, but without its row the next sweep picks the same candidate and sends it again.
     if (outcome === 'failed') return { sent: false, reason: 'delivered but not recorded, the next sweep may send it again' }

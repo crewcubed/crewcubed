@@ -142,7 +142,9 @@
             "pageLink": "Link naar pagina",
             "pageLinkHint": "Of typ [[",
             "file": "Bestand",
-            "fileHint": "Verwijs naar een bestand uit de gedeelde map"
+            "fileHint": "Verwijs naar een bestand uit de gedeelde map",
+            "diagram": "Diagram",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Plak een link",
@@ -156,6 +158,14 @@
             "strikethrough": "Doorhalen",
             "inlineCode": "Inline code",
             "link": "Link"
+        },
+        "diagram": {
+            "view": "Weergave",
+            "diagram": "Diagram",
+            "source": "Bron",
+            "copy": "Bron kopiëren",
+            "cannotDraw": "Dit diagram kan niet worden getekend",
+            "syntaxError": "Syntaxisfout"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Schrijf er hier een, of deel er een die een coworker al heeft.",
         "usedBy": "Gebruikt door",
         "canEdit": "Mag bewerken",
+        "selfJoin": "Zelf toevoegen",
         "addedBy": "Toegevoegd door",
         "files": "Bestanden",
         "edit": "Bewerken",
@@ -340,8 +351,7 @@
             "nobody": "Nog niemand"
         },
         "editors": {
-            "peopleOnly": "Alleen mensen",
-            "adminOnly": "Alleen een admin kiest welke coworkers deze mogen bewerken"
+            "peopleOnly": "Alleen mensen"
         },
         "shareDialog": {
             "title": "{name} delen met het Brain",
@@ -351,6 +361,15 @@
             "outdated": "Werk de machine van deze workspace bij om te kiezen wie hem gebruikt. Tot dan gaat hij naar de hele workspace.",
             "cancel": "Annuleren",
             "confirm": "Delen"
+        },
+        "history": {
+            "title": "Versiegeschiedenis",
+            "back": "Terug naar skill",
+            "outside": "Buiten de Brain",
+            "undone": "Ongedaan gemaakt",
+            "removed": "Skill verwijderd",
+            "restoreDescription": "De skill gaat terug naar wat er toen stond. De huidige versie blijft in de geschiedenis.",
+            "empty": "Nog geen versie opgeslagen voor deze skill."
         }
     }
 }
