@@ -1,10 +1,12 @@
 import * as WebBrowser from 'expo-web-browser'
+import { Platform } from 'react-native'
 
 import type { Caller } from '@/api/client'
 import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
 import { claimServiceSignIn, connectService, readService } from '@/api/services'
+import { claimVaultSignIn, connectVaultEntry } from '@/api/vault'
 import { translatorFor } from '@/i18n/translator'
-import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub, throughRerunSignIn } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
 
 export type ConnectOutcome = { status: 'connected' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
@@ -27,7 +29,7 @@ function exclusive(start: () => Promise<ConnectOutcome>): Promise<ConnectOutcome
 // under a claim, and only this call, with the person's own token, puts it on the Box.
 async function signInClaim(target: { url: string; returnUrl: string }): Promise<{ status: 'cancelled' } | { status: 'error'; message: string } | { status: 'claim'; claim: string }> {
     // Not ephemeral on purpose: the person keeps the provider session Safari already holds.
-    const result = await WebBrowser.openAuthSessionAsync(target.url, target.returnUrl)
+    const result = await WebBrowser.openAuthSessionAsync(throughRerunSignIn(target.url), target.returnUrl) // [CREW-CUBED] Rerun's address
     if (result.type !== 'success') return { status: 'cancelled' }
     const returned = new URL(result.url)
     if (returned.searchParams.get('status') !== 'success') return { status: 'error', message: returned.searchParams.get('message') ?? oauthText('authorizationFailed') }
@@ -54,12 +56,15 @@ export function runMcpConnect(caller: Caller, agentId: string, name: string): Pr
     })
 }
 
-// An entry of the workspace's Vault. [CREW-CUBED] Rerun's Vault sign-in route answers "Not found" on
-// app.crewcubed.com: the entry signs in through our sheet instead (crew-cubed-connect.ts).
+// An entry of the workspace's Vault: the claim lands on the entry, which the hub turns active.
 export function runVaultConnect(caller: Caller, itemId: string): Promise<ConnectOutcome> {
     return exclusive(async () => {
         try {
-            return await connectVaultOnCrewCubedHub(caller, itemId)
+            if (Platform.OS !== 'ios') return await connectVaultOnCrewCubedHub(caller, itemId) // [CREW-CUBED] Android: our sheet until it answers rerun://
+            const ended = await signInClaim(await connectVaultEntry(caller, itemId))
+            if (ended.status !== 'claim') return ended
+            await claimVaultSignIn(caller, itemId, ended.claim)
+            return { status: 'connected' }
         } catch (err) {
             return { status: 'error', message: err instanceof Error ? err.message : oauthText('startFailed') }
         }

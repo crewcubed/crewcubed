@@ -17,7 +17,13 @@ jest.mock('@/lib/crew-cubed-web-connect', () => ({
 
 import { ServiceCallError } from '@/data/crew-cubed-service'
 
-import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from './crew-cubed-connect'
+import { Platform } from 'react-native'
+
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub, throughRerunSignIn } from './crew-cubed-connect'
+
+// iOS signs in through Rerun's address; Android keeps the sheet until a build of it answers rerun://.
+const describeAndroid = Platform.OS === 'android' ? describe : describe.skip
+const describeIos = Platform.OS === 'ios' ? describe : describe.skip
 
 const caller = { accessToken: 't', workspaceId: 7 }
 const waiting = (pendingAuth: string | null) => ({ name: 'Notion', pendingAuth, installStatus: pendingAuth ? 'needs_auth' : null })
@@ -38,7 +44,7 @@ const run = async (slug = 'notion') => {
     return outcome
 }
 
-describe('connecting an OAuth app from the phone', () => {
+describeAndroid('connecting an OAuth app from the phone', () => {
     it('asks the service for the server, signs in to it in the sheet, has the service mark it, and reads it back', async () => {
         mockReadService.mockResolvedValueOnce(waiting('oauth')).mockResolvedValueOnce({ ...waiting('oauth'), installStatus: 'active' })
         mockCallService.mockResolvedValueOnce({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' }).mockResolvedValueOnce(undefined)
@@ -113,7 +119,7 @@ describe('connecting an OAuth app from the phone', () => {
     })
 })
 
-describe('the other kinds of sign-in', () => {
+describeAndroid('the other kinds of sign-in', () => {
     it('keeps Composio on the sheet, and takes the hub at its word', async () => {
         mockReadService.mockResolvedValue({ ...waiting('composio'), name: 'Gmail' })
         mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
@@ -191,5 +197,31 @@ describe("connecting an app of the workspace's Vault from the Apps screen", () =
         mockRunWebConnect.mockResolvedValueOnce({ status: 'finished', hubSaid: 'unknown' })
         mockCallService.mockResolvedValue(undefined)
         expect((await connectVault()).status).toBe('error')
+    })
+})
+
+describeIos("signing in on iOS, the way Rerun's app does", () => {
+    it("hands every sign-in but a paid app's back to Rerun's route", async () => {
+        for (const kind of ['oauth', 'composio', 'managed', null]) {
+            mockReadService.mockResolvedValue(waiting(kind))
+            expect(await run()).toBeNull()
+        }
+        expect(mockRunWebConnect).not.toHaveBeenCalled()
+        expect(mockCallService).not.toHaveBeenCalled()
+    })
+
+    it('still lends a paid app an account of the workspace', async () => {
+        mockReadService.mockResolvedValue({ ...waiting('app'), name: 'LinkedIn Pro' })
+        mockCallService.mockResolvedValue({ kind: 'app', accounts: [] })
+        expect(await run('linkedin-pro')).toMatchObject({ status: 'error' })
+        expect(mockCallService.mock.calls[0][2]).toBe('/v1/crew-members/c1/sign-in/linkedin-pro')
+    })
+})
+
+describe("opening Rerun's sign-in route on Rerun's address", () => {
+    it("moves our hub's sign-in link to Rerun's address, keeping its ticket", () => {
+        expect(throughRerunSignIn('https://app.crewcubed.com/api/oauth/mobile/start?t=abc.def')).toBe('https://app.rerun.build/api/oauth/mobile/start?t=abc.def')
+        expect(throughRerunSignIn('https://evil.test/api/oauth/mobile/start?t=x')).toBe('https://evil.test/api/oauth/mobile/start?t=x')
+        expect(throughRerunSignIn('not a url')).toBe('not a url')
     })
 })
