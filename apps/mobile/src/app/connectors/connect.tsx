@@ -8,6 +8,7 @@ import { useConnectFlow } from '@/components/connectors/useConnectFlow'
 import { useConnectors } from '@/components/connectors/useConnectors'
 import { useLegalUrl } from '@/data/useBrand'
 import { useVaultAccounts } from '@/data/useVaultAccounts'
+import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] the sign-in sheet opens over this sheet
 
 // The "Connect" sheet of an app, from the Vault (`agent` absent) or from a coworker's apps.
 export default function ConnectSheetScreen() {
@@ -25,23 +26,9 @@ export default function ConnectSheetScreen() {
     if (!connector) return null
 
     return (
-        <ConnectSheet
-            connector={connector}
-            coworker={coworker}
-            phase={flow.phase}
-            method={flow.method}
-            values={flow.values}
-            onValue={flow.setValue}
-            accounts={agentId ? lending.accountsFor(connector.slug) : []}
-            account={flow.account}
-            onAccount={flow.setAccount}
-            connectedAs={flow.connectedAs ?? entry?.account ?? null}
-            failure={flow.failure}
-            access={!agentId && door.vault && flow.itemId ? <AccessList vault={door.vault} access={access.access} onChange={access.change} /> : undefined}
-            onStart={flow.start}
-            onRetry={flow.retry}
-            onClose={() => router.back()}
-            onPrivacy={privacyUrl ? () => void WebBrowser.openBrowserAsync(privacyUrl) : null}
-        />
+        <>
+            <WebConnectHost />
+            <ConnectSheet connector={connector} coworker={coworker} phase={flow.phase} method={flow.method} values={flow.values} onValue={flow.setValue} accounts={agentId ? lending.accountsFor(connector.slug) : []} account={flow.account} onAccount={flow.setAccount} connectedAs={flow.connectedAs ?? entry?.account ?? null} failure={flow.failure} access={!agentId && door.vault && flow.itemId ? <AccessList vault={door.vault} access={access.access} onChange={access.change} /> : undefined} onStart={flow.start} onRetry={flow.retry} onClose={() => router.back()} onPrivacy={privacyUrl ? () => void WebBrowser.openBrowserAsync(privacyUrl) : null} />
+        </>
     )
 }

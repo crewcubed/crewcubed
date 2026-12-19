@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Card, Separator } from '@/components/ui/GroupedList'
 import { Icon } from '@/components/ui/Icon'
 import { PillButton } from '@/components/ui/PillButton'
+import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] the sign-in sheet opens over this sheet
 import { runVaultConnect } from '@/lib/oauth-connect'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
@@ -62,42 +63,45 @@ export default function VaultEntrySheet() {
     }
 
     return (
-        <ScrollView contentContainerStyle={{ paddingTop: spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
-            <View style={{ width: '100%', maxWidth: 540, alignSelf: 'center', gap: spacing.xl, paddingHorizontal: 20 }}>
-                <View style={{ alignItems: 'center', gap: 6 }}>
-                    <ConnectorLogo app={connector} size={64} badge={signedOut ? 'failed' : undefined} />
-                    <AppText accessibilityRole="header" medium style={{ marginTop: spacing.md, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, textAlign: 'center' }}>
-                        {entry.name}
-                    </AppText>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                        {entry.account && (
-                            <AppText variant="body" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
-                                {entry.account}
-                            </AppText>
-                        )}
-                        <Badge label={status.label} tone={status.tone} size="xs" />
+        <>
+            <WebConnectHost />
+            <ScrollView contentContainerStyle={{ paddingTop: spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
+                <View style={{ width: '100%', maxWidth: 540, alignSelf: 'center', gap: spacing.xl, paddingHorizontal: 20 }}>
+                    <View style={{ alignItems: 'center', gap: 6 }}>
+                        <ConnectorLogo app={connector} size={64} badge={signedOut ? 'failed' : undefined} />
+                        <AppText accessibilityRole="header" medium style={{ marginTop: spacing.md, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, textAlign: 'center' }}>
+                            {entry.name}
+                        </AppText>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                            {entry.account && (
+                                <AppText variant="body" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
+                                    {entry.account}
+                                </AppText>
+                            )}
+                            <Badge label={status.label} tone={status.tone} size="xs" />
+                        </View>
                     </View>
+                    <AccessList vault={door.vault} access={access.access} onChange={access.change} />
+                    <Card>
+                        {entry.slug && (
+                            <Pressable onPress={() => router.push({ pathname: '/connectors/connect', params: { slug: entry.slug as string } })} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.lg, backgroundColor: pressed ? theme.muted : 'transparent' })}>
+                                <Icon name="plus" size={19} color={theme.foreground} />
+                                <AppText variant="body">{t('anotherAccount', { name: entry.name })}</AppText>
+                            </Pressable>
+                        )}
+                        {entry.slug && canRemove && <Separator />}
+                        {canRemove && (
+                            <Pressable onPress={remove} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.lg, backgroundColor: pressed ? theme.muted : 'transparent' })}>
+                                <Icon name="trash" size={19} color={theme.destructive} />
+                                <AppText variant="body" tone="destructive">
+                                    {t('remove')}
+                                </AppText>
+                            </Pressable>
+                        )}
+                    </Card>
+                    {signedOut && entry.signsIn ? <ReconnectButton connector={connector} onPress={() => void reconnect()} busy={busy} /> : <PillButton label={tCommon('done')} onPress={() => router.back()} />}
                 </View>
-                <AccessList vault={door.vault} access={access.access} onChange={access.change} />
-                <Card>
-                    {entry.slug && (
-                        <Pressable onPress={() => router.push({ pathname: '/connectors/connect', params: { slug: entry.slug as string } })} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.lg, backgroundColor: pressed ? theme.muted : 'transparent' })}>
-                            <Icon name="plus" size={19} color={theme.foreground} />
-                            <AppText variant="body">{t('anotherAccount', { name: entry.name })}</AppText>
-                        </Pressable>
-                    )}
-                    {entry.slug && canRemove && <Separator />}
-                    {canRemove && (
-                        <Pressable onPress={remove} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.lg, backgroundColor: pressed ? theme.muted : 'transparent' })}>
-                            <Icon name="trash" size={19} color={theme.destructive} />
-                            <AppText variant="body" tone="destructive">
-                                {t('remove')}
-                            </AppText>
-                        </Pressable>
-                    )}
-                </Card>
-                {signedOut && entry.signsIn ? <ReconnectButton connector={connector} onPress={() => void reconnect()} busy={busy} /> : <PillButton label={tCommon('done')} onPress={() => router.back()} />}
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </>
     )
 }
