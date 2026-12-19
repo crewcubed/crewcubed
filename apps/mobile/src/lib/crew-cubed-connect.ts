@@ -5,11 +5,13 @@
 // by the Crew Cubed service, which reads it where the phone cannot (docs/crew-cubed/connect-apps.md).
 // Nothing here sends the customer to the desktop or the web app.
 import { signInTargetSchema, type SignInTarget } from '@rerun/contracts'
+import { Platform } from 'react-native'
 
 import type { Caller } from '@/api/client'
 import { showActionSheet } from '@/components/ui/system-dialogs'
 import { readService } from '@/api/services'
 import { readWorkspaceVault } from '@/api/vault'
+import { WEB_ORIGIN } from '@/config/brand'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { callService, ServiceCallError } from '@/data/crew-cubed-service'
 import { translatorFor } from '@/i18n/translator'
@@ -23,9 +25,27 @@ const READBACK_DELAY_MS = 1000
 
 type ServiceRead = Awaited<ReturnType<typeof readService>>
 
+// Rerun's own sign-in route is closed on white-label addresses (`RERUN_ONLY_PATHS`, apps/ui/lib/brand/host-paths.ts).
+// On iOS the sign-in opens it on Rerun's address, which runs the same servers and takes the same signed ticket,
+// and the auth session catches the `rerun://` return itself, as in Rerun's app (Jason, 2026-12-19). Android
+// answers only `crewcubed://`, so it keeps the sheet below until a build of it answers `rerun://`.
+export const RERUN_SIGN_IN_ORIGIN = 'https://app.rerun.build'
+
+// Only ever given the sign-in link the hub answered a connect with (oauth-connect.ts `signInClaim`).
+export function throughRerunSignIn(url: string): string {
+    try {
+        const parsed = new URL(url)
+        if (parsed.origin !== WEB_ORIGIN) return url
+        return `${RERUN_SIGN_IN_ORIGIN}${parsed.pathname}${parsed.search}`
+    } catch {
+        return url
+    }
+}
+
 export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome | null> {
     const service = await readService(caller, agentId, slug).catch(() => null)
     if (!service) return null
+    if (Platform.OS === 'ios' && service.pendingAuth !== 'app') return null
     if (service.pendingAuth === 'oauth') return connectServer(caller, agentId, slug, service)
     if (service.pendingAuth === 'app') return pickPaidAccount(caller, agentId, slug, service)
     if (!webConnectAvailable(service.pendingAuth)) return null

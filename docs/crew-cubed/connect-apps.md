@@ -7,7 +7,25 @@ refers to that draft's section of the same name.
 A Crew Member waiting on an app shows **Connect** on the phone. Many customers have no desktop, so the phone
 connects every kind of app itself and never says "connect from the desktop" (Jason, 2026-12-15).
 
-## Why the phone does not use Rerun's route
+## Rerun's route, on Rerun's address (iOS and the desktop, 2026-12-19)
+
+Jason chose to connect apps the way Rerun's own apps do: in the default browser, coming back to the app on its
+own. The hub closes that route on our address (below), but app.rerun.build runs the same servers, takes the
+same signed ticket, and checks nothing about the address or the organization. So:
+
+- **iOS:** `signInClaim` in `apps/mobile/src/lib/oauth-connect.ts` opens the ticket link the hub answered a
+  connect with on app.rerun.build (`throughRerunSignIn`, `crew-cubed-connect.ts`). The auth session catches the
+  `rerun://oauth/callback` return itself, and the app claims the sign-in on app.crewcubed.com. Rerun's code paths
+  run as Rerun wrote them: every app, the Vault's included, except a paid app, whose account the service still lends.
+- **Desktop:** the `oauth` capability is on (`identity.ts`), so the web app hands the sign-in to the desktop,
+  whose `openExternal` opens our hub's `/api/oauth/mobile/` links on app.rerun.build
+  (`apps/desktop-app/src/main/crew-cubed/rerun-sign-in.ts`). The browser returns through
+  `rerun-desktop://oauth/callback`, which the app registers (`channelSchemes`). A Mac that also runs Rerun's
+  desktop app may hand that return to whichever app registered the scheme last.
+- **Android** keeps the sheet below until a build of it answers `rerun://`.
+- The person sees app.rerun.build for a moment at the start and the end, and iOS names it in its "wants to use …
+  to sign in" prompt. If Rerun closes the route for white-label workspaces, revert to the sheet.
+
 
 Rerun's phone sign-in starts on `/api/oauth/mobile/start`, which is closed on organization hosts: on
 app.crewcubed.com the proxy answers 404 for `/api/oauth/mobile` and `/api/oauth/host`
