@@ -29,6 +29,10 @@ const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X
 // Managed sign-ins (Facebook, Typeform) are named after the app: the provider is the app's slug. The hub
 // refuses them on an organization's workspace (docs/crew-cubed/connect-apps.md, known gap 2); the sheet shows why.
 const START_PATHS = CREW_CUBED_SIGN_IN_STARTS
+// A provider's Google sign-in that opens a popup (Firebase's handler page, ElevenLabs 2026-12-19) cannot finish here:
+// the web view loads the popup in place of the page that waits for it, and the page is blank for good. The sign-in
+// goes to the browser instead, as the sheet's own link does.
+const POPUP_ONLY_PATHS = [/\/__\/auth\/handler$/]
 const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/, /^\/api\/mcp\/oauth\/callback$/]
 
 export type WebConnectKind = keyof typeof START_PATHS
@@ -165,9 +169,12 @@ export function endOf(result: HubResult, serverName?: string): WebConnectEnd {
     return { status: 'error', message: result.error || result.message || 'The sign-in could not finish.' }
 }
 
-const addressOf = (url: string) => {
-    const { host, pathname } = new URL(url)
-    return `${host}${pathname === '/' ? '' : pathname}`
+export const popupOnly = (url: string) => {
+    try {
+        return POPUP_ONLY_PATHS.some(path => path.test(new URL(url).pathname))
+    } catch {
+        return false
+    }
 }
 
 const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
@@ -175,8 +182,6 @@ const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
 
 export function WebConnectHost() {
     const [pending, setPending] = useState<Pending | null>(null)
-    // TEMPORARY (Jason, 2026-12-19): the page's address, to see where an ElevenLabs sign-in stops. Take it out once found.
-    const [address, setAddress] = useState<string | null>(null)
     const insets = useSafeAreaInsets()
     const tc = useTranslations('mobileCommon.actions')
     const tp = useTranslations('mobileProviders.oauth')
@@ -188,7 +193,6 @@ export function WebConnectHost() {
         const host = (next: Pending) => {
             started.current = false
             ended.current = false
-            setAddress(null)
             setPending(next)
         }
         hosts.push(host)
@@ -211,7 +215,7 @@ export function WebConnectHost() {
     // The result page holds the hub's answer in `msg` (apps/ui/lib/oauth/popup-result.ts): a success, or
     // the reason it refused. A page that says nothing within a moment ends as unknown.
     const onNavigation = (state: WebViewNavigation) => {
-        if (/^https?:\/\//.test(state.url)) setAddress(addressOf(state.url))
+        if (browserSignInAvailable() && popupOnly(state.url)) return finish({ status: 'browser' })
         const path = hubPath(state.url)
         if (!path || !END_PATHS.some(end => end.test(path)) || state.loading || ended.current) return
         ended.current = true
@@ -224,16 +228,9 @@ export function WebConnectHost() {
             {pending && (
                 <View style={[styles.sheet, { paddingBottom: insets.bottom }]}>
                     <View style={styles.bar}>
-                        <View style={styles.title}>
-                            <AppText variant="headline" numberOfLines={1}>
-                                {pending.title}
-                            </AppText>
-                            {address && (
-                                <AppText variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
-                                    {address}
-                                </AppText>
-                            )}
-                        </View>
+                        <AppText variant="headline" numberOfLines={1} style={styles.title}>
+                            {pending.title}
+                        </AppText>
                         <Pressable accessibilityRole="button" hitSlop={12} onPress={() => finish({ status: 'cancelled' })}>
                             <AppText variant="body">{tc('cancel')}</AppText>
                         </Pressable>
