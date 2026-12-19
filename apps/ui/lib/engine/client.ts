@@ -11,12 +11,14 @@ export {
     supportsBrainSearch,
     supportsBrainSkillAudience,
     supportsBrainSkillEditors,
+    supportsBrainSkillHistory,
     supportsBrowserAllowedSites,
     supportsBrowserFreshSession,
     supportsBrowserKeepConsentBanners,
     supportsApprover,
     supportsAgentBackups,
     supportsModelRoutes,
+    supportsModelCatalog,
     supportsReadOnly,
     supportsCoworkerIntro,
     supportsCustomHeaders,
@@ -32,6 +34,7 @@ export {
     supportsForemanVault,
     supportsGrok,
     supportsAntigravity,
+    supportsKimi,
     supportsHeldTrigger,
     supportsMcpFileSecrets,
     supportsMemberInstructions,
@@ -39,6 +42,7 @@ export {
     supportsMessageEdit,
     supportsMessageFork,
     supportsMessagePaging,
+    supportsMessageReactions,
     supportsOpencode,
     supportsOpenaiBaseUrl,
     supportsRemoteComputers,
@@ -59,7 +63,28 @@ export { getEngineDoctor, getEngineHealth, getMachineResources, requestEngineUpd
 export type { EngineUpdateArtifact } from './client/health'
 export { clearMachineStorage, getMachineStorage } from './client/storage'
 
-export { cancelAntigravitySignIn, createConnection, deleteConnection, getConnectionUsage, listConnections, patchConnection, probeCustomEndpoint, setBoxBackups, setBoxDefault, setBoxRoutes, startAntigravitySignIn, submitAntigravitySignInCode, updateConnectionKeys, type AntigravitySignInSession } from './client/connections'
+export {
+    cancelAntigravitySignIn,
+    cancelKimiSignIn,
+    createConnection,
+    deleteConnection,
+    getConnectionUsage,
+    listConnections,
+    patchConnection,
+    pollKimiSignIn,
+    probeCustomEndpoint,
+    retireModels,
+    setBoxBackups,
+    setBoxDefault,
+    setBoxRoutes,
+    startAntigravitySignIn,
+    startKimiSignIn,
+    submitAntigravitySignInCode,
+    updateConnectionKeys,
+    type AntigravitySignInSession,
+    type KimiSignInPollAnswer,
+    type KimiSignInSession,
+} from './client/connections'
 
 export {
     activateAgentAutomations,
@@ -110,7 +135,7 @@ export type { ExportDbTableParams, ReadDbTableGroupsParams, ReadDbTableRowsParam
 export { agentFilesBase, deleteFile, fetchEngineBytes, fetchFolderZip, fetchRawFile, listFiles, makeDir, moveFile, readFileText, searchWorkspace, SHARED_FILES_BASE, uploadFile, uploadFileStream, writeFileText } from './client/files'
 export type { StreamUploadInput } from './client/files'
 
-export { askSideQuestion, chat, deleteSession, deleteSessionMessage, forkSessionMessage, getSession, getSessionMessagePage, getSessionMessages, listSessions, reconnectRun, setSessionArchived } from './client/sessions'
+export { askSideQuestion, chat, deleteSession, deleteSessionMessage, forkSessionMessage, getSession, getSessionMessagePage, getSessionMessages, listSessions, reconnectRun, setSessionArchived, setSessionMessageReaction } from './client/sessions'
 export type { SideQuestionResult } from './client/sessions'
 
 export { clearMemories, createMemory, deleteMemory, listMemories, recallMemories, updateMemory } from './client/memories'
@@ -141,11 +166,14 @@ export {
     listBrainFileMeta,
     listBrainPages,
     listBrainProposals,
+    listBrainSkillRevisions,
     listBrainSkills,
     readBrainPage,
     readBrainRevision,
     readBrainSkill,
+    readBrainSkillRevision,
     revertBrainPage,
+    revertBrainSkill,
     searchBrain,
     seedBrain,
     setBrainAgentBoxes,
@@ -153,6 +181,7 @@ export {
     setBrainPageMeta,
     setBrainSkillAudience,
     setBrainSkillEditors,
+    setBrainSkillJoinLock,
     shareSkillToBrain,
     updateBrainSkill,
     writeBrainPage,

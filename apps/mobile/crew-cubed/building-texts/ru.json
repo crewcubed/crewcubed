@@ -351,9 +351,13 @@
   "from": "d0bd88d0",
   "to": "Название Здания"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
  "dialogs.newCoworker.description": {
-  "from": "1d587d21",
-  "to": "Дайте ему имя, внешность и Здание. Потом он спросит вас о работе в своём чате."
+  "from": "db00d0f1",
+  "to": "Выберите внешний вид, имя и Здание. Потом коллега представится в своём чате."
  },
  "dialogs.renameBox.placeholder": {
   "from": "820cdffd",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "509d51cb",
   "to": "Переименовать Здание"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "53df5bc1",
+  "to": "Только в Зданиях, которыми они управляют"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "e89b51e7",
+  "to": "Только в доступных им Зданиях"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "61c985b7",
+  "to": "Управлять доступом к Зданию"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "453c2d26",
+  "to": "Создавать Здания"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "9ef484b5",
+  "to": "Переименовывать и удалять Здания"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "339df4f9",
+  "to": "Управлять любым Зданием"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "c26e06ef",
+  "to": "Видеть закрытые Здания"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "fd715b68",
@@ -467,6 +503,10 @@
   "from": "67dfb7fb",
   "to": "Не удалось загрузить Здания этого участника"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "c87d856d",
+  "to": "Не удалось переместить Здание: {message}"
+ },
  "errors.noManagedBox": {
   "from": "e206a62b",
   "to": "Вы пока не управляете ни одним Зданием в этом рабочем пространстве. Сначала создайте его."
@@ -531,6 +571,22 @@
   "from": "f24c875f",
   "to": "Ваши Здания и коллеги в {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "60b2571a",
+  "to": "В этом Здании пусто"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "820cdffd",
+  "to": "Здание без названия"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "ba51871c",
   "to": "Коллеги, Здания, рутины за две минуты"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "d8d4bf31",
   "to": "Вы не управляете Зданием этого коллеги"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "20dc94fd",
+  "to": "Всё Здание {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "53378e4a",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "f630985a",
   "to": "Чтобы добавить коллегу, нужно Здание, которым вы управляете. Создайте его на {host} или попросите админа."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Здание"
  },
  "mobileHome.boxes.create.failed": {
   "from": "3974e455",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "526d6827",
   "to": "Список Зданий"
+ },
+ "tools.labels.move_box": {
+  "from": "67350e44",
+  "to": "Перемещение Здания"
  },
  "tools.labels.rename_box": {
   "from": "a56c73c5",

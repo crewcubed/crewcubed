@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { customProbeResultSchema, type BoxRoutes, type CustomProbeInput, type CustomProbeResult } from '@rerun/contracts'
+import { customProbeResultSchema, type BoxRoutes, type CustomProbeInput, type CustomProbeResult, type ModelRetirement } from '@rerun/contracts'
 
 import {
     boxConnectionSchema,
@@ -64,6 +64,12 @@ export async function patchConnection(conn: EngineConnection, id: string, patch:
     return request(conn, `/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch), signal: AbortSignal.timeout(timeout) }, d => boxConnectionSchema.parse(d))
 }
 
+// Models their provider stopped serving, moved to their successors on every pin of the box. Only a box
+// that lists ENGINE_CAPABILITY_MODEL_CATALOG answers it.
+export async function retireModels(conn: EngineConnection, retirements: ModelRetirement[]): Promise<{ agentsMoved: number }> {
+    return request(conn, '/connections/retired-models', { method: 'POST', body: JSON.stringify({ retirements }), signal: AbortSignal.timeout(CONNECTION_WRITE_TIMEOUT_MS) }, d => z.object({ agentsMoved: z.number() }).parse(d))
+}
+
 export async function probeCustomEndpoint(conn: EngineConnection, input: CustomProbeInput): Promise<CustomProbeResult> {
     return request(conn, '/connections/probe', { method: 'POST', body: JSON.stringify(input), signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) }, d => customProbeResultSchema.parse(d))
 }
@@ -104,4 +110,31 @@ export async function submitAntigravitySignInCode(conn: EngineConnection, signIn
 
 export async function cancelAntigravitySignIn(conn: EngineConnection, signInId: string): Promise<void> {
     await request(conn, `/connections/antigravity/sign-in/${encodeURIComponent(signInId)}`, { method: 'DELETE' }, () => undefined)
+}
+
+// A Kimi Code plan signs in on the machine too, with a device code: `kimi login` prints Kimi's link
+// and code, then waits for the person to approve it on kimi.ai. The machine stores the connection on
+// the poll that finds the CLI done, so the tokens never leave it.
+export type KimiSignInSession = { signInId: string; verificationUrl: string; userCode: string; expiresAt: number; pollIntervalMs: number }
+export type KimiSignInPollAnswer = { status: 'pending' } | { status: 'connected'; connectionId: string }
+
+const kimiSignInSessionSchema = z.object({ signInId: z.string(), verificationUrl: z.string(), userCode: z.string(), expiresAt: z.number(), pollIntervalMs: z.number() })
+const kimiSignInPollAnswerSchema = z.discriminatedUnion('status', [z.object({ status: z.literal('pending') }), z.object({ status: z.literal('connected'), connectionId: z.string() })])
+
+// The first sign-in of a machine downloads the CLI before it waits (30 s at most) for Kimi's code.
+const KIMI_SIGN_IN_START_TIMEOUT_MS = 180_000
+// The poll that finds the code approved stores the connection, then starts the CLI on it to read the
+// account's models and limits: a cold start, like Antigravity's.
+const KIMI_SIGN_IN_POLL_TIMEOUT_MS = 240_000
+
+export async function startKimiSignIn(conn: EngineConnection): Promise<KimiSignInSession> {
+    return request(conn, '/connections/kimi/sign-in', { method: 'POST', body: '{}', signal: AbortSignal.timeout(KIMI_SIGN_IN_START_TIMEOUT_MS) }, d => kimiSignInSessionSchema.parse(d))
+}
+
+export async function pollKimiSignIn(conn: EngineConnection, signInId: string, target: { connectionId?: string; name?: string }): Promise<KimiSignInPollAnswer> {
+    return request(conn, `/connections/kimi/sign-in/${encodeURIComponent(signInId)}/poll`, { method: 'POST', body: JSON.stringify(target), signal: AbortSignal.timeout(KIMI_SIGN_IN_POLL_TIMEOUT_MS) }, d => kimiSignInPollAnswerSchema.parse(d))
+}
+
+export async function cancelKimiSignIn(conn: EngineConnection, signInId: string): Promise<void> {
+    await request(conn, `/connections/kimi/sign-in/${encodeURIComponent(signInId)}`, { method: 'DELETE' }, () => undefined)
 }

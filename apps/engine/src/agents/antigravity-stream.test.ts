@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HISTORY_HEADER, agyFinishReason, agyPromptBlocks, agyToolCall, agyToolResult, agyUsage, isClientMcpCall, promptSystem, type Prompt } from './antigravity-stream.js'
+import { HISTORY_HEADER, agyFinishReason, agyPromptBlocks, agyToolCall, agyToolResult, agyUsage, isAgyFileRead, isClientMcpCall, promptSystem, type Prompt } from './antigravity-stream.js'
 
 describe('agyToolCall', () => {
     it('writes an eager tool of a client server the way Claude names it, without the summary Antigravity adds', () => {
@@ -22,6 +22,16 @@ describe('agyToolCall', () => {
         expect(agyToolCall({ name: 'mcp_rerun_deadbeef_report' }, ['rerun'], bridge).toolName).toBe('mcp__rerun__deadbeef_report')
     })
 
+    it('writes a server agy knows by a short name back under its own name, eager or lazy', () => {
+        const realNames = new Map([['gsc', 'google-search-console']])
+        expect(agyToolCall({ name: 'mcp_gsc_GOOGLE_SEARCH_CONSOLE_SEARCH_ANALYTICS_QUERY', rawInput: { site_url: 's' } }, ['rerun', 'gsc'], new Set(), realNames)).toEqual({
+            toolName: 'mcp__google-search-console__GOOGLE_SEARCH_CONSOLE_SEARCH_ANALYTICS_QUERY',
+            input: { site_url: 's' },
+        })
+        expect(agyToolCall({ name: 'call_mcp_tool', rawInput: { ServerName: 'gsc', ToolName: 'GOOGLE_SEARCH_CONSOLE_LIST_SITES', Arguments: {} } }, ['rerun', 'gsc'], new Set(), realNames).toolName).toBe('mcp__google-search-console__GOOGLE_SEARCH_CONSOLE_LIST_SITES')
+        expect(agyToolCall({ name: 'call_mcp_tool', rawInput: { ServerName: 'notion', ToolName: 'search' } }, ['rerun', 'gsc'], new Set(), realNames).toolName).toBe('mcp__notion__search')
+    })
+
     it('leaves a tool of Antigravity itself as it is', () => {
         expect(agyToolCall({ title: 'Run read_file', rawInput: { Path: '/x.png' } }, ['rerun'])).toEqual({ toolName: 'read_file', input: { Path: '/x.png' } })
     })
@@ -35,6 +45,16 @@ describe('isClientMcpCall', () => {
         expect(isClientMcpCall({ name: 'call_mcp_tool' })).toBe(true)
         expect(isClientMcpCall({ name: 'run_command', title: 'Run ls' })).toBe(false)
         expect(isClientMcpCall({})).toBe(false)
+    })
+})
+
+describe('isAgyFileRead', () => {
+    it('knows the read_file of Antigravity by its name or its kind, and nothing else', () => {
+        expect(isAgyFileRead({ name: 'read_file' })).toBe(true)
+        expect(isAgyFileRead({ kind: 'read' })).toBe(true)
+        expect(isAgyFileRead({ name: 'run_command', kind: 'execute' })).toBe(false)
+        expect(isAgyFileRead({ name: 'mcp_rerun_echo', kind: 'other' })).toBe(false)
+        expect(isAgyFileRead({})).toBe(false)
     })
 })
 

@@ -45,6 +45,10 @@
             "antigravity": {
                 "title": "Google AI Pro veya Ultra",
                 "hint": "Google hesabınızla giriş yapın"
+            },
+            "kimi": {
+                "title": "Kimi Code",
+                "hint": "Kimi hesabınızla giriş yapın"
             }
         },
         "summary": "{kind} · {count, plural, one {# model} other {# model}}",
@@ -82,7 +86,8 @@
             "codexOutdated": "Bu Box'taki Codex CLI eski",
             "notInChatgptPlan": "ChatGPT planınızda yok",
             "notInGrokPlan": "Grok planınıza dahil değil",
-            "notInGooglePlan": "Google AI planınıza dahil değil"
+            "notInGooglePlan": "Google AI planınıza dahil değil",
+            "notInKimiPlan": "Kimi Code planınıza dahil değil"
         },
         "pricePerMillion": "{input} giriş · {output} çıkış /M",
         "guide": {
@@ -496,14 +501,14 @@
             "unreachableCloud": "{host} adresine ulaşılamadı. Yanıt veren herkese açık bir adres olmalı.",
             "unreachableLocal": "{host} adresine ulaşılamadı. Sunucunun çalıştığını ve motordan erişilebilir olduğunu kontrol edin.",
             "unauthorized": "Sunucu bu anahtarı reddetti. Tamamen kopyalandığını kontrol edin.",
-            "unauthorizedHeaders": "Sunucu isteği reddetti ({status}). Anahtarın ve başlıkların tamamen kopyalandığını kontrol edin.",
-            "cloudflareAccess": "Cloudflare Access isteği reddetti. Hizmet belirtecini başlık olarak ekleyin: CF-Access-Client-Id ve CF-Access-Client-Secret.",
             "forbiddenNoKey": "Sunucu anahtarsız isteği reddetti ({status}). Bir tünelin arkasında Ollama, tünelde --http-host-header localhost:11434 ister. Cloudflare Access'in arkasında, hizmet belirtecini başlık olarak ekleyin. Aksi halde sunucunun beklediği anahtarı yapıştırın.",
             "notListed": "Bu sunucu modellerini listelemiyor. Çalıştırılacak modelin kimliğini yazın.",
             "refused": "Sunucu {model} modelini reddetti: {detail}",
             "refusedPlain": "Sunucu {model} modelini reddetti.",
             "refusedUnnamedDetail": "Sunucu bu modeli reddetti: {detail}",
-            "refusedUnnamed": "Sunucu bu modeli reddetti."
+            "refusedUnnamed": "Sunucu bu modeli reddetti.",
+            "unauthorizedHeaders": "Sunucu isteği reddetti ({status}). Anahtarın ve başlıkların tamamen kopyalandığını kontrol edin.",
+            "cloudflareAccess": "Cloudflare Access isteği reddetti. Hizmet belirtecini başlık olarak ekleyin: CF-Access-Client-Id ve CF-Access-Client-Secret."
         },
         "headers": {
             "add": "Başlık ekle",
@@ -534,6 +539,25 @@
             "connected": "Her şey hazır!",
             "starting": "Kod alınıyor",
             "waiting": "xAI bekleniyor",
+            "expired": "Bu kodun süresi doldu.",
+            "retry": "Tekrar deneyelim.",
+            "grabCode": "Önce bir kod alın."
+        }
+    },
+    "kimi": {
+        "codeStep": "Kimi'den bir kod alın",
+        "approveStep": "Kimi'de onaylayın",
+        "getCode": "Kod al",
+        "gettingCode": "Kod alınıyor…",
+        "newCode": "Yeni kod al",
+        "copyCode": "Kodu kopyala",
+        "enterCode": "Kodu <link>Kimi sayfasına</link> girin ve onaylayın.",
+        "opening": "Kimi yeni bir sekmede açılıyor",
+        "plans": "Kimi Code planı gerekir.",
+        "remarks": {
+            "connected": "Her şey hazır!",
+            "starting": "Kod alınıyor",
+            "waiting": "Kimi bekleniyor",
             "expired": "Bu kodun süresi doldu.",
             "retry": "Tekrar deneyelim.",
             "grabCode": "Önce bir kod alın."

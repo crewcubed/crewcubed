@@ -298,10 +298,11 @@
         "dropFile": "Déposez votre fichier ici",
         "remove": "Retirer {item}",
         "colorPicker": {
-            "saturationBrightness": "Saturation et luminosité",
-            "saturationBrightnessValue": "{saturation} % de saturation, {brightness} % de luminosité",
-            "hue": "Teinte",
-            "hex": "Couleur hexadécimale"
+            "hex": "Couleur hexadécimale",
+            "wheel": "Teinte et saturation",
+            "wheelValue": "Teinte {hue}°, saturation {saturation} %",
+            "lightness": "Luminosité",
+            "open": "Choisir une couleur"
         },
         "combobox": {
             "placeholder": "Choisissez une option",
@@ -316,6 +317,12 @@
             "search": "Rechercher : {label}…",
             "empty": "Aucun résultat",
             "clear": "Effacer"
+        },
+        "unsavedChanges": {
+            "unsaved": "Non enregistré",
+            "discard": "Annuler",
+            "save": "Enregistrer",
+            "saved": "Enregistré"
         }
     },
     "primitives": {

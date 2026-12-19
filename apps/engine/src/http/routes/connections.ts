@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { CONNECTION_TOKEN_KEY, RERUN_CONNECTION_ID, boxBackupsSchema, boxDefaultModelSchema, boxRoutesSchema, createConnectionSchema, customProbeInputSchema, openaiRegionProblem, trimBaseUrl, updateConnectionKeysSchema, updateConnectionSchema } from '@rerun/contracts'
+import { CONNECTION_TOKEN_KEY, RERUN_CONNECTION_ID, boxBackupsSchema, boxDefaultModelSchema, boxRoutesSchema, createConnectionSchema, customProbeInputSchema, openaiRegionProblem, retireModelsSchema, trimBaseUrl, updateConnectionKeysSchema, updateConnectionSchema } from '@rerun/contracts'
 import { connectionExists, isConnected, toSummary } from '../../connections/loader.js'
 import { findConnection, getConnection, listConnections } from '../../connections/registry.js'
 import { assertConnectionDeletable, createConnection, deleteConnection, patchConnection, updateConnectionKeys } from '../../connections/store.js'
@@ -9,6 +9,7 @@ import { clearBoxDefault, readBoxDefault, writeBoxDefault } from '../../connecti
 import { dropConnectionBackups, readBoxBackups, refuseBackupChain, writeBoxBackups } from '../../connections/backups.js'
 import { readBoxRoutes, refuseRoutes, writeBoxRoutes } from '../../connections/routes.js'
 import { servesModel } from '../../connections/resolve.js'
+import { retireModels } from '../../connections/migrate.js'
 import { defaultModelOf, repairBoxDefault } from '../../agents/availability.js'
 import { refreshRerunCatalog, rerunCatalog } from '../../agents/rerun-upstream.js'
 import { codexPlanLimits } from '../../connections/codex-plan-limits.js'
@@ -18,11 +19,15 @@ import { grokPlanLimits } from '../../connections/grok-plan-limits.js'
 import { refreshGrokModels, refreshStaleGrokModels } from '../../connections/grok-models.js'
 import { refreshAgyModels, refreshStaleAgyModels } from '../../connections/agy-models.js'
 import { antigravityPlanLimits } from '../../connections/agy-plan-limits.js'
+import { refreshKimiModels, refreshStaleKimiModels } from '../../connections/kimi-models.js'
+import { kimiPlanLimits } from '../../connections/kimi-plan-limits.js'
 import { awaitPendingPlanLimits, refreshStalePlanLimits } from '../../connections/plan-limit-readers.js'
 import { probeConnectionBaseUrl, probeCustomEndpoint, refreshCustomCatalog, refreshStaleCustomCatalogs } from '../../connections/custom-catalog.js'
 import type { LoadedConnection } from '../../connections/types.js'
 import { AgySignInError, cancelAgySignIn, finishAgySignIn, startAgySignIn } from '../../connections/agy-sign-in.js'
 import { AgyUnavailableError } from '../../runtime/agy-cli.js'
+import { KimiSignInError, cancelKimiSignIn, pollKimiSignIn, startKimiSignIn } from '../../connections/kimi-sign-in.js'
+import { KimiUnavailableError } from '../../runtime/kimi-cli.js'
 import { sendNotification } from '../../runtime/notify.js'
 import { logger } from '../../lib/logger.js'
 
@@ -52,6 +57,7 @@ connectionRoutes.get('/', async c => {
     refreshStaleCustomCatalogs(connections)
     refreshStaleGrokModels(connections)
     refreshStaleAgyModels(connections)
+    refreshStaleKimiModels(connections)
     // A picker lists the models of the organization's catalogue too: read them, within the hub's 2 s.
     if (connections.some(connection => connection.id === RERUN_CONNECTION_ID)) await rerunCatalog()
     return c.json({ connections: connections.map(toSummary), default: await readBoxDefault(), backups: await readBoxBackups(), routes: await readBoxRoutes() })
@@ -87,6 +93,13 @@ connectionRoutes.put('/routes', async c => {
     const refused = await refuseRoutes(next.routes, (await readBoxRoutes()).routes)
     if (refused) return c.json({ error: refused.error }, refused.status)
     return c.json(await writeBoxRoutes(next))
+})
+
+// Models their provider stopped serving, moved to their successors everywhere the box names them: the
+// hub's daily sweep sends them (RER-1465), so a retirement needs no engine release.
+connectionRoutes.post('/retired-models', async c => {
+    const { retirements } = retireModelsSchema.parse(await c.req.json())
+    return c.json(await retireModels(retirements))
 })
 
 // A Google AI plan signs in on the box itself: Antigravity's CLI prints the Google link and only that
@@ -129,6 +142,53 @@ connectionRoutes.post('/antigravity/sign-in/:signInId/code', async c => {
 
 connectionRoutes.delete('/antigravity/sign-in/:signInId', async c => {
     await cancelAgySignIn(c.req.param('signInId'))
+    return c.body(null, 204)
+})
+
+// A Kimi Code plan signs in on the box too, with a device code: `kimi login` prints Kimi's link and
+// code, then waits for the person to approve it on kimi.ai. The tokens never leave the box.
+const KIMI_SIGN_IN_STATUS: Record<KimiSignInError['code'], 400 | 409 | 410 | 429> = { expired: 410, account_already_connected: 409, not_kimi: 400, busy: 429 }
+
+function kimiSignInFailure(error: unknown): { body: { error: string; code: string }; status: 400 | 409 | 410 | 429 | 503 } | null {
+    if (error instanceof KimiSignInError) return { body: { error: error.message, code: error.code }, status: KIMI_SIGN_IN_STATUS[error.code] }
+    if (error instanceof KimiUnavailableError) return { body: { error: error.message, code: 'runtime_unavailable' }, status: 503 }
+    return null
+}
+
+const kimiPollSchema = z.object({ connectionId: z.string().optional(), name: z.string().trim().min(1).optional() })
+
+connectionRoutes.post('/kimi/sign-in', async c => {
+    try {
+        return c.json(await startKimiSignIn(), 201)
+    } catch (error) {
+        const failure = kimiSignInFailure(error)
+        if (failure) return c.json(failure.body, failure.status)
+        logger.warn({ err: error }, 'kimi sign-in did not start')
+        return c.json({ error: error instanceof Error ? error.message : 'The Kimi sign-in did not start', code: 'runtime_unavailable' }, 503)
+    }
+})
+
+// Pending until the person approves the code on kimi.ai; the poll that finds the CLI done stores the connection.
+connectionRoutes.post('/kimi/sign-in/:signInId/poll', async c => {
+    const input = kimiPollSchema.parse(await c.req.json().catch(() => ({})))
+    try {
+        const answer = await pollKimiSignIn(c.req.param('signInId'), input)
+        if (answer.status === 'pending') return c.json({ status: 'pending' })
+        if (answer.justConnected) {
+            await readCliModelsBeforeAdopting(answer.connection)
+            await adoptBoxDefault(answer.connection)
+            announceConnected(answer.connection)
+        }
+        return c.json({ status: 'connected', connectionId: answer.connection.id, connection: toSummary(answer.connection) })
+    } catch (error) {
+        const failure = kimiSignInFailure(error)
+        if (failure) return c.json(failure.body, failure.status)
+        throw error
+    }
+})
+
+connectionRoutes.delete('/kimi/sign-in/:signInId', async c => {
+    await cancelKimiSignIn(c.req.param('signInId'))
     return c.body(null, 204)
 })
 
@@ -207,7 +267,7 @@ connectionRoutes.delete('/:id', async c => {
 // that can say so is the one taken against the credential that just arrived. Awaited here, a few
 // seconds at most, because the adoption below is the one write that cannot wait for the next list.
 // OpenCode's live catalog says the same of a model it stopped publishing, Grok Build's list of the
-// models the account is served, and a Google AI plan its tier and models. Nothing to read for the other providers:
+// models the account is served, a Google AI plan its tier and models, and a Kimi Code plan its models. Nothing to read for the other providers:
 // Claude refuses nothing, a key has no CLI.
 async function readCliModelsBeforeAdopting(connection: LoadedConnection): Promise<void> {
     if (connection.config.provider === 'codex') await codexPlanLimits.refresh(connection)
@@ -215,6 +275,7 @@ async function readCliModelsBeforeAdopting(connection: LoadedConnection): Promis
     if (connection.config.provider === 'custom') await refreshCustomCatalog(connection)
     if (connection.config.provider === 'grok') await Promise.all([refreshGrokModels(connection), grokPlanLimits.refresh(connection)])
     if (connection.config.provider === 'antigravity') await Promise.all([refreshAgyModels(connection), antigravityPlanLimits.refresh(connection)])
+    if (connection.config.provider === 'kimi') await Promise.all([refreshKimiModels(connection), kimiPlanLimits.refresh(connection)])
 }
 
 // Plugging the first credential into a box is the whole setup, and on its own it changes nothing:

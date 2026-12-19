@@ -265,6 +265,14 @@
         "viewPrompt": "檢視提示詞",
         "promptTitle": "{name} 提示詞"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, other {已檢查 # 次 · 沒有新內容 · {time}}}",
+        "nextRun": "下次 {time}",
+        "failedSummary": "{time} 的執行失敗 · {next} 重試",
+        "checking": "檢查中…",
+        "paused": "已暫停",
+        "failedSummaryNoRetry": "{time} 的執行失敗"
+    },
     "steps": {
         "count": "{count, plural, other {# 個步驟}}",
         "countWithFailures": "{count, plural, other {# 個步驟}}，{failed} 個失敗",
@@ -482,7 +490,7 @@
             "description": "與這位同事開啟全新的對話。"
         },
         "restore": {
-            "title": "還原這個討論串",
+            "title": "還原此對話",
             "cta": "還原",
             "description": "將它放回清單，並再次傳送您的訊息。"
         },
@@ -807,8 +815,21 @@
         "download": "下載 {name}"
     },
     "fork": {
-        "forkedNew": "已分岔到新討論串",
+        "forkedNew": "已分支到新對話",
         "open": "開啟",
         "forkedFrom": "分岔自"
+    },
+    "reactions": {
+        "chip": "{emoji}，{count, plural, other {# 人}}{mine, select, true {，包括您} other {}}",
+        "names": {
+            "thumbsUp": "讚",
+            "heart": "愛心",
+            "laugh": "大笑",
+            "surprise": "驚訝",
+            "sad": "難過",
+            "thanks": "感謝",
+            "fire": "火焰",
+            "party": "慶祝"
+        }
     }
 }

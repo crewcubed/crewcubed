@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Doar un administrator sau un manager al acestui Box poate modifica asta.",
-        "aiProvidersAdminOnly": "Doar un administrator poate modifica furnizorii AI.",
+        "role": "Rolul dvs. nu permite asta",
         "noManagedBox": "Pentru a adăuga un coworker aveți nevoie de un Box pe care îl gestionați. Creați unul pe {host} sau întrebați un administrator.",
         "boxesFailed": "Nu am putut încărca Boxes. Încercați din nou peste câteva momente.",
-        "noBoxYet": "Acest spațiu de lucru nu are încă niciun Box. Creați unul pe {host}.",
-        "foremanAdminOnly": "Doar un administrator poate modifica Chief of Staff."
+        "noBoxYet": "Acest spațiu de lucru nu are încă niciun Box. Creați unul pe {host}."
     },
     "page": {
         "loadFailed": "Încărcare eșuată. Reîncercați în curând."
     },
     "details": {
         "back": "Înapoi",
-        "more": "Mai mult",
+        "share": "Partajați",
         "delete": "Ștergeți coworkerul",
         "model": "Model",
         "backups": "Rezerve",
         "backupsWorkspace": "Spațiu de lucru: {chain}",
-        "files": "Fișiere",
-        "apps": "Aplicații",
-        "routines": "Rutine",
-        "computer": "Calculator",
         "notifications": "Notificări",
-        "working": "Lucrează",
-        "idle": "Inactiv",
-        "off": "Oprit",
         "none": "Niciuna",
-        "appsToConnect": "{count} de conectat",
-        "appsConnected": "{count} conectate",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} active",
         "renameTitle": "Redenumiți",
         "save": "Salvați",
         "renameFailed": "Redenumirea a eșuat",
@@ -40,8 +27,6 @@
         "deleteFailed": "Ștergerea a eșuat",
         "clearErrorFailed": "Eroarea nu a putut fi ștearsă",
         "openConversation": "Deschideți conversația",
-        "chatWith": "Discută cu {name}",
-        "addApp": "Adaugă o aplicație",
         "appearance": "Schimbați aspectul",
         "copyEmail": "Copiază adresa {address}",
         "emailCopied": "Adresă copiată"
@@ -57,7 +42,9 @@
         "connectNew": "Cont nou",
         "empty": "Încă nicio aplicație.",
         "connectFailed": "Nu s-a putut conecta {name}",
-        "add": "Adaugă o aplicație"
+        "add": "Adaugă o aplicație",
+        "inYourVault": "În Vault-ul dumneavoastră",
+        "addFromVault": "Adăugați"
     },
     "files": {
         "title": "Fișiere",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Nu s-a putut dezactiva {name}",
         "runNow": "Rulează acum",
         "runFailed": "{name} nu a putut fi rulat",
-        "runStarted": "{name} a pornit"
+        "runStarted": "{name} a pornit",
+        "edit": "Editați"
     },
     "create": {
         "title": "Coworker nou",
         "nameLabel": "Nume",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "Cum mă cheamă?",
-            "look": "Cum arăt?",
-            "box": "Unde lucrez?"
-        },
-        "next": "Înainte",
-        "back": "Înapoi",
-        "chatWith": "Discutați cu {name}",
-        "pausedTitle": "{name} este suspendat",
-        "pausedMessage": "Abonamentul nu mai are locuri libere pentru coworkeri. Treceți la Pro pe rerun.build pentru coworkeri nelimitați.",
+        "boxLabel": "Box",
+        "create": "Creați",
+        "createNamed": "Creați {name}",
+        "creating": "Se creează…",
         "failed": "Coworkerul nu a putut fi creat"
-    },
-    "catalog": {
-        "title": "Adaugă o aplicație la {name}",
-        "back": "Înapoi",
-        "search": "Caută aplicații",
-        "add": "Adaugă",
-        "added": "Adăugată",
-        "empty": "Nicio aplicație de adăugat.",
-        "noMatch": "Nicio aplicație nu se potrivește cu „{query}”.",
-        "webOnly": "Această aplicație își alege contul pe web. Adaug-o de pe {host}.",
-        "addFailed": "{name} nu a putut fi adăugată",
-        "categories": {
-            "payments": "Plăți",
-            "ecommerce": "E-commerce",
-            "crm": "CRM",
-            "marketing": "Marketing",
-            "seo": "SEO",
-            "analytics": "Analiză",
-            "dev": "Dezvoltare",
-            "productivity": "Productivitate",
-            "other": "Altele"
-        }
     },
     "look": {
         "title": "Aspect",
@@ -129,8 +89,9 @@
         "saveFailed": "Nu am putut salva aspectul",
         "readFailed": "Aspectul nu a putut fi citit",
         "close": "Închideți",
-        "shuffle": "Aleatoriu",
-        "reset": "Implicit",
+        "done": "Gata",
+        "roll": "Alt aspect aleatoriu",
+        "faceAndSticker": "Chip și abțibild",
         "color": "Culoare",
         "material": "Material",
         "face": "Față",
@@ -223,5 +184,79 @@
             "teal": "Verde-albăstrui",
             "graphite": "Grafit"
         }
+    },
+    "share": {
+        "title": "Partajați {name}",
+        "story": "Poveste",
+        "square": "Pătrat",
+        "card": "{label}, cardul {index} din {count}",
+        "label": {
+            "portrait": "Meseria sa",
+            "start": "Abia a început",
+            "work": "Munca sa",
+            "apps": "Aplicațiile sale",
+            "hour": "Ora sa",
+            "invite": "Luați-vă unul"
+        },
+        "publishTitle": "Faceți publică pagina lui {name}?",
+        "publishBody": "Oricine are linkul vede cardurile: numele, chipul și cifrele. Niciodată conversațiile.",
+        "publish": "Publicați",
+        "cancel": "Anulați",
+        "stopSharing": "Opriți partajarea",
+        "more": "Mai multe",
+        "shareMessage": "Cunoaște {name}, coworkerul meu AI: {link}",
+        "loadFailed": "Cardurile nu s-au putut pregăti.",
+        "retry": "Reîncercați",
+        "failed": "Nu s-a putut partaja. Reîncercați."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Aplicații",
+            "routines": "Rutine",
+            "files": "Fișiere",
+            "computer": "Computer",
+            "settings": "Setări"
+        },
+        "chat": "Chat",
+        "chatWith": "Discutați cu {name}",
+        "call": "Apelați",
+        "callName": "Apelați {name}",
+        "waiting": "Vă așteaptă",
+        "working": "Lucrează",
+        "error": "Ceva nu a funcționat",
+        "off": "Oprit",
+        "paused": "În pauză",
+        "name": "Nume",
+        "appearance": "Aspect",
+        "box": "Box",
+        "openScreen": "Deschideți ecranul",
+        "computerLive": "Activ",
+        "computerIdle": "Inactiv",
+        "computerOff": "Oprit",
+        "computerWorking": "{name} lucrează pe ecranul său.",
+        "computerWakes": "Ecranul său se trezește când {name} lucrează."
+    },
+    "routineEdit": {
+        "title": "Editați rutina",
+        "save": "Salvați",
+        "saveFailed": "Rutina nu a putut fi salvată",
+        "name": "Nume",
+        "rhythm": "Rulează",
+        "day": "Ziua",
+        "time": "Ora",
+        "runsOn": "Rulează pe",
+        "rhythms": {
+            "every10min": "La fiecare 10 minute",
+            "hourly": "În fiecare oră",
+            "daily": "În fiecare zi",
+            "weekdays": "De luni până vineri",
+            "weekly": "În fiecare săptămână"
+        },
+        "body": "Ce face",
+        "scriptOnWeb": "Această rutină rulează un script: modificați-o pe web.",
+        "delete": "Ștergeți rutina",
+        "deleteTitle": "Ștergeți {name}?",
+        "deleteConfirm": "Ștergeți",
+        "deleteFailed": "Rutina nu a putut fi ștearsă"
     }
 }

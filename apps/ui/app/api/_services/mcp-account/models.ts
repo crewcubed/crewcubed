@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { AccessDeniedError, isAdminActor } from '@/app/api/_auth/access'
+import { assertPermission, assertRoleHolds } from '@/app/api/_auth/permissions'
+import { assertActorFeature } from '@/lib/workspace/features.server'
 import { setBoxBackups as engineSetBoxBackups, setBoxDefault as engineSetBoxDefault } from '@/lib/engine/client'
 import { mcpArg, parseArgs } from '@/lib/mcp/args'
 import { connectionModels, readModelPin } from '@/lib/mcp/model-pin'
@@ -31,7 +32,7 @@ export const modelTools: Record<string, AccountToolHandler> = {
     },
 
     set_default_model: async ({ actor, workspaceId, args, listConnections }) => {
-        if (!isAdminActor(actor)) throw new AccessDeniedError('adminOnlyDefaultModel')
+        await assertPermission(actor, 'ai.routing', 'adminOnlyDefaultModel')
         const conn = await getWorkspaceConnection(workspaceId)
         const { connections } = await listConnections(conn)
         const pin = readModelPin(parseArgs(defaultModelArgs, args), connections)
@@ -41,7 +42,8 @@ export const modelTools: Record<string, AccountToolHandler> = {
     },
 
     set_backup_models: async ({ actor, workspaceId, args, listConnections }) => {
-        if (!isAdminActor(actor)) throw new AccessDeniedError('adminOnlyBackupModels')
+        await assertActorFeature(actor, 'aiProviders')
+        assertRoleHolds(actor, 'ai.routing', 'adminOnlyBackupModels')
         const chain = readBackupChain(args.backups)
         const { creditLastResort } = parseArgs(backupModelsArgs, args)
         const conn = await getWorkspaceConnection(workspaceId)

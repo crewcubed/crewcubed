@@ -3,9 +3,14 @@ import { z } from 'zod'
 // Every action the audit log of a workspace keeps, and the kind each one belongs to.
 export const AUDIT_ACTIONS = {
     memberInvited: 'access',
+    memberJoined: 'access',
     inviteRevoked: 'access',
     memberRemoved: 'access',
     roleChanged: 'access',
+    roleCreated: 'access',
+    roleUpdated: 'access',
+    roleRenamed: 'access',
+    roleDeleted: 'access',
     boxAccessChanged: 'access',
     boxVisibilityChanged: 'access',
     actionApproved: 'approval',

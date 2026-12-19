@@ -2,10 +2,9 @@ import { workToolName } from '@/lib/onboarding/work-tools'
 import 'server-only'
 
 import { brandContact, brandText } from '@/lib/brand/text'
-import { isWhiteLabel, type Brand } from '@rerun/contracts'
-import { isOwnUse, sectorById } from '@/lib/onboarding/sectors'
+import { PERMISSION_KEYS, isOwnUse, isWhiteLabel, sectorById, type Brand, type PermissionKey } from '@rerun/contracts'
 import { starterPack } from '@/lib/onboarding/starter-packs'
-import { MEMBER_REACH_NOTE, renderBoardMap } from './board-map'
+import { reachNote, renderBoardMap } from './board-map'
 import { KICKOFF_MARKER } from './kickoff-marker'
 import { describeNeed } from './needs'
 import { brandOf, foremanUseCases, isMobileApp } from './phase'
@@ -35,7 +34,11 @@ export function identityLine(name: string | undefined): string {
 }
 
 // Asked of an admin only: a member cannot rename the assistant the whole workspace shares.
-export const asksForAName = (state: ForemanState): boolean => !state.foreman.name && !state.isMember
+// Only someone who could save the answer is asked for it: a name is the Chief of Staff's to configure,
+// the website the workspace's settings.
+const holds = (state: ForemanState, key: PermissionKey): boolean => (state.permissions ? state.permissions.includes(key) : !state.isMember)
+
+export const asksForAName = (state: ForemanState): boolean => !state.foreman.name && holds(state, 'chiefOfStaff.configure')
 
 const ASK_FOR_A_NAME_NOTE =
     'Nobody has given you a name yet. Early in a conversation, once you have answered what they came for and never instead of it, offer them to give you a name of their own in one short line, as a colleague would. When they give one, call set_name with it, then go on under that name. If they decline or ignore it, drop the subject for good: never ask twice.'
@@ -138,7 +141,7 @@ export function firstCoworkersOffer(answers: ForemanState['answers']): string {
 // company.
 export function owesWebsite(state: ForemanState): boolean {
     const { company_url, onboarding } = state.answers
-    return !state.isMember && !company_url && !onboarding?.siteSkipped && !isOwnUse(onboarding?.sector)
+    return holds(state, 'workspace.settings') && !company_url && !onboarding?.siteSkipped && !isOwnUse(onboarding?.sector)
 }
 
 const ASK_FOR_THE_WEBSITE = `Then call ask_user with one question, the address of their company website, and no options: they type it in the form, and skip the question when they have none. Only when the email they signed up with is on a domain of their company's own, give two options: that domain, and "I don't have one". Offer no coworker before they answer.`
@@ -163,6 +166,6 @@ export function foremanEngineInstructions(state: ForemanState, { greeting = fals
     const board = surface === 'board'
     const brand = brandOf(state)
     const branded = (text: string | null) => (text ? brandText(text, brand) : null)
-    const blocks = [brandText(engineCharter(state.foreman.name), brand), toolRules ? null : brandText(legacyEngineRules(brand, serviceTarget, board), brand), `${workspaceLine(state)} You are talking to ${state.userEmail ?? 'its owner'}.`, state.entitled ? null : noPlanNote(brand, board), languageBlock(state, { typed }), foremanProfileBlock(state), agreedPlanBlock(state), greeting ? greetingBlock(state) : websiteBlock(state), asksForAName(state) ? ASK_FOR_A_NAME_NOTE : null, vault && !toolRules ? LEGACY_VAULT_NOTE : null, vault && isMobileApp(state) ? brandText(VAULT_ON_PHONE_NOTE, brand) : null, vault && surface === 'api' ? brandText(VAULT_OUTSIDE_THE_APP_NOTE, brand) : null, branded(checklistBlock(state.gettingStarted, { planCard, panels: board, firstCoworker: state.firstCoworker, offerDeclined: offerDeclined(state.foreman.subscriptionOffer, 'first_coworker') })), branded(subscriptionRelaunchBlock(planCard && state.subscriptionRelaunch)), `The board right now:\n\n${renderBoardMap(state.spaces, state.agents, { canCreateBox: true, hiddenBoxes: state.hiddenBoxes })}`, state.isMember ? MEMBER_REACH_NOTE : null].filter(Boolean)
+    const blocks = [brandText(engineCharter(state.foreman.name), brand), toolRules ? null : brandText(legacyEngineRules(brand, serviceTarget, board), brand), `${workspaceLine(state)} You are talking to ${state.userEmail ?? 'its owner'}.`, state.entitled ? null : noPlanNote(brand, board), languageBlock(state, { typed }), foremanProfileBlock(state), agreedPlanBlock(state), greeting ? greetingBlock(state) : websiteBlock(state), asksForAName(state) ? ASK_FOR_A_NAME_NOTE : null, vault && !toolRules ? LEGACY_VAULT_NOTE : null, vault && isMobileApp(state) ? brandText(VAULT_ON_PHONE_NOTE, brand) : null, vault && surface === 'api' ? brandText(VAULT_OUTSIDE_THE_APP_NOTE, brand) : null, branded(checklistBlock(state.gettingStarted, { planCard, panels: board, firstCoworker: state.firstCoworker, offerDeclined: offerDeclined(state.foreman.subscriptionOffer, 'first_coworker') })), branded(subscriptionRelaunchBlock(planCard && state.subscriptionRelaunch)), `The board right now:\n\n${renderBoardMap(state.spaces, state.agents, { canCreateBox: true, hiddenBoxes: state.hiddenBoxes })}`, reachNote({ boxesLimited: !!state.isMember, held: new Set(state.permissions ?? PERMISSION_KEYS) })].filter(Boolean)
     return blocks.join('\n\n')
 }

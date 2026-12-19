@@ -16,6 +16,7 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { useFileSize } from '../cards/FileCardView'
 import { Markdown } from '../Markdown'
+import { RoutineRunLabel } from './RoutineRunLines'
 import { ThreadDivider } from './ThreadDivider'
 
 const METHOD_TONES: Record<string, string> = { GET: 'cyan', POST: 'green', PUT: 'orange', PATCH: 'orange', DELETE: 'red' }
@@ -147,16 +148,21 @@ export function WebhookRunDivider({ payload, owner }: { payload: TriggerPayload;
     )
 }
 
+// How `modelNames` keys a model: one id can run on two connections under two names.
+export function routeModelKey(connectionId: string, model: string): string {
+    return `${connectionId}\u0000${model}`
+}
+
 // Where Smart routing picked the model of the conversation, as on the web: why it did is a tap away.
 // The connection's name says which one bills the chat when two serve the same model (a ChatGPT plan
 // and an OpenAI key). Rerun's own models already carry the brand.
-export function RouteDivider({ choice, connectionNames }: { choice: RouteChoice; connectionNames?: ReadonlyMap<string, string> }) {
+export function RouteDivider({ choice, connectionNames, modelNames }: { choice: RouteChoice; connectionNames?: ReadonlyMap<string, string>; modelNames?: ReadonlyMap<string, string> }) {
     const t = useTranslations('mobileChat.origins')
     const tSheet = useTranslations('mobileProviders.modelSheet')
     const theme = useTheme()
     const [open, setOpen] = useState(false)
     const connection = choice.connectionId === RERUN_CONNECTION_ID ? undefined : connectionNames?.get(choice.connectionId)
-    const label = modelLabel(choice.model)
+    const label = modelNames?.get(routeModelKey(choice.connectionId, choice.model)) ?? modelLabel(choice.model)
     const model = connection ? t('routeModelOn', { model: label, connection }) : label
     const runsOn = choice.effort ? `${model} · ${tSheet(REASONING_EFFORT_KEY[choice.effort])}` : model
     const route = choice.name ?? t('routeOtherwise')
@@ -208,6 +214,21 @@ export function ScheduledRunDivider({ run, owner }: { run: Pick<ScheduledRun, 'n
                     { kind: 'link', text: t('viewPrompt'), onPress: () => setOpen(true) },
                 ]}
             />
+            <OriginSheet open={open} onClose={() => setOpen(false)} symbol="calendar-clock" title={t('promptOf', { name: run.name })}>
+                <Markdown text={run.prompt} owner={owner} />
+            </OriginSheet>
+        </>
+    )
+}
+
+// A routine run in the conversation it was created in (RER-1295): a compact label over what it wrote,
+// its prompt a tap on the name away.
+export function ScheduledRunLabel({ run, owner, at, running }: { run: Pick<ScheduledRun, 'name' | 'prompt'>; owner: FileOwner | null; at: string | undefined; running: boolean }) {
+    const t = useTranslations('mobileChat.origins')
+    const [open, setOpen] = useState(false)
+    return (
+        <>
+            <RoutineRunLabel name={run.name} at={at} running={running} onOpen={() => setOpen(true)} />
             <OriginSheet open={open} onClose={() => setOpen(false)} symbol="calendar-clock" title={t('promptOf', { name: run.name })}>
                 <Markdown text={run.prompt} owner={owner} />
             </OriginSheet>

@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Змінити це може лише адміністратор або менеджер цього Box.",
-        "aiProvidersAdminOnly": "Змінювати провайдерів ШІ може лише адміністратор.",
+        "role": "Ваша роль цього не дозволяє",
         "noManagedBox": "Щоб додати колегу, потрібен Box, яким ви керуєте. Створіть його на {host} або зверніться до адміністратора.",
         "boxesFailed": "Не вдалося завантажити ваші Boxes. Спробуйте ще раз за мить.",
-        "noBoxYet": "У цьому робочому просторі ще немає Box. Створіть його на {host}.",
-        "foremanAdminOnly": "Змінювати Chief of Staff може лише адміністратор."
+        "noBoxYet": "У цьому робочому просторі ще немає Box. Створіть його на {host}."
     },
     "page": {
         "loadFailed": "Не вдалося завантажити. Спробуйте ще раз за мить."
     },
     "details": {
         "back": "Назад",
-        "more": "Більше",
+        "share": "Поділитися",
         "delete": "Видалити колегу",
         "model": "Модель",
         "backups": "Резервні",
         "backupsWorkspace": "Робочий простір: {chain}",
-        "files": "Файли",
-        "apps": "Застосунки",
-        "routines": "Рутини",
-        "computer": "Компʼютер",
         "notifications": "Сповіщення",
-        "working": "Працює",
-        "idle": "Вільний",
-        "off": "Вимкнено",
         "none": "Немає",
-        "appsToConnect": "Підключити: {count}",
-        "appsConnected": "Підключено: {count}",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "Увімкнено: {count}",
         "renameTitle": "Перейменувати",
         "save": "Зберегти",
         "renameFailed": "Не вдалося перейменувати",
@@ -40,8 +27,6 @@
         "deleteFailed": "Не вдалося видалити",
         "clearErrorFailed": "Не вдалося прибрати помилку",
         "openConversation": "Відкрити розмову",
-        "chatWith": "Чат з {name}",
-        "addApp": "Додати застосунок",
         "appearance": "Змінити вигляд",
         "copyEmail": "Скопіювати адресу {address}",
         "emailCopied": "Адресу скопійовано"
@@ -57,7 +42,9 @@
         "connectNew": "Новий акаунт",
         "empty": "Застосунків поки немає.",
         "connectFailed": "Не вдалося підключити {name}",
-        "add": "Додати застосунок"
+        "add": "Додати застосунок",
+        "inYourVault": "У вашому Vault",
+        "addFromVault": "Додати"
     },
     "files": {
         "title": "Файли",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Не вдалося вимкнути {name}",
         "runNow": "Запустити зараз",
         "runFailed": "Не вдалося запустити {name}",
-        "runStarted": "{name} запущено"
+        "runStarted": "{name} запущено",
+        "edit": "Змінити"
     },
     "create": {
         "title": "Новий колега",
         "nameLabel": "Імʼя",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "Як мене звати?",
-            "look": "Який у мене вигляд?",
-            "box": "Де я працюю?"
-        },
-        "next": "Далі",
-        "back": "Назад",
-        "chatWith": "Чат із {name}",
-        "pausedTitle": "Колегу {name} призупинено",
-        "pausedMessage": "У вашому плані немає вільного місця для колеги. Перейдіть на Pro на rerun.build, щоб мати необмежену кількість колег.",
+        "boxLabel": "Box",
+        "create": "Створити",
+        "createNamed": "Створити {name}",
+        "creating": "Створення…",
         "failed": "Не вдалося створити колегу"
-    },
-    "catalog": {
-        "title": "Додати застосунок до {name}",
-        "back": "Назад",
-        "search": "Пошук застосунків",
-        "add": "Додати",
-        "added": "Додано",
-        "empty": "Немає застосунків для додавання.",
-        "noMatch": "Жоден застосунок не відповідає «{query}».",
-        "webOnly": "Цей застосунок вибирає обліковий запис у вебверсії. Додайте його на {host}.",
-        "addFailed": "Не вдалося додати {name}",
-        "categories": {
-            "payments": "Платежі",
-            "ecommerce": "E-commerce",
-            "crm": "CRM",
-            "marketing": "Маркетинг",
-            "seo": "SEO",
-            "analytics": "Аналітика",
-            "dev": "Розробка",
-            "productivity": "Продуктивність",
-            "other": "Інше"
-        }
     },
     "look": {
         "title": "Вигляд",
@@ -129,8 +89,9 @@
         "saveFailed": "Не вдалося зберегти вигляд",
         "readFailed": "Не вдалося прочитати вигляд",
         "close": "Закрити",
-        "shuffle": "Навмання",
-        "reset": "Типовий",
+        "done": "Готово",
+        "roll": "Інший випадковий вигляд",
+        "faceAndSticker": "Обличчя і стікер",
         "color": "Колір",
         "material": "Матеріал",
         "face": "Обличчя",
@@ -223,5 +184,79 @@
             "teal": "Бірюзовий",
             "graphite": "Графіт"
         }
+    },
+    "share": {
+        "title": "Поділитися: {name}",
+        "story": "Історія",
+        "square": "Квадрат",
+        "card": "{label}, картка {index} з {count}",
+        "label": {
+            "portrait": "Професія",
+            "start": "Новачок",
+            "work": "Робота",
+            "apps": "Застосунки",
+            "hour": "Година",
+            "invite": "Отримайте свого"
+        },
+        "publishTitle": "Зробити сторінку {name} публічною?",
+        "publishBody": "Будь-хто за посиланням бачить картки: імʼя, обличчя та цифри. Ніколи розмови.",
+        "publish": "Опублікувати",
+        "cancel": "Скасувати",
+        "stopSharing": "Припинити ділитися",
+        "more": "Більше",
+        "shareMessage": "Знайомтеся, {name}, мій ШІ-колега: {link}",
+        "loadFailed": "Не вдалося підготувати картки.",
+        "retry": "Спробувати ще раз",
+        "failed": "Не вдалося поділитися."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Застосунки",
+            "routines": "Рутини",
+            "files": "Файли",
+            "computer": "Комп’ютер",
+            "settings": "Налаштування"
+        },
+        "chat": "Чат",
+        "chatWith": "Чат: {name}",
+        "call": "Дзвінок",
+        "callName": "Подзвонити: {name}",
+        "waiting": "Чекає на вас",
+        "working": "Працює",
+        "error": "Щось пішло не так",
+        "off": "Вимкнено",
+        "paused": "На паузі",
+        "name": "Імʼя",
+        "appearance": "Вигляд",
+        "box": "Box",
+        "openScreen": "Відкрити екран",
+        "computerLive": "Наживо",
+        "computerIdle": "Простій",
+        "computerOff": "Вимкнено",
+        "computerWorking": "{name} працює на своєму екрані.",
+        "computerWakes": "Екран пробуджується, коли {name} працює."
+    },
+    "routineEdit": {
+        "title": "Змінити рутину",
+        "save": "Зберегти",
+        "saveFailed": "Не вдалося зберегти рутину",
+        "name": "Назва",
+        "rhythm": "Запускається",
+        "day": "День",
+        "time": "Час",
+        "runsOn": "Запускається на",
+        "rhythms": {
+            "every10min": "Кожні 10 хвилин",
+            "hourly": "Щогодини",
+            "daily": "Щодня",
+            "weekdays": "З понеділка по пʼятницю",
+            "weekly": "Щотижня"
+        },
+        "body": "Що вона робить",
+        "scriptOnWeb": "Ця рутина запускає скрипт: змініть її у вебверсії.",
+        "delete": "Видалити рутину",
+        "deleteTitle": "Видалити {name}?",
+        "deleteConfirm": "Видалити",
+        "deleteFailed": "Не вдалося видалити рутину"
     }
 }

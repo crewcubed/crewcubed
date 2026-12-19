@@ -265,6 +265,14 @@
         "viewPrompt": "Voir le prompt",
         "promptTitle": "Prompt de {name}"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, one {Vérifié à {time} · rien de nouveau} other {Vérifié # fois · rien de nouveau · {time}}}",
+        "nextRun": "Prochaine à {time}",
+        "failedSummary": "Échec de l’exécution à {time} · nouvel essai à {next}",
+        "checking": "Vérification…",
+        "paused": "En pause",
+        "failedSummaryNoRetry": "Échec de l’exécution à {time}"
+    },
     "steps": {
         "count": "{count, plural, one {# étape} other {# étapes}}",
         "countWithFailures": "{count, plural, one {# étape} other {# étapes}}, {failed} en échec",
@@ -482,7 +490,7 @@
             "description": "Ouvre une nouvelle conversation avec ce coworker."
         },
         "restore": {
-            "title": "Restaurer ce fil",
+            "title": "Restaurer cette conversation",
             "cta": "Restaurer",
             "description": "Le remet dans la liste et renvoie votre message."
         },
@@ -807,8 +815,21 @@
         "download": "Télécharger {name}"
     },
     "fork": {
-        "forkedNew": "Bifurqué vers un nouveau fil",
+        "forkedNew": "Dupliquée dans une nouvelle conversation",
         "open": "Ouvrir",
         "forkedFrom": "Bifurqué depuis"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, one {# personne} many {# de personnes} other {# personnes}}{mine, select, true {, vous compris} other {}}",
+        "names": {
+            "thumbsUp": "Pouce levé",
+            "heart": "Cœur",
+            "laugh": "Rire",
+            "surprise": "Surprise",
+            "sad": "Triste",
+            "thanks": "Merci",
+            "fire": "Feu",
+            "party": "Fête"
+        }
     }
 }

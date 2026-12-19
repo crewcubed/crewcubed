@@ -268,7 +268,6 @@
         "scan": "Scanați cu camera telefonului",
         "qrLabel": "Cod QR pentru descărcarea aplicației mobile",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "General",
                 "description": "Nume, logo, limbă și fus orar."
             },
+            "privacy": {
+                "label": "Confidențialitate",
+                "description": "Unde rulează IA și ce citește."
+            },
             "members": {
                 "label": "Membri",
                 "description": "Cine este în spațiul de lucru și ce rol are."
+            },
+            "roles": {
+                "label": "Roluri",
+                "description": "Ce poate face fiecare rol"
             },
             "billing": {
                 "label": "Facturare",

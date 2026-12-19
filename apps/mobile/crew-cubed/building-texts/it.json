@@ -351,9 +351,13 @@
   "from": "e3269550",
   "to": "Nome dell'Edificio"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
  "dialogs.newCoworker.description": {
-  "from": "7b347f4e",
-  "to": "Dagli un nome, un aspetto e un Edificio. Poi ti chiede del lavoro nella sua chat."
+  "from": "7e8cdfa7",
+  "to": "Scegli un aspetto, un nome e un Edificio. Poi si presenta nella sua chat."
  },
  "dialogs.renameBox.placeholder": {
   "from": "678abf82",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "d64b77ed",
   "to": "Rinomina Edificio"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "79998d91",
+  "to": "Solo negli Edifici che gestiscono"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "f60d6d80",
+  "to": "Solo negli Edifici a cui hanno accesso"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "7c2d43f4",
+  "to": "Gestire chi accede a un Edificio"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "f4426d72",
+  "to": "Creare Edifici"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "4a69b0f1",
+  "to": "Rinominare ed eliminare Edifici"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "72f0a29e",
+  "to": "Gestire ogni Edificio"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "850e2a6f",
+  "to": "Vedere gli Edifici riservati"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "85c74534",
@@ -467,6 +503,10 @@
   "from": "49f0d2d3",
   "to": "Impossibile caricare gli Edifici di questo membro"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "45839cf9",
+  "to": "Impossibile spostare l'Edificio: {message}"
+ },
  "errors.noManagedBox": {
   "from": "29569ac8",
   "to": "Non gestisci ancora nessun Edificio in questo workspace. Creane uno prima."
@@ -531,6 +571,22 @@
   "from": "364efa92",
   "to": "I tuoi Edifici e coworker su {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "e16d458f",
+  "to": "Niente in questo Edificio"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "f95f7350",
+  "to": "Edificio senza titolo"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "526c80e5",
   "to": "Coworker, Edifici, routine, in due minuti"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "bddf5601",
   "to": "Non gestisci l'Edificio di questo coworker"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "377dd622",
+  "to": "Tutto l'Edificio {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "79d55fb2",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "7c4ea8ee",
   "to": "Ti serve un Edificio che gestisci per aggiungere un coworker. Creane uno su {host} o chiedi a un admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Edificio"
  },
  "mobileHome.boxes.create.failed": {
   "from": "ef9b37dd",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "2315dac2",
   "to": "Elenca Edifici"
+ },
+ "tools.labels.move_box": {
+  "from": "507257ca",
+  "to": "Sposta Edificio"
  },
  "tools.labels.rename_box": {
   "from": "d64b77ed",

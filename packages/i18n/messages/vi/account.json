@@ -12,6 +12,11 @@
         "small": "Nhỏ",
         "default": "Mặc định",
         "large": "Lớn",
+        "enterKey": "Phím Enter",
+        "enterKeySend": "Gửi",
+        "enterKeyNewLine": "Xuống dòng",
+        "enterKeySendHint": "Shift + Enter để xuống dòng",
+        "enterKeyNewLineHint": "{mod} + Enter để gửi",
         "reduceMotion": "Giảm chuyển động",
         "reduceMotionHint": "Chỉ trên thiết bị này",
         "reduceMotionSystem": "Hệ thống của bạn đã giảm chuyển động",
@@ -27,9 +32,7 @@
         "removePhoto": "Xóa",
         "name": "Tên",
         "namePlaceholder": "Ví dụ: Nguyễn Văn An",
-        "save": "Lưu",
         "notAnImage": "Vui lòng chọn một tệp ảnh.",
-        "nameUpdated": "Đã cập nhật tên",
         "failed": "Đã xảy ra lỗi. Vui lòng thử lại."
     },
     "signIn": {

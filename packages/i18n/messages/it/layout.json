@@ -268,7 +268,6 @@
         "scan": "Inquadra con la fotocamera del telefono",
         "qrLabel": "Codice QR per scaricare l'app mobile",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Generali",
                 "description": "Nome, logo, lingua e fuso orario."
             },
+            "privacy": {
+                "label": "Privacy",
+                "description": "Dove gira l'AI e cosa legge."
+            },
             "members": {
                 "label": "Membri",
                 "description": "Chi fa parte del workspace e con quale ruolo."
+            },
+            "roles": {
+                "label": "Ruoli",
+                "description": "Cosa può fare ogni ruolo"
             },
             "billing": {
                 "label": "Fatturazione",

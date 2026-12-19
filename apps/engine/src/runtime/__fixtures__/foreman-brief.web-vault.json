@@ -97,7 +97,7 @@
                     },
                     "provider": {
                         "type": "string",
-                        "description": "rerun | anthropic | claude | codex | openai | google | openrouter | opencode | custom | grok | antigravity: instead of connectionId, only while the workspace has one connection of that provider."
+                        "description": "rerun | anthropic | claude | codex | openai | google | openrouter | opencode | custom | grok | antigravity | kimi: instead of connectionId, only while the workspace has one connection of that provider."
                     },
                     "model": {
                         "type": [
@@ -183,7 +183,7 @@
                     },
                     "provider": {
                         "type": "string",
-                        "description": "rerun | anthropic | claude | codex | openai | google | openrouter | opencode | custom | grok | antigravity: instead of connectionId, only while the workspace has one connection of that provider."
+                        "description": "rerun | anthropic | claude | codex | openai | google | openrouter | opencode | custom | grok | antigravity | kimi: instead of connectionId, only while the workspace has one connection of that provider."
                     },
                     "model": {
                         "type": [
@@ -499,7 +499,7 @@
         },
         {
             "name": "upsert_schedule",
-            "description": "Create a scheduled task, or update it when `slug` is given. `body` is the instruction the coworker receives when it fires, written as if you were talking to it; with `script`, it is a shell command run as it is, with no model, for a fixed job that needs no judgement. Pass `cron` for a recurring task (5-field cron) or `runAt` for a one-off ISO date: something to do once (\"at 7pm\") is always `runAt`, never a cron, and a one-off deletes itself once its run succeeds. It runs on whatever its coworker runs unless you pass `model` (and `connectionId`) to give it a model of its own. Three things to know: passing `body` on an update replaces the whole instruction, so read the current one with list_schedules and edit that text — never write a body from memory; the slug is derived from the name and is what run_schedule_now and delete_schedule address, so read it back from the response; and an update can change a cron but cannot clear it nor turn a recurring task into a one-off — delete and recreate for that.",
+            "description": "Create a scheduled task, or update it when `slug` is given. `body` is the instruction the coworker receives when it fires, written as if you were talking to it; with `script`, it is a shell command run as it is, with no model, for a fixed job that needs no judgement. Pass `cron` for a recurring task (5-field cron) or `runAt` for a one-off ISO date: something to do once (\"at 7pm\") is always `runAt`, never a cron, and a one-off deletes itself once its run succeeds. It runs on whatever its coworker runs unless you pass `model` (and `connectionId`) to give it a model of its own. Three things to know: passing `body` on an update replaces the whole instruction, so read the current one with list_schedules and edit that text — never write a body from memory; the slug is derived from the name when it is created, never changes and is what run_schedule_now and delete_schedule address, so read it back from the response, and rename a task by passing `name` with its `slug`, never by deleting and recreating it; and an update can change a cron but cannot clear it nor turn a recurring task into a one-off — delete and recreate for that.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -511,7 +511,8 @@
                         "description": "Omit to create, pass an existing slug to update."
                     },
                     "name": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Required to create. On an update, renames it: its slug and its runs stay."
                     },
                     "description": {
                         "type": "string"
@@ -643,7 +644,7 @@
         },
         {
             "name": "list_runs",
-            "description": "Recent executions of a coworker, newest first: status, what triggered them and who started them (`starter`), model, tokens, cost and error. Use it to see whether a scheduled task or a message actually did anything.",
+            "description": "Recent executions of a coworker, newest first: status, what triggered them and who started them (`starter`), model, tokens (as in get_run: the cache and reasoning ones are parts of inputTokens and outputTokens), cost and error. Use it to see whether a scheduled task or a message actually did anything.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -664,7 +665,7 @@
         },
         {
             "name": "get_run",
-            "description": "One execution: its final output, status, error, token usage and cost, who started it (`starter`: a person, another coworker, a schedule, a webhook, the API...) and, for a run another coworker called, that coworker and its conversation (`originAgentId`, `originSessionId`). While it runs, toolCallsSoFar and lastToolCallAt tell whether it is moving: on a Claude or ChatGPT subscription its steps, tokens and output only land when its turn ends. Set includeToolCalls to also get every tool the coworker called with its input and result, which is what you read when the output is not what you expected. Each input and result is cut at 2,000 characters with a [truncated] marker: a preview to diagnose from, not the full payload.",
+            "description": "One execution: its final output, status, error, token usage and cost, who started it (`starter`: a person, another coworker, a schedule, a webhook, the API...) and, for a run another coworker called, that coworker and its conversation (`originAgentId`, `originSessionId`). `cachedInputTokens` (read from the prompt cache) and `cacheWriteTokens` (written to it) are parts of `inputTokens`, `reasoningTokens` a part of `outputTokens`: never add them up. While it runs, toolCallsSoFar and lastToolCallAt tell whether it is moving: on a Claude or ChatGPT subscription its steps, tokens and output only land when its turn ends. Set includeToolCalls to also get every tool the coworker called with its input and result, which is what you read when the output is not what you expected. Each input and result is cut at 2,000 characters with a [truncated] marker: a preview to diagnose from, not the full payload.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -2121,6 +2122,46 @@
             "serial": false
         },
         {
+            "name": "move_box",
+            "description": "Move a Box on the board with every coworker in it: it keeps its coworkers, its size and its name, so never recreate a Box to move it. Say where with nextTo, another Box, and side, read as the user sees the board (\"put Marketing to the right of Administration\" is nextTo Administration, side right), or with col and row, the cell its top corner goes to. A place another Box holds or touches is refused, naming that Box: move that one first, or pick another side.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "boxId": {
+                        "type": "string",
+                        "description": "The Box that moves."
+                    },
+                    "nextTo": {
+                        "type": "string",
+                        "description": "The id of the Box it goes beside."
+                    },
+                    "side": {
+                        "type": "string",
+                        "enum": [
+                            "right",
+                            "left",
+                            "above",
+                            "below"
+                        ],
+                        "description": "Where it goes from nextTo, on the screen."
+                    },
+                    "col": {
+                        "type": "integer",
+                        "description": "Instead of nextTo: the column of its top corner."
+                    },
+                    "row": {
+                        "type": "integer",
+                        "description": "Instead of nextTo: the row of its top corner."
+                    }
+                },
+                "required": [
+                    "boxId"
+                ]
+            },
+            "kind": "hub",
+            "serial": true
+        },
+        {
             "name": "focus_agent",
             "description": "Open a coworker panel in front of the user, on one of its tabs. It takes over their screen and covers your answer, so call it only when their message asked you to open or show that coworker or that tab. Never call it to show what you just did: that is a show_agents row, which they click when they want to. The tabs: `chat` (\"Chat\": talk to it), `actions` (\"To handle\": its conversations waiting on the user), `services` (\"Apps\": the apps it is plugged into), `mcp` (\"MCP\": its MCP servers), `skills` (\"Skills\": its skills), `data` (\"Database\": its tables), `memories` (\"Knowledge\": what it remembers), `files` (\"Files\": its files), `published` (\"Published\": the links it published, and who can open each), `scheduled` (\"Routines\": its recurring tasks), `triggers` (\"Triggers\": its public URLs that start a run), `tools` (\"Capabilities\": the tools it is allowed to use), `monitoring` (\"Monitoring\": its usage and cost), `logs` (\"Logs\": its run history), `settings` (\"Settings\": its name, model and SOUL). Given a tab name you do not recognise, it answers with the exact list: never tell the user a tab does not exist without calling it. The files, the tables and the AI providers the whole workspace shares are no coworker's tab: open_settings, on knowledge_base and ai_providers.",
             "inputSchema": {
@@ -2495,10 +2536,11 @@
         },
         {
             "name": "boxes",
-            "description": "The Boxes of the board: create, rename, delete or list them.",
+            "description": "The Boxes of the board: create, rename, move, delete or list them.",
             "tools": [
                 "create_boxes",
                 "rename_box",
+                "move_box",
                 "delete_box",
                 "list_spaces"
             ]

@@ -298,10 +298,11 @@
         "dropFile": "أفلت ملفك هنا",
         "remove": "إزالة {item}",
         "colorPicker": {
-            "saturationBrightness": "التشبع والسطوع",
-            "saturationBrightnessValue": "التشبع {saturation}%، السطوع {brightness}%",
-            "hue": "تدرج اللون",
-            "hex": "لون سداسي عشري"
+            "hex": "لون سداسي عشري",
+            "wheel": "التدرج والتشبع",
+            "wheelValue": "التدرج {hue}°، التشبع {saturation}%",
+            "lightness": "الإضاءة",
+            "open": "اختر لونًا"
         },
         "combobox": {
             "placeholder": "اختر خيارًا",
@@ -316,6 +317,12 @@
             "search": "البحث في {label}…",
             "empty": "لا تطابق",
             "clear": "مسح"
+        },
+        "unsavedChanges": {
+            "unsaved": "تغييرات غير محفوظة",
+            "discard": "تجاهل",
+            "save": "حفظ",
+            "saved": "تم الحفظ"
         }
     },
     "primitives": {

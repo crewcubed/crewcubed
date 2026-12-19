@@ -142,7 +142,9 @@
             "pageLink": "Lien vers une page",
             "pageLinkHint": "Ou tapez [[",
             "file": "Fichier",
-            "fileHint": "Citer un fichier du dossier partagé"
+            "fileHint": "Citer un fichier du dossier partagé",
+            "diagram": "Schéma",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Collez un lien",
@@ -156,6 +158,14 @@
             "strikethrough": "Barré",
             "inlineCode": "Code en ligne",
             "link": "Lien"
+        },
+        "diagram": {
+            "view": "Vue",
+            "diagram": "Schéma",
+            "source": "Source",
+            "copy": "Copier la source",
+            "cannotDraw": "Ce schéma ne peut pas être dessiné",
+            "syntaxError": "Erreur de syntaxe"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Écrivez-en un ici, ou partagez celui d'un coworker.",
         "usedBy": "Utilisé par",
         "canEdit": "Peut modifier",
+        "selfJoin": "Auto-ajout",
         "addedBy": "Ajouté par",
         "files": "Fichiers",
         "edit": "Modifier",
@@ -340,8 +351,7 @@
             "nobody": "Personne pour l'instant"
         },
         "editors": {
-            "peopleOnly": "Personnes uniquement",
-            "adminOnly": "Seul un admin choisit les coworkers qui peuvent le modifier"
+            "peopleOnly": "Personnes uniquement"
         },
         "shareDialog": {
             "title": "Partager {name} dans le Brain",
@@ -351,6 +361,15 @@
             "outdated": "Mettez à jour la machine de ce workspace pour choisir qui l'utilise. D'ici là, il va à tout le workspace.",
             "cancel": "Annuler",
             "confirm": "Partager"
+        },
+        "history": {
+            "title": "Historique des versions",
+            "back": "Retour au skill",
+            "outside": "Hors du Brain",
+            "undone": "Annulé",
+            "removed": "Skill supprimé",
+            "restoreDescription": "Le skill revient à ce qu'il disait alors. La version actuelle reste dans l'historique.",
+            "empty": "Aucune version enregistrée pour ce skill."
         }
     }
 }

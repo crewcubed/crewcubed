@@ -41,6 +41,45 @@
             "saved": "У звʼязці ключів",
             "change": "Змінити",
             "forget": "Вилучити"
+        },
+        "macApps": {
+            "heading": "Програми Mac",
+            "turnAllOn": "Увімкнути всі",
+            "allowed": "Дозволено",
+            "openSettings": "Відкрити Системні налаштування",
+            "apps": {
+                "reminders": {
+                    "label": "Нагадування",
+                    "does": "Створювати й позначати"
+                },
+                "notes": {
+                    "label": "Нотатки",
+                    "does": "Читати й писати"
+                },
+                "messages": {
+                    "label": "Повідомлення",
+                    "does": "Читати й надсилати"
+                },
+                "mail": {
+                    "label": "Пошта",
+                    "does": "Читати й готувати чернетки"
+                },
+                "contacts": {
+                    "label": "Контакти",
+                    "does": "Шукати"
+                },
+                "calendar": {
+                    "label": "Календар",
+                    "does": "Читати й додавати"
+                }
+            },
+            "permissions": {
+                "reminders": "Нагадування",
+                "calendars": "Календарі",
+                "contacts": "Контакти",
+                "automation": "Автоматизація",
+                "fullDiskAccess": "Повний доступ до диска"
+            }
         }
     },
     "linked": "Підключено",
@@ -134,6 +173,10 @@
             "until": "До {time}",
             "always": "Завжди",
             "remove": "Більше не дозволяти {app}"
+        },
+        "mcpLaunches": {
+            "title": "Сервери MCP",
+            "remove": "Більше не дозволяти {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Машина робочого простору",
         "linkedComputer": "{name} (привʼязаний компʼютер)",
         "unlinkedComputer": "Компʼютер, який більше не привʼязаний"
+    },
+    "mcpLaunch": {
+        "title": "Запустити {server} на <computer></computer>?",
+        "exact": "Лише ця точна команда",
+        "hidden": "Приховане значення",
+        "vault": "Vault",
+        "deny": "Відхилити",
+        "allow": "Дозволити цей запуск",
+        "allowed": "Дозволено",
+        "denied": "Відхилено",
+        "failed": "Не збережено на комп’ютері. Спробуйте ще раз."
     }
 }

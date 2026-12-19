@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Alleen een admin of een beheerder van deze Box kan dit wijzigen.",
-        "aiProvidersAdminOnly": "Alleen een admin kan de AI-providers wijzigen.",
+        "role": "Je rol staat dit niet toe",
         "noManagedBox": "Je hebt een Box nodig die je beheert om een coworker toe te voegen. Maak er een aan op {host} of vraag het een admin.",
         "boxesFailed": "We konden je Boxes niet laden. Probeer het zo opnieuw.",
-        "noBoxYet": "Deze workspace heeft nog geen Box. Maak er een aan op {host}.",
-        "foremanAdminOnly": "Alleen een admin kan de Chief of Staff wijzigen."
+        "noBoxYet": "Deze workspace heeft nog geen Box. Maak er een aan op {host}."
     },
     "page": {
         "loadFailed": "Kon dit niet laden. Probeer het zo opnieuw."
     },
     "details": {
         "back": "Terug",
-        "more": "Meer",
+        "share": "Delen",
         "delete": "Coworker verwijderen",
         "model": "Model",
         "backups": "Reservemodellen",
         "backupsWorkspace": "Workspace: {chain}",
-        "files": "Bestanden",
-        "apps": "Apps",
-        "routines": "Routines",
-        "computer": "Computer",
         "notifications": "Meldingen",
-        "working": "Aan het werk",
-        "idle": "Inactief",
-        "off": "Uit",
         "none": "Geen",
-        "appsToConnect": "{count} te koppelen",
-        "appsConnected": "{count} gekoppeld",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} aan",
         "renameTitle": "Naam wijzigen",
         "save": "Opslaan",
         "renameFailed": "Kon de naam niet wijzigen",
@@ -40,8 +27,6 @@
         "deleteFailed": "Kon niet verwijderen",
         "clearErrorFailed": "Kon de fout niet wissen",
         "openConversation": "Gesprek openen",
-        "chatWith": "Chatten met {name}",
-        "addApp": "App toevoegen",
         "appearance": "Uiterlijk wijzigen",
         "copyEmail": "Adres {address} kopiëren",
         "emailCopied": "Adres gekopieerd"
@@ -57,7 +42,9 @@
         "connectNew": "Nieuw account",
         "empty": "Nog geen app.",
         "connectFailed": "Kon {name} niet koppelen",
-        "add": "App toevoegen"
+        "add": "App toevoegen",
+        "inYourVault": "In je Vault",
+        "addFromVault": "Toevoegen"
     },
     "files": {
         "title": "Bestanden",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Kon {name} niet uitzetten",
         "runNow": "Nu uitvoeren",
         "runFailed": "Kan {name} niet uitvoeren",
-        "runStarted": "{name} is gestart"
+        "runStarted": "{name} is gestart",
+        "edit": "Bewerken"
     },
     "create": {
         "title": "Nieuwe coworker",
         "nameLabel": "Naam",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "Hoe heet ik?",
-            "look": "Hoe zie ik eruit?",
-            "box": "Waar werk ik?"
-        },
-        "next": "Volgende",
-        "back": "Terug",
-        "chatWith": "Chat met {name}",
-        "pausedTitle": "{name} is gepauzeerd",
-        "pausedMessage": "Je abonnement heeft geen vrije coworker-plek. Start Pro op rerun.build voor onbeperkt coworkers.",
+        "boxLabel": "Box",
+        "create": "Maken",
+        "createNamed": "{name} maken",
+        "creating": "Maken…",
         "failed": "Kon de coworker niet aanmaken"
-    },
-    "catalog": {
-        "title": "App toevoegen aan {name}",
-        "back": "Terug",
-        "search": "Apps zoeken",
-        "add": "Toevoegen",
-        "added": "Toegevoegd",
-        "empty": "Geen app om toe te voegen.",
-        "noMatch": "Geen app komt overeen met ‘{query}’.",
-        "webOnly": "Deze app kiest zijn account op het web. Voeg hem toe via {host}.",
-        "addFailed": "{name} kon niet worden toegevoegd",
-        "categories": {
-            "payments": "Betalingen",
-            "ecommerce": "E-commerce",
-            "crm": "CRM",
-            "marketing": "Marketing",
-            "seo": "SEO",
-            "analytics": "Analytics",
-            "dev": "Developer",
-            "productivity": "Productiviteit",
-            "other": "Overig"
-        }
     },
     "look": {
         "title": "Uiterlijk",
@@ -129,8 +89,9 @@
         "saveFailed": "Kon het uiterlijk niet opslaan",
         "readFailed": "Uiterlijk kon niet worden gelezen",
         "close": "Sluiten",
-        "shuffle": "Willekeurig",
-        "reset": "Standaard",
+        "done": "Klaar",
+        "roll": "Nog een willekeurige look",
+        "faceAndSticker": "Gezicht en sticker",
         "color": "Kleur",
         "material": "Materiaal",
         "face": "Gezicht",
@@ -223,5 +184,79 @@
             "teal": "Blauwgroen",
             "graphite": "Grafiet"
         }
+    },
+    "share": {
+        "title": "{name} delen",
+        "story": "Story",
+        "square": "Vierkant",
+        "card": "{label}, kaart {index} van {count}",
+        "label": {
+            "portrait": "Zijn baan",
+            "start": "Net begonnen",
+            "work": "Zijn werk",
+            "apps": "Zijn apps",
+            "hour": "Zijn uur",
+            "invite": "Neem de jouwe"
+        },
+        "publishTitle": "De pagina van {name} openbaar maken?",
+        "publishBody": "Iedereen met de link ziet de kaarten: naam, gezicht en cijfers. Nooit de gesprekken.",
+        "publish": "Publiceren",
+        "cancel": "Annuleren",
+        "stopSharing": "Stoppen met delen",
+        "more": "Meer",
+        "shareMessage": "Maak kennis met {name}, mijn AI-coworker: {link}",
+        "loadFailed": "Kaarten niet klaar.",
+        "retry": "Opnieuw proberen",
+        "failed": "Delen mislukt. Probeer het opnieuw."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Apps",
+            "routines": "Routines",
+            "files": "Bestanden",
+            "computer": "Computer",
+            "settings": "Instellingen"
+        },
+        "chat": "Chat",
+        "chatWith": "Chat met {name}",
+        "call": "Bellen",
+        "callName": "Bel {name}",
+        "waiting": "Wacht op je",
+        "working": "Aan het werk",
+        "error": "Er ging iets mis",
+        "off": "Uit",
+        "paused": "Gepauzeerd",
+        "name": "Naam",
+        "appearance": "Uiterlijk",
+        "box": "Box",
+        "openScreen": "Scherm openen",
+        "computerLive": "Live",
+        "computerIdle": "Inactief",
+        "computerOff": "Uit",
+        "computerWorking": "{name} werkt op zijn scherm.",
+        "computerWakes": "Het scherm gaat aan als {name} aan het werk is."
+    },
+    "routineEdit": {
+        "title": "Routine bewerken",
+        "save": "Opslaan",
+        "saveFailed": "Routine opslaan mislukt",
+        "name": "Naam",
+        "rhythm": "Draait",
+        "day": "Dag",
+        "time": "Tijd",
+        "runsOn": "Draait op",
+        "rhythms": {
+            "every10min": "Elke 10 minuten",
+            "hourly": "Elk uur",
+            "daily": "Elke dag",
+            "weekdays": "Maandag tot en met vrijdag",
+            "weekly": "Elke week"
+        },
+        "body": "Wat hij doet",
+        "scriptOnWeb": "Deze routine draait een script: wijzig het op het web.",
+        "delete": "Routine verwijderen",
+        "deleteTitle": "{name} verwijderen?",
+        "deleteConfirm": "Verwijderen",
+        "deleteFailed": "Routine verwijderen mislukt"
     }
 }

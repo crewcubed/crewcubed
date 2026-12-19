@@ -270,6 +270,57 @@ export type Database = {
           },
         ]
       }
+      ai_models: {
+        Row: {
+          baseline: boolean
+          context_window: number | null
+          first_seen_at: string
+          input_price_per_million: number | null
+          last_seen_at: string
+          missing_runs: number
+          model_id: string
+          name: string | null
+          output_price_per_million: number | null
+          provider: string
+          retired_at: string | null
+          retirement_reported_at: string | null
+          source: string
+          successor_id: string | null
+        }
+        Insert: {
+          baseline?: boolean
+          context_window?: number | null
+          first_seen_at?: string
+          input_price_per_million?: number | null
+          last_seen_at?: string
+          missing_runs?: number
+          model_id: string
+          name?: string | null
+          output_price_per_million?: number | null
+          provider: string
+          retired_at?: string | null
+          retirement_reported_at?: string | null
+          source: string
+          successor_id?: string | null
+        }
+        Update: {
+          baseline?: boolean
+          context_window?: number | null
+          first_seen_at?: string
+          input_price_per_million?: number | null
+          last_seen_at?: string
+          missing_runs?: number
+          model_id?: string
+          name?: string | null
+          output_price_per_million?: number | null
+          provider?: string
+          retired_at?: string | null
+          retirement_reported_at?: string | null
+          source?: string
+          successor_id?: string | null
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           bound_agent_id: string | null
@@ -839,6 +890,61 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "connector_requests_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coworker_shares: {
+        Row: {
+          agent_id: string
+          created_at: string
+          created_by: string | null
+          published_at: string | null
+          referral_code: string | null
+          slug: string
+          stats: Json | null
+          workspace_id: number
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          created_by?: string | null
+          published_at?: string | null
+          referral_code?: string | null
+          slug: string
+          stats?: Json | null
+          workspace_id: number
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          created_by?: string | null
+          published_at?: string | null
+          referral_code?: string | null
+          slug?: string
+          stats?: Json | null
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coworker_shares_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: true
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coworker_shares_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coworker_shares_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -2386,6 +2492,35 @@ export type Database = {
           },
         ]
       }
+      organization_checkout_starts: {
+        Row: {
+          name: string
+          started_at: string
+          user_id: string
+          workspaces: number
+        }
+        Insert: {
+          name: string
+          started_at?: string
+          user_id: string
+          workspaces: number
+        }
+        Update: {
+          name?: string
+          started_at?: string
+          user_id?: string
+          workspaces?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_checkout_starts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_credit_movements: {
         Row: {
           actor_user_id: string | null
@@ -2656,8 +2791,50 @@ export type Database = {
           },
         ]
       }
+      organization_role_templates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          organization_id: string
+          permissions: string[]
+          reach: string
+          updated_at: string
+          workspace_ids: number[]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          organization_id: string
+          permissions?: string[]
+          reach?: string
+          updated_at?: string
+          workspace_ids?: number[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          permissions?: string[]
+          reach?: string
+          updated_at?: string
+          workspace_ids?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_role_templates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
+          ai_data: Json | null
           apps_pack: string | null
           apps_pack_cancel_at: string | null
           apps_pack_period_end: string | null
@@ -2705,6 +2882,7 @@ export type Database = {
           workspace_defaults: Json | null
         }
         Insert: {
+          ai_data?: Json | null
           apps_pack?: string | null
           apps_pack_cancel_at?: string | null
           apps_pack_period_end?: string | null
@@ -2752,6 +2930,7 @@ export type Database = {
           workspace_defaults?: Json | null
         }
         Update: {
+          ai_data?: Json | null
           apps_pack?: string | null
           apps_pack_cancel_at?: string | null
           apps_pack_period_end?: string | null
@@ -3011,6 +3190,7 @@ export type Database = {
           size: number
           slug: string
           source_path: string
+          source_scope: string
           space_id: string | null
           storage_key: string
           thumbnail_key: string | null
@@ -3035,6 +3215,7 @@ export type Database = {
           size?: number
           slug: string
           source_path: string
+          source_scope?: string
           space_id?: string | null
           storage_key: string
           thumbnail_key?: string | null
@@ -3059,6 +3240,7 @@ export type Database = {
           size?: number
           slug?: string
           source_path?: string
+          source_scope?: string
           space_id?: string | null
           storage_key?: string
           thumbnail_key?: string | null
@@ -3442,41 +3624,53 @@ export type Database = {
       }
       services: {
         Row: {
+          can: string
+          can_i18n: Json
           category: string
           created_at: string
           embedding: string | null
           enabled: boolean
+          featured_rank: number | null
           icon: string | null
           manifest: Json
           name: string
           slug: string
           summary: string
+          summary_i18n: Json
           updated_at: string
           verified: boolean
         }
         Insert: {
+          can?: string
+          can_i18n?: Json
           category?: string
           created_at?: string
           embedding?: string | null
           enabled?: boolean
+          featured_rank?: number | null
           icon?: string | null
           manifest: Json
           name: string
           slug: string
           summary?: string
+          summary_i18n?: Json
           updated_at?: string
           verified?: boolean
         }
         Update: {
+          can?: string
+          can_i18n?: Json
           category?: string
           created_at?: string
           embedding?: string | null
           enabled?: boolean
+          featured_rank?: number | null
           icon?: string | null
           manifest?: Json
           name?: string
           slug?: string
           summary?: string
+          summary_i18n?: Json
           updated_at?: string
           verified?: boolean
         }
@@ -4325,6 +4519,7 @@ export type Database = {
           expert_profile_id: string | null
           id: string
           locale: string | null
+          mobile_changelog_seen_at: string
           onboarding_answers: Json | null
           onboarding_completed_at: string | null
           organization_changelog_seen_at: string
@@ -4343,6 +4538,7 @@ export type Database = {
           expert_profile_id?: string | null
           id: string
           locale?: string | null
+          mobile_changelog_seen_at?: string
           onboarding_answers?: Json | null
           onboarding_completed_at?: string | null
           organization_changelog_seen_at?: string
@@ -4361,6 +4557,7 @@ export type Database = {
           expert_profile_id?: string | null
           id?: string
           locale?: string | null
+          mobile_changelog_seen_at?: string
           onboarding_answers?: Json | null
           onboarding_completed_at?: string | null
           organization_changelog_seen_at?: string
@@ -5006,6 +5203,7 @@ export type Database = {
           id: string
           invited_by: string | null
           role: Database["public"]["Enums"]["workspace_role"]
+          role_id: string
           status: string
           token: string
           workspace_id: number
@@ -5019,6 +5217,7 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
+          role_id?: string
           status?: string
           token: string
           workspace_id: number
@@ -5032,6 +5231,7 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
+          role_id?: string
           status?: string
           token?: string
           workspace_id?: number
@@ -5043,6 +5243,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_invitations_role_fkey"
+            columns: ["role_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_roles"
+            referencedColumns: ["id", "workspace_id"]
           },
           {
             foreignKeyName: "workspace_invitations_workspace_id_fkey"
@@ -5061,6 +5268,7 @@ export type Database = {
           organization_staff: boolean
           pinned_models: Json
           role: Database["public"]["Enums"]["workspace_role"]
+          role_id: string
           run_alerts: Json
           user_id: string
           workspace_id: number
@@ -5072,6 +5280,7 @@ export type Database = {
           organization_staff?: boolean
           pinned_models?: Json
           role?: Database["public"]["Enums"]["workspace_role"]
+          role_id?: string
           run_alerts?: Json
           user_id: string
           workspace_id: number
@@ -5083,11 +5292,19 @@ export type Database = {
           organization_staff?: boolean
           pinned_models?: Json
           role?: Database["public"]["Enums"]["workspace_role"]
+          role_id?: string
           run_alerts?: Json
           user_id?: string
           workspace_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "workspace_members_role_fkey"
+            columns: ["role_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_roles"
+            referencedColumns: ["id", "workspace_id"]
+          },
           {
             foreignKeyName: "workspace_members_user_id_fkey"
             columns: ["user_id"]
@@ -5192,9 +5409,62 @@ export type Database = {
           },
         ]
       }
+      workspace_roles: {
+        Row: {
+          created_at: string
+          default_key: string | null
+          id: string
+          kind: string
+          name: string | null
+          permissions: string[]
+          template_id: string | null
+          updated_at: string
+          workspace_id: number
+        }
+        Insert: {
+          created_at?: string
+          default_key?: string | null
+          id?: string
+          kind: string
+          name?: string | null
+          permissions?: string[]
+          template_id?: string | null
+          updated_at?: string
+          workspace_id: number
+        }
+        Update: {
+          created_at?: string
+          default_key?: string | null
+          id?: string
+          kind?: string
+          name?: string | null
+          permissions?: string[]
+          template_id?: string | null
+          updated_at?: string
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_roles_template_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "organization_role_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_roles_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+
       workspaces: {
         Row: {
           addons_current_period_end: string | null
+          ai_data: Json | null
           attribution: Json | null
           boxes_archived_at: string | null
           boxes_deleted_at: string | null
@@ -5256,6 +5526,7 @@ export type Database = {
         }
         Insert: {
           addons_current_period_end?: string | null
+          ai_data?: Json | null
           attribution?: Json | null
           boxes_archived_at?: string | null
           boxes_deleted_at?: string | null
@@ -5317,6 +5588,7 @@ export type Database = {
         }
         Update: {
           addons_current_period_end?: string | null
+          ai_data?: Json | null
           attribution?: Json | null
           boxes_archived_at?: string | null
           boxes_deleted_at?: string | null
@@ -5522,8 +5794,15 @@ export type Database = {
           updated_at: string | null
         }[]
       }
-      current_admin_workspace_ids: { Args: never; Returns: number[] }
       current_workspace_ids: { Args: never; Returns: number[] }
+      delete_workspace_role: {
+        Args: {
+          p_replacement_id?: string
+          p_role_id: string
+          p_workspace_id: number
+        }
+        Returns: string[]
+      }
       email_domain_is_blocked: { Args: { p_email: string }; Returns: boolean }
       engine_box_disk_latest: {
         Args: never
@@ -5567,6 +5846,11 @@ export type Database = {
         Args: { p_micros: number; p_workspace_id: number }
         Returns: undefined
       }
+      has_workspace_permission: {
+        Args: { p_permission: string; p_workspace_id: number }
+        Returns: boolean
+      }
+
       manageable_agent_ids: { Args: never; Returns: string[] }
       manageable_space_ids: { Args: never; Returns: string[] }
       mark_getting_started: {
@@ -5601,6 +5885,10 @@ export type Database = {
           installs: number
         }[]
       }
+      permitted_workspace_ids: {
+        Args: { p_permission: string }
+        Returns: number[]
+      }
       rerun_credit_usage: {
         Args: {
           p_since: string
@@ -5623,6 +5911,11 @@ export type Database = {
         Args: { p_refunded_micros: number; p_stripe_ref: string }
         Returns: number
       }
+      seed_workspace_roles: {
+        Args: { p_workspace_id: number }
+        Returns: undefined
+      }
+
       touch_sandbox_activity: { Args: { p_user_id: string }; Returns: undefined }
       unseen_runs: {
         Args: { p_workspace_id: number }
@@ -5640,6 +5933,14 @@ export type Database = {
       }
       visible_agent_ids: { Args: never; Returns: string[] }
       visible_space_ids: { Args: never; Returns: string[] }
+      workspace_role_for_legacy: {
+        Args: {
+          p_role: Database["public"]["Enums"]["workspace_role"]
+          p_workspace_id: number
+        }
+        Returns: string
+      }
+
     }
     Enums: {
       agent_kind: "coworker" | "foreman"

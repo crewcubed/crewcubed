@@ -3,6 +3,7 @@ import { siteOfInput } from './browser-sites.js'
 import { coworkerLookSchema } from './coworker-look.js'
 import { OPENCODE_DEFAULT_MODEL } from './opencode.js'
 import { AGY_DEFAULT_MODEL } from './antigravity.js'
+import { KIMI_DEFAULT_MODEL } from './kimi.js'
 import { modelRouteListSchema } from './model-route.js'
 import { reasoningEffortSchema } from './reasoning-effort.js'
 import { tokenAuthMethodSchema } from './mcp-oauth-client.js'
@@ -84,7 +85,7 @@ export const SELF_IMPROVEMENT_KEYS = Object.keys(selfImprovementSchema.shape) as
 // acts outside or writes beyond its own notes. `self` is `selfImprovement.enabled`.
 export const READ_ONLY_OFF_TOOLS: readonly (ToolKey | 'self')[] = ['shell', 'computer', 'remoteComputers', 'sharedDb', 'schedule', 'trigger', 'callAgent', 'createAgent', 'delegate', 'paidData', 'hub', 'self']
 
-export const providerSchema = z.enum(['rerun', 'anthropic', 'claude', 'codex', 'openai', 'google', 'openrouter', 'opencode', 'custom', 'grok', 'antigravity'])
+export const providerSchema = z.enum(['rerun', 'anthropic', 'claude', 'codex', 'openai', 'google', 'openrouter', 'opencode', 'custom', 'grok', 'antigravity', 'kimi'])
 export type Provider = z.infer<typeof providerSchema>
 
 // The names the boxes know the Rerun models by. Aliases, not OpenRouter ids: the hub proxy resolves
@@ -133,6 +134,7 @@ export const DEFAULT_PROVIDER_MODEL: Record<Provider, string> = {
     custom: '',
     grok: 'grok-4.6',
     antigravity: AGY_DEFAULT_MODEL,
+    kimi: KIMI_DEFAULT_MODEL,
 }
 
 // How much prose the agent addresses to the user, independent of how much work it does. `normal`
@@ -364,12 +366,22 @@ export const mcpTokenSchema = z.object({
     obtainedAt: z.number().optional(),
 })
 
+// A tool a connection gives, as its test listed it: `reads` when it only reads, by the server's own
+// annotation or else by its name.
+export const mcpToolSummarySchema = z.object({ name: z.string().max(200), title: z.string().max(200).optional(), reads: z.boolean() })
+export type McpToolSummary = z.infer<typeof mcpToolSummarySchema>
+
+// The tools a test keeps of a connection: past this, the count still says how many there are.
+export const MCP_TOOLS_KEPT = 200
+
 // The live answer of one server: connected, asking for a sign-in (a 401), or down for any other reason.
+// `tools` is absent from an engine older than the list.
 export const mcpServerStatusSchema = z.object({
     name: z.string(),
     status: z.enum(['connected', 'needs_auth', 'error']),
     transport: z.enum(['stdio', 'sse', 'http']),
     toolCount: z.number().int().nonnegative(),
+    tools: z.array(mcpToolSummarySchema).max(MCP_TOOLS_KEPT).optional(),
     error: z.string().optional(),
 })
 export type McpServerStatus = z.infer<typeof mcpServerStatusSchema>

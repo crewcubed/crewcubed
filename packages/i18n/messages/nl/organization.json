@@ -15,7 +15,8 @@
         "billing": "Facturatie",
         "offer": "White label",
         "templates": "Templates",
-        "apps": "Apps"
+        "apps": "Apps",
+        "roles": "Rollen"
     },
     "suspended": {
         "title": "Deze organisatie is opgeschort",
@@ -89,7 +90,8 @@
         "templatesHint": "Geïnstalleerd zodra de workspace klaarstaat. Elke template is een kopie.",
         "region": "Regio",
         "regionFull": "Hier is nu geen machine vrij",
-        "regionsFull": "In geen enkele regio is nu een machine vrij"
+        "regionsFull": "In geen enkele regio is nu een machine vrij",
+        "aiRegion": "AI-providers"
     },
     "detail": {
         "open": "Openen",
@@ -341,8 +343,6 @@
         "paymentPage": "Betaalpagina",
         "paymentPageHint": "Je Stripe-klantportaal, of een andere pagina waar je klanten betalen.",
         "urlInvalid": "Gebruik een volledig adres dat begint met https://",
-        "unsaved": "Niet-opgeslagen wijzigingen",
-        "discard": "Verwerpen",
         "leave": {
             "title": "Verlaten zonder opslaan?",
             "description": "Je wijzigingen aan het merk gaan verloren.",
@@ -919,7 +919,6 @@
     "access": {
         "title": "Toegang",
         "hint": "Wat je klanten in hun workspaces kunnen doen. Elke workspace volgt deze standaarden, tenzij je die van de workspace zelf aanpast.",
-        "unsaved": "Niet-opgeslagen wijzigingen",
         "discard": "Verwerpen",
         "presets": {
             "label": "Begin met",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "Modellen",
         "hint": "Waar de coworkers van je workspaces hun modellen vandaan halen.",
+        "leave": {
+            "title": "Verlaten zonder opslaan?",
+            "description": "Uw wijzigingen aan de modellen gaan verloren.",
+            "confirm": "Verlaten",
+            "stay": "Blijven"
+        },
         "source": {
             "title": "Betaald met",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "Windows-app",
                 "linux": "Linux-app"
             }
+        }
+    },
+    "aiData": {
+        "title": "Privacy"
+    },
+    "consoleRoles": {
+        "title": "Rollen",
+        "new": "Nieuwe rol",
+        "empty": {
+            "title": "Nog geen rollen",
+            "description": "Maak er een, elke workspace krijgt hem"
+        },
+        "copyName": "Kopie van {name}",
+        "closed": "Uit in je standaardtoegang",
+        "reach": {
+            "menu": "Workspaces",
+            "title": "Waar {name} geldt",
+            "label": "Workspaces",
+            "all": {
+                "label": "Alle workspaces",
+                "summary": "Nieuwe ook"
+            },
+            "chosen": {
+                "label": "Gekozen workspaces",
+                "summary": "Alleen de workspaces die je kiest"
+            }
+        },
+        "deleteConfirm": {
+            "title": "{name} verwijderen?",
+            "description": "De mensen worden Leden.",
+            "confirm": "Verwijderen"
         }
     }
 }

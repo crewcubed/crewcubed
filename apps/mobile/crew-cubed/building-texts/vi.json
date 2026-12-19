@@ -351,9 +351,13 @@
   "from": "ed6b8e4a",
   "to": "Tên Tòa nhà"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
  "dialogs.newCoworker.description": {
-  "from": "6a2f87cc",
-  "to": "Đặt tên, chọn diện mạo và Tòa nhà cho coworker. Sau đó coworker sẽ hỏi bạn về công việc ngay trong khung chat."
+  "from": "639d80ee",
+  "to": "Chọn diện mạo, tên và Tòa nhà cho coworker. Sau đó coworker sẽ tự giới thiệu trong chat của mình."
  },
  "dialogs.renameBox.placeholder": {
   "from": "9b25080a",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "5773ea38",
   "to": "Đổi tên Tòa nhà"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "e6a6d9d9",
+  "to": "Chỉ trong các Tòa nhà họ quản lý"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "eab4ca8c",
+  "to": "Chỉ trong các Tòa nhà họ truy cập được"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "1f83eb20",
+  "to": "Quản lý ai được vào một Tòa nhà"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "e58cf956",
+  "to": "Tạo Tòa nhà"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "932e3f0c",
+  "to": "Đổi tên và xóa Tòa nhà"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "d151781d",
+  "to": "Quản lý mọi Tòa nhà"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "2bf7f940",
+  "to": "Xem các Tòa nhà bị hạn chế"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "d79656ee",
@@ -467,6 +503,10 @@
   "from": "ca12a13d",
   "to": "Không thể tải các Tòa nhà của thành viên này"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "0bf94925",
+  "to": "Không thể di chuyển Tòa nhà: {message}"
+ },
  "errors.noManagedBox": {
   "from": "2fdd9237",
   "to": "Bạn chưa quản lý Tòa nhà nào trong workspace này. Hãy tạo một Tòa nhà trước."
@@ -531,6 +571,22 @@
   "from": "cfe95006",
   "to": "Các Tòa nhà và coworker của bạn trên {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "820b6e61",
+  "to": "Tòa nhà này trống"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "9b25080a",
+  "to": "Tòa nhà chưa đặt tên"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "9dc487ef",
   "to": "Coworker, Tòa nhà, tác vụ định kỳ, trong hai phút"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "2fe80817",
   "to": "Bạn không quản lý Tòa nhà của coworker này"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "f0f2a61f",
+  "to": "Toàn bộ Tòa nhà {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "65d4b758",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "24e73a42",
   "to": "Bạn cần một Tòa nhà do bạn quản lý để thêm coworker. Hãy tạo một Tòa nhà tại {host}, hoặc nhờ quản trị viên."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Tòa nhà"
  },
  "mobileHome.boxes.create.failed": {
   "from": "8c1fdab1",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "9326d8a3",
   "to": "Liệt kê Tòa nhà"
+ },
+ "tools.labels.move_box": {
+  "from": "24e9ac8f",
+  "to": "Di chuyển Tòa nhà"
  },
  "tools.labels.rename_box": {
   "from": "5773ea38",

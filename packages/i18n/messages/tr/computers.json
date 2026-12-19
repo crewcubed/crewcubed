@@ -41,6 +41,45 @@
             "saved": "Anahtar zincirinde",
             "change": "Değiştir",
             "forget": "Kaldır"
+        },
+        "macApps": {
+            "heading": "Mac uygulamaları",
+            "turnAllOn": "Tümünü aç",
+            "allowed": "İzin verildi",
+            "openSettings": "Sistem Ayarları'nı aç",
+            "apps": {
+                "reminders": {
+                    "label": "Anımsatıcılar",
+                    "does": "Oluştur ve tamamla"
+                },
+                "notes": {
+                    "label": "Notlar",
+                    "does": "Oku ve yaz"
+                },
+                "messages": {
+                    "label": "Mesajlar",
+                    "does": "Oku ve gönder"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Oku ve taslak hazırla"
+                },
+                "contacts": {
+                    "label": "Kişiler",
+                    "does": "Ara"
+                },
+                "calendar": {
+                    "label": "Takvim",
+                    "does": "Oku ve ekle"
+                }
+            },
+            "permissions": {
+                "reminders": "Anımsatıcılar",
+                "calendars": "Takvimler",
+                "contacts": "Kişiler",
+                "automation": "Otomasyon",
+                "fullDiskAccess": "Tam Disk Erişimi"
+            }
         }
     },
     "linked": "Bağlı",
@@ -134,6 +173,10 @@
             "until": "Bitiş: {time}",
             "always": "Her zaman",
             "remove": "İzni kaldır: {app}"
+        },
+        "mcpLaunches": {
+            "title": "MCP sunucuları",
+            "remove": "{server} için izni kaldır"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Çalışma alanı makinesi",
         "linkedComputer": "{name} (bağlı bilgisayar)",
         "unlinkedComputer": "Artık bağlı olmayan bir bilgisayar"
+    },
+    "mcpLaunch": {
+        "title": "{server} başlatılsın mı: <computer></computer>?",
+        "exact": "Yalnızca bu tam komut",
+        "hidden": "Gizli değer",
+        "vault": "Vault",
+        "deny": "Reddet",
+        "allow": "Bu başlatmaya izin ver",
+        "allowed": "İzin verildi",
+        "denied": "Reddedildi",
+        "failed": "Bilgisayara kaydedilmedi. Yeniden deneyin."
     }
 }

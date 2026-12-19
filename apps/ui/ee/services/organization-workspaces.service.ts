@@ -2,7 +2,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { reconcileAgentActivation, wakePlanLimitedAgents } from '@/app/api/_services/agent-activation.service'
-import { inviteMember, isEmailAddress } from '@/app/api/_services/members.service'
+import { isEmailAddress } from '@/app/api/_services/members.service'
 import type { BoxScope, WorkspaceRole } from '@/app/api/_auth/ownership'
 import { assertMachineIdle, removeWorkspaceRows, shutDownWorkspace } from '@/app/api/_services/workspace-deletion.service'
 import { readMachineSaturationView } from '@/app/api/_services/machine-saturation.service'
@@ -15,7 +15,9 @@ import { organizationMachineState, organizationWorkspaceStatus, type Organizatio
 import { readOrganization, readOrganizationWorkspaces, requireOrganizationWorkspace, type OrganizationContext, type OrganizationWorkspaceRow } from '@/ee/services/organization-context.service'
 import { batchesOf } from '@/ee/lib/organizations/batches'
 import { allocateOrganizationCredit, allocatedMicrosByWorkspace, returnAllocatedCredit } from '@/ee/services/organization-credit.service'
-import { pendingInvitationUrl } from '@/ee/services/organization-members.service'
+import { inviteWithRole, pendingInvitationUrl } from '@/ee/services/organization-members.service'
+import { assertOrganizationKeyReaches } from '@/ee/services/organization-ai-data.service'
+import { pushOrganizationRolesInto } from '@/ee/services/organization-roles.service'
 import { resyncOrganizationItems } from '@/ee/services/organization-items.service'
 import { remainingMicros } from '@/ee/services/rerunBudget.service'
 import { randomBlob } from '@/lib/blobs/catalog'
@@ -27,7 +29,7 @@ import { selectAll, selectCount, selectMany, selectMaybeSingle } from '@/supabas
 import { requestAgentActivationSync } from '@/trigger/sync-agent-activation'
 import { archiveOrganizationMachine, readOrganizationMachine, readOrganizationMachines, restartOrganizationMachine, restoreOrganizationMachine, type OrganizationMachine } from '@rerun/cloud/organizations.server'
 import { listWorkspaceRegions, readMachine, readWorkspaceRegion, type RegionPlace } from '@rerun/cloud/engines'
-import { isMachineResizing, machineDiskGib, parseCoworkerLook, parseMachineSize, type CoworkerLook, type MachineReading, type MachineSaturationRecap, type MachineSize } from '@rerun/contracts'
+import { aiDataSchema, type AiDataSettings, withSetBy, isMachineResizing, machineDiskGib, parseCoworkerLook, parseMachineSize, type CoworkerLook, type MachineReading, type MachineSaturationRecap, type MachineSize } from '@rerun/contracts'
 import { DEFAULT_LOCALE, isStableLocale } from '@rerun/i18n'
 
 type Client = SupabaseClient<Database>
@@ -200,7 +202,8 @@ export const limitReached = (max: number) => new AppError('organizationWorkspace
 export type StartingCredit = { credits: number; requestId: string }
 export type CreatedWorkspace = { workspaceId: number; inviteUrl?: string; creditFailed?: true }
 
-export type NewWorkspaceMember = { email: string; role: WorkspaceRole; boxScope: BoxScope; notify: boolean }
+// `roleId`, a role of the workspace or of the organization, wins over `role`.
+type NewWorkspaceMember = { email: string; role: WorkspaceRole; roleId?: string; boxScope: BoxScope; notify: boolean }
 
 export type NewOrganizationWorkspace = {
     name: string
@@ -211,6 +214,8 @@ export type NewOrganizationWorkspace = {
     // An id of listWorkspaceRegions: its machine is only ever taken there. Left out, from any region,
     // every time it needs one.
     region?: string | null
+    // Its route and features, when they are not the organization's default. Left out, it follows that default.
+    aiData?: AiDataSettings | null
     // The console's form, for the logo it carries (iconFile, logoFile or logoLink).
     logoForm?: FormData
 }
@@ -242,6 +247,7 @@ export async function createOrganizationWorkspace(ctx: OrganizationContext, form
             locale: formData.get('locale') === null ? undefined : String(formData.get('locale')),
             members: [{ email: adminEmail, role: 'admin', boxScope: 'all', notify: true }],
             region: formData.get('region') === null ? null : String(formData.get('region')),
+            aiData: formData.get('aiData') === null ? null : aiDataSchema.parse(JSON.parse(String(formData.get('aiData')))),
             logoForm: formData,
         },
         starting,
@@ -267,6 +273,8 @@ export async function createOrganizationWorkspaceFor(ctx: OrganizationContext, i
     }
     if ((await countActiveWorkspaces(supabase, organization.id)) >= organization.max_workspaces) throw limitReached(organization.max_workspaces)
     const region = await workspaceRegionOf(input.region)
+    const aiData = input.aiData ? aiDataSchema.parse(input.aiData) : null
+    if (aiData) await assertOrganizationKeyReaches(ctx, aiData.region)
 
     const { data: created, error } = await supabase
         .from('workspaces')
@@ -279,6 +287,7 @@ export async function createOrganizationWorkspaceFor(ctx: OrganizationContext, i
             organization_id: organization.id,
             external_id: externalId,
             region,
+            ai_data: aiData && withSetBy(aiData, 'organization'),
             ...(locale ? { locale } : {}),
         })
         .select('id')
@@ -300,9 +309,11 @@ export async function createOrganizationWorkspaceFor(ctx: OrganizationContext, i
             if (logo.iconUrl) await updateWorkspace(supabase, workspaceId, { icon_url: logo.iconUrl })
         }
 
+        // Before its people, so that one may be invited with a role of the organization.
+        await pushOrganizationRolesInto(ctx, workspaceId)
         const workspace = { id: workspaceId, name, max_seats: null }
         for (const member of input.members) {
-            const invite = await inviteMember({ supabase, workspace, invitedBy: { userId: ctx.userId, email: null }, auditBy: { kind: 'organization' } }, member.email, member.boxScope, member.role, { notify: member.notify })
+            const invite = await inviteWithRole(ctx, workspace, member.email, member.roleId ?? member.role, member.boxScope, { notify: member.notify })
             if (!invite.ok) throw 'code' in invite ? new AppError(invite.code) : new Error(invite.error)
             invited.push(member.email.trim().toLowerCase())
         }

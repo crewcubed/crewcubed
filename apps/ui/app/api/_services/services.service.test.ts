@@ -396,6 +396,21 @@ describe('searchServices', () => {
 
         expect(results.find(r => r.slug === 'gmail')).toMatchObject({ installStatus: null, setup: 'needs_auth' })
     })
+
+    // RER-1446: a coworker read « Installed, but waiting… » next to an app nobody had set up, and never offered it.
+    it('says an app the coworker does not hold is not set up yet, never that it is installed', async () => {
+        useRegistry({ services: {} })
+        const { results } = await searchServices('agent')
+
+        expect(results.find(r => r.slug === 'gmail')?.setupReason).toBe('Not set up yet: the account owner signs in to it.')
+    })
+
+    it('keeps saying an app declared on the coworker waits for its sign-in', async () => {
+        useRegistry({ services: { gmail: entry({ status: 'needs_auth' }) } })
+        const { results } = await searchServices('agent')
+
+        expect(results.find(r => r.slug === 'gmail')).toMatchObject({ installStatus: 'needs_auth', setupReason: 'Installed, but waiting for the account owner to sign in from the Rerun app.' })
+    })
 })
 
 describe('uninstallService', () => {
@@ -448,15 +463,15 @@ describe('access level', () => {
         for (const call of vi.mocked(resolveAgentTarget).mock.calls) expect(call).toEqual(['agent', 'use', MEMBER])
     })
 
-    it('asks manage to install, reset, authorize or uninstall', async () => {
+    it('asks apps.connect to install, reset, authorize or uninstall', async () => {
         await uninstallService('agent', 'gmail', MEMBER)
         await resetServiceConnection('agent', 'gmail', MEMBER)
         await markServiceAuthorized('agent', 'gmail', MEMBER)
 
         expect(vi.mocked(resolveAgentTarget).mock.calls).toEqual([
-            ['agent', 'manage', MEMBER],
-            ['agent', 'manage', MEMBER],
-            ['agent', 'manage', MEMBER],
+            ['agent', 'apps.connect', MEMBER],
+            ['agent', 'apps.connect', MEMBER],
+            ['agent', 'apps.connect', MEMBER],
         ])
     })
 

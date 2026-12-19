@@ -41,6 +41,45 @@
             "saved": "Nel portachiavi",
             "change": "Cambia",
             "forget": "Rimuovi"
+        },
+        "macApps": {
+            "heading": "App del Mac",
+            "turnAllOn": "Attiva tutte",
+            "allowed": "Consentito",
+            "openSettings": "Apri Impostazioni di Sistema",
+            "apps": {
+                "reminders": {
+                    "label": "Promemoria",
+                    "does": "Crea e completa"
+                },
+                "notes": {
+                    "label": "Note",
+                    "does": "Leggi e scrivi"
+                },
+                "messages": {
+                    "label": "Messaggi",
+                    "does": "Leggi e invia"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Leggi e prepara bozze"
+                },
+                "contacts": {
+                    "label": "Contatti",
+                    "does": "Cerca"
+                },
+                "calendar": {
+                    "label": "Calendario",
+                    "does": "Leggi e aggiungi"
+                }
+            },
+            "permissions": {
+                "reminders": "Promemoria",
+                "calendars": "Calendari",
+                "contacts": "Contatti",
+                "automation": "Automazione",
+                "fullDiskAccess": "Accesso completo al disco"
+            }
         }
     },
     "linked": "Collegato",
@@ -134,6 +173,10 @@
             "until": "Fino alle {time}",
             "always": "Sempre",
             "remove": "Non consentire più {app}"
+        },
+        "mcpLaunches": {
+            "title": "Server MCP",
+            "remove": "Non consentire più {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Macchina del workspace",
         "linkedComputer": "{name} (computer collegato)",
         "unlinkedComputer": "Un computer non più collegato"
+    },
+    "mcpLaunch": {
+        "title": "Avviare {server} su <computer></computer>?",
+        "exact": "Solo questo comando esatto",
+        "hidden": "Valore nascosto",
+        "vault": "Vault",
+        "deny": "Rifiuta",
+        "allow": "Consenti questo avvio",
+        "allowed": "Consentito",
+        "denied": "Rifiutato",
+        "failed": "Non salvato sul computer. Riprova."
     }
 }

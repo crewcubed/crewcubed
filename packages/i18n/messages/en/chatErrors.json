@@ -24,8 +24,10 @@
         "limits.titles.googleFreeTier": "{model} is a Gemini model (e.g. Gemini 4 Carbon). Google's free tier is the free use of the Gemini API that a key without billing gets.",
         "limits.messages.googleFreeTier": "{model} is a Gemini model (e.g. Gemini 4 Carbon). An AI Studio key is a Gemini API key made on Google AI Studio; turning on billing makes it a paid key. Keep AI Studio as it is.",
         "limits.titles.antigravityVerify": "Google checks some accounts before it lets them use Antigravity, Google's coding agent and the way a Google AI plan runs here.",
-        "limits.messages.antigravityVerify": "Antigravity is Google's coding agent, a product name. Google AI is the name of Google's paid plans.",
-        "limits.messages.antigravityVerifyLink": "{url} is the address of Google's verification page, keep it as it is."
+        "limits.messages.antigravityVerify": "Antigravity is Google's coding agent, a product name. \"hi\" is an example of a first message: translate it. {url} is the address of Google's age verification page, keep it as it is. A VPN or a proxy hides where the person connects from.",
+        "limits.messages.antigravityVerifyLink": "{url} is the address of Google's verification page, keep it as it is.",
+        "kimi.concurrency.message": "Kimi is Moonshot AI's assistant, a product name. Kimi Code is the name of its paid coding plan and of its command-line tool.",
+        "kimi.clientRefused.message": "Kimi Code is the name of Moonshot AI's coding plan and of its command-line tool, a product name. The engine is the program that runs the coworkers on the workspace's machine."
     },
     "generic": "Something went wrong. Try sending your message again.",
     "modelAtCapacity": {
@@ -44,6 +46,16 @@
         "title": "Anthropic key not tied to a workspace",
         "message": "This key works across every workspace of its Anthropic organization. Create a key inside one workspace in the Anthropic Console, then reconnect."
     },
+    "kimi": {
+        "concurrency": {
+            "title": "Kimi account busy",
+            "message": "This Kimi account is already answering another request. Send your message again once it is done."
+        },
+        "clientRefused": {
+            "title": "Kimi Code needs an update",
+            "message": "Kimi no longer serves this version of Kimi Code. Update the engine, then try again."
+        }
+    },
     "titles": {
         "budget": "{brand} credits used up",
         "unauthorized": "Connection signed out",
@@ -54,7 +66,7 @@
         "interrupted": "Run interrupted",
         "run_in_flight": "This conversation is still busy",
         "session_gone": "Conversation unavailable",
-        "session_archived": "Thread archived",
+        "session_archived": "Conversation archived",
         "machine_memory": "Machine out of memory",
         "machine_disk": "Machine disk full",
         "machine_busy": "Machine too busy",
@@ -70,7 +82,7 @@
         "thinking_replay": "The engine replayed this turn in a way the model provider rejects. This is an engine bug, not the model: switching models will not help. Try again, and update the engine if it keeps happening.",
         "interrupted": "The run was cut off before it could finish.",
         "session_gone": "This coworker cannot reach this conversation anymore, so the message was not sent. Start a new conversation to keep going.",
-        "session_archived": "This thread is archived, so the message was not sent. Restore it to continue here.",
+        "session_archived": "This conversation is archived, so the message was not sent. Restore it to continue here.",
         "machine_memory": "The memory of your machine filled up and a command was stopped. Close the browsers the coworkers no longer need, give them smaller steps, or move to a larger machine.",
         "machine_disk": "The disk of your machine is full, so nothing more can be saved. Delete files the coworkers no longer need, or add storage.",
         "machine_busy": "Your machine was too busy to answer in time: too much runs on it at once. Try again in a moment, or move to a larger machine.",
@@ -97,6 +109,7 @@
             "openaiCredits": "OpenAI API credits used up",
             "anthropicCredits": "Anthropic API credits used up",
             "grokNoSubscription": "No Grok subscription",
+            "kimiNoPlan": "No Kimi Code plan",
             "googleFreeTier": "{model} isn't in Google's free tier",
             "antigravityVerify": "Google needs to verify this account"
         },
@@ -104,6 +117,7 @@
             "openaiCredits": "Your OpenAI API account has no credits left. Add credits on platform.openai.com, or switch this coworker to another model.",
             "anthropicCredits": "Your Anthropic API account has no credits left. Add credits in the Anthropic Console under Billing, or switch this coworker to another model.",
             "grokNoSubscription": "This xAI account has no Grok subscription that includes Grok Build. Subscribe on grok.com, or switch this coworker to another provider.",
+            "kimiNoPlan": "This Kimi account has no plan that includes Kimi Code. Subscribe to Plus or above on kimi.com, or switch this coworker to another provider.",
             "googleFreeTier": "Google's free tier doesn't include {model}. Turn on billing for your AI Studio key, or pick another model.",
             "chatgptCredits": "Your ChatGPT workspace has no credits left. Add credits in ChatGPT or ask its owner to, or switch this coworker to another model.",
             "chatgptSpend": "Your ChatGPT workspace has reached its spend cap. Its owner can raise it; switch this coworker to another model in the meantime.",
@@ -120,10 +134,12 @@
             "spend": "Your organization has reached its monthly {plan} spend limit. An admin can raise it; switch this coworker to another model in the meantime.",
             "weeklyResets": "Your {plan} plan has reached its weekly limit. It resets {resetsAt}; switch this coworker to another model until then.",
             "weekly": "Your {plan} plan has reached its weekly limit. Switch this coworker to another model until the week rolls over.",
+            "monthlyResets": "Your {plan} plan has reached its monthly limit. It resets {resetsAt}; switch this coworker to another model until then.",
+            "monthly": "Your {plan} plan has reached its monthly limit. Switch this coworker to another model until the month rolls over.",
             "model": "Your {plan} plan has reached its {model} limit. The other {plan} models still run: switch to one of them.",
             "sessionResets": "Your {plan} plan has used up its current usage window. It refills at {resetsAt}; switch this coworker to another model in the meantime.",
             "session": "Your {plan} plan has used up its current usage window. It refills on its own; switch this coworker to another model in the meantime.",
-            "antigravityVerify": "Google holds this account back until you verify it. Sign in to Antigravity with it on a computer, follow Google's steps, then send your message again.",
+            "antigravityVerify": "Google holds this account back until it's verified. Open Antigravity with this account and send it a message, like \"hi\": Google then starts its check. Finish it, then send your message again here. If no check starts, confirm your age at {url} and wait a few minutes with no VPN or proxy.",
             "antigravityVerifyLink": "Google holds this account back until you verify it. Open {url}, follow Google's steps, then send your message again."
         }
     }

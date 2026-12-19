@@ -1,6 +1,7 @@
 'use client'
 
 import { messagePreview, type CoworkerDockCoworker, type CoworkerDockEdge } from '@rerun/contracts'
+import { FieldFrame } from '@rerun/ui/forms'
 import { AgentBuddy } from '@rerun/ui/iso-grid'
 import { Button, useScrollFade } from '@rerun/ui/primitives'
 import { shortRelativeTime } from '@rerun/ui/time'
@@ -13,6 +14,7 @@ import { MessageResponse } from '@/components/ai-elements/message'
 import { Orb } from '@/components/foreman/Orb'
 import { Textarea } from '@/components/ui/textarea'
 import { TooltipLabeled } from '@/components/ui/tooltip'
+import { isComposerSendKey, useEnterKey } from '@/lib/chat/enter-key'
 import { foremanDockOrbState, isForemanDockEntry } from '@/lib/desktop-shell/coworker-dock'
 import { ArrowUpIcon, type LucideIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -111,12 +113,13 @@ export function ChatMessages({ conversationKey, messages, live, emptyText, after
 }
 
 /**
- * The field under a chat or a note: Enter sends, Shift+Enter breaks the line. It empties as the message
- * leaves, and takes it back when `onSend` says it was refused, unless something new was typed meanwhile.
+ * The field under a chat or a note: Enter sends (or ⌘↵, when Enter is set to start a new line). It
+ * empties as the message leaves, and takes it back when `onSend` says it was refused, unless something new was typed meanwhile.
  */
 export function ComposerField({ placeholder, busy, autoFocus, className, onSend }: { placeholder: string; busy: boolean; autoFocus?: boolean; className?: string; onSend: (text: string) => Promise<boolean> }) {
     const t = useTranslations('desktopShell.coworkerDock')
     const [text, setText] = useState('')
+    const enterKey = useEnterKey()
     const fieldRef = useRef<HTMLTextAreaElement>(null)
     useEffect(() => {
         if (autoFocus) fieldRef.current?.focus()
@@ -129,20 +132,22 @@ export function ComposerField({ placeholder, busy, autoFocus, className, onSend 
     }
     return (
         <div className={cn('flex items-end gap-1.5 rounded-xl border bg-background/60 p-1.5 focus-within:ring-1 focus-within:ring-ring', className)}>
-            <Textarea
-                ref={fieldRef}
-                value={text}
-                rows={1}
-                onChange={event => setText(event.target.value)}
-                onKeyDown={event => {
-                    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                        event.preventDefault()
-                        void send()
-                    }
-                }}
-                placeholder={placeholder}
-                className="max-h-28 min-h-8 resize-none border-0 bg-transparent px-1.5 py-1.5 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
-            />
+            <FieldFrame>
+                <Textarea
+                    ref={fieldRef}
+                    value={text}
+                    rows={1}
+                    onChange={event => setText(event.target.value)}
+                    onKeyDown={event => {
+                        if (isComposerSendKey(event, enterKey)) {
+                            event.preventDefault()
+                            void send()
+                        }
+                    }}
+                    placeholder={placeholder}
+                    className="max-h-28 min-h-8 resize-none px-1.5 py-1.5 text-sm"
+                />
+            </FieldFrame>
             <Button size="icon-sm" aria-label={t('send')} disabled={!text.trim() || busy} onClick={() => void send()}>
                 <ArrowUpIcon className="size-3.5" />
             </Button>

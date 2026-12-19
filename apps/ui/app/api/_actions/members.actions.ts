@@ -1,11 +1,15 @@
 'use server'
 
 import { refuseManagedWorkspace } from '@/app/api/_auth/managed-workspace'
-import { requireAdminContext, requireWorkspaceContext, type BoxScope, type WorkspaceRole } from '@/app/api/_auth/ownership'
+import { requireWorkspaceContext, type BoxScope, type WorkspaceRole } from '@/app/api/_auth/ownership'
+import { MissingPermissionError } from '@/app/api/_auth/access'
+import { contextCan, requirePermission } from '@/app/api/_auth/permissions'
 import type { Database } from '@/app/api/database.types'
 import { INVITATION_COLUMNS, takeInvitation } from '@/app/api/_services/invitation.service'
 import { listMentionMembers } from '@/app/api/_services/mention.service'
-import { changeMemberBoxScope, changeMemberRole, inviteMember, listMemberProfiles, listMembersAndInvites, removeMember, revokeInvitation, type InviteEntry, type MemberEntry } from '@/app/api/_services/members.service'
+import { givableRole, resolveWorkspaceRole } from '@/app/api/_services/roles.service'
+import { roleLabelOf } from '@/lib/auth/role-permissions'
+import { changeMemberBoxScope, inviteMember, isAdminMember, listMemberProfiles, listMembersAndInvites, removeMember, revokeInvitation, type InviteEntry, type MemberEntry } from '@/app/api/_services/members.service'
 import { ownsEmail } from '@/lib/auth/account-emails'
 import { requestHostScope } from '@/lib/brand/host-scope'
 import { workspaceAppUrl } from '@/lib/brand/workspace'
@@ -13,11 +17,10 @@ import { opensOnHost } from '@/lib/workspace/host-workspace'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { getAuthUser } from '@/supabase/session/getServerSession'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
-import type { MemberProfile, MentionMember } from '@rerun/contracts'
+import { legacyRoleOf, type MemberProfile, type MentionMember } from '@rerun/contracts'
 
 import { failure, failureOf, type ErrorCode } from '@/lib/i18n/action-error'
 import type { ActionResult } from './space.actions'
-import { requireFeatureContext } from '@/lib/workspace/features.server'
 
 export type WorkspaceMember = MemberEntry
 export type WorkspaceInviteRow = Omit<InviteEntry, 'role'>
@@ -46,11 +49,17 @@ export async function listWorkspaceMembersAction(): Promise<ActionResult<{ membe
     }
 }
 
-export async function inviteToWorkspaceAction(rawEmail: string, rawBoxScope: BoxScope = 'all'): Promise<ActionResult<{ inviteUrl?: string }>> {
+// `roleId`: the role the person gets once in, Member when none is named. One the inviter could not
+// give is refused, Member included. With none named, an invitation already pending keeps its own.
+export async function inviteToWorkspaceAction(rawEmail: string, rawBoxScope: BoxScope = 'all', roleId?: string): Promise<ActionResult<{ inviteUrl?: string }>> {
     try {
-        await requireFeatureContext('inviteMembers')
-        const { userId, userEmail, organizationStaff, workspace, supabase } = await requireAdminContext(MEMBERS_ADMIN_ONLY)
-        const result = await inviteMember({ supabase, workspace, invitedBy: { userId, email: organizationStaff ? null : userEmail } }, rawEmail, rawBoxScope)
+        const ctx = await requirePermission('members.invite', MEMBERS_ADMIN_ONLY)
+        const { userId, userEmail, organizationStaff, workspace, supabase } = ctx
+        const named = roleId || undefined
+        const chosenId = named ?? (await resolveWorkspaceRole(supabase, workspace.id, 'member'))?.id
+        const role = chosenId ? await givableRole(ctx, chosenId) : null
+        if (chosenId && !role) return failure('missingPermission')
+        const result = await inviteMember({ supabase, workspace, invitedBy: { userId, email: organizationStaff ? null : userEmail } }, rawEmail, rawBoxScope, role && named ? legacyRoleOf(role.kind) : undefined, role ? { roleId: role.id, roleLabel: roleLabelOf(role), asDefault: !named } : {})
         if (result.ok) return result
         return 'code' in result ? failure(result.code) : result
     } catch (err) {
@@ -60,7 +69,10 @@ export async function inviteToWorkspaceAction(rawEmail: string, rawBoxScope: Box
 
 export async function revokeInvitationAction(invitationId: string): Promise<ActionResult> {
     try {
-        const { userId, workspace, supabase } = await requireAdminContext(MEMBERS_ADMIN_ONLY)
+        // Withdrawing an invitation stays open when the organization stops new ones.
+        const ctx = await requireWorkspaceContext()
+        if (!contextCan(ctx, 'members.invite')) throw new MissingPermissionError('members.invite', MEMBERS_ADMIN_ONLY)
+        const { userId, workspace, supabase } = ctx
         return await revokeInvitation(supabase, workspace.id, invitationId, { kind: 'member', userId })
     } catch (err) {
         return failureOf(err, 'revokeInvitationFailed')
@@ -69,23 +81,17 @@ export async function revokeInvitationAction(invitationId: string): Promise<Acti
 
 export async function removeMemberAction(targetUserId: string): Promise<ActionResult> {
     try {
-        const { userId, workspace, supabase } = await requireAdminContext(MEMBERS_ADMIN_ONLY)
+        const { userId, workspace, supabase } = await requirePermission('members.manage', MEMBERS_ADMIN_ONLY)
         // Someone an organization brought in often has no other workspace: it lets them go from its
         // console, where one of their own is opened for them.
         refuseManagedWorkspace(workspace)
         if (targetUserId === userId) return failure('cannotRemoveSelf')
+        // Only an Admin takes an Admin out, as only an Admin takes the role away.
+        const [targetIsAdmin, callerIsAdmin] = await Promise.all([isAdminMember(supabase, workspace.id, targetUserId), isAdminMember(supabase, workspace.id, userId)])
+        if (targetIsAdmin && !callerIsAdmin) return failure('adminOnlyAdminRole')
         return await removeMember(supabase, workspace.id, targetUserId, { openOne: false, by: { kind: 'member', userId } })
     } catch (err) {
         return failureOf(err, 'removeMemberFailed')
-    }
-}
-
-export async function setMemberRoleAction(targetUserId: string, role: WorkspaceRole): Promise<ActionResult> {
-    try {
-        const { userId, workspace, supabase } = await requireAdminContext(MEMBERS_ADMIN_ONLY)
-        return await changeMemberRole(supabase, workspace.id, targetUserId, role, { kind: 'member', userId })
-    } catch (err) {
-        return failureOf(err, 'changeRoleFailed')
     }
 }
 
@@ -93,7 +99,7 @@ export async function setMemberRoleAction(targetUserId: string, role: WorkspaceR
 // reaches every Box whatever the scope, so theirs is not changed.
 export async function setMemberBoxScopeAction(targetUserId: string, boxScope: BoxScope): Promise<ActionResult> {
     try {
-        const { userId, workspace, supabase } = await requireAdminContext(MEMBERS_ADMIN_ONLY)
+        const { userId, workspace, supabase } = await requirePermission('members.manage', MEMBERS_ADMIN_ONLY)
         if (boxScope !== 'all' && boxScope !== 'assigned') return failure('unknownScope')
 
         return await changeMemberBoxScope(supabase, workspace.id, targetUserId, boxScope, { kind: 'member', userId })

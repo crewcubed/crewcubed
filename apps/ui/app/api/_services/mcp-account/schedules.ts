@@ -7,6 +7,7 @@ import {
     getSchedule as engineGetSchedule,
     listSchedules as engineListSchedules,
     runScheduleNow as engineRunScheduleNow,
+    supportsScheduleRename,
     supportsScheduleWeeks,
     supportsScriptRoutines,
     updateSchedule as engineUpdateSchedule,
@@ -59,12 +60,14 @@ export const scheduleTools: Record<string, AccountToolHandler> = {
 
     upsert_schedule: async ({ actor, workspaceId, args, followerId, listConnections }) => {
         const { agentId, slug, script: scriptInput, everyWeeks, name, description, body, cron, runAt, timezone, weeksFrom, enabled } = parseArgs(upsertScheduleArgs, args)
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage', actor)
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit', actor)
         if (scriptInput && (namesModelPin(args) || args.effort !== undefined)) throw new Error('A script runs no model: leave model, connectionId and effort out.')
         // An engine older than script routines would keep the command as an instruction for a model.
         if (scriptInput && !(await supportsScriptRoutines(conn))) throw new Error('This workspace runs an engine too old to run a command without a model: update it first.')
         // An engine older than routines every N weeks would drop the cadence and run it every week.
         if ((everyWeeks ?? 1) > 1 && !(await supportsScheduleWeeks(conn))) throw new Error('This workspace runs an engine too old to run a routine every few weeks: update it first.')
+        // An engine older than renaming in place would drop the new name and answer with the old one.
+        if (slug && name !== undefined && !(await supportsScheduleRename(conn))) throw new Error('This workspace runs an engine too old to rename a routine: update it first.')
         const checked = await checkedModelPin(conn, engineAgentId, args, listConnections)
         const effort = await automationEffort(conn, engineAgentId, args, checked?.pin, async () => {
             if (!slug) return null
@@ -73,7 +76,7 @@ export const scheduleTools: Record<string, AccountToolHandler> = {
             return current
         })
 
-        const shared = { ...checked?.pin, ...(effort !== undefined ? { effort } : {}), description, body, cron, runAt, timezone, everyWeeks, weeksFrom, enabled }
+        const shared = { ...checked?.pin, ...(effort !== undefined ? { effort } : {}), name, description, body, cron, runAt, timezone, everyWeeks, weeksFrom, enabled }
 
         if (slug) {
             if (!scriptInput) return await engineUpdateSchedule(conn, engineAgentId, slug, shared)
@@ -111,7 +114,7 @@ export const scheduleTools: Record<string, AccountToolHandler> = {
     delete_schedule: async ({ actor, args }) => {
         requireConfirmation(args, 'the scheduled task')
         const { agentId, slug } = parseArgs(agentSlugArgs, args)
-        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'manage', actor)
+        const { conn, engineAgentId } = await resolveAgentTarget(agentId, 'coworkers.edit', actor)
         await engineDeleteSchedule(conn, engineAgentId, slug)
         return { slug, deleted: true }
     },

@@ -1,5 +1,7 @@
 'use client'
 
+import { useCan, useRoleCan } from '@/hooks/useCan'
+import { useWorkspaceFeature } from '@/components/workspace/workspace-features'
 import { enableSmartRoutingForAllAction } from '@/app/api/_actions/workspace-connection.actions'
 import { invalidateLoadedAgentContexts } from '@/hooks/useAgentContext'
 import { useErrorText } from '@/hooks/useErrorText'
@@ -21,7 +23,6 @@ import { PanelSteps } from '@/components/ui/panel-steps'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
 import { useRerunCredit } from '@/hooks/useRerunCredit'
-import { useIsWorkspaceAdmin } from '@/supabase/session/SessionProvider'
 import { useWorkspaceConnections } from '@/hooks/useWorkspaceConnections'
 import {
     keyProviders,
@@ -87,12 +88,15 @@ export function AiProvidersPanel({
     const t = useTranslations('connections')
     const tDialog = useTranslations('dialogs.aiProviders')
     const errorText = useErrorText()
-    const { connections, boxDefault, backups, routes, routingOffered, opencodeOffered, customOffered, grokOffered, antigravityOffered, loading, create, update, updateKeys, signedIn, remove, setDefault, setBackups, setRoutes } = useWorkspaceConnections({ revalidate: true })
+    const { connections, boxDefault, backups, routes, routingOffered, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, loading, create, update, updateKeys, signedIn, remove, setDefault, setBackups, setRoutes } = useWorkspaceConnections({ revalidate: true })
     const credit = useRerunCredit()
     const needsPlan = useNeedsPlanToConnect()
     const claudePlanOffered = useClaudePlanOffered()
-    const workspaceAdmin = useIsWorkspaceAdmin()
-    const readOnlyReason = workspaceAdmin ? undefined : t('panel.adminOnly')
+    const readOnlyReason = useCan('ai.providers') ? undefined : t('panel.adminOnly')
+    const defaultReadOnlyReason = useCan('ai.routing') ? undefined : t('panel.adminOnly')
+    const routesByRole = useRoleCan('ai.routing')
+    const providersOpen = useWorkspaceFeature('aiProviders')
+    const routingReadOnlyReason = routesByRole && providersOpen ? undefined : t('panel.adminOnly')
     const [page, setPage] = useState<ConnectionsPage>({ kind: 'list' })
     const [section, setSection] = useState<AiSection>('models')
     const sectionHeader = useSectionHeader(section === 'included' ? 'models' : section)
@@ -201,7 +205,7 @@ export function AiProvidersPanel({
         ? { list: routes.routes, onSave: (list: ModelRoute[]) => saveRoutes({ ...routes, routes: list }), enabled: routes.enabled, onEnabledChange: (enabled: boolean) => saveRoutes({ ...routes, enabled }), onUseForAll: routeEveryCoworker }
         : undefined
 
-    const offeredPlans = planProviders(opencodeOffered, { claude: claudePlanOffered, grok: grokOffered, antigravity: antigravityOffered })
+    const offeredPlans = planProviders(opencodeOffered, { claude: claudePlanOffered, grok: grokOffered, antigravity: antigravityOffered, kimi: kimiOffered })
     // The list's step is the section, so moving through the menu slides the page and its header too.
     const pageKey = stepKey === 'list' ? section : stepKey
 
@@ -257,6 +261,8 @@ export function AiProvidersPanel({
                     credit={credit}
                     backups={backups}
                     readOnlyReason={readOnlyReason}
+                    defaultReadOnlyReason={defaultReadOnlyReason}
+                    routingReadOnlyReason={routingReadOnlyReason}
                     onAdd={needsPlan ? undefined : add}
                     plans={offeredPlans}
                     keys={keyProviders(customOffered)}
@@ -324,7 +330,7 @@ export function DefaultRow({ connections, current, credit, onPick, onFix, readOn
             <PanelRow
                 className={cn('relative', broken && 'bg-warning/5')}
                 leading={<SourceAvatar provider={source?.provider ?? 'rerun'} />}
-                title={modelName(current.connectionId, current.model, brandName)}
+                title={modelName(current.connectionId, current.model, brandName, connections)}
                 description={description}
                 actions={
                     <>

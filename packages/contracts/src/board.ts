@@ -18,6 +18,14 @@ export const workspaceSummarySchema = z.object({
     // The caller's role in it. Absent from a server older than roles, where every member ran the
     // workspace.
     role: workspaceRoleSchema.optional(),
+    // The role the caller holds (`role` above reads any role but Admin as `member`): its id, its name
+    // where someone wrote one (null for Admin and for a default role, which the app names), and the
+    // permissions it grants before the organization's switches (`features`), as keys of
+    // PERMISSION_KEYS. Strings, not an enum: a key this build does not know is skipped. Absent from a
+    // server older than roles made of permissions, and from the list of workspaces.
+    roleId: z.string().optional(),
+    roleName: z.string().nullable().optional(),
+    permissions: z.array(z.string()).optional(),
     // Whether a member uses every Box open to the workspace or only the ones named to them. Absent
     // from a server older than access by Box.
     boxScope: z.enum(['all', 'assigned']).optional(),
@@ -31,6 +39,9 @@ export const workspaceSummarySchema = z.object({
     // that takes the questions, and its own legal pages (null where it has none, never Rerun's). Absent
     // for Rerun's own, from the list of workspaces, and from a server older than this.
     brand: z.object({ name: z.string(), supportEmail: z.string().nullable(), privacyUrl: z.string().nullable(), termsUrl: z.string().nullable() }).optional(),
+    // How many coworkers the caller sees in it. Only in the list of workspaces, and absent from a server
+    // older than this.
+    coworkerCount: z.number().int().optional(),
 })
 export type WorkspaceSummary = z.infer<typeof workspaceSummarySchema>
 
@@ -79,6 +90,13 @@ export type BoardAgent = z.infer<typeof boardAgentSchema>
 // What each engine answered for its agents on the last poll. `unconfigured` is an agent whose Box
 // has no engine behind it yet.
 export const agentHealthSchema = z.record(z.string(), z.union([agentStatusSchema, z.literal('unconfigured')]))
+
+// `agents.disabled_reason` when the plan had no slot for it (null is an older row of that same cause).
+export const PLAN_LIMIT_REASON = 'plan_limit'
+
+export function isPlanLimitedReason(disabledReason: string | null): boolean {
+    return disabledReason === null || disabledReason === PLAN_LIMIT_REASON
+}
 
 export const agentViewSchema = z.object({
     agent: boardAgentSchema,

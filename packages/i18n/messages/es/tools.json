@@ -97,6 +97,7 @@
         "rerun_hub_publish_file": "Publicar archivo",
         "rerun_hub_unpublish_file": "Despublicar archivo",
         "rerun_hub_list_published": "Listar archivos publicados",
+        "rerun_hub_show_published": "Mostrar página publicada",
         "task_complete": "Tarea completada",
         "list_spaces": "Listar Boxes",
         "list_agents": "Listar coworkers",
@@ -144,6 +145,7 @@
         "build_team": "Formar el equipo",
         "write_agent": "Escribiendo su SOUL y su instalación",
         "rename_box": "Renombrar Box",
+        "move_box": "Mover Box",
         "delete_box": "Eliminar Box",
         "focus_agent": "Abrir coworker",
         "show_agents": "Mostrar coworkers",
@@ -194,8 +196,9 @@
         "remote_file_write": "Escribió un archivo en #{computer}",
         "remote_transfer": "Copió un archivo con #{computer}",
         "remote_screen": "{action, select, look {Miró #{computer}} click {Hizo clic en #{computer}} double_click {Hizo clic en #{computer}} right_click {Hizo clic en #{computer}} type {Escribió en #{computer}} key {Pulsó teclas en #{computer}} scroll {Se desplazó en #{computer}} done {Devolvió la pantalla de #{computer}} other {Usó la pantalla de #{computer}}}",
+        "remote_mac_app": "Usó {app, select, reminders {Recordatorios} notes {Notas} messages {Mensajes} mail {Mail} contacts {Contactos} calendar {Calendario} other {una app}} en #{computer}",
         "request_feature": "Redactó una solicitud para el equipo de {brand}",
-        "rerun_hub_show_published": "Mostrar página publicada"
+        "routine_nothing_new": "Nada nuevo"
     },
     "activities": {
         "shell_exec": "Ejecutando un comando",
@@ -270,7 +273,8 @@
         "install_template": "Instalando un template",
         "remote_computers": "Revisando las computadoras vinculadas",
         "remote_exec": "{program, select, none {Ejecutando un comando} other {Ejecutando {program}}} en #{computer}",
-        "remote_screen": "{action, select, look {Mirando #{computer}} type {Escribiendo en #{computer}} done {Devolviendo la pantalla de #{computer}} other {Usando la pantalla de #{computer}}}"
+        "remote_screen": "{action, select, look {Mirando #{computer}} type {Escribiendo en #{computer}} done {Devolviendo la pantalla de #{computer}} other {Usando la pantalla de #{computer}}}",
+        "remote_mac_app": "Usando {app, select, reminders {Recordatorios} notes {Notas} messages {Mensajes} mail {Mail} contacts {Contactos} calendar {Calendario} other {una app}} en #{computer}"
     },
     "paidData": {
         "people": {

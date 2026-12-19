@@ -3,7 +3,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 
 import { reconcileAgentActivation } from '@/app/api/_services/agent-activation.service'
 import { isEmailAddress, resolveMemberIdentities } from '@/app/api/_services/members.service'
-import { countWorkspaceMembers, selectWorkspaceMembers } from '@/app/api/_auth/workspace-members'
+import { selectWorkspaceMembers, workspaceAdminIds } from '@/app/api/_auth/workspace-members'
 import type { Database } from '@/app/api/database.types'
 import { isSubscriptionEntitled } from '@/ee/lib/billing/entitlement'
 import { BASE_PLAN_SLUG, baseLimitsToColumns, isLifetimePlan, ORGANIZATION_PLAN_SLUG, organizationLimitsToColumns } from '@/ee/lib/billing/plans'
@@ -13,6 +13,7 @@ import { readOrganization, requireOrganizationWorkspace, toOrganizationRole, typ
 import { reserveBalanceMicros, returnAllocatedCredit } from '@/ee/services/organization-credit.service'
 import { resyncOrganizationItems } from '@/ee/services/organization-items.service'
 import { clearGivenSlots } from '@/ee/services/organization-pro-apps.service'
+import { keepPushedRoles, pushOrganizationRolesInto } from '@/ee/services/organization-roles.service'
 import { removeStaffFromWorkspace } from '@/ee/services/organization-staff.service'
 import { inviteTeamMember, revokeTeamInvitation, setTeamMemberRole } from '@/ee/services/organization-team.service'
 import { assertMachineIdle } from '@/app/api/_services/workspace-deletion.service'
@@ -325,6 +326,9 @@ export async function attachWorkspace(ctx: OrganizationContext, workspaceId: num
     // A larger machine it brings along joins the bill, from the next invoice.
     await resyncOrganizationItems(supabase, organization.id)
     await startRunning(before)
+    // Last, once the workspace is in for good: a failure here leaves it attached and running, and the next
+    // change of a role pushes it again.
+    await pushOrganizationRolesInto(ctx, workspaceId).catch(err => console.error('[organizations] the roles were not pushed into an attached workspace', { workspaceId, err }))
 }
 
 // Out of the organization, the workspace is its own people's again, with no access: their coworkers
@@ -334,9 +338,7 @@ export async function attachWorkspace(ctx: OrganizationContext, workspaceId: num
 export async function detachWorkspace(ctx: OrganizationContext, workspaceId: number): Promise<void> {
     const { supabase, organization } = ctx
     const workspace = await requireOrganizationWorkspace(ctx, workspaceId)
-    const { data: admins, error: adminsError } = await countWorkspaceMembers(supabase, { workspace_id: workspaceId, role: 'admin' })
-    if (adminsError) throw new Error(adminsError.message)
-    if (!admins) throw new OrganizationAdminError('noClientAdmin')
+    if ((await workspaceAdminIds(supabase, workspaceId)).length === 0) throw new OrganizationAdminError('noClientAdmin')
     await assertMachineIdle(supabase, workspaceId)
 
     const { error: cutError } = await supabase.from('workspaces').update<WorkspaceUpdate>({ subscription_status: 'canceled' }).eq('id', workspaceId).eq('organization_id', organization.id)
@@ -345,6 +347,8 @@ export async function detachWorkspace(ctx: OrganizationContext, workspaceId: num
     // While it can still be detached again should this fail, then once more for anyone who opened it in
     // between.
     await removeStaffFromWorkspace(supabase, workspaceId)
+    // Before the cut, so a failure can be detached again; re-runnable.
+    await keepPushedRoles(ctx, workspaceId)
 
     const { error } = await supabase
         .from('workspaces')

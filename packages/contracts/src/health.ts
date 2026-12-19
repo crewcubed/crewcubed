@@ -130,6 +130,15 @@ export const ENGINE_CAPABILITY_GROK = 'connections.grok'
 // (`POST /connections/antigravity/sign-in`): the hub offers Gemini by subscription only to a box that says so.
 export const ENGINE_CAPABILITY_ANTIGRAVITY = 'connections.antigravity'
 
+// The engine runs Kimi Code plan connections through Moonshot's CLI and signs them in on the box with a
+// device code (`POST /connections/kimi/sign-in`): the hub offers Kimi only to a box that says so.
+export const ENGINE_CAPABILITY_KIMI = 'connections.kimi'
+
+// A connection keeps the `modelWindows` and `catalogSyncedAt` the hub's daily model sweep writes, and
+// `POST /connections/retired-models` moves the pins of a retired model (RER-1465). An older box drops
+// both fields, so the sweep leaves it alone.
+export const ENGINE_CAPABILITY_MODEL_CATALOG = 'connections.model-catalog'
+
 // The engine runs custom OpenAI-compatible connections and answers `POST /connections/probe`.
 export const ENGINE_CAPABILITY_CUSTOM = 'connections.custom'
 
@@ -258,6 +267,11 @@ export const ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE = 'brain.skills.audience'
 // change its content with their own skill tools.
 export const ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS = 'brain.skills.editors'
 
+// A skill of the Brain keeps its versions: `GET /brain/skills/:slug/revisions` and
+// `POST /brain/skills/:slug/revert/:id` answer, a change made to its files outside the Brain is put back,
+// and `PUT /brain/skills/:slug/join-lock` stops coworkers from joining it on their own.
+export const ENGINE_CAPABILITY_BRAIN_SKILL_HISTORY = 'brain.skills.history'
+
 // The Chief of Staff's suggest_service keeps an `agentId`, the coworker its card connects the apps to,
 // and refuses one that is not the hub's id of a coworker. An older box drops the field, and the card
 // connects the apps to the Chief of Staff itself.
@@ -265,6 +279,10 @@ export const ENGINE_CAPABILITY_SERVICE_TARGET = 'hitl.service.target'
 
 // The Chief of Staff's prompt and tools carry the rules the hub's instructions used to say for them.
 export const ENGINE_CAPABILITY_FOREMAN_TOOL_RULES = 'foreman.tool-rules'
+
+// `PUT /agents/:id/sessions/:sid/messages/:mid/reactions` sets or takes back a member's emoji on a
+// message, and a read of the conversation names who reacted with what.
+export const ENGINE_CAPABILITY_MESSAGE_REACTIONS = 'messages.reactions'
 
 // What the mobile app shows about the machine of the workspace: the hub picks the one alert that stops
 // the coworkers soonest. A shipped build parses `kind` strictly: a new kind goes only to the builds

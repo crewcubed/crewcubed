@@ -27,10 +27,22 @@ describe('CoworkerRow', () => {
         const onPress = jest.fn()
         const onLongPress = jest.fn()
         await render(<CoworkerRow coworker={{ id: 'scout', kind: 'coworker', name: 'Scout', status: 'idle' }} line={{ text: 'Sent 3 leads', tone: 'muted' }} minutesAgo={5} unread={false} onPress={onPress} onLongPress={onLongPress} pin={{ pinned: false, onToggle: () => {} }} />)
-        fireEvent(screen.getByLabelText('Scout, Sent 3 leads'), 'longPress')
+        await fireEvent(screen.getByLabelText('Scout, Sent 3 leads'), 'longPress')
         expect(onLongPress).toHaveBeenCalledTimes(1)
         expect(onPress).not.toHaveBeenCalled()
-        fireEvent.press(screen.getByLabelText('Scout, Sent 3 leads'))
+        await fireEvent.press(screen.getByLabelText('Scout, Sent 3 leads'))
         expect(onPress).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps the dot on a coworker waiting for you once its conversation is read, and says why', async () => {
+        await render(<CoworkerRow coworker={{ id: 'scout', kind: 'coworker', name: 'Scout', status: 'waiting_human' }} line={{ text: 'Can I send it?', tone: 'waiting' }} minutesAgo={5} unread={false} onPress={() => {}} />)
+        expect(screen.getByLabelText('Waiting for you', { includeHiddenElements: true })).toBeTruthy()
+        expect(screen.queryByLabelText('Unread', { includeHiddenElements: true })).toBeNull()
+    })
+
+    it('shows no dot on a read conversation nobody waits in', async () => {
+        await render(<CoworkerRow coworker={{ id: 'scout', kind: 'coworker', name: 'Scout', status: 'idle' }} line={{ text: 'Sent 3 leads', tone: 'muted' }} minutesAgo={5} unread={false} onPress={() => {}} />)
+        expect(screen.queryByLabelText('Waiting for you', { includeHiddenElements: true })).toBeNull()
+        expect(screen.queryByLabelText('Unread', { includeHiddenElements: true })).toBeNull()
     })
 })

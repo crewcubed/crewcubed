@@ -268,7 +268,6 @@
         "scan": "用手机相机扫描",
         "qrLabel": "下载移动应用的二维码",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "通用",
                 "description": "名称、标志、语言和时区。"
             },
+            "privacy": {
+                "label": "隐私",
+                "description": "AI 在哪里运行、读取什么。"
+            },
             "members": {
                 "label": "成员",
                 "description": "工作区里有谁，以及他们的角色。"
+            },
+            "roles": {
+                "label": "角色",
+                "description": "各角色可执行的操作"
             },
             "billing": {
                 "label": "账单",

@@ -3,10 +3,8 @@
 import { isPublicStatus, type TemplateStatus } from '@rerun/contracts'
 import { z } from 'zod'
 import { getAdminEmail } from '@/lib/auth/admin'
-import { assertSpaceAccess } from '@/app/api/_auth/access'
+import { assertPermissionInSpace } from '@/app/api/_auth/permissions'
 import { getServerSession } from '@/supabase/session/getServerSession'
-import { onlyServedInWorkspace } from '@/app/api/_services/service-editions.service'
-import { loadServiceCatalog, type CatalogEntry } from '@/lib/templates/catalog'
 import { LIBRARY_COLUMNS, toLibraryTemplates, type LibraryRow, type LibraryTemplate } from '@/lib/templates/library'
 import { installTemplate, type TemplateInstallOutcome } from '@/lib/templates/install'
 import { assertTemplateInstallable } from '@/lib/templates/install-guard'
@@ -15,7 +13,6 @@ import { ORGANIZATION_REACH_COLUMNS } from '@/lib/templates/organization-reach'
 import type { GridPosition, IsoAgent } from '@/lib/board/types'
 import { readBoardAgents } from '@/app/api/_services/agent.service'
 import { failureOf, type ActionFailure } from '@/lib/i18n/action-error'
-import { createClient } from '@/supabase/server'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
 import { requireFeatureContext } from '@/lib/workspace/features.server'
@@ -34,15 +31,6 @@ export async function listLibraryTemplatesAction(): Promise<LibraryTemplate[]> {
 
     const rows = await libraryRowsInScope(supabase, await sessionLibraryScope(supabase), libraryStatusesFor(isAdmin))
     return toLibraryTemplates(rows)
-}
-
-// The New agent dialog draws its logos and searches by name over the whole catalog. Nothing here is
-// private: `services` rows are the public catalog, hence the session client rather than the
-// service role.
-export async function listConnectorCatalogAction(): Promise<CatalogEntry[]> {
-    const supabase = await createClient()
-    const [catalog, { workspace }] = await Promise.all([loadServiceCatalog(supabase), getServerSession()])
-    return onlyServedInWorkspace([...catalog.values()], workspace?.id)
 }
 
 // A shared template link is not a listing: `show_in_library` gates the in-app browser and has no
@@ -88,7 +76,7 @@ export async function installTemplateAction(input: { slug: string; spaceId: stri
     try {
         await requireFeatureContext('createCoworkers')
         const { slug, spaceId, positions, again } = installInputSchema.parse(input)
-        const { actor } = await assertSpaceAccess(spaceId, 'manage')
+        const { actor } = await assertPermissionInSpace(spaceId, 'coworkers.create')
         const workspace_id = actor.workspaceId
         const supabase = createServiceRoleClient()
 

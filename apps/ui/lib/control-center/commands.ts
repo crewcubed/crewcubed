@@ -42,7 +42,8 @@ export type ControlGates = {
     managed?: boolean
     // Why the API panel is closed for now, null when nothing but a plan is.
     apiPausedReason?: string | null
-    workspaceAdmin: boolean
+    // What the caller's role opens among the settings it holds back.
+    allowed: { settings: boolean; billing: boolean; developers: boolean; createBox: boolean }
     apiEntitled: boolean
     needsMachineReason: string | null
     assistantReady: boolean
@@ -67,28 +68,28 @@ const COMMAND_FEATURES: Partial<Record<ControlCommandId, WorkspaceFeature>> = {
 }
 
 // Why a command is disabled, in the reader's language. The English is for the tests and the labs.
-export type ControlReasons = { admin: string }
+export type ControlReasons = { admin: string; role: string }
 
-const ENGLISH_REASONS: ControlReasons = { admin: 'Admins only' }
+const ENGLISH_REASONS: ControlReasons = { admin: 'Admins only', role: "Your role doesn't allow this" }
 
 export function buildControlCommands(gates: ControlGates, reasons: ControlReasons = ENGLISH_REASONS): ControlCommand[] {
-    const adminReason = gates.workspaceAdmin ? null : reasons.admin
-    const apiReason = gates.workspaceAdmin ? (gates.apiPausedReason ?? null) : reasons.admin
+    const refusedUnless = (allowed: boolean) => (allowed ? null : reasons.admin)
+    const apiReason = gates.allowed.developers ? (gates.apiPausedReason ?? null) : reasons.admin
     const command = (id: ControlCommandId, group: ControlCommandGroup, label: string, keywords: string[], disabledReason: string | null = null, paid = false): ControlCommand => ({ id, group, label, keywords, disabledReason, paid })
 
     const commands: (ControlCommand | false)[] = [
         command('new_agent', 'actions', 'New agent', ['create', 'add', 'hire'], gates.needsMachineReason),
         command('browse_templates', 'actions', 'Browse templates', ['library', 'install', 'marketplace'], gates.needsMachineReason),
-        command('new_box', 'actions', 'New Box', ['create', 'add', 'team', 'group']),
+        command('new_box', 'actions', 'New Box', ['create', 'add', 'team', 'group'], gates.allowed.createBox ? null : reasons.role),
         gates.assistantReady && command('ask_assistant', 'actions', 'Ask the assistant', ['help', 'foreman', 'chat']),
         gates.supportAvailable && command('contact_support', 'actions', 'Contact Support', ['help', 'chat', 'crisp', 'contact', 'bug', 'question', 'talk to us']),
         command('recenter_board', 'actions', 'Recenter the board', ['camera', 'zoom', 'fit', 'reset view']),
         command('toggle_theme', 'actions', gates.darkTheme ? 'Switch to light theme' : 'Switch to dark theme', ['appearance', 'mode', 'dark', 'light']),
 
-        command('workspace', 'settings', 'Workspace settings', ['name', 'logo', 'rename', 'delete'], adminReason),
+        command('workspace', 'settings', 'Workspace settings', ['name', 'logo', 'rename', 'delete'], refusedUnless(gates.allowed.settings)),
         command('members', 'settings', 'Members', ['invite', 'team', 'seats', 'people', 'roles']),
-        BILLING_ENABLED && !gates.managed && command('billing', 'settings', 'Billing', ['plan', 'subscription', 'invoices', 'payment', 'upgrade', 'credits'], adminReason),
-        command('ai_providers', 'settings', 'AI providers', ['models', 'claude', 'chatgpt', 'grok', 'gemini', 'google ai', 'openai', 'anthropic', 'api key', 'subscription']),
+        BILLING_ENABLED && !gates.managed && command('billing', 'settings', 'Billing', ['plan', 'subscription', 'invoices', 'payment', 'upgrade', 'credits'], refusedUnless(gates.allowed.billing)),
+        command('ai_providers', 'settings', 'AI providers', ['models', 'claude', 'chatgpt', 'grok', 'gemini', 'google ai', 'kimi', 'openai', 'anthropic', 'api key', 'subscription']),
         command('api_keys', 'settings', 'API keys & MCP', ['token', 'developer', 'mcp client'], apiReason, !gates.apiEntitled && !gates.managed),
         command('webhooks', 'settings', 'Webhooks', ['outgoing', 'events', 'notify', 'slack', 'discord', 'ntfy', 'integration'], apiReason, !gates.apiEntitled && !gates.managed),
         command('company_brain', 'settings', 'Company Brain', ['knowledge', 'wiki', 'pages', 'context']),

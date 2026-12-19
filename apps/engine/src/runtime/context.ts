@@ -13,22 +13,27 @@ import type { ScreenshotStore } from './screenshots.js'
 // coworker the calls went through, from the first caller to this one included, so a chain can neither
 // loop nor grow without end. `reply`: the run answers a call of the coworker that started it.
 // `memberId`: the member the first run of the chain worked for, so a coworker called further down still
-// reaches them where it stops.
-export type CalledBy = { id: string; name: string; waiting: boolean; chain: string[]; reply: boolean; memberId?: string }
+// reaches them where it stops. `heldSelfImprovement`: the coworker called improves itself in its own
+// conversations, and the call takes that away for this run (its config arrives with it off either way).
+export type CalledBy = { id: string; name: string; waiting: boolean; chain: string[]; reply: boolean; memberId?: string; heldSelfImprovement?: boolean }
 
 // `checkin`: the Chief of Staff woke on its own (checkins/run.ts). Its session keeps the `schedule`
 // source, which the published apps know; only the run's `trigger_source` says `checkin`. `slug` and
 // `name` are those of the routine that asked for it, or the check-in's own.
 export type RunTrigger =
-    | { source: 'chat'; author?: MessageAuthor; userLanguage?: string; callableAgentIds?: string[]; calledBy?: CalledBy; teamRequests?: boolean; privateSetup?: boolean; call?: VoiceCall; receivedAt?: number }
-    | { source: 'schedule'; slug: string; name: string }
+    | { source: 'chat'; author?: MessageAuthor; userLanguage?: string; callableAgentIds?: string[]; permissions?: string[]; hubToken?: string; calledBy?: CalledBy; teamRequests?: boolean; privateSetup?: boolean; call?: VoiceCall; receivedAt?: number }
+    // `inConversation`: the run carries on the conversation the routine was created from (RER-1186), the
+    // thread of a routine or a check-in someone answered in included (RER-1368). `oneOff`: a one-off
+    // reminder, no check, which writes whatever it finds.
+    | { source: 'schedule'; slug: string; name: string; inConversation?: boolean; oneOff?: true }
     | { source: 'trigger'; slug: string; name: string }
     | { source: 'job'; computer: string; jobId: string }
     // A task the coworker sent another one with call_agent failed, or ended after the person answered it
     // (`call-end-wake.ts`): `coworker` is the engine id of the coworker it was sent to. `chain`: the chain
-    // of the failed call, that coworker included, so waking up does not start a fresh one. `callableAgentIds`:
-    // the coworkers the person behind the call reaches.
-    | { source: 'call_end'; coworker: string; callSessionId: string; failed: boolean; chain?: string[]; callableAgentIds?: string[] }
+    // of the failed call, that coworker included, so waking up does not start a fresh one. `callableAgentIds`
+    // and `permissions`: the person behind the call. Not their token: a wake may come days later, once it
+    // expired, and the run then calls the hub as its Box, like any run nobody waits on.
+    | { source: 'call_end'; coworker: string; callSessionId: string; failed: boolean; chain?: string[]; callableAgentIds?: string[]; permissions?: string[] }
     | { source: 'checkin'; slug: string; name: string; reason: CheckinReason }
 
 // No one is in the chat: a schedule, a trigger, a check-in, the end of a job on a linked computer or of
@@ -51,6 +56,9 @@ export const runsReadOnly = (trigger: RunTrigger): boolean => trigger.source ===
 // The routine a run carries out, by its name: the author its files are filed under.
 export const routineOf = (trigger: RunTrigger): string | undefined => (trigger.source === 'schedule' ? trigger.name : undefined)
 
+// A recurring routine's run in the conversation it was created in: with nothing new, it leaves no trace there.
+export const routineInConversation = (trigger: RunTrigger): boolean => trigger.source === 'schedule' && trigger.inConversation === true && !trigger.oneOff
+
 export type PartialResult = { label: string; text: string }
 
 export type SkillProposalNotice = { proposalId: string; mode: string; title: string }
@@ -71,6 +79,9 @@ export type RunContext = {
     callTargets?: AgentRow[]
     // Who the person behind the run reaches, handed down to every coworker it calls.
     callableAgentIds?: string[]
+    // What the role of that person holds: the engine tools that ask for anything else are left out
+    // (ENGINE_TOOL_PERMISSIONS). Absent, nobody is behind the run.
+    permissions?: ReadonlySet<string>
     // The hub asked this run to keep the coworker's make-up to itself; a coworker it calls does too.
     privateSetup?: boolean
     hostBreaker?: HostBreaker
@@ -85,6 +96,8 @@ export type RunContext = {
     userTurnStored?: Promise<unknown>
     // See `runsUnattended`.
     unattended?: boolean
+    // The run carries on a conversation with a person: see `inConversation` of the schedule trigger.
+    inConversation?: boolean
     // Called by another coworker through call_agent, nobody of the workspace behind it.
     called?: boolean
     calledBy?: CalledBy
@@ -96,6 +109,8 @@ export type RunContext = {
     readOnly?: boolean
     // The routine that started the run: what it writes in the shared folder is filed under it.
     routine?: string
+    // A routine's run in its conversation (`routineInConversation`): the run says it found nothing new.
+    noteNothingNew?: () => void
     // See `offersTeamRequests`.
     teamRequests?: boolean
     // What the run has read, by tool and arguments (`withReadLedger`): a summary of the run clears it.

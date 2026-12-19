@@ -1,4 +1,4 @@
-import { MESSAGE_NOT_FOUND, sideQuestionErrorOf, sideQuestionReplySchema, type ForemanBrief, type MessageAuthor, type ReasoningEffort, type SideQuestionError, type SideQuestionRequest, type VoiceCall } from '@rerun/contracts'
+import { MESSAGE_NOT_FOUND, messageReactionsSchema, sideQuestionErrorOf, type MessageReaction, sideQuestionReplySchema, type ForemanBrief, type MessageAuthor, type ReasoningEffort, type SideQuestionError, type SideQuestionRequest, type VoiceCall } from '@rerun/contracts'
 
 import { pageOfMessages, type EngineMessagePage, type MessagePageQuery } from '../message-page'
 import { engineDeletedMessagesSchema, engineForkedConversationSchema, engineMessagesListSchema, engineSessionSchema, engineSessionsListSchema, type EngineConnection, type EngineForkedConversation, type EngineMessage, type EngineSession, type SessionSource } from '../types'
@@ -43,7 +43,7 @@ export async function getSessionMessagePage(conn: EngineConnection, agentId: str
         throw new EngineRequestError(`rerun-engine GET ${path} failed: ${res.status} ${body}`, res.status, { method: 'GET', path, body: jsonObjectOf(body) })
     }
     const page = engineMessagesListSchema.parse(await res.json())
-    return { messages: page.messages, olderCursor: page.olderCursor ?? null }
+    return { messages: page.messages, olderCursor: page.olderCursor ?? null, ...(page.reactions && { reactions: page.reactions }) }
 }
 
 // The ids of the rows that went: a reply takes its tool calls and their results with it.
@@ -55,6 +55,11 @@ export async function deleteSessionMessage(conn: EngineConnection, agentId: stri
 // copy of the message. The session it comes from is left as it is.
 export async function forkSessionMessage(conn: EngineConnection, agentId: string, sessionId: string, messageId: string, origin: { thread: string; title: string }): Promise<EngineForkedConversation> {
     return request(conn, `/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/fork`, { method: 'POST', body: JSON.stringify(origin) }, d => engineForkedConversationSchema.parse(d))
+}
+
+// A member's emoji on a message, set or taken back: every reaction the message holds after it.
+export async function setSessionMessageReaction(conn: EngineConnection, agentId: string, sessionId: string, messageId: string, reaction: { memberId: string; emoji: string; reacted: boolean }): Promise<MessageReaction[]> {
+    return request(conn, `/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/reactions`, { method: 'PUT', body: JSON.stringify(reaction) }, d => messageReactionsSchema.parse(d).reactions)
 }
 
 // An archived session refuses every run until it is restored; archiving stops the one in flight.
@@ -70,7 +75,7 @@ export async function deleteSession(conn: EngineConnection, agentId: string, ses
 // the caller can read the `x-session-id` header and pipe the body straight through to the browser.
 // `teamRequests` comes from `offersTeamRequests` on the server: this module also lands in the browser
 // bundle, so it cannot read a workspace's brand itself.
-export async function chat(conn: EngineConnection, agentId: string, params: { sessionId?: string; message: string; connectionId?: string; model?: string; effort?: ReasoningEffort | null; source?: SessionSource; foreman?: ForemanBrief; author?: MessageAuthor; install?: boolean; userLanguage?: string; callableAgentIds?: string[]; teamRequests?: boolean; replaceFrom?: string; privateSetup?: boolean; call?: VoiceCall }): Promise<Response> {
+export async function chat(conn: EngineConnection, agentId: string, params: { sessionId?: string; message: string; connectionId?: string; model?: string; effort?: ReasoningEffort | null; source?: SessionSource; foreman?: ForemanBrief; author?: MessageAuthor; install?: boolean; userLanguage?: string; callableAgentIds?: string[]; permissions?: string[]; hubToken?: string; teamRequests?: boolean; replaceFrom?: string; privateSetup?: boolean; call?: VoiceCall }): Promise<Response> {
     return fetchEngine(`${conn.baseUrl}/agents/${encodeURIComponent(agentId)}/chat`, {
         method: 'POST',
         headers: buildHeaders(conn),

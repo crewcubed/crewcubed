@@ -43,7 +43,7 @@ vi.mock('@rerun/cloud/feature-requests', () => ({
         return cloud.featureRequests
     },
 }))
-vi.mock('@/app/api/_auth/ownership', async importOriginal => (await import('@/test/mobile-contract')).ownershipMock(state, importOriginal, { admin: true }))
+vi.mock('@/app/api/_auth/ownership', async importOriginal => (await import('@/test/mobile-contract')).ownershipMock(state, importOriginal))
 vi.mock('@/supabase/serviceRole', () => ({ createServiceRoleClient: () => state.db?.client }))
 vi.mock('@/supabase/server', async () => (await import('@/test/mobile-contract')).serverClientMock(state))
 vi.mock('@/supabase/session/getServerSession', async importOriginal => ({
@@ -351,6 +351,13 @@ describe('a conversation in the mobile app', () => {
             expect(engine.getSessionMessagePage).toHaveBeenCalledWith(expect.anything(), 'scout', 'eng-bakeries', { from: 'msg-u1' })
             expect(page.from).toBe('engine-msg-u1')
             expect(page.messages.map(message => message.id)).toEqual(['engine-msg-u1', 'engine-msg-a1', 'engine-msg-a2'])
+        })
+
+        it('hands every reaction of the conversation by message, for the messages the app holds above the page', async () => {
+            engine.getSessionMessagePage.mockImplementationOnce(async (_conn, _agent, _session, query) => ({ ...pageOfMessages(transcript, query)!, reactions: { 'msg-older': [{ emoji: '🇫🇷', memberIds: ['user-ada'] }] } }))
+            const { GET } = await import('@/app/api/v1/conversations/[id]/page/route')
+            const page = await expectContract(mobileApi.getConversationPage, await callRoute(GET, mobileApi.getConversationPage, { params: { id: BAKERIES }, query: { from: 'engine-msg-u1' } }))
+            expect(page).toMatchObject({ reactions: { 'engine-msg-older': [{ emoji: '🇫🇷', memberIds: ['user-ada'] }] } })
         })
 
         it('reads the turns before the first message the app holds, and answers 404 once it is gone', async () => {

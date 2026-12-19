@@ -1,55 +1,74 @@
 import { bestEffort, HASHED_CUBES, lookWearingCube, type Box } from '@rerun/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Alert, Pressable, ScrollView, View } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import { Alert, Keyboard, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
 import { createCoworker, fetchBoard, fetchBoxes } from '@/api/board'
 import { boxForNewCoworker, manageableBoxes, newCoworkerBlocker } from '@/auth/access'
-import { useAuth, useIsWorkspaceAdmin } from '@/auth/AuthProvider'
+import { useAuth, useWorkspacePermissions } from '@/auth/AuthProvider'
 import { AgentBuddy } from '@/components/buddy/AgentBuddy'
-import { triedCube } from '@/components/buddy/cubes'
+import { triedCube } from '@/components/buddy/cubes' // [CREW-CUBED] cube agents
 import { hashedLook } from '@/components/coworker/CoworkerLookEditor'
-import { CubePicker } from '@/components/coworker/CubePicker'
+import { CubePicker } from '@/components/coworker/CubePicker' // [CREW-CUBED] cube agents
 import { SheetChrome } from '@/components/layout/SheetChrome'
 import { AppText } from '@/components/ui/AppText'
-import { Button } from '@/components/ui/Button'
-import { SheetHeader } from '@/components/ui/SheetHeader'
 import { Icon } from '@/components/ui/Icon'
 import { PillButton } from '@/components/ui/PillButton'
+import { SheetHeader } from '@/components/ui/SheetHeader'
 import { TextField } from '@/components/ui/TextField'
+import { webHost } from '@/config/environment'
 import { loadHub } from '@/data/hub-store'
 import { boardKey } from '@/data/useBoard'
 import * as Haptics from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { brand, radius, spacing } from '@/theme/tokens'
-import { webHost } from '@/config/environment'
+import { radius, spacing } from '@/theme/tokens'
 
 const NAME_MAX = 60
-// Crew Cubed: no look step; the cube agent it wears is picked under its name and born with it.
-const STEPS = ['name', 'box'] as const
-type Step = (typeof STEPS)[number]
 
-function BoxRow({ box, selected, onPress, divided }: { box: Box; selected: boolean; onPress: () => void; divided: boolean }) {
+// Up while the name is typed: the buddy shrinks so Create stays above the keyboard.
+function useKeyboardUp() {
+    const [up, setUp] = useState(false)
+    useEffect(() => {
+        const subscriptions = [Keyboard.addListener('keyboardWillShow', () => setUp(true)), Keyboard.addListener('keyboardDidShow', () => setUp(true)), Keyboard.addListener('keyboardWillHide', () => setUp(false)), Keyboard.addListener('keyboardDidHide', () => setUp(false))]
+        return () => subscriptions.forEach(subscription => subscription.remove())
+    }, [])
+    return up
+}
+
+// Every Box the caller manages, one pill each, the one picked filled: one tap, no menu.
+function BoxPills({ boxes, value, onChange, disabled }: { boxes: Box[]; value: string | null; onChange: (id: string) => void; disabled: boolean }) {
     const theme = useTheme()
-    const t = useTranslations('mobileHome')
-    const label = box.name || t('untitledBox')
+    const t = useTranslations('mobileCoworker.create')
+    const tHome = useTranslations('mobileHome')
     return (
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48, paddingHorizontal: spacing.lg, borderTopWidth: divided ? 1 : 0, borderTopColor: theme.border, backgroundColor: pressed ? theme.muted : 'transparent' })}>
-            <Icon name="square-dashed" size={16} color={theme.mutedForeground} />
-            <AppText variant="body" numberOfLines={1} style={{ flex: 1 }}>
-                {label}
+        <View style={{ gap: spacing.sm }}>
+            <AppText variant="footnote" tone="muted" medium>
+                {t('boxLabel')}
             </AppText>
-            {selected && <Icon name="check" size={16} bold color={theme.scheme === 'dark' ? brand.soft : brand.base} />}
-        </Pressable>
+            <View accessibilityRole="radiogroup" accessibilityLabel={t('boxLabel')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {boxes.map(box => {
+                    const selected = box.id === value
+                    const label = box.name || tHome('untitledBox')
+                    const ink = selected ? theme.primaryForeground : theme.foreground
+                    return (
+                        <Pressable key={box.id} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={() => onChange(box.id)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, maxWidth: '100%', height: 40, paddingStart: spacing.md, paddingEnd: spacing.lg, borderRadius: radius.pill, borderWidth: 1, borderColor: selected ? 'transparent' : theme.border, backgroundColor: selected ? theme.primary : theme.card, opacity: pressed ? 0.7 : 1 })}>
+                            <Icon name={selected ? 'check' : 'square-dashed'} size={15} bold={selected} color={selected ? ink : theme.mutedForeground} />
+                            <AppText variant="callout" medium numberOfLines={1} style={{ color: ink, flexShrink: 1 }}>
+                                {label}
+                            </AppText>
+                        </Pressable>
+                    )
+                })}
+            </View>
+        </View>
     )
 }
 
-// A new coworker in two answers, asked by the coworker itself: its name and the Box it joins
-// among the ones the caller manages. Then its chat opens and it asks what it should do, as on the web.
-// Nothing is created before the last button. `box` preselects a Box.
+// A new coworker on one page: [CREW-CUBED] the cube agent it wears in large and the cubes to pick from,
+// the name, the Box among the ones the caller manages, Create. Its chat then opens and it
+// introduces itself, three replies under its message. Nothing exists before Create. `box` preselects a Box.
 export default function NewCoworker() {
     const theme = useTheme()
     const insets = useSafeAreaInsets()
@@ -58,17 +77,17 @@ export default function NewCoworker() {
     const t = useTranslations('mobileCoworker.create')
     const tAccess = useTranslations('mobileCoworker.access')
     const tCommon = useTranslations('mobileCommon')
-    const tLook = useTranslations('mobileCoworker.look')
+    const tLook = useTranslations('mobileCoworker.look') // [CREW-CUBED] cube agents
     const [boxes, setBoxes] = useState<Box[] | null>(null)
     const [boxId, setBoxId] = useState<string | null>(preselected ?? null)
     const [name, setName] = useState('')
     // The coworker does not exist yet: its look is read from an id drawn now, and sent as it is shown.
     const [previewId] = useState(() => `new-${Math.random().toString(36).slice(2)}`)
     const [cube, setCube] = useState(() => Math.floor(Math.random() * HASHED_CUBES)) // [CREW-CUBED] never starts on Chief's cube
-    const [step, setStep] = useState<Step>('name')
     const [creating, setCreating] = useState(false)
     const [failed, setFailed] = useState(false)
-    const workspaceAdmin = useIsWorkspaceAdmin()
+    const typing = useKeyboardUp()
+    const permissions = useWorkspacePermissions()
     const accessToken = session?.access_token
     const workspaceId = me?.workspace.id
 
@@ -83,16 +102,15 @@ export default function NewCoworker() {
             .catch(() => setFailed(true))
     }, [accessToken, workspaceId])
 
-    const blocked = newCoworkerBlocker({ failed, manageable: boxes, admin: workspaceAdmin })
+    const blocked = newCoworkerBlocker({ failed, manageable: boxes, permissions })
     const trimmed = name.trim()
-    const worn = lookWearingCube(hashedLook(previewId), cube)
+    const worn = lookWearingCube(hashedLook(previewId), cube) // [CREW-CUBED] cube agents
     const caller = accessToken && workspaceId ? { accessToken, workspaceId } : null
-    const index = STEPS.indexOf(step)
-    const last = index === STEPS.length - 1
-    const canGoOn = trimmed.length > 0 && (!last || boxId !== null)
+    const ready = trimmed.length > 0 && boxId !== null
 
     const create = async () => {
-        if (!caller || !boxId || !trimmed) return
+        if (!caller || !boxId || !trimmed || creating) return
+        Keyboard.dismiss()
         setCreating(true)
         try {
             const created = await createCoworker(caller, { name: trimmed, look: worn, spaceId: boxId, intro: true })
@@ -100,63 +118,38 @@ export default function NewCoworker() {
             // The looks of the app are read from the board: read again, the chat shows the one picked.
             bestEffort(loadHub(boardKey(caller.workspaceId), () => fetchBoard(caller), undefined, { again: true }), 'mobile.newCoworker.reloadBoard')
             router.replace({ pathname: '/chat/[id]', params: { id: created.sessionId ?? 'new', to: created.agentId } })
-            if (!created.active) Alert.alert(t('pausedTitle', { name: trimmed }), t('pausedMessage'))
         } catch (err) {
             setCreating(false)
             Alert.alert(t('failed'), err instanceof Error ? err.message : tCommon('errors.tryAgainShortly'))
         }
     }
 
-    const next = () => {
-        if (!canGoOn) return
-        if (last) void create()
-        else setStep(STEPS[index + 1])
-    }
-
     // A form sheet lays out its scroll view itself: wrapped in a view, it is laid out at no height.
     return (
         <>
-            <ScrollView style={{ backgroundColor: theme.background }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.xl }}>
+            <ScrollView style={{ backgroundColor: theme.background }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
                 <SheetHeader title={t('title')} onClose={() => router.back()} />
 
                 {blocked ? (
-                    <AppText variant="callout" tone="muted">
-                        {tAccess(blocked, { host: webHost })}
-                    </AppText>
+                    <View style={{ alignItems: 'center', gap: spacing.lg, paddingTop: spacing.xl, paddingHorizontal: spacing.lg }}>
+                        <AgentBuddy agentId={previewId} look={triedCube(cube)} size={96} mood="asleep" />
+                        <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
+                            {tAccess(blocked, { host: webHost })}
+                        </AppText>
+                    </View>
                 ) : (
                     <>
-                        <View style={{ alignItems: 'center', gap: spacing.md }}>
-                            <AgentBuddy agentId={previewId} look={triedCube(cube)} size={72} mood={trimmed ? 'idle' : 'asleep'} />
-                            <Animated.View key={step} entering={FadeIn.duration(200)}>
-                                <AppText variant="title" style={{ textAlign: 'center' }}>
-                                    {t(`stage.${step}`)}
-                                </AppText>
-                            </Animated.View>
+                        {/* [CREW-CUBED] cube agents: the one it wears, then the ones to pick from */}
+                        <View pointerEvents={creating ? 'none' : 'auto'} style={{ alignItems: 'center', gap: spacing.md, opacity: creating ? 0.5 : 1 }}>
+                            <AgentBuddy agentId={previewId} look={triedCube(cube)} size={typing ? 56 : 96} mood={trimmed ? 'idle' : 'asleep'} />
+                            <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
+                                {tLook('pickCube')}
+                            </AppText>
+                            <CubePicker picked={cube} onPick={setCube} disabled={creating} />
                         </View>
-
-                        <Animated.View key={`${step}-body`} entering={FadeIn.duration(200)}>
-                            {step === 'name' && (
-                                <View style={{ gap: spacing.lg }}>
-                                    <TextField id="coworker-name" label={t('nameLabel')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} maxLength={NAME_MAX} autoFocus onSubmit={next} />
-                                    <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
-                                        {tLook('pickCube')}
-                                    </AppText>
-                                    <CubePicker picked={cube} onPick={setCube} disabled={creating} />
-                                </View>
-                            )}
-                            {step === 'box' && boxes && (
-                                <View style={{ borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: theme.card, overflow: 'hidden' }}>
-                                    {boxes.map((box, row) => (
-                                        <BoxRow key={box.id} box={box} selected={box.id === boxId} divided={row > 0} onPress={() => setBoxId(box.id)} />
-                                    ))}
-                                </View>
-                            )}
-                        </Animated.View>
-
-                        <View style={{ gap: spacing.sm }}>
-                            <PillButton label={last ? t('chatWith', { name: trimmed }) : t('next')} onPress={next} loading={creating} disabled={!canGoOn} />
-                            {index > 0 && <Button label={t('back')} symbol="chevron-left" variant="ghost" onPress={() => setStep(STEPS[index - 1])} disabled={creating} />}
-                        </View>
+                        <TextField id="coworker-name" label={t('nameLabel')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} maxLength={NAME_MAX} disabled={creating} onSubmit={() => void create()} />
+                        {boxes && boxes.length > 1 && <BoxPills boxes={boxes} value={boxId} onChange={setBoxId} disabled={creating} />}
+                        <PillButton label={creating ? t('creating') : trimmed ? t('createNamed', { name: trimmed }) : t('create')} onPress={() => void create()} loading={creating} disabled={!ready} />
                     </>
                 )}
             </ScrollView>

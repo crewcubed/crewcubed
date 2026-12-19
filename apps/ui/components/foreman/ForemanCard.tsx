@@ -1,18 +1,19 @@
 'use client'
 
+import { useCan } from '@/hooks/useCan'
 import { FOREMAN_AGENT_ID } from '@rerun/contracts'
 import { Orb } from '@rerun/ui/foreman'
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 
-import { findForemanThreadAction } from '@/app/api/_actions/foreman-conversation.actions'
 import { renameForemanAction } from '@/app/api/_actions/foreman-name.actions'
 import { CoworkerEmail } from '@/components/agent/email/CoworkerEmail'
 import { AgentCard } from '@/components/agent/sheet/AgentCard'
 import { AgentView } from '@/components/agent/sheet/AgentView'
 import { WELCOME_ORB_SIZE } from '@/components/foreman/constants'
 import { ForemanCheckinsRow, ForemanCheckinsScreen } from '@/components/foreman/ForemanCheckins'
+import { openForemanRun } from '@/components/foreman/ForemanRoutines'
 import { EditableName } from '@/components/ui/editable-name'
 import { PanelSteps } from '@/components/ui/panel-steps'
 import { useConnectorServices } from '@/hooks/useConnectorServices'
@@ -23,7 +24,7 @@ import type { IsoAgent } from '@/lib/board/types'
 import { FOREMAN_NAME_MAX } from '@/lib/foreman/name'
 import { useDesktopStore } from '@/stores/desktop.store'
 import { FOREMAN_AGENT_SCREENS, foremanOrbState, selectForemanOpen, useForemanStore } from '@/stores/foreman.store'
-import { useIsWorkspaceAdmin, useSession } from '@/supabase/session/SessionProvider'
+import { useSession } from '@/supabase/session/SessionProvider'
 
 // The Chief of Staff installs nothing. Its runs are its members' own conversations: its activity shows
 // their sum, never the list.
@@ -37,13 +38,13 @@ export function useForemanAsAgent(): IsoAgent {
     return useMemo(() => ({ id: FOREMAN_AGENT_ID, kind: 'foreman', name, handle: null, description: null, templateId: null, status: 'idle', position: { col: 0, row: 0 }, workspaceId, spaceId: '', disabledAt: null, disabledReason: null }), [name, workspaceId])
 }
 
-/** Who the Chief of Staff is, on its card: its orb, its name (an admin renames it) and its line. */
+/** Who the Chief of Staff is, on its card: its orb, its name (renamed by whoever configures it) and its line. */
 export function ForemanIdentity() {
     const t = useTranslations('workspaceView.foreman')
     const foremanName = useForemanName()
     const open = useForemanStore(selectForemanOpen)
     const activity = useForemanStore(state => state.activity)
-    const admin = useIsWorkspaceAdmin()
+    const canConfigure = useCan('chiefOfStaff.configure')
     const errorText = useErrorText()
 
     const rename = async (next: string) => {
@@ -55,7 +56,7 @@ export function ForemanIdentity() {
     return (
         <div className="flex shrink-0 flex-col items-center px-4 pt-4 pb-3">
             <Orb size={WELCOME_ORB_SIZE} state={foremanOrbState({ open, activity })} />
-            {admin ? (
+            {canConfigure ? (
                 <div className="mt-2 flex max-w-full justify-center">
                     <EditableName name={t('name', foremanName)} onRename={next => void rename(next)} label={t('rename')} maxLength={FOREMAN_NAME_MAX} allowEmpty className="text-base leading-tight font-semibold" />
                 </div>
@@ -75,7 +76,7 @@ export function ForemanIdentity() {
  */
 export function ForemanCard({ onClose, active = true, children }: { onClose: () => void; active?: boolean; children?: ReactNode }) {
     const agent = useForemanAsAgent()
-    const admin = useIsWorkspaceAdmin()
+    const canConfigure = useCan('chiefOfStaff.configure')
     const screen = useForemanStore(state => state.cardScreen)
     const setScreen = useForemanStore(state => state.setCardScreen)
     const hasAgentScreens = useForemanStore(state => state.hasAgentScreens)
@@ -85,16 +86,13 @@ export function ForemanCard({ onClose, active = true, children }: { onClose: () 
 
     // A run of one of its routines is a thread of the member who reads it: theirs opens in its chat,
     // another member's stays with them.
+    const tRoutines = useTranslations('foreman.routines')
     const openRun = useCallback(
-        async (engineSessionId: string) => {
-            const threadId = await findForemanThreadAction(engineSessionId)
-            if (!threadId) return
-            const store = useForemanStore.getState()
-            store.setTab('assistant')
-            store.openThread(threadId)
-            onClose()
+        async (engineSessionId: string, title: string) => {
+            if (await openForemanRun(engineSessionId)) onClose()
+            else toast.success(tRoutines('started', { name: title }))
         },
-        [onClose],
+        [onClose, tRoutines],
     )
 
     return (
@@ -108,7 +106,7 @@ export function ForemanCard({ onClose, active = true, children }: { onClose: () 
                     onTabChange={setScreen}
                     onBack={() => setScreen(null)}
                     onClose={onClose}
-                    onOpenSession={sessionId => void openRun(sessionId)}
+                    onOpenSession={(sessionId, title) => void openRun(sessionId, title)}
                     avatar={<Orb size={BREADCRUMB_ORB_SIZE} paused />}
                     withoutTabs={WITHOUT_TABS}
                 />
@@ -124,7 +122,7 @@ export function ForemanCard({ onClose, active = true, children }: { onClose: () 
                     needsMachineReason={null}
                     presentation="docked"
                     withoutDestinations={hasAgentScreens ? undefined : FOREMAN_AGENT_SCREENS}
-                    extraRows={admin && <ForemanCheckinsRow active={active} onOpen={() => setScreen('checkins')} />}
+                    extraRows={canConfigure && <ForemanCheckinsRow active={active} onOpen={() => setScreen('checkins')} />}
                 >
                     {children}
                 </AgentCard>

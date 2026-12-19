@@ -1,4 +1,5 @@
-import { actorFromContext, callableEngineAgentIds, type UserActor } from '@/app/api/_auth/access'
+import { actorFromContext, type UserActor } from '@/app/api/_auth/access'
+import { personRunIn, personRunParams, type PersonRun } from '@/app/api/_auth/permissions'
 import { AuthorizationError } from '@/app/api/_auth/errors'
 import { requireWorkspaceContext } from '@/app/api/_auth/ownership'
 import { createSessionRow, ensureSessionRow, findGeneralSession, getExistingSession, resolveAgentTarget } from '@/app/api/_services/chat.service'
@@ -14,7 +15,7 @@ import { installSessionTitle, parseInstallMessage } from '@/lib/chat/install-mar
 import { nameThreadAfter } from '@/lib/foreman/conversation'
 import { preferredLanguage } from '@/lib/foreman/language'
 import { stripVoiceMarker } from '@/lib/voice/marker'
-import { FOREMAN_AGENT_ID, MESSAGE_EDIT_ENGINE_OUTDATED, MESSAGE_NOT_FOUND, SESSION_ARCHIVED, SESSION_NOT_FOUND, engineMessageIdOf, parseQuote, reasoningEffortSchema, type MessageAuthor, type SessionKind, type SessionSource, CALL_SESSION_TITLE, isCallPickUp, voiceCallSchema } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, MESSAGE_EDIT_ENGINE_OUTDATED, MESSAGE_NOT_FOUND, SESSION_ARCHIVED, SESSION_NOT_FOUND, engineMessageIdOf, parseHitlReply, parseQuote, reasoningEffortSchema, type MessageAuthor, type SessionKind, type SessionSource, CALL_SESSION_TITLE, isCallPickUp, voiceCallSchema } from '@rerun/contracts'
 import { turnRulesFor } from '@/lib/workspace/features.server'
 import { serverTiming, withServerTiming } from '@/lib/perf/server-timing'
 import { withRequestMemo } from '@/lib/server/request-memo'
@@ -53,7 +54,7 @@ async function send(request: Request) {
     // Read once here and handed to every check below: nothing shares a read between the calls of a
     // route handler, so each one left to find the caller again would ask the database for it.
     let actor: UserActor
-    let callablePromise: Promise<string[] | undefined>
+    let personPromise: Promise<PersonRun>
     let workspaceId: number
     let callerEmail: string | null
     let rulesRead: Promise<{ rules: Awaited<ReturnType<typeof turnRulesFor>> } | { error: unknown }>
@@ -65,8 +66,8 @@ async function send(request: Request) {
         workspaceId = ctx.workspace.id
         // Read alongside the body and awaited inside the engine call's try: a failure fails the send
         // rather than letting it through with every coworker callable.
-        callablePromise = callableEngineAgentIds(actor)
-        callablePromise.catch(() => {})
+        personPromise = personRunParams(actor)
+        personPromise.catch(() => {})
         // What the workspace's organization lets a turn choose, read while the coworker is.
         rulesRead = turnRulesFor(actor, ctx.workspace).then(
             rules => ({ rules }),
@@ -134,7 +135,8 @@ async function send(request: Request) {
     // Its row named by its uuid comes this far.
     let target: Awaited<ReturnType<typeof resolveAgentTarget>>
     try {
-        target = await timing.measure('target', resolveAgentTarget(agentId, 'use', actor))
+        // Answering a card the coworker left waiting takes `conversations.answer`; any other message `coworkers.use`.
+        target = await timing.measure('target', resolveAgentTarget(agentId, parseHitlReply(text) ? 'conversations.answer' : 'coworkers.use', actor))
     } catch (err) {
         return agentTargetRefusal(err)
     }
@@ -204,7 +206,7 @@ async function send(request: Request) {
         sender: actor,
         author,
         queued: queued === true,
-        engine: async () => ({ ...choice, ...privateSetup, ...(call && { call }), source, callableAgentIds: await callablePromise, ...(replaceFrom && { replaceFrom }), install: !!install && isNew, userLanguage: install && isNew ? (preferredLanguage(request.headers.get('accept-language')) ?? undefined) : undefined }),
+        engine: async () => ({ ...choice, ...privateSetup, ...(call && { call }), source, ...personRunIn(await personPromise, target.access), ...(replaceFrom && { replaceFrom }), install: !!install && isNew, userLanguage: install && isNew ? (preferredLanguage(request.headers.get('accept-language')) ?? undefined) : undefined }),
         conversationId: sessionId,
         engineSessionId,
         log: `agent=${agentId}`,
@@ -232,7 +234,7 @@ async function send(request: Request) {
             // General keeps its name; a thread is named after what it opens with, unless someone
             // renamed it while the title was being written.
             if (!install && !general && !pickUp) {
-                nameThreadAfter(rowId, sessionTitleSeed)
+                nameThreadAfter(rowId, sessionTitleSeed, workspaceId)
             }
             return rowId
         },

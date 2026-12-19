@@ -3,9 +3,10 @@ import { markWorkToolConnected } from '@/app/api/_services/getting-started.servi
 
 import { after } from 'next/server'
 
-import { errorMessage, FOREMAN_AGENT_ID, FOREMAN_DISPLAY_NAME, serviceRegistryKey, VAULT_ACCOUNT_LABEL_MAX, VAULT_ENTRY_NAME_MAX, vaultItemHealthSchema, type CoworkerVault, type UpdateVaultItemHealthInput, type VaultConflict, type VaultCoworker, type VaultItemHealth, type VaultItemSummary, type VaultListing, type VaultSkill } from '@rerun/contracts'
+import { canInBox, errorMessage, FOREMAN_AGENT_ID, FOREMAN_DISPLAY_NAME, serviceRegistryKey, VAULT_ACCOUNT_LABEL_MAX, VAULT_ENTRY_NAME_MAX, vaultItemHealthSchema, type CoworkerVault, type UpdateVaultItemHealthInput, type VaultConflict, type VaultCoworker, type VaultItemHealth, type VaultItemSummary, type VaultListing, type VaultSkill } from '@rerun/contracts'
 
-import { AccessDeniedError, assertAgentAccess, isAdminActor, manageableSpaceIds, requireLightSessionActor, visibleSpaceIds, type Actor, type BoxAccess } from '@/app/api/_auth/access'
+import { AccessDeniedError, actorPermissions, assertAgentAccess, can, requireLightSessionActor, visibleSpaceIds, type Actor, type BoxAccess } from '@/app/api/_auth/access'
+import { spaceIdsWhereCan } from '@/app/api/_auth/permissions'
 import { AuthorizationError } from '@/app/api/_auth/ownership'
 import { EngineRequestError, supportsForemanCoworker, supportsVault, supportsVaultInstance, supportsVaultRename } from '@/lib/engine/client'
 import type { EngineConnection } from '@/lib/engine/types'
@@ -14,6 +15,7 @@ import { ComposioApiError } from '@/lib/composio/client'
 import { findConnectedAccount } from '@/lib/composio/project'
 import { judgeConnection, type ConnectionVerdict } from '@/lib/services/connection-test'
 import { instanceRenames, nextServiceInstance } from '@/lib/services/instances'
+import { neverSignedIn as waitsForFirstSignIn } from '@/lib/vault/health'
 import { revokeVaultComposioAccount } from '@/lib/vault/composio'
 import { dropMigrationCopy } from '@/lib/vault/copies'
 import { isRegistryItem, vaultRegistryKey } from '@/lib/vault/registry-view'
@@ -84,12 +86,27 @@ export async function vaultContext(actor?: Actor): Promise<VaultContext> {
     return { actor: resolved, conn: engine.conn, coworkers, byEngineId: new Map(coworkers.map(c => [c.engineAgentId, c])) }
 }
 
-export function requireAdmin(actor: Actor): void {
-    if (!isAdminActor(actor)) throw new AccessDeniedError('vaultAdminOnly')
+// An entry shared with every coworker, and deleting an entry, reach coworkers in every Box.
+export function canManageShared(actor: Actor): boolean {
+    return can(actor, 'apps.manageShared')
+}
+
+export function requireManageShared(actor: Actor): void {
+    if (!canManageShared(actor)) throw new AccessDeniedError('vaultAdminOnly')
+}
+
+// The Boxes whose coworkers the actor may give an entry to.
+const connectableSpaceIds = (actor: Actor) => spaceIdsWhereCan(actor, 'apps.connect')
+
+// Whether the actor may give an entry to this coworker. The Chief of Staff sits in no Box: lending it
+// an account configures it, which is `chiefOfStaff.configure`'s, as on its own page.
+function managesCoworker(actor: Actor, connectable: 'all' | Set<string>, coworker: VaultCoworker): boolean {
+    if (coworker.id === FOREMAN_AGENT_ID) return can(actor, 'chiefOfStaff.configure') && can(actor, 'apps.connect')
+    return connectable === 'all' || connectable.has(coworker.spaceId)
 }
 
 export async function assertCanAdd(actor: Actor): Promise<void> {
-    const spaces = await manageableSpaceIds(actor)
+    const spaces = await connectableSpaceIds(actor)
     if (spaces !== 'all' && spaces.size === 0) throw new AccessDeniedError('vaultManageOnly')
 }
 
@@ -99,8 +116,8 @@ export async function assertManagesCoworker(ctx: Pick<VaultContext, 'actor' | 'c
     const coworker = ctx.coworkers.find(c => c.id === id) ?? ctx.byEngineId.get(id)
     const notFound = new AuthorizationError('vaultCoworkerNotFound', { id })
     if (!coworker) throw notFound
-    const spaces = await manageableSpaceIds(ctx.actor)
-    if (spaces !== 'all' && !spaces.has(coworker.spaceId)) {
+    const spaces = await connectableSpaceIds(ctx.actor)
+    if (!managesCoworker(ctx.actor, spaces, coworker)) {
         const visible = await visibleSpaceIds(ctx.actor)
         if (visible === 'all' || visible.has(coworker.spaceId)) throw new AccessDeniedError()
         throw notFound
@@ -108,15 +125,15 @@ export async function assertManagesCoworker(ctx: Pick<VaultContext, 'actor' | 'c
     return coworker
 }
 
-// Changing what an item is touches every coworker it reaches: an admin may, and so may someone who
-// manages each of them. Nobody but an admin changes an item shared with everyone. The engine's own
+// Changing what an item is touches every coworker it reaches: a role with `apps.manageShared` may, and so
+// may someone who may connect apps to each of them. Only the first changes an item shared with everyone. The engine's own
 // calls only ever change an item that one coworker, the caller, holds.
 // An entry no coworker holds yet is anyone's who may add to the Vault.
 export async function canChangeItem(actor: Actor, item: VaultItemSummary, ctx: Pick<VaultContext, 'byEngineId'>, callerEngineAgentId?: string, manageable?: 'all' | Set<string>): Promise<boolean> {
     if (actor.kind === 'workspace') return !item.sharedWithAll && item.agentIds.length > 0 && item.agentIds.every(id => id === callerEngineAgentId)
-    if (isAdminActor(actor)) return true
+    if (canManageShared(actor)) return true
     if (item.sharedWithAll) return false
-    const spaces = manageable ?? (await manageableSpaceIds(actor))
+    const spaces = manageable ?? (await connectableSpaceIds(actor))
     if (spaces === 'all') return true
     if (item.agentIds.length === 0) return spaces.size > 0
     return item.agentIds.every(id => {
@@ -172,9 +189,9 @@ async function withCatalogNames(items: VaultItemSummary[]): Promise<VaultItemSum
 
 export async function listVault(actor?: Actor): Promise<VaultListing> {
     const ctx = await vaultContext(actor)
-    const [items, visible, manageable, canRename] = await Promise.all([listVaultItems(ctx.conn).then(withCatalogNames), visibleSpaceIds(ctx.actor), manageableSpaceIds(ctx.actor), supportsVaultRename(ctx.conn)])
+    const [items, visible, manageable, canRename] = await Promise.all([listVaultItems(ctx.conn).then(withCatalogNames), visibleSpaceIds(ctx.actor), connectableSpaceIds(ctx.actor), supportsVaultRename(ctx.conn)])
     const sees = (c: VaultCoworker) => visible === 'all' || visible.has(c.spaceId)
-    const manages = (c: VaultCoworker) => manageable === 'all' || manageable.has(c.spaceId)
+    const manages = (c: VaultCoworker) => managesCoworker(ctx.actor, manageable, c)
     const entries = await Promise.all(
         items.map(async item => {
             const attached = item.agentIds.flatMap(id => ctx.byEngineId.get(id) ?? [])
@@ -186,7 +203,8 @@ export async function listVault(actor?: Actor): Promise<VaultListing> {
         entries,
         coworkers: ctx.coworkers.filter(sees).map(c => ({ ...c, canManage: manages(c) })),
         canAdd: manageable === 'all' || manageable.size > 0,
-        isAdmin: isAdminActor(ctx.actor),
+        // Whether the caller may manage what every coworker shares (`apps.manageShared`).
+        isAdmin: canManageShared(ctx.actor),
         canRename,
     }
 }
@@ -255,7 +273,7 @@ export async function lendVaultEntry(ctx: VaultContext, item: VaultItemSummary, 
 // holding it. The box's own key renames as it shares and deletes, as an admin.
 async function withOwnInstance(ctx: VaultContext, item: VaultItemSummary, conflicts: VaultConflict['conflicts']): Promise<VaultItemSummary | null> {
     if (!isRegistryItem(item) || item.app) return null
-    if (!isAdminActor(ctx.actor) && !(await canChangeItem(ctx.actor, item, ctx))) return null
+    if (!canManageShared(ctx.actor) && !(await canChangeItem(ctx.actor, item, ctx))) return null
     const renamed = item.instanceId ? await finishInstance(ctx, item, item.instanceId) : await startInstance(ctx, item, conflicts)
     if (!renamed) return null
     const bareKey = serviceRegistryKey(item.slug)
@@ -338,7 +356,7 @@ export async function setVaultEntryCoworkers(itemId: string, agentIds: string[],
 
 export async function shareVaultEntry(itemId: string, sharedWithAll: boolean, actor?: Actor): Promise<VaultItemSummary> {
     const ctx = await vaultContext(actor)
-    requireAdmin(ctx.actor)
+    requireManageShared(ctx.actor)
     const item = await readItem(ctx, itemId)
     if (sharedWithAll && item.app) throw new AccessDeniedError('vaultPaidAppEveryone')
     const shared = await rethrowConflict(ctx, () => patchVaultItem(ctx.conn, itemId, { sharedWithAll }))
@@ -387,7 +405,7 @@ export async function vaultEntryUsage(itemId: string, actor?: Actor): Promise<{ 
 
 export async function deleteVaultEntry(itemId: string, actor?: Actor): Promise<{ detached: VaultCoworker[] }> {
     const ctx = await vaultContext(actor)
-    requireAdmin(ctx.actor)
+    requireManageShared(ctx.actor)
     const item = await readItem(ctx, itemId)
     const { detached } = await deleteVaultItem(ctx.conn, itemId)
     await revokeVaultComposioAccount(ctx.actor.workspaceId, item).catch(err => console.warn(`[vault] Composio account of entry ${itemId} left connected:`, err instanceof Error ? err.message : err))
@@ -430,7 +448,7 @@ export async function testVaultEntry(itemId: string, actor?: Actor): Promise<Vau
     const lost = verdict.outcome === 'refused' && !previous?.lostAt && (worked || (!!item.composio && item.status === 'active'))
     const findings: UpdateVaultItemHealthInput =
         verdict.outcome === 'passed'
-            ? { testedAt: now, passedAt: now, toolCount: verdict.toolCount, problem: null, error: null, host: verdict.host, lostAt: null }
+            ? { testedAt: now, passedAt: now, toolCount: verdict.toolCount, ...(verdict.tools ? { tools: verdict.tools } : {}), problem: null, error: null, host: verdict.host, lostAt: null }
             : {
                   testedAt: now,
                   problem: verdict.outcome === 'outage' ? 'outage' : verdict.problem,
@@ -482,7 +500,8 @@ export async function vaultSignedOutCount(actor?: Actor): Promise<number> {
         const resolved = actor ?? (await requireLightSessionActor())
         const engine = await findWorkspaceEngine(resolved.workspaceId)
         if (!engine || !(await supportsVault(engine.conn))) return 0
-        return (await listVaultItems(engine.conn)).filter(item => item.status === 'needs_auth').length
+        // An app waiting for its first sign-in (picked at the phone's onboarding) is not signed out.
+        return (await listVaultItems(engine.conn)).filter(item => item.status === 'needs_auth' && !waitsForFirstSignIn(item)).length
     } catch {
         return 0
     }
@@ -498,7 +517,7 @@ export async function coworkerVault(agentId: string, actor?: Actor): Promise<Cow
     return {
         attached: items.filter(item => holds(item) && item.kind !== 'service'),
         available: items.filter(item => !holds(item)),
-        canAttach: access === 'manage',
+        canAttach: canInBox(actorPermissions(resolved), 'apps.connect', access),
     }
 }
 

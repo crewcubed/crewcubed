@@ -41,6 +41,45 @@
             "saved": "Trong keychain",
             "change": "Đổi",
             "forget": "Gỡ bỏ"
+        },
+        "macApps": {
+            "heading": "Ứng dụng Mac",
+            "turnAllOn": "Bật tất cả",
+            "allowed": "Đã cho phép",
+            "openSettings": "Mở Cài đặt hệ thống",
+            "apps": {
+                "reminders": {
+                    "label": "Lời nhắc",
+                    "does": "Tạo và đánh dấu xong"
+                },
+                "notes": {
+                    "label": "Ghi chú",
+                    "does": "Đọc và viết"
+                },
+                "messages": {
+                    "label": "Tin nhắn",
+                    "does": "Đọc và gửi"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Đọc và soạn nháp"
+                },
+                "contacts": {
+                    "label": "Danh bạ",
+                    "does": "Tra cứu"
+                },
+                "calendar": {
+                    "label": "Lịch",
+                    "does": "Đọc và thêm"
+                }
+            },
+            "permissions": {
+                "reminders": "Lời nhắc",
+                "calendars": "Lịch",
+                "contacts": "Danh bạ",
+                "automation": "Tự động hóa",
+                "fullDiskAccess": "Truy cập toàn bộ ổ đĩa"
+            }
         }
     },
     "linked": "Đã liên kết",
@@ -134,6 +173,10 @@
             "until": "Đến {time}",
             "always": "Luôn luôn",
             "remove": "Ngừng cho phép {app}"
+        },
+        "mcpLaunches": {
+            "title": "Máy chủ MCP",
+            "remove": "Ngừng cho phép {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Máy của workspace",
         "linkedComputer": "{name} (máy tính đã liên kết)",
         "unlinkedComputer": "Một máy tính không còn liên kết"
+    },
+    "mcpLaunch": {
+        "title": "Khởi động {server} trên <computer></computer>?",
+        "exact": "Chỉ đúng lệnh này",
+        "hidden": "Giá trị bị ẩn",
+        "vault": "Vault",
+        "deny": "Từ chối",
+        "allow": "Cho phép lần khởi động này",
+        "allowed": "Đã cho phép",
+        "denied": "Đã từ chối",
+        "failed": "Chưa lưu vào máy tính. Thử lại."
     }
 }

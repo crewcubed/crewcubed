@@ -26,6 +26,7 @@ import {
   entriesFromFileList,
   type UploadEntry,
 } from "@/lib/files/upload";
+import { isComposerSendKey, useEnterKey } from "@/lib/chat/enter-key";
 import { cn } from "@/lib/utils";
 import type { ChatStatus, FileUIPart, SourceDocumentUIPart } from "ai";
 import {
@@ -558,7 +559,7 @@ export const PromptInput = ({
         ref={formRef}
         {...props}
       >
-        <InputGroup className="overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+        <InputGroup surface={false} className="overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-0">
           {children}
         </InputGroup>
       </form>
@@ -611,6 +612,7 @@ export const PromptInputTextarea = ({
 }: PromptInputTextareaProps) => {
   const t = useTranslations("chat.promptInput");
   const attachments = usePromptInputAttachments();
+  const enterKey = useEnterKey();
   const [isComposing, setIsComposing] = useState(false);
 
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = useCallback(
@@ -624,10 +626,7 @@ export const PromptInputTextarea = ({
       }
 
       if (e.key === "Enter") {
-        if (isComposing || e.nativeEvent.isComposing) {
-          return;
-        }
-        if (e.shiftKey) {
+        if (isComposing || !isComposerSendKey(e, enterKey)) {
           return;
         }
         e.preventDefault();
@@ -659,7 +658,7 @@ export const PromptInputTextarea = ({
         }
       }
     },
-    [onKeyDown, isComposing, attachments]
+    [onKeyDown, isComposing, enterKey, attachments]
   );
 
   const handlePaste: ClipboardEventHandler<HTMLTextAreaElement> = useCallback(

@@ -15,7 +15,8 @@
         "billing": "Cobrança",
         "offer": "White label",
         "templates": "Templates",
-        "apps": "Apps"
+        "apps": "Apps",
+        "roles": "Funções"
     },
     "suspended": {
         "title": "Esta organização está suspensa",
@@ -89,7 +90,8 @@
         "templatesHint": "Instalados quando o workspace estiver pronto. Cada um é uma cópia.",
         "region": "Região",
         "regionFull": "Nenhuma máquina livre aqui no momento",
-        "regionsFull": "Nenhuma região tem uma máquina livre no momento"
+        "regionsFull": "Nenhuma região tem uma máquina livre no momento",
+        "aiRegion": "Provedores de IA"
     },
     "detail": {
         "open": "Abrir",
@@ -341,8 +343,6 @@
         "paymentPage": "Página de pagamento",
         "paymentPageHint": "Seu portal do cliente Stripe, ou qualquer página onde seus clientes pagam.",
         "urlInvalid": "Use um endereço completo, começando com https://",
-        "unsaved": "Alterações não salvas",
-        "discard": "Descartar",
         "leave": {
             "title": "Sair sem salvar?",
             "description": "Suas alterações na marca se perdem.",
@@ -919,7 +919,6 @@
     "access": {
         "title": "Acesso",
         "hint": "O que seus clientes podem fazer nos workspaces deles. Cada workspace segue esses padrões, a menos que você altere os dele.",
-        "unsaved": "Alterações não salvas",
         "discard": "Descartar",
         "presets": {
             "label": "Começar de",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "Modelos",
         "hint": "De onde os coworkers dos seus workspaces tiram os modelos.",
+        "leave": {
+            "title": "Sair sem salvar?",
+            "description": "Suas alterações nos modelos serão perdidas.",
+            "confirm": "Sair",
+            "stay": "Ficar"
+        },
         "source": {
             "title": "Pago com",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "App de Windows",
                 "linux": "App de Linux"
             }
+        }
+    },
+    "aiData": {
+        "title": "Privacidade"
+    },
+    "consoleRoles": {
+        "title": "Funções",
+        "new": "Nova função",
+        "empty": {
+            "title": "Nenhuma função ainda",
+            "description": "Crie uma e todo workspace a recebe"
+        },
+        "copyName": "Cópia de {name}",
+        "closed": "Desativado nos seus acessos padrão",
+        "reach": {
+            "menu": "Workspaces",
+            "title": "Onde {name} se aplica",
+            "label": "Workspaces",
+            "all": {
+                "label": "Todos os workspaces",
+                "summary": "Os novos também"
+            },
+            "chosen": {
+                "label": "Workspaces escolhidos",
+                "summary": "Apenas os que você escolher"
+            }
+        },
+        "deleteConfirm": {
+            "title": "Excluir {name}?",
+            "description": "Seus membros passam a ser Membros.",
+            "confirm": "Excluir"
         }
     }
 }

@@ -15,7 +15,8 @@
         "billing": "결제",
         "offer": "White label",
         "templates": "템플릿",
-        "apps": "앱"
+        "apps": "앱",
+        "roles": "역할"
     },
     "suspended": {
         "title": "이 조직은 정지되었어요",
@@ -89,7 +90,8 @@
         "templatesHint": "워크스페이스 설정이 끝나면 설치돼요. 각각 사본이에요.",
         "region": "지역",
         "regionFull": "지금 이곳에는 사용 가능한 머신이 없어요",
-        "regionsFull": "지금 사용 가능한 머신이 있는 지역이 없어요"
+        "regionsFull": "지금 사용 가능한 머신이 있는 지역이 없어요",
+        "aiRegion": "AI 제공업체"
     },
     "detail": {
         "open": "열기",
@@ -341,8 +343,6 @@
         "paymentPage": "결제 페이지",
         "paymentPageHint": "Stripe 고객 포털 또는 고객이 결제하는 모든 페이지예요.",
         "urlInvalid": "https://로 시작하는 전체 주소를 사용하세요",
-        "unsaved": "저장하지 않은 변경 사항",
-        "discard": "버리기",
         "leave": {
             "title": "저장하지 않고 나갈까요?",
             "description": "브랜드 변경 사항이 사라져요.",
@@ -919,7 +919,6 @@
     "access": {
         "title": "접근 권한",
         "hint": "고객이 워크스페이스에서 할 수 있는 일이에요. 각 워크스페이스는 따로 변경하지 않으면 이 기본값을 따라요.",
-        "unsaved": "저장하지 않은 변경 사항",
         "discard": "버리기",
         "presets": {
             "label": "시작 프리셋",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "모델",
         "hint": "워크스페이스의 동료가 모델을 가져오는 곳이에요.",
+        "leave": {
+            "title": "저장하지 않고 나갈까요?",
+            "description": "모델 변경 사항이 사라집니다.",
+            "confirm": "나가기",
+            "stay": "머무르기"
+        },
         "source": {
             "title": "결제 수단",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "Windows 앱",
                 "linux": "Linux 앱"
             }
+        }
+    },
+    "aiData": {
+        "title": "개인정보 보호"
+    },
+    "consoleRoles": {
+        "title": "역할",
+        "new": "새 역할",
+        "empty": {
+            "title": "아직 역할 없음",
+            "description": "하나 만들면 모든 워크스페이스에 적용돼요"
+        },
+        "copyName": "{name} 사본",
+        "closed": "기본 액세스에서 꺼짐",
+        "reach": {
+            "menu": "워크스페이스",
+            "title": "적용 대상: {name}",
+            "label": "워크스페이스",
+            "all": {
+                "label": "모든 워크스페이스",
+                "summary": "새 워크스페이스 포함"
+            },
+            "chosen": {
+                "label": "선택한 워크스페이스",
+                "summary": "선택한 곳만"
+            }
+        },
+        "deleteConfirm": {
+            "title": "'{name}' 삭제할까요?",
+            "description": "이 역할의 구성원은 멤버가 돼요.",
+            "confirm": "삭제"
         }
     }
 }

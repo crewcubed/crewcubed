@@ -1,6 +1,8 @@
 import 'server-only'
 
-import { isAdminActor, type Actor } from '@/app/api/_auth/access'
+import { actorPermissions, can, type Actor } from '@/app/api/_auth/access'
+import { resolveWorkspaceRole } from '@/app/api/_services/roles.service'
+import { roleLabelOf } from '@/lib/auth/role-permissions'
 import { workspaceFounderUserId } from '@/app/api/_auth/ownership'
 import { earliestOrganizationStaff } from '@/app/api/_auth/workspace-members'
 import { dispatchAccountTool } from '@/app/api/_services/mcp-account.service'
@@ -16,16 +18,16 @@ import { saveForemanName } from '@/lib/foreman/profile'
 import { workspaceBrand } from '@/lib/brand/workspace'
 import { searchDocs } from '@/lib/foreman/search-docs'
 import { workspaceHasChiefOfStaff } from '@/lib/foreman/availability.server'
-import { FOREMAN_BOX_TOOL_DEFS, FOREMAN_INBOX_TOOL_DEFS } from '@/lib/foreman/tool-defs'
+import { FOREMAN_BOX_MOVE_TOOL_DEFS, FOREMAN_BOX_TOOL_DEFS, FOREMAN_INBOX_TOOL_DEFS } from '@/lib/foreman/tool-defs'
 import { asString, asStringArray, requireString } from '@/lib/mcp/args'
 import { inviteMember, resolveWorkspaceIdentities } from '@/app/api/_services/members.service'
 import { failure } from '@/lib/i18n/action-error'
 import { readCompanySite, saveCompanySite, skipCompanySite } from '@/lib/company/company-site'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectSingle } from '@/supabase/supabase-helpers'
-import { FOREMAN_AGENT_ID, platformHost } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, grantsWithin, platformHost, rolePermissions } from '@rerun/contracts'
 
-const BOX_TOOL_NAMES = new Set<string>(FOREMAN_BOX_TOOL_DEFS.map(def => def.name))
+const BOX_TOOL_NAMES = new Set<string>([...FOREMAN_BOX_TOOL_DEFS, ...FOREMAN_BOX_MOVE_TOOL_DEFS].map(def => def.name))
 const INBOX_TOOL_NAMES = new Set<string>(FOREMAN_INBOX_TOOL_DEFS.map(def => def.name))
 
 // What the engine foreman may do to its workspace, and nothing more: the same allowlist the hub
@@ -62,7 +64,7 @@ async function founderOf(workspaceId: number): Promise<string> {
 }
 
 async function setName(actor: Actor, args: Record<string, unknown>): Promise<{ name: string }> {
-    if (!isAdminActor(actor)) throw new Error('Only an admin of the workspace can rename you. Tell the user to ask one.')
+    if (!can(actor, 'chiefOfStaff.configure')) throw new Error('Their role does not let them rename you. Tell the user to ask someone whose role does.')
     const name = sanitizeForemanName(args.name)
     if (!name) throw new Error(`That name cannot be used: 1 to ${FOREMAN_NAME_MAX} letters, digits, spaces, dots, apostrophes or hyphens.`)
     await saveForemanName({ supabase: createServiceRoleClient(), workspace: { id: actor.workspaceId } }, name)
@@ -70,7 +72,7 @@ async function setName(actor: Actor, args: Record<string, unknown>): Promise<{ n
 }
 
 async function saveCompanyWebsite(actor: Actor, args: Record<string, unknown>) {
-    if (!isAdminActor(actor)) throw new Error('Only an admin of the workspace can save its website. Tell the user to ask one.')
+    if (!can(actor, 'workspace.settings')) throw new Error('Their role does not let them save the website of the workspace. Tell the user to ask someone whose role does.')
     const supabase = createServiceRoleClient()
     const { workspaceId } = actor
     if (args.none === true) {
@@ -89,10 +91,10 @@ async function saveCompanyWebsite(actor: Actor, args: Record<string, unknown>) {
 
 const MAX_INVITES = 10
 
-// The invitations an admin confirmed in the conversation, sent as the dialog sends them, in the name
-// of the admin the turn speaks for (the founder for a turn with nobody behind it).
+// The invitations a person who may invite confirmed in the conversation, sent as the dialog sends
+// them, in the name of the person the turn speaks for (the founder for a turn with nobody behind it).
 async function inviteMembers(actor: Actor, args: Record<string, unknown>): Promise<{ invitations: Array<{ email: string; sent: boolean; inviteUrl?: string; error?: string }> }> {
-    if (!isAdminActor(actor)) throw new Error('Only an admin of the workspace can invite people. Tell the user to ask one.')
+    if (!can(actor, 'members.invite')) throw new Error('Their role does not let them invite people. Tell the user to ask someone whose role does.')
     const emails = [...new Set(asStringArray(args.emails).map(email => email.trim().toLowerCase()))]
     if (!emails.length) throw new Error('Pass the addresses the user confirmed in emails.')
     if (emails.length > MAX_INVITES) throw new Error(`Invite at most ${MAX_INVITES} people at once.`)
@@ -101,9 +103,13 @@ async function inviteMembers(actor: Actor, args: Record<string, unknown>): Promi
     const [{ data: workspace }, inviters] = await Promise.all([selectSingle(supabase, 'workspaces', ['id', 'name', 'max_seats'] as const, { id: actor.workspaceId }), resolveWorkspaceIdentities(supabase, actor.workspaceId, [userId])])
     if (!workspace) throw new Error('This workspace no longer exists.')
     const scope = asString(args.scope) === 'assigned' ? 'assigned' : 'all'
+    // They arrive as Members, a role nobody gives beyond their own.
+    const member = await resolveWorkspaceRole(supabase, actor.workspaceId, 'member')
+    if (member && !grantsWithin(actorPermissions(actor), rolePermissions(member))) throw new Error('Their role is narrower than Member, so they cannot invite someone as one. Tell the user to invite from Settings > Members, where they pick a role they may give.')
+    const invited = member ? { roleId: member.id, roleLabel: roleLabelOf(member), asDefault: true } : {}
     const invitations = []
     for (const email of emails) {
-        const result = await inviteMember({ supabase, workspace, invitedBy: { userId, email: inviters.get(userId)?.email ?? null } }, email, scope)
+        const result = await inviteMember({ supabase, workspace, invitedBy: { userId, email: inviters.get(userId)?.email ?? null } }, email, scope, undefined, invited)
         invitations.push(result.ok ? { email, sent: true, ...(result.inviteUrl ? { inviteUrl: result.inviteUrl } : {}) } : { email, sent: false, error: 'code' in result ? failure(result.code).error : result.error })
     }
     return { invitations }

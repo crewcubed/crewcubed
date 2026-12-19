@@ -1,11 +1,13 @@
-import { hubPath, mobilePages, type AgentView } from '@rerun/contracts'
+import { hubPath, isPlanLimitedReason, mobilePages, type AgentView } from '@rerun/contracts'
 import { router, useFocusEffect } from 'expo-router'
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
+import { useTranslations } from 'use-intl'
 
 import { fetchAgentView } from '@/api/chat'
 import { useAuth } from '@/auth/AuthProvider'
 import { coworkerEndpoints } from '@/chat/endpoints'
+import { SideShell } from '@/components/layout/SideShell'
 import { useChatBack } from '@/components/layout/useChatBack'
 import { environment } from '@/config/environment'
 import { useHub } from '@/data/hub-store'
@@ -17,8 +19,10 @@ import { ChatHeader } from './ChatHeader'
 import { ConversationPagePlaceholder } from './ConversationSkeleton'
 import { ConversationPane, type ChatCoworker } from './ConversationPane'
 import type { StartedBy } from './origins/StartedByBanner'
+import { PausedCoworkerNotice } from './PausedCoworkerNotice'
 import { ResumeChatPill } from './ResumeChatPill'
 import { useConversationPages } from './useConversationPages'
+import { ConversationsPanel } from './threads/ConversationsPanel'
 import { useCoworkerConversations } from './useCoworkerConversations'
 
 function coworkerOf(agentId: string, view: AgentView | null): ChatCoworker {
@@ -33,6 +37,7 @@ function coworkerOf(agentId: string, view: AgentView | null): ChatCoworker {
  */
 export function CoworkerChat({ agentId, sessionId, knownGeneralId = null, focusMessageId }: { agentId: string; sessionId: string | null; knownGeneralId?: string | null; focusMessageId?: string }) {
     const theme = useTheme()
+    const tPanel = useTranslations('mobileChat.panel')
     const chatBack = useChatBack()
     const { session, me } = useAuth()
     const accessToken = session?.access_token
@@ -46,6 +51,7 @@ export function CoworkerChat({ agentId, sessionId, knownGeneralId = null, focusM
     const list = useCoworkerConversations(agentId, sessionId)
     const pages = useConversationPages(list, { agentId, sessionId, knownGeneralId })
     const { general, conversation } = pages
+    const [headerFolded, setHeaderFolded] = useState(false)
 
     // Read again when the screen comes back on a new name. The first focus is the opening, which the
     // read above already covers.
@@ -61,44 +67,50 @@ export function CoworkerChat({ agentId, sessionId, knownGeneralId = null, focusM
         }, [reloadView])
     )
 
+    const agentRow = viewRead.value?.agent
+    // Off for want of a slot in the plan (null is an older row of that cause), not switched off by hand.
+    const paused = Boolean(agentRow?.disabledAt) && isPlanLimitedReason(agentRow?.disabledReason ?? null)
     const startedBy: StartedBy | null = conversation?.originAgentName ? { agentId: conversation.originAgentId ?? null, name: conversation.originAgentName } : null
 
     return (
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-            {pages.waitingForGeneral ? (
-                <ConversationPagePlaceholder />
-            ) : (
-                <ConversationPane
-                    key={pages.paneKey}
+        <SideShell edge="end" anywhere closeLabel={tPanel('close')} panel={<ConversationsPanel agentId={agentId} name={coworker.name} feed={pages.threads} listed={pages.listed} generalId={pages.generalId} currentId={general ? null : (conversation?.id ?? null)} actions={pages.conversationActions} />}>
+            <View style={{ flex: 1, backgroundColor: theme.background }}>
+                {pages.waitingForGeneral ? (
+                    <ConversationPagePlaceholder />
+                ) : (
+                    <ConversationPane
+                        key={pages.paneKey}
+                        coworker={coworker}
+                        makeEndpoints={() => coworkerEndpoints(agentId, { general })}
+                        initialSessionId={pages.initialSessionId}
+                        onSessionCreated={pages.onSessionCreated}
+                        models={models}
+                        status={conversation?.status ?? null}
+                        limitResumesAt={conversation?.limitResumesAt ?? null}
+                        updatedAt={list.fresh ? (conversation?.updatedAt ?? null) : null}
+                        onStatusChange={list.reload}
+                        onRunFinished={reloadModels}
+                        webUrl={`${environment.apiUrl}${hubPath(mobilePages.webApp, {}, { agent: agentId })}`}
+                        startedBy={startedBy}
+                        threadFeed={pages.threadFeed}
+                        onOpenThread={pages.openThread}
+                        aboveComposer={paused ? <PausedCoworkerNotice name={coworker.name} /> : pages.resumeOffer ? <ResumeChatPill {...pages.resumeOffer} /> : undefined}
+                        onHeaderFold={setHeaderFolded}
+                        focusMessageId={focusMessageId}
+                    />
+                )}
+                <ChatHeader
                     coworker={coworker}
-                    makeEndpoints={() => coworkerEndpoints(agentId, { general })}
-                    initialSessionId={pages.initialSessionId}
-                    onSessionCreated={pages.onSessionCreated}
-                    models={models}
-                    status={conversation?.status ?? null}
-                    limitResumesAt={conversation?.limitResumesAt ?? null}
-                    updatedAt={list.fresh ? (conversation?.updatedAt ?? null) : null}
-                    onStatusChange={list.reload}
-                    onRunFinished={reloadModels}
-                    webUrl={`${environment.apiUrl}${hubPath(mobilePages.webApp, {}, { agent: agentId })}`}
-                    startedBy={startedBy}
-                    threadFeed={pages.threadFeed}
-                    onOpenThread={pages.openThread}
-                    aboveComposer={pages.resumeOffer ? <ResumeChatPill {...pages.resumeOffer} /> : undefined}
-                    focusMessageId={focusMessageId}
+                    conversation={pages.header}
+                    running={conversation?.status === 'working'}
+                    folded={headerFolded}
+                    onBack={general ? chatBack : pages.backToGeneral}
+                    onOpenDetails={() => router.push({ pathname: '/coworker/[id]', params: { id: agentId, name: coworker.name, from: 'chat' } })}
+                    threads={{ waiting: pages.waitingThreads }}
+                    callable
+                    onCall={() => router.push({ pathname: '/call/[id]', params: { id: agentId, name: coworker.name } })}
                 />
-            )}
-            <ChatHeader
-                coworker={coworker}
-                conversation={pages.header}
-                running={conversation?.status === 'working'}
-                onBack={general ? chatBack : pages.backToGeneral}
-                onOpenDetails={() => router.push({ pathname: '/coworker/[id]', params: { id: agentId, name: coworker.name, from: 'chat' } })}
-                threads={general ? { waiting: pages.waitingThreads, onOpen: () => router.push({ pathname: '/threads', params: { to: agentId, name: coworker.name } }) } : undefined}
-                callable
-                onCall={() => router.push({ pathname: '/call/[id]', params: { id: agentId, name: coworker.name } })}
-                {...pages.threadActions}
-            />
-        </View>
+            </View>
+        </SideShell>
     )
 }

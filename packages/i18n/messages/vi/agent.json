@@ -40,7 +40,7 @@
         "noMatch": "Không có cuộc trò chuyện nào khớp.",
         "markAllRead": {
             "title": "Đánh dấu tất cả là đã đọc?",
-            "description": "{count, plural, other {# cuộc trò chuyện}} sẽ rời khỏi danh sách này. Các yêu cầu còn đang chờ trả lời cũng bị xóa, mà không được trả lời.",
+            "description": "{count, plural, other {# cuộc trò chuyện}} sẽ rời khỏi danh sách này. Các yêu cầu đang chờ trả lời cũng bị xóa mà không được trả lời.",
             "confirm": "Đánh dấu tất cả là đã đọc"
         },
         "emptyNeeds": "Không có gì đang chờ bạn.",
@@ -50,7 +50,7 @@
         "notOpened": "Chưa mở",
         "startedBy": "Bắt đầu bởi {name}",
         "moreFor": "Thêm tùy chọn cho {title}",
-        "loadOlderFailed": "Không tải được các cuộc trò chuyện cũ hơn. Hãy thử lại",
+        "loadOlderFailed": "Không tải được các cuộc trò chuyện cũ hơn. Thử lại",
         "fromSlack": "Bắt đầu từ Slack",
         "archive": "Lưu trữ",
         "stopAndArchive": "Dừng và lưu trữ",
@@ -687,6 +687,11 @@
                 "plan": "Google AI Pro hoặc Ultra",
                 "hint": "Đăng nhập bằng tài khoản Google của bạn",
                 "nudge": "Bạn có Google AI Pro?"
+            },
+            "kimi": {
+                "plan": "Kimi Code",
+                "hint": "Đăng nhập bằng tài khoản Kimi của bạn",
+                "nudge": "Bạn có Kimi Code?"
             }
         },
         "hints": {
@@ -697,7 +702,8 @@
             "google": "Các model Gemini",
             "openrouter": "Mọi model",
             "grok": "SuperGrok",
-            "antigravity": "Pro hoặc Ultra"
+            "antigravity": "Pro hoặc Ultra",
+            "kimi": "Kimi Code"
         },
         "pitchHeading": "Chạy bằng gói bạn đã trả tiền",
         "connect": "Kết nối",
@@ -1110,8 +1116,7 @@
             "choose": "Chọn thông báo bạn nhận"
         },
         "delete": "Xóa coworker",
-        "saved": "Đã lưu",
-        "save": "Lưu thay đổi"
+        "deleteButton": "Xóa"
     },
     "coworkerLook": {
         "color": "Màu sắc",

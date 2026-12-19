@@ -41,6 +41,45 @@
             "saved": "キーチェーンに保存済み",
             "change": "変更",
             "forget": "削除"
+        },
+        "macApps": {
+            "heading": "Mac のアプリ",
+            "turnAllOn": "すべてオン",
+            "allowed": "許可済み",
+            "openSettings": "システム設定を開く",
+            "apps": {
+                "reminders": {
+                    "label": "リマインダー",
+                    "does": "作成と完了"
+                },
+                "notes": {
+                    "label": "メモ",
+                    "does": "読み書き"
+                },
+                "messages": {
+                    "label": "メッセージ",
+                    "does": "読み取りと送信"
+                },
+                "mail": {
+                    "label": "メール",
+                    "does": "読み取りと下書き"
+                },
+                "contacts": {
+                    "label": "連絡先",
+                    "does": "検索"
+                },
+                "calendar": {
+                    "label": "カレンダー",
+                    "does": "読み取りと追加"
+                }
+            },
+            "permissions": {
+                "reminders": "リマインダー",
+                "calendars": "カレンダー",
+                "contacts": "連絡先",
+                "automation": "オートメーション",
+                "fullDiskAccess": "フルディスクアクセス"
+            }
         }
     },
     "linked": "リンク済み",
@@ -134,6 +173,10 @@
             "until": "{time}まで",
             "always": "常に",
             "remove": "{app}の許可を取り消す"
+        },
+        "mcpLaunches": {
+            "title": "MCPサーバー",
+            "remove": "許可を解除: {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "ワークスペースのマシン",
         "linkedComputer": "{name}（リンクしたコンピューター）",
         "unlinkedComputer": "リンクが解除されたコンピューター"
+    },
+    "mcpLaunch": {
+        "title": "{server}を<computer></computer>で起動しますか？",
+        "exact": "この正確なコマンドのみ",
+        "hidden": "非表示の値",
+        "vault": "Vault",
+        "deny": "拒否",
+        "allow": "この起動を許可",
+        "allowed": "許可済み",
+        "denied": "拒否済み",
+        "failed": "コンピューターに保存されませんでした。もう一度お試しください。"
     }
 }

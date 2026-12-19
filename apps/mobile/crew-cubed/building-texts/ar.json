@@ -351,9 +351,13 @@
   "from": "b04e366e",
   "to": "اسم المبنى"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
  "dialogs.newCoworker.description": {
-  "from": "d63352f3",
-  "to": "امنحه اسمًا ومظهرًا ومبنى. ثم سيسألك عن المهمة في محادثته."
+  "from": "3e7bb1aa",
+  "to": "امنحه مظهرًا واسمًا ومبنى. ثم يعرّف بنفسه في محادثته."
  },
  "dialogs.renameBox.placeholder": {
   "from": "4263f333",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "79385bba",
   "to": "إعادة تسمية المبنى"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "d5ce9b44",
+  "to": "فقط في المباني التي يديرونها"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "7e2fd908",
+  "to": "فقط في المباني التي يصلون إليها"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "aae6e7b5",
+  "to": "إدارة من يصل إلى مبنى"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "bfa1394b",
+  "to": "إنشاء مبانٍ"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "41fcb958",
+  "to": "إعادة تسمية المباني وحذفها"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "3eadbe06",
+  "to": "إدارة كل مبنى"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "e7d77c37",
+  "to": "عرض المباني المقيّدة"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "e82eb429",
@@ -467,6 +503,10 @@
   "from": "6d778a05",
   "to": "تعذّر تحميل مباني هذا العضو"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "1b996944",
+  "to": "تعذّر نقل المبنى: {message}"
+ },
  "errors.noManagedBox": {
   "from": "2b5993ea",
   "to": "لا تدير أي مبنى في مساحة العمل هذه بعد. أنشئ واحدًا أولًا."
@@ -531,6 +571,22 @@
   "from": "2dee2d20",
   "to": "المباني وزملاؤك على {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "30aa64f9",
+  "to": "لا شيء في هذا المبنى"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "4263f333",
+  "to": "مبنى بلا عنوان"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "7bd28056",
   "to": "الزملاء والمباني والمهام الروتينية، في دقيقتين"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "27353bea",
   "to": "أنت لا تدير مبنى هذا الزميل"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "bec163b7",
+  "to": "كل المبنى {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "15b6e813",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "52f3be45",
   "to": "تحتاج إلى مبنى تديره لإضافة زميل. أنشئ واحدًا على {host}، أو اطلب ذلك من مسؤول."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "مبنى"
  },
  "mobileHome.boxes.create.failed": {
   "from": "93a411d3",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "d07faf16",
   "to": "عرض المباني"
+ },
+ "tools.labels.move_box": {
+  "from": "85301cca",
+  "to": "نقل المبنى"
  },
  "tools.labels.rename_box": {
   "from": "79385bba",

@@ -38,7 +38,7 @@ const remote = vi.hoisted(() => ({
     addRemoteComputerRule: vi.fn<typeof import('@/lib/engine/remote-client').addRemoteComputerRule>(),
 }))
 
-vi.mock('@/app/api/_auth/ownership', async importOriginal => (await import('@/test/mobile-contract')).ownershipMock(state, importOriginal, { admin: true }))
+vi.mock('@/app/api/_auth/ownership', async importOriginal => (await import('@/test/mobile-contract')).ownershipMock(state, importOriginal))
 vi.mock('@/supabase/serviceRole', () => ({ createServiceRoleClient: () => state.db?.client }))
 vi.mock('@/supabase/server', async () => (await import('@/test/mobile-contract')).serverClientMock(state))
 vi.mock('@/supabase/session/getServerSession', async importOriginal => ({ ...(await importOriginal<typeof import('@/supabase/session/getServerSession')>()), getAuthUser: async () => state.ctx?.authUser }))
@@ -145,7 +145,7 @@ const scout = agentDetailSchema.parse({
     },
 })
 
-const settings = { mode: 'remember', unattended: true, allowedPrograms: ['git'], allowedFolders: ['/Users/ada/Projects'], screenAlways: false, screenGrants: [], coworkers: [{ agentId: 'foreman', mode: 'full', expiresAt: '2026-11-26T10:00:00.000Z' }, { agentId: 'scout', mode: 'ask', expiresAt: null }], askAlways: ['git'] } satisfies RemoteComputerView['settings']
+const settings = { mode: 'remember', unattended: true, allowedPrograms: ['git'], allowedFolders: ['/Users/ada/Projects'], screenAlways: false, screenGrants: [], coworkers: [{ agentId: 'foreman', mode: 'full', expiresAt: '2026-11-26T10:00:00.000Z' }, { agentId: 'scout', mode: 'ask', expiresAt: null }], askAlways: ['git'], mcpLaunches: [] } satisfies RemoteComputerView['settings']
 
 const studioView: RemoteComputerView = { id: STUDIO_MAC, handle: 'studio-mac', name: 'Studio Mac', online: true, paused: false, connectedAt: '2026-11-19T08:00:00.000Z', lastSeenAt: '2026-11-19T08:40:00.000Z', appVersion: '1.4.1', protocol: 3, capabilities: ['shell', 'files', 'jobs', 'screen'], facts: null, settings, runningJobs: 1 }
 const officeView: RemoteComputerView = { ...studioView, id: OFFICE_PC, handle: 'office-pc', name: 'Office PC', online: false, connectedAt: null, lastSeenAt: '2026-11-12T17:05:00.000Z', appVersion: '1.3.2', capabilities: ['shell', 'files'], runningJobs: 0 }

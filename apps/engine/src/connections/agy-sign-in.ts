@@ -4,11 +4,12 @@ import { mkdir, rename, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { ANTIGRAVITY_CODE_MAX_LENGTH, DEFAULT_CONNECTION_MODELS, PROVIDER_LABELS } from '@rerun/contracts'
 import { agyHomeDir, agySignInDir, connectionDir } from '../config/paths.js'
+import { withoutAnsi } from '../lib/ansi.js'
 import { newId } from '../lib/ids.js'
 import { logger } from '../lib/logger.js'
 import { agyAcpArgs, agyProcessEnv, ensureAgyInstalled } from '../runtime/agy-cli.js'
 import { AGY_EMAIL_KEY, AGY_REFRESH_KEY, lockAgyTokenFile, readAgyAccount } from './agy-auth.js'
-import { runAgyHomeReplaced } from './connection-hooks.js'
+import { runCliHomeReplaced } from './connection-hooks.js'
 import { getConnection, listConnections } from './registry.js'
 import { createConnection, updateConnectionKeys } from './store.js'
 import type { LoadedConnection } from './types.js'
@@ -41,7 +42,6 @@ const sessions = new Map<string, Session>()
 // Sign-ins between their call and their process (the CLI downloads on the first one): they count already.
 let starting = 0
 
-const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g
 const GOOGLE_LINK = /https:\/\/accounts\.google\.com\/o\/oauth2\/(?:v2\/)?auth\?[^\s"'<>]+/
 
 // Lets the person pick which of the accounts signed in on their browser: a Workspace account would be
@@ -64,7 +64,7 @@ async function forget(session: Session): Promise<void> {
 function waitForLink(session: Session): Promise<string> {
     return new Promise((resolve, reject) => {
         const check = () => {
-            const link = GOOGLE_LINK.exec(session.output.replace(ANSI, ''))?.[0]
+            const link = GOOGLE_LINK.exec(withoutAnsi(session.output))?.[0]
             if (link) {
                 done()
                 resolve(link)
@@ -212,7 +212,7 @@ export async function finishAgySignIn(signInId: string, { code, connectionId, na
         clearTimeout(session.timer)
         sessions.delete(session.id)
         if (connectionId) {
-            await runAgyHomeReplaced(connectionId)
+            await runCliHomeReplaced(connectionId)
             await adoptHome(session, connectionId)
             await updateConnectionKeys(connectionId, { set: keys, remove: [] })
             return getConnection(connectionId)

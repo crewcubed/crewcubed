@@ -268,7 +268,6 @@
         "scan": "Quét bằng camera điện thoại",
         "qrLabel": "Mã QR để tải ứng dụng di động",
         "appStore": "App Store",
-        "testFlight": "TestFlight",
         "playStore": "Google Play"
     },
     "mobileAppNudge": {
@@ -307,9 +306,17 @@
                 "label": "Chung",
                 "description": "Tên, logo, ngôn ngữ và múi giờ."
             },
+            "privacy": {
+                "label": "Quyền riêng tư",
+                "description": "Nơi AI chạy và những gì AI đọc."
+            },
             "members": {
                 "label": "Thành viên",
                 "description": "Ai đang ở trong workspace và vai trò của họ."
+            },
+            "roles": {
+                "label": "Vai trò",
+                "description": "Mỗi vai trò làm được gì"
             },
             "billing": {
                 "label": "Thanh toán",

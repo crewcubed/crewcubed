@@ -9,6 +9,7 @@ import { useBrand } from '@/components/brand/BrandProvider'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ModelPillTrigger, type PillConfirmation } from '@/components/agent/ModelPillTrigger'
 import { PlanLimitDetail, PlanLimitHint, RerunCreditHint, usePlanWindowsSummary, useRerunCreditDetail } from '@/components/agent/PlanLimitHint'
+import { NewModelBadge } from '@/components/agent/NewModelBadge'
 import { ModelTierRow } from '@/components/agent/ModelTierRow'
 import { PinnedRowLabel, PinToggle, type PinnedRow } from '@/components/agent/ModelPickerPins'
 import { ModelRowMenu, useHoverSubmenu } from '@/components/agent/ModelRowMenu'
@@ -23,6 +24,7 @@ import { patchAgentModel } from '@/hooks/useAgentContext'
 import { readAgentModel, useAgentModel, type ModelSelection } from '@/hooks/useAgentModel'
 import { useAvailableModels, type ConnectionGroup } from '@/hooks/useAvailableModels'
 import { useCanPickAgentModel } from '@/hooks/useBoxAccess'
+import { useModelPickReason } from '@/hooks/useBoxManageReason'
 import { useErrorText } from '@/hooks/useErrorText'
 import type { SuccessResult } from '@/lib/i18n/action-error'
 import { pickedModelLabel, refusedModelReason } from '@/lib/engine/model-groups'
@@ -106,7 +108,6 @@ type ModelSelectorProps = {
 // every device: there is no choice that covers only this chat (RER-624). The pill confirms it.
 export function ModelSelector({ agentId, agentName, onReadyChange, onOwnConnectionChange, onConnectionChange, onRefusedModelChange, pickerKey, onPicked, conversationId }: ModelSelectorProps) {
     const t = useTranslations('agent.modelSelector')
-    const tShared = useTranslations('agent.modelsShared')
     const { name: brandName } = useBrand()
     const creditDetail = useRerunCreditDetail()
     const windowsSummary = usePlanWindowsSummary()
@@ -120,6 +121,7 @@ export function ModelSelector({ agentId, agentName, onReadyChange, onOwnConnecti
     const errorText = useErrorText()
     // Someone who only uses the coworker's Box sees the rows greyed.
     const canSetDefault = useCanPickAgentModel(agentId)
+    const lockedReason = useModelPickReason(agentId)
     const features = useWorkspaceFeatures()
     const rerunCredit = useRerunCredit()
     const openAiProviders = useWorkspaceSettingsStore(state => state.openAiProviders)
@@ -341,16 +343,16 @@ export function ModelSelector({ agentId, agentName, onReadyChange, onOwnConnecti
                     groups={availableGroups}
                     defaultRow={
                         supportsBoxDefault && boxDefaultPick
-                            ? { model: boxDefaultPick.model, checked: showingBoxDefault, disabledReason: canSetDefault ? undefined : tShared('boxManageReason') }
+                            ? { model: boxDefaultPick.model, checked: showingBoxDefault, disabledReason: canSetDefault ? undefined : lockedReason }
                             : null
                     }
                     onPickDefault={useBoxDefault}
-                    smartRow={smartRoutingOffered ? { checked: smartRouting, fallback: smartFallback, disabledReason: !canSetDefault ? tShared('boxManageReason') : !smartRoutingAvailable ? t('smartRoutingNoRoute') : undefined } : null}
+                    smartRow={smartRoutingOffered ? { checked: smartRouting, fallback: smartFallback, disabledReason: !canSetDefault ? lockedReason : !smartRoutingAvailable ? t('smartRoutingNoRoute') : undefined } : null}
                     onPickSmart={pickSmartRouting}
                     isChecked={(group, rowModel) => !smartRouting && active?.connectionId === group.connectionId && model === rowModel}
                     rowEffort={rowEffort}
                     onPick={selectModel}
-                    lockedReason={canSetDefault ? undefined : tShared('boxManageReason')}
+                    lockedReason={canSetDefault ? undefined : lockedReason}
                     onAddProvider={addProvider}
                     onManage={manage}
                 />
@@ -391,9 +393,9 @@ export function ModelPickerList({ groups, defaultRow, onPickDefault, smartRow, o
     const { name: brandName } = useBrand()
     const rerunCredit = useRerunCredit()
     const claudePlanOffered = useClaudePlanOffered()
-    const { grokOffered, antigravityOffered } = useWorkspaceConnections()
+    const { grokOffered, antigravityOffered, kimiOffered } = useWorkspaceConnections()
     const connectedProviders = useMemo(() => new Set(groups.map(group => group.provider)), [groups])
-    const missingSubscriptions = SUBSCRIPTION_PROVIDERS.filter(provider => !connectedProviders.has(provider) && (claudePlanOffered || provider !== 'claude') && (grokOffered || provider !== 'grok') && (antigravityOffered || provider !== 'antigravity'))
+    const missingSubscriptions = SUBSCRIPTION_PROVIDERS.filter(provider => !connectedProviders.has(provider) && (claudePlanOffered || provider !== 'claude') && (grokOffered || provider !== 'grok') && (antigravityOffered || provider !== 'antigravity') && (kimiOffered || provider !== 'kimi'))
     const hasOwnConnection = groups.some(group => group.connectionId !== RERUN_CONNECTION_ID)
     const aiProviders = useWorkspaceFeatures().aiProviders
 
@@ -424,7 +426,7 @@ export function ModelPickerList({ groups, defaultRow, onPickDefault, smartRow, o
                 <TooltipDisabledReason key={key} reason={disabledReason} side="right" className="group/model flex w-full">
                     <CommandItem className={cn('flex-1', LEADING_CHECK_ROW)} value={value} disabled>
                         <LeadingCheck checked={false} />
-                        {label ?? <ModelTierRow label={m.label} description={m.description} />}
+                        {label ?? <ModelTierRow label={m.label} description={m.description} isNew={m.isNew} />}
                         <ModelRowControls pin={lockedReason || pinned ? pin : null} power={m.power} />
                     </CommandItem>
                 </TooltipDisabledReason>
@@ -454,6 +456,7 @@ export function ModelPickerList({ groups, defaultRow, onPickDefault, smartRow, o
                     <ModelTierRow
                         label={m.label}
                         description={m.description}
+                        isNew={m.isNew}
                         trailing={
                             <>
                                 {effortLabel}
@@ -468,6 +471,7 @@ export function ModelPickerList({ groups, defaultRow, onPickDefault, smartRow, o
             <CommandItem key={key} {...itemProps}>
                 {leading}
                 <MarqueeText className="flex-1">{m.label}</MarqueeText>
+                {m.isNew && <NewModelBadge />}
                 {effortLabel}
                 {controls}
             </CommandItem>
@@ -538,7 +542,7 @@ export function ModelPickerList({ groups, defaultRow, onPickDefault, smartRow, o
                     <>
                         <CommandSeparator />
                         <CommandGroup>
-                            <AddProviderItem connectedProviders={connectedProviders} claudePlanOffered={claudePlanOffered} grokOffered={grokOffered} antigravityOffered={antigravityOffered} onConnect={onAddProvider} onManage={onManage} />
+                            <AddProviderItem connectedProviders={connectedProviders} claudePlanOffered={claudePlanOffered} grokOffered={grokOffered} antigravityOffered={antigravityOffered} kimiOffered={kimiOffered} onConnect={onAddProvider} onManage={onManage} />
                         </CommandGroup>
                     </>
                 )}

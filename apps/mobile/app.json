@@ -71,6 +71,14 @@
         }
       ],
       [
+        "expo-media-library",
+        {
+          "photosPermission": "Crew Cubed uses your photo library to attach photos to a message.",
+          "savePhotosPermission": "Crew Cubed saves the cards you share to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Crew Cubed uses the microphone for voice messages and calls."

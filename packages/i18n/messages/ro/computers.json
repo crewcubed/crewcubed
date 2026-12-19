@@ -41,6 +41,45 @@
             "saved": "În keychain",
             "change": "Schimbă",
             "forget": "Elimină"
+        },
+        "macApps": {
+            "heading": "Aplicații Mac",
+            "turnAllOn": "Activați tot",
+            "allowed": "Permis",
+            "openSettings": "Deschideți Setări de sistem",
+            "apps": {
+                "reminders": {
+                    "label": "Mementouri",
+                    "does": "Creează și bifează"
+                },
+                "notes": {
+                    "label": "Notițe",
+                    "does": "Citește și scrie"
+                },
+                "messages": {
+                    "label": "Mesaje",
+                    "does": "Citește și trimite"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Citește și redactează"
+                },
+                "contacts": {
+                    "label": "Contacte",
+                    "does": "Caută"
+                },
+                "calendar": {
+                    "label": "Calendar",
+                    "does": "Citește și adaugă"
+                }
+            },
+            "permissions": {
+                "reminders": "Mementouri",
+                "calendars": "Calendare",
+                "contacts": "Contacte",
+                "automation": "Automatizare",
+                "fullDiskAccess": "Acces complet la disc"
+            }
         }
     },
     "linked": "Conectat",
@@ -134,6 +173,10 @@
             "until": "Până la {time}",
             "always": "Mereu",
             "remove": "Nu mai permiteți {app}"
+        },
+        "mcpLaunches": {
+            "title": "Servere MCP",
+            "remove": "Nu mai permiteți {server}"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Mașina spațiului de lucru",
         "linkedComputer": "{name} (computer asociat)",
         "unlinkedComputer": "Un computer care nu mai este asociat"
+    },
+    "mcpLaunch": {
+        "title": "Porniți {server} pe <computer></computer>?",
+        "exact": "Doar această comandă exactă",
+        "hidden": "Valoare ascunsă",
+        "vault": "Vault",
+        "deny": "Refuzați",
+        "allow": "Permiteți această pornire",
+        "allowed": "Permis",
+        "denied": "Refuzat",
+        "failed": "Nesalvat pe computer. Reîncercați."
     }
 }

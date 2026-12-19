@@ -1,36 +1,23 @@
 {
     "access": {
         "boxManage": "Bunu yalnızca bir yönetici veya bu Box'ın sorumlusu değiştirebilir.",
-        "aiProvidersAdminOnly": "Yapay zeka sağlayıcılarını yalnızca bir yönetici değiştirebilir.",
+        "role": "Rolünüz buna izin vermiyor",
         "noManagedBox": "Coworker eklemek için yönettiğiniz bir Box gerekir. Şu adreste oluşturun: {host}. Ya da bir yöneticiye sorun.",
         "boxesFailed": "Boxes listeniz yüklenemedi. Birazdan tekrar deneyin.",
-        "noBoxYet": "Bu çalışma alanında henüz Box yok. Şu adreste oluşturun: {host}.",
-        "foremanAdminOnly": "Chief of Staff'u yalnızca bir yönetici değiştirebilir."
+        "noBoxYet": "Bu çalışma alanında henüz Box yok. Şu adreste oluşturun: {host}."
     },
     "page": {
         "loadFailed": "Bu yüklenemedi. Birazdan tekrar deneyin."
     },
     "details": {
         "back": "Geri",
-        "more": "Daha fazla",
+        "share": "Paylaş",
         "delete": "Coworker'ı sil",
         "model": "Model",
         "backups": "Yedekler",
         "backupsWorkspace": "Çalışma alanı: {chain}",
-        "files": "Dosyalar",
-        "apps": "Uygulamalar",
-        "routines": "Rutinler",
-        "computer": "Bilgisayar",
         "notifications": "Bildirimler",
-        "working": "Çalışıyor",
-        "idle": "Boşta",
-        "off": "Kapalı",
         "none": "Yok",
-        "appsToConnect": "{count} bağlanacak",
-        "appsConnected": "{count} bağlı",
-        "filesCount": "{count}",
-        "filesTruncated": "{count}+",
-        "routinesOn": "{count} açık",
         "renameTitle": "Yeniden adlandır",
         "save": "Kaydet",
         "renameFailed": "Yeniden adlandırılamadı",
@@ -40,8 +27,6 @@
         "deleteFailed": "Silinemedi",
         "clearErrorFailed": "Hata temizlenemedi",
         "openConversation": "Sohbeti aç",
-        "chatWith": "{name} ile sohbet et",
-        "addApp": "Uygulama ekle",
         "appearance": "Görünümü değiştir",
         "copyEmail": "{address} adresini kopyala",
         "emailCopied": "Adres kopyalandı"
@@ -57,7 +42,9 @@
         "connectNew": "Yeni hesap",
         "empty": "Henüz uygulama yok.",
         "connectFailed": "Bağlanamadı: {name}",
-        "add": "Uygulama ekle"
+        "add": "Uygulama ekle",
+        "inYourVault": "Vault'unuzda",
+        "addFromVault": "Ekle"
     },
     "files": {
         "title": "Dosyalar",
@@ -82,45 +69,18 @@
         "turnOffFailed": "Kapatılamadı: {name}",
         "runNow": "Şimdi çalıştır",
         "runFailed": "{name} çalıştırılamadı",
-        "runStarted": "{name} başlatıldı"
+        "runStarted": "{name} başlatıldı",
+        "edit": "Düzenle"
     },
     "create": {
         "title": "Yeni coworker",
         "nameLabel": "Ad",
         "namePlaceholder": "Scout",
-        "stage": {
-            "name": "Adım ne?",
-            "look": "Nasıl görünüyorum?",
-            "box": "Nerede çalışıyorum?"
-        },
-        "next": "İleri",
-        "back": "Geri",
-        "chatWith": "{name} ile sohbet et",
-        "pausedTitle": "{name} duraklatıldı",
-        "pausedMessage": "Planınızda boş coworker yeri yok. Sınırsız coworker için rerun.build adresinde Pro'yu başlatın.",
+        "boxLabel": "Box",
+        "create": "Oluştur",
+        "createNamed": "{name} oluştur",
+        "creating": "Oluşturuluyor…",
         "failed": "Coworker oluşturulamadı"
-    },
-    "catalog": {
-        "title": "{name} için uygulama ekle",
-        "back": "Geri",
-        "search": "Uygulama ara",
-        "add": "Ekle",
-        "added": "Eklendi",
-        "empty": "Eklenecek uygulama yok.",
-        "noMatch": "“{query}” ile eşleşen uygulama yok.",
-        "webOnly": "Bu uygulama hesabını web üzerinde seçer. {host} üzerinden ekleyin.",
-        "addFailed": "{name} eklenemedi",
-        "categories": {
-            "payments": "Ödemeler",
-            "ecommerce": "E-ticaret",
-            "crm": "CRM",
-            "marketing": "Pazarlama",
-            "seo": "SEO",
-            "analytics": "Analitik",
-            "dev": "Geliştirici",
-            "productivity": "Verimlilik",
-            "other": "Diğer"
-        }
     },
     "look": {
         "title": "Görünüm",
@@ -129,8 +89,9 @@
         "saveFailed": "Görünüm kaydedilemedi",
         "readFailed": "Görünüm okunamadı",
         "close": "Kapat",
-        "shuffle": "Rastgele",
-        "reset": "Varsayılan",
+        "done": "Bitti",
+        "roll": "Rastgele başka bir görünüm",
+        "faceAndSticker": "Yüz ve çıkartma",
         "color": "Renk",
         "material": "Malzeme",
         "face": "Yüz",
@@ -223,5 +184,79 @@
             "teal": "Petrol mavisi",
             "graphite": "Grafit"
         }
+    },
+    "share": {
+        "title": "{name} paylaş",
+        "story": "Hikaye",
+        "square": "Kare",
+        "card": "{label}, kart {index} / {count}",
+        "label": {
+            "portrait": "Mesleği",
+            "start": "Yeni başladı",
+            "work": "İşi",
+            "apps": "Uygulamaları",
+            "hour": "Saati",
+            "invite": "Sizinki de olsun"
+        },
+        "publishTitle": "{name} sayfası herkese açılsın mı?",
+        "publishBody": "Bağlantıya sahip herkes kartlarını görür: adını, yüzünü ve rakamlarını. Konuşmalarını asla.",
+        "publish": "Yayınla",
+        "cancel": "Vazgeç",
+        "stopSharing": "Paylaşımı durdur",
+        "more": "Daha fazla",
+        "shareMessage": "{name} ile tanışın, AI coworker'ım: {link}",
+        "loadFailed": "Kartlar hazırlanamadı.",
+        "retry": "Tekrar deneyin",
+        "failed": "Paylaşılamadı. Tekrar deneyin."
+    },
+    "profile": {
+        "tabs": {
+            "apps": "Uygulamalar",
+            "routines": "Rutinler",
+            "files": "Dosyalar",
+            "computer": "Bilgisayar",
+            "settings": "Ayarlar"
+        },
+        "chat": "Sohbet",
+        "chatWith": "{name} ile sohbet et",
+        "call": "Ara",
+        "callName": "{name} adlı kişiyi ara",
+        "waiting": "Sizi bekliyor",
+        "working": "Çalışıyor",
+        "error": "Bir şeyler ters gitti",
+        "off": "Kapalı",
+        "paused": "Duraklatıldı",
+        "name": "Ad",
+        "appearance": "Görünüm",
+        "box": "Box",
+        "openScreen": "Ekranı aç",
+        "computerLive": "Canlı",
+        "computerIdle": "Boşta",
+        "computerOff": "Kapalı",
+        "computerWorking": "{name} ekranında çalışıyor.",
+        "computerWakes": "{name} çalışırken ekranı açılır."
+    },
+    "routineEdit": {
+        "title": "Rutini düzenle",
+        "save": "Kaydet",
+        "saveFailed": "Rutin kaydedilemedi",
+        "name": "Ad",
+        "rhythm": "Çalışma sıklığı",
+        "day": "Gün",
+        "time": "Saat",
+        "runsOn": "Çalışacağı yer",
+        "rhythms": {
+            "every10min": "Her 10 dakikada",
+            "hourly": "Her saat",
+            "daily": "Her gün",
+            "weekdays": "Pazartesiden cumaya",
+            "weekly": "Her hafta"
+        },
+        "body": "Ne yapar",
+        "scriptOnWeb": "Bu rutin bir betik çalıştırır: web'de değiştirin.",
+        "delete": "Rutini sil",
+        "deleteTitle": "{name} silinsin mi?",
+        "deleteConfirm": "Sil",
+        "deleteFailed": "Rutin silinemedi"
     }
 }

@@ -142,7 +142,9 @@
             "pageLink": "Enlace a página",
             "pageLinkHint": "O escribe [[",
             "file": "Archivo",
-            "fileHint": "Cita un archivo de la carpeta compartida"
+            "fileHint": "Cita un archivo de la carpeta compartida",
+            "diagram": "Diagrama",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Pega un enlace",
@@ -156,6 +158,14 @@
             "strikethrough": "Tachado",
             "inlineCode": "Código en línea",
             "link": "Enlace"
+        },
+        "diagram": {
+            "view": "Vista",
+            "diagram": "Diagrama",
+            "source": "Código",
+            "copy": "Copiar el código",
+            "cannotDraw": "Este diagrama no se puede dibujar",
+            "syntaxError": "Error de sintaxis"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Escribe una aquí, o comparte una que ya tenga un coworker.",
         "usedBy": "Usada por",
         "canEdit": "Puede editar",
+        "selfJoin": "Autounirse",
         "addedBy": "Añadida por",
         "files": "Archivos",
         "edit": "Editar",
@@ -340,8 +351,7 @@
             "nobody": "Nadie todavía"
         },
         "editors": {
-            "peopleOnly": "Solo personas",
-            "adminOnly": "Solo un admin elige qué coworkers pueden editarla"
+            "peopleOnly": "Solo personas"
         },
         "shareDialog": {
             "title": "Compartir {name} en el Brain",
@@ -351,6 +361,15 @@
             "outdated": "Actualiza la máquina de este workspace para elegir quién la usa. Hasta entonces va a todo el workspace.",
             "cancel": "Cancelar",
             "confirm": "Compartir"
+        },
+        "history": {
+            "title": "Historial de versiones",
+            "back": "Volver al skill",
+            "outside": "Fuera del Brain",
+            "undone": "Deshecho",
+            "removed": "Skill eliminado",
+            "restoreDescription": "El skill vuelve a lo que decía entonces. La versión actual se queda en el historial.",
+            "empty": "Aún no hay ninguna versión registrada para este skill."
         }
     }
 }

@@ -15,7 +15,8 @@
         "billing": "請求",
         "offer": "ホワイトラベル",
         "templates": "テンプレート",
-        "apps": "アプリ"
+        "apps": "アプリ",
+        "roles": "ロール"
     },
     "suspended": {
         "title": "この組織は停止されています",
@@ -89,7 +90,8 @@
         "templatesHint": "ワークスペースの準備が整うとインストールされます。それぞれが個別のコピーです。",
         "region": "リージョン",
         "regionFull": "現在ここに空いているマシンはありません",
-        "regionsFull": "現在、空いているマシンがあるリージョンはありません"
+        "regionsFull": "現在、空いているマシンがあるリージョンはありません",
+        "aiRegion": "AIプロバイダー"
     },
     "detail": {
         "open": "開く",
@@ -341,8 +343,6 @@
         "paymentPage": "支払いページ",
         "paymentPageHint": "Stripeのカスタマーポータル、またはクライアントが支払いを行う任意のページ。",
         "urlInvalid": "https://から始まる完全なアドレスを使用してください",
-        "unsaved": "未保存の変更",
-        "discard": "破棄",
         "leave": {
             "title": "保存せずに移動しますか？",
             "description": "ブランドへの変更は失われます。",
@@ -919,7 +919,6 @@
     "access": {
         "title": "アクセス",
         "hint": "クライアントがワークスペースでできること。各ワークスペースは、個別に変更しない限りこのデフォルトに従います。",
-        "unsaved": "未保存の変更",
         "discard": "破棄",
         "presets": {
             "label": "テンプレート",
@@ -1029,6 +1028,12 @@
     "models": {
         "title": "モデル",
         "hint": "ワークスペースのコワーカーがモデルを利用する方法。",
+        "leave": {
+            "title": "保存せずに移動しますか？",
+            "description": "モデルへの変更は失われます。",
+            "confirm": "移動",
+            "stay": "とどまる"
+        },
         "source": {
             "title": "支払い元",
             "rerunCredit": {
@@ -1419,6 +1424,37 @@
                 "windows": "Windowsアプリ",
                 "linux": "Linuxアプリ"
             }
+        }
+    },
+    "aiData": {
+        "title": "プライバシー"
+    },
+    "consoleRoles": {
+        "title": "ロール",
+        "new": "新しいロール",
+        "empty": {
+            "title": "ロールはまだありません",
+            "description": "作成すると、すべてのワークスペースに適用されます"
+        },
+        "copyName": "{name}のコピー",
+        "closed": "デフォルトのアクセスでオフ",
+        "reach": {
+            "menu": "ワークスペース",
+            "title": "{name}の適用先",
+            "label": "ワークスペース",
+            "all": {
+                "label": "すべてのワークスペース",
+                "summary": "新規も含む"
+            },
+            "chosen": {
+                "label": "選択したワークスペース",
+                "summary": "選んだものだけ"
+            }
+        },
+        "deleteConfirm": {
+            "title": "{name}を削除しますか？",
+            "description": "メンバーは「メンバー」ロールになります。",
+            "confirm": "削除"
         }
     }
 }

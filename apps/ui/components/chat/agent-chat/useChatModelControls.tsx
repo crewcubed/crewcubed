@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useWorkspaceFeatures } from '@/components/workspace/workspace-features'
 import type { ModelSelection } from '@/hooks/useAgentModel'
 import { useCanPickAgentModel } from '@/hooks/useBoxAccess'
+import { useModelPickReason } from '@/hooks/useBoxManageReason'
 import { useWorkspaceConnections } from '@/hooks/useWorkspaceConnections'
 import { toGroup } from '@/lib/engine/model-groups'
 import type { SubscriptionProvider } from '@/lib/engine/subscription-providers'
@@ -48,8 +49,8 @@ export function useChatModelControls({ pickerKey, agentId, sessionId, selectMode
     // not change the coworker's model sees the way out greyed, with the reason.
     const canPickModel = useCanPickAgentModel(agentId)
     const features = useWorkspaceFeatures()
-    const tModels = useTranslations('agent.modelsShared')
-    const switchDisabledReason = canPickModel ? undefined : tModels('boxManageReason')
+    const lockedReason = useModelPickReason(agentId)
+    const switchDisabledReason = canPickModel ? undefined : lockedReason
     // Only a spent plan picks the stopped turn back up on the model chosen: the other errors may have
     // failed before the engine stored the message, and Retry is what sends it again.
     const requestModelPicker = useModelPickerStore(state => state.request)
@@ -87,7 +88,7 @@ export function useChatModelControls({ pickerKey, agentId, sessionId, selectMode
     // A Claude or ChatGPT plan already plugged into the Box, the Box default first. A conversation
     // that ran into the Rerun credit while one is there was pinned to Rerun: the way out is to run it
     // on that plan, not to sign in to it again.
-    const { connections, boxDefault, grokOffered, antigravityOffered } = useWorkspaceConnections()
+    const { connections, boxDefault, grokOffered, antigravityOffered, kimiOffered } = useWorkspaceConnections()
     const ownConnection = useMemo(() => {
         const own = connections.filter(connection => connection.connected && connection.id !== RERUN_CONNECTION_ID)
         return own.find(connection => connection.id === boxDefault?.connectionId) ?? own[0] ?? null
@@ -131,6 +132,7 @@ export function useChatModelControls({ pickerKey, agentId, sessionId, selectMode
         hasOwnConnection,
         grokOffered,
         antigravityOffered,
+        kimiOffered,
         switchDisabledReason,
         switchModel,
         switchModelAndContinue,

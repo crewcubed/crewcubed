@@ -2,12 +2,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
+import type { CalledBy } from '../../runtime/context.js'
+
 process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-callagent-chain-'))
 process.env.RERUN_API_KEY = ''
 
 const { beforeEach, describe, expect, it, vi } = await import('vitest')
 
-type CalledBy = { id: string; name: string; waiting: boolean; chain: string[]; reply: boolean; memberId?: string }
 type Started = { calleeId: string; trigger: { calledBy: CalledBy } }
 type Sent = { event: string; metadata?: Record<string, unknown> }
 
@@ -71,7 +72,7 @@ beforeEach(() => {
 describe('call_agent chain of calls (RER-409)', () => {
     it('hands the callee the chain it came through', async () => {
         expect(await call('a', 'b')).toContain('dispatched')
-        expect(lastCalledBy()).toEqual({ id: 'a', name: 'A', waiting: false, chain: ['a'], reply: false })
+        expect(lastCalledBy()).toEqual({ id: 'a', name: 'A', waiting: false, chain: ['a'], reply: false, heldSelfImprovement: true })
 
         await call('b', 'c', lastCalledBy())
         expect(lastCalledBy()).toMatchObject({ id: 'b', chain: ['a', 'b'], reply: false })

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_ROLE_PERMISSIONS } from '@rerun/contracts'
+
 import { saveForemanName } from '@/lib/foreman/profile'
+
+// Who the Chief of Staff invites arrives as a Member.
+const AS_MEMBER = { roleId: 'role-member', roleLabel: 'Member', asDefault: true }
 
 const mocks = vi.hoisted(() => ({ inviteMember: vi.fn(), addVaultEntry: vi.fn(), readCompanySite: vi.fn(), saveCompanySite: vi.fn(), skipCompanySite: vi.fn() }))
 
@@ -16,6 +21,7 @@ vi.mock('@/lib/company/company-site', () => ({ readCompanySite: mocks.readCompan
 vi.mock('@/lib/foreman/search-docs', () => ({ searchDocs: vi.fn() }))
 vi.mock('@/app/api/_services/members.service', () => ({ inviteMember: mocks.inviteMember, resolveWorkspaceIdentities: async (_db: unknown, _workspace: number, ids: string[]) => new Map(ids.map(id => [id, { id, name: id, email: id === 'u-staff' ? null : `${id}@acme.test`, avatarUrl: null }])) }))
 vi.mock('@/app/api/_services/mcp-vault.service', () => ({ addVaultEntry: mocks.addVaultEntry }))
+vi.mock('@/app/api/_services/roles.service', () => ({ resolveWorkspaceRole: async () => ({ id: 'role-member', kind: 'default', defaultKey: 'member', name: null, permissions: [...DEFAULT_ROLE_PERMISSIONS.member], templateId: null }) }))
 vi.mock('@/supabase/supabase-helpers', () => ({ selectSingle: async () => ({ data: { id: 7, name: 'Acme', max_seats: 5 } }) }))
 
 const { dispatchForemanHubTool } = await import('./foreman-hub.service')
@@ -39,7 +45,7 @@ describe('set_name', () => {
     })
 
     it('refuses a member, who cannot rename what the whole workspace reads', async () => {
-        await expect(dispatchForemanHubTool(member, 'set_name', { name: 'Max' })).rejects.toThrow(/Only an admin/)
+        await expect(dispatchForemanHubTool(member, 'set_name', { name: 'Max' })).rejects.toThrow(/role does not let them/)
         expect(saveForemanName).not.toHaveBeenCalled()
     })
 
@@ -80,7 +86,7 @@ describe('save_company_website', () => {
         await expect(dispatchForemanHubTool(admin, 'save_company_website', { url: 'linkedin.com/company/acme' })).rejects.toThrow(/linkedin\.com is a platform/)
         mocks.readCompanySite.mockResolvedValue(null)
         await expect(dispatchForemanHubTool(admin, 'save_company_website', { url: 'acme' })).rejects.toThrow(/website address/)
-        await expect(dispatchForemanHubTool(member, 'save_company_website', { url: 'acme.com' })).rejects.toThrow(/Only an admin/)
+        await expect(dispatchForemanHubTool(member, 'save_company_website', { url: 'acme.com' })).rejects.toThrow(/role does not let them/)
         expect(mocks.saveCompanySite).not.toHaveBeenCalled()
     })
 })
@@ -94,12 +100,12 @@ describe('invite_members', () => {
     it('invites, in the name of the admin the turn speaks for, the addresses they confirmed, once each', async () => {
         const result = await dispatchForemanHubTool(admin, 'invite_members', { emails: ['Ana@Acme.test', 'ana@acme.test', 'taken@acme.test'], scope: 'assigned' })
         expect(result).toEqual({ invitations: [{ email: 'ana@acme.test', sent: true }, { email: 'taken@acme.test', sent: false, error: expect.stringMatching(/already/i) }] })
-        expect(mocks.inviteMember).toHaveBeenCalledWith(expect.objectContaining({ workspace: { id: 7, name: 'Acme', max_seats: 5 }, invitedBy: { userId: 'u-admin', email: 'u-admin@acme.test' } }), 'ana@acme.test', 'assigned')
+        expect(mocks.inviteMember).toHaveBeenCalledWith(expect.objectContaining({ workspace: { id: 7, name: 'Acme', max_seats: 5 }, invitedBy: { userId: 'u-admin', email: 'u-admin@acme.test' } }), 'ana@acme.test', 'assigned', undefined, AS_MEMBER)
     })
 
     it('invites in the name of the founder for a turn with nobody behind it', async () => {
         await dispatchForemanHubTool({ kind: 'workspace', workspaceId: 7 }, 'invite_members', { emails: ['bo@acme.test'] })
-        expect(mocks.inviteMember).toHaveBeenCalledWith(expect.objectContaining({ invitedBy: { userId: 'u-founder', email: 'u-founder@acme.test' } }), 'bo@acme.test', 'all')
+        expect(mocks.inviteMember).toHaveBeenCalledWith(expect.objectContaining({ invitedBy: { userId: 'u-founder', email: 'u-founder@acme.test' } }), 'bo@acme.test', 'all', undefined, AS_MEMBER)
     })
 
     it('names nobody when the organization alone is in the workspace, or when one of its team asks', async () => {
@@ -113,7 +119,7 @@ describe('invite_members', () => {
     })
 
     it('refuses a member, an empty list and a batch too large', async () => {
-        await expect(dispatchForemanHubTool(member, 'invite_members', { emails: ['bo@acme.test'] })).rejects.toThrow(/Only an admin/)
+        await expect(dispatchForemanHubTool(member, 'invite_members', { emails: ['bo@acme.test'] })).rejects.toThrow(/role does not let them/)
         await expect(dispatchForemanHubTool(admin, 'invite_members', { emails: [] })).rejects.toThrow(/confirmed/)
         await expect(dispatchForemanHubTool(admin, 'invite_members', { emails: Array.from({ length: 11 }, (_, i) => `p${i}@acme.test`) })).rejects.toThrow(/at most 10/)
         expect(mocks.inviteMember).not.toHaveBeenCalled()

@@ -45,6 +45,10 @@
             "antigravity": {
                 "title": "Google AI Pro أو Ultra",
                 "hint": "سجّل الدخول بحساب Google"
+            },
+            "kimi": {
+                "title": "Kimi Code",
+                "hint": "سجّل الدخول بحساب Kimi الخاص بك"
             }
         },
         "summary": "{kind} · {count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} many {# نموذجًا} other {# نموذج}}",
@@ -82,7 +86,8 @@
             "codexOutdated": "Codex CLI قديم على هذا الـ Box",
             "notInChatgptPlan": "غير متاح في اشتراك ChatGPT",
             "notInGrokPlan": "غير مشمول في اشتراك Grok الخاص بك",
-            "notInGooglePlan": "غير مشمول في خطة Google AI الخاصة بك"
+            "notInGooglePlan": "غير مشمول في خطة Google AI الخاصة بك",
+            "notInKimiPlan": "غير مشمول في اشتراك Kimi Code الخاص بك"
         },
         "pricePerMillion": "{input} إدخال · {output} إخراج /مليون",
         "guide": {
@@ -496,14 +501,14 @@
             "unreachableCloud": "تعذّر الوصول إلى {host}. يجب أن يكون عنوانًا عامًا يستجيب.",
             "unreachableLocal": "تعذّر الوصول إلى {host}. تحقق من أن الخادم يعمل ويمكن للمحرك الوصول إليه.",
             "unauthorized": "رفض الخادم هذا المفتاح. تحقق من نسخه بالكامل.",
-            "unauthorizedHeaders": "رفض الخادم الطلب ({status}). تحقق من نسخ المفتاح والترويسات بالكامل.",
-            "cloudflareAccess": "رفض Cloudflare Access الطلب. أضف رمز الخدمة الخاص به كترويسات: CF-Access-Client-Id و CF-Access-Client-Secret.",
             "forbiddenNoKey": "رفض الخادم الطلب بدون مفتاح ({status}). خلف نفق، يحتاج Ollama إلى --http-host-header localhost:11434 على النفق. خلف Cloudflare Access، أضف رمز الخدمة الخاص به كترويسات. وإلا فالصق المفتاح الذي يتوقعه الخادم.",
             "notListed": "لا يدرج هذا الخادم نماذجه. اكتب معرّف النموذج المراد تشغيله.",
             "refused": "رفض الخادم {model}: {detail}",
             "refusedPlain": "رفض الخادم {model}.",
             "refusedUnnamedDetail": "رفض الخادم هذا النموذج: {detail}",
-            "refusedUnnamed": "رفض الخادم هذا النموذج."
+            "refusedUnnamed": "رفض الخادم هذا النموذج.",
+            "unauthorizedHeaders": "رفض الخادم الطلب ({status}). تحقق من نسخ المفتاح والترويسات بالكامل.",
+            "cloudflareAccess": "رفض Cloudflare Access الطلب. أضف رمز الخدمة الخاص به كترويسات: CF-Access-Client-Id و CF-Access-Client-Secret."
         },
         "headers": {
             "add": "إضافة ترويسات",
@@ -534,6 +539,25 @@
             "connected": "كل شيء جاهز!",
             "starting": "جارٍ الحصول على رمز",
             "waiting": "في انتظار xAI",
+            "expired": "انتهت صلاحية هذا الرمز.",
+            "retry": "لنحاول مرة أخرى.",
+            "grabCode": "احصل على رمز أولًا."
+        }
+    },
+    "kimi": {
+        "codeStep": "احصل على رمز من Kimi",
+        "approveStep": "وافق عليه في Kimi",
+        "getCode": "احصل على الرمز",
+        "gettingCode": "جارٍ الحصول على الرمز…",
+        "newCode": "احصل على رمز جديد",
+        "copyCode": "انسخ الرمز",
+        "enterCode": "أدخله في <link>صفحة Kimi</link> ووافق.",
+        "opening": "يتم فتح Kimi في علامة تبويب جديدة",
+        "plans": "يتطلب اشتراك Kimi Code.",
+        "remarks": {
+            "connected": "كل شيء جاهز!",
+            "starting": "جارٍ الحصول على رمز",
+            "waiting": "في انتظار Kimi",
             "expired": "انتهت صلاحية هذا الرمز.",
             "retry": "لنحاول مرة أخرى.",
             "grabCode": "احصل على رمز أولًا."

@@ -351,9 +351,13 @@
   "from": "33d4a103",
   "to": "大楼名称"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
  "dialogs.newCoworker.description": {
-  "from": "62a6192f",
-  "to": "为它取个名字，选个外观，再选一栋大楼。接着它会在聊天中问您这份工作的具体内容。"
+  "from": "e8dc929a",
+  "to": "为它选择外观、名字和大楼，之后它会在自己的聊天中自我介绍。"
  },
  "dialogs.renameBox.placeholder": {
   "from": "5e72c982",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "d7c4cf7f",
   "to": "重命名大楼"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "1b851d7e",
+  "to": "仅限他们管理的大楼"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "a9954bdb",
+  "to": "仅限他们可访问的大楼"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "edb5b4b5",
+  "to": "管理谁可以访问大楼"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "28a8c995",
+  "to": "创建大楼"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "61da9d4b",
+  "to": "重命名和删除大楼"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "c4cc7e1c",
+  "to": "管理所有大楼"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "de610f77",
+  "to": "查看受限的大楼"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "04f1c24c",
@@ -467,6 +503,10 @@
   "from": "f13af334",
   "to": "无法加载此成员的大楼"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "9a6e3519",
+  "to": "无法移动大楼：{message}"
+ },
  "errors.noManagedBox": {
   "from": "cbc9cc0d",
   "to": "您在此工作区中还没有管理任何大楼。请先创建一栋。"
@@ -531,6 +571,22 @@
   "from": "8d139d44",
   "to": "您在 {brand} 上的大楼和同事。"
  },
+ "mobileBrain.box.empty": {
+  "from": "df48c05d",
+  "to": "此大楼中没有内容"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "5e72c982",
+  "to": "未命名大楼"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "28f65ea1",
   "to": "两分钟了解同事、大楼和例行任务"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "5ee79678",
   "to": "您不是该同事大楼的管理者"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "e73ce837",
+  "to": "大楼 {name} 的全部"
  },
  "mobileCoworker.access.boxManage": {
   "from": "b6a6a1d1",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "d451e179",
   "to": "您需要一栋由您管理的大楼才能添加同事。请在 {host} 创建，或联系管理员。"
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "大楼"
  },
  "mobileHome.boxes.create.failed": {
   "from": "62bdab4a",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "fcc753c9",
   "to": "列出大楼"
+ },
+ "tools.labels.move_box": {
+  "from": "7bd94c3f",
+  "to": "移动大楼"
  },
  "tools.labels.rename_box": {
   "from": "d7c4cf7f",

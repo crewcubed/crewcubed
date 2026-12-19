@@ -351,9 +351,13 @@
   "from": "f762f190",
   "to": "Name des Gebäudes"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
  "dialogs.newCoworker.description": {
-  "from": "a494c9db",
-  "to": "Gib ihm einen Namen, ein Aussehen und ein Gebäude. Danach fragt er dich in seinem Chat nach dem Job."
+  "from": "54e05c5e",
+  "to": "Gib ihm einen Look, einen Namen und ein Gebäude. Dann stellt er sich in seinem Chat vor."
  },
  "dialogs.renameBox.placeholder": {
   "from": "b64a53d7",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "ed353183",
   "to": "Gebäude umbenennen"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "8b058796",
+  "to": "Nur in den Gebäuden, die sie verwalten"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "652489c9",
+  "to": "Nur in den Gebäuden, die sie erreichen"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "cf27f8d5",
+  "to": "Verwalten, wer ein Gebäude erreicht"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "642a1d2e",
+  "to": "Gebäude erstellen"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "b6e3c095",
+  "to": "Gebäude umbenennen und löschen"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "1c9fb318",
+  "to": "Jedes Gebäude verwalten"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "5e3ce78b",
+  "to": "Eingeschränkte Gebäude sehen"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "9f9e2f25",
@@ -467,6 +503,10 @@
   "from": "a1e84cc5",
   "to": "Die Gebäude dieses Mitglieds konnten nicht geladen werden"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "3b32d31c",
+  "to": "Gebäude nicht verschoben: {message}"
+ },
  "errors.noManagedBox": {
   "from": "0ff42843",
   "to": "Du verwaltest in diesem Workspace noch kein Gebäude. Erstelle zuerst eins."
@@ -531,6 +571,22 @@
   "from": "e9879edd",
   "to": "Deine Gebäude und Coworker auf {brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "d72a33f2",
+  "to": "Nichts in diesem Gebäude"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "dedbbd08",
+  "to": "Unbenanntes Gebäude"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "c955479a",
   "to": "Coworker, Gebäude, Routinen, in zwei Minuten"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "4b19d4ba",
   "to": "Du verwaltest das Gebäude dieses Coworkers nicht"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "b7ea7278",
+  "to": "Das ganze Gebäude {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "6d5f868e",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "6b8b9cad",
   "to": "Du brauchst ein Gebäude, das du verwaltest, um einen Coworker hinzuzufügen. Erstelle eins auf {host} oder frag einen Admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Gebäude"
  },
  "mobileHome.boxes.create.failed": {
   "from": "3b7ce9e9",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "aa23910d",
   "to": "Gebäude auflisten"
+ },
+ "tools.labels.move_box": {
+  "from": "ee3eaf1a",
+  "to": "Gebäude verschieben"
  },
  "tools.labels.rename_box": {
   "from": "ed353183",

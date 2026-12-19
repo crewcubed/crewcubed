@@ -265,6 +265,14 @@
         "viewPrompt": "프롬프트 보기",
         "promptTitle": "{name} 프롬프트"
     },
+    "routineRuns": {
+        "quietSummary": "{count, plural, other {#회 확인 · 새 내용 없음 · {time}}}",
+        "nextRun": "다음 실행: {time}",
+        "failedSummary": "{time} 실행 실패 · 재시도: {next}",
+        "checking": "확인 중…",
+        "paused": "일시 중지됨",
+        "failedSummaryNoRetry": "{time} 실행 실패"
+    },
     "steps": {
         "count": "{count, plural, other {#단계}}",
         "countWithFailures": "{count, plural, other {#단계}}, {failed}개 실패",
@@ -482,7 +490,7 @@
             "description": "이 동료와 새 대화를 열어요."
         },
         "restore": {
-            "title": "이 스레드 복원",
+            "title": "이 대화 복원",
             "cta": "복원",
             "description": "목록에 다시 표시하고 메시지를 다시 보내요."
         },
@@ -807,8 +815,21 @@
         "download": "{name} 다운로드"
     },
     "fork": {
-        "forkedNew": "새 스레드로 포크됨",
+        "forkedNew": "새 대화로 분기했어요",
         "open": "열기",
         "forkedFrom": "포크한 위치"
+    },
+    "reactions": {
+        "chip": "{emoji}, {count, plural, other {#명}}{mine, select, true {, 나 포함} other {}}",
+        "names": {
+            "thumbsUp": "좋아요",
+            "heart": "하트",
+            "laugh": "웃음",
+            "surprise": "놀람",
+            "sad": "슬픔",
+            "thanks": "감사",
+            "fire": "불꽃",
+            "party": "축하"
+        }
     }
 }

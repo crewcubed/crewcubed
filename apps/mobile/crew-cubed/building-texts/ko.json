@@ -351,9 +351,13 @@
   "from": "efee3786",
   "to": "건물 이름"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
  "dialogs.newCoworker.description": {
-  "from": "eb7936a4",
-  "to": "이름과 외형, 건물을 정해 주세요. 그다음 동료가 채팅에서 할 일을 물어봐요."
+  "from": "29138de5",
+  "to": "외형, 이름, 건물을 정해 주세요. 그러면 채팅에서 자기소개를 해요."
  },
  "dialogs.renameBox.placeholder": {
   "from": "7ba14378",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "04082971",
   "to": "건물 이름 변경"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "f54606f4",
+  "to": "관리하는 건물에서만"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "9b2d7343",
+  "to": "접근할 수 있는 건물에서만"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "b7b9976f",
+  "to": "건물 접근 권한 관리"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "1d6b80aa",
+  "to": "건물 만들기"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "4f66c5fd",
+  "to": "건물 이름 변경 및 삭제"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "ad486f74",
+  "to": "모든 건물 관리"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "6deddba6",
+  "to": "제한된 건물 보기"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "5ede2706",
@@ -467,6 +503,10 @@
   "from": "6ecb825d",
   "to": "이 멤버의 건물을 불러오지 못했어요"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "b372eff8",
+  "to": "건물을 옮기지 못했어요: {message}"
+ },
  "errors.noManagedBox": {
   "from": "d86f62f1",
   "to": "이 워크스페이스에서 관리하는 건물이 아직 없어요. 먼저 하나 만드세요."
@@ -531,6 +571,22 @@
   "from": "8b030880",
   "to": "{brand}의 건물과 동료."
  },
+ "mobileBrain.box.empty": {
+  "from": "4cc235aa",
+  "to": "이 건물은 비어 있어요"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "664221f1",
+  "to": "제목 없는 건물"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "4959164d",
   "to": "동료, 건물, 루틴을 2분 만에"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "367a9c4d",
   "to": "이 동료의 건물을 관리할 권한이 없어요"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "8065b661",
+  "to": "건물 {name} 전체"
  },
  "mobileCoworker.access.boxManage": {
   "from": "c62d2a8f",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "8307e3e0",
   "to": "동료를 추가하려면 내가 관리하는 건물이 필요해요. {host}에서 만들거나 관리자에게 요청하세요."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "건물"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "건물"
  },
  "mobileHome.boxes.create.failed": {
   "from": "3dfb272f",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "54920730",
   "to": "건물 목록"
+ },
+ "tools.labels.move_box": {
+  "from": "4cf83bed",
+  "to": "건물 이동"
  },
  "tools.labels.rename_box": {
   "from": "04082971",

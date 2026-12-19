@@ -25,8 +25,6 @@
         "tooManyTitle": "檔案太多",
         "computers": "電腦",
         "offline": "離線",
-        "placeholder": "@ 同事，/ 技能，# 電腦",
-        "placeholderNoSkill": "@ 同事，# 電腦",
         "commands": {
             "coworker": {
                 "menuLabel": "@ 提及同事",
@@ -50,7 +48,8 @@
                 "description": "快速提問，你的同事會繼續工作"
             }
         },
-        "defaultFor": "{name} 的預設模型"
+        "defaultFor": "{name} 的預設模型",
+        "request": "輸入您的請求"
     },
     "desktop": {
         "connecting": "正在連線到螢幕…",
@@ -180,11 +179,11 @@
         "deleteConversation": "刪除",
         "deleteFailed": "無法刪除",
         "deleteMessage": "其中的訊息將永久刪除。若要保留，請改為封存。",
-        "deleteTitle": "要刪除這個討論串嗎？",
+        "deleteTitle": "刪除此對話？",
         "general": "一般",
         "generalActions": "一般操作",
         "identityLabel": "{name}，{title}",
-        "newThread": "新討論串",
+        "newThread": "新對話",
         "rename": "重新命名",
         "renameConversation": "重新命名對話",
         "renameFailed": "無法重新命名",
@@ -195,16 +194,18 @@
         "resetMessageOwn": "清空你的對話。",
         "resetTitle": "重設一般？",
         "save": "儲存",
-        "threadActions": "討論串動作",
-        "threads": "討論串",
-        "threadsWaiting": "討論串，{count} 個等待您處理"
+        "conversations": "對話",
+        "conversationsWaiting": "對話，{count} 個等待您處理",
+        "waitingOnYou": "等待您處理"
     },
     "markdown": {
         "code": "程式碼",
         "copied": "已複製",
         "copy": "複製",
         "draft": "草稿",
-        "image": "圖片"
+        "image": "圖片",
+        "diagram": "圖表",
+        "source": "原始碼"
     },
     "messages": {
         "badResponse": "回應不佳",
@@ -260,7 +261,15 @@
         "routeMatchedSure": "符合的路由（把握 {percent}%）：",
         "routeUnsure": "沒有明確相符的路由，因此這段對話改用備援模型 {model} 執行。",
         "routeUnavailable": "智慧路由沒有及時回應，因此這段對話改用備援模型 {model} 執行。",
-        "routeStays": "在下次停頓或摘要之前，這段對話會一直使用 {model}，讓快取持續有效。"
+        "routeStays": "在下次停頓或摘要之前，這段對話會一直使用 {model}，讓快取持續有效。",
+        "routineRuns": {
+            "quietSummary": "{count, plural, other {已檢查 # 次 · 沒有新內容 · {time}}}",
+            "nextRun": "下次 {time}",
+            "failedSummary": "{time} 的執行失敗 · {next} 重試",
+            "failedSummaryNoRetry": "{time} 的執行失敗",
+            "checking": "檢查中…",
+            "paused": "已暫停"
+        }
     },
     "paidSources": {
         "count": "{count, plural, other {# 個來源}}",
@@ -342,13 +351,13 @@
         "needs": "需要您處理",
         "error": "錯誤",
         "running": "執行中",
-        "open": "開啟討論串 {title}",
+        "open": "開啟對話 {title}",
         "opener": {
             "schedule": "排程執行 · {name}",
             "trigger": "Webhook · {name}",
             "askedBy": "由 {name} 提出",
             "askedByUnknown": "由另一位同事提出",
-            "started": "開啟了一個討論串"
+            "started": "開始了一個對話"
         }
     },
     "voice": {
@@ -398,10 +407,12 @@
         "busy": "請等回覆完成後再修改訊息。",
         "engineOutdated": "請更新這個工作區的機器，才能編輯訊息。",
         "notReady": "這則訊息仍在儲存中，請稍後再試。",
-        "failed": "無法修改這則訊息，請再試一次。"
+        "failed": "無法修改這則訊息，請再試一次。",
+        "select": "選取",
+        "share": "分享"
     },
     "fork": {
-        "forkedNew": "已分岔到新討論串",
+        "forkedNew": "已分支到新對話",
         "open": "開啟",
         "dismiss": "好",
         "forkedFrom": "分岔自",
@@ -411,21 +422,6 @@
         "resumesAt": "{time} 恢復",
         "resumesOn": "{date} {time} 恢復",
         "resuming": "正在恢復"
-    },
-    "threadsSheet": {
-        "close": "關閉",
-        "emptyDescription": "當您發起討論串，或例行任務、其他同事指派工作給這位同事時，就會開啟一個討論串。",
-        "emptyTitle": "還沒有討論串",
-        "places": {
-            "needsYou": "需要您處理",
-            "chats": "聊天",
-            "fromCoworkers": "來自同事"
-        },
-        "placesLabel": "討論串所在位置",
-        "emptyNeeds": "沒有等待您處理的事項",
-        "emptyPlace": "這裡還沒有討論串",
-        "showOlder": "顯示較早的討論串",
-        "title": "討論串"
     },
     "call": {
         "call": "通話",
@@ -450,5 +446,57 @@
         "ack3": "嗯，等我一下。",
         "ack4": "好，我查一下。",
         "hangingWords": "和, 但是, 所以, 或者, 因為, 那, 這, 一個, 的, 跟, 呃, 嗯, 就是, 然後"
+    },
+    "paused": {
+        "title": "{name} 已暫停",
+        "body": "您的方案沒有空閒的同事名額。請在 rerun.build 上變更方案。"
+    },
+    "panel": {
+        "title": "對話",
+        "new": "新對話",
+        "back": "對話",
+        "search": "搜尋",
+        "filters": {
+            "all": "全部",
+            "chats": "聊天",
+            "automatic": "自動"
+        },
+        "sections": {
+            "today": "今天",
+            "yesterday": "昨天",
+            "week": "過去 7 天",
+            "older": "更早",
+            "routines": "例行任務與觸發器",
+            "fromCoworkers": "來自同事"
+        },
+        "results": "{count, plural, other {# 個結果}}",
+        "noMatch": "沒有名為「{query}」的對話。",
+        "emptyTitle": "尚無對話",
+        "emptyDescription": "對話可將請求與 General 分開。",
+        "waiting": "等待您處理",
+        "running": "執行中",
+        "handedBy": "{title}，由 {from} 轉交",
+        "runs": "{count, plural, other {# 次執行}}",
+        "showOlder": "顯示較早的對話",
+        "close": "關閉對話清單"
+    },
+    "reactions": {
+        "close": "關閉",
+        "more": "更多表情符號",
+        "chip": "{emoji}，{count, plural, other {# 人}}{mine, select, true {，包括您} other {}}",
+        "names": {
+            "thumbsUp": "讚",
+            "heart": "愛心",
+            "laugh": "大笑",
+            "surprise": "驚訝",
+            "sad": "難過",
+            "thanks": "感謝",
+            "fire": "火焰",
+            "party": "慶祝"
+        },
+        "react": "新增回應",
+        "recent": "最近使用",
+        "title": "回應",
+        "all": "全部"
     }
 }

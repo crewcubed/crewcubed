@@ -1,6 +1,6 @@
 'use client'
 
-import { createBrainSkillAction, deleteBrainSkillAction, listShareableSkillsAction, setBrainSkillAudienceAction, setBrainSkillEditorsAction, updateBrainSkillAction, type ShareableSkills } from '@/app/api/_actions/brain.actions'
+import { createBrainSkillAction, deleteBrainSkillAction, listShareableSkillsAction, setBrainSkillAudienceAction, setBrainSkillEditorsAction, setBrainSkillJoinLockAction, updateBrainSkillAction } from '@/app/api/_actions/brain.actions'
 import { BrainAddedBy } from '@/components/brain/BrainItemProperties'
 import { PageColumn, PageProperty } from '@/components/brain/BrainPageParts'
 import { BrainTopBar, type BrainCrumb } from '@/components/brain/BrainTopBar'
@@ -15,15 +15,16 @@ import { MarkdownTextarea } from '@/components/ui/markdown-textarea'
 import { PanelList, PanelSection } from '@/components/ui/panel-list'
 import { PanelRow } from '@/components/ui/panel-row'
 import { SkeletonRows } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
+import { useCan } from '@/hooks/useCan'
 import { useErrorText } from '@/hooks/useErrorText'
 import { coworkerOfAuthor, type BrainFiling } from '@/lib/brain/items'
 import type { SkillAudience } from '@/lib/brain/skill-audience'
-import { FileTextIcon, LayersIcon, PencilIcon, PlusIcon, Share2Icon, Trash2Icon } from '@/lib/icons'
+import { FileTextIcon, HistoryIcon, LayersIcon, PencilIcon, PlusIcon, Share2Icon, Trash2Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
-import { useIsWorkspaceAdmin } from '@/supabase/session/SessionProvider'
 import { shortRelativeTime } from '@rerun/i18n/format'
-import type { BrainSkill } from '@rerun/contracts'
+import type { BrainSkill, ShareableSkills } from '@rerun/contracts'
 import { AgentBuddy } from '@rerun/ui/iso-grid'
 import { Badge } from '@rerun/ui/primitives'
 import { Markdown } from '@rerun/ui/markdown'
@@ -52,14 +53,21 @@ function AuthorBuddy({ author, filing }: { author: string | null; filing: BrainF
 
 export function BrainSkillsList({ skills, filing, onOpen, onShare, onNew }: { skills: BrainSkill[]; filing: BrainFiling; onOpen: (slug: string) => void; onShare: () => void; onNew: () => void }) {
     const t = useTranslations('brain.skills')
+    const tErrors = useTranslations('errors')
+    const canApprove = useCan('brain.approve')
+    const refusal = canApprove ? undefined : tErrors('missingPermission')
     const actions = (className?: string) => (
         <div className={cn('flex flex-wrap gap-2', className)}>
-            <Button size="sm" variant="outline" onClick={onShare}>
-                <Share2Icon className="size-3.5" /> {t('share')}
-            </Button>
-            <Button size="sm" variant="outline" onClick={onNew}>
-                <PlusIcon className="size-3.5" /> {t('newSkill')}
-            </Button>
+            <TooltipDisabledReason reason={refusal}>
+                <Button size="sm" variant="outline" disabled={!canApprove} onClick={onShare}>
+                    <Share2Icon className="size-3.5" /> {t('share')}
+                </Button>
+            </TooltipDisabledReason>
+            <TooltipDisabledReason reason={refusal}>
+                <Button size="sm" variant="outline" disabled={!canApprove} onClick={onNew}>
+                    <PlusIcon className="size-3.5" /> {t('newSkill')}
+                </Button>
+            </TooltipDisabledReason>
         </div>
     )
     return (
@@ -107,14 +115,18 @@ type SkillPageProps = {
     filing: BrainFiling
     audienceAvailable: boolean
     editorsAvailable: boolean
+    historyAvailable: boolean
     onOpenList: () => void
+    onHistory: () => void
     onSaved: (skill: BrainSkill) => void
     onDeleted: (slug: string) => void
 }
 
-export function BrainSkillPage({ skill, filing, audienceAvailable, editorsAvailable, onOpenList, onSaved, onDeleted }: SkillPageProps) {
+export function BrainSkillPage({ skill, filing, audienceAvailable, editorsAvailable, historyAvailable, onOpenList, onHistory, onSaved, onDeleted }: SkillPageProps) {
     const t = useTranslations('brain.skills')
-    const isAdmin = useIsWorkspaceAdmin()
+    const canApprove = useCan('brain.approve')
+    const tErrors = useTranslations('errors')
+    const refusal = canApprove ? undefined : tErrors('missingPermission')
     const locale = useLocale()
     const errorText = useErrorText()
     const skillsCrumb = useSkillsCrumb(onOpenList)
@@ -162,6 +174,9 @@ export function BrainSkillPage({ skill, filing, audienceAvailable, editorsAvaila
         return saveAtOnce({ ...skill, editors }, () => setBrainSkillEditorsAction(skill.slug, editors))
     }
 
+    // On: a coworker outside the audience may add itself to it.
+    const changeSelfJoin = (open: boolean) => saveAtOnce({ ...skill, joinLocked: !open }, () => setBrainSkillJoinLockAction(skill.slug, !open))
+
     const remove = async () => {
         setDeleting(true)
         const result = await deleteBrainSkillAction(skill.slug)
@@ -177,14 +192,23 @@ export function BrainSkillPage({ skill, filing, audienceAvailable, editorsAvaila
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <BrainTopBar crumbs={[skillsCrumb, { label: skill.name }]}>
-                {!editing && (
-                    <Button size="icon-sm" variant="ghost" onClick={startEditing} aria-label={t('edit')} title={t('edit')}>
-                        <PencilIcon />
+                {historyAvailable && (
+                    <Button size="icon-sm" variant="ghost" onClick={onHistory} aria-label={t('history.title')} title={t('history.title')}>
+                        <HistoryIcon />
                     </Button>
                 )}
-                <Button size="icon-sm" variant="ghost" onClick={() => setConfirmingDelete(true)} aria-label={t('delete')} title={t('delete')}>
-                    <Trash2Icon />
-                </Button>
+                {!editing && (
+                    <TooltipDisabledReason reason={refusal}>
+                        <Button size="icon-sm" variant="ghost" disabled={!canApprove} onClick={startEditing} aria-label={t('edit')} title={t('edit')}>
+                            <PencilIcon />
+                        </Button>
+                    </TooltipDisabledReason>
+                )}
+                <TooltipDisabledReason reason={refusal}>
+                    <Button size="icon-sm" variant="ghost" disabled={!canApprove} onClick={() => setConfirmingDelete(true)} aria-label={t('delete')} title={t('delete')}>
+                        <Trash2Icon />
+                    </Button>
+                </TooltipDisabledReason>
             </BrainTopBar>
             <div className="min-h-0 flex-1 overflow-y-auto">
                 <PageColumn>
@@ -193,18 +217,25 @@ export function BrainSkillPage({ skill, filing, audienceAvailable, editorsAvaila
                     {!editing && skill.description && <p className="mt-2 text-sm text-muted-foreground">{skill.description}</p>}
                     <div className="mt-6 space-y-1 border-y py-3">
                         <PageProperty label={t('usedBy')}>
-                            <SkillUsedBy audience={skill.audience} directory={filing} editable={audienceAvailable} onChange={audience => void changeAudience(audience)} />
+                            <SkillUsedBy audience={skill.audience} directory={filing} editable={audienceAvailable && canApprove} onChange={audience => void changeAudience(audience)} />
                         </PageProperty>
+                        {historyAvailable && skill.audience !== null && (
+                            <PageProperty label={t('selfJoin')}>
+                                <TooltipDisabledReason reason={refusal}>
+                                    <Switch checked={!skill.joinLocked} disabled={!canApprove} onCheckedChange={open => void changeSelfJoin(open)} aria-label={t('selfJoin')} />
+                                </TooltipDisabledReason>
+                            </PageProperty>
+                        )}
                         {editorsAvailable && (
                             <PageProperty label={t('canEdit')}>
                                 <SkillUsedBy
                                     audience={{ boxes: [], coworkers: skill.editors }}
                                     directory={filing}
-                                    editable={isAdmin}
+                                    editable={canApprove}
                                     onChange={audience => void changeEditors(audience)}
                                     coworkersOnly
                                     emptyLabel={t('editors.peopleOnly')}
-                                    disabledReason={t('editors.adminOnly')}
+                                    disabledReason={tErrors('missingPermission')}
                                 />
                             </PageProperty>
                         )}

@@ -14,7 +14,8 @@
         "unpin": "고정 해제",
         "details": "동료 상세 정보",
         "edit": "고정 편집",
-        "unreadLabel": "{name}, 읽지 않음"
+        "unreadLabel": "{name}, 읽지 않음",
+        "waitingLabel": "대기 중: {name}"
     },
     "row": {
         "label": "{name}, {line}",
@@ -149,6 +150,23 @@
         "asks": "{name}의 요청",
         "othersAtWork": "+{count}명 작업 중"
     },
+    "boxes": {
+        "newBox": "새 Box",
+        "newCoworkerIn": "{box}에 새 동료",
+        "empty": "아직 동료가 없습니다",
+        "count": "{count, plural, other {동료 #명}}",
+        "openToAll": "워크스페이스에 공개",
+        "restricted": "제한됨",
+        "create": {
+            "title": "새 Box",
+            "stage": "Box 이름 정하기",
+            "nameLabel": "이름",
+            "placeholder": "마케팅",
+            "hint": "Box는 보드에서 동료를 묶습니다. 모두 같은 머신을 공유합니다.",
+            "submit": "Box 만들기",
+            "failed": "Box를 만들 수 없습니다"
+        }
+    },
     "machine": {
         "saturated": {
             "title": "머신이 포화 상태예요",
@@ -230,21 +248,59 @@
         },
         "composer": "머신이 돌아오면 메시지를 보낼 수 있어요."
     },
-    "boxes": {
-        "newBox": "새 Box",
-        "newCoworkerIn": "{box}에 새 동료",
-        "empty": "아직 동료가 없습니다",
-        "count": "{count, plural, other {동료 #명}}",
-        "openToAll": "워크스페이스에 공개",
-        "restricted": "제한됨",
-        "create": {
-            "title": "새 Box",
-            "stage": "Box 이름 정하기",
-            "nameLabel": "이름",
-            "placeholder": "마케팅",
-            "hint": "Box는 보드에서 동료를 묶습니다. 모두 같은 머신을 공유합니다.",
-            "submit": "Box 만들기",
-            "failed": "Box를 만들 수 없습니다"
-        }
+    "rail": {
+        "menu": "메뉴",
+        "close": "메뉴 닫기",
+        "workspaceSection": "워크스페이스",
+        "moreSection": "더 보기",
+        "coworkers": "동료",
+        "brain": "Brain",
+        "vault": "Vault 및 커넥터",
+        "settings": "설정",
+        "support": "도움말 및 지원",
+        "switchWorkspace": "워크스페이스: {name}, 워크스페이스 전환",
+        "account": "계정, {name}",
+        "plan": "{plan, select, free {Free} lifetime {Lifetime} lifetime_restricted {Lifetime} organization {Organization} other {Pro}}",
+        "noPlan": "플랜 없음",
+        "planAndCoworkers": "{plan} · {count, plural, other {동료 #명}}",
+        "inviteFriends": "친구 초대"
+    },
+    "referral": {
+        "title": "친구 초대",
+        "offer": "친구에게 {brand} Pro 1개월을 선물하세요. 친구가 Pro가 되면 내게도 1개월이 와요. 최대 {cap}개월.",
+        "scratch": "긁어서 링크 보기",
+        "reveal": "내 링크 보기",
+        "copyLink": "{link} 복사",
+        "shareMessage": "{brand} Pro 1개월, 제가 쏠게요: {link}",
+        "follow": "내 초대 현황",
+        "monthsEarned": "받은 개월 수",
+        "monthsOf": "{earned}/{cap}",
+        "monthsLabel": "무료 {cap}개월 중 {earned}개월 받음",
+        "capped": "{cap}개월을 모두 받았어요. 내 링크는 계속 친구에게 1개월을 드려요.",
+        "empty": "내 링크로 가입한 친구가 여기에 표시돼요.",
+        "more": "{count, plural, other {+#명}}",
+        "status": {
+            "subscribed": "+1개월",
+            "trial": "체험 중",
+            "signed_up": "가입함",
+            "canceled": "취소됨"
+        },
+        "loadFailed": "초대 현황을 불러오지 못했어요",
+        "retry": "다시 시도"
+    },
+    "share": {
+        "more": "공유",
+        "messages": "메시지",
+        "whatsapp": "WhatsApp",
+        "mail": "메일",
+        "save": "저장",
+        "copy": "복사",
+        "copyLink": "링크 복사",
+        "saved": "이미지를 저장했어요",
+        "copied": "링크를 복사했어요"
+    },
+    "whatsNew": {
+        "skip": "건너뛰기",
+        "done": "완료"
     }
 }

@@ -12,6 +12,11 @@
         "small": "Mic",
         "default": "Implicit",
         "large": "Mare",
+        "enterKey": "Tasta Enter",
+        "enterKeySend": "Trimite",
+        "enterKeyNewLine": "Rând nou",
+        "enterKeySendHint": "Shift + Enter pentru un rând nou",
+        "enterKeyNewLineHint": "{mod} + Enter trimite",
         "reduceMotion": "Reduceți animațiile",
         "reduceMotionHint": "Doar pe acest dispozitiv",
         "reduceMotionSystem": "Sistemul dumneavoastră reduce deja animațiile",
@@ -27,9 +32,7 @@
         "removePhoto": "Eliminați",
         "name": "Nume",
         "namePlaceholder": "de ex. Ada Lovelace",
-        "save": "Salvați",
         "notAnImage": "Alegeți un fișier imagine.",
-        "nameUpdated": "Numele a fost actualizat",
         "failed": "Ceva nu a funcționat. Încercați din nou."
     },
     "signIn": {

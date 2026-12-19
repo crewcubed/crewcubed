@@ -351,9 +351,13 @@
   "from": "338ccd53",
   "to": "שם הבניין"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
  "dialogs.newCoworker.description": {
-  "from": "1beedec6",
-  "to": "אפשר לתת לו שם, מראה ובניין. אחר כך הוא ישאל על העבודה בצ'אט שלו."
+  "from": "35370325",
+  "to": "תן לו מראה, שם ובניין. אחר כך הוא מציג את עצמו בצ׳אט שלו."
  },
  "dialogs.renameBox.placeholder": {
   "from": "cf5721a0",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "9a20972d",
   "to": "לשנות את שם הבניין"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "0bd2fca9",
+  "to": "רק בבניינים שהם מנהלים"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "c0983f45",
+  "to": "רק בבניינים שהם ניגשים אליהם"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "7c60c13c",
+  "to": "לנהל מי ניגש לבניין"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "8bfa5444",
+  "to": "ליצור בניינים"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "2c24959c",
+  "to": "לשנות שם ולמחוק בניינים"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "3b23ab25",
+  "to": "לנהל כל בניין"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "b1d0d843",
+  "to": "לראות בניינים מוגבלים"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "594a849a",
@@ -467,6 +503,10 @@
   "from": "8889a3fd",
   "to": "טעינת הבניינים של החבר הזה נכשלה"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "a84d62e1",
+  "to": "העברת הבניין נכשלה: {message}"
+ },
  "errors.noManagedBox": {
   "from": "62a24901",
   "to": "עדיין אינך מנהל אף בניין בסביבת העבודה הזו. יש ליצור אחד קודם."
@@ -531,6 +571,22 @@
   "from": "23ae55af",
   "to": "הבניינים והעמיתים שלך ב-{brand}."
  },
+ "mobileBrain.box.empty": {
+  "from": "11a04849",
+  "to": "אין כלום בבניין הזה"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "cf5721a0",
+  "to": "בניין ללא שם"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "f0dc3e3f",
   "to": "עמיתים, בניינים, שגרות, בשתי דקות"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "8c04fa36",
   "to": "אין לך הרשאה לנהל את הבניין של העמית הזה"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "d172be13",
+  "to": "כל הבניין {name}"
  },
  "mobileCoworker.access.boxManage": {
   "from": "eb00a5fc",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "3ccc1ef1",
   "to": "כדי להוסיף עמית צריך בניין שבניהולך. אפשר ליצור אחד ב-{host} או לפנות לאדמין."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "בניין"
  },
  "mobileHome.boxes.create.failed": {
   "from": "c8c8e4c1",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "e684dd3c",
   "to": "רשימת בניינים"
+ },
+ "tools.labels.move_box": {
+  "from": "0d851a89",
+  "to": "העברת בניין"
  },
  "tools.labels.rename_box": {
   "from": "316589e9",

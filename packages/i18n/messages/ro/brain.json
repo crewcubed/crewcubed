@@ -142,7 +142,9 @@
             "pageLink": "Link către pagină",
             "pageLinkHint": "Sau tastați [[",
             "file": "Fișier",
-            "fileHint": "Citați un fișier din dosarul comun"
+            "fileHint": "Citați un fișier din dosarul comun",
+            "diagram": "Diagramă",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "Lipiți un link",
@@ -156,6 +158,14 @@
             "strikethrough": "Tăiat",
             "inlineCode": "Cod în linie",
             "link": "Link"
+        },
+        "diagram": {
+            "view": "Vizualizare",
+            "diagram": "Diagramă",
+            "source": "Sursă",
+            "copy": "Copiază sursa",
+            "cannotDraw": "Această diagramă nu poate fi desenată",
+            "syntaxError": "Eroare de sintaxă"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "Scrieți unul aici sau partajați unul pe care un coworker îl are deja.",
         "usedBy": "Folosit de",
         "canEdit": "Poate edita",
+        "selfJoin": "Auto-adăugare",
         "addedBy": "Adăugat de",
         "files": "Fișiere",
         "edit": "Editați",
@@ -340,8 +351,7 @@
             "nobody": "Încă nimeni"
         },
         "editors": {
-            "peopleOnly": "Doar oameni",
-            "adminOnly": "Doar un administrator alege ce coworkeri îl pot edita"
+            "peopleOnly": "Doar oameni"
         },
         "shareDialog": {
             "title": "Partajați {name} în Brain",
@@ -351,6 +361,15 @@
             "outdated": "Actualizați mașina acestui spațiu de lucru pentru a alege cine îl folosește. Până atunci, merge la tot spațiul de lucru.",
             "cancel": "Anulați",
             "confirm": "Partajați"
+        },
+        "history": {
+            "title": "Istoricul versiunilor",
+            "back": "Înapoi la skill",
+            "outside": "În afara Brain",
+            "undone": "Anulat",
+            "removed": "Skill eliminat",
+            "restoreDescription": "Skill-ul revine la ce conținea atunci. Versiunea curentă rămâne în istoric.",
+            "empty": "Nicio versiune înregistrată încă pentru acest skill."
         }
     }
 }

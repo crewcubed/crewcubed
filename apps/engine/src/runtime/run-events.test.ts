@@ -68,6 +68,11 @@ describe('emitRunTerminal', () => {
         expect(n.source).toBe('schedule')
         expect(n.metadata.scheduleSlug).toBe('daily')
         expect(n.metadata.triggerSlug).toBeUndefined()
+        expect(n.metadata.inConversation).toBeUndefined()
+    })
+
+    it('tells the hub a schedule run carried on a conversation, so it keeps its title', async () => {
+        expect((await emit({ trigger: { ...schedule, inConversation: true as const } })).metadata.inConversation).toBe(true)
     })
 
     it('hands the hub the final answer of an automated run, never of a chat', async () => {
@@ -186,5 +191,13 @@ describe('the end of a check-in', () => {
         await emitRunTerminal({ ...base, agentId: 'foreman', sessionId: 's-orphan', runId: 'r-orphan', trigger, kind: 'error', error: 'interrupted: engine restarted' })
         expect(sent).toEqual([])
         expect(await readCheckinLog('r-orphan')).toEqual({ reason: 'promise', note: 'Failed: interrupted: engine restarted' })
+    })
+})
+
+describe('a quiet routine run in its conversation (RER-1295)', () => {
+    it('tells the hub it found nothing new, with nothing to show', async () => {
+        const sent = await emit({ trigger: { ...schedule, inConversation: true }, outcome: 'nothing_new' })
+        expect(sent.metadata).toMatchObject({ source: 'schedule', status: 'done', scheduleSlug: 'daily', outcome: 'nothing_new' })
+        expect(sent.metadata.finalText).toBeUndefined()
     })
 })

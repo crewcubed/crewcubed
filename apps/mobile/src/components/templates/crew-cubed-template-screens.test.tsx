@@ -17,7 +17,7 @@ jest.mock('expo-router', () => {
     const { Text } = jest.requireActual('react-native')
     return { router: { push: jest.fn(), back: jest.fn(), dismissAll: jest.fn() }, useLocalSearchParams: () => ({ slug: 'invoice-chaser' }), Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text> }
 })
-jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: { access_token: 'token' }, me: { user: { id: 'u1' }, workspace: mockWorkspace } }) }))
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: { access_token: 'token' }, me: { user: { id: 'u1' }, workspace: mockWorkspace } }), useCan: () => true, useWorkspacePermissions: () => new Set() }))
 // The glass button draws natively on iOS: a labelled button stands in for it.
 jest.mock('@/components/ui/GlassButton', () => {
     const { Pressable } = jest.requireActual('react-native')

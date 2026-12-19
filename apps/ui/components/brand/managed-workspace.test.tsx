@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({ workspace: null as unknown, role: 'admin', ref
 vi.mock('@/supabase/session/SessionProvider', () => ({
     useSession: () => ({ workspace: mocks.workspace, role: mocks.role, user: { id: 'member' }, refreshWorkspace: async () => {}, session: null }),
     useOptionalSession: () => ({ workspace: mocks.workspace }),
-    useIsWorkspaceAdmin: () => mocks.role === 'admin',
 }))
 vi.mock('@rerun/cloud/billing', async importOriginal => ({ ...(await importOriginal<object>()), ...(await import('@/test/cloud-fakes')).CLOUD_ENTITLEMENTS }))
 vi.mock('@/app/api/_actions/workspace-brand.actions', () => ({ loadWorkspaceBrandAction: mocks.loadBrand }))
@@ -23,8 +22,8 @@ vi.mock('@/app/api/_actions/workspace-restore.actions', () => ({ getWorkspaceRes
 vi.mock('@/app/api/_actions/agent.actions', () => ({ activateAgentAction: vi.fn() }))
 vi.mock('@/ee/actions/billing.actions', () => ({ getSubscriptionStateAction: mocks.subscriptionState, getLifetimeBillingStateAction: mocks.subscriptionState, getCreditUsageAction: async () => ({ ok: true, usage: { bySource: [], byCoworker: [], latest: [], byDay: [], period: { start: '2026-11-01', end: '2026-12-01' } } }), setRerunCreditPausedAction: mocks.pause }))
 vi.mock('@/ee/components/dialogs/billing/CheckoutDialog', () => ({ CheckoutDialog: () => 'CHECKOUT' }))
-vi.mock('@/ee/components/dialogs/billing/tiles/BillingTilesDialog', () => ({ BillingTilesDialog: () => 'PLAN', BillingTilesSkeleton: () => 'PLAN' }))
-vi.mock('@/ee/components/dialogs/billing/tiles/LifetimeTilesDialog', () => ({ LifetimeTilesDialog: () => 'LIFETIME' }))
+vi.mock('@/ee/components/dialogs/billing/tiles/BillingTiles', () => ({ BillingTiles: () => 'PLAN', BillingTilesSkeleton: () => 'PLAN' }))
+vi.mock('@/ee/components/dialogs/billing/tiles/LifetimeTiles', () => ({ LifetimeTiles: () => 'LIFETIME' }))
 vi.mock('@/ee/components/dialogs/billing/CreditPane', () => ({ CreditPane: () => 'CREDIT_PANE' }))
 vi.mock('@/ee/components/dialogs/cancel-subscription/CancelSubscriptionDialog', () => ({ CancelSubscriptionDialog: () => null }))
 vi.mock('@/ee/lib/billing/useCreditCheckoutReturn', () => ({ useCreditCheckoutReturn: () => {} }))
@@ -46,6 +45,8 @@ const { SpendCard } = await import('@/components/chat/spend/SpendCard')
 const { BudgetExhaustedNotice } = await import('@/ee/components/chat/BudgetExhaustedNotice')
 const { UpgradePill } = await import('@/ee/components/layout/UpgradePill')
 const { BillingDialog } = await import('@/ee/components/dialogs/BillingDialog')
+const { BillingPage } = await import('@/ee/components/dialogs/billing/BillingPage')
+const { useSettingsStore } = await import('@/stores/settings.store')
 const { useTemplateCta } = await import('@/lib/templates/useTemplateCta')
 const { useAgentShareCta } = await import('@/lib/agents/useAgentShareCta')
 const { useWorkspaceAccess } = await import('@/hooks/useWorkspaceAccess')
@@ -172,7 +173,7 @@ describe('a managed workspace put away by its organization', () => {
 
     it('has no upgrade pill, no billing command and a closed API panel', async () => {
         expect(await draw(createElement(UpgradePill))).toBe('')
-        const gates = { managed: true, apiPausedReason: 'paused', workspaceAdmin: true, apiEntitled: false, needsMachineReason: 'paused', assistantReady: false, hasChangelog: false, darkTheme: false, supportAvailable: true }
+        const gates = { managed: true, apiPausedReason: 'paused', allowed: { settings: true, billing: true, developers: true, createBox: true }, apiEntitled: false, needsMachineReason: 'paused', assistantReady: false, hasChangelog: false, darkTheme: false, supportAvailable: true }
         const commands = buildControlCommands(gates)
         expect(commands.map(command => command.id)).not.toContain('billing')
         expect(commands.find(command => command.id === 'api_keys')).toMatchObject({ paid: false, disabledReason: 'paused' })
@@ -230,10 +231,28 @@ describe('the billing dialog of a managed workspace', () => {
         expect(mocks.subscriptionState).not.toHaveBeenCalled()
     })
 
-    it('is the checkout of a direct customer', async () => {
+    it('is the Billing page of Settings for a direct customer, the checkout over it', async () => {
         mocks.workspace = OWN
+        useSettingsStore.setState({ open: false, page: null })
+        useBillingStore.getState().openBilling('credit_pack', 'upgrade_pill')
+        expect(await draw(createElement(BillingDialog), RERUN_BRAND)).not.toContain('CHECKOUT')
+        expect(useSettingsStore.getState()).toMatchObject({ open: true, page: 'billing' })
+        expect(useBillingStore.getState()).toMatchObject({ open: false, highlightAddon: 'credit_pack', trigger: 'upgrade_pill' })
+
+        await act(async () => root.render(null))
         useBillingStore.getState().openBilling(undefined, 'manual')
-        expect(await draw(createElement(BillingDialog), RERUN_BRAND)).toContain('CHECKOUT')
+        useBillingStore.getState().handOff()
+        expect(await draw(createElement(BillingPage), RERUN_BRAND)).toContain('CHECKOUT')
+    })
+
+    it('drops what it highlights once Billing is left', async () => {
+        mocks.workspace = OWN
+        useSettingsStore.setState({ open: true, page: 'billing' })
+        useBillingStore.getState().openBilling('referrals', 'email_link')
+        useBillingStore.getState().handOff()
+        await draw(createElement(BillingPage), RERUN_BRAND)
+        await act(async () => useSettingsStore.getState().setPage('general'))
+        expect(useBillingStore.getState()).toMatchObject({ highlightAddon: null, trigger: null })
     })
 })
 

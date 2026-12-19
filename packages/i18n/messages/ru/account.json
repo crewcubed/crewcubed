@@ -12,6 +12,11 @@
         "small": "Мелкий",
         "default": "Обычный",
         "large": "Крупный",
+        "enterKey": "Клавиша Enter",
+        "enterKeySend": "Отправить",
+        "enterKeyNewLine": "Новая строка",
+        "enterKeySendHint": "Shift + Enter для новой строки",
+        "enterKeyNewLineHint": "{mod} + Enter отправляет",
         "reduceMotion": "Меньше анимации",
         "reduceMotionHint": "Только на этом устройстве",
         "reduceMotionSystem": "Ваша система уже уменьшает анимацию",
@@ -27,9 +32,7 @@
         "removePhoto": "Удалить",
         "name": "Имя",
         "namePlaceholder": "Например, Ада Лавлейс",
-        "save": "Сохранить",
         "notAnImage": "Выберите файл изображения.",
-        "nameUpdated": "Имя обновлено",
         "failed": "Что-то пошло не так. Попробуйте ещё раз."
     },
     "signIn": {

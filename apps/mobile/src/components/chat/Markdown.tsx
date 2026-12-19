@@ -15,17 +15,19 @@ import { fonts, spacing, withAlpha } from '@/theme/tokens'
 
 import { useLinkOrigin } from './link-origin'
 import { CodeBlock, DraftBlock, inlineCodeBackground } from './markdown/CodeBlock'
+import { DiagramBlock } from './markdown/DiagramBlock'
 import { MarkdownImage } from './markdown/MarkdownImage'
 import { MarkdownTable } from './markdown/MarkdownTable'
 import { shortenUrl } from './markdown/short-link'
 import { useOpenWorkspaceFile } from './markdown/useOpenWorkspaceFile'
 import { openExternalUrl } from '@/lib/url'
+import { PAGE_LINK_SCHEME } from '@/components/brain/brain-model'
 
 // `page`: an answer's block standing on the thread. `bubble`: inside an answer's grey bubble.
 // `brand`: inside the user's violet bubble, where every colour turns white.
-export type MarkdownSurface = 'page' | 'bubble' | 'brand'
+type MarkdownSurface = 'page' | 'bubble' | 'brand'
 
-type MarkdownScope = { surface: MarkdownSurface; owner: FileOwner | null; shortLinks: boolean; muted: boolean }
+type MarkdownScope = { surface: MarkdownSurface; owner: FileOwner | null; shortLinks: boolean; muted: boolean; onPageLink?: (slug: string) => void }
 
 const Scope = createContext<MarkdownScope>({ surface: 'page', owner: null, shortLinks: false, muted: false })
 
@@ -59,11 +61,15 @@ export function fileUrlOf(owner: FileOwner | null, src: string | undefined): str
 
 function InlineLink({ token, children }: { token: Tokens.Link; children: ReactNode }) {
     const ink = useInk()
-    const { owner } = use(Scope)
+    const { owner, onPageLink } = use(Scope)
     const originOf = useLinkOrigin()
     const openWorkspaceFile = useOpenWorkspaceFile()
     const workspacePath = agentWorkspacePathFromHref(token.href)
     const onPress = () => {
+        if (onPageLink && token.href.startsWith(PAGE_LINK_SCHEME)) {
+            onPageLink(token.href.slice(PAGE_LINK_SCHEME.length))
+            return
+        }
         if (workspacePath && owner?.kind === 'agent') {
             openWorkspaceFile(owner.agentId, workspacePath)
             return
@@ -260,6 +266,8 @@ function Block({ token, first, streaming }: { token: Token; first: boolean; stre
             const code = token as Tokens.Code
             const [language = '', ...meta] = (code.lang ?? '').trim().split(/\s+/)
             if (language === 'draft') return <DraftBlock code={code.text} title={meta.join(' ')} />
+            // A diagram still being streamed stays code: drawing each half line would only flicker.
+            if (language === 'mermaid' && !streaming) return <DiagramBlock code={code.text} />
             return <CodeBlock code={code.text} language={language} />
         }
         case 'list':
@@ -293,6 +301,8 @@ type MarkdownProps = {
     owner?: FileOwner | null
     // Bare URLs read as their short label, as they did in the composer.
     shortLinks?: boolean
+    // A page of the Brain, linked as `brain-page:<slug>` by withPageLinks.
+    onPageLink?: (slug: string) => void
 }
 
 /**
@@ -301,10 +311,10 @@ type MarkdownProps = {
  * source. A half-written answer is closed first, the way Streamdown's `remend` does, so an open `**`
  * or fence never shows raw.
  */
-export function Markdown({ text, streaming = false, surface = 'page', owner = null, shortLinks = false }: MarkdownProps) {
+export function Markdown({ text, streaming = false, surface = 'page', owner = null, shortLinks = false, onPageLink }: MarkdownProps) {
     noteRender('Markdown')
     const tokens = useMemo(() => Lexer.lex(remend(text), { gfm: true }), [text])
-    const scope = useMemo(() => ({ surface, owner, shortLinks, muted: false }), [surface, owner, shortLinks])
+    const scope = useMemo(() => ({ surface, owner, shortLinks, muted: false, onPageLink }), [surface, owner, shortLinks, onPageLink])
     return (
         <Scope value={scope}>
             <View style={{ gap: spacing.md }}>

@@ -135,6 +135,21 @@ describe('the whole catalog', () => {
         expect(namedTools.filter(tool => !allowedTools.includes(tool))).toEqual([])
     })
 
+    // A customer had to open an empty quote in Zoho Books by hand for its coworker to fill it in (RER-1414).
+    it('lets a coworker create a Zoho Books estimate as a draft, never delete one', () => {
+        const zohoBooks = catalog.find(manifest => manifest.slug === 'zoho-books')
+        const allowedTools = zohoBooks?.authMethods[0].composio?.allowedTools ?? []
+        expect(allowedTools).toContain('ZOHO_BOOKS_CREATE_ESTIMATE')
+        expect(allowedTools.filter(tool => tool.startsWith('ZOHO_BOOKS_DELETE_'))).toEqual([])
+        const body = zohoBooks?.skills[0]?.body ?? ''
+        expect(body).toContain('ZOHO_BOOKS_CREATE_ESTIMATE: it starts as a draft and nothing is sent.')
+        expect(body).toContain('filtered by `account_id`, or create one with ZOHO_BOOKS_CREATE_ITEM and `sales_account_id`')
+        expect(body).toContain('next with ZOHO_BOOKS_UPDATE_ESTIMATE')
+        expect(body).not.toContain('Estimates, sales orders and purchase orders can be read and updated but not created')
+        const namedTools = zohoBooks?.skills.flatMap(skill => skill.body.match(/ZOHO_BOOKS_[A-Z0-9_]+/g) ?? []) ?? []
+        expect(namedTools.filter(tool => !allowedTools.includes(tool))).toEqual([])
+    })
+
     // cob-shopify-mcp ships a whole fulfillment order at a time; Rerun's fork takes the lines to ship (RER-981).
     it('lets a coworker ship a Shopify order, whole or line by line, with the scopes it needs asked at connection', () => {
         const shopify = catalog.find(manifest => manifest.slug === 'shopify')
@@ -150,6 +165,43 @@ describe('the whole catalog', () => {
         for (const scope of ['read_merchant_managed_fulfillment_orders', 'write_merchant_managed_fulfillment_orders', 'read_third_party_fulfillment_orders', 'write_third_party_fulfillment_orders']) expect(guide).toContain(`\`${scope}\``)
         const body = shopify?.skills[0]?.body ?? ''
         expect(body).toMatch(/`get_fulfillment_orders`.*`create_fulfillment`.*`line_items`.*`notify_customer: true` only when the user asked/)
+    })
+
+    // A customer checked their Meta tracking by hand in Events Manager and wanted a connection that cannot touch a campaign (RER-1413).
+    it('connects Meta Ads read and write as before, or read only, and reads Pixel quality either way', () => {
+        const metaAds = catalog.find(manifest => manifest.slug === 'meta-ads')
+        const methods = metaAds?.authMethods ?? []
+        expect(methods.map(method => [method.id, method.label, method.recommended])).toEqual([
+            ['default', 'Read and write', true],
+            ['read-only', 'Read only', false],
+        ])
+        for (const method of methods) {
+            expect(method.mcpServers[0].args).toEqual(['-y', 'github:Rerun-build/meta-ads-mcp-server#v1.5.1-rerun.1'])
+            expect(method.inputs.map(input => [input.key, input.secret, input.required])).toEqual([['META_ADS_ACCESS_TOKEN', true, true]])
+        }
+        const [readWrite, readOnly] = methods.map(method => compileServiceParts(metaAds!, { META_ADS_ACCESS_TOKEN: 'EAAB-token' }, method.id, '${RERUN_AGENT_ID}').servers[0].env)
+        expect(readWrite.META_ADS_ENABLE_WRITE_TOOLS).toBe('true')
+        expect(readOnly).not.toHaveProperty('META_ADS_ENABLE_WRITE_TOOLS')
+        expect(readOnly.META_ADS_ACCESS_TOKEN).toBe(readWrite.META_ADS_ACCESS_TOKEN)
+        expect(methods[1].inputs[0].help).toMatch(/^Token with `ads_read` only\./)
+        const body = metaAds?.skills[0]?.body ?? ''
+        for (const tool of ['meta_ads_list_ad_account_pixels', 'meta_ads_get_pixel_stats', 'meta_ads_get_dataset_quality']) expect(body).toContain(tool)
+        expect(body).toContain('this connection is read only: say so')
+        expect(metaAds?.description).not.toMatch(/Rerun/)
+    })
+
+    // The same customer wanted their coworker to propose a Key Event change and make it only once approved (RER-1413).
+    it('lets a coworker mark or unmark a Google Analytics Key Event once approved, and change nothing else', () => {
+        const analytics = catalog.find(manifest => manifest.slug === 'google-analytics')
+        const allowedTools = analytics?.authMethods[0].composio?.allowedTools ?? []
+        expect(allowedTools.filter(tool => /_(CREATE|UPDATE|DELETE|ARCHIVE|SOFT_DELETE)_/.test(tool))).toEqual(['GOOGLE_ANALYTICS_CREATE_KEY_EVENT', 'GOOGLE_ANALYTICS_DELETE_KEY_EVENT'])
+        const body = analytics?.skills[0]?.body ?? ''
+        expect(body).toContain('This connector reads and changes nothing but Key Events.')
+        expect(body).toContain('call `request_approval` with one approval per Key Event')
+        expect(body).toContain('There is no update: a new counting method or default value is a delete, then a create.')
+        expect(body).not.toContain('This connector is read-only.')
+        const namedTools = analytics?.skills.flatMap(skill => skill.body.match(/GOOGLE_ANALYTICS_[A-Z0-9_]+/g) ?? []) ?? []
+        expect(namedTools.filter(tool => !allowedTools.includes(tool))).toEqual([])
     })
 
     const compiled = catalog.filter(usesInstances).flatMap(manifest => manifest.authMethods.map(method => ({ slug: manifest.slug, methodId: method.id, manifest })))

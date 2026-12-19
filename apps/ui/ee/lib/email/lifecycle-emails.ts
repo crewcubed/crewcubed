@@ -13,6 +13,7 @@ import {
     ConnectTool,
     MoreTime,
     OnboardingResume,
+    OrganizationCheckoutAbandoned,
     PauseResuming,
     ReferralInvite,
     PaymentFailed,
@@ -45,6 +46,7 @@ import { MARKETING_FROM, REPLY_TO, TRANSACTIONAL_FROM, getResendClient, redirect
 import { FOUNDER_SENDER } from '@rerun/cloud/senders'
 import { emailSender } from '@/lib/email/sender'
 import { failureMarker, sendThrottled } from '@/lib/email/throttle'
+import { tagAppLinks } from '@/lib/email/tracked-links'
 import { listUnsubscribeHeaders } from '@/lib/email/unsubscribeToken'
 import { LIFECYCLE_SEQUENCES, type LifecycleSequenceKey } from '@/ee/lib/lifecycle/sequences'
 
@@ -77,7 +79,7 @@ async function deliver(recipient: Recipient, key: LifecycleSequenceKey, subject:
         return { ok: true, id: null, skipped: true }
     }
 
-    const { html, text } = await renderEmail(element)
+    const { html, text } = tagAppLinks(await renderEmail(element), brandAppUrl(recipient.brand ?? RERUN_BRAND), key)
     const delivery = redirectDelivery(recipient.to, subject)
 
     const { data, error } = await sendThrottled(() =>
@@ -158,6 +160,13 @@ export function sendCardAbandonedEmail(recipient: Recipient, input: { variant: '
     const key = input.variant === 'reminder' ? 'card_abandoned_1h' : 'card_abandoned_24h'
     const subject = input.variant === 'reminder' ? translatorFor(recipient)('subjects.cardAbandonedReminder') : translatorFor(recipient)('subjects.cardAbandonedCardless', { days: TRIAL_DAYS })
     return deliver(recipient, key, subject, React.createElement(CardAbandoned, { ...input, ...frameOf(recipient) }))
+}
+
+export function sendOrganizationCheckoutAbandonedEmail(recipient: Recipient, input: { variant: 'reminder' | 'lastCall'; organizationName: string; workspaces: number; actionUrl: string }): Promise<SendEmailResult> {
+    const key = input.variant === 'reminder' ? 'organization_checkout_1h' : 'organization_checkout_24h'
+    const values = { organization: input.organizationName, days: TRIAL_DAYS }
+    const subject = input.variant === 'reminder' ? translatorFor(recipient)('subjects.organizationCheckoutReminder', values) : translatorFor(recipient)('subjects.organizationCheckoutLastCall', values)
+    return deliver(recipient, key, subject, React.createElement(OrganizationCheckoutAbandoned, { ...input, ...frameOf(recipient) }))
 }
 
 export function sendMoreTimeEmail(recipient: Recipient, input: { light: boolean; agentName: string; days: number; claimUrl: string; boardUrl?: string }): Promise<SendEmailResult> {

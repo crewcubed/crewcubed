@@ -12,6 +12,11 @@
         "small": "Малий",
         "default": "Стандартний",
         "large": "Великий",
+        "enterKey": "Клавіша Enter",
+        "enterKeySend": "Надіслати",
+        "enterKeyNewLine": "Новий рядок",
+        "enterKeySendHint": "Shift + Enter для нового рядка",
+        "enterKeyNewLineHint": "{mod} + Enter надсилає",
         "reduceMotion": "Менше анімації",
         "reduceMotionHint": "Лише на цьому пристрої",
         "reduceMotionSystem": "Ваша система вже зменшує анімацію",
@@ -27,9 +32,7 @@
         "removePhoto": "Видалити",
         "name": "Імʼя",
         "namePlaceholder": "напр. Леся Українка",
-        "save": "Зберегти",
         "notAnImage": "Виберіть файл зображення.",
-        "nameUpdated": "Імʼя оновлено",
         "failed": "Щось пішло не так. Спробуйте ще раз."
     },
     "signIn": {

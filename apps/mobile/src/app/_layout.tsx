@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { BuddyClock } from '@/components/buddy/motion'
+import { WhatsNewWatch } from '@/components/changelog/WhatsNewWatch'
 import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
 import { RETURNING } from '@/components/chat/threads/thread-navigation'
 import { SecondFactor } from '@/components/auth/SecondFactor'
@@ -136,18 +137,35 @@ function App() {
                                             <Stack.Screen name="index" options={{ freezeOnBlur: true }} />
                                             <Stack.Screen name="chat/[id]" options={({ route }) => ({ animationTypeForReplace: (route.params as { [RETURNING]?: string } | undefined)?.[RETURNING] ? 'pop' : 'push' })} />
                                             <Stack.Screen name="search" options={{ animation: 'fade' }} />
-                                            <Stack.Screen name="coworker/[id]/index" />
-                                            <Stack.Screen name="coworker/[id]/files" />
+                                            <Stack.Screen name="coworker/[id]/(tabs)" />
                                             <Stack.Screen name="coworker/[id]/table" options={sheetOptions(scheme, [0.6, 1])} />
-                                            <Stack.Screen name="coworker/[id]/apps" />
+                                            <Stack.Screen name="coworker/[id]/apps" options={{ animation: 'none' }} />
                                             <Stack.Screen name="coworker/[id]/catalog" />
+                                            <Stack.Screen name="vault/index" />
+                                            <Stack.Screen name="connectors/[category]" />
+                                            <Stack.Screen name="connectors/connect" options={sheetOptions(scheme, 'fitToContents')} />
+                                            <Stack.Screen name="connectors/entry" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="box/[id]" />
-                                            <Stack.Screen name="coworker/[id]/add-app" />
-                                            <Stack.Screen name="coworker/[id]/routines" />
+                                            <Stack.Screen name="brain/index" />
+                                            <Stack.Screen name="brain/page/[slug]" />
+                                            <Stack.Screen name="brain/new-page" />
+                                            <Stack.Screen name="brain/history/[slug]/index" />
+                                            <Stack.Screen name="brain/history/[slug]/[revisionId]" />
+                                            <Stack.Screen name="brain/skill-history/[slug]/index" />
+                                            <Stack.Screen name="brain/skill-history/[slug]/[revisionId]" />
+                                            <Stack.Screen name="brain/proposals" />
+                                            <Stack.Screen name="brain/box/[id]" />
+                                            <Stack.Screen name="brain/skill/[slug]" />
+                                            <Stack.Screen name="brain/new-skill" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="brain/share-skill" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="brain/files" />
+                                            <Stack.Screen name="brain/table/[name]" />
+                                            <Stack.Screen name="brain/published" />
+                                            <Stack.Screen name="coworker/[id]/routine/[kind]/[slug]" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="coworker/[id]/notifications" />
                                             <Stack.Screen name="coworker/[id]/look" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="coworker/[id]/share" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="inbox" options={sheetOptions(scheme, [0.6, 1])} />
-                                            <Stack.Screen name="threads" options={sheetOptions(scheme, [0.6, 1])} />
                                             <Stack.Screen name="model" options={sheetOptions(scheme, [0.6, 1])} />
                                             <Stack.Screen name="desktop" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="browser" options={{ presentation: 'fullScreenModal' }} />
@@ -161,6 +179,8 @@ function App() {
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/index" />
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/[slug]" />
                                             {/* [CREW-CUBED] Core Crew from the Crew Cubed service */}<Stack.Screen name="templates/core/[id]" />
+                                            <Stack.Screen name="whats-new" options={sheetOptions(scheme, 'fitToContents')} />
+                                            <Stack.Screen name="referral" options={sheetOptions(scheme, [1])} />
                                         </Stack.Protected>
                                         <Stack.Protected guard={!signedIn} redirectTo="/">
                                             <Stack.Screen name="sign-in" />
@@ -172,6 +192,7 @@ function App() {
                                 {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
                                 <WebConnectHost />
                                 {signedIn && <PlanNudgeWatch />}
+                                {signedIn && <WhatsNewWatch />}
                                 {PERF_LOG && <FrameMonitor top={4} />}
                                 <OpenStartRoute />
                             </InboxProvider>

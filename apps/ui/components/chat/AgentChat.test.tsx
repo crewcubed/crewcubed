@@ -23,7 +23,7 @@ const ui = vi.hoisted(() => ({
     noCommands: [] as unknown[],
     arriveRef: { current: null },
     features: { modelPicker: true, aiProviders: true },
-    session: { workspace: { id: 'workspace-1', subscription_status: 'active', rerun_credit_paused_at: null }, user: { id: 'user-1' }, organizationStaff: false },
+    session: { workspace: { id: 'workspace-1', subscription_status: 'active', rerun_credit_paused_at: null }, user: { id: 'user-1' }, organizationStaff: false, role: 'admin' },
     connections: { connections: [], boxDefault: null, grokOffered: false },
     connectors: { map: new Map() },
     proposals: { proposals: new Map(), pinned: [], pinnedIds: new Set(), pendingId: null, decide: vi.fn(), seed: vi.fn(), refresh: vi.fn(async () => {}) },
@@ -172,7 +172,7 @@ vi.mock('@/hooks/useTranscriptCatchUp', () => ({ useTranscriptCatchUp: () => {} 
 vi.mock('@/hooks/useSessionLimitPause', () => ({ useSessionLimitPause: () => null }))
 vi.mock('@/hooks/useAgentBuddyMood', () => ({ useAgentBuddyMood: () => 'idle' }))
 vi.mock('@/hooks/useConnectorServices', () => ({ useConnectorServices: () => ui.connectors }))
-vi.mock('@/hooks/useBoxAccess', () => ({ useCanPickAgentModel: () => true }))
+vi.mock('@/hooks/useBoxAccess', () => ({ useCanPickAgentModel: () => true, useRefusalOnAgent: () => null }))
 vi.mock('@/hooks/useSideQuestion', () => ({ useSideQuestion: () => ({}), useSideQuestionCommands: () => ui.noCommands }))
 vi.mock('@/hooks/useWorkspaceConnections', () => ({ refreshWorkspaceConnections: vi.fn(), useWorkspaceConnections: () => ui.connections }))
 vi.mock('@/hooks/useArriveByTop', () => ({ useArriveByTop: () => ui.arriveRef }))
@@ -186,7 +186,7 @@ vi.mock('@/stores/workspace-settings.store', () => ({ useWorkspaceSettingsStore:
 vi.mock('@/stores/notifications.store', () => ({ useNotificationsStore: (select: (state: unknown) => unknown) => select({ askPermission: ui.askPermission }) }))
 vi.mock('@/stores/mentions.store', () => ({ useMentionsStore: Object.assign((select: (state: unknown) => unknown) => select({ mentions: [] }), { getState: () => ({ readConversation: vi.fn() }) }) }))
 vi.mock('@/stores/unseen-runs.store', () => ({ useUnseenRunsStore: Object.assign(() => undefined, { getState: () => ({ view: () => () => {} }) }) }))
-vi.mock('@/supabase/session/SessionProvider', () => ({ useSession: () => ui.session, useOptionalSession: () => ui.session, useIsWorkspaceAdmin: () => true }))
+vi.mock('@/supabase/session/SessionProvider', () => ({ useSession: () => ui.session, useOptionalSession: () => ui.session }))
 vi.mock('@/app/api/_actions/routine-offer.actions', () => ({ readRoutineOfferAction: vi.fn(async () => null), decideRoutineOfferAction: vi.fn() }))
 vi.mock('@/supabase/client', () => ({ createClient: () => ({}) }))
 vi.mock('@/supabase/supabase-helpers', () => ({ selectMaybeSingle: vi.fn(async () => ({ data: null })) }))

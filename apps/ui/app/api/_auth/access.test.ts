@@ -14,7 +14,7 @@ vi.mock('@/lib/foreman/agent-row', () => ({ ensureForemanAgentRow: async () => '
 vi.mock('@/supabase/supabase-helpers', () => ({ selectSingle: vi.fn(), selectMaybeSingle: mocks.selectMaybeSingle, selectMaybeSingleWithJoins: mocks.selectMaybeSingleWithJoins, selectMany: mocks.selectMany, selectAll: mocks.selectAll }))
 
 const { AuthorizationError } = await import('./ownership')
-const { AccessDeniedError, assertAgentAccess, assertRunInReach, assertSessionInWorkspace, runSessionsInReach, boxAccessOf, callableEngineAgentIds, coworkerRowIdsOf, hasAccess, keepVisible, requireAgentWorkspaceId, requireWorkspaceActor, visibleSpaceIds, workspaceActor } = await import('./access')
+const { AccessDeniedError, assertAgentAccess, managesEveryBox, assertRunInReach, assertSessionInWorkspace, runSessionsInReach, boxAccessOf, callableEngineAgentIds, coworkerRowIdsOf, hasAccess, keepVisible, requireAgentWorkspaceId, requireWorkspaceActor, visibleSpaceIds, workspaceActor } = await import('./access')
 type Actor = import('./access').Actor
 
 const admin: Actor = { kind: 'user', userId: 'u-admin', workspaceId: 1, role: 'admin', boxScope: 'all' }
@@ -49,6 +49,15 @@ describe('boxAccessOf', () => {
         expect(boxAccessOf(member('assigned'), openBox, 'manage')).toBe('manage')
         expect(boxAccessOf(member('all'), openBox, 'manage')).toBe('manage')
         expect(boxAccessOf(member('all'), restrictedBox, 'manage')).toBe('manage')
+    })
+
+    it('lets a person acting through a coworker manage its Box only, and still use the others they reach', () => {
+        const throughCoworker = { ...admin, throughCoworker: { spaceId: 'coworker-box' } } as Actor
+        expect(boxAccessOf(throughCoworker, { id: 'coworker-box', workspace_id: 1, visibility: 'restricted' }, null)).toBe('manage')
+        expect(boxAccessOf(throughCoworker, { id: 'other-box', workspace_id: 1, visibility: 'restricted' }, null)).toBe('use')
+        expect(boxAccessOf({ ...member('assigned'), throughCoworker: { spaceId: 'coworker-box' } } as Actor, { id: 'other-box', workspace_id: 1, visibility: 'workspace' }, null)).toBe('none')
+        expect(managesEveryBox(admin)).toBe(true)
+        expect(managesEveryBox(throughCoworker)).toBe(false)
     })
 
     it('reads a missing visibility as open to the workspace', () => {
@@ -91,12 +100,14 @@ type Tables = { agents?: unknown; spaces?: unknown; space_members?: unknown; wor
 
 function readsAnswering(tables: Tables) {
     mocks.selectMaybeSingle.mockImplementation(async (_client: unknown, table: keyof Tables) => ({ data: tables[table] ?? null, error: null }))
+    mocks.selectMaybeSingleWithJoins.mockImplementation(async (_client: unknown, table: keyof Tables) => ({ data: tables[table] ?? null, error: null }))
 }
 
 describe('assertAgentAccess', () => {
     beforeEach(() => {
         mocks.getSessionWorkspace.mockReset()
         mocks.selectMaybeSingle.mockReset()
+        mocks.selectMaybeSingleWithJoins.mockReset()
     })
 
     const agent = { id: 'a1', workspace_id: 1, kind: 'coworker', space_id: 'box-1', engine_agent_id: 'e1' }
@@ -144,6 +155,7 @@ describe('assertAgentAccess on the Chief of Staff', () => {
     beforeEach(() => {
         mocks.getSessionWorkspace.mockReset()
         mocks.selectMaybeSingle.mockReset()
+        mocks.selectMaybeSingleWithJoins.mockReset()
     })
 
     it('lets every member use it and an admin change it, by its name or its row', async () => {
@@ -177,6 +189,7 @@ describe('the runs of the Chief of Staff', () => {
 
     beforeEach(() => {
         mocks.selectMaybeSingle.mockReset()
+        mocks.selectMaybeSingleWithJoins.mockReset()
         mocks.selectMany.mockReset()
         readsAnswering({ agents: foreman })
     })
@@ -208,23 +221,24 @@ describe('requireAgentWorkspaceId', () => {
     beforeEach(() => {
         mocks.getSessionWorkspace.mockReset()
         mocks.selectMaybeSingle.mockReset()
+        mocks.selectMaybeSingleWithJoins.mockReset()
         // The workspace the session last picked anywhere, which a popup's callback falls back on.
         mocks.getSessionWorkspace.mockResolvedValue({ user: { id: 'u-admin', workspace_id: 1 }, workspaceRefused: false, membership: { role: 'admin', box_scope: 'all' } })
     })
 
     it("holds the Chief of Staff's sign-in to the workspace it started in, not to the one the session last picked", async () => {
         readsAnswering({ workspace_members: { role: 'admin', box_scope: 'all' }, agents: { id: 'cos-1', workspace_id: 2, kind: 'foreman', space_id: null, engine_agent_id: 'foreman' } })
-        await expect(requireAgentWorkspaceId('foreman', 'manage', 2)).resolves.toBe(2)
-        const [, table, , filters] = mocks.selectMaybeSingle.mock.calls[0]
+        await expect(requireAgentWorkspaceId('foreman', 'apps.connect', 2)).resolves.toBe(2)
+        const [, table, , , filters] = mocks.selectMaybeSingleWithJoins.mock.calls[0]
         expect(table).toBe('workspace_members')
         expect(filters).toEqual({ user_id: 'u-admin', workspace_id: 2 })
     })
 
     it('refuses the Chief of Staff to a member of that workspace, and to someone who left it', async () => {
         readsAnswering({ workspace_members: { role: 'member', box_scope: 'all' }, agents: { id: 'cos-1', workspace_id: 2, kind: 'foreman', space_id: null, engine_agent_id: 'foreman' } })
-        await expect(requireAgentWorkspaceId('foreman', 'manage', 2)).rejects.toBeInstanceOf(AccessDeniedError)
+        await expect(requireAgentWorkspaceId('foreman', 'apps.connect', 2)).rejects.toBeInstanceOf(AccessDeniedError)
         readsAnswering({})
-        await expect(requireAgentWorkspaceId('foreman', 'manage', 2)).rejects.toThrow('Coworker not found')
+        await expect(requireAgentWorkspaceId('foreman', 'apps.connect', 2)).rejects.toThrow('Coworker not found')
     })
 
     it('refuses the Chief of Staff when the sign-in names no workspace', async () => {
@@ -235,7 +249,7 @@ describe('requireAgentWorkspaceId', () => {
 
     it("answers a coworker's own workspace, whatever the sign-in names", async () => {
         readsAnswering({ agents: { id: 'a1', workspace_id: 3, kind: 'coworker', space_id: 'box-1', engine_agent_id: 'e1' }, workspace_members: { role: 'admin', box_scope: 'all' }, spaces: { id: 'box-1', workspace_id: 3, visibility: 'workspace' } })
-        await expect(requireAgentWorkspaceId('a1', 'manage', 2)).resolves.toBe(3)
+        await expect(requireAgentWorkspaceId('a1', 'apps.connect', 2)).resolves.toBe(3)
     })
 })
 
@@ -243,13 +257,14 @@ describe('requireWorkspaceActor', () => {
     beforeEach(() => {
         mocks.getSessionWorkspace.mockReset()
         mocks.selectMaybeSingle.mockReset()
+        mocks.selectMaybeSingleWithJoins.mockReset()
         mocks.getSessionWorkspace.mockResolvedValue({ user: { id: 'u-1', workspace_id: 1 }, workspaceRefused: false, membership: { role: 'admin', box_scope: 'all' } })
     })
 
     it('answers the caller as a member of the workspace named, not of the one the session last picked', async () => {
         readsAnswering({ workspace_members: { role: 'member', box_scope: 'assigned' } })
-        await expect(requireWorkspaceActor(2)).resolves.toEqual({ kind: 'user', userId: 'u-1', workspaceId: 2, role: 'member', boxScope: 'assigned' })
-        expect(mocks.selectMaybeSingle.mock.calls[0][3]).toEqual({ user_id: 'u-1', workspace_id: 2 })
+        await expect(requireWorkspaceActor(2)).resolves.toMatchObject({ kind: 'user', userId: 'u-1', workspaceId: 2, role: 'member', boxScope: 'assigned' })
+        expect(mocks.selectMaybeSingleWithJoins.mock.calls[0][4]).toEqual({ user_id: 'u-1', workspace_id: 2 })
     })
 
     it('refuses who is not a member of it, and who is not signed in', async () => {

@@ -12,6 +12,11 @@
         "small": "小",
         "default": "標準",
         "large": "大",
+        "enterKey": "Enterキー",
+        "enterKeySend": "送信",
+        "enterKeyNewLine": "改行",
+        "enterKeySendHint": "Shift + Enterで改行",
+        "enterKeyNewLineHint": "{mod} + Enterで送信",
         "reduceMotion": "動きを減らす",
         "reduceMotionHint": "このデバイスのみ",
         "reduceMotionSystem": "システムで動きを減らす設定がすでにオンになっています",
@@ -27,9 +32,7 @@
         "removePhoto": "削除",
         "name": "名前",
         "namePlaceholder": "例：山田 花子",
-        "save": "保存",
         "notAnImage": "画像ファイルを選択してください。",
-        "nameUpdated": "名前を更新しました",
         "failed": "問題が発生しました。もう一度お試しください。"
     },
     "signIn": {

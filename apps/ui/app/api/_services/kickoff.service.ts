@@ -1,4 +1,6 @@
-import { callableEngineAgentIds, requireLightSessionActor, type Actor } from '@/app/api/_auth/access'
+import { requireLightSessionActor, type Actor } from '@/app/api/_auth/access'
+import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
+import { personRunIn, personRunParams } from '@/app/api/_auth/permissions'
 import { createSessionRow, resolveAgentTarget, updateSessionStatus } from '@/app/api/_services/chat.service'
 import { participantIdOf, recordSessionParticipant } from '@/app/api/_services/notification-audience.service'
 import { reformulateKickoff } from '@/lib/ai/reformulate-kickoff'
@@ -25,7 +27,7 @@ export type KickoffInput = { kickoff?: string; description?: string; intro?: { n
 export async function startKickoff(agentId: string, input: KickoffInput, author: MessageAuthor, actor?: Actor): Promise<KickoffResult> {
     let target: Awaited<ReturnType<typeof resolveAgentTarget>>
     try {
-        target = await resolveAgentTarget(agentId, 'use', actor)
+        target = await resolveAgentTarget(agentId, 'coworkers.use', actor)
     } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : 'Coworker not found', agentGone: true }
     }
@@ -33,15 +35,15 @@ export async function startKickoff(agentId: string, input: KickoffInput, author:
     try {
         const kickoff = input.kickoff?.trim()
         const description = input.description?.trim()
-        const brief = kickoff || (description ? await reformulateKickoff(description).catch(() => description) : '')
+        const brief = kickoff || (description ? await reformulateKickoff(description, target.conn.workspaceId ? await workspaceAiRegion(target.conn.workspaceId) : undefined).catch(() => description) : '')
         // An engine that cannot read the cue would answer it as a message: its chat is left empty instead.
         const intro = !brief && input.intro && (await supportsCoworkerIntro(target.conn)) ? input.intro : null
         const message = brief || (intro ? COWORKER_INTRO_MARKER : '')
         if (!message) return { ok: false, error: 'Nothing to send', agentGone: true }
 
         const caller = actor ?? (await requireLightSessionActor())
-        const [callableAgentIds, { privateSetup }] = await Promise.all([callableEngineAgentIds(caller), turnRulesFor(caller)])
-        const engineRes = await chat(target.conn, target.engineAgentId, { message, source: 'dashboard', author, callableAgentIds, teamRequests: await offersTeamRequests(target.conn), ...(privateSetup ? { privateSetup } : {}), ...(intro?.language ? { userLanguage: intro.language } : {}) })
+        const [person, { privateSetup }] = await Promise.all([personRunParams(caller), turnRulesFor(caller)])
+        const engineRes = await chat(target.conn, target.engineAgentId, { message, source: 'dashboard', author, ...personRunIn(person, target.access), teamRequests: await offersTeamRequests(target.conn), ...(privateSetup ? { privateSetup } : {}), ...(intro?.language ? { userLanguage: intro.language } : {}) })
         if (!engineRes.ok) {
             const errBody = await engineRes.text().catch(() => '')
             return { ok: false, error: `Engine error: ${engineRes.status} ${errBody}`, agentGone: false }
@@ -57,7 +59,7 @@ export async function startKickoff(agentId: string, input: KickoffInput, author:
         if (caller.kind === 'user') await recordSessionParticipant(sessionId, participantIdOf(caller))
         if (intro) return { ok: true, sessionId, runId }
 
-        nameThreadAfter(sessionId, message)
+        nameThreadAfter(sessionId, message, target.conn.workspaceId)
 
         return { ok: true, sessionId, runId }
     } catch (err) {

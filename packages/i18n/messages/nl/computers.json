@@ -41,6 +41,45 @@
             "saved": "In de sleutelhanger",
             "change": "Wijzigen",
             "forget": "Verwijderen"
+        },
+        "macApps": {
+            "heading": "Mac-apps",
+            "turnAllOn": "Alles aanzetten",
+            "allowed": "Toegestaan",
+            "openSettings": "Systeeminstellingen openen",
+            "apps": {
+                "reminders": {
+                    "label": "Herinneringen",
+                    "does": "Maken en afvinken"
+                },
+                "notes": {
+                    "label": "Notities",
+                    "does": "Lezen en schrijven"
+                },
+                "messages": {
+                    "label": "Berichten",
+                    "does": "Lezen en versturen"
+                },
+                "mail": {
+                    "label": "Mail",
+                    "does": "Lezen en opstellen"
+                },
+                "contacts": {
+                    "label": "Contacten",
+                    "does": "Opzoeken"
+                },
+                "calendar": {
+                    "label": "Agenda",
+                    "does": "Lezen en toevoegen"
+                }
+            },
+            "permissions": {
+                "reminders": "Herinneringen",
+                "calendars": "Agenda's",
+                "contacts": "Contacten",
+                "automation": "Automatisering",
+                "fullDiskAccess": "Volledige schijftoegang"
+            }
         }
     },
     "linked": "Gekoppeld",
@@ -134,6 +173,10 @@
             "until": "Tot {time}",
             "always": "Altijd",
             "remove": "{app} niet meer toestaan"
+        },
+        "mcpLaunches": {
+            "title": "MCP-servers",
+            "remove": "{server} niet meer toestaan"
         }
     },
     "linkDialog": {
@@ -153,5 +196,16 @@
         "workspaceMachine": "Machine van de workspace",
         "linkedComputer": "{name} (gekoppelde computer)",
         "unlinkedComputer": "Een computer die niet meer gekoppeld is"
+    },
+    "mcpLaunch": {
+        "title": "{server} starten op <computer></computer>?",
+        "exact": "Alleen dit exacte commando",
+        "hidden": "Verborgen waarde",
+        "vault": "Vault",
+        "deny": "Weigeren",
+        "allow": "Deze start toestaan",
+        "allowed": "Toegestaan",
+        "denied": "Geweigerd",
+        "failed": "Niet opgeslagen op de computer. Probeer opnieuw."
     }
 }

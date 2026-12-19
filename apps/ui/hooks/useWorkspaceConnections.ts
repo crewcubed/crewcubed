@@ -3,6 +3,7 @@
 import type { AiConnectionsList } from '@/app/api/_services/ai-connection.service'
 import { createAiConnectionAction, deleteAiConnectionAction, refreshAiConnectionsAction, setBackupModelsAction, setDefaultModelAction, setRoutesAction, updateAiConnectionAction, updateAiConnectionKeysAction } from '@/app/api/_actions/workspace-connection.actions'
 import { readBootPart } from '@/lib/boot/read-boot-part'
+import { rememberCatalogUpdates } from '@/lib/engine/discovered-windows'
 import { invalidateLoadedAgentContexts } from '@/hooks/useAgentContext'
 import { connectionMethod, trackAiConnectionConnected, trackAiConnectionFailed } from '@/lib/engine/ai-connection-analytics'
 import type { BoxBackupModels, BoxConnection, BoxDefault, CreateBoxConnectionInput, UpdateBoxConnectionInput } from '@/lib/engine/types'
@@ -22,10 +23,10 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 // Mutations update the shared list from the connection the engine echoes back, so a rename or a
 // model toggle lands without a second round-trip.
 
-type ConnectionsState = { connections: BoxConnection[]; boxDefault: BoxDefault | null; backups: BoxBackupModels; routes: BoxRoutes; opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; routingOffered: boolean; loaded: boolean }
+type ConnectionsState = { connections: BoxConnection[]; boxDefault: BoxDefault | null; backups: BoxBackupModels; routes: BoxRoutes; opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; kimiOffered: boolean; routingOffered: boolean; loaded: boolean }
 
 // A shared constant, since useSyncExternalStore compares snapshots by reference.
-const EMPTY: ConnectionsState = { connections: [], boxDefault: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES, opencodeOffered: false, customOffered: false, grokOffered: false, antigravityOffered: false, routingOffered: false, loaded: false }
+const EMPTY: ConnectionsState = { connections: [], boxDefault: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES, opencodeOffered: false, customOffered: false, grokOffered: false, antigravityOffered: false, kimiOffered: false, routingOffered: false, loaded: false }
 
 let snapshot: ConnectionsState = EMPTY
 const listeners = new Set<() => void>()
@@ -33,6 +34,7 @@ let inflight: Promise<void> | null = null
 
 function setState(patch: Partial<ConnectionsState>) {
     snapshot = { ...snapshot, ...patch }
+    if (patch.connections) rememberCatalogUpdates(patch.connections)
     for (const listener of listeners) listener()
 }
 
@@ -64,7 +66,7 @@ function fetchList({ fresh = false }: { fresh?: boolean } = {}): Promise<void> {
         .then(list => {
             if (asked < lastLanded) return
             lastLanded = asked
-            setState({ connections: list.connections, boxDefault: list.default, backups: list.backups, routes: list.routes, opencodeOffered: list.opencodeOffered, customOffered: list.customOffered, grokOffered: list.grokOffered, antigravityOffered: list.antigravityOffered, routingOffered: list.routingOffered, loaded: true })
+            setState({ connections: list.connections, boxDefault: list.default, backups: list.backups, routes: list.routes, opencodeOffered: list.opencodeOffered, customOffered: list.customOffered, grokOffered: list.grokOffered, antigravityOffered: list.antigravityOffered, kimiOffered: list.kimiOffered, routingOffered: list.routingOffered, loaded: true })
         })
         .catch(() => {})
         .finally(() => {
@@ -104,7 +106,7 @@ export function refreshWorkspaceConnections(): Promise<void> {
     refreshing = (async () => {
         if (inflight) await inflight
         const list = await refreshAiConnectionsAction()
-        if (list) setState({ connections: list.connections, boxDefault: list.default, backups: list.backups, routes: list.routes, opencodeOffered: list.opencodeOffered, customOffered: list.customOffered, grokOffered: list.grokOffered, antigravityOffered: list.antigravityOffered, routingOffered: list.routingOffered, loaded: true })
+        if (list) setState({ connections: list.connections, boxDefault: list.default, backups: list.backups, routes: list.routes, opencodeOffered: list.opencodeOffered, customOffered: list.customOffered, grokOffered: list.grokOffered, antigravityOffered: list.antigravityOffered, kimiOffered: list.kimiOffered, routingOffered: list.routingOffered, loaded: true })
     })().finally(() => {
         refreshing = null
     })
@@ -249,5 +251,5 @@ export function useWorkspaceConnections({ revalidate = false }: { revalidate?: b
         })
     }, [])
 
-    return { connections: state.connections, boxDefault: state.boxDefault, backups: state.backups, setBackups, routes: state.routes, setRoutes, routingOffered: state.routingOffered, opencodeOffered: state.opencodeOffered, customOffered: state.customOffered, grokOffered: state.grokOffered, antigravityOffered: state.antigravityOffered, loading: !state.loaded, refresh, create, update, updateKeys, signedIn, remove, setDefault }
+    return { connections: state.connections, boxDefault: state.boxDefault, backups: state.backups, setBackups, routes: state.routes, setRoutes, routingOffered: state.routingOffered, opencodeOffered: state.opencodeOffered, customOffered: state.customOffered, grokOffered: state.grokOffered, antigravityOffered: state.antigravityOffered, kimiOffered: state.kimiOffered, loading: !state.loaded, refresh, create, update, updateKeys, signedIn, remove, setDefault }
 }

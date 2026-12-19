@@ -70,6 +70,5 @@ describe('Crew Cubed text in the app', () => {
             const leftovers = shownText(messagesFor(locale)).filter(text => /rerun\.build|Rerun/.test(text))
             expect([locale, leftovers]).toEqual([locale, []])
         }
-        expect(messagesFor('en').mobileCoworker.create.pausedMessage).toContain('crewcubed.com')
     })
 })

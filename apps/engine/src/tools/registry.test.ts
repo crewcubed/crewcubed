@@ -53,7 +53,7 @@ vi.mock('../runtime/hub.js', async importOriginal => {
 })
 
 const { beforeEach, describe, expect, it } = await import('vitest')
-const { TOOL_KEYS } = await import('@rerun/contracts')
+const { ENGINE_TOOL_PERMISSIONS, TOOL_KEYS } = await import('@rerun/contracts')
 const { buildTools } = await import('./registry.js')
 const { toolPayloadChars } = await import('./payload.js')
 const { MCP_CALL_TOOL, MCP_SEARCH_TOOL } = await import('./mcp-search.js')
@@ -231,6 +231,28 @@ describe('buildTools', () => {
         expect(await namesOf(ctxWith({ setup: { required: false } }, {}, 'Connect Gmail.'))).not.toContain('install_complete')
     })
 
+    it("leaves out the engine tools the role of the person behind the run lacks, and only those", async () => {
+        const all = await namesOf(ctxWith({ tools: { brain: true } }))
+        const reader = await namesOf(ctxWith({ tools: { brain: true } }, { permissions: new Set(['coworkers.use', 'brain.read']) }))
+        expect(all).toEqual(expect.arrayContaining(['brain_write', 'brain_propose', 'schedule_create', 'trigger_create']))
+        expect(reader).toEqual(expect.arrayContaining(['brain_search', 'brain_read', 'schedule_list', 'trigger_list']))
+        for (const name of ['brain_write', 'brain_propose', 'schedule_create', 'schedule_delete', 'trigger_create', 'trigger_delete']) expect(reader, name).not.toContain(name)
+        const readerKeeps = (name: string) => ENGINE_TOOL_PERMISSIONS[name as keyof typeof ENGINE_TOOL_PERMISSIONS] === 'brain.read'
+        expect(all.filter(name => !reader.includes(name)).sort()).toEqual(all.filter(name => name in ENGINE_TOOL_PERMISSIONS && !readerKeeps(name)).sort())
+
+        const foreman = await namesOf(ctxWith({ kind: 'foreman' }, { permissions: new Set(['brain.read', 'brain.edit']) }))
+        expect(foreman).toContain('brain_write')
+        for (const name of ['brain_delete', 'brain_decide', 'agent_files_read', 'agent_files_write']) expect(foreman, name).not.toContain(name)
+
+        const memberOnForeman = await namesOf(ctxWith({ kind: 'foreman' }, { permissions: new Set(['coworkers.edit', 'coworkers.create']) }))
+        const configurer = await namesOf(ctxWith({ kind: 'foreman' }, { permissions: new Set(['coworkers.edit', 'coworkers.create', 'chiefOfStaff.configure']) }))
+        expect(memberOnForeman).toEqual(expect.arrayContaining(['agent_files_read', 'agent_files_write']))
+        for (const name of ['schedule_create', 'schedule_delete', 'trigger_create']) {
+            expect(configurer, name).toContain(name)
+            expect(memberOnForeman, name).not.toContain(name)
+        }
+    })
+
     it('gives a foreman the agent file tools on top of its switches', async () => {
         const names = await namesOf(ctxWith({ kind: 'foreman' }))
         expect(names).toEqual(expect.arrayContaining(['agent_files_read', 'agent_files_write', 'agent_files_list', 'agent_files_edit', 'agent_files_search']))
@@ -301,6 +323,18 @@ describe('buildTools', () => {
             expect(toolPayloadChars(Object.fromEntries(sent.map(name => [name, tools[name]])))).toBeLessThan(toolPayloadChars(tools) - 50_000)
             // The tools held back answer a refusal with their schema, which the model may not have read.
             expect(state.schemaOnError).toEqual([false, true])
+        })
+
+        it('points tool_search and tool_call at the names of the MCP tools, in the list or held back (RER-1443)', async () => {
+            const answer = async (count: number, name: string, input: object) => {
+                state.mcpTools = mcpToolsWeighing(count, count > 2 ? 1_000 : 100)
+                const built = await buildTools(ctxWith({ mcpServers: servers }))
+                await built.close()
+                return JSON.stringify(await built.tools[name]!.execute!(input, { toolCallId: 'c', messages: [] }))
+            }
+            expect(await answer(2, TOOL_SEARCH_TOOL, { group: 'linear' })).toContain('Their exact names: linear_tool_0, linear_tool_1.')
+            expect(await answer(2, TOOL_CALL_TOOL, { tool: 'tool_0' })).toContain('Their exact names: linear_tool_0.')
+            expect(await answer(50, TOOL_SEARCH_TOOL, { group: 'linear' })).toContain(`get their input schema with ${MCP_SEARCH_TOOL} and run them with ${MCP_CALL_TOOL}`)
         })
 
         it('sends the same list after a search as before it', async () => {

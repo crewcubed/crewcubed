@@ -12,6 +12,11 @@
         "small": "Klein",
         "default": "Standard",
         "large": "Groß",
+        "enterKey": "Enter-Taste",
+        "enterKeySend": "Senden",
+        "enterKeyNewLine": "Neue Zeile",
+        "enterKeySendHint": "Umschalt + Enter für eine neue Zeile",
+        "enterKeyNewLineHint": "{mod} + Enter sendet",
         "reduceMotion": "Bewegung reduzieren",
         "reduceMotionHint": "Nur auf diesem Gerät",
         "reduceMotionSystem": "Dein System reduziert Bewegungen bereits",
@@ -27,9 +32,7 @@
         "removePhoto": "Entfernen",
         "name": "Name",
         "namePlaceholder": "z. B. Ada Lovelace",
-        "save": "Speichern",
         "notAnImage": "Bitte wähle eine Bilddatei.",
-        "nameUpdated": "Name aktualisiert",
         "failed": "Etwas ist schiefgelaufen. Bitte versuch es erneut."
     },
     "signIn": {

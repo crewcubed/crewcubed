@@ -351,9 +351,13 @@
   "from": "6dd47d0d",
   "to": "ビル名"
  },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
  "dialogs.newCoworker.description": {
-  "from": "0dd56b4c",
-  "to": "名前、見た目、ビルを決めましょう。そのあと、チャットでコワーカーが仕事について質問します。"
+  "from": "65cbc215",
+  "to": "見た目と名前とビルを選びます。そのあと、チャットで自己紹介します。"
  },
  "dialogs.renameBox.placeholder": {
   "from": "e5a87b97",
@@ -362,6 +366,38 @@
  "dialogs.renameBox.title": {
   "from": "fcc02568",
   "to": "ビル名を変更"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "16029698",
+  "to": "管理しているビルのみ"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "1ae2d9bb",
+  "to": "アクセスできるビルのみ"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "13dc11f2",
+  "to": "ビルにアクセスできる人を管理する"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "a6d1448c",
+  "to": "ビルを作成する"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "ded58e2b",
+  "to": "ビルの名前変更と削除"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "ddc183d9",
+  "to": "すべてのビルを管理する"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "ddc9c7af",
+  "to": "制限付きのビルを表示する"
  },
  "dialogs.shortcuts.actions.fitBox": {
   "from": "4a831932",
@@ -467,6 +503,10 @@
   "from": "f07e819f",
   "to": "このメンバーのビルを読み込めませんでした"
  },
+ "errors.moveBoxFailedBecause": {
+  "from": "e7dc2842",
+  "to": "ビルを移動できませんでした：{message}"
+ },
  "errors.noManagedBox": {
   "from": "317cfeac",
   "to": "このワークスペースで管理しているビルはまだありません。先に作成してください。"
@@ -531,6 +571,22 @@
   "from": "539a0f26",
   "to": "{brand}のビルとコワーカー。"
  },
+ "mobileBrain.box.empty": {
+  "from": "a56747f0",
+  "to": "このビルは空です"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "e5a87b97",
+  "to": "無題のビル"
+ },
  "mobileChat.empty.team.guide.description": {
   "from": "a01b6f39",
   "to": "コワーカー、ビル、ルーティンを2分で"
@@ -538,6 +594,10 @@
  "mobileCommon.vault.manageBox": {
   "from": "ec1f1766",
   "to": "このコワーカーのビルを管理する権限がありません"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "e0c4a1f8",
+  "to": "ビル {name} 全体"
  },
  "mobileCoworker.access.boxManage": {
   "from": "d7040e97",
@@ -554,6 +614,14 @@
  "mobileCoworker.access.noManagedBox": {
   "from": "450c3932",
   "to": "コワーカーを追加するには、管理しているビルが必要です。{host}で作成するか、管理者に依頼してください。"
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "ビル"
  },
  "mobileHome.boxes.create.failed": {
   "from": "2cb6b40f",
@@ -626,6 +694,10 @@
  "tools.labels.list_spaces": {
   "from": "3b4e95e3",
   "to": "ビル一覧"
+ },
+ "tools.labels.move_box": {
+  "from": "909c0adc",
+  "to": "ビルを移動"
  },
  "tools.labels.rename_box": {
   "from": "a3507b5d",

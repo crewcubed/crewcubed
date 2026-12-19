@@ -9,13 +9,14 @@ import { relayToSlack } from '@/app/api/_services/slack-outbound.service'
 import { BANNER_WARM_INLINE_MS, alertBanner, buildUnsubscribeUrl, emailPortrait, pushNotification, sendNotificationEmail } from '@rerun/cloud/email'
 import { brandAppUrl, brandNotificationUrl } from '@/lib/brand/urls'
 import { workspaceBrand } from '@/lib/brand/workspace'
+import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
 import { seedSessionTitle } from '@/lib/chat/session-title'
 import type { NotificationPayload } from '@/lib/engine/types'
 import { recipientLocale } from '@/lib/i18n/recipient-locale'
 import { offerRoutineAfterRun } from '@/app/api/_services/routine-offer.service'
 import { ALERT_STATE_OF_KIND, awaitedApp, holdsARun, incidentMessage, opensConversation } from '@/lib/notifications/incident-email'
 import { incidentKeyFor, resolvedIncidentKeysFor } from '@/lib/notifications/incidents'
-import { agentReplyOf, automatedRunOutcome, automatedRunReport, completionStatus, endsWell, isCancelled, isQuietCompletion, isRunCompletion, isSilentRoutineEnd, limitResumesAt, storedKind, type StoredNotification } from '@/lib/notifications/inbound'
+import { agentReplyOf, automatedRunOutcome, automatedRunReport, completionStatus, endsWell, isCancelled, isNothingNew, isQuietCompletion, isRunCompletion, isSilentRoutineEnd, limitResumesAt, storedKind, type StoredNotification } from '@/lib/notifications/inbound'
 import { coworkerRuleOf, normalizeNotificationPrefs } from '@/lib/notifications/prefs'
 import { isPresent } from '@/lib/notifications/presence'
 import { emailReasonSentence } from '@/lib/notifications/reason-copy'
@@ -90,9 +91,13 @@ export async function recordNotification(token: string, payload: NotificationPay
         if (agent) await refreshCrewOnPhones(supabase, engine.workspaceId, { ...agent, address: agentAddress(agent) }, notification)
         return { ok: true }
     }
-    if (isQuietCompletion(notification)) {
+    // A routine's check that found nothing new also puts its conversation back to rest.
+    const nothingNew = isNothingNew(notification)
+    if (nothingNew || isQuietCompletion(notification)) {
+        if (nothingNew) await applySessionStatus(supabase, agent ?? null, notification)
         await resolveIncidents(supabase, resolvedIncidentKeysFor({ event: notification.event, kind: notification.kind, agentId: notification.agentId, source: notification.source, metadata: notification.metadata, sessionId: notification.sessionId }))
         if (agent) after(() => alertOnRunEnd(engine.workspaceId, { agent, event: notification.event, failed: false, engineSessionId: notification.sessionId ?? null, metadata: notification.metadata ?? null }))
+        if (agent && nothingNew) await refreshCrewOnPhones(supabase, engine.workspaceId, { ...agent, address: agentAddress(agent) }, notification)
         return { ok: true }
     }
     // What the apps and the notification rules call this coworker.
@@ -125,7 +130,7 @@ export async function recordNotification(token: string, payload: NotificationPay
     // status so the UI unsticks from 'working' even when the SSE stream was cut. Best-effort.
     await applySessionStatus(supabase, agent ?? null, notification)
     // After the response: a model call must not hold the engine's webhook open.
-    after(() => retitleAutomatedRun(supabase, agent?.id ?? null, notification))
+    after(() => retitleAutomatedRun(supabase, engine.workspaceId, agent?.id ?? null, notification))
     const reply = agentReplyOf(notification)
     const agentId = agent?.id
     const engineSessionId = notification.sessionId
@@ -260,17 +265,14 @@ export async function liftLimitPause(workspaceId: number, engineAgentId: string,
 
 // A routine created from a chat runs in that chat (RER-1186): nothing creates a session, so the
 // conversation is marked working here for an open chat to attach to the run. True when it was one.
-export async function markRunInConversation(workspaceId: number, engineAgentId: string, engineSessionId: string): Promise<boolean> {
+// `carriesOn`: the engine says the run carries on a conversation, which may be the thread of a routine
+// or a check-in someone answered in (RER-1368). An engine that does not say it is read by the source.
+export async function markRunInConversation(workspaceId: number, engineAgentId: string, engineSessionId: string, carriesOn = false): Promise<boolean> {
     const supabase = createServiceRoleClient()
     const agent = await notifyingAgent(supabase, workspaceId, engineAgentId)
     if (!agent) return false
-    const { data: updated, error } = await supabase
-        .from('sessions')
-        .update<SessionUpdate>({ status: 'working' })
-        .eq('agent_id', agent.id)
-        .eq('engine_session_id', engineSessionId)
-        .not('source', 'in', '(schedule,trigger)')
-        .select('id')
+    const query = supabase.from('sessions').update<SessionUpdate>({ status: 'working' }).eq('agent_id', agent.id).eq('engine_session_id', engineSessionId)
+    const { data: updated, error } = await (carriesOn ? query : query.not('source', 'in', '(schedule,trigger)')).select('id')
     if (error) console.error('[notification] failed to mark the conversation of a routine run', error)
     if (agent.kind === 'foreman') for (const row of updated ?? []) await copyToShippedForemanRow(row.id)
     return (updated ?? []).length > 0
@@ -313,15 +315,17 @@ async function releaseEarlierErrors(supabase: ServiceRoleClient, agentId: string
 // read the same in the list. Once over, the session is titled after what the run did, the routine's
 // name kept in `automation_name`. A session someone renamed keeps the name they gave it.
 // Best-effort: on any failure the session keeps the routine's name.
-async function retitleAutomatedRun(supabase: ServiceRoleClient, agentId: string | null, notification: StoredNotification): Promise<void> {
+async function retitleAutomatedRun(supabase: ServiceRoleClient, workspaceId: number, agentId: string | null, notification: StoredNotification): Promise<void> {
     const run = automatedRunReport(notification)
     if (!run || !agentId || !notification.sessionId) return
+    // A run that carried on a conversation leaves its title alone, even in the thread of a routine.
+    if (notification.metadata?.inConversation === true) return
     try {
         const { data: session } = await selectMaybeSingle(supabase, 'sessions', ['id', 'title', 'automation_name', 'source'] as const, { agent_id: agentId, engine_session_id: notification.sessionId })
         // A routine run in the chat it was created from (RER-1186) leaves that chat's title alone.
         if (!session || !isScheduledSource(session.source)) return
         const routineName = session.automation_name ?? session.title
-        const generated = run.report ? await generateRunTitle(routineName, run.report, run.failed) : null
+        const generated = run.report ? await generateRunTitle(routineName, run.report, run.failed, await workspaceAiRegion(workspaceId)) : null
         const renamed = session.title !== seedSessionTitle(routineName)
         const { error } = await supabase
             .from('sessions')
@@ -346,7 +350,7 @@ async function reachOf(supabase: ServiceRoleClient, workspaceId: number, agent: 
     const agentId = agent?.id ?? null
     const [{ data: session }, { data: memberships }] = await Promise.all([
         agentId && notification.sessionId ? selectMaybeSingle(supabase, 'sessions', ['id', 'source', 'owner_user_id'] as const, { agent_id: agentId, engine_session_id: notification.sessionId }) : Promise.resolve({ data: null }),
-        selectWorkspaceMembers(supabase, ['user_id', 'role', 'box_scope'] as const, { workspace_id: workspaceId }),
+        selectWorkspaceMembers(supabase, ['user_id', 'role', 'role_id', 'box_scope'] as const, { workspace_id: workspaceId }),
     ])
     // A conversation held by one member is theirs alone, and a run of a coworker whose conversations
     // are private reaches nobody when the hub does not know whose it is.

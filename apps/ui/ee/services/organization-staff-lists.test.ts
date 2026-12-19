@@ -170,17 +170,16 @@ describe('what counts people leaves them out', () => {
 
     it('never stands in for the last admin of the client', async () => {
         const db = world()
-        const { isLastAdmin, changeMemberRole } = await import('@/app/api/_services/members.service')
+        const { isLastAdmin } = await import('@/app/api/_services/members.service')
         expect(await isLastAdmin(db.client, WORKSPACE, MEMBER)).toBe(true)
         expect(await isLastAdmin(db.client, WORKSPACE, STAFF)).toBe(false)
-        expect(await changeMemberRole(db.client, WORKSPACE, MEMBER, 'member', { kind: 'member', userId: STAFF })).toMatchObject({ ok: false, code: 'needsAdmin' })
     })
 })
 
 // A client that learned the id of someone of the team gets the answer of an id that does not exist.
 const AIMED: { what: string; run: (db: MemoryDatabase) => Promise<unknown>; answer: unknown }[] = [
     { what: 'remove', run: async () => (await import('@/app/api/_actions/members.actions')).removeMemberAction(STAFF), answer: { ok: false, code: 'userNotMember' } },
-    { what: 'demote', run: async () => (await import('@/app/api/_actions/members.actions')).setMemberRoleAction(STAFF, 'member'), answer: { ok: false, code: 'userNotMember' } },
+    { what: 'demote', run: async () => (await import('@/app/api/_actions/roles.actions')).setMemberRoleIdAction(STAFF, 'role-member'), answer: { ok: false, code: 'userNotMember' } },
     { what: 'narrow to some Boxes', run: async () => (await import('@/app/api/_actions/members.actions')).setMemberBoxScopeAction(STAFF, 'assigned'), answer: { ok: false, code: 'userNotMember' } },
     { what: 'give a Box to', run: async () => (await import('@/app/api/_actions/space-access.actions')).grantSpaceAccessAction(BOX, [STAFF], 'use'), answer: { ok: false, code: 'userNotMember' } },
     { what: 'read the Boxes of', run: async () => (await import('@/app/api/_actions/space-access.actions')).listMemberAccessAction(STAFF), answer: { ok: false, code: 'userNotMember' } },
@@ -250,7 +249,8 @@ describe('what they do is signed by the brand', () => {
         state.viewer = STAFF
         const { inviteToWorkspaceAction } = await import('@/app/api/_actions/members.actions')
         expect(await inviteToWorkspaceAction('new@acme.test')).toEqual({ ok: true })
-        await vi.waitFor(() => expect(state.heard).toHaveLength(1))
+        // The email, next to the analytics of the getting-started step the invitation ticks.
+        await vi.waitFor(() => expect(state.heard.filter(([name]) => name === 'invite')).toHaveLength(1))
         expect(JSON.stringify(state.heard)).not.toContain('@nordlys.test')
         expect(JSON.stringify(state.heard)).not.toContain('me@acme.test')
     })

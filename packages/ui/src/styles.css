@@ -80,6 +80,75 @@ html[data-unattended] *::after {
     initial-value: 0px;
 }
 
+/* tw-animate-css's entry and exit of every menu, popover, select and dialog, without their
+   `filter: blur()`: a blur keeps the animation off the compositor, where the task that opens a menu
+   eats its whole entry (RER-1372). tw-animate-css declares them in `@theme`, which Tailwind emits after
+   plain rules: these sit in `@theme` too, imported after it, so they come last and win. */
+@theme inline {
+    @keyframes enter {
+        from {
+            opacity: var(--tw-enter-opacity, 1);
+            transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0) scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1)) rotate(var(--tw-enter-rotate, 0));
+        }
+    }
+
+    @keyframes exit {
+        to {
+            opacity: var(--tw-exit-opacity, 1);
+            transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0) scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1)) rotate(var(--tw-exit-rotate, 0));
+        }
+    }
+}
+
+/* A row of `Marquee` (@rerun/ui/motion): two copies of its content side by side, each sliding by its
+   own width, so the second takes the place of the first without a jump. */
+@keyframes marquee-loop {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+.marquee-loop {
+    --marquee-gap: 0.75rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-loop-track {
+    gap: var(--marquee-gap);
+    padding-inline-end: var(--marquee-gap);
+    animation: marquee-loop var(--marquee-loop-duration) linear infinite;
+}
+
+/* Right to left, the copy sits on the left of the first track: both slide the other way. */
+@keyframes marquee-loop-rtl {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+}
+
+[dir='rtl'] .marquee-loop-track {
+    animation-name: marquee-loop-rtl;
+}
+
+.marquee-loop[data-reverse] .marquee-loop-track {
+    animation-direction: reverse;
+}
+
+.marquee-loop:hover .marquee-loop-track,
+.marquee-loop:focus-within .marquee-loop-track {
+    animation-play-state: paused;
+}
+
+html[data-reduce-motion] .marquee-loop-track {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-loop-track,
+    [dir] .marquee-loop-track {
+        animation: none;
+    }
+}
+
 @keyframes marquee-text {
     0%, 15% { transform: translateX(0); }
     85%, 100% { transform: translateX(var(--marquee-shift)); }
@@ -90,14 +159,14 @@ html[data-unattended] *::after {
     85%, 100% { --marquee-fade-start: 12px; --marquee-fade-end: 0px; }
 }
 
-.marquee-text[data-marquee]:is(:hover, [role="option"]:hover *, [role="option"]:focus-visible *, [data-slot="disabled-reason"]:is(:hover, :focus-visible) *, [cmdk-root]:is(:focus-visible, :has(:focus-visible)) [data-selected="true"] *) {
+.marquee-text[data-marquee]:is(:hover, [role="option"]:hover *, [role="option"]:focus-visible *, [data-slot="disabled-reason"]:is(:hover, :focus-visible) *, [cmdk-root]:focus-within [data-selected="true"] *) {
     text-overflow: clip;
     -webkit-mask-image: linear-gradient(var(--marquee-fade-side), transparent, #000 var(--marquee-fade-start), #000 calc(100% - var(--marquee-fade-end)), transparent);
     mask-image: linear-gradient(var(--marquee-fade-side), transparent, #000 var(--marquee-fade-start), #000 calc(100% - var(--marquee-fade-end)), transparent);
     animation: marquee-text-fade var(--marquee-duration) ease-in-out 0.4s infinite alternate both;
 }
 
-.marquee-text[data-marquee]:is(:hover, [role="option"]:hover *, [role="option"]:focus-visible *, [data-slot="disabled-reason"]:is(:hover, :focus-visible) *, [cmdk-root]:is(:focus-visible, :has(:focus-visible)) [data-selected="true"] *) > .marquee-text-run {
+.marquee-text[data-marquee]:is(:hover, [role="option"]:hover *, [role="option"]:focus-visible *, [data-slot="disabled-reason"]:is(:hover, :focus-visible) *, [cmdk-root]:focus-within [data-selected="true"] *) > .marquee-text-run {
     display: inline-block;
     animation: marquee-text var(--marquee-duration) ease-in-out 0.4s infinite alternate;
 }

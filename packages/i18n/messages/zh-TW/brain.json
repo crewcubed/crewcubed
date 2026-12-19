@@ -142,7 +142,9 @@
             "pageLink": "連結到頁面",
             "pageLinkHint": "或輸入 [[",
             "file": "檔案",
-            "fileHint": "引用共用資料夾中的檔案"
+            "fileHint": "引用共用資料夾中的檔案",
+            "diagram": "圖表",
+            "diagramHint": "Mermaid"
         },
         "bubble": {
             "pasteLink": "貼上連結",
@@ -156,6 +158,14 @@
             "strikethrough": "刪除線",
             "inlineCode": "行內程式碼",
             "link": "連結"
+        },
+        "diagram": {
+            "view": "檢視",
+            "diagram": "圖表",
+            "source": "原始碼",
+            "copy": "複製原始碼",
+            "cannotDraw": "無法繪製此圖表",
+            "syntaxError": "語法錯誤"
         }
     },
     "sidebar": {
@@ -298,6 +308,7 @@
         "emptyDescription": "在這裡撰寫一個，或分享某位同事已有的技能。",
         "usedBy": "使用者",
         "canEdit": "可編輯",
+        "selfJoin": "自行加入",
         "addedBy": "新增者",
         "files": "檔案",
         "edit": "編輯",
@@ -340,8 +351,7 @@
             "nobody": "目前沒有"
         },
         "editors": {
-            "peopleOnly": "僅限人員",
-            "adminOnly": "只有管理員可以選擇哪些同事能編輯它"
+            "peopleOnly": "僅限人員"
         },
         "shareDialog": {
             "title": "將 {name} 分享到 Brain",
@@ -351,6 +361,15 @@
             "outdated": "請更新此工作區的機器，才能選擇誰來使用。在此之前，它會分享給整個工作區。",
             "cancel": "取消",
             "confirm": "分享"
+        },
+        "history": {
+            "title": "版本記錄",
+            "back": "返回技能",
+            "outside": "Brain 之外",
+            "undone": "已復原",
+            "removed": "技能已移除",
+            "restoreDescription": "技能將恢復到當時的內容。目前版本會保留在記錄中。",
+            "empty": "此技能尚無任何已記錄的版本。"
         }
     }
 }

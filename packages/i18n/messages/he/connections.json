@@ -45,6 +45,10 @@
             "antigravity": {
                 "title": "Google AI Pro או Ultra",
                 "hint": "התחברו עם חשבון Google שלכם"
+            },
+            "kimi": {
+                "title": "Kimi Code",
+                "hint": "התחברו עם חשבון Kimi שלכם"
             }
         },
         "summary": "{kind} · {count, plural, one {# מודל} two {# מודלים} other {# מודלים}}",
@@ -82,7 +86,8 @@
             "codexOutdated": "גרסת Codex CLI ישנה ב-Box הזה",
             "notInChatgptPlan": "לא כלול במנוי ChatGPT שלך",
             "notInGrokPlan": "לא כלול במינוי ה-Grok שלכם",
-            "notInGooglePlan": "לא כלול במינוי Google AI שלכם"
+            "notInGooglePlan": "לא כלול במינוי Google AI שלכם",
+            "notInKimiPlan": "לא כלול במינוי ה-Kimi Code שלכם"
         },
         "pricePerMillion": "{input} קלט · {output} פלט /M",
         "guide": {
@@ -496,14 +501,14 @@
             "unreachableCloud": "לא ניתן להגיע אל {host}. זו צריכה להיות כתובת ציבורית שעונה.",
             "unreachableLocal": "לא ניתן להגיע אל {host}. צריך לבדוק שהשרת פועל ונגיש מהמנוע.",
             "unauthorized": "השרת דחה את המפתח הזה. צריך לבדוק שהוא הועתק במלואו.",
-            "unauthorizedHeaders": "השרת דחה את הבקשה ({status}). צריך לבדוק שהמפתח והכותרות הועתקו במלואם.",
-            "cloudflareAccess": "Cloudflare Access דחה את הבקשה. צריך להוסיף את אסימון השירות שלו ככותרות: CF-Access-Client-Id ו-CF-Access-Client-Secret.",
             "forbiddenNoKey": "השרת דחה את הבקשה בלי מפתח ({status}). מאחורי מנהרה, Ollama צריך את --http-host-header localhost:11434 במנהרה. מאחורי Cloudflare Access, צריך להוסיף את אסימון השירות שלו ככותרות. אחרת, צריך להדביק את המפתח שהשרת מצפה לו.",
             "notListed": "השרת הזה לא מציג את המודלים שלו. צריך להקליד את המזהה של המודל להרצה.",
             "refused": "השרת דחה את {model}: {detail}",
             "refusedPlain": "השרת דחה את {model}.",
             "refusedUnnamedDetail": "השרת דחה את המודל הזה: {detail}",
-            "refusedUnnamed": "השרת דחה את המודל הזה."
+            "refusedUnnamed": "השרת דחה את המודל הזה.",
+            "unauthorizedHeaders": "השרת דחה את הבקשה ({status}). צריך לבדוק שהמפתח והכותרות הועתקו במלואם.",
+            "cloudflareAccess": "Cloudflare Access דחה את הבקשה. צריך להוסיף את אסימון השירות שלו ככותרות: CF-Access-Client-Id ו-CF-Access-Client-Secret."
         },
         "headers": {
             "add": "הוספת כותרות",
@@ -534,6 +539,25 @@
             "connected": "הכול מוכן!",
             "starting": "מקבלים קוד",
             "waiting": "ממתינים ל-xAI",
+            "expired": "תוקף הקוד הזה פג.",
+            "retry": "ננסה שוב.",
+            "grabCode": "קודם קבלו קוד."
+        }
+    },
+    "kimi": {
+        "codeStep": "קבלו קוד מ-Kimi",
+        "approveStep": "אשרו אותו ב-Kimi",
+        "getCode": "קבלת קוד",
+        "gettingCode": "מקבלים קוד…",
+        "newCode": "קבלת קוד חדש",
+        "copyCode": "העתקת הקוד",
+        "enterCode": "הזינו אותו ב<link>דף של Kimi</link> ואשרו.",
+        "opening": "Kimi נפתח בכרטיסייה חדשה",
+        "plans": "נדרש מינוי Kimi Code.",
+        "remarks": {
+            "connected": "הכול מוכן!",
+            "starting": "מקבלים קוד",
+            "waiting": "ממתינים ל-Kimi",
             "expired": "תוקף הקוד הזה פג.",
             "retry": "ננסה שוב.",
             "grabCode": "קודם קבלו קוד."

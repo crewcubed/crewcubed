@@ -1,5 +1,6 @@
 'use client'
 
+import { useCan } from '@/hooks/useCan'
 import { track } from '@rerun/analytics/client'
 import { RERUN_CLOUD } from '@rerun/cloud/edition'
 import { planNudgeDue, RERUN_CONNECTION_ID } from '@rerun/contracts'
@@ -12,18 +13,18 @@ import { useActiveMinutes } from '@/hooks/useActiveMinutes'
 import { refreshWorkspaceConnections, useWorkspaceConnections } from '@/hooks/useWorkspaceConnections'
 import { planProviders } from '@/lib/engine/ai-sources'
 import type { ForemanAnswers } from '@/lib/foreman/phase'
-import { useIsWorkspaceAdmin, useSession } from '@/supabase/session/SessionProvider'
+import { useSession } from '@/supabase/session/SessionProvider'
 import { useWorkspaceSettingsStore } from '@/stores/workspace-settings.store'
 
 import { PlanNudgeDialog } from './PlanNudgeDialog'
 
 // The pop-in that offers to connect an AI plan, without waiting for the Chief of Staff to bring it up:
-// only an admin can connect one, and only once the onboarding is over.
+// only a role that manages the AI providers connects one, and only once the onboarding is over.
 export function PlanNudge() {
     const { workspace } = useSession()
-    const admin = useIsWorkspaceAdmin()
+    const canConnect = useCan('ai.providers')
     const needsPlan = useNeedsPlanToConnect()
-    if (!RERUN_CLOUD || !admin || needsPlan || !workspace?.onboarded_at) return null
+    if (!RERUN_CLOUD || !canConnect || needsPlan || !workspace?.onboarded_at) return null
     return <PlanNudgeClock key={workspace.id} workspaceId={workspace.id} />
 }
 
@@ -87,11 +88,11 @@ function PlanNudgeClock({ workspaceId }: { workspaceId: number }) {
 // list without the Rerun connection is a machine that did not answer, not a workspace with nothing
 // plugged in. Another dialog on screen puts it off to the next minute.
 function PlanNudgeWhenFree({ minute, onReady }: { minute: number; onReady: (plans: OfferedPlan[]) => void }) {
-    const { connections, opencodeOffered, grokOffered, antigravityOffered, loading } = useWorkspaceConnections()
+    const { connections, opencodeOffered, grokOffered, antigravityOffered, kimiOffered, loading } = useWorkspaceConnections()
     const claudePlanOffered = useClaudePlanOffered()
     const [fresh, setFresh] = useState(false)
 
-    const plans = planProviders(opencodeOffered, { claude: claudePlanOffered, grok: grokOffered, antigravity: antigravityOffered }).filter(isOfferedPlan)
+    const plans = planProviders(opencodeOffered, { claude: claudePlanOffered, grok: grokOffered, antigravity: antigravityOffered, kimi: kimiOffered }).filter(isOfferedPlan)
     const answered = connections.some(connection => connection.id === RERUN_CONNECTION_ID)
     const ownConnected = connections.some(connection => connection.connected && connection.id !== RERUN_CONNECTION_ID)
     const ready = !loading && answered && !ownConnected && plans.length > 0

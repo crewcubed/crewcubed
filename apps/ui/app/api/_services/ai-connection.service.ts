@@ -45,6 +45,7 @@ import {
     supportsCustomProvider,
     supportsGrok,
     supportsAntigravity,
+    supportsKimi,
     supportsModelRoutes,
     supportsOpenaiBaseUrl,
     supportsOpencode,
@@ -58,6 +59,7 @@ import {
 import { type CodexDeviceAuthStart, codexKeysFrom, pollCodexDeviceAuth, startCodexDeviceAuth } from '@/lib/engine/codex-oauth'
 import { type GrokDeviceAuthStart, grokKeysFrom, pollGrokDeviceAuth, revokeGrokKeys, startGrokDeviceAuth } from '@/lib/engine/grok-oauth'
 import { pinFirst } from '@/lib/engine/model-groups'
+import { withCatalogUpdates } from '@/app/api/_services/model-catalog.service'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
 import { NoPlanError } from '@/app/api/_services/capacity.service'
@@ -127,7 +129,7 @@ async function renameAliasedModels(conn: EngineConnection, list: BoxConnectionsL
 export async function listAiConnections(workspaceId: number, { fresh = false }: { fresh?: boolean } = {}): Promise<BoxConnectionsList> {
     const conn = await getWorkspaceConnection(workspaceId)
     const [brand, list] = await Promise.all([getBrand(), engineListConnections(conn, {}, { fresh })])
-    return withOrganizationCatalog(brandConnections(await renameAliasedModels(conn, list), brand), workspaceId)
+    return withCatalogUpdates(await withOrganizationCatalog(brandConnections(await renameAliasedModels(conn, list), brand), workspaceId))
 }
 
 export async function setWorkspaceDefaultModel(workspaceId: number, pick: BoxDefault | null): Promise<void> {
@@ -193,6 +195,12 @@ async function isAntigravityOffered(conn: EngineConnection | null | undefined): 
     return !conn || (await supportsAntigravity(conn))
 }
 
+// A Kimi Code plan runs through Moonshot's CLI, which only an engine that announces it installs and signs
+// in. Offered without a machine yet, for the same reason as OpenCode.
+async function isKimiOffered(conn: EngineConnection | null | undefined): Promise<boolean> {
+    return !conn || (await supportsKimi(conn))
+}
+
 // Smart routing needs an engine that keeps the routes and picks one per conversation. Not offered
 // without a machine: there is nothing to route yet.
 async function isRoutingOffered(conn: EngineConnection | null | undefined): Promise<boolean> {
@@ -201,21 +209,22 @@ async function isRoutingOffered(conn: EngineConnection | null | undefined): Prom
 
 // `opencodeOffered`: whether this workspace's engine runs OpenCode. `customOffered`: whether it runs
 // custom endpoints. `grokOffered`: whether it runs a Grok plan. `antigravityOffered`: whether it runs a
-// Google AI plan. `routingOffered`: whether it routes.
-export type AiConnectionsList = BoxConnectionsList & { opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; routingOffered: boolean }
+// Google AI plan. `kimiOffered`: whether it runs a Kimi Code plan. `routingOffered`: whether it routes.
+export type AiConnectionsList = BoxConnectionsList & { opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; kimiOffered: boolean; routingOffered: boolean }
 
 // A workspace whose machine is not claimed yet has nothing plugged in, and is offered every provider.
 export async function listAiConnectionsWithOffers(workspaceId: number, { fresh = false }: { fresh?: boolean } = {}): Promise<AiConnectionsList> {
     const engine = await findWorkspaceEngine(workspaceId)
-    const [list, opencodeOffered, customOffered, grokOffered, antigravityOffered, routingOffered] = await Promise.all([
+    const [list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, routingOffered] = await Promise.all([
         engine ? listAiConnections(workspaceId, { fresh }) : { connections: [], default: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES },
         isOpencodeOffered(engine?.conn).catch(() => false),
         isCustomOffered(engine?.conn).catch(() => false),
         isGrokOffered(engine?.conn).catch(() => false),
         isAntigravityOffered(engine?.conn).catch(() => false),
+        isKimiOffered(engine?.conn).catch(() => false),
         isRoutingOffered(engine?.conn).catch(() => false),
     ])
-    return { ...list, opencodeOffered, customOffered, grokOffered, antigravityOffered, routingOffered }
+    return { ...list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, routingOffered }
 }
 
 // The mobile app and the routes reach this without the web's list, so the rule is held here too.
@@ -229,6 +238,7 @@ async function assertProviderOffered(provider: CreateBoxConnectionInput['provide
     if (provider === 'custom' && !(await supportsCustomProvider(conn))) throw new ConnectionInputError('customNeedsUpdate')
     if (provider === 'grok' && !(await supportsGrok(conn))) throw new ConnectionInputError('grokNeedsUpdate')
     if (provider === 'antigravity' && !(await supportsAntigravity(conn))) throw new ConnectionInputError('antigravityNeedsUpdate')
+    if (provider === 'kimi' && !(await supportsKimi(conn))) throw new ConnectionInputError('kimiNeedsUpdate')
     if (provider !== 'opencode') return
     if (!(await supportsOpencode(conn))) throw new ConnectionInputError('opencodeNeedsUpdate')
 }
@@ -243,6 +253,11 @@ function assertNotPastedGrok(provider: CreateBoxConnectionInput['provider'], { s
 // nothing the hub or a person hands over ever becomes one.
 function assertNotPastedAntigravity(provider: CreateBoxConnectionInput['provider']): void {
     if (provider === 'antigravity') throw new ConnectionInputError('antigravitySignInOnly')
+}
+
+// A Kimi Code plan arrives the same way: the machine's own sign-in creates the connection there.
+function assertNotPastedKimi(provider: CreateBoxConnectionInput['provider']): void {
+    if (provider === 'kimi') throw new ConnectionInputError('kimiSignInOnly')
 }
 
 type SignInOrigin = { signedIn?: boolean }
@@ -268,6 +283,7 @@ async function assertCustomHeaders(conn: EngineConnection, headers: Record<strin
 export async function createAiConnection(workspaceId: number, params: CreateBoxConnectionInput, origin: SignInOrigin = {}): Promise<BoxConnection> {
     assertNotPastedGrok(params.provider, origin)
     assertNotPastedAntigravity(params.provider)
+    assertNotPastedKimi(params.provider)
     assertValidClaudeToken(params.keys)
     await assertPublicBaseUrl(params.baseUrl)
     await assertClaudePlanOffered(workspaceId, params.provider)
@@ -325,6 +341,7 @@ export async function updateAiConnectionKeys(workspaceId: number, id: string, bo
         const target = (await engineListConnections(conn)).connections.find(c => c.id === id)
         if (target) assertNotPastedGrok(target.provider, origin)
         if (target) assertNotPastedAntigravity(target.provider)
+        if (target) assertNotPastedKimi(target.provider)
         const keyProblem = target ? await providerKeyProblem(target.provider, body.set, target.baseUrl) : null
         if (keyProblem) throw new ConnectionInputError(keyProblem.code, keyProblem.params)
     }
@@ -554,9 +571,9 @@ export async function readAiConnectionsView(ctx: WorkspaceContext): Promise<AiCo
         connections: pinFirst(list.connections, connection => connection.id === RERUN_CONNECTION_ID)
             .filter(source => !isRerunNotIncluded(source, credit))
             .map(source => connectionView(source, list, credit, t, locale, brand.name)),
-        default: { ...pick, label: modelName(pick.connectionId, pick.model, brand.name) },
+        default: { ...pick, label: modelName(pick.connectionId, pick.model, brand.name, list.connections) },
         credit: { percent: credit.percent, usedUp: isCreditUsedUp(credit), backOn: creditResetPhrase(credit, t, locale) },
-        addable: [...planProviders(await isOpencodeOffered(engine?.conn), { claude: isClaudePlanOffered(ctx.workspace), grok: await isGrokOffered(engine?.conn), antigravity: await isAntigravityOffered(engine?.conn) }), ...keyProviders(await isCustomOffered(engine?.conn))].map(provider => ({
+        addable: [...planProviders(await isOpencodeOffered(engine?.conn), { claude: isClaudePlanOffered(ctx.workspace), grok: await isGrokOffered(engine?.conn), antigravity: await isAntigravityOffered(engine?.conn), kimi: await isKimiOffered(engine?.conn) }), ...keyProviders(await isCustomOffered(engine?.conn))].map(provider => ({
             provider,
             kind: sourceKind(provider),
             ...providerPitch(provider, t),
