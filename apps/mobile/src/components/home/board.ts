@@ -63,10 +63,10 @@ export function recentCoworkers(coworkers: HomeCoworker[]): HomeCoworker[] {
     return [...coworkers].sort(byRecency)
 }
 
-// How the Home lists the coworkers until the person picks a way in Preferences: by Box once the caller
-// reaches two Boxes or more, an empty one included so a Box just made shows, else in one list.
-export function suggestedGroup(boxes: readonly { id: string }[]): GroupMode {
-    return boxes.length > 1 ? 'box' : 'recent'
+// How the Home lists the coworkers until the person picks a way in Preferences.
+// [CREW-CUBED] Always the most recent first, whatever the number of Depts. (Jason, 2026-12-19).
+export function suggestedGroup(_boxes: readonly { id: string }[]): GroupMode {
+    return 'recent'
 }
 
 export type HomeBoxSection = CoworkerSection<HomeCoworker, Box> & { held: number }

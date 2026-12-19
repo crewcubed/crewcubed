@@ -132,8 +132,9 @@ describe('foremanOnBoard', () => {
 
 
 describe('suggestedGroup', () => {
-    it('lists by Box once the caller reaches two Boxes or more, an empty one included', () => {
-        expect(suggestedGroup([{ id: 's1' }, { id: 's2' }])).toBe('box')
+    // [CREW-CUBED] Recent first by default, however many Depts.
+    it('keeps one list, the most recent first, even with two Depts or more', () => {
+        expect(suggestedGroup([{ id: 's1' }, { id: 's2' }])).toBe('recent')
     })
 
     it('keeps one list for a single Box or none', () => {
