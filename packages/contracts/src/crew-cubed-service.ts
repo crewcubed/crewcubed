@@ -283,6 +283,8 @@ export const crewCubedServiceApi = {
     signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
     markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
+    // An app of the workspace's Vault the phone signed in through the hub's web MCP sign-in (connect-apps.md).
+    markVaultSignedIn: endpoint({ method: 'POST', path: '/v1/vault/{entryId}/signed-in', response: 'none', admin: false }),
     getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),
     changeUpgrades: endpoint({ method: 'POST', path: '/v1/upgrades', body: upgradeChoiceSchema, response: upgradeCheckoutSchema, admin: true }),
     billingPortal: endpoint({ method: 'POST', path: '/v1/upgrades/billing', response: billingPortalSchema, admin: true }),

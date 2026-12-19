@@ -4,6 +4,7 @@ import { forgetHubActionIds } from './hub-actions.js'
 import { handle } from './router.js'
 
 const ACTION_ID = 'a'.repeat(42)
+const VAULT_ACTION_ID = 'c'.repeat(42)
 type ActionMode = 'ok' | 'refused' | 'renamed-once' | 'gone' | 'html'
 
 const HUB = 'https://hub.test'
@@ -34,12 +35,18 @@ function fakeHub({
         calls.push({ method, path: url.pathname, body, auth: new Headers(init?.headers).get('authorization') })
         const json = (data: unknown, status = 200) => Response.json(data, { status })
         if (url.pathname === '/' && method === 'GET') return new Response('<script src="/_next/static/chunks/x.js"></script>')
-        if (url.pathname === '/_next/static/chunks/x.js') return new Response(`(0,p.createServerReference)("${action === 'gone' ? 'b'.repeat(42) : ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"${action === 'gone' ? 'other' : 'markServiceAuthorizedAction'}")`)
+        if (url.pathname === '/_next/static/chunks/x.js')
+            return new Response(
+                action === 'gone'
+                    ? `(0,p.createServerReference)("${'b'.repeat(42)}",p.callServer,void 0,p.findSourceMapURL,"other")`
+                    : `(0,p.createServerReference)("${ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markServiceAuthorizedAction"),(0,p.createServerReference)("${VAULT_ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markVaultEntryAuthorizedAction")`,
+            )
         if (url.pathname === '/' && method === 'POST') {
             actionCalls++
             if (action === 'renamed-once' && actionCalls === 1) return new Response('Server Action unavailable.', { status: 404, headers: { 'x-nextjs-action-not-found': '1' } })
             if (action === 'html') return new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
-            return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:{"success":${action !== 'refused'}}\n`, { headers: { 'content-type': 'text/x-component' } })
+            const answer = new Headers(init?.headers).get('next-action') === VAULT_ACTION_ID ? `{"ok":${action !== 'refused'}${action === 'refused' ? ',"error":"no"' : ',"result":{}'}}` : `{"success":${action !== 'refused'}}`
+            return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:${answer}\n`, { headers: { 'content-type': 'text/x-component' } })
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7') return json({ id: 7, status: 'active', credit: { usedMicros: 0, leftMicros: 1, given: true } })
@@ -144,6 +151,28 @@ describe('marking an app connected after the sheet signed in', () => {
         const refused = fakeHub({ role: 'member', access: 'use' })
         expect((await mark(refused)).status).toBe(403)
         expect(refused.calls.some(c => c.method === 'POST' && c.path === '/')).toBe(false)
+    })
+})
+
+// [CREW-CUBED] An app of the workspace's Vault signed in from the phone's Apps screen.
+describe('marking a Vault app connected after the sheet signed in', () => {
+    beforeEach(() => forgetHubActionIds())
+    const markVault = (hub: ReturnType<typeof fakeHub>, entryId = 'v1') => handle(req('POST', `/v1/vault/${encodeURIComponent(entryId)}/signed-in`), ENV, hub.send)
+
+    it("runs the Vault's own action as the person, with the entry's id", async () => {
+        const hub = fakeHub()
+        expect((await markVault(hub)).status).toBe(204)
+        const call = hub.calls.find(c => c.method === 'POST' && c.path === '/')
+        expect(call?.auth).toBe('Bearer user-token')
+        expect(call?.body).toEqual(['v1'])
+    })
+
+    it("reports the hub's refusal, and a hub that changed", async () => {
+        expect((await markVault(fakeHub({ action: 'refused' }))).status).toBe(503)
+        forgetHubActionIds()
+        const gone = await markVault(fakeHub({ action: 'gone' }))
+        expect(gone.status).toBe(503)
+        expect(((await gone.json()) as { error: { code: string } }).error.code).toBe('hubChanged')
     })
 })
 

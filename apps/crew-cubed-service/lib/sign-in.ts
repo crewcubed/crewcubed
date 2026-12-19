@@ -45,6 +45,15 @@ export async function markSignedIn(org: OrgCall, caller: Caller, hub: HubSession
     if (!(answer as { success: boolean }).success) throw new ServiceError('hubUnavailable', `Crew Cubed could not finish connecting ${entry.name}. Try again in a moment.`)
 }
 
+// After the phone's sheet signed in to an app of the workspace's Vault: as for a Crew Member's app, the hub
+// stored the token but turns the entry active only from its web app's Vault. The action checks the person
+// may add to the Vault, and leaves a managed or Composio entry, which its callback turned active, as it is.
+export async function markVaultSignedIn(caller: Caller, hub: HubSession, entryId: string): Promise<void> {
+    const answer = await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'markVaultEntryAuthorized', [entryId])
+    if (!answer || typeof answer !== 'object' || typeof (answer as { ok?: unknown }).ok !== 'boolean') throw hubChanged('markVaultEntryAuthorizedAction answered without `ok`')
+    if (!(answer as { ok: boolean }).ok) throw new ServiceError('hubUnavailable', 'Crew Cubed could not finish connecting this app. Try again in a moment.')
+}
+
 export async function lendAccount(org: OrgCall, caller: Caller, crewMemberId: string, body: unknown): Promise<void> {
     const { entryId } = parse(lendAccountSchema, body)
     await requireManage(org, caller, crewMemberId)

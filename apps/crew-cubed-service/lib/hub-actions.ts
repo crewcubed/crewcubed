@@ -14,6 +14,7 @@ import { ServiceError } from './errors.js'
 // The actions the service may call, with the Rerun source that defines them, checked by hub-actions.test.ts.
 export const HUB_ACTIONS = {
     markServiceAuthorized: { name: 'markServiceAuthorizedAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
+    markVaultEntryAuthorized: { name: 'markVaultEntryAuthorizedAction', source: 'apps/ui/app/api/_actions/vault.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
 

@@ -1,7 +1,7 @@
 jest.mock('@/auth/supabase', () => ({ supabase: { auth: {} } }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
 
-import { cookieAssignments, cookieValues, startOf, webConnectAvailable } from './crew-cubed-web-connect'
+import { cookieAssignments, cookieValues, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
 
 const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(atob(value.replace(/^base64-/, '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
 
@@ -44,6 +44,18 @@ describe('startOf', () => {
     it('starts Composio and managed sign-ins by the app, as before', () => {
         expect(startOf({ ...base, kind: 'composio', key: 'gmail@k3x9ab' })).toEqual({ path: '/api/oauth/composio/start', body: JSON.stringify({ agentId: 'c1', key: 'gmail@k3x9ab' }) })
         expect(startOf({ ...base, kind: 'managed', key: 'facebook' }).path).toBe('/api/oauth/managed/facebook/start')
+    })
+})
+
+describe('startsOf a Vault entry', () => {
+    it('tries each sign-in the hub has for a Vault entry, the entry named, never a Crew Member', () => {
+        const starts = startsOf({ kind: 'vault', vaultItemId: 'v1', slug: 'linear', workspaceId: 7, title: 'Linear' })
+        expect(starts.map(start => start.path)).toEqual(['/api/oauth/composio/start', '/api/oauth/managed/linear/start', '/api/mcp/oauth/start'])
+        expect(starts.map(start => JSON.parse(start.body))).toEqual([{ vaultItemId: 'v1' }, { vaultItemId: 'v1' }, { vaultItemId: 'v1', serverName: 'linear', mcpUrl: '' }])
+    })
+
+    it('tries Composio alone for an entry with no catalogue slug', () => {
+        expect(startsOf({ kind: 'vault', vaultItemId: 'v1', slug: null, workspaceId: 7, title: 'Mine' })).toHaveLength(1)
     })
 })
 

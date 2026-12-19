@@ -12,7 +12,7 @@ describe('the Crew Cubed service contract', () => {
     })
 
     it('lets only admins write, but anyone saves templates, pins and app sign-ins', () => {
-        for (const [name, e] of Object.entries(crewCubedServiceApi)) expect(e.admin).toBe(e.method !== 'GET' && !['saveAsTemplate', 'savePins', 'markSignedIn', 'lendAccount'].includes(name))
+        for (const [name, e] of Object.entries(crewCubedServiceApi)) expect(e.admin).toBe(e.method !== 'GET' && !['saveAsTemplate', 'savePins', 'markSignedIn', 'lendAccount', 'markVaultSignedIn'].includes(name))
     })
 
     it('trims Dept. names and refuses an empty one', () => {

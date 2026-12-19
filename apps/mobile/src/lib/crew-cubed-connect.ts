@@ -9,6 +9,7 @@ import { signInTargetSchema, type SignInTarget } from '@rerun/contracts'
 import type { Caller } from '@/api/client'
 import { showActionSheet } from '@/components/ui/system-dialogs'
 import { readService } from '@/api/services'
+import { readWorkspaceVault } from '@/api/vault'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { callService, ServiceCallError } from '@/data/crew-cubed-service'
 import { translatorFor } from '@/i18n/translator'
@@ -33,6 +34,35 @@ export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slu
     const outcome = await readBack(caller, agentId, slug, ended, translatorFor('mobileProviders')('oauth.unfinished'))
     return outcome.status === 'error' && ended.status === 'finished' && ended.hubSaid === 'success' ? { status: 'connected' } : outcome
 }
+
+// An app of the workspace's Vault, from the phone's Apps screen. Rerun's route for it is closed on our host
+// ("Not found"), so the sheet signs it in on the hub's web routes, which take the entry itself. An MCP
+// sign-in stores the token only: the service then turns the entry active as the web app does (connect-apps.md).
+export async function connectVaultOnCrewCubedHub(caller: Caller, itemId: string): Promise<ConnectOutcome> {
+    const unfinished = translatorFor('mobileProviders')('oauth.unfinished')
+    const entry = await readVaultEntry(caller, itemId)
+    if (!entry) return { status: 'error', message: unfinished }
+    const ended = await runWebConnect({ kind: 'vault', vaultItemId: itemId, slug: entry.slug, workspaceId: caller.workspaceId, title: entry.name })
+    if (ended.status === 'error') return ended
+    if (ended.status === 'finished') {
+        try {
+            await markVaultSignedIn(caller, itemId)
+        } catch (err) {
+            return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('signedInNotConnected', entry.name) }
+        }
+    }
+    const tries = ended.status === 'finished' ? READBACK_TRIES : 1
+    for (let attempt = 0; attempt < tries; attempt++) {
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, READBACK_DELAY_MS))
+        if ((await readVaultEntry(caller, itemId))?.state === 'connected') return { status: 'connected' }
+    }
+    if (ended.status === 'cancelled') return ended
+    return { status: 'error', message: connectText('signedInNotConnected', entry.name) }
+}
+
+const readVaultEntry = async (caller: Caller, itemId: string) => (await readWorkspaceVault(caller).catch(() => null))?.entries.find(entry => entry.id === itemId) ?? null
+
+const markVaultSignedIn = (caller: Caller, itemId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/vault/${encodeURIComponent(itemId)}/signed-in`, null, { method: 'POST' })
 
 async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome> {
     let target: SignInTarget

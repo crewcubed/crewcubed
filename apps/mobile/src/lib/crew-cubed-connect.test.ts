@@ -1,6 +1,8 @@
 const mockReadService = jest.fn()
 const mockRunWebConnect = jest.fn()
 const mockCallService = jest.fn()
+const mockReadVault = jest.fn()
+jest.mock('@/api/vault', () => ({ readWorkspaceVault: (...args: unknown[]) => mockReadVault(...args) }))
 
 jest.mock('@/api/services', () => ({ readService: (...args: unknown[]) => mockReadService(...args) }))
 jest.mock('@/config/crew-cubed-service', () => ({ SERVICE_ORIGIN: 'https://service.test' }))
@@ -15,7 +17,7 @@ jest.mock('@/lib/crew-cubed-web-connect', () => ({
 
 import { ServiceCallError } from '@/data/crew-cubed-service'
 
-import { connectOnCrewCubedHub } from './crew-cubed-connect'
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from './crew-cubed-connect'
 
 const caller = { accessToken: 't', workspaceId: 7 }
 const waiting = (pendingAuth: string | null) => ({ name: 'Notion', pendingAuth, installStatus: pendingAuth ? 'needs_auth' : null })
@@ -26,6 +28,7 @@ beforeEach(() => {
     mockRunWebConnect.mockReset()
     mockCallService.mockReset()
     mockShowActionSheet.mockReset()
+    mockReadVault.mockReset()
 })
 afterEach(() => jest.useRealTimers())
 
@@ -158,5 +161,35 @@ describe("picking a paid app's account", () => {
         mockCallService.mockResolvedValueOnce({ kind: 'app', accounts }).mockRejectedValueOnce(new ServiceCallError('You can’t change the apps of this Crew Member.', 'noBoxAccess'))
         mockShowActionSheet.mockImplementation((_request, onSelect) => onSelect(0))
         expect(await run('linkedin-pro')).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
+    })
+})
+
+describe("connecting an app of the workspace's Vault from the Apps screen", () => {
+    const vault = (state: string) => ({ entries: [{ id: 'v1', slug: 'linear', name: 'Linear', state }] })
+    const connectVault = async () => {
+        const outcome = connectVaultOnCrewCubedHub(caller, 'v1')
+        await jest.runAllTimersAsync()
+        return outcome
+    }
+
+    it('signs the entry in through the sheet, has the service turn it active, and reads it back', async () => {
+        mockReadVault.mockResolvedValueOnce(vault('toConnect')).mockResolvedValueOnce(vault('connected'))
+        mockRunWebConnect.mockResolvedValue({ status: 'finished', hubSaid: 'success' })
+        mockCallService.mockResolvedValue(undefined)
+        expect(await connectVault()).toEqual({ status: 'connected' })
+        expect(mockRunWebConnect).toHaveBeenCalledWith({ kind: 'vault', vaultItemId: 'v1', slug: 'linear', workspaceId: 7, title: 'Linear' })
+        expect(mockCallService.mock.calls[0].slice(2)).toEqual(['/v1/vault/v1/signed-in', null, { method: 'POST' }])
+    })
+
+    it("shows the sheet's error, marks nothing after a cancel, and never says connected while the entry still waits", async () => {
+        mockReadVault.mockResolvedValue(vault('toConnect'))
+        mockRunWebConnect.mockResolvedValueOnce({ status: 'error', message: 'Refused.' })
+        expect(await connectVault()).toEqual({ status: 'error', message: 'Refused.' })
+        mockRunWebConnect.mockResolvedValueOnce({ status: 'cancelled' })
+        expect(await connectVault()).toEqual({ status: 'cancelled' })
+        expect(mockCallService).not.toHaveBeenCalled()
+        mockRunWebConnect.mockResolvedValueOnce({ status: 'finished', hubSaid: 'unknown' })
+        mockCallService.mockResolvedValue(undefined)
+        expect((await connectVault()).status).toBe('error')
     })
 })

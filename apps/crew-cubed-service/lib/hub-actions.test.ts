@@ -16,6 +16,10 @@ describe("Rerun's side still matches what the service calls", () => {
         const source = rerunFile(HUB_ACTIONS.markServiceAuthorized.source)
         expect(source.startsWith("'use server'")).toBe(true)
         expect(source).toMatch(/export async function markServiceAuthorizedAction\(agentId: string, key: string\): Promise<\{ success: boolean \}>/)
+        const vault = rerunFile(HUB_ACTIONS.markVaultEntryAuthorized.source)
+        expect(vault.startsWith("'use server'")).toBe(true)
+        expect(vault).toMatch(/export async function markVaultEntryAuthorizedAction\(itemId: string\): Promise<Result<VaultItemSummary>>/)
+        expect(vault).toMatch(/type Result<T> = \{ ok: true; result: T \} \| ActionFailure/)
     })
 
     it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {

@@ -34,7 +34,14 @@ const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/
 export type WebConnectKind = keyof typeof START_PATHS
 type ConnectBase = { agentId: string; workspaceId: number; title: string }
 // `mcp` signs in to one MCP server of the app, named by the Crew Cubed service; the others to the app by its key.
-export type WebConnectRequest = (ConnectBase & { kind: Exclude<WebConnectKind, 'mcp'>; key: string }) | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
+// `vault` signs in an app of the workspace's Vault (the phone's Apps screen): the phone cannot read which
+// kind of sign-in the entry uses, so the sheet asks each start route the hub has for a Vault entry in turn,
+// and each refuses an entry of another kind (`vaultEntryOtherServer`). A catalogue app's MCP server is named
+// after its slug, as the engine installs it.
+export type WebConnectRequest =
+    | (ConnectBase & { kind: Exclude<WebConnectKind, 'mcp'>; key: string })
+    | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
+    | (Omit<ConnectBase, 'agentId'> & { kind: 'vault'; vaultItemId: string; slug: string | null })
 export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
@@ -90,25 +97,44 @@ function toBase64Url(text: string): string {
     return out
 }
 
-export function startOf(request: WebConnectRequest): { path: string; body: string } {
+type Start = { path: string; body: string }
+
+export function startsOf(request: WebConnectRequest): Start[] {
+    if (request.kind !== 'vault') return [startOf(request)]
+    const vaultItemId = request.vaultItemId
+    const starts = [{ path: START_PATHS.composio(), body: JSON.stringify({ vaultItemId }) }]
+    if (request.slug) {
+        starts.push({ path: START_PATHS.managed(request.slug), body: JSON.stringify({ vaultItemId }) })
+        starts.push({ path: START_PATHS.mcp(), body: JSON.stringify({ vaultItemId, serverName: request.slug, mcpUrl: '' }) })
+    }
+    return starts
+}
+
+export function startOf(request: Exclude<WebConnectRequest, { kind: 'vault' }>): Start {
     if (request.kind === 'mcp') return { path: START_PATHS.mcp(), body: JSON.stringify({ agentId: request.agentId, serverName: request.serverName, mcpUrl: request.mcpUrl }) }
     return { path: START_PATHS[request.kind](parseServiceRegistryKey(request.key).slug), body: JSON.stringify({ agentId: request.agentId, key: request.key }) }
 }
 
 function startScript(request: WebConnectRequest, session: object): string {
     const cookies = cookieAssignments(JSON.stringify(session))
-    const { path, body } = startOf(request)
     return `(function () {
   var report = function (m) { window.ReactNativeWebView.postMessage(JSON.stringify(m)) };
-  try {
-    ${JSON.stringify(cookies)}.forEach(function (c) { document.cookie = c });
-    fetch(${JSON.stringify(path)}, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: ${JSON.stringify(body)} })
+  var starts = ${JSON.stringify(startsOf(request))};
+  var reason = null;
+  var next = function (i) {
+    if (i >= starts.length) return report({ error: reason || 'The sign-in could not start.' });
+    fetch(starts[i].path, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: starts[i].body })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
       .then(function (res) {
-        if (res.ok && res.j && res.j.authorizationUrl) window.location.href = res.j.authorizationUrl;
-        else report({ error: (res.j && (res.j.error || res.j.message)) || 'The sign-in could not start.' });
+        if (res.ok && res.j && res.j.authorizationUrl) return (window.location.href = res.j.authorizationUrl);
+        if (res.j && res.j.code !== 'vaultEntryOtherServer') reason = reason || res.j.error || res.j.message || null;
+        next(i + 1);
       })
-      .catch(function () { report({ error: 'The sign-in could not start.' }) });
+      .catch(function () { next(i + 1) });
+  };
+  try {
+    ${JSON.stringify(cookies)}.forEach(function (c) { document.cookie = c });
+    next(0);
   } catch (e) { report({ error: 'The sign-in could not start.' }) }
 })(); true;`
 }
