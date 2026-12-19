@@ -21,7 +21,6 @@ import { HomeHeader } from '@/components/home/HomeHeader'
 import { HomeSkeleton } from '@/components/home/HomeSkeleton'
 import { MachineBanner } from '@/components/home/MachineBanner'
 import { useMachineAway } from '@/data/machine-transition'
-import { RewindBanner } from '@/components/home/RewindBanner'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
 import { CrewMemberRowMenu, useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
 import { SortableGrid } from '@/components/home/SortableGrid'
@@ -153,7 +152,6 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                 {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} onBoardChanged={board.reload} /> : ( // [CREW-CUBED] Crew HQ
                 <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + 120, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
                     {board.state === 'ready' && <MachineBanner />}
-                    {board.state === 'ready' && <RewindBanner />}
                     {board.state === 'loading' && <HomeSkeleton />}
 
                     {board.state === 'error' && (
