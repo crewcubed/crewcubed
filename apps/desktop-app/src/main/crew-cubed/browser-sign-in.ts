@@ -8,7 +8,7 @@
 // and the page claims the sign-in with its own session. The bar knows which app is signing in from the start
 // request the web app sent just before it opened the window.
 import { BrowserWindow, WebContentsView, type Session, type WebContents } from 'electron'
-import type { DesktopOAuthReturn } from '@rerun/contracts'
+import { bestEffort, type DesktopOAuthReturn } from '@rerun/contracts'
 import { currentTheme, getMainWindow, openExternal } from '../main-window'
 import { shellLocale } from '../messages'
 import { BROWSER_SIGN_IN_TEXTS, type BrowserSignInTexts } from './browser-sign-in-texts'
@@ -16,6 +16,10 @@ import { BROWSER_SIGN_IN_TEXTS, type BrowserSignInTexts } from './browser-sign-i
 export const BROWSER_BAR_HEIGHT = 48
 // The bar's button navigates here; the bar never loads it.
 const USE_BROWSER = 'https://crew-cubed.invalid/use-browser'
+const HIDE_BAR = 'https://crew-cubed.invalid/hide-bar'
+// The window's page always fills the window (Electron's content view), so the bar lies over its foot: the page
+// gets room to scroll its last lines (ElevenLabs' Authorize button, 2026-12-19) above it.
+export const ROOM_FOR_BAR_CSS = `html{scroll-padding-bottom:${BROWSER_BAR_HEIGHT}px!important}body{box-sizing:border-box!important;padding-bottom:${BROWSER_BAR_HEIGHT}px!important}`
 const RETURN_TIMEOUT_MS = 10 * 60_000
 const START_URLS = ['*://*/api/mcp/oauth/start', '*://*/api/oauth/composio/start', '*://*/api/oauth/managed/*/start']
 
@@ -68,7 +72,8 @@ html,body{margin:0;height:100%;font:12px/1.3 system-ui,-apple-system,sans-serif;
 body{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;box-sizing:border-box;border-top:1px solid ${dark ? '#2c2c2e' : '#e5e5ea'}}
 button{flex:none;font:600 12px system-ui,-apple-system,sans-serif;padding:7px 12px;border-radius:8px;border:0;cursor:pointer;background:${dark ? '#f5f5f7' : '#1c1c1e'};color:${dark ? '#1c1c1e' : '#fff'};transition:opacity .15s ease}
 button:hover{opacity:.85}
-</style><body><span>${escape(texts.hint)}</span><button onclick="location.href='${USE_BROWSER}'">${escape(texts.button)}</button></body></html>`
+#hide{position:absolute;inset-inline-end:8px;background:none;color:inherit;font-size:16px;padding:4px 8px;opacity:.6}
+</style><body><span>${escape(texts.hint)}</span><button onclick="location.href='${USE_BROWSER}'">${escape(texts.button)}</button><button id="hide" aria-label="×" onclick="location.href='${HIDE_BAR}'">×</button></body></html>`
 }
 
 export function addBrowserBar(signIn: WebContents): void {
@@ -82,10 +87,20 @@ export function addBrowserBar(signIn: WebContents): void {
     bar.setWindowOpenHandler(() => ({ action: 'deny' }))
     bar.on('will-navigate', (event, url) => {
         event.preventDefault()
+        if (url === HIDE_BAR) hide()
         if (url !== USE_BROWSER) return
         window.close()
         void signInInBrowser(route)
     })
+    const makeRoom = () => bestEffort(signIn.insertCSS(ROOM_FOR_BAR_CSS), 'room for the browser bar')
+    signIn.on('dom-ready', makeRoom)
+    makeRoom()
+    const hide = () => {
+        signIn.off('dom-ready', makeRoom)
+        window.off('resize', place)
+        window.contentView.removeChildView(view)
+        bar.close()
+    }
     void bar.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(browserBarHtml(texts, currentTheme(), locale === 'ar' || locale === 'he'))}`)
 
     const place = () => {
@@ -98,7 +113,9 @@ export function addBrowserBar(signIn: WebContents): void {
     window.contentView.addChildView(view)
     place()
     window.on('resize', place)
-    window.once('closed', () => bar.close())
+    window.once('closed', () => {
+        if (!bar.isDestroyed()) bar.close()
+    })
 }
 
 // The page runs the hub calls itself, with its own session, as Rerun's `signInThroughBrowser` does.
