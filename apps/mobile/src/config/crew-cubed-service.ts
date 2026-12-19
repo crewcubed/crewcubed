@@ -8,8 +8,10 @@ import { onCustomServer } from '@/config/environment'
 
 export function serviceOriginFor(channel: string | null, custom: boolean): string | null {
     if (custom) return null
-    if (channel === 'production') return 'https://service.crewcubed.com'
-    if (channel === 'preview' || channel === 'staging') return 'https://service-staging.crewcubed.com'
+    // The Android APK is a preview build on the live hub: it asks the live service too. No staging service
+    // has ever been deployed; service-staging.crewcubed.com does not resolve (2026-12-19).
+    if (channel === 'production' || channel === 'preview') return 'https://service.crewcubed.com'
+    if (channel === 'staging') return 'https://service-staging.crewcubed.com'
     return process.env.EXPO_PUBLIC_CREW_CUBED_SERVICE_URL ?? null
 }
 

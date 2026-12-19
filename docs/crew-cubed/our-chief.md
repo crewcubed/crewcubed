@@ -157,8 +157,9 @@ Sources: `apps/ui/lib/foreman/tool-defs.ts`, `onboarding-tools.ts`, `prompt.ts`,
 ```
 
 - **Service** `apps/crew-cubed-service`, one Vercel deploy per hub: production (`service.crewcubed.com`,
-  `HUB_ORIGIN` = production hub) and staging (`service-staging.crewcubed.com`). The phone picks by update
-  channel; `preview` uses staging; local builds read `EXPO_PUBLIC_CREW_CUBED_SERVICE_URL`.
+  `HUB_ORIGIN` = production hub); a staging deploy (`service-staging.crewcubed.com`) was planned and never
+  made. The phone picks by update channel: `production` and `preview` (the Android APK, on the live hub)
+  use production, `staging` the staging address; local builds read `EXPO_PUBLIC_CREW_CUBED_SERVICE_URL`.
 - **Env** (Jason sets): `ORG_KEY_APP`, `ORG_KEY_CHIEF` (two write keys, revocable apart), `HUB_ORIGIN`,
   `OPS_SECRET`, `SERVICE_PAUSED` (`off | writes | all`); 1b adds `UPSTASH_REDIS_REST_URL/TOKEN`,
   `CHIEF_MCP_PAUSED`.

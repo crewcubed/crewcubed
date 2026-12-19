@@ -10,7 +10,8 @@ const caller = { accessToken: 'token', workspaceId: 7 }
 describe('the Crew Cubed service on the phone', () => {
     it('picks the service by update channel, and none on a server the person picked', () => {
         expect(serviceOriginFor('production', false)).toBe('https://service.crewcubed.com')
-        expect(serviceOriginFor('preview', false)).toBe('https://service-staging.crewcubed.com')
+        expect(serviceOriginFor('preview', false)).toBe('https://service.crewcubed.com')
+        expect(serviceOriginFor('staging', false)).toBe('https://service-staging.crewcubed.com')
         expect(serviceOriginFor('production', true)).toBeNull()
     })
 

@@ -142,7 +142,8 @@ goes back to Home. A member who is not an admin reads "Ask an admin of your work
 service refuses them anyway.
 
 Which service the phone asks follows its update channel (`src/config/crew-cubed-service.ts`): production
-`service.crewcubed.com`, preview and staging `service-staging.crewcubed.com`, a local build
+and preview (the Android APK) `service.crewcubed.com`, staging `service-staging.crewcubed.com` (never
+deployed), a local build
 `EXPO_PUBLIC_CREW_CUBED_SERVICE_URL`. On a server the person picked there is none, and the tab does not show.
 
 
