@@ -8,7 +8,7 @@
 // - The cookie gets no refresh token: a refresh from the web view would rotate the phone's own.
 // - The web view never loads a page of the hub outside `/api/`: the hub's pages can sign a session out.
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { useTranslations } from 'use-intl'
@@ -42,7 +42,11 @@ export type WebConnectRequest =
     | (ConnectBase & { kind: Exclude<WebConnectKind, 'mcp'>; key: string })
     | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
     | (Omit<ConnectBase, 'agentId'> & { kind: 'vault'; vaultItemId: string; slug: string | null })
-export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'error'; message: string }
+// `browser`: the person asked to sign in in the browser instead, on Rerun's route (oauth-connect.ts), which
+// only iOS can take back from until an Android build answers `rerun://`.
+export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'browser' } | { status: 'error'; message: string }
+
+export const browserSignInAvailable = (): boolean => Platform.OS === 'ios'
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
@@ -158,6 +162,7 @@ export function WebConnectHost() {
     const [pending, setPending] = useState<Pending | null>(null)
     const insets = useSafeAreaInsets()
     const tc = useTranslations('mobileCommon.actions')
+    const tp = useTranslations('mobileProviders.oauth')
     const started = useRef(false)
     const ended = useRef(false)
     const webView = useRef<WebView<object>>(null)
@@ -231,6 +236,13 @@ export function WebConnectHost() {
                             } catch {}
                         }}
                     />
+                    {browserSignInAvailable() && (
+                        <Pressable accessibilityRole="button" hitSlop={8} style={styles.browser} onPress={() => finish({ status: 'browser' })}>
+                            <AppText variant="footnote" tone="muted">
+                                {tp('useBrowser')}
+                            </AppText>
+                        </Pressable>
+                    )}
                 </View>
             )}
         </Modal>
@@ -242,4 +254,5 @@ const styles = StyleSheet.create({
     bar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
     title: { flex: 1 },
     loading: { position: 'absolute', top: '45%', alignSelf: 'center' },
+    browser: { alignSelf: 'center', paddingVertical: 12 },
 })

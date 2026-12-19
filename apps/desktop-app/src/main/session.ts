@@ -3,6 +3,7 @@ import { trackDownloads } from './downloads'
 import { shellUserAgent } from './identity'
 import { serveLocalPages } from './local-pages'
 import { decidePermission } from './permission-policy'
+import { watchSignInStarts } from './crew-cubed/browser-sign-in'
 
 const prepared = new Set<string>()
 
@@ -22,6 +23,7 @@ export function prepareSession(partition: string, serverOrigin: string | null): 
     session.setUserAgent(shellUserAgent(session.getUserAgent()))
     serveLocalPages(session)
     trackDownloads(session)
+    watchSignInStarts(session) // [CREW-CUBED] crew-cubed/browser-sign-in.ts
 
     session.setPermissionRequestHandler((contents, permission, callback, details) => {
         const requestingOrigin = originOf(details.requestingUrl ?? contents?.getURL())

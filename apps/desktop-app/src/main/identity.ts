@@ -22,8 +22,9 @@ export const APP_ID = __RERUN_APP_ID__
 export const EXECUTABLE_NAME = __RERUN_EXECUTABLE__
 
 // No 'server': Crew Cubed stays on its own hub, so the web app shows no "Connect to your server" link.
-// 'oauth': an app's sign-in opens in the default browser, on Rerun's address (crew-cubed/rerun-sign-in.ts).
-const BASE_CAPABILITIES: readonly DesktopShellCapability[] = ['window', 'find', 'links', 'downloads', 'auth', 'notifications', 'badge', 'oauth', 'settings', 'locale', 'quickAsk', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand', 'aiPlans']
+// [CREW-CUBED] no 'oauth': an app's sign-in runs in the web app's popup on app.crewcubed.com, whose bar can hand it
+// to the default browser (crew-cubed/browser-sign-in.ts).
+const BASE_CAPABILITIES: readonly DesktopShellCapability[] = ['window', 'find', 'links', 'downloads', 'auth', 'notifications', 'badge', 'settings', 'locale', 'quickAsk', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand', 'aiPlans']
 
 export function shellPlatform(): DesktopShellPlatform {
     if (process.platform === 'darwin') return 'mac'
