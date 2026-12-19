@@ -25,6 +25,8 @@ export async function signInTarget(org: OrgCall, caller: Caller, hub: HubSession
     await requireManage(org, caller, crewMemberId)
     const paidApp = CREW_CUBED_LENDABLE_PAID_APPS[entry.slug]
     if (paidApp) return { kind: 'app', accounts: await lendableAccounts(org, caller, crewMemberId, paidApp) }
+    const waiting = await waitingSignInOnHub(caller, hub, crewMemberId, key)
+    if (waiting) return { kind: 'oauth', serverName: waiting.serverName, mcpUrl: waiting.url }
 
     const coworker = coworkerServers.safeParse(await coworkerAnswer(org, caller, crewMemberId))
     const signInable = (coworker.success ? coworker.data.mcpServers : []).filter(server => entry.toolNames.includes(server.name) && /^https?:\/\//.test(server.url ?? ''))
@@ -32,6 +34,19 @@ export async function signInTarget(org: OrgCall, caller: Caller, hub: HubSession
     // A `${VAR}` left in the address is a secret the engine fills in: only the engine can reach that server.
     if (!server?.url || others.length > 0 || server.url.includes('${')) throw new ServiceError('signInUnknown', `${entry.name} can't be connected from the app yet. Tell Crew Cubed support.`)
     return { kind: 'oauth', serverName: server.name, mcpUrl: server.url }
+}
+
+const waitingSignIn = z.object({ oauth: z.object({ serverName: z.string().min(1), url: z.string().regex(/^https?:\/\//) }) })
+
+// The sign-in the hub holds for the app, as the web app's Connect button reads it (ElevenLabs, whose server the
+// coworker's list cannot name, 2026-12-19). A hub that no longer answers so leaves the guess below to try.
+async function waitingSignInOnHub(caller: Caller, hub: HubSession, crewMemberId: string, key: string): Promise<{ serverName: string; url: string } | null> {
+    try {
+        const answer = waitingSignIn.safeParse(await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'getServiceDetails', [crewMemberId, key]))
+        return answer.success && !answer.data.oauth.url.includes('${') ? answer.data.oauth : null
+    } catch {
+        return null
+    }
 }
 
 // After the phone's sheet signed in to the app's server: the hub stored the token but marks the app connected

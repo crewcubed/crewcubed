@@ -15,6 +15,7 @@ import { ServiceError } from './errors.js'
 export const HUB_ACTIONS = {
     markServiceAuthorized: { name: 'markServiceAuthorizedAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
     markVaultEntryAuthorized: { name: 'markVaultEntryAuthorizedAction', source: 'apps/ui/app/api/_actions/vault.actions.ts' },
+    getServiceDetails: { name: 'getServiceDetailsAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
 
