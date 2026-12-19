@@ -17,6 +17,11 @@ import { keepRewind, keptRewind } from '@/rewind/latest'
 
 const SCREEN_BACKGROUND = '#000000'
 
+// [CREW-CUBED] Android runs the before-load script as the page starts, often before its real document
+// exists, so the year is lost and the story stays black. The year is sent again once the page has
+// loaded, a few times, since the page listens only once it has hydrated; taking it twice changes nothing.
+const REWIND_YEAR_RESENDS_MS = [0, 400, 1200, 3000] as const
+
 function actionOf(data: string): RewindEmbedAction | null {
     try {
         const parsed: unknown = JSON.parse(data)
@@ -58,6 +63,12 @@ export default function RewindScreen() {
                 router.back()
             })
     }, [waiting, accessToken, workspaceId, t])
+
+    const resendYear = () => {
+        if (!view) return
+        const message = embeddedOf(view)
+        REWIND_YEAR_RESENDS_MS.forEach(delay => setTimeout(() => web.current?.postMessage(message), delay))
+    }
 
     const update = (next: RewindView) => {
         if (caller) keepRewind(caller.workspaceId, next)
@@ -134,6 +145,7 @@ export default function RewindScreen() {
                     source={{ uri: rewindStoryUrl() }}
                     injectedJavaScriptBeforeContentLoaded={`window.rerunRewind = ${embeddedOf(view)}; true;`}
                     onMessage={onMessage}
+                    onLoadEnd={resendYear} // [CREW-CUBED] Android loses the before-load year
                     originWhitelist={[environment.apiUrl]}
                     mediaPlaybackRequiresUserAction={false}
                     allowsInlineMediaPlayback
