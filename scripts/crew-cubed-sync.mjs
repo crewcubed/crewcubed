@@ -224,6 +224,12 @@ function resolveKnownConflicts(conflicted) {
             continue
         }
         const [base, ours, theirs] = [1, 2, 3].map(number => stage(number, file))
+        // Rerun deleted a test we had only rebranded: the code it tested goes with it.
+        if (base !== null && ours !== null && theirs === null && /\.test\.[cm]?[jt]sx?$/.test(file)) {
+            git('rm', '--quiet', '--', file)
+            console.log(`  took Rerun's deletion of a test: ${file}`)
+            continue
+        }
         if (!file.endsWith('.json') || ours === null || theirs === null) {
             stillOpen.push({ file })
             continue
