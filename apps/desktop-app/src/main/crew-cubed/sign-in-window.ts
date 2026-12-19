@@ -9,6 +9,7 @@ import type { WebContents } from 'electron'
 import { chromeUserAgent } from '../identity'
 import { openExternal } from '../main-window'
 import { isExternalUrl } from '../url-policy'
+import { addEmailLinkBar } from './email-link-bar'
 
 export { isSignInPopup } from './sign-in-popup-names'
 
@@ -26,4 +27,5 @@ export function guardSignInWindow(contents: WebContents): void {
     }
     contents.on('will-navigate', onlyWeb)
     contents.on('will-redirect', onlyWeb)
+    addEmailLinkBar(contents)
 }
