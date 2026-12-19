@@ -20,6 +20,9 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(vault.startsWith("'use server'")).toBe(true)
         expect(vault).toMatch(/export async function markVaultEntryAuthorizedAction\(itemId: string\): Promise<Result<VaultItemSummary>>/)
         expect(vault).toMatch(/type Result<T> = \{ ok: true; result: T \} \| ActionFailure/)
+        expect(source).toMatch(/export async function getServiceDetailsAction\(agentId: string, key: string\): Promise<ServiceDetails \| null>/)
+        expect(rerunFile('apps/ui/lib/services/types.ts')).toMatch(/oauth\?: OAuthTarget[\s\S]*export type OAuthTarget = \{ serverName: string; url: string \}|export type OAuthTarget = \{ serverName: string; url: string \}/)
+        expect(rerunFile('apps/ui/components/services/service-setup-driver.tsx')).toContain('getServiceDetailsAction')
     })
 
     it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {

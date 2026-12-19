@@ -25,6 +25,10 @@ a link to the browser for a sign-in that cannot finish there (an email link) (20
   and Vault entry sheets (`app/connectors/connect.tsx`, `entry.tsx`) mount a `WebConnectHost` of their own; the host
   mounted last shows the sign-in. A server the service cannot name (ElevenLabs) goes to Rerun's route in the
   browser instead of an error.
+- **Which server a Crew Member's app signs in to:** the service first asks the hub, with the person's session, for
+  the sign-in it holds for the app (`getServiceDetailsAction`, the action behind the web app's Connect button;
+  `lib/sign-in.ts`, `lib/hub-actions.ts`), so an app like ElevenLabs signs in on app.crewcubed.com in the sheet.
+  Only when the hub holds none does it guess from the Crew Member's own servers.
 - **Desktop:** the `oauth` capability is off (`identity.ts`), so the web app runs the sign-in in its own popup.
   Its bar, "Trouble signing in? Use your browser" (`apps/desktop-app/src/main/crew-cubed/browser-sign-in.ts`),
   closes the popup and runs Rerun's desktop sign-in itself: the bar knows the app from the start request the web

@@ -5,6 +5,7 @@ import { handle } from './router.js'
 
 const ACTION_ID = 'a'.repeat(42)
 const VAULT_ACTION_ID = 'c'.repeat(42)
+const DETAILS_ACTION_ID = 'd'.repeat(42)
 type ActionMode = 'ok' | 'refused' | 'renamed-once' | 'gone' | 'html'
 
 const HUB = 'https://hub.test'
@@ -25,6 +26,7 @@ function fakeHub({
     vaultAvailable = true,
     coworkerKnown = true,
     action = 'ok' as ActionMode,
+    details = undefined as object | undefined,
 } = {}) {
     let actionCalls = 0
     const calls: { method: string; path: string; body?: unknown; auth: string | null }[] = []
@@ -39,12 +41,13 @@ function fakeHub({
             return new Response(
                 action === 'gone'
                     ? `(0,p.createServerReference)("${'b'.repeat(42)}",p.callServer,void 0,p.findSourceMapURL,"other")`
-                    : `(0,p.createServerReference)("${ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markServiceAuthorizedAction"),(0,p.createServerReference)("${VAULT_ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markVaultEntryAuthorizedAction")`,
+                    : `(0,p.createServerReference)("${ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markServiceAuthorizedAction"),(0,p.createServerReference)("${VAULT_ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"markVaultEntryAuthorizedAction")${details ? `,(0,p.createServerReference)("${DETAILS_ACTION_ID}",p.callServer,void 0,p.findSourceMapURL,"getServiceDetailsAction")` : ''}`,
             )
         if (url.pathname === '/' && method === 'POST') {
             actionCalls++
             if (action === 'renamed-once' && actionCalls === 1) return new Response('Server Action unavailable.', { status: 404, headers: { 'x-nextjs-action-not-found': '1' } })
             if (action === 'html') return new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+            if (new Headers(init?.headers).get('next-action') === DETAILS_ACTION_ID) return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:${JSON.stringify(details)}\n`, { headers: { 'content-type': 'text/x-component' } })
             const answer = new Headers(init?.headers).get('next-action') === VAULT_ACTION_ID ? `{"ok":${action !== 'refused'}${action === 'refused' ? ',"error":"no"' : ',"result":{}'}}` : `{"success":${action !== 'refused'}}`
             return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:${answer}\n`, { headers: { 'content-type': 'text/x-component' } })
         }
@@ -76,6 +79,21 @@ describe('where a Crew Member signs in to an app', () => {
         expect(await target(hub)).toEqual({ status: 200, body: { kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' } })
         expect(hub.calls.find(c => c.path === '/api/v1/agents/c1/services')?.auth).toBe('Bearer user-token')
         expect(hub.calls.find(c => c.path === `${BASE}/coworkers/c1`)?.auth).toBe('Bearer rko_test')
+    })
+
+    it("answers the sign-in the hub holds for the app, as the web app's Connect button reads it", async () => {
+        const hub = fakeHub({ servers: [], details: { oauth: { serverName: 'elevenlabs', url: 'https://api.elevenlabs.io/mcp' } } })
+        expect(await target(hub)).toEqual({ status: 200, body: { kind: 'oauth', serverName: 'elevenlabs', mcpUrl: 'https://api.elevenlabs.io/mcp' } })
+        const call = hub.calls.find(c => c.method === 'POST' && c.path === '/')
+        expect(call?.auth).toBe('Bearer user-token')
+        expect(call?.body).toEqual(['c1', 'notion'])
+    })
+
+    it("guesses from the Crew Member's servers when the hub holds no usable sign-in", async () => {
+        for (const details of [{ oauth: null }, { oauth: { serverName: 'x', url: 'https://x.test/${RERUN_SVC_X}' } }, { oauth: { serverName: 'x', url: 'stdio' } }]) {
+            forgetHubActionIds()
+            expect((await target(fakeHub({ details }))).body).toEqual({ kind: 'oauth', serverName: 'notion', mcpUrl: 'https://mcp.notion.com/mcp' })
+        }
     })
 
     it('finds the server of a second account by its key', async () => {
