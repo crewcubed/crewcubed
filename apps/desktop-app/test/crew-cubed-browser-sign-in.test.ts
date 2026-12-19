@@ -4,7 +4,7 @@ vi.mock('electron', () => ({ BrowserWindow: {}, WebContentsView: class {} }))
 vi.mock('../src/main/main-window', () => ({ currentTheme: () => 'light', getMainWindow: () => null, openExternal: async () => true }))
 vi.mock('../src/main/messages', () => ({ shellLocale: () => 'en' }))
 
-import { browserBarHtml, signInRouteOfStart, takeOAuthReturn } from '../src/main/crew-cubed/browser-sign-in'
+import { BROWSER_BAR_HEIGHT, browserBarHtml, ROOM_FOR_BAR_CSS, signInRouteOfStart, takeOAuthReturn } from '../src/main/crew-cubed/browser-sign-in'
 import { BROWSER_SIGN_IN_TEXTS } from '../src/main/crew-cubed/browser-sign-in-texts'
 import { SUPPORTED_LOCALES } from '@rerun/i18n'
 
@@ -36,6 +36,11 @@ describe("the sign-in window's browser bar", () => {
         const html = browserBarHtml({ hint: '<b>', button: 'Go' }, 'dark', true)
         expect(html).toContain('&lt;b&gt;')
         expect(html).toContain('dir="rtl"')
+    })
+
+    it("leaves the page room to scroll its foot above the bar, and offers to hide the bar", () => {
+        expect(ROOM_FOR_BAR_CSS).toContain(`padding-bottom:${BROWSER_BAR_HEIGHT}px`)
+        expect(browserBarHtml({ hint: 'Trouble?', button: 'Go' }, 'light', false)).toContain('id="hide"')
     })
 
     it('leaves a browser return to the page when the bar started no sign-in', () => {
