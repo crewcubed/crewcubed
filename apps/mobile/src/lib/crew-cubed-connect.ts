@@ -24,6 +24,9 @@ const READBACK_DELAY_MS = 1000
 
 type ServiceRead = Awaited<ReturnType<typeof readService>>
 
+// The service's refusal when it cannot name the app's server (apps/crew-cubed-service/lib/sign-in.ts).
+const SERVER_UNKNOWN = 'signInUnknown'
+
 // A sign-in runs in the sheet on app.crewcubed.com, where the app's consent screen names Crew Cubed. Its "Use your
 // browser" link (iOS) hands it to Rerun's own route instead, which is closed on white-label addresses
 // (`RERUN_ONLY_PATHS`, apps/ui/lib/brand/host-paths.ts): it opens on Rerun's address, which runs the same servers and
@@ -91,7 +94,7 @@ async function connectServer(caller: Caller, agentId: string, key: string, servi
     try {
         target = await signInTarget(caller, agentId, key)
     } catch (err) {
-        if (err instanceof ServiceCallError && err.code) return { status: 'error', message: err.message }
+        if (err instanceof ServiceCallError && err.code && err.code !== SERVER_UNKNOWN) return { status: 'error', message: err.message }
         target = null
     }
     if (target?.kind !== 'oauth') return null

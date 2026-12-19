@@ -87,6 +87,8 @@ describe('connecting an OAuth app from the phone', () => {
         expect(await run()).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
         mockCallService.mockRejectedValueOnce(new ServiceCallError('Crew Cubed answered 502.', null))
         expect(await run()).toBeNull()
+        mockCallService.mockRejectedValueOnce(new ServiceCallError("ElevenLabs can't be connected from the app yet. Tell Crew Cubed support.", 'signInUnknown'))
+        expect(await run()).toBeNull()
         mockCallService.mockResolvedValueOnce({ kind: 'app', accounts: [] })
         expect(await run()).toBeNull()
         expect(mockRunWebConnect).not.toHaveBeenCalled()
