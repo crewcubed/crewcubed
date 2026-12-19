@@ -23,6 +23,7 @@ import { createTray, desktopSettings, refreshTray, startedAtLogin } from './nati
 import { onQuickAskShortcutChange, restoreQuickAskShortcuts, toggleQuickAsk, voiceQuickAsk } from './quick-ask'
 import { confirmQuitWithJobs, hasLinkedComputers, onRemoteComputerChange, remoteComputerTrayItems, startRemoteComputer, stopRemoteComputer } from './remote-computer'
 import './crew-cubed/hosted-page' // [CREW-CUBED] our additions to the hosted app's pages
+import { takeOAuthReturn } from './crew-cubed/browser-sign-in' // [CREW-CUBED]
 
 // Each channel keeps its own data: a staging or development app never reads the production session.
 app.setName(PRODUCT_NAME)
@@ -53,7 +54,7 @@ function receiveLink(raw: string): void {
     }
     if (link?.kind === 'oauth-return') {
         showMainWindow()
-        getMainWindow()?.webContents.send(IPC_EVENTS.oauthReturn, link.result)
+        if (!takeOAuthReturn(link.result)) getMainWindow()?.webContents.send(IPC_EVENTS.oauthReturn, link.result) // [CREW-CUBED] browser-sign-in.ts
     }
 }
 

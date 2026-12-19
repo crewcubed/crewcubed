@@ -5,7 +5,6 @@
 // by the Crew Cubed service, which reads it where the phone cannot (docs/crew-cubed/connect-apps.md).
 // Nothing here sends the customer to the desktop or the web app.
 import { signInTargetSchema, type SignInTarget } from '@rerun/contracts'
-import { Platform } from 'react-native'
 
 import type { Caller } from '@/api/client'
 import { showActionSheet } from '@/components/ui/system-dialogs'
@@ -25,10 +24,10 @@ const READBACK_DELAY_MS = 1000
 
 type ServiceRead = Awaited<ReturnType<typeof readService>>
 
-// Rerun's own sign-in route is closed on white-label addresses (`RERUN_ONLY_PATHS`, apps/ui/lib/brand/host-paths.ts).
-// On iOS the sign-in opens it on Rerun's address, which runs the same servers and takes the same signed ticket,
-// and the auth session catches the `rerun://` return itself, as in Rerun's app (Jason, 2026-12-19). Android
-// answers only `crewcubed://`, so it keeps the sheet below until a build of it answers `rerun://`.
+// A sign-in runs in the sheet on app.crewcubed.com, where the app's consent screen names Crew Cubed. Its "Use your
+// browser" link (iOS) hands it to Rerun's own route instead, which is closed on white-label addresses
+// (`RERUN_ONLY_PATHS`, apps/ui/lib/brand/host-paths.ts): it opens on Rerun's address, which runs the same servers and
+// takes the same signed ticket, and the auth session catches the `rerun://` return itself (Jason, 2026-12-19).
 export const RERUN_SIGN_IN_ORIGIN = 'https://app.rerun.build'
 
 // Only ever given the sign-in link the hub answered a connect with (oauth-connect.ts `signInClaim`).
@@ -45,11 +44,11 @@ export function throughRerunSignIn(url: string): string {
 export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome | null> {
     const service = await readService(caller, agentId, slug).catch(() => null)
     if (!service) return null
-    if (Platform.OS === 'ios' && service.pendingAuth !== 'app') return null
     if (service.pendingAuth === 'oauth') return connectServer(caller, agentId, slug, service)
     if (service.pendingAuth === 'app') return pickPaidAccount(caller, agentId, slug, service)
     if (!webConnectAvailable(service.pendingAuth)) return null
     const ended = await runWebConnect({ kind: service.pendingAuth, agentId, key: slug, workspaceId: caller.workspaceId, title: service.name })
+    if (ended.status === 'browser') return null
     // Composio and managed callbacks mark the app connected themselves: the hub's word stands while the read lags.
     const outcome = await readBack(caller, agentId, slug, ended, translatorFor('mobileProviders')('oauth.unfinished'))
     return outcome.status === 'error' && ended.status === 'finished' && ended.hubSaid === 'success' ? { status: 'connected' } : outcome
@@ -58,11 +57,12 @@ export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slu
 // An app of the workspace's Vault, from the phone's Apps screen. Rerun's route for it is closed on our host
 // ("Not found"), so the sheet signs it in on the hub's web routes, which take the entry itself. An MCP
 // sign-in stores the token only: the service then turns the entry active as the web app does (connect-apps.md).
-export async function connectVaultOnCrewCubedHub(caller: Caller, itemId: string): Promise<ConnectOutcome> {
+export async function connectVaultOnCrewCubedHub(caller: Caller, itemId: string): Promise<ConnectOutcome | null> {
     const unfinished = translatorFor('mobileProviders')('oauth.unfinished')
     const entry = await readVaultEntry(caller, itemId)
     if (!entry) return { status: 'error', message: unfinished }
     const ended = await runWebConnect({ kind: 'vault', vaultItemId: itemId, slug: entry.slug, workspaceId: caller.workspaceId, title: entry.name })
+    if (ended.status === 'browser') return null
     if (ended.status === 'error') return ended
     if (ended.status === 'finished') {
         try {
@@ -84,7 +84,7 @@ const readVaultEntry = async (caller: Caller, itemId: string) => (await readWork
 
 const markVaultSignedIn = (caller: Caller, itemId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/vault/${encodeURIComponent(itemId)}/signed-in`, null, { method: 'POST' })
 
-async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome> {
+async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome | null> {
     let target: SignInTarget
     try {
         target = await signInTarget(caller, agentId, key)
@@ -93,6 +93,7 @@ async function connectServer(caller: Caller, agentId: string, key: string, servi
     }
     if (target.kind !== 'oauth') return { status: 'error', message: connectText('notYet', service.name) }
     const ended = await runWebConnect({ kind: 'mcp', agentId, serverName: target.serverName, mcpUrl: target.mcpUrl, workspaceId: caller.workspaceId, title: service.name })
+    if (ended.status === 'browser') return null
     // The hub stores the token but marks the app connected only from its web app: the service runs that step
     // (connect-apps.md). A sign-in is still never shown as connected before the hub reads it back so.
     if (ended.status === 'finished' && ended.hubSaid === 'success') {
@@ -146,7 +147,7 @@ const lendAccount = (caller: Caller, agentId: string, entryId: string): Promise<
 
 // The registry says whether the app is connected, not the sheet. A cancelled sheet is read once too: the
 // provider may have handed the token over before the sheet was closed.
-async function readBack(caller: Caller, agentId: string, key: string, ended: WebConnectEnd, notConnected: string): Promise<ConnectOutcome> {
+async function readBack(caller: Caller, agentId: string, key: string, ended: Exclude<WebConnectEnd, { status: 'browser' }>, notConnected: string): Promise<ConnectOutcome> {
     if (ended.status === 'error') return ended
     const tries = ended.status === 'finished' ? READBACK_TRIES : 1
     for (let attempt = 0; attempt < tries; attempt++) {

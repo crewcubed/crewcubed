@@ -1,5 +1,4 @@
 import * as WebBrowser from 'expo-web-browser'
-import { Platform } from 'react-native'
 
 import type { Caller } from '@/api/client'
 import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
@@ -60,7 +59,8 @@ export function runMcpConnect(caller: Caller, agentId: string, name: string): Pr
 export function runVaultConnect(caller: Caller, itemId: string): Promise<ConnectOutcome> {
     return exclusive(async () => {
         try {
-            if (Platform.OS !== 'ios') return await connectVaultOnCrewCubedHub(caller, itemId) // [CREW-CUBED] Android: our sheet until it answers rerun://
+            const onHub = await connectVaultOnCrewCubedHub(caller, itemId) // [CREW-CUBED] our sheet; its browser link comes on to Rerun's route
+            if (onHub) return onHub
             const ended = await signInClaim(await connectVaultEntry(caller, itemId))
             if (ended.status !== 'claim') return ended
             await claimVaultSignIn(caller, itemId, ended.claim)

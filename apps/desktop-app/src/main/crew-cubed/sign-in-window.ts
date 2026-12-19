@@ -1,10 +1,11 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// A sign-in the web app still runs in a popup of its own (sign-in-popup-names.ts), started with the app's
+// Connecting an app runs in a popup of the web app's own (sign-in-popup-names.ts), started with the app's
 // session: it goes to the provider and comes back to app.crewcubed.com, where the result page tells the panel
-// and closes. Connecting an app opens the default browser instead (rerun-sign-in.ts).
+// and closes. Its bar can hand the sign-in to the default browser instead (browser-sign-in.ts).
 import type { WebContents } from 'electron'
 import { chromeUserAgent } from '../identity'
+import { addBrowserBar } from './browser-sign-in'
 import { openExternal } from '../main-window'
 import { isExternalUrl } from '../url-policy'
 
@@ -24,4 +25,5 @@ export function guardSignInWindow(contents: WebContents): void {
     }
     contents.on('will-navigate', onlyWeb)
     contents.on('will-redirect', onlyWeb)
+    addBrowserBar(contents)
 }
