@@ -81,14 +81,14 @@ describe('connecting an OAuth app from the phone', () => {
         expect(JSON.stringify(outcome)).not.toMatch(/desktop/i)
     })
 
-    it("shows the service's refusal, and a plain line when the service cannot be reached", async () => {
+    it("shows the service's refusal, and hands a server it cannot name to Rerun's route", async () => {
         mockReadService.mockResolvedValue(waiting('oauth'))
         mockCallService.mockRejectedValueOnce(new ServiceCallError('You can’t change the apps of this Crew Member.', 'noBoxAccess'))
         expect(await run()).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
         mockCallService.mockRejectedValueOnce(new ServiceCallError('Crew Cubed answered 502.', null))
-        const offline = await run()
-        expect(offline?.status).toBe('error')
-        expect(JSON.stringify(offline)).not.toMatch(/desktop|web app/i)
+        expect(await run()).toBeNull()
+        mockCallService.mockResolvedValueOnce({ kind: 'app', accounts: [] })
+        expect(await run()).toBeNull()
         expect(mockRunWebConnect).not.toHaveBeenCalled()
     })
 

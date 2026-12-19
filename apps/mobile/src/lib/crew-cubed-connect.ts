@@ -85,13 +85,16 @@ const readVaultEntry = async (caller: Caller, itemId: string) => (await readWork
 const markVaultSignedIn = (caller: Caller, itemId: string): Promise<void> => callService(serviceOrigin(), caller, `/v1/vault/${encodeURIComponent(itemId)}/signed-in`, null, { method: 'POST' })
 
 async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome | null> {
-    let target: SignInTarget
+    // A server the service cannot name (ElevenLabs, 2026-12-19) signs in on Rerun's route, in the browser. A refusal
+    // with a reason (no access to the Crew Member) is shown.
+    let target: SignInTarget | null
     try {
         target = await signInTarget(caller, agentId, key)
     } catch (err) {
-        return { status: 'error', message: err instanceof ServiceCallError && err.code ? err.message : connectText('notYet', service.name) }
+        if (err instanceof ServiceCallError && err.code) return { status: 'error', message: err.message }
+        target = null
     }
-    if (target.kind !== 'oauth') return { status: 'error', message: connectText('notYet', service.name) }
+    if (target?.kind !== 'oauth') return null
     const ended = await runWebConnect({ kind: 'mcp', agentId, serverName: target.serverName, mcpUrl: target.mcpUrl, workspaceId: caller.workspaceId, title: service.name })
     if (ended.status === 'browser') return null
     // The hub stores the token but marks the app connected only from its web app: the service runs that step

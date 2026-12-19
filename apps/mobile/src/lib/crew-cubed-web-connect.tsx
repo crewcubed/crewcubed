@@ -50,14 +50,24 @@ export const browserSignInAvailable = (): boolean => Platform.OS === 'ios'
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
-let show: ((pending: Pending) => void) | null = null
+// iOS presents a modal only from the screen in front: under the app's own connect sheet (a native form sheet),
+// the root's host shows nothing and the connect waits for ever (2026-12-19). That sheet mounts a host of its own,
+// and the host mounted last shows the sign-in.
+const hosts: ((pending: Pending) => void)[] = []
+const show = (pending: Pending): boolean => {
+    const host = hosts.at(-1)
+    host?.(pending)
+    return host !== undefined
+}
 
 export const webConnectAvailable = (kind: string | null | undefined): kind is Exclude<WebConnectKind, 'mcp'> => kind === 'composio' || kind === 'managed'
 
 export async function runWebConnect(request: WebConnectRequest): Promise<WebConnectEnd> {
-    if (!show) return { status: 'error', message: 'The sign-in could not open.' }
+    if (hosts.length === 0) return { status: 'error', message: 'The sign-in could not open.' }
     const script = startScript(request, await freshSession())
-    return new Promise(resolve => show?.({ ...request, script, resolve }))
+    return new Promise(resolve => {
+        if (!show({ ...request, script, resolve })) resolve({ status: 'error', message: 'The sign-in could not open.' })
+    })
 }
 
 async function freshSession() {
@@ -168,13 +178,14 @@ export function WebConnectHost() {
     const webView = useRef<WebView<object>>(null)
 
     useEffect(() => {
-        show = next => {
+        const host = (next: Pending) => {
             started.current = false
             ended.current = false
             setPending(next)
         }
+        hosts.push(host)
         return () => {
-            show = null
+            hosts.splice(hosts.indexOf(host), 1)
         }
     }, [])
 

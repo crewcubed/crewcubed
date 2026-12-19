@@ -21,6 +21,10 @@ a link to the browser for a sign-in that cannot finish there (an email link) (20
   runs the same servers and takes the same signed ticket. The auth session catches the `rerun://oauth/callback`
   return itself, and the app claims the sign-in on app.crewcubed.com. Android shows no link until a build of it
   answers `rerun://`.
+- **The sheet over the app's sheet (iOS):** iOS presents a modal only from the screen in front, so the app's connect
+  and Vault entry sheets (`app/connectors/connect.tsx`, `entry.tsx`) mount a `WebConnectHost` of their own; the host
+  mounted last shows the sign-in. A server the service cannot name (ElevenLabs) goes to Rerun's route in the
+  browser instead of an error.
 - **Desktop:** the `oauth` capability is off (`identity.ts`), so the web app runs the sign-in in its own popup.
   Its bar, "Trouble signing in? Use your browser" (`apps/desktop-app/src/main/crew-cubed/browser-sign-in.ts`),
   closes the popup and runs Rerun's desktop sign-in itself: the bar knows the app from the start request the web
