@@ -1,7 +1,7 @@
+import { cookieAssignments, cookieValues, popupOnly, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
+
 jest.mock('@/auth/supabase', () => ({ supabase: { auth: {} } }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
-
-import { cookieAssignments, cookieValues, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
 
 const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(atob(value.replace(/^base64-/, '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
 
@@ -71,5 +71,14 @@ describe('endOf', () => {
         expect(endOf({ type: 'mcp-oauth-success', serverName: 'notion' }, 'notion')).toEqual({ status: 'finished', hubSaid: 'success' })
         expect(endOf({ type: 'mcp-oauth-success', serverName: 'linear' }, 'notion').status).toBe('error')
         expect(endOf({ type: 'mcp-oauth-error', error: 'Denied' }, 'notion')).toEqual({ status: 'error', message: 'Denied' })
+    })
+})
+
+describe('a sign-in that only finishes in a popup', () => {
+    it("knows Google's popup page of a provider, and nothing else", () => {
+        expect(popupOnly('https://elevenlabs.io/__/auth/handler?apiKey=x&authType=signInViaPopup')).toBe(true)
+        expect(popupOnly('https://elevenlabs.io/app/sign-in')).toBe(false)
+        expect(popupOnly('https://accounts.google.com/o/oauth2/auth')).toBe(false)
+        expect(popupOnly('not a url')).toBe(false)
     })
 })
