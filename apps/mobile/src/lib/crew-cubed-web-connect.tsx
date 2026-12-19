@@ -165,11 +165,18 @@ export function endOf(result: HubResult, serverName?: string): WebConnectEnd {
     return { status: 'error', message: result.error || result.message || 'The sign-in could not finish.' }
 }
 
+const addressOf = (url: string) => {
+    const { host, pathname } = new URL(url)
+    return `${host}${pathname === '/' ? '' : pathname}`
+}
+
 const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
 const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
 
 export function WebConnectHost() {
     const [pending, setPending] = useState<Pending | null>(null)
+    // TEMPORARY (Jason, 2026-12-19): the page's address, to see where an ElevenLabs sign-in stops. Take it out once found.
+    const [address, setAddress] = useState<string | null>(null)
     const insets = useSafeAreaInsets()
     const tc = useTranslations('mobileCommon.actions')
     const tp = useTranslations('mobileProviders.oauth')
@@ -181,6 +188,7 @@ export function WebConnectHost() {
         const host = (next: Pending) => {
             started.current = false
             ended.current = false
+            setAddress(null)
             setPending(next)
         }
         hosts.push(host)
@@ -203,6 +211,7 @@ export function WebConnectHost() {
     // The result page holds the hub's answer in `msg` (apps/ui/lib/oauth/popup-result.ts): a success, or
     // the reason it refused. A page that says nothing within a moment ends as unknown.
     const onNavigation = (state: WebViewNavigation) => {
+        if (/^https?:\/\//.test(state.url)) setAddress(addressOf(state.url))
         const path = hubPath(state.url)
         if (!path || !END_PATHS.some(end => end.test(path)) || state.loading || ended.current) return
         ended.current = true
@@ -215,9 +224,16 @@ export function WebConnectHost() {
             {pending && (
                 <View style={[styles.sheet, { paddingBottom: insets.bottom }]}>
                     <View style={styles.bar}>
-                        <AppText variant="headline" numberOfLines={1} style={styles.title}>
-                            {pending.title}
-                        </AppText>
+                        <View style={styles.title}>
+                            <AppText variant="headline" numberOfLines={1}>
+                                {pending.title}
+                            </AppText>
+                            {address && (
+                                <AppText variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
+                                    {address}
+                                </AppText>
+                            )}
+                        </View>
                         <Pressable accessibilityRole="button" hitSlop={12} onPress={() => finish({ status: 'cancelled' })}>
                             <AppText variant="body">{tc('cancel')}</AppText>
                         </Pressable>
