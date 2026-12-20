@@ -5,11 +5,12 @@
 // memories, database or files. The service keeps, under a code of its own, Rerun's token and the picture the
 // Crew Member wears, which Rerun's link leaves out. The card is read live from Rerun each time, so a link
 // revoked there stops showing at once.
-import { agentSharePreviewSchema, type CrewMemberShare, type ShareCard } from '@rerun/contracts'
+import { addShareSchema, agentSharePreviewSchema, type AddedShare, type CrewMemberShare, type ShareCard } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { copyLink } from './copy-link.js'
 import { ServiceError } from './errors.js'
+import { parse } from './handlers.js'
 import type { OrgCall } from './hub.js'
 import { callHubAction, hubChanged } from './hub-actions.js'
 import type { Caller } from './identity.js'
@@ -26,6 +27,12 @@ const RERUN_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,64}$/
 const READS_PER_MINUTE = 60
 
 const GONE = 'This link no longer works. Ask whoever sent it for a new one.'
+// A first copy unpacks the snapshot on the machine, which can take a while.
+const ADD_TIMEOUT_MS = 120_000
+
+const refusalSchema = z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+const addedSchema = z.object({ ok: z.literal(true), agentId: z.string(), agentName: z.string(), inactive: z.boolean() })
+const sharesSchema = z.object({ ok: z.literal(true), shares: z.array(z.looseObject({ id: z.string(), url: z.string() })) })
 
 const pictureSchema = z.object({ id: z.string(), url: z.string() })
 const storedShareSchema = z.object({ token: z.string(), picture: pictureSchema.nullable(), workspaceId: z.number(), crewMemberId: z.string(), madeBy: z.string() })
@@ -105,4 +112,57 @@ function newCode(): string {
         }
     }
     return code
+}
+
+// Adds the copy to one of the person's Depts. Rerun's own action checks, with their session, that they may add
+// Crew Members there and that their workspace's plan is active. The picture Rerun's link leaves out is put
+// back afterwards: a library picture of the organization, valid in every Crew Cubed workspace.
+export async function addShare(org: OrgCall, kv: KvCommand, caller: Caller, hub: HubSession, code: string, body: unknown): Promise<AddedShare> {
+    const { deptId } = parse(addShareSchema, body)
+    const stored = await storedShare(kv, code)
+    const answer = await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'installSharedAgent', [{ token: stored.token, spaceId: deptId }], { timeoutMs: ADD_TIMEOUT_MS })
+    const added = addedSchema.safeParse(answer)
+    if (!added.success) throw refusalOf(answer)
+    if (stored.picture) {
+        await org('updateCoworker', { params: { workspaceId: caller.workspaceId, coworkerId: added.data.agentId }, body: { imageId: stored.picture.id } }).catch((err: unknown) =>
+            console.error('[crew-cubed-service] the copy kept the default picture', caller.workspaceId, err instanceof Error ? err.message : err),
+        )
+    }
+    return { crewMemberId: added.data.agentId, name: added.data.agentName, switchedOn: !added.data.inactive }
+}
+
+// Only whoever made the link, in the workspace it was made in, ends it: Rerun's link is revoked, then our code.
+export async function revokeShare(kv: KvCommand, caller: Caller, hub: HubSession, code: string): Promise<void> {
+    const stored = await storedShare(kv, code)
+    if (stored.workspaceId !== caller.workspaceId || stored.madeBy !== caller.userId) throw new ServiceError('noBoxAccess', 'Only whoever made this link can end it.')
+    const session = { origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }
+    const listed = sharesSchema.safeParse(await callHubAction(session, 'listAgentShares', []))
+    if (!listed.success) throw hubChanged('listAgentSharesAction answered without `shares`')
+    const share = listed.data.shares.find(candidate => tokenOf(candidate.url) === stored.token)
+    if (share) {
+        const revoked = z.object({ ok: z.literal(true) }).safeParse(await callHubAction(session, 'revokeAgentShare', [share.id]))
+        if (!revoked.success) throw refusalOf(revoked)
+    }
+    await kv(['DEL', SHARE_PREFIX + code])
+}
+
+const tokenOf = (url: string): string | null => {
+    try {
+        return new URL(url).searchParams.get('share')
+    } catch {
+        return null
+    }
+}
+
+// Rerun's refusals name Boxes and coworkers: each is said again in our words.
+function refusalOf(answer: unknown): ServiceError {
+    const refusal = refusalSchema.safeParse(answer)
+    if (!refusal.success) return hubChanged('installSharedAgentAction answered in a shape the service does not read')
+    const { code, error } = refusal.data
+    if (code === 'shareLinkGone') return new ServiceError('shareGone', GONE)
+    if (code === 'noActivePlan' || code === 'managedWorkspacePaused') return new ServiceError('planInactive', 'Your workspace’s plan isn’t active, so it can’t add Crew Members right now.')
+    if (code === 'spaceNotFound' || code === 'boxNotFound') return new ServiceError('deptNotFound', 'This Dept. no longer exists.')
+    if (!code && /access|denied|permission|forbidden/i.test(error)) return new ServiceError('noBoxAccess', 'You can’t add Crew Members to this Dept.')
+    console.error('[crew-cubed-service] a share was refused', code ?? 'no code')
+    return new ServiceError('hubUnavailable', 'Crew Cubed could not add this Crew Member. Try again in a moment.')
 }

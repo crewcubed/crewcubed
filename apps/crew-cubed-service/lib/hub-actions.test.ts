@@ -29,6 +29,11 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(share).toContain('const createInputSchema = z.object({ agentId: z.string().uuid(), include: agentShareIncludeSchema })')
         expect(share).toMatch(/export async function getSharedAgentAction\(token: string\): Promise<AgentSharePreview \| null>/)
         expect(share).toMatch(/No session at all: the token is the capability/)
+        expect(share).toContain('const installInputSchema = z.object({\n    token: z.string().min(1).max(64),\n    spaceId: z.string().uuid(),')
+        expect(share).toMatch(/export type InstallSharedAgentResult = \(\{ ok: true; agents: IsoAgent\[\] \} & AgentShareInstallOutcome\) \| ActionFailure/)
+        expect(rerunFile('apps/ui/lib/agents/share-install.ts')).toContain('export type AgentShareInstallOutcome = { agentId: string; agentName: string; inactive: boolean; warnings: string[] }')
+        expect(share).toMatch(/export async function listAgentSharesAction\(\): Promise<ActionResult<\{ shares: WorkspaceShare\[\] \}>>/)
+        expect(share).toMatch(/export async function revokeAgentShareAction\(shareId: string\): Promise<ActionResult<object>>/)
         expect(rerunFile('packages/contracts/src/agent-share.ts')).toMatch(/memories: z\.boolean\(\)\.default\(false\),\s*database: z\.boolean\(\)\.default\(false\),\s*files: z\.boolean\(\)\.default\(true\),/)
     })
 

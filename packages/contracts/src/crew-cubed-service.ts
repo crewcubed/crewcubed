@@ -37,6 +37,7 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'upgradeInProgress',
     'shareGone',
     'tooManyRequests',
+    'planInactive',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -72,6 +73,7 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     upgradeInProgress: 409,
     shareGone: 404,
     tooManyRequests: 429,
+    planInactive: 409,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -152,6 +154,10 @@ export const shareCardSchema = z.object({
     carries: z.object({ memories: z.boolean(), database: z.boolean(), files: z.boolean() }),
 })
 export type ShareCard = z.infer<typeof shareCardSchema>
+
+export const addShareSchema = z.object({ deptId: z.string().min(1) })
+export const addedShareSchema = z.object({ crewMemberId: z.string(), name: z.string(), switchedOn: z.boolean() })
+export type AddedShare = z.infer<typeof addedShareSchema>
 
 // What this person may do through the service beyond a workspace admin's actions.
 export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
@@ -313,6 +319,8 @@ export const crewCubedServiceApi = {
     copyLink: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/copy-link', response: crewMemberCopyLinkSchema, admin: false }),
     shareCrewMember: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/share', response: crewMemberShareSchema, admin: false }),
     readShare: endpoint({ method: 'GET', path: '/v1/shares/{code}', response: shareCardSchema, admin: false }),
+    addShare: endpoint({ method: 'POST', path: '/v1/shares/{code}/add', body: addShareSchema, response: addedShareSchema, admin: false }),
+    revokeShare: endpoint({ method: 'DELETE', path: '/v1/shares/{code}', response: 'none', admin: false }),
     // An app of the workspace's Vault the phone signed in through the hub's web MCP sign-in (connect-apps.md).
     markVaultSignedIn: endpoint({ method: 'POST', path: '/v1/vault/{entryId}/signed-in', response: 'none', admin: false }),
     getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),
