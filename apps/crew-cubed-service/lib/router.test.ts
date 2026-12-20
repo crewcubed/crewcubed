@@ -167,6 +167,8 @@ describe('the Crew Cubed service', () => {
         expect(pathOf(new URL('https://s.test/v1/depts/b1'))).toBe('/v1/depts/b1')
         expect(pathOf(new URL('https://s.test/api/v1?path=depts/b1'))).toBe('/v1/depts/b1')
         expect(pathOf(new URL('https://s.test/api/v1/catalog/'))).toBe('/v1/catalog')
+        expect(pathOf(new URL('https://s.test/s/AbC123'))).toBe('/v1/share-page/AbC123')
+        expect(pathOf(new URL('https://s.test/s/AbC123/x'))).toBe('/s/AbC123/x')
     })
 
     it('keeps each person their own pins, per workspace', async () => {
