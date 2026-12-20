@@ -28,7 +28,7 @@ const CREW_CUBED_OWN = [
 const BRAND_RULES = [
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /BRAND_NAME = 'Crew Cubed'/, 'the desktop app is named Crew Cubed'],
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /DEFAULT_SERVER_URL = 'https:\/\/app\.crewcubed\.com'/, 'the desktop app opens app.crewcubed.com'],
-    ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /GITHUB_RELEASE = \{ owner: 'jayzizi', repo: 'crewcubed' \}/, 'desktop updates come from jayzizi/crewcubed'],
+    ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /GITHUB_RELEASE = \{ owner: 'crewcubed', repo: 'crewcubed' \}/, 'desktop updates come from crewcubed/crewcubed'],
     ['apps/desktop-app/electron.vite.config.ts', /import '\.\/crew-cubed-build-env\.apply'/, 'the desktop bundles are built with Crew Cubed\'s build variables'],
     ['apps/desktop-app/electron.vite.config.ts', /brandPageTitles\(\)/, 'the desktop windows are titled Crew Cubed from the first paint'],
     ['apps/desktop-app/electron-builder.config.ts', /import '\.\/crew-cubed-build-env\.apply'/, 'the desktop installers are packaged with Crew Cubed\'s build variables'],

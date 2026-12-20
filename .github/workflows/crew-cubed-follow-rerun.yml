@@ -14,7 +14,7 @@
 # again, releases Rerun's update without it and opens a crew-campus issue for a person.
 #
 # Workflow files: a push that changes .github/workflows needs a token with the Workflows permission.
-# Set the secret CREW_CUBED_SYNC_TOKEN (a fine-grained token for jayzizi/crewcubed with Contents and
+# Set the secret CREW_CUBED_SYNC_TOKEN (a fine-grained token for crewcubed/crewcubed with Contents and
 # Workflows read and write); without it those syncs stop and open an issue.
 
 name: Crew Cubed follows Rerun desktop
@@ -45,7 +45,7 @@ env:
 jobs:
   follow:
     name: Follow Rerun
-    if: github.repository == 'jayzizi/crewcubed'
+    if: github.repository == 'crewcubed/crewcubed'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

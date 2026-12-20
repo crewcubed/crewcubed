@@ -11,7 +11,7 @@ The desktop app is Crew Cubed in a window of its own. It opens [app.crewcubed.co
 
 ## Install
 
-Download Crew Cubed from the [GitHub releases](https://github.com/jayzizi/crewcubed/releases) (`desktop-v*`). The app updates itself from those releases: when a new version is ready, a message offers to restart.
+Download Crew Cubed from the [GitHub releases](https://github.com/crewcubed/crewcubed/releases) (`desktop-v*`). The app updates itself from those releases: when a new version is ready, a message offers to restart.
 
 - **macOS** 13 or later: take the `.dmg` for your Mac's chip (Apple Silicon or Intel, shown in **Apple menu > About This Mac**), open it and drag **Crew Cubed** to your **Applications** folder.
 - **Windows** 10 or later, in beta: run the installer for your PC (x64, or Arm on a Windows on Arm PC). The Windows app is not signed yet, so Windows may show **Windows protected your PC**: click **More info**, then **Run anyway**.
@@ -87,7 +87,7 @@ The Crew Cubed desktop app opens [app.crewcubed.com](https://app.crewcubed.com).
 
 <Steps>
   <Step title="Open the app">
-    Install Crew Cubed from the [GitHub releases](https://github.com/jayzizi/crewcubed/releases) and open it. Under the sign-in methods, click **Use another Crew Cubed server**. Later, the **Change Server…** menu item does the same.
+    Install Crew Cubed from the [GitHub releases](https://github.com/crewcubed/crewcubed/releases) and open it. Under the sign-in methods, click **Use another Crew Cubed server**. Later, the **Change Server…** menu item does the same.
   </Step>
   <Step title="Type your address">
     Type the address you open the app at in a browser, for example `app.crewcubed.com`, then click **Connect**. The app checks that the address is an install that serves its version, then opens on it.
