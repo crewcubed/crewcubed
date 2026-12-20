@@ -1,6 +1,6 @@
 import { isPlanLimitedReason } from '@rerun/contracts'
 import type { ReactNode } from 'react'
-import { Pressable, ScrollView, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
@@ -16,6 +16,7 @@ import { Icon, type IconName } from '@/components/ui/Icon'
 import { UnreadDot } from '@/components/ui/UnreadDot'
 import { webHost } from '@/config/environment'
 import { useAgentModels } from '@/data/useAgentModels'
+import { useShareCopyLink } from '@/lib/crew-cubed-share-link'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 import { router } from 'expo-router'
@@ -105,11 +106,11 @@ function Hero({ profile }: { profile: CoworkerProfile }) {
     )
 }
 
-function ActionTile({ label, spoken, symbol, onPress }: { label: string; spoken: string; symbol: IconName; onPress: () => void }) {
+function ActionTile({ label, spoken, symbol, onPress, busy = false }: { label: string; spoken: string; symbol: IconName; onPress: () => void; busy?: boolean }) {
     const theme = useTheme()
     return (
-        <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={onPress} style={({ pressed }) => ({ flex: 1, height: ACTION_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: theme.card, opacity: pressed ? 0.7 : 1 })}>
-            <Icon name={symbol} size={22} color={theme.foreground} />
+        <Pressable accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ busy }} disabled={busy} onPress={onPress} style={({ pressed }) => ({ flex: 1, height: ACTION_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: theme.card, opacity: pressed ? 0.7 : 1 })}>
+            {busy ? <ActivityIndicator color={theme.foreground} /> : <Icon name={symbol} size={22} color={theme.foreground} />}
             <AppText variant="footnote" medium numberOfLines={1}>
                 {label}
             </AppText>
@@ -118,15 +119,17 @@ function ActionTile({ label, spoken, symbol, onPress }: { label: string; spoken:
 }
 
 // Chat, Call and Share, like the tiles of a contact card of iOS. The Chief of Staff has no page to share.
+// [CREW-CUBED] Share hands over the desktop's copy link, not Rerun's picture cards (lib/crew-cubed-share-link.ts).
 function Actions({ profile }: { profile: CoworkerProfile }) {
     const t = useTranslations('mobileCoworker.profile')
+    const copyLink = useShareCopyLink()
     const tDetails = useTranslations('mobileCoworker.details')
     const tShare = useTranslations('mobileCoworker.share')
     return (
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             <ActionTile label={t('chat')} spoken={t('chatWith', { name: profile.name })} symbol="message-circle" onPress={profile.chat} />
             {profile.call && <ActionTile label={t('call')} spoken={t('callName', { name: profile.name })} symbol="phone" onPress={profile.call} />}
-            {!profile.isForeman && <ActionTile label={tDetails('share')} spoken={tShare('title', { name: profile.name })} symbol="share" onPress={() => router.push({ pathname: '/coworker/[id]/share', params: { id: profile.agentId } })} />}
+            {!profile.isForeman && <ActionTile label={tDetails('share')} spoken={tShare('title', { name: profile.name })} symbol="share" busy={copyLink.busy} onPress={() => copyLink.share(profile.agentId)} />}
         </View>
     )
 }
