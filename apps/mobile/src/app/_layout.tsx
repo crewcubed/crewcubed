@@ -34,6 +34,8 @@ import { useAiConsent } from '@/lib/ai-consent'
 import { posthog } from '@/lib/analytics'
 import '@/notifications/background-pushes'
 import { OpenPushTarget, usePushTarget, useShortcutTarget } from '@/notifications/PushRouting'
+// [CREW-CUBED] share links on crewcubed.com/s/<code>
+import { useSharedCopyTarget } from '@/lib/crew-cubed-shared-copy'
 import { FrameMonitor } from '@/perf/FrameMonitor'
 import { PERF_LOG } from '@/perf/timing'
 import { OpenStartRoute } from '@/lib/start-route'
@@ -69,6 +71,7 @@ function App() {
     const split = useIsSplit()
     const pushTarget = usePushTarget()
     const shortcutTarget = useShortcutTarget()
+    const sharedCopyTarget = useSharedCopyTarget()
 
     useEffect(() => {
         if (!handedOver || route.kind !== 'app') return
@@ -130,6 +133,7 @@ function App() {
                             <InboxProvider>
                                 {signedIn && <OpenPushTarget href={pushTarget.href} onOpened={pushTarget.opened} />}
                                 {signedIn && <OpenPushTarget href={shortcutTarget.href} onOpened={shortcutTarget.opened} />}
+                                {/* [CREW-CUBED] share links */}{signedIn && <OpenPushTarget href={sharedCopyTarget.href} onOpened={sharedCopyTarget.opened} />}
                                 <SplitShell enabled={signedIn}>
                                     <Stack screenOptions={{ headerShown: false }}>
                                         <Stack.Protected guard={signedIn} redirectTo="/sign-in">
@@ -179,6 +183,7 @@ function App() {
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/index" />
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/[slug]" />
                                             {/* [CREW-CUBED] Core Crew from the Crew Cubed service */}<Stack.Screen name="templates/core/[id]" />
+                                            {/* [CREW-CUBED] a Crew Member shared on crewcubed.com/s/<code> */}<Stack.Screen name="share/[code]" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="whats-new" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="referral" options={sheetOptions(scheme, [1])} />
                                         </Stack.Protected>
