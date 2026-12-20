@@ -4,6 +4,7 @@ import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
+import { readShare, shareCrewMember } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { forStripeMode, upstashCommands } from './kv.js'
@@ -36,6 +37,8 @@ export type ServiceEnv = {
     // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
     // first rollout runs on our own workspace before every customer's (docs/crew-cubed/app-guide.md).
     GUIDE_ROLLOUT_WORKSPACES?: string
+    // Where share links point (docs/crew-cubed/designs/own-add-a-copy.md); crewcubed.com forwards /s/* here.
+    SHARE_ORIGIN?: string
     // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
     CRON_SECRET?: string
     SERVICE_ORIGIN?: string
@@ -105,6 +108,16 @@ export function pathOf(url: URL): string {
     return path.replace(/\/+$/, '')
 }
 
+const DEFAULT_SHARE_ORIGIN = 'https://crewcubed.com'
+
+function shareStore(env: ServiceEnv, send: typeof fetch) {
+    if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', 'Sharing is not open yet.')
+    return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach this link. Try again in a moment.')
+}
+
+// Vercel puts the visitor's address first in x-forwarded-for.
+const addressOf = (req: Request): string => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
+
 // `later` keeps the function alive for work done after the answer (Vercel's waitUntil, api/v1.ts).
 export type Later = (work: Promise<unknown>) => void
 
@@ -128,6 +141,9 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const org = orgClient(config)
         const path = pathOf(new URL(req.url))
         const body = req.method === 'GET' || req.method === 'DELETE' ? undefined : await req.json().catch(() => null)
+        // A share link's card is read by whoever holds the link, signed in or not.
+        const shareCode = path.match(/^\/v1\/shares\/([^/]+)$/)?.[1]
+        if (shareCode && req.method === 'GET') return jsonResponse(await readShare(shareStore(env, send), { origin: env.HUB_ORIGIN, send }, decodeURIComponent(shareCode), addressOf(req)))
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
         if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org))
@@ -175,6 +191,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (signIn && req.method === 'POST') return jsonResponse(await markSignedIn(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
         const vaultSignedIn = path.match(/^\/v1\/vault\/([^/]+)\/signed-in$/)?.[1]
         if (vaultSignedIn && req.method === 'POST') return jsonResponse(await markVaultSignedIn(caller, session, decodeURIComponent(vaultSignedIn)))
+        const share = path.match(/^\/v1\/crew-members\/([^/]+)\/share$/)?.[1]
+        if (share && req.method === 'POST') return jsonResponse(await shareCrewMember(org, shareStore(env, send), caller, session, decodeURIComponent(share), env.SHARE_ORIGIN ?? DEFAULT_SHARE_ORIGIN))
         const copy = path.match(/^\/v1\/crew-members\/([^/]+)\/copy-link$/)?.[1]
         if (copy && req.method === 'POST') return jsonResponse(await copyLink(caller, session, decodeURIComponent(copy)))
         const accounts = path.match(/^\/v1\/crew-members\/([^/]+)\/accounts$/)?.[1]

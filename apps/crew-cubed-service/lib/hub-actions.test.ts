@@ -27,6 +27,8 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(share.startsWith("'use server'")).toBe(true)
         expect(share).toMatch(/export async function createAgentShareAction\(input: unknown\): Promise<ActionResult<\{ url: string; warnings: string\[\]; reused: boolean \}>>/)
         expect(share).toContain('const createInputSchema = z.object({ agentId: z.string().uuid(), include: agentShareIncludeSchema })')
+        expect(share).toMatch(/export async function getSharedAgentAction\(token: string\): Promise<AgentSharePreview \| null>/)
+        expect(share).toMatch(/No session at all: the token is the capability/)
         expect(rerunFile('packages/contracts/src/agent-share.ts')).toMatch(/memories: z\.boolean\(\)\.default\(false\),\s*database: z\.boolean\(\)\.default\(false\),\s*files: z\.boolean\(\)\.default\(true\),/)
     })
 
