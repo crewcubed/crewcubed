@@ -23,6 +23,11 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(source).toMatch(/export async function getServiceDetailsAction\(agentId: string, key: string\): Promise<ServiceDetails \| null>/)
         expect(rerunFile('apps/ui/lib/services/types.ts')).toMatch(/oauth\?: OAuthTarget[\s\S]*export type OAuthTarget = \{ serverName: string; url: string \}|export type OAuthTarget = \{ serverName: string; url: string \}/)
         expect(rerunFile('apps/ui/components/services/service-setup-driver.tsx')).toContain('getServiceDetailsAction')
+        const share = rerunFile(HUB_ACTIONS.createAgentShare.source)
+        expect(share.startsWith("'use server'")).toBe(true)
+        expect(share).toMatch(/export async function createAgentShareAction\(input: unknown\): Promise<ActionResult<\{ url: string; warnings: string\[\]; reused: boolean \}>>/)
+        expect(share).toContain('const createInputSchema = z.object({ agentId: z.string().uuid(), include: agentShareIncludeSchema })')
+        expect(rerunFile('packages/contracts/src/agent-share.ts')).toMatch(/memories: z\.boolean\(\)\.default\(false\),\s*database: z\.boolean\(\)\.default\(false\),\s*files: z\.boolean\(\)\.default\(true\),/)
     })
 
     it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {
@@ -70,5 +75,6 @@ describe("reading the action's answer", () => {
     it("sends the arguments as React's reply encoding", () => {
         expect(encodeArgs(['c1', 'notion@k3x9ab'])).toBe('["c1","notion@k3x9ab"]')
         expect(encodeArgs(['$x'])).toBe('["$$x"]')
+        expect(encodeArgs([{ agentId: '$a', include: { files: false }, list: ['$b', 1, null] }])).toBe('[{"agentId":"$$a","include":{"files":false},"list":["$$b",1,null]}]')
     })
 })

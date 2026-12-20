@@ -126,6 +126,10 @@ export const saveAsTemplateSchema = z.object({ name: z.string().trim().min(1).ma
 export const savedTemplateSchema = z.object({ templateId: z.string(), name: z.string() })
 export type SavedTemplate = z.infer<typeof savedTemplateSchema>
 
+// The link that hands a copy of a Crew Member to someone signed in to Crew Cubed, as the desktop app's Share makes it.
+export const crewMemberCopyLinkSchema = z.object({ url: z.string().url() })
+export type CrewMemberCopyLink = z.infer<typeof crewMemberCopyLinkSchema>
+
 // What this person may do through the service beyond a workspace admin's actions.
 export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
 export type ServiceAbilities = z.infer<typeof serviceAbilitiesSchema>
@@ -283,6 +287,7 @@ export const crewCubedServiceApi = {
     signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
     markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
+    copyLink: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/copy-link', response: crewMemberCopyLinkSchema, admin: false }),
     // An app of the workspace's Vault the phone signed in through the hub's web MCP sign-in (connect-apps.md).
     markVaultSignedIn: endpoint({ method: 'POST', path: '/v1/vault/{entryId}/signed-in', response: 'none', admin: false }),
     getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),

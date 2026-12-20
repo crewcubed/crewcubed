@@ -16,6 +16,7 @@ export const HUB_ACTIONS = {
     markServiceAuthorized: { name: 'markServiceAuthorizedAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
     markVaultEntryAuthorized: { name: 'markVaultEntryAuthorizedAction', source: 'apps/ui/app/api/_actions/vault.actions.ts' },
     getServiceDetails: { name: 'getServiceDetailsAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
+    createAgentShare: { name: 'createAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
 
@@ -33,13 +34,15 @@ export function hubChanged(detail: string): ServiceError {
     return new ServiceError('hubChanged', 'Crew Cubed needs an update to finish connecting this app. Tell Crew Cubed support.')
 }
 
-export async function callHubAction(session: HubActionSession, action: HubActionName, args: readonly string[]): Promise<unknown> {
+type ActionArg = string | number | boolean | null | readonly ActionArg[] | { readonly [key: string]: ActionArg }
+
+export async function callHubAction(session: HubActionSession, action: HubActionName, args: readonly ActionArg[], { timeoutMs = TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<unknown> {
     const { name } = HUB_ACTIONS[action]
-    const first = await post(session, await actionId(session, name), args)
+    const first = await post(session, await actionId(session, name), args, timeoutMs)
     if (first !== NOT_FOUND) return first
     // A deploy of the hub renames every action: find it again once.
     ids.delete(cacheKey(session.origin, name))
-    const second = await post(session, await actionId(session, name), args)
+    const second = await post(session, await actionId(session, name), args, timeoutMs)
     if (second === NOT_FOUND) throw hubChanged(`${name} is listed in the hub's scripts but the hub does not know it`)
     return second
 }
@@ -79,7 +82,7 @@ export function actionIdIn(script: string, name: string): string | null {
     return script.match(pattern)?.[1] ?? null
 }
 
-async function post(session: HubActionSession, id: string, args: readonly string[]): Promise<unknown> {
+async function post(session: HubActionSession, id: string, args: readonly ActionArg[], timeoutMs: number): Promise<unknown> {
     const res = await session.send(new URL(DISCOVERY_PAGE, session.origin), {
         method: 'POST',
         headers: {
@@ -92,7 +95,7 @@ async function post(session: HubActionSession, id: string, args: readonly string
         },
         body: encodeArgs(args),
         redirect: 'manual',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
     })
     if (res.headers.get('x-nextjs-action-not-found') === '1') return NOT_FOUND
     if (res.status === 401 || res.status === 403) throw new ServiceError('unauthenticated', 'Sign in again to continue.')
@@ -101,9 +104,16 @@ async function post(session: HubActionSession, id: string, args: readonly string
     return actionResultOf(await res.text())
 }
 
-// React's encodeReply for plain strings: a JSON array, a leading `$` escaped as `$$`.
-export function encodeArgs(args: readonly string[]): string {
-    return JSON.stringify(args.map(arg => (arg.startsWith('$') ? `$${arg}` : arg)))
+// React's encodeReply for plain JSON values: a JSON array, every string's leading `$` escaped as `$$`.
+export function encodeArgs(args: readonly ActionArg[]): string {
+    return JSON.stringify(args.map(escapeArg))
+}
+
+function escapeArg(arg: ActionArg): ActionArg {
+    if (typeof arg === 'string') return arg.startsWith('$') ? `$${arg}` : arg
+    if (Array.isArray(arg)) return arg.map(escapeArg)
+    if (arg && typeof arg === 'object') return Object.fromEntries(Object.entries(arg).map(([key, value]) => [key, escapeArg(value as ActionArg)]))
+    return arg
 }
 
 // The action's answer in the RSC stream: row 0 holds `{a: "$@<row>"}`, and that row holds the value.
