@@ -19,7 +19,7 @@ jest.mock('@/data/crew-cubed-service', () => ({ ...jest.requireActual('@/data/cr
 jest.mock('@/lib/crew-cubed-web-connect', () => ({
     runWebConnect: (request: unknown) => mockRunWebConnect(request),
     webConnectAvailable: (kind: string | null) => kind === 'composio' || kind === 'managed',
-    browserSignInAvailable: () => ['ios', 'android'].includes(jest.requireActual('react-native').Platform.OS),
+    browserSignInAvailable: () => jest.requireActual('react-native').Platform.OS === 'ios',
 }))
 
 // iOS signs in through Rerun's address; Android keeps the sheet until a build of it answers rerun://.
@@ -87,8 +87,8 @@ describe('connecting an OAuth app from the phone', () => {
         mockReadService.mockResolvedValue(waiting('oauth'))
         mockCallService.mockRejectedValueOnce(new ServiceCallError('You can’t change the apps of this Crew Member.', 'noBoxAccess'))
         expect(await run()).toEqual({ status: 'error', message: 'You can’t change the apps of this Crew Member.' })
-        // iOS and Android (APK 52 on) take the browser's `rerun://` return; any other platform keeps the plain line.
-        const unnamed = Platform.OS === 'ios' || Platform.OS === 'android' ? null : { status: 'error' }
+        // Only iOS takes the browser's `rerun://` return; Android keeps the plain line.
+        const unnamed = Platform.OS === 'ios' ? null : { status: 'error' }
         mockCallService.mockRejectedValueOnce(new ServiceCallError('Crew Cubed answered 502.', null))
         expect(await run()).toEqual(unnamed && expect.objectContaining(unnamed))
         mockCallService.mockRejectedValueOnce(new ServiceCallError("ElevenLabs can't be connected from the app yet. Tell Crew Cubed support.", 'signInUnknown'))

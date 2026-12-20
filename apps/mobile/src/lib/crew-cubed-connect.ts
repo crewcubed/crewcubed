@@ -89,7 +89,7 @@ const markVaultSignedIn = (caller: Caller, itemId: string): Promise<void> => cal
 
 async function connectServer(caller: Caller, agentId: string, key: string, service: ServiceRead): Promise<ConnectOutcome | null> {
     // A server the service cannot name (ElevenLabs, 2026-12-19) signs in on Rerun's route, in the browser, where the
-    // app can take the return (iOS; Android from APK 52). A refusal
+    // app can take the return (iOS). A refusal
     // with a reason (no access to the Crew Member) is shown.
     let target: SignInTarget | null
     try {

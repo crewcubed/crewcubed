@@ -19,10 +19,8 @@ a link to the browser for a sign-in that cannot finish there (an email link) (20
   (`apps/mobile/src/lib/oauth-connect.ts`) opens the hub's ticket link on app.rerun.build
   (`throughRerunSignIn`, `crew-cubed-connect.ts`): Rerun's route is closed on our address (below), but app.rerun.build
   runs the same servers and takes the same signed ticket. The auth session catches the `rerun://oauth/callback`
-  return itself, and the app claims the sign-in on app.crewcubed.com. Android builds from APK 52 answer
-  `rerun://oauth/callback` (an intent filter in `app.config.ts`, narrow: only that host and path), so the link shows
-  there too; an older Android build shows none, because its phone update never carries this code (the manifest
-  change gives APK 52 a new runtime).
+  return itself, and the app claims the sign-in on app.crewcubed.com. Android shows no link until a build of it
+  answers `rerun://`.
 - **The sheet over the app's sheet (iOS):** iOS presents a modal only from the screen in front, so the app's connect
   and Vault entry sheets (`app/connectors/connect.tsx`, `entry.tsx`) mount a `WebConnectHost` of their own; the host
   mounted last shows the sign-in. A server the service cannot name (ElevenLabs) goes to Rerun's route in the

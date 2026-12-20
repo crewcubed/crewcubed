@@ -172,13 +172,6 @@ function withBrand(config: ConfigContext['config']): ConfigContext['config'] {
         android: {
             ...config.android,
             package: BUNDLE_ID,
-            // The browser sign-in ("Use your browser") returns through Rerun's `rerun://oauth/callback`: the auth
-            // session only catches it when the app answers that address (docs/crew-cubed/connect-apps.md).
-            // Narrow on purpose: just the sign-in return, not every `rerun://` link.
-            intentFilters: [
-                ...(config.android?.intentFilters ?? []),
-                { action: 'VIEW', category: ['BROWSABLE', 'DEFAULT'], data: [{ scheme: 'rerun', host: 'oauth', pathPrefix: '/callback' }] },
-            ],
             adaptiveIcon: {
                 foregroundImage: ADAPTIVE_ICON,
                 monochromeImage: ADAPTIVE_ICON_MONOCHROME,
