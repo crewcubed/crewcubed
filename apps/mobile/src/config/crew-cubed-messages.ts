@@ -194,7 +194,35 @@ const UPGRADES_TEXTS = {
     },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS }
+// A Crew Member someone shared on crewcubed.com/s/<code> (docs/crew-cubed/designs/own-add-a-copy.md): English in
+// every pack until it is translated.
+const SHARED_COPY_TEXTS = {
+    screen: {
+        title: 'Add a Crew Member',
+        close: 'Close',
+        fallbackDescription: 'A Crew Member shared with you.',
+        comesWith: 'Comes with',
+        instructionsOnly: 'Its instructions',
+        skills: '{n, plural, one {# skill} other {# skills}}',
+        schedules: '{n, plural, one {# schedule} other {# schedules}}',
+        memories: 'Its memories',
+        database: 'Its own data',
+        files: 'Its files',
+        apps: 'Apps',
+        appsHint: 'You connect these with your own accounts after adding it.',
+        keys: '{n, plural, one {# key to add} other {# keys to add}}',
+        signIns: '{n, plural, one {# app sign-in} other {# app sign-ins}}',
+        add: 'Add to a Dept.',
+        addHint: 'Keys and app sign-ins are never shared.',
+        added: '{name} joined {dept}.',
+        addedOff: '{name} joined {dept}. Switch it on when its apps are connected.',
+        addFailed: "Couldn't add {name}",
+        loadFailed: "Couldn't open this link.",
+        retry: 'Try Again',
+    },
+}
+
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { sourceCode: 'Source code', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -219,7 +247,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

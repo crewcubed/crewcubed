@@ -1,36 +1,42 @@
 # Sharing a Crew Member (2026-12-19)
 
-[CREW-CUBED] Share on a Crew Member hands over a **copy link**, on the phone as on the desktop:
-`https://app.crewcubed.com/?share=<token>`.
+[CREW-CUBED] Share on a Crew Member hands over **our own link**: `https://crewcubed.com/s/<code>`. The phone
+does this from the share stack's step 4 on; the desktop from step 5. The design and its reasons:
+[`designs/own-add-a-copy.md`](designs/own-add-a-copy.md).
 
 ## What the link does
 
-- Whoever opens it signed in to Crew Cubed, in a workspace with an active plan, sees a card for the Crew
-  Member and may add a copy to one of their Depts. Without a Crew Cubed account it stops at the sign-in page.
-- The copy carries the Crew Member's instructions, skills, schedules, webhooks and the list of its apps.
-  It never carries keys or app sign-ins: the card counts them, and the new owner connects their own.
-- Memories, the Crew Member's database and its files travel only if the sharer ticked them. The desktop's
-  dialog offers the three switches; the phone always leaves all three off.
-- The link is a snapshot taken when it was made, revocable from the desktop's share links. Sharing again an
-  unchanged Crew Member with the same answers hands back the same link.
+- Opened anywhere, it shows a Crew Cubed page with the Crew Member's picture, name, what it comes with and its
+  apps, and a button into the phone or desktop app. The page adds nothing itself.
+- In the app, signed in (a link opened while signed out waits for the sign-in), the person sees the same card
+  and **Add to a Dept.** The copy is made with their own session, so it lands only where they may add Crew
+  Members, and only while their workspace's plan is active.
+- The copy carries the Crew Member's instructions, skills, schedules, webhooks, the list of its apps and its
+  picture. It never carries keys or app sign-ins: the card counts them, and the new owner connects their own.
+- Memories, the Crew Member's database and its files never travel from the phone: it leaves all three off.
+- The link lasts 30 days. Whoever made it can end it (`DELETE /v1/shares/{code}`); ending it in Rerun's
+  share links on the desktop works too, and the page then says the link no longer works.
 
-## How the phone makes it
+## How it is made
 
-Rerun's phone API has no route that makes a copy link, so the phone asks the Crew Cubed service
-(`POST /v1/crew-members/{crewMemberId}/copy-link`), which calls the hub's own `createAgentShareAction` with the
-person's session (`apps/crew-cubed-service/lib/copy-link.ts`, through `lib/hub-actions.ts`). The action checks
-the person may share this Crew Member and that their plan has share links; its refusal reaches the phone in
-its own words. A first link takes a snapshot off the machine, so the service waits up to two minutes.
+The phone asks the Crew Cubed service (`POST /v1/crew-members/{crewMemberId}/share`). The service makes
+Rerun's share link with the person's session (`createAgentShareAction`, through `lib/hub-actions.ts`), keeps its
+token and the Crew Member's picture under a code of its own, and answers our address
+(`apps/crew-cubed-service/lib/shares.ts`). The card is read live from Rerun each time
+(`getSharedAgentAction`, which needs no session); adding calls `installSharedAgentAction` with the person's
+session, then sets the picture back with the organization API.
+
+crewcubed.com forwards `/s/*` to the service, which serves the page (`lib/share-page.ts`).
 
 ## Why not Rerun's share cards
 
 Rerun's phone Share made picture cards and a public "Meet <name>" page. Drawn by Rerun's server, the cards
-say "Yours is waiting on Rerun" (the render page fills its texts with the host's brand, not the workspace's)
-and draw Rerun's cube in place of the Crew Member's picture; the page says "coworker" and sends visitors to a
-sign-in they cannot use. The phone no longer opens that sheet. Asked of Rerun on Discord.
+say "Yours is waiting on Rerun" and draw Rerun's cube in place of the Crew Member's picture; the page says
+"coworker" and sends visitors to a sign-in they cannot use. Rerun's own share link opens Rerun's web app,
+which says "coworker", "Box" and "Add to my board" and drops the picture. Our link avoids all of it.
 
 ## Known gaps
 
-- The card the link opens is Rerun's web app: it says "coworker", "Box" and "Add to my board", and draws the
-  cube look, not the Crew Member's picture. Asked of Rerun.
-- The link opens in the browser: the apps do not catch `?share=` links yet.
+- The phone opens our page's button (`crewcubed://share/<code>`), not the `https://crewcubed.com/s/` address
+  itself: catching the address directly needs associated domains, a later step.
+- The shared texts are English in every language until a translation pass.

@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { billingPortalSchema, coreCrewCatalogSchema, crewMemberCopyLinkSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { addedShareSchema, billingPortalSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type CrewMemberShare, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -54,7 +54,11 @@ export const moveCrewMember = (caller: ServiceCaller, crewMemberId: string, dept
 
 export const switchCrewMember = (caller: ServiceCaller, crewMemberId: string, on: boolean): Promise<SwitchedCrewMember> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/active`, switchedCrewMemberSchema, { method: 'PATCH', body: { on } })
 
-export const crewMemberCopyLink = async (caller: ServiceCaller, crewMemberId: string): Promise<string> => (await callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/copy-link`, crewMemberCopyLinkSchema, { method: 'POST' })).url
+export const shareCrewMember = (caller: ServiceCaller, crewMemberId: string): Promise<CrewMemberShare> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/share`, crewMemberShareSchema, { method: 'POST' })
+
+export const readShare = (caller: ServiceCaller, code: string): Promise<ShareCard> => callService(origin(), caller, `/v1/shares/${encodeURIComponent(code)}`, shareCardSchema)
+
+export const addShare = (caller: ServiceCaller, code: string, deptId: string): Promise<AddedShare> => callService(origin(), caller, `/v1/shares/${encodeURIComponent(code)}/add`, addedShareSchema, { method: 'POST', body: { deptId } })
 
 export const saveCrewMemberAsTemplate = (caller: ServiceCaller, crewMemberId: string, name: string): Promise<SavedTemplate> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/template`, savedTemplateSchema, { method: 'POST', body: { name } })
 
