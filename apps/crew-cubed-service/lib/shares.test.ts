@@ -8,6 +8,9 @@ const KV = 'https://kv.test'
 const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test', KV_REST_API_URL: KV, KV_REST_API_TOKEN: 't', SHARE_ORIGIN: 'https://crewcubed.test' }
 const CREATE_ID = 'e'.repeat(42)
 const READ_ID = 'f'.repeat(42)
+const INSTALL_ID = 'a'.repeat(42)
+const LIST_ID = 'b'.repeat(42)
+const REVOKE_ID = 'c'.repeat(42)
 const SCOTT = '7f3c2a10-1b2c-4d5e-8f90-a1b2c3d4e5f6'
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUvWxYz012345'
 
@@ -22,9 +25,10 @@ const PREVIEW = {
     sharedBy: 'Crew',
 }
 
-function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot', url: '/coworker-images/robot.webp' } } as unknown } = {}) {
+function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot', url: '/coworker-images/robot.webp' } } as unknown, installed = { ok: true, agentId: 'copy1', agentName: 'Scott', inactive: false, warnings: [], agents: [] } as unknown } = {}) {
     const store = new Map<string, string>()
     const actions: { id: string | null; body: unknown; auth: string | null }[] = []
+    const patches: { path: string; body: unknown }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
         const method = init?.method ?? 'GET'
@@ -33,24 +37,36 @@ function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot'
             const [name, key, value] = JSON.parse(String(init?.body)) as [string, string, string]
             if (name === 'SET') store.set(key, value)
             if (name === 'INCR') store.set(key, String(Number(store.get(key) ?? 0) + 1))
+            if (name === 'DEL') store.delete(key)
             return json({ result: name === 'GET' ? (store.get(key) ?? null) : name === 'INCR' ? Number(store.get(key)) : 'OK' })
         }
         if (url.pathname === '/' && method === 'GET') return new Response('<script src="/_next/static/chunks/x.js"></script>')
         if (url.pathname === '/_next/static/chunks/x.js')
-            return new Response(`(0,p.createServerReference)("${CREATE_ID}",p.callServer,void 0,p.findSourceMapURL,"createAgentShareAction"),(0,p.createServerReference)("${READ_ID}",p.callServer,void 0,p.findSourceMapURL,"getSharedAgentAction")`)
+            return new Response(`(0,p.createServerReference)("${CREATE_ID}",p.callServer,void 0,p.findSourceMapURL,"createAgentShareAction"),(0,p.createServerReference)("${READ_ID}",p.callServer,void 0,p.findSourceMapURL,"getSharedAgentAction"),(0,p.createServerReference)("${INSTALL_ID}",p.callServer,void 0,p.findSourceMapURL,"installSharedAgentAction"),(0,p.createServerReference)("${LIST_ID}",p.callServer,void 0,p.findSourceMapURL,"listAgentSharesAction"),(0,p.createServerReference)("${REVOKE_ID}",p.callServer,void 0,p.findSourceMapURL,"revokeAgentShareAction")`)
         if (url.pathname === '/' && method === 'POST') {
             const headers = new Headers(init?.headers)
             const id = headers.get('next-action')
             actions.push({ id, body: JSON.parse(String(init?.body)), auth: headers.get('authorization') })
-            const answer = id === CREATE_ID ? { ok: true, url: `https://app.crewcubed.com/?share=${TOKEN}`, warnings: [], reused: false } : preview
+            const answers: Record<string, unknown> = {
+                [CREATE_ID]: { ok: true, url: `https://app.crewcubed.com/?share=${TOKEN}`, warnings: [], reused: false },
+                [READ_ID]: preview,
+                [INSTALL_ID]: installed,
+                [LIST_ID]: { ok: true, shares: [{ id: 'other', url: 'https://app.crewcubed.com/?share=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' }, { id: 'share1', url: `https://app.crewcubed.com/?share=${TOKEN}` }] },
+                [REVOKE_ID]: { ok: true },
+            }
+            const answer = answers[id ?? '']
             return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:${JSON.stringify(answer)}\n`, { headers: { 'content-type': 'text/x-component' } })
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role: 'member' } })
         if (url.pathname === '/api/organization/v1/workspaces/7') return json({ id: 7, status: 'active', credit: { usedMicros: 0, leftMicros: 1, given: true } })
         if (url.pathname === '/api/organization/v1/workspaces/7/coworkers') return json({ agents: [{ id: SCOTT, name: 'Scott', look }] })
+        if (url.pathname.startsWith('/api/organization/v1/workspaces/7/coworkers/') && method === 'PATCH') {
+            patches.push({ path: url.pathname, body: JSON.parse(String(init?.body)) })
+            return json({ id: 'copy1' })
+        }
         return json({ error: 'unexpected' }, 500)
     }) as typeof fetch
-    return { send, store, actions }
+    return { send, store, actions, patches }
 }
 
 const signedIn = { authorization: 'Bearer user-token', 'x-workspace-id': '7' }
@@ -118,5 +134,70 @@ describe("a share link's card", () => {
         const res = await read(world, 'A'.repeat(32), '9.9.9.9')
         expect(res.status).toBe(429)
         expect((await read(world, 'A'.repeat(32), '8.8.8.8')).status).toBe(404)
+    })
+})
+
+const add = (world: ReturnType<typeof fakeWorld>, code: string, deptId = 'dept1') => handle(new Request(`https://service.test/v1/shares/${code}/add`, { method: 'POST', headers: { ...signedIn, 'content-type': 'application/json' }, body: JSON.stringify({ deptId }) }), ENV, world.send)
+const revoke = (world: ReturnType<typeof fakeWorld>, code: string, headers: Record<string, string> = signedIn) => handle(new Request(`https://service.test/v1/shares/${code}`, { method: 'DELETE', headers }), ENV, world.send)
+
+describe('adding a shared copy', () => {
+    beforeEach(() => forgetHubActionIds())
+
+    it("adds it to the Dept. with the person's session, then puts the picture back", async () => {
+        const world = fakeWorld()
+        const code = await codeOf(await share(world))
+        const res = await add(world, code)
+        expect(res.status).toBe(200)
+        expect(await res.json()).toEqual({ crewMemberId: 'copy1', name: 'Scott', switchedOn: true })
+        expect(world.actions.find(action => action.id === INSTALL_ID)).toEqual({ id: INSTALL_ID, auth: 'Bearer user-token', body: [{ token: TOKEN, spaceId: 'dept1' }] })
+        expect(world.patches).toEqual([{ path: '/api/organization/v1/workspaces/7/coworkers/copy1', body: { imageId: 'robot' } }])
+    })
+
+    it('leaves the default picture when the shared Crew Member wore none', async () => {
+        const world = fakeWorld({ look: null })
+        await add(world, await codeOf(await share(world)))
+        expect(world.patches).toEqual([])
+    })
+
+    it("says Rerun's refusals in our words", async () => {
+        const cases: [unknown, string, string][] = [
+            [{ ok: false, error: 'This link no longer works', code: 'shareLinkGone' }, 'shareGone', 'This link no longer works. Ask whoever sent it for a new one.'],
+            [{ ok: false, error: 'No active plan', code: 'noActivePlan' }, 'planInactive', 'Your workspace’s plan isn’t active, so it can’t add Crew Members right now.'],
+            [{ ok: false, error: 'Box not found', code: 'boxNotFound' }, 'deptNotFound', 'This Dept. no longer exists.'],
+            [{ ok: false, error: 'Access denied' }, 'noBoxAccess', 'You can’t add Crew Members to this Dept.'],
+            [{ ok: false, error: 'Could not add the coworker', code: 'addSharedCoworkerFailed' }, 'hubUnavailable', 'Crew Cubed could not add this Crew Member. Try again in a moment.'],
+        ]
+        for (const [installed, errorCode, message] of cases) {
+            forgetHubActionIds()
+            const world = fakeWorld({ installed })
+            const res = await add(world, await codeOf(await share(world)))
+            expect(await res.json()).toEqual({ error: { code: errorCode, message } })
+        }
+    })
+
+    it('refuses a code that is gone before calling Rerun', async () => {
+        const world = fakeWorld()
+        expect((await add(world, 'A'.repeat(32))).status).toBe(404)
+        expect(world.actions.some(action => action.id === INSTALL_ID)).toBe(false)
+    })
+})
+
+describe('ending a share link', () => {
+    beforeEach(() => forgetHubActionIds())
+
+    it("revokes Rerun's link and forgets the code", async () => {
+        const world = fakeWorld()
+        const code = await codeOf(await share(world))
+        expect((await revoke(world, code)).status).toBe(204)
+        expect(world.actions.find(action => action.id === REVOKE_ID)?.body).toEqual(['share1'])
+        expect(world.store.has(`shares:v1:${code}`)).toBe(false)
+    })
+
+    it('lets only whoever made it end it', async () => {
+        const world = fakeWorld()
+        const code = await codeOf(await share(world))
+        world.store.set(`shares:v1:${code}`, JSON.stringify({ ...JSON.parse(world.store.get(`shares:v1:${code}`) as string), madeBy: 'someone else' }))
+        expect((await revoke(world, code)).status).toBe(403)
+        expect(world.actions.some(action => action.id === REVOKE_ID)).toBe(false)
     })
 })

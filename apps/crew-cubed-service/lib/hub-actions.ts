@@ -18,6 +18,9 @@ export const HUB_ACTIONS = {
     getServiceDetails: { name: 'getServiceDetailsAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
     createAgentShare: { name: 'createAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
     getSharedAgent: { name: 'getSharedAgentAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
+    installSharedAgent: { name: 'installSharedAgentAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
+    listAgentShares: { name: 'listAgentSharesAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
+    revokeAgentShare: { name: 'revokeAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
 
