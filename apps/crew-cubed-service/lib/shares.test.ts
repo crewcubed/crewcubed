@@ -201,3 +201,16 @@ describe('ending a share link', () => {
         expect(world.actions.some(action => action.id === REVOKE_ID)).toBe(false)
     })
 })
+
+describe('the page on our address', () => {
+    beforeEach(() => forgetHubActionIds())
+
+    it('answers /s/<code>, as crewcubed.com forwards it, with the card read live', async () => {
+        const world = fakeWorld()
+        const code = await codeOf(await share(world))
+        const res = await handle(new Request(`https://service.test/api/v1?path=share-page/${code}`, { headers: { 'user-agent': 'iPhone', 'x-forwarded-for': '5.5.5.5' } }), ENV, world.send)
+        expect(res.status).toBe(200)
+        expect(res.headers.get('content-type')).toContain('text/html')
+        expect(await res.text()).toContain('<h1>Scott</h1>')
+    })
+})

@@ -4,6 +4,7 @@ import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
+import { sharePage } from './share-page.js'
 import { addShare, readShare, revokeShare, shareCrewMember } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
@@ -143,6 +144,11 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const body = req.method === 'GET' || req.method === 'DELETE' ? undefined : await req.json().catch(() => null)
         // A share link's card is read by whoever holds the link, signed in or not.
         const shareCode = path.match(/^\/v1\/shares\/([^/]+)$/)?.[1]
+        const pageCode = path.match(/^\/v1\/share-page\/([^/]+)$/)?.[1]
+        if (pageCode && req.method === 'GET') {
+            const code = decodeURIComponent(pageCode)
+            return await sharePage(code, req.headers.get('user-agent') ?? '', () => readShare(shareStore(env, send), { origin: env.HUB_ORIGIN as string, send }, code, addressOf(req)))
+        }
         if (shareCode && req.method === 'GET') return jsonResponse(await readShare(shareStore(env, send), { origin: env.HUB_ORIGIN, send }, decodeURIComponent(shareCode), addressOf(req)))
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
