@@ -114,6 +114,8 @@ export const CREW_CUBED_PAGE_IPC = {
     creditsLeft: 'crew-cubed:page:credits-left',
     // A library picture worn from the hub's picture editor (look-picture-script.ts).
     forgetCubePick: 'crew-cubed:page:forget-cube-pick',
+    // Rerun's Share dialog showed its link: the same link on our address (share-link-script.ts).
+    ourShareLink: 'crew-cubed:page:our-share-link',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
@@ -127,4 +129,5 @@ export type CrewCubedPageApi = {
     openUpgrades: () => void
     creditsLeft: () => Promise<number | null>
     forgetCubePick: (agentId: string) => void
+    ourShareLink: (rerunToken: string) => Promise<string | null>
 }

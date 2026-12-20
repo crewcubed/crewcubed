@@ -6,6 +6,7 @@ import { faceMenuScript } from './face-menu-script'
 import { newDeptScript } from './new-dept-script'
 import { coreCrewsNavScript } from './core-crews-nav-script'
 import { upgradesNavScript } from './upgrades-nav-script'
+import { shareLinkScript } from './share-link-script'
 import { updateCheckScript } from './update-check-script'
 import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
@@ -50,6 +51,7 @@ ${portraitCubesScript()}
 ${newDeptScript()}
 ${coreCrewsNavScript()}
 ${upgradesNavScript()}
+${shareLinkScript()}
 ${barHoleScript()}
 
     // The template library's own "Coworkers" (its menu and the heading of that view) says Crew Members, as the
@@ -202,6 +204,7 @@ ${pinsScript()}
         drawNewDept()
         drawUpgradesRow()
         drawCreditsLine()
+        drawOurShareLinks()
         watchUpdateChecks()
         watchLookPictures()
         drawWhatsNew()

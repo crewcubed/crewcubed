@@ -5,7 +5,7 @@ import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './h
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { sharePage } from './share-page.js'
-import { addShare, readShare, revokeShare, shareCrewMember } from './shares.js'
+import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { forStripeMode, upstashCommands } from './kv.js'
@@ -198,6 +198,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const vaultSignedIn = path.match(/^\/v1\/vault\/([^/]+)\/signed-in$/)?.[1]
         if (vaultSignedIn && req.method === 'POST') return jsonResponse(await markVaultSignedIn(caller, session, decodeURIComponent(vaultSignedIn)))
         const share = path.match(/^\/v1\/crew-members\/([^/]+)\/share$/)?.[1]
+        if (path === '/v1/shares' && req.method === 'POST') return jsonResponse(await wrapShare(org, shareStore(env, send), caller, session, body, env.SHARE_ORIGIN ?? DEFAULT_SHARE_ORIGIN))
         const added = path.match(/^\/v1\/shares\/([^/]+)\/add$/)?.[1]
         if (added && req.method === 'POST') return jsonResponse(await addShare(org, shareStore(env, send), caller, session, decodeURIComponent(added), body))
         if (shareCode && req.method === 'DELETE') return jsonResponse(await revokeShare(shareStore(env, send), caller, session, decodeURIComponent(shareCode)))

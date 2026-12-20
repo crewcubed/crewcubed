@@ -53,3 +53,18 @@ describe('opening a page in the app', () => {
         }
     })
 })
+
+// [CREW-CUBED] the button of a share link's page
+describe('a share link opening the desktop app', () => {
+    const SHARE = 'AbCdEfGhIjKlMnOpQrStUvWxYz012345'
+
+    it('reads its code', () => {
+        expect(parseDeepLink(`crew-cubed://open/share/${SHARE}`, 'crew-cubed')).toEqual({ kind: 'share', code: SHARE })
+    })
+
+    it('refuses a code of another shape or another host', () => {
+        expect(parseDeepLink('crew-cubed://open/share/short', 'crew-cubed')).toBeNull()
+        expect(parseDeepLink(`crew-cubed://open/share/${SHARE}/x`, 'crew-cubed')).toBeNull()
+        expect(parseDeepLink(`crew-cubed://evil/share/${SHARE}`, 'crew-cubed')).toBeNull()
+    })
+})

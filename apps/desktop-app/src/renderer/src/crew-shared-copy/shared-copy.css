@@ -1,0 +1,30 @@
+/* [CREW-CUBED] Share links. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun. */
+html, body, #root { min-height: 100%; margin: 0; background: var(--background); color: var(--foreground); }
+.shared { box-sizing: border-box; max-width: 520px; margin: 0 auto; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; }
+.shared h1 { margin: 0; font-size: 20px; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.shared h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+.shared-muted { color: var(--muted-foreground); font-size: 13px; margin: 0; }
+.shared-center { text-align: center; }
+.shared-face { display: block; width: 104px; height: 104px; margin: 0 auto; border-radius: 22px; object-fit: cover; background: var(--muted); }
+.shared-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: var(--muted); }
+.shared-card p { margin: 0; }
+.shared-apps { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; padding: 0; list-style: none; }
+.shared-apps li { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; border-radius: 999px; background: var(--background); font-size: 13px; }
+.shared-apps img { width: 18px; height: 18px; border-radius: 4px; }
+.shared-depts { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--muted); }
+.shared-dept { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 11px 14px; border: 0; border-top: 1px solid var(--border); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background var(--motion-fast, 150ms) ease-out; }
+.shared-dept:first-child { border-top: 0; }
+.shared-dept:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.shared-dept[aria-checked='true'] { font-weight: 600; }
+.shared-check { color: var(--brand); font-weight: 700; }
+.shared-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shared-actions button { flex: 1 1 180px; min-height: 40px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.shared-primary { border: 0; background: var(--brand); color: var(--brand-ink, #fff); }
+.shared-secondary { border: 1px solid var(--border); background: transparent; color: inherit; }
+.shared-actions button:disabled { opacity: 0.5; cursor: default; }
+.shared button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.shared-done { color: var(--success); margin: 0; text-align: center; }
+.shared-error { color: var(--destructive); margin: 0; font-size: 13px; }
+.shared-in { animation: shared-fade var(--motion-fast, 150ms) ease-out; }
+@keyframes shared-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shared-in { animation: none; } .shared-dept { transition: none; } }

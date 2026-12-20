@@ -5,7 +5,7 @@
 // memories, database or files. The service keeps, under a code of its own, Rerun's token and the picture the
 // Crew Member wears, which Rerun's link leaves out. The card is read live from Rerun each time, so a link
 // revoked there stops showing at once.
-import { addShareSchema, agentSharePreviewSchema, type AddedShare, type CrewMemberShare, type ShareCard } from '@rerun/contracts'
+import { addShareSchema, agentSharePreviewSchema, wrapShareSchema, type AddedShare, type CrewMemberShare, type ShareCard } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { copyLink } from './copy-link.js'
@@ -19,6 +19,8 @@ import type { HubSession } from './sign-in.js'
 
 const SHARE_PREFIX = 'shares:v1:'
 const READS_PREFIX = 'shares:v1:reads:'
+// Rerun's token → our code, so the same Rerun link always gets the same address.
+const TOKEN_PREFIX = 'shares:v1:token:'
 const SHARE_LIFE_SECONDS = 30 * 24 * 60 * 60
 const CODE_LENGTH = 32
 const CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
@@ -32,7 +34,7 @@ const ADD_TIMEOUT_MS = 120_000
 
 const refusalSchema = z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
 const addedSchema = z.object({ ok: z.literal(true), agentId: z.string(), agentName: z.string(), inactive: z.boolean() })
-const sharesSchema = z.object({ ok: z.literal(true), shares: z.array(z.looseObject({ id: z.string(), url: z.string() })) })
+const sharesSchema = z.object({ ok: z.literal(true), shares: z.array(z.looseObject({ id: z.string(), url: z.string(), sourceAgentId: z.string().nullish() })) })
 
 const pictureSchema = z.object({ id: z.string(), url: z.string() })
 const storedShareSchema = z.object({ token: z.string(), picture: pictureSchema.nullable(), workspaceId: z.number(), crewMemberId: z.string(), madeBy: z.string() })
@@ -45,8 +47,27 @@ export async function shareCrewMember(org: OrgCall, kv: KvCommand, caller: Calle
     const token = new URL(url).searchParams.get('share')
     if (!token || !RERUN_TOKEN_PATTERN.test(token)) throw hubChanged('createAgentShareAction answered a link without a share token')
     const stored: StoredShare = { token, picture: await pictureOf(org, caller.workspaceId, crewMemberId), workspaceId: caller.workspaceId, crewMemberId, madeBy: caller.userId }
-    const code = newCode()
+    return keepShare(kv, stored, shareOrigin)
+}
+
+// The desktop's Share is Rerun's own dialog, where the sharer picks what travels: the link it made is put on
+// our address. Only a link of the person's own workspace is taken, found in its list of share links with the
+// person's session, which also says which Crew Member it copies.
+export async function wrapShare(org: OrgCall, kv: KvCommand, caller: Caller, hub: HubSession, body: unknown, shareOrigin: string): Promise<CrewMemberShare> {
+    const { token } = parse(wrapShareSchema, body)
+    const listed = sharesSchema.safeParse(await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'listAgentShares', []))
+    if (!listed.success) throw hubChanged('listAgentSharesAction answered without `shares`')
+    const share = listed.data.shares.find(candidate => tokenOf(candidate.url) === token)
+    if (!share?.sourceAgentId) throw new ServiceError('shareGone', GONE)
+    const stored: StoredShare = { token, picture: await pictureOf(org, caller.workspaceId, share.sourceAgentId), workspaceId: caller.workspaceId, crewMemberId: share.sourceAgentId, madeBy: caller.userId }
+    return keepShare(kv, stored, shareOrigin)
+}
+
+async function keepShare(kv: KvCommand, stored: StoredShare, shareOrigin: string): Promise<CrewMemberShare> {
+    const known = await kv(['GET', TOKEN_PREFIX + stored.token])
+    const code = typeof known === 'string' && CODE_PATTERN.test(known) && typeof (await kv(['GET', SHARE_PREFIX + known])) === 'string' ? known : newCode()
     await kv(['SET', SHARE_PREFIX + code, JSON.stringify(stored), 'EX', SHARE_LIFE_SECONDS])
+    await kv(['SET', TOKEN_PREFIX + stored.token, code, 'EX', SHARE_LIFE_SECONDS])
     return { url: new URL(`/s/${code}`, shareOrigin).toString(), code }
 }
 
@@ -144,6 +165,7 @@ export async function revokeShare(kv: KvCommand, caller: Caller, hub: HubSession
         if (!revoked.success) throw refusalOf(revoked)
     }
     await kv(['DEL', SHARE_PREFIX + code])
+    await kv(['DEL', TOKEN_PREFIX + stored.token])
 }
 
 const tokenOf = (url: string): string | null => {

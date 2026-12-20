@@ -1,7 +1,7 @@
 # Sharing a Crew Member (2026-12-19)
 
-[CREW-CUBED] Share on a Crew Member hands over **our own link**: `https://crewcubed.com/s/<code>`. The phone
-does this from the share stack's step 4 on; the desktop from step 5. The design and its reasons:
+[CREW-CUBED] Share on a Crew Member hands over **our own link**: `https://crewcubed.com/s/<code>`, on the phone
+and on the desktop. The design and its reasons:
 [`designs/own-add-a-copy.md`](designs/own-add-a-copy.md).
 
 ## What the link does
@@ -13,7 +13,8 @@ does this from the share stack's step 4 on; the desktop from step 5. The design 
   Members, and only while their workspace's plan is active.
 - The copy carries the Crew Member's instructions, skills, schedules, webhooks, the list of its apps and its
   picture. It never carries keys or app sign-ins: the card counts them, and the new owner connects their own.
-- Memories, the Crew Member's database and its files never travel from the phone: it leaves all three off.
+- Memories, the Crew Member's database and its files never travel from the phone: it leaves all three off. On
+  the desktop, Rerun's Share dialog still offers its three switches, and the card says what was ticked.
 - The link lasts 30 days. Whoever made it can end it (`DELETE /v1/shares/{code}`); ending it in Rerun's
   share links on the desktop works too, and the page then says the link no longer works.
 
@@ -25,6 +26,16 @@ token and the Crew Member's picture under a code of its own, and answers our add
 (`apps/crew-cubed-service/lib/shares.ts`). The card is read live from Rerun each time
 (`getSharedAgentAction`, which needs no session); adding calls `installSharedAgentAction` with the person's
 session, then sets the picture back with the organization API.
+
+The desktop's Share is Rerun's own dialog. When it shows the link it made, the desktop's hosted page script
+(`apps/desktop-app/src/main/crew-cubed/share-link-script.ts`) asks the service to put that link on our address
+(`POST /v1/shares` with Rerun's token: the service finds it in the person's own share links, which say which
+Crew Member it copies), writes our link in the dialog and makes its copy button copy ours. If the service does
+not answer, Rerun's link stays: it still works. The same Rerun link always gets the same address.
+
+On a computer the page's button opens `crew-cubed://open/share/<code>`: the desktop app shows the same card in
+a window of its own over the workspace (`apps/desktop-app/src/main/crew-cubed/shared-copy.ts`), with the
+workspace's Depts. to pick from and Add.
 
 crewcubed.com forwards `/s/*` to the service, which serves the page (`lib/share-page.ts`).
 

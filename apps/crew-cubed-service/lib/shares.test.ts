@@ -51,7 +51,7 @@ function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot'
                 [CREATE_ID]: { ok: true, url: `https://app.crewcubed.com/?share=${TOKEN}`, warnings: [], reused: false },
                 [READ_ID]: preview,
                 [INSTALL_ID]: installed,
-                [LIST_ID]: { ok: true, shares: [{ id: 'other', url: 'https://app.crewcubed.com/?share=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' }, { id: 'share1', url: `https://app.crewcubed.com/?share=${TOKEN}` }] },
+                [LIST_ID]: { ok: true, shares: [{ id: 'other', url: 'https://app.crewcubed.com/?share=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' }, { id: 'share1', url: `https://app.crewcubed.com/?share=${TOKEN}`, sourceAgentId: SCOTT }] },
                 [REVOKE_ID]: { ok: true },
             }
             const answer = answers[id ?? '']
@@ -212,5 +212,35 @@ describe('the page on our address', () => {
         expect(res.status).toBe(200)
         expect(res.headers.get('content-type')).toContain('text/html')
         expect(await res.text()).toContain('<h1>Scott</h1>')
+    })
+})
+
+const wrap = (world: ReturnType<typeof fakeWorld>, token: string) => handle(new Request('https://service.test/v1/shares', { method: 'POST', headers: { ...signedIn, 'content-type': 'application/json' }, body: JSON.stringify({ token }) }), ENV, world.send)
+
+describe("the desktop's Share, on our address", () => {
+    beforeEach(() => forgetHubActionIds())
+
+    it("puts the link Rerun's dialog made on our address, with the Crew Member's picture", async () => {
+        const world = fakeWorld()
+        const res = await wrap(world, TOKEN)
+        expect(res.status).toBe(200)
+        const { code, url } = (await res.json()) as { code: string; url: string }
+        expect(url).toBe(`https://crewcubed.test/s/${code}`)
+        expect(JSON.parse(world.store.get(`shares:v1:${code}`) as string)).toEqual({ token: TOKEN, picture: { id: 'robot', url: '/coworker-images/robot.webp' }, workspaceId: 7, crewMemberId: SCOTT, madeBy: 'u' })
+        expect(world.actions.find(action => action.id === LIST_ID)?.auth).toBe('Bearer user-token')
+    })
+
+    it('gives the same Rerun link the same address, from the phone or the desktop', async () => {
+        const world = fakeWorld()
+        const fromPhone = await codeOf(await share(world))
+        expect(await codeOf(await share(world))).toBe(fromPhone)
+        expect(await codeOf(await wrap(world, TOKEN))).toBe(fromPhone)
+    })
+
+    it("refuses a link that is not one of the workspace's own", async () => {
+        const world = fakeWorld()
+        const res = await wrap(world, 'q'.repeat(32))
+        expect(res.status).toBe(404)
+        expect([...world.store.keys()].some(key => key.startsWith('shares:v1:') && !key.includes(':rate') && !key.includes(':reads:'))).toBe(false)
     })
 })
