@@ -47,10 +47,11 @@ export type WebConnectRequest =
     | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
     | (Omit<ConnectBase, 'agentId'> & { kind: 'vault'; vaultItemId: string; slug: string | null })
 // `browser`: the person asked to sign in in the browser instead, on Rerun's route (oauth-connect.ts), which
-// only iOS can take back from until an Android build answers `rerun://`.
+// returns through `rerun://oauth/callback`. iOS's auth session catches it itself; Android builds from APK 52 answer it
+// (the intent filter in app.config.ts), and an older build has no link because its update never carries this code.
 export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'browser' } | { status: 'error'; message: string }
 
-export const browserSignInAvailable = (): boolean => Platform.OS === 'ios'
+export const browserSignInAvailable = (): boolean => Platform.OS === 'ios' || Platform.OS === 'android'
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
