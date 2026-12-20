@@ -17,10 +17,12 @@ export const HUB_ACTIONS = {
     markVaultEntryAuthorized: { name: 'markVaultEntryAuthorizedAction', source: 'apps/ui/app/api/_actions/vault.actions.ts' },
     getServiceDetails: { name: 'getServiceDetailsAction', source: 'apps/ui/app/api/_actions/services.actions.ts' },
     createAgentShare: { name: 'createAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
+    getSharedAgent: { name: 'getSharedAgentAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
 
-export type HubActionSession = { origin: string; token: string; workspaceId: number; send: typeof fetch }
+// Without `token` the call carries no session: only an action that reads none (a share link's card) answers it.
+export type HubActionSession = { origin: string; send: typeof fetch; token?: string; workspaceId?: number }
 
 const ID_TTL_MS = 10 * 60_000
 const DISCOVERY_PAGE = '/'
@@ -90,8 +92,8 @@ async function post(session: HubActionSession, id: string, args: readonly Action
             accept: 'text/x-component',
             'content-type': 'text/plain;charset=UTF-8',
             origin: new URL(session.origin).origin,
-            authorization: `Bearer ${session.token}`,
-            [CREW_CUBED_SERVICE_HEADERS.workspace]: String(session.workspaceId),
+            ...(session.token && { authorization: `Bearer ${session.token}` }),
+            ...(session.workspaceId !== undefined && { [CREW_CUBED_SERVICE_HEADERS.workspace]: String(session.workspaceId) }),
         },
         body: encodeArgs(args),
         redirect: 'manual',

@@ -35,6 +35,8 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'machineTooFull',
     'paymentUnavailable',
     'upgradeInProgress',
+    'shareGone',
+    'tooManyRequests',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -68,6 +70,8 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     machineTooFull: 409,
     paymentUnavailable: 503,
     upgradeInProgress: 409,
+    shareGone: 404,
+    tooManyRequests: 429,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -129,6 +133,25 @@ export type SavedTemplate = z.infer<typeof savedTemplateSchema>
 // The link that hands a copy of a Crew Member to someone signed in to Crew Cubed, as the desktop app's Share makes it.
 export const crewMemberCopyLinkSchema = z.object({ url: z.string().url() })
 export type CrewMemberCopyLink = z.infer<typeof crewMemberCopyLinkSchema>
+
+// A Crew Member shared on our own address (docs/crew-cubed/designs/own-add-a-copy.md): `crewcubed.com/s/<code>`.
+export const crewMemberShareSchema = z.object({ url: z.string().url(), code: z.string() })
+export type CrewMemberShare = z.infer<typeof crewMemberShareSchema>
+
+// What a share link shows to whoever holds it, before they add the copy. Nothing secret: no keys, no
+// sign-ins, no workspace.
+export const shareCardSchema = z.object({
+    name: z.string(),
+    description: z.string(),
+    picture: z.string().url().nullable(),
+    skills: z.array(z.string()),
+    schedules: z.number().int().nonnegative(),
+    apps: z.array(z.object({ name: z.string(), icon: z.string().nullable() })),
+    keys: z.number().int().nonnegative(),
+    signIns: z.number().int().nonnegative(),
+    carries: z.object({ memories: z.boolean(), database: z.boolean(), files: z.boolean() }),
+})
+export type ShareCard = z.infer<typeof shareCardSchema>
 
 // What this person may do through the service beyond a workspace admin's actions.
 export const serviceAbilitiesSchema = z.object({ orgTeam: z.boolean() })
@@ -288,6 +311,8 @@ export const crewCubedServiceApi = {
     markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
     copyLink: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/copy-link', response: crewMemberCopyLinkSchema, admin: false }),
+    shareCrewMember: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/share', response: crewMemberShareSchema, admin: false }),
+    readShare: endpoint({ method: 'GET', path: '/v1/shares/{code}', response: shareCardSchema, admin: false }),
     // An app of the workspace's Vault the phone signed in through the hub's web MCP sign-in (connect-apps.md).
     markVaultSignedIn: endpoint({ method: 'POST', path: '/v1/vault/{entryId}/signed-in', response: 'none', admin: false }),
     getUpgrades: endpoint({ method: 'GET', path: '/v1/upgrades', response: upgradesViewSchema, admin: false }),
