@@ -7,6 +7,10 @@
             "destination": "/api/v1"
         },
         {
+            "source": "/s/:code",
+            "destination": "/api/v1?path=share-page/:code"
+        },
+        {
             "source": "/mcp/v1/:token",
             "destination": "/api/mcp?token=:token"
         }
