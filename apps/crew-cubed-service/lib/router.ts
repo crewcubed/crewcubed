@@ -102,10 +102,10 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     return Response.json(result)
 }
 
-// Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for.
+// Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for (`/s/<code>`).
 export function pathOf(url: URL): string {
     const rewritten = url.pathname === '/api/v1' ? url.searchParams.get('path') : null
-    const path = rewritten !== null ? `/v1/${rewritten}` : url.pathname.replace(/^\/api(?=\/v1(\/|$))/, '')
+    const path = rewritten !== null ? `/v1/${rewritten}` : url.pathname.replace(/^\/api(?=\/v1(\/|$))/, '').replace(/^\/s\/(?=[^/]+\/?$)/, '/v1/share-page/')
     return path.replace(/\/+$/, '')
 }
 
