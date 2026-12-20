@@ -39,7 +39,7 @@ export default defineConfig(() => {
             build: {
                 externalizeDeps: false,
                 rolldownOptions: {
-                    input: { index: resolve(import.meta.dirname, 'src/preload/index.ts'), 'crew-blocks': resolve(import.meta.dirname, 'src/preload/crew-blocks.ts'), 'crew-upgrades': resolve(import.meta.dirname, 'src/preload/crew-upgrades.ts') }, // [CREW-CUBED] Upgrades // [CREW-CUBED] Blocks
+                    input: { index: resolve(import.meta.dirname, 'src/preload/index.ts'), 'crew-blocks': resolve(import.meta.dirname, 'src/preload/crew-blocks.ts'), 'crew-upgrades': resolve(import.meta.dirname, 'src/preload/crew-upgrades.ts'), 'crew-shared-copy': resolve(import.meta.dirname, 'src/preload/crew-shared-copy.ts') }, // [CREW-CUBED] Upgrades, share links // [CREW-CUBED] Blocks
                     output: { format: 'cjs' as const, entryFileNames: '[name].cjs' },
                 },
             },

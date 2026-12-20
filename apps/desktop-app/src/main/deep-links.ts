@@ -4,9 +4,11 @@ import { parseUrl } from './url-policy'
 // A link to the app's URL scheme comes from anywhere (a web page, another app, a terminal): it is
 // read as hostile. Only the shapes below are accepted, and what they carry is checked again by
 // whoever uses it: a one-time code is spent against the verifier, a path stays a path of the server.
-export type DeepLink = { kind: 'auth-callback'; code: string; state: string } | { kind: 'oauth-return'; result: DesktopOAuthReturn } | { kind: 'open'; path: string }
+export type DeepLink = { kind: 'auth-callback'; code: string; state: string } | { kind: 'oauth-return'; result: DesktopOAuthReturn } | { kind: 'open'; path: string } | { kind: 'share'; code: string }
 
 const TOKEN = /^[A-Za-z0-9_-]{16,128}$/
+// [CREW-CUBED] The button of a share link's page, crew-cubed://open/share/<code> (docs/crew-cubed/designs/own-add-a-copy.md).
+const SHARED_COPY = /^\/share\/([A-Za-z0-9]{32})\/?$/
 
 function schemeList(scheme: string | readonly string[]): readonly string[] {
     return typeof scheme === 'string' ? [scheme] : scheme
@@ -30,6 +32,8 @@ export function parseDeepLink(raw: string, scheme: string | readonly string[]): 
         }
         if (status === 'error') return { kind: 'oauth-return', result: { status: 'error', message: (url.searchParams.get('message') ?? '').slice(0, 300) } }
     }
+    const sharedCopy = url.host === DESKTOP_OPEN_HOST ? SHARED_COPY.exec(url.pathname)?.[1] : undefined
+    if (sharedCopy) return { kind: 'share', code: sharedCopy }
     if (url.host === DESKTOP_OPEN_HOST) {
         const path = url.searchParams.get('path') ?? ''
         return isDesktopOpenPath(path) ? { kind: 'open', path } : null

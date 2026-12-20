@@ -140,6 +140,9 @@ export type CrewMemberCopyLink = z.infer<typeof crewMemberCopyLinkSchema>
 export const crewMemberShareSchema = z.object({ url: z.string().url(), code: z.string() })
 export type CrewMemberShare = z.infer<typeof crewMemberShareSchema>
 
+// A share link Rerun's own Share dialog made (the desktop's), handed over to be put on our address.
+export const wrapShareSchema = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/) })
+
 // What a share link shows to whoever holds it, before they add the copy. Nothing secret: no keys, no
 // sign-ins, no workspace.
 export const shareCardSchema = z.object({
@@ -319,6 +322,7 @@ export const crewCubedServiceApi = {
     copyLink: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/copy-link', response: crewMemberCopyLinkSchema, admin: false }),
     shareCrewMember: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/share', response: crewMemberShareSchema, admin: false }),
     readShare: endpoint({ method: 'GET', path: '/v1/shares/{code}', response: shareCardSchema, admin: false }),
+    wrapShare: endpoint({ method: 'POST', path: '/v1/shares', body: wrapShareSchema, response: crewMemberShareSchema, admin: false }),
     addShare: endpoint({ method: 'POST', path: '/v1/shares/{code}/add', body: addShareSchema, response: addedShareSchema, admin: false }),
     revokeShare: endpoint({ method: 'DELETE', path: '/v1/shares/{code}', response: 'none', admin: false }),
     // An app of the workspace's Vault the phone signed in through the hub's web MCP sign-in (connect-apps.md).

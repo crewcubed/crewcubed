@@ -7,25 +7,22 @@
 // in a session of their own, and close themselves when Stripe sends the person back (Jason, 2026-12-16).
 
 import { billingPortalSchema, creditCheckoutSchema, upgradeCheckoutSchema, upgradeChoiceSchema, upgradesViewSchema, type UpgradesView } from '@rerun/contracts'
-import { BrowserWindow, ipcMain, session as electronSession, shell, type IpcMainInvokeEvent } from 'electron'
+import { BrowserWindow, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
 import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 import { CREW_UPGRADES_EVENTS, CREW_UPGRADES_IPC, CREW_UPGRADES_PAGE, type UpgradesResult } from '../../shared/crew-upgrades/channels'
 import { upgradesText } from '../../shared/crew-upgrades/strings'
-import { coworkerDockState } from '../coworker-dock'
 import { handle } from '../ipc'
 import { getMainWindow } from '../main-window'
 import { shellLocale } from '../messages'
 import { partitionFor, serverOrigin } from '../server'
 import { prepareSession } from '../session'
 import { LOCAL_ORIGIN } from '../url-policy'
-import { workspaceIdOf } from './local-shell/model'
-import { accessTokenOf, pinsServiceFor } from './pins-model'
+import { callCrewService, crewServiceOrigin } from './service-call'
 import { isMainPage } from './recent-order-model'
 import { centredOver, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall, type UpgradesPath } from './upgrades-model'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-upgrades.cjs')
-const SERVICE_TIMEOUT_MS = 20_000
 const FAILED = { ok: false, message: null } as const
 
 let window: BrowserWindow | null = null
@@ -33,23 +30,8 @@ let payment: BrowserWindow | null = null
 // Stripe's pages get a session of their own, kept in memory: never the hub's cookies.
 const PAYMENT_PARTITION = 'crew-cubed-payment'
 
-async function call<T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> {
-    const hub = serverOrigin()
-    const service = serviceOrigin()
-    const workspace = workspaceIdOf(coworkerDockState())
-    if (!hub || !service || !workspace) return FAILED
-    const token = accessTokenOf(await electronSession.fromPartition(partitionFor(hub)).cookies.get({ url: hub }))
-    if (!token) return { ok: false, message: upgradesText('signedOut') }
-    const { url, init } = upgradesCall(service, token, workspace, path, body)
-    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(SERVICE_TIMEOUT_MS) }).catch(() => null)
-    if (!res) return FAILED
-    return readAnswer(res.status, await res.json().catch(() => null), schema)
-}
-
-function serviceOrigin(): string | null {
-    const hub = serverOrigin()
-    return hub ? pinsServiceFor(hub, process.env.CREW_CUBED_SERVICE_URL) : null
-}
+const call = <T>(path: UpgradesPath, schema: Parameters<typeof readAnswer<T>>[2], body?: unknown): Promise<UpgradesResult<T>> =>
+    callCrewService((service, token, workspace) => upgradesCall(service, token, workspace, path, body), schema, { signedOut: upgradesText('signedOut') })
 
 const alive = (win: BrowserWindow | null): win is BrowserWindow => !!win && !win.isDestroyed()
 
@@ -58,7 +40,7 @@ function refreshUpgrades(): void {
 }
 
 function openStripe(raw: string): void {
-    const url = paymentWindowUrl(raw, serviceOrigin())
+    const url = paymentWindowUrl(raw, crewServiceOrigin())
     if (!url) return
     if (alive(payment)) payment.close()
     const over = alive(window) ? window : getMainWindow()
@@ -74,7 +56,7 @@ function openStripe(raw: string): void {
     const contents = created.webContents
     // Leaving Stripe means Stripe sent the person back (paid, cancelled or done with billing): close and show what changed.
     const leaving = (event: { preventDefault: () => void }, next: string) => {
-        if (staysInPaymentWindow(next, serviceOrigin())) return
+        if (staysInPaymentWindow(next, crewServiceOrigin())) return
         event.preventDefault()
         created.close()
     }

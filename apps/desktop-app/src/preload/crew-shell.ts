@@ -76,6 +76,7 @@ const page: CrewCubedPageApi = {
     openUpgrades: () => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.openUpgrades),
     creditsLeft: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.creditsLeft) as Promise<number | null>,
     forgetCubePick: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.forgetCubePick, String(agentId)),
+    ourShareLink: (rerunToken) => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.ourShareLink, String(rerunToken)) as Promise<string | null>,
 }
 
 if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

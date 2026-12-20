@@ -11,10 +11,15 @@ export type ServiceCall = { url: string; init: RequestInit }
 export type UpgradesPath = '/v1/upgrades' | '/v1/upgrades/billing' | '/v1/upgrades/credits'
 
 export function upgradesCall(service: string, token: string, workspace: string, path: UpgradesPath, body?: unknown): ServiceCall {
+    return serviceRequest(service, token, workspace, path, body === undefined && path === '/v1/upgrades' ? 'GET' : 'POST', body)
+}
+
+// A call to the Crew Cubed service as the person signed in to the main window, in its workspace.
+export function serviceRequest(service: string, token: string, workspace: string, path: string, method: 'GET' | 'POST', body?: unknown): ServiceCall {
     return {
         url: `${service}${path}`,
         init: {
-            method: body === undefined && path === '/v1/upgrades' ? 'GET' : 'POST',
+            method,
             headers: { accept: 'application/json', authorization: `Bearer ${token}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: workspace, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
             body: body === undefined ? undefined : JSON.stringify(body),
         },
