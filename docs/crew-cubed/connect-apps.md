@@ -23,6 +23,10 @@ a link to the browser for a sign-in that cannot finish there (an email link) (20
   `rerun://oauth/callback` (an intent filter in `app.config.ts`, narrow: only that host and path), so the link shows
   there too; an older Android build shows none, because its phone update never carries this code (the manifest
   change gives APK 52 a new runtime).
+  **The link is hidden on both phones (2026-12-21):** `app.rerun.build` shows Rerun's name, ElevenLabs's "not registered"
+  warning, and to a person with no Rerun account Rerun's own sign-in page. It returns when Rerun serves
+  `/api/oauth/mobile` on organization addresses (asked 2026-12-19): then `RERUN_SIGN_IN_ORIGIN` becomes our own address
+  and `BROWSER_SIGN_IN_OPEN` turns on, in one phone update.
 - **The sheet over the app's sheet (iOS):** iOS presents a modal only from the screen in front, so the app's connect
   and Vault entry sheets (`app/connectors/connect.tsx`, `entry.tsx`) mount a `WebConnectHost` of their own; the host
   mounted last shows the sign-in. A server the service cannot name (ElevenLabs) goes to Rerun's route in the
