@@ -23,8 +23,11 @@ const cookieName = () => `sb-${new URL(environment.supabaseUrl).hostname.split('
 const COOKIE_CHUNK = 3180
 const COOKIE_MAX_AGE_S = 600
 const MIN_TOKEN_LIFE_S = 15 * 60
-// Google refuses a sign-in in a web view that says it is one.
+// Google refuses a sign-in in a web view that says it is one. Each system says the browser it really has: an Android
+// web view that calls itself an iPhone broke ElevenLabs's page (2026-12-21).
 const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const CHROME_USER_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+const WEB_VIEW_USER_AGENT = Platform.OS === 'android' ? CHROME_USER_AGENT : SAFARI_USER_AGENT
 
 // Managed sign-ins (Facebook, Typeform) are named after the app: the provider is the app's slug. The hub
 // refuses them on an organization's workspace (docs/crew-cubed/connect-apps.md, known gap 2); the sheet shows why.
@@ -51,7 +54,12 @@ export type WebConnectRequest =
 // (the intent filter in app.config.ts), and an older build has no link because its update never carries this code.
 export type WebConnectEnd = { status: 'finished'; hubSaid: 'success' | 'unknown' } | { status: 'cancelled' } | { status: 'browser' } | { status: 'error'; message: string }
 
-export const browserSignInAvailable = (): boolean => Platform.OS === 'ios' || Platform.OS === 'android'
+// Off until Rerun serves its phone sign-in on organization addresses (2026-12-21): the link opens app.rerun.build, which shows
+// Rerun's name and, to a person with no Rerun account, Rerun's own sign-in page. Turning it on is this constant and
+// `RERUN_SIGN_IN_ORIGIN` in crew-cubed-connect.ts pointing at our own address.
+const BROWSER_SIGN_IN_OPEN = false
+
+export const browserSignInAvailable = (): boolean => BROWSER_SIGN_IN_OPEN && (Platform.OS === 'ios' || Platform.OS === 'android')
 
 type Pending = WebConnectRequest & { script: string; resolve: (end: WebConnectEnd) => void }
 
@@ -238,7 +246,7 @@ export function WebConnectHost() {
                     </View>
                     <WebView
                         source={{ html: '<!doctype html><meta name="viewport" content="width=device-width"><body></body>', baseUrl: `${HUB_ORIGIN}/favicon.ico` }}
-                        userAgent={SAFARI_USER_AGENT}
+                        userAgent={WEB_VIEW_USER_AGENT}
                         incognito
                         sharedCookiesEnabled={false}
                         thirdPartyCookiesEnabled
