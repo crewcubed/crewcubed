@@ -10,7 +10,6 @@ import type { Caller } from '@/api/client'
 import { showActionSheet } from '@/components/ui/system-dialogs'
 import { readService } from '@/api/services'
 import { readWorkspaceVault } from '@/api/vault'
-import { WEB_ORIGIN } from '@/config/brand'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { callService, ServiceCallError } from '@/data/crew-cubed-service'
 import { translatorFor } from '@/i18n/translator'
@@ -26,23 +25,6 @@ type ServiceRead = Awaited<ReturnType<typeof readService>>
 
 // The service's refusal when it cannot name the app's server (apps/crew-cubed-service/lib/sign-in.ts).
 const SERVER_UNKNOWN = 'signInUnknown'
-
-// A sign-in runs in the sheet on app.crewcubed.com, where the app's consent screen names Crew Cubed. Its "Use your
-// browser" link (iOS) hands it to Rerun's own route instead, which is closed on white-label addresses
-// (`RERUN_ONLY_PATHS`, apps/ui/lib/brand/host-paths.ts): it opens on Rerun's address, which runs the same servers and
-// takes the same signed ticket, and the auth session catches the `rerun://` return itself (Jason, 2026-12-19).
-export const RERUN_SIGN_IN_ORIGIN = 'https://app.rerun.build'
-
-// Only ever given the sign-in link the hub answered a connect with (oauth-connect.ts `signInClaim`).
-export function throughRerunSignIn(url: string): string {
-    try {
-        const parsed = new URL(url)
-        if (parsed.origin !== WEB_ORIGIN) return url
-        return `${RERUN_SIGN_IN_ORIGIN}${parsed.pathname}${parsed.search}`
-    } catch {
-        return url
-    }
-}
 
 export async function connectOnCrewCubedHub(caller: Caller, agentId: string, slug: string): Promise<ConnectOutcome | null> {
     const service = await readService(caller, agentId, slug).catch(() => null)

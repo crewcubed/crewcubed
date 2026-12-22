@@ -5,7 +5,7 @@ import { claimMcpSignIn, connectMcpServer } from '@/api/mcp'
 import { claimServiceSignIn, connectService, readService } from '@/api/services'
 import { claimVaultSignIn, connectVaultEntry } from '@/api/vault'
 import { translatorFor } from '@/i18n/translator'
-import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub, throughRerunSignIn } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from '@/lib/crew-cubed-connect' // [CREW-CUBED] connect on app.crewcubed.com
 
 export type ConnectOutcome = { status: 'connected' } | { status: 'cancelled' } | { status: 'error'; message: string }
 
@@ -28,7 +28,7 @@ function exclusive(start: () => Promise<ConnectOutcome>): Promise<ConnectOutcome
 // under a claim, and only this call, with the person's own token, puts it on the Box.
 async function signInClaim(target: { url: string; returnUrl: string }): Promise<{ status: 'cancelled' } | { status: 'error'; message: string } | { status: 'claim'; claim: string }> {
     // Not ephemeral on purpose: the person keeps the provider session Safari already holds.
-    const result = await WebBrowser.openAuthSessionAsync(throughRerunSignIn(target.url), target.returnUrl) // [CREW-CUBED] Rerun's address
+    const result = await WebBrowser.openAuthSessionAsync(target.url, target.returnUrl)
     if (result.type !== 'success') return { status: 'cancelled' }
     const returned = new URL(result.url)
     if (returned.searchParams.get('status') !== 'success') return { status: 'error', message: returned.searchParams.get('message') ?? oauthText('authorizationFailed') }
@@ -59,7 +59,7 @@ export function runMcpConnect(caller: Caller, agentId: string, name: string): Pr
 export function runVaultConnect(caller: Caller, itemId: string): Promise<ConnectOutcome> {
     return exclusive(async () => {
         try {
-            const onHub = await connectVaultOnCrewCubedHub(caller, itemId) // [CREW-CUBED] our sheet; its browser link comes on to Rerun's route
+            const onHub = await connectVaultOnCrewCubedHub(caller, itemId) // [CREW-CUBED] our sheet; its browser link comes on to the hub's browser route
             if (onHub) return onHub
             const ended = await signInClaim(await connectVaultEntry(caller, itemId))
             if (ended.status !== 'claim') return ended

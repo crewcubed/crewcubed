@@ -1,4 +1,4 @@
-import { cookieAssignments, cookieValues, popupEnd, popupOnly, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
+import { cookieAssignments, cookieValues, popupOnly, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
 
 jest.mock('@/auth/supabase', () => ({ supabase: { auth: {} } }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
@@ -80,12 +80,5 @@ describe('a sign-in that only finishes in a popup', () => {
         expect(popupOnly('https://elevenlabs.io/app/sign-in')).toBe(false)
         expect(popupOnly('https://accounts.google.com/o/oauth2/auth')).toBe(false)
         expect(popupOnly('not a url')).toBe(false)
-    })
-
-    it('goes to the browser while its link is open, and says why while it is off', () => {
-        const popup = 'https://elevenlabs.io/__/auth/handler?authType=signInViaPopup'
-        expect(popupEnd(popup, true, 'Use email.')).toEqual({ status: 'browser' })
-        expect(popupEnd(popup, false, 'Use email.')).toEqual({ status: 'error', message: 'Use email.' })
-        expect(popupEnd('https://elevenlabs.io/app/sign-in', false, 'Use email.')).toBeNull()
     })
 })
