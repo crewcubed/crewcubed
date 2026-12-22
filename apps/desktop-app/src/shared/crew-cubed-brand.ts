@@ -6,10 +6,10 @@ import type { DesktopIdentity } from './channels'
 export const BRAND_NAME = 'Crew Cubed'
 export const MARKETING_URL = 'https://crewcubed.com'
 export const DEFAULT_SERVER_URL = 'https://app.crewcubed.com'
-export const RELEASES_URL = 'https://github.com/jayzizi/crewcubed/releases'
+export const RELEASES_URL = 'https://github.com/crewcubed/crewcubed/releases'
 
 // electron-updater and electron-builder publish here. A build must not fall back to downloads.rerun.build.
-export const GITHUB_RELEASE = { owner: 'jayzizi', repo: 'crewcubed' } as const
+export const GITHUB_RELEASE = { owner: 'crewcubed', repo: 'crewcubed' } as const
 
 // The update feed of Crew Cubed's own apps: the newest GitHub release.
 export const UPDATE_FEED = `https://github.com/${GITHUB_RELEASE.owner}/${GITHUB_RELEASE.repo}/releases/latest/download`

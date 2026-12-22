@@ -16,7 +16,7 @@ export const BRAND_SITE = 'crewcubed.com'
 // Where Contact support goes until the app has a support chat: the website, never the web app.
 export const SUPPORT_URL = `https://${BRAND_SITE}`
 // AGPL-3.0 section 13: people who use the app over a network can get its source.
-export const SOURCE_URL = 'https://github.com/jayzizi/crewcubed'
+export const SOURCE_URL = 'https://github.com/crewcubed/crewcubed'
 export const SOURCE_LICENSE = 'AGPL-3.0'
 
 export const DEFAULT_API_URL = WEB_ORIGIN
