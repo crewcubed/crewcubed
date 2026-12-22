@@ -2,7 +2,7 @@ import { wrapLanguageModel, type ModelMessage, type UIMessageStreamWriter } from
 import { existsSync } from 'node:fs'
 import { bestEffort, effortFor, RERUN_CONNECTION_ID, visibleText, type MessageAuthor, type PromptCacheTtl, type Provider } from '@rerun/contracts'
 import type { RunModel } from '../../agents/availability.js'
-import { hasBackups, servedRunModel, switchOpeningTurn, triedModelKey } from '../../agents/backups.js'
+import { announceSignedOut, hasBackups, servedRunModel, switchOpeningTurn, triedModelKey } from '../../agents/backups.js'
 import { cliThreadToResume } from '../../agents/cli-threads.js'
 import { providerRuntime } from '../../agents/provider-registry.js'
 import { applyCaching, unattendedCacheKey } from '../../agents/caching.js'
@@ -18,6 +18,7 @@ import { turnOrder } from '../../agents/turn-order.js'
 import type { LoadedAgent } from '../../agents/types.js'
 import { refreshBrand } from '../../brand/brand.js'
 import { ensureCliAuth } from '../../connections/cli-auth.js'
+import type { LoadedConnection } from '../../connections/types.js'
 import { listAgentIndex, setAgentStatus } from '../../db/repos/agents.js'
 import { getLatestCheckpoint } from '../../db/repos/checkpoints.js'
 import { lastMessage, lastMessageId, lastProviderSwitch, listSessionAuthorIds } from '../../db/repos/messages.js'
@@ -34,6 +35,7 @@ import { prepareMcpServer } from '../../tools/mcp.js'
 import { MCP_TOOL_CALL_OPTIONS } from '../../tools/mcp-pool.js'
 import { serveRelaysOverHttp, withPooledRelays } from '../../tools/mcp-relay.js'
 import { readingRunServers } from '../../tools/read-only.js'
+import { askingRunServers, askingServers } from '../../tools/ask-before-writing.js'
 import { toolPayloadChars } from '../../tools/payload.js'
 import { buildTools } from '../../tools/registry.js'
 import { heldToolsOf, toolWire } from '../../tools/tool-search.js'
@@ -43,7 +45,7 @@ import { agentMcpServers } from '../../vault/runtime.js'
 import { compactIdleConversation, prepareRunHistory, summarizesFromCache } from '../compaction/compact.js'
 import { repairToolPairs, withToolResultsInToolMessages } from '../compaction/repair.js'
 import type { LastCall } from '../compaction/summary-from-cache.js'
-import { cachesBriefly, offersTeamRequests, routineInConversation, routineOf, runsUnattended, type PartialResult, type RunContext, type RunTrigger, type SkillProposalNotice } from '../context.js'
+import { cachesBriefly, offersTeamRequests, routineInConversation, routineOf, runsUnattended, runsWithoutBackups, type PartialResult, type RunContext, type RunTrigger, type SkillProposalNotice } from '../context.js'
 import { isSharedConversation } from '../message-authors.js'
 import { createScreenBudget } from '../screen-budget.js'
 import type { AttemptState } from './state.js'
@@ -91,13 +93,17 @@ async function unansweredRepeatId(agentId: string, sessionId: string, userText: 
     return last.id
 }
 
-// A subscription already out sends the turn straight to a backup, and the conversation says so
-// once; a turn served again by the subscription it had left says it is back.
-async function servedOpening(state: AttemptState, { baseAgent, override, sessionId, onBackup }: AttemptSetup): Promise<RunModel> {
-    const { served, asked, askedOut } = await servedRunModel(baseAgent, override)
+// A subscription already out, or signed out, sends the turn straight to a backup, and the conversation
+// says so once; a turn served again by the subscription it had left says it is back. An account signed
+// out outside a run (a refresh its provider refused) is first heard of here.
+async function servedOpening(state: AttemptState, { baseAgent, override, sessionId, trigger, onBackup }: AttemptSetup): Promise<RunModel> {
+    const backups = !runsWithoutBackups(trigger)
+    const { served, asked, askedOut } = await servedRunModel(baseAgent, override, { retry: true, backups })
     if (served !== asked) state.runOverride = onBackup(served)
-    if (served !== asked || (await hasBackups(baseAgent.config.backups))) {
+    if (served !== asked && askedOut === 'signedOut') announceSignedOut(asked)
+    if (served !== asked || (backups && (await hasBackups(baseAgent.config.backups)))) {
         const last = await lastProviderSwitch(baseAgent.id, sessionId).catch(() => null)
+        state.standingSwitch = last
         state.providerSwitch = switchOpeningTurn(asked, served, last, askedOut)
         if (state.providerSwitch) state.unstoredSwitches.push(state.providerSwitch)
     }
@@ -106,8 +112,8 @@ async function servedOpening(state: AttemptState, { baseAgent, override, session
 
 // Only a Claude model keeps a conversation in its cache for an hour (`agents/caching.ts`): an OpenAI or a
 // Gemini cache lives minutes, and a summary taken on its edge would read the conversation at full price.
-function cachesForAnHour(provider: Provider, model: string, answering: string): boolean {
-    return summarizesFromCache(provider) && (behaviourOf(provider, model) === 'anthropic' || /^(anthropic\/)?claude-/.test(answering))
+function cachesForAnHour(provider: Provider, model: string, answering: string, connection: LoadedConnection | null): boolean {
+    return summarizesFromCache(provider) && (behaviourOf(provider, model, connection) === 'anthropic' || /^(anthropic\/)?claude-/.test(answering))
 }
 
 // A person in the chat: the tail lives five minutes until the conversation shows a longer pause.
@@ -141,7 +147,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     }
     const preparedSince = Date.now()
     const [answering] = await Promise.all([answeringModel(provider, model), refreshBrand()])
-    const cachedForAnHour = cachesForAnHour(provider, model, answering)
+    const cachedForAnHour = cachesForAnHour(provider, model, answering, resolved.connection)
     // Only where the engine chooses the lifetime of a Claude cache: a CLI and an OpenAI model keep their own.
     const promptCacheTtl = cachesBriefly(trigger) ? '5m' : trigger.source === 'chat' && cachedForAnHour ? await chatTurnCacheTtl(baseAgent.id, sessionId) : undefined
     const person = trigger.source === 'chat' || trigger.source === 'call_end' ? trigger : undefined
@@ -152,7 +158,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     const permissions = person?.permissions ? new Set(person.permissions) : undefined
     // A call answers fast on the coworker's own model: at the lowest effort it takes, whatever its own.
     const effort = (trigger.source === 'chat' && trigger.call ? effortFor(provider, model, CALL_EFFORT) : null) ?? runEffort(baseAgent, state.runOverride, provider, model)
-    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, privateSetup: trigger.source === 'chat' ? trigger.privateSetup : undefined, hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
+    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, privateSetup: trigger.source === 'chat' ? trigger.privateSetup : undefined, hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, withoutBackups: runsWithoutBackups(trigger), callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
 
     ctx.runId = runId
     const triggerSlug = 'slug' in trigger ? trigger.slug : null
@@ -182,7 +188,8 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     // cutting in) must not end the tool calls of the turns after it.
     const relaySignal = runtime.cli && trigger.source === 'chat' && trigger.call ? undefined : attemptSignal
     const pooledRelaysP = runtime.mcpRelay !== 'none' ? preparedP.then(servers => withPooledRelays(agent, servers, guardText({ caller: agent, signal: relaySignal }), declaredMcp)) : preparedP
-    const relayedP = agent.config.readOnly ? pooledRelaysP.then(readingRunServers) : pooledRelaysP
+    const readingP = agent.config.readOnly ? pooledRelaysP.then(readingRunServers) : pooledRelaysP
+    const relayedP = readingP.then(servers => askingRunServers(servers, askingServers(declaredMcp), ctx))
     const httpRelaysP = runtime.mcpRelay === 'loopback-http' ? relayedP.then(servers => serveRelaysOverHttp(servers, { ...MCP_TOOL_CALL_OPTIONS, signal: relaySignal })) : undefined
     if (httpRelaysP) state.closeRelays = () => httpRelaysP.then(relays => relays.close(), () => {})
     const mcpServersP = httpRelaysP ? httpRelaysP.then(relays => relays.servers) : relayedP
@@ -229,14 +236,14 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     // The request the previous run last sent, as this run sends its own: a summary taken before the turn
     // is asked at the end of it, and the provider reads the conversation back from its cache.
     // The calls of a held tool go out under the name of the tool that runs them: the rebuilt request too.
-    const wires = [...(heldBackMcp ? [mcpWire(heldBackMcp)] : []), ...(heldBackTools ? [toolWire(heldBackTools)] : [])]
+    const wires = [...(heldBackMcp ? [mcpWire(heldBackMcp)] : []), ...(heldBackTools ? [toolWire(heldBackTools, built.listedOnBridge)] : [])]
     const heldCalls = wires.length > 0 ? heldCallMiddleware(wires) : null
     const cacheKey = stateInSystem ? unattendedCacheKey(agent.id, sentSystem.stable, sentNames ?? Object.keys(tools)) : undefined
     const lastCall = (): LastCall => {
-        const caching = (messages: ModelMessage[]) => applyCaching(provider, { system: sentSystem, messages, sessionId, model, ttl: agent.promptCacheTtl, cacheKey })
+        const caching = (messages: ModelMessage[]) => applyCaching(provider, { system: sentSystem, messages, sessionId, model, ttl: agent.promptCacheTtl, cacheKey, connection: agent.resolved.connection })
         const { system: cachedSystem, providerOptions } = caching([])
         const opened = resolveModel(agent, state.runOverride, tools, undefined, { system: systemText, sessionId, effort })
-        return { model: heldCalls ? wrapLanguageModel({ model: opened.model, middleware: heldCalls }) : opened.model, system: cachedSystem, tools, activeTools: sentNames, providerOptions: requestProviderOptions(provider, model, effort, providerOptions), messagesOf: conversation => caching(repairToolPairs(withToolResultsInToolMessages(conversation))).messages }
+        return { model: heldCalls ? wrapLanguageModel({ model: opened.model, middleware: heldCalls }) : opened.model, system: cachedSystem, tools, activeTools: sentNames, providerOptions: requestProviderOptions(provider, model, effort, providerOptions, agent.resolved.connection), messagesOf: conversation => caching(repairToolPairs(withToolResultsInToolMessages(conversation))).messages }
     }
     const stored = await prepareRunHistory(ctx, systemPromptText(system), state.runOverride, shared, toolChars, repeatId, continuing, runtime.cli ? undefined : lastCall)
     // The run is over by then: its summary streams to nobody, and its cost is added to the run's. A

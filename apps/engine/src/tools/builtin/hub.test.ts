@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { vi } from 'vitest'
+import { runTool } from '../__fixtures__/run-tool.js'
 
 process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-hub-tools-'))
 process.env.RERUN_API_KEY = ''
@@ -25,7 +26,7 @@ const tools = hubTools({ agent: { id: 'hub-agent', config: { tools: { shared: tr
 const foremanToolNames = Object.keys(foremanHubTools({ agent: { id: 'foreman' }, sessionId: 's' } as unknown as Parameters<typeof foremanHubTools>[0]))
 
 function run(name: string, args: Record<string, unknown>, set = tools) {
-    return (set[name] as any).execute(args, { toolCallId: 'c', messages: [] })
+    return runTool(set[name], args, { toolCallId: 'c', messages: [] })
 }
 
 beforeEach(() => {
@@ -62,7 +63,13 @@ describe('hubTools', () => {
             'rerun_hub_email_send',
             { to: ['jane@acme.com'], subject: 'Pipeline review', text: 'I will join.', inReplyTo: '<m1@acme.com>', references: '<m0@acme.com>' },
             'email_send',
-            { to: ['jane@acme.com'], cc: undefined, subject: 'Pipeline review', text: 'I will join.', inReplyTo: '<m1@acme.com>', references: '<m0@acme.com>' },
+            { to: ['jane@acme.com'], cc: undefined, subject: 'Pipeline review', text: 'I will join.', html: undefined, fromName: undefined, inReplyTo: '<m1@acme.com>', references: '<m0@acme.com>' },
+        ],
+        [
+            'rerun_hub_email_send',
+            { to: ['ops@acme.com'], subject: 'Site down', html: '<h1 style="color:#c00">acme.com is down</h1>', fromName: 'Acme Status' },
+            'email_send',
+            { to: ['ops@acme.com'], cc: undefined, subject: 'Site down', text: undefined, html: '<h1 style="color:#c00">acme.com is down</h1>', fromName: 'Acme Status', inReplyTo: undefined, references: undefined },
         ],
         ['rerun_hub_list_threads', {}, 'list_threads', { before: undefined }],
         ['rerun_hub_archive_thread', { sessionId: 'old-test' }, 'archive_thread', { sessionId: 'old-test', automation: undefined, currentSessionId: 'session-now' }],

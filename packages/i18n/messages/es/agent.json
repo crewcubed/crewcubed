@@ -62,6 +62,8 @@
             "archived": "Conversación archivada",
             "restored": "Conversación restaurada",
             "deleted": "Conversación eliminada",
+            "archivedMany": "{count, plural, one {# conversación archivada} other {# conversaciones archivadas}}",
+            "deletedMany": "{count, plural, one {# conversación eliminada} other {# conversaciones eliminadas}}",
             "undo": "Deshacer",
             "dismiss": "Cerrar"
         },
@@ -69,6 +71,31 @@
             "title": "¿Eliminar esta conversación?",
             "description": "Sus mensajes desaparecen para siempre. Archívalo en su lugar para conservarlos.",
             "confirm": "Eliminar"
+        },
+        "selection": {
+            "selectFor": "Seleccionar {title}",
+            "all": "Seleccionar todo",
+            "count": "{count, plural, =0 {Ninguna seleccionada} one {# seleccionada} other {# seleccionadas}}",
+            "countRich": "{count, plural, one {<n>#</n> seleccionada} other {<n>#</n> seleccionadas}}",
+            "clear": "Quitar selección",
+            "archive": "Archivar",
+            "delete": "Eliminar",
+            "olderThan": {
+                "7": "Anteriores a 1 semana",
+                "30": "Anteriores a 1 mes",
+                "90": "Anteriores a 3 meses",
+                "trigger": "Seleccionar anteriores a"
+            },
+            "periods": {
+                "7": "1 semana",
+                "30": "1 mes",
+                "90": "3 meses"
+            },
+            "deleteConfirm": {
+                "title": "¿Eliminar {count, plural, one {# conversación} other {# conversaciones}}?",
+                "description": "Sus mensajes se perderán para siempre. Archívalas para conservarlas.",
+                "confirm": "Eliminar"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "Trabajar en las PC vinculadas",
                 "help": "Permite al coworker ejecutar comandos, leer y escribir archivos e iniciar trabajos largos en las computadoras que las personas vincularon al workspace desde la app de escritorio de {brand}, nombradas con #. Cada comando y cada carpeta fuera de las permitidas espera el sí de la persona en el chat, salvo que el propietario de la computadora haya decidido otra cosa."
             },
+            "meetings": {
+                "label": "Unirse a llamadas",
+                "blurb": "Google Meet",
+                "help": "Permite que el coworker se una a una llamada de Google Meet como participante, con su propio nombre, desde un enlace o una invitación. Responde en el chat de la llamada cuando alguien le habla y después escribe el resumen y las acciones acordadas. Las llamadas necesitan una máquina Medium o más grande."
+            },
             "paidData": {
                 "label": "Leads, datos y medios",
                 "blurb": "Se paga con tus créditos de {brand}",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "Solo un admin o un manager de esta Box puede cambiar esto",
         "creditPaused": "Los créditos de {brand} están en pausa",
-        "creditNotIncluded": "Tu plan no incluye créditos de {brand}"
+        "creditNotIncluded": "Tu plan no incluye créditos de {brand}",
+        "requestQuota": "Cuota de solicitudes"
     },
     "modelSelector": {
         "setUp": "Configura un modelo",
@@ -688,6 +721,11 @@
                 "hint": "Inicia sesión con tu cuenta de Google",
                 "nudge": "¿Tienes Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Inicia sesión con tu cuenta de trabajo",
+                "nudge": "¿Tienes Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Inicia sesión con tu cuenta de Kimi",
@@ -703,6 +741,8 @@
             "openrouter": "Todos los modelos",
             "grok": "SuperGrok",
             "antigravity": "Pro o Ultra",
+            "azure": "El presupuesto de tu empresa",
+            "microsoft": "Business o Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Usa el plan que ya pagas",
@@ -1024,7 +1064,6 @@
         "closePanel": "Cerrar panel"
     },
     "agentPanel": {
-        "threads": "Conversaciones",
         "coworkerCard": "Ficha del coworker"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "Email {address}, quién puede escribir",
         "addressLabel": "Dirección de {name}",
         "copy": "Copiar la dirección",
+        "senderNameLabel": "Nombre del remitente",
         "allowedLabel": "También permitidos",
         "allowedHelper": "Los miembros del workspace siempre pueden escribir.",
         "addSender": "Añadir un remitente",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "Preguntarme antes",
             "ignore": "Ignorar"
-        }
+        },
+        "addressInput": "Dirección",
+        "locked": "Se mantiene tras renombrar",
+        "availability": {
+            "checking": "Comprobando",
+            "taken": "No disponible",
+            "availableForGood": "Disponible. No se podrá cambiar después",
+            "failed": "No verificada. Reintentando"
+        },
+        "pick": "Usar {address}"
     }
 }

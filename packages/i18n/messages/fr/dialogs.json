@@ -300,7 +300,8 @@
         "roll": "Un autre look au hasard",
         "faceAndSticker": "Visage et sticker",
         "create": "Créer",
-        "createNamed": "Créer {name}"
+        "createNamed": "Créer {name}",
+        "emailLabel": "E-mail"
     },
     "renameAgent": {
         "title": "Renommer le coworker",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus ou Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

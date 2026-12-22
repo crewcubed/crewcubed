@@ -1,0 +1,151 @@
+{
+    "title": "Brain",
+    "search": "Търсене",
+    "compose": "Нов",
+    "newPage": "Нова страница",
+    "createSkill": "Ново умение",
+    "newSkill": {
+        "title": "Ново умение",
+        "name": "Име",
+        "description": "Кога да се ползва",
+        "body": "Инструкции",
+        "add": "Добавяне в Brain"
+    },
+    "importFiles": "Внасяне на файлове",
+    "proposals": "Предложения",
+    "proposalsEmpty": "Всичко е актуално",
+    "everyone": "Всички",
+    "products": "Продукти",
+    "boxes": "Boxes",
+    "untitledBox": "Box без име",
+    "sharedOutside": "Споделено навън",
+    "published": "Публикувано",
+    "publishedEmpty": "Още нищо не е публикувано",
+    "shareSkill": "Сподели умение на колега",
+    "noResults": "Няма резултати",
+    "noFiles": "Още няма файлове",
+    "noTables": "Още няма таблици",
+    "loadFailed": "Не се зареди",
+    "noMachine": "Brain идва с първия ти колега",
+    "outdated": "Обнови машината си, за да отвориш Brain тук",
+    "seeding": "{brand} чете уебсайта ти",
+    "fold": "Свиване",
+    "unfold": "Разгъване",
+    "tabs": {
+        "pages": "Страници",
+        "skills": "Умения",
+        "files": "Файлове",
+        "data": "Данни"
+    },
+    "empty": {
+        "title": "Brain е празен",
+        "body": "{brand} го пълни от твоя уебсайт.",
+        "website": "Уебсайт",
+        "fill": "Попълни от уебсайта ми",
+        "write": "Напиши страница"
+    },
+    "types": {
+        "company": "Компания",
+        "offering": "Оферта",
+        "market": "Пазар",
+        "team": "Екип",
+        "voice": "Тон",
+        "stack": "Инструменти",
+        "priorities": "Приоритети",
+        "customer": "Клиент",
+        "competitor": "Конкурент",
+        "person": "Човек",
+        "product": "Продукт",
+        "decision": "Решение",
+        "note": "Бележка"
+    },
+    "authors": {
+        "website": "Твоят уебсайт"
+    },
+    "page": {
+        "untitled": "Без заглавие",
+        "box": "Box",
+        "tags": "Етикети",
+        "addTag": "Добавяне на етикет",
+        "addedBy": "Добавено от",
+        "type": "Тип",
+        "sources": "Източници",
+        "toVerify": "За проверка",
+        "confirm": "Потвърждаване",
+        "modified": "Променено",
+        "emptyBody": "Докосни, за да пишеш",
+        "saving": "Запазване…",
+        "done": "Готово",
+        "history": "История на версиите",
+        "more": "Още",
+        "delete": "Изтриване",
+        "cancel": "Отказ",
+        "deleteTitle": "Да изтрием ли „{title}“?",
+        "deleteBody": "Колегите вече няма да я четат.",
+        "conflict": "Тази страница е променена другаде. Докосни, за да я заредиш пак.",
+        "proposalBanner": "{name} предлага промяна",
+        "backlinks": "{count, plural, one {# страница сочи насам} other {# страници сочат насам}}"
+    },
+    "editor": {
+        "placeholder": "Пиши или докосни +, за блок",
+        "insert": "Вмъкване на блок",
+        "linkPage": "Връзка към страница",
+        "hideKeyboard": "Скриване на клавиатурата",
+        "divider": "Разделител, задръж, за да го махнеш",
+        "kinds": {
+            "text": "Текст",
+            "heading": "Заглавие",
+            "subheading": "Подзаглавие",
+            "bullet": "Списък с точки",
+            "number": "Номериран списък",
+            "todo": "Списък със задачи",
+            "quote": "Цитат",
+            "divider": "Разделител",
+            "code": "Код"
+        }
+    },
+    "proposal": {
+        "headlineCreate": "Нова страница: {title}",
+        "headlineEdit": "Промяна на {title}",
+        "details": "Подробности",
+        "before": "Преди",
+        "after": "След",
+        "nothingYet": "Още нищо",
+        "removed": "Премахнато",
+        "accept": "Приемане",
+        "dismiss": "Отхвърляне"
+    },
+    "history": {
+        "title": "История на версиите",
+        "current": "Текуща версия",
+        "empty": "Няма по-ранна версия",
+        "restore": "Възстановяване",
+        "restoreTitle": "Да възстановим ли тази версия?",
+        "cancel": "Отказ",
+        "outside": "Извън Brain",
+        "undone": "Отменено",
+        "removed": "Умението е премахнато"
+    },
+    "box": {
+        "readBy": "Четат го",
+        "empty": "Нищо в този Box"
+    },
+    "skill": {
+        "usedBy": "Използва се от",
+        "everyone": "Всички",
+        "nobody": "Никой",
+        "edit": "Редактиране",
+        "deleteTitle": "Да изтрием ли „{name}“?",
+        "selfJoin": "Самоприсъединяване"
+    },
+    "share": {
+        "empty": "Няма умение за споделяне",
+        "inBrain": "В Brain"
+    },
+    "table": {
+        "empty": "Няма редове",
+        "range": "{from} до {to} от {total}",
+        "previous": "Предишна",
+        "next": "Следваща"
+    }
+}

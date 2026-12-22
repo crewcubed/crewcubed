@@ -25,7 +25,7 @@ import { BoardDiscoveries } from '@/components/builder/discoveries/BoardDiscover
 import { useCompanyDiscoveries } from '@/components/builder/discoveries/useCompanyDiscoveries'
 import { useDiscoveriesStore } from '@/stores/discoveries.store'
 import { useTeamCursors } from '@/supabase/useTeamCursors'
-import { usePageAttention } from '@/hooks/usePageAttention'
+import { usePageAnimates } from '@/hooks/usePageAttention'
 import { useWorkspaceAccess } from '@/hooks/useWorkspaceAccess'
 import { useWorkspaceFeature } from '@/components/workspace/workspace-features'
 import { useBoxViewer, useCan, useSpaceIdsWhereCan } from '@/hooks/useBoxAccess'
@@ -102,7 +102,7 @@ export function IsoBoard({ onRequestRecruitAgent, onRequestBoxAgent, initialSpac
     const foremanFunnel = useForemanStore(s => s.funnel)
     const belowMd = useIsMobile(PANEL_SHEET_QUERY)
     const dialogCoversBoard = useBoardCoverStore(s => s.covers > 0)
-    const windowFocused = usePageAttention() === 'focused'
+    const pageAnimates = usePageAnimates()
     const placingAgentId = useBoardStore(s => s.placingAgentId)
     const placement = useBoardStore(s => s.placement)
     const startingFirstAgent = useBoardStore(s => s.startingFirstAgent)
@@ -336,8 +336,7 @@ export function IsoBoard({ onRequestRecruitAgent, onRequestBoxAgent, initialSpac
                 // claim does not live at the same columns.
                 const offsets = step.positions.map(p => ({ col: p.col - PLACEHOLDER_CONTAINER.col_start, row: p.row - PLACEHOLDER_CONTAINER.row_start }))
                 if (placement.source.kind === 'scratch') {
-                    const draft = placement.source.draft
-                    setPendingFirstAgent({ name: draft.name, description: draft.description, look: draft.look, serviceSlugs: draft.serviceSlugs, kickoff: draft.kickoff, model: draft.model, offset: offsets[0] })
+                    setPendingFirstAgent({ ...placement.source.draft, offset: offsets[0] })
                 } else if (placement.source.kind === 'share') {
                     // Nothing to park beyond the token: the sheet reloads by itself on return and goes
                     // through the placement gate again, this time on a real Space.
@@ -494,7 +493,7 @@ export function IsoBoard({ onRequestRecruitAgent, onRequestBoxAgent, initialSpac
                     mode={mode === 'space' ? 'draw' : 'select'}
                     selectedTileId={selectedAgentId}
                     selectedContainerId={selectedSpaceId}
-                    paused={dialogCoversBoard || !windowFocused}
+                    paused={dialogCoversBoard || !pageAnimates}
                     closesEyesAtRest
                     placingTileId={placingAgentId}
                     placing={placingFromQueue}

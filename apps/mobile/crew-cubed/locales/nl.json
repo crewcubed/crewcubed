@@ -2,6 +2,7 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed gebruikt je fotobibliotheek om foto's aan een bericht toe te voegen.",
         "NSCameraUsageDescription": "Crew Cubed gebruikt de camera om een foto aan een bericht toe te voegen.",
-        "NSMicrophoneUsageDescription": "Crew Cubed gebruikt de microfoon om spraakberichten op te nemen."
+        "NSMicrophoneUsageDescription": "Crew Cubed gebruikt de microfoon om spraakberichten op te nemen.",
+        "NSFaceIDUsageDescription": "Crew Cubed gebruikt Face ID om de app te ontgrendelen wanneer je de app-vergrendeling aanzet."
     }
 }

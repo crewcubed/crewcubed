@@ -252,7 +252,9 @@
         "limitUntil": "Límite de {plan} alcanzado · {model} hasta las {time}",
         "limitUntilDate": "Límite de {plan} alcanzado · {model} hasta el {date}, {time}",
         "back": "{plan} se restableció. De vuelta en {model}.",
-        "failed": "{plan} no disponible · {model}"
+        "backSignedIn": "{plan} se reconectó. De vuelta en {model}.",
+        "failed": "{plan} no disponible · {model}",
+        "signedOut": "{plan} desconectado · {model}"
     },
     "limitPause": {
         "resumesAt": "se reanuda a las {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "En cola · {count}",
         "order": "Se envían uno a uno, en orden",
         "clear": "Borrar",
-        "clearLabel": "Quitar todos los mensajes en cola"
+        "clearLabel": "Quitar todos los mensajes en cola",
+        "reorderRole": "mensaje en cola",
+        "reorderInstructions": "Pulsa Espacio para coger el mensaje, las flechas para moverlo, Espacio otra vez para soltarlo y Escape para devolverlo.",
+        "reorderPicked": "Mensaje {position} de {count} seleccionado",
+        "reorderMoved": "Ahora en la posición {position} de {count}",
+        "reorderDropped": "Soltado en la posición {position} de {count}",
+        "reorderCancelled": "Devuelto a su sitio"
     },
     "side": {
         "command": "Preguntar al margen",
@@ -448,7 +456,8 @@
         "cached": "En caché",
         "reasoning": "Razonamiento",
         "output": "Salida",
-        "total": "Total"
+        "total": "Total",
+        "conversation": "Esta conversación"
     },
     "feedback": {
         "negativeTitle": "Dar una valoración negativa",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Permitir una vez",
             "moreDurations": "Permitir por más tiempo",
+            "allWindows": "Todas las ventanas de {app}",
             "routinesOff": "Las rutinas seguirán sin usarla: esta computadora solo funciona mientras alguien está en un chat",
             "menu": {
                 "hour": "Durante 1 hora",
@@ -748,6 +758,34 @@
         "failed": "Falló",
         "answered": "Respondió",
         "viewReport": "Ver informe"
+    },
+    "meeting": {
+        "event": {
+            "joined": "Se unió",
+            "waiting": "Esperando a que lo dejen entrar",
+            "admitted": "Admitido",
+            "posted": "Escribió en el chat de la llamada",
+            "left": "Salió",
+            "recapSent": "Resumen enviado",
+            "failed": "No pudo unirse"
+        },
+        "failure": {
+            "invalidLink": "Este enlace no abre una llamada",
+            "denied": "El anfitrión no lo dejó entrar",
+            "removed": "Expulsado de la llamada",
+            "unavailable": "No se pudo acceder a la llamada",
+            "cancelled": "Hace falta una máquina mayor",
+            "busy": "Ya está en otra llamada"
+        },
+        "open": "Abrir la llamada",
+        "leave": "Salir",
+        "retry": "Reintentar",
+        "actions": "{count, plural, =0 {Sin acciones} one {# acción} many {# acciones} other {# acciones}}",
+        "needsMachine": {
+            "title": "Disponible desde {size}",
+            "description": "Hace falta una máquina mayor",
+            "upgrade": "Cambiar a {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { MailIcon } from '@/lib/icons'
 
 import type { CoworkerEmailViewProps } from './coworker-email'
-import { AddressField, CopyAddressButton, RemoveSenderButton, SenderInput, UnknownSendersSegmented } from './CoworkerEmailParts'
+import { AddressField, CopyAddressButton, RemoveSenderButton, SenderInput, SenderNameInput, UnknownSendersSegmented } from './CoworkerEmailParts'
 
 // The coworker's own address under its name: copied in one click, or opened on who may write to it.
 export function CoworkerEmailLine(props: CoworkerEmailViewProps) {
@@ -43,7 +43,10 @@ function CoworkerEmailSettings({ name, email, onChange, manageReason }: Coworker
     return (
         <div className="flex flex-col gap-4 p-4">
             <Field label={t('addressLabel', { name })}>
-                <AddressField address={email.address} />
+                <AddressField address={email.address} locked />
+            </Field>
+            <Field label={t('senderNameLabel')}>
+                <SenderNameInput value={email.senderName} coworkerName={name} manageReason={manageReason} onSave={senderName => onChange({ ...email, senderName })} />
             </Field>
             <Field label={t('allowedLabel')} helperText={t('allowedHelper')}>
                 <div className="flex flex-col gap-2">

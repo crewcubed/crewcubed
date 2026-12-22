@@ -96,13 +96,25 @@
         "addHelpCustom": "أي معرّف نموذج يقدّمه خادمك، مثل llama3.3:70b.",
         "add": "إضافة"
     },
+    "retry": {
+        "title": "عند تعطل الخادم",
+        "attempts": "المحاولات",
+        "attemptsHelp": "من {min} إلى {max}",
+        "delay": "الانتظار الأول، بالثواني",
+        "delayHelp": "من {min} إلى {max}، يتضاعف في كل مرة",
+        "save": "حفظ",
+        "later": "أعد تشغيل الروتينات لاحقًا",
+        "laterHelp": "كل {minutes} دقيقة، لمدة {hours, plural, zero {# ساعة} one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}"
+    },
     "apiKey": {
         "name": "الاسم",
         "keyLabel": "مفتاح API",
         "keyOptional": "مفتاح API (اختياري)",
         "modelLabel": "معرّف النموذج",
         "keyPlaceholder": "الصق مفتاحك",
-        "connect": "ربط"
+        "connect": "ربط",
+        "azureEndpoint": "نقطة النهاية",
+        "azureDeployments": "عمليات النشر"
     },
     "modelSheet": {
         "title": "اختر النموذج",
@@ -223,5 +235,17 @@
         "checking": "جارٍ التحقق من الرمز…",
         "paste": "لصق",
         "connect": "ربط"
+    },
+    "microsoft": {
+        "codeStep": "احصل على رمز من Microsoft",
+        "approveStep": "وافق عليه في Microsoft",
+        "getCode": "احصل على الرمز",
+        "gettingCode": "جارٍ الحصول على الرمز…",
+        "getNewCode": "احصل على رمز جديد",
+        "copyCode": "انسخ الرمز",
+        "openMicrosoft": "افتح Microsoft",
+        "enterHint": "الصق الرمز في صفحة Microsoft وسجّل الدخول بحسابك في العمل. ستلتقط هذه الشاشة ذلك تلقائيًا.",
+        "plans": "يعمل مع ترخيص مدفوع لـ Microsoft 365 Copilot.",
+        "expired": "انتهت صلاحية هذا الرمز. احصل على رمز جديد."
     }
 }

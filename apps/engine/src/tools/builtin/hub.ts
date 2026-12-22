@@ -69,7 +69,7 @@ export function hubTools(ctx: RunContext): ToolSet {
         }),
         rerun_hub_publish_file: tool({
             description:
-                `Publish a file or folder of your workspace, or of the shared space (scope "shared"), to a URL the user can open. Use it whenever the user needs to see, open or share something you produced (a page, site, report, chart, PDF, video) instead of saying where it is. Returns the URL and who can open it. Served as-is, so make it final. A page or site gets its own address${boxBrand().whiteLabel ? '' : ' (https://<slug>.rerun.site) with a "Made with Rerun" badge'}. For several pages, publish the FOLDER with an index.html at its root; never inline images as base64. Re-publishing a path keeps its URL and access. Up to 200 MB a file; 25 MB a page, an image, a Markdown or CSV file. The url of a file opens a viewer: a service that fetches a file by URL (a Facebook video file_url, an Instagram image) gets fileUrl of a public link, never a third-party host. A public link may wait for a person's approval: say so when the result does. A page that shows or collects data from your database names its tables in \`tables\` and reads them live (how, in \`tables\`): never copy rows into the HTML.`,
+                `Publish a file or folder of your workspace, or of the shared space (scope "shared"), to a URL the user can open. Use it whenever the user needs to see, open or share something you produced (a page, site, report, chart, PDF, video) instead of saying where it is. Returns the URL and who can open it. Served as-is, so make it final. A page or site gets its own address${boxBrand().whiteLabel ? '' : ' (https://<slug>.rerun.site) with a "Made with Rerun" badge'}. For several pages, publish the FOLDER with an index.html at its root; never inline images as base64. Re-publishing a path keeps its URL and access. Up to 200 MB a file; 25 MB a page, an image, a Markdown or CSV file. The url of a file opens a viewer: a service that fetches a file by URL (a Facebook video file_url, an Instagram image) gets fileUrl of a public link, never a third-party host. A public link may wait for a person's approval: say so when the result does. A page built on your database names its tables in \`tables\`, read live: never copy rows into the HTML.`,
             inputSchema: z.object({
                 path: z.string().describe('Path to the file or folder, e.g. "reports/q2.pdf" or "sites/launch" (a folder needs an index.html at its root).'),
                 scope: scopeInput,
@@ -132,16 +132,21 @@ export function hubTools(ctx: RunContext): ToolSet {
         }),
         rerun_hub_email_send: tool({
             description:
-                'Send an email from your own address, under your own name: a new mail, or an answer in the thread of one you received (pass its `messageId` as `inReplyTo` and its `references`, and its sender as `to`). Plain text. Write as yourself, never as a person of the workspace, and only to people the task is about.',
+                'Send an email from your own address, under your own name: a new mail, or an answer in the thread of one you received (pass its `messageId` as `inReplyTo` and its `references`, and its sender as `to`). The body is `text`, `html` or both: give `html` for a formatted mail (headings, bold, colours, tables), its styles inline since mail apps drop <style> and scripts; without `text`, the plain text version is made from it. Write as yourself, never as a person of the workspace, and only to people the task is about.',
             inputSchema: z.object({
                 to: z.array(z.string()).min(1).describe('Recipient addresses.'),
                 cc: z.array(z.string()).optional().describe('Addresses in copy.'),
                 subject: z.string().describe('The subject. An answer keeps the subject of the mail it answers.'),
-                text: z.string().describe('The body, in plain text.'),
+                text: z.string().optional().describe('The body in plain text. Required without `html`.'),
+                html: z.string().optional().describe('The body in HTML, styles inline.'),
+                fromName: z
+                    .string()
+                    .optional()
+                    .describe('The name the recipients read as the sender, when the user asked for one (e.g. "Acme Status"). Leave it out to sign with the name set for your address. Never the name of a person.'),
                 inReplyTo: z.string().optional().describe('The `messageId` of the mail you answer, as it came, e.g. <abc@example.com>.'),
                 references: z.string().optional().describe('The `references` of the mail you answer, as it came.'),
             }),
-            execute: ({ to, cc, subject, text, inReplyTo, references }) => call('email_send', { to, cc, subject, text, inReplyTo, references }),
+            execute: ({ to, cc, subject, text, html, fromName, inReplyTo, references }) => call('email_send', { to, cc, subject, text, html, fromName, inReplyTo, references }),
         }),
         rerun_hub_list_threads: tool({
             description: 'List your threads, newest first, archived ones left out. Pass `before` from the answer for older ones.',

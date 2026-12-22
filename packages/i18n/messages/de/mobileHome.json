@@ -34,6 +34,12 @@
         "asleepAbout": "Schläft · {about}",
         "you": "Du: {message}"
     },
+    "state": {
+        "waiting": "Du bist dran",
+        "error": "Fehler",
+        "doneCount": "Fertig <number>{count}</number>",
+        "doneLabel": "{count, plural, one {# Ergebnis noch nicht geöffnet} other {# Ergebnisse noch nicht geöffnet}}"
+    },
     "foreman": {
         "askAnything": "Frag mich alles"
     },
@@ -41,7 +47,6 @@
         "account": "Konto"
     },
     "account": {
-        "preferences": "Einstellungen",
         "contactSupport": "Support kontaktieren",
         "signOut": "Abmelden",
         "subscriptionTitle": "Kündige zuerst das Abo",
@@ -165,7 +170,8 @@
             "hint": "Eine Box gruppiert Coworker auf dem Board. Sie teilen sich alle dieselbe Maschine.",
             "submit": "Box erstellen",
             "failed": "Die Box konnte nicht erstellt werden"
-        }
+        },
+        "waiting": "{count, plural, one {# Coworker wartet auf dich} other {# Coworker warten auf dich}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "Überspringen",
         "done": "Fertig"
+    },
+    "templates": {
+        "fromTemplate": "Aus einer Vorlage",
+        "title": "Vorlagen",
+        "empty": "Noch keine Vorlage",
+        "install": "Installieren",
+        "installNamed": "{title} installieren",
+        "installing": "Wird installiert…",
+        "failed": "Vorlage nicht installiert",
+        "loadFailed": "Vorlagen nicht geladen",
+        "alreadyInstalled": "\"{title}\" ist bereits auf deinem Board",
+        "open": "Öffnen",
+        "landed": "{count, plural, one {# Coworker aus \"{title}\" ist auf deinem Board gelandet} other {# Coworker aus \"{title}\" sind auf deinem Board gelandet}}",
+        "notImported": "{name} konnte nicht importiert werden.",
+        "inactiveCount": "{count, plural, one {# davon ist inaktiv: Dein Tarif hat keinen freien Coworker-Slot.} other {# davon sind inaktiv: Dein Tarif hat keinen freien Coworker-Slot.}}"
     }
 }

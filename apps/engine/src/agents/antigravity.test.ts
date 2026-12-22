@@ -11,7 +11,8 @@ const { afterAll, beforeEach, describe, expect, it, vi } = await import('vitest'
 const { generateText, tool } = await import('ai')
 const { z } = await import('zod')
 const { connectionConfigSchema } = await import('@rerun/contracts')
-const { antigravityLanguageModel, agyMcpServers, withoutCodeFence } = await import('./antigravity.js')
+const { antigravityLanguageModel, withoutCodeFence } = await import('./antigravity.js')
+const { acpMcpServers } = await import('./acp/mcp-servers.js')
 const { stopAllAcpHosts } = await import('./acp/cli-host.js')
 const { readAccountTier } = await import('../connections/agy-account.js')
 const { readCliModels } = await import('../connections/cli-models.js')
@@ -353,10 +354,10 @@ describe('MCP servers across runs of one connection', () => {
     })
 })
 
-describe('agyMcpServers', () => {
+describe('acpMcpServers', () => {
     it('hands the relays over HTTP with their token, the servers it can dial as they are, and drops the rest', () => {
         expect(
-            agyMcpServers([
+            acpMcpServers([
                 { name: 'rerun', url: 'http://x' },
                 { name: 'notion', url: 'https://mcp.notion.com/mcp', relayHttp: { url: 'http://127.0.0.1:9/notion', bearerToken: 't' } },
                 { name: 'local', command: 'npx', args: ['server'], env: { KEY: 'v' } },
@@ -385,15 +386,32 @@ describe('agyMcpServers', () => {
 
     it('names a relayed server so that every tool of it fits the 64 characters agy takes', () => {
         const servers = [relayed('google-search-console', SEARCH_CONSOLE), relayed('google-business-profile-z9otgd', BUSINESS_PROFILE), relayed('notion', ['search_pages'])]
-        const named = agyMcpServers(servers as never)
+        const named = acpMcpServers(servers as never)
         for (const [index, server] of servers.entries()) {
             for (const tool of server.relay.tools) expect(`mcp_${named[index]!.name}_${tool.name}`).toMatch(AGY_TOOL_NAME)
         }
         expect(named.map(server => server.name)).toEqual(['gsc', 'gbpz', 'notion'])
     })
 
+    // A coworker with Rerun tools reaches its other servers through call_mcp_tool, under the name
+    // agy was given: told only the long one, the model sent it and every call was refused (RER-1593).
+    it('tells the model the short name of each renamed server, and nothing when none is', async () => {
+        fake.set({ acp: { turn: [] } })
+        const servers = [relayed('google-search-console', SEARCH_CONSOLE), relayed('notion', ['search_pages'])]
+        await partsOf(antigravityLanguageModel({ connection, model: 'agy/gemini-4-hydrogen', agentId: 'agent-1', system: 'You are Ana.', mcpServers: servers as never }).model, [userTurn('List my sites')])
+        const append = (sent('session/new')[0]!.params as { _meta: { antigravity: { systemPrompt: { append: string } } } })._meta.antigravity.systemPrompt.append
+        expect(append).toMatch(/^You are Ana\.\n\n/)
+        expect(append).toContain('google-search-console is gsc')
+        expect(append).toContain('call_mcp_tool')
+        expect(append).not.toContain('notion')
+
+        fake.clearLog()
+        await partsOf(antigravityLanguageModel({ connection, model: 'agy/gemini-4-hydrogen', agentId: 'agent-1', system: 'You are Ana.', mcpServers: [relayed('notion', ['search_pages'])] as never }).model, [userTurn('Search')])
+        expect((sent('session/new')[0]!.params as { _meta: unknown })._meta).toEqual({ antigravity: { systemPrompt: { append: 'You are Ana.' } } })
+    })
+
     it('tells two short names apart, and from the plain name of another server', () => {
         const servers = [relayed('google-search-console', SEARCH_CONSOLE), relayed('gsc', ['list']), relayed('global-search-catalog', SEARCH_CONSOLE)]
-        expect(agyMcpServers(servers as never).map(server => server.name)).toEqual(['gs2', 'gsc', 'gs3'])
+        expect(acpMcpServers(servers as never).map(server => server.name)).toEqual(['gs2', 'gsc', 'gs3'])
     })
 })

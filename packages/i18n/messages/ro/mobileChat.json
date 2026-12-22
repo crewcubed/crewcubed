@@ -51,6 +51,18 @@
         "defaultFor": "Implicit pentru {name}",
         "request": "Scrieți cererea dumneavoastră"
     },
+    "context": {
+        "usedLabel": "Context folosit: {percent}%",
+        "percent": "{percent}%",
+        "title": "Context",
+        "input": "Intrare",
+        "cached": "Din cache",
+        "reasoning": "Raționament",
+        "output": "Ieșire",
+        "total": "Total",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "Această conversație"
+    },
     "desktop": {
         "connecting": "Se conectează la ecran…",
         "dropping": "Ecranul se tot deconectează. Reîncercați în curând.",
@@ -271,6 +283,10 @@
             "paused": "În pauză"
         }
     },
+    "newThreadPull": {
+        "hint": "Glisați în sus pentru o conversație nouă",
+        "release": "Eliberați pentru o conversație nouă"
+    },
     "paidSources": {
         "count": "{count, plural, one {# sursă} few {# surse} other {# de surse}}",
         "emailsVerified": "{valid} din {checked, plural, one {# e-mail} few {# e-mailuri} other {# de e-mailuri}} verificate",
@@ -299,7 +315,10 @@
         "badgeCount": "În așteptare · {count}",
         "order": "Trimise pe rând, în ordine",
         "clear": "Golește",
-        "clearLabel": "Elimină toate mesajele în așteptare"
+        "clearLabel": "Elimină toate mesajele în așteptare",
+        "dragToReorder": "Țineți apăsat și trageți",
+        "moveUp": "Mutați în sus",
+        "moveDown": "Mutați în jos"
     },
     "side": {
         "strip": "{name} continuă să lucreze · nu se adaugă în conversație",
@@ -366,6 +385,7 @@
         "pause": "Pauză",
         "play": "Redați mesajul vocal",
         "recording": "Se înregistrează",
+        "recordingStopped": "Înregistrare oprită",
         "seek": "Derulați",
         "sendFailed": "Înregistrarea nu a putut fi trimisă.",
         "sending": "Se trimite înregistrarea",

@@ -21,6 +21,8 @@ import { browserTools } from './builtin/browser.js'
 import { visionTools } from './builtin/vision.js'
 import { computerTools } from './builtin/computer.js'
 import { notifyTools } from './builtin/notify.js'
+import { meetingTools } from './builtin/meetings.js'
+import { meetingsRunHere } from '../meetings/bot.js'
 import { hubTools } from './builtin/hub.js'
 import { paidDataTools } from './builtin/paid-data.js'
 import { paidDataOfferedSoFar } from '../paid-data/price.js'
@@ -73,6 +75,7 @@ const FAMILIES: FamilyDef[] = [
     { family: 'notify', description: 'Notify the user out-of-band (something to see, question, approval request, progress, or completion) without pausing the run.', build: notifyTools, enabled: c => c.tools.notify, onDemand: true },
     { family: 'hub', description: 'Search, install and manage ready-made services from the Rerun catalog, publish files to public URLs, and search the Rerun documentation.', build: hubTools, enabled: c => c.tools.hub, onDemand: true },
     { family: 'paidData', description: 'Buy live data from a catalog: leads and companies, SEO metrics, Google results and Maps, public profiles and posts on LinkedIn, TikTok, Instagram, X, YouTube, Facebook and Reddit, and made-to-order videos, music tracks and images, billed on the workspace Rerun credit once the user approves the spend.', build: paidDataTools, enabled: c => c.tools.paidData, hidden: () => !paidDataOfferedSoFar(), onDemand: true },
+    { family: 'meetings', description: 'Join Google Meet calls as a participant, answer in the call chat when it can help, then write the summary and the actions agreed.', build: meetingTools, enabled: c => c.tools.meetings, hidden: () => !meetingsRunHere() },
     { family: 'cards', description: 'Show a table or a workspace file to the user as a rich card in the conversation.', build: cardTools, enabled: c => c.tools.cards },
     { family: 'quickReplies', description: 'Lets the coworker end a message with up to three short replies shown as buttons under it, sent in one click.', build: () => ({}), enabled: c => c.tools.quickReplies },
     { family: 'askUser', description: 'Ask the user a question with suggested answers and pause the run until they reply.', build: askUserTool, enabled: c => c.tools.askUser },
@@ -97,10 +100,12 @@ function toolsOf(def: FamilyDef): ToolInfo[] {
 
 const shownFamilies = (): FamilyDef[] => FAMILIES.filter(def => !def.hidden?.())
 
-// What the model is told of a family it has to search for, or null for a family it is sent.
-export function onDemandFamilyNote(family: CapabilityKey): string | null {
+// What the model is told of a family it has to search for, or null for a family it is sent. A model
+// that only keeps some families in its list (`keptFamilies`) searches for every other one.
+export function onDemandFamilyNote(family: CapabilityKey, keptFamilies?: ReadonlySet<string>): string | null {
     const def = FAMILIES.find(candidate => candidate.family === family)
-    return def?.onDemand ? productText(def.description) : null
+    if (!def) return null
+    return def.onDemand || (keptFamilies && !keptFamilies.has(family)) ? productText(def.description) : null
 }
 
 export function toolCatalog(): FamilyInfo[] {

@@ -252,7 +252,9 @@
         "limitUntil": "Limite {plan} atteinte · {model} jusqu’à {time}",
         "limitUntilDate": "Limite {plan} atteinte · {model} jusqu’au {date}, {time}",
         "back": "{plan} est réinitialisé. Retour sur {model}.",
-        "failed": "{plan} indisponible · {model}"
+        "backSignedIn": "{plan} est reconnecté. Retour sur {model}.",
+        "failed": "{plan} indisponible · {model}",
+        "signedOut": "{plan} déconnecté · {model}"
     },
     "limitPause": {
         "resumesAt": "reprise à {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "En attente · {count}",
         "order": "Envoyés un par un, dans l'ordre",
         "clear": "Tout retirer",
-        "clearLabel": "Retirer tous les messages en attente"
+        "clearLabel": "Retirer tous les messages en attente",
+        "reorderRole": "message en attente",
+        "reorderInstructions": "Appuyez sur Espace pour saisir le message, sur les flèches pour le déplacer, de nouveau sur Espace pour le déposer, sur Échap pour le remettre.",
+        "reorderPicked": "Message {position} sur {count} saisi",
+        "reorderMoved": "Maintenant en position {position} sur {count}",
+        "reorderDropped": "Déposé en position {position} sur {count}",
+        "reorderCancelled": "Remis à sa place"
     },
     "side": {
         "command": "Demander en passant",
@@ -448,7 +456,8 @@
         "cached": "En cache",
         "reasoning": "Réflexion",
         "output": "Sortie",
-        "total": "Total"
+        "total": "Total",
+        "conversation": "Cette conversation"
     },
     "feedback": {
         "negativeTitle": "Donner un avis négatif",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Autoriser une fois",
             "moreDurations": "Autoriser plus longtemps",
+            "allWindows": "Toutes les fenêtres de {app}",
             "routinesOff": "Les routines ne l'utiliseront pas pour autant : cet ordinateur ne fonctionne que si quelqu'un est dans un chat",
             "menu": {
                 "hour": "Pendant 1 heure",
@@ -748,6 +758,34 @@
         "failed": "Échec",
         "answered": "A répondu",
         "viewReport": "Voir le rapport"
+    },
+    "meeting": {
+        "event": {
+            "joined": "A rejoint",
+            "waiting": "En attente d'admission",
+            "admitted": "Admis",
+            "posted": "A écrit dans le chat de l'appel",
+            "left": "A quitté",
+            "recapSent": "Résumé envoyé",
+            "failed": "Connexion impossible"
+        },
+        "failure": {
+            "invalidLink": "Ce lien n'ouvre pas d'appel",
+            "denied": "L'organisateur ne l'a pas admis",
+            "removed": "Retiré de l'appel",
+            "unavailable": "Appel inaccessible",
+            "cancelled": "Il faut une machine plus grande",
+            "busy": "Déjà dans un autre appel"
+        },
+        "open": "Ouvrir l'appel",
+        "leave": "Quitter",
+        "retry": "Réessayer",
+        "actions": "{count, plural, =0 {Aucune action} one {# action} many {# actions} other {# actions}}",
+        "needsMachine": {
+            "title": "Disponible à partir de {size}",
+            "description": "Il faut une machine plus grande",
+            "upgrade": "Passer à {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

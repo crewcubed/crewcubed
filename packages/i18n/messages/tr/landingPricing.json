@@ -54,7 +54,7 @@
     },
     "socialApps": {
         "label": "Eklentiler",
-        "caption": "Hesabınıza tam erişim, tıpkı sizin gibi.",
+        "caption": "Coworker'larınız, çalıştığınız uygulamalarda.",
         "lede": "Elle yaptığınız her şeyi coworker'larınız da yapar.",
         "details": "{app} ile coworker'larınız neler yapar",
         "add": "{app} ekle",
@@ -70,8 +70,22 @@
                 "send": "Mesaj, dosya, sesli not gönderir",
                 "reply": "Tüm sohbetleri okur ve yanıtlar",
                 "check": "WhatsApp numaralarını doğrular"
+            },
+            "slack_slot": {
+                "answer": "DM'den ya da anmadan iş alır",
+                "post": "Kanallara yazar, DM gönderir",
+                "read": "Kanalları ve konuları okur",
+                "share": "Dosya paylaşır, tepki verir"
+            },
+            "x": {
+                "post": "Görselli paylaşım yapın",
+                "reply": "Yanıtlayın ve gönderi silin",
+                "message": "Doğrudan mesaj gönderin",
+                "read": "Bahsetmeleri ve profilleri okuyun"
             }
-        }
+        },
+        "payAsYouGo": "<b>Kullandıkça ödeyin</b>, kredilerle",
+        "creditCaption": "Her gönderi Rerun kredilerinizden düşülür."
     },
     "enterprise": {
         "name": "Kurumsal",
@@ -188,7 +202,7 @@
             },
             "addons": {
                 "question": "Eklentiler nasıl çalışır?",
-                "answer": "Ayrı bir plan değiller. Daha büyük bir makine ve ek depolama her ay planla birlikte faturalandırılır. Rerun kredisi bir kez ödenir ve süresi dolmaz: ihtiyaç duyduğunuzda daha fazlasını alın."
+                "answer": "Ayrı bir plan değiller. Daha büyük bir makine ve ek depolama her ay planla birlikte faturalandırılır. Rerun kredisi bir kez ödenir ve süresi dolmaz: ihtiyaç duyduğunuzda daha fazlasını alın. X kullandıkça ödenir: her gönderi veya okuma Rerun kredilerinizden düşülür."
             },
             "removeAddon": {
                 "question": "Bir eklentiyi kaldırdığımda ne olur?",
@@ -285,7 +299,7 @@
             },
             "updates": {
                 "question": "Yeni özellikleri alacak mıyım?",
-                "answer": "Evet. Ömür boyu çalışma alanı, güncellemeler dahil, diğer tüm çalışma alanlarıyla aynı Rerun'ı çalıştırır."
+                "answer": "Satın aldığınız anlaşmanın özellikleri ve limitleri, güvenlik ve bakım güncellemeleriyle çalışır halde kalır. Yeni özellikler aboneliklere ayrılabilir ya da ayrıca satılabilir."
             }
         }
     },

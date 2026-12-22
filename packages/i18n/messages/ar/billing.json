@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "تعذّر تحميل فواتيرك",
-            "title": "الفواتير",
-            "empty": "لا توجد فواتير بعد.",
             "status": {
                 "draft": "مسودة",
                 "open": "مستحقة",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "صور"
+            },
+            "managed": {
+                "x": {
+                    "post": "منشورات على X",
+                    "post_read": "منشورات X المقروءة",
+                    "user_read": "ملفات X الشخصية المقروءة",
+                    "dm": "الرسائل المرسلة على X",
+                    "dm_read": "رسائل X المقروءة",
+                    "delete": "المنشورات المحذوفة على X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "الفوترة",
                 "renews": "{brand} Pro · يتجدد في {date}",
+                "offer": "{brand} Pro · عرض {offer} حتى {date}",
                 "ends": "{brand} Pro · ينتهي في {date}",
                 "declined": "{brand} Pro · رُفضت الدفعة",
                 "trial": "تجربة مجانية · {count, plural, zero {لم يتبقَّ أي يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يومًا} other {بقي # يوم}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} شهريًا · ينتهي في {date}",
                 "yearlyRenews": "{amount} سنويًا · يتجدد في {date}",
                 "yearlyEnds": "{amount} سنويًا · ينتهي في {date}",
-                "trialLine": "مجاني حتى {date}، ثم {amount} شهريًا"
+                "trialLine": "مجاني حتى {date}، ثم {amount} شهريًا",
+                "offerLine": "عرض {offer} حتى {date}، ثم {amount} شهريًا"
             },
             "credits": {
                 "title": "أرصدة {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "تم تحديث الخانات",
                 "addedBody": "اربط الحساب الجديد من التطبيق لتشغيل الخانة.",
                 "removedBody": "تخرج الخانة من خطتك في {date}."
+            },
+            "creditSold": {
+                "paidWith": "يُدفع من رصيد {brand}",
+                "open": "فتح"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "أُضيفت أيامك الثلاثة الإضافية",
             "doneSubtitle": "تستمر تجربتك 3 أيام أخرى. افتح التطبيق لتواصل العمل مع زملائك.",
             "subtitleLight": "تحصل تجربتك لـ {workspace} على 3 أيام إضافية، دون أي رسوم. لا يُخصم من بطاقتك إلا عند انتهائها."
+        },
+        "credit": {
+            "title": "شراء رصيد",
+            "subtitle": "اختر مبلغًا لـ {workspace}. تتولى Stripe الدفع.",
+            "button": "المتابعة إلى الدفع",
+            "pack": "{amount} · {credits} رصيد",
+            "doneTitle": "تمت إضافة رصيدك",
+            "doneSubtitle": "افتح التطبيق لمتابعة العمل مع زملائك."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "استئناف الآن",
         "resumed": "مساحة العمل الخاصة بك تعود",
         "resumeFailed": "تعذّر استئناف مساحة العمل الخاصة بك"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {الفوترة عبر App Store} other {الفوترة عبر Google Play}}",
+        "trialing": "مجاني حتى {date}",
+        "renews": "يتجدد في {date}",
+        "ending": "ينتهي في {date}",
+        "pastDue": "تم رفض الدفع",
+        "manage": "أدِره من هاتفك."
     }
 }

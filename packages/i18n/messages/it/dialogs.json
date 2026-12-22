@@ -300,7 +300,8 @@
         "roll": "Un altro aspetto a caso",
         "faceAndSticker": "Volto e sticker",
         "create": "Crea",
-        "createNamed": "Crea {name}"
+        "createNamed": "Crea {name}",
+        "emailLabel": "Email"
     },
     "renameAgent": {
         "title": "Rinomina coworker",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus o Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

@@ -14,6 +14,7 @@ import { SecondFactor } from '@/components/auth/SecondFactor'
 import { AiConsent } from '@/components/consent/AiConsent'
 import { HolidayTheme } from '@/components/festive/festive'
 import { NoPlan } from '@/components/home/NoPlan'
+import { AppLockGate } from '@/components/lock/AppLockGate'
 import { useIsSplit } from '@/components/layout/PaneSize'
 import { sheetOptions } from '@/components/layout/sheet-options'
 import { SplitShell } from '@/components/layout/SplitShell'
@@ -32,6 +33,7 @@ import { InboxProvider } from '@/data/InboxProvider'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { useAiConsent } from '@/lib/ai-consent'
 import { posthog } from '@/lib/analytics'
+import { useAppLockLoaded } from '@/lib/app-lock'
 import '@/notifications/background-pushes'
 import { OpenPushTarget, usePushTarget, useShortcutTarget } from '@/notifications/PushRouting'
 // [CREW-CUBED] share links on crewcubed.com/s/<code>
@@ -56,6 +58,7 @@ function App() {
         'GeistMono-Regular': require('@/assets/fonts/GeistMono-Regular.ttf'),
     })
     const appearanceLoaded = useAppearanceLoaded()
+    const appLockLoaded = useAppLockLoaded()
     const scheme = useColorSchemeName()
     const updateRequired = useUpdateRequired()
     const { ready, session, secondStep, me, refreshMe, signOut } = useAuth()
@@ -89,15 +92,15 @@ function App() {
     }
 
     useEffect(() => {
-        if (fontsLoaded && ready && appearanceLoaded && consentKnown) SplashScreen.hideAsync()
-    }, [fontsLoaded, ready, appearanceLoaded, consentKnown])
+        if (fontsLoaded && ready && appearanceLoaded && appLockLoaded && consentKnown) SplashScreen.hideAsync()
+    }, [fontsLoaded, ready, appearanceLoaded, appLockLoaded, consentKnown])
 
     const pathname = usePathname()
     useEffect(() => {
         posthog.screen(pathname)
     }, [pathname])
 
-    if (!fontsLoaded || !ready || !appearanceLoaded || !consentKnown) return null
+    if (!fontsLoaded || !ready || !appearanceLoaded || !appLockLoaded || !consentKnown) return null
 
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme
     const navigationTheme = { ...base, colors: { ...base.colors, primary: brand.base, background: palette[scheme].background, card: palette[scheme].card, text: palette[scheme].foreground, border: palette[scheme].border } }
@@ -138,7 +141,7 @@ function App() {
                                     <Stack screenOptions={{ headerShown: false }}>
                                         <Stack.Protected guard={signedIn} redirectTo="/sign-in">
                                             {/* Under a conversation, the Home does not draw again until it is back. */}
-                                            <Stack.Screen name="index" options={{ freezeOnBlur: true }} />
+                                            <Stack.Screen name="(tabs)" options={{ freezeOnBlur: true }} />
                                             <Stack.Screen name="chat/[id]" options={({ route }) => ({ animationTypeForReplace: (route.params as { [RETURNING]?: string } | undefined)?.[RETURNING] ? 'pop' : 'push' })} />
                                             <Stack.Screen name="search" options={{ animation: 'fade' }} />
                                             <Stack.Screen name="coworker/[id]/(tabs)" />
@@ -149,6 +152,7 @@ function App() {
                                             <Stack.Screen name="connectors/[category]" />
                                             <Stack.Screen name="connectors/connect" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="connectors/entry" options={sheetOptions(scheme, 'fitToContents')} />
+                                            <Stack.Screen name="connectors/own" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="box/[id]" />
                                             <Stack.Screen name="brain/index" />
                                             <Stack.Screen name="brain/page/[slug]" />
@@ -171,12 +175,14 @@ function App() {
                                             <Stack.Screen name="coworker/[id]/share" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="inbox" options={sheetOptions(scheme, [0.6, 1])} />
                                             <Stack.Screen name="model" options={sheetOptions(scheme, [0.6, 1])} />
+                                            <Stack.Screen name="context" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="desktop" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="browser" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="rewind" options={{ presentation: 'fullScreenModal' }} />
                                             <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', statusBarStyle: 'light' }} />
                                             <Stack.Screen name="settings" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="new-coworker" options={sheetOptions(scheme, [1])} />
+                                            <Stack.Screen name="templates" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="new-box" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="providers" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="plan-nudge" options={sheetOptions(scheme, [1])} />
@@ -186,6 +192,10 @@ function App() {
                                             {/* [CREW-CUBED] a Crew Member shared on crewcubed.com/s/<code> */}<Stack.Screen name="share/[code]" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="whats-new" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="referral" options={sheetOptions(scheme, [1])} />
+                                            {/* No gesture closes the paywall: only its cross. An iPad shows it as the centred sheet. */}
+                                            <Stack.Screen name="paywall" options={split ? { ...sheetOptions(scheme, [1]), sheetGrabberVisible: false, gestureEnabled: false } : { presentation: 'fullScreenModal', gestureEnabled: false }} />
+                                            <Stack.Screen name="purchase" options={sheetOptions(scheme, 'fitToContents')} />
+                                            <Stack.Screen name="paid-app" options={sheetOptions(scheme, [1])} />
                                         </Stack.Protected>
                                         <Stack.Protected guard={!signedIn} redirectTo="/">
                                             <Stack.Screen name="sign-in" />
@@ -196,6 +206,7 @@ function App() {
                                 <SystemDialogHost />
                                 {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
                                 <WebConnectHost />
+                                {signedIn && <AppLockGate onSignOut={() => void signOut()} />}
                                 {signedIn && <PlanNudgeWatch />}
                                 {signedIn && <WhatsNewWatch />}
                                 {PERF_LOG && <FrameMonitor top={4} />}

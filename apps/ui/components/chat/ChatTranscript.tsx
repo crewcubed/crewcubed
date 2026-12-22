@@ -20,7 +20,8 @@ import type { ComposerMention } from '@/lib/chat/composer-links'
 import { hitlCallBefore, hitlCallKind, isLatestUserMessage, screenSessionAfter, spentAfter } from '@/lib/chat/hitl-receipts'
 import { authorTurnsOf, type AuthorProfile } from '@/lib/chat/message-author'
 import { splitTurnsAtBreaks, timeBreaksOf } from '@/lib/chat/message-times'
-import { generalWindowOf, isUnwrittenCueMessage, paidDataSourcesByTurn, placeRoutineRuns, type ConversationRoutine, type ThreadRow } from '@rerun/contracts'
+import { generalWindowOf, isUnwrittenCueMessage, messageText, paidDataSourcesByTurn, parseMeetingWake, placeRoutineRuns, type ConversationRoutine, type ThreadRow } from '@rerun/contracts'
+import { Appear } from '@rerun/ui/motion'
 
 type Feedback = ReturnType<typeof useMessageFeedback>
 type SkillProposals = ReturnType<typeof useSkillProposals>
@@ -125,13 +126,16 @@ function useSteadyMessages(messages: UIMessage[], streaming: boolean): UIMessage
     return streaming ? held : messages
 }
 
-// Rerun's cue for a new coworker to speak first is nobody's message: no row, no author, no time.
-function withoutIntro(messages: UIMessage[]): UIMessage[] {
-    return messages.some(isUnwrittenCueMessage) ? messages.filter(message => !isUnwrittenCueMessage(message)) : messages
+// Rerun's cue for a new coworker to speak first, and a video call waking the coworker, are nobody's
+// message: no row, no author, no time, nothing that splits the coworker's replies into turns.
+const isUnwritten = (message: UIMessage) => isUnwrittenCueMessage(message) || (message.role === 'user' && parseMeetingWake(messageText(message)) !== null)
+
+function withoutUnwritten(messages: UIMessage[]): UIMessage[] {
+    return messages.some(isUnwritten) ? messages.filter(message => !isUnwritten(message)) : messages
 }
 
 export function ChatTranscript({ messages, streaming, ...props }: TranscriptProps) {
-    const drawn = useMemo(() => withoutIntro(messages), [messages])
+    const drawn = useMemo(() => withoutUnwritten(messages), [messages])
     const shown = useSteadyMessages(drawn, streaming)
     return <TranscriptRows messages={shown} streaming={streaming} {...props} />
 }
@@ -157,7 +161,17 @@ const TranscriptRows = memo(function TranscriptRows({ messages, agentId, agentNa
     const paidSourcesByTurn = useMemo(() => paidDataSourcesByTurn(messages), [messages])
     const tablesByTurn = useTablesByTurn(messages)
     const threadOwner = useMemo(() => ({ agentId, agentName }), [agentId, agentName])
-    const threadBranches = useCallback((rows: ThreadRow[] | undefined) => rows?.map(thread => <ThreadBranch key={thread.id} thread={thread} owner={threadOwner} onOpen={() => onOpenThread(thread.id, thread.title)} />), [threadOwner, onOpenThread])
+    // A thread opened while the conversation is on screen rises in where it lands; the ones already there stay still.
+    const [paintedAt] = useState(() => Date.now())
+    const threadBranches = useCallback(
+        (rows: ThreadRow[] | undefined) =>
+            rows?.map(thread => (
+                <Appear key={thread.id} initial={Date.parse(thread.createdAt) > paintedAt}>
+                    <ThreadBranch thread={thread} owner={threadOwner} onOpen={() => onOpenThread(thread.id, thread.title)} />
+                </Appear>
+            )),
+        [paintedAt, threadOwner, onOpenThread]
+    )
     const stopScreen = useCallback(() => (sessionId ? stopScreenControlAction(sessionId) : Promise.resolve(false)), [sessionId])
     const readCapture = useCallback((captureId: string) => (sessionId ? screenCaptureAction(sessionId, captureId) : Promise.resolve(null)), [sessionId])
 

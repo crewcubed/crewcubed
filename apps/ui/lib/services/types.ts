@@ -1,4 +1,4 @@
-import type { PublishedAccessMode, WorkspaceFileRef } from '@rerun/contracts'
+import type { McpTransport, PublishedAccessMode, WorkspaceFileRef } from '@rerun/contracts'
 
 import type { ConnectionTest } from './connection-test'
 import type { InputDef, InstallOutcome } from './manifest'
@@ -57,6 +57,8 @@ export type ServiceSearchResult = {
     verified: boolean
     // A paid Rerun app (LinkedIn Pro): sold by the slot, shown with a Pro badge.
     paidApp?: boolean
+    // Sold per call on the Rerun credit (X): shown with the Pro badge too.
+    creditSold?: boolean
     // Every way to connect it goes through Composio, a third party the data passes through.
     thirdParty: boolean
     // The coworker can add a second account of this app next to the first.
@@ -180,12 +182,10 @@ export type ServiceChecklistItem = { slug: string; name: string; authMethods: Au
 
 // --- Custom MCP servers (registered by hand or by the agent, outside the catalog) ---
 
-export type McpTransportKind = 'stdio' | 'sse' | 'http'
-
 export type CustomMcpServer = {
     name: string
     displayName: string
-    transport: McpTransportKind
+    transport: McpTransport
     // Null for a stdio server, or a url hiding its host behind a ${VAR}.
     host: string | null
     // Either the matching catalog app's icon or a favicon already checked to exist; null draws the plug.

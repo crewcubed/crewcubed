@@ -1,12 +1,14 @@
 import { FOREMAN_AGENT_ID } from '@rerun/contracts'
-import { router, useFocusEffect } from 'expo-router'
-import { useCallback, useMemo, useRef } from 'react'
+import { router } from 'expo-router'
+import { useMemo } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
 import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
 import { supportAction } from '@/components/home/account-actions'
 import { foremanLabel, useChiefOfStaff, useForemanName } from '@/data/useForemanName'
 import { useWorkspaceAgents } from '@/data/useWorkspaceAgents'
+
+import { paidAppScreen } from '@/components/paid-apps/paid-app-model'
 
 import type { Connector } from './connectors-model'
 import type { ConnectorsCoworker } from './ConnectorsScreen'
@@ -33,21 +35,10 @@ export function useAskForApp(): { askRerun: (() => void) | null; askChief: (() =
     return { askRerun, askChief: chiefOfStaff ? () => router.push({ pathname: '/chat/[id]', params: { id: LAST_CONVERSATION } }) : null }
 }
 
-// Reads the door again each time the screen comes back on top (a sheet closed over it), not on its
-// first showing, which its own read covers.
-export function useReloadOnReturn(reload: () => void) {
-    const shown = useRef(false)
-    useFocusEffect(
-        useCallback(() => {
-            if (shown.current) reload()
-            shown.current = true
-        }, [reload])
-    )
-}
-
-// A row of the catalog opened, from either door. From the Vault, what it holds of the app opens that
+// A row of the catalog opened, from either door. A paid app opens its own screen, with its accounts. From the Vault, what it holds of the app opens that
 // entry; from a coworker, an app it has opens its apps. The rest opens the app's "Connect" sheet.
 export function openConnector(door: Pick<ConnectorsDoor, 'entriesOf'>, agentId: string | null, connector: Connector, coworkerName = '') {
+    if (connector.paidApp) return router.push(paidAppScreen(connector.paidApp, { agentId, icon: connector.icon }))
     if (agentId) {
         if (connector.installStatus === 'active') return router.dismissTo({ pathname: '/coworker/[id]', params: { id: agentId } })
         return router.push({ pathname: '/connectors/connect', params: { slug: connector.slug, agent: agentId, name: coworkerName } })

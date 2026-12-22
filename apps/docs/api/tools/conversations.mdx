@@ -64,6 +64,22 @@ Finds conversations by their title, newest first, across every coworker the key 
   Only this coworker, or `foreman` for your conversations with the Chief of Staff. With an `agentId` and no `query`, it returns that coworker's 8 latest conversations.
 </ParamField>
 
+## rename_conversation
+
+Gives a conversation a new name, the one everyone who reaches it sees in the app, on every device, and in `list_conversations` and `search_conversations`. It works on a conversation of a coworker and on one of yours with the Chief of Staff. General keeps its name. See [Session](/concepts#session).
+
+<ParamField body="conversationId" type="string" required>
+  From `list_conversations` or `search_conversations`. A conversation another coworker opened that nobody opened in the app has none yet.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  The new name. Spaces around it are dropped, and it is cut at 80 characters.
+</ParamField>
+
+```json Response
+{ "conversationId": "…", "title": "Winter launch" }
+```
+
 ## archive_conversation
 
 Archives a conversation: it leaves the lists of the app, its run in flight stops, and it never runs again until it is restored. A message sent to it with `send_message`, or an answer to one of its cards, is refused. Nothing said in it is lost. General is never archived. See [Close, archive and delete a conversation](/concepts#close-archive-and-delete-a-conversation).
@@ -90,6 +106,32 @@ Deletes a conversation for good: its messages, the inputs and results of its too
 
 <ParamField body="confirm" type="boolean" required>
   `true` once the person agreed.
+</ParamField>
+
+## archive_conversations
+
+Archives several conversations at once, up to 200, each as [`archive_conversation`](#archive_conversation) does. Read them with `list_conversations` first and pass only those you mean: finished ones are `idle` or `error`, and one still `working` stops. General is never archived, and a conversation with the Chief of Staff still `working` is left as it is: it may be the one asking.
+
+<ParamField body="conversations" type="object[]" required>
+  Each `{ "conversationId": "…" }`, or `{ "agentId": "…", "sessionId": "…" }` for a conversation `list_conversations` gives without a `conversationId`.
+</ParamField>
+
+```json Response
+{ "archived": ["…", "…"], "refused": [{ "conversationId": "…", "reason": "…" }, { "conversationId": null, "agentId": "…", "sessionId": "…", "reason": "…" }] }
+```
+
+`refused` is left out when every conversation was archived. A conversation refused before it had a `conversationId` comes back with the `agentId` and `sessionId` you passed.
+
+## restore_conversations
+
+Brings several archived conversations back into the lists at once, up to 200. Same `conversations` and response as `archive_conversations`, with `restored`.
+
+## delete_conversations
+
+Deletes several conversations for good at once, up to 200, each as [`delete_conversation`](#delete_conversation) does. Same `conversations` as `archive_conversations`, and the response lists them under `deleted`.
+
+<ParamField body="confirm" type="boolean" required>
+  `true` once the person agreed to exactly these.
 </ParamField>
 
 ## list_pending_cards

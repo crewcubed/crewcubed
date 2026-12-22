@@ -178,6 +178,8 @@
             "archived": "Conversation archived",
             "restored": "Conversation restored",
             "deleted": "Conversation deleted",
+            "archivedMany": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+            "deletedMany": "{count, plural, one {# conversation deleted} other {# conversations deleted}}",
             "undo": "Undo",
             "dismiss": "Dismiss"
         },
@@ -185,6 +187,31 @@
             "title": "Delete this conversation?",
             "description": "Its messages are gone for good. Archive it instead to keep them.",
             "confirm": "Delete"
+        },
+        "selection": {
+            "selectFor": "Select {title}",
+            "all": "Select all",
+            "count": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
+            "countRich": "{count, plural, one {<n>#</n> selected} other {<n>#</n> selected}}",
+            "clear": "Clear selection",
+            "archive": "Archive",
+            "delete": "Delete",
+            "olderThan": {
+                "trigger": "Select older than",
+                "7": "Older than 1 week",
+                "30": "Older than 1 month",
+                "90": "Older than 3 months"
+            },
+            "periods": {
+                "7": "1 week",
+                "30": "1 month",
+                "90": "3 months"
+            },
+            "deleteConfirm": {
+                "title": "Delete {count, plural, one {# conversation} other {# conversations}}?",
+                "description": "Their messages are gone for good. Archive them instead to keep them.",
+                "confirm": "Delete"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -520,6 +547,11 @@
                 "blurb": "Work on the PCs people linked",
                 "help": "Lets the coworker run commands, read and write files and start long jobs on the computers people linked to the workspace from the {brand} desktop app, named with #. Every command and every folder outside the allowed ones waits for the yes of the person in the chat, unless the computer's owner said otherwise."
             },
+            "meetings": {
+                "label": "Join calls",
+                "blurb": "Google Meet",
+                "help": "Lets the coworker join a Google Meet call as a participant, under its own name, from a link or an invitation. It answers in the call chat when someone speaks to it, then writes the summary and the actions agreed. Calls need a Medium machine or larger."
+            },
             "paidData": {
                 "label": "Leads, data & media",
                 "blurb": "Paid from your {brand} credits",
@@ -744,7 +776,8 @@
     "modelsShared": {
         "boxManageReason": "Only an admin or a manager of this Box can change this",
         "creditPaused": "{brand} credits are paused",
-        "creditNotIncluded": "Your plan includes no {brand} credits"
+        "creditNotIncluded": "Your plan includes no {brand} credits",
+        "requestQuota": "Request quota"
     },
     "modelSelector": {
         "setUp": "Set up a model",
@@ -804,6 +837,11 @@
                 "hint": "Sign in with your Google account",
                 "nudge": "Have Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Sign in with your work account",
+                "nudge": "Have Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Sign in with your Kimi account",
@@ -819,6 +857,8 @@
             "openrouter": "Every model",
             "grok": "SuperGrok",
             "antigravity": "Pro or Ultra",
+            "azure": "Your company's budget",
+            "microsoft": "Business or Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Run on the plan you already pay for",
@@ -1140,7 +1180,6 @@
         "closePanel": "Close panel"
     },
     "agentPanel": {
-        "threads": "Conversations",
         "coworkerCard": "Coworker card"
     },
     "agentAccessRow": {
@@ -1550,6 +1589,7 @@
         "open": "Email {address}, who can write",
         "addressLabel": "{name}'s address",
         "copy": "Copy the address",
+        "senderNameLabel": "Sender name",
         "allowedLabel": "Also allowed",
         "allowedHelper": "Workspace members can always write.",
         "addSender": "Add a sender",
@@ -1564,6 +1604,15 @@
         "unknown": {
             "ask": "Ask me first",
             "ignore": "Ignore"
-        }
+        },
+        "addressInput": "Address",
+        "locked": "Kept after a rename",
+        "availability": {
+            "checking": "Checking",
+            "taken": "Taken",
+            "availableForGood": "Available. Can't be changed later",
+            "failed": "Not checked. Trying again"
+        },
+        "pick": "Use {address}"
     }
 }

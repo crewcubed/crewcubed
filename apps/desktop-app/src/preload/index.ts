@@ -63,7 +63,7 @@ if (bootstrap?.audience === 'app') {
         },
         settings: {
             get: () => ipcRenderer.invoke(IPC.settingsGet) as Promise<DesktopSettings>,
-            set: (patch) => ipcRenderer.invoke(IPC.settingsSet, { openAtLogin: patch.openAtLogin, closeToTray: patch.closeToTray, quickAsk: patch.quickAsk, coworkerDock: patch.coworkerDock, notchIsland: patch.notchIsland, notchIslandSounds: patch.notchIslandSounds, linkTarget: patch.linkTarget, reduceMotionOnBattery: patch.reduceMotionOnBattery }) as Promise<DesktopSettings>,
+            set: (patch) => ipcRenderer.invoke(IPC.settingsSet, { openAtLogin: patch.openAtLogin, closeToTray: patch.closeToTray, quickAsk: patch.quickAsk, coworkerDock: patch.coworkerDock, notchIsland: patch.notchIsland, notchIslandSounds: patch.notchIslandSounds, linkTarget: patch.linkTarget, reduceMotionOnBattery: patch.reduceMotionOnBattery, animateWhenUnfocused: patch.animateWhenUnfocused }) as Promise<DesktopSettings>,
         },
         locale: {
             set: (locale) => void ipcRenderer.invoke(IPC.localeSet, String(locale)),
@@ -148,6 +148,9 @@ if (bootstrap?.audience === 'app') {
             get: () => ipcRenderer.invoke(IPC.batteryMotionGet) as Promise<boolean>,
             onChange: (callback) => subscribe<boolean>(IPC_EVENTS.batteryMotion, callback),
         },
+        reduceMotion: {
+            publish: (on) => void ipcRenderer.invoke(IPC.reduceMotionPublish, on === true),
+        },
         aiPlans: {
             get: () => ipcRenderer.invoke(IPC.aiPlansGet) as Promise<DesktopAiPlans>,
         },
@@ -205,7 +208,8 @@ if (bootstrap?.audience === 'local') {
         closeFind: () => void ipcRenderer.invoke(IPC.localFindClose),
         onFindResult: (callback: (result: FindResult) => void) => subscribe(IPC_EVENTS.findResult, callback),
         onFindFocus: (callback: () => void) => subscribe(IPC_EVENTS.findFocus, callback),
-        onScreenOverlay: (callback: (view: ScreenOverlayMessage) => void) => subscribe(IPC_EVENTS.screenOverlay, callback),
+        screenOverlay: () => ipcRenderer.invoke(IPC.localScreenOverlay) as Promise<ScreenOverlayMessage | null>,
+        onScreenOverlay: (callback: (view: ScreenOverlayMessage | null) => void) => subscribe(IPC_EVENTS.screenOverlay, callback),
         stopScreen: () => void ipcRenderer.invoke(IPC.localScreenStop),
     })
 }

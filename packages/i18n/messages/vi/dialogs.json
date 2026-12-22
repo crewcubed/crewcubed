@@ -300,7 +300,8 @@
         "roll": "Diện mạo ngẫu nhiên khác",
         "faceAndSticker": "Khuôn mặt và sticker",
         "create": "Tạo",
-        "createNamed": "Tạo {name}"
+        "createNamed": "Tạo {name}",
+        "emailLabel": "Email"
     },
     "renameAgent": {
         "title": "Đổi tên coworker",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus hoặc Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

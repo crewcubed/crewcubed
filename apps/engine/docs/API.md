@@ -110,7 +110,7 @@ version the folder is at against the one this build takes it to.
   run, `desktopViewers` the open screen connections.
 - `capabilities`: `files.stream` (`PUT .../files/raw`), `files.zip` (`GET .../files/zip`), `foreman.files` (the Chief of Staff's file
   routes), `foreman.coworker` (its memories, skills, routines and connectors, and the routes for them), `foreman.checkins` (its check-ins and their settings, see [Check-ins](#check-ins)), `foreman.checkins.clear` (`DELETE /agents/foreman/checkins`), `schedules.rename` (a schedule `PATCH` takes `name`), `schedules.script` (a schedule can be a script, `kind: "script"`, see [Script tasks](#script-tasks)), `schedules.weeks` (a cron can run one week out of N, see [Every N weeks](#every-n-weeks)), `update.artifact` (`POST /update`
-  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `connections.kimi` (a Kimi Code plan runs on the box and signs in there by device code, see Kimi connections; absent on a machine Moonshot publishes no CLI for, unless `RERUN_KIMI_PATH` names one), `vault`, `vault.rename` (a
+  takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.azure`, `connections.microsoft`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `connections.kimi` (a Kimi Code plan runs on the box and signs in there by device code, see Kimi connections; absent on a machine Moonshot publishes no CLI for, unless `RERUN_KIMI_PATH` names one), `vault`, `vault.rename` (a
   Vault item takes `customLabel`), `vault.instance` (`POST /vault/:id/instance`), `foreman.vault`, `foreman.agent` (the Chief of
   Staff answers every coworker route but what its kind does not do, see above), `messages.edit`
   (`replaceFrom` on a chat message and `DELETE .../sessions/:sid/messages/:mid`), `messages.page`
@@ -314,7 +314,7 @@ Every computer the hub registered, online or not, read from the live socket:
   "connectedAt": "…", "lastSeenAt": "…", "appVersion": "0.2.0", "protocol": 1,
   "capabilities": ["shell", "files", "jobs"], "facts": { "os": "mac", "shell": "zsh", "workDir": "/Users/claire/Rerun", "…": "…" },
   "settings": { "mode": "remember", "unattended": true, "allowedPrograms": ["ffmpeg"], "allowedFolders": [], "screenAlways": false,
-    "screenGrants": [{ "id": "…", "agentId": "a1", "agentName": "Julia", "app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z", "grantedAt": "…" }],
+    "screenGrants": [{ "id": "…", "agentId": "a1", "agentName": "Julia", "app": "Conductor", "title": "", "until": "2026-12-15T22:59:00.000Z", "grantedAt": "…" }],
     "mcpLaunches": [{ "id": "…", "server": "proton-diag", "executable": "/opt/homebrew/bin/python3", "args": ["diagnose.py", "--port", "1143"],
       "env": [{ "name": "BRIDGE_PASSWORD", "fromVault": true }, { "name": "BRIDGE_HOST", "fromVault": false, "value": "127.0.0.1" }], "grantedAt": "…" }] },
   "runningJobs": 0 }] }
@@ -330,11 +330,13 @@ Only the settings sent change. Answers the computer as listed above.
 An "always allow" answered on a card: `{ "kind": "program", "program": "ffmpeg" }`,
 `{ "kind": "folder", "folder": "/Volumes/Rushes" }` or `{ "kind": "screen" }`. `404` for a computer it does not know.
 
-A window of the screen kept for one coworker for longer: `{ "kind": "window", "agentId": "a1", "agentName": "Julia",
-"app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z" }` (`until` null: until removed). It
-replaces the one kept before for the same coworker and window, and drops the kept windows whose time ran out. That
-coworker's `request_computer_access` for that window then answers without a card, in a chat and, when `unattended` is
-on, in a run with nobody there. `PUT /remote/computers/:id` never changes them.
+An app of the screen kept for one coworker for longer: `{ "kind": "window", "agentId": "a1", "agentName": "Julia",
+"app": "Conductor", "title": "release", "until": "2026-12-15T22:59:00.000Z" }` (`until` null: until removed). It is
+kept for every window of the app: the `title` of the window the card showed is not kept (`""`). It replaces what was
+kept before for the same coworker and app, and drops the kept apps whose time ran out. That coworker's
+`request_computer_access` for any window of that app then answers without a card, whatever its title, in a chat and,
+when `unattended` is on, in a run with nobody there. A grant kept before with a `title` still covers only the window
+that title names. `PUT /remote/computers/:id` never changes them.
 
 The launch of one stdio MCP server, answered on its card: `{ "kind": "mcp", "server": "proton-diag", "executable": "…",
 "args": […], "env": […] }`, as the card showed it. A variable that comes from the Vault, or reads a `${VAR}`, is named
@@ -344,7 +346,7 @@ another argument or another plain value asks again. It replaces the same launch 
 
 ### `DELETE /remote/computers/:id/screen-grants/:grantId`
 
-Takes one kept window off, by its `id`, leaving the others. Answers the computer as listed above, `404` for a
+Takes one kept app off, by its `id`, leaving the others. Answers the computer as listed above, `404` for a
 computer it does not know.
 
 ### `DELETE /remote/computers/:id/mcp-launches/:launchId`
@@ -516,7 +518,8 @@ engine, stored in `connections/default.json`.
 
 ### `PUT /connections/backups`
 
-Where a run goes when the subscription it runs on hits its usage limit (`provider_usage_limit`), in
+Where a run goes when the subscription it runs on hits its usage limit (`provider_usage_limit`), its
+provider turns its credential away (`provider_unauthorized`), or its model fails on a passing error, in
 order. One record for the whole engine, stored in `connections/backups.json`; the whole list is
 written at once, so a reorder is a `PUT` of the new order.
 
@@ -537,6 +540,16 @@ the marker is stored in the `toolCallsJson` of the first message the backup writ
 subscription's limit lasts, new runs on it start on the first free backup, and a scheduled run fires
 there instead of being skipped. Once the limit resets, the next run is back on the subscription and
 says so with a `back` marker.
+
+A run on an account its provider signed out (`provider_unauthorized`: a token revoked, a subscription
+signed out, a key refused) moves the same way, with the marker's `reason` set to `signedOut`. A backup
+connection of the same provider that serves the run's model takes it over on that model first, before
+the chain's order, and the Rerun credit closes the chain when the switch is on. Until the account is
+connected again, new runs on it start on that backup (kept in memory: after a restart, the first run
+that fails on it again moves on), except one run every 30 minutes that tries the account again. The
+first time a backup serves it, at a failed run or at the start of one, the engine sends
+`box.connection.signed_out` so the app asks for a new sign-in. The run back on it says so with a
+`back` marker whose `reason` is `signedOut`.
 
 ### `POST /connections`
 
@@ -712,6 +725,11 @@ closed after 5 minutes without a session.
   `mcp_rerun_<tool>`), and the coworker's servers go through the engine's relays, reached through
   Antigravity's `call_mcp_tool`. Every MCP call it asks permission for is approved, and `read_file` for
   a coworker that has the shell; nothing else.
+- Antigravity counts Rerun's tools in a budget it shares with its other customizations, and past it
+  leaves the heaviest ones out of the list its model sees, without a word (1.5.32: `call_agent` with a
+  long roster, `computer`, `table_view_save` on a coworker with many MCP servers). In a run that holds
+  tools back (most do), such a tool stays reachable: `tool_search` gives its schema by its name and
+  `tool_call` runs it, and the prompt says so.
 - Antigravity cuts a tool call at 180 s: a Rerun tool still running at 165 s answers with an id and goes
   on, and `tool_result_wait` waits for its result. A result past 10 KiB would be set aside where the
   model cannot read it: Rerun's are cut below 9,000 bytes and saved whole, read on with
@@ -822,6 +840,43 @@ over the Agent Client Protocol:
   Kimi Code CLI", logged as an error to move the `kimi` pin. A busy or overloaded service goes on in
   Kimi's words, retried.
 
+### Microsoft Azure connections
+
+`provider: "azure"` is an Azure AI Foundry resource of the customer's. Its `baseUrl` is the resource's
+address, its key `AZURE_API_KEY`, its models the names of its deployments, and `azure` records each
+deployment's `format` (`openai`, `anthropic`, `chat`), the model it serves and its per-minute limits.
+OpenAI deployments run over `<baseUrl>/openai/v1` (Responses, the key as a bearer), Claude over
+`https://<resource>.services.ai.azure.com/anthropic/v1` (Messages, `x-api-key`), the others over chat
+completions. `POST /connections` and `PATCH /connections/:id` ask each deployment `azure` does not
+describe what it is before writing the connection: `400 Azure refused the key of this resource: …`,
+`400 Azure resource has no deployment \`name\``, `400 Azure could not tell what this deployment is …`, and
+`400 This Azure resource is already connected here (name)` for a second connection to one resource.
+
+### Microsoft 365 Copilot connections
+
+`provider: "microsoft"` is a Microsoft 365 Copilot licence, run over the chat of Microsoft 365's own web
+app. The sign-in runs on the box with the OAuth device code flow; the tokens never leave it.
+
+- `POST /connections/microsoft/sign-in` with `{ connectionId?, name? }` answers
+  `201 { signInId, userCode, verificationUrl, pollIntervalMs, expiresAt }`. The box asks Microsoft for a
+  device code and polls for the approval on its own; the caller shows `userCode` to type on
+  `verificationUrl`. A tenant that forbids the device code flow answers `400 { code: "code_blocked" }`.
+  A sign-in lives 15 minutes, 4 at most at once (`429`).
+- `GET /connections/microsoft/sign-in/:signInId` answers `{ state, connectionId, error }`, `state` one of
+  `waiting`, `connecting`, `connected`, `failed`; a `failed` carries the code in `error` (`declined`,
+  `code_blocked`, `code_refused`, `expired`, `account_already_connected`). On `connected` the box has made
+  the connection (a new one, or `connectionId` signed in again).
+- `DELETE /connections/microsoft/sign-in/:signInId` lets it go (`204`).
+
+The connection keeps `MICROSOFT_OAUTH_TOKEN`, its refresh token (which Microsoft rotates on every use,
+renewed under the connection's lock), the account, the models the licence served at sign-in
+(`MICROSOFT_MODELS`, one short turn each) and the id of the Copilot Studio agent created with the
+account (`MICROSOFT_AGENT_ID`). Tools reach the model as text: Markdown blocks named after the tool, YAML
+arguments; the families `filesystem`, `web`, `memory`, `skills`, `askUser` and `vision` are listed, the
+rest found through `tool_search`, MCP tools through `mcp_search`. An account Microsoft throttles
+(`PerUserThrottled`) reads `Microsoft 365 Copilot limit reached · resets <time>`, two hours on, with one
+probe an hour until then. `RERUN_COPILOT_TEST_ORIGIN` sends every call to Microsoft to a test server.
+
 ### Custom connections
 
 `provider: "custom"` is any server that speaks the OpenAI chat format or the Responses API: Ollama,
@@ -859,6 +914,18 @@ other than a tab (fetch could not send it).
   connection goes over the Responses API. Nothing is stored on the server there (`store: false`): a thought that comes back
   encrypted is sent back with the next step, one that comes back without its encrypted content is
   left out of it.
+- `retryAttempts` (3 to 15) and `retryDelaySeconds` (2 to 60) set how a server that fails for a
+  minute is tried again; null or absent is the default (3 attempts, 2 s). Unset, a 429 is waited out up
+  to a minute and the AI SDK makes its own 3 attempts. Set, every request is sent at most
+  `retryAttempts` times, the SDK's attempts included, on a 408, 409, 429, any 5xx or a cut connection:
+  each attempt first waits a 429 out as above, then the wait doubles from `retryDelaySeconds` up to a
+  minute, longer when `Retry-After` asks for up to 5 minutes. A longer `Retry-After`, a spent account
+  or any other status goes on at once.
+- `retryLater` (default `false`): a `schedule` or `trigger` run on the connection that still fails
+  on a passing error, with no backup free, pauses instead of failing. Its terminal event says
+  `status: "paused"` with `resumesAt`, 10 minutes later; it runs again then, and every 10 minutes
+  after, until an hour has passed since the first failure, when it ends on its own error. A chat run
+  never pauses.
 - A run that cannot reach the server fails with "Could not reach the custom endpoint at
   host:port (ECONNREFUSED)".
 - A run the server answers with a 402 fails with "Custom endpoint refused the request: " followed by
@@ -973,10 +1040,10 @@ Response `201`: the agent, in the shape of `GET /agents/:id`.
 Return an agent's config, soul and install prompt (no keys).
 
 ```json
-{ "id": "abc...", "config": { ... }, "soul": "You are Scout...", "install": "Ask the user...", "resolvedConnectionId": "abc...", "resolvedProvider": "anthropic", "resolvedModel": "claude-sonnet-4-6" }
+{ "id": "abc...", "config": { ... }, "soul": "You are Scout...", "install": "Ask the user...", "resolvedConnectionId": "abc...", "resolvedProvider": "anthropic", "resolvedModel": "claude-sonnet-4-6", "servedConnectionId": "abc..." }
 ```
 
-The `resolved*` fields are what the engine would actually run this agent on once its pin, the engine default and the fallbacks are applied: a resolution, not a setting.
+The `resolved*` fields are what the engine would actually run this agent on once its pin, the engine default and the fallbacks are applied: a resolution, not a setting. `servedConnectionId` is the connection its next run goes to: `resolvedConnectionId`, or a backup while that account is at its limit or signed out by its provider.
 
 ### `PATCH /agents/:id`
 
@@ -2426,6 +2493,7 @@ Events (`src/runtime/notify.ts`):
 - `agent.notification`: the agent needs the user: it called `notify_user`, a human-in-the-loop tool paused the run, or it proposed a skill.
 - `agent.schedule.created` · `agent.trigger.created`: an automation now exists, whoever made it.
 - `box.connection.connected`: a connection got its credential. `message` is its provider (`claude`, `openai`…): the app takes the conversations a refusal of that provider stopped out of **To handle**.
+- `box.connection.signed_out`: a provider turned an account away (a token revoked, a subscription signed out) and a backup now serves its runs, so no failed run says it. Sent once per sign-out. `message` is its provider: the app asks the admins to sign in again.
 - `box.vault.signed_out`: a Vault item lost its sign-in: its token was refused or expired with nothing to refresh it.
 
 Payload (`content-type: application/json`):

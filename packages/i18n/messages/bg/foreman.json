@@ -1,0 +1,187 @@
+{
+    "header": {
+        "move": "Преместване",
+        "moveChat": "Преместване на чата",
+        "position": {
+            "dockLeft": "Закачане вляво",
+            "dockRight": "Закачане вдясно",
+            "float": "Плаващ"
+        },
+        "newConversation": "Нов разговор",
+        "conversations": "Разговори"
+    },
+    "threads": {
+        "general": "Общ",
+        "back": "Назад към „Общ“",
+        "untitled": "Нов разговор"
+    },
+    "history": {
+        "title": "Разговори",
+        "moreForGeneral": "Още за „Общ“",
+        "resetEmpty": "Още няма какво да се нулира",
+        "resetBusy": "Изчакай отговорът да приключи"
+    },
+    "resize": "Преоразмеряване на чата",
+    "dock": {
+        "tooltip": "{named, select, yes {Търсене или въпрос към {name}} other {Търсене или въпрос към твоя Chief of Staff}} <key>{shortcut}</key>",
+        "failedReply": "При този нещо се обърка."
+    },
+    "nudge": {
+        "approval": "Чака одобрение",
+        "question": "Чака отговор",
+        "more": "+{count} още",
+        "review": "Преглед",
+        "answer": "Отговор",
+        "later": "По-късно"
+    },
+    "reply": {
+        "open": "Отваряне на разговора",
+        "dismiss": "Отхвърляне"
+    },
+    "voice": {
+        "listening": "Слушам · пусни Space, за да изпратиш",
+        "transcribing": "Преписване...",
+        "nothingHeard": "В този запис нищо не се чу.",
+        "sendFailed": "Гласовото ти съобщение не се изпрати."
+    },
+    "pill": {
+        "prompts": {
+            "lastNight": "Какво се изпълни снощи?",
+            "failedRun": "Защо това изпълнение не успя?",
+            "newCoworker": "Създай ми нов колега"
+        },
+        "ask": "{named, select, yes {Попитай {name}} other {Попитай твоя Chief of Staff}}",
+        "send": "Изпращане"
+    },
+    "routines": {
+        "resumeFailed": "{name} не се поднови",
+        "pauseFailed": "{name} не се спря",
+        "renameFailed": "{name} не се преименува",
+        "runFailed": "{name} не се изпълни",
+        "started": "{name} стартира",
+        "emptyTitle": "Още няма рутини",
+        "emptyDescription": "Помоли колега да прави нещо по график (ежедневен отчет, седмичен преглед) и то ще се покаже тук.",
+        "unknownCoworker": "Непознат колега",
+        "options": "Опции за {name}",
+        "rename": "Преименуване",
+        "edit": "Редактиране",
+        "runNow": "Изпълняване сега"
+    },
+    "gettingStarted": {
+        "title": "Първи стъпки",
+        "hide": "Скриване",
+        "skip": "Пропускане",
+        "skipLabel": "Пропускане на {step}",
+        "pillLabel": "Първи стъпки: {done} от {total} готови",
+        "steps": {
+            "phone": {
+                "title": "Потвърди телефонния си номер",
+                "description": "Изпращаме ти няколко съвета в WhatsApp, за да извлечеш най-много от пробния период, и връзката към мобилното приложение.",
+                "descriptionUnblock": "Твоят колега ти пише в WhatsApp, когато му липсва нещо, за да започне, като ИИ или инструмент за свързване."
+            },
+            "mobile_app": {
+                "title": "Инсталирай мобилното приложение",
+                "description": "Колегите ти в джоба и техните заявки в известията ти."
+            },
+            "ai_provider": {
+                "title": "Свържи абонамента си за ИИ",
+                "description": "Claude, ChatGPT, SuperGrok, Google AI, Kimi Code или собствен API ключ."
+            },
+            "work_tool": {
+                "title": "Свържи работен инструмент с колегата си",
+                "description": "LinkedIn, WhatsApp, Gmail… за да работи там, където работиш ти.",
+                "titleNamed": "Свържи {tool} с колегата си"
+            },
+            "invite": {
+                "title": "Покани колега от екипа",
+                "description": "Сподели колегите си с хората, с които работиш."
+            }
+        },
+        "prompts": {
+            "ai_provider": "Помогни ми да свържа абонамента си за Claude, ChatGPT, SuperGrok, Google AI или Kimi Code, или API ключ",
+            "invite": "Помогни ми да поканя колега в пространството",
+            "work_tool": "Помогни ми да свържа работен инструмент с колегата си, като LinkedIn, WhatsApp или Gmail"
+        },
+        "day": {
+            "available": "+{days, plural, one {# ден} other {# дни}} от нас",
+            "granted": "{days, plural, one {добавен # ден} other {добавени # дни}}"
+        },
+        "done": {
+            "title": "Работното ти пространство е готово",
+            "description": "Колегите ти вече могат да работят сами."
+        }
+    },
+    "agentTabs": {
+        "chat": "Чат",
+        "actions": "За обработка",
+        "services": "Приложения",
+        "mcp": "MCP",
+        "skills": "Умения",
+        "data": "База данни",
+        "memories": "Знания",
+        "files": "Файлове",
+        "published": "Публикувани",
+        "scheduled": "Рутини",
+        "triggers": "Тригери",
+        "tools": "Възможности",
+        "monitoring": "Наблюдение",
+        "logs": "Логове",
+        "settings": "Настройки"
+    },
+    "teamPulse": {
+        "coworkers": "{count, plural, one {# колега} other {# колеги}}",
+        "working": "{count} работят сега"
+    },
+    "teamEmptyState": {
+        "greeting": "{named, select, yes {Здравей, аз съм {name}} other {Здравей, аз съм твоят Chief of Staff}}",
+        "greetingNamed": "{named, select, yes {Здравей, {firstName}, аз съм {name}} other {Здравей, {firstName}, аз съм твоят Chief of Staff}}",
+        "greetingWithTeam": "{greeting}. Ето твоя екип.",
+        "emptySubtitle": "Още нямаш колеги. Кажи ми каква работа искаш да повериш и ще изградя първия.",
+        "buildPrompt": "Създай ми колега, който ",
+        "buildFirst": {
+            "title": "Създай първия ми колега",
+            "description": "Опиши работата с едно изречение"
+        },
+        "template": {
+            "title": "Започни от шаблон",
+            "description": "Готови колеги за твоя вид бизнес",
+            "send": "Покажи ми шаблони, които пасват на бизнеса ми"
+        },
+        "guide": {
+            "title": "Как работи това?",
+            "description": "Колеги, Boxes, рутини, за две минути",
+            "send": "Как работи {brand}?"
+        },
+        "checkWorking": {
+            "title": "Какво прави {name}?",
+            "description": "Работи сега",
+            "send": "Какво прави {mention} в момента?"
+        },
+        "checkIdle": {
+            "title": "Какво свърши {name} днес?",
+            "description": "Наваксай с последните изпълнения",
+            "send": "Какво свърши {mention} днес?"
+        },
+        "handOff": {
+            "title": "Задай задача на {name}",
+            "description": "Аз го инструктирам и го следя до края",
+            "prefill": "Помоли {mention} да "
+        },
+        "build": {
+            "title": "Създай нов колега",
+            "description": "За работа, която още никой в екипа не върши"
+        }
+    },
+    "subscriptionCard": {
+        "title": "Пусни колегите си на собствения си план",
+        "creditLeft": "{left} от {total} кредита остават",
+        "ownPlan": "С твоя план изпълнението не струва кредит",
+        "connect": "Свързване",
+        "apiKey": "Ползване на API ключ",
+        "notNow": "Не сега",
+        "connected": "{name} е свързан",
+        "connectedDetail": "Колегите ти вече работят с него.",
+        "declined": "Засега остава с кредитите на {brand}",
+        "connectLater": "Свързване на план"
+    }
+}

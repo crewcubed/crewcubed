@@ -62,6 +62,8 @@
             "archived": "会話をアーカイブしました",
             "restored": "会話を復元しました",
             "deleted": "会話を削除しました",
+            "archivedMany": "{count, plural, other {#件の会話をアーカイブしました}}",
+            "deletedMany": "{count, plural, other {#件の会話を削除しました}}",
             "undo": "元に戻す",
             "dismiss": "閉じる"
         },
@@ -69,6 +71,31 @@
             "title": "この会話を削除しますか？",
             "description": "メッセージは完全に削除されます。残したい場合はアーカイブしてください。",
             "confirm": "削除"
+        },
+        "selection": {
+            "selectFor": "{title}を選択",
+            "all": "すべて選択",
+            "count": "{count, plural, =0 {選択なし} other {#件を選択中}}",
+            "countRich": "{count, plural, other {<n>#</n>件を選択中}}",
+            "clear": "選択を解除",
+            "archive": "アーカイブ",
+            "delete": "削除",
+            "olderThan": {
+                "7": "1週間より前",
+                "30": "1か月より前",
+                "90": "3か月より前",
+                "trigger": "古い会話を選択"
+            },
+            "periods": {
+                "7": "1週間",
+                "30": "1か月",
+                "90": "3か月"
+            },
+            "deleteConfirm": {
+                "title": "{count, plural, other {#件の会話}}を削除しますか？",
+                "description": "メッセージは完全に削除されます。残す場合は代わりにアーカイブしてください。",
+                "confirm": "削除"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "メンバーがリンクしたPCで作業する",
                 "help": "メンバーが{brand}デスクトップアプリからワークスペースにリンクしたコンピューター（#で名前を指定）で、コワーカーがコマンドを実行し、ファイルを読み書きし、長時間のジョブを開始できるようにします。すべてのコマンドと、許可されたフォルダ以外へのアクセスは、コンピューターの所有者が別の設定をしていない限り、チャットでその人の許可を待ちます。"
             },
+            "meetings": {
+                "label": "通話に参加",
+                "blurb": "Google Meet",
+                "help": "コワーカーが、リンクまたは招待から、自分の名前で参加者として Google Meet の通話に参加できます。誰かに話しかけられると通話のチャットで返信し、その後に要約と合意したアクションを書きます。通話には Medium 以上のマシンが必要です。"
+            },
             "paidData": {
                 "label": "見込み客、データ、メディア",
                 "blurb": "{brand}のクレジットで支払い",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "このBoxの管理者またはマネージャーのみ変更できます",
         "creditPaused": "{brand}のクレジットは一時停止中です",
-        "creditNotIncluded": "ご利用のプランには{brand}のクレジットが含まれていません"
+        "creditNotIncluded": "ご利用のプランには{brand}のクレジットが含まれていません",
+        "requestQuota": "リクエストクォータ"
     },
     "modelSelector": {
         "setUp": "モデルを設定",
@@ -688,6 +721,11 @@
                 "hint": "Googleアカウントでログイン",
                 "nudge": "Google AI Proをお持ちですか？"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "職場のアカウントでサインイン",
+                "nudge": "Microsoft 365 Copilotをお使いですか？"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Kimiアカウントでログイン",
@@ -703,6 +741,8 @@
             "openrouter": "すべてのモデル",
             "grok": "SuperGrok",
             "antigravity": "ProまたはUltra",
+            "azure": "会社の予算",
+            "microsoft": "BusinessまたはEnterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "すでに契約中のプランで実行",
@@ -1024,7 +1064,6 @@
         "closePanel": "パネルを閉じる"
     },
     "agentPanel": {
-        "threads": "会話",
         "coworkerCard": "コワーカーカード"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "メール{address}、送信できる人を設定",
         "addressLabel": "{name}のアドレス",
         "copy": "アドレスをコピー",
+        "senderNameLabel": "送信者名",
         "allowedLabel": "追加で許可",
         "allowedHelper": "ワークスペースのメンバーは常に送信できます。",
         "addSender": "送信者を追加",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "先に確認",
             "ignore": "無視"
-        }
+        },
+        "addressInput": "アドレス",
+        "locked": "名前変更後も維持",
+        "availability": {
+            "checking": "確認中",
+            "taken": "使用済み",
+            "availableForGood": "利用可能。後から変更できません",
+            "failed": "確認できませんでした。再試行中"
+        },
+        "pick": "{address}を使う"
     }
 }

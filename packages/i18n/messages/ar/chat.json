@@ -252,7 +252,9 @@
         "limitUntil": "تم بلوغ حد {plan} · {model} حتى {time}",
         "limitUntilDate": "تم بلوغ حد {plan} · {model} حتى {date}، {time}",
         "back": "تمت إعادة ضبط {plan}. العودة إلى {model}.",
-        "failed": "{plan} غير متاح · {model}"
+        "backSignedIn": "تمت إعادة الاتصال بـ {plan}. العودة إلى {model}.",
+        "failed": "{plan} غير متاح · {model}",
+        "signedOut": "تم تسجيل الخروج من {plan} · {model}"
     },
     "limitPause": {
         "resumesAt": "يستأنف في {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "في قائمة الانتظار · {count}",
         "order": "تُرسَل واحدةً تلو الأخرى بالترتيب",
         "clear": "مسح",
-        "clearLabel": "إزالة كل الرسائل المنتظرة"
+        "clearLabel": "إزالة كل الرسائل المنتظرة",
+        "reorderRole": "رسالة في قائمة الانتظار",
+        "reorderInstructions": "اضغط على مفتاح المسافة لالتقاط الرسالة، وعلى مفاتيح الأسهم لتحريكها، وعلى مفتاح المسافة مرة أخرى لإفلاتها، وعلى Escape لإعادتها.",
+        "reorderPicked": "تم التقاط الرسالة {position} من {count}",
+        "reorderMoved": "الآن في الموضع {position} من {count}",
+        "reorderDropped": "تم الإفلات في الموضع {position} من {count}",
+        "reorderCancelled": "أُعيدت إلى مكانها"
     },
     "side": {
         "command": "اسأل جانبيًا",
@@ -448,7 +456,8 @@
         "cached": "من الذاكرة المؤقتة",
         "reasoning": "التفكير",
         "output": "المخرجات",
-        "total": "الإجمالي"
+        "total": "الإجمالي",
+        "conversation": "هذه المحادثة"
     },
     "feedback": {
         "negativeTitle": "تقديم ملاحظات سلبية",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "السماح مرة واحدة",
             "moreDurations": "السماح لمدة أطول",
+            "allWindows": "كل نوافذ {app}",
             "routinesOff": "لن تستخدمه الروتينات رغم ذلك: يعمل هذا الكمبيوتر فقط أثناء وجود أحد في محادثة",
             "menu": {
                 "hour": "لمدة ساعة واحدة",
@@ -748,6 +758,34 @@
         "failed": "فشل",
         "answered": "ردّ",
         "viewReport": "عرض التقرير"
+    },
+    "meeting": {
+        "event": {
+            "joined": "انضم",
+            "waiting": "بانتظار السماح له بالدخول",
+            "admitted": "سُمح له",
+            "posted": "كتب في دردشة المكالمة",
+            "left": "غادر",
+            "recapSent": "تم إرسال الملخص",
+            "failed": "تعذر الانضمام"
+        },
+        "failure": {
+            "invalidLink": "هذا الرابط لا يفتح مكالمة",
+            "denied": "لم يسمح له المضيف بالدخول",
+            "removed": "أُزيل من المكالمة",
+            "unavailable": "تعذر الوصول إلى المكالمة",
+            "cancelled": "المكالمات تتطلب جهازًا أكبر",
+            "busy": "في مكالمة أخرى بالفعل"
+        },
+        "open": "افتح المكالمة",
+        "leave": "غادر",
+        "retry": "حاول مرة أخرى",
+        "actions": "{count, plural, =0 {لا إجراءات} zero {لا إجراءات} one {إجراء واحد} two {إجراءان} few {# إجراءات} many {# إجراءً} other {# إجراء}}",
+        "needsMachine": {
+            "title": "متاح من {size}",
+            "description": "المكالمات تتطلب جهازًا أكبر",
+            "upgrade": "التبديل إلى {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

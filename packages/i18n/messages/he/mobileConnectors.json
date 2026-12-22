@@ -91,7 +91,8 @@
         "failedKey": "{name} דחתה את המפתח. בדוק שהוא שלם ולא בוטל, ונסה שוב.",
         "failedSignIn": "ההתחברות ל־{name} לא הושלמה. נסה שוב ואשר את הגישה ש־{name} מבקשת.",
         "webOnly": "האפליקציה בוחרת חשבון באינטרנט. הוסף אותה דרך {host}.",
-        "finePrintPlain": "{brand} תחליף מידע עם {name} כדי לחבר את החשבון שלך."
+        "finePrintPlain": "{brand} תחליף מידע עם {name} כדי לחבר את החשבון שלך.",
+        "priceTitle": "משולם מהקרדיטים שלך ב-{brand}"
     },
     "access": {
         "title": "מי יכול להשתמש בה?",
@@ -108,6 +109,103 @@
         "remove": "הסרה מה־Vault",
         "removeConfirm": "להסיר את {name} מה־Vault?",
         "removeConfirmBody": "כל עמית שמשתמש בה יאבד אותה.",
-        "failed": "השמירה נכשלה"
+        "failed": "השמירה נכשלה",
+        "posting": "פרסום",
+        "askBeforePosting": "לשאול לפני פרסום"
+    },
+    "paidApp": {
+        "accounts": "חשבונות",
+        "status": {
+            "connecting": "מתחבר",
+            "connected": "מחובר",
+            "needs_reconnect": "מנותק",
+            "paused": "מושהה"
+        },
+        "connect": "חיבור חשבון",
+        "reconnect": "להתחבר שוב",
+        "addSlot": "הוספת חשבון",
+        "subscribe": "בחירת תוכנית",
+        "askAdmin": "מנהל מחבר את החשבונות",
+        "paused": "מושהה יחד עם סביבת העבודה",
+        "managedFull": "כל החשבונות תפוסים",
+        "trial": "חינם ל-{days} ימים",
+        "inTrial": "כלול בתקופת הניסיון שלך",
+        "disconnect": "ניתוק",
+        "cancel": "ביטול",
+        "loadFailed": "לא ניתן לטעון את האפליקציה הזו",
+        "retry": "לנסות שוב",
+        "done": "סיום",
+        "connected": "{label} מחובר",
+        "connectedPlain": "מחובר",
+        "linkedin": {
+            "email": "אימייל",
+            "password": "סיסמה",
+            "signIn": "התחברות"
+        },
+        "whatsapp": {
+            "number": "מספר טלפון",
+            "link": "לקבל קוד"
+        },
+        "code": {
+            "label": "קוד",
+            "sentTo": "נשלח אל {to}",
+            "verify": "אימות",
+            "resend": "לשלוח קוד חדש"
+        },
+        "approve": {
+            "title": "אשר את ההתחברות באפליקציית LinkedIn",
+            "check": "אישרתי"
+        },
+        "pairing": {
+            "title": "הקלד את הקוד הזה ב-WhatsApp",
+            "steps": "מכשירים מקושרים › קישור עם מספר טלפון",
+            "copy": "העתקה",
+            "expired": "הקוד פג תוקף",
+            "newCode": "קוד חדש"
+        },
+        "routing": {
+            "open": "מי עונה",
+            "title": "מי עונה",
+            "senders": "שולחים",
+            "add": "הוספת שולח",
+            "name": "שם",
+            "number": "מספר",
+            "coworker": "עמית",
+            "pick": "בחירה",
+            "remove": "הסרה",
+            "save": "הוספה",
+            "unlisted": "כל השאר",
+            "everyone": "כל העמיתים שמחוברים אליו",
+            "nobody": "אף אחד"
+        },
+        "slack": {
+            "token": "טוקן הגדרה",
+            "tokenHelp": "מ-api.slack.com/apps",
+            "save": "שמירה",
+            "openSlack": "פתיחת api.slack.com",
+            "waiting": "אשר זאת ב-Slack",
+            "allow": "פתיחת Slack",
+            "add": "הוספת {coworker} ל-Slack",
+            "inSlack": "ב-Slack",
+            "setUp": "הגדרת Slack"
+        }
+    },
+    "own": {
+        "open": "הוספת שרת או מפתח משלך",
+        "title": "משלך",
+        "added": "{name} נוסף",
+        "done": "סיום",
+        "mcp": "שרת MCP",
+        "key": "מפתח API",
+        "name": "שם",
+        "url": "כתובת השרת",
+        "header": "כותרת (אופציונלי)",
+        "headerValue": "ערך הכותרת",
+        "variable": "משתנה",
+        "value": "מפתח",
+        "add": "הוספה"
+    },
+    "usagePrice": {
+        "post": "{count, plural, one {קרדיט #} two {# קרדיטים} other {# קרדיטים}} לכל פוסט"
     }
 }

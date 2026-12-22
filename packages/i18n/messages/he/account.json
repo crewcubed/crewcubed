@@ -7,6 +7,10 @@
     },
     "display": {
         "theme": "ערכת נושא",
+        "font": "גופן",
+        "fontDefault": "ברירת מחדל",
+        "fontSystem": "מערכת",
+        "fontSerif": "סריף",
         "chatTextSize": "גודל הטקסט בצ'אט",
         "chatTextSizeHint": "רק ההודעות בצ'אט משנות את הגודל.",
         "small": "קטן",
@@ -81,7 +85,11 @@
             "openBilling": "לפתוח את החיוב"
         },
         "submit": "למחוק את החשבון",
-        "failed": "לא ניתן למחוק את החשבון שלך."
+        "failed": "לא ניתן למחוק את החשבון שלך.",
+        "store": {
+            "title": "{store, select, apple {מנוי ב-App Store} other {מנוי ב-Google Play}}",
+            "cancel": "{store, select, apple {הוא ממשיך להתחדש: בטל אותו בהגדרות ה-iPhone שלך.} other {הוא ממשיך להתחדש: בטל אותו ב-Play Store.}}"
+        }
     },
     "security": {
         "twoStep": "אימות דו-שלבי",

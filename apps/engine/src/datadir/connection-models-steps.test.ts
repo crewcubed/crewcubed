@@ -28,7 +28,7 @@ beforeEach(async () => {
 
 const CODEX_SEALED = { name: 'Codex', provider: 'codex', models: ['gpt-6-sol'], env: 'CODEX_OAUTH_TOKEN=t' } as const
 
-async function expectSealedConnectionLeftAlone(step: (typeof DATA_DIR_MIGRATIONS)[number], sealed: { name: string; provider: 'codex' | 'google'; models: readonly string[]; env: string } = CODEX_SEALED) {
+async function expectSealedConnectionLeftAlone(step: (typeof DATA_DIR_MIGRATIONS)[number], sealed: { name: string; provider: 'codex' | 'google' | 'antigravity' | 'claude'; models: readonly string[]; env: string } = CODEX_SEALED) {
     const connection = await createConnection({ name: sealed.name, provider: sealed.provider, models: [...sealed.models], extraModels: [], keys: {} })
     await writeFile(connectionEnvPath(connection.id), sealContent(sealed.env, 'env', { id: '8888888888888888', key: randomBytes(32) }), 'utf8')
     resetKeyringForTests()
@@ -65,8 +65,8 @@ describe('v6 to v7: gpt-6-2-models', () => {
         expect(readDataVersion()).toBe(DATA_DIR_VERSION)
         expect(await modelsOf(ids.codex)).toEqual(['gpt-6-sol', 'gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.3-astra'])
         expect(await modelsOf(ids.openai)).toEqual(['gpt-6-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra'])
-        expect(await modelsOf(ids.openrouter)).toEqual(['anthropic/claude-opus-5.5', 'openai/gpt-6.2-astra', 'openai/gpt-6.3-astra'])
-        expect(await modelsOf(ids.anthropic)).toEqual(['claude-opus-5-5'])
+        expect(await modelsOf(ids.openrouter)).toEqual(['anthropic/claude-opus-5.5', 'openai/gpt-6.2-astra', 'openai/gpt-6.3-astra', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6'])
+        expect(await modelsOf(ids.anthropic)).toEqual(['claude-opus-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
     })
 
     it('keeps a model already switched on where it is, and replays without harm', async () => {
@@ -107,8 +107,8 @@ describe('v12 to v13: gpt-6-3-models', () => {
         expect(readDataVersion()).toBe(DATA_DIR_VERSION)
         expect(await modelsOf(ids.codex)).toEqual(['gpt-6-sol', 'gpt-6.2-astra', 'gpt-6.3-astra'])
         expect(await modelsOf(ids.openai)).toEqual(['gpt-6-astra', 'gpt-6.3-astra'])
-        expect(await modelsOf(ids.openrouter)).toEqual(['anthropic/claude-opus-5.5', 'openai/gpt-6.3-astra'])
-        expect(await modelsOf(ids.anthropic)).toEqual(['claude-opus-5-5'])
+        expect(await modelsOf(ids.openrouter)).toEqual(['anthropic/claude-opus-5.5', 'openai/gpt-6.3-astra', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6'])
+        expect(await modelsOf(ids.anthropic)).toEqual(['claude-opus-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
     })
 
     it('keeps a model already switched on where it is, leaves one added by hand alone, and replays without harm', async () => {
@@ -149,7 +149,7 @@ describe('v13 to v14: gemini-4-models', () => {
         await migrateDataDir()
         expect(readDataVersion()).toBe(DATA_DIR_VERSION)
         expect(await modelsOf(ids.google)).toEqual(['gemini-4-carbon', 'gemini-3.8-flash', 'gemini-4-neon', 'gemini-4-hydrogen'])
-        expect(await modelsOf(ids.openrouter)).toEqual(['google/gemini-3.8-flash'])
+        expect(await modelsOf(ids.openrouter)).toEqual(['google/gemini-3.8-flash', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6'])
         expect(await modelsOf(ids.codex)).toEqual(['gpt-6-sol', 'gpt-6.3-astra'])
     })
 
@@ -169,5 +169,99 @@ describe('v13 to v14: gemini-4-models', () => {
 
     it('leaves a connection whose keys are sealed as it is while the engine holds no key', async () => {
         await expectSealedConnectionLeftAlone(gemini4, { name: 'Google', provider: 'google', models: ['gemini-4-carbon'], env: 'GOOGLE_GENERATIVE_AI_API_KEY=k' })
+    })
+})
+
+describe('v14 to v15: gemini-helium', () => {
+    const helium = DATA_DIR_MIGRATIONS.find(s => s.id === 'gemini-helium')!
+    const connectionJson = async (id: string) => JSON.parse(await readFile(resolve(connectionsDir(), id, 'connection.json'), 'utf8'))
+
+    // The connections a box carried before Gemini Helium, curated the way their owners left them, the
+    // Google AI one with what the hub's sweep wrote on it.
+    async function connectionsFromV14() {
+        const agy = await createConnection({ name: 'Gemini', provider: 'antigravity', models: ['agy/gemini-4-hydrogen', 'agy/gemini-4-neon'], extraModels: [], keys: {} })
+        const swept = { ...(await connectionJson(agy.id)), modelWindows: { 'agy/gemini-4-krypton': 1_000_000 }, catalogSyncedAt: '2026-12-19T06:00:00.000Z' }
+        await writeFile(resolve(connectionsDir(), agy.id, 'connection.json'), JSON.stringify(swept), 'utf8')
+        const google = await createConnection({ name: 'Google', provider: 'google', models: ['gemini-4-hydrogen'], extraModels: [], keys: {} })
+        return { agy: agy.id, google: google.id }
+    }
+
+    it('switches Gemini Helium on after the models already there, from v14, and keeps what the sweep wrote', async () => {
+        const ids = await connectionsFromV14()
+        await writeDataVersion(14)
+        await migrateDataDir()
+        expect(readDataVersion()).toBe(DATA_DIR_VERSION)
+        expect(await modelsOf(ids.agy)).toEqual(['agy/gemini-4-hydrogen', 'agy/gemini-4-neon', 'agy/gemini-helium'])
+        expect(await connectionJson(ids.agy)).toMatchObject({ modelWindows: { 'agy/gemini-4-krypton': 1_000_000 }, catalogSyncedAt: '2026-12-19T06:00:00.000Z' })
+        expect(await modelsOf(ids.google)).toEqual(['gemini-4-hydrogen'])
+    })
+
+    it('keeps a Helium already switched on where it is, leaves one added by hand alone, and replays without harm', async () => {
+        const swept = await createConnection({ name: 'Gemini', provider: 'antigravity', models: ['agy/gemini-helium', 'agy/gemini-4-hydrogen'], extraModels: [], keys: {} })
+        const byHand = await createConnection({ name: 'Gemini 2', provider: 'antigravity', models: ['agy/gemini-4-hydrogen'], extraModels: ['agy/gemini-helium'], keys: {} })
+        await helium.up()
+        await helium.up()
+        expect(await modelsOf(swept.id)).toEqual(['agy/gemini-helium', 'agy/gemini-4-hydrogen'])
+        expect(await modelsOf(byHand.id)).toEqual(['agy/gemini-4-hydrogen'])
+    })
+
+    it('leaves a connection it cannot read as it is', async () => {
+        await writeUnreadableConnection()
+        const agy = await createConnection({ name: 'Gemini', provider: 'antigravity', models: ['agy/gemini-4-hydrogen'], extraModels: [], keys: {} })
+        await expect(helium.up()).resolves.toBeUndefined()
+        expect(await modelsOf(agy.id)).toEqual(['agy/gemini-4-hydrogen', 'agy/gemini-helium'])
+    })
+
+    it('leaves a connection whose keys are sealed as it is while the engine holds no key', async () => {
+        await expectSealedConnectionLeftAlone(helium, { name: 'Gemini', provider: 'antigravity', models: ['agy/gemini-4-hydrogen'], env: 'ANTIGRAVITY_OAUTH_REFRESH_TOKEN=t' })
+    })
+})
+
+describe('v15 to v16: claude-5-6-models', () => {
+    const claude56 = DATA_DIR_MIGRATIONS.find(s => s.id === 'claude-5-6-models')!
+    const connectionJson = async (id: string) => JSON.parse(await readFile(resolve(connectionsDir(), id, 'connection.json'), 'utf8'))
+
+    // The connections a box carried before Claude 5.6, curated the way their owners left them, the
+    // subscription with what the hub's sweep wrote on it.
+    async function connectionsFromV15() {
+        const claude = await createConnection({ name: 'Claude', provider: 'claude', models: ['claude-sonnet-5-5', 'claude-opus-5-5'], extraModels: [], keys: {} })
+        const swept = { ...(await connectionJson(claude.id)), modelWindows: { 'claude-mythos-5': 1_000_000 }, catalogSyncedAt: '2026-12-21T06:00:00.000Z' }
+        await writeFile(resolve(connectionsDir(), claude.id, 'connection.json'), JSON.stringify(swept), 'utf8')
+        const anthropic = await createConnection({ name: 'Anthropic', provider: 'anthropic', models: ['claude-fable-5-2', 'claude-opus-5-5'], extraModels: [], keys: {} })
+        const openrouter = await createConnection({ name: 'OpenRouter', provider: 'openrouter', models: ['anthropic/claude-sonnet-5.5'], extraModels: [], keys: {} })
+        const codex = await createConnection({ name: 'Codex', provider: 'codex', models: ['gpt-6-sol'], extraModels: [], keys: {} })
+        return { claude: claude.id, anthropic: anthropic.id, openrouter: openrouter.id, codex: codex.id }
+    }
+
+    it('switches Opus 5.6 and Sonnet 5.6 on after the models already there, from v15, and keeps what the sweep wrote', async () => {
+        const ids = await connectionsFromV15()
+        await writeDataVersion(15)
+        await migrateDataDir()
+        expect(readDataVersion()).toBe(DATA_DIR_VERSION)
+        expect(await modelsOf(ids.claude)).toEqual(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
+        expect(await connectionJson(ids.claude)).toMatchObject({ modelWindows: { 'claude-mythos-5': 1_000_000 }, catalogSyncedAt: '2026-12-21T06:00:00.000Z' })
+        expect(await modelsOf(ids.anthropic)).toEqual(['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
+        expect(await modelsOf(ids.openrouter)).toEqual(['anthropic/claude-sonnet-5.5', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6'])
+        expect(await modelsOf(ids.codex)).toEqual(['gpt-6-sol'])
+    })
+
+    it('keeps a 5.6 already switched on where it is, leaves one added by hand alone, and replays without harm', async () => {
+        const swept = await createConnection({ name: 'Anthropic', provider: 'anthropic', models: ['claude-opus-5-6', 'claude-opus-5-5'], extraModels: [], keys: {} })
+        const byHand = await createConnection({ name: 'OpenRouter', provider: 'openrouter', models: ['anthropic/claude-sonnet-5.5'], extraModels: ['anthropic/claude-opus-5.6'], keys: {} })
+        await claude56.up()
+        await claude56.up()
+        expect(await modelsOf(swept.id)).toEqual(['claude-opus-5-6', 'claude-opus-5-5', 'claude-sonnet-5-6'])
+        expect(await modelsOf(byHand.id)).toEqual(['anthropic/claude-sonnet-5.5', 'anthropic/claude-sonnet-5.6'])
+    })
+
+    it('leaves a connection it cannot read as it is', async () => {
+        await writeUnreadableConnection()
+        const claude = await createConnection({ name: 'Claude', provider: 'claude', models: ['claude-sonnet-5-5'], extraModels: [], keys: {} })
+        await expect(claude56.up()).resolves.toBeUndefined()
+        expect(await modelsOf(claude.id)).toEqual(['claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
+    })
+
+    it('leaves a connection whose keys are sealed as it is while the engine holds no key', async () => {
+        await expectSealedConnectionLeftAlone(claude56, { name: 'Claude', provider: 'claude', models: ['claude-sonnet-5-5'], env: 'CLAUDE_CODE_OAUTH_TOKEN=t' })
     })
 })

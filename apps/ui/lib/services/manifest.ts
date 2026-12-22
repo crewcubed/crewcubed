@@ -1,4 +1,4 @@
-import { inputDefSchema, mcpServerNameSchema, SERVICE_CATEGORIES, type InputDef } from '@rerun/contracts'
+import { inputDefSchema, MCP_TRANSPORTS, mcpServerNameSchema, SERVICE_CATEGORIES, type InputDef } from '@rerun/contracts'
 import { z } from 'zod'
 
 // A Service is a UI-only concept. Its manifest is the single source of truth for:
@@ -23,19 +23,20 @@ const mcpOAuthSchema = z.object({
     // Override the discovered authorization server if the well-known lookup is insufficient.
     authorizationServer: z.string().optional(),
 })
-export type McpOAuth = z.infer<typeof mcpOAuthSchema>
 
 // Mirrors the engine's mcpServerSchema, but url/headers/env/args/command may contain
 // `${input.KEY}` placeholders substituted from the user's input values at compile time.
 const mcpServerTemplateSchema = z.object({
     name: mcpServerNameSchema,
-    transport: z.enum(['stdio', 'sse', 'http']).optional(),
+    transport: z.enum(MCP_TRANSPORTS).optional(),
     command: z.string().optional(),
     args: z.array(z.string()).default([]),
     url: z.string().optional(),
     env: z.record(z.string(), z.string()).default({}),
     headers: z.record(z.string(), z.string()).default({}),
     oauth: mcpOAuthSchema.optional(),
+    // The connection starts out asking the person before a tool that writes runs; they can turn it off.
+    askBeforeWriting: z.boolean().optional(),
 })
 export type McpServerTemplate = z.infer<typeof mcpServerTemplateSchema>
 
@@ -54,7 +55,6 @@ const envKeyMappingSchema = z.object({
     key: z.string(),
     fromInput: z.string(),
 })
-export type EnvKeyMapping = z.infer<typeof envKeyMappingSchema>
 
 // A managed service authenticates via Rerun's own OAuth client (one app for everyone) and
 // proxies its API calls through Rerun (/api/mcp/managed/<provider>). The user just signs in;
@@ -88,13 +88,12 @@ export type Composio = z.infer<typeof composioSchema>
 const appSchema = z.object({
     appSlug: z.string(),
 })
-export type AppRef = z.infer<typeof appSchema>
 
 // One way to authenticate a service. A service can offer several (e.g. OAuth sign-in OR a
 // pasted API key), each carrying its OWN inputs/mcpServers/envKeys — the user picks one at
 // install time. `kind` makes the auth model explicit (drives the UI: Connect vs Install)
 // without leaking the mcpServers to the client. Shared behavioural skills stay top-level.
-export const authMethodSchema = z.object({
+const authMethodSchema = z.object({
     id: z.string(),
     label: z.string().default(''),
     kind: z.enum(['oauth', 'key', 'stdio', 'none', 'managed', 'composio', 'app']).default('key'),
@@ -107,8 +106,6 @@ export const authMethodSchema = z.object({
     app: appSchema.optional(),
 })
 export type AuthMethod = z.infer<typeof authMethodSchema>
-
-export { SERVICE_CATEGORIES, type ServiceCategory } from '@rerun/contracts'
 
 // Infer the auth `kind` of a legacy flat manifest (or a method built from one) from its
 // shape — the same derivation the code used before auth methods existed.

@@ -1,6 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native'
 
-import { ChatHeader } from './ChatHeader'
+import { DEFAULT_CHAT_LOOK, useChatLook } from '@/lib/chat-look'
+
+import { ChatHeader, useChatHeaderHeight } from './ChatHeader'
+
+jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn(async () => null), setItemAsync: jest.fn(async () => {}) }))
 
 import { CHIEF_DESCRIPTION } from '@rerun/contracts' // [CREW-CUBED] Chief's star
 
@@ -65,5 +69,17 @@ describe('the header of a conversation', () => {
     it('stars nobody else', async () => {
         await render(<ChatHeader coworker={coworker} conversation={{ kind: 'general' }} running={false} onBack={() => {}} />)
         expect(screen.queryByTestId('chief-star', { includeHiddenElements: true })).toBeNull()
+    })
+})
+
+describe('the face chosen on the Appearance page', () => {
+    it('sits without its glass disc when the backdrop is off, and grows the band with its size', async () => {
+        const hook = await renderHook(() => ({ look: useChatLook(), height: useChatHeaderHeight() }))
+        const medium = hook.result.current.height
+        await act(() => hook.result.current.look.setLook({ avatarBackdrop: 'none', avatarSize: 'large' }))
+        expect(hook.result.current.height).toBe(medium + 20)
+        await render(<ChatHeader coworker={coworker} conversation={{ kind: 'general' }} running={false} />)
+        expect(screen.getByTestId('chat-header-face-bare')).toBeTruthy()
+        await act(() => hook.result.current.look.setLook(DEFAULT_CHAT_LOOK))
     })
 })

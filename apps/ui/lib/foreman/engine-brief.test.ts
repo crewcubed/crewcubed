@@ -3,7 +3,7 @@ import { toolAllowed } from '@/lib/workspace/feature-tools'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { accountToolNameOf, foremanCheckinBrief, foremanEngineBrief, foremanTurnSurface, FOREMAN_ENGINE_HUB_TOOL_NAMES, FOREMAN_ON_DEMAND_GROUPS } from './engine-brief'
+import { accountToolNameOf, foremanCheckinBrief, foremanEngineBrief, foremanTurnSurface, FOREMAN_ENGINE_HUB_TOOL_NAMES, FOREMAN_ON_DEMAND_GROUPS, FOREMAN_READ_TOOL_NAMES } from './engine-brief'
 import { FOREMAN_VAULT_TOOL_NAMES } from './tool-defs'
 import type { ForemanState } from './phase'
 
@@ -39,7 +39,7 @@ describe('foremanEngineBrief', () => {
         const everything = foremanEngineBrief(state, { vault: true, brainSkills: true })
 
         it('names whole groups of hub tools the brief carries, never a board gesture', () => {
-            expect(withVault.toolsOnDemand?.map(group => group.name)).toEqual(['coworker_schedules', 'coworker_triggers', 'coworker_apps', 'coworker_databases', 'shares', 'coworker_look', 'coworker_capabilities', 'models', 'coworker_skills', 'inbox', 'members', 'vault'])
+            expect(withVault.toolsOnDemand?.map(group => group.name)).toEqual(['coworker_schedules', 'coworker_triggers', 'coworker_apps', 'coworker_databases', 'shares', 'coworker_look', 'coworker_capabilities', 'models', 'coworker_skills', 'conversations', 'inbox', 'members', 'vault'])
             expect(everything.toolsOnDemand?.map(group => group.name)).toContain('brain_skills')
             const kinds = new Map(withVault.tools.map(tool => [tool.name, tool.kind]))
             for (const name of onDemand) expect(kinds.get(name), name).toBe('hub')
@@ -70,6 +70,23 @@ describe('foremanEngineBrief', () => {
         expect(brief.tools.length).toBeLessThanOrEqual(FOREMAN_LEGACY_MAX_TOOLS)
     })
 
+    it('hands set_model_routes only to a box past the 64 tools, among the model tools on demand', () => {
+        expect(brief.tools.map(tool => tool.name)).not.toContain('set_model_routes')
+        const updated = foremanEngineBrief(state, { vault: true })
+        expect(updated.tools.map(tool => tool.name)).toContain('set_model_routes')
+        expect(updated.toolsOnDemand?.find(group => group.name === 'models')?.tools).toContain('set_model_routes')
+        expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('set_model_routes')).toBe(true)
+    })
+
+    it('hands the conversation tools only to a box past the 64 tools, on demand together', () => {
+        const tidying = ['list_conversations', 'archive_conversations', 'restore_conversations', 'delete_conversations']
+        expect(brief.tools.map(tool => tool.name)).not.toContain('archive_conversations')
+        const updated = foremanEngineBrief(state, { vault: true })
+        expect(updated.tools.map(tool => tool.name)).toEqual(expect.arrayContaining(tidying))
+        expect(updated.toolsOnDemand?.find(group => group.name === 'conversations')?.tools).toEqual(tidying)
+        expect(tidying.filter(name => !FOREMAN_ENGINE_HUB_TOOL_NAMES.has(name))).toEqual([])
+    })
+
     it('hands move_box only to a box past the 64 tools, among the Box tools on demand', () => {
         expect(brief.tools.map(tool => tool.name)).not.toContain('move_box')
         const withBoxes = { ...state, spaces: [{ id: 'ops', name: 'Ops', col_start: 0, row_start: 0, col_end: 7, row_end: 7 }] } as unknown as ForemanState
@@ -77,6 +94,16 @@ describe('foremanEngineBrief', () => {
         expect(updated.tools.find(tool => tool.name === 'move_box')?.serial).toBe(true)
         expect(updated.toolsOnDemand?.find(group => group.name === 'boxes')?.tools).toContain('move_box')
         expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('move_box')).toBe(true)
+    })
+
+    it('hands file_in_box only to a box past the 64 tools, among the Box tools on demand', () => {
+        expect(brief.tools.map(tool => tool.name)).not.toContain('file_in_box')
+        const withBoxes = { ...state, spaces: [{ id: 'marketing', name: 'Marketing', col_start: 0, row_start: 0, col_end: 7, row_end: 7 }] } as unknown as ForemanState
+        const updated = foremanEngineBrief(withBoxes, { vault: true })
+        expect(updated.tools.find(tool => tool.name === 'file_in_box')?.kind).toBe('hub')
+        expect(updated.toolsOnDemand?.find(group => group.name === 'boxes')?.tools).toContain('file_in_box')
+        expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('file_in_box')).toBe(true)
+        expect(FOREMAN_READ_TOOL_NAMES.has('file_in_box')).toBe(false)
     })
 
     it('hands the tools of the Brain skills only to a box whose skills have an audience', () => {

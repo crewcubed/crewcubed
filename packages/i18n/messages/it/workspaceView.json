@@ -8,10 +8,12 @@
         "label": "Coworker",
         "search": "Cerca",
         "templates": "Template",
+        "fromTemplate": "Da un template",
         "empty": "Ancora nessun coworker",
         "newBox": "Nuovo Box",
         "emptyBox": "Nessun coworker",
-        "boxMore": "Azioni per {name}"
+        "boxMore": "Azioni per {name}",
+        "boxWaiting": "{count, plural, one {# coworker ti aspetta} many {# coworker ti aspettano} other {# coworker ti aspettano}}"
     },
     "tile": {
         "more": "Altro per {name}",
@@ -38,9 +40,8 @@
     },
     "state": {
         "waiting": "Tocca a te",
-        "waitingOn": "Tocca a te · {detail}",
-        "done": "Fatto",
-        "doneWith": "Fatto · {message}"
+        "doneCount": "Fatto <number>{count}</number>",
+        "error": "Errore"
     },
     "foreman": {
         "name": "{named, select, yes {{name}} other {Chief of Staff}}",

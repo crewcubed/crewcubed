@@ -51,6 +51,18 @@
         "defaultFor": "Standaard voor {name}",
         "request": "Schrijf je verzoek"
     },
+    "context": {
+        "usedLabel": "Context gebruikt: {percent}%",
+        "percent": "{percent}%",
+        "title": "Context",
+        "input": "Input",
+        "cached": "Gecachet",
+        "reasoning": "Reasoning",
+        "output": "Output",
+        "total": "Totaal",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "Dit gesprek"
+    },
     "desktop": {
         "connecting": "Verbinden met het scherm…",
         "dropping": "Het scherm valt steeds weg. Probeer het zo opnieuw.",
@@ -271,6 +283,10 @@
             "paused": "Gepauzeerd"
         }
     },
+    "newThreadPull": {
+        "hint": "Veeg omhoog voor een nieuw gesprek",
+        "release": "Laat los voor een nieuw gesprek"
+    },
     "paidSources": {
         "count": "{count, plural, one {# bron} other {# bronnen}}",
         "emailsVerified": "{valid} van {checked, plural, one {# e-mail} other {# e-mails}} geverifieerd",
@@ -299,7 +315,10 @@
         "badgeCount": "In de wachtrij · {count}",
         "order": "Eén voor één verstuurd, op volgorde",
         "clear": "Alles wissen",
-        "clearLabel": "Alle berichten uit de wachtrij verwijderen"
+        "clearLabel": "Alle berichten uit de wachtrij verwijderen",
+        "dragToReorder": "Houd vast en sleep om te sorteren",
+        "moveUp": "Omhoog",
+        "moveDown": "Omlaag"
     },
     "side": {
         "strip": "{name} werkt door · niet toegevoegd aan het gesprek",
@@ -366,6 +385,7 @@
         "pause": "Pauzeren",
         "play": "Spraakbericht afspelen",
         "recording": "Opnemen",
+        "recordingStopped": "Opname gestopt",
         "seek": "Zoeken",
         "sendFailed": "Kon die opname niet versturen.",
         "sending": "Opname versturen",

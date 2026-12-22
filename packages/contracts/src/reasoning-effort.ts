@@ -35,7 +35,7 @@ const LOW_TO_ULTRA: readonly ReasoningEffort[] = REASONING_EFFORTS
 const CLAUDE_4_6: readonly ReasoningEffort[] = ['low', 'medium', 'high', 'max']
 const NONE: readonly ReasoningEffort[] = []
 
-// Read off the model catalog the Claude CLI ships (claude-agent-sdk 0.3.322): every Claude from 4.7
+// Read off the model catalog the Claude CLI ships (claude-agent-sdk 0.3.355): every Claude from 4.7
 // on takes `xhigh` and `max`, the 4.6 pair takes `max` but not `xhigh`, Haiku 4.5 answers 400 to any
 // effort. An older or unknown id keeps the three levels every effort-capable Claude takes.
 function claudeEfforts(model: string): readonly ReasoningEffort[] {
@@ -64,10 +64,10 @@ const MEDIUM_TO_HIGH: readonly ReasoningEffort[] = ['medium', 'high']
 
 // Read off `models.availableModels` of Antigravity's `session/new` on Google AI Pro (1.5.32): each model
 // is listed once per level it takes (`gemini-4-neon-xhigh`). Argon from the slugs of `agy models` on
-// Ultra; GPT-OSS lists none.
+// Ultra; GPT-OSS lists none. Helium from Antigravity's model page (20/12/2026): Low to Extra high.
 function antigravityEfforts(model: string): readonly ReasoningEffort[] {
     const cli = agyCliModel(model)
-    if (cli.startsWith('gemini-4-neon') || cli.startsWith('gemini-4-hydrogen')) return LOW_TO_XHIGH
+    if (cli.startsWith('gemini-4-neon') || cli.startsWith('gemini-4-hydrogen') || cli.startsWith('gemini-helium')) return LOW_TO_XHIGH
     if (cli.startsWith('gemini-4-argon')) return MEDIUM_TO_HIGH
     if (cli.startsWith('gpt-oss')) return NONE
     return LOW_TO_HIGH
@@ -76,6 +76,20 @@ function antigravityEfforts(model: string): readonly ReasoningEffort[] {
 // Kimi Code takes low, high and max (`think_efforts.valid_efforts`, 17/12/2026), never off: thinking
 // cannot be turned off on K3.1 Pro, and K2.8 without it is another model.
 const KIMI_EFFORTS: readonly ReasoningEffort[] = ['low', 'high', 'max']
+
+// A deployment of an Azure resource is named after its model when Rerun created it; a name chosen by
+// hand says nothing, and gets no level rather than one the model may answer with a 400. Azure takes
+// `xhigh` and `max` on GPT-5.6 and later over Responses, and Claude the levels Anthropic gives it.
+function azureEfforts(deployment: string): readonly ReasoningEffort[] {
+    if (/^claude-/i.test(deployment)) return claudeEfforts(deployment)
+    const version = /^gpt-(\d+)(?:\.(\d+))?/i.exec(deployment)
+    if (version) {
+        const release = Number(version[1]) * 100 + Number(version[2] ?? 0)
+        if (release >= 506) return LOW_TO_MAX
+        return release >= 500 ? LOW_TO_HIGH : NONE
+    }
+    return /^o\d/i.test(deployment) ? LOW_TO_HIGH : NONE
+}
 
 // The levels a model takes on this connection, lightest first; empty when it takes none. The Rerun
 // tiers set their own on the hub and OpenCode serves models nobody vouches for: neither gets one.
@@ -93,6 +107,8 @@ export function reasoningEffortsOf(provider: Provider | null | undefined, model:
             return antigravityEfforts(model)
         case 'kimi':
             return kimiTakesEffort(model) ? KIMI_EFFORTS : NONE
+        case 'azure':
+            return azureEfforts(model)
         case 'grok':
         case 'custom':
             return LOW_TO_HIGH

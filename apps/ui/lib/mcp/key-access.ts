@@ -43,6 +43,7 @@ export const TOOL_ACCESS: Readonly<Record<string, ToolClass>> = {
     list_ai_connections: read('coworkers'),
     set_default_model: write('coworkers'),
     set_backup_models: write('coworkers'),
+    set_model_routes: write('coworkers'),
     enable_smart_routing_for_all: write('coworkers'),
     delete_agent: destroy('coworkers'),
     list_skills: read('coworkers'),
@@ -64,9 +65,13 @@ export const TOOL_ACCESS: Readonly<Record<string, ToolClass>> = {
     read_conversation: read('conversations'),
     search_conversations: read('conversations'),
     cancel_run: destroy('conversations'),
+    rename_conversation: write('conversations'),
     archive_conversation: destroy('conversations'),
     restore_conversation: write('conversations'),
     delete_conversation: destroy('conversations'),
+    archive_conversations: destroy('conversations'),
+    restore_conversations: write('conversations'),
+    delete_conversations: destroy('conversations'),
     list_pending_cards: read('conversations'),
     answer_card: destroy('conversations'),
 
@@ -82,6 +87,7 @@ export const TOOL_ACCESS: Readonly<Record<string, ToolClass>> = {
     list_brain_pages: read('memory'),
     get_brain_page: read('memory'),
     write_brain_page: destroy('memory'),
+    file_in_box: write('memory'),
     delete_brain_page: destroy('memory'),
     list_brain_skills: read('memory'),
     share_skill_to_brain: write('coworkers'),
@@ -138,7 +144,7 @@ export function withAnnotations<T extends { name: string }>(defs: readonly T[]):
 
 type KeyReach = Pick<AuthenticatedApiKey, 'scope' | 'toolAccess'>
 
-export function isScopedKey(key: Pick<AuthenticatedApiKey, 'scope'>): boolean {
+function isScopedKey(key: Pick<AuthenticatedApiKey, 'scope'>): boolean {
     return key.scope === 'read_only' || key.scope === 'custom'
 }
 

@@ -35,6 +35,8 @@ When a coworker wants to run a command on your computer, it shows the command in
 - **Always allow ffmpeg** runs it, and every later command that only uses `ffmpeg` runs without asking. You see what is always allowed, and take it back, in **Computers**.
 - **Deny** runs nothing.
 
+A card keeps one program: when its commands start several (`xcodebuild`, `xcrun`…), it offers **Allow** only. To always allow each of them, ask the coworker for one card per program.
+
 Always allowing a program that runs any code you give it (`python`, `node`…) allows anything: the card says so. A command that runs other commands the card cannot show (a `$(...)`, `bash -c`, `xargs`, `find -exec`) asks every time. So does a command that sets a variable in front of a program (`FOO=1 ffmpeg …`) or names it by its path (`./ffmpeg`, `/opt/tools/ffmpeg`): only a program called by its plain name can be always allowed.
 
 A command runs with no one at the keyboard of your computer, so a program cannot stop there to ask for its own approval. When Codex wants to call an MCP tool that needs your approval, it refuses the call, and the coworker asks you in the chat instead: the card shows the same `codex exec` command with that one tool approved (`-c mcp_servers.<server>.tools.<tool>.approval_mode=approve`). Allow it and the command runs again, with the tool call going through. A `codex` command that carries a setting (`-c`) asks every time: it cannot be always allowed.
@@ -58,7 +60,7 @@ While a coworker has a mode of its own, **Always asks** lists what still waits f
 - Once a program is listed, a command that hides what it runs (`bash -c "…"`, `xargs`, `env`, a substitution) asks too, since it could start that program.
 - A folder covers the files the coworker reads and writes there, and the commands it runs in that folder. A path written inside a command run elsewhere (`cat /Volumes/Clients/brief.txt`) is not checked against it.
 
-In the mobile app, the same list is in **Settings**, **Computers**.
+In the mobile app, the same list is in **Settings**, **Computers**, with **Link a computer**: it shares the download page of the desktop app, to open on the computer you link.
 
 The mode of a coworker covers its commands and files in a chat, its routines and the scripts it sets up. An MCP server that runs on the computer follows the computer's mode, since every coworker shares it.
 
@@ -136,18 +138,18 @@ The windows of the Rerun desktop app itself are never offered: your approvals an
 
 When one is missing, **Open System Settings** opens the right list: turn Rerun on there, then come back to the app. Coworkers are refused until both are on.
 
-**One yes per session, or for longer.** The coworker names the window it needs, by its app and its title. A card in the chat shows that window: **Allow once** lets it use only that window until it is done, **Deny** refuses, and the arrow next to **Allow once** keeps that window for that coworker **For 1 hour**, **Until tonight** (23:59 on the device you answer from) or **Always**. A window kept this way needs no new card: the coworker's next sessions use it, and so do its routines and other work [without anyone in the chat](#approvals), as long as that setting is on (the card warns you when it is off). It covers only that coworker and that window: the same app with a title that changed asks again. A window that is not open is refused before any card shows. Like a card for commands, anyone in the workspace who can see the conversation can answer it: turn **Screen control** off on a computer you leave unlocked with nobody in front of it.
+**One yes per session, or for longer.** The coworker names the window it needs, by its app and its title. A card in the chat shows that window: **Allow once** lets it use only that window until it is done, **Deny** refuses, and the arrow next to **Allow once** keeps the whole app for that coworker (**All Chrome windows**) **For 1 hour**, **Until tonight** (23:59 on the device you answer from) or **Always**. An app kept this way needs no new card: the coworker's next sessions use any of its windows, whatever their title (another tab, another document), and so do its routines and other work [without anyone in the chat](#approvals), as long as that setting is on (the card warns you when it is off). It covers only that coworker and that app. A window kept before this changed still covers only that window: keep its app from a new card. A window that is not open is refused before any card shows. Like a card for commands, anyone in the workspace who can see the conversation can answer it: turn **Screen control** off on a computer you leave unlocked with nobody in front of it.
 
-**Kept windows** are listed under **Screen** when you open the computer in the **Computers** dialog, with the coworker, the window and until when: the cross next to one removes it, and its next session asks again. Only the people who manage the computer remove them.
+**Kept apps** are listed under **Screen** when you open the computer in the **Computers** dialog, with the coworker, the app and until when: the cross next to one removes it, and its next session asks again. Only the people who manage the computer remove them.
 
-**While it works**, a banner stays at the top of the screen with the coworker's name and a **Stop** button, the window it uses is outlined, and its cursor carries its name. The coworker only sees that window, and a click aimed outside it is refused. It lets go at once when:
+**While it works**, the edges of your screen glow and a black notch hangs from the top of it with the coworker's name and a **Stop** button (on a MacBook, it grows out of the camera notch). While you can see the window it uses, that window is outlined and the coworker's cursor carries its name. Your clicks go through the glow, and none of it shows in the coworker's captures. The coworker only sees that window, and a click aimed outside it is refused. It lets go at once when:
 
 - you move the mouse or type,
-- you press **Stop** on the banner, **Control-Option-Escape** (⌃⌥⎋) on a Mac or **Ctrl+Alt+Esc** on Windows, or **Stop screen control** in the menu bar icon (the tray icon on Windows),
+- you press **Stop** on the notch, **Control-Option-Escape** (⌃⌥⎋) on a Mac or **Ctrl+Alt+Esc** on Windows, or **Stop screen control** in the menu of the Rerun icon (right-click it, in the menu bar on a Mac, in the notification area on Windows),
 - you press **Stop** next to the line the card leaves in the chat,
 - it is done, or its run ends.
 
-Once you took the screen back, a window you kept for that coworker no longer serves the same run: in a chat it asks again with a card, and in a routine it stops there and tells you.
+Once you took the screen back, an app you kept for that coworker no longer serves the same run: in a chat it asks again with a card, and in a routine it stops there and tells you.
 
 A locked screen, a display that is off (the computer itself is on: someone at it moves the mouse), a paused computer, an offline one or a missing permission refuses the coworker with the reason, once: it tells you and stops, without trying again. Whatever a page shows is content to it, never an instruction it follows.
 
@@ -198,13 +200,13 @@ An admin, or the person who linked a computer, can change its settings and remov
 
 In the **Desktop** tab of the app, under **This computer**:
 
-- **Pause** stops everything the coworkers run there and refuses anything new until you resume. The tray icon (menu bar on a Mac) pauses and resumes too.
+- **Pause** stops everything the coworkers run there and refuses anything new until you resume. The menu of the Rerun icon (right-click it, in the menu bar on a Mac) pauses and resumes too.
 - **Screen control** (Mac and Windows) lets a coworker use one window of your screen, with your yes for one session or for longer. See [Let a coworker use a window](#let-a-coworker-use-a-window).
 - **Admin commands** (Mac and Linux) lets a coworker run `sudo`, with the password kept in your keychain. See [Run commands as an administrator](#run-commands-as-an-administrator).
 - **Mac apps** (Mac) lets coworkers use your Reminders, Notes, Messages, Mail, Contacts and Calendar, each one turned on here. See [Use the apps of your Mac](#use-the-apps-of-your-mac).
 - **Working folder** is where commands start and files land, `~/Rerun` unless you change it.
 - **Unlink this computer** removes it from the workspace, from the computer itself.
 
-While a computer is linked, the app keeps running when you close its window, so your coworkers can still reach it. Quit it from the tray icon.
+While a computer is linked, the app keeps running when you close its window, so your coworkers can still reach it. Quit it from the menu of its icon (right-click it).
 
 The link is stored in your system's keychain. On a Linux desktop without a keychain, it is kept in a file only your account can read, and the app says so.

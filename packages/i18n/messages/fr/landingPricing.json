@@ -54,7 +54,7 @@
     },
     "socialApps": {
         "label": "Options",
-        "caption": "Un accès complet à votre compte, comme vous.",
+        "caption": "Vos coworkers, dans les apps où vous travaillez.",
         "lede": "Tout ce que vous faites à la main, vos Coworkers peuvent le faire.",
         "details": "Ce que {app} permet à vos Coworkers de faire",
         "add": "Ajouter {app}",
@@ -70,8 +70,22 @@
                 "send": "Envoyer messages, fichiers, notes vocales",
                 "reply": "Lire chaque discussion et y répondre",
                 "check": "Vérifier si un numéro est sur WhatsApp"
+            },
+            "slack_slot": {
+                "answer": "Prendre une tâche d'un DM ou d'une mention",
+                "post": "Publier dans les canaux, envoyer des DM",
+                "read": "Lire les canaux et les fils",
+                "share": "Partager des fichiers et réagir"
+            },
+            "x": {
+                "post": "Publier, avec images",
+                "reply": "Répondre et supprimer des posts",
+                "message": "Envoyer des messages privés",
+                "read": "Lire mentions et profils"
             }
-        }
+        },
+        "payAsYouGo": "<b>Payé à l'usage</b>, en crédits",
+        "creditCaption": "Chaque post est déduit de vos crédits Rerun."
     },
     "enterprise": {
         "name": "Entreprise",
@@ -188,7 +202,7 @@
             },
             "addons": {
                 "question": "Comment fonctionnent les options ?",
-                "answer": "Ce n’est pas une autre offre. Une machine plus grande et du stockage en plus sont facturés chaque mois avec l’offre. Les crédits Rerun se paient une fois et n’expirent jamais : rachetez-en quand il le faut."
+                "answer": "Ce n’est pas une autre offre. Une machine plus grande et du stockage en plus sont facturés chaque mois avec l’offre. Les crédits Rerun se paient une fois et n’expirent jamais : rachetez-en quand il le faut. X est payé à l'usage : chaque post ou lecture est déduit de vos crédits Rerun."
             },
             "removeAddon": {
                 "question": "Que se passe-t-il si je retire une option ?",
@@ -285,7 +299,7 @@
             },
             "updates": {
                 "question": "Ai-je droit aux nouveautés ?",
-                "answer": "Oui. Un workspace à vie fait tourner le même Rerun que les autres, mises à jour comprises."
+                "answer": "Vous gardez les fonctionnalités et limites de l'offre achetée, en état de marche, avec les mises à jour de sécurité et de maintenance. Les nouvelles fonctionnalités peuvent être réservées aux abonnements ou vendues à part."
             }
         }
     },

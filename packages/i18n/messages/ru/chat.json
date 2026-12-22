@@ -252,7 +252,9 @@
         "limitUntil": "{plan}: достигнут лимит · {model} до {time}",
         "limitUntilDate": "{plan}: достигнут лимит · {model} до {date}, {time}",
         "back": "Лимит {plan} обновился. Снова на {model}.",
-        "failed": "{plan}: недоступен · {model}"
+        "backSignedIn": "{plan}: снова подключён. Снова на {model}.",
+        "failed": "{plan}: недоступен · {model}",
+        "signedOut": "{plan}: выполнен выход · {model}"
     },
     "limitPause": {
         "resumesAt": "продолжим в {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "В очереди · {count}",
         "order": "Отправляются по одному, по порядку",
         "clear": "Очистить",
-        "clearLabel": "Удалить все сообщения из очереди"
+        "clearLabel": "Удалить все сообщения из очереди",
+        "reorderRole": "сообщение в очереди",
+        "reorderInstructions": "Нажмите пробел, чтобы взять сообщение, стрелки, чтобы переместить его, ещё раз пробел, чтобы положить, Escape, чтобы вернуть на место.",
+        "reorderPicked": "Взято сообщение {position} из {count}",
+        "reorderMoved": "Теперь на позиции {position} из {count}",
+        "reorderDropped": "Положено на позицию {position} из {count}",
+        "reorderCancelled": "Возвращено на место"
     },
     "side": {
         "command": "Спросить в сторонке",
@@ -448,7 +456,8 @@
         "cached": "Из кэша",
         "reasoning": "Размышления",
         "output": "Вывод",
-        "total": "Всего"
+        "total": "Всего",
+        "conversation": "Этот разговор"
     },
     "feedback": {
         "negativeTitle": "Оставить отрицательный отзыв",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Разрешить один раз",
             "moreDurations": "Разрешить на дольше",
+            "allWindows": "Все окна {app}",
             "routinesOff": "Рутины всё равно не будут его использовать: компьютер работает, только пока кто-то в чате",
             "menu": {
                 "hour": "На 1 час",
@@ -748,6 +758,34 @@
         "failed": "Не удалось",
         "answered": "Ответил",
         "viewReport": "Открыть отчёт"
+    },
+    "meeting": {
+        "event": {
+            "joined": "Присоединился",
+            "waiting": "Ждёт допуска",
+            "admitted": "Допущен",
+            "posted": "Написал в чате звонка",
+            "left": "Вышел",
+            "recapSent": "Итоги отправлены",
+            "failed": "Не удалось присоединиться"
+        },
+        "failure": {
+            "invalidLink": "Эта ссылка не открывает звонок",
+            "denied": "Организатор не допустил",
+            "removed": "Удалён из звонка",
+            "unavailable": "Не удалось подключиться к звонку",
+            "cancelled": "Для звонков нужна машина побольше",
+            "busy": "Уже в другом звонке"
+        },
+        "open": "Открыть звонок",
+        "leave": "Выйти",
+        "retry": "Повторить",
+        "actions": "{count, plural, =0 {Нет действий} one {# действие} few {# действия} many {# действий} other {# действия}}",
+        "needsMachine": {
+            "title": "Доступно с {size}",
+            "description": "Для звонков нужна машина побольше",
+            "upgrade": "Перейти на: {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

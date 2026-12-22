@@ -57,11 +57,54 @@ describe('the whole catalog', () => {
         expect(lovable?.authMethods[0].inputs[0].help).toMatch(/Business or Enterprise.*owner or admin.*cannot create a project/)
     })
 
+    // Pipedrive's OAuth server only registers the redirect URIs of its own list, and Rerun's is not on it
+    // (RER-1523). Its MCP server takes the personal API token in `x-api-token` instead.
+    it('connects Pipedrive with a personal API token, never through its closed OAuth sign-in', () => {
+        const pipedrive = catalog.find(manifest => manifest.slug === 'pipedrive')
+        expect(pipedrive?.authMethods).toMatchObject([{ kind: 'key', inputs: [{ key: 'PIPEDRIVE_API_TOKEN', type: 'password', secret: true, required: true }] }])
+        expect(pipedrive?.authMethods[0].inputs[0].guide).toContain('https://app.pipedrive.com/settings/api')
+        expect(JSON.stringify(pipedrive)).not.toMatch(/OAuth|no API token/)
+
+        const { servers, env } = compiledAs(pipedrive!, pipedrive!.authMethods[0].id, 'aaaaaa')
+        expect(servers).toMatchObject([{ transport: 'http', url: 'https://mcp.pipedrive.ai/mcp' }])
+        expect(servers[0]).not.toHaveProperty('oauth')
+        const header = servers[0].headers?.['x-api-token'] ?? ''
+        const tokenVar = Object.keys(env).find(name => header.includes(name))
+        expect(tokenVar && env[tokenVar]).toBe('PIPEDRIVE_API_TOKEN-of-aaaaaa')
+    })
+
+    it("connects X through Rerun's X app first, asking before it posts, and keeps the read-only token", () => {
+        const x = catalog.find(manifest => manifest.slug === 'x')
+        expect(x?.authMethods).toMatchObject([
+            { id: 'managed', kind: 'managed', recommended: true, managed: { provider: 'x' }, mcpServers: [{ name: 'x', url: '${RERUN_HUB_BASE_URL}/api/mcp/managed/x', askBeforeWriting: true }] },
+            { id: 'key', kind: 'key', inputs: [{ key: 'X_BEARER_TOKEN' }] },
+        ])
+        expect(x?.summary).not.toContain('credit')
+        expect(x?.description).toContain('On Rerun Cloud, each call is billed')
+    })
+
+    // Atlassian's v1 MCP server only has Jira and Confluence: Bitbucket's tools are on its v2 server, behind its
+    // discover and execute tools. `?tools=all` would list 308 tools, sent whole to a CLI provider (RER-1606).
+    it("connects Atlassian and Jira to Atlassian's v2 MCP server, the one with Bitbucket", () => {
+        const servers = ['atlassian', 'jira'].flatMap(slug => catalog.find(manifest => manifest.slug === slug)?.authMethods.flatMap(method => method.mcpServers) ?? [])
+        expect(servers.map(server => server.url)).toEqual(Array(3).fill('https://mcp.atlassian.com/v2/mcp'))
+        expect(JSON.stringify(catalog)).not.toMatch(/mcp\.atlassian\.com\/v1|tools=all/)
+        const atlassian = catalog.find(manifest => manifest.slug === 'atlassian')
+        expect(atlassian?.skills[0]?.body).toMatch(/`discover` tool[\s\S]*`executeRead`[\s\S]*Bitbucket workspace is linked to your Atlassian organization/)
+    })
+
     // Brevo's MCP server reads a dedicated MCP key (base64 JSON, `eyJ…`); a classic `xkeysib-` key is refused as an unknown session.
     it('connects Brevo with its MCP key, never hinting at the classic xkeysib- key', () => {
         const input = catalog.find(manifest => manifest.slug === 'brevo')?.authMethods[0].inputs[0]
         expect(input).toMatchObject({ key: 'BREVO_MCP_TOKEN', placeholder: 'eyJ…' })
         expect(input?.help).toMatch(/\*\*Create MCP server API key\*\*.*not the classic `xkeysib-` key/)
+    })
+
+    // Google renamed Maps Grounding Lite to Maps Experience agent tools: the old name is no longer in the Cloud Console's library.
+    it('sends the Google Maps key to Maps Experience agent tools, by its name and its direct link', () => {
+        const googleMaps = catalog.find(manifest => manifest.slug === 'google-maps')
+        expect(googleMaps?.authMethods[0].inputs[0].help).toContain('Maps Experience agent tools in Google Cloud Console (https://console.cloud.google.com/apis/library/mapstools.googleapis.com)')
+        expect(JSON.stringify(googleMaps)).not.toContain('Grounding Lite')
     })
 
     // Intuit's own MCP server answers 403 to every client but its partners, Claude's connector among them.
@@ -190,16 +233,16 @@ describe('the whole catalog', () => {
         expect(metaAds?.description).not.toMatch(/Rerun/)
     })
 
-    // The same customer wanted their coworker to propose a Key Event change and make it only once approved (RER-1413).
-    it('lets a coworker mark or unmark a Google Analytics Key Event once approved, and change nothing else', () => {
+    // Composio's Google app is not verified for analytics.edit: asking for it made Google block every new
+    // connection, reading included (RER-1539). The Key Events of RER-1413 left with it.
+    it('keeps Google Analytics read-only, so its connection asks Google for nothing but reading', () => {
         const analytics = catalog.find(manifest => manifest.slug === 'google-analytics')
         const allowedTools = analytics?.authMethods[0].composio?.allowedTools ?? []
-        expect(allowedTools.filter(tool => /_(CREATE|UPDATE|DELETE|ARCHIVE|SOFT_DELETE)_/.test(tool))).toEqual(['GOOGLE_ANALYTICS_CREATE_KEY_EVENT', 'GOOGLE_ANALYTICS_DELETE_KEY_EVENT'])
+        expect(allowedTools.filter(tool => /_(CREATE|UPDATE|DELETE|ARCHIVE|SOFT_DELETE)_/.test(tool))).toEqual([])
         const body = analytics?.skills[0]?.body ?? ''
-        expect(body).toContain('This connector reads and changes nothing but Key Events.')
-        expect(body).toContain('call `request_approval` with one approval per Key Event')
-        expect(body).toContain('There is no update: a new counting method or default value is a delete, then a create.')
-        expect(body).not.toContain('This connector is read-only.')
+        expect(body).toContain('This connector is read-only.')
+        expect(body).not.toContain('request_approval')
+        expect(analytics?.summary).toBe('Query GA4 traffic, conversions and realtime reports.')
         const namedTools = analytics?.skills.flatMap(skill => skill.body.match(/GOOGLE_ANALYTICS_[A-Z0-9_]+/g) ?? []) ?? []
         expect(namedTools.filter(tool => !allowedTools.includes(tool))).toEqual([])
     })

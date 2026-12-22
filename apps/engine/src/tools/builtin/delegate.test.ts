@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { vi } from 'vitest'
+import { runTool } from '../__fixtures__/run-tool.js'
 
 process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-delegate-'))
 process.env.RERUN_API_KEY = ''
@@ -10,14 +11,14 @@ type Child = { id: string; config: any; soul: string; env: Record<string, string
 type Script = { text?: string; error?: string; throws?: string; gate?: Promise<void>; reads?: string; writes?: string; spends?: number; recordsRun?: boolean }
 
 const runs = vi.hoisted(() => ({
-    started: [] as Array<{ child: Child; sessionId: string; prompt: string; cwd: string; read?: string; runId?: string }>,
+    started: [] as Array<{ child: Child; sessionId: string; prompt: string; cwd: string; read?: string; runId?: string; trigger?: Record<string, unknown> }>,
     script: (_prompt: string): Script => ({ text: 'done' }),
     active: 0,
     maxActive: 0,
 }))
 
 vi.mock('../../runtime/loop.js', () => ({
-    runAgent: async (child: Child, sessionId: string, prompt: string) => {
+    runAgent: async (child: Child, sessionId: string, prompt: string, _override?: unknown, _writer?: unknown, _runId?: unknown, trigger?: Record<string, unknown>) => {
         const { agentProcessEnv } = await import('../../agents/process-env.js')
         const { filesystemTools } = await import('./filesystem.js')
         const script = runs.script(prompt)
@@ -30,7 +31,7 @@ vi.mock('../../runtime/loop.js', () => ({
             runId = (await startRun(child.id, sessionId)).id
             if (script.spends !== undefined) await finishRun(child.id, runId, { inputTokens: 100, outputTokens: 20 }, 1, script.spends)
         }
-        runs.started.push({ child, sessionId, prompt, cwd: agentProcessEnv(child as any).cwd, read, runId })
+        runs.started.push({ child, sessionId, prompt, cwd: agentProcessEnv(child as any).cwd, read, runId, trigger })
         if (script.throws) throw new Error(script.throws)
         runs.active += 1
         runs.maxActive = Math.max(runs.maxActive, runs.active)
@@ -85,7 +86,7 @@ function ctxWith(extra: Record<string, unknown> = {}) {
 }
 
 async function delegate(ctx: any, tasks: Array<Record<string, unknown>>, abortSignal?: AbortSignal): Promise<string> {
-    return (await (delegateTools(ctx).delegate_tasks as any).execute({ tasks }, { toolCallId: 'call-1', messages: [], abortSignal })) as string
+    return (await runTool(delegateTools(ctx).delegate_tasks, { tasks }, { toolCallId: 'call-1', messages: [], abortSignal })) as string
 }
 
 beforeAll(async () => {
@@ -203,6 +204,18 @@ describe('delegate_tasks', () => {
         ctx.agent.config.effort = 'high'
         await delegate(ctx, [{ task: 't' }])
         expect(runs.started[0].child.config.effort).toBeNull()
+    })
+
+    // RER-1513: a coworker called without backups hands that to its delegates, which would otherwise
+    // move along its chain, the Rerun credit included.
+    it('starts the child without backups when the turn runs without them, and only then', async () => {
+        const { ctx: cut } = ctxWith({ withoutBackups: true })
+        await delegate(cut, [{ task: 't' }])
+        expect(runs.started[0].trigger).toMatchObject({ source: 'chat', withoutBackups: true })
+        runs.started.length = 0
+        const { ctx } = ctxWith()
+        await delegate(ctx, [{ task: 't' }])
+        expect(runs.started[0].trigger).not.toHaveProperty('withoutBackups')
     })
 
     it('puts the context above the task behind a separator', async () => {

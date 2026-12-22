@@ -300,7 +300,8 @@
         "roll": "Alt aspect aleatoriu",
         "faceAndSticker": "Chip și abțibild",
         "create": "Creați",
-        "createNamed": "Creați {name}"
+        "createNamed": "Creați {name}",
+        "emailLabel": "E-mail"
     },
     "renameAgent": {
         "title": "Redenumiți coworkerul",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus sau Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

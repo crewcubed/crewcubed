@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { messageReactionSchema } from './message-reactions.js'
+import { usageSeedSchema } from './token-usage.js'
 import { sessionSourceSchema, type SessionSource } from './session.js'
 
 export const sessionStatusSchema = z.enum(['idle', 'working', 'error', 'waiting_human', 'awaiting_question', 'awaiting_approval', 'awaiting_connector', 'awaiting_ack'])
@@ -15,6 +16,11 @@ const attentionStatuses: ReadonlySet<string> = new Set(ATTENTION_STATUSES)
 
 export function needsHuman(status: SessionStatus): boolean {
     return attentionStatuses.has(status)
+}
+
+// Finished: nothing runs in it and nothing waits on a person. A failed run is finished too.
+export function isFinishedSessionStatus(status: SessionStatus): boolean {
+    return status === 'idle' || status === 'error'
 }
 
 // The requests a coworker is stopped on, as opposed to the news it only leaves behind.
@@ -144,7 +150,9 @@ export const conversationPageQuerySchema = z.object({ before: z.string().optiona
 // edited) or not asked, and the page then replaces the whole conversation.
 // `reactions`: every reaction of the conversation by message id, for the messages a chat already holds
 // above the page. Absent from a hub or a machine older than reactions: the chat keeps what it holds.
-export const conversationPageSchema = z.object({ messages: z.array(conversationMessageSchema), olderCursor: z.string().nullable(), from: z.string().nullable(), reactions: z.record(z.string(), z.array(messageReactionSchema)).optional() })
+// `usage`: what the context gauge reads, on the latest page only (null on an older one, or when the
+// runs could not be read); a hub that predates it leaves it out.
+export const conversationPageSchema = z.object({ messages: z.array(conversationMessageSchema), olderCursor: z.string().nullable(), from: z.string().nullable(), reactions: z.record(z.string(), z.array(messageReactionSchema)).optional(), usage: usageSeedSchema.nullable().optional() })
 export type ConversationPage = z.infer<typeof conversationPageSchema>
 
 // A thread General hangs between its messages, by the time it was opened.
@@ -198,6 +206,13 @@ export type ThreadPlaces = z.infer<typeof threadPlacesSchema>
 export const THREAD_PAGE_SIZE = 30
 // The most a list of conversations reads at once, and all a build before paging ever reads.
 export const CONVERSATION_LIST_MAX = 200
+// The most conversations archived, restored or deleted in one call: a page of list_conversations.
+export const CONVERSATION_BULK_MAX = CONVERSATION_LIST_MAX
+
+// A conversation by its row, or one another coworker opened that lives on the machine alone until
+// someone opens it: its row is written first, as opening it does.
+export const conversationTargetSchema = z.union([z.object({ conversationId: z.string().min(1) }), z.object({ agentId: z.string().min(1), sessionId: z.string().min(1), title: z.string().optional() })])
+export type ConversationTarget = z.infer<typeof conversationTargetSchema>
 
 // A list of conversations read a page at a time: `limit` of them, those updated at or before `before`
 // (the oldest `updatedAt` the app holds, which comes back on both pages). Without `limit`, as many as

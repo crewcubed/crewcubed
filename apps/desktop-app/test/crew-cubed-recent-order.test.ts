@@ -94,7 +94,7 @@ describe("Rerun's sidebar markup the Recent list relies on", () => {
     it('an aside holding the heading row, then a labelled nav', () => {
         const sidebar = source('SimpleSidebar.tsx')
         expect(sidebar).toMatch(/<aside[\s>]/)
-        expect(sidebar).toMatch(/<h2[^>]*>\{t\('label'\)\}<\/h2>[\s\S]*?<\/div>\s*<nav [^>]*aria-label=/)
+        expect(sidebar).toMatch(/<h2[^>]*>\s*\{t\('label'\)\}[\s\S]*?<\/h2>[\s\S]*?<\/div>\s*<nav [^>]*aria-label=/)
     })
 
     it('a labelled Dept. section holds its fold button', () => {

@@ -29,7 +29,7 @@ const mockChat = {
     loadOlder: jest.fn(async () => {}),
     activeRunId: jest.fn((): string | null => null),
 }
-const mockQueue = { queue: [] as QueuedMessage[], restoredIds: [] as string[], enqueue: jest.fn(), remove: jest.fn(), promote: jest.fn(), rebind: jest.fn(), clear: jest.fn() }
+const mockQueue = { queue: [] as QueuedMessage[], restoredIds: [] as string[], enqueue: jest.fn(), remove: jest.fn(), promote: jest.fn(), move: jest.fn(), rebind: jest.fn(), clear: jest.fn() }
 const mockDrafts = new Map<string, string>()
 const mockUploadChatFile = jest.fn((..._args: unknown[]) => Promise.resolve(''))
 const mockReturnKey = { press: () => {} }
@@ -60,7 +60,7 @@ jest.mock('@/components/chat/ErrorCard', () => {
     const { Pressable, Text } = jest.requireActual<typeof import('react-native')>('react-native')
     return {
         ErrorCard: ({ message, onRetry }: { message: string; onRetry?: () => void }) => createElement(Pressable, { testID: 'error-card', onPress: onRetry }, createElement(Text, null, message)),
-        errorCardActions: () => ({ onReconnect: () => {}, onSwitchModel: () => {}, onConnect: () => {} }),
+        useErrorCardActions: () => ({ onReconnect: () => {}, onSwitchModel: () => {}, onConnect: () => {} }),
     }
 })
 jest.mock('@/components/chat/hitl/HitlBlock', () => {
@@ -113,6 +113,7 @@ jest.mock('@/data/useMentionMembers', () => {
     return { useMentionMembers: () => members }
 })
 jest.mock('@/data/useWorkspaceAgents', () => ({ useWorkspaceAgents: () => null }))
+jest.mock('@/store/useStoreBilling', () => ({ usePurchaseSheet: () => null, useUpgrade: () => null }))
 jest.mock('@/data/InboxProvider', () => ({ useInbox: () => ({ state: 'loading', markRead: () => {} }) }))
 jest.mock('@/data/local-cache', () => ({
     cachedBoard: () => ({ read: () => null }),
@@ -286,6 +287,33 @@ describeOnIos('what a conversation shows', () => {
         expect(screen.getByTestId('run-status')).toBeTruthy()
     })
 
+    describe('the pull for a new conversation', () => {
+        const hint = () => screen.queryByText('Swipe up for a new conversation')
+
+        it('says it under the last message', async () => {
+            await openPane()
+            expect(hint()).toBeTruthy()
+        })
+
+        it('says nothing on a new empty conversation', async () => {
+            chatIs({ messages: [], sessionId: null })
+            await openPane()
+            expect(hint()).toBeNull()
+        })
+
+        it('says nothing while a run works', async () => {
+            chatIs({ busy: true, status: 'streaming' })
+            await openPane({ status: 'working' })
+            expect(hint()).toBeNull()
+        })
+
+        it('says nothing while a card waits on an answer', async () => {
+            chatIs({ messages: [...conversation, asking] })
+            await openPane({ status: 'awaiting_question' })
+            expect(hint()).toBeNull()
+        })
+    })
+
     it('shows the error the run ended on, and asks again from it', async () => {
         chatIs({ error: new Error('The provider is overloaded') })
         await openPane({ status: 'error' })
@@ -332,7 +360,8 @@ describeOnIos('a block that waits on an answer', () => {
         chatIs({ messages: [...conversation, asking] })
         await openPane({ status: 'awaiting_question' })
         await fireEvent.press(screen.getByTestId('hitl-answer'))
-        expect(mockChat.send).toHaveBeenCalledWith('Yes, the Pro plan', undefined)
+        // It names its card: the hub refuses it once answered elsewhere (RER-1510).
+        expect(mockChat.send).toHaveBeenCalledWith('Yes, the Pro plan', undefined, { answering: 'call-1' })
     })
 
     it('closes and stops the run when dismissed', async () => {

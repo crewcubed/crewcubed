@@ -1,56 +1,5 @@
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
-import { vi } from 'vitest'
-
-process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-registry-'))
-process.env.RERUN_API_KEY = ''
-process.env.RERUN_DESKTOP = 'on'
-// Its tools only come with a linked computer, which this data-dir has none of: remote.test.ts covers them.
-process.env.RERUN_REMOTE_COMPUTERS = 'off'
-
-const state = vi.hoisted(() => ({
-    connected: [] as string[],
-    mcpTools: {} as Record<string, unknown>,
-    mcpServer: 'linear',
-    schemaOnError: [] as boolean[],
-    dbClosed: [] as string[],
-    desktop: true,
-    capture: true,
-    hubAnswer: undefined as string | undefined,
-}))
-
-// The fake pool hands back one server, `state.mcpServer`, holding the tools of `state.mcpTools`
-// under the names the loop gives them.
-vi.mock('./mcp-pool.js', () => ({
-    pooledMcpServers: async (agent: { id: string }) => {
-        state.connected.push(agent.id)
-        const prefix = `${state.mcpServer}_`
-        return [{ agentId: agent.id, name: state.mcpServer, tools: Object.entries(state.mcpTools).map(([name, t]) => ({ name: name.slice(prefix.length), description: (t as { description?: string }).description, inputSchema: { type: 'object' } })), call: async () => ({ content: [] }) }]
-    },
-    pooledMcpToolSet: (servers: { name: string; tools: { name: string }[] }[], schemaOnError = false) => {
-        state.schemaOnError.push(schemaOnError)
-        return Object.fromEntries(Object.entries(state.mcpTools).filter(([name]) => servers.some(server => server.tools.some(t => `${server.name}_${t.name}` === name))))
-    },
-}))
-
-vi.mock('../db/agentDb.js', async importOriginal => ({
-    ...(await importOriginal<typeof import('../db/agentDb.js')>()),
-    closeAgentDb: (id: string) => {
-        state.dbClosed.push(id)
-    },
-}))
-
-vi.mock('../desktop/session.js', async importOriginal => ({
-    ...(await importOriginal<typeof import('../desktop/session.js')>()),
-    desktopAvailable: () => state.desktop,
-    computerAvailable: () => state.desktop && state.capture,
-}))
-
-vi.mock('../runtime/hub.js', async importOriginal => {
-    const actual = await importOriginal<typeof import('../runtime/hub.js')>()
-    return { ...actual, callHub: (...args: Parameters<typeof actual.callHub>) => (state.hubAnswer === undefined ? actual.callHub(...args) : Promise.resolve(state.hubAnswer)) }
-})
+import { registryState as state, resetRegistryState } from './__fixtures__/registry-mocks.js'
+import { runTool } from './__fixtures__/run-tool.js'
 
 const { beforeEach, describe, expect, it } = await import('vitest')
 const { ENGINE_TOOL_PERMISSIONS, TOOL_KEYS } = await import('@rerun/contracts')
@@ -80,16 +29,7 @@ async function namesOf(ctx: ReturnType<typeof ctxWith>): Promise<string[]> {
     return Object.keys(tools)
 }
 
-beforeEach(() => {
-    state.connected.length = 0
-    state.mcpTools = {}
-    state.mcpServer = 'linear'
-    state.schemaOnError.length = 0
-    state.dbClosed.length = 0
-    state.desktop = true
-    state.capture = true
-    state.hubAnswer = undefined
-})
+beforeEach(resetRegistryState)
 
 // The schemas of the tools sent ride along on every step of every run: the budget is what they may
 // cost a prompt (a ratchet, set just above what the list weighs today and lowered as families move
@@ -325,16 +265,23 @@ describe('buildTools', () => {
             expect(state.schemaOnError).toEqual([false, true])
         })
 
+        const answer = async (name: string, input: object, { count = 2, provider = 'rerun' } = {}) => {
+            state.mcpTools = mcpToolsWeighing(count, count > 2 ? 1_000 : 100)
+            const built = await buildTools(ctxWith({ mcpServers: servers }, { provider }))
+            await built.close()
+            return JSON.stringify(await built.tools[name]!.execute!(input, { toolCallId: 'c', messages: [] }))
+        }
+
         it('points tool_search and tool_call at the names of the MCP tools, in the list or held back (RER-1443)', async () => {
-            const answer = async (count: number, name: string, input: object) => {
-                state.mcpTools = mcpToolsWeighing(count, count > 2 ? 1_000 : 100)
-                const built = await buildTools(ctxWith({ mcpServers: servers }))
-                await built.close()
-                return JSON.stringify(await built.tools[name]!.execute!(input, { toolCallId: 'c', messages: [] }))
-            }
-            expect(await answer(2, TOOL_SEARCH_TOOL, { group: 'linear' })).toContain('Their exact names: linear_tool_0, linear_tool_1.')
-            expect(await answer(2, TOOL_CALL_TOOL, { tool: 'tool_0' })).toContain('Their exact names: linear_tool_0.')
-            expect(await answer(50, TOOL_SEARCH_TOOL, { group: 'linear' })).toContain(`get their input schema with ${MCP_SEARCH_TOOL} and run them with ${MCP_CALL_TOOL}`)
+            expect(await answer(TOOL_SEARCH_TOOL, { group: 'linear' })).toContain('Their exact names: linear_tool_0, linear_tool_1.')
+            expect(await answer(TOOL_CALL_TOOL, { tool: 'tool_0' })).toContain('Their exact names: linear_tool_0.')
+            expect(await answer(TOOL_SEARCH_TOOL, { group: 'linear' }, { count: 50 })).toContain(`get their input schema with ${MCP_SEARCH_TOOL} and run them with ${MCP_CALL_TOOL}`)
+        })
+
+        it('points tool_search and tool_call of a Claude run to the CLI\'s ToolSearch, where its MCP tools wait (RER-1473)', async () => {
+            expect(await answer(TOOL_SEARCH_TOOL, { group: 'linear' }, { provider: 'claude' })).toContain('Its tools are named mcp__linear__<tool> and wait behind ToolSearch')
+            expect(await answer(TOOL_CALL_TOOL, { tool: 'mcp__linear__tool_0' }, { provider: 'claude' })).toContain('load it with ToolSearch (\\"select:mcp__linear__tool_0\\")')
+            expect(await answer(TOOL_CALL_TOOL, { tool: 'mcp__linear__tool_0' }, { provider: 'codex' })).toContain('None of your tools is named')
         })
 
         it('sends the same list after a search as before it', async () => {
@@ -342,7 +289,7 @@ describe('buildTools', () => {
             const { tools, heldBackMcp, close } = await buildTools(ctxWith({ mcpServers: servers }))
             await close()
             const before = sentToolNames(tools, heldBackMcp!)
-            const result = await (tools[MCP_SEARCH_TOOL] as any).execute({ query: 'linear_tool_7, linear_tool_9' }, { toolCallId: 'c', messages: [] })
+            const result = await runTool(tools[MCP_SEARCH_TOOL], { query: 'linear_tool_7, linear_tool_9' }, { toolCallId: 'c', messages: [] })
             expect(result.tools.map((found: { name: string }) => found.name)).toEqual(['linear_tool_7', 'linear_tool_9'])
             expect(result.tools[0].inputSchema).toEqual({ type: 'object' })
             expect(sentToolNames(tools, heldBackMcp!)).toEqual(before)
@@ -400,7 +347,7 @@ describe('buildTools', () => {
         it('gives the schema of a tool held back in the result of the search', async () => {
             const { tools, close } = await buildTools(ctxWith())
             await close()
-            const result = await (tools[TOOL_SEARCH_TOOL] as any).execute({ query: 'schedule_create trigger_rotate_token' }, { toolCallId: 'c', messages: [] })
+            const result = await runTool(tools[TOOL_SEARCH_TOOL], { query: 'schedule_create trigger_rotate_token' }, { toolCallId: 'c', messages: [] })
             expect(result.tools.map((found: { name: string }) => found.name)).toEqual(['schedule_create', 'trigger_rotate_token'])
             expect(result.tools[0].inputSchema.properties).toBeDefined()
         })
@@ -418,14 +365,15 @@ describe('buildTools', () => {
                 const { tools, heldBackTools, close } = await buildTools(ctxWith({}, { provider }))
                 await close()
                 expect(heldBackTools?.map(group => group.name)).toEqual(HELD_GROUPS)
-                const call = (input: unknown) => (tools[TOOL_CALL_TOOL] as any).execute(input, { toolCallId: 'c', messages: [] })
+                const call = (input: unknown) => runTool(tools[TOOL_CALL_TOOL], input, { toolCallId: 'c', messages: [] })
 
                 // The bridge of a CLI only serves tools with a zod schema.
                 expect(tools[TOOL_CALL_TOOL].inputSchema).toHaveProperty('_def')
-                expect(await call({ tool: 'mcp__rerun__schedule_list', arguments: {} })).toEqual(await (tools.schedule_list as any).execute({}, { toolCallId: 'c', messages: [] }))
+                expect(await call({ tool: 'mcp__rerun__schedule_list', arguments: {} })).toEqual(await runTool(tools.schedule_list, {}, { toolCallId: 'c', messages: [] }))
                 expect(await call({ tool: 'schedule_get', arguments: { name: 12 } })).toMatchObject({ error: expect.stringContaining('These arguments do not fit schedule_get'), inputSchema: { type: 'object' } })
                 expect((await call({ tool: 'schedule_explode' })).error).toContain('None of your tools is named "schedule_explode"')
-                expect((await call({ tool: 'fs_read', arguments: { path: 'a' } })).error).toContain('"fs_read" is in your tool list')
+                // A tool of the list runs too: the CLI may not show it to its model (RER-1496).
+                await expect(call({ tool: 'fs_read', arguments: { path: 'a' } })).rejects.toThrow('ENOENT')
             }
         })
 
@@ -537,7 +485,7 @@ describe('buildTools', () => {
                 state.hubAnswer = 'v'.repeat(100_000)
                 const { tools, close } = await buildTools(chiefOfStaff(GROUPS, { provider: 'claude' }))
                 await close()
-                const out = (await (tools[TOOL_CALL_TOOL] as any).execute({ tool: 'list_vault', arguments: {} }, { toolCallId: 'c', messages: [] })) as string
+                const out = (await runTool(tools[TOOL_CALL_TOOL], { tool: 'list_vault', arguments: {} }, { toolCallId: 'c', messages: [] })) as string
                 expect(out.length).toBeLessThan(TOOL_RESULT_CHAR_LIMIT + 500)
                 expect(out).toContain('of 100000 characters')
                 expect(out).toContain('The whole result of list_vault')
@@ -596,5 +544,48 @@ describe('buildTools', () => {
             await close()
             expect(state.dbClosed).toEqual(['reg-agent'])
         }
+    })
+})
+
+// Antigravity drops the heaviest tools of a long list without a word, call_agent with a long roster first:
+// the model never sees them, and the engine took them for listed (RER-1496).
+describe('a tool a CLI left out of the list it shows its model', () => {
+    const build = async (provider: string) => {
+        const built = await buildTools(ctxWith({}, { provider, callTargets: [{ id: 'peer', name: 'Peer' }] }))
+        await built.close()
+        return built.tools
+    }
+    const call = async (provider: string, tool: string) => JSON.stringify(await runTool((await build(provider))[TOOL_CALL_TOOL], { tool, arguments: { agent: 'nobody', message: 'hi' } }))
+
+    it('runs through tool_call on the bridge, under the name the CLI gives it too', async () => {
+        for (const name of ['call_agent', 'mcp__rerun__call_agent', 'mcp_rerun_call_agent']) expect(await call('antigravity', name), name).toContain('Coworker \\"nobody\\" was not found')
+    })
+
+    it('runs nothing with arguments it does not take, and hands back its input schema', async () => {
+        const refused = await runTool((await build('antigravity'))[TOOL_CALL_TOOL], { tool: 'call_agent', arguments: { agent: 'Peer' } })
+        expect(refused).toMatchObject({ error: expect.stringContaining('These arguments do not fit call_agent'), inputSchema: { required: ['agent', 'message'] } })
+    })
+
+    it('is found by its name through tool_search on the bridge', async () => {
+        const found = await runTool((await build('antigravity'))[TOOL_SEARCH_TOOL], { query: 'mcp_rerun_call_agent' })
+        expect(found.tools?.map((t: { name: string }) => t.name)).toEqual(['call_agent'])
+        expect(found.tools?.[0]?.inputSchema).toMatchObject({ required: ['agent', 'message'] })
+    })
+
+    it('is named to the wire of the bridge, which renames its calls, and only there', async () => {
+        const listedOn = async (provider: string) => {
+            const built = await buildTools(ctxWith({}, { provider, callTargets: [{ id: 'peer', name: 'Peer' }] }))
+            await built.close()
+            return built.listedOnBridge
+        }
+        const onBridge = await listedOn('antigravity')
+        expect(onBridge).toContain('call_agent')
+        expect(onBridge).not.toContain(TOOL_CALL_TOOL)
+        expect(onBridge).not.toContain(TOOL_SEARCH_TOOL)
+        expect(await listedOn('rerun')).toBeUndefined()
+    })
+
+    it('is still pointed back to the list in Rerun\'s own loop, where the list is the one the model gets', async () => {
+        expect(await call('rerun', 'call_agent')).toContain('is in your tool list: call it directly')
     })
 })

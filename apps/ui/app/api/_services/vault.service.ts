@@ -18,6 +18,7 @@ import { instanceRenames, nextServiceInstance } from '@/lib/services/instances'
 import { neverSignedIn as waitsForFirstSignIn } from '@/lib/vault/health'
 import { revokeVaultComposioAccount } from '@/lib/vault/composio'
 import { dropMigrationCopy } from '@/lib/vault/copies'
+import { emptyRetiredSignIns } from '@/lib/vault/empty-entry'
 import { isRegistryItem, vaultRegistryKey } from '@/lib/vault/registry-view'
 import { AppError } from '@/lib/i18n/action-error'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
@@ -189,7 +190,7 @@ async function withCatalogNames(items: VaultItemSummary[]): Promise<VaultItemSum
 
 export async function listVault(actor?: Actor): Promise<VaultListing> {
     const ctx = await vaultContext(actor)
-    const [items, visible, manageable, canRename] = await Promise.all([listVaultItems(ctx.conn).then(withCatalogNames), visibleSpaceIds(ctx.actor), connectableSpaceIds(ctx.actor), supportsVaultRename(ctx.conn)])
+    const [items, visible, manageable, canRename] = await Promise.all([listVaultItems(ctx.conn).then(items => emptyRetiredSignIns(ctx.conn, items)).then(withCatalogNames), visibleSpaceIds(ctx.actor), connectableSpaceIds(ctx.actor), supportsVaultRename(ctx.conn)])
     const sees = (c: VaultCoworker) => visible === 'all' || visible.has(c.spaceId)
     const manages = (c: VaultCoworker) => managesCoworker(ctx.actor, manageable, c)
     const entries = await Promise.all(
@@ -386,6 +387,17 @@ export async function renameVaultEntry(itemId: string, name: string | null, acto
     return patchVaultItem(ctx.conn, itemId, { customLabel, ...(skills ? { skills } : {}) })
 }
 
+// Whether a coworker asks before what it posts or sends through the app. Only an app whose catalog entry
+// asks to begin with (X) has the setting.
+export async function setVaultEntryAskBeforeWriting(itemId: string, ask: boolean, actor?: Actor): Promise<VaultItemSummary> {
+    const ctx = await vaultContext(actor)
+    const item = await readItem(ctx, itemId)
+    await assertCanChangeItem(ctx.actor, item, ctx)
+    if (!item.mcpServers.some(server => server.askBeforeWriting !== undefined)) throw new Error('This app has no approval setting')
+    const mcpServers = item.mcpServers.map(server => (server.askBeforeWriting === undefined ? server : { ...server, askBeforeWriting: ask }))
+    return patchVaultItem(ctx.conn, itemId, { mcpServers })
+}
+
 // Loaded here rather than at the top: services.service imports this module.
 async function accountSkills(item: VaultItemSummary): Promise<VaultSkill[] | null> {
     const [{ loadManifest }, { accountSkillsOf }] = await Promise.all([import('./services.service'), import('@/lib/vault/install')])
@@ -424,7 +436,7 @@ export async function markVaultEntryAuthorized(itemId: string, actor?: Actor, ac
     // A managed or Composio sign-in is recorded by what checked it, the callback or the claim.
     if (item.managed || item.composio) return item
     const signedIn = await patchVaultItem(ctx.conn, itemId, { status: 'active', ...(account?.label ? { label: account.label } : {}) })
-    await closeVaultAlert(ctx.actor.workspaceId, itemId)
+    await closeVaultAlert(ctx.actor.workspaceId, item)
     if (item.status !== 'active') recordVaultAdded(ctx, signedIn)
     return signedIn
 }
@@ -465,7 +477,7 @@ export async function testVaultEntry(itemId: string, actor?: Actor): Promise<Vau
     const { workspaceId } = ctx.actor
     // After the answer: the alert reads the entry again on the machine and writes to the admins.
     if (findings.lostAt) after(() => alertLostVaultEntry(workspaceId, itemId))
-    if (verdict.outcome === 'passed') after(() => closeVaultAlert(workspaceId, itemId))
+    if (verdict.outcome === 'passed') after(() => closeVaultAlert(workspaceId, item))
     return saved?.health ?? vaultItemHealthSchema.parse({ ...previous, ...findings, error: findings.error ?? undefined })
 }
 

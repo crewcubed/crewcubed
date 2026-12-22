@@ -6,7 +6,7 @@
 // per-agent API key that must be set for its models to be "available". Edit freely to
 // add/remove models.
 
-import { AGY_DEFAULT_MODEL, DEFAULT_CONNECTION_MODELS, KIMI_DEFAULT_MODEL, KIMI_PRICING_URL, MODEL_LABEL, agyModelId, kimiModelId, OPENCODE_SNAPSHOT, RERUN_BRAND, isFreeOpencodeModel, modelLabel } from '@rerun/contracts'
+import { AGY_DEFAULT_MODEL, COPILOT_DEFAULT_MODEL, DEFAULT_CONNECTION_MODELS, KIMI_DEFAULT_MODEL, KIMI_PRICING_URL, MODEL_LABEL, agyModelId, kimiModelId, OPENCODE_SNAPSHOT, RERUN_BRAND, isFreeOpencodeModel, modelLabel } from '@rerun/contracts'
 
 import { RERUN_DEMO_MODEL_IDS } from './constants'
 
@@ -55,9 +55,11 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
             model('claude-fable-5-2', 6),
             model('claude-fable-5-1', 6),
             model('claude-fable-5', 6),
+            model('claude-opus-5-6', 5),
             model('claude-opus-5-5', 5),
             model('claude-opus-5', 5),
             model('claude-opus-4-8', 4),
+            model('claude-sonnet-5-6', 4),
             model('claude-sonnet-5-5', 4),
             model('claude-sonnet-5', 4),
             model('claude-sonnet-4-6', 3),
@@ -72,10 +74,12 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
         section: 'subscription',
         apiKeyUrl: 'https://docs.claude.com/en/docs/claude-code/setup',
         // Claude Code's own picker, id for id. `[1m]` is how the CLI names the 1M-context variant of
-        // a model whose default window is smaller; Fable, Opus 5/5.5, Sonnet 5.5 and Haiku 5.5 are 1M
-        // natively and take none. Fable 5.2 needs Claude Code 2.1.321: the binary is the one the Agent SDK
-        // ships inside the engine release.
+        // a model whose default window is smaller; Fable, Opus 5/5.5/5.6, Sonnet 5.5/5.6 and Haiku 5.5
+        // are 1M natively and take none. Fable 5.2 needs Claude Code 2.1.321, Opus and Sonnet 5.6 need 2.1.354:
+        // the binary is the one the Agent SDK ships inside the engine release.
         models: [
+            model('claude-sonnet-5-6', 4),
+            model('claude-opus-5-6', 5),
             model('claude-sonnet-5-5', 4),
             model('claude-opus-5-5', 5),
             model('claude-fable-5-2', 6),
@@ -129,15 +133,36 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
         models: [model('grok-4.6', 4), model('grok-4.7', 5), model('grok-4.7-build-fast', 5), model('grok-4.5', 3)],
     },
     {
+        provider: 'microsoft',
+        label: 'Microsoft 365 Copilot (Subscription)',
+        keyName: 'MICROSOFT_OAUTH_TOKEN',
+        section: 'subscription',
+        apiKeyUrl: 'https://www.microsoft.com/microsoft-365/copilot/business',
+        // What the licence serves the account, read at sign-in, decides (`cliModels`): Claude depends on
+        // a setting of the tenant.
+        models: [model(COPILOT_DEFAULT_MODEL, 4), ...DEFAULT_CONNECTION_MODELS.microsoft.filter(id => id !== COPILOT_DEFAULT_MODEL).map(id => model(id, id.includes('auto') ? undefined : 4))],
+    },
+    {
+        provider: 'azure',
+        label: 'Microsoft Azure',
+        keyName: 'AZURE_API_KEY',
+        section: 'api',
+        apiKeyUrl: 'https://ai.azure.com',
+        // The resource's own deployments, which arrive with the connection: Azure has no catalogue a
+        // workspace could pick from before it has a resource.
+        models: [],
+    },
+    {
         provider: 'antigravity',
         label: 'Gemini (Subscription)',
         keyName: 'ANTIGRAVITY_OAUTH_REFRESH_TOKEN',
         section: 'subscription',
         apiKeyUrl: 'https://antigravity.google/docs/plans',
-        // What Antigravity lists for the account decides (`cliModels`): Hydrogen on every tier, Neon,
-        // Carbon and the two Claude from Google AI Pro, Argon and GPT-OSS from Ultra.
+        // What Antigravity lists for the account decides (`cliModels`): Hydrogen and Helium on every tier,
+        // Neon, Carbon and the two Claude from Google AI Pro, Argon and GPT-OSS from Ultra.
         models: [
             model(AGY_DEFAULT_MODEL, 4),
+            model(agyModelId('gemini-helium'), 4),
             model(agyModelId('gemini-4-neon'), 5),
             model(agyModelId('gemini-4-carbon'), 5),
             model(agyModelId('claude-sonnet-5-5'), 4),
@@ -198,9 +223,11 @@ export const ENGINE_MODEL_CATALOG: CatalogProvider[] = [
         section: 'api',
         apiKeyUrl: 'https://openrouter.ai/keys',
         models: [
+            model('anthropic/claude-sonnet-5.6', 4),
             model('anthropic/claude-sonnet-5.5', 4),
             model('anthropic/claude-fable-5.2', 6),
             model('anthropic/claude-fable-5.1', 6),
+            model('anthropic/claude-opus-5.6', 5),
             model('anthropic/claude-opus-5.5', 5),
             model('openai/gpt-6.2-astra', 6),
             model('openai/gpt-6.2-sol', 5),
@@ -245,11 +272,12 @@ const isRerunDemoModel = (id: string) => (RERUN_DEMO_MODEL_IDS as readonly strin
 
 // Fully-qualified label for logs: provider + model (e.g. `OpenAI GPT-5.5`). Falls back to the
 // bare label, then the raw id, for custom/unknown models. A label that already is the provider's
-// name (`Rerun`) is not doubled.
-export function modelLogLabel(id: string | null | undefined, brandName: string = RERUN_BRAND.name): string {
+// name (`Rerun`) is not doubled. `named` is the name the box read for it (an OpenCode model renamed
+// since this build's snapshot, a custom endpoint's own), which replaces the catalog's.
+export function modelLogLabel(id: string | null | undefined, brandName: string = RERUN_BRAND.name, named?: string): string {
     if (!id) return ''
-    if (!MODEL_LABEL[id]) return id
-    const label = modelLabel(id, brandName)
+    const label = named ?? (MODEL_LABEL[id] ? modelLabel(id, brandName) : undefined)
+    if (!label) return id
     const provider = isRerunDemoModel(id) ? brandName : MODEL_PROVIDER_LABEL[id]
     return provider && provider !== label ? `${provider} ${label}` : label
 }

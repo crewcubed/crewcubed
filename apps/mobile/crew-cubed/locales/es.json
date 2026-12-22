@@ -2,6 +2,7 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed usa tu fototeca para adjuntar fotos a un mensaje.",
         "NSCameraUsageDescription": "Crew Cubed usa la cámara para adjuntar una foto a un mensaje.",
-        "NSMicrophoneUsageDescription": "Crew Cubed usa el micrófono para grabar mensajes de voz."
+        "NSMicrophoneUsageDescription": "Crew Cubed usa el micrófono para grabar mensajes de voz.",
+        "NSFaceIDUsageDescription": "Crew Cubed usa Face ID para desbloquear la app cuando activas el bloqueo."
     }
 }

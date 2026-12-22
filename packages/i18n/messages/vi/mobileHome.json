@@ -34,6 +34,12 @@
         "asleepAbout": "Đang ngủ · {about}",
         "you": "Bạn: {message}"
     },
+    "state": {
+        "waiting": "Đến lượt bạn",
+        "error": "Lỗi",
+        "doneCount": "Xong <number>{count}</number>",
+        "doneLabel": "{count, plural, other {# kết quả chưa mở}}"
+    },
     "foreman": {
         "askAnything": "Hỏi bất cứ điều gì"
     },
@@ -41,7 +47,6 @@
         "account": "Tài khoản"
     },
     "account": {
-        "preferences": "Tùy chọn",
         "contactSupport": "Liên hệ hỗ trợ",
         "signOut": "Đăng xuất",
         "subscriptionTitle": "Hãy hủy gói đăng ký trước",
@@ -165,7 +170,8 @@
             "hint": "Box nhóm các coworker trên bảng. Tất cả dùng chung một máy.",
             "submit": "Tạo Box",
             "failed": "Không thể tạo Box"
-        }
+        },
+        "waiting": "{count, plural, other {# coworker đang chờ bạn}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "Bỏ qua",
         "done": "Xong"
+    },
+    "templates": {
+        "fromTemplate": "Từ mẫu",
+        "title": "Mẫu",
+        "empty": "Chưa có mẫu nào",
+        "install": "Cài đặt",
+        "installNamed": "Cài đặt {title}",
+        "installing": "Đang cài đặt…",
+        "failed": "Không thể cài đặt mẫu",
+        "loadFailed": "Không tải được mẫu",
+        "alreadyInstalled": "\"{title}\" đã có trên board của bạn",
+        "open": "Mở",
+        "landed": "{count, plural, other {# coworker từ \"{title}\" đã xuất hiện trên board của bạn}}",
+        "notImported": "Không thể nhập {name}.",
+        "inactiveCount": "{count, plural, other {# trong số đó đang không hoạt động: gói của bạn không còn chỗ trống cho coworker.}}"
     }
 }

@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "Impossibile caricare le tue fatture",
-            "title": "Fatture",
-            "empty": "Ancora nessuna fattura.",
             "status": {
                 "draft": "Bozza",
                 "open": "Aperta",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "Immagini"
+            },
+            "managed": {
+                "x": {
+                    "post": "Post su X",
+                    "post_read": "Post di X letti",
+                    "user_read": "Profili di X letti",
+                    "dm": "Messaggi inviati su X",
+                    "dm_read": "Messaggi di X letti",
+                    "delete": "Post eliminati su X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "Fatturazione",
                 "renews": "{brand} Pro · si rinnova il {date}",
+                "offer": "{brand} Pro · offerta {offer} fino al {date}",
                 "ends": "{brand} Pro · termina il {date}",
                 "declined": "{brand} Pro · pagamento rifiutato",
                 "trial": "Prova gratuita · {count, plural, one {# giorno rimasto} other {# giorni rimasti}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} al mese · termina il {date}",
                 "yearlyRenews": "{amount} all'anno · si rinnova il {date}",
                 "yearlyEnds": "{amount} all'anno · termina il {date}",
-                "trialLine": "Gratis fino al {date}, poi {amount} al mese"
+                "trialLine": "Gratis fino al {date}, poi {amount} al mese",
+                "offerLine": "Offerta {offer} fino al {date}, poi {amount} al mese"
             },
             "credits": {
                 "title": "Crediti {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "Slot aggiornati",
                 "addedBody": "Collega il nuovo account dall'app per mettere lo slot al lavoro.",
                 "removedBody": "Lo slot lascia il tuo piano il {date}."
+            },
+            "creditSold": {
+                "paidWith": "Pagato con crediti {brand}",
+                "open": "Apri"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "I tuoi 3 giorni extra sono stati aggiunti",
             "doneSubtitle": "La tua prova dura 3 giorni in più. Apri l'app per continuare con i tuoi coworker.",
             "subtitleLight": "La prova di {workspace} guadagna 3 giorni, senza costi. La tua carta viene addebitata solo alla fine."
+        },
+        "credit": {
+            "title": "Acquista crediti",
+            "subtitle": "Scegli un importo per {workspace}. Il pagamento passa da Stripe.",
+            "button": "Vai al pagamento",
+            "pack": "{amount} · {credits} crediti",
+            "doneTitle": "I tuoi crediti sono stati aggiunti",
+            "doneSubtitle": "Apri l'app per continuare con i tuoi coworker."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "Riprendi ora",
         "resumed": "Il tuo workspace sta tornando",
         "resumeFailed": "Impossibile riprendere il tuo workspace"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Fatturato dall'App Store} other {Fatturato da Google Play}}",
+        "trialing": "Gratis fino al {date}",
+        "renews": "Si rinnova il {date}",
+        "ending": "Termina il {date}",
+        "pastDue": "Pagamento rifiutato",
+        "manage": "Gestiscilo dal tuo telefono."
     }
 }

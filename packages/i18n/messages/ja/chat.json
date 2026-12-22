@@ -252,7 +252,9 @@
         "limitUntil": "{plan}の上限に到達・{time}まで{model}",
         "limitUntilDate": "{plan}の上限に到達・{date} {time}まで{model}",
         "back": "{plan}がリセットされました。{model}に戻りました。",
-        "failed": "{plan}が利用できません・{model}"
+        "backSignedIn": "{plan}に再接続しました。{model}に戻りました。",
+        "failed": "{plan}が利用できません・{model}",
+        "signedOut": "{plan}からログアウト・{model}"
     },
     "limitPause": {
         "resumesAt": "{time}に再開",
@@ -413,7 +415,13 @@
         "badgeCount": "送信待ち・{count}",
         "order": "順番に1件ずつ送信されます",
         "clear": "クリア",
-        "clearLabel": "送信待ちのメッセージをすべて削除"
+        "clearLabel": "送信待ちのメッセージをすべて削除",
+        "reorderRole": "待機中のメッセージ",
+        "reorderInstructions": "スペースキーでメッセージを持ち上げ、矢印キーで移動し、もう一度スペースキーで置きます。Escapeキーで元に戻します。",
+        "reorderPicked": "{count}件中{position}件目のメッセージを持ち上げました",
+        "reorderMoved": "{count}件中{position}番目に移動しました",
+        "reorderDropped": "{count}件中{position}番目に置きました",
+        "reorderCancelled": "元の位置に戻しました"
     },
     "side": {
         "command": "横から質問",
@@ -448,7 +456,8 @@
         "cached": "キャッシュ",
         "reasoning": "推論",
         "output": "出力",
-        "total": "合計"
+        "total": "合計",
+        "conversation": "この会話"
     },
     "feedback": {
         "negativeTitle": "低評価のフィードバック",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "今回のみ許可",
             "moreDurations": "より長く許可",
+            "allWindows": "{app} のすべてのウィンドウ",
             "routinesOff": "ルーティンでは引き続き使用されません：このコンピューターは誰かがチャットにいるときだけ動作します",
             "menu": {
                 "hour": "1時間",
@@ -748,6 +758,34 @@
         "failed": "失敗",
         "answered": "回答済み",
         "viewReport": "レポートを見る"
+    },
+    "meeting": {
+        "event": {
+            "joined": "参加しました",
+            "waiting": "入室の許可待ち",
+            "admitted": "入室しました",
+            "posted": "通話のチャットに書き込みました",
+            "left": "退出しました",
+            "recapSent": "要約を送信しました",
+            "failed": "参加できませんでした"
+        },
+        "failure": {
+            "invalidLink": "このリンクでは通話を開けません",
+            "denied": "ホストが入室を許可しませんでした",
+            "removed": "通話から退出させられました",
+            "unavailable": "通話に接続できませんでした",
+            "cancelled": "通話にはより大きなマシンが必要です",
+            "busy": "すでに別の通話に参加中"
+        },
+        "open": "通話を開く",
+        "leave": "退出",
+        "retry": "再試行",
+        "actions": "{count, plural, =0 {アクションなし} other {#件のアクション}}",
+        "needsMachine": {
+            "title": "{size}から利用できます",
+            "description": "通話にはより大きなマシンが必要です",
+            "upgrade": "{size}に切り替え"
+        }
     },
     "featureRequest": {
         "kinds": {

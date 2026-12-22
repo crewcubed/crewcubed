@@ -6,11 +6,10 @@ import { ProviderIcon } from '@/lib/engine/provider-icons'
 import { BorderBeam } from '@rerun/ui'
 import { AlertTriangleIcon, ArchiveIcon, GaugeIcon, InboxIcon, MessagePlusIcon, MessageSquareIcon, PlugIcon, RefreshCcwIcon, RotateCwIcon, ScrollTextIcon, ServerIcon, SquareIcon, UnplugIcon } from '@/lib/icons'
 import { chatErrorTitle, describeSubscriptionLimit, friendlyError, isAnthropicKeyNotScoped, type ChatErrorCopy, type ChatErrorKind } from '@/lib/chat-error'
-import { SUBSCRIPTION_PLAN_PROVIDERS } from '@rerun/contracts'
 import { useTranslations } from 'next-intl'
 import type { ComponentType } from 'react'
 
-type NoticeKind = Exclude<ChatErrorKind, 'budget'>
+export type NoticeKind = Exclude<ChatErrorKind, 'budget'>
 
 const ClaudeGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="claude" className={className} />
 const AnthropicGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="anthropic" className={className} />
@@ -20,8 +19,9 @@ const GrokGlyph = ({ className }: { className?: string }) => <ProviderIcon provi
 const GoogleGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="google" className={className} />
 const AntigravityGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="antigravity" className={className} />
 const KimiGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="kimi" className={className} />
+const MicrosoftGlyph = ({ className }: { className?: string }) => <ProviderIcon provider="microsoft" className={className} />
 
-const PLAN_GLYPHS = { claude: ClaudeGlyph, anthropic: AnthropicGlyph, opencode: OpencodeGlyph, grok: GrokGlyph, google: GoogleGlyph, antigravity: AntigravityGlyph, kimi: KimiGlyph, chatgpt: OpenAIGlyph, openai: OpenAIGlyph } as const
+const PLAN_GLYPHS = { claude: ClaudeGlyph, anthropic: AnthropicGlyph, opencode: OpencodeGlyph, grok: GrokGlyph, google: GoogleGlyph, antigravity: AntigravityGlyph, kimi: KimiGlyph, microsoft: MicrosoftGlyph, chatgpt: OpenAIGlyph, openai: OpenAIGlyph } as const
 
 const ICONS: Record<NoticeKind, ComponentType<{ className?: string }>> = {
     usage_limit: GaugeIcon,
@@ -46,18 +46,12 @@ const ICONS: Record<NoticeKind, ComponentType<{ className?: string }>> = {
 // Claude plan and a ChatGPT plan at once, and only one of them is out. The brand mark carries that
 // faster than any wording, and the title names the window (session, week, Opus) rather than
 // repeating "usage limit".
-function header(kind: NoticeKind, message: string, fallbackTitle: string, tErrors: ChatErrorCopy): { title: string; icon: ComponentType<{ className?: string }> } {
+export function noticeHeader(kind: NoticeKind, message: string, fallbackTitle: string, tErrors: ChatErrorCopy): { title: string; icon: ComponentType<{ className?: string }> } {
     const title = chatErrorTitle(kind, message, tErrors) ?? fallbackTitle
     if (kind !== 'usage_limit') return { title, icon: ICONS[kind] }
     const plan = describeSubscriptionLimit(message).plan
     if (!plan) return { title, icon: ICONS.usage_limit }
     return { title, icon: PLAN_GLYPHS[plan] }
-}
-
-// The brand mark of the plan a usage limit names, the gauge when it names none.
-export function SubscriptionLimitGlyph({ message, className }: { message: string; className?: string }) {
-    const plan = describeSubscriptionLimit(message).plan
-    return plan ? <ProviderIcon provider={SUBSCRIPTION_PLAN_PROVIDERS[plan]} className={className} /> : <GaugeIcon className={className} />
 }
 
 // The dead end this replaces: a raw provider stack, or "A run is already in flight on this
@@ -66,7 +60,7 @@ export function SubscriptionLimitGlyph({ message, className }: { message: string
 export function ProviderErrorNotice({ kind, message, onSwitchModel, switchDisabledReason, onOpenConnections, onReconnect, onStopRun, onContinue, onRetry, onNewConversation, onRestore }: { kind: NoticeKind; message: string; onSwitchModel?: () => void; switchDisabledReason?: string; onOpenConnections?: () => void; onReconnect?: () => void; onStopRun?: () => void; onContinue?: () => void; onRetry?: () => void; onNewConversation?: () => void; onRestore?: () => void }) {
     const t = useTranslations('chat.providerError')
     const tErrors = useTranslations('chatErrors')
-    const { title, icon } = header(kind, message, t('fallbackTitle'), tErrors)
+    const { title, icon } = noticeHeader(kind, message, t('fallbackTitle'), tErrors)
 
     const actions: NoticeAction[] = []
     if (kind === 'run_in_flight' && onStopRun) {

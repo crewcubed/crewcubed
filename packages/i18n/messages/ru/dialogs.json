@@ -300,7 +300,8 @@
         "roll": "Другой случайный вид",
         "faceAndSticker": "Лицо и стикер",
         "create": "Создать",
-        "createNamed": "Создать: {name}"
+        "createNamed": "Создать: {name}",
+        "emailLabel": "Эл. почта"
     },
     "renameAgent": {
         "title": "Переименовать коллегу",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus или Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

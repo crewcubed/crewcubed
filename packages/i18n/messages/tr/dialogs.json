@@ -300,7 +300,8 @@
         "roll": "Rastgele başka bir görünüm",
         "faceAndSticker": "Yüz ve çıkartma",
         "create": "Oluştur",
-        "createNamed": "{name} oluştur"
+        "createNamed": "{name} oluştur",
+        "emailLabel": "E-posta"
     },
     "renameAgent": {
         "title": "Coworker'ı yeniden adlandır",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus veya Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

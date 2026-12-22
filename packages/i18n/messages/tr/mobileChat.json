@@ -51,6 +51,18 @@
         "defaultFor": "{name} için varsayılan",
         "request": "İsteğinizi yazın"
     },
+    "context": {
+        "usedLabel": "Kullanılan bağlam: %{percent}",
+        "percent": "%{percent}",
+        "title": "Bağlam",
+        "input": "Girdi",
+        "cached": "Önbellekte",
+        "reasoning": "Akıl yürütme",
+        "output": "Çıktı",
+        "total": "Toplam",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "Bu sohbet"
+    },
     "desktop": {
         "connecting": "Ekrana bağlanılıyor…",
         "dropping": "Ekran bağlantısı sürekli kopuyor. Birazdan tekrar deneyin.",
@@ -271,6 +283,10 @@
             "paused": "Duraklatıldı"
         }
     },
+    "newThreadPull": {
+        "hint": "Yeni konuşma için yukarı kaydırın",
+        "release": "Yeni konuşma için bırakın"
+    },
     "paidSources": {
         "count": "{count, plural, one {# kaynak} other {# kaynak}}",
         "emailsVerified": "{checked, plural, one {# e-postadan} other {# e-postadan}} {valid} tanesi doğrulandı",
@@ -299,7 +315,10 @@
         "badgeCount": "Sırada · {count}",
         "order": "Sırayla, tek tek gönderilir",
         "clear": "Temizle",
-        "clearLabel": "Sıradaki tüm mesajları kaldır"
+        "clearLabel": "Sıradaki tüm mesajları kaldır",
+        "dragToReorder": "Basılı tutup sürükleyerek sıralayın",
+        "moveUp": "Yukarı taşı",
+        "moveDown": "Aşağı taşı"
     },
     "side": {
         "strip": "{name} çalışmaya devam ediyor · konuşmaya eklenmez",
@@ -366,6 +385,7 @@
         "pause": "Duraklat",
         "play": "Sesli mesajı oynat",
         "recording": "Kaydediliyor",
+        "recordingStopped": "Kayıt durduruldu",
         "seek": "Sar",
         "sendFailed": "Bu kayıt gönderilemedi.",
         "sending": "Kayıt gönderiliyor",

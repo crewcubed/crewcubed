@@ -34,6 +34,12 @@
         "asleepAbout": "スリープ中 · {about}",
         "you": "あなた：{message}"
     },
+    "state": {
+        "waiting": "あなたの番です",
+        "error": "エラー",
+        "doneCount": "完了 <number>{count}</number>",
+        "doneLabel": "{count, plural, other {未読の結果 # 件}}"
+    },
     "foreman": {
         "askAnything": "何でも聞いてください"
     },
@@ -41,7 +47,6 @@
         "account": "アカウント"
     },
     "account": {
-        "preferences": "環境設定",
         "contactSupport": "サポートに連絡",
         "signOut": "サインアウト",
         "subscriptionTitle": "先にサブスクリプションを解約してください",
@@ -165,7 +170,8 @@
             "hint": "Boxはボード上でコワーカーをまとめます。全員が同じマシンを共有します。",
             "submit": "Boxを作成",
             "failed": "Boxを作成できませんでした"
-        }
+        },
+        "waiting": "{count, plural, other {#人のコワーカーがあなたを待っています}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "スキップ",
         "done": "完了"
+    },
+    "templates": {
+        "fromTemplate": "テンプレートから",
+        "title": "テンプレート",
+        "empty": "テンプレートはまだありません",
+        "install": "インストール",
+        "installNamed": "{title} をインストール",
+        "installing": "インストール中…",
+        "failed": "テンプレートをインストールできませんでした",
+        "loadFailed": "テンプレートを読み込めません",
+        "alreadyInstalled": "「{title}」はすでにボードにあります",
+        "open": "開く",
+        "landed": "{count, plural, other {「{title}」のコワーカー#人がボードに追加されました}}",
+        "notImported": "{name}をインポートできませんでした。",
+        "inactiveCount": "{count, plural, other {そのうち#人は無効です：プランにコワーカーの空き枠がありません。}}"
     }
 }

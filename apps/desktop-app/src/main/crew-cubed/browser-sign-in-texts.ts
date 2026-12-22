@@ -25,4 +25,5 @@ export const BROWSER_SIGN_IN_TEXTS: Record<Locale, BrowserSignInTexts> = {
     ja: { hint: 'サインインできませんか？', button: 'ブラウザを使う' },
     it: { hint: 'Problemi ad accedere?', button: 'Usa il browser' },
     ru: { hint: 'Не получается войти?', button: 'Использовать браузер' },
+    bg: { hint: 'Проблем с влизането?', button: 'Използвай браузъра' },
 }

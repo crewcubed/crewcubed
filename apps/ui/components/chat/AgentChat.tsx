@@ -11,11 +11,14 @@ import { RoutineOfferDock } from '@/components/chat/RoutineOfferDock'
 import { AgentChatPendingHitl } from '@/components/chat/agent-chat/AgentChatPendingHitl'
 import { useAlertAcknowledge } from '@/components/chat/agent-chat/useAlertAcknowledge'
 import { useChatModelControls } from '@/components/chat/agent-chat/useChatModelControls'
+import { MeetingCard } from '@/components/chat/meeting/MeetingCard'
+import { latestStartedMeeting } from '@/components/chat/meeting/meeting-dock'
 import { useCoworkerConversation, type AgentChatSessionInsert } from '@/components/chat/agent-chat/useCoworkerConversation'
 import { useCoworkerHistory } from '@/components/chat/agent-chat/useCoworkerHistory'
 import { useCoworkerQueue } from '@/components/chat/agent-chat/useCoworkerQueue'
 import { useReplayedRunError } from '@/components/chat/agent-chat/useReplayedRunError'
 import { useResumeAfterUpgrade } from '@/components/chat/agent-chat/useResumeAfterUpgrade'
+import { useSentSinceIdle } from '@/components/chat/agent-chat/useSentSinceIdle'
 import { ChatActivityLoader } from '@/components/chat/ChatActivityLoader'
 import { ChatComposer, type ChatComposerHandle } from '@/components/chat/ChatComposer'
 import { useMachineComposerGate } from '@/components/machine/useMachineComposerGate'
@@ -52,20 +55,19 @@ import { useSessionLimitPause } from '@/hooks/useSessionLimitPause'
 import { useSideQuestion, useSideQuestionCommands } from '@/hooks/useSideQuestion'
 import { useSkillProposals } from '@/hooks/useSkillProposals'
 import { stepGroupShowsActivity } from '@/lib/agent-chat-loader'
-import { classifyChatError, installInFlightOf, unwrapChatError } from '@/lib/chat-error'
+import { classifyChatError, installInFlightOf, resumesByItself, unwrapChatError } from '@/lib/chat-error'
 import { findPendingHitl, pendingMcpSignIn, pendingTakeover, serializeSpendDecision, HITL_CANCELLED, type SpendDecision } from '@/lib/chat-hitl'
 import { summarizePendingHitl } from '@/lib/chat/hitl-cue'
 import { buildInstallMessage } from '@/lib/chat/install-marker'
 import { authorIdOf, authorShortName, authorTurnsOf, FORMER_MEMBER } from '@/lib/chat/message-author'
 import { turnRanOutOfPaidCredit } from '@/lib/chat/paid-data-credit'
-import { contextPercentOf, contextWindowOf } from '@/lib/chat/context-stats'
 import { useMentionsStore } from '@/stores/mentions.store'
 import { useUnseenRunsStore } from '@/stores/unseen-runs.store'
 import { useSession } from '@/supabase/session/SessionProvider'
 import { useApproverComposerGate } from '@/hooks/useApprovalApprover'
 import { track } from '@rerun/analytics/client'
 import { isClaudePlanOffered } from '@rerun/cloud/billing'
-import { ORGANIZATION_AUTHOR_ID, QUOTE_FROM_USER, runUsesScreen, screenSite } from '@rerun/contracts'
+import { contextPercentOf, contextWindowOf, ORGANIZATION_AUTHOR_ID, QUOTE_FROM_USER, runUsesScreen, screenSite } from '@rerun/contracts'
 import { scrollFadeMask, useScrollEdges } from '@rerun/ui/primitives'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
@@ -184,7 +186,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
     const scrollRef = useMemo<RefObject<HTMLElement | null>>(() => ({ get current() { return conversationRef.current?.scrollRef.current ?? null } }), [])
 
     const conversation = useCoworkerConversation({ uid, active, agentId, sessionId, sessionIdRef, authorId, model: modelSelection, body, focusMessageId, threadFeed, conversationRef, composerRef, queue: { length: queueState.queue.length, rebind: queueState.rebind, enqueue: queueState.enqueue }, onSessionCreated, onSessionInserted, onSessionStatusChange, onRunFinished })
-    const { messages, setMessages, status, error, clearError, messagesRef, readHistoryOrNothing, applyHistory, reconnecting, runError, setRunError, contextStats, send: sendMessage, regenerate: replayTurn, retryLastTurn, forgetLastSent, stopping, stopCoworkerRun: stopRun, activeRunIdRef, generalWindow, askNotificationPermission } = conversation
+    const { messages, setMessages, status, error, clearError, messagesRef, readHistoryOrNothing, applyHistory, reconnecting, runError, setRunError, contextStats, conversationTokens, send: sendMessage, regenerate: replayTurn, retryLastTurn, forgetLastSent, stopping, stopCoworkerRun: stopRun, activeRunIdRef, generalWindow, askNotificationPermission } = conversation
 
     const contextPercent = contextPercentOf(contextStats)
     const reportGeneralContext = generalReset?.reportContext
@@ -228,14 +230,17 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
     // A request the turn stopped on (ask_user, request_approval…) ends the turn; the answer comes
     // back as a plain message of the user. Closing a block ends the conversation without answering
     // it. A live call never reads `idle` (it goes `working` then `awaiting_*`), so an idle session is
-    // one whose block was closed, and it stays closed across a reload.
+    // one whose block was closed, and it stays closed across a reload. Except an idle read before a
+    // turn this tab sent: it cannot have closed that turn's card (RER-1598, see useSentSinceIdle).
     const [dismissedHitlCallId, setDismissedHitlCallId] = useState<string | null>(null)
+
+    const sentSinceIdle = useSentSinceIdle(sessionIdle, status)
 
     const pendingHitl = useMemo(() => {
         if (status === 'streaming' || status === 'submitted') return null
-        if (sessionIdle) return null
+        if (sessionIdle && !sentSinceIdle) return null
         return findPendingHitl(messages, dismissedHitlCallId)
-    }, [messages, status, sessionIdle, dismissedHitlCallId])
+    }, [messages, status, sessionIdle, sentSinceIdle, dismissedHitlCallId])
 
     // A tab kept mounted keeps the place it was read at, which may be far up the thread: being
     // sent here re-arms the follow. Once per arrival, so coming back to it by its tab later does not.
@@ -315,7 +320,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
     // drops the flag: the coworker would otherwise read that paid data no longer asks while the
     // engine still holds it to this estimate.
     const submitSpend = useCallback(
-        async (decision: SpendDecision) => {
+        async (decision: SpendDecision, answering: string) => {
             let granted = decision
             if (decision.always && agentId) {
                 const result = await updateAgentConfigAction(agentId, { paidDataAlwaysAllow: true })
@@ -324,7 +329,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
                     granted = { purpose: decision.purpose, decision: 'approved' }
                 }
             }
-            sendMessage({ text: serializeSpendDecision(granted) })
+            sendMessage({ text: serializeSpendDecision(granted) }, { body: { answering } })
         },
         [agentId, sendMessage, t]
     )
@@ -414,7 +419,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
 
     const displayedError = runError || (error && !reconnecting) ? unwrapChatError(runError ?? error?.message) : null
     const errorKind = displayedError === null ? null : classifyChatError(displayedError)
-    const limitResumesAt = useSessionLimitPause(sessionId, errorKind === 'usage_limit', () => {
+    const limitResumesAt = useSessionLimitPause(sessionId, resumesByItself(errorKind), () => {
         replayedRunErrorRef.current = null
         clearFailure()
     })
@@ -440,10 +445,11 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
     const activityLoader = showLoader && !stepGroupShowsActivity(messages.at(-1)) ? <ChatActivityLoader agentId={agentId} message={messages.at(-1)} indicator={<AgentBuddy agentId={agentId} mood="working" size={24} facing="right" />} /> : null
     const modelSlot = <ModelSelector agentId={agentId} agentName={agentName} conversationId={conversationId} pickerKey={uid} {...models.selectorReports} />
     const switchModelAndContinue = features.modelPicker ? models.switchModelAndContinue : undefined
+    const dockedMeeting = latestStartedMeeting(messages)
 
     return (
         <FeatureRequestConversationProvider value={featureRequestConversation}>
-            <div ref={chatRootRef} data-chat-scrolled={active && scrollEdges.top > 0 ? '' : undefined} data-quote-enabled={canQuote || undefined} className="relative flex flex-1 flex-col overflow-hidden">
+            <div ref={chatRootRef} data-quote-enabled={canQuote || undefined} className="relative flex flex-1 flex-col overflow-hidden">
                 {header}
                 {/* An opened conversation lands on its latest message without scrolling the history
                     in front of the user. */}
@@ -540,6 +546,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
                         alert={alert.pendingAlert ? { message: alert.pendingAlert.message, at: alert.alertAt, pending: alert.acknowledging, onAcknowledge: () => void alert.acknowledgeAlert(), onRunAnyway: alert.pendingAlert.held ? () => void alert.runHeldAnyway() : undefined, runningAnyway: alert.runningAnyway } : null}
                         proposals={{ proposals: skillProposals.pinned, pendingId: skillProposals.pendingId, onDecide: skillProposals.decide }}
                         routineOffer={<RoutineOfferDock agentId={agentId} sessionId={sessionId ?? null} runStatus={status} />}
+                        meeting={dockedMeeting && <MeetingCard key={dockedMeeting.meetingId} started={dockedMeeting} docked />}
                         field={
                             !composerKept
                                 ? null
@@ -575,7 +582,7 @@ export function AgentChat({ uid, active, agentId, agentName, sessionId, sessionP
                                         key: 'composer',
                                         content: (
                                             <>
-                                                <ChatComposer ref={composerRef} uid={uid} active={active} placeholder={composerPlaceholder} uploadTarget={uploadTarget} status={status} busy={showLoader} onSend={text => sendMessage({ text })} onSent={() => onMessageSentRef.current?.()} onStop={handleStop} onUploadingChange={setUploading} queue={queue} gate={composer.gate} modelSlot={modelSlot} contextSlot={contextStats && <Context usedTokens={contextStats.used} maxTokens={contextWindowOf(contextStats)} usage={contextStats.usage} modelId={contextStats.model} action={generalReset && !showLoader && <ResetGeneralAction onReset={generalReset.request} />} />} textareaRef={inputRef} textareaProps={composerTextareaProps} mentionTokens={mentionTokens} commands={mentionCommands} quote={quoteReply.quote} onClearQuote={quoteReply.clear} onShowQuoteSource={quoteReply.showSource} side={side} />
+                                                <ChatComposer ref={composerRef} uid={uid} active={active} placeholder={composerPlaceholder} uploadTarget={uploadTarget} status={status} busy={showLoader} onSend={text => sendMessage({ text })} onSent={() => onMessageSentRef.current?.()} onStop={handleStop} onUploadingChange={setUploading} queue={queue} gate={composer.gate} modelSlot={modelSlot} contextSlot={contextStats && <Context usedTokens={contextStats.used} maxTokens={contextWindowOf(contextStats)} usage={contextStats.usage} conversationTokens={conversationTokens} action={generalReset && !showLoader && <ResetGeneralAction onReset={generalReset.request} />} />} textareaRef={inputRef} textareaProps={composerTextareaProps} mentionTokens={mentionTokens} commands={mentionCommands} quote={quoteReply.quote} onClearQuote={quoteReply.clear} onShowQuoteSource={quoteReply.showSource} side={side} />
                                                 <ComposerSubscriptionCta open={!models.hasOwnConnection && features.aiProviders} claudePlanOffered={isClaudePlanOffered(workspace)} grokOffered={models.grokOffered} antigravityOffered={models.antigravityOffered} kimiOffered={models.kimiOffered} onClick={models.connectSubscription} />
                                             </>
                                         ),

@@ -42,7 +42,7 @@ Rerun reads its settings from `.env` at the root of your clone. `.env.example` l
 
 | Variable | Required | Default | What it does |
 | --- | --- | --- | --- |
-| `OPENROUTER_API_KEY` | Optional | empty | Runs the onboarding of a new workspace and the helpers behind it (company research, naming, coworker ideas), the [Rerun models](/self-host/models), the transcription of voice messages and the re-ranking of the services catalog search. Without it, a new workspace skips the onboarding, the Chief of Staff and the coworkers run on the AI provider you connect, and voice messages cannot be transcribed. |
+| `OPENROUTER_API_KEY` | Optional | empty | Runs the onboarding of a new workspace and the helpers behind it (company research, naming, coworker ideas), the [Rerun models](/self-host/models), the transcription of voice messages and of the [calls coworkers sit in](/agents/meetings) and the re-ranking of the services catalog search. Without it, a new workspace skips the onboarding, the Chief of Staff and the coworkers run on the AI provider you connect, and voice messages and calls cannot be transcribed. |
 | `RERUN_EMBED_API_KEY` | Optional | empty | An OpenRouter key for embeddings. It turns on semantic search of the services catalog, of the use cases of the template library and of the coworkers' memories. Without it, these searches fall back to keyword search. |
 | `RERUN_EMBED_BASE_URL` | Optional | `https://openrouter.ai/api/v1` | Any OpenAI-compatible endpoint for embeddings. |
 | `RERUN_EMBED_MODEL` | Optional | `openai/text-embedding-3-small` | The embedding model. The seeded catalog is embedded with this one, in 1536 dimensions: keep it unless you re-embed the catalog. |
@@ -86,7 +86,7 @@ Keep every secret stable once set: changing one invalidates what it already sign
 | --- | --- | --- | --- |
 | `FOREMAN_HUB_TOKEN_SECRET` | Generated | empty | Signs the token a conversation's runs call the app with, so the Chief of Staff and the coworkers act with the role of the person they work for. Without it, they act with the rights of the workspace. |
 | `FOREMAN_HUB_TOKEN_REQUIRED` | Optional | `1` in `.env.example` | With `FOREMAN_HUB_TOKEN_SECRET` set, the app refuses a Chief of Staff call without a valid token, unset or `1` alike. `0` lets such a call through and logs it. Leave it at `1`. |
-| `BOARD_IMAGE_SECRET` | Generated | empty | Signs the board images the app captures for sharing and for emails. |
+| `BOARD_IMAGE_SECRET` | Generated | empty | Signs the images the app captures for sharing and for emails: a board, the logo of the account or app an alert is about. |
 | `MOBILE_OAUTH_TICKET_SECRET` | Generated | empty | Signs the short-lived context of every OAuth sign-in to an app (catalog apps, MCP servers, Composio, managed sign-in), from the browser, the desktop app or the mobile app, the Claude and ChatGPT sign-ins started from the mobile app, and the Grok, Google AI and Kimi sign-ins wherever they are started, the browser included. It also signs the registration of Claude Desktop, claude.ai, the ChatGPT app or any client that connects to the API by OAuth: changing it makes those clients register and sign in again. Without it, those sign-ins fail with "MOBILE_OAUTH_TICKET_SECRET is not configured on this server.", and the OAuth registration of the API answers `503`. |
 | `UNSUBSCRIBE_SECRET` | Generated | empty | Signs the unsubscribe link of notification emails. See [Email](#email). |
 | `TWO_STEP_SEAL_KEY` | Generated | empty | Seals the secret Rerun finishes a sign-in with after a backup code, a passkey or the desktop app's hand-off, on accounts with [two-step verification](/account-security). One key or several, comma separated: the first seals, every one opens. See [Sign-in](#sign-in). |
@@ -104,7 +104,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 A self-hosted Rerun sends its own emails through your [Resend](https://resend.com) account. Without `RESEND_API_KEY`, nothing is sent: an invitation gives you its link to send yourself, and a published page cannot be shared by invitation.
 
-With it, the app emails invitations to a workspace and the access codes of pages shared by invitation. It also emails each person who turned **Email** on when a coworker needs them while they are away, and the admins when an AI account is signed out or a key is refused. Those emails open on the usual banner: the picture of your board in them needs Rerun Cloud's capture service.
+With it, the app emails invitations to a workspace and the access codes of pages shared by invitation. It also emails each person who turned **Email** on when a coworker needs them while they are away, and the admins when an AI account is signed out or a key is refused. Those emails open on the usual banner: the picture of your board, or the logo of the account or app in question, needs Rerun Cloud's capture service.
 
 | Variable | Required | Default | What it does |
 | --- | --- | --- | --- |
@@ -197,7 +197,7 @@ Each one switches a feature on. Empty means the feature is off, and the rest of 
 
 ## OAuth apps of your own
 
-A few services in the catalog sign in through an OAuth app registered by the install itself. Without its id and secret, that sign-in does not work: GitHub and Asana still connect with a personal access token, Facebook and Typeform do not connect, WordPress.com does not connect from an install on a rented server, whose address it refuses, Dropbox does not connect, since it registers on its own only the clients of its partners, and Nifty, which registers no client on its own either, still connects with a personal access token. Nifty's client is public: its id is the only variable, with no secret. See [Services and apps](/self-host/services#oauth-apps-of-your-own).
+A few services in the catalog sign in through an OAuth app registered by the install itself. Without its id and secret, that sign-in does not work: GitHub and Asana still connect with a personal access token, Facebook and Typeform do not connect, X still connects read-only with a Bearer token, WordPress.com does not connect from an install on a rented server, whose address it refuses, Dropbox does not connect, since it registers on its own only the clients of its partners, and Nifty, which registers no client on its own either, still connects with a personal access token. Nifty's client is public: its id is the only variable, with no secret. See [Services and apps](/self-host/services#oauth-apps-of-your-own).
 
 | Variables | Service | Redirect URL to register |
 | --- | --- | --- |
@@ -209,6 +209,17 @@ A few services in the catalog sign in through an OAuth app registered by the ins
 | `RERUN_NIFTY_MCP_CLIENT_ID` | Nifty, **Sign in with Nifty** | `NEXT_PUBLIC_APP_URL/api/mcp/oauth/callback` |
 | `RERUN_FACEBOOK_CLIENT_ID`, `RERUN_FACEBOOK_CLIENT_SECRET` | Facebook, **Connect with Facebook** | `NEXT_PUBLIC_APP_URL/api/oauth/managed/facebook/callback` |
 | `RERUN_TYPEFORM_CLIENT_ID`, `RERUN_TYPEFORM_CLIENT_SECRET` | Typeform, **Connect with Typeform** | `NEXT_PUBLIC_APP_URL/api/oauth/managed/typeform/callback` |
+| `RERUN_X_CLIENT_ID`, `RERUN_X_CLIENT_SECRET` | X, **Connect with X** | `NEXT_PUBLIC_APP_URL/api/oauth/managed/x/callback` |
+
+### Microsoft Azure
+
+**Sign in with Microsoft**, the short way to add [Microsoft Azure](/self-host/models#your-companys-azure-budget), needs a Microsoft Entra app of your own: register it as multi-tenant ("Accounts in any organizational directory"), give it the delegated permission **Azure Service Management** › `user_impersonation`, add the redirect URL below as a **Web** platform, and create a client secret. Without these two variables the button is not shown, and Microsoft Azure is added with the endpoint and key of a resource.
+
+| Variables | What it does | Redirect URL to register |
+| --- | --- | --- |
+| `RERUN_AZURE_CLIENT_ID`, `RERUN_AZURE_CLIENT_SECRET` | Microsoft Azure, **Sign in with Microsoft** | `NEXT_PUBLIC_APP_URL/api/oauth/azure/callback` |
+
+The token of the sign-in is kept 50 minutes at most, in an encrypted cookie of the person who signed in, and never stored. Azure Government and Azure China are added with the endpoint and key of a resource.
 
 ## Published files and pages
 
@@ -233,8 +244,14 @@ Coworkers can publish a file or a folder and share its link.
 | `MOBILE_ANDROID_GROK_BUILD` | Optional | empty | The first Android app build that knows Grok connections. Older builds, and every build while it is empty, do not list them. |
 | `MOBILE_IOS_ANTIGRAVITY_BUILD` | Optional | empty | The same for Gemini connections signed in with a Google AI plan. |
 | `MOBILE_ANDROID_ANTIGRAVITY_BUILD` | Optional | empty | The first Android app build that knows Gemini connections signed in with a Google AI plan. Older builds, and every build while it is empty, do not list them. |
+| `MOBILE_IOS_MEETING_BUILD` | Optional | empty | The first iPhone app build that draws the card of a coworker [in a video call](/agents/meetings). Older builds, and every build while it is empty, show its joining as a plain step and never see the messages the call wakes the coworker with. |
+| `MOBILE_ANDROID_MEETING_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_KIMI_BUILD` | Optional | empty | The same for Kimi connections signed in with a Kimi Code plan. |
 | `MOBILE_ANDROID_KIMI_BUILD` | Optional | empty | The first Android app build that knows Kimi connections signed in with a Kimi Code plan. Older builds, and every build while it is empty, do not list them. |
+| `MOBILE_IOS_AZURE_BUILD` | Optional | empty | The same for Microsoft Azure connections. |
+| `MOBILE_ANDROID_AZURE_BUILD` | Optional | empty | The first Android app build that knows Microsoft Azure connections. Older builds, and every build while it is empty, do not list them. |
+| `MOBILE_IOS_MICROSOFT_BUILD` | Optional | empty | The same for Microsoft 365 Copilot connections. |
+| `MOBILE_ANDROID_MICROSOFT_BUILD` | Optional | empty | The first Android app build that knows Microsoft 365 Copilot connections. Older builds, and every build while it is empty, do not list them. |
 | `MOBILE_IOS_FOREMAN_RUNS_BUILD` | Optional | empty | The first iPhone app build that marks a conversation with the Chief of Staff read as it shows it. Older builds, and every build while it is empty, are not sent the runs it finished in their notifications. |
 | `MOBILE_ANDROID_FOREMAN_RUNS_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_FREE_COLOR_BUILD` | Optional | empty | The first iPhone app build that draws a coworker in the color it was given, any `#rrggbb`. Older builds, and every build while it is empty, get the closest of the 8 colors coworkers are born with. |
@@ -243,6 +260,8 @@ Coworkers can publish a file or a folder and share its link.
 | `MOBILE_ANDROID_QUOTE_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_SERVICE_COMPUTER_BUILD` | Optional | empty | The first iPhone app build that reads an app the user left to the coworker's computer on an app card. Older builds, and every build while it is empty, show that app as skipped. |
 | `MOBILE_ANDROID_SERVICE_COMPUTER_BUILD` | Optional | empty | The same for the Android build of the app. |
+| `MOBILE_IOS_PAID_APPS_BUILD` | Optional | empty | The first iPhone app build that connects LinkedIn Pro, WhatsApp Pro and Slack Pro on its own screens. Older builds, and every build while it is empty, keep them out of the Vault's catalog and connect them on the web. |
+| `MOBILE_ANDROID_PAID_APPS_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_FORKED_FROM_BUILD` | Optional | empty | The first iPhone app build that opens a [forked conversation](/concepts#edit-delete-and-copy-a-message) on **Forked from** and a way back. Older builds, and every build while it is empty, get that line as plain text. |
 | `MOBILE_ANDROID_FORKED_FROM_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_CALL_END_BUILD` | Optional | empty | The first iPhone app build that opens a coworker [woken by a task another coworker failed or finished](/concepts#run) on a divider naming that coworker, the report a tap away. Older builds, and every build while it is empty, get the name, the outcome and the report as plain text. |
@@ -292,6 +311,7 @@ An engine started by hand, on a [server](/self-host/servers), reads these. The i
 | `RERUN_CODEX_PATH` | `/usr/local/bin/codex` in the image | The Codex command-line tool that runs coworkers on a ChatGPT plan. |
 | `RERUN_AGY_PATH` | downloaded on the first Google sign-in | The Antigravity command-line tool that runs coworkers on a Google AI plan. Set it to use another binary instead of downloading one. |
 | `RERUN_KIMI_PATH` | downloaded on the first Kimi sign-in | The Kimi Code command-line tool that runs coworkers on a Kimi Code plan. Set it to use another binary instead of downloading one, or to run Kimi on a machine Kimi publishes no binary for. |
+| `RERUN_COPILOT_TEST_ORIGIN` | empty | Sends every call to Microsoft of a Microsoft 365 Copilot connection to this address instead. Only for tests, with `scripts/verify/fake-copilot.mjs`. |
 | `RERUN_LOG_LEVEL` | `info` | How much the engine logs. |
 
 ## Read only by Rerun Cloud features

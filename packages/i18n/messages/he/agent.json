@@ -62,6 +62,8 @@
             "archived": "השיחה הועברה לארכיון",
             "restored": "השיחה שוחזרה",
             "deleted": "השיחה נמחקה",
+            "archivedMany": "{count, plural, one {שיחה אחת הועברה לארכיון} two {שתי שיחות הועברו לארכיון} other {# שיחות הועברו לארכיון}}",
+            "deletedMany": "{count, plural, one {שיחה אחת נמחקה} two {שתי שיחות נמחקו} other {# שיחות נמחקו}}",
             "undo": "ביטול",
             "dismiss": "סגירה"
         },
@@ -69,6 +71,31 @@
             "title": "למחוק את השיחה הזו?",
             "description": "ההודעות שלו יימחקו לתמיד. כדי לשמור אותן, אפשר להעביר אותו לארכיון במקום.",
             "confirm": "למחוק"
+        },
+        "selection": {
+            "selectFor": "בחירת {title}",
+            "all": "בחירת הכול",
+            "count": "{count, plural, =0 {לא נבחר דבר} one {נבחרה אחת} two {נבחרו #} other {נבחרו #}}",
+            "countRich": "{count, plural, one {נבחרה <n>#</n>} two {נבחרו <n>#</n>} other {נבחרו <n>#</n>}}",
+            "clear": "ניקוי הבחירה",
+            "archive": "העברה לארכיון",
+            "delete": "מחיקה",
+            "olderThan": {
+                "7": "ישנות משבוע",
+                "30": "ישנות מחודש",
+                "90": "ישנות מ-3 חודשים",
+                "trigger": "בחירת ישנות מ"
+            },
+            "periods": {
+                "7": "שבוע",
+                "30": "חודש",
+                "90": "3 חודשים"
+            },
+            "deleteConfirm": {
+                "title": "למחוק {count, plural, one {שיחה אחת} two {שתי שיחות} other {# שיחות}}?",
+                "description": "ההודעות יימחקו לצמיתות. אפשר להעביר לארכיון כדי לשמור אותן.",
+                "confirm": "מחיקה"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "לעבוד על המחשבים שאנשים קישרו",
                 "help": "מאפשר לעמית להריץ פקודות, לקרוא ולכתוב קבצים ולהתחיל משימות ארוכות על המחשבים שאנשים קישרו לסביבת העבודה מאפליקציית {brand} למחשב, עם שם שמתחיל ב-#. כל פקודה וכל תיקייה מחוץ לאלה המותרות ממתינות לאישור של האדם בצ'אט, אלא אם בעל המחשב קבע אחרת."
             },
+            "meetings": {
+                "label": "הצטרפות לשיחות",
+                "blurb": "Google Meet",
+                "help": "מאפשר לעמית להצטרף לשיחת Google Meet כמשתתף, בשמו שלו, מתוך קישור או הזמנה. הוא עונה בצ׳אט השיחה כשפונים אליו, ואז כותב את הסיכום ואת הפעולות שסוכמו. שיחות דורשות מכונה בינונית או גדולה יותר."
+            },
             "paidData": {
                 "label": "לידים, נתונים ומדיה",
                 "blurb": "בתשלום מקרדיטי {brand} שלך",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "רק מנהל מערכת או מנהל של ה-Box הזה יכול לשנות את זה",
         "creditPaused": "קרדיטי {brand} מושהים",
-        "creditNotIncluded": "המנוי שלך לא כולל קרדיטים של {brand}"
+        "creditNotIncluded": "המנוי שלך לא כולל קרדיטים של {brand}",
+        "requestQuota": "מכסת בקשות"
     },
     "modelSelector": {
         "setUp": "להגדיר מודל",
@@ -688,6 +721,11 @@
                 "hint": "התחברו עם חשבון Google שלכם",
                 "nudge": "יש לכם Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "התחבר עם חשבון העבודה שלך",
+                "nudge": "יש לך Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "התחברו עם חשבון ה-Kimi שלכם",
@@ -703,6 +741,8 @@
             "openrouter": "כל המודלים",
             "grok": "SuperGrok",
             "antigravity": "Pro או Ultra",
+            "azure": "התקציב של החברה שלך",
+            "microsoft": "Business או Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "לפעול על התוכנית שאתה כבר משלם עליה",
@@ -1024,7 +1064,6 @@
         "closePanel": "לסגור את החלונית"
     },
     "agentPanel": {
-        "threads": "שיחות",
         "coworkerCard": "כרטיס העמית"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "אימייל {address}, מי יכול לכתוב",
         "addressLabel": "הכתובת של {name}",
         "copy": "העתקת הכתובת",
+        "senderNameLabel": "שם השולח",
         "allowedLabel": "מורשים נוספים",
         "allowedHelper": "חברי סביבת העבודה תמיד יכולים לכתוב.",
         "addSender": "הוספת שולח",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "לשאול אותי קודם",
             "ignore": "להתעלם"
-        }
+        },
+        "addressInput": "כתובת",
+        "locked": "נשמרת אחרי שינוי שם",
+        "availability": {
+            "checking": "בודק",
+            "taken": "תפוסה",
+            "availableForGood": "זמינה. לא ניתן לשנות אחר כך",
+            "failed": "לא נבדק. מנסה שוב"
+        },
+        "pick": "להשתמש ב-{address}"
     }
 }

@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import { siteOfInput } from './browser-sites.js'
 import { coworkerLookSchema } from './coworker-look.js'
+import { COWORKER_LOCAL_PART_MAX } from './coworker-address.js'
 import { OPENCODE_DEFAULT_MODEL } from './opencode.js'
 import { AGY_DEFAULT_MODEL } from './antigravity.js'
 import { KIMI_DEFAULT_MODEL } from './kimi.js'
+import { COPILOT_DEFAULT_MODEL } from './microsoft.js'
 import { modelRouteListSchema } from './model-route.js'
 import { reasoningEffortSchema } from './reasoning-effort.js'
 import { tokenAuthMethodSchema } from './mcp-oauth-client.js'
@@ -15,9 +17,12 @@ import { tokenAuthMethodSchema } from './mcp-oauth-client.js'
 export const MCP_SERVER_NAME_RE = /^[a-zA-Z0-9_-]{1,64}$/
 export const mcpServerNameSchema = z.string().regex(MCP_SERVER_NAME_RE, 'must be 1-64 characters: letters, digits, underscores, or hyphens')
 
+export const MCP_TRANSPORTS = ['stdio', 'sse', 'http'] as const
+export type McpTransport = (typeof MCP_TRANSPORTS)[number]
+
 export const mcpServerSchema = z.object({
     name: z.string(),
-    transport: z.enum(['stdio', 'sse', 'http']).optional(),
+    transport: z.enum(MCP_TRANSPORTS).optional(),
     command: z.string().optional(),
     args: z.array(z.string()).default([]),
     url: z.string().optional(),
@@ -25,6 +30,8 @@ export const mcpServerSchema = z.object({
     headers: z.record(z.string(), z.string()).default({}),
     // The linked computer a stdio server runs on, by its id; absent, it runs on the workspace's machine.
     runsOn: z.string().min(1).max(64).optional(),
+    // Its tools that write run only once the person approved the call on a card (a post on X).
+    askBeforeWriting: z.boolean().optional(),
 })
 export type McpServer = z.infer<typeof mcpServerSchema>
 export const strictMcpServerSchema = mcpServerSchema.extend({ name: mcpServerNameSchema })
@@ -61,6 +68,8 @@ export const toolsSchema = z.object({
     // The computers people linked to the workspace: run commands, jobs and files there.
     remoteComputers: z.boolean().default(true),
     paidData: z.boolean().default(true),
+    // Video calls it joins as a participant: Google Meet, later Teams.
+    meetings: z.boolean().default(true),
 })
 export type Tools = z.infer<typeof toolsSchema>
 
@@ -83,9 +92,9 @@ export const SELF_IMPROVEMENT_KEYS = Object.keys(selfImprovementSchema.shape) as
 
 // The capabilities an agent in `readOnly` never has, whatever its switches say: what runs commands,
 // acts outside or writes beyond its own notes. `self` is `selfImprovement.enabled`.
-export const READ_ONLY_OFF_TOOLS: readonly (ToolKey | 'self')[] = ['shell', 'computer', 'remoteComputers', 'sharedDb', 'schedule', 'trigger', 'callAgent', 'createAgent', 'delegate', 'paidData', 'hub', 'self']
+export const READ_ONLY_OFF_TOOLS: readonly (ToolKey | 'self')[] = ['shell', 'computer', 'remoteComputers', 'sharedDb', 'schedule', 'trigger', 'callAgent', 'createAgent', 'delegate', 'paidData', 'hub', 'meetings', 'self']
 
-export const providerSchema = z.enum(['rerun', 'anthropic', 'claude', 'codex', 'openai', 'google', 'openrouter', 'opencode', 'custom', 'grok', 'antigravity', 'kimi'])
+export const providerSchema = z.enum(['rerun', 'anthropic', 'claude', 'codex', 'openai', 'google', 'openrouter', 'opencode', 'custom', 'grok', 'antigravity', 'kimi', 'azure', 'microsoft'])
 export type Provider = z.infer<typeof providerSchema>
 
 // The names the boxes know the Rerun models by. Aliases, not OpenRouter ids: the hub proxy resolves
@@ -123,11 +132,11 @@ export type RerunUpstreamModels = z.infer<typeof rerunUpstreamModelsSchema>
 export const DEFAULT_PROVIDER_MODEL: Record<Provider, string> = {
     rerun: RERUN_MODEL,
     anthropic: 'claude-sonnet-4-6',
-    claude: 'claude-sonnet-5-5',
+    claude: 'claude-sonnet-5-6',
     codex: 'gpt-6-sol',
     openai: 'gpt-5.4',
     google: 'gemini-3.6-flash',
-    openrouter: 'anthropic/claude-sonnet-5.5',
+    openrouter: 'anthropic/claude-sonnet-5.6',
     opencode: OPENCODE_DEFAULT_MODEL,
     // A custom endpoint serves whatever its owner installed: there is no model to fall back on, so
     // a connection runs the first one it lists.
@@ -135,6 +144,10 @@ export const DEFAULT_PROVIDER_MODEL: Record<Provider, string> = {
     grok: 'grok-4.6',
     antigravity: AGY_DEFAULT_MODEL,
     kimi: KIMI_DEFAULT_MODEL,
+    // An Azure resource serves the deployments its owner created, under names of their own: a
+    // connection runs the first one it lists, as a custom endpoint does.
+    azure: '',
+    microsoft: COPILOT_DEFAULT_MODEL,
 }
 
 // How much prose the agent addresses to the user, independent of how much work it does. `normal`
@@ -280,6 +293,9 @@ export const createCoworkerSchema = z.object({
     // Without a description, the coworker speaks first in its chat to ask what it should do. Sent
     // only by the builds that hide the message opening that chat; an older build gets no chat.
     intro: z.boolean().optional(),
+    // The address picked before Create, the part before the `@`. Left out (an older build), the hub
+    // draws one the first time it is read.
+    emailLocalPart: z.string().trim().max(COWORKER_LOCAL_PART_MAX).optional(),
 })
 export type CreateCoworkerInput = z.infer<typeof createCoworkerSchema>
 
@@ -379,7 +395,7 @@ export const MCP_TOOLS_KEPT = 200
 export const mcpServerStatusSchema = z.object({
     name: z.string(),
     status: z.enum(['connected', 'needs_auth', 'error']),
-    transport: z.enum(['stdio', 'sse', 'http']),
+    transport: z.enum(MCP_TRANSPORTS),
     toolCount: z.number().int().nonnegative(),
     tools: z.array(mcpToolSummarySchema).max(MCP_TOOLS_KEPT).optional(),
     error: z.string().optional(),
@@ -400,6 +416,9 @@ export const agentDetailSchema = z.object({
     // Null only from an engine older than box defaults, which the UI reads as "this box cannot
     // express `model: null` yet" rather than sending it a config it would reject.
     resolvedModel: z.string().nullable().default(null),
+    // The connection its next run goes to: a backup while its own account is out or signed out. Null
+    // from an engine older than it, which reads as `resolvedConnectionId`.
+    servedConnectionId: z.string().nullable().default(null),
 })
 export type AgentDetail = z.infer<typeof agentDetailSchema>
 

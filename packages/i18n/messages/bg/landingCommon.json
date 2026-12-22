@@ -1,0 +1,511 @@
+{
+    "site": {
+        "title": "Rerun: ИИ служители с твоя план за ChatGPT или Claude",
+        "description": "Наеми ИИ служители за продажби, поддръжка, маркетинг и администрация. Работят с плана ти за ChatGPT или Claude или с API ключ. {trialDays} дни безплатно."
+    },
+    "nav": {
+        "items": {
+            "features": "Функции",
+            "useCases": "Приложения",
+            "industries": "Сектори",
+            "templates": "Шаблони",
+            "whiteLabel": "White label",
+            "pricing": "Цени",
+            "community": "Общност",
+            "resources": "Ресурси"
+        },
+        "features": {
+            "coworkers": {
+                "label": "Колеги",
+                "description": "Дай му задача и ти връща свършената работа."
+            },
+            "coworker-manager": {
+                "label": "Мениджър на колеги",
+                "description": "Кажи какво ти трябва, той сочи правилния колега."
+            },
+            "computer-use": {
+                "label": "Работа с компютър",
+                "description": "Работи в твоите приложения като човек."
+            },
+            "tools": {
+                "label": "{count}+ включени инструмента",
+                "description": "Gmail, Stripe, HubSpot и всеки MCP сървър."
+            },
+            "human-in-the-loop": {
+                "label": "Човек в процеса",
+                "description": "Питат преди всяко важно действие."
+            },
+            "runs-24-7": {
+                "label": "Работи 24/7, в облака",
+                "description": "Нощем, в почивни дни, със затворен лаптоп: работи."
+            },
+            "second-brain": {
+                "label": "Втори мозък",
+                "description": "Знае твоята оферта, пазар и тон."
+            },
+            "workspaces": {
+                "label": "Работни пространства",
+                "description": "Един акаунт, пространство за всеки бизнес."
+            },
+            "invite-your-team": {
+                "label": "Покани целия екип",
+                "description": "Всички, без допълнителна цена, на една дъска."
+            },
+            "coworkers-work-together": {
+                "label": "Колегите работят заедно",
+                "description": "Единият намира клиентите, другият им пише."
+            }
+        },
+        "industries": {
+            "agencies": {
+                "label": "Агенция",
+                "description": "Нови клиенти, изпълнение и отчети."
+            },
+            "freelancers": {
+                "label": "Фрийлансър",
+                "description": "Бек офисът, за който никога нямаше време."
+            },
+            "ecommerce": {
+                "label": "Е-търговия",
+                "description": "Поръчки, наличности, отзиви и конкуренция."
+            },
+            "real-estate": {
+                "label": "Недвижими имоти",
+                "description": "Продавачи, запитвания, обяви и наеми."
+            },
+            "startups": {
+                "label": "Стартъп",
+                "description": "Фуния, лансиране, метрики и поддръжка."
+            },
+            "saas": {
+                "label": "SaaS",
+                "description": "Отпадане, обратна връзка, версии и запитвания."
+            },
+            "legal": {
+                "label": "Право и съответствие",
+                "description": "Договори, задължения, срокове и одити."
+            },
+            "recruiting": {
+                "label": "Подбор и HR",
+                "description": "Подбор, интервюта и връзка с кандидатите."
+            }
+        },
+        "useCases": {
+            "findLeads": {
+                "label": "Намери клиенти",
+                "description": "Обяви, екипи и твоето CRM, кръстосани."
+            },
+            "trackSales": {
+                "label": "Следи продажбите",
+                "description": "Приходи, фуния и таблица, всяка сутрин."
+            },
+            "runAds": {
+                "label": "Води реклами",
+                "description": "Разходът се чете всеки ден, губещите спират."
+            },
+            "watchCompetitors": {
+                "label": "Следи конкурентите",
+                "description": "Цени, лансирания и твоите ключови думи."
+            },
+            "createContent": {
+                "label": "Създавай съдържание",
+                "description": "От падащата заявка до обновената публикация."
+            },
+            "postSocial": {
+                "label": "Публикувай в социалните мрежи",
+                "description": "Публикация всяка сутрин, коментари с отговор."
+            },
+            "replyCustomers": {
+                "label": "Отговаряй на клиенти",
+                "description": "Непрочетени нишки, подредени и с отговор в твоя тон."
+            },
+            "triageInbox": {
+                "label": "Подреди пощата",
+                "description": "С етикети, готови отговори, два за теб."
+            },
+            "prepareMeetings": {
+                "label": "Подготви срещите си",
+                "description": "Кратка справка за събеседника преди всяко обаждане."
+            },
+            "trackOrders": {
+                "label": "Следи поръчките",
+                "description": "Забавените се виждат, клиентите са уведомени първи."
+            }
+        },
+        "community": {
+            "experts": {
+                "label": "Експерти",
+                "description": "Разгледай проверени създатели на колеги и ги наеми."
+            },
+            "discord": {
+                "label": "Discord",
+                "description": "Присъедини се към общността и получи помощ веднага."
+            }
+        },
+        "resources": {
+            "docs": {
+                "label": "Документация",
+                "description": "Създавай, свързвай и пускай колегите си."
+            },
+            "blog": {
+                "label": "Блог",
+                "description": "Новини, ръководства и сценарии за колеги."
+            }
+        },
+        "faq": "Въпроси",
+        "solution": "Решение",
+        "trialCta": "Опитай за 0 $",
+        "openMenu": "Отваряне на менюто",
+        "closeMenu": "Затваряне на менюто",
+        "menu": "Меню",
+        "main": "Основно",
+        "starOnGithub": "Звезда в GitHub",
+        "login": "Вход",
+        "download": "Изтегляне",
+        "openWebApp": "Уеб приложение",
+        "browseAll": {
+            "label": "Всички шаблони",
+            "description": "Цялата библиотека, всички категории на една страница."
+        },
+        "becomeExpert": "Стани експерт",
+        "startFree": "Започни безплатно",
+        "goToApp": "Към приложението",
+        "logo": {
+            "brandKit": "Брандкит",
+            "copy": "Копиране на лого (SVG)",
+            "download": "Изтегляне на лого"
+        },
+        "featureGroups": {
+            "coworkers": "Твоите колеги",
+            "how": "Как работят",
+            "everywhere": "Навсякъде",
+            "control": "Ти контролираш"
+        },
+        "featurePages": {
+            "coworkers": {
+                "label": "Колеги",
+                "description": "Дай му задача и ти връща свършената работа."
+            },
+            "chief-of-staff": {
+                "label": "Chief of Staff",
+                "description": "Кажи какво ти трябва, той инструктира правилния колега."
+            },
+            "coworkers-work-together": {
+                "label": "Колегите работят заедно",
+                "description": "Единият намира клиентите, другият им пише."
+            },
+            "second-brain": {
+                "label": "Втори мозък",
+                "description": "Офертата, пазарът и тонът ти на едно място."
+            },
+            "computer-use": {
+                "label": "Работа с компютър",
+                "description": "Работи в твоите приложения като човек."
+            },
+            "your-computer": {
+                "label": "Твоят компютър",
+                "description": "Свържи Mac или PC и го викай с # в чата."
+            },
+            "tools": {
+                "label": "{connectors}+ инструмента",
+                "description": "Gmail, Stripe, LinkedIn, WhatsApp и всеки MCP сървър."
+            },
+            "lead-data": {
+                "label": "Данни за клиенти и SEO",
+                "description": "Имейли, телефони и позиции при поискване."
+            },
+            "desktop-app": {
+                "label": "Десктоп приложение",
+                "description": "Бърз въпрос от всяко приложение, колегите ти в дока."
+            },
+            "mobile-app": {
+                "label": "Мобилно приложение",
+                "description": "iPhone, iPad и Android, с уиджети."
+            },
+            "runs-24-7": {
+                "label": "Работи 24/7, в облака",
+                "description": "Рутини и уебхукове, дори със затворен лаптоп."
+            },
+            "human-in-the-loop": {
+                "label": "Човек в процеса",
+                "description": "Питат преди всяко важно действие."
+            },
+            "bring-your-own-ai": {
+                "label": "Твоят собствен ИИ",
+                "description": "Планът ти за Claude или ChatGPT, или собствен API ключ."
+            },
+            "security": {
+                "label": "Сигурност",
+                "description": "Частна машина за всяко пространство, шифровани нощни копия."
+            },
+            "workspaces": {
+                "label": "Пространства и екип",
+                "description": "Пространство за всеки бизнес, целият екип безплатно."
+            }
+        },
+        "industryPages": {
+            "agencies": {
+                "label": "Агенция",
+                "description": "Нови клиенти, изпълнение и отчети."
+            },
+            "freelancers": {
+                "label": "Фрийлансър",
+                "description": "Бек офисът, за който никога нямаше време."
+            },
+            "ecommerce": {
+                "label": "Е-търговия",
+                "description": "Поръчки, наличности, отзиви и конкуренция."
+            },
+            "real-estate": {
+                "label": "Недвижими имоти",
+                "description": "Продавачи, запитвания, обяви и наеми."
+            },
+            "startups": {
+                "label": "Стартъп",
+                "description": "Набиране на средства, фуния и лансиране."
+            },
+            "saas": {
+                "label": "SaaS",
+                "description": "Отпадане, поддръжка, въвеждане и версии."
+            },
+            "legal": {
+                "label": "Право и съответствие",
+                "description": "Договори, задължения, срокове и одити."
+            },
+            "recruiting": {
+                "label": "Подбор и HR",
+                "description": "Подбор, интервюта и връзка с кандидатите."
+            },
+            "creators": {
+                "label": "Създатели и медии",
+                "description": "Сценарии, монтаж, спонсори и общност."
+            },
+            "consulting": {
+                "label": "Консултации и коучинг",
+                "description": "Първи разговори, резултати и последващи стъпки."
+            },
+            "accounting": {
+                "label": "Счетоводство и финанси",
+                "description": "Вземания, задължения, закриване и данъци."
+            },
+            "marketing": {
+                "label": "Маркетинг екип",
+                "description": "Кампании, съдържание, SEO и цифрите."
+            },
+            "sales": {
+                "label": "Екип по продажби",
+                "description": "Проспектиране, фуния и грижа за клиентите."
+            },
+            "hospitality": {
+                "label": "Хотелиерство",
+                "description": "Гости, отзиви, персонал и събития."
+            },
+            "local-business": {
+                "label": "Местен бизнес",
+                "description": "Запитвания, отзиви, фактури и счетоводство."
+            }
+        },
+        "useCasePages": {
+            "find-leads": {
+                "label": "Намери клиенти",
+                "description": "Обяви, екипи и твоето CRM, кръстосани."
+            },
+            "track-sales": {
+                "label": "Следи продажбите",
+                "description": "Приходи, фуния и таблица, всяка сутрин."
+            },
+            "run-ads": {
+                "label": "Води реклами",
+                "description": "Разходът се чете всеки ден, губещите спират."
+            },
+            "watch-competitors": {
+                "label": "Следи конкурентите",
+                "description": "Цени, лансирания и твоите ключови думи."
+            },
+            "create-content": {
+                "label": "Създавай съдържание",
+                "description": "От падащата заявка до обновената публикация."
+            },
+            "post-on-social": {
+                "label": "Публикувай в социалните мрежи",
+                "description": "Публикация всяка сутрин, коментари с отговор."
+            },
+            "reply-to-customers": {
+                "label": "Отговаряй на клиенти",
+                "description": "Непрочетени нишки, подредени и с отговор в твоя тон."
+            },
+            "triage-inbox": {
+                "label": "Подреди пощата",
+                "description": "С етикети, готови отговори, два за теб."
+            },
+            "prepare-meetings": {
+                "label": "Подготви срещите си",
+                "description": "Кратка справка за събеседника преди всяко обаждане."
+            },
+            "track-orders": {
+                "label": "Следи поръчките",
+                "description": "Забавените се виждат, клиентите са уведомени първи."
+            },
+            "chase-invoices": {
+                "label": "Събирай фактури",
+                "description": "Просрочените с напомняне, плащанията съпоставени."
+            },
+            "screen-candidates": {
+                "label": "Подбирай кандидати",
+                "description": "Прочетени кандидатури, кратък списък с причините."
+            }
+        },
+        "breadcrumb": "Навигационна пътека"
+    },
+    "github": {
+        "star": "Звезда",
+        "ariaStar": "Звезда за Rerun в GitHub",
+        "ariaCount": "Rerun в GitHub, {count} звезди"
+    },
+    "heroCta": "Започни безплатно сега",
+    "finalCta": {
+        "proof": "{count}+ бизнеса работят с Rerun",
+        "titleLead": "Наеми колеги с плана, <switch></switch>",
+        "titleTail": "който <mark>вече плащаш.</mark>",
+        "steps": {
+            "plug": "Свържи абонамента си",
+            "hire": "Настрой колегите си",
+            "run": "Води бизнеса си с колеги"
+        },
+        "step": "{rank}. {label}"
+    },
+    "openSource": {
+        "announce": "Rerun вече е с отворен код<wide> под AGPL-3.0</wide>",
+        "cta": "Дай ни звезда в GitHub"
+    },
+    "footer": {
+        "ctaTitle": "Първият ти колега е на<br></br>три минути от теб",
+        "ctaButton": "Започни безплатно",
+        "tagline": "Повери работата на колеги. Създай ги, гледай как работят и следи всичко.",
+        "productHuntAlt": "Rerun - ИИ колеги с отворен код, които наистина вършат работата | Product Hunt",
+        "columns": {
+            "features": "Функции",
+            "industries": "Сектори",
+            "solutions": "Решения",
+            "compare": "Сравнения",
+            "guides": "Ръководства",
+            "resources": "Ресурси",
+            "legal": "Правна информация"
+        },
+        "resources": {
+            "about": "За нас",
+            "docs": "Документация",
+            "github": "GitHub",
+            "pricing": "Цени",
+            "support": "Поддръжка",
+            "templates": "Шаблони",
+            "compare": "Сравнения",
+            "blog": "Блог",
+            "academy": "Академия",
+            "findExpert": "Намери експерт",
+            "becomeExpert": "Стани експерт",
+            "whatsNew": "Какво ново",
+            "brandKit": "Брандкит",
+            "community": "Общност",
+            "affiliate": "Партньорска програма",
+            "partnerBadge": "Партньорски знак"
+        },
+        "compareLink": "Rerun срещу {name}",
+        "guides": {
+            "aiEmployees": "ИИ служители",
+            "smallBusiness": "ИИ агенти за малък бизнес",
+            "cost": "Цена на ИИ служител",
+            "noCode": "No-code конструктори на ИИ агенти",
+            "n8n": "Алтернативи на n8n",
+            "personal": "Лични ИИ агенти",
+            "hermes": "Алтернативи на Hermes"
+        },
+        "legal": {
+            "terms": "Условия за ползване",
+            "refunds": "Политика за възстановяване",
+            "acceptableUse": "Допустимо ползване",
+            "privacy": "Политика за поверителност",
+            "cookies": "Политика за бисквитките",
+            "dpa": "DPA",
+            "partnerTerms": "Условия за White Label"
+        },
+        "copyright": "© {year} Rerun от {legalName}. Всички права запазени.",
+        "language": "Език",
+        "categories": {
+            "agencies": "Агенции",
+            "ecommerce": "Е-търговия",
+            "saas": "SaaS",
+            "sales": "Продажби",
+            "recruiting": "Подбор",
+            "real-estate": "Недвижими имоти",
+            "legal": "Право и съответствие",
+            "creators": "Създатели",
+            "productivity": "Продуктивност",
+            "other": "Други"
+        },
+        "cookieSettings": "Настройки за бисквитки"
+    },
+    "discord": "Влез в Discord",
+    "tabNudge": {
+        "firstCoworker": "3 мин до първия ти колега",
+        "allDay": "Колеги, които работят за теб 24/7",
+        "welcomeGuest": "Здравей отново. Първият ти колега е на 3 минути.",
+        "welcomeMember": "Здравей отново. Колегите ти работят в приложението.",
+        "start": "Започни безплатно",
+        "goToApp": "Към приложението",
+        "dismiss": "Затваряне"
+    },
+    "notFound": {
+        "homeAria": "Начало на Rerun",
+        "title": "Тази страница излезе от сценария.",
+        "body": "Страницата, която търсиш, не съществува или е преместена. Да те върнем на път.",
+        "back": "Към началото"
+    },
+    "crash": {
+        "title": "Нещо се обърка.",
+        "body": "Страницата срещна неочаквана грешка. Зареди я отново и продължи оттам, докъдето стигна.",
+        "reload": "Презареждане",
+        "back": "Към началото"
+    },
+    "og": {
+        "default": {
+            "line1": "Задачите ти",
+            "line2": "вършат се от ИИ",
+            "accent": "Дори докато спиш."
+        },
+        "experts": {
+            "line1": "Наеми най-добрите",
+            "accent": "ИИ експерти",
+            "cta": "Наеми експерт",
+            "hire": "Наемане",
+            "badges": {
+                "Studio": "Студио",
+                "Freelancer": "Фрийлансър",
+                "Expert": "Експерт"
+            }
+        },
+        "compare": {
+            "vs": "Rerun срещу",
+            "cta": "Виж сравнението"
+        }
+    },
+    "composerPlaceholder": "Изпрати съобщение...",
+    "dialog": {
+        "close": "Затваряне"
+    },
+    "app": {
+        "download": "Изтегляне на приложението",
+        "appStore": "Изтегли от App Store",
+        "playStore": "Вземи от Google Play",
+        "menu": "macOS, Windows и Linux",
+        "desktop": "Десктоп приложение",
+        "mac": "macOS",
+        "windows": "Windows",
+        "linux": "Linux",
+        "appleSilicon": "Apple Silicon",
+        "intel": "Intel",
+        "x64": "x64",
+        "arm64": "Arm",
+        "appImage": "AppImage"
+    }
+}

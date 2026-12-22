@@ -59,13 +59,7 @@ const history = vi.hoisted(() => ({
 
 vi.mock('@ai-sdk/react', async () => ({ useChat: (await import('@/test/fake-use-chat')).useFakeChat }))
 
-vi.mock('motion/react', async () => {
-    const { forwardRef } = await import('react')
-    const MOTION_PROPS = new Set(['initial', 'animate', 'exit', 'transition', 'layout'])
-    const strip = (props: Record<string, unknown>) => Object.fromEntries(Object.entries(props).filter(([key]) => !MOTION_PROPS.has(key)))
-    const div = forwardRef<HTMLDivElement, Record<string, unknown>>((props, ref) => h('div', { ...strip(props), ref }))
-    return { AnimatePresence: ({ children }: { children: ReactNode }) => children, motion: { div }, useReducedMotion: () => true }
-})
+vi.mock('motion/react', async () => (await import('@/test/motion-mock')).motionMock())
 
 vi.mock('@/components/ai-elements/conversation', () => ({
     Conversation: ({ contextRef, children }: { contextRef: { current: unknown }; children: ReactNode }) => {
@@ -137,7 +131,9 @@ vi.mock('@/components/chat/quote/QuoteSelectionPill', () => ({ QuoteSelectionPil
 vi.mock('@/components/chat/quote/useQuoteReply', () => ({ QuoteReplyContext: ({ children }: { children: ReactNode }) => children, useQuoteReply: () => ui.quoteReply }))
 vi.mock('@/components/chat/message-actions/useMessageActions', () => ({ useMessageActions: () => ui.messageActions }))
 vi.mock('@/components/services/ServiceSuggestionBlock', () => ({ ServiceSuggestionBlock: () => h('div', { 'data-hitl': 'service' }) }))
-vi.mock('@/components/chat/spend/SpendRequestBlock', () => ({ SpendRequestBlock: () => h('div', { 'data-hitl': 'spend' }) }))
+vi.mock('@/components/chat/spend/SpendRequestBlock', () => ({
+    SpendRequestBlock: ({ onSubmit }: { onSubmit: (decision: { purpose: string; decision: 'approved' }) => void }) => h('div', { 'data-hitl': 'spend' }, h('button', { 'data-action': 'approve-spend', onClick: () => onSubmit({ purpose: 'Enrich 40 leads', decision: 'approved' }) })),
+}))
 vi.mock('@/components/chat/computer/ComputerAccessBlock', () => ({ ComputerAccessBlock: () => h('div', { 'data-hitl': 'computer' }) }))
 vi.mock('@/components/chat/computer/ComputerLinkBlock', () => ({ ComputerLinkBlock: () => h('div', { 'data-hitl': 'computerLink' }) }))
 vi.mock('@/components/chat/feature-request/FeatureRequestBlock', () => ({ FeatureRequestBlock: () => h('div', { 'data-hitl': 'feature' }) }))
@@ -202,6 +198,8 @@ type Props = ComponentProps<typeof AgentChat>
 const said = (id: string, role: 'user' | 'assistant', text: string) => ({ id, role, parts: [{ type: 'text', text }] }) as UIMessage
 const ASK = { type: 'tool-ask_user', toolCallId: 'call-ask', state: 'input-available', input: { questions: [{ question: 'Which sizes?', options: ['Small', 'Large'] }] } }
 const ASKED = [said('engine-u1', 'user', 'Make the pack'), { id: 'engine-a1', role: 'assistant', parts: [ASK] } as UIMessage]
+const SPEND = { type: 'tool-request_spend', toolCallId: 'call-spend', state: 'output-available', input: { purpose: 'Enrich 40 leads' }, output: { quote: { totalMicros: 1200000, lines: [] } } }
+const SPEND_ASKED = [said('engine-u1', 'user', 'Enrich my leads'), { id: 'engine-a1', role: 'assistant', parts: [SPEND] } as UIMessage]
 const REFUSED = new Error('{"error":"run_in_flight"}')
 
 let root: Root | null = null
@@ -378,7 +376,43 @@ describe('AgentChat', () => {
         expect(ui.transcript!.pendingHitlToolCallId).toBe('call-ask')
 
         await click('[data-action="answer"]')
-        expect(fakeChat.sendMessage).toHaveBeenCalledWith({ text: 'Small', metadata: { authorId: 'user-1' } }, undefined)
+        // It names its card: the hub refuses it once answered elsewhere (RER-1510).
+        expect(fakeChat.sendMessage).toHaveBeenCalledWith({ text: 'Small', metadata: { authorId: 'user-1' } }, { body: { answering: 'call-ask' } })
+    })
+
+    // RER-1598: a Send now left the session idle on the board, and Realtime never told it the next turn stopped on a card.
+    it('shows the card of a turn this tab sent after the conversation read as idle', async () => {
+        await mount({ sessionIdle: true })
+
+        await act(async () => fakeChat.update({ status: 'submitted' }))
+        await act(async () => fakeChat.update({ status: 'ready', messages: ASKED }))
+        await settle()
+
+        expect(find('[data-hitl="question"]')).not.toBeNull()
+        expect(find('[data-composer]')).toBeNull()
+    })
+
+    it('keeps a card closed while the conversation reads as idle: on opening, and once it closes elsewhere after a turn of this tab', async () => {
+        history.fetchSessionSnapshot.mockResolvedValue({ ...EMPTY_SNAPSHOT, messages: ASKED })
+        const chat = await mount({ sessionIdle: true })
+        expect(find('[data-hitl="question"]')).toBeNull()
+
+        await act(async () => fakeChat.update({ status: 'submitted' }))
+        await act(async () => fakeChat.update({ status: 'ready' }))
+        await chat.rerender({ sessionIdle: false })
+        expect(find('[data-hitl="question"]')).not.toBeNull()
+
+        await chat.rerender({ sessionIdle: true })
+        expect(find('[data-hitl="question"]')).toBeNull()
+    })
+
+    it('answers a spend card naming the card it answers', async () => {
+        history.fetchSessionSnapshot.mockResolvedValue({ ...EMPTY_SNAPSHOT, messages: SPEND_ASKED })
+        await mount()
+
+        await click('[data-action="approve-spend"]')
+        await settle()
+        expect(fakeChat.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('Enrich 40 leads') }), { body: { answering: 'call-spend' } })
     })
 
     it('closing the question ends the run instead of answering it', async () => {

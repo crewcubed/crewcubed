@@ -19,7 +19,7 @@ jest.mock('@/components/ui/NativeMenu', () => {
     )
     return { LongPressMenu, MenuItem: Item }
 })
-jest.mock('@/components/buddy/AgentBuddy', () => ({ AgentBuddy: () => null }))
+jest.mock('@/components/buddy/AgentBuddy', () => ({ ...jest.requireActual('@/components/buddy/AgentBuddy'), AgentBuddy: () => null }))
 jest.mock('@/components/ui/CoworkerAvatar', () => ({ ...jest.requireActual('@/components/ui/CoworkerAvatar'), CoworkerAvatar: () => null }))
 
 const coworker = (id: string, name: string): HomeCoworker => ({ id, name, handle: null, description: null, status: 'idle', paused: false, spaceId: 'hq', latest: null, pending: 0, generalSessionId: null })

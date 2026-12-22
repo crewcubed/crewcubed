@@ -7,6 +7,10 @@
     },
     "display": {
         "theme": "Tema",
+        "font": "Fonte",
+        "fontDefault": "Padrão",
+        "fontSystem": "Sistema",
+        "fontSerif": "Serifa",
         "chatTextSize": "Tamanho do texto do chat",
         "chatTextSizeHint": "Só as mensagens do chat mudam de tamanho.",
         "small": "Pequeno",
@@ -81,7 +85,11 @@
             "openBilling": "Abrir cobrança"
         },
         "submit": "Excluir conta",
-        "failed": "Não foi possível excluir sua conta."
+        "failed": "Não foi possível excluir sua conta.",
+        "store": {
+            "title": "{store, select, apple {Assinatura da App Store} other {Assinatura do Google Play}}",
+            "cancel": "{store, select, apple {Ela continua renovando: cancele nos ajustes do seu iPhone.} other {Ela continua renovando: cancele na Play Store.}}"
+        }
     },
     "security": {
         "twoStep": "Verificação em duas etapas",

@@ -12,11 +12,12 @@ import { Icon, type IconName } from '@/components/ui/Icon'
 import { PillButton } from '@/components/ui/PillButton'
 import { TextField } from '@/components/ui/TextField'
 import { useTheme } from '@/theme/theme'
-import { brand, spacing } from '@/theme/tokens'
+import { spacing } from '@/theme/tokens'
 
 import type { Connector } from './connectors-model'
 import type { ConnectorsCoworker } from './ConnectorsScreen'
 import { ConnectorLogo } from './ConnectorLogo'
+import { useUsagePriceText } from './UsagePrice'
 
 export type ConnectPhase = 'intro' | 'key' | 'connecting' | 'success' | 'failed'
 
@@ -75,7 +76,7 @@ function FinePrint({ name, onPrivacy }: { name: string; onPrivacy: (() => void) 
                 {onPrivacy ? t.rich('finePrint', {
                     name,
                     link: chunks => (
-                        <AppText variant="callout" style={{ color: theme.scheme === 'dark' ? brand.soft : brand.base }} onPress={onPrivacy} suppressHighlighting>
+                        <AppText variant="callout" style={{ color: theme.brandText }} onPress={onPrivacy} suppressHighlighting>
                             {chunks}
                         </AppText>
                     ),
@@ -108,7 +109,7 @@ function AccountChoice({ connector, accounts, value, onChange }: { connector: Co
                                     {option.detail}
                                 </AppText>
                             </View>
-                            <View style={{ width: 20 }}>{value === option.id && <Icon name="check" size={16} bold color={theme.scheme === 'dark' ? brand.soft : brand.base} />}</View>
+                            <View style={{ width: 20 }}>{value === option.id && <Icon name="check" size={16} bold color={theme.brandText} />}</View>
                         </Pressable>
                     </View>
                 ))}
@@ -143,6 +144,7 @@ export type ConnectSheetProps = {
 export function ConnectSheet({ connector, coworker, phase, method, values, onValue, accounts, account, onAccount, connectedAs, failure, access, onStart, onRetry, onClose, onPrivacy }: ConnectSheetProps) {
     const insets = useSafeAreaInsets()
     const t = useTranslations('mobileConnectors.sheet')
+    const price = useUsagePriceText()(connector.usagePrice)
     const lending = coworker !== null && account !== 'new'
     const keyed = connector.requiresSecrets && !lending
     const connecting = phase === 'connecting'
@@ -192,6 +194,11 @@ export function ConnectSheet({ connector, coworker, phase, method, values, onVal
             <View>
                 <SheetHead connector={connector} title={connector.name} body={connector.summary} />
                 <View style={{ gap: 22, paddingHorizontal: 22, marginTop: 28 }}>
+                    {price ? (
+                        <Point icon="credit-card" title={t('priceTitle')}>
+                            {price}
+                        </Point>
+                    ) : null}
                     {connector.can ? <Point icon="zap" title={t('canTitle', { name: connector.name })}>{connector.can}</Point> : null}
                     {coworker ? <Point icon="users" title={t('onlyCoworkerTitle', { coworker: coworker.name })}>{t('onlyCoworkerBody')}</Point> : <Point icon="users" title={t('chooseTitle')}>{t('chooseBody')}</Point>}
                     <Point icon="lock-keyhole" title={t('safeTitle')}>

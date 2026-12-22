@@ -39,6 +39,7 @@ jest.mock('@/components/ui/SegmentedControl', () => {
     }
 })
 jest.mock('@/components/home/AccountMenu', () => ({ AccountMenu: () => null }))
+jest.mock('@/components/home/WorkspaceMenu', () => ({ WorkspaceMenu: () => null }))
 jest.mock('@/components/ui/NativeMenu', () => ({ NativeMenu: () => null, MenuItem: () => null, CircleTrigger: () => null }))
 jest.mock('@/lib/in-app-browser', () => ({ openInAppBrowser: jest.fn() }))
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({
@@ -65,7 +66,7 @@ beforeEach(() => {
 
 describe('the Home header', () => {
     it('opens the library from its Templates button, with no bare text beside it', async () => {
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onFromTemplate={() => {}} onNewBox={() => {}} />)
         expect(looseText(screen.toJSON() as RenderedNode | RenderedNode[] | null)).toEqual([])
         await fireEvent.press(screen.getByLabelText('Open Crew Library'))
         expect(router.push).toHaveBeenCalledWith('/templates')
@@ -73,13 +74,13 @@ describe('the Home header', () => {
 
     it('has no Templates button where the scope holds no template', async () => {
         mockWorkspace = { id: 7, features: { rerunTemplates: false } }
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onFromTemplate={() => {}} onNewBox={() => {}} />)
         expect(screen.queryByLabelText('Open Crew Library')).toBeNull()
     })
 
     it("keeps the Templates button in an organization's workspace without a Chief of Staff", async () => {
         mockWorkspace = { id: 7, chiefOfStaff: false }
-        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onNewBox={() => {}} />)
+        await render(<HomeHeader inboxCount={0} onInbox={() => {}} onNewCoworker={() => {}} onFromTemplate={() => {}} onNewBox={() => {}} />)
         expect(screen.getByLabelText('Open Crew Library')).toBeTruthy()
     })
 })

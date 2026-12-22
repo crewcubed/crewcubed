@@ -1,0 +1,257 @@
+{
+    "menu": {
+        "label": "Приложения"
+    },
+    "linkedToRerun": "{provider} е свързан с {brand}",
+    "slotPrice": {
+        "monthly": "{price}/мес.",
+        "yearly": "{price}/год."
+    },
+    "blocked": {
+        "notSubscribed": "Първо се абонирай за {brand}",
+        "paused": "Работното ти пространство е на пауза",
+        "trialSlot": "Пробният период държи едно място за {provider}. Надгради плана си, за да добавиш още.",
+        "lifetimeTrialSlot": "Пробният период държи едно място за {provider}. Добави още след него.",
+        "adminOnly": "Само администратор управлява платените"
+    },
+    "slots": {
+        "footer": "<b>{used} от {total, plural, one {# място} other {# места}} използвани</b>, {description}",
+        "subscriberTrial": "първото е безплатно до {date}, после {price}",
+        "workspaceTrial": "0 $ по време на пробния период, после {price} за всяко, върху плана ти Pro ({planPrice})",
+        "paid": "{price} за всяко, фактурирани с плана ти",
+        "lifetime": "{price} за всяко, фактурирани месечно",
+        "lifetimeTrial": "безплатно в пробния период, после {price}",
+        "lifetimeEnding": "изтичат на {date}"
+    },
+    "offer": {
+        "subscriberTrial": {
+            "headline": "Безплатно за {days} дни",
+            "detail": "После {price} на акаунт, фактурирани с плана ти"
+        },
+        "workspaceTrial": {
+            "headline": "0 $ по време на пробния период",
+            "detail": "После {price} на акаунт, върху плана ти Pro ({planPrice})"
+        },
+        "lifetimeTrial": {
+            "detail": "После {price} на акаунт, фактурирани месечно"
+        },
+        "freeSlot": {
+            "headline": "Място те чака",
+            "detail": "Вече е в твоя план",
+            "detailLifetime": "Вече е в месечните ти места",
+            "detailLifetimeEnding": "Местата ти изтичат на {date}"
+        },
+        "buySlot": {
+            "headline": "{price} на акаунт",
+            "detail": "Добавя се към плана ти, фактурира се днес за остатъка от периода"
+        },
+        "lifetimeSlot": {
+            "detail": "Фактурира се месечно, отделно от доживотния ти план"
+        },
+        "perCoworker": {
+            "subscriberTrial": "После {price} на колега, фактурирани с плана ти",
+            "workspaceTrial": "После {price} на колега, върху плана ти Pro ({planPrice})",
+            "lifetimeTrial": "После {price} на колега, фактурирани месечно",
+            "buySlot": "{price} на колега"
+        }
+    },
+    "connectHint": {
+        "reconnect": "Влез отново като {label}",
+        "subscriberTrial": "Безплатно за {days} дни, после {price}",
+        "workspaceTrial": "0 $ по време на пробния период, после {price} + план Pro ({planPrice})",
+        "lifetimeTrial": "0 $ по време на пробния период, после {price}",
+        "default": "Акаунтът, с който действат колегите ти"
+    },
+    "addSlot": {
+        "title": "Добавяне на място за {provider}?",
+        "description": "{price} се добавят към плана ти. Плащаш днес за остатъка от текущия период.",
+        "descriptionLifetime": "{price} се добавят към месечните ти места. Плащаш днес за остатъка от месеца.",
+        "confirm": "Добавяне на място",
+        "button": "Добавяне на място",
+        "startTrial": "Безплатен пробен период"
+    },
+    "intro": {
+        "connect": "Свързване на {provider}"
+    },
+    "presentation": {
+        "pitch": {
+            "linkedin": "Колегите ти търсят клиенти от твоя акаунт в LinkedIn. Пишат, свързват се и следват вместо теб.",
+            "whatsapp": "Колегите ти отговарят от твоя номер в WhatsApp. Четат разговора, отговарят и следват вместо теб.",
+            "slack": "Колегите ти влизат в твоя Slack със собствено име. Всеки може да ги спомене или да им пише лично."
+        },
+        "capabilities": {
+            "linkedinMessages": {
+                "title": "Съобщения и покани",
+                "text": "Пише на потенциални клиенти и следва, в дневните лимити на LinkedIn."
+            },
+            "linkedinSearch": {
+                "title": "Търсене и четене на профили",
+                "text": "Намира подходящите хора и чете профила им, преди да пише."
+            },
+            "linkedinReplies": {
+                "title": "Събужда се при отговор",
+                "text": "Отговор или приета покана веднага стартира колегата."
+            },
+            "whatsappReplies": {
+                "title": "Отговори и последващи съобщения",
+                "text": "Отговаря на хората, които ти пишат, с текст, файлове и гласови съобщения."
+            },
+            "whatsappMessages": {
+                "title": "Събужда се при съобщение",
+                "text": "Ново съобщение веднага стартира колегата."
+            },
+            "whatsappCareful": {
+                "title": "Внимателен с номера ти",
+                "text": "Остава в дневните лимити на WhatsApp и никога не пише на непознати."
+            },
+            "slackProfile": {
+                "title": "Собствен профил",
+                "text": "Всеки колега е приложение в твоя Slack, със свое име и лице."
+            },
+            "slackThreads": {
+                "title": "Отговори в нишката",
+                "text": "Споменаване или лично съобщение стартира колегата, а отговорът идва в същата нишка."
+            },
+            "slackApprovals": {
+                "title": "Въпроси като бутони",
+                "text": "Одобренията и въпросите идват като бутони, а разговорът е и в {brand}."
+            }
+        }
+    },
+    "accounts": {
+        "pausedAlert": "Работното ти пространство е на пауза, затова акаунтите му в {provider} са отписани. Върни пространството и ги свържи отново.",
+        "freeSlot": "Свободно място",
+        "freeSlotHint": {
+            "subscriberTrial": "Свържи акаунт, безплатно за {days} дни",
+            "workspaceTrial": "Свържи акаунт, 0 $ по време на пробния период",
+            "default": "Свържи акаунт в {provider}, за да го заемеш",
+            "slack": "Добави колега в Slack, за да го заемеш"
+        },
+        "addAnother": "Добавяне на още един акаунт",
+        "addAnotherCoworker": "Добавяне на още един колега",
+        "addAnotherHint": "Добавя място за {price} към плана ти",
+        "addAnotherHintLifetime": "Добавя място за {price}",
+        "status": {
+            "connected": "Готов",
+            "needsReconnect": "Влез отново",
+            "paused": "На пауза",
+            "connecting": "Свързване",
+            "disconnected": "Разкачен"
+        },
+        "summary": {
+            "signedOutWhilePaused": "Отписан, докато пространството беше на пауза",
+            "signedOut": "{provider} отписа този акаунт",
+            "rateLimited": "Почива един ден, {provider} поиска да забави",
+            "unpaid": "Мястото му не е платено",
+            "unused": "Още никой колега не го ползва. Избери го в „Приложения“ на колега.",
+            "usedBy": "Ползва се от {names}",
+            "slackIn": "В Slack",
+            "slackWaiting": "Чака разрешение в Slack",
+            "slackRemoved": "Премахнат от Slack, разреши го отново"
+        },
+        "defaultName": "Акаунт в {provider}",
+        "reconnect": "Свързване отново",
+        "resume": "Възобновяване",
+        "disconnectLabel": "Разкачване на {name}",
+        "routing": "Кой отговаря в {name}",
+        "routingTooltip": "Кой отговаря",
+        "disconnectTitle": "Да се разкачи ли {name}?",
+        "disconnectDescription": "Колегите му губят инструментите за {provider} веднага. Мястото остава в твоя план, докато не го премахнеш от Фактуриране.",
+        "disconnectDescriptionLifetime": "Колегите му губят инструментите за {provider} веднага. Мястото остава твое, докато не го върнеш тук.",
+        "disconnect": "Разкачване",
+        "disconnectTooltip": "Разкачване на този акаунт",
+        "giveBack": "Връщане",
+        "giveBackTitle": "Да се върне ли това място за {provider}?",
+        "giveBackDescription": "Не се фактурира от следващото подновяване и остава използваемо дотогава."
+    },
+    "success": {
+        "connectedIcon": "{provider} е свързан",
+        "title": "{app} е включен",
+        "body": "<b>{label}</b> е свързан. Избери го в „Приложения“ на колега, за да го пуснеш на работа.",
+        "bodySlack": "<b>{label}</b> е в твоя Slack. Пиши му лично или го покани в канал и го спомени.",
+        "yourAccount": "Твоят акаунт",
+        "done": "Готово"
+    },
+    "linkedin": {
+        "method": {
+            "password": "Имейл и парола",
+            "cookie": "Бисквитка на сесията"
+        },
+        "cookieLabel": "Бисквитка на сесията (li_at)",
+        "cookieHelp": "За акаунт, с който влизаш през Google или Apple. Копирай бисквитката li_at на linkedin.com от браузъра си.",
+        "emailLabel": "Имейл в LinkedIn",
+        "emailPlaceholder": "jane@company.com",
+        "passwordLabel": "Парола в LinkedIn",
+        "passwordPlaceholder": "Твоята парола в LinkedIn",
+        "signInFrom": "Вход от",
+        "signInFromHelp": "LinkedIn се доверява на вход от държавата, от която обикновено работиш.",
+        "searchCountry": "Търсене на държава",
+        "noCountry": "Няма намерена държава",
+        "neverStored": "{brand} никога не пази паролата или бисквитката ти.",
+        "connect": "Свързване",
+        "approval": {
+            "figureLabel": "Телефон с искане за вход и светнал бутон за одобрение",
+            "title": "Одобри от телефона",
+            "body": "LinkedIn изпрати искане за вход на телефона ти. Отвори приложението LinkedIn и натисни <b>Да</b>.",
+            "approved": "Одобрих го",
+            "polling": "Чакаме одобрението ти",
+            "slow": "Още нищо? Провери приложението LinkedIn и натисни отдолу."
+        },
+        "code": {
+            "title": "Въведи кода",
+            "description": "{length}-цифреният код {where}.",
+            "where": {
+                "authenticator": "от приложението ти за удостоверяване",
+                "sentTo": "изпратен от LinkedIn на {sentTo}",
+                "sms": "изпратен от LinkedIn по SMS",
+                "email": "изпратен от LinkedIn по имейл"
+            },
+            "resend": "Нов код",
+            "verify": "Потвърждаване"
+        }
+    },
+    "whatsapp": {
+        "connect": {
+            "phoneLabel": "Номер в WhatsApp",
+            "invalidPhone": "Това не прилича на пълен телефонен номер.",
+            "linkBy": "Свържи чрез",
+            "linkByQr": "Сканираш код, показан тук, с телефона.",
+            "linkByCode": "Когато тази страница е отворена на същия телефон: въвеждаш код в WhatsApp.",
+            "method": {
+                "qr": "Сканиране на QR код",
+                "code": "Въвеждане на код"
+            },
+            "linkedDevice": "{brand} се включва като свързано устройство, като WhatsApp Web. Телефонът ти работи както обикновено.",
+            "submit": "Получаване на код"
+        },
+        "link": {
+            "steps": {
+                "open": "Отвори WhatsApp на телефона",
+                "settings": "Настройки, после Свързани устройства, после Свързване на устройство",
+                "pointQr": "Насочи телефона към този код",
+                "typeCode": "Натисни „Свързване с телефонен номер“ и въведи този код"
+            },
+            "expiredTitle": "Този код изтече",
+            "scanTitle": "Сканирай с WhatsApp",
+            "typeTitle": "Въведи този код в WhatsApp",
+            "expiredBody": "Кодовете важат три минути. Поискай нов и свържи телефона веднага.",
+            "onPhone": "На телефона на <b>{phone}</b>",
+            "waiting": "Чакаме телефона",
+            "switchToCode": "Въведи код вместо това",
+            "switchToQr": "Сканирай QR код вместо това",
+            "newCode": "Нов код",
+            "codeLabel": "Код {code}",
+            "qrAlt": "QR код за свързване на WhatsApp"
+        }
+    },
+    "managed": {
+        "slots": "дадени от {organization}",
+        "given": "Дадено от {organization}",
+        "full": "Всички акаунти са заети",
+        "fullCoworkers": "Всички места в Slack са заети",
+        "askMore": "Помоли {organization} да добави акаунт",
+        "askMoreCoworker": "Помоли {organization} за още едно място в Slack",
+        "disconnectDescription": "Колегите му губят инструментите за {provider} веднага. Мястото му остава свободно за друг акаунт.",
+        "disconnectDescriptionCoworker": "Напуска твоя Slack веднага. Мястото му остава свободно за друг колега."
+    }
+}

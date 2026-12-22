@@ -54,7 +54,7 @@
     },
     "socialApps": {
         "label": "Add-ons",
-        "caption": "Voller Zugriff auf dein Konto, genau wie du.",
+        "caption": "Deine Coworker, in den Apps, in denen du arbeitest.",
         "lede": "Alles, was du von Hand machst, können deine Coworker machen.",
         "details": "Was {app} deinen Coworkern erlaubt",
         "add": "{app} hinzufügen",
@@ -70,8 +70,22 @@
                 "send": "Nachrichten, Dateien, Sprachnachrichten senden",
                 "reply": "Jeden Chat lesen und beantworten",
                 "check": "Nummern auf WhatsApp prüfen"
+            },
+            "slack_slot": {
+                "answer": "Arbeit aus einer DM oder Erwähnung übernehmen",
+                "post": "In Kanälen posten, DMs senden",
+                "read": "Kanäle und Threads lesen",
+                "share": "Dateien teilen und reagieren"
+            },
+            "x": {
+                "post": "Posten, mit Bildern",
+                "reply": "Antworten und Posts löschen",
+                "message": "Direktnachrichten senden",
+                "read": "Erwähnungen und Profile lesen"
             }
-        }
+        },
+        "payAsYouGo": "<b>Nach Nutzung</b>, in Credits",
+        "creditCaption": "Jeder Post geht von deinen Rerun-Credits ab."
     },
     "enterprise": {
         "name": "Enterprise",
@@ -188,7 +202,7 @@
             },
             "addons": {
                 "question": "Wie funktionieren Add-ons?",
-                "answer": "Sie sind kein weiterer Tarif. Eine größere Maschine und mehr Speicher laufen monatlich mit dem Tarif. Rerun-Guthaben zahlst du einmal, es verfällt nie: Kauf nach, wann du willst."
+                "answer": "Sie sind kein weiterer Tarif. Eine größere Maschine und mehr Speicher laufen monatlich mit dem Tarif. Rerun-Guthaben zahlst du einmal, es verfällt nie: Kauf nach, wann du willst. X wird nach Nutzung bezahlt: Jeder Post und jedes Lesen geht von deinen Rerun-Credits ab."
             },
             "removeAddon": {
                 "question": "Was passiert, wenn ich ein Add-on entferne?",
@@ -285,7 +299,7 @@
             },
             "updates": {
                 "question": "Bekomme ich neue Funktionen?",
-                "answer": "Ja. Ein Lifetime-Workspace läuft auf demselben Rerun wie jeder andere, Updates inklusive."
+                "answer": "Du behältst die Funktionen und Limits des gekauften Angebots, funktionsfähig, mit Sicherheits- und Wartungsupdates. Neue Funktionen können Abos vorbehalten oder separat verkauft werden."
             }
         }
     },

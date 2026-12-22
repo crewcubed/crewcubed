@@ -1,11 +1,10 @@
 import { z } from 'zod'
-import { MAX_BOX_BACKUPS, RERUN_MODELS, boxDefaultModelSchema, providerSchema, type Provider } from './agent.js'
+import { MAX_BOX_BACKUPS, boxDefaultModelSchema, providerSchema, type Provider } from './agent.js'
 import { NO_BOX_ROUTES, boxRoutesSchema } from './model-route.js'
-import { OPENCODE_DEFAULT_MODEL, isFreeOpencodeModel, providerModelSchema, type ProviderModel } from './opencode.js'
-import { OPENCODE_SNAPSHOT } from './opencode-snapshot.js'
-import { AGY_DEFAULT_MODEL, agyModelId } from './antigravity.js'
-import { KIMI_DEFAULT_MODEL, kimiModelId } from './kimi.js'
+import { providerModelSchema, type ProviderModel } from './opencode.js'
 import { reasoningEffortSchema } from './reasoning-effort.js'
+import { azureConfigSchema } from './azure.js'
+import { CUSTOM_RETRY_FIELDS, customRetryViewSchema } from './custom-retry.js'
 
 // The API a `custom` endpoint is spoken to in. Azure's reasoning models refuse tools over chat
 // completions and take them over Responses.
@@ -42,7 +41,11 @@ export const connectionConfigSchema = z.object({
     vision: z.boolean().optional(),
     // Absent is `chat`, what every endpoint was spoken to in before the choice existed.
     wire: customWireSchema.optional(),
+    ...CUSTOM_RETRY_FIELDS,
     ...SWEPT_CATALOG_FIELDS,
+    // The deployments of a Microsoft Azure resource, their format and their limits, and the models its
+    // subscription had no quota for. Absent on every other provider.
+    azure: azureConfigSchema.optional(),
     createdAt: z.string(),
 })
 export type ConnectionConfig = z.infer<typeof connectionConfigSchema>
@@ -123,7 +126,7 @@ export type CliModels = z.infer<typeof cliModelsSchema>
 // The 1M-context variants of a Claude model run on the same binary entry as the model itself.
 const cliModelKey = (id: string): string => id.replace(/\[1m\]$/, '')
 
-const ACCOUNT_LISTED_PROVIDERS: ReadonlySet<Provider> = new Set(['codex', 'grok', 'antigravity', 'kimi'])
+const ACCOUNT_LISTED_PROVIDERS: ReadonlySet<Provider> = new Set(['codex', 'grok', 'antigravity', 'kimi', 'microsoft'])
 
 // Without a reading nothing is refused: a probe that failed must never lock models that work.
 export function cliServesModel(provider: Provider, cliModels: CliModels | null | undefined, id: string): boolean {
@@ -215,15 +218,7 @@ export const connectionsListSchema = z.object({
 })
 export type ConnectionsList = z.infer<typeof connectionsListSchema>
 
-export const createConnectionSchema = z.object({
-    name: z.string().min(1),
-    provider: providerSchema,
-    models: z.array(z.string()).default([]),
-    baseUrl: z.url().or(z.literal('')).optional(),
-    extraModels: z.array(z.string()).default([]),
-    contextWindow: z.number().int().positive().nullable().optional(),
-    vision: z.boolean().optional(),
-    wire: customWireSchema.optional(),
+export const createConnectionSchema = connectionConfigSchema.omit({ createdAt: true }).extend({
     keys: z.record(z.string(), z.string()).default({}),
 })
 export type CreateConnectionInput = z.infer<typeof createConnectionSchema>
@@ -238,7 +233,9 @@ export const updateConnectionSchema = z.object({
     contextWindow: z.number().int().positive().nullable().optional(),
     vision: z.boolean().optional(),
     wire: customWireSchema.optional(),
+    ...CUSTOM_RETRY_FIELDS,
     ...SWEPT_CATALOG_FIELDS,
+    azure: azureConfigSchema.optional(),
 })
 export type UpdateConnectionInput = z.infer<typeof updateConnectionSchema>
 
@@ -295,6 +292,10 @@ export const CONNECTION_TOKEN_KEY: Record<z.infer<typeof providerSchema>, string
     // The Kimi refresh token `kimi` signed in with. It turns at every refresh: the engine copies the
     // CLI's latest back here after each run, and writes the CLI's file back from here after a restore.
     kimi: 'KIMI_OAUTH_REFRESH_TOKEN',
+    // The key of the Azure resource, one of the two `listKeys` gives.
+    azure: 'AZURE_API_KEY',
+    // The access token of the Microsoft 365 web app's sign-in, refreshed by the engine.
+    microsoft: 'MICROSOFT_OAUTH_TOKEN',
 }
 
 // What is wrong with a value about to be stored as a Claude subscription token, or null when it
@@ -328,6 +329,10 @@ export const CONNECTION_SATELLITE_KEYS: Record<z.infer<typeof providerSchema>, s
     antigravity: ['ANTIGRAVITY_ACCOUNT_EMAIL'],
     // The Kimi account it signed in as (one account per connection), and the region it signed in on.
     kimi: ['KIMI_ACCOUNT_ID', 'KIMI_REGION'],
+    azure: [],
+    // `ACCOUNT` is the work account it signed in as (one account per connection), `AGENT_ID` its Copilot
+    // Studio agent, `MODELS` the models its licence served when it signed in.
+    microsoft: ['MICROSOFT_OAUTH_REFRESH_TOKEN', 'MICROSOFT_OAUTH_EXPIRES_AT', 'MICROSOFT_ACCOUNT', 'MICROSOFT_AGENT_ID', 'MICROSOFT_MODELS'],
 }
 
 // Every env var name that used to live on an agent and now belongs to a connection. What the boot
@@ -338,96 +343,6 @@ export const CONNECTION_ENV_KEYS: string[] = [...Object.values(CONNECTION_TOKEN_
 // like Together lists hundreds: switching them all on would flood every model picker. The rest stay one
 // click away in the connection's hidden list.
 export const CUSTOM_MODELS_ON_AT_CONNECT = 10
-
-// What a freshly created connection offers before anyone curates it, and what the boot migration
-// seeds an imported credential with. The engine needs these ids without depending on the UI, so
-// they live here; `ENGINE_MODEL_CATALOG` in the UI carries the labels and power ratings for the
-// same ids and a test keeps the two lists equal.
-export const DEFAULT_CONNECTION_MODELS: Record<z.infer<typeof providerSchema>, string[]> = {
-    // A connection's first model is what it runs when none is named. On a subscription that is one
-    // step below the top tier: not every plan includes the top model, and a box that adopts it on
-    // connect fails its very first run ("Fable 5.1 requires usage credits").
-    rerun: [RERUN_MODELS.balanced, RERUN_MODELS.fast, RERUN_MODELS.smart],
-    anthropic: [
-        'claude-fable-5-2',
-        'claude-fable-5-1',
-        'claude-fable-5',
-        'claude-opus-5-5',
-        'claude-opus-5',
-        'claude-opus-4-8',
-        'claude-sonnet-5-5',
-        'claude-sonnet-5',
-        'claude-sonnet-4-6',
-        'claude-haiku-5-5',
-        'claude-haiku-4-5-20251001',
-    ],
-    // Claude Code's own picker, id for id. `[1m]` is how the CLI names the 1M-context variant of a
-    // model whose default window is smaller; Fable, Opus 5/5.5, Sonnet 5.5 and Haiku 5.5 are 1M
-    // natively and take no suffix. Sonnet 5.5 leads: on Opus, coworkers and their sub-coworkers spent
-    // a Pro plan's 5-hour limit in minutes (RER-988). Opus stays one pick away.
-    claude: [
-        'claude-sonnet-5-5',
-        'claude-opus-5-5',
-        'claude-fable-5-2',
-        'claude-fable-5-1',
-        'claude-fable-5',
-        'claude-opus-5',
-        'claude-opus-4-8[1m]',
-        'claude-opus-4-7[1m]',
-        'claude-opus-4-6[1m]',
-        'claude-sonnet-5[1m]',
-        'claude-sonnet-4-6[1m]',
-        'claude-sonnet-4-6',
-        'claude-haiku-5-5',
-        'claude-haiku-4-5',
-    ],
-    codex: ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.3-astra', 'gpt-6-astra', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna'],
-    openai: ['gpt-6-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
-    google: ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
-    // Sonnet 5.5 leads: on Fable every OpenRouter step billed several times a Sonnet one, for the
-    // Chief of Staff and every coworker of the box that adopted it (RER-1394).
-    openrouter: [
-        'anthropic/claude-sonnet-5.5',
-        'anthropic/claude-fable-5.2',
-        'anthropic/claude-fable-5.1',
-        'anthropic/claude-opus-5.5',
-        'openai/gpt-6.2-astra',
-        'openai/gpt-6.2-sol',
-        'openai/gpt-6.3-astra',
-        'openai/gpt-6-astra',
-        'openai/gpt-6.1-sol',
-        'openai/gpt-6-sol',
-        'openai/gpt-6-luna',
-        'google/gemini-4-argon',
-        'google/gemini-3.8-flash',
-        'x-ai/grok-4.7',
-        'moonshotai/kimi-k3.1-pro',
-        'deepseek/deepseek-v4-pro',
-        'xiaomi/mimo-v2.6-pro',
-        'qwen/qwen3.8-flash',
-        'minimax/minimax-m3.1-flash',
-    ],
-    // Every model the Go plan charges for, the default first. Console models are paid per token
-    // from the account's credits, and a free Go model can train on what it is sent, so both start
-    // switched off: they are listed, and switched on one by one.
-    opencode: [
-        OPENCODE_DEFAULT_MODEL,
-        ...OPENCODE_SNAPSHOT.filter(model => model.plan === 'go' && !isFreeOpencodeModel(model.price) && model.id !== OPENCODE_DEFAULT_MODEL).map(model => model.id),
-    ],
-    // Only the endpoint knows what it serves: the models arrive with the connection, read off it.
-    custom: [],
-    // Grok Build's own list for the account (`GET /v1/models`), the fast variant after the model it
-    // speeds up: it spends the week's allowance twice as fast.
-    grok: ['grok-4.6', 'grok-4.7', 'grok-4.7-build-fast', 'grok-4.5'],
-    // What Antigravity's `session/new` lists on Google AI Pro (16/12/2026), Hydrogen first: the only
-    // model every tier serves. Argon and GPT-OSS come with Ultra. The account's own list decides what
-    // a connection runs (`cliServesModel`). The Orchestrator models drive Antigravity's own sub-agents,
-    // which Rerun closes: they are never offered.
-    antigravity: [AGY_DEFAULT_MODEL, agyModelId('gemini-4-neon'), agyModelId('gemini-4-carbon'), agyModelId('claude-sonnet-5-5'), agyModelId('claude-opus-5-5'), agyModelId('gemini-4-argon'), agyModelId('gpt-oss-120b')],
-    // What Kimi Code CLI lists on every account (17/12/2026), K2.8 first: the only model every coding tier
-    // serves. The HighSpeed models come with Pro; the account's own list decides what a connection runs.
-    kimi: [KIMI_DEFAULT_MODEL, kimiModelId('k3.1-pro'), kimiModelId('k3.1-pro-highspeed'), kimiModelId('kimi-for-coding-highspeed')],
-}
 
 // How a connection names itself when nobody has yet: the boot migration builds "Claude (Theo)"
 // from this, and the UI seeds the name field with it.
@@ -444,6 +359,8 @@ export const PROVIDER_LABELS: Record<z.infer<typeof providerSchema>, string> = {
     grok: 'Grok',
     antigravity: 'Gemini',
     kimi: 'Kimi',
+    azure: 'Microsoft Azure',
+    microsoft: 'Microsoft 365 Copilot',
 }
 
 // The model the app's picker offers for one coworker, grouped and labelled by the hub with the web
@@ -556,6 +473,7 @@ export const aiConnectionViewSchema = z.object({
     baseUrl: z.string(),
     extraModels: z.array(z.string()),
     planWindows: z.array(planWindowViewSchema),
+    retry: customRetryViewSchema.optional(),
 })
 export type AiConnectionView = z.infer<typeof aiConnectionViewSchema>
 

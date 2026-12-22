@@ -1,5 +1,5 @@
 import { useChat } from '@ai-sdk/react'
-import { engineMessageIdOf, FOREMAN_KICKOFF_MARKER, keepOlderTurns, MESSAGE_SEEK_PAGES, withConversationReactions, messageText, turnOpenerId, turnsToCover, withOlderPage } from '@rerun/contracts'
+import { engineMessageIdOf, FOREMAN_KICKOFF_MARKER, keepOlderTurns, REQUEST_ALREADY_ANSWERED, MESSAGE_SEEK_PAGES, withConversationReactions, messageText, turnOpenerId, turnsToCover, withOlderPage, withoutLastTurn, type UsageSeed } from '@rerun/contracts'
 import type { FileUIPart } from 'ai'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState } from 'react-native'
@@ -68,6 +68,10 @@ export function useCoworkerChat({ endpoints, initialSessionId, knownUpdatedAt = 
     // The error the newest run stopped on before this screen followed it: the engine keeps it on the
     // run, not in the transcript. Shown until the next send, as the web replays it.
     const [replayedError, setReplayedError] = useState<string | null>(null)
+    // The usage of the conversation as the hub read it with the transcript on screen: the context
+    // gauge reads it until a turn streams. It moves only with that transcript, so a turn is never
+    // counted both by it and by the message it streamed.
+    const [usageSeed, setUsageSeed] = useState<UsageSeed | null>(null)
 
     useEffect(() => {
         callerRef.current = session && me ? { accessToken: session.access_token, workspaceId: me.workspace.id } : null
@@ -127,6 +131,7 @@ export function useCoworkerChat({ endpoints, initialSessionId, knownUpdatedAt = 
             const held = readPage ? keepOlderTurns(shownRef.current, transcript.messages) : transcript.messages
             const messages = transcript.reactions ? withConversationReactions(held, transcript.reactions) : held
             if (messages !== shownRef.current && !sameTranscript(messages, shownRef.current)) setMessages(messages)
+            if (transcript.usage !== undefined) setUsageSeed(transcript.usage)
             if (!runId) return
             runRef.current = runId
             setRunStartedAt(Date.now())
@@ -346,15 +351,27 @@ export function useCoworkerChat({ endpoints, initialSessionId, knownUpdatedAt = 
         refresh({ resume: true }).catch(() => {})
     }, [error, clearError, refresh])
 
+    // The card this answer named was answered from the web, the island, a push or by a teammate while
+    // the app still showed it: nothing was sent. The answer just put on screen goes first, so a read that
+    // fails never shows it as sent; the conversation read again shows that answer and what followed (RER-1510).
+    const { setMessages: setChatMessages } = chat
+    useEffect(() => {
+        if (!error || !error.message.includes(REQUEST_ALREADY_ANSWERED)) return
+        lastSentRef.current = null
+        clearError()
+        setChatMessages(withoutLastTurn)
+        refresh({ resume: true }).catch(() => {})
+    }, [error, clearError, setChatMessages, refresh])
+
     // Signed on the way out, as the web signs it: the avatar shows on the bubble before the
     // transcript comes back with the author the engine stored.
     const authorId = me?.user.id
     const send = useCallback(
-        (text: string, files?: FileUIPart[], options?: { queued?: boolean; replaceFrom?: string }) => {
+        (text: string, files?: FileUIPart[], options?: { queued?: boolean; replaceFrom?: string; answering?: string }) => {
             setRunStartedAt(Date.now())
             setReplayedError(null)
             lastSentRef.current = text
-            const body = { ...(options?.queued && { queued: true }), ...(options?.replaceFrom && { replaceFrom: options.replaceFrom }) }
+            const body = { ...(options?.queued && { queued: true }), ...(options?.replaceFrom && { replaceFrom: options.replaceFrom }), ...(options?.answering && { answering: options.answering }) }
             return chat.sendMessage({ text, files, metadata: authorId ? { authorId } : undefined }, Object.keys(body).length > 0 ? { body } : undefined)
         },
         [chat, authorId]
@@ -394,5 +411,5 @@ export function useCoworkerChat({ endpoints, initialSessionId, knownUpdatedAt = 
     // What the app sent for the Chief of Staff to speak first is not theirs to read.
     const messages = useMemo(() => chat.messages.filter(message => message.role !== 'user' || messageText(message).trim() !== FOREMAN_KICKOFF_MARKER), [chat.messages])
 
-    return { messages, olderLeft, loadingOlder, loadOlder, setMessages, clearError, status, runStartedAt, activeRunId, regenerate, error: error && !error.message.includes('run_in_flight') ? error : undefined, replayedError, busy, sessionId, history, fresh, send, stop, retry: () => refresh({ resume: true }).catch(() => setHistory('error')) }
+    return { messages, usageSeed, olderLeft, loadingOlder, loadOlder, setMessages, clearError, status, runStartedAt, activeRunId, regenerate, error: error && !error.message.includes('run_in_flight') && !error.message.includes(REQUEST_ALREADY_ANSWERED) ? error : undefined, replayedError, busy, sessionId, history, fresh, send, stop, retry: () => refresh({ resume: true }).catch(() => setHistory('error')) }
 }

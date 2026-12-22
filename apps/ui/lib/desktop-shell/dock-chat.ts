@@ -50,9 +50,9 @@ export function sendBodyOf(entryId: string, session: DockChatSession, model: Mod
     return { agentId: entryId, sessionId: session.id ?? undefined, kind: session.kind, ...picked }
 }
 
-/** Reads a conversation back: the snapshot of a coworker's, the engine transcript of the Chief of Staff's. */
+/** Reads a conversation back: the snapshot of a coworker's, the last turns of the Chief of Staff's. */
 export async function loadDockChat(entryId: string, sessionId: string): Promise<DockChatLoad> {
-    const url = isForeman(entryId) ? `/api/chat/foreman/engine?sessionId=${encodeURIComponent(sessionId)}` : `/api/sessions/${encodeURIComponent(sessionId)}/snapshot`
+    const url = isForeman(entryId) ? `/api/chat/foreman/engine?sessionId=${encodeURIComponent(sessionId)}&paged=1` : `/api/sessions/${encodeURIComponent(sessionId)}/snapshot`
     try {
         const res = await fetch(url, { cache: 'no-store' })
         if (!res.ok) return NOTHING_LOADED
@@ -84,10 +84,4 @@ export function dockTextOf(message: UIMessage): string {
  */
 export function dockPendingRequest(messages: UIMessage[], streaming: boolean, status: SessionStatus | null): PendingHitl | null {
     return streaming || status === 'idle' ? null : findPendingHitl(messages)
-}
-
-/** The conversation as it was before its last message: a send the hub refused leaves nothing behind. */
-export function withoutLastTurn(messages: UIMessage[]): UIMessage[] {
-    const last = messages.findLastIndex(message => message.role === 'user')
-    return last === -1 ? messages : messages.slice(0, last)
 }

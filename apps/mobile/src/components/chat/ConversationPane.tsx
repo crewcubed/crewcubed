@@ -1,7 +1,7 @@
-import { FORMER_MEMBER, QUOTE_FROM_USER, approvalApproverId, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, screenSite, buildAttachmentsRef, findPendingAlert, findPendingHitl, findUnknownPendingCall, needsHuman, paidDataSourcesByTurn, pendingTakeover, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type PendingAlert, type SessionStatus, classifyChatError } from '@rerun/contracts'
+import { FORMER_MEMBER, QUOTE_FROM_USER, approvalApproverId, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, screenSite, buildAttachmentsRef, findPendingAlert, findPendingHitl, findUnknownPendingCall, needsHuman, paidDataSourcesByTurn, pendingTakeover, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type PendingAlert, type SessionStatus, classifyChatError, resumesByItself, contextStatsOf, conversationTokensOf } from '@rerun/contracts'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Alert, ScrollView, StyleSheet, View } from 'react-native'
+import { Alert, View } from 'react-native'
 import Animated, { FadeInDown, LayoutAnimationConfig } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
@@ -13,6 +13,7 @@ import { transcribeRecording, uploadChatFile, uploadVoiceRecording } from '@/api
 import { useAuth } from '@/auth/AuthProvider'
 import { useCaller } from '@/auth/useCaller'
 import { setPendingDesktopOpen } from '@/desktop/pending-open'
+import { ChatSubject } from '@/lib/chat-look'
 import * as Haptics from '@/lib/haptics'
 import { LIFTS_BY_SLIDING, useKeyboardHeight, useKeyboardLift, useRaiseAtRest } from '@/lib/keyboard-height'
 import { useStableCallback } from '@/lib/use-stable-callback'
@@ -40,19 +41,20 @@ import { foremanLabel, useChiefOfStaff, useForemanName } from '@/data/useForeman
 import { useCoworkerApprover } from '@/data/useCoworkerAccess'
 import { useMemberProfiles } from '@/data/useMemberProfiles'
 import { useWorkspaceAgents } from '@/data/useWorkspaceAgents'
-import { CHAT_COLUMN_MAX_WIDTH } from '@/components/layout/split'
 import { AppText } from '@/components/ui/AppText'
 import { PillButton } from '@/components/ui/PillButton'
 import { spacing } from '@/theme/tokens'
 
 import { attachFailureMessage, uploadAttachments, type ComposerAttachment } from './attachments'
-import { CHAT_HEADER_HEIGHT, FOLDED_HEADER_HEIGHT } from './ChatHeader'
+import { FOLDED_HEADER_HEIGHT, useChatHeaderHeight } from './ChatHeader'
+import { ChatWallpaper } from './ChatWallpaper'
 import { useChatHeaderFold } from './ChatHeaderFold'
 import { ReactionsProvider } from './reactions/MessageReactions'
 import { useMessagePress } from './reactions/useMessagePress'
 import { Composer, type ComposerHandle } from './Composer'
+import { ContextRing, contextFiguresOf } from './ContextRing'
 import { useChatMachineGate } from './MachineComposerNotice'
-import { ErrorCard, errorCardActions } from './ErrorCard'
+import { ErrorCard, useErrorCardActions } from './ErrorCard'
 import { LimitPauseDivider } from './LimitPauseDivider'
 import { ConversationFooter } from './ConversationFooter'
 import { ConversationSkeleton } from './ConversationSkeleton'
@@ -75,16 +77,17 @@ import { useScreenInThread } from './screen/useScreenInThread'
 import { useTakeoverRequest } from './screen/useTakeoverRequest'
 import type { GeneralThreadFeed } from './threads/useGeneralThreads'
 import { Transcript } from './Transcript'
-import { QuoteReplyContext, useQuoteReply, type QuoteSide } from './QuoteReply'
+import { QuoteBanner, QuoteReplyContext, useQuoteReply, type QuoteSide } from './QuoteReply'
 import { useTranscriptWindow } from './transcript-window'
 import { transcriptScrollProps } from './transcript-scroll'
+import { TranscriptScrollView } from './TranscriptScrollView'
 import { useReadAbove } from './useReadAbove'
-import { BLUR_ABOVE_FOOTER, useThreadScroll } from './useThreadScroll'
+import { useThreadScroll } from './useThreadScroll'
+import { NewThreadPullHint } from './pull-new-thread/NewThreadPullHint'
+import { usePullForNewThread } from './pull-new-thread/usePullForNewThread'
 
 // The Chief of Staff has no skill of its own: `/` is not one of its symbols.
 const FOREMAN_MENTION_TRIGGERS: readonly MentionTrigger[] = ['@', '#']
-// A stretch of earlier messages drawn above the one on screen leaves it where it was.
-const KEEP_PLACE_ABOVE = { minIndexForVisible: 0 }
 
 export type ChatCoworker = { id: string; kind: 'coworker' | 'foreman'; name: string; role: string; status: AgentView['agent']['status'] }
 
@@ -198,7 +201,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // A tap lands before the re-render that marks the files as on their way: the ref holds them back at once.
     const uploadingRef = useRef(false)
     const [footerHeight, setFooterHeight] = useState(0)
-    const thread = useThreadScroll({ initialSessionId, sessionId: chat.sessionId, history: chat.history, messageCount: chat.messages.length, focusMessageId, topInset: insets.top, footerHeight })
+    const thread = useThreadScroll({ history: chat.history, messageCount: chat.messages.length, focusMessageId, topInset: insets.top, footerHeight })
     const { scroll, stick } = thread
 
     const keyboard = useKeyboardHeight()
@@ -282,6 +285,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // The live screen stands in for the run's status while the run works on it.
     const screenShown = chat.history === 'ready' && ((chat.busy && runOnScreen) || !!takeoverPending)
     const headerFold = useChatHeaderFold(keyboardRaise > 0, onHeaderFold)
+    const headerHeight = useChatHeaderHeight()
     const liveScreen = useScreenInThread({ agentId: coworker.id, shown: screenShown, takeover: !!takeoverPending, focused, raisedAtRest, topInset: insets.top, footerHeight })
     const { screen } = liveScreen
     const phase = runPhase(chat.status, chat.messages.at(-1))
@@ -298,14 +302,14 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
 
     // While a run holds the conversation, what the person sends waits behind it and leaves on its
     // own once the run ends, the web's queue.
-    const send = (text: string, files?: Parameters<typeof chat.send>[1]) => {
+    const send = (text: string, files?: Parameters<typeof chat.send>[1], answering?: string) => {
         stick(true)
         if (chat.busy) {
             queue.enqueue(text, chat.activeRunId())
             return
         }
         queuedSendRef.current = false
-        return chat.send(text, files)
+        return answering ? chat.send(text, files, { answering }) : chat.send(text, files)
     }
 
     const takeover = useTakeoverRequest(coworker.id, coworker.name, takeoverPending, text => send(text))
@@ -406,6 +410,9 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
             }
 
     const model = modelChip(models, label => t('defaultModel', { model: label }), t('smartRouting'))
+    const contextStats = useMemo(() => contextStatsOf(chat.messages, chat.usageSeed, model?.id), [chat.messages, chat.usageSeed, model?.id])
+    const conversationTokens = useMemo(() => conversationTokensOf(chat.messages, chat.usageSeed), [chat.messages, chat.usageSeed])
+    const contextFigures = contextStats && contextFiguresOf(contextStats, conversationTokens)
 
     const skills = useCoworkerSkills(isForeman ? null : coworker.id)
     const mentionComputers = useMentionComputers()
@@ -418,12 +425,12 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const coworkerBoxId = workspaceAgents?.find(agent => agent.id === coworker.id)?.spaceId
     const selfId = me?.user.id ?? null
     const mentionPeople: MentionPeople | null = mentionMembers.some(member => member.id !== selfId) ? { members: mentionMembers, boxName: boxes.find(box => box.id === coworkerBoxId)?.name ?? '', selfId } : null
-    const errorActions = errorCardActions(coworker.id, models, 'chat')
+    const errorActions = useErrorCardActions(coworker.id, models, 'chat')
     // The failure of the run this screen followed, or else the one the newest run stopped on before it was opened.
     const shownError = chat.error?.message ?? chat.replayedError ?? null
     useAcknowledgeSeenError({ caller, sessionId: chat.sessionId, status, shown: chat.fresh && !chat.busy && chat.history === 'ready' && shownError !== null, focused, onAcknowledged: statusChanged })
-    // Paused on its plan: the line stands for the limit, whether the chat saw the run stop or opened afterwards.
-    const limitPaused = !!limitResumesAt && !chat.busy && (shownError === null || classifyChatError(shownError) === 'usage_limit')
+    // Paused on its plan or waiting for its endpoint: the line stands for the error, seen stop or opened afterwards.
+    const limitPaused = !!limitResumesAt && !chat.busy && (shownError === null || resumesByItself(classifyChatError(shownError)))
     // The pause lifted: the engine carries the run on, which the chat follows instead of the limit. A
     // pause that ended on the limit after all leaves the conversation in error, and the card stays.
     const pausedUntil = useRef(limitResumesAt)
@@ -449,7 +456,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         if (!authorId || authorId === me?.user.id) return QUOTE_FROM_USER
         return authorShortName(authorOf(authorId) ?? FORMER_MEMBER)
     }
-    const { quote, setQuote, showSource: showQuoteSource, replyTo, context: quoteReply } = useQuoteReply({ enabled: !isForeman, sessionId: chat.sessionId, authorOf: quotedAuthorOf, scroll, scrollOffset: thread.scrollOffset, onLeaveEnd: () => stick(false), focusComposer: () => composer.current?.focus() })
+    const { quote, setQuote, showSource: showQuoteSource, replyTo, context: quoteReply } = useQuoteReply({ sessionId: chat.sessionId, authorOf: quotedAuthorOf, scroll, scrollOffset: thread.scrollOffset, onLeaveEnd: () => stick(false), focusComposer: () => composer.current?.focus() })
     const editInComposer = (text: string) => {
         setDraft(text)
         composer.current?.focus()
@@ -478,28 +485,21 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const transcript = { messages: shownMessages, busy: chat.busy, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, modelNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: press.open, focusMessageId, focusRef: thread.focusRef, routineRuns, olderLeft: chat.olderLeft }
     const placeholder = answersBlock || unknownCall ? t('answerPlaceholder', { name: coworker.name }) : side.mode ? tSide('placeholder', { name: coworker.name }) : quote ? tQuote('placeholder') : tComposer('request')
 
+    const pullsNewThread = chat.history === 'ready' && chat.sessionId !== null && !empty && !chat.busy && !answersBlock && !unknownCall
+    const newThread = usePullForNewThread({ enabled: pullsNewThread, agentId: coworker.id, overGeneral: !!threadFeed })
+
     const timeChatOpen = () => {
         if (focused && chat.history === 'ready') endTiming('chat open', `${chat.messages.length} messages, ${chat.fresh ? 'from the hub' : 'kept on the phone'}`)
     }
 
     return (
+        <ChatSubject agentId={isForeman ? null : coworker.id}>
         <QuoteReplyContext value={quoteReply}>
             <ReactionsProvider value={press.scope}>
                 <Animated.View style={[{ flex: 1, paddingBottom: LIFTS_BY_SLIDING ? insets.bottom : 0 }, lift]}>
                     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-                        <ScrollView
-                            ref={scroll}
-                            testID="conversation-thread"
-                            style={StyleSheet.absoluteFill}
-                            contentInset={{ top: raisedAtRest }}
-                            scrollIndicatorInsets={{ top: raisedAtRest, bottom: footerHeight }}
-                            keyboardDismissMode="interactive"
-                            keyboardShouldPersistTaps="handled"
-                            scrollEventThrottle={64}
-                            maintainVisibleContentPosition={KEEP_PLACE_ABOVE}
-                            {...transcriptScrollProps({ thread, header: headerFold, above, liveScreen, readsAbove: chat.history === 'ready' && !loadingOlder, onContentSize: timeChatOpen })}
-                            contentContainerStyle={{ flexGrow: 1, justifyContent: empty ? 'center' : 'flex-end', width: '100%', maxWidth: CHAT_COLUMN_MAX_WIDTH, alignSelf: 'center', paddingTop: insets.top + CHAT_HEADER_HEIGHT + spacing.lg, paddingBottom: footerHeight + BLUR_ABOVE_FOOTER, paddingHorizontal: spacing.xl - 4 }}
-                        >
+                        <ChatWallpaper />
+                        <TranscriptScrollView scrollRef={scroll} handlers={transcriptScrollProps({ thread, header: headerFold, above, liveScreen, newThread, readsAbove: chat.history === 'ready' && !loadingOlder, onContentSize: timeChatOpen })} pull={newThread} raisedAtRest={raisedAtRest} footerHeight={footerHeight} paddingTop={insets.top + headerHeight + spacing.lg} centered={empty}>
                             {chat.history === 'loading' && <ConversationSkeleton />}
                             {chat.history === 'error' && (
                                 <View style={{ alignItems: 'center', gap: spacing.md }}>
@@ -537,7 +537,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                                                     awaitedApprover={awaitedApprover}
                                                     upload={canAttach && caller ? attachment => uploadChatFile(caller, coworker.id, attachment.uri, attachment.name) : undefined}
                                                     transcribe={caller ? uri => transcribeRecording(caller, uri) : undefined}
-                                                    onAnswer={text => send(text)}
+                                                    onAnswer={text => send(text, undefined, isForeman ? undefined : pending.toolCallId)}
                                                     onDismiss={() => {
                                                         setDismissedCallId(pending.toolCallId)
                                                         void stopRun()
@@ -560,12 +560,13 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                                         {unknownCall && <UnknownCallBlock call={unknownCall} coworkerName={coworker.name} webUrl={webUrl} />}
                                         {limitPaused ? <LimitPauseDivider message={shownError ?? undefined} resumesAt={limitResumesAt!} onSwitchModel={errorActions.onSwitchModel} /> : shownError !== null && <ErrorCard message={shownError} onRetry={chat.regenerate} {...errorActions} />}
                                         {chat.busy && !liveScreen.inThread && !stepGroupShowsActivity(chat.messages.at(-1)) && <RunStatus coworker={coworker} phase={phase} />}
+                                        {pullsNewThread && <NewThreadPullHint progress={newThread.progress} />}
                                     </View>
                                 </LayoutAnimationConfig>
                             )}
-                        </ScrollView>
+                        </TranscriptScrollView>
                         {liveScreen.floating && (
-                            <FloatingScreen top={insets.top + (headerFold.folded ? FOLDED_HEADER_HEIGHT : CHAT_HEADER_HEIGHT) + spacing.xs} label={takeover ? t('openBrowser') : t('takeControl')} onTakeControl={takeControl}>
+                            <FloatingScreen top={insets.top + (headerFold.folded ? FOLDED_HEADER_HEIGHT : headerHeight) + spacing.xs} label={takeover ? t('openBrowser') : t('takeControl')} onTakeControl={takeControl}>
                                 <ScreenMirror frames={screen.frames} />
                             </FloatingScreen>
                         )}
@@ -584,15 +585,16 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                             onHeight={setFooterHeight} coworkerName={coworker.name} composerReplaced={composerReplaced} alert={alert} onAcknowledgeAlert={acknowledgeShownAlert}
                             skillProposals={skillProposals} routineOffer={routineOffer} aboveComposer={aboveComposer} machineNotice={machine.notice} replies={draft || queued ? [] : replies} onPickReply={pickReply}
                             side={side} queue={queue} queued={!!queued} busy={chat.busy} stopping={stopping} onSendQueuedNow={sendQueuedNow}
-                            editing={!!messageActions.editingId} onCancelEdit={cancelEdit} quote={quote} onShowQuoteSource={showQuoteSource} onRemoveQuote={() => setQuote(null)}
+                            editing={!!messageActions.editingId} onCancelEdit={cancelEdit}
                             sessionId={chat.sessionId} mentionsShown={focused && chat.history === 'ready'}
-                            composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked || awaitedApprover !== null} />}
+                            composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} context={contextFigures && <ContextRing figures={contextFigures} />} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked || awaitedApprover !== null} header={quote && !messageActions.editingId ? <QuoteBanner quote={quote} onShowSource={() => showQuoteSource(quote)} onRemove={() => setQuote(null)} /> : undefined} />}
                         />
                     </View>
                     {press.overlay}
                 </Animated.View>
             </ReactionsProvider>
         </QuoteReplyContext>
+        </ChatSubject>
     )
 }
 
