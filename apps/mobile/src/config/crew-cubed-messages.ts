@@ -97,6 +97,7 @@ const TEMPLATE_TEXTS = {
     },
     connect: {
         notYet: "{name} can't be connected from the app yet. Tell Crew Cubed support.",
+        googlePopup: "Google sign-in doesn't work in this window yet. Connect {name} again and sign in another way, such as email.",
         signedInNotConnected: "{name} accepted your sign-in, but it isn't connected yet. Tell Crew Cubed support.",
         pickAccount: 'Which {name} account does this Crew Member use?',
         noAccounts: 'No {name} account is in this workspace yet. Tell Crew Cubed support to add one.',

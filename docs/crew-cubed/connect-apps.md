@@ -35,9 +35,10 @@ a link to the browser for a sign-in that cannot finish there (an email link) (20
   the sign-in it holds for the app (`getServiceDetailsAction`, the action behind the web app's Connect button;
   `lib/sign-in.ts`, `lib/hub-actions.ts`), so an app like ElevenLabs signs in on app.crewcubed.com in the sheet.
   Only when the hub holds none does it guess from the Crew Member's own servers.
-- **Google sign-ins that need a popup (iOS):** a provider whose Google sign-in opens a popup (Firebase's
+- **Google sign-ins that need a popup:** a provider whose Google sign-in opens a popup (Firebase's
   `/__/auth/handler`, ElevenLabs) cannot finish in the sheet: the web view loads the popup in place of the page that
-  waits for it. On that page the sheet hands the sign-in to the browser route by itself. The desktop's window keeps
+  waits for it. On that page the sheet hands the sign-in to the browser route by itself; while the browser link is hidden (above),
+  it closes and asks for another way to sign in, such as email (`connect.googlePopup`). The desktop's window keeps
   real popups, so it finishes there.
 - **Desktop:** the `oauth` capability is off (`identity.ts`), so the web app runs the sign-in in its own popup.
   Its bar, "Trouble signing in? Use your browser" (`apps/desktop-app/src/main/crew-cubed/browser-sign-in.ts`),
