@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import { APP_GUIDE_MARKDOWN } from '../chief/app-guide.generated.js'
 import versions from '../chief/guide-versions.json' with { type: 'json' }
-import { bringChiefRulesUpToDate, RULES_VERSION, type RulesOutcome } from './chief-rules.js'
+import { bringChiefRulesUpToDate, RULES_MARK, type RulesOutcome } from './chief-rules.js'
 import type { OrgCall } from './hub.js'
 import type { KvCommand } from './kv.js'
 
@@ -32,7 +32,7 @@ const workspacePage = z.object({ data: z.array(z.looseObject({ id: z.number(), s
 const brainSkills = z.object({ skills: z.array(z.looseObject({ slug: z.string(), name: z.string(), audience: z.looseObject({ wholeWorkspace: z.boolean() }) })) })
 const crewList = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish() })) })
 const upserted = z.looseObject({ slug: z.string() })
-const stored = z.object({ version: z.number(), checkedAt: z.number(), rules: z.number().optional() })
+const stored = z.object({ version: z.number(), checkedAt: z.number(), rules: z.union([z.number(), z.string()]).optional() })
 
 type GuideRecord = z.infer<typeof stored>
 
@@ -49,11 +49,11 @@ async function readRecord(kv: KvCommand, workspaceId: number): Promise<GuideReco
 
 async function markRules(kv: KvCommand, workspaceId: number): Promise<void> {
     const record = await readRecord(kv, workspaceId)
-    if (record) await kv(['SET', recordKey(workspaceId), JSON.stringify({ ...record, rules: RULES_VERSION } satisfies GuideRecord)])
+    if (record) await kv(['SET', recordKey(workspaceId), JSON.stringify({ ...record, rules: RULES_MARK } satisfies GuideRecord)])
 }
 
 export function needsVisit(record: GuideRecord | null, nowSeconds: number): boolean {
-    return !record || record.version !== GUIDE_VERSION || record.rules !== RULES_VERSION || nowSeconds - record.checkedAt >= DAY_SECONDS
+    return !record || record.version !== GUIDE_VERSION || record.rules !== RULES_MARK || nowSeconds - record.checkedAt >= DAY_SECONDS
 }
 
 export type GuideOutcome = 'current' | 'shared' | 'widened' | 'noCrew' | 'locked'

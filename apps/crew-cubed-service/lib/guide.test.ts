@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { bringGuideUpToDate, GUIDE_NAME, GUIDE_NAME_PREFIX, GUIDE_VERSION, guideParts, needsVisit, sweepGuides } from './guide'
 import { RULES_BLOCK_TEXT, RULES_VERSION } from '../chief/rules-block.generated'
+import { RULES_MARK } from './chief-rules'
 import type { OrgCall } from './hub'
 import type { KvCommand } from './kv'
 
@@ -76,18 +77,18 @@ describe('the guide in a workspace', () => {
 
     it('visits a workspace once a version or a day has passed', () => {
         expect(needsVisit(null, 0)).toBe(true)
-        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION }, 60)).toBe(false)
-        expect(needsVisit({ version: GUIDE_VERSION - 1, checkedAt: 0, rules: RULES_VERSION }, 60)).toBe(true)
-        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION - 1 }, 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_MARK }, 60)).toBe(false)
+        expect(needsVisit({ version: GUIDE_VERSION - 1, checkedAt: 0, rules: RULES_MARK }, 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION }, 60)).toBe(true)
         expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0 }, 60)).toBe(true)
-        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_VERSION }, 24 * 60 * 60)).toBe(true)
+        expect(needsVisit({ version: GUIDE_VERSION, checkedAt: 0, rules: RULES_MARK }, 24 * 60 * 60)).toBe(true)
     })
 
     it('sweeps only running workspaces that are due', async () => {
         const { org } = fakeHub([])
         const kv = fakeKv()
         expect(await sweepGuides(org, kv, 100)).toEqual({ visited: 1, outcomes: { shared: 1 }, rules: { current: 1 }, more: false })
-        expect(JSON.parse(kv.data.get('guide:v1:1') as string)).toEqual({ version: GUIDE_VERSION, checkedAt: 100, rules: RULES_VERSION })
+        expect(JSON.parse(kv.data.get('guide:v1:1') as string)).toEqual({ version: GUIDE_VERSION, checkedAt: 100, rules: RULES_MARK })
         expect(await sweepGuides(org, kv, 200)).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
         expect(await sweepGuides(org, fakeKv(), 100, new Set([3]))).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
     })
