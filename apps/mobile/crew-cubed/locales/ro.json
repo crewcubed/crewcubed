@@ -2,6 +2,7 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed folosește biblioteca foto pentru a atașa fotografii la un mesaj.",
         "NSCameraUsageDescription": "Crew Cubed folosește camera pentru a atașa o fotografie la un mesaj.",
-        "NSMicrophoneUsageDescription": "Crew Cubed folosește microfonul pentru a înregistra mesaje vocale."
+        "NSMicrophoneUsageDescription": "Crew Cubed folosește microfonul pentru a înregistra mesaje vocale.",
+        "NSFaceIDUsageDescription": "Crew Cubed folosește Face ID pentru a debloca aplicația când activezi blocarea aplicației."
     }
 }

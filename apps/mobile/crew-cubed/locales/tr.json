@@ -2,6 +2,7 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed, bir mesaja fotoğraf eklemek için fotoğraf arşivinizi kullanır.",
         "NSCameraUsageDescription": "Crew Cubed, bir mesaja fotoğraf eklemek için kamerayı kullanır.",
-        "NSMicrophoneUsageDescription": "Crew Cubed, sesli mesaj kaydetmek için mikrofonu kullanır."
+        "NSMicrophoneUsageDescription": "Crew Cubed, sesli mesaj kaydetmek için mikrofonu kullanır.",
+        "NSFaceIDUsageDescription": "Crew Cubed, uygulama kilidini açtığınızda uygulamanın kilidini Face ID ile açar."
     }
 }
