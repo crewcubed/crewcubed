@@ -9,6 +9,7 @@ jest.mock('@/components/home/WorkspaceMenu', () => {
     return { WorkspaceMenu: () => <Text>workspace menu</Text> }
 })
 jest.mock('@/components/home/InboxButton', () => ({ InboxButton: () => null }))
+jest.mock('@/components/templates/CrewCubedTemplateEntry', () => ({ TemplatesButton: () => null })) // [CREW-CUBED] template library
 jest.mock('@/components/ui/NativeMenu', () => {
     const Pass = ({ children }: { children?: ReactNode }) => children ?? null
     return { NativeMenu: () => null, MenuItem: Pass, CircleTrigger: () => null }

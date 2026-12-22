@@ -198,7 +198,7 @@ describe('useStorePurchase', () => {
         const fake = fakeStore()
         const { result, onPurchased } = await mounted(fake)
         await act(async () => result.current.restore())
-        await waitFor(() => expect(alert).toHaveBeenCalledWith('Nothing to restore', 'No Rerun Pro subscription is linked to this account.'))
+        await waitFor(() => expect(alert).toHaveBeenCalledWith('Nothing to restore', 'No Crew Cubed Pro subscription is linked to this account.'))
 
         const finish = jest.fn(async () => {})
         fake.store.restore.mockResolvedValueOnce([

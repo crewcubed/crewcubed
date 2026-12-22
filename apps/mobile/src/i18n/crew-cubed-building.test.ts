@@ -10,7 +10,7 @@ describe('Box becomes Dept. in English', () => {
         expect(english.mobileCoworker.access.noBoxYet).toBe('This workspace has no Dept. yet. Create one at {host}.')
         expect(english.mobileHitl.receipts.storedOnBox).toBe('Stored on the Box. The Crew Member only sees the names.')
         expect(english.mobileSettings.preferences.aiProviders).toBe('AI Providers')
-        expect(english.mobileSettings.preferences.coworkers).toBe('Crew')
+        expect(english.mobileSettings.preferences.coworkerList).toBe('Crew Member List')
         expect(english.mobileSettings.preferences.groupByBox).toBe('By Dept.')
     })
 

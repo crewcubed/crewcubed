@@ -146,14 +146,14 @@ describe('the paywall of a workspace already on Pro', () => {
     it('sends a plan of this store to the store’s own page', async () => {
         const onManage = jest.fn()
         await render(<AlreadyPro interval="monthly" dates={{ trialEndsAt: null, renewsAt: new Date('2027-01-06T10:00:00Z'), endsAt: null }} otherStore={null} onManage={onManage} onWeb={null} onClose={() => {}} />)
-        expect(screen.getByText("You're on Rerun Pro")).toBeTruthy()
+        expect(screen.getByText("You're on Crew Cubed Pro")).toBeTruthy()
         await fireEvent.press(screen.getByText('Manage subscription'))
         expect(onManage).toHaveBeenCalled()
     })
 
     it('only says where a plan paid on the web is managed', async () => {
         await render(<AlreadyPro interval="yearly" dates={NO_DATES} otherStore={null} onManage={null} onWeb={null} onClose={() => {}} />)
-        expect(screen.getByText('Subscribed on the web: manage it from your Rerun account.')).toBeTruthy()
+        expect(screen.getByText('Subscribed on the web: manage it from your Crew Cubed account.')).toBeTruthy()
         expect(screen.queryByRole('button', { name: 'Manage subscription' })).toBeNull()
     })
 

@@ -15,7 +15,7 @@ import { useReferral } from '@/data/useReferral'
 import { useCanLinkComputers, useMentionComputers } from '@/data/useMentionComputers'
 import { useHolidaySeason, useHolidayThemeChoice } from '@/components/festive/holiday-theme'
 import { hqSeasonOn } from '@rerun/contracts' // [CREW-CUBED] Seasonal themes
-import { askToDeleteAccount, askToLeaveServer, initialsOf, signOutClosingSheet, supportAction } from '@/components/home/account-actions'
+import { askToDeleteAccount, askToLeaveServer, signOutClosingSheet, supportAction } from '@/components/home/account-actions'
 import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
 import { workspaceLabel } from '@/components/home/workspace-logos'
 import { useInTab } from '@/components/layout/InTab'
@@ -105,7 +105,7 @@ export function PreferencesSheet() {
 
             <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg }}>
-                    <AccountPhoto user={user} size={AVATAR_SIZE} /> {/* [CREW-CUBED] Preferences */}
+                    <AccountPhoto user={user} size={AVATAR_SIZE} /* [CREW-CUBED] Preferences */ />
                     <View style={{ flex: 1 }}>
                         <AppText variant="headline" numberOfLines={1} style={{ fontSize: 17 }}>
                             {user?.name?.trim() || email || t('yourAccount')}
@@ -130,7 +130,7 @@ export function PreferencesSheet() {
                 {SERVICE_ORIGIN && (
                     <>
                         <Separator />
-                        <SettingsRow testID="row-upgrades" icon="zap" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} /> {/* [CREW-CUBED] Upgrades */}
+                        <SettingsRow testID="row-upgrades" icon="zap" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} /* [CREW-CUBED] Upgrades */ />
                     </>
                 )}
                 {referral && !SERVICE_ORIGIN /* [CREW-CUBED] no Rerun referral offer */ && (
