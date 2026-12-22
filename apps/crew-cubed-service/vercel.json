@@ -31,6 +31,10 @@
         {
             "path": "/v1/guide/sweep",
             "schedule": "41 * * * *"
+        },
+        {
+            "path": "/v1/chief/links/sweep",
+            "schedule": "51 * * * *"
         }
     ]
 }

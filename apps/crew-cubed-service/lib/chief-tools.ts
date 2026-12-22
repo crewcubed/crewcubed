@@ -1,6 +1,6 @@
-// Chief's six Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
+// Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
-import { installCoreTemplateSchema, newDeptSchema, renameDeptSchema } from '@rerun/contracts'
+import { chiefIdOf, installCoreTemplateSchema, newDeptSchema, renameDeptSchema } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
@@ -131,6 +131,86 @@ const renameDept: ToolDef<z.infer<typeof renameInput>> = {
     },
 }
 
+// --- crew_create_member ----------------------------------------------------------------------------------
+
+// The hub lets a Crew Member build another one only in its own Dept., so this goes through our key. Every field
+// the hub would also take (tools, models, apps, a setup script) is left out: the input is refused if it has one.
+const createMemberInput = z.strictObject({
+    deptId: z.string().min(1).describe('The Dept. it goes to, from crew_list_depts.'),
+    name: z.string().trim().min(1).max(60).describe('Its name.'),
+    description: z.string().trim().min(1).max(200).describe('One line on what it does.'),
+    instructions: z.string().trim().min(40).max(20_000).describe('Its full instructions in markdown, written for this company: who it is, what it owns, how it works, what it never does.'),
+    confirmed: z.literal(true).describe('True only after the person said yes, with ask_user, to this Crew Member, its job and its Dept.'),
+})
+const createdAnswer = z.looseObject({ agentId: z.string(), name: z.string(), active: z.boolean() })
+const createAccess = z.object({ settings: z.object({ features: z.looseObject({ createCoworkers: z.boolean().optional() }) }) })
+
+const createMember: ToolDef<z.infer<typeof createMemberInput>> = {
+    name: 'crew_create_member',
+    description: 'Build one new Crew Member in any Dept. Use it only when no Core Crew fits. First confirm its name, its job and the Dept. with ask_user, then call with confirmed: true.',
+    input: createMemberInput,
+    writes: true,
+    async run(ctx, { deptId, name, description, instructions }) {
+        await ctx.reserve(3)
+        const [boxes, raw, access] = await Promise.all([
+            listBoxes(ctx.org, ctx.workspaceId),
+            ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }),
+            ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } }),
+        ])
+        if (createAccess.parse(access).settings.features.createCoworkers === false) throw new ChiefRefusal('refused', 'New Crew Members are switched off for this workspace.')
+        const dept = boxes.find(box => box.id === deptId)
+        if (!dept) throw new ChiefRefusal('refused', 'This Dept. no longer exists.')
+        // A second Chief would be taken for the real one, by people and by our own lists.
+        if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'There is one Chief in a workspace. Give the Crew Member another name and description.')
+        const twin = crewAnswer.parse(raw).agents.find(agent => agent.space_id === dept.id && agent.name.trim().toLowerCase() === name.toLowerCase())
+        if (twin) throw new ChiefRefusal('refused', `${dept.name} already has a Crew Member called ${twin.name}. Nothing changed.`)
+        await ctx.reserve(1)
+        let made
+        try {
+            made = createdAnswer.parse(await ctx.org('createCoworker', { params: { workspaceId: ctx.workspaceId }, body: { name, description, soul: instructions, spaceId: dept.id }, timeoutMs: INSTALL_TIMEOUT_MS }))
+        } catch (err) {
+            if (mayBeHalfDone(err)) throw new ChiefRefusal('createPending')
+            throw refusalOf(err)
+        }
+        return answer(`${made.name} is now in the Dept. ${dept.name}, ${made.active ? 'switched on' : 'switched off, because the plan has no free Crew Member slot'}.`, { id: made.agentId, name: made.name, dept: dept.name, switchedOn: made.active })
+    },
+}
+
+// --- crew_list_apps --------------------------------------------------------------------------------------
+
+// Our key sees every Dept., the person asking may not: which apps there are and whether they work, never whose
+// account it is, who holds it, or a name somebody typed.
+// The Vault's own states, then those of the paid apps.
+const APP_STATES = { active: 'working', needs_auth: 'needsSignIn', needs_config: 'needsKey', connected: 'working', connecting: 'needsSignIn', needs_reconnect: 'needsSignIn', paused: 'paused' } as const
+const vaultApps = z.union([
+    z.looseObject({ available: z.literal(true), entries: z.array(z.looseObject({ kind: z.string(), slug: z.string().optional(), status: z.string() })), paidAccounts: z.array(z.looseObject({ slug: z.string(), status: z.string() })) }),
+    z.looseObject({ available: z.literal(false) }),
+])
+
+const listApps: ToolDef<object> = {
+    name: 'crew_list_apps',
+    description: 'The apps this workspace has and whether each works, needs a sign-in, needs a key or is paused. It never shows whose account it is or which Crew Members have it.',
+    input: z.object({}),
+    writes: false,
+    async run(ctx) {
+        await ctx.reserve(1)
+        const vault = vaultApps.parse(await ctx.org('runWorkspaceTool', { params: { workspaceId: ctx.workspaceId, tool: 'list_vault' }, body: {} }))
+        if (!vault.available) throw new ChiefRefusal('refused', 'This workspace keeps no shared apps yet: each Crew Member has its own.')
+        const apps = new Map<string, { app: string; working: number; needsSignIn: number; needsKey: number; paused: number }>()
+        const count = (slug: string, status: string) => {
+            const row = apps.get(slug) ?? { app: slug, working: 0, needsSignIn: 0, needsKey: 0, paused: 0 }
+            const state = APP_STATES[status as keyof typeof APP_STATES]
+            if (!state) return
+            row[state] += 1
+            apps.set(slug, row)
+        }
+        for (const entry of vault.entries) if (entry.kind === 'service' && entry.slug) count(entry.slug, entry.status)
+        for (const account of vault.paidAccounts) count(account.slug, account.status)
+        const shown = [...apps.values()].sort((a, b) => a.app.localeCompare(b.app))
+        return answer(shown.length ? `${shown.length} apps. The numbers are accounts.` : 'No apps yet.', { apps: shown })
+    },
+}
+
 // --- crew_status -----------------------------------------------------------------------------------------
 
 const statusInput = z.object({ topic: z.enum(['depts', 'crew', 'pace']).describe('depts: the Depts. and their size. crew: each Crew Member, its Dept. and what it is doing. pace: whether spend is on pace this month.') })
@@ -185,7 +265,7 @@ const status: ToolDef<z.infer<typeof statusInput>> = {
 // --- the list and the call -------------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each tool checks its own input
-export const CHIEF_TOOLS: readonly ToolDef<any>[] = [listTemplates, installTemplate, listDepts, createDept, renameDept, status]
+export const CHIEF_TOOLS: readonly ToolDef<any>[] = [listTemplates, installTemplate, listDepts, createDept, renameDept, createMember, listApps, status]
 
 export const CHIEF_TOOL_NAMES = CHIEF_TOOLS.map(tool => tool.name)
 export const WRITING_TOOLS: ReadonlySet<string> = new Set(CHIEF_TOOLS.filter(tool => tool.writes).map(tool => tool.name))

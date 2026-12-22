@@ -92,4 +92,12 @@ describe('the guide in a workspace', () => {
         expect(await sweepGuides(org, kv, 200)).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
         expect(await sweepGuides(org, fakeKv(), 100, new Set([3]))).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
     })
+
+    it('leaves the rules alone outside the rollout, without visiting every hour, and catches up when it opens', async () => {
+        const { org } = fakeHub([])
+        const kv = fakeKv()
+        expect(await sweepGuides(org, kv, 100, null, new Set([99]))).toEqual({ visited: 1, outcomes: { shared: 1 }, rules: {}, more: false })
+        expect(await sweepGuides(org, kv, 200, null, new Set([99]))).toEqual({ visited: 0, outcomes: {}, rules: {}, more: false })
+        expect((await sweepGuides(org, kv, 300, null, 'all')).visited).toBe(1)
+    })
 })

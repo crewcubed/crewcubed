@@ -10,6 +10,8 @@ const NOW = () => new Date('2026-12-15T12:00:00Z')
 function setup(options: FakeHubOptions = {}, record: unknown = { workspaceId: 7 }) {
     const hub = fakeHub(options)
     if (record !== null) hub.kv.set(tokenKey(TOKEN), { value: typeof record === 'string' ? record : JSON.stringify(record), ttl: -1 })
+    // The live link of the workspace, as the sweep records it.
+    if (record !== null) hub.kv.set('chieflink:v1:7', { value: JSON.stringify({ chiefId: 'chief', entryId: 'v', hash: tokenKey(TOKEN).split(':').pop(), pending: null, issuedAt: 1, checkedAt: 1, takenBack: false }), ttl: -1 })
     const post = (message: unknown, env: ChiefEnv = ENV, path = `/mcp/v1/${TOKEN}`) =>
         handleMcp(new Request(`https://service.test${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof message === 'string' ? message : JSON.stringify(message) }), env, hub.send, NOW)
     const call = async (name: string, args: unknown = {}, env?: ChiefEnv) => (await (await post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, env)).json()) as { result: { content: { text: string }[]; isError?: boolean; structuredContent?: unknown } }
@@ -27,14 +29,14 @@ describe('the MCP door', () => {
         expect(tokenOf(new URL('https://s.test/api/v1'))).toBeNull()
     })
 
-    it('starts a session and lists six tools', async () => {
+    it('starts a session and lists eight tools', async () => {
         const { post } = setup()
         const init = await (await post({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } })).json()
         expect(init.result).toMatchObject({ protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'crew-cubed' } })
         expect((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202)
         expect((await (await post({ jsonrpc: '2.0', id: 2, method: 'ping' })).json()).result).toEqual({})
         const list = await (await post({ jsonrpc: '2.0', id: 3, method: 'tools/list' })).json()
-        expect(list.result.tools.map((tool: { name: string }) => tool.name)).toHaveLength(6)
+        expect(list.result.tools.map((tool: { name: string }) => tool.name)).toHaveLength(8)
         expect((await (await post({ jsonrpc: '2.0', id: 4, method: 'resources/list' })).json()).error.code).toBe(-32601)
     })
 
@@ -70,7 +72,7 @@ describe('the MCP door', () => {
     it('when paused, still starts and lists, and every call answers paused', async () => {
         for (const env of [{ ...ENV, CHIEF_MCP_PAUSED: 'on' }, { ...ENV, ORG_KEY_CHIEF: undefined }, { ...ENV, SERVICE_PAUSED: 'all' }]) {
             const { post, call, hub } = setup({ kvDown: env.CHIEF_MCP_PAUSED === 'on' })
-            expect((await (await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, env)).json()).result.tools).toHaveLength(6)
+            expect((await (await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, env)).json()).result.tools).toHaveLength(8)
             const answer = await call('crew_status', { topic: 'depts' }, env)
             expect(answer.result.isError).toBe(true)
             expect(errorOf(answer)).toContain('paused')

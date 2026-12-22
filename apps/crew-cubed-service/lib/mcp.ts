@@ -1,9 +1,9 @@
 // The door Chief's tools come through: POST /mcp/v1/<token>, a stateless JSON-RPC 2.0 MCP server written
 // by hand like the hub's own (apps/ui/lib/mcp/hub-rpc.ts). The token names one workspace; nothing in a
 // request can name another (docs/crew-cubed/chief-powers.md, section 4).
-import { createHash } from 'node:crypto'
 import { z } from 'zod'
 
+import { tokenIsLive, tokenKey } from './chief-link.js'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
 import { runTool, toolList, WRITING_TOOLS, type ChiefContext } from './chief-tools.js'
@@ -20,7 +20,7 @@ const SERVER_INFO = { name: 'crew-cubed', version: '1.0.0' }
 
 const tokenRecord = z.object({ workspaceId: z.number().int().positive() })
 
-export const tokenKey = (token: string) => `chieftok:v1:${createHash('sha256').update(token).digest('hex')}`
+export { tokenKey }
 
 // Vercel may hand the function the rewritten address (`/api/mcp?token=…`) or the one asked for.
 export function tokenOf(url: URL): string | null {
@@ -56,7 +56,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
     if (redis) {
         try {
             const record = tokenRecord.safeParse(parseJson(await redis(['GET', tokenKey(token)])))
-            if (!record.success) return notFound()
+            if (!record.success || !(await tokenIsLive(redis, record.data.workspaceId, token))) return notFound()
             workspaceId = record.data.workspaceId
         } catch (err) {
             if (err instanceof StoreDown) return rpc(id, { error: { code: -32603, message: CHIEF_TEXTS.storeDown } })

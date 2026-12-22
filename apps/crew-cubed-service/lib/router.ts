@@ -13,6 +13,8 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
+import { linkRolloutOf, sweepChiefLinks } from './chief-link.js'
+import { upstash } from './redis.js'
 import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
@@ -38,6 +40,11 @@ export type ServiceEnv = {
     // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
     // first rollout runs on our own workspace before every customer's (docs/crew-cubed/app-guide.md).
     GUIDE_ROLLOUT_WORKSPACES?: string
+    // Which workspaces' Chief get our tools (docs/crew-cubed/chief-powers.md, "Token"): ids, comma-separated, or `all`.
+    // Unset reaches nobody. Chief's rules (lib/chief-rules.ts) go to the same workspaces, since they teach the tools.
+    CHIEF_LINK_ROLLOUT?: string
+    // An ISO date: every link issued before it is replaced on the next sweep, when one may have leaked.
+    CHIEF_LINK_ROTATE_BEFORE?: string
     // Where share links point (docs/crew-cubed/designs/own-add-a-copy.md); crewcubed.com forwards /s/* here.
     SHARE_ORIGIN?: string
     // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
@@ -97,8 +104,25 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env))
+    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_LINK_ROLLOUT))
     console.log('[crew-cubed-service] guide sweep', JSON.stringify(result))
+    return Response.json(result)
+}
+
+const DEFAULT_SERVICE_ORIGIN = 'https://service.crewcubed.com'
+
+async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
+    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
+    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
+    const redis = upstash({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
+    const rotateBefore = env.CHIEF_LINK_ROTATE_BEFORE ? Date.parse(env.CHIEF_LINK_ROTATE_BEFORE) / 1000 : 0
+    if (Number.isNaN(rotateBefore)) return Response.json({ error: 'CHIEF_LINK_ROTATE_BEFORE is not a date' }, { status: 503 })
+    const now = Math.floor(Date.now() / 1000)
+    // A date still to come would replace every link on every run.
+    const settings = { serviceOrigin: (env.SERVICE_ORIGIN ?? DEFAULT_SERVICE_ORIGIN).replace(/\/+$/, ''), rotateBefore: Math.min(rotateBefore, now) }
+    const result = await sweepChiefLinks(org, redis, now, linkRolloutOf(env.CHIEF_LINK_ROLLOUT), settings)
+    console.log('[crew-cubed-service] chief link sweep', JSON.stringify(result))
     return Response.json(result)
 }
 
@@ -135,6 +159,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         // Vercel Cron calls with GET (vercel.json, every 15 minutes); a scheduler may also POST.
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/guide/sweep') return await guideSweep(req, env, send)
+        if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/chief/links/sweep') return await chiefLinkSweep(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
