@@ -35,6 +35,8 @@ export type ServiceEnv = {
     UPGRADE_PRICE_LARGE?: string
     // Comma-separated Stripe price ids of the AI credit packs.
     UPGRADE_CREDIT_PRICES?: string
+    // The payment link that sells the Crew Cubed plan; not a secret. Defaults to the live one.
+    PLAN_PAYMENT_LINK?: string
     // Jason's own workspace: Chief there tells him when a paid upgrade could not be applied.
     UPGRADES_ALERT_WORKSPACE?: string
     // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
@@ -54,6 +56,8 @@ export type ServiceEnv = {
 
 const NOT_SET_UP = 'Crew Cubed is not set up yet.'
 
+const PLAN_PAYMENT_LINK = 'plink_1Um199Cg2wR2dUUtn05PLvwV'
+
 function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): UpgradeDeps {
     const key = env.STRIPE_UPGRADES_KEY
     if (!key || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN || !env.HUB_ORIGIN) throw new ServiceError('paymentUnavailable', 'Upgrades are not open yet.')
@@ -71,6 +75,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         creditPrices: (env.UPGRADE_CREDIT_PRICES ?? '').split(',').map(id => id.trim()).filter(Boolean),
         returnUrl: env.UPGRADES_RETURN_URL ?? `${payOrigin}/v1/returned`,
         payOrigin,
+        planLink: env.PLAN_PAYMENT_LINK ?? PLAN_PAYMENT_LINK,
         alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }
 }
