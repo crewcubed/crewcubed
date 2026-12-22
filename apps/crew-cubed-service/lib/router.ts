@@ -1,7 +1,7 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
-import { bearerOf, callerOf } from './identity.js'
+import { bearerOf, callerOf, requireAdmin, sessionOf } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
-import { BILLING_OPERATIONS, orgClient, type HubConfig, type OrgCall } from './hub.js'
+import { APPROVED_OPERATIONS, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { sharePage } from './share-page.js'
@@ -13,7 +13,9 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
-import { linkRolloutOf, sweepChiefLinks } from './chief-link.js'
+import { linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
+import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
 import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
@@ -47,6 +49,9 @@ export type ServiceEnv = {
     CHIEF_LINK_ROLLOUT?: string
     // An ISO date: every link issued before it is replaced on the next sweep, when one may have leaked.
     CHIEF_LINK_ROTATE_BEFORE?: string
+    // Chief's own organization key, and the switch that stops his tools and what they asked for.
+    ORG_KEY_CHIEF?: string
+    CHIEF_MCP_PAUSED?: string
     // Where share links point (docs/crew-cubed/designs/own-add-a-copy.md); crewcubed.com forwards /s/* here.
     SHARE_ORIGIN?: string
     // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
@@ -121,7 +126,7 @@ async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch)
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const redis = upstash({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
-    const rotateBefore = env.CHIEF_LINK_ROTATE_BEFORE ? Date.parse(env.CHIEF_LINK_ROTATE_BEFORE) / 1000 : 0
+    const rotateBefore = rotateBeforeOf(env)
     if (Number.isNaN(rotateBefore)) return Response.json({ error: 'CHIEF_LINK_ROTATE_BEFORE is not a date' }, { status: 503 })
     const now = Math.floor(Date.now() / 1000)
     // A date still to come would replace every link on every run.
@@ -143,6 +148,20 @@ const DEFAULT_SHARE_ORIGIN = 'https://crewcubed.com'
 function shareStore(env: ServiceEnv, send: typeof fetch) {
     if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', 'Sharing is not open yet.')
     return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach this link. Try again in a moment.')
+}
+
+function requestStore(env: ServiceEnv, send: typeof fetch, workspaceId: number): RequestStore {
+    if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
+    return { redis: upstash({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }), workspaceId, nowSeconds: () => Math.floor(Date.now() / 1000), voidBefore: voidBefore(env) }
+}
+
+// An admin's answer to what Chief asked (docs/crew-cubed/designs/chief-approvals.md): the only place that can write for him.
+async function answerRequest(env: ServiceEnv, send: typeof fetch, workspaceId: number, id: string, answer: 'approve' | 'decline') {
+    const store = requestStore(env, send, workspaceId)
+    if (answer === 'decline') return declineRequest(store, id)
+    if (env.CHIEF_MCP_PAUSED === 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
+    const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
+    return approveRequest(store, { org: chiefClient(config), workspaceId, reserve: approvalBudget(store.redis, () => new Date()) }, orgClient(config, APPROVED_OPERATIONS), id)
 }
 
 // Vercel puts the visitor's address first in x-forwarded-for.
@@ -181,7 +200,18 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         }
         if (shareCode && req.method === 'GET') return jsonResponse(await readShare(shareStore(env, send), { origin: env.HUB_ORIGIN, send }, decodeURIComponent(shareCode), addressOf(req)))
 
+        // The apps ask for these every few seconds: the hub's session and our store, no organization call.
+        if (req.method === 'GET' && path === '/v1/chief/requests') {
+            const { workspaceId, admin, workspace } = await sessionOf(req, env.HUB_ORIGIN, send)
+            return jsonResponse({ admin, workspace, requests: admin ? await waitingRequests(requestStore(env, send, workspaceId)) : [] })
+        }
+
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
+        const request = path.match(/^\/v1\/chief\/requests\/([0-9a-f]{32})\/(approve|decline)$/)
+        if (request && req.method === 'POST') {
+            requireAdmin(caller)
+            return jsonResponse(await answerRequest(env, send, caller.workspaceId, request[1] as string, request[2] as 'approve' | 'decline'))
+        }
         if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org))
         if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body))
         if (req.method === 'GET' && path === '/v1/depts') return jsonResponse(await listDepts(org, caller))

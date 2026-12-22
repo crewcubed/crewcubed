@@ -56,18 +56,23 @@ Chiefs start with the marked block.
 
 ## Chief's tools (`/mcp/v1/<token>`)
 
-`api/mcp.ts` → `lib/mcp.ts`: the MCP server Chief's eight `crew_*` tools come through (`lib/chief-tools.ts`).
+`api/mcp.ts` → `lib/mcp.ts`: the MCP server Chief's nine `crew_*` tools come through (`lib/chief-tools.ts`).
 The token's sha256 names one workspace in Redis (`chieftok:v1:<sha256>` → `{"workspaceId": n}`). Settings:
-`ORG_KEY_CHIEF` (a second org key; without it the tools answer paused), `CHIEF_MCP_PAUSED=on` to stop them,
+`ORG_KEY_CHIEF` (a second org key; without it the tools answer paused), `CHIEF_MCP_PAUSED=on` to stop them and every approval,
 `SERVICE_PAUSED` as for the phone. Limits in `lib/chief-limits.ts`.
 
-`lib/chief-link.ts` puts the link in each workspace's Vault, lent to Chief alone, by an hourly sweep
-(`/v1/chief/links/sweep`, minute 51). `chieflink:v1:<workspaceId>` says which token is live; every other one is
-refused. A link is replaced every week, and at once when anyone but Chief holds it.
+`lib/chief-link.ts` puts the link in each workspace's Vault, lent to Chief alone, by a sweep
+(`/v1/chief/links/sweep`, every 15 minutes). `chieflink:v1:<workspaceId>` says which token is live; every other one is
+refused. A link is replaced every day, and at once when anyone but Chief holds it.
+
+His tools read. The four that change something file a request (`lib/chief-changes.ts`, `lib/chief-requests.ts`) that an
+admin answers in our apps, `GET /v1/chief/requests` and `POST /v1/chief/requests/{id}/approve` or `/decline`; design in
+`docs/crew-cubed/designs/chief-approvals.md`. With the link, the sweep also switches off, once, the hub's own tool that
+lets Chief build a Crew Member without that card.
 
 - `CHIEF_LINK_ROLLOUT`: the workspaces that get a link, ids with commas, or `all`. Unset reaches nobody. The hourly guide
   sweep updates Chief's rules only there too: outside it a Chief keeps the rules it has.
-- `CHIEF_LINK_ROTATE_BEFORE`: an ISO date. Every link issued before it is replaced, when one may have leaked. Vercel's
+- `CHIEF_LINK_ROTATE_BEFORE`: an ISO date. Every link issued before it is replaced, and every request asked before it is void, when one may have leaked. Vercel's
   request log shows the address, so never print `requestPath`.
 - An admin who deletes the entry, or takes it from Chief, has switched his tools off: the sweep never puts it back. To
   give it back, delete the `chieflink:v1:<workspaceId>` record.

@@ -1,10 +1,11 @@
 // How much Chief's tools may do (docs/crew-cubed/chief-powers.md, "Limits"): per workspace 30 tool calls a
-// minute and 1,000 a day; per chief key 90 hub calls a minute across all workspaces, below the hub's 120.
+// minute, 40 hub calls a minute, 1,000 a day and 20 requests for an admin a day; per chief key 75 hub calls a minute for the
+// tools of all workspaces and 40 for approvals, which no Chief can use up. Together they stay below the hub's 120.
 // Fixed windows by epoch minute and UTC day, counted in one script so a key never lives without its TTL.
 import { ChiefRefusal } from './chief-errors.js'
 import type { Redis } from './redis.js'
 
-export const LIMITS = { toolCallsPerMinute: 30, toolCallsPerDay: 1_000, hubCallsPerMinute: 90 } as const
+export const LIMITS = { toolCallsPerMinute: 30, toolCallsPerDay: 1_000, requestsPerDay: 20, workspaceHubCallsPerMinute: 40, hubCallsPerMinute: 75, approvalHubCallsPerMinute: 40 } as const
 
 const MINUTE_TTL = 120
 const DAY_TTL = 172_800
@@ -38,10 +39,26 @@ export async function countToolCall(redis: Redis, workspaceId: number, now: Date
     if (minute > LIMITS.toolCallsPerMinute || day > LIMITS.toolCallsPerDay) throw new ChiefRefusal('limited')
 }
 
-// Takes hub calls from the chief key's minute before they are made.
-export function hubBudget(redis: Redis, now: () => Date): (hubCalls: number) => Promise<void> {
+// One new request for an admin: a flood of cards gets tapped through.
+export async function countRequest(redis: Redis, workspaceId: number, now: Date): Promise<void> {
+    const [day = 0] = await count(redis, [{ key: `chiefrl:v1:ws:${workspaceId}:requests:${dayOf(now)}`, by: 1, ttl: DAY_TTL }])
+    if (day > LIMITS.requestsPerDay) throw new ChiefRefusal('refused', 'Too many changes were asked for today. Give the person the steps from crew-cubed-app-guide instead.')
+}
+
+// Takes hub calls from the chief key's minute before they are made, the workspace's share first: one over its share
+// takes nothing from the others.
+export function hubBudget(redis: Redis, workspaceId: number, now: () => Date): (hubCalls: number) => Promise<void> {
     return async hubCalls => {
-        const [used = 0] = await count(redis, [{ key: `chiefrl:v1:key:m:${minuteOf(now())}`, by: hubCalls, ttl: MINUTE_TTL }])
-        if (used > LIMITS.hubCallsPerMinute) throw new ChiefRefusal('limited')
+        await take(redis, `chiefrl:v1:ws:${workspaceId}:hub:m:${minuteOf(now())}`, hubCalls, LIMITS.workspaceHubCallsPerMinute)
+        await take(redis, `chiefrl:v1:key:m:${minuteOf(now())}`, hubCalls, LIMITS.hubCallsPerMinute)
     }
+}
+
+export function approvalBudget(redis: Redis, now: () => Date): (hubCalls: number) => Promise<void> {
+    return hubCalls => take(redis, `chiefrl:v1:approvals:m:${minuteOf(now())}`, hubCalls, LIMITS.approvalHubCallsPerMinute)
+}
+
+async function take(redis: Redis, key: string, by: number, max: number): Promise<void> {
+    const [used = 0] = await count(redis, [{ key, by, ttl: MINUTE_TTL }])
+    if (used > max) throw new ChiefRefusal('limited')
 }

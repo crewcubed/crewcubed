@@ -1,14 +1,15 @@
 // Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
-import { chiefIdOf, CUBE_NAMES, installCoreTemplateSchema, newDeptSchema, renameDeptSchema } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
 import { paceOf, PACE_TEXTS, type Pace } from '../chief/pace.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
-import { coreTemplates, createDeptNamed, installDept, installOne, listBoxes, renameDeptTo, type Box } from './depts.js'
+import { CHIEF_CHANGES, type ChangeKind } from './chief-changes.js'
+import type { Outcome } from './chief-requests.js'
+import { coreTemplates, listBoxes } from './depts.js'
 import { ServiceError } from './errors.js'
-import { HubBusy, HubFailed, HubNotFound, type ChiefCall } from './hub.js'
+import type { ChiefCall } from './hub.js'
 import type { ActiveWorkspace } from './identity.js'
 
 export type ChiefContext = {
@@ -18,6 +19,9 @@ export type ChiefContext = {
     workspace: ActiveWorkspace
     // Takes hub calls from the chief key's budget before they are made; throws a `limited` refusal.
     reserve(hubCalls: number): Promise<void>
+    // Files a change for an admin and holds the call for the answer (lib/chief-requests.ts).
+    ask(kind: ChangeKind, input: unknown): Promise<Outcome>
+    outcomes(): Promise<Outcome[]>
 }
 
 export type ToolAnswer = { text: string; data: unknown }
@@ -26,10 +30,7 @@ type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writ
 
 const answer = (sentence: string, data: unknown): ToolAnswer => ({ text: `${sentence}\n${JSON.stringify(data)}`, data })
 
-export const INSTALL_TIMEOUT_MS = 55_000
 const DESCRIPTION_MAX = 200
-// The hub switches new members on while the plan has a free Crew Member slot for each.
-const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Member slot for each. An admin can switch any of them off or on from the Crew Member menu on the phone or the desktop.'
 
 // --- crew_list_templates ---------------------------------------------------------------------------------
 
@@ -51,47 +52,31 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
     },
 }
 
-// --- crew_install_template -------------------------------------------------------------------------------
+// --- the changes an admin answers ------------------------------------------------------------------------
 
-// Jason, 2026-12-15 (P7): a Core Crew Chief adds stays switched on, like the phone's own Add to My Crew, but
-// only after the person said yes to a confirm card naming the Core Crew and the Dept. `confirmed` is that yes.
-const installInput = installCoreTemplateSchema.extend({
-    deptId: z.string().min(1).describe('The Dept. to add it to, from crew_list_depts.'),
-    confirmed: z.literal(true).describe('True only after the person said yes, with ask_user, to this Core Crew going into this Dept. switched on.'),
+const change = (name: string, kind: ChangeKind, description: string): ToolDef<unknown> => ({
+    name,
+    description: `${description} An admin approves it on a card in the Crew Cubed app, so do not ask with ask_user first. The answer says whether it was made, declined or still waits.`,
+    input: (CHIEF_CHANGES[kind] as (typeof CHIEF_CHANGES)[string]).input,
+    writes: true,
+    async run(ctx, input) {
+        const { state, title, text } = await ctx.ask(kind, input)
+        return answer(text, { request: title, state })
+    },
 })
 
-const installTemplate: ToolDef<z.infer<typeof installInput>> = {
-    name: 'crew_install_template',
-    description: 'Add one Core Crew template to one Dept. Its new Crew Members start switched on. First confirm the template and the Dept. with ask_user, then call with confirmed: true.',
-    input: installInput,
-    writes: true,
-    async run(ctx, { templateId, deptId }) {
-        await ctx.reserve(2)
-        const template = (await coreTemplates(ctx.org)).find(entry => entry.id === templateId)
-        if (!template) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
-        const dept = installDept(await listBoxes(ctx.org, ctx.workspaceId), deptId) as Box
-        await ctx.reserve(2)
-        let entry
-        try {
-            entry = await installOne(ctx.org, ctx.workspaceId, templateId, dept, INSTALL_TIMEOUT_MS)
-        } catch (err) {
-            // A timeout, a lost connection or a hub 5xx may leave the install still going: say so, so Chief
-            // looks before adding it again. Anything else made nothing.
-            if (mayBeHalfDone(err)) throw new ChiefRefusal('installPending')
-            throw refusalOf(err)
-        }
-        if (entry.alreadyInstalled) return answer(`${template.name} is already in this workspace. Nothing changed.`, { templateId, deptId: dept.id, added: [] })
-        const names = template.coworkers.map(member => member.name)
-        return answer(`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}. ${SWITCH_STEPS}`, { templateId, deptId: dept.id, added: entry.coworkerIds })
+const requests: ToolDef<object> = {
+    name: 'crew_requests',
+    description: 'The changes you asked an admin for in the last two days, and what became of each. Read it before you say one is done, or ask again.',
+    input: z.object({}),
+    writes: false,
+    async run(ctx) {
+        const list = (await ctx.outcomes()).map(({ title, state, text }) => ({ request: title, state, outcome: text }))
+        return answer(list.length ? `${list.length} requests, oldest first.` : 'No requests in the last two days.', { requests: list })
     },
 }
 
-function mayBeHalfDone(err: unknown): boolean {
-    if (err instanceof HubFailed) return err.status >= 500
-    return !(err instanceof ServiceError || err instanceof HubBusy || err instanceof HubNotFound || err instanceof ChiefRefusal)
-}
-
-// --- crew_list_depts, crew_create_dept, crew_rename_dept -------------------------------------------------
+// --- crew_list_depts -------------------------------------------------------------------------------------
 
 const listDepts: ToolDef<object> = {
     name: 'crew_list_depts',
@@ -102,104 +87,6 @@ const listDepts: ToolDef<object> = {
         await ctx.reserve(1)
         const depts = (await listBoxes(ctx.org, ctx.workspaceId)).map(({ id, name, coworkerCount }) => ({ id, name, crewMembers: coworkerCount }))
         return answer(`${depts.length} Depts.`, { depts })
-    },
-}
-
-const createDept: ToolDef<z.infer<typeof newDeptSchema>> = {
-    name: 'crew_create_dept',
-    description: 'Add a Dept. to this workspace. Confirm the name with ask_user first.',
-    input: newDeptSchema,
-    writes: true,
-    async run(ctx, { name }) {
-        await ctx.reserve(3)
-        const made = await createDeptNamed(ctx.org, ctx.workspaceId, name)
-        return answer(`Added the Dept. ${made.name}.`, { id: made.id, name: made.name })
-    },
-}
-
-const renameInput = renameDeptSchema.extend({ deptId: z.string().min(1).describe('The Dept. to rename, from crew_list_depts.') })
-
-const renameDept: ToolDef<z.infer<typeof renameInput>> = {
-    name: 'crew_rename_dept',
-    description: 'Rename a Dept. of this workspace. Confirm the new name with ask_user first.',
-    input: renameInput,
-    writes: true,
-    async run(ctx, { deptId, name }) {
-        await ctx.reserve(2)
-        const renamed = await renameDeptTo(ctx.org, ctx.workspaceId, deptId, name)
-        return answer(`The Dept. is now called ${renamed.name}.`, renamed)
-    },
-}
-
-// --- crew_create_member ----------------------------------------------------------------------------------
-
-// The hub lets a Crew Member build another one only in its own Dept., so this goes through our key. Every field
-// the hub would also take (tools, models, apps, a setup script) is left out: the input is refused if it has one.
-const createMemberInput = z.strictObject({
-    deptId: z.string().min(1).describe('The Dept. it goes to, from crew_list_depts.'),
-    name: z.string().trim().min(1).max(60).describe('Its name.'),
-    description: z.string().trim().min(1).max(200).describe('One line on what it does.'),
-    instructions: z.string().trim().min(40).max(20_000).describe('Its full instructions in markdown, written for this company: who it is, what it owns, how it works, what it never does.'),
-    confirmed: z.literal(true).describe('True only after the person said yes, with ask_user, to this Crew Member, its job and its Dept.'),
-})
-const createdAnswer = z.looseObject({ name: z.string(), active: z.boolean() })
-const createAccess = z.object({ settings: z.object({ features: z.looseObject({ createCoworkers: z.boolean().optional() }) }) })
-
-const cubePictures = z.object({ images: z.array(z.object({ id: z.string(), name: z.string() })) })
-const wearers = z.object({ agents: z.array(z.looseObject({ look: z.unknown() })) })
-const wornPicture = z.looseObject({ image: z.looseObject({ id: z.string() }) })
-
-// The cube picture a new Crew Member wears: its namesake's, else one nobody here wears yet, never Chief's. Our apps
-// draw a cube for one without a picture; the hub's web page shows initials.
-export function cubePictureFor(name: string, library: unknown, crew: unknown): string | undefined {
-    const pictures = cubePictures.safeParse(library)
-    if (!pictures.success) return undefined
-    const plain = (text: string) => text.trim().toLowerCase()
-    const cubes = pictures.data.images.filter(image => plain(image.name) !== 'chief' && CUBE_NAMES.some(cube => plain(cube) === plain(image.name)))
-    const namesake = cubes.find(image => plain(image.name) === plain(name))
-    if (namesake) return namesake.id
-    const worn = new Set(
-        wearers.parse(crew).agents.flatMap(({ look }) => {
-            const picture = wornPicture.safeParse(look)
-            return picture.success ? [picture.data.image.id] : []
-        }),
-    )
-    const free = cubes.filter(image => !worn.has(image.id))
-    const pool = free.length ? free : cubes
-    return pool[Math.floor(Math.random() * pool.length)]?.id
-}
-
-const createMember: ToolDef<z.infer<typeof createMemberInput>> = {
-    name: 'crew_create_member',
-    description: 'Build one new Crew Member in any Dept. Use it only when no Core Crew fits. First confirm its name, its job and the Dept. with ask_user, then call with confirmed: true.',
-    input: createMemberInput,
-    writes: true,
-    async run(ctx, { deptId, name, description, instructions }) {
-        await ctx.reserve(4)
-        const [boxes, raw, access, library] = await Promise.all([
-            listBoxes(ctx.org, ctx.workspaceId),
-            ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }),
-            ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } }),
-            // A picture is no reason to refuse the Crew Member.
-            ctx.org('listCoworkerImages').catch(() => null),
-        ])
-        if (createAccess.parse(access).settings.features.createCoworkers === false) throw new ChiefRefusal('refused', 'New Crew Members are switched off for this workspace.')
-        const dept = boxes.find(box => box.id === deptId)
-        if (!dept) throw new ChiefRefusal('refused', 'This Dept. no longer exists.')
-        // A second Chief would be taken for the real one, by people and by our own lists.
-        if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'There is one Chief in a workspace. Give the Crew Member another name and description.')
-        const twin = crewAnswer.parse(raw).agents.find(agent => agent.space_id === dept.id && agent.name.trim().toLowerCase() === name.toLowerCase())
-        if (twin) throw new ChiefRefusal('refused', `${dept.name} already has a Crew Member called ${twin.name}. Nothing changed.`)
-        const imageId = cubePictureFor(name, library, raw)
-        await ctx.reserve(1)
-        let made
-        try {
-            made = createdAnswer.parse(await ctx.org('createCoworker', { params: { workspaceId: ctx.workspaceId }, body: { name, description, soul: instructions, spaceId: dept.id, ...(imageId ? { imageId } : {}) }, timeoutMs: INSTALL_TIMEOUT_MS }))
-        } catch (err) {
-            if (mayBeHalfDone(err)) throw new ChiefRefusal('createPending')
-            throw refusalOf(err)
-        }
-        return answer(`${made.name} is now in the Dept. ${dept.name}, ${made.active ? 'switched on' : 'switched off, because the plan has no free Crew Member slot'}.`, { name: made.name, dept: dept.name, switchedOn: made.active })
     },
 }
 
@@ -292,7 +179,17 @@ const status: ToolDef<z.infer<typeof statusInput>> = {
 // --- the list and the call -------------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each tool checks its own input
-export const CHIEF_TOOLS: readonly ToolDef<any>[] = [listTemplates, installTemplate, listDepts, createDept, renameDept, createMember, listApps, status]
+export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
+    listTemplates,
+    change('crew_install_template', 'installTemplate', 'Ask to add one Core Crew template to one Dept. Its new Crew Members start switched on.'),
+    listDepts,
+    change('crew_create_dept', 'createDept', 'Ask to add a Dept. to this workspace.'),
+    change('crew_rename_dept', 'renameDept', 'Ask to rename a Dept. of this workspace.'),
+    change('crew_create_member', 'createMember', 'Ask to build one new Crew Member in any Dept. Use it only when no Core Crew fits.'),
+    requests,
+    listApps,
+    status,
+]
 
 export const CHIEF_TOOL_NAMES = CHIEF_TOOLS.map(tool => tool.name)
 export const WRITING_TOOLS: ReadonlySet<string> = new Set(CHIEF_TOOLS.filter(tool => tool.writes).map(tool => tool.name))

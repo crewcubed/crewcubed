@@ -85,7 +85,8 @@ without a Chief of Staff. Phase 1 changes nothing there.
    already does today (`createAgent`, which can make active Crew Members), only: list templates, every Dept.
    and member name (across Depts. the member cannot reach), install a template with its members switched
    off again, and add or rename a Dept. These are admin actions in the app: a small additive grant an
-   admin undoes in a minute. Accepted as R1. The soul tells Chief to ask an admin before `createAgent`.
+   admin undoes in a minute. Accepted as R1. The soul told Chief to ask an admin before `createAgent`; since
+   2026-12-22 that tool is switched off and an admin approves on a card (`designs/chief-approvals.md`).
 7. The org key lives only in the service's env.
 
 **Measures:** install success rate on the phone (target 99% of attempts that reach the hub), Chief MCP error
@@ -237,7 +238,7 @@ while a call runs.
   the MCP is off, says "Open Templates in the Crew Cubed app, Core Crew tab, HR Manager, Add to a Dept."
   He builds a Crew Member from scratch only when no template fits, and says so.
 - **Actions.** The line "Some things only an admin does in the app…" becomes: use the Crew Cubed tools for
-  templates and Depts. (confirm the Dept. with `ask_user` first); for anything else name the place in the
+  templates and Depts. (since 2026-12-22 an admin approves each on a card); for anything else name the place in the
   phone or desktop app. A skill `crew-cubed-tools` says when to use each tool.
 - **Test.** A vocabulary test of ten questions (the HR Manager one first) run against a Chief in the
   Template Studio; any forbidden word or web-app step fails it.
@@ -276,9 +277,9 @@ Streamable HTTP, stateless, JSON (`@modelcontextprotocol/sdk`). Six tools with s
 - **Ceiling (Goal 6):** no phase 1 tool leaves anything switched on, moves anyone, deletes or spends; the
   lists show names across all Depts. (admin reach), nothing more. Chief's own tools (`web`, mail) can still send out what he
   can read; the MCP adds nothing to what he reads.
-- **Phase 2 Confirm tools** record a pending action (24 h) and answer "waiting for an admin"; the phone and
-  desktop show it to admins (`GET /v1/pending`), and `POST /v1/pending/{id}/confirm` (identity + admin)
-  runs it.
+- **Phase 2, built 2026-12-22** (`designs/chief-approvals.md`): a tool that changes something records a request (24 h); the
+  phone and desktop show it to admins (`GET /v1/chief/requests`), and `POST /v1/chief/requests/{id}/approve` (identity +
+  admin) runs it.
 - **Never offered:** `create_agent_share`, `publish_file`, `db_execute`, `get_agent` whole, and
   `send_message` to outside.
 - **Limits:** 60 calls a minute and 2,000 a day per workspace (Redis); over a limit the tool answers in
@@ -293,7 +294,7 @@ exists first, so a second run after an expired lock finds and does not duplicate
 
 1. Record says `removed` (the customer deleted Chief): stop and answer `chiefRemoved` unless `recreate=true`.
 2. Find Chief: recorded `agentId`, else a coworker named `Chief` in Box `Crew HQ` (or `Front Office`), else
-   create him as `install_chief.py` does (Box `Crew HQ`, soul, picture "Chief", `createAgent` on, weekday
+   create him as `install_chief.py` does (Box `Crew HQ`, soul, picture "Chief", `createAgent` on until the workspace gets its link, weekday
    09:00 check-in) plus the two skills.
 3. Credential (after S2): record `issuing` first; reuse an existing `Crew Cubed A/B` entry lent to Chief if
    its hash is recorded, else issue as in "Rotate". Then `live`.
@@ -343,7 +344,7 @@ endpoints never write a Chief. `removed` is set by the reconcile when it finds t
 
 | # | Risk | Accepted because / mitigation |
 |---|---|---|
-| R1 | A member gets Chief to add templates (switched off), Depts., or (already today) a new Crew Member. | Additive, undoable; the soul asks an admin before `createAgent`; phase 2 confirm flow for the rest. |
+| R1 | A member gets Chief to add templates (switched off), Depts., or (already today) a new Crew Member. | Additive, undoable; since 2026-12-22 an admin approves each on a card, and `createAgent` is switched off (`designs/chief-approvals.md`). |
 | R2 | The Chief URL leaks (shell, Vault screen, Vercel logs). | Ceiling of R1; rotate or revoke in one call. |
 | R3 | The service is down. | Phone shows Try Again; Chief names the place; nothing breaks in the hub. |
 | R4 | The org key reaches every client. | Env only; allow-lists; two keys; limits; logs. |

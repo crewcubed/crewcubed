@@ -34,7 +34,7 @@
         },
         {
             "path": "/v1/chief/links/sweep",
-            "schedule": "51 * * * *"
+            "schedule": "6,21,36,51 * * * *"
         }
     ]
 }
