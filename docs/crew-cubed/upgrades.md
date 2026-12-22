@@ -134,7 +134,25 @@ by a test-mode run made the first live checkout fail ("No such customer").
 7. **Failed payments** (Jason, 2026-12-15): Stripe's retries (the account's settings). Status `pastDue`; the machine stays.
    When Stripe gives up, the subscription ends and the machine goes back to Small (if the hub refuses, it
    stays and is logged: see Risks).
-8. **Test keys only**: a live key (`sk_live_`, `rk_live_`) is refused unless `UPGRADES_LIVE=on`. This is a
+8. **The Crew Cubed plan ends** (Jason, 2026-12-22: "end both"). The plan is a subscription of its own, sold by one
+   Stripe payment link, so cancelling it used to leave the machine billing. `followPlan` (`lib/upgrades.ts`) now
+   reads every `customer.subscription.*` event that has no `crewCubedWorkspaceId`:
+   - **Which workspace:** Stripe names the subscription's Checkout; if its payment link is the plan's
+     (`PLAN_PAYMENT_LINK`, default in `lib/router.ts`), the workspace is the one whose `externalId` is that Checkout
+     id. HQ Chief must set it when he makes a paid workspace (his `signup-duty` skill, step 4). Another brand's
+     subscription stops at the payment link.
+   - **Plan set to end:** the machine is set to end with its own paid month, if that month ends on or after the
+     plan does. A machine month that runs out sooner renews once more, and the plan's end then stops it. So no
+     machine month starts after the plan has ended; nothing is refunded or cut short.
+   - **Plan kept after all:** the machine renews again, unless an admin had chosen Small (`endsWithPlan`).
+   - **While the plan is cancelled**, no bigger machine is sold and none is switched back on (`notForSale`, "Keep
+     your plan first"): after the plan's last event nothing would ever stop it again.
+   - **No workspace found for a cancelled plan:** Jason is told once through Chief; until that works, the webhook
+     answers an error and Stripe sends the event again.
+   - Not covered: closing the workspace itself when a plan ends (by hand today); a plan sold
+     any other way than by that payment link; and a customer who leaves and pays again, whose workspace must get the
+     new Checkout id as its `externalId` (Chief stops at the existing workspace and asks Jason).
+9. **Test keys only**: a live key (`sk_live_`, `rk_live_`) is refused unless `UPGRADES_LIVE=on`. This is a
    safety interlock on Jason's live money, not a feature switch.
 
 The Stripe client is four REST calls and a signature check in `lib/stripe.ts`, not the `stripe` package:
@@ -247,7 +265,7 @@ Older app builds do not know the new codes; every error carries its message, whi
    (Jason, 2026-12-17, replacing 1,000 $15, 5,000 $65 and 20,000 $240 of 2026-12-15, now archived).
    Doubled so a store's fee (15%, or even 30%) never makes a pack lose money.
 2. Statement descriptor and public business name: Praesepe AI / Crew Cubed, never Rerun.
-3. A **restricted key** with: Checkout Sessions write, Subscriptions write, Prices read, Customer portal
+3. A **restricted key** with: Checkout Sessions write (its read finds the plan's Checkout), Subscriptions write, Prices read, Customer portal
    write. Nothing else.
 4. **Customer portal**: invoices and payment methods on; **subscription updates and plan switching off**
    (they would skip the admin check and the shrink-first check); cancel off (back to Small is done on our
@@ -398,7 +416,7 @@ promised turnaround, so it is not built here.
 form encoding; offer from Stripe prices, no owner key, an unknown price id, the live-key guard; `notAdmin`;
 Pro app places refused; one Checkout per workspace; bigger charged then resized; decline then retry with a
 new key; smaller cheaper from the next invoice, the machine kept until the period ends then made smaller; back to Small as a cancel at period end and undone; the
-lock; webhook while paused; cancel brings back Small, a refused shrink still answers 200; a second
+lock; the plan's end stopping the machine, undone when the plan is kept; webhook while paused; cancel brings back Small, a refused shrink still answers 200; a second
 subscription ignored; another brand ignored; credit packs always listed (an empty reserve too), one-time Checkout
 for admins only, paid credits moved once however often Stripe says so, owed credits moved on the next look; the pay page (what it charges, expired links, no framing); the sweep
 (scheduler secret, retries, credits that cannot move told at once and again after a day, a reserve under the buffer told once a day, and tried again at the next sweep when Chief could not pass it on).

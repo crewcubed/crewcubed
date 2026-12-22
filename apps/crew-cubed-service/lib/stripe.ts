@@ -15,6 +15,8 @@ export type StripeSubscription = {
     items: { data: StripeSubscriptionItem[] }
     current_period_end?: number
     cancel_at_period_end?: boolean
+    // A cancel set for a date; Stripe's newer billing mode uses it for "at the end of the period" too.
+    cancel_at?: number | null
     pending_update: unknown
 }
 
@@ -51,6 +53,8 @@ export function stripeClient(secretKey: string, send: typeof fetch = fetch) {
     return {
         price: (id: string) => call<StripePrice>('GET', `/v1/prices/${encodeURIComponent(id)}`),
         subscription: (id: string) => call<StripeSubscription>('GET', `/v1/subscriptions/${encodeURIComponent(id)}`),
+        // The Checkout that started a subscription, or null when it began another way.
+        sessionOf: async (subscriptionId: string) => (await call<{ data: { id: string; payment_link: string | null }[] }>('GET', `/v1/checkout/sessions?subscription=${encodeURIComponent(subscriptionId)}&limit=1`)).data[0] ?? null,
         checkout: (body: Record<string, FormValue>) => call<{ id: string; url: string }>('POST', '/v1/checkout/sessions', body),
         updateSubscription: (id: string, body: Record<string, FormValue>, idempotencyKey: string) => call<StripeSubscription>('POST', `/v1/subscriptions/${encodeURIComponent(id)}`, body, idempotencyKey),
         portal: (customer: string, returnUrl: string) => call<{ url: string }>('POST', '/v1/billing_portal/sessions', { customer, return_url: returnUrl }),

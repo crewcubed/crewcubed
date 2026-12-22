@@ -17,18 +17,22 @@ const ENV = {
     UPGRADES_RETURN_URL: 'https://crewcubed.com/app?from=upgrades',
     UPGRADES_ALERT_WORKSPACE: '900',
     CRON_SECRET: 'cron-secret',
+    PLAN_PAYMENT_LINK: 'plink_plan',
 }
 
 type Item = { id: string; quantity: number; price: { id: string }; current_period_end: number }
-type Sub = { id: string; status: string; customer: string; cancel_at_period_end?: boolean; metadata: Record<string, string>; items: { data: Item[] }; pending_update: unknown }
+type Sub = { id: string; status: string; customer: string; cancel_at_period_end?: boolean; cancel_at?: number | null; metadata: Record<string, string>; items: { data: Item[] }; pending_update: unknown }
 
 const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
 const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
 
-function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0, unspentCredits = 1_000_000 } = {}) {
+function world({ stripeFails = 0, role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0, unspentCredits = 1_000_000 } = {}) {
     const kv = new Map<string, string>()
     const subs = new Map<string, Sub>()
-    const state = { machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, unspentCredits, takenBack: [] as { credits: number; requestId: string }[], allocations: [] as { credits: number; requestId: string }[] }
+    // Checkout session per subscription, and the workspace that carries each session id.
+    const sessions = new Map<string, { id: string; payment_link: string | null }>()
+    const externalIds = new Map<string, number>()
+    const state = { stripeFails, machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, unspentCredits, takenBack: [] as { credits: number; requestId: string }[], allocations: [] as { credits: number; requestId: string }[] }
     const calls: { method: string; url: string; body?: string }[] = []
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -63,6 +67,10 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
                 if (id === 'price_credits_big') return json({ id, unit_amount: 60000, currency: 'usd', active: true, metadata: { crewCubedCredits: '100000' } })
                 return json({ id, unit_amount: { price_medium: 3000, price_large: 9000 }[id] ?? null, currency: 'usd', active: true })
             }
+            if (url.pathname === '/v1/checkout/sessions' && method === 'GET') {
+                const session = sessions.get(url.searchParams.get('subscription') ?? '')
+                return json({ data: session ? [session] : [] })
+            }
             if (url.pathname === '/v1/checkout/sessions') {
                 state.checkouts += 1
                 return json({ id: `cs_${state.checkouts}`, url: `https://checkout.stripe.com/c/pay/cs_${state.checkouts}` })
@@ -72,6 +80,10 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
             const current = subs.get(subId)
             if (!current) return json({ error: { message: 'none' } }, 404)
             if (method === 'GET') return json(current)
+            if (state.stripeFails > 0) {
+                state.stripeFails -= 1
+                return json({ error: { message: 'down' } }, 500)
+            }
             state.keys.push(headers.get('idempotency-key') ?? '')
             if (state.declines > 0) {
                 state.declines -= 1
@@ -88,6 +100,11 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
         if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
+        if (url.pathname === '/api/organization/v1/workspaces' && method === 'GET') {
+            const externalId = url.searchParams.get('externalId') ?? ''
+            const id = externalIds.get(externalId)
+            return json({ data: id === undefined ? [] : [{ id, externalId }], nextCursor: null })
+        }
         if (url.pathname === '/api/organization/v1/workspaces/900/coworkers') return json({ agents: [{ id: 'agt_scott', name: 'Scott', description: null }, { id: 'agt_chief', name: 'Chief', description: null }] })
         if (url.pathname === '/api/organization/v1/workspaces/900/tools/send_message') {
             if (state.chiefFails > 0) {
@@ -128,7 +145,7 @@ function world({ role = 'admin', machineSize = 'small', declines = 0, tooFull = 
         }
         return json({ error: 'unexpected' }, 500)
     }) as typeof fetch
-    return { send, calls, kv, subs, state }
+    return { send, calls, kv, subs, state, sessions, externalIds }
 }
 
 const req = (method: string, path: string, body?: unknown) =>
@@ -523,5 +540,153 @@ describe('When the hub refuses after payment', () => {
         await sweep(w)
         expect(chief(w)).toHaveLength(2)
         expect(JSON.parse(chief(w)[1]!.body!).message).toContain('reserve is down to 0 credits')
+    })
+})
+
+describe('the Crew Cubed plan ends', () => {
+    const MACHINE_ENDS = 1_900_000_000
+    const DAY = 86_400
+    const plan = (over: Partial<Sub> = {}): Sub => ({ ...sub('price_plan'), id: 'sub_plan', metadata: {}, ...over })
+
+    // Workspace 7 on Medium, made by Chief with the plan's Checkout id.
+    async function onMedium({ link = 'plink_plan', linked = true, chiefFails = 0 } = {}) {
+        const w = world({ chiefFails })
+        w.sessions.set('sub_plan', { id: 'cs_plan', payment_link: link })
+        if (linked) w.externalIds.set('cs_plan', 7)
+        await deliver(w, sub('price_medium'))
+        expect(w.state.machineSize).toBe('medium')
+        return w
+    }
+    const machineCancels = (w: ReturnType<typeof world>) => w.subs.get('sub_1')!.cancel_at_period_end === true
+    const chiefTold = (w: ReturnType<typeof world>) => w.calls.filter(call => call.url.endsWith('/tools/send_message')).length
+
+    it('stops the machine renewing once the plan is cancelled, and keeps it until its paid month is over', async () => {
+        const w = await onMedium()
+        expect((await deliver(w, plan({ cancel_at_period_end: true }))).status).toBe(200)
+        expect(machineCancels(w)).toBe(true)
+        expect(w.state.machineSize).toBe('medium')
+        expect(await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()).toMatchObject({ endsAtPeriodEnd: true, status: 'active' })
+        await deliver(w, { ...w.subs.get('sub_1')!, status: 'canceled' }, 'customer.subscription.deleted')
+        expect(w.state.machineSize).toBe('small')
+    })
+
+    it('reads a cancel that Stripe gives as a date', async () => {
+        const w = await onMedium()
+        await deliver(w, plan({ cancel_at: MACHINE_ENDS - DAY }))
+        expect(machineCancels(w)).toBe(true)
+    })
+
+    it('lets a machine month that runs out before the plan renew, then stops it when the plan ends', async () => {
+        const w = await onMedium()
+        await deliver(w, plan({ cancel_at: MACHINE_ENDS + 5 * DAY }))
+        expect(machineCancels(w)).toBe(false)
+        await deliver(w, plan({ status: 'canceled' }), 'customer.subscription.deleted')
+        expect(machineCancels(w)).toBe(true)
+    })
+
+    it('keeps the machine when the plan is kept after all, also after the machine sent its own event', async () => {
+        const w = await onMedium()
+        await deliver(w, plan({ cancel_at_period_end: true }))
+        await deliver(w, w.subs.get('sub_1')!)
+        await deliver(w, plan())
+        expect(machineCancels(w)).toBe(false)
+    })
+
+    it('never undoes a cancel an admin chose, before or after the plan was cancelled', async () => {
+        const before = await onMedium()
+        await handle(req('POST', '/v1/upgrades', choice('small')), ENV, before.send)
+        await deliver(before, plan({ cancel_at_period_end: true }))
+        await deliver(before, plan())
+        expect(machineCancels(before)).toBe(true)
+
+        const after = await onMedium()
+        await deliver(after, plan({ cancel_at_period_end: true }))
+        await handle(req('POST', '/v1/upgrades', choice('small')), ENV, after.send)
+        await deliver(after, plan())
+        expect(machineCancels(after)).toBe(true)
+    })
+
+    it('changes nothing for a running plan, another brand, or a workspace with no bigger machine', async () => {
+        const running = await onMedium()
+        await deliver(running, plan())
+        expect(updates(running)).toEqual([])
+
+        const brand = await onMedium({ link: 'plink_other' })
+        await deliver(brand, plan({ status: 'canceled' }), 'customer.subscription.deleted')
+        expect(updates(brand)).toEqual([])
+        expect(chiefTold(brand)).toBe(0)
+
+        const small = world()
+        small.sessions.set('sub_plan', { id: 'cs_plan', payment_link: 'plink_plan' })
+        small.externalIds.set('cs_plan', 7)
+        expect((await deliver(small, plan({ status: 'canceled' }), 'customer.subscription.deleted')).status).toBe(200)
+        expect(updates(small)).toEqual([])
+    })
+
+    it('tells Jason once when no workspace carries the cancelled plan, and has Stripe try again if it could not', async () => {
+        const w = await onMedium({ linked: false, chiefFails: 1 })
+        await deliver(w, plan())
+        expect(chiefTold(w)).toBe(0)
+        const cancelled = () => deliver(w, plan({ cancel_at_period_end: true }))
+        expect((await cancelled()).ok).toBe(false)
+        expect((await cancelled()).status).toBe(200)
+        expect((await deliver(w, plan({ status: 'canceled' }), 'customer.subscription.deleted')).status).toBe(200)
+        expect(chiefTold(w)).toBe(2)
+        expect(machineCancels(w)).toBe(false)
+    })
+
+    it('keeps the machine after all when Stripe failed the first time', async () => {
+        const w = await onMedium()
+        await deliver(w, plan({ cancel_at_period_end: true }))
+        w.state.stripeFails = 1
+        expect((await deliver(w, plan())).ok).toBe(false)
+        expect(machineCancels(w)).toBe(true)
+        expect((await deliver(w, plan())).status).toBe(200)
+        expect(machineCancels(w)).toBe(false)
+    })
+
+    it('stops the machine after all when Stripe failed the first time', async () => {
+        const w = await onMedium()
+        w.state.stripeFails = 1
+        expect((await deliver(w, plan({ cancel_at_period_end: true }))).ok).toBe(false)
+        expect((await deliver(w, plan({ cancel_at_period_end: true }))).status).toBe(200)
+        expect(machineCancels(w)).toBe(true)
+    })
+
+    it('sells or renews no bigger machine once the plan is cancelled, and does again when it is kept', async () => {
+        const w = await onMedium()
+        await deliver(w, plan({ status: 'canceled' }), 'customer.subscription.deleted')
+        for (const size of ['medium', 'large']) {
+            const refused = await handle(req('POST', '/v1/upgrades', choice(size)), ENV, w.send)
+            expect(refused.status).toBe(409)
+            expect((await refused.json()).error.message).toContain('Keep your plan first')
+        }
+        expect(machineCancels(w)).toBe(true)
+
+        const none = world()
+        none.sessions.set('sub_plan', { id: 'cs_plan', payment_link: 'plink_plan' })
+        none.externalIds.set('cs_plan', 7)
+        await deliver(none, plan({ cancel_at_period_end: true }))
+        expect((await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, none.send)).status).toBe(409)
+        expect(none.state.checkouts).toBe(0)
+        await deliver(none, plan())
+        expect((await handle(req('POST', '/v1/upgrades', choice('medium')), ENV, none.send)).status).toBe(200)
+    })
+
+    it('leaves a machine cancelled by date alone, and does not restore it with the plan', async () => {
+        const w = await onMedium()
+        w.subs.set('sub_1', { ...w.subs.get('sub_1')!, cancel_at: MACHINE_ENDS - DAY })
+        await deliver(w, plan({ cancel_at_period_end: true }))
+        await deliver(w, plan())
+        expect(updates(w)).toEqual([])
+    })
+
+    it('has Stripe send the event again while an admin change is on its way', async () => {
+        const w = await onMedium()
+        w.kv.set('upgrades:v1:lock:7', '1')
+        expect((await deliver(w, plan({ cancel_at_period_end: true }))).ok).toBe(false)
+        w.kv.delete('upgrades:v1:lock:7')
+        expect((await deliver(w, plan({ cancel_at_period_end: true }))).status).toBe(200)
+        expect(machineCancels(w)).toBe(true)
     })
 })

@@ -23,7 +23,7 @@ import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
 import type { StripeClient, StripeSubscription } from './stripe.js'
-import { alertIfOverdue, alertLowReserve, clearProblem, noteProblem, openProblems } from './upgrade-care.js'
+import { alertIfOverdue, alertLowReserve, clearProblem, noteProblem, openProblems, tellJason } from './upgrade-care.js'
 
 type PaidSize = Exclude<UpgradeMachineSize, 'small'>
 export type UpgradePrices = Partial<Record<PaidSize, string>>
@@ -41,6 +41,8 @@ export type UpgradeDeps = {
     // Where the service's own pages are served: the pay page the apps open.
     payOrigin: string
     alertWorkspace: number | null
+    // The Stripe payment link that sells the Crew Cubed plan (lib: followPlan).
+    planLink: string
 }
 
 export type UpgradeRecord = {
@@ -53,6 +55,8 @@ export type UpgradeRecord = {
     // A smaller size paid for from the next period: the machine keeps `holdSize` until `holdUntil`.
     holdSize: UpgradeMachineSize | null
     holdUntil: string | null
+    // Cancelled because the Crew Cubed plan is ending, not by an admin: undone if the plan is kept after all.
+    endsWithPlan: boolean
 }
 
 const KEEPS_UPGRADES = ['active', 'trialing', 'past_due']
@@ -60,8 +64,10 @@ const CHECKOUT_KEPT_SECONDS = 30 * 60
 const LOCK_SECONDS = 60
 const recordKey = (workspaceId: number) => `upgrades:v1:${workspaceId}`
 const checkoutKey = (workspaceId: number) => `upgrades:v1:checkout:${workspaceId}`
+// When the workspace's plan ends or ended: no bigger machine is sold or renewed past it (followPlan).
+const planEndKey = (workspaceId: number) => `upgrades:v1:plan-end:${workspaceId}`
 const lockKey = (workspaceId: number) => `upgrades:v1:lock:${workspaceId}`
-const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false, holdSize: null, holdUntil: null }
+const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false, holdSize: null, holdUntil: null, endsWithPlan: false }
 
 const sizeRank = (size: UpgradeMachineSize) => UPGRADE_MACHINE_SIZES.indexOf(size)
 
@@ -100,6 +106,8 @@ function renewsAtOf(subscription: StripeSubscription): string | null {
     const seconds = subscription.items.data[0]?.current_period_end ?? subscription.current_period_end
     return seconds ? new Date(seconds * 1000).toISOString() : null
 }
+
+const isCancelled = (subscription: StripeSubscription) => subscription.cancel_at_period_end === true || !!subscription.cancel_at
 
 export async function offerOf(deps: UpgradeDeps): Promise<UpgradeOffer> {
     const priced = new Map<PaidSize, { cents: number | null; currency: string }>()
@@ -222,6 +230,7 @@ export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: un
     assertForSale(offer, choice)
 
     const url = await withLock(deps.kv, workspaceId, async () => {
+        if (isPaidSize(choice.machineSize) && (await deps.kv(['GET', planEndKey(workspaceId)]))) throw new ServiceError('notForSale', 'Your Crew Cubed plan is cancelled, so a bigger machine cannot be added. Keep your plan first, then try again.')
         const record = await loadRecord(deps.kv, workspaceId)
         if (!keepsUpgrades(record)) return isPaidSize(choice.machineSize) ? openCheckout(deps, workspaceId, record, choice.machineSize, offer) : null
 
@@ -232,6 +241,8 @@ export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: un
             if (record.endsAtPeriodEnd) await deps.stripe.updateSubscription(subscription.id, { cancel_at_period_end: false }, attempt)
         } else if (!isPaidSize(choice.machineSize)) {
             // Stripe keeps no subscription without items: back to Small is a cancel at the end of the period.
+            // The admin's own choice now, so keeping the plan later does not undo it.
+            await saveRecord(deps.kv, workspaceId, { ...record, endsWithPlan: false })
             await deps.stripe.updateSubscription(subscription.id, { cancel_at_period_end: true }, attempt)
         } else {
             const charges = sizeRank(choice.machineSize) > sizeRank(paid.machineSize)
@@ -280,14 +291,72 @@ export async function applySubscription(deps: UpgradeDeps, subscription: StripeS
         status: subscription.status,
         paid,
         renewsAt: renewsAtOf(subscription),
-        endsAtPeriodEnd: subscription.cancel_at_period_end === true,
+        endsAtPeriodEnd: isCancelled(subscription),
         holdSize: keeps ? before.holdSize : null,
         holdUntil: keeps ? before.holdUntil : null,
+        endsWithPlan: keeps && before.endsWithPlan && isCancelled(subscription),
     }
     if (targetSize(record) === paid.machineSize) Object.assign(record, { holdSize: null, holdUntil: null })
     await saveRecord(deps.kv, workspaceId, record)
     if (keeps) await deps.kv(['DEL', checkoutKey(workspaceId)])
     await bringToPaidSize(deps, workspaceId, targetSize(record))
+}
+
+const PLAN_ENDED = ['canceled', 'unpaid', 'incomplete_expired']
+
+// When the plan ends or ended, null while it goes on.
+function planEndOf(plan: StripeSubscription): string | null {
+    if (PLAN_ENDED.includes(plan.status)) return new Date().toISOString()
+    if (plan.cancel_at) return new Date(plan.cancel_at * 1000).toISOString()
+    return plan.cancel_at_period_end ? renewsAtOf(plan) : null
+}
+
+type PlanWorkspaces = { data?: { id: number; externalId: string | null }[] } | undefined
+
+// The Crew Cubed plan is a subscription of its own. When it is cancelled, the bigger machine must not renew past
+// its end (Jason, 2026-12-22). Chief makes each paid workspace with the plan's Checkout id as its `externalId`:
+// that is the only link between the two. Anything thrown here makes Stripe send the event again.
+export async function followPlan(deps: UpgradeDeps, planId: string): Promise<void> {
+    const session = await deps.stripe.sessionOf(planId)
+    if (session?.payment_link !== deps.planLink) return
+    const found = (await deps.org('listWorkspaces', { query: { externalId: session.id } })) as PlanWorkspaces
+    const workspaceId = found?.data?.find(workspace => workspace.externalId === session.id)?.id
+    if (workspaceId === undefined) {
+        if (planEndOf(await deps.stripe.subscription(planId))) await tellUnlinkedPlan(deps, planId)
+        return
+    }
+
+    await withLock(deps.kv, workspaceId, async () => {
+        // Read under the lock: an older event handled late must not act on what the plan was then.
+        const plan = await deps.stripe.subscription(planId)
+        const planEnd = planEndOf(plan)
+        await deps.kv(planEnd ? ['SET', planEndKey(workspaceId), planEnd] : ['DEL', planEndKey(workspaceId)])
+
+        const record = await loadRecord(deps.kv, workspaceId)
+        if (!keepsUpgrades(record)) return
+        const machine = await deps.stripe.subscription(record.subscriptionId!)
+        const update = async (cancel: boolean) =>
+            applySubscription(deps, await deps.stripe.updateSubscription(machine.id, { cancel_at_period_end: cancel }, `plan-${workspaceId}-${crypto.randomUUID()}`))
+        if (!planEnd) {
+            // `applySubscription` clears `endsWithPlan` once Stripe has agreed, so a failed call is tried again.
+            if (isCancelled(machine) && record.endsWithPlan) await update(false)
+            return
+        }
+        // A machine month that runs out before the plan does renews once more; the plan's end then stops it.
+        const runsOut = renewsAtOf(machine)
+        if (isCancelled(machine) || (!PLAN_ENDED.includes(plan.status) && runsOut && runsOut < planEnd)) return
+        await saveRecord(deps.kv, workspaceId, { ...record, endsWithPlan: true })
+        await update(true)
+    })
+}
+
+// A cancelled plan with no workspace carrying its Checkout id: a bigger machine may go on being billed.
+async function tellUnlinkedPlan(deps: UpgradeDeps, planId: string): Promise<void> {
+    const key = `upgrades:v1:plan-unlinked:${planId}`
+    if ((await deps.kv(['SET', key, '1', 'NX', 'EX', 30 * 24 * 60 * 60])) !== 'OK') return
+    if (await tellJason(deps, `The Crew Cubed plan ${planId} was cancelled, but no workspace carries its checkout id. Check in Stripe whether that customer still pays for a bigger machine.`)) return
+    await deps.kv(['DEL', key])
+    throw new ServiceError('hubUnavailable', 'Jason could not be told about a plan with no workspace.')
 }
 
 // A refusal is kept as a problem, tried again by the sweep, and told to Jason after a day.
@@ -338,5 +407,7 @@ export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): 
     }
     const subscriptionId = object.object === 'subscription' ? object.id : (object.subscription ?? object.parent?.subscription_details?.subscription)
     if (!subscriptionId) return
-    await applySubscription(deps, await deps.stripe.subscription(subscriptionId))
+    const subscription = await deps.stripe.subscription(subscriptionId)
+    if (workspaceOf(subscription) !== null) await applySubscription(deps, subscription)
+    else if (object.object === 'subscription') await followPlan(deps, subscription.id)
 }
