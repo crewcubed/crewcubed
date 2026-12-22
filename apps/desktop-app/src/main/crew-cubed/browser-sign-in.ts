@@ -3,7 +3,7 @@
 // Connecting an app runs in the web app's own sign-in window on app.crewcubed.com, where the app's consent screen
 // names Crew Cubed (Jason, 2026-12-19). A sign-in that cannot finish there (an email link opens in the default
 // browser, which has none of the app's session) takes the bar at the foot of the window: "Use your browser" closes
-// the window and runs the same sign-in the way Rerun's desktop app does, on Rerun's address (rerun-sign-in.ts):
+// the window and runs the same sign-in the way Rerun's desktop app does, on app.crewcubed.com:
 // the page asks its hub for a ticket, the browser signs in and comes back through `rerun-desktop://oauth/callback`,
 // and the page claims the sign-in with its own session. The bar knows which app is signing in from the start
 // request the web app sent just before it opened the window.
