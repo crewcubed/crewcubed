@@ -38,7 +38,7 @@ async function setup(options: FakeHubOptions = {}) {
 
 describe("Chief's hub client", () => {
     it('reaches exactly the operations Chief needs, with his own key', async () => {
-        expect([...CHIEF_OPERATIONS].sort()).toEqual(['createBoxes', 'createCoworker', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'installTemplates', 'listBoxes', 'listCoworkers', 'listTemplates', 'renameBox', 'runWorkspaceTool'])
+        expect([...CHIEF_OPERATIONS].sort()).toEqual(['createBoxes', 'createCoworker', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'installTemplates', 'listBoxes', 'listCoworkerImages', 'listCoworkers', 'listTemplates', 'renameBox', 'runWorkspaceTool'])
         const { hub, ctx } = await setup()
         await expect((ctx.org as (op: string) => Promise<unknown>)('updateCoworker')).rejects.toThrow('Operation not allowed: updateCoworker')
         await expect((ctx.org as (op: string) => Promise<unknown>)('deleteBox')).rejects.toThrow('Operation not allowed')
@@ -63,7 +63,23 @@ describe('crew_create_member', () => {
         const answer = await call('crew_create_member', member)
         expect(answer.text).toContain('Nora is now in the Dept. Front Desk, switched on.')
         expect(made(hub).map(c => c.body)).toEqual([{ name: 'Nora', description: 'Answers the phone', soul: member.instructions, spaceId: 'b2' }])
-        expect(reserve.mock.calls.map(([n]) => n)).toEqual([3, 1])
+        expect(reserve.mock.calls.map(([n]) => n)).toEqual([4, 1])
+    })
+
+    it('gives it a cube: its namesake, else one nobody here wears, never Chief\'s, and does without when the library is down', async () => {
+        const pictures = [{ id: 'p-chief', name: 'Chief' }, { id: 'p-indigo', name: 'Indigo mist' }, { id: 'p-leo', name: 'Leo' }, { id: 'p-grace', name: 'Grace' }]
+        const agents = [{ id: 'l', name: 'Max', space_id: 'b1', look: { image: { id: 'p-leo', url: 'u' } } }]
+        const pictureOf = async (name: string, options: FakeHubOptions) => {
+            const { hub, call } = await setup(options)
+            const answer = await call('crew_create_member', { ...member, name })
+            expect(answer.text).not.toContain('made')
+            return (made(hub)[0]?.body as { imageId?: string }).imageId
+        }
+        expect(await pictureOf('leo', { pictures, agents })).toBe('p-leo')
+        expect(await pictureOf('Nora', { pictures, agents })).toBe('p-grace')
+        expect(await pictureOf('Nora', { pictures: pictures.slice(0, 3), agents })).toBe('p-leo')
+        expect(await pictureOf('Nora', { pictures: pictures.slice(0, 2) })).toBeUndefined()
+        expect(await pictureOf('Nora', { pictures: 'down' })).toBeUndefined()
     })
 
     it('says when the plan had no free slot', async () => {

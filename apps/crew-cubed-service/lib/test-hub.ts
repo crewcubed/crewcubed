@@ -27,6 +27,7 @@ export type FakeHubOptions = {
     addVault?: 'ok' | 'error' | 'lost'
     create?: 'ok' | 'noSlot' | 'timeout' | 'refused'
     createSwitchedOff?: boolean
+    pictures?: { id: string; name: string }[] | 'down'
     machine?: string
     // Called with the address of a new link while the hub adds it, as the real hub dials it.
     onDial?: (url: string) => Promise<void>
@@ -68,6 +69,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             state.agents.push({ id: 'made', name: body.name, description: body.description, status: 'idle', space_id: body.spaceId, soul: body.soul })
             return json({ agentId: 'made', name: body.name, handle: 'made', spaceId: body.spaceId, active: options.create !== 'noSlot', connectors: [] }, 201)
         }
+        if (path === '/organization/coworker-images') return options.pictures === 'down' ? json({ error: 'down' }, 502) : json({ images: options.pictures ?? [], chiefOfStaffImageUrl: null })
         if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: options.paidAccounts ?? [], coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
         if (path === '/workspaces/7/tools/add_vault_entry') {
             if (options.addVault === 'error') return json({ error: { code: 'refused', message: `Could not reach ${body.url}` } }, 422)

@@ -174,7 +174,7 @@ files instead. biz-in-a-box is not under git, so this repo becomes the source (P
 | `crew_list_depts` | `listBoxes` | id, name, Crew Member count. |
 | `crew_create_dept` `{name}` | `listBoxes`, `createBoxes`, `listBoxes` | id, name. Duplicate names refused. |
 | `crew_rename_dept` `{deptId, name}` | `listBoxes`, `renameBox` | id, name. Duplicate names refused. |
-| `crew_create_member` `{deptId, name, description, instructions, confirmed: true}` | `listBoxes`, `listCoworkers`, `getWorkspaceAccess`, `createCoworker` | id, name, Dept., switched on or not. Any other field is refused, so no tools, model, app or setup script. Refused: a second Chief, a twin in the Dept., a workspace whose **Create coworkers** access is off. Added 2026-12-22: the hub lets a Crew Member build another only in its own Dept. |
+| `crew_create_member` `{deptId, name, description, instructions, confirmed: true}` | `listBoxes`, `listCoworkers`, `getWorkspaceAccess`, `listCoworkerImages`, `createCoworker` | Name, Dept., switched on or not. It wears a cube picture: its namesake's, else one nobody there wears. Any other field is refused, so no tools, model, app or setup script. Refused: a second Chief, a twin in the Dept., a workspace whose **Create coworkers** access is off. Added 2026-12-22: the hub lets a Crew Member build another only in its own Dept. |
 | `crew_list_apps` | `runWorkspaceTool` `list_vault` | Each app with how many accounts work, need a sign-in or need a key. Never an account, a holder or a typed name. Added 2026-12-22. |
 | `crew_status` `{topic: depts \| crew \| pace}` | `depts`: `listBoxes`. `crew`: `listBoxes`, `listCoworkers`. `pace`: `getWorkspaceAccess`, `getUsage` | `depts`: names and counts, empty ones flagged. `crew`: name, Dept., run state, description cut to 200 characters. Chief himself is left out. On/off cannot be shown (the hub's list has no such field). `pace`: one of four words, below. |
 
@@ -210,7 +210,7 @@ that exists: switching on or off is an admin's, in the apps (phone: PR #110).
   use listWorkspaces. The app door also runs one server action of the hub's web app, `markServiceAuthorizedAction`,
   as the person and never with an org key (`lib/hub-actions.ts`).
   `chiefClient(config)` allows exactly `CHIEF_OPERATIONS = listTemplates, installTemplates, listBoxes,
-  createBoxes, renameBox, listCoworkers, createCoworker, runWorkspaceTool, getWorkspace, getWorkspaceAccess, getUsage`
+  createBoxes, renameBox, listCoworkers, listCoworkerImages, createCoworker, runWorkspaceTool, getWorkspace, getWorkspaceAccess, getUsage`
   (`runWorkspaceTool` only for `list_vault`) and sends
   `ORG_KEY_CHIEF`. A missing `ORG_KEY_CHIEF` means the tools answer paused. Create the key from a lasting owner
   account: a key stops when its creator leaves the org.

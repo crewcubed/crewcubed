@@ -12,7 +12,7 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 
 // Never `updateCoworker`: Chief changes no Crew Member that exists (switching on or off is an admin's, in the apps).
 // `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
-export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'createCoworker', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
+export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'listCoworkerImages', 'createCoworker', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
 export const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault']
 

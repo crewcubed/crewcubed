@@ -1,6 +1,6 @@
 // Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
-import { chiefIdOf, installCoreTemplateSchema, newDeptSchema, renameDeptSchema } from '@rerun/contracts'
+import { chiefIdOf, CUBE_NAMES, installCoreTemplateSchema, newDeptSchema, renameDeptSchema } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
@@ -142,8 +142,32 @@ const createMemberInput = z.strictObject({
     instructions: z.string().trim().min(40).max(20_000).describe('Its full instructions in markdown, written for this company: who it is, what it owns, how it works, what it never does.'),
     confirmed: z.literal(true).describe('True only after the person said yes, with ask_user, to this Crew Member, its job and its Dept.'),
 })
-const createdAnswer = z.looseObject({ agentId: z.string(), name: z.string(), active: z.boolean() })
+const createdAnswer = z.looseObject({ name: z.string(), active: z.boolean() })
 const createAccess = z.object({ settings: z.object({ features: z.looseObject({ createCoworkers: z.boolean().optional() }) }) })
+
+const cubePictures = z.object({ images: z.array(z.object({ id: z.string(), name: z.string() })) })
+const wearers = z.object({ agents: z.array(z.looseObject({ look: z.unknown() })) })
+const wornPicture = z.looseObject({ image: z.looseObject({ id: z.string() }) })
+
+// The cube picture a new Crew Member wears: its namesake's, else one nobody here wears yet, never Chief's. Our apps
+// draw a cube for one without a picture; the hub's web page shows initials.
+export function cubePictureFor(name: string, library: unknown, crew: unknown): string | undefined {
+    const pictures = cubePictures.safeParse(library)
+    if (!pictures.success) return undefined
+    const plain = (text: string) => text.trim().toLowerCase()
+    const cubes = pictures.data.images.filter(image => plain(image.name) !== 'chief' && CUBE_NAMES.some(cube => plain(cube) === plain(image.name)))
+    const namesake = cubes.find(image => plain(image.name) === plain(name))
+    if (namesake) return namesake.id
+    const worn = new Set(
+        wearers.parse(crew).agents.flatMap(({ look }) => {
+            const picture = wornPicture.safeParse(look)
+            return picture.success ? [picture.data.image.id] : []
+        }),
+    )
+    const free = cubes.filter(image => !worn.has(image.id))
+    const pool = free.length ? free : cubes
+    return pool[Math.floor(Math.random() * pool.length)]?.id
+}
 
 const createMember: ToolDef<z.infer<typeof createMemberInput>> = {
     name: 'crew_create_member',
@@ -151,11 +175,13 @@ const createMember: ToolDef<z.infer<typeof createMemberInput>> = {
     input: createMemberInput,
     writes: true,
     async run(ctx, { deptId, name, description, instructions }) {
-        await ctx.reserve(3)
-        const [boxes, raw, access] = await Promise.all([
+        await ctx.reserve(4)
+        const [boxes, raw, access, library] = await Promise.all([
             listBoxes(ctx.org, ctx.workspaceId),
             ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }),
             ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } }),
+            // A picture is no reason to refuse the Crew Member.
+            ctx.org('listCoworkerImages').catch(() => null),
         ])
         if (createAccess.parse(access).settings.features.createCoworkers === false) throw new ChiefRefusal('refused', 'New Crew Members are switched off for this workspace.')
         const dept = boxes.find(box => box.id === deptId)
@@ -164,15 +190,16 @@ const createMember: ToolDef<z.infer<typeof createMemberInput>> = {
         if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'There is one Chief in a workspace. Give the Crew Member another name and description.')
         const twin = crewAnswer.parse(raw).agents.find(agent => agent.space_id === dept.id && agent.name.trim().toLowerCase() === name.toLowerCase())
         if (twin) throw new ChiefRefusal('refused', `${dept.name} already has a Crew Member called ${twin.name}. Nothing changed.`)
+        const imageId = cubePictureFor(name, library, raw)
         await ctx.reserve(1)
         let made
         try {
-            made = createdAnswer.parse(await ctx.org('createCoworker', { params: { workspaceId: ctx.workspaceId }, body: { name, description, soul: instructions, spaceId: dept.id }, timeoutMs: INSTALL_TIMEOUT_MS }))
+            made = createdAnswer.parse(await ctx.org('createCoworker', { params: { workspaceId: ctx.workspaceId }, body: { name, description, soul: instructions, spaceId: dept.id, ...(imageId ? { imageId } : {}) }, timeoutMs: INSTALL_TIMEOUT_MS }))
         } catch (err) {
             if (mayBeHalfDone(err)) throw new ChiefRefusal('createPending')
             throw refusalOf(err)
         }
-        return answer(`${made.name} is now in the Dept. ${dept.name}, ${made.active ? 'switched on' : 'switched off, because the plan has no free Crew Member slot'}.`, { id: made.agentId, name: made.name, dept: dept.name, switchedOn: made.active })
+        return answer(`${made.name} is now in the Dept. ${dept.name}, ${made.active ? 'switched on' : 'switched off, because the plan has no free Crew Member slot'}.`, { name: made.name, dept: dept.name, switchedOn: made.active })
     },
 }
 
