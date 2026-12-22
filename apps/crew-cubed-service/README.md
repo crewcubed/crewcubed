@@ -49,8 +49,9 @@ forbidden word (`chief/words.ts`), a changed block without a new version, or a s
 The rules block also reaches every live Chief (2026-12-17): `pnpm chief:guide` writes `chief/rules-block.generated.ts`
 from `soul.md` (and the new version's hash into `rules-versions.json`), and the hourly guide sweep
 (`lib/guide.ts`) runs `lib/chief-rules.ts` on each workspace it visits. It replaces the Chief's block only
-while its text is a version we shipped, so an edited block, or a soul with no block, is left as it is. A new
-version makes every workspace due again. `biz-in-a-box/core-crew/skill/chief-soul.md` is a copy of `soul.md`, so new
+while its text is a version we shipped, so an edited block, or a soul with no block, is left as it is. The one
+exception is the text our own sign-up installer wrote before the block existed (`INSTALLED_SOULS`, 2026-12-22): it
+is replaced whole, so a workspace set up from an old copy gets the current rules within the hour. A new version makes every workspace due again. `biz-in-a-box/core-crew/skill/chief-soul.md` is a copy of `soul.md`, so new
 Chiefs start with the marked block.
 
 ## Chief's tools (`/mcp/v1/<token>`)
