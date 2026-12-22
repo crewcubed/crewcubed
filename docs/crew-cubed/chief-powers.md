@@ -44,7 +44,7 @@ forked from. Our Chief never calls himself Chief of Staff.
 |---|---|
 | Soul | Chief's standing instructions. |
 | Skill | A help file Chief reads when a question needs it. |
-| MCP, tools | The way extra tools are plugged into Chief. Ours are the six `crew_*` tools. |
+| MCP, tools | The way extra tools are plugged into Chief. Ours are the eight `crew_*` tools. |
 | Vault | Chief's store of secrets inside the workspace. |
 | Hub | Rerun's server that runs every workspace. |
 | Org key | Our master key to the hub for all our customer workspaces. |
@@ -98,9 +98,9 @@ copies, hub changes, any desktop or phone screen change, any live change. S2b's 
 
 | File | What |
 |---|---|
-| `soul.md` | Chief's whole soul: today's soul (`biz-in-a-box/core-crew/skill/chief-soul.md`) rewritten in Crew Cubed words, every section kept (check-in steps, `ask_user` then end the turn, Brain, what waits on the person), with Rules 1-9 below as one section. All of it sits between `<!-- crew-cubed:rules v1 -->` and `<!-- /crew-cubed:rules -->`. |
+| `soul.md` | Chief's whole soul: today's soul (`biz-in-a-box/core-crew/skill/chief-soul.md`) rewritten in Crew Cubed words, every section kept (check-in steps, `ask_user` then end the turn, Brain, what waits on the person), with Rules 1-9 below as one section. All of it sits between `<!-- crew-cubed:rules vN -->` (N is the version) and `<!-- /crew-cubed:rules -->`. |
 | `rules-versions.json` | `{ "1": "<sha256 of the block>", ... }`. The test fails if the block changes without a new version and hash, so the reconcile (`lib/chief-rules.ts`, in the hourly guide sweep since 2026-12-17) replaces only a block whose text equals a version we shipped. |
-| `skills/crew-cubed-help.md` | Our own steps (from `crew-hq.md`, `phone-template-library.md`, `desktop-docs.md`, `two-views.md`): add a template, add or rename a Dept., switch a Crew Member on or off (phone and desktop), pins, apps. Source for crewcubed.com/help. |
+| `skills/crew-cubed-app-guide.md` | Our own steps (from `crew-hq.md`, `phone-template-library.md`, `desktop-docs.md`, `two-views.md`): add a template, add or rename a Dept., switch a Crew Member on or off (phone and desktop), pins, apps. Source for crewcubed.com/help. |
 | `skills/crew-cubed-tools.md` | When to use each `crew_*` tool, and what to say when they are off. |
 | `skills/crew-cubed-trades.md` | Generated from `trades.json`: each trade, its aliases and its Core Crew. |
 | `trades.json` | 101 trades from `biz-in-a-box/core-crew/skill/templates.json`, keyed by trade slug: `{name, templateName, aliases[], crew[{name, role}]}`; template ids and pictures dropped (ids differ per hub). |
@@ -115,7 +115,7 @@ Every skill file starts with the frontmatter `upsert_skill` expects (`name`, `de
 1. **Words.** Say Crew Member, Dept., Crew HQ, Core Crew, Chosen Crew, Chief, "the Crew Cubed app on your phone",
    "the Crew Cubed desktop app". Tool answers may say "agent", "space" or "box": translate them. Never say the
    words in the forbidden list (two marked lines of the soul name them, the only place they appear).
-2. **Help.** Answer from `crew-cubed-help` first. Use `rerun_hub_search_docs` only for a fact, restated in our
+2. **Help.** Answer from the App Guide in the Brain first. Use `rerun_hub_search_docs` only for a fact, restated in our
    words with our apps' steps and never with its link.
 3. **Templates before building.** For a worker or a trade, check `crew-cubed-trades` and `crew_list_templates`;
    install with the tool, or name the taps when the tools are off (no `crew_*` tools in your list, or a tool
@@ -160,20 +160,22 @@ files instead. biz-in-a-box is not under git, so this repo becomes the source (P
 1. **Crew Cubed tools**, lent by a secret URL in his Vault (needs S2). If S2 fails, S2b: Chief registers the
    server himself with `mcp_register` and url `https://service.crewcubed.com/mcp/v1/${CREW_CUBED_KEY}`, after an
    admin pastes the key into his `request_secret` card. That needs a token-issue screen, so S2b is phase 1c.
-2. **Skills pushed to him** (`crew-cubed-help`, `crew-cubed-tools`, `crew-cubed-trades`) by the install and the
+2. **Skills pushed to him** (`crew-cubed-app-guide`, `crew-cubed-tools`, `crew-cubed-trades`) by the install and the
    reconcile (later), so he is useful with no tools at all.
 3. **Apps he offers, never connects:** mail and calendar through `suggest_service` when the work needs them.
    He never signs in for anyone.
 
-### 3. Powers: Chief's six tools
+### 3. Powers: Chief's eight tools
 
 | Tool | Hub calls | Answer |
 |---|---|---|
-| `crew_list_templates` `{trade?}` | `listTemplates` | Without `trade`: id and name of every reach-`all` template. With `trade`: only the matching ones, with description and Crew Members. |
+| `crew_list_templates` `{trade?}` | `listTemplates` | Without `trade`: id and name of every Core Crew template (reach `all`, without our copies of the library). With `trade`: only the matching ones, with description and Crew Members. |
 | `crew_install_template` `{templateId, deptId, confirmed: true}` | `listTemplates`, `listBoxes`, `installTemplates` | The new Crew Members, that they start switched on while the plan has slots, and where an admin switches them off. Without `confirmed: true` the input is refused. |
 | `crew_list_depts` | `listBoxes` | id, name, Crew Member count. |
 | `crew_create_dept` `{name}` | `listBoxes`, `createBoxes`, `listBoxes` | id, name. Duplicate names refused. |
 | `crew_rename_dept` `{deptId, name}` | `listBoxes`, `renameBox` | id, name. Duplicate names refused. |
+| `crew_create_member` `{deptId, name, description, instructions, confirmed: true}` | `listBoxes`, `listCoworkers`, `getWorkspaceAccess`, `createCoworker` | id, name, Dept., switched on or not. Any other field is refused, so no tools, model, app or setup script. Refused: a second Chief, a twin in the Dept., a workspace whose **Create coworkers** access is off. Added 2026-12-22: the hub lets a Crew Member build another only in its own Dept. |
+| `crew_list_apps` | `runWorkspaceTool` `list_vault` | Each app with how many accounts work, need a sign-in or need a key. Never an account, a holder or a typed name. Added 2026-12-22. |
 | `crew_status` `{topic: depts \| crew \| pace}` | `depts`: `listBoxes`. `crew`: `listBoxes`, `listCoworkers`. `pace`: `getWorkspaceAccess`, `getUsage` | `depts`: names and counts, empty ones flagged. `crew`: name, Dept., run state, description cut to 200 characters. Chief himself is left out. On/off cannot be shown (the hub's list has no such field). `pace`: one of four words, below. |
 
 Every `tools/call` also makes one `getWorkspace` (the status check), whose credit `given` the pace reuses.
@@ -196,18 +198,20 @@ Every `tools/call` also makes one `getWorkspace` (the status check), whose credi
 3. On a timeout, a lost connection or a hub 5xx, the answer says the install may still be finishing and to look
    at the Dept. before adding it again; asking again is safe (the hub answers `alreadyInstalled`).
 
-**`updateCoworker` is never open to the tools.** The chief caller's type excludes it, so Chief makes no change to
-any Crew Member: switching on or off is an admin's, in the apps (phone: PR #110).
+**`updateCoworker` is never open to the tools.** The chief caller's type excludes it, so Chief changes no Crew Member
+that exists: switching on or off is an admin's, in the apps (phone: PR #110).
 
 ### 4. Service structure (engineers)
 
 - **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`: getWorkspace, listTemplates,
   installTemplates, listBoxes, createBoxes, renameBox, deleteBox, updateCoworker, createTemplate, listTeam,
   listCoworkerImages, and for connecting apps (`connect-apps.md`) listCoworkers, listBoxMembers, getCoworker and
-  runWorkspaceTool (two fixed tools only). The app door also runs one server action of the hub's web app, `markServiceAuthorizedAction`,
+  runWorkspaceTool (fixed tools only: connecting apps, and the Vault and Brain tools of the hourly sweeps). The sweeps also
+  use listWorkspaces. The app door also runs one server action of the hub's web app, `markServiceAuthorizedAction`,
   as the person and never with an org key (`lib/hub-actions.ts`).
   `chiefClient(config)` allows exactly `CHIEF_OPERATIONS = listTemplates, installTemplates, listBoxes,
-  createBoxes, renameBox, listCoworkers, getWorkspace, getWorkspaceAccess, getUsage` and sends
+  createBoxes, renameBox, listCoworkers, createCoworker, runWorkspaceTool, getWorkspace, getWorkspaceAccess, getUsage`
+  (`runWorkspaceTool` only for `list_vault`) and sends
   `ORG_KEY_CHIEF`. A missing `ORG_KEY_CHIEF` means the tools answer paused. Create the key from a lasting owner
   account: a key stops when its creator leaves the org.
 - **One core, two doors.** The Dept. logic of `lib/handlers.ts` (reach filter, Dept. name lookup, duplicate
@@ -232,9 +236,13 @@ any Crew Member: switching on or off is an admin's, in the apps (phone: PR #110)
   -32603 answer), so an unknown token with bad JSON gets -32700, not 404.
 - **Token.** 32 random bytes, base64url (43 characters). Redis (the existing Upstash store, `KV_REST_API_*`)
   holds `chieftok:v1:<sha256 hex of the token>` → `{"workspaceId": <int>}`, checked with zod (a bad record is an
-  unknown token). No in-memory cache. The workspace id comes only from that record. Issuing, rotating and the
-  Vault entry are `ensureChief` (phase 1c). For spike S2, `node scripts/chief-token.mjs <workspaceId>` prints a
-  token and the Redis command to store it (nothing written by the script).
+  unknown token). No in-memory cache. The workspace id comes only from that record.
+- **Link** (`lib/chief-link.ts`, 2026-12-22; replaces the planned `ensureChief` credential steps). An hourly sweep with
+  `ORG_KEY_APP` adds the address to the Vault (`add_vault_entry`, lent to Chief alone) in the workspaces
+  `CHIEF_LINK_ROLLOUT` names; unset reaches nobody, and the rules block is updated only there too. `chieflink:v1:<workspaceId>` holds Chief's id, the entry, the live
+  token's hash and a `pending` one: the hub dials a new address before it answers, so both work for that moment. The
+  door refuses any token the record does not name. A link is replaced every week, and at once when anyone but Chief holds it. Rotation (`CHIEF_LINK_ROTATE_BEFORE`) adds the new entry under the
+  other of two names, then deletes the old. An entry an admin deleted, or took from Chief, is never put back.
 - **Workspace status.** The MCP door calls `getWorkspace` on each `tools/call` and refuses unless `status` is
   `active`. The phone door gets the same check (`identity.ts` today only refuses a 404). Wording: "This
   workspace is not active." on the phone; Chief reads "This workspace is not active, so Crew Cubed tools cannot
@@ -244,25 +252,22 @@ any Crew Member: switching on or off is an admin's, in the apps (phone: PR #110)
   org at about 10 installs a minute). Counting is atomic per window set: one Redis `EVAL` for the workspace's minute and day, one for each
   reservation from the key's minute (fixed windows by epoch minute and UTC day; `INCRBY`, and `EXPIRE` when the key
   is new or has no TTL). Each tool
-  reserves its hub calls before it makes them (install: 2 for its reads, then 2 + 3 × the template's members
-  before the install itself); a tool that does not fit is refused before any change. Switch-offs are never refused by a limit. Refused calls and refused
+  reserves its hub calls before it makes them (install: 2 for its reads, then 2); a tool that does not fit is refused before any change. Refused calls and refused
   reservations count (a large refused install uses up the key's minute for everyone: accepted, it is rare). `initialize`, `tools/list` and `ping` are not counted.
 - **Redis client.** The Upstash runner in `pins.ts` moves to `lib/redis.ts`, shared by pins and Chief.
 - **Logs.** One JSON line per `tools/call`: `{chief: 'tool', ws, tool, args: [names], code, ms, tok: <first 8 of the
-  hash>}`; also `{chief: 'unexpected', ws, tool, error: <error class>}` for a failure we did not expect, and
-  `{chief: 'switchOffFailed', ws, templateId, count}` when members stay on.
+  hash>}`; also `{chief: 'unexpected', ws, tool, error: <error class>}` for a failure we did not expect.
   `req.url` is never logged, so the token never reaches our logs (tested for the path and the query form).
   Vercel's own request log records paths: accepted, as `our-chief.md` R2 already does.
 
 ### 5. Phase 1c and later (not built)
 
 - `GET /v1/spend` (admin only) for an admin spend screen in the apps.
-- `ensureChief`, token rotate and revoke, `backfill-chief.mjs`, the `signup-duty` step, the `workspace.ready` org
-  webhook as a second caller.
+- Built 2026-12-22 as the hourly link sweep: tokens issued, rotated and revoked. Creating a missing Chief stays with the
+  sign-up installer.
 - Rotate the token when a member is removed (daily reconcile comparing member lists).
 - S2b's admin key screen.
-- **A switch-on on the phone.** Today only the desktop app can switch a Crew Member on; Jason's rule is that the
-  phone gets whatever the desktop gets (P6).
+- **A switch-on on the phone.** Built (PR #110).
 - Phase 2's first confirm tool: "switch on these Crew Members" (an admin taps Confirm in the app).
 - **Solo-owner mode** (P2).
 

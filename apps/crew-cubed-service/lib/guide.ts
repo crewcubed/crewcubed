@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { APP_GUIDE_MARKDOWN } from '../chief/app-guide.generated.js'
 import versions from '../chief/guide-versions.json' with { type: 'json' }
 import { bringChiefRulesUpToDate, RULES_MARK, type RulesOutcome } from './chief-rules.js'
+import type { LinkRollout } from './chief-link.js'
 import type { OrgCall } from './hub.js'
 import type { KvCommand } from './kv.js'
 
@@ -52,8 +53,8 @@ async function markRules(kv: KvCommand, workspaceId: number): Promise<void> {
     if (record) await kv(['SET', recordKey(workspaceId), JSON.stringify({ ...record, rules: RULES_MARK } satisfies GuideRecord)])
 }
 
-export function needsVisit(record: GuideRecord | null, nowSeconds: number): boolean {
-    return !record || record.version !== GUIDE_VERSION || record.rules !== RULES_MARK || nowSeconds - record.checkedAt >= DAY_SECONDS
+export function needsVisit(record: GuideRecord | null, nowSeconds: number, withRules = true): boolean {
+    return !record || record.version !== GUIDE_VERSION || (withRules && record.rules !== RULES_MARK) || nowSeconds - record.checkedAt >= DAY_SECONDS
 }
 
 export type GuideOutcome = 'current' | 'shared' | 'widened' | 'noCrew' | 'locked'
@@ -89,17 +90,19 @@ export async function bringGuideUpToDate(org: OrgCall, kv: KvCommand, workspaceI
 
 export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; rules: Partial<{ [key in RulesOutcome | 'failed']: number }>; more: boolean; skipped?: { workspaceId: number; reason: string }[] }
 
+// `rulesFor` holds the rules back to the workspaces whose Chief has our tools (CHIEF_LINK_ROLLOUT): the rules teach them.
 // One page walk of the organization's workspaces; only those due a visit cost hub calls, at most
 // WRITES_PER_RUN of them, and the next hourly run picks up the rest.
-export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number, only: ReadonlySet<number> | null = null): Promise<GuideSweep> {
+export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number, only: ReadonlySet<number> | null = null, rulesFor: LinkRollout = 'all'): Promise<GuideSweep> {
     const sweep: GuideSweep = { visited: 0, outcomes: {}, rules: {}, more: false }
     let cursor: string | null = null
     do {
         const page = workspacePage.parse(await org('listWorkspaces', { query: cursor ? { cursor } : {} }))
         for (const workspace of page.data) {
             if (only && !only.has(workspace.id)) continue
+            const withRules = rulesFor === 'all' || rulesFor.has(workspace.id)
             const reason = workspace.status !== 'active' ? `status ${workspace.status}` : workspace.machine !== 'running' ? `machine ${workspace.machine}` : null
-            const due = reason === null && needsVisit(await readRecord(kv, workspace.id), nowSeconds)
+            const due = reason === null && needsVisit(await readRecord(kv, workspace.id), nowSeconds, withRules)
             // A rollout limited to a few workspaces says why it left one of them alone.
             if (only && !due) (sweep.skipped ??= []).push({ workspaceId: workspace.id, reason: reason ?? 'up to date' })
             if (!due) continue
@@ -113,7 +116,7 @@ export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: numbe
                 return 'failed' as const
             })
             sweep.outcomes[outcome] = (sweep.outcomes[outcome] ?? 0) + 1
-            if (outcome === 'locked' || outcome === 'failed') continue
+            if (outcome === 'locked' || outcome === 'failed' || !withRules) continue
             const rules = await bringChiefRulesUpToDate(org, workspace.id).catch(err => {
                 console.error('[crew-cubed-service] chief rules: workspace not brought up to date', workspace.id, err instanceof Error ? `${err.name} ${err.message}` : err)
                 return 'failed' as const

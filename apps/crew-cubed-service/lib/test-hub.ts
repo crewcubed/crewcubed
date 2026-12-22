@@ -5,8 +5,10 @@ export const KV = 'https://kv.test'
 const BASE = '/api/organization/v1'
 
 export type FakeBox = { id: string; name: string; coworkerCount: number }
-export type FakeAgent = { id: string; name: string; description?: string; status?: string; space_id?: string; handle?: string; look?: unknown; soul?: string }
+export type FakeAgent = { id: string; name: string; description?: string; status?: string; created_at?: string; space_id?: string; handle?: string; look?: unknown; soul?: string }
 export type FakeTemplate = { id: string; name: string; coworkers: { name: string; role: string }[]; reach?: 'all' | 'internal' }
+
+export type FakeVaultEntry = { id: string; kind: string; name: string; slug?: string; status: string; account?: string; sharedWithAll?: boolean; coworkers?: { id: string; name: string }[] }
 
 export type FakeHubOptions = {
     status?: string
@@ -17,6 +19,17 @@ export type FakeHubOptions = {
     templates?: FakeTemplate[]
     boxes?: FakeBox[]
     agents?: FakeAgent[]
+    vault?: FakeVaultEntry[]
+    vaultMissing?: boolean
+    vaultCrewUnread?: boolean
+    paidAccounts?: { slug: string; status: string }[]
+    // What add_vault_entry does: answer, fail before keeping anything, or keep the entry and lose the answer.
+    addVault?: 'ok' | 'error' | 'lost'
+    create?: 'ok' | 'noSlot' | 'timeout' | 'refused'
+    createSwitchedOff?: boolean
+    machine?: string
+    // Called with the address of a new link while the hub adds it, as the real hub dials it.
+    onDial?: (url: string) => Promise<void>
     // What installTemplates does: answer, answer with alreadyInstalled, hang past the timeout, or fail.
     install?: 'ok' | 'already' | 'error' | 'busy' | 'timeout' | 'refused'
     kvDown?: boolean
@@ -30,6 +43,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
     const state = {
         boxes: [...(options.boxes ?? [{ id: 'b1', name: 'Crew HQ', coworkerCount: 1 }, { id: 'b2', name: 'Front Desk', coworkerCount: 0 }])],
         agents: [...(options.agents ?? [{ id: 'chief', name: 'Chief', description: 'Lead', status: 'idle', space_id: 'b1', handle: 'chief', soul: 'secret soul' }])],
+        vault: [...(options.vault ?? [])].map(entry => ({ sharedWithAll: false, coworkers: [], ...entry })) as Required<Pick<FakeVaultEntry, 'id' | 'kind' | 'name' | 'status' | 'sharedWithAll' | 'coworkers'>>[],
         templates: options.templates ?? [
             { id: 't-barber', name: 'Core Crew · Barbershops', coworkers: [{ name: 'Grace', role: 'Booking desk assistant' }, { name: 'Stella', role: 'Reviews manager' }] },
             { id: 't-internal', name: 'Internal only', coworkers: [], reach: 'internal' as const },
@@ -47,6 +61,27 @@ export function fakeHub(options: FakeHubOptions = {}) {
         const path = url.pathname.slice(BASE.length)
         if (path === '/workspaces/7' && method === 'GET') return json({ id: 7, status: options.status ?? 'active', credit: { usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, given: options.creditGiven ?? true } })
         if (path.startsWith('/workspaces/') && !path.startsWith('/workspaces/7')) return json({ error: 'Not found' }, 404)
+        if (path === '/workspaces' && method === 'GET') return json({ data: [{ id: 6, status: 'archived', machine: 'running' }, { id: 7, status: options.status ?? 'active', machine: options.machine ?? 'running' }], nextCursor: null })
+        if (path === '/workspaces/7/coworkers' && method === 'POST') {
+            if (options.create === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+            if (options.create === 'refused') return json({ error: 'Box not found' }, 422)
+            state.agents.push({ id: 'made', name: body.name, description: body.description, status: 'idle', space_id: body.spaceId, soul: body.soul })
+            return json({ agentId: 'made', name: body.name, handle: 'made', spaceId: body.spaceId, active: options.create !== 'noSlot', connectors: [] }, 201)
+        }
+        if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: options.paidAccounts ?? [], coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
+        if (path === '/workspaces/7/tools/add_vault_entry') {
+            if (options.addVault === 'error') return json({ error: { code: 'refused', message: `Could not reach ${body.url}` } }, 422)
+            await options.onDial?.(body.url)
+            const entry = { id: `v${state.vault.length + 1}-${body.name}`, kind: 'mcp', name: body.name, status: 'active', sharedWithAll: false, coworkers: body.agentIds.map((id: string) => ({ id, name: 'Chief' })) }
+            state.vault.push(entry)
+            if (options.addVault === 'lost') return json({ error: 'The engine did not answer' }, 502)
+            return json(entry)
+        }
+        if (path === '/workspaces/7/tools/delete_vault_entry') {
+            if (body.confirm !== true) return json({ error: 'confirm' }, 422)
+            state.vault = state.vault.filter(entry => entry.id !== body.entryId)
+            return json({ deleted: true, detached: [] })
+        }
         if (path === '/templates' && method === 'GET')
             return json({ data: state.templates.map(t => ({ id: t.id, name: t.name, description: `${t.name} team`, coworkers: t.coworkers, sourceWorkspaceId: null, reach: { kind: t.reach ?? 'all' }, installCount: 0, capturedAt: 'x' })) })
         if (path === '/workspaces/7/boxes' && method === 'GET') return json({ boxes: state.boxes.map(b => ({ ...b, createdAt: null })) })
@@ -73,7 +108,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             if (options.install === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
             return json({ installed: [{ templateId: body.templates[0].id, coworkerIds: ids, alreadyInstalled: options.install === 'already' }] })
         }
-        if (path === '/workspaces/7/access' && method === 'GET') return json({ followsDefaults: true, settings: { features: { usage: options.usageFeature ?? true } } })
+        if (path === '/workspaces/7/access' && method === 'GET') return json({ followsDefaults: true, settings: { features: { usage: options.usageFeature ?? true, createCoworkers: !options.createSwitchedOff } } })
         if (path === '/usage' && method === 'GET')
             return json({ workspaces: [{ workspaceId: 6, name: 'Other', usedMicros: 1, leftMicros: 1, spentPerDayMicros: 1 }, { workspaceId: 7, name: 'Ours', usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, spentPerDayMicros: options.spentPerDayMicros ?? 1_000_000 }] })
         return json({ error: 'unexpected' }, 500)
@@ -85,7 +120,8 @@ export function fakeHub(options: FakeHubOptions = {}) {
         const [name, ...args] = command
         if (name === 'GET') return json({ result: kv.get(String(args[0]))?.value ?? null })
         if (name === 'SET') {
-            kv.set(String(args[0]), { value: String(args[1]), ttl: args[2] === 'EX' ? Number(args[3]) : -1 })
+            if (args.includes('NX') && kv.has(String(args[0]))) return json({ result: null })
+            kv.set(String(args[0]), { value: String(args[1]), ttl: args.includes('EX') ? Number(args[args.indexOf('EX') + 1]) : -1 })
             return json({ result: 'OK' })
         }
         if (name === 'EXISTS') return json({ result: kv.has(String(args[0])) ? 1 : 0 })

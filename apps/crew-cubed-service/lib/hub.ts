@@ -10,9 +10,11 @@ export type OrgOperation = keyof typeof organizationApi
 export const APP_OPERATIONS = ['getWorkspace', 'listWorkspaces', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages', 'listCoworkers', 'listBoxMembers', 'getCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 export type AppOperation = (typeof APP_OPERATIONS)[number]
 
-// Never `updateCoworker`: Chief makes no change to a Crew Member (switching on or off is an admin's, in the apps).
-export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
+// Never `updateCoworker`: Chief changes no Crew Member that exists (switching on or off is an admin's, in the apps).
+// `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
+export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'createCoworker', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
+export const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault']
 
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
 // the credit moved from the organization's reserve to a workspace, and `listCoworkers` with `runWorkspaceTool`,
@@ -36,7 +38,11 @@ export function orgClient(config: HubConfig, allowed: readonly OrgOperation[] = 
 }
 
 export function chiefClient(config: HubConfig): ChiefCall {
-    return client(config, CHIEF_OPERATIONS)
+    const call = client(config, CHIEF_OPERATIONS)
+    return async (operation, input) => {
+        if (operation === 'runWorkspaceTool' && !CHIEF_WORKSPACE_TOOLS.includes(String(input?.params?.tool))) throw new Error(`Workspace tool not allowed: ${String(input?.params?.tool)}`)
+        return call(operation, input)
+    }
 }
 
 function client<Op extends OrgOperation>(config: HubConfig, allowed: readonly Op[]): (operation: Op, input?: CallInput) => Promise<unknown> {

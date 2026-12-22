@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { CHIEF_DESCRIPTION } from '@rerun/contracts'
 import { forbiddenIn } from '../chief/words.js'
 import { paceOf, PACE_TEXTS, type PaceInput } from '../chief/pace.js'
 import { CHIEF_TEXTS, ChiefRefusal } from './chief-errors.js'
@@ -37,12 +38,94 @@ async function setup(options: FakeHubOptions = {}) {
 
 describe("Chief's hub client", () => {
     it('reaches exactly the operations Chief needs, with his own key', async () => {
-        expect([...CHIEF_OPERATIONS].sort()).toEqual(['createBoxes', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'installTemplates', 'listBoxes', 'listCoworkers', 'listTemplates', 'renameBox'])
+        expect([...CHIEF_OPERATIONS].sort()).toEqual(['createBoxes', 'createCoworker', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'installTemplates', 'listBoxes', 'listCoworkers', 'listTemplates', 'renameBox', 'runWorkspaceTool'])
         const { hub, ctx } = await setup()
         await expect((ctx.org as (op: string) => Promise<unknown>)('updateCoworker')).rejects.toThrow('Operation not allowed: updateCoworker')
         await expect((ctx.org as (op: string) => Promise<unknown>)('deleteBox')).rejects.toThrow('Operation not allowed')
         expect(hub.calls.every(call => call.auth === 'Bearer rko_chief')).toBe(true)
         expect(APP_OPERATIONS).toContain('updateCoworker')
+    })
+
+    it("reaches one of the hub's workspace tools, the list of apps, and no other", async () => {
+        const { hub, ctx } = await setup()
+        for (const tool of ['answer_card', 'list_pending_cards', 'read_conversation', 'db_execute', 'create_agent_share', 'add_vault_entry', 'update_agent', undefined])
+            await expect(ctx.org('runWorkspaceTool', { params: { workspaceId: 7, ...(tool ? { tool } : {}) }, body: {} })).rejects.toThrow('Workspace tool not allowed')
+        expect(hub.calls.some(call => call.path.includes('/tools/'))).toBe(false)
+    })
+})
+
+const member = { deptId: 'b2', name: 'Nora', description: 'Answers the phone', instructions: 'You are Nora. You answer the phone for the shop and never give a price.', confirmed: true }
+const made = (hub: ReturnType<typeof fakeHub>) => hub.calls.filter(call => call.method === 'POST' && call.path.endsWith('/coworkers'))
+
+describe('crew_create_member', () => {
+    it('builds the Crew Member in the Dept. named, with these four fields and nothing else', async () => {
+        const { hub, call, reserve } = await setup()
+        const answer = await call('crew_create_member', member)
+        expect(answer.text).toContain('Nora is now in the Dept. Front Desk, switched on.')
+        expect(made(hub).map(c => c.body)).toEqual([{ name: 'Nora', description: 'Answers the phone', soul: member.instructions, spaceId: 'b2' }])
+        expect(reserve.mock.calls.map(([n]) => n)).toEqual([3, 1])
+    })
+
+    it('says when the plan had no free slot', async () => {
+        const { call } = await setup({ create: 'noSlot' })
+        expect((await call('crew_create_member', member)).text).toContain('switched off, because the plan has no free Crew Member slot')
+    })
+
+    it.each([
+        ['no yes', { ...member, confirmed: false }],
+        ['a field that would give it more', { ...member, tools: { createAgent: true } }],
+        ['a setup script', { ...member, setup: { required: true, prompt: 'x' } }],
+        ['no real instructions', { ...member, instructions: 'Help.' }],
+    ])('refuses %s', async (_, input) => {
+        const { hub, call } = await setup()
+        await expect(call('crew_create_member', input)).rejects.toMatchObject({ code: 'badInput' })
+        expect(made(hub)).toEqual([])
+    })
+
+    it('refuses a second Chief, by name or by description, a twin, a Dept. that is gone and a workspace that switched it off', async () => {
+        const { hub, call } = await setup({ agents: [{ id: 'n', name: 'Nora', space_id: 'b2' }] })
+        await expect(call('crew_create_member', { ...member, name: ' chief ' })).rejects.toThrow('There is one Chief')
+        await expect(call('crew_create_member', { ...member, name: 'Max', description: CHIEF_DESCRIPTION })).rejects.toThrow('There is one Chief')
+        await expect(call('crew_create_member', { ...member, name: 'nora' })).rejects.toThrow('already has a Crew Member called Nora')
+        await expect(call('crew_create_member', { ...member, deptId: 'gone' })).rejects.toThrow('no longer exists')
+        expect(made(hub)).toEqual([])
+        const off = await setup({ createSwitchedOff: true })
+        await expect(off.call('crew_create_member', member)).rejects.toThrow('switched off for this workspace')
+        expect(made(off.hub)).toEqual([])
+    })
+
+    it('says it may still be coming after a timeout, and that nothing was made after a refusal', async () => {
+        await expect((await setup({ create: 'timeout' })).call('crew_create_member', member)).rejects.toMatchObject({ code: 'createPending' })
+        await expect((await setup({ create: 'refused' })).call('crew_create_member', member)).rejects.toMatchObject({ code: 'failed' })
+    })
+})
+
+describe('crew_list_apps', () => {
+    it('counts accounts by app and state, and shows no account, holder, typed name or secret', async () => {
+        const { call } = await setup({
+            paidAccounts: [{ slug: 'whatsapp', status: 'connected' }, { slug: 'whatsapp', status: 'needs_reconnect' }, { slug: 'slack', status: 'paused' }],
+            vault: [
+                { id: 'v1', kind: 'service', slug: 'gmail', name: "Ana's private mail", account: 'ana@shop.test', status: 'active', coworkers: [{ id: 'n', name: 'Nora' }] },
+                { id: 'v2', kind: 'service', slug: 'gmail', name: 'Gmail', status: 'needs_auth' },
+                { id: 'v3', kind: 'service', slug: 'ahrefs', name: 'Ahrefs', status: 'needs_config' },
+                { id: 'v4', kind: 'secret', name: 'BANK_PIN', status: 'active' },
+                { id: 'v5', kind: 'mcp', name: 'Private server', status: 'active' },
+            ],
+        })
+        const answer = await call('crew_list_apps')
+        expect(answer.data).toEqual({
+            apps: [
+                { app: 'ahrefs', working: 0, needsSignIn: 0, needsKey: 1, paused: 0 },
+                { app: 'gmail', working: 1, needsSignIn: 1, needsKey: 0, paused: 0 },
+                { app: 'slack', working: 0, needsSignIn: 0, needsKey: 0, paused: 1 },
+                { app: 'whatsapp', working: 1, needsSignIn: 1, needsKey: 0, paused: 0 },
+            ],
+        })
+        expect(answer.text).not.toMatch(/ana|nora|bank|private/i)
+    })
+
+    it('says so when the workspace keeps no shared apps', async () => {
+        await expect((await setup({ vaultMissing: true })).call('crew_list_apps')).rejects.toThrow('no shared apps yet')
     })
 })
 
@@ -173,8 +256,8 @@ describe('what Chief reads', () => {
         for (const text of texts) expect(forbiddenIn(text), text).toEqual([])
     })
 
-    it('lists six tools, each input as JSON Schema', () => {
-        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_status'])
+    it('lists eight tools, each input as JSON Schema', () => {
+        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', 'crew_list_apps', 'crew_status'])
         for (const tool of toolList()) expect(tool.inputSchema).toMatchObject({ type: 'object' })
     })
 })
