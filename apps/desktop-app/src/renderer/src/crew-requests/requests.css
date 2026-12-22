@@ -1,0 +1,30 @@
+/* [CREW-CUBED] Chief asks an admin. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun. */
+html, body, #root { min-height: 100%; margin: 0; background: var(--background); color: var(--foreground); }
+.asked { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 22px 20px 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.asked h1 { margin: 4px 0 6px; font-size: 20px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.asked-muted { color: var(--muted-foreground); font-size: 13px; line-height: 1.45; margin: 0; overflow-wrap: anywhere; }
+.asked-center { text-align: center; }
+.asked-place { margin-left: 8px; color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
+.asked-rows { margin: 0; border-radius: 12px; overflow: hidden; background: var(--muted); }
+.asked-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 12px; padding: 10px 14px; border-top: 1px solid var(--border); }
+.asked-row:first-child { border-top: 0; }
+.asked-row-long { grid-template-columns: minmax(0, 1fr); }
+.asked-row dt { color: var(--muted-foreground); font-size: 13px; }
+.asked-row dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.asked-long { max-height: max(140px, calc(100vh - 535px)); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; border-radius: 8px; background: var(--background); font-size: 13px; line-height: 1.5; }
+.asked footer { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; margin: 0 -20px; padding: 12px 20px 16px; background: var(--background); border-top: 1px solid var(--border); }
+.asked-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.asked-actions button { flex: 1 1 140px; min-height: 40px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; transition: opacity var(--motion-fast, 150ms) ease-out; }
+.asked-primary { border: 0; background: var(--brand); color: var(--brand-ink, #fff); }
+.asked-secondary { border: 1px solid var(--border); background: transparent; color: inherit; }
+.asked-more { display: flex; justify-content: center; gap: 20px; }
+.asked-more button { min-height: 28px; border: 0; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; }
+.asked-more button:hover { color: var(--foreground); }
+.asked button:disabled { opacity: 0.45; cursor: default; }
+.asked button:focus-visible, .asked-long:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.asked-done { color: var(--success); margin: 0; overflow-wrap: anywhere; }
+.asked-said { margin: 0; overflow-wrap: anywhere; }
+.asked-error { color: var(--destructive); margin: 0; font-size: 13px; }
+.asked-in { animation: asked-fade var(--motion-fast, 150ms) ease-out; }
+@keyframes asked-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .asked-in { animation: none; } .asked-actions button { transition: none; } }
