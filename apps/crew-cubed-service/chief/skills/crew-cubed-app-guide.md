@@ -22,8 +22,11 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 ## Email Addresses
 
-- Every Crew Member, Chief included, has its own email address: its name, a dot, four letters, then
-  `@email.crewcubed.com`. It stays the same after a rename.
+- Every Crew Member, Chief included, has its own email address, ending in `@email.crewcubed.com`.
+- **Pick it:** when you make a new Crew Member on the desktop, the **Email** field under its name suggests an
+  address. Keep it or type your own; if it is taken, a few free ones show under it. It can't be changed later,
+  not even by a rename. Chief, and Crew Members from the Crew Library or a copy, get their name, a dot and four
+  letters.
 - **Find it:** on the phone, on the Crew Member's details screen, under its name (a tap copies it); on the
   desktop, under its name on its card, with a copy button.
 - <!-- crew --> Asked for your own address: read the Brain page `crew-email-addresses` (`get_brain_page`) and
@@ -31,7 +34,9 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - A mail to the address starts the Crew Member like a chat message does. It reads who sent it, the subject,
   the text and the files. Files land in its files under `attachments/email/`. A calendar invitation gives you the date,
   time, organizer, guests and video call link.
-- It answers from its own address, in the same thread, and writes as itself, never as you.
+- It answers from its own address, in the same thread, and writes as itself, never as you. To show another
+  name, such as your company's: on the desktop, click the address on the card and fill in **Sender name**.
+- It can write formatted mail, with headings, colors and tables: ask for it. It can't attach files.
 - Who may write: people in the workspace always may. On the desktop, click the address on the card to set
   the rest. **Also Allowed** lists outside addresses, or whole companies written `@company.com`, whose
   mail you read at once. **Anyone Else** is for everyone not on that list. **Ask Me First** holds their mail:
@@ -50,13 +55,25 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   phone's own. Tap a voice to hear it. The call speaks the app's language, set in Preferences, **Language**.
 - The first call asks for the microphone and speech recognition.
 
+## Google Meet Calls
+
+- A Crew Member, or Chief, can sit in a Google Meet call and take notes. Paste the link in its chat, such as
+  "Join this call and take notes". For a later call, give it the time, or invite its email address to the event.
+- It joins as a guest, so the host may have to let it in. It says in the call chat that it is an AI assistant
+  taking notes. It listens and can answer in the call chat, but never speaks out loud or turns on a camera.
+- Afterward it writes a summary with the actions agreed, then does what you asked, such as mailing it.
+- It needs a **Medium** or **Large** machine (see Upgrades and Credits), and writing down what is said uses a
+  little credit. Medium sits in one call at a time, Large in three. It leaves after 2 hours.
+- Google Meet only: not Zoom or Microsoft Teams. A meeting open only to its own company's accounts won't let
+  it in.
+
 ## Crew Members and Chief
 
 - **Talk to one:** tap or click it, in Crew HQ or in the list; its chat opens. Chief is always first.
 - **Add a Core Crew, a Specialist or a Use Case:** on the phone, tap **Crew Library** at the top of Home. The
   library has three tabs: **Core Crew**, **Specialists** and **Use Cases**, with search. Tap a card, then
   **Add to My Crew** (it goes into the first Dept.) or **Add to a Dept.** (pick one, or **New Dept.**). On the
-  desktop, **Crew Library** in the sidebar (or **+**, then **Template**), with the same three tabs. Only an admin can add; anyone else is told
+  desktop, **Crew Library** in the sidebar (or **+**, then **From a Template**), with the same three tabs. Only an admin can add; anyone else is told
   to ask an admin. New Crew Members from a Core Crew start switched on.
 - **Switch one on or off:** on the phone, press and hold it on Home, then **Switch On** or **Switch Off**. On
   the desktop, open it, then **Settings**. Only an admin can. Switching on needs a free Crew Member slot.
@@ -64,6 +81,16 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Pins:** pin the Crew Members you talk to most so they stay at the top, after Chief. On the desktop,
   right-click one, then **Pin to Top**. Pins follow the person to the phone and other computers.
 - Chief can add a Core Crew, or add or rename a Dept., after a yes on a card. He never deletes.
+
+## Chats
+
+- **Rename (desktop):** double-click the chat's tab. **General** keeps its name.
+- **Archive or delete several (desktop):** open the Crew Member's **Conversations** and tick the ones you want, or use
+  **Select older than** for finished chats, then **Archive** or **Delete**. Delete asks first. You can also ask
+  Chief to archive a Crew Member's old chats.
+- **Messages waiting in line:** while a Crew Member works, new messages wait. On the desktop, drag them to
+  change the order, or click the arrow on one to stop the work and send it now.
+- A voice message lasts up to 5 minutes, then waits for you to send it.
 
 ## Depts.
 
@@ -107,9 +134,13 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   **More info**, then **Run anyway**.
 - Sign in with Google, Apple, a code sent to your email or your phone number.
 - **Desktop only:** notifications, a count on the app icon, **Quick ask** (⌘⇧Spacebar on a Mac, Ctrl Shift Spacebar
-  on Windows and Linux) to ask Chief from any app, a small bar of Crew Member faces at the edge of the screen,
+  on Windows and Linux) to ask Chief from any app, or on a Mac a click on the Crew Cubed icon in the menu bar
+  (right-click it for its menu), a small bar of Crew Member faces at the edge of the screen,
   and on a Mac the island around the notch where you approve or answer without opening the app. In a wide
   window, **Recent** lists everyone by last chat, **Dept.** by Dept.
+- **Look and motion (desktop):** in Preferences, **Font** (Default, System or Serif) and **Reduce motion**. In the
+  desktop app's own settings, **Reduce motion on battery**, and **Animate in the background**, which keeps the Crew
+  moving while you work in another app.
 - **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
 
