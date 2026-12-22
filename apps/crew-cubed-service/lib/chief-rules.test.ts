@@ -38,12 +38,12 @@ describe("Chief's rules in a live workspace", () => {
         expect(upgradeRules('Rules written by hand.')).toEqual({ soul: 'Rules written by hand.', outcome: 'unmarked' })
     })
 
-    // What a sign-up installed with an old copy of the installer looks like (Armen's workspace, 2026-12-22).
+    // What a sign-up installed with an old copy of the installer looks like (found live, 2026-12-22).
     it('replaces the text the sign-up installer wrote before the block existed, unless the owner changed it', async () => {
         const installed = readFileSync(new URL('./__fixtures__/chief-soul-2026-12-14.md', import.meta.url), 'utf8')
         expect(upgradeRules(installed)).toEqual({ soul: RULES_BLOCK_TEXT, outcome: 'updated' })
         expect(upgradeRules(installed.trim())).toEqual({ soul: RULES_BLOCK_TEXT, outcome: 'updated' })
-        const changed = `${installed}\nAlways answer in Armenian.`
+        const changed = `${installed}\nAlways answer in French.`
         expect(upgradeRules(changed)).toEqual({ soul: changed, outcome: 'unmarked' })
         const live = fakeOrg(installed)
         expect(await bringChiefRulesUpToDate(live.org, 1)).toBe('updated')
