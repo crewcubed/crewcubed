@@ -222,7 +222,29 @@ const SHARED_COPY_TEXTS = {
     },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS }
+// What Chief asks an admin (docs/crew-cubed/designs/chief-approvals.md), in English until translated. The request itself
+// is worded by the service.
+const CHIEF_REQUEST_TEXTS = {
+    sheet: {
+        title: 'Chief Needs Your OK',
+        place: '{n} of {total}',
+        intro: 'Chief asks for this in {workspace}. Nothing changes until you approve it.',
+        hint: 'If nobody on your team asked for it, decline it.',
+        readFirst: 'Scroll to the end to approve.',
+        approve: 'Approve',
+        decline: 'Decline',
+        declineAll: 'Decline All',
+        later: 'Not Now',
+        next: 'Next Request',
+        done: 'Done',
+        empty: 'Nothing waits for you.',
+        loadFailed: "Couldn't load what Chief asked for.",
+        noAnswer: "Crew Cubed didn't hear back. It may have happened: look at the Dept. before you try again.",
+        retry: 'Try Again',
+    },
+}
+
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { sourceCode: 'Source code', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -247,7 +269,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { addedShareSchema, billingPortalSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type CrewMemberShare, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -20,14 +20,17 @@ export class ServiceCallError extends Error {
     }
 }
 
-type Call = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown }
+type Call = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; timeoutMs?: number }
 
-export async function callService<T>(origin: string, caller: ServiceCaller, path: string, schema: { parse: (value: unknown) => T } | null, { method = 'GET', body }: Call = {}, send: typeof fetch = fetch): Promise<T> {
+export async function callService<T>(origin: string, caller: ServiceCaller, path: string, schema: { parse: (value: unknown) => T } | null, { method = 'GET', body, timeoutMs }: Call = {}, send: typeof fetch = fetch): Promise<T> {
+    const controller = new AbortController()
+    const timer = timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs)
     const res = await send(`${origin}${path}`, {
         method,
         headers: { Accept: 'application/json', Authorization: `Bearer ${caller.accessToken}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(caller.workspaceId), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
         body: body === undefined ? undefined : JSON.stringify(body),
-    })
+        ...(timeoutMs === undefined ? {} : { signal: controller.signal }),
+    }).finally(() => clearTimeout(timer))
     if (res.status === 204) return undefined as T
     const payload: unknown = await res.json().catch(() => null)
     if (!res.ok) {
@@ -174,6 +177,13 @@ export function useCoreCrewCatalog(): CatalogState & { reload: () => void } {
     const reload = useCallback(() => setAttempt(value => value + 1), [])
     return { ...catalog, reload }
 }
+
+// What Chief asks an admin to approve (docs/crew-cubed/designs/chief-approvals.md).
+export const fetchChiefRequests = (caller: ServiceCaller): Promise<ChiefRequestList> => callService(origin(), caller, '/v1/chief/requests', chiefRequestListSchema, { timeoutMs: 20_000 })
+
+// A Core Crew unpacks on the machine while the service holds the answer.
+const ANSWER_TIMEOUT_MS = 130_000
+export const answerChiefRequest = (caller: ServiceCaller, id: string, how: 'approve' | 'decline'): Promise<AnsweredChiefRequest> => callService(origin(), caller, `/v1/chief/requests/${encodeURIComponent(id)}/${how}`, answeredChiefRequestSchema, { method: 'POST', body: {}, timeoutMs: ANSWER_TIMEOUT_MS })
 
 // Upgrades (docs/crew-cubed/upgrades.md): what the workspace pays for, and changing it (admins).
 export const fetchUpgrades = (caller: ServiceCaller): Promise<UpgradesView> => callService(origin(), caller, '/v1/upgrades', upgradesViewSchema)
