@@ -10,11 +10,16 @@ export type OrgOperation = keyof typeof organizationApi
 export const APP_OPERATIONS = ['getWorkspace', 'listWorkspaces', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages', 'listCoworkers', 'listBoxMembers', 'getCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 export type AppOperation = (typeof APP_OPERATIONS)[number]
 
-// Never `updateCoworker`: Chief changes no Crew Member that exists (switching on or off is an admin's, in the apps).
+// Reads only: what Chief wants changed is a request an admin answers (docs/crew-cubed/designs/chief-approvals.md).
 // `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
-export const CHIEF_OPERATIONS = ['listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'listCoworkers', 'listCoworkerImages', 'createCoworker', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
+export const CHIEF_OPERATIONS = ['listTemplates', 'listBoxes', 'listCoworkers', 'listCoworkerImages', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
 export const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault']
+
+// The writes behind an admin's Approve. Only the approve route (lib/router.ts) builds this client.
+// Never `updateCoworker` or a delete: no change Chief can ask for needs them yet.
+export const APPROVED_OPERATIONS = ['installTemplates', 'createBoxes', 'renameBox', 'createCoworker'] as const satisfies readonly OrgOperation[]
+type ApprovedOperation = (typeof APPROVED_OPERATIONS)[number]
 
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
 // the credit moved from the organization's reserve to a workspace, and `listCoworkers` with `runWorkspaceTool`,
@@ -28,6 +33,7 @@ export type CallInput = { params?: Record<string, string | number>; query?: Reco
 
 export type OrgCall<Op extends OrgOperation = AppOperation> = (operation: Op, input?: CallInput) => Promise<unknown>
 export type ChiefCall = (operation: ChiefOperation, input?: CallInput) => Promise<unknown>
+export type ApprovedCall = OrgCall<ApprovedOperation>
 
 const DEFAULT_TIMEOUT_MS = 20_000
 

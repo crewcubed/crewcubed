@@ -38,6 +38,7 @@ export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'shareGone',
     'tooManyRequests',
     'planInactive',
+    'requestGone',
 ] as const
 export type CrewCubedServiceErrorCode = (typeof CREW_CUBED_SERVICE_ERROR_CODES)[number]
 
@@ -74,6 +75,7 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     shareGone: 404,
     tooManyRequests: 429,
     planInactive: 409,
+    requestGone: 409,
 }
 
 export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
@@ -295,6 +297,19 @@ export const sameUpgradeChoice = (a: UpgradeChoice, b: UpgradeChoice): boolean =
 
 export const billingPortalSchema = z.object({ url: z.string() })
 
+// What Chief asks to add or change, answered by an admin (docs/crew-cubed/designs/chief-approvals.md). The words are the
+// service's: an app draws any title and rows, so a new kind of change needs no new app. `long` text opens in full.
+export const CHIEF_REQUEST_STATES = ['waiting', 'running', 'done', 'failed', 'unknown', 'declined', 'expired'] as const
+export type ChiefRequestState = (typeof CHIEF_REQUEST_STATES)[number]
+export const chiefRequestRowSchema = z.object({ label: z.string(), value: z.string(), long: z.boolean() })
+export const chiefRequestSchema = z.object({ id: z.string(), kind: z.string(), title: z.string(), rows: z.array(chiefRequestRowSchema), note: z.string(), askedAt: z.number(), expiresAt: z.number() })
+export type ChiefRequest = z.infer<typeof chiefRequestSchema>
+// `admin: false` comes with no requests: only an admin answers them.
+export const chiefRequestListSchema = z.object({ admin: z.boolean(), workspace: z.string(), requests: z.array(chiefRequestSchema) })
+export type ChiefRequestList = z.infer<typeof chiefRequestListSchema>
+export const answeredChiefRequestSchema = z.object({ state: z.enum(CHIEF_REQUEST_STATES), text: z.string() })
+export type AnsweredChiefRequest = z.infer<typeof answeredChiefRequestSchema>
+
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
 
@@ -331,6 +346,9 @@ export const crewCubedServiceApi = {
     changeUpgrades: endpoint({ method: 'POST', path: '/v1/upgrades', body: upgradeChoiceSchema, response: upgradeCheckoutSchema, admin: true }),
     billingPortal: endpoint({ method: 'POST', path: '/v1/upgrades/billing', response: billingPortalSchema, admin: true }),
     buyCredits: endpoint({ method: 'POST', path: '/v1/upgrades/credits', body: buyCreditsSchema, response: creditCheckoutSchema, admin: true }),
+    listChiefRequests: endpoint({ method: 'GET', path: '/v1/chief/requests', response: chiefRequestListSchema, admin: false }),
+    approveChiefRequest: endpoint({ method: 'POST', path: '/v1/chief/requests/{requestId}/approve', response: answeredChiefRequestSchema, admin: true }),
+    declineChiefRequest: endpoint({ method: 'POST', path: '/v1/chief/requests/{requestId}/decline', response: answeredChiefRequestSchema, admin: true }),
 }
 export type CrewCubedServiceApi = typeof crewCubedServiceApi
 

@@ -5,7 +5,7 @@ export const KV = 'https://kv.test'
 const BASE = '/api/organization/v1'
 
 export type FakeBox = { id: string; name: string; coworkerCount: number }
-export type FakeAgent = { id: string; name: string; description?: string; status?: string; created_at?: string; space_id?: string; handle?: string; look?: unknown; soul?: string }
+type FakeAgent = { id: string; name: string; description?: string; status?: string; tools?: unknown; created_at?: string; space_id?: string; handle?: string; look?: unknown; soul?: string }
 export type FakeTemplate = { id: string; name: string; coworkers: { name: string; role: string }[]; reach?: 'all' | 'internal' }
 
 export type FakeVaultEntry = { id: string; kind: string; name: string; slug?: string; status: string; account?: string; sharedWithAll?: boolean; coworkers?: { id: string; name: string }[] }
@@ -34,6 +34,10 @@ export type FakeHubOptions = {
     // What installTemplates does: answer, answer with alreadyInstalled, hang past the timeout, or fail.
     install?: 'ok' | 'already' | 'error' | 'busy' | 'timeout' | 'refused'
     kvDown?: boolean
+    // Who the person behind /api/v1/me is.
+    role?: 'admin' | 'member'
+    // What createBoxes and renameBox do.
+    dept?: 'ok' | 'lost' | 'busy'
 }
 
 export type HubCall = { method: string; path: string; body?: unknown; auth: string | null; query: string }
@@ -41,6 +45,7 @@ export type HubCall = { method: string; path: string; body?: unknown; auth: stri
 export function fakeHub(options: FakeHubOptions = {}) {
     const calls: HubCall[] = []
     const kv = new Map<string, { value: string; ttl: number }>()
+    const hashes = new Map<string, Map<string, string>>()
     const state = {
         boxes: [...(options.boxes ?? [{ id: 'b1', name: 'Crew HQ', coworkerCount: 1 }, { id: 'b2', name: 'Front Desk', coworkerCount: 0 }])],
         agents: [...(options.agents ?? [{ id: 'chief', name: 'Chief', description: 'Lead', status: 'idle', space_id: 'b1', handle: 'chief', soul: 'secret soul' }])],
@@ -59,6 +64,11 @@ export function fakeHub(options: FakeHubOptions = {}) {
         calls.push({ method, path: url.pathname, body, auth: new Headers(init?.headers).get('authorization'), query: url.search })
 
         if (url.origin === KV) return redis(body as (string | number)[])
+        if (url.pathname === '/api/v1/me') {
+            if (new Headers(init?.headers).get('authorization') !== 'Bearer person') return json({ error: 'Not signed in' }, 401)
+            const workspace = Number(new Headers(init?.headers).get('x-workspace-id'))
+            return json({ user: { id: 'u1', email: null, name: null, avatarUrl: null }, workspace: { id: workspace, name: 'The Shop', iconUrl: null, plan: 'x', subscribed: true, role: options.role ?? 'admin' } })
+        }
         const path = url.pathname.slice(BASE.length)
         if (path === '/workspaces/7' && method === 'GET') return json({ id: 7, status: options.status ?? 'active', credit: { usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, given: options.creditGiven ?? true } })
         if (path.startsWith('/workspaces/') && !path.startsWith('/workspaces/7')) return json({ error: 'Not found' }, 404)
@@ -88,7 +98,9 @@ export function fakeHub(options: FakeHubOptions = {}) {
             return json({ data: state.templates.map(t => ({ id: t.id, name: t.name, description: `${t.name} team`, coworkers: t.coworkers, sourceWorkspaceId: null, reach: { kind: t.reach ?? 'all' }, installCount: 0, capturedAt: 'x' })) })
         if (path === '/workspaces/7/boxes' && method === 'GET') return json({ boxes: state.boxes.map(b => ({ ...b, createdAt: null })) })
         if (path === '/workspaces/7/boxes' && method === 'POST') {
+            if (options.dept === 'busy') return json({ error: 'Too many requests' }, 429)
             state.boxes.push({ id: `b${state.boxes.length + 1}`, name: body.names[0], coworkerCount: 0 })
+            if (options.dept === 'lost') return json({ error: 'The engine did not answer' }, 502)
             return json({}, 201)
         }
         if (path.startsWith('/workspaces/7/boxes/') && method === 'PATCH') {
@@ -98,6 +110,8 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         if (path === '/workspaces/7/coworkers' && method === 'GET') return json({ agents: state.agents.map(a => ({ created_at: 'x', look: null, handle: a.name.toLowerCase(), ...a })) })
         if (path.startsWith('/workspaces/7/coworkers/') && method === 'PATCH') {
+            const agent = state.agents.find(a => a.id === path.split('/').pop())
+            if (agent) Object.assign(agent, body)
             return json({ ok: true })
         }
         if (path === '/workspaces/7/templates' && method === 'POST') {
@@ -128,6 +142,22 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         if (name === 'EXISTS') return json({ result: kv.has(String(args[0])) ? 1 : 0 })
         if (name === 'DEL') return json({ result: kv.delete(String(args[0])) ? 1 : 0 })
+        const hash = hashes.get(String(args[0])) ?? new Map<string, string>()
+        if (name === 'HGET') return json({ result: hash.get(String(args[1])) ?? null })
+        if (name === 'HGETALL') return json({ result: [...hash].flat() })
+        if (name === 'HDEL') return json({ result: args.slice(1).filter(field => hash.delete(String(field))).length })
+        if (name === 'HSET') {
+            hashes.set(String(args[0]), hash.set(String(args[1]), String(args[2])))
+            return json({ result: 1 })
+        }
+        if (name === 'EXPIRE') return json({ result: 1 })
+        if (name === 'EVAL' && String(args[0]).includes("'HGET'")) {
+            const [, , key, id, before, after] = args.map(String)
+            const kept = hashes.get(key as string)
+            if (kept?.get(id as string) !== before) return json({ result: 0 })
+            kept.set(id as string, after as string)
+            return json({ result: 1 })
+        }
         if (name === 'EVAL') {
             // The limits script: INCR each key, set its TTL when new or missing, answer the counts.
             const keyCount = Number(args[1])
@@ -147,5 +177,5 @@ export function fakeHub(options: FakeHubOptions = {}) {
         return json({ error: `unknown command ${String(name)}` }, 500)
     }
 
-    return { send, calls, kv, state }
+    return { send, calls, kv, hashes, state }
 }

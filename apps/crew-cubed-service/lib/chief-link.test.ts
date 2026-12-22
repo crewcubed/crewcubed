@@ -108,12 +108,33 @@ describe("Chief's tool link", () => {
         expect(ours(t.hub)).toEqual(['Crew Cubed tools 2'])
     })
 
-    it('is replaced after a week', async () => {
+    it('is replaced after a day, and a day later at most while Chief works', async () => {
         const t = setup()
         await t.ensure()
-        expect(await t.ensure(NOW + 6 * DAY)).toBe('current')
-        expect(await t.ensure(NOW + 8 * DAY)).toBe('issued')
-        expect(await Promise.all(t.added().map(link => t.doorAt(link.url)))).toEqual([404, 200])
+        expect(await t.ensure(NOW + DAY)).toBe('current')
+        const chief = t.hub.state.agents.find(agent => agent.id === 'chief')!
+        chief.status = 'working'
+        expect(await t.ensure(NOW + DAY + 60)).toBe('working')
+        chief.status = 'idle'
+        expect(await t.ensure(NOW + DAY + 120)).toBe('issued')
+        chief.status = 'working'
+        expect(await t.ensure(NOW + 3 * DAY + 180)).toBe('issued')
+        expect(await Promise.all(t.added().map(link => t.doorAt(link.url)))).toEqual([404, 404, 200])
+    })
+
+    it("switches off, once, the tool that lets Chief build a Crew Member no admin saw", async () => {
+        const t = setup()
+        await t.ensure()
+        const off = () => t.hub.calls.filter(call => call.method === 'PATCH')
+        expect(off()).toMatchObject([{ path: expect.stringMatching(/\/coworkers\/chief$/), body: { tools: { createAgent: false } } }])
+        await t.ensure(NOW + 60)
+        await t.ensure(NOW + 2 * DAY)
+        expect(off()).toHaveLength(1)
+        // A link given before this existed gets it on the next look.
+        const { ownCreateOff: _, ...before } = JSON.parse(t.hub.kv.get('chieflink:v1:7')!.value)
+        t.hub.kv.set('chieflink:v1:7', { value: JSON.stringify(before), ttl: -1 })
+        await sweepChiefLinks(t.org, t.redis, NOW + 2 * DAY + 60, 'all', SETTINGS)
+        expect(off()).toHaveLength(2)
     })
 
     it.each(['another Crew Member', 'everyone'])('is replaced once %s has it too', async who => {

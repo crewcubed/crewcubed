@@ -6,8 +6,8 @@ description: The Core Crew for each trade. Read it when someone tells you their 
 # Core Crew by trade
 
 Each line: the trade, the words people use for it, then its Core Crew template and the Crew Members in it
-(name and role). Find the template with `crew_list_templates`, then confirm with `ask_user` before you
-install it. A trade missing from the template list is not offered in this workspace: say so and offer the
+(name and role). Find the template with `crew_list_templates`, then ask for it with
+`crew_install_template`. A trade missing from the template list is not offered in this workspace: say so and offer the
 general Core Crew.
 
 - `Accountants` [`accountant`, `accountants`] → `Core Crew · Accountants`: `Leo` (`Month-end bookkeeper`), `Paula` (`Accounts payable clerk`), `Penny` (`Accounts receivable clerk`), `April` (`Tax file preparer`)

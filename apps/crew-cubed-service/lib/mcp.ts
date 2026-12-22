@@ -3,9 +3,10 @@
 // request can name another (docs/crew-cubed/chief-powers.md, section 4).
 import { z } from 'zod'
 
-import { tokenIsLive, tokenKey } from './chief-link.js'
+import { tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
+import { askFor, outcomes, outcomeWithin, type RequestStore } from './chief-requests.js'
 import { runTool, toolList, WRITING_TOOLS, type ChiefContext } from './chief-tools.js'
 import { chiefClient, type HubConfig } from './hub.js'
 import { activeWorkspace } from './identity.js'
@@ -13,6 +14,10 @@ import { StoreDown, upstash, type Redis } from './redis.js'
 import type { ServiceEnv } from './router.js'
 
 export type ChiefEnv = ServiceEnv & { ORG_KEY_CHIEF?: string; CHIEF_MCP_PAUSED?: string }
+
+// The engine drops a tool call at 60 seconds, and Vercel this function: counted from when the call came in.
+const HOLD_MS = 45_000
+const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05', '2024-10-07']
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/
@@ -34,7 +39,8 @@ const toolText = (id: unknown, text: string, data?: unknown) => rpc(id, { result
 // The engine keeps only the text of a tool result and drops `isError`: a refusal must read as one.
 const toolRefusal = (id: unknown, message: string) => rpc(id, { result: { content: [{ type: 'text', text: JSON.stringify({ error: message }) }], isError: true } })
 
-export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch = fetch, now: () => Date = () => new Date()): Promise<Response> {
+export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch = fetch, now: () => Date = () => new Date(), sleep: (ms: number) => Promise<void> = wait): Promise<Response> {
+    const arrived = now().getTime()
     if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
     const token = tokenOf(new URL(req.url))
     if (!token || !TOKEN_SHAPE.test(token)) return notFound()
@@ -85,10 +91,18 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         await countToolCall(redis, workspaceId, now())
         const config: HubConfig = { origin: env.HUB_ORIGIN as string, orgKey: env.ORG_KEY_CHIEF as string, fetch: send }
         const org = chiefClient(config)
-        const reserve = hubBudget(redis, now)
+        const reserve = hubBudget(redis, workspaceId, now)
         await reserve(1)
         const ws = workspaceId
-        const ctx: ChiefContext = { org, workspaceId: ws, workspace: await activeWorkspace(org, ws), reserve }
+        const store: RequestStore = { redis, workspaceId: ws, nowSeconds: () => Math.floor(now().getTime() / 1000), voidBefore: voidBefore(env) }
+        const ctx: ChiefContext = {
+            org,
+            workspaceId: ws,
+            workspace: await activeWorkspace(org, ws),
+            reserve,
+            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
+            outcomes: () => outcomes(store),
+        }
         const answer = await runTool(ctx, name, args)
         log('ok')
         return toolText(id, answer.text, answer.data)

@@ -1,11 +1,11 @@
 // Chief's tool link in every workspace (docs/crew-cubed/chief-powers.md, "Token"): a secret address of our MCP
-// door, kept in the workspace's Vault and lent to Chief alone. An hourly sweep gives one to each workspace the
+// door, kept in the workspace's Vault and lent to Chief alone. A sweep every 15 minutes gives one to each workspace the
 // rollout names, and replaces those issued before CHIEF_LINK_ROTATE_BEFORE.
 //
 // The link record, not the token's own, decides which token works: a workspace has one live token, and issuing a
 // new one ends the old. A link somebody took out of the Vault, or away from Chief, stays gone.
 //
-// The address is the secret, so a link lives a week, and one lent to anybody but Chief is replaced.
+// The address is the secret, so a link lives a day, and one lent to anybody but Chief is replaced.
 import { createHash, randomBytes } from 'node:crypto'
 import { chiefIdOf } from '@rerun/contracts'
 import { z } from 'zod'
@@ -26,7 +26,9 @@ const isOurs = (entry: { kind: string; name: string }) => entry.kind === 'mcp' &
 
 const LOCK_SECONDS = 180
 const DAY_SECONDS = 24 * 60 * 60
-const LINK_LIFE_SECONDS = 7 * DAY_SECONDS
+const LINK_LIFE_SECONDS = DAY_SECONDS
+// How long past that a link stays while Chief works, so his turn is not cut.
+const WORKING_SECONDS = DAY_SECONDS
 // How long the sweep leaves alone a workspace it could do nothing for, so it cannot hold up the ones after it.
 const RETRY_SECONDS = 6 * 60 * 60
 const VISITS_PER_RUN = 15
@@ -44,10 +46,12 @@ const linkRecord = z.object({
     issuedAt: z.number(),
     checkedAt: z.number(),
     takenBack: z.boolean(),
+    // `createAgent` was switched off on this Chief: it would build a Crew Member no admin saw. Once: an admin may undo it.
+    ownCreateOff: z.boolean().optional(),
 })
 type LinkRecord = z.infer<typeof linkRecord>
 
-const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish(), created_at: z.string().nullish() })) })
+const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish(), created_at: z.string().nullish(), status: z.string().nullish() })) })
 const vaultEntry = z.looseObject({ id: z.string(), kind: z.string(), name: z.string(), status: z.string(), sharedWithAll: z.boolean(), coworkers: z.array(z.looseObject({ id: z.string() })) })
 const vaultAnswer = z.union([z.looseObject({ available: z.literal(true), entries: z.array(vaultEntry), coworkers: z.array(z.looseObject({ id: z.string() })) }), z.looseObject({ available: z.literal(false) })])
 const workspacePage = z.object({ data: z.array(z.looseObject({ id: z.number(), status: z.string(), machine: z.string() })), nextCursor: z.string().nullable() })
@@ -69,7 +73,7 @@ export async function tokenIsLive(redis: Redis, workspaceId: number, token: stri
     return link.hash === hash || link.pending === hash
 }
 
-export type LinkOutcome = 'current' | 'issued' | 'takenBack' | 'noChief' | 'noVault' | 'locked'
+export type LinkOutcome = 'current' | 'issued' | 'takenBack' | 'noChief' | 'noVault' | 'locked' | 'working'
 
 const renewBefore = (nowSeconds: number, settings: LinkSettings) => Math.max(settings.rotateBefore, nowSeconds - LINK_LIFE_SECONDS)
 
@@ -114,14 +118,17 @@ export async function ensureChiefLink(org: OrgCall, redis: Redis, workspaceId: n
                 const chiefsAlone = !entry.sharedWithAll && entry.coworkers.every(holder => holder.id === chiefId)
                 if (chiefsAlone && link.issuedAt >= renewBefore(nowSeconds, settings)) {
                     await dropStrays(entry.id)
-                    await writeLink(redis, workspaceId, { ...link, pending: null, checkedAt: nowSeconds })
+                    if (!link.ownCreateOff) await switchOwnCreateOff(org, workspaceId, chiefId)
+                    await writeLink(redis, workspaceId, { ...link, pending: null, checkedAt: nowSeconds, ownCreateOff: true })
                     return 'current'
                 }
+                const working = crew.find(member => member.id === chiefId)?.status === 'working'
+                if (chiefsAlone && working && link.issuedAt >= renewBefore(nowSeconds, settings) - WORKING_SECONDS && link.issuedAt >= settings.rotateBefore) return 'working'
             }
         }
 
         const name = LINK_NAMES.find(candidate => !vault.entries.some(entry => entry.kind === 'mcp' && entry.name === candidate))
-        // Both names taken: a run that stopped half way left one. Clear every stray but the live link, and start over next hour.
+        // Both names taken: a run that stopped half way left one. Clear every stray but the live link, and start over at the next sweep.
         if (!name) {
             await dropStrays(link?.entryId ?? '')
             throw new Error('Both link names were taken')
@@ -141,15 +148,28 @@ export async function ensureChiefLink(org: OrgCall, redis: Redis, workspaceId: n
             else await redis(['DEL', linkKey(workspaceId)])
             throw err
         }
-        await writeLink(redis, workspaceId, { chiefId, entryId: entry.id, hash, pending: null, issuedAt: nowSeconds, checkedAt: nowSeconds, takenBack: false })
+        const issued = { chiefId, entryId: entry.id, hash, pending: null, issuedAt: nowSeconds, checkedAt: nowSeconds, takenBack: false }
+        const createOff = link?.chiefId === chiefId && link.ownCreateOff === true
+        await writeLink(redis, workspaceId, { ...issued, ownCreateOff: createOff })
         if (link?.hash) await redis(['DEL', hashKey(link.hash)])
         await dropStrays(entry.id)
+        if (!createOff) {
+            await switchOwnCreateOff(org, workspaceId, chiefId)
+            await writeLink(redis, workspaceId, { ...issued, ownCreateOff: true })
+        }
         return 'issued'
     } finally {
         // Only our own lock: a run past its time must not free the next one's.
         if ((await redis(['GET', lockKey(workspaceId)])) === lock) await redis(['DEL', lockKey(workspaceId)])
     }
 }
+
+const switchOwnCreateOff = (org: OrgCall, workspaceId: number, chiefId: string) => org('updateCoworker', { params: { workspaceId, coworkerId: chiefId }, body: { tools: { createAgent: false } } })
+
+// CHIEF_LINK_ROTATE_BEFORE in seconds, NaN when it is no date.
+export const rotateBefore = (env: { CHIEF_LINK_ROTATE_BEFORE?: string }): number => (env.CHIEF_LINK_ROTATE_BEFORE ? Date.parse(env.CHIEF_LINK_ROTATE_BEFORE) / 1000 : 0)
+// What a leaked link asked for is void too. An unreadable date voids everything.
+export const voidBefore = (env: { CHIEF_LINK_ROTATE_BEFORE?: string }): number => (Number.isNaN(rotateBefore(env)) ? Number.POSITIVE_INFINITY : rotateBefore(env))
 
 // Unset reaches nobody: a link hands a customer's Chief new powers, so each rollout step is asked for.
 export type LinkRollout = ReadonlySet<number> | 'all'
@@ -187,7 +207,7 @@ export async function sweepChiefLinks(org: OrgCall, redis: Redis, nowSeconds: nu
 async function visit(org: OrgCall, redis: Redis, workspaceId: number, nowSeconds: number, settings: LinkSettings): Promise<LinkOutcome | 'failed' | 'busy' | 'notDue'> {
     try {
         const link = await readLink(redis, workspaceId)
-        const settled = link && !link.pending && nowSeconds - link.checkedAt < DAY_SECONDS
+        const settled = link && !link.pending && (link.ownCreateOff || !link.hash) && nowSeconds - link.checkedAt < DAY_SECONDS
         if (settled && (link.takenBack || (link.hash && link.issuedAt >= renewBefore(nowSeconds, settings)))) return 'notDue'
         if ((await redis(['EXISTS', waitKey(workspaceId)])) === 1) return 'notDue'
         const outcome = await ensureChiefLink(org, redis, workspaceId, nowSeconds, settings)
