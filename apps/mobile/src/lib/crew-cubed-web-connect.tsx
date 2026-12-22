@@ -23,8 +23,8 @@ const cookieName = () => `sb-${new URL(environment.supabaseUrl).hostname.split('
 const COOKIE_CHUNK = 3180
 const COOKIE_MAX_AGE_S = 600
 const MIN_TOKEN_LIFE_S = 15 * 60
-// Google refuses a sign-in in a web view that says it is one. Each system says the browser it really has: an Android
-// web view that calls itself an iPhone broke ElevenLabs's page (2026-12-21).
+// Google refuses a sign-in in a web view that says it is one. Each system says the browser it really has.
+// ElevenLabs's page crashed in the Android web view while it called itself an iPhone (2026-12-21, cause not proven).
 const SAFARI_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 const CHROME_USER_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 const WEB_VIEW_USER_AGENT = Platform.OS === 'android' ? CHROME_USER_AGENT : SAFARI_USER_AGENT
@@ -34,7 +34,7 @@ const WEB_VIEW_USER_AGENT = Platform.OS === 'android' ? CHROME_USER_AGENT : SAFA
 const START_PATHS = CREW_CUBED_SIGN_IN_STARTS
 // A provider's Google sign-in that opens a popup (Firebase's handler page, ElevenLabs 2026-12-19) cannot finish here:
 // the web view loads the popup in place of the page that waits for it, and the page is blank for good. The sign-in
-// goes to the browser instead, as the sheet's own link does.
+// goes to the browser instead, as the sheet's own link does; while that link is off, the sheet closes and says why.
 const POPUP_ONLY_PATHS = [/\/__\/auth\/handler$/]
 const END_PATHS = [/^\/api\/oauth\/composio\/callback$/, /^\/api\/oauth\/claim$/, /^\/api\/oauth\/managed\/[^/]+\/callback$/, /^\/api\/mcp\/oauth\/callback$/]
 
@@ -186,6 +186,12 @@ export const popupOnly = (url: string) => {
     }
 }
 
+// How the sheet ends on a page that only finishes in a popup; null on any other page.
+export const popupEnd = (url: string, browserOpen: boolean, message: string): WebConnectEnd | null => {
+    if (!popupOnly(url)) return null
+    return browserOpen ? { status: 'browser' } : { status: 'error', message }
+}
+
 const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
 const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
 
@@ -194,6 +200,7 @@ export function WebConnectHost() {
     const insets = useSafeAreaInsets()
     const tc = useTranslations('mobileCommon.actions')
     const tp = useTranslations('mobileProviders.oauth')
+    const tt = useTranslations('mobileTemplates.connect')
     const started = useRef(false)
     const ended = useRef(false)
     const webView = useRef<WebView<object>>(null)
@@ -224,7 +231,8 @@ export function WebConnectHost() {
     // The result page holds the hub's answer in `msg` (apps/ui/lib/oauth/popup-result.ts): a success, or
     // the reason it refused. A page that says nothing within a moment ends as unknown.
     const onNavigation = (state: WebViewNavigation) => {
-        if (browserSignInAvailable() && popupOnly(state.url)) return finish({ status: 'browser' })
+        const popup = popupEnd(state.url, browserSignInAvailable(), tt('googlePopup', { name: pending?.title ?? '' }))
+        if (popup) return finish(popup)
         const path = hubPath(state.url)
         if (!path || !END_PATHS.some(end => end.test(path)) || state.loading || ended.current) return
         ended.current = true
