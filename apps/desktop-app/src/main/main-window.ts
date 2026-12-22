@@ -13,7 +13,6 @@ import { attachContextMenu, desktopSettings, explainBackgroundOnce, hasTray } fr
 import { attachPageZoom } from './page-zoom'
 import { showInAppBrowser } from './in-app-browser'
 import { guardSignInWindow, isSignInPopup } from './crew-cubed/sign-in-window' // [CREW-CUBED] app sign-in popup
-import { throughRerunSignIn } from './crew-cubed/rerun-sign-in' // [CREW-CUBED] app sign-ins in the browser
 
 export const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs')
 
@@ -81,7 +80,7 @@ export function showMainWindow(): void {
 // Always the system's browser: sign-ins (Rerun's, a service's) need the person's own sessions there.
 export async function openExternal(url: string): Promise<boolean> {
     if (!isExternalUrl(url)) return false
-    await shell.openExternal(throughRerunSignIn(url, currentServer())) // [CREW-CUBED] app sign-ins in the browser
+    await shell.openExternal(url)
     return true
 }
 

@@ -37,7 +37,7 @@ finish there (an emailed link, a Google popup) (Jason, 2026-12-19).
   Its bar, "Trouble signing in? Use your browser" (`apps/desktop-app/src/main/crew-cubed/browser-sign-in.ts`),
   closes the popup and runs Rerun's desktop sign-in itself: the bar knows the app from the start request the web
   app sent before opening the popup, the page asks its hub for a ticket (`{route}/connect`), `openExternal` opens it
-  on app.rerun.build, to be moved to our address (`rerun-sign-in.ts`), the browser returns through `rerun-desktop://oauth/callback` (registered
+  on app.crewcubed.com (through app.rerun.build until desktop 0.18.0), the browser returns through `rerun-desktop://oauth/callback` (registered
   by `channelSchemes`), the page claims it (`{route}/authorized`) and reloads. A Mac that also runs Rerun's desktop
   app may hand that return to whichever app registered the scheme last.
 - The browser can now become the default with our name on it (Jason's call).
