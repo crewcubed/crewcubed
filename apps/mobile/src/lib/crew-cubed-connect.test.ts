@@ -2,7 +2,7 @@ import { Platform } from 'react-native'
 import { ServiceCallError } from '@/data/crew-cubed-service'
 
 
-import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub, throughRerunSignIn } from './crew-cubed-connect'
+import { connectOnCrewCubedHub, connectVaultOnCrewCubedHub } from './crew-cubed-connect'
 
 const mockReadService = jest.fn()
 const mockRunWebConnect = jest.fn()
@@ -21,8 +21,6 @@ jest.mock('@/lib/crew-cubed-web-connect', () => ({
     webConnectAvailable: (kind: string | null) => kind === 'composio' || kind === 'managed',
     browserSignInAvailable: () => ['ios', 'android'].includes(jest.requireActual('react-native').Platform.OS),
 }))
-
-// iOS signs in through Rerun's address; Android keeps the sheet until a build of it answers rerun://.
 
 const caller = { accessToken: 't', workspaceId: 7 }
 const waiting = (pendingAuth: string | null) => ({ name: 'Notion', pendingAuth, installStatus: pendingAuth ? 'needs_auth' : null })
@@ -216,13 +214,5 @@ describe("the sheet's \"Use your browser\" link", () => {
         await jest.runAllTimersAsync()
         expect(await vaultOutcome).toBeNull()
         expect(mockCallService).toHaveBeenCalledTimes(1)
-    })
-})
-
-describe("opening Rerun's sign-in route on Rerun's address", () => {
-    it("moves our hub's sign-in link to Rerun's address, keeping its ticket", () => {
-        expect(throughRerunSignIn('https://app.crewcubed.com/api/oauth/mobile/start?t=abc.def')).toBe('https://app.rerun.build/api/oauth/mobile/start?t=abc.def')
-        expect(throughRerunSignIn('https://evil.test/api/oauth/mobile/start?t=x')).toBe('https://evil.test/api/oauth/mobile/start?t=x')
-        expect(throughRerunSignIn('not a url')).toBe('not a url')
     })
 })
