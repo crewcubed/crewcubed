@@ -76,7 +76,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   desktop, **Crew Library** in the sidebar (or **+**, then **From a Template**), with the same three tabs. Only an admin can add; anyone else is told
   to ask an admin. New Crew Members from a Core Crew start switched on.
 - **Switch one on or off:** on the phone, press and hold it on Home, then **Switch On** or **Switch Off**. On
-  the desktop, open it, then **Settings**. Only an admin can. Switching on needs a free Crew Member slot.
+  the desktop, open it, then **Settings**. Only an admin can.
 - **Rename, duplicate, move to another Dept. or delete (desktop):** right-click it in the Crew list.
 - **Pins:** pin the Crew Members you talk to most so they stay at the top, after Chief. On the desktop,
   right-click one, then **Pin to Top**. Pins follow the person to the phone and other computers.
