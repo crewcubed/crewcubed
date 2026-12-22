@@ -300,7 +300,8 @@
         "roll": "مظهر آخر عشوائي",
         "faceAndSticker": "الوجه والملصق",
         "create": "إنشاء",
-        "createNamed": "إنشاء {name}"
+        "createNamed": "إنشاء {name}",
+        "emailLabel": "البريد الإلكتروني"
     },
     "renameAgent": {
         "title": "إعادة تسمية الزميل",
@@ -807,6 +808,7 @@
             "codex": "ChatGPT Plus أو Pro",
             "grok": "SuperGrok",
             "antigravity": "Google AI",
+            "microsoft": "Microsoft 365 Copilot",
             "kimi": "Kimi Code"
         },
         "arguments": {

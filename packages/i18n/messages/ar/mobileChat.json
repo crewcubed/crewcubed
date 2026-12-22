@@ -51,6 +51,18 @@
         "defaultFor": "افتراضي لـ {name}",
         "request": "اكتب طلبك"
     },
+    "context": {
+        "usedLabel": "السياق المستخدم: {percent}%",
+        "percent": "{percent}%",
+        "title": "السياق",
+        "input": "المدخلات",
+        "cached": "من الذاكرة المؤقتة",
+        "reasoning": "التفكير",
+        "output": "المخرجات",
+        "total": "الإجمالي",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "هذه المحادثة"
+    },
     "desktop": {
         "connecting": "جارٍ الاتصال بالشاشة…",
         "dropping": "الشاشة تنقطع باستمرار. أعد المحاولة بعد قليل.",
@@ -271,6 +283,10 @@
             "paused": "متوقف مؤقتًا"
         }
     },
+    "newThreadPull": {
+        "hint": "اسحب لأعلى لبدء محادثة جديدة",
+        "release": "أفلِت لبدء محادثة جديدة"
+    },
     "paidSources": {
         "count": "{count, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}}",
         "emailsVerified": "تم التحقق من {valid} من {checked, plural, zero {# رسالة بريد} one {رسالة بريد واحدة} two {رسالتي بريد} few {# رسائل بريد} many {# رسالة بريد} other {# رسالة بريد}}",
@@ -299,7 +315,10 @@
         "badgeCount": "في قائمة الانتظار · {count}",
         "order": "تُرسَل واحدةً تلو الأخرى بالترتيب",
         "clear": "مسح",
-        "clearLabel": "إزالة كل الرسائل المنتظرة"
+        "clearLabel": "إزالة كل الرسائل المنتظرة",
+        "dragToReorder": "اضغط مطولًا ثم اسحب لإعادة الترتيب",
+        "moveUp": "نقل لأعلى",
+        "moveDown": "نقل لأسفل"
     },
     "side": {
         "strip": "يواصل {name} عمله · لا يُضاف إلى المحادثة",
@@ -366,6 +385,7 @@
         "pause": "إيقاف مؤقت",
         "play": "تشغيل الرسالة الصوتية",
         "recording": "جارٍ التسجيل",
+        "recordingStopped": "توقف التسجيل",
         "seek": "تقديم",
         "sendFailed": "تعذّر إرسال هذا التسجيل.",
         "sending": "جارٍ إرسال التسجيل",

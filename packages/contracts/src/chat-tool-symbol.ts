@@ -136,6 +136,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     list_ai_connections: 'list',
     set_default_model: 'pencil',
     set_backup_models: 'pencil',
+    set_model_routes: 'pencil',
     enable_smart_routing_for_all: 'pencil',
     list_skills: 'list',
     get_skill: 'book',
@@ -152,6 +153,10 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     list_runs: 'history',
     get_run: 'activity',
     cancel_run: 'stop',
+    list_conversations: 'list',
+    archive_conversations: 'folder',
+    restore_conversations: 'refresh',
+    delete_conversations: 'trash',
     search_connectors: 'search',
     list_agent_connectors: 'plug',
     attach_connector: 'plug',
@@ -172,6 +177,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     write_agent: 'pencil',
     rename_box: 'pencil',
     move_box: 'map-pin',
+    file_in_box: 'box',
     delete_box: 'trash',
     focus_agent: 'coworker',
     show_agents: 'users',
@@ -226,6 +232,10 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     remote_mac_app: 'monitor',
     notify_user: 'bell',
     install_complete: 'circle-check',
+    join_meeting: 'phone',
+    meeting_chat_send: 'send',
+    leave_meeting: 'phone',
+    meeting_recap: 'list',
 }
 
 export function toolSymbolOf(toolName: string): ToolSymbol {

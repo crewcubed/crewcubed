@@ -26,7 +26,7 @@ The Vault lives on your workspace's machine. On Rerun Cloud, the entry stays dis
 
 The Vault opens on a column on the left, like the settings:
 
-- **Search apps** on top looks through the whole library, by name and by what an app does. The filter button next to it (a funnel icon) narrows every page: **Direct** hides the apps that [go through a third party](/agents/apps#apps-that-go-through-a-third-party), **Premium** keeps only the paid apps, when your plan offers them.
+- **Search apps** on top looks through the whole library, by name and by what an app does. The filter button next to it (a funnel icon) narrows every page: **Direct** hides the apps that [go through a third party](/agents/apps#apps-that-go-through-a-third-party), **Premium** keeps only the paid apps and the [apps paid as you go](#apps-paid-as-you-go), when your plan offers them.
 - **Discover**, open first: the **Featured** apps, then each category with five of its apps and a tile that opens the rest.
 - **Installed**, once the Vault holds something: one tile per account, server or secret, with the coworkers that use it and its status when it needs a hand, like **Signed out**. Click a tile to open it.
 - **Categories**, each with how many apps it has. A category opens on its logos going by, then a tile per app.
@@ -89,9 +89,9 @@ Only a member who may change the entry tests it (see [Who can do what](#who-can-
 When an app of the Vault is signed out because its sign-in can no longer be refreshed, when a coworker finds an app connected through Composio (HubSpot, Google apps) signed out while it uses it, or when a test finds its server refusing it after it worked, the admins of the workspace hear about it:
 
 - in the app and on their devices, where notifications are on, like **HubSpot stopped working**. Clicking it opens the Vault on the entry.
-- by email, for the admins who are not in the app at that moment, once per lost connection, with the coworkers that use it and a button that opens its entry.
+- by email, for the admins who are not in the app at that moment, once per app, with the coworkers that use it and a button that opens its entry.
 
-Signing in again, or a test that passes, closes the alert: the next time the connection stops, they hear about it again.
+Signing in again, or a test that passes, closes the alert: the next time the connection stops, they hear about it again in the app. The email comes back at most once a day per app, so a connection that keeps falling and coming back, or two entries of the same app, send one.
 
 ## Add to the Vault
 
@@ -137,6 +137,8 @@ A coworker the secret is lent to is told the variable's name and the entry it co
 | **Header** and **Value** | In the **Headers** tab, and for a command: a header the server needs and its value. The value is kept as a variable of the entry |
 
 Click **Add server**. A server added with an API key or a header never tries a browser sign-in: it is tested at once, with the same [steps as an app](/agents/apps#the-connection-test), Rerun calls it with your key and lists its tools. When nothing answers at its address (no such host, a refused connection, a 404), the address is outlined with **Server unreachable** and the entry is not added; when it refuses the key (401 or 403), the key is outlined. When its bot protection turns Rerun's servers away (a Cloudflare challenge: a 403 with a "Just a moment..." page, while your own browser gets through), the step **Server** fails on **… blocks Rerun** and the entry is not added, whatever the key: ask whoever runs the server to let Rerun through, or [run it from your computer](/computers#an-mcp-server-on-the-computer). A server that is down or slow is added all the same, marked **No answer**: **Close** opens its entry. A remote server added with the API key left empty offers to sign in from its entry. One that turns away a call without a key opens on **Sign-in required**, even when it answers so only once Rerun lists its tools: click **Connect**, or add it again with its API key. One that answers without it shows **Connected**, and you can still sign in with **Reconnect** at the top right, then **Connect**. A server added with an OAuth app opens on **Sign-in required**: **Connect** opens the provider's consent page for your app, from the same Rerun address as the **Redirect URI**, and the token is then renewed with your secret, sent the way you chose. A coworker that needs the sign-in sends you there, it cannot start it from the chat. See [what a server of your own needs](/agents/apps#missing-an-app) to sign in by OAuth.
+
+In the [mobile app](/iphone-app#what-you-can-do), **Add your own server or key** under the catalog of **Vault and connectors** adds a remote server with its name, its address and, if it takes one, a header and its value, or a secret with its name, its variable and its value. A server without a key of its own signs in in the app's browser once added. A command, an OAuth app of your own, several headers or a pasted JSON config are added from the web.
 
 Once signed in, the server's token is renewed for you, once for every coworker using the entry: before a call made in the last minute of its life, and as soon as the server refuses it, in which case the call is made again once with the new token. A conversation that lasts longer than the token goes on without a new sign-in. Only a token the server still refuses after it was renewed sends the coworker back to you, to connect the entry again. Rerun waits 20 seconds for a server to answer when it connects, and 60 seconds for a tool that gives no news; a tool that keeps reporting its progress is waited on for up to an hour.
 
@@ -224,6 +226,12 @@ An AI assistant connected to your workspace through the [Rerun API](/api/introdu
 The accounts of paid apps, like LinkedIn Pro and WhatsApp Pro, show in the Vault next to the other apps, with **Connected** once they are ready, or **Paused** or **Connecting** while they are not. They are attached coworker by coworker: **Every coworker** stays off (**A paid app is attached coworker by coworker**). A coworker can have several accounts of the same paid app: switching one on adds it to those it has, and switching one off leaves the others and their wake-ups as they are. An admin signs a signed-out account in again with **Reconnect** in its entry, which opens the app's window on that account, and removes an account with **Disconnect** at the bottom of the entry: its coworkers lose its tools at once, and its slot stays on your plan for another account. Slots and billing stay in the app's own window. See [Plans and billing](/billing).
 
 A coworker put in Slack with [Slack Pro](/agents/slack) shows there too, under its own name. Its Slack app belongs to it alone: it is never attached to another coworker, and **Reconnect** opens Slack Pro to allow it again.
+
+## Apps paid as you go
+
+X connects through Rerun's own X app: click **Connect with X** and sign in to your X account, nothing to register. Rerun pays X for each call and takes it off your [Rerun credit](/billing), at X's price plus the credit's margin. X carries the **Pro** badge and shows under **Premium**; its page, before and after you connect it, opens on **Paid with your Rerun credits** and what a post costs (**2 credits per post**), with **Billing** next to it, or **No credits left** and **Buy credits** once the credit is used up. Every tool tells your coworker its price before it calls it. A post with a link costs about 25 credits: X counts any web address, even a bare domain. Reading costs about 1 credit per post read and per profile. With no credit left, the call is refused and the coworker tells you to top it up.
+
+What your coworker posts, answers, deletes or sends as a message waits for your yes: it shows an approval card with the exact text first. Turn **Ask before posting** off in the entry, under **Posting**, to let it publish on its own. On a self-hosted install, X is free on the Rerun side: it uses your own X app (see [OAuth apps of your own](/self-host/services#oauth-apps-of-your-own)), and X bills your developer account.
 
 ## Who can do what
 

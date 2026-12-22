@@ -62,6 +62,8 @@
             "archived": "Đã lưu trữ cuộc trò chuyện",
             "restored": "Đã khôi phục cuộc trò chuyện",
             "deleted": "Đã xóa cuộc trò chuyện",
+            "archivedMany": "{count, plural, other {Đã lưu trữ # cuộc trò chuyện}}",
+            "deletedMany": "{count, plural, other {Đã xóa # cuộc trò chuyện}}",
             "undo": "Hoàn tác",
             "dismiss": "Bỏ qua"
         },
@@ -69,6 +71,31 @@
             "title": "Xóa cuộc trò chuyện này?",
             "description": "Tin nhắn sẽ mất vĩnh viễn. Hãy lưu trữ nếu bạn muốn giữ lại.",
             "confirm": "Xóa"
+        },
+        "selection": {
+            "selectFor": "Chọn {title}",
+            "all": "Chọn tất cả",
+            "count": "{count, plural, =0 {Chưa chọn mục nào} other {Đã chọn #}}",
+            "countRich": "{count, plural, other {Đã chọn <n>#</n>}}",
+            "clear": "Bỏ chọn",
+            "archive": "Lưu trữ",
+            "delete": "Xóa",
+            "olderThan": {
+                "7": "Cũ hơn 1 tuần",
+                "30": "Cũ hơn 1 tháng",
+                "90": "Cũ hơn 3 tháng",
+                "trigger": "Chọn mục cũ hơn"
+            },
+            "periods": {
+                "7": "1 tuần",
+                "30": "1 tháng",
+                "90": "3 tháng"
+            },
+            "deleteConfirm": {
+                "title": "Xóa {count, plural, other {# cuộc trò chuyện}}?",
+                "description": "Tin nhắn sẽ mất vĩnh viễn. Hãy lưu trữ để giữ lại.",
+                "confirm": "Xóa"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "Làm việc trên các máy tính mọi người đã liên kết",
                 "help": "Cho phép coworker chạy lệnh, đọc và ghi tệp và bắt đầu các tác vụ dài trên những máy tính mà mọi người đã liên kết với workspace từ ứng dụng desktop {brand}, được gọi bằng #. Mỗi lệnh và mỗi thư mục nằm ngoài danh sách cho phép đều chờ người trong chat đồng ý, trừ khi chủ máy đã quy định khác."
             },
+            "meetings": {
+                "label": "Tham gia cuộc gọi",
+                "blurb": "Google Meet",
+                "help": "Cho phép coworker tham gia cuộc gọi Google Meet với tư cách người tham dự, dưới tên riêng, từ một liên kết hoặc lời mời. Coworker trả lời trong chat của cuộc gọi khi có người nói với nó, rồi viết bản tóm tắt và các việc đã thống nhất. Cuộc gọi cần máy từ Medium trở lên."
+            },
             "paidData": {
                 "label": "Lead, dữ liệu và media",
                 "blurb": "Trả bằng credit {brand} của bạn",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "Chỉ quản trị viên hoặc người quản lý của Box này mới có thể thay đổi",
         "creditPaused": "Credit {brand} đang tạm dừng",
-        "creditNotIncluded": "Gói của bạn không bao gồm credit {brand}"
+        "creditNotIncluded": "Gói của bạn không bao gồm credit {brand}",
+        "requestQuota": "Hạn mức yêu cầu"
     },
     "modelSelector": {
         "setUp": "Thiết lập model",
@@ -688,6 +721,11 @@
                 "hint": "Đăng nhập bằng tài khoản Google của bạn",
                 "nudge": "Bạn có Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Đăng nhập bằng tài khoản công việc của bạn",
+                "nudge": "Bạn có Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Đăng nhập bằng tài khoản Kimi của bạn",
@@ -703,6 +741,8 @@
             "openrouter": "Mọi model",
             "grok": "SuperGrok",
             "antigravity": "Pro hoặc Ultra",
+            "azure": "Ngân sách của công ty bạn",
+            "microsoft": "Business hoặc Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Chạy bằng gói bạn đã trả tiền",
@@ -1024,7 +1064,6 @@
         "closePanel": "Đóng bảng"
     },
     "agentPanel": {
-        "threads": "Cuộc trò chuyện",
         "coworkerCard": "Thẻ coworker"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "Email {address}, ai có thể gửi thư",
         "addressLabel": "Địa chỉ của {name}",
         "copy": "Sao chép địa chỉ",
+        "senderNameLabel": "Tên người gửi",
         "allowedLabel": "Được phép thêm",
         "allowedHelper": "Thành viên workspace luôn có thể gửi thư.",
         "addSender": "Thêm người gửi",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "Hỏi tôi trước",
             "ignore": "Bỏ qua"
-        }
+        },
+        "addressInput": "Địa chỉ",
+        "locked": "Giữ nguyên sau khi đổi tên",
+        "availability": {
+            "checking": "Đang kiểm tra",
+            "taken": "Đã dùng",
+            "availableForGood": "Khả dụng. Không thể đổi sau này",
+            "failed": "Chưa kiểm tra được. Đang thử lại"
+        },
+        "pick": "Dùng {address}"
     }
 }

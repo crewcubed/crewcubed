@@ -62,6 +62,8 @@
             "archived": "Konuşma arşivlendi",
             "restored": "Konuşma geri yüklendi",
             "deleted": "Konuşma silindi",
+            "archivedMany": "{count, plural, one {# konuşma arşivlendi} other {# konuşma arşivlendi}}",
+            "deletedMany": "{count, plural, one {# konuşma silindi} other {# konuşma silindi}}",
             "undo": "Geri al",
             "dismiss": "Kapat"
         },
@@ -69,6 +71,31 @@
             "title": "Bu konuşma silinsin mi?",
             "description": "Mesajları kalıcı olarak silinir. Saklamak için bunun yerine arşivleyin.",
             "confirm": "Sil"
+        },
+        "selection": {
+            "selectFor": "{title} seç",
+            "all": "Tümünü seç",
+            "count": "{count, plural, =0 {Hiçbiri seçilmedi} one {# seçili} other {# seçili}}",
+            "countRich": "{count, plural, one {<n>#</n> seçili} other {<n>#</n> seçili}}",
+            "clear": "Seçimi temizle",
+            "archive": "Arşivle",
+            "delete": "Sil",
+            "olderThan": {
+                "7": "1 haftadan eski",
+                "30": "1 aydan eski",
+                "90": "3 aydan eski",
+                "trigger": "Eskileri seç"
+            },
+            "periods": {
+                "7": "1 hafta",
+                "30": "1 ay",
+                "90": "3 ay"
+            },
+            "deleteConfirm": {
+                "title": "{count, plural, one {# konuşma} other {# konuşma}} silinsin mi?",
+                "description": "Mesajları kalıcı olarak silinir. Saklamak için bunun yerine arşivleyin.",
+                "confirm": "Sil"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "Bağlı bilgisayarlarda çalışır",
                 "help": "Coworker'ın, kişilerin {brand} masaüstü uygulamasından çalışma alanına bağladığı ve # ile adlandırılan bilgisayarlarda komut çalıştırmasına, dosya okuyup yazmasına ve uzun işler başlatmasına izin verir. Bilgisayarın sahibi aksini belirtmedikçe her komut ve izin verilenlerin dışındaki her klasör, sohbetteki kişinin onayını bekler."
             },
+            "meetings": {
+                "label": "Aramalara katıl",
+                "blurb": "Google Meet",
+                "help": "Coworker'ın bir Google Meet aramasına bağlantı veya davet üzerinden kendi adıyla katılımcı olarak katılmasını sağlar. Aramada biri ona seslendiğinde arama sohbetinden yanıt verir, ardından özeti ve kararlaştırılan eylemleri yazar. Aramalar Orta veya daha büyük bir makine gerektirir."
+            },
             "paidData": {
                 "label": "Müşteri adayı, veri, medya",
                 "blurb": "{brand} kredilerinizden ödenir",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "Bunu yalnızca bu Box'ın yöneticisi veya sorumlusu değiştirebilir",
         "creditPaused": "{brand} kredileri duraklatıldı",
-        "creditNotIncluded": "Planınız {brand} kredisi içermiyor"
+        "creditNotIncluded": "Planınız {brand} kredisi içermiyor",
+        "requestQuota": "İstek kotası"
     },
     "modelSelector": {
         "setUp": "Model kur",
@@ -688,6 +721,11 @@
                 "hint": "Google hesabınızla giriş yapın",
                 "nudge": "Google AI Pro'nuz var mı?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Çalışma hesabınızla oturum açın",
+                "nudge": "Microsoft 365 Copilot var mı?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Kimi hesabınızla giriş yapın",
@@ -703,6 +741,8 @@
             "openrouter": "Tüm modeller",
             "grok": "SuperGrok",
             "antigravity": "Pro veya Ultra",
+            "azure": "Şirketinizin bütçesi",
+            "microsoft": "Business veya Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Zaten ödediğiniz planla çalıştırın",
@@ -1024,7 +1064,6 @@
         "closePanel": "Paneli kapat"
     },
     "agentPanel": {
-        "threads": "Konuşmalar",
         "coworkerCard": "Coworker kartı"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "{address} e-postası, kimler yazabilir",
         "addressLabel": "{name} adresi",
         "copy": "Adresi kopyala",
+        "senderNameLabel": "Gönderen adı",
         "allowedLabel": "Ayrıca izin verilenler",
         "allowedHelper": "Çalışma alanı üyeleri her zaman yazabilir.",
         "addSender": "Gönderen ekle",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "Önce bana sor",
             "ignore": "Yok say"
-        }
+        },
+        "addressInput": "Adres",
+        "locked": "Yeniden adlandırınca korunur",
+        "availability": {
+            "checking": "Denetleniyor",
+            "taken": "Alınmış",
+            "availableForGood": "Uygun. Sonradan değiştirilemez",
+            "failed": "Kontrol edilemedi. Yeniden deneniyor"
+        },
+        "pick": "{address} kullan"
     }
 }

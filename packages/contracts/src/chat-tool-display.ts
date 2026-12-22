@@ -17,16 +17,17 @@ const LABELLED_TOOLS = [
     'table_view_delete', 'rerun_hub_service_search', 'rerun_hub_service_details', 'rerun_hub_service_install', 'rerun_hub_service_list_installed',
     'rerun_hub_service_uninstall', 'rerun_hub_board_look', 'rerun_hub_board_move', 'rerun_hub_publish_file', 'rerun_hub_unpublish_file', 'rerun_hub_list_published', 'rerun_hub_show_published', 'rerun_hub_search_docs', 'rerun_hub_email_send',
     'task_complete', 'list_spaces',
-    'list_agents', 'get_agent', 'create_agent', 'update_agent', 'update_agent_look', 'update_agent_capabilities', 'delete_agent', 'list_ai_connections', 'set_default_model', 'set_backup_models', 'enable_smart_routing_for_all', 'list_skills',
+    'list_agents', 'get_agent', 'create_agent', 'update_agent', 'update_agent_look', 'update_agent_capabilities', 'delete_agent', 'list_ai_connections', 'set_default_model', 'set_backup_models', 'set_model_routes', 'enable_smart_routing_for_all', 'list_skills',
     'get_skill', 'upsert_skill', 'delete_skill', 'list_brain_skills', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill', 'list_schedules', 'upsert_schedule', 'run_schedule_now', 'delete_schedule', 'list_runs', 'get_run', 'cancel_run',
+    'list_conversations', 'archive_conversations', 'restore_conversations', 'delete_conversations',
     'search_connectors', 'list_agent_connectors', 'attach_connector', 'detach_connector', 'list_vault', 'attach_vault_entry', 'detach_vault_entry', 'share_vault_entry', 'rename_vault_entry', 'delete_vault_entry', 'add_vault_entry', 'open_vault', 'send_message', 'list_pending_cards', 'answer_card', 'create_boxes', 'build_team', 'write_agent',
-    'rename_box', 'move_box', 'delete_box', 'focus_agent', 'show_agents', 'open_connector_setup', 'offer_subscription', 'open_settings', 'recenter_board', 'open_brain_page',
+    'rename_box', 'move_box', 'delete_box', 'file_in_box', 'focus_agent', 'show_agents', 'open_connector_setup', 'offer_subscription', 'open_settings', 'recenter_board', 'open_brain_page',
     'read_attachment', 'search_docs', 'analyze_website', 'save_company_website', 'save_profile', 'save_needs', 'list_templates', 'propose_plan', 'install_template',
     'install_shared_agent', 'open_template_card', 'start_agent_setup', 'open_checkout', 'open_template_purchase', 'ask_choice', 'ask_either',
     'ask_input', 'show_templates', 'show_plan', 'show_starter_pack', 'contact_team', 'ask_user', 'request_approval', 'suggest_service',
     'request_secret', 'request_mcp_sign_in', 'request_takeover', 'request_spend', 'notify_user', 'install_complete', 'remote_computers', 'remote_exec',
     'request_computer_access', 'remote_job', 'remote_file_list', 'remote_file_read', 'remote_file_write', 'remote_transfer', 'remote_screen', 'remote_mac_app', 'request_feature',
-    'request_computer_link', 'routine_nothing_new',
+    'request_computer_link', 'routine_nothing_new', 'join_meeting', 'meeting_chat_send', 'leave_meeting', 'meeting_recap',
 ] as const
 
 // The tools that say what they are doing while they run (`activities.*`). A tool missing here falls

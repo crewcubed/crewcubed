@@ -252,7 +252,9 @@
         "limitUntil": "הגעת למגבלת {plan} · {model} עד {time}",
         "limitUntilDate": "הגעת למגבלת {plan} · {model} עד {date}, {time}",
         "back": "{plan} התאפס. חזרה ל-{model}.",
-        "failed": "{plan} לא זמין · {model}"
+        "backSignedIn": "{plan} התחבר מחדש. חזרה ל-{model}.",
+        "failed": "{plan} לא זמין · {model}",
+        "signedOut": "{plan} מנותק · {model}"
     },
     "limitPause": {
         "resumesAt": "ימשיך ב-{time}",
@@ -413,7 +415,13 @@
         "badgeCount": "בתור · {count}",
         "order": "נשלחות אחת אחרי השנייה, לפי הסדר",
         "clear": "ניקוי",
-        "clearLabel": "הסרת כל ההודעות הממתינות"
+        "clearLabel": "הסרת כל ההודעות הממתינות",
+        "reorderRole": "הודעה בתור",
+        "reorderInstructions": "לחצו על רווח כדי לקחת את ההודעה, על מקשי החיצים כדי להזיז אותה, שוב על רווח כדי להניח אותה, ועל Escape כדי להחזיר אותה.",
+        "reorderPicked": "הודעה {position} מתוך {count} נלקחה",
+        "reorderMoved": "כעת במקום {position} מתוך {count}",
+        "reorderDropped": "הונחה במקום {position} מתוך {count}",
+        "reorderCancelled": "הוחזרה למקומה"
     },
     "side": {
         "command": "לשאול בצד",
@@ -448,7 +456,8 @@
         "cached": "במטמון",
         "reasoning": "חשיבה",
         "output": "פלט",
-        "total": "סה״כ"
+        "total": "סה״כ",
+        "conversation": "השיחה הזו"
     },
     "feedback": {
         "negativeTitle": "לתת משוב שלילי",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "לאפשר פעם אחת",
             "moreDurations": "לאפשר לזמן ארוך יותר",
+            "allWindows": "כל החלונות של {app}",
             "routinesOff": "שגרות עדיין לא ישתמשו בו: המחשב הזה פועל רק כשמישהו נמצא בצ'אט",
             "menu": {
                 "hour": "לשעה אחת",
@@ -748,6 +758,34 @@
         "failed": "נכשל",
         "answered": "השיב",
         "viewReport": "הצגת הדוח"
+    },
+    "meeting": {
+        "event": {
+            "joined": "הצטרף",
+            "waiting": "ממתין לאישור כניסה",
+            "admitted": "אושרה כניסתו",
+            "posted": "כתב בצ׳אט השיחה",
+            "left": "עזב",
+            "recapSent": "הסיכום נשלח",
+            "failed": "ההצטרפות נכשלה"
+        },
+        "failure": {
+            "invalidLink": "הקישור הזה לא פותח שיחה",
+            "denied": "המארח לא אישר את הכניסה",
+            "removed": "הוסר מהשיחה",
+            "unavailable": "לא ניתן להגיע לשיחה",
+            "cancelled": "שיחות דורשות מכונה גדולה יותר",
+            "busy": "כבר בשיחה אחרת"
+        },
+        "open": "לפתוח את השיחה",
+        "leave": "לעזוב",
+        "retry": "לנסות שוב",
+        "actions": "{count, plural, =0 {אין פעולות} one {פעולה אחת} two {# פעולות} other {# פעולות}}",
+        "needsMachine": {
+            "title": "זמין בגודל {size} ומעלה",
+            "description": "שיחות דורשות מכונה גדולה יותר",
+            "upgrade": "מעבר אל {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

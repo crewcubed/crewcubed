@@ -252,7 +252,9 @@
         "limitUntil": "Limite di {plan} raggiunto · {model} fino alle {time}",
         "limitUntilDate": "Limite di {plan} raggiunto · {model} fino al {date}, {time}",
         "back": "{plan} azzerato. Di nuovo su {model}.",
-        "failed": "{plan} non disponibile · {model}"
+        "backSignedIn": "{plan} riconnesso. Di nuovo su {model}.",
+        "failed": "{plan} non disponibile · {model}",
+        "signedOut": "{plan} disconnesso · {model}"
     },
     "limitPause": {
         "resumesAt": "riprende alle {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "In coda · {count}",
         "order": "Inviati uno alla volta, in ordine",
         "clear": "Svuota",
-        "clearLabel": "Rimuovi tutti i messaggi in coda"
+        "clearLabel": "Rimuovi tutti i messaggi in coda",
+        "reorderRole": "messaggio in coda",
+        "reorderInstructions": "Premi Spazio per prendere il messaggio, le frecce per spostarlo, di nuovo Spazio per rilasciarlo, Esc per rimetterlo a posto.",
+        "reorderPicked": "Messaggio {position} di {count} preso",
+        "reorderMoved": "Ora in posizione {position} di {count}",
+        "reorderDropped": "Rilasciato in posizione {position} di {count}",
+        "reorderCancelled": "Rimesso al suo posto"
     },
     "side": {
         "command": "Chiedi a parte",
@@ -448,7 +456,8 @@
         "cached": "In cache",
         "reasoning": "Ragionamento",
         "output": "Output",
-        "total": "Totale"
+        "total": "Totale",
+        "conversation": "Questa conversazione"
     },
     "feedback": {
         "negativeTitle": "Invia un feedback negativo",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Consenti una volta",
             "moreDurations": "Consenti più a lungo",
+            "allWindows": "Tutte le finestre di {app}",
             "routinesOff": "Le routine non lo useranno comunque: questo computer funziona solo mentre qualcuno è in chat",
             "menu": {
                 "hour": "Per 1 ora",
@@ -748,6 +758,34 @@
         "failed": "Non riuscito",
         "answered": "Ha risposto",
         "viewReport": "Vedi rapporto"
+    },
+    "meeting": {
+        "event": {
+            "joined": "Si è unito",
+            "waiting": "In attesa di essere ammesso",
+            "admitted": "Ammesso",
+            "posted": "Ha scritto nella chat",
+            "left": "È uscito",
+            "recapSent": "Riepilogo inviato",
+            "failed": "Impossibile unirsi"
+        },
+        "failure": {
+            "invalidLink": "Questo link non apre una chiamata",
+            "denied": "L'organizzatore non l'ha ammesso",
+            "removed": "Rimosso dalla chiamata",
+            "unavailable": "Chiamata non raggiungibile",
+            "cancelled": "Serve una macchina più grande",
+            "busy": "Già in un'altra chiamata"
+        },
+        "open": "Apri la chiamata",
+        "leave": "Esci",
+        "retry": "Riprova",
+        "actions": "{count, plural, =0 {Nessuna azione} one {# azione} many {# azioni} other {# azioni}}",
+        "needsMachine": {
+            "title": "Disponibile da {size}",
+            "description": "Serve una macchina più grande",
+            "upgrade": "Passa a {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

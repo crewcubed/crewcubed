@@ -62,6 +62,8 @@
             "archived": "Conversație arhivată",
             "restored": "Conversație restaurată",
             "deleted": "Conversație ștearsă",
+            "archivedMany": "{count, plural, one {# conversație arhivată} few {# conversații arhivate} other {# de conversații arhivate}}",
+            "deletedMany": "{count, plural, one {# conversație ștearsă} few {# conversații șterse} other {# de conversații șterse}}",
             "undo": "Anulați",
             "dismiss": "Închideți"
         },
@@ -69,6 +71,31 @@
             "title": "Ștergeți această conversație?",
             "description": "Mesajele ei dispar definitiv. Arhivați-o în schimb pentru a le păstra.",
             "confirm": "Ștergeți"
+        },
+        "selection": {
+            "selectFor": "Selectați {title}",
+            "all": "Selectați tot",
+            "count": "{count, plural, =0 {Nimic selectat} one {# selectată} few {# selectate} other {# de selectate}}",
+            "countRich": "{count, plural, one {<n>#</n> selectată} few {<n>#</n> selectate} other {<n>#</n> de selectate}}",
+            "clear": "Ștergeți selecția",
+            "archive": "Arhivați",
+            "delete": "Ștergeți",
+            "olderThan": {
+                "7": "Mai vechi de 1 săptămână",
+                "30": "Mai vechi de 1 lună",
+                "90": "Mai vechi de 3 luni",
+                "trigger": "Selectați mai vechi de"
+            },
+            "periods": {
+                "7": "1 săptămână",
+                "30": "1 lună",
+                "90": "3 luni"
+            },
+            "deleteConfirm": {
+                "title": "Ștergeți {count, plural, one {# conversație} few {# conversații} other {# de conversații}}?",
+                "description": "Mesajele vor fi pierdute definitiv. Arhivați-le pentru a le păstra.",
+                "confirm": "Ștergeți"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "Lucrează pe PC-urile asociate de colegi",
                 "help": "Permite coworkerului să execute comenzi, să citească și să scrie fișiere și să pornească sarcini lungi pe computerele asociate spațiului de lucru din aplicația desktop {brand}, numite cu #. Fiecare comandă și fiecare dosar din afara celor permise așteaptă acordul persoanei din chat, cu excepția cazului în care proprietarul computerului a decis altfel."
             },
+            "meetings": {
+                "label": "Intrare în apeluri",
+                "blurb": "Google Meet",
+                "help": "Permite coworkerului să intre într-un apel Google Meet ca participant, sub propriul nume, dintr-un link sau o invitație. Răspunde în chatul apelului când i se vorbește, apoi scrie rezumatul și acțiunile stabilite. Apelurile necesită o mașină medie sau mai mare."
+            },
             "paidData": {
                 "label": "Lead-uri, date și media",
                 "blurb": "Plătite din creditele {brand}",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "Doar un administrator sau un manager al acestui Box poate modifica această setare",
         "creditPaused": "Creditele {brand} sunt suspendate",
-        "creditNotIncluded": "Planul dumneavoastră nu include credite {brand}"
+        "creditNotIncluded": "Planul dumneavoastră nu include credite {brand}",
+        "requestQuota": "Cotă de solicitări"
     },
     "modelSelector": {
         "setUp": "Configurați un model",
@@ -688,6 +721,11 @@
                 "hint": "Conectați-vă cu contul Google",
                 "nudge": "Aveți Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Conectați-vă cu contul de serviciu",
+                "nudge": "Aveți Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Conectați-vă cu contul Kimi",
@@ -703,6 +741,8 @@
             "openrouter": "Toate modelele",
             "grok": "SuperGrok",
             "antigravity": "Pro sau Ultra",
+            "azure": "Bugetul companiei dumneavoastră",
+            "microsoft": "Business sau Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Folosiți abonamentul pe care îl plătiți deja",
@@ -1024,7 +1064,6 @@
         "closePanel": "Închideți panoul"
     },
     "agentPanel": {
-        "threads": "Conversații",
         "coworkerCard": "Fișa coworkerului"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "E-mail {address}, cine poate scrie",
         "addressLabel": "Adresa lui {name}",
         "copy": "Copiați adresa",
+        "senderNameLabel": "Numele expeditorului",
         "allowedLabel": "Permise în plus",
         "allowedHelper": "Membrii spațiului de lucru pot scrie oricând.",
         "addSender": "Adăugați un expeditor",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "Întreabă-mă întâi",
             "ignore": "Ignoră"
-        }
+        },
+        "addressInput": "Adresă",
+        "locked": "Se păstrează după redenumire",
+        "availability": {
+            "checking": "Se verifică",
+            "taken": "Ocupată",
+            "availableForGood": "Disponibilă. Nu mai poate fi schimbată",
+            "failed": "Neverificată. Se încearcă din nou"
+        },
+        "pick": "Folosiți {address}"
     }
 }

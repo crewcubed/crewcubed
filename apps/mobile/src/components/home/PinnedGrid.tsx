@@ -3,13 +3,13 @@ import type { ReactNode } from 'react' // [CREW-CUBED] Crew Member menu
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
-import { AgentBuddy } from '@/components/buddy/AgentBuddy'
 import { moodStatus, waitsForYou, type HomeCoworker } from '@/components/home/board'
 import { usePaneSize } from '@/components/layout/PaneSize'
 import { columnsFor } from '@/components/layout/split'
 import { HOME_GUTTER } from '@/components/home/CoworkerRow'
 import { AppText } from '@/components/ui/AppText'
-import { CoworkerAvatar, moodOf } from '@/components/ui/CoworkerAvatar'
+import { CoworkerAvatar } from '@/components/ui/CoworkerAvatar'
+import { CoworkerFace } from '@/components/ui/CoworkerFace'
 import { LongPressMenu, MenuItem } from '@/components/ui/NativeMenu'
 import { UnreadDot } from '@/components/ui/UnreadDot'
 import { ChiefStarBadge, ChiefStarText, chiefLabel } from '@/components/ui/ChiefStar' // [CREW-CUBED] Chief's star
@@ -44,7 +44,7 @@ export function PinnedAvatar({ coworker, cell, animated = true, chief = false }:
     return (
         <View style={{ width: cell.width, alignItems: 'center', gap: spacing.xs + 2, paddingVertical: spacing.sm }}>
             <View style={{ width: cell.disc, height: cell.disc, borderRadius: cell.disc / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.muted }}>
-                {coworker.id === FOREMAN_AGENT_ID ? <CoworkerAvatar coworker={{ id: coworker.id, kind: 'foreman', status: coworker.status === 'working' ? 'working' : 'idle' }} size={Math.round(cell.disc * 0.7)} animated={animated} /> : <AgentBuddy agentId={coworker.id} size={Math.round(cell.disc * 0.7)} mood={moodOf(moodStatus(coworker))} animated={animated} />}
+                {coworker.id === FOREMAN_AGENT_ID ? <CoworkerAvatar coworker={{ id: coworker.id, kind: 'foreman', status: coworker.status === 'working' ? 'working' : 'idle' }} size={Math.round(cell.disc * 0.7)} animated={animated} /> : <CoworkerFace coworker={{ id: coworker.id, kind: 'coworker', status: moodStatus(coworker) }} size={Math.round(cell.disc * 0.7)} animated={animated} />}
                 {unread && <UnreadDot label={waiting ? t('line.waiting') : undefined} style={{ position: 'absolute', top: dotInset, left: dotInset, width: UNREAD_DOT, height: UNREAD_DOT, borderRadius: UNREAD_DOT / 2, borderWidth: 2, borderColor: theme.background }} />}
                 {chief && <ChiefStarBadge size={CHIEF_BADGE} style={{ top: dotInset - 2, right: dotInset - 2 }} /> /* [CREW-CUBED] Chief's star */}
             </View>

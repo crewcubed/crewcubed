@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "לא ניתן לטעון את החשבוניות שלך",
-            "title": "חשבוניות",
-            "empty": "אין עדיין חשבוניות.",
             "status": {
                 "draft": "טיוטה",
                 "open": "פתוחה",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "תמונות"
+            },
+            "managed": {
+                "x": {
+                    "post": "פוסטים ב-X",
+                    "post_read": "פוסטים ב-X שנקראו",
+                    "user_read": "פרופילים ב-X שנקראו",
+                    "dm": "הודעות שנשלחו ב-X",
+                    "dm_read": "הודעות ב-X שנקראו",
+                    "delete": "פוסטים שנמחקו ב-X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "חיוב",
                 "renews": "{brand} Pro · מתחדש ב-{date}",
+                "offer": "{brand} Pro · מבצע {offer} עד {date}",
                 "ends": "{brand} Pro · מסתיים ב-{date}",
                 "declined": "{brand} Pro · התשלום נדחה",
                 "trial": "תקופת ניסיון חינם · {count, plural, one {נותר יום אחד} two {נותרו יומיים} other {נותרו # ימים}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} לחודש · מסתיים ב-{date}",
                 "yearlyRenews": "{amount} לשנה · מתחדש ב-{date}",
                 "yearlyEnds": "{amount} לשנה · מסתיים ב-{date}",
-                "trialLine": "חינם עד {date}, ואז {amount} לחודש"
+                "trialLine": "חינם עד {date}, ואז {amount} לחודש",
+                "offerLine": "מבצע {offer} עד {date}, ואז {amount} לחודש"
             },
             "credits": {
                 "title": "קרדיטים של {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "המשבצות עודכנו",
                 "addedBody": "כדי להפעיל את המשבצת, יש לחבר את החשבון החדש מתוך האפליקציה.",
                 "removedBody": "המשבצת יוצאת מהתוכנית שלך ב-{date}."
+            },
+            "creditSold": {
+                "paidWith": "משולם בקרדיטים של {brand}",
+                "open": "לפתוח"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "3 הימים הנוספים שלך נוספו",
             "doneSubtitle": "הניסיון שלך נמשך 3 ימים יותר. פתח את האפליקציה כדי להמשיך עם העמיתים שלך.",
             "subtitleLight": "הניסיון שלך ב-{workspace} מקבל עוד 3 ימים, בלי חיוב. הכרטיס שלך יחויב רק כשהוא יסתיים."
+        },
+        "credit": {
+            "title": "לקנות קרדיטים",
+            "subtitle": "בחר סכום עבור {workspace}. Stripe מטפלת בתשלום.",
+            "button": "המשך לתשלום",
+            "pack": "{amount} · {credits} קרדיטים",
+            "doneTitle": "הקרדיטים שלך נוספו",
+            "doneSubtitle": "פתח את האפליקציה כדי להמשיך עם העמיתים שלך."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "לחדש עכשיו",
         "resumed": "סביבת העבודה שלך חוזרת",
         "resumeFailed": "לא ניתן היה לחדש את סביבת העבודה שלך"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {החיוב דרך App Store} other {החיוב דרך Google Play}}",
+        "trialing": "חינם עד {date}",
+        "renews": "מתחדש ב-{date}",
+        "ending": "מסתיים ב-{date}",
+        "pastDue": "התשלום נדחה",
+        "manage": "נהל אותו בטלפון שלך."
     }
 }

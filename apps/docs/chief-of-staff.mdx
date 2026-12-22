@@ -54,7 +54,7 @@ From two characters typed, it searches the whole workspace for the word: the cow
 
 ### From your AI assistant
 
-An AI assistant connected to your workspace through the [Rerun API](/api/introduction), such as Claude Code, writes to the Chief of Staff with [`send_message`](/api/tools/runs#writing-to-the-chief-of-staff) and `agentId: "foreman"`. The conversation is yours alone, it shows up among your threads, and the Chief of Staff acts with your rights.
+An AI assistant connected to your workspace through the [Rerun API](/api/introduction), such as Claude Code, writes to the Chief of Staff with [`send_message`](/api/tools/runs#writing-to-the-chief-of-staff) and `agentId: "foreman"`. The conversation is yours alone, it shows up among your conversations, and the Chief of Staff acts with your rights.
 
 ## Its name
 
@@ -80,7 +80,7 @@ The chat opens as a column beside the board. From the **Move** menu of its heade
 
 <Shot src="/images/chief-of-staff/chat-column" alt="The board with three Boxes, Sales, Finance and Support, and the Chief of Staff chat docked on the right, proposing three coworkers" />
 
-It has two tabs:
+On a computer it is laid out like a coworker's chat: the orb at the start of its bar opens its card (click it again to go back to the conversation), then **General** and the conversations you opened as tabs, **+** for a new one, the speech bubble button for every conversation, then **Move** and the button that closes it. Drag the bar outside its tabs and buttons to move the column. On a phone, the chat rises as a sheet from the bottom of the board, with two tabs:
 
 | Tab | What it shows |
 | --- | --- |
@@ -89,7 +89,7 @@ It has two tabs:
 
 While it works, pick **Ask on the side** under <kbd>@</kbd> at the bottom of its message box, or type `/btw`, then type or say a question to ask it something on the side, without stopping it nor adding to the conversation (see [Ask on the side](/concepts#ask-on-the-side)).
 
-In the **Classic** view the chat has no tabs: the card sits in the column on the right, under the Chief of Staff's name. Open it by clicking the orb at the start of the chat's bar, as you click a coworker to open its card, and it stays open as you go from one to the other. Click a routine to open its coworker on it.
+In the **Classic** view the card sits in the column on the right, under the Chief of Staff's name. Open it by clicking the orb at the start of the chat's bar, as you click a coworker to open its card, and it stays open as you go from one to the other. Click a routine to open its coworker on it.
 
 <Note>
   On a workspace whose machine has not updated yet, the second tab still reads **Routines** and only lists the scheduled tasks of the workspace.
@@ -101,7 +101,7 @@ The card opens the screens a coworker's card opens, on what the Chief of Staff k
 
 | On the card | What it holds |
 | --- | --- |
-| **Apps** | The apps of the library it works with, the entries of the [Vault](/vault) attached to it and its MCP servers, as on a coworker's **Apps** tab. An app connected here goes to the Vault, attached to the Chief of Staff. A [paid app](/billing#paid-apps) (LinkedIn Pro, WhatsApp Pro) is attached to it as to a coworker, and a new message wakes it up when you ask for it, in a thread like the run of one of its routines. An admin can also ask it to add or remove one itself: it declares the app, and you finish the sign-in here. Ask it to connect an app for a coworker (*connect my WhatsApp to Nova*) and the card in its chat connects the app to that coworker, a paid app's account picked or added right there. See [Apps](/agents/apps) |
+| **Apps** | The apps of the library it works with, the entries of the [Vault](/vault) attached to it and its MCP servers, as on a coworker's **Apps** tab. An app connected here goes to the Vault, attached to the Chief of Staff. A [paid app](/billing#paid-apps) (LinkedIn Pro, WhatsApp Pro) is attached to it as to a coworker, and a new message wakes it up when you ask for it, in a conversation of its own, like the run of one of its routines. An admin can also ask it to add or remove one itself: it declares the app, and you finish the sign-in here. Ask it to connect an app for a coworker (*connect my WhatsApp to Nova*) and the card in its chat connects the app to that coworker, a paid app's account picked or added right there. See [Apps](/agents/apps) |
 | **Skills** | The skills it follows. See [Skills](/agents/skills) |
 | **Knowledge** | What it remembers. See [Memory](/concepts#memory) |
 | **Routines** | Its own scheduled tasks and webhook triggers. See [Automations](/agents/automations) |
@@ -169,7 +169,7 @@ On a quiet day, a decision model reads a summary of the workspace's day to judge
 
 ### General and conversations
 
-Your main conversation is **General**. Click **New conversation** to open another conversation: it starts as **New conversation** until you write in it, and **Back to General** takes you back. The clock button, **Conversations**, opens the same list as a coworker's [Conversations](/concepts#session): **Needs you**, **Chats** with General pinned on top, **From coworkers**, then one line per scheduled task or trigger, older conversations loading as you scroll, and the archived ones folded at the bottom of **Chats** (see [Close, archive and delete a conversation](/concepts#close-archive-and-delete-a-conversation)). The magnifier next to **New conversation** searches every one of your conversations with it.
+Your main conversation is **General**. Click **+** beside the tabs (**New conversation** on a phone) to open another conversation: it starts as **New conversation** until you write in it; click the **General** tab (**Back to General** on a phone) to go back. The clock button, **Conversations**, opens the same list as a coworker's [Conversations](/concepts#session): **Needs you**, **Chats** with General pinned on top, **From coworkers**, then one line per scheduled task or trigger, older conversations loading as you scroll, and the archived ones folded at the bottom of **Chats** (see [Close, archive and delete a conversation](/concepts#close-archive-and-delete-a-conversation)). The magnifier next to **New conversation** searches every one of your conversations with it.
 
 A conversation that waits on your answer or your approval shows **Needs you** on its line in General. Click the line to answer it right there, the way you answer a coworker's conversation from its General (see [Human in the loop](/agents/human-in-the-loop)), or **Open conversation** to go to it.
 
@@ -202,6 +202,7 @@ Ask in plain words. The Chief of Staff does the work itself, then puts a row und
 | **Know your company** | Reads the website you give it, names the workspace after your company and fills the [Brain](/brain) from it. Admins only |
 | **Brief a coworker** | Sends it a task, follows the run and reports back |
 | **Stop a coworker** | Stops the run of a coworker that is still working, right away, without deleting it, then says how it ended and which coworkers are still at work, such as the next one in a chain it had already handed work to. What the coworker did before it stopped stays done, and you can run it again. It stops only what you may stop yourself |
+| **Tidy your conversations** | Lists the conversations of a coworker, or yours with it, and archives the ones you name ("archive Ada's finished conversations older than a month"), several at once: only those change. It restores them when you ask. Deleting them for good waits for your yes on a card that says how many go. See [Archive or delete several at once](/concepts#archive-or-delete-several-at-once) |
 | **Answer your inbox** | Answers the questions, approvals and skill proposals your coworkers left waiting on you, in your name, once you told it what to say. See [Answer your inbox](#answer-your-inbox) |
 | **Schedule or trigger work** | Creates scheduled tasks and webhook triggers, on a coworker or on itself. See [Automations](/agents/automations) |
 | **Keep data** | Stores what it collects in a database of its own and shows it as a table in the chat, whose button opens the table on its card. See [Data](/agents/data) |
@@ -210,7 +211,7 @@ Ask in plain words. The Chief of Staff does the work itself, then puts a row und
 | **Flag something for you** | Sends you a notification about its conversation when something needs your eyes, by your notification settings. See [Choose what reaches you](/agents/human-in-the-loop#choose-what-reaches-you) |
 | **Work on its screen** | Opens a browser and apps on the machine's screen, which you watch in its chat, and hands you the browser when a page needs you |
 | **Explain a run** | Reads the run history of a coworker and says why something failed |
-| **Keep the Brain** | Writes a page when you tell it a fact, accepts or dismisses what your coworkers proposed once you decide, and opens a page for you. Moves a coworker's skill to the Brain and chooses who uses it ("give General Assistant Beck's estimating skill"), within what you may change. A workspace admin can also have it delete a skill of the Brain. See [Brain](/brain#skills) |
+| **Keep the Brain** | Writes a page when you tell it a fact, files a page or a shared file under a Box ("put the creators list in Marketing"), accepts or dismisses what your coworkers proposed once you decide, and opens a page for you. Moves a coworker's skill to the Brain and chooses who uses it ("give General Assistant Beck's estimating skill"), within what you may change. A workspace admin can also have it delete a skill of the Brain. See [Brain](/brain#skills) |
 | **Work on your computer** | Runs a command, reads or writes files, or starts a long job on a computer you linked, named with `#`, once you said yes. See [Computers](/computers) |
 | **Invite your team** | Asks you for the addresses, shows them back, and sends the invitations you confirm. Admins only. See [Teams and workspaces](/teams) |
 | **Open a setting** | Opens the right panel (billing, members, notifications, AI providers, API keys) for you to change it yourself |
@@ -232,7 +233,7 @@ In the coworker's conversation, its answer sits beside the Chief of Staff's orb,
 
 ### What it does not do
 
-- It changes nothing inside the settings panels it opens: you set those yourself. The exception is the model a coworker runs on and its backup models, which it can set: ask it, for example, to give your developer its own backups, GPT then Grok, while the others keep the workspace's. It can run on [Smart routing](/agents/configure#smart-routing) itself, with the workspace's routes, and an admin can ask it to put every coworker on Smart routing at once.
+- It changes nothing inside the settings panels it opens: you set those yourself. The exception is the model a coworker runs on and its backup models, which it can set: ask it, for example, to give your developer its own backups, GPT then Grok, while the others keep the workspace's. It can run on [Smart routing](/agents/configure#smart-routing) itself, with the workspace's routes. It lists those routes for anyone, and an admin can ask it to add, change or delete them, such as *send coding questions to my custom provider's free model*, or to put every coworker on Smart routing at once.
 - It cannot be rewritten, duplicated or deleted, and it publishes no page. Only its name changes, see [Its name](#its-name).
 - It takes no [paid app](/billing#paid-apps): those connect to a coworker.
 - It never asks for a secret in the chat: a key goes through its form.

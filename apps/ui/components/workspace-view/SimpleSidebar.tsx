@@ -1,10 +1,11 @@
 'use client'
 
 import { UpgradePill } from '@rerun/cloud/billing.client'
+import { formatNumber } from '@rerun/i18n/format'
 import { CardAvatar } from '@rerun/ui/chat'
 import { EmptyState, useScrollFade } from '@rerun/ui/primitives'
-import { useTranslations } from 'next-intl'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { memo, useMemo, useState } from 'react'
 
 import { useMachineAway } from '@/components/machine/useMachineTransition'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ import type { CoworkerMenuActions } from '@/components/agent/CoworkerMenuItems'
 import { CoworkerTile } from '@/components/workspace-view/CoworkerTile'
 import { ForemanTile } from '@/components/workspace-view/ForemanTile'
 import { SidebarBoxList } from '@/components/workspace-view/SidebarBoxList'
+import { SidebarCreateMenu } from '@/components/workspace-view/SidebarCreateMenu'
 import type { BoxDialogKind } from '@/components/workspace-view/SidebarBoxSection'
 import { useBoxViewer, useCan } from '@/hooks/useBoxAccess'
 import { useCountedUnseenRuns } from '@/hooks/useUnseenGroups'
@@ -36,7 +38,7 @@ import type { IsoAgent } from '@/lib/board/types'
 import { openFromNumber } from '@/lib/notifications/open-inbox-item'
 import { unseenCountsByAgent } from '@/lib/notifications/unseen-runs'
 import { loadCollapsedBoxes, saveCollapsedBoxes, sidebarSections } from '@/lib/workspace-view'
-import { BoxIcon, CirclePlusIcon, GridIcon, PlusIcon, SearchIcon, SettingsIcon, UsersIcon } from '@/lib/icons'
+import { CirclePlusIcon, GridIcon, SearchIcon, SettingsIcon, UsersIcon } from '@/lib/icons'
 import { useAccountStore } from '@/stores/account.store'
 import { useBoardStore } from '@/stores/board.store'
 import { useBuilderDialogsStore } from '@/stores/builder-dialogs.store'
@@ -55,7 +57,7 @@ type SimpleSidebarProps = {
 }
 
 /**
- * The left column of the Simple view: the workspace, search and what needs the person, then the Chief
+ * The left column of the Simple view: the workspace and search, what needs the person, then the Chief
  * of Staff and the coworkers by Box, and the person at its foot.
  */
 export const SimpleSidebar = memo(function SimpleSidebar({ onOpenCoworker, actionsFor }: SimpleSidebarProps) {
@@ -70,21 +72,23 @@ export const SimpleSidebar = memo(function SimpleSidebar({ onOpenCoworker, actio
     const openControlCenter = useControlCenterStore(s => s.openControlCenter)
     const openNewAgent = useBuilderDialogsStore(s => s.openNewAgent)
     const openLibrary = useBuilderDialogsStore(s => s.openLibrary)
-    const setNewBoxOpen = useBuilderDialogsStore(s => s.setNewBoxOpen)
     const { needsMachineReason } = useWorkspaceAccess()
     const createCoworkers = useWorkspaceFeature('createCoworkers')
     const canCreateBox = useCan('boxes.create')
     const tErrors = useTranslations('errors')
+    const locale = useLocale()
     const { user, workspace } = useSession()
     const workspaceId = workspace?.id ?? null
 
     const sections = useMemo(() => sidebarSections(agents, spaces), [agents, spaces])
-    const [collapsed, setCollapsed] = useState<string[]>([])
-    useEffect(() => setCollapsed(workspaceId ? loadCollapsedBoxes(workspaceId) : []), [workspaceId])
+    // Read while rendering, not after the first paint: a Box kept folded on this device would otherwise fold before the person's eyes.
+    const [folded, setFolded] = useState(() => ({ workspaceId, ids: workspaceId ? loadCollapsedBoxes(workspaceId) : [] }))
+    if (folded.workspaceId !== workspaceId) setFolded({ workspaceId, ids: workspaceId ? loadCollapsedBoxes(workspaceId) : [] })
+    const collapsed = folded.ids
     const toggleBox = (boxId: string) => {
         if (!workspaceId) return
         const next = collapsed.includes(boxId) ? collapsed.filter(id => id !== boxId) : [...collapsed, boxId]
-        setCollapsed(next)
+        setFolded({ workspaceId, ids: next })
         saveCollapsedBoxes(workspaceId, next)
     }
     const [boxDialog, setBoxDialog] = useState<{ kind: BoxDialogKind; boxId: string } | null>(null)
@@ -101,15 +105,17 @@ export const SimpleSidebar = memo(function SimpleSidebar({ onOpenCoworker, actio
     return (
         <aside className="flex h-full min-h-0 w-full flex-col">
             {/* As tall as the chat's tabs beside it, so both lines run as one. */}
-            <div className="flex h-12 shrink-0 items-center border-b border-border px-2">
+            <div className="flex h-12 shrink-0 items-center gap-1 ps-2 pe-3">
                 <WorkspaceSwitcher placement="column" />
+                <span className="flex-1" />
+                <TooltipLabeled label={t('search')}>
+                    <Button variant="ghost" size="icon-sm" aria-label={t('search')} onClick={openControlCenter}>
+                        <SearchIcon className="size-4" />
+                    </Button>
+                </TooltipLabeled>
             </div>
 
             <div className="space-y-0.5 px-3 pt-2 pb-2">
-                <button type="button" onClick={openControlCenter} className={SIDEBAR_ROW}>
-                    <SearchIcon className="size-4 shrink-0" />
-                    <span className="truncate">{t('search')}</span>
-                </button>
                 <WorkspaceInbox trigger="row" />
                 {createCoworkers && (
                     <TooltipDisabledReason reason={needsMachineReason ?? undefined} className="flex w-full rounded-md">
@@ -121,30 +127,16 @@ export const SimpleSidebar = memo(function SimpleSidebar({ onOpenCoworker, actio
                 )}
             </div>
 
-            <div className="flex items-center gap-1 pt-2 pe-3 pb-1 ps-5">
-                <h2 className="text-xs font-medium text-muted-foreground">{t('label')}</h2>
+            <div className="flex items-center gap-1 pt-3 pe-3 pb-1.5 ps-5">
+                <h2 className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium">
+                    {t('label')}
+                    {agents.length > 0 && <span className="text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(agents.length, locale)}</span>}
+                </h2>
                 <span className="flex-1" />
-                {createCoworkers && (
-                    <>
-                        <TooltipDisabledReason reason={canCreateBox ? undefined : tErrors('missingPermission')}>
-                            <TooltipLabeled label={t('newBox')}>
-                                <Button variant="ghost" size="icon-sm" aria-label={t('newBox')} disabled={!canCreateBox} onClick={() => setNewBoxOpen(true)}>
-                                    <BoxIcon className="size-4" />
-                                </Button>
-                            </TooltipLabeled>
-                        </TooltipDisabledReason>
-                        <TooltipDisabledReason reason={needsMachineReason ?? undefined}>
-                            <TooltipLabeled label={tBuilder('newCoworker')}>
-                                <Button variant="ghost" size="icon-sm" aria-label={tBuilder('newCoworker')} disabled={!!needsMachineReason} onClick={openNewAgent}>
-                                    <PlusIcon className="size-4" />
-                                </Button>
-                            </TooltipLabeled>
-                        </TooltipDisabledReason>
-                    </>
-                )}
+                {createCoworkers && <SidebarCreateMenu newBoxReason={canCreateBox ? null : tErrors('missingPermission')} />}
             </div>
 
-            <nav ref={setListElement} aria-label={t('label')} className="me-2 min-h-0 flex-1 overflow-y-auto ps-2" style={{ maskImage: listFade, WebkitMaskImage: listFade }}>
+            <nav ref={setListElement} aria-label={t('label')} className="me-3 min-h-0 flex-1 overflow-y-auto ps-3" style={{ maskImage: listFade, WebkitMaskImage: listFade }}>
                 <div className="space-y-1 pb-2">
                     <ForemanTile />
                     {!previewsLoaded ? (
@@ -231,7 +223,7 @@ function SidebarFoot() {
     const label = profile?.name || accountLabel(authUser?.email) || tMenu('account')
 
     return (
-        <div className="border-t border-border px-3 py-2">
+        <div className="px-3 py-2">
             <div className="flex flex-col gap-2 pb-2 empty:hidden max-sm:hidden">
                 <RewindCornerCard className="w-full" />
                 <WhatsNewCornerCard className="w-full" />

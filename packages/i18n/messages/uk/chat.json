@@ -252,7 +252,9 @@
         "limitUntil": "Ліміт {plan} вичерпано · {model} до {time}",
         "limitUntilDate": "Ліміт {plan} вичерпано · {model} до {date}, {time}",
         "back": "Ліміт {plan} оновлено. Знову на {model}.",
-        "failed": "{plan}: недоступний · {model}"
+        "backSignedIn": "{plan}: знову підключено. Знову на {model}.",
+        "failed": "{plan}: недоступний · {model}",
+        "signedOut": "{plan}: виконано вихід · {model}"
     },
     "limitPause": {
         "resumesAt": "продовжить о {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "У черзі · {count}",
         "order": "Надсилаються по черзі, по одному",
         "clear": "Очистити",
-        "clearLabel": "Видалити всі повідомлення в черзі"
+        "clearLabel": "Видалити всі повідомлення в черзі",
+        "reorderRole": "повідомлення в черзі",
+        "reorderInstructions": "Натисніть пробіл, щоб узяти повідомлення, стрілки, щоб перемістити його, ще раз пробіл, щоб покласти, Escape, щоб повернути на місце.",
+        "reorderPicked": "Взято повідомлення {position} з {count}",
+        "reorderMoved": "Тепер на позиції {position} з {count}",
+        "reorderDropped": "Покладено на позицію {position} з {count}",
+        "reorderCancelled": "Повернуто на місце"
     },
     "side": {
         "command": "Запитати побіжно",
@@ -448,7 +456,8 @@
         "cached": "З кешу",
         "reasoning": "Міркування",
         "output": "Вихід",
-        "total": "Разом"
+        "total": "Разом",
+        "conversation": "Ця розмова"
     },
     "feedback": {
         "negativeTitle": "Залишити негативний відгук",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Дозволити один раз",
             "moreDurations": "Дозволити на довше",
+            "allWindows": "Усі вікна {app}",
             "routinesOff": "Рутини все одно не використовуватимуть його: цей компʼютер працює, лише коли хтось є в чаті",
             "menu": {
                 "hour": "На 1 годину",
@@ -748,6 +758,34 @@
         "failed": "Не вдалося",
         "answered": "Відповів",
         "viewReport": "Переглянути звіт"
+    },
+    "meeting": {
+        "event": {
+            "joined": "Приєднався",
+            "waiting": "Чекає на допуск",
+            "admitted": "Допущений",
+            "posted": "Написав у чаті дзвінка",
+            "left": "Вийшов",
+            "recapSent": "Підсумок надіслано",
+            "failed": "Не вдалося приєднатися"
+        },
+        "failure": {
+            "invalidLink": "Це посилання не відкриває дзвінок",
+            "denied": "Організатор не допустив",
+            "removed": "Видалено з дзвінка",
+            "unavailable": "Не вдалося підключитися до дзвінка",
+            "cancelled": "Для дзвінків потрібна більша машина",
+            "busy": "Уже в іншому дзвінку"
+        },
+        "open": "Відкрити дзвінок",
+        "leave": "Вийти",
+        "retry": "Спробувати ще раз",
+        "actions": "{count, plural, =0 {Немає дій} one {# дія} few {# дії} many {# дій} other {# дії}}",
+        "needsMachine": {
+            "title": "Доступно від {size}",
+            "description": "Для дзвінків потрібна більша машина",
+            "upgrade": "Перейти на: {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

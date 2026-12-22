@@ -6,7 +6,7 @@ import { readAgentModel } from '@/hooks/useAgentModel'
 import { transformEngineMessages } from '@/lib/chat/engine-history'
 import type { EngineMessage } from '@/lib/engine/types'
 
-import { chatAgentIdOf, dockModelOf, dockPendingRequest, dockTextOf, loadDockChat, resumeApiOf, sendApiOf, sendBodyOf, withoutLastTurn } from './dock-chat'
+import { chatAgentIdOf, dockModelOf, dockPendingRequest, dockTextOf, loadDockChat, resumeApiOf, sendApiOf, sendBodyOf } from './dock-chat'
 
 vi.mock('@/hooks/useAgentModel', () => ({ readAgentModel: vi.fn(() => ({ connectionId: 'picked', model: 'opus' })) }))
 
@@ -33,14 +33,6 @@ describe('dockModelOf', () => {
     it('opens a coworker’s new conversation on its default', () => {
         expect(dockModelOf('agent-1', null)).toEqual({})
         expect(readAgentModel).not.toHaveBeenCalled()
-    })
-})
-
-describe('withoutLastTurn', () => {
-    it('drops the message a refused send left, and what came after it', () => {
-        const kept = [message('user', 'first'), message('assistant', 'answer')]
-        expect(withoutLastTurn([...kept, message('user', 'refused'), message('assistant', '')])).toEqual(kept)
-        expect(withoutLastTurn([message('assistant', 'hello')])).toEqual([message('assistant', 'hello')])
     })
 })
 
@@ -75,7 +67,7 @@ describe('loadDockChat', () => {
         vi.stubGlobal('fetch', fetchMock)
         expect(await loadDockChat('agent-1', 's 1')).toEqual({ messages: [message('user', 'hi')], activeRunId: 'run-1' })
         await loadDockChat(COWORKER_DOCK_FOREMAN_ID, 's-2')
-        expect(fetchMock.mock.calls.map(call => (call as unknown[])[0])).toEqual(['/api/sessions/s%201/snapshot', '/api/chat/foreman/engine?sessionId=s-2'])
+        expect(fetchMock.mock.calls.map(call => (call as unknown[])[0])).toEqual(['/api/sessions/s%201/snapshot', '/api/chat/foreman/engine?sessionId=s-2&paged=1'])
     })
 
     it('opens empty a conversation it cannot read', async () => {

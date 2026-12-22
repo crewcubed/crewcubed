@@ -34,6 +34,12 @@
         "asleepAbout": "休眠中 · {about}",
         "you": "您：{message}"
     },
+    "state": {
+        "waiting": "輪到您了",
+        "error": "錯誤",
+        "doneCount": "已完成 <number>{count}</number>",
+        "doneLabel": "{count, plural, other {# 個結果尚未開啟}}"
+    },
     "foreman": {
         "askAnything": "問什麼都可以"
     },
@@ -41,7 +47,6 @@
         "account": "帳號"
     },
     "account": {
-        "preferences": "偏好設定",
         "contactSupport": "聯絡客服",
         "signOut": "登出",
         "subscriptionTitle": "請先取消訂閱",
@@ -165,7 +170,8 @@
             "hint": "Box 用來在看板上將同事分組。他們共用同一台機器。",
             "submit": "建立 Box",
             "failed": "無法建立 Box"
-        }
+        },
+        "waiting": "{count, plural, other {# 位同事在等你}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "略過",
         "done": "完成"
+    },
+    "templates": {
+        "fromTemplate": "從範本建立",
+        "title": "範本",
+        "empty": "尚無範本",
+        "install": "安裝",
+        "installNamed": "安裝 {title}",
+        "installing": "正在安裝…",
+        "failed": "無法安裝範本",
+        "loadFailed": "無法載入範本",
+        "alreadyInstalled": "「{title}」已在您的看板上",
+        "open": "開啟",
+        "landed": "{count, plural, other {「{title}」的 # 位同事已加入您的看板}}",
+        "notImported": "無法匯入 {name}。",
+        "inactiveCount": "{count, plural, other {其中 # 位未啟用：您的方案沒有空的同事名額。}}"
     }
 }

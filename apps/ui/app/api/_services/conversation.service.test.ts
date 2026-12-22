@@ -3,7 +3,7 @@ import { adminActor, session } from './conversation.harness'
 import { MESSAGE_PAGE_TURNS } from '@rerun/contracts'
 import { assertSessionInWorkspace, visibleSpaceIds, type Actor } from '@/app/api/_auth/access'
 import { AuthorizationError, type WorkspaceContext } from '@/app/api/_auth/ownership'
-import { getSessionEngineContext, lastRunError, listSessionRuns, readUsageSeed, updateSessionStatus } from '@/app/api/_services/chat.service'
+import { getSessionEngineContext, lastRunError, listSessionRuns, readSessionUsage, readUsageSeed, updateSessionStatus } from '@/app/api/_services/chat.service'
 import { transformEngineMessages } from '@/lib/chat/engine-history'
 import { cancelRun, deleteSession, getSession, getSessionMessagePage, getSessionMessages, listRuns, listSkillProposals, setSessionArchived, supportsSessionArchive } from '@/lib/engine/client'
 import { approvalsAddressedToOthers } from '@/app/api/_services/approver.service'
@@ -13,7 +13,7 @@ import { fakeSupabase } from '@/test/supabase-fake'
 import { withServiceRole } from '@/test/service-role'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cancelSessionRuns, deleteConversation, generalMessageCount, finalizeSession, listPendingCards, markSessionsHandled, readSessionPage, readSessionSnapshot, readSessionTail, renameSession, resetGeneral, searchWorkspaceConversations } from './conversation.service'
+import { cancelSessionRuns, deleteConversation, generalMessageCount, finalizeSession, listPendingCards, markSessionsHandled, readSessionPage, readSessionSnapshot, readSessionTail, resetGeneral, searchWorkspaceConversations } from './conversation.service'
 import { EMPTY_SESSION_SNAPSHOT } from '@/lib/chat/session-snapshot'
 
 const ctx = { userId: 'admin', role: 'admin', boxScope: 'all', supabase: {}, workspace: { id: 7 } } as unknown as WorkspaceContext
@@ -183,66 +183,6 @@ describe('markSessionsHandled', () => {
     })
 })
 
-describe('renameSession', () => {
-    beforeEach(() => vi.clearAllMocks())
-
-    function sessions(renamed: { id: string }[] = [{ id: 'session-1' }]) {
-        const db = fakeSupabase(() => ({ data: renamed }))
-        withServiceRole(db)
-        vi.mocked(assertSessionInWorkspace).mockResolvedValue({ id: 'session-1', agent_id: 'a', engine_session_id: 'engine-1', engine_agent_id: 'engine-agent', updated_at: '2026-11-19T08:00:00Z', owner_user_id: null, archived_at: null })
-        return db
-    }
-
-    it('writes the name without the spaces around it, on a thread only', async () => {
-        const db = sessions()
-
-        expect(await renameSession('session-1', '  Pipeline, week 46  ')).toBe(true)
-
-        const [write] = db.writes('sessions')
-        expect(write.payload).toEqual({ title: 'Pipeline, week 46' })
-        expect(write.filters.map(call => call.args)).toEqual([['id', 'session-1'], ['kind', 'thread'], ['id']])
-    })
-
-    it('cuts a name longer than a title can be', async () => {
-        const db = sessions()
-
-        await renameSession('session-1', 'x'.repeat(200))
-
-        expect(db.writes('sessions')[0].payload).toEqual({ title: 'x'.repeat(80) })
-    })
-
-    it('refuses a blank name before reading anything', async () => {
-        const db = sessions()
-
-        expect(await renameSession('session-1', '   ')).toBe(false)
-
-        expect(assertSessionInWorkspace).not.toHaveBeenCalled()
-        expect(db.writes('sessions')).toEqual([])
-    })
-
-    it('says no when the row is General, which the write leaves untouched', async () => {
-        sessions([])
-
-        expect(await renameSession('session-1', 'Mine')).toBe(false)
-    })
-
-    it('throws when the write fails, rather than answering as General would', async () => {
-        sessions()
-        withServiceRole(fakeSupabase(() => ({ data: null, error: { message: 'connection lost' } })))
-
-        await expect(renameSession('session-1', 'Mine')).rejects.toThrow('connection lost')
-    })
-
-    it('writes nothing on a conversation the caller does not reach', async () => {
-        const db = sessions()
-        vi.mocked(assertSessionInWorkspace).mockRejectedValue(new AuthorizationError('sessionNotFound'))
-
-        await expect(renameSession('foreign-session', 'Mine')).rejects.toBeInstanceOf(AuthorizationError)
-
-        expect(db.writes('sessions')).toEqual([])
-    })
-})
-
 describe('resetGeneral', () => {
     const conn = { baseUrl: 'http://engine', apiKey: 'key' }
 
@@ -400,7 +340,8 @@ describe('readSessionSnapshot', () => {
     })
 
     it('answers the last turns of the conversation from one resolution of the session', async () => {
-        vi.mocked(listSessionRuns).mockResolvedValue({ latest: lastDone, lastDone, running: { id: 'r2' } } as never)
+        const runs = { latest: lastDone, lastDone, running: { id: 'r2' } }
+        vi.mocked(listSessionRuns).mockResolvedValue(runs as never)
         vi.mocked(readUsageSeed).mockResolvedValue({ usage: { inputTokens: 3 }, provider: 'claude' } as never)
         vi.mocked(lastRunError).mockReturnValue(null)
 
@@ -408,7 +349,7 @@ describe('readSessionSnapshot', () => {
         expect(getSessionMessagePage).toHaveBeenCalledWith(conn, 'engine-agent', 'es-1', { turns: MESSAGE_PAGE_TURNS })
         expect(getSessionMessages).not.toHaveBeenCalled()
         expect(getSessionEngineContext).toHaveBeenCalledTimes(1)
-        expect(readUsageSeed).toHaveBeenCalledWith(conn, 'engine-agent', lastDone)
+        expect(readUsageSeed).toHaveBeenCalledWith(conn, 'engine-agent', runs)
     })
 
     it('keeps the transcript when the runs cannot be read', async () => {
@@ -456,14 +397,23 @@ describe('readSessionPage and readSessionTail', () => {
     it('reads what follows the last message of the user on screen', async () => {
         vi.mocked(getSessionMessagePage).mockResolvedValue({ messages: [{ id: 'u9' }, { id: 'a9' }], olderCursor: 'u9' } as never)
 
-        await expect(readSessionTail('session-1', 'engine-u9')).resolves.toEqual({ messages: [{ id: 'engine-u9' }, { id: 'engine-a9' }], olderCursor: 'engine-u9', from: 'engine-u9' })
+        await expect(readSessionTail('session-1', 'engine-u9')).resolves.toEqual({ messages: [{ id: 'engine-u9' }, { id: 'engine-a9' }], olderCursor: 'engine-u9', from: 'engine-u9', usage: null })
         expect(getSessionMessagePage).toHaveBeenCalledWith(conn, 'engine-agent', 'es-1', { from: 'u9' })
+    })
+
+    it('carries the usage of the conversation as it stands', async () => {
+        const usage = { usage: { totalTokens: 40 }, provider: 'openrouter', conversationTokens: 900 }
+        vi.mocked(readSessionUsage).mockResolvedValueOnce(usage)
+        vi.mocked(getSessionMessagePage).mockResolvedValue({ messages: [{ id: 'u9' }], olderCursor: null } as never)
+
+        await expect(readSessionTail('session-1', 'engine-u9')).resolves.toMatchObject({ from: 'engine-u9', usage })
+        expect(readSessionUsage).toHaveBeenCalledWith(conn, 'engine-agent', 'es-1')
     })
 
     it('starts over on the last turns when that message is gone', async () => {
         vi.mocked(getSessionMessagePage).mockResolvedValueOnce(null).mockResolvedValueOnce({ messages: [{ id: 'u1' }], olderCursor: null } as never)
 
-        await expect(readSessionTail('session-1', 'engine-deleted')).resolves.toEqual({ messages: [{ id: 'engine-u1' }], olderCursor: null, from: null })
+        await expect(readSessionTail('session-1', 'engine-deleted')).resolves.toEqual({ messages: [{ id: 'engine-u1' }], olderCursor: null, from: null, usage: null })
         expect(getSessionMessagePage).toHaveBeenLastCalledWith(conn, 'engine-agent', 'es-1', { turns: MESSAGE_PAGE_TURNS })
     })
 

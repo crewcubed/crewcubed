@@ -16,7 +16,7 @@ import { PRODUCT_NAME, shellPlatform } from './identity'
 import { getMainWindow, openLink, showMainWindow } from './main-window'
 import { brandName, t } from './messages'
 import { readSettings, updateSettings } from './settings'
-import { quickAskMenuAccelerator, quickAskShortcut, setQuickAskShortcut, toggleQuickAsk, voiceQuickAsk } from './quick-ask'
+import { quickAskMenuAccelerator, quickAskPressed, quickAskShortcut, setQuickAskShortcut, toggleQuickAsk, toggleQuickAskUnder, voiceQuickAsk } from './quick-ask'
 import { storedQuickAskShortcut, storedQuickAskVoiceShortcut } from './quick-ask-settings'
 import { isExternalUrl } from './url-policy'
 
@@ -101,6 +101,7 @@ export function desktopSettings(): DesktopSettings {
         ...(process.platform === 'darwin' ? { notchIsland: notchIslandSettings().enabled, notchIslandSounds: notchIslandSettings().sounds } : {}),
         linkTarget: settings.linkTarget === 'app' ? 'app' : 'browser',
         ...(batteryMotionSupported ? { reduceMotionOnBattery: settings.reduceMotionOnBattery === true } : {}),
+        animateWhenUnfocused: settings.animateWhenUnfocused !== false,
     }
 }
 
@@ -122,7 +123,8 @@ export function changeDesktopSettings(patch: Partial<DesktopSettings>): DesktopS
         next.notchIslandSounds = notchIslandSettings().sounds
     }
     if (batteryMotionSupported && typeof patch.reduceMotionOnBattery === 'boolean') next.reduceMotionOnBattery = patch.reduceMotionOnBattery
-    updateSettings({ openAtLogin: next.openAtLogin, closeToTray: next.closeToTray, linkTarget: next.linkTarget, reduceMotionOnBattery: next.reduceMotionOnBattery })
+    if (typeof patch.animateWhenUnfocused === 'boolean') next.animateWhenUnfocused = patch.animateWhenUnfocused
+    updateSettings({ openAtLogin: next.openAtLogin, closeToTray: next.closeToTray, linkTarget: next.linkTarget, reduceMotionOnBattery: next.reduceMotionOnBattery, animateWhenUnfocused: next.animateWhenUnfocused })
     refreshBatteryMotion()
     // The switch of the web apps that predate the recorder: off clears the shortcut, on restores the default.
     if (typeof patch.quickAsk === 'boolean' && patch.quickAsk !== next.quickAsk) return changeQuickAskShortcut('text', patch.quickAsk ? defaultQuickAskAccelerator(shellPlatform()) : null).settings
@@ -182,19 +184,31 @@ function trayMenu(): Menu {
 export function refreshTray(): void {
     if (!tray) return
     tray.setToolTip(waiting > 0 ? `${brandName()} · ${t('tray.waiting', { count: waiting })}` : brandName())
-    tray.setContextMenu(trayMenu())
     if (process.platform === 'darwin') tray.setTitle(waiting > 0 ? String(waiting > 99 ? '99+' : waiting) : '')
+    else tray.setContextMenu(trayMenu())
+}
+
+function popUpTrayMenu(): void {
+    tray?.popUpContextMenu(trayMenu())
 }
 
 export function createTray(actions: { checkForUpdates: () => void; quit: () => void; extraItems?: () => MenuItemConstructorOptions[] }): void {
     trayActions = actions
     if (tray) return refreshTray()
     tray = new Tray(trayImage())
-    // A left click opens the window where the system sends it to the app (Windows); the menu stays on
-    // the right click, and on macOS on any click.
-    tray.on('click', () => {
-        if (process.platform !== 'darwin') showMainWindow()
+    // On a Mac a click opens Quick ask under the icon, and ⌃click or a right click the menu: the menu
+    // also answers the click while Quick ask is off or no server is linked. Elsewhere a left click opens
+    // the window where the system sends it to the app (Windows), and the menu stays on the right click.
+    tray.on('click', (event, bounds) => {
+        if (process.platform !== 'darwin') return showMainWindow()
+        if (event.ctrlKey || quickAskShortcut('text') === null || !toggleQuickAskUnder(bounds)) popUpTrayMenu()
     })
+    if (process.platform === 'darwin') {
+        // Each click of a quick series toggles Quick ask, instead of the second one becoming a double click.
+        tray.setIgnoreDoubleClickEvents(true)
+        tray.on('mouse-down', quickAskPressed)
+        tray.on('right-click', popUpTrayMenu)
+    }
     refreshTray()
 }
 

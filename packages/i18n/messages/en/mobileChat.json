@@ -51,6 +51,18 @@
         "defaultFor": "Default for {name}",
         "request": "Write your request"
     },
+    "context": {
+        "usedLabel": "Context used: {percent}%",
+        "percent": "{percent}%",
+        "title": "Context",
+        "input": "Input",
+        "cached": "Cached",
+        "reasoning": "Reasoning",
+        "output": "Output",
+        "total": "Total",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "This conversation"
+    },
     "desktop": {
         "connecting": "Connecting to the screen…",
         "dropping": "The screen keeps dropping. Try again in a moment.",
@@ -271,6 +283,10 @@
             "paused": "Paused"
         }
     },
+    "newThreadPull": {
+        "hint": "Swipe up for a new conversation",
+        "release": "Release for a new conversation"
+    },
     "paidSources": {
         "count": "{count, plural, one {# source} other {# sources}}",
         "emailsVerified": "{valid} of {checked, plural, one {# email} other {# emails}} verified",
@@ -299,7 +315,10 @@
         "badgeCount": "Queued · {count}",
         "order": "Sent one by one, in order",
         "clear": "Clear",
-        "clearLabel": "Remove all queued messages"
+        "clearLabel": "Remove all queued messages",
+        "dragToReorder": "Hold, then drag to reorder",
+        "moveUp": "Move up",
+        "moveDown": "Move down"
     },
     "side": {
         "strip": "{name} keeps working · not added to the conversation",
@@ -366,6 +385,7 @@
         "pause": "Pause",
         "play": "Play voice message",
         "recording": "Recording",
+        "recordingStopped": "Recording stopped",
         "seek": "Seek",
         "sendFailed": "Could not send that recording.",
         "sending": "Sending the recording",
@@ -477,7 +497,13 @@
         "call.ack3": "Same as call.ack1: a short spoken acknowledgement, said out loud.",
         "call.ack4": "Same as call.ack1: a short spoken acknowledgement, said out loud.",
         "call.hangingWords": "Not shown: a comma-separated list of lowercase words that, at the end of a spoken sentence, mean the speaker has more to say (conjunctions, articles, fillers like 'uh'). Give the equivalent words of your language, one word each, same format.",
-        "call.interrupt": "Accessibility label of the center of the call screen: a tap stops the coworker talking."
+        "call.interrupt": "Accessibility label of the center of the call screen: a tap stops the coworker talking.",
+        "context.usedLabel": "Spoken label of a small ring in the message box: how much of the AI model's context window (memory) the conversation fills.",
+        "context.title": "Under a big percentage in a sheet: how much of the AI model's context window (memory) the conversation uses.",
+        "context.cached": "AI tokens read again from a cache rather than sent afresh.",
+        "context.reasoning": "AI tokens spent thinking.",
+        "context.usedOfMax": "Tokens the context holds out of how many it can hold, e.g. 41,000 / 400,000.",
+        "context.conversation": "Row label: the number of tokens every turn of this conversation has used so far, in total."
     },
     "call": {
         "call": "Call",

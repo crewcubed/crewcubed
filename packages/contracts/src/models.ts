@@ -8,6 +8,7 @@ import { kimiModelId } from './kimi.js'
 // `usage_update.size` reports (1,048,576 for Gemini 4, 16/12/2026) and the name it shows.
 const AGY_MODELS: Record<string, { window: number; label: string }> = {
     'gemini-4-hydrogen': { window: 1_000_000, label: 'Gemini 4 Hydrogen' },
+    'gemini-helium': { window: 1_000_000, label: 'Gemini Helium' },
     'gemini-4-neon': { window: 1_000_000, label: 'Gemini 4 Neon' },
     'gemini-4-carbon': { window: 1_000_000, label: 'Gemini 4 Carbon' },
     'gemini-4-argon': { window: 1_000_000, label: 'Gemini 4 Argon' },
@@ -30,10 +31,12 @@ export const MODEL_CONTEXT_WINDOW: Record<string, number> = {
     'claude-fable-5-2': 1_000_000,
     'claude-fable-5-1': 1_000_000,
     'claude-fable-5': 1_000_000,
+    'claude-opus-5-6': 1_000_000,
     'claude-opus-5-5': 1_000_000,
     'claude-opus-5': 1_000_000,
     'claude-opus-4-8': 1_000_000,
     'claude-opus-4-7': 1_000_000,
+    'claude-sonnet-5-6': 1_000_000,
     'claude-sonnet-5-5': 1_000_000,
     'claude-sonnet-5': 1_000_000,
     'claude-sonnet-4-6': 1_000_000,
@@ -80,11 +83,13 @@ export const MODEL_CONTEXT_WINDOW: Record<string, number> = {
     'gemini-3-flash-preview': 1_000_000,
     'anthropic/claude-fable-5.2': 1_000_000,
     'anthropic/claude-fable-5.1': 1_000_000,
+    'anthropic/claude-opus-5.6': 1_000_000,
     'anthropic/claude-opus-5.5': 1_000_000,
     'anthropic/claude-opus-5': 1_000_000,
     'anthropic/claude-opus-4.8': 1_000_000,
     'anthropic/claude-sonnet-5': 1_000_000,
     'anthropic/claude-sonnet-5.5': 1_000_000,
+    'anthropic/claude-sonnet-5.6': 1_000_000,
     'anthropic/claude-haiku-5.5': 1_000_000,
     'anthropic/claude-sonnet-4.6': 1_000_000,
     'openai/gpt-6.3-astra': 922_000,
@@ -159,6 +164,8 @@ const CLI_CONTEXT_WINDOW: Partial<Record<Provider, (id: string) => number>> = {
     grok: () => 256_000,
     antigravity: () => 500_000,
     kimi: () => 240_000,
+    // Copilot keeps the conversation itself and states no window: Rerun summarises well before any model's.
+    microsoft: () => 128_000,
 }
 
 // Past this many tokens of prompt, cache reads included, the model bills every token of the call at a
@@ -203,9 +210,11 @@ export const MODEL_LABEL: Record<string, string> = {
     'claude-fable-5-2': 'Fable 5.2',
     'claude-fable-5-1': 'Fable 5.1',
     'claude-fable-5': 'Fable 5',
+    'claude-opus-5-6': 'Opus 5.6',
     'claude-opus-5-5': 'Opus 5.5',
     'claude-opus-5': 'Opus 5',
     'claude-opus-4-8': 'Opus 4.8',
+    'claude-sonnet-5-6': 'Sonnet 5.6',
     'claude-sonnet-5-5': 'Sonnet 5.5',
     'claude-sonnet-5': 'Sonnet 5',
     'claude-sonnet-4-6': 'Sonnet 4.6',
@@ -244,10 +253,12 @@ export const MODEL_LABEL: Record<string, string> = {
     'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite',
     'anthropic/claude-fable-5.2': 'Fable 5.2',
     'anthropic/claude-fable-5.1': 'Fable 5.1',
+    'anthropic/claude-opus-5.6': 'Opus 5.6',
     'anthropic/claude-opus-5.5': 'Opus 5.5',
     'anthropic/claude-opus-5': 'Opus 5',
     'anthropic/claude-sonnet-5': 'Sonnet 5',
     'anthropic/claude-sonnet-5.5': 'Sonnet 5.5',
+    'anthropic/claude-sonnet-5.6': 'Sonnet 5.6',
     'openai/gpt-6.3-astra': 'GPT-6.3 Astra',
     'openai/gpt-6.2-astra': 'GPT-6.2 Astra',
     'openai/gpt-6.2-sol': 'GPT-6.2 Sol',
@@ -276,6 +287,13 @@ export const MODEL_LABEL: Record<string, string> = {
     ...Object.fromEntries(OPENCODE_SNAPSHOT.map(model => [model.id, model.label])),
     ...Object.fromEntries(Object.entries(AGY_MODELS).map(([id, model]) => [agyModelId(id), model.label])),
     ...Object.fromEntries(Object.entries(KIMI_MODELS).map(([id, model]) => [kimiModelId(id), model.label])),
+    'copilot/gpt-5.6-think': 'GPT-5.6 Think',
+    'copilot/auto': 'Auto',
+    'copilot/gpt-5.5': 'GPT-5.5',
+    'copilot/gpt-5.5-think': 'GPT-5.5 Think',
+    'copilot/gpt-6.2': 'GPT-6.2',
+    'copilot/claude-sonnet-5': 'Claude Sonnet 5',
+    'copilot/claude-opus': 'Claude Opus',
 }
 
 // Friendly label for a model id; falls back to the raw id for custom/unknown models. Rerun's own

@@ -5,7 +5,7 @@ import { syncCodexAuth } from '../connections/codex-auth.js'
 import { syncAgyAuth } from '../connections/agy-auth.js'
 import { syncKimiAuth } from '../connections/kimi-auth.js'
 import type { LoadedConnection } from '../connections/types.js'
-import { CLI_PROVIDERS } from './types.js'
+import { CLAUDE_TOOL_SEARCH, CLI_PROVIDERS } from './types.js'
 
 // How a run reaches the MCP servers of the coworker through the engine's connections, whose relay
 // cuts and saves a long result: Claude takes the relay in process, Codex, Antigravity and Kimi Code over loopback HTTP. The
@@ -23,12 +23,18 @@ type ProviderRuntime = {
     // The CLI searches the web with a tool of its own, paid by the subscription: Rerun's web_search is
     // not offered. Antigravity's is closed with the rest of its tools.
     ownWebSearch: boolean
+    // The CLI's own tool that loads the MCP tools it holds back, out of reach of tool_search and tool_call.
+    mcpToolSearch?: string
     // The keyless Rerun connection, billed on the workspace's Rerun credit.
     billsRerunCredit: boolean
     // A server its owner runs at an address of their own, which may well be out of reach.
     ownEndpoint: boolean
     // The account's answer to a real request outranks the list of models it gave.
     refusesUnlistedModels: boolean
+    // A model that reads its tools as text (Microsoft 365 Copilot) keeps these families in its list and
+    // finds every other one with tool_search, its MCP tools with mcp_search: measured, past about 22 tools
+    // listed it starts saying a tool is unavailable. Absent, every family is listed as usual.
+    keptFamilies?: ReadonlySet<string>
     // Run once the CLI process is gone: Codex only writes its rotated token to auth.json on exit.
     syncAuthAfterExit?: (connection: LoadedConnection | null) => Promise<void>
     // A 401 on a sign-in the engine renewed under the run only interrupted it.
@@ -50,6 +56,7 @@ const OWN_RUNTIMES: Partial<Record<Provider, Partial<ProviderRuntime>>> = {
     claude: {
         mcpRelay: 'in-process',
         ownWebSearch: true,
+        mcpToolSearch: CLAUDE_TOOL_SEARCH,
         signInOutlived: (connection, spawnToken) => claudeTokenOutlived(connection, spawnToken),
         refreshPlanLimitsAfterRun: (connection, runStartedAt) => refreshClaudePlanLimitsAfterRun(connection, runStartedAt),
     },
@@ -74,6 +81,8 @@ const OWN_RUNTIMES: Partial<Record<Provider, Partial<ProviderRuntime>>> = {
         refusesUnlistedModels: true,
         syncAuthAfterExit: connection => syncKimiAuth(connection),
     },
+    // `vision` stays listed: behind tool_search, Copilot said an image held nothing without asking for it.
+    microsoft: { refusesUnlistedModels: true, keptFamilies: new Set(['filesystem', 'web', 'memory', 'skills', 'askUser', 'vision']) },
     rerun: { billsRerunCredit: true },
     custom: { ownEndpoint: true },
 }

@@ -21,7 +21,8 @@ import { boardDb, canInBoxes, refuseGesture, type BoardSlice, type BoardState } 
 
 // A coworker waiting to be placed: the dialog collects these fields, then the board enters placement
 // mode. The coworker is only created (engine + database) on the drop, once its Box is read off the tile.
-export type PendingAgentDraft = { name: string; description?: string; look?: CoworkerLook; serviceSlugs: string[]; kickoff?: string; model?: PinnedModel }
+// `emailLocalPart`: the address picked in the New coworker dialog.
+export type PendingAgentDraft = { name: string; description?: string; look?: CoworkerLook; serviceSlugs: string[]; kickoff?: string; model?: PinnedModel; emailLocalPart?: string }
 
 // What the placement puts down: a coworker started from scratch, the coworkers a template captured,
 // the single coworker a share link carries, or a copy of one.
@@ -150,16 +151,20 @@ async function createFromSource(store: Creator, source: PlacementSource, space: 
     try {
         if (source.kind === 'scratch') {
             const draft = source.draft
-            const res = await createAgentWithSetupAction({ serviceSlugs: draft.serviceSlugs, name: draft.name, description: draft.description, look: draft.look, workspaceId: space.workspace_id as number, spaceId: space.id, col: position?.col, row: position?.row, model: draft.model })
+            const res = await createAgentWithSetupAction({ serviceSlugs: draft.serviceSlugs, name: draft.name, description: draft.description, look: draft.look, workspaceId: space.workspace_id as number, spaceId: space.id, col: position?.col, row: position?.row, model: draft.model, emailLocalPart: draft.emailLocalPart })
             if (!res.ok) {
                 toast.error(translated('builder.boardToasts.addFailed'), { description: refusalText(res) })
                 return
             }
-            // The plan caps active coworkers, not created ones: this one is complete but will not run
-            // until a slot frees up.
-            if (!res.active) toast.warning(translated('builder.boardToasts.createdInactive', { name: draft.name }), { description: translated('builder.boardToasts.createdInactiveHint') })
             landCreated(store, res.agents)
-            store.finalizeAgentCreation(res.agentId, draft.description, draft.kickoff, draft.name)
+            if (res.active) {
+                store.finalizeAgentCreation(res.agentId, draft.description, draft.kickoff, draft.name)
+                return
+            }
+            // The plan caps active coworkers, not created ones: this one is complete but will not run
+            // until a slot frees up, so it is sent no first message the hub would refuse (RER-1536).
+            toast.warning(translated('builder.boardToasts.createdInactive', { name: draft.name }), { description: translated('builder.boardToasts.createdInactiveHint') })
+            store.finalizeAgentCreation(res.agentId)
             return
         }
 

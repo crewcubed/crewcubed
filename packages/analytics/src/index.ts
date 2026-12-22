@@ -10,19 +10,44 @@ export { sharedCookieDomain } from '@rerun/contracts'
 
 // Where the account form was shown. Every account is born on the sign-in page since 17/11/2026: the
 // other surfaces (`welcome_wall`, `foreman_intake`, `signin_dialog`, `ready_made_arrival`) only remain
-// in the events sent before.
+// in the events sent before. The mobile app's sign-in screen reports as this one too, told apart by `platform`.
 export type SignupSurface = 'auth_page'
 // Before 2026-10-13 the phone form reported no step at all, so its abandons read 'email', and the
 // email code step read 'code'.
 export type SignupStep = 'phone' | 'phone_code' | 'email' | 'email_code'
 export type SignupAbandonTrigger = 'tab_hidden' | 'page_left' | 'dismissed'
+export type SignupLeaveEvent = 'hidden' | 'pagehide' | 'dismissed'
+
+const CODE_PENDING: ReadonlySet<SignupStep> = new Set(['phone_code', 'email_code'])
+
+// Going to the background is how a person reads the code we just sent them, so it only counts as
+// giving up while no code is out. Leaving the page (or the app) or closing the dialog counts at every step.
+export function abandonTrigger(event: SignupLeaveEvent, step: SignupStep): SignupAbandonTrigger | null {
+    if (event === 'dismissed') return 'dismissed'
+    if (event === 'pagehide') return 'page_left'
+    return CODE_PENDING.has(step) ? null : 'tab_hidden'
+}
+
+export function signupStep(method: 'phone' | 'email', codeSent = false): SignupStep {
+    return codeSent ? `${method}_code` : method
+}
 export type BillingPeriod = 'monthly' | 'annual'
 // A trial lasts five days, started through the card form ('card_required_5d') or, on the cardless
 // arm of the trial test relaunched on 2026-10-22, without one ('no_card_5d'). The other literals name
 // the trials of before and stay so those events keep a name: 'no_card_7d' between 2026-08-19 and
 // 2026-09-05, then 'card_required_7d', then three days with a card ('card_required_3d') or without
-// one ('no_card_3d').
-export type TrialType = 'card_required_5d' | 'no_card_5d' | 'no_card_3d' | 'card_required_3d' | 'card_required_7d' | 'no_card_7d'
+// one ('no_card_3d'). 'store_3d' is the trial the mobile app sells through its store (App Store,
+// Google Play), behind the store's own payment sheet, since RER-1227.
+export type TrialType = 'card_required_5d' | 'no_card_5d' | 'no_card_3d' | 'card_required_3d' | 'card_required_7d' | 'no_card_7d' | 'store_3d'
+
+// Who billed a subscription: Stripe on the web, or the store the mobile app was installed from.
+export type BillingProviderProp = 'stripe' | 'apple' | 'google'
+export type StoreProviderProp = 'apple' | 'google'
+// What a product of the stores grants, as the hub's catalogue names it.
+export type StoreProductKindProp = 'plan' | 'linkedin_slot' | 'whatsapp_slot' | 'slack_slot' | 'machine' | 'storage' | 'credit'
+// `surface`: where the app offered it (a paywall, the plan-less Home, a sheet opened by a need, the
+// Subscription page); `trial`: the plan's free days were part of the offer.
+export type StorePurchaseProps = { provider: StoreProviderProp; product_id: string; kind: StoreProductKindProp; surface?: string; trial?: boolean }
 
 export type ExpertProps = {
     expert_id: string
@@ -39,6 +64,7 @@ export function expertDistinctId(expert: { id: string; email?: string | null }):
 // coworker, or the one an account moves to from its settings.
 export type PhoneVerificationContext = 'sign_in' | 'prompt' | 'settings'
 export type CaptchaProvider = 'turnstile' | 'hcaptcha'
+export type DesktopWindowProp = 'quick_ask' | 'coworker_dock' | 'notch_island'
 export type PhoneDeliveryStatus = 'sent' | 'delivered' | 'undelivered' | 'failed' | 'verified'
 
 export type OnboardingArrival = 'template' | 'share' | 'prompt' | 'none'
@@ -120,15 +146,19 @@ export function prefixedAttribution<P extends string>(prefix: P, attribution: At
     return Object.fromEntries(Object.entries(attribution).map(([key, value]) => [`${prefix}${key}`, value])) as PrefixedAttribution<P>
 }
 
-// The shared payload of every server-side Stripe lifecycle event, so any of them can be joined
+// The shared payload of every server-side subscription lifecycle event, so any of them can be joined
 // back to the workspace and the Stripe objects. `mrr` is in the currency it was billed in, not
 // normalized: a rate hardcoded here would drift, so the split lives in the PostHog dashboard.
+// A plan the mobile app's store bills carries no Stripe ids: `billing_provider` names the store, and
+// `store_subscription_id` is the store's own id. Absent on the events from before, all of them Stripe's.
 export type SubscriptionLifecycleProps = {
     plan: string
     workspace_id: number
     user_id?: string
-    stripe_customer_id: string
-    stripe_subscription_id: string
+    billing_provider?: BillingProviderProp
+    stripe_customer_id?: string
+    stripe_subscription_id?: string
+    store_subscription_id?: string
     addons: Record<string, number>
     mrr: number
     currency: string
@@ -171,6 +201,14 @@ export interface AnalyticsEventMap {
     // and is not counted here.
     checkout_started: { plan: string; source: 'template_cta' | 'billing_dialog' | 'agent_share' | 'foreman' | 'pay_now' | 'ai_providers' | 'onboarding' }
     paywall_viewed: { trigger: string; addon_shown?: string; variant?: string }
+    // A purchase through the mobile app's store, from the sheet opening to its outcome: the plan, an
+    // option or credit. The subscription itself is reported by the hub, as `trial_started` and the rest.
+    // `restored` is a purchase Restore purchases sent again and the hub tied to the workspace.
+    store_purchase_started: StorePurchaseProps
+    store_purchase_completed: StorePurchaseProps
+    store_purchase_failed: StorePurchaseProps & { reason: string }
+    store_purchase_cancelled: StorePurchaseProps
+    store_purchase_restored: { provider: StoreProviderProp; surface?: string; outcome: string }
     // `origin` is where the trial was started: the app's are all cardless, whatever the test's arm.
     trial_started: SubscriptionLifecycleProps & { trial_type: TrialType; origin?: 'web' | 'ios' | 'android' }
     // The trial turning into the plan, before its first charge: read as a funnel into `trial_converted`
@@ -293,8 +331,6 @@ export interface AnalyticsEventMap {
     // The welcome page handed over to the Chief of Staff. `engine` is false when they went in while
     // their machine had not answered yet.
     onboarding_completed: { engine: boolean }
-    // The chips under a freshly built team: 'open_chat', 'billing', or the label of a request sent to the foreman.
-    onboarding_next_step_clicked: { step: string }
     // The board's getting-started checklist. `completed` is server-side, the moment the thing exists;
     // `clicked` is the step handed to the Foreman, `skipped` one passed by someone who works alone,
     // never reported as completed. Kept apart from `onboarding_step_*`, the funnel's.
@@ -307,20 +343,6 @@ export interface AnalyticsEventMap {
     trial_extended: { days: number; source: 'getting_started' | 'more_time'; step?: 'ai_provider' | 'work_tool' | 'invite' }
     // The logos ticked under the line of work: how many, and whether they changed the guess of the sector.
     onboarding_tools_answered: { count: number; changed: boolean }
-    // The welcome card's submit. `industry` is where the card ended: picked by hand, or decided from
-    // their site while they answered.
-    onboarding_website_submitted: { provided: boolean; industry?: string }
-    // One per site the card read in the background, so it is a success rate of the read, not a count
-    // of people: a pause while typing reads the address as it stands.
-    onboarding_company_analyzed: { ok: boolean }
-    // The interview's first question: how many jobs the foreman offered and how many they took, two
-    // and one since the question became a two-button card. `custom` says they wrote their own
-    // instead of taking one of the offered jobs, which that card cannot do.
-    onboarding_use_cases_selected: { proposed: number; selected: number; custom: boolean }
-    // Every two-button card of the interview, however it closed: `picked` a button, `neither` of them,
-    // answered by typing in the composer instead, closed, or left open on a reload. `neither` over
-    // the total is how often the foreman guessed both answers wrong.
-    onboarding_either_answered: { outcome: 'picked' | 'neither' | 'typed' | 'dismissed' | 'abandoned' }
     // Every answer to the plan card, a "Change something" included: the confirmed ones against the
     // others is how many rounds a plan takes. The starter pack answers it once, with `via` and the
     // slugs of the templates `picked` off its cards.
@@ -328,9 +350,6 @@ export interface AnalyticsEventMap {
     // The answer to the trial card, for a workspace whose plan was not already on when the plan
     // closed. `reason` is why it did not start: a card that already spent a trial, or the form closed.
     onboarding_checkout_answered: { ok: boolean; reason?: 'trial_refused' | 'dismissed' | 'pending' }
-    // The foreman offering to hand a stuck user to the team, and whether they sent it: offered without
-    // being sent is someone who kept typing instead, which says whether the offer came too early.
-    onboarding_help_answered: { sent: boolean }
     // The build the app runs once the plan is confirmed. `error` is a build that threw before
     // returning anything; `failed` counts the agents that could not be created in a build that did.
     onboarding_team_built: { agents: number; failed: number; error: boolean }
@@ -362,6 +381,10 @@ export interface AnalyticsEventMap {
     // (RER-1281). A pick goes out as `connection_cta_clicked` with `source: 'found_plans_<plan>'`.
     found_plans_shown: { plans: string[] }
     found_plans_later: { plans: string[] }
+    // A message sent from one of the desktop app's small windows, which send no pageview of their own:
+    // a question typed or dictated in Quick ask, a message in the coworker dock, an answer to a request
+    // in the notch island.
+    desktop_window_message_sent: { window: DesktopWindowProp; to: 'chief_of_staff' | 'coworker'; input?: 'typed' | 'voice' }
     // A workspace's own AI credential saved, which is what `connection_cta_clicked` cannot say. A
     // `reconnect` is the same connection signed in again, so a first connection is the first of
     // these for a person, or any with another surface.
@@ -382,7 +405,6 @@ export interface AnalyticsEventMap {
     whatsapp_message_status: { template_key: string; status: 'delivered' | 'read' | 'failed' | 'rejected'; error_code?: string; meta_error_code?: string; workspace_id?: number }
 
     api_key_created: { type: 'read_only' | 'full' | 'custom' }
-    agent_import_prepared: { source: string }
 
     // A section of a landing page, once per pageview, the first time half of it (or half of the screen)
     // shows. `order` is its rank on the page from 1, `page` the path without its locale.

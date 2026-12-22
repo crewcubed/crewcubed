@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { createProviderRegistry, wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware, type ToolSet } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
@@ -9,7 +10,7 @@ import type { ContextOccupancy, McpServer, Provider, ReasoningEffort } from '@re
 import { env } from '../config/env.js'
 import { codexHasAgentsSwitch, codexPath } from '../runtime/codex-cli.js'
 import { claudeConfigDir, codexHomeDir } from '../config/paths.js'
-import { CONNECTION_TOKEN_KEY, PROMPT_CACHE_TTL_HEADER, RERUN_CONNECTION_ID, customHeadersOf, trimBaseUrl } from '@rerun/contracts'
+import { CONNECTION_TOKEN_KEY, PROMPT_CACHE_TTL_HEADER, RERUN_CONNECTION_ID, customHeadersOf, customRetryPolicy, trimBaseUrl } from '@rerun/contracts'
 import { childProcessEnv, envOverlay } from '../lib/child-env.js'
 import type { RunMcpServer } from '../tools/mcp-relay.js'
 import { claudeMcpConfig, codexMcpConfig, codexRelayOverrides, type CodexConfigOverrides, type ScreenshotLookup } from './cli-mcp-config.js'
@@ -26,17 +27,20 @@ import { cardTagStopHook } from './claude-card-nudge.js'
 import { openrouterReasoningMiddleware, reasoningFetchFor } from './openrouter-reasoning.js'
 import { cacheBreakpointsFetch } from './openrouter-cache.js'
 import { openrouterStreamRetryMiddleware } from './openrouter-stream-retry.js'
-import { opencodeLanguageModel } from './opencode.js'
+import { nonStrictToolsMiddleware, opencodeLanguageModel } from './opencode.js'
 import { grokLanguageModel } from './grok.js'
 import { antigravityLanguageModel } from './antigravity.js'
 import { kimiLanguageModel } from './kimi.js'
-import { customEndpointFetch } from './custom-endpoint-fetch.js'
+import { azureAnthropicModel, azureTarget } from './azure.js'
+import { copilotLanguageModel } from './microsoft/model.js'
+import { MICROSOFT_AGENT_KEY, ensureMicrosoftToken } from '../connections/microsoft-token.js'
+import { customEndpointFetch, ownAttemptsMiddleware } from './custom-endpoint-fetch.js'
 import { googleFetch } from './google-fetch.js'
 import { chatThenResponsesModel, customResponsesMiddleware } from './custom-endpoint-wire.js'
 import { opencodeChatReasoningMiddleware, opencodeUsageMiddleware } from './opencode-stream.js'
 import { inlineThinkMiddleware } from './inline-think.js'
 import { agentProcessEnv } from './process-env.js'
-import { BRIDGE_SERVER_NAME, BRIDGE_TOOL_TIMEOUT_SEC, CLI_PROVIDERS, keepsAgyFileReader, type LoadedAgent } from './types.js'
+import { BRIDGE_SERVER_NAME, BRIDGE_TOOL_TIMEOUT_SEC, CLAUDE_TOOL_SEARCH, CLI_PROVIDERS, keepsAgyFileReader, type LoadedAgent } from './types.js'
 import { HUB_ROUTES, hubBaseUrl, hubCallerHeaders } from '../runtime/hub-fetch.js'
 import { COMPACTION_TRIGGER_RATIO } from '../runtime/compaction/config.js'
 
@@ -51,7 +55,7 @@ const CODEX_MIN_VERSION = '0.144.0'
 // The CLI is a transport for the subscription and nothing more: no built-in tool but its tool search and WebSearch
 // (Rerun's reach it bridged over MCP), no settings file, no prompt of its own. What it still does
 // on its own initiative is switched off here so a run holds only what Rerun put in it. Every name exists in
-// the CLI the Agent SDK ships (2.1.322); the provider forwards any `CLAUDE_*` through its allowlist
+// the CLI the Agent SDK ships (2.1.355); the provider forwards any `CLAUDE_*` through its allowlist
 // and merges these over it, so the unprefixed one passes too.
 export const CLAUDE_HARNESS_ENV = {
     // Update checks, telemetry, surveys.
@@ -168,11 +172,6 @@ function oneShotSessionId(agent: LoadedAgent, options?: { sessionId?: string }):
 // The subscription pays for the CLI's own web search, where Rerun's web_search would bill its search provider to
 // Rerun. Its WebFetch stays closed: it hands back a summary of the page, web_fetch the page itself.
 export const CLAUDE_RUN_TOOLS = ['WebSearch'] as const
-
-// Without its tool search the CLI puts every tool of every MCP server of the coworker in every call:
-// 400K to 560K tokens a call for coworkers with a few services of the Vault (RER-851, 08/12/2026).
-// With it they wait, named, until the model looks one up. The APIs do the same with `mcp_search`.
-export const CLAUDE_TOOL_SEARCH = 'ToolSearch'
 
 // A token handed over by environment variable is read by the CLI as inference-only whatever it was
 // issued with, and the plan limits are only read with the profile scope. Only the sign-in flow asks
@@ -356,24 +355,47 @@ function openrouterCompatibleOptions(agent: LoadedAgent, provider: 'rerun' | 'op
 // Any server that speaks the OpenAI chat format, at the address its owner gave. Nothing of
 // OpenRouter's dialect is added to the request: a strict server answers an unknown field with a 400.
 // The SDK refuses to build without a key, and a local server ignores the header it puts it in.
-function customOptions(agent: LoadedAgent): Parameters<typeof createOpenAI>[0] {
+function customOptions(agent: LoadedAgent): NonNullable<Parameters<typeof createOpenAI>[0]> {
     return {
         apiKey: connectionEnv(agent)[CONNECTION_TOKEN_KEY.custom] || 'none',
         headers: customHeadersOf(connectionEnv(agent)),
         baseURL: (agent.resolved.connection?.config.baseUrl ?? '').trim().replace(/\/+$/, ''),
-        fetch: customEndpointFetch(),
+        fetch: customEndpointFetch(undefined, undefined, customRetryPolicy(agent.resolved.connection?.config ?? {})),
     }
 }
+
+type WrappedModel = { model: Parameters<typeof wrapLanguageModel>[0]['model']; middleware: LanguageModelMiddleware[] }
 
 // The reasoning a DeepSeek or a vLLM server streams back over chat comes as `reasoning_content`, read
 // the way OpenCode's chat models are, without asking for it in the request; MiniMax's, between
 // <think> tags in the answer, by `inlineThinkMiddleware`.
-function customLanguageModel(agent: LoadedAgent, model: string): { model: Parameters<typeof wrapLanguageModel>[0]['model']; middleware: LanguageModelMiddleware[] } {
-    const options = customOptions(agent)
-    if (agent.resolved.connection?.config.wire === 'responses') return { model: createOpenAI(options).responses(model), middleware: customResponsesMiddleware }
+function openaiCompatibleModel(options: NonNullable<Parameters<typeof createOpenAI>[0]>, model: string, wire: 'chat' | 'responses' | undefined): WrappedModel {
+    if (wire === 'responses') return { model: createOpenAI(options).responses(model), middleware: customResponsesMiddleware }
     const chat = wrapLanguageModel({ model: openaiChat(options).languageModel(model), middleware: [openrouterStreamRetryMiddleware, opencodeChatReasoningMiddleware, ...inlineThinkMiddleware] })
     const responses = wrapLanguageModel({ model: createOpenAI(options).responses(model), middleware: customResponsesMiddleware })
-    return { model: chatThenResponsesModel({ baseUrl: options?.baseURL ?? '', chat, responses }), middleware: [] }
+    return { model: chatThenResponsesModel({ baseUrl: options.baseURL ?? '', chat, responses }), middleware: [] }
+}
+
+function customLanguageModel(agent: LoadedAgent, model: string): WrappedModel {
+    const wrapped = openaiCompatibleModel(customOptions(agent), model, agent.resolved.connection?.config.wire)
+    return customRetryPolicy(agent.resolved.connection?.config ?? {}) ? { ...wrapped, middleware: [ownAttemptsMiddleware, ...wrapped.middleware] } : wrapped
+}
+
+// An Azure deployment, in the format of the model it serves: Claude over Anthropic's Messages, OpenAI's
+// models over Responses, the others over chat (Responses when a model asks for it).
+function azureLanguageModel(agent: LoadedAgent, model: string): WrappedModel {
+    const target = azureTarget(agent.resolved.connection, model)
+    if (target.format === 'anthropic') return azureAnthropicModel(target, model)
+    return openaiCompatibleModel({ apiKey: target.apiKey, baseURL: `${target.host}/openai/v1`, fetch: target.fetch }, model, target.format === 'openai' ? 'responses' : undefined)
+}
+
+// Microsoft 365 Copilot, on the connection's sign-in and its Copilot Studio agent. `sessionKey` names the
+// Copilot conversation the call continues.
+function copilotModel(agent: LoadedAgent, model: string, sessionKey: string): WrappedModel {
+    const connection = agent.resolved.connection
+    if (!connection) throw new Error('Microsoft 365 Copilot needs its connection: sign in again in AI providers.')
+    const account = { connectionId: connection.id, agentId: connection.env[MICROSOFT_AGENT_KEY] || null, accessToken: (rejected?: string) => ensureMicrosoftToken(connection, rejected ? { rejectedToken: rejected } : {}) }
+    return { model: copilotLanguageModel({ account, model, sessionKey }), middleware: [] }
 }
 
 // Only the provider the call names is built. Nothing is kept from one call to the next, since a
@@ -437,10 +459,12 @@ export function modelFor(agent: LoadedAgent, override?: ModelOverride, tools?: T
         const opencode = opencodeLanguageModel(agent.resolved.connection, model, oneShotSessionId(agent, options))
         return wrapLanguageModel({ model: opencode.model, middleware: opencode.middleware })
     }
-    if (provider === 'custom') {
-        const custom = customLanguageModel(agent, model)
-        return wrapLanguageModel({ model: custom.model, middleware: custom.middleware })
+    if (provider === 'custom' || provider === 'azure') {
+        const wrapped = provider === 'custom' ? customLanguageModel(agent, model) : azureLanguageModel(agent, model)
+        return wrapLanguageModel({ model: wrapped.model, middleware: wrapped.middleware })
     }
+    // A conversation of its own, never one a run keeps.
+    if (provider === 'microsoft') return wrapLanguageModel({ model: copilotModel(agent, model, `${oneShotSessionId(agent, options)}:${randomUUID()}`).model, middleware: [] })
     return registryFor(agent, provider, tools, mcpServers, options).languageModel(`${provider}:${model}`)
 }
 
@@ -502,15 +526,21 @@ export function resolveModel(agent: LoadedAgent, override?: ModelOverride, tools
         const openrouter = openaiChat({ ...openrouterCompatibleOptions(agent, provider), fetch: provider === 'openrouter' ? cacheBreakpointsFetch(withReasoning, agent.promptCacheTtl) : withReasoning })
         return { model: wrapLanguageModel({ model: openrouter.languageModel(model), middleware: [openrouterStreamRetryMiddleware, openrouterReasoningMiddleware, replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
     }
-    if (provider === 'custom') {
-        const custom = customLanguageModel(agent, model)
-        return { model: wrapLanguageModel({ model: custom.model, middleware: [...custom.middleware, replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
+    if (provider === 'custom' || provider === 'azure') {
+        const wrapped = provider === 'custom' ? customLanguageModel(agent, model) : azureLanguageModel(agent, model)
+        return { model: wrapLanguageModel({ model: wrapped.model, middleware: [...wrapped.middleware, replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
+    }
+    // Copilot runs in Rerun's own loop, its tools read as text, one Copilot conversation per session.
+    if (provider === 'microsoft') {
+        const copilot = copilotModel(agent, model, sessionId ?? oneShotSessionId(agent))
+        return { model: wrapLanguageModel({ model: copilot.model, middleware: [replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
     }
     // Grok runs in Rerun's own loop too, on the Responses API of its subscription's proxy.
     if (provider === 'grok') {
         const grok = grokLanguageModel(agent.resolved.connection, model, sessionId ?? oneShotSessionId(agent))
         return { model: wrapLanguageModel({ model: grok.model, middleware: [...grok.middleware, replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
     }
-    const middleware = provider === 'google' ? [googleToolSchemaMiddleware, replies.middleware, cardTags, guard] : [replies.middleware, cardTags, guard]
+    const toolSchemaMiddleware = provider === 'google' ? [googleToolSchemaMiddleware] : provider === 'openai' ? [nonStrictToolsMiddleware] : []
+    const middleware = [...toolSchemaMiddleware, replies.middleware, cardTags, guard]
     return { model: wrapLanguageModel({ model: registryFor(agent, provider, tools, mcpServers).languageModel(`${provider}:${model}`), middleware }), close: noClose, quickReplies: replies.read }
 }

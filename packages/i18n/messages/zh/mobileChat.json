@@ -51,6 +51,18 @@
         "defaultFor": "{name} 的默认模型",
         "request": "输入您的请求"
     },
+    "context": {
+        "usedLabel": "已用上下文：{percent}%",
+        "percent": "{percent}%",
+        "title": "上下文",
+        "input": "输入",
+        "cached": "缓存",
+        "reasoning": "推理",
+        "output": "输出",
+        "total": "总计",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "本次对话"
+    },
     "desktop": {
         "connecting": "正在连接屏幕…",
         "dropping": "屏幕连接不断中断，请稍后重试。",
@@ -271,6 +283,10 @@
             "paused": "已暂停"
         }
     },
+    "newThreadPull": {
+        "hint": "上滑开始新对话",
+        "release": "松手开始新对话"
+    },
     "paidSources": {
         "count": "{count, plural, other {# 个来源}}",
         "emailsVerified": "{checked, plural, other {# 个邮箱}}中已验证 {valid} 个",
@@ -299,7 +315,10 @@
         "badgeCount": "排队中 · {count}",
         "order": "按顺序逐条发送",
         "clear": "清空",
-        "clearLabel": "移除所有排队的消息"
+        "clearLabel": "移除所有排队的消息",
+        "dragToReorder": "长按后拖动可重新排序",
+        "moveUp": "上移",
+        "moveDown": "下移"
     },
     "side": {
         "strip": "{name} 继续工作 · 不会加入对话",
@@ -366,6 +385,7 @@
         "pause": "暂停",
         "play": "播放语音消息",
         "recording": "录音中",
+        "recordingStopped": "录音已停止",
         "seek": "跳转",
         "sendFailed": "无法发送该录音。",
         "sending": "正在发送录音",

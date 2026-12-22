@@ -2,7 +2,7 @@ import { createOpenAI } from '@ai-sdk/openai'
 import { asSchema, generateText, tool } from 'ai'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, type McpReach, bridgedToolCallTool, checkingItsArguments, heldGroup, heldToolsOf, toolCallTool, toolSearchTool, toolWire, toolsOnDemandNote } from './tool-search.js'
+import { TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, type McpReach, bridgedToolCallTool, checkingItsArguments, heldGroup, heldToolOf, heldToolsOf, toolCallTool, toolSearchTool, toolWire, toolsOnDemandNote } from './tool-search.js'
 
 const built = (description: string, shape: Record<string, z.ZodType> = {}) => tool({ description, inputSchema: z.object(shape), execute: async () => 'ok' })
 const groups = [
@@ -89,6 +89,45 @@ describe('tool_search', () => {
         expect(found.tools.map((t: { name: string }) => t.name)).toEqual(['trigger_create', 'trigger_delete'])
         expect(found.note).toContain('trigger_rotate_token')
         expect((await search({ query: 'schedule' })).tools.map((t: { name: string }) => t.name)).toEqual(['schedule_create', 'schedule_list'])
+    })
+
+    // A CLI may leave a tool of the list out of the one its model sees (RER-1496).
+    describe('on the bridge of a CLI', () => {
+        const listed = { call_agent: built('Send a message to another coworker.', { agent: z.string(), message: z.string() }) }
+        const bridgedSearch = (input: Record<string, unknown>, mcp?: McpReach) =>
+            toolSearchTool(groups, undefined, mcp, name => (name in listed ? heldToolOf(name, listed[name as keyof typeof listed]) : undefined))[TOOL_SEARCH_TOOL].execute!(input, { toolCallId: 'c', messages: [] }) as Promise<{ tools: { name: string; inputSchema: unknown }[]; note?: string }>
+
+        it('gives the schema of a tool of the list asked for by its name, under the name the CLI gives it too', async () => {
+            for (const query of ['call_agent', 'mcp_rerun_call_agent', 'mcp__rerun__call_agent']) {
+                const found = await bridgedSearch({ query })
+                expect(found.tools.map((t: { name: string }) => t.name), query).toEqual(['call_agent'])
+                expect(found.tools[0].inputSchema).toMatchObject({ required: ['agent', 'message'] })
+                expect(found.note).toContain(`run it with ${TOOL_CALL_TOOL}`)
+            }
+        })
+
+        it('gives it beside the tools held back asked for in the same search', async () => {
+            const found = await bridgedSearch({ query: 'call_agent trigger_create' })
+            expect(found.tools.map((t: { name: string }) => t.name)).toEqual(['call_agent', 'trigger_create'])
+        })
+
+        it('keeps the rest of the answer when the query also names what it cannot find', async () => {
+            const found = await bridgedSearch({ query: 'call_agent xylophone' })
+            expect(found.tools.map((t: { name: string }) => t.name)).toEqual(['call_agent'])
+            expect(found.note).toContain('No tool matches these words')
+        })
+
+        it('keeps the tool of the list beside the MCP tools the query names', async () => {
+            const mcp: McpReach = { tools: [{ name: 'gmail_send_email', server: 'gmail', tool: 'send_email' }], held: true }
+            const found = await bridgedSearch({ query: 'call_agent gmail_send_email' }, mcp)
+            expect(found.tools.map((t: { name: string }) => t.name)).toEqual(['call_agent'])
+            expect(found.note).toContain(`run it with ${TOOL_CALL_TOOL}`)
+            expect(found.note).toContain('gmail_send_email')
+        })
+
+        it('ranks no tool of the list by the words of a query', async () => {
+            expect((await bridgedSearch({ query: 'message another coworker' })).tools.map((t: { name: string }) => t.name)).not.toContain('call_agent')
+        })
     })
 })
 
@@ -217,6 +256,66 @@ describe('an MCP server asked for through tool_search and tool_call', () => {
         const held = (await callWith({ ...LISTED_MCP, held: true }, 'list_comments')).error
         expect(held).toContain(`run them with mcp_call, by these exact names: ${REPLIENT}_list_comments.`)
         expect((await callWith({ ...LISTED_MCP, held: true }, `${REPLIENT}_list_comments`)).error).toContain('is a tool of your MCP servers: run it with mcp_call')
+    })
+})
+
+// RER-1473: on the Claude subscription the MCP tools wait behind the CLI's own ToolSearch, which
+// tool_search and tool_call never reach. Asked through them, Haiku gave up on Shopify and Gmail.
+describe('an MCP tool of a run whose CLI holds them behind its own search', () => {
+    const CLAUDE_MCP: McpReach = { tools: [], held: false, cliSearch: { tool: 'ToolSearch', servers: ['shopify', 'gmail'] } }
+    const options = { toolCallId: 'c', messages: [] }
+    const searchWith = (input: Record<string, unknown>) => toolSearchTool(groups, undefined, CLAUDE_MCP)[TOOL_SEARCH_TOOL].execute!(input, options) as Promise<{ tools: { name: string }[]; note: string }>
+    const callOnBridge = async (asked: string) => ((await bridgedToolCallTool(() => undefined, () => false, undefined, undefined, CLAUDE_MCP)[TOOL_CALL_TOOL].execute!({ tool: asked, arguments: { name: '#27733' } }, options)) as { error: string }).error
+
+    it('reads a query written the way ToolSearch takes it', async () => {
+        expect((await search({ query: 'select:trigger_create,trigger_delete' })).tools.map((t: { name: string }) => t.name)).toEqual(['trigger_create', 'trigger_delete'])
+    })
+
+    it('sends the tools a search names to ToolSearch, with the select to give it', async () => {
+        const found = await searchWith({ query: 'select:mcp__shopify__get_order_by_name,mcp__shopify__search_orders' })
+        expect(found.tools).toEqual([])
+        expect(found.note).toContain('They are tools of your MCP server "shopify", which wait behind ToolSearch, not behind tool_search')
+        expect(found.note).toContain('call ToolSearch with "select:mcp__shopify__get_order_by_name,mcp__shopify__search_orders" to load them, then call each one directly')
+    })
+
+    it('sends a server asked for as a group or as the query to ToolSearch', async () => {
+        for (const input of [{ group: 'shopify' }, { query: 'search_orders', group: 'shopify' }, { query: 'shopify' }]) {
+            const found = await searchWith(input)
+            expect(found.tools).toEqual([])
+            expect(found.note).toContain('"shopify" is one of your MCP servers, not a group of tool_search.')
+            expect(found.note).toContain('Its tools are named mcp__shopify__<tool> and wait behind ToolSearch')
+        }
+    })
+
+    it('still ranks its own tools, and points the MCP tools and servers among the words to ToolSearch', async () => {
+        const mixed = await searchWith({ query: 'schedule_list mcp__gmail__GMAIL_FETCH_EMAILS' })
+        expect(mixed.tools.map(t => t.name)).toContain('schedule_list')
+        expect(mixed.note).toContain('call ToolSearch with "select:mcp__gmail__GMAIL_FETCH_EMAILS"')
+        for (const query of ['gmail fetch emails', 'search_orders get_order_by_name', 'GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID']) {
+            expect((await searchWith({ query })).note).toContain('Your MCP servers ("shopify", "gmail") are not searched here: load their tools with ToolSearch')
+        }
+        expect((await searchWith({ query: 'trigger_create trigger_delete' })).note ?? '').not.toContain('ToolSearch')
+    })
+
+    it('names ToolSearch when nothing matches or the groups are listed', async () => {
+        expect((await searchWith({ query: 'invoice' })).note).toContain('Your MCP servers ("shopify", "gmail") are not searched here: load their tools with ToolSearch')
+        expect((await searchWith({})).note).toContain('load their tools with ToolSearch')
+    })
+
+    it('tells tool_call on the bridge to load an MCP tool with ToolSearch, then call it directly', async () => {
+        const error = await callOnBridge('mcp__shopify__get_order_by_name')
+        expect(error).toContain('"mcp__shopify__get_order_by_name" is a tool of your MCP server "shopify", not one tool_call runs')
+        expect(error).toContain('load it with ToolSearch ("select:mcp__shopify__get_order_by_name"), then call mcp__shopify__get_order_by_name directly. Nothing was run.')
+        expect(error).toContain('ToolSearch is the CLI\'s own tool: call it by that name alone, never as mcp__rerun__ToolSearch.')
+        expect(error).not.toContain('None of your tools')
+    })
+
+    it('keeps a name of no server of the run for no tool, and names the servers ToolSearch reaches', async () => {
+        for (const asked of ['mcp__stripe__list_charges', 'GMAIL_FETCH_EMAILS']) {
+            const error = await callOnBridge(asked)
+            expect(error).toContain(`None of your tools is named "${asked}". Nothing was run.`)
+            expect(error).toContain('Your MCP servers ("shopify", "gmail") are not searched here: load their tools with ToolSearch')
+        }
     })
 })
 
@@ -422,6 +521,10 @@ describe('the journal of the tools held back', () => {
             ['warn', 'held tool not found', 'shell_exec', 'switchedOff'],
             ['warn', 'held tool not found', 'trigger_explode', 'none'],
         ])
+        lines.length = 0
+        const claude: McpReach = { tools: [], held: false, cliSearch: { tool: 'ToolSearch', servers: ['shopify'] } }
+        await bridgedToolCallTool(() => undefined, () => false, undefined, log, claude)[TOOL_CALL_TOOL].execute!({ tool: 'mcp__shopify__get_order' }, options)
+        expect(lines.map(line => [line.fields.asked, line.fields.reason])).toEqual([['mcp__shopify__get_order', 'cliDeferred']])
     })
 
     it('writes arguments a tool refused, on the engine loop and on the bridge of a CLI', async () => {

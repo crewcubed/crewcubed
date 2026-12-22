@@ -5,6 +5,13 @@ import { RERUN_BUDGET_ERROR_CODE } from './run-errors.js'
 // of its own rather than the raw provider text.
 export type ChatErrorKind = 'budget' | 'usage_limit' | 'unauthorized' | 'overloaded' | 'context_window' | 'provider_error' | 'thinking_replay' | 'interrupted' | 'run_in_flight' | 'session_gone' | 'session_archived' | 'machine_memory' | 'machine_disk' | 'machine_busy' | 'machine_starting' | 'tool_loop' | 'generic'
 
+// A run the engine paused rather than ended stopped on a spent plan, or on an endpoint that failed every
+// attempt its owner set (RER-1514), whose words are the server's own: the pause, not the wording, says it
+// carries on. Only what never ends a run (the Rerun credit, which the engine never pauses on, a send
+// turned away, a conversation gone) keeps its card.
+const NEVER_PAUSED_KINDS: readonly ChatErrorKind[] = ['budget', 'run_in_flight', 'session_gone', 'session_archived']
+export const resumesByItself = (kind: ChatErrorKind | null | undefined): boolean => kind != null && !NEVER_PAUSED_KINDS.includes(kind)
+
 // The AI SDK throws `new Error(await response.text())` on a failed /api/chat request, so
 // what reaches the UI is the raw response body: the `Response.json({ error })` envelope of
 // our own handlers, or an empty string when Next answers a 500 with no body at all.
@@ -79,6 +86,27 @@ export const KIMI_MODEL_NOT_IN_PLAN = 'Kimi Code plan does not include'
 export const KIMI_CONCURRENCY = 'Kimi limits how many requests this account runs at once'
 export const KIMI_CLIENT_REFUSED = 'Kimi refused this version of Kimi Code CLI'
 
+// What the engine stores when an Azure resource refuses a run, ahead of Azure's own sentence, which names
+// neither the provider nor what to do: the resource's key turned away (Azure says "Access denied due to
+// invalid subscription key", also once its owner switched keys off), or a deployment the resource no
+// longer has ("Azure resource has no deployment `gpt-6.2-sol`").
+export const AZURE_KEY_REFUSED = 'Azure refused the key of this resource'
+export const AZURE_DEPLOYMENT_MISSING = 'Azure resource has no deployment'
+
+// What the engine stores when Microsoft 365 Copilot refuses a run, in place of its own words: the
+// account's rate spent ("Microsoft 365 Copilot limit reached · resets 3:40 PM UTC", Microsoft blocks an
+// account for 2 to 3 hours after about a hundred steps), a model the licence or the tenant does not serve
+// ("Microsoft 365 Copilot does not serve `copilot/claude-opus`"), an account with no Copilot licence, or
+// a conversation Copilot ended on its own.
+export const MICROSOFT_LIMIT = 'Microsoft 365 Copilot limit reached'
+export const MICROSOFT_MODEL_NOT_IN_LICENSE = 'Microsoft 365 Copilot does not serve'
+export const MICROSOFT_NO_LICENSE = 'No Microsoft 365 Copilot licence on this account'
+export const MICROSOFT_CONVERSATION_ENDED = 'Microsoft 365 Copilot ended this conversation'
+
+// Azure turning a request down for what it says, which another try sends the same way: its content
+// filter, and Claude on a subscription that keeps no data.
+export const AZURE_REFUSAL = /content management policy|\bcontent_filter\b|responsibleaipolicyviolation|data retention required/i
+
 // What the engine stores when a custom endpoint answers 402, ahead of the server's own sentence. What
 // a 402 means is up to each server, so the chat shows that sentence as it is.
 export const CUSTOM_ENDPOINT_REFUSED = 'Custom endpoint refused the request'
@@ -94,7 +122,7 @@ export const CUSTOM_ENDPOINT_REFUSED = 'Custom endpoint refused the request'
 // "The 'gpt-6-astra' model is not supported when using Codex with a ChatGPT account".
 // Shared with the engine's `classifyProviderError`, so both ends agree.
 export const SUBSCRIPTION_LIMIT =
-    /hit your (?:session|weekly|opus|sonnet|usage) limit|usage limit reached|usage_limit_exceeded|5-hour limit|quota exceeded|monthly spend limit|usage credits|not supported when using codex with a chatgpt account|does not exist or you do not have access|opencode console credits used up|opencode go limit reached|active opencode go subscription is required|openai api credits used up|no credits remaining|insufficient_quota|credit balance is too low|workspace is out of credits\. (?:add credits to continue|ask your workspace owner)|hit your spend cap set (?:in|by)|grok weekly limit reached|no grok subscription on this xai account|grok plan does not include|google ai plan limit reached|google ai plan does not include|google needs to verify this account|kimi code limit reached|no kimi code plan on this kimi account|kimi code plan does not include/i
+    /hit your (?:session|weekly|opus|sonnet|usage) limit|usage limit reached|usage_limit_exceeded|5-hour limit|quota exceeded|monthly spend limit|usage credits|not supported when using codex with a chatgpt account|does not exist or you do not have access|opencode console credits used up|opencode go limit reached|active opencode go subscription is required|openai api credits used up|no credits remaining|insufficient_quota|credit balance is too low|workspace is out of credits\. (?:add credits to continue|ask your workspace owner)|hit your spend cap set (?:in|by)|grok weekly limit reached|no grok subscription on this xai account|grok plan does not include|google ai plan limit reached|google ai plan does not include|google needs to verify this account|kimi code limit reached|no kimi code plan on this kimi account|kimi code plan does not include|azure resource has no deployment|microsoft 365 copilot limit reached|microsoft 365 copilot does not serve|no microsoft 365 copilot licence on this account/i
 
 // The subset of `SUBSCRIPTION_LIMIT` that names OpenAI: the engine's sentence, or OpenAI's own one,
 // which points at platform.openai.com. An OpenAI-compatible gateway answering `insufficient_quota`
@@ -119,7 +147,7 @@ export const CHATGPT_SPEND_CAP = /hit your spend cap set (?:in|by)/i
 // window that ran out. The chat words both the same way, but the engine reports it under its own
 // code: waiting for a reset does not bring the model back, and the funnel must not read it as a
 // spent quota.
-export const MODEL_NOT_IN_PLAN = /not supported when using codex with a chatgpt account|does not exist or you do not have access|requires usage credits|usage credits required|model_not_found|active opencode go subscription is required|grok plan does not include|google ai plan does not include|kimi code plan does not include/i
+export const MODEL_NOT_IN_PLAN = /not supported when using codex with a chatgpt account|does not exist or you do not have access|requires usage credits|usage credits required|model_not_found|active opencode go subscription is required|grok plan does not include|google ai plan does not include|kimi code plan does not include|azure resource has no deployment|microsoft 365 copilot does not serve/i
 
 // OpenCode turns a Go model away when the account's privacy settings exclude it: served outside
 // Europe and the United States, or by an endpoint that trains on what it is sent. Only the account
@@ -134,7 +162,7 @@ export const OPENCODE_PRIVACY_REFUSAL = /(?:this opencode go model|every provide
 // ended: the sign-in has to move to an account whose plan is active. Shared with the engine's
 // `classifyProviderError`.
 export const PROVIDER_UNAUTHORIZED =
-    /not logged in|please login|invalid api key|invalid x-api-key|unauthorized|authentication failed|failed to authenticate|authentication_error|invalid bearer token|oauth token has expired|been revoked|no auth credentials|access token could not be refreshed|deactivated_workspace|\b401\b/i
+    /not logged in|please login|invalid api key|invalid x-api-key|unauthorized|authentication failed|failed to authenticate|authentication_error|invalid bearer token|oauth token has expired|been revoked|no auth credentials|access token could not be refreshed|deactivated_workspace|azure refused the key|\b401\b/i
 
 // A provider with no room for the request right now. Codex says so in its own words: "Selected
 // model is at capacity. Please try a different model.", Gemini "This model is currently experiencing
@@ -192,6 +220,11 @@ export const SESSION_NOT_FOUND = 'session_not_found'
 // it is restored.
 export const SESSION_ARCHIVED = 'session_archived'
 
+// The hub's code for an answer sent from a card that no longer ends its conversation: answered
+// meanwhile from the island, the inbox, a phone or by a teammate. Nothing was sent: the chat reads the
+// conversation again instead.
+export const REQUEST_ALREADY_ANSWERED = 'request_already_answered'
+
 // The engine's code for a message sent under an approval card its coworker addressed to another member
 // (`approver` of its config): that member alone answers it, and nothing else lands in the conversation
 // until they do. The body names them (`approver`).
@@ -241,6 +274,6 @@ export function classifyChatError(message: string): ChatErrorKind {
     if (CONTEXT_WINDOW.test(m)) return 'context_window'
     // OpenRouter's own wording when the model provider behind it refuses the request. The refusal
     // repeats on every retry of the same conversation, so the way out is another model.
-    if (m.includes('provider returned error')) return 'provider_error'
+    if (m.includes('provider returned error') || AZURE_REFUSAL.test(m) || m.includes(MICROSOFT_CONVERSATION_ENDED.toLowerCase())) return 'provider_error'
     return 'generic'
 }

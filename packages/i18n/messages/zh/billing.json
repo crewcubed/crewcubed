@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "无法加载您的发票",
-            "title": "发票",
-            "empty": "暂无发票。",
             "status": {
                 "draft": "草稿",
                 "open": "待支付",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "图片"
+            },
+            "managed": {
+                "x": {
+                    "post": "X 上的帖子",
+                    "post_read": "已读取的 X 帖子",
+                    "user_read": "已读取的 X 主页",
+                    "dm": "X 上发送的消息",
+                    "dm_read": "已读取的 X 消息",
+                    "delete": "X 上删除的帖子"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "账单",
                 "renews": "{brand} Pro · {date} 续订",
+                "offer": "{brand} Pro · {offer} 优惠至 {date}",
                 "ends": "{brand} Pro · {date} 结束",
                 "declined": "{brand} Pro · 付款被拒绝",
                 "trial": "免费试用 · {count, plural, other {剩余 # 天}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "每月 {amount} · {date} 结束",
                 "yearlyRenews": "每年 {amount} · {date} 续订",
                 "yearlyEnds": "每年 {amount} · {date} 结束",
-                "trialLine": "{date} 前免费，之后每月 {amount}"
+                "trialLine": "{date} 前免费，之后每月 {amount}",
+                "offerLine": "{offer} 优惠至 {date}，之后每月 {amount}"
             },
             "credits": {
                 "title": "{brand} 积分",
@@ -1159,6 +1169,10 @@
                 "title": "席位已更新",
                 "addedBody": "在应用中连接新账号，让该席位开始工作。",
                 "removedBody": "该席位将于 {date} 从您的套餐中移除。"
+            },
+            "creditSold": {
+                "paidWith": "使用 {brand} 积分付费",
+                "open": "打开"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "您的 3 天额外试用已添加",
             "doneSubtitle": "您的试用延长了 3 天。打开应用，继续和您的同事一起工作。",
             "subtitleLight": "您的 {workspace} 试用再增加 3 天，免费。试用结束时才会从银行卡扣款。"
+        },
+        "credit": {
+            "title": "购买积分",
+            "subtitle": "为 {workspace} 选择金额。付款由 Stripe 处理。",
+            "button": "继续付款",
+            "pack": "{amount} · {credits} 积分",
+            "doneTitle": "积分已到账",
+            "doneSubtitle": "打开应用，继续与您的同事一起工作。"
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "立即恢复",
         "resumed": "您的工作区正在恢复",
         "resumeFailed": "无法恢复您的工作区"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {由 App Store 扣费} other {由 Google Play 扣费}}",
+        "trialing": "{date} 前免费",
+        "renews": "{date} 续订",
+        "ending": "{date} 结束",
+        "pastDue": "付款被拒绝",
+        "manage": "请在您的手机上管理。"
     }
 }

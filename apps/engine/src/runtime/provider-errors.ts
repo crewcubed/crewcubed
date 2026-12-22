@@ -1,5 +1,6 @@
 import { APICallError, LoadAPIKeyError, RetryError } from 'ai'
 import { ANTHROPIC_KEY_NOT_SCOPED, ANTIGRAVITY_VERIFY_ACCOUNT, CHATGPT_SPEND_CAP, CHATGPT_WORKSPACE_CREDITS, CHATGPT_WORKSPACE_LIMIT, CONTEXT_WINDOW, googleQuotaOf, MODEL_NOT_IN_PLAN, OPENAI_API_CREDITS_USED_UP, PROVIDER_OVERLOADED, PROVIDER_UNAUTHORIZED, RERUN_BUDGET_ERROR_CODE, RUN_ERROR_CODES, stripErrorPrefix, SUBSCRIPTION_LIMIT, urlHost, type Provider, type RunErrorCode } from '@rerun/contracts'
+import type { SwitchReason } from '../agents/backups.js'
 import { parseJsonOr } from '../lib/json.js'
 import { isRerunBudgetError } from './budget-latch.js'
 
@@ -206,18 +207,22 @@ function isServerError(error: unknown): boolean {
 // closed") or the socket dies under it, and the AI SDK's for a request that never got an answer.
 const CONNECTION_CUT = /^terminated\b|TypeError: terminated|other side closed|socket hang up|Cannot connect to API|\b(ECONNRESET|EPIPE|UND_ERR_SOCKET)\b/i
 
-function isConnectionLost(error: unknown): boolean {
+export function isConnectionLost(error: unknown): boolean {
     const cause = RetryError.isInstance(error) ? error.lastError : error
     const nested = (cause as { cause?: unknown })?.cause
     return [cause, nested].some(e => CONNECTION_CUT.test(errorText(e)) || UNREACHABLE.test(errorText(e)))
 }
 
 // A failure of the provider rather than of the request: the next model of the chain takes the turn
-// over, where the same request would only be turned down again after a refusal or a bad key.
+// over, where the same request would only be turned down again after a refusal or a full context.
 const PASSING_FAILURES = new Set<RunErrorCode>([RUN_ERROR_CODES.overloaded, RUN_ERROR_CODES.streamIncomplete, RUN_ERROR_CODES.unavailable])
 
-export function isPassingFailure(errorCode: RunErrorCode | null | undefined): boolean {
-    return errorCode != null && PASSING_FAILURES.has(errorCode)
+// Why a failed turn moves to a backup, if it does: the plan's limit, a passing failure, or an account
+// its provider signed out (another account of the chain still answers).
+export function switchReasonOf(errorCode: RunErrorCode | null | undefined): SwitchReason | null {
+    if (errorCode === RUN_ERROR_CODES.usageLimit) return 'limit'
+    if (errorCode === RUN_ERROR_CODES.unauthorized) return 'signedOut'
+    return errorCode != null && PASSING_FAILURES.has(errorCode) ? 'error' : null
 }
 
 export function classifyProviderError(provider: Provider, error: unknown): RunErrorCode | null {

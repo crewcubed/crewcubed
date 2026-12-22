@@ -447,3 +447,42 @@ CREATE TABLE IF NOT EXISTS message_reactions (
 CREATE INDEX IF NOT EXISTS message_reactions_session ON message_reactions(session_id);
 `)
 }
+
+export async function toolCallsRunToolIndex(client: Client): Promise<void> {
+    await client.execute('CREATE INDEX IF NOT EXISTS tool_calls_run_tool_idx ON tool_calls(run_id, tool_name)')
+}
+
+// The video calls a coworker sits in, through the bot the engine runs: where it stands, what it did
+// there (`events_json`), the summary it wrote after (`recap_json`), when the end woke it, and the time
+// of a call joined later (`join_at`). `bot_id` names the bot process of the current attempt.
+export async function meetings(client: Client): Promise<void> {
+    await client.executeMultiple(`
+CREATE TABLE IF NOT EXISTS meetings (
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    bot_id TEXT,
+    provider TEXT NOT NULL,
+    title TEXT NOT NULL,
+    url TEXT NOT NULL,
+    state TEXT NOT NULL,
+    failure TEXT,
+    events_json TEXT NOT NULL DEFAULT '[]',
+    recap_json TEXT,
+    transcript_path TEXT,
+    started_at TEXT NOT NULL,
+    live_at TEXT,
+    ended_at TEXT,
+    end_woke_at TEXT,
+    join_at TEXT,
+    intro TEXT
+);
+CREATE INDEX IF NOT EXISTS meetings_session_idx ON meetings(session_id);
+CREATE INDEX IF NOT EXISTS meetings_state_idx ON meetings(state);
+`)
+}
+
+// Why a run waits to carry on: its plan ran out (`limit`), or the endpoint it runs on failed every attempt
+// and a routine waits for it to come back (`transient`, RER-1514). A row written before it waited on a plan.
+export async function limitResumeReason(client: Client): Promise<void> {
+    await ensureColumns(client, 'limit_resumes', ["reason TEXT NOT NULL DEFAULT 'limit'"])
+}

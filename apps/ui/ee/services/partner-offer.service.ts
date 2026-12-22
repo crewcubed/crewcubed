@@ -19,6 +19,7 @@ import { BASE_PLAN_SLUG, PLAN_CURRENCY, isLifetimePlan } from '@/ee/lib/billing/
 import { basePriceId, idOf, stripe } from '@/ee/lib/billing/stripe'
 import { selectSingle } from '@/supabase/supabase-helpers'
 import { refuseSecondPlanSubscription } from './billing/checkout'
+import { PARTNER_OFFER_COUPON_PREFIX, PARTNER_OFFER_KIND } from './billing/subscription'
 import { adoptCheckoutPaymentMethodAsDefault, applySubscriptionToWorkspace, stampFirstPlanPayment } from './billing/webhooks'
 import { rewardReferral } from './referral.service'
 
@@ -27,8 +28,7 @@ type WorkspaceUpdate = Database['public']['Tables']['workspaces']['Update']
 // The base plan sold on a partner's unlisted page of the landing: paid before any account exists,
 // then claimed by the workspace the buyer signs in to. The first months cost one small charge, the
 // plan then renews at its usual price.
-const PARTNER_OFFER_KIND = 'partner_offer'
-
+//
 // Stripe has no coupon for "these months for this amount": the base plan's monthly price is taken off
 // for those months, and the offer's price is a one-time line on the first invoice. An amount and never
 // a percentage: the yearly price sits on the same product, and a switch to it during the offer must
@@ -36,13 +36,12 @@ const PARTNER_OFFER_KIND = 'partner_offer'
 //
 // Fixed id, so the coupon is created by the first sale and found again by every later one; a new base
 // price makes a new one.
-async function ensureOfferCoupon(partner: PartnerOfferSlug): Promise<string> {
+async function ensureOfferCoupon(partner: PartnerOfferSlug, price: Stripe.Price): Promise<string> {
     const { months, name } = PARTNER_OFFERS[partner]
-    const price = await stripe.prices.retrieve(basePriceId('monthly'))
     const product = idOf(price.product)
     if (!product || !price.unit_amount) throw new Error('The base price has no product or no amount')
 
-    const id = `rerun_partner_${partner}_${months}_months_${price.unit_amount}`
+    const id = `${PARTNER_OFFER_COUPON_PREFIX}${partner}_${months}_months_${price.unit_amount}`
     try {
         return (await stripe.coupons.retrieve(id)).id
     } catch (err) {
@@ -59,11 +58,18 @@ export function offerRenewsAt(anchorSeconds: number, months: number): Date {
     return addMonthsOnDay(new Date(anchorSeconds * 1000), months)
 }
 
+function offerTaxCode(basePrice: Stripe.Price): { tax_code: string } | Record<string, never> {
+    const product = typeof basePrice.product === 'string' ? null : basePrice.product
+    const taxCode = product && !product.deleted ? idOf(product.tax_code) : null
+    return taxCode ? { tax_code: taxCode } : {}
+}
+
 export async function createPartnerOfferCheckoutUrl(partner: PartnerOfferSlug, cancelUrl: string): Promise<string> {
     const { name, months, priceCents } = PARTNER_OFFERS[partner]
     const origin = await getAppOrigin()
     const referral = await affiliateReferralMetadata()
     const metadata: Stripe.MetadataParam = { kind: PARTNER_OFFER_KIND, partner, locale: await requestLocale(), ...referral }
+    const basePrice = await stripe.prices.retrieve(basePriceId('monthly'), { expand: ['product'] })
 
     const checkout = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -71,9 +77,11 @@ export async function createPartnerOfferCheckoutUrl(partner: PartnerOfferSlug, c
         currency: PLAN_CURRENCY,
         line_items: [
             { price: basePriceId('monthly'), quantity: 1 },
-            { price_data: { currency: PLAN_CURRENCY, unit_amount: priceCents, tax_behavior: 'exclusive', product_data: { name: `${name} offer: your first ${months} months` } }, quantity: 1 },
+            // Taxed as the plan it pays for: without a code, Stripe applies the account's default one, which
+            // charged Luxembourg's VAT to buyers outside the EU on a line the plan itself is not taxed on (RER-1482).
+            { price_data: { currency: PLAN_CURRENCY, unit_amount: priceCents, tax_behavior: 'exclusive', product_data: { name: `${name} offer: your first ${months} months`, ...offerTaxCode(basePrice) } }, quantity: 1 },
         ],
-        discounts: [{ coupon: await ensureOfferCoupon(partner) }],
+        discounts: [{ coupon: await ensureOfferCoupon(partner, basePrice) }],
         // No trial: the offer is the first months, and a `trialing` subscription is capped like one.
         subscription_data: { metadata: { plan: BASE_PLAN_SLUG, ...metadata } },
         // Card only, like the lifetime page: a delayed method completes the session `unpaid`, and only

@@ -252,7 +252,9 @@
         "limitUntil": "Limiet van {plan} bereikt · {model} tot {time}",
         "limitUntilDate": "Limiet van {plan} bereikt · {model} tot {date}, {time}",
         "back": "{plan} is gereset. Weer op {model}.",
-        "failed": "{plan} niet beschikbaar · {model}"
+        "backSignedIn": "{plan} is weer verbonden. Weer op {model}.",
+        "failed": "{plan} niet beschikbaar · {model}",
+        "signedOut": "{plan} uitgelogd · {model}"
     },
     "limitPause": {
         "resumesAt": "gaat verder om {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "In de wachtrij · {count}",
         "order": "Eén voor één verstuurd, op volgorde",
         "clear": "Alles wissen",
-        "clearLabel": "Alle berichten uit de wachtrij verwijderen"
+        "clearLabel": "Alle berichten uit de wachtrij verwijderen",
+        "reorderRole": "wachtende bericht",
+        "reorderInstructions": "Spatie: bericht oppakken. Pijltjes: verplaatsen. Spatie: neerzetten. Escape: terugzetten.",
+        "reorderPicked": "Bericht {position} van {count} opgepakt",
+        "reorderMoved": "Nu op positie {position} van {count}",
+        "reorderDropped": "Neergezet op positie {position} van {count}",
+        "reorderCancelled": "Teruggezet"
     },
     "side": {
         "command": "Tussendoor vragen",
@@ -448,7 +456,8 @@
         "cached": "Gecachet",
         "reasoning": "Reasoning",
         "output": "Output",
-        "total": "Totaal"
+        "total": "Totaal",
+        "conversation": "Dit gesprek"
     },
     "feedback": {
         "negativeTitle": "Negatieve feedback geven",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Eén keer toestaan",
             "moreDurations": "Langer toestaan",
+            "allWindows": "Alle vensters van {app}",
             "routinesOff": "Routines gebruiken hem nog steeds niet: deze computer werkt alleen als er iemand in een chat is",
             "menu": {
                 "hour": "1 uur lang",
@@ -748,6 +758,34 @@
         "failed": "Mislukt",
         "answered": "Beantwoord",
         "viewReport": "Rapport bekijken"
+    },
+    "meeting": {
+        "event": {
+            "joined": "Deelgenomen",
+            "waiting": "Wacht om binnengelaten te worden",
+            "admitted": "Binnengelaten",
+            "posted": "Geschreven in de gespreks-chat",
+            "left": "Verlaten",
+            "recapSent": "Samenvatting verstuurd",
+            "failed": "Deelnemen mislukt"
+        },
+        "failure": {
+            "invalidLink": "Deze link opent geen gesprek",
+            "denied": "De host heeft niet binnengelaten",
+            "removed": "Uit het gesprek verwijderd",
+            "unavailable": "Gesprek niet bereikbaar",
+            "cancelled": "Grotere machine nodig",
+            "busy": "Al in een ander gesprek"
+        },
+        "open": "Gesprek openen",
+        "leave": "Verlaten",
+        "retry": "Opnieuw proberen",
+        "actions": "{count, plural, =0 {Geen acties} one {# actie} other {# acties}}",
+        "needsMachine": {
+            "title": "Beschikbaar vanaf {size}",
+            "description": "Grotere machine nodig",
+            "upgrade": "Overstappen naar {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

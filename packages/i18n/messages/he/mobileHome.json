@@ -34,6 +34,12 @@
         "asleepAbout": "ישן · {about}",
         "you": "אתה: {message}"
     },
+    "state": {
+        "waiting": "תורך",
+        "error": "שגיאה",
+        "doneCount": "סיים <number>{count}</number>",
+        "doneLabel": "{count, plural, one {תוצאה אחת שעוד לא נפתחה} two {# תוצאות שעוד לא נפתחו} other {# תוצאות שעוד לא נפתחו}}"
+    },
     "foreman": {
         "askAnything": "אפשר לשאול כל דבר"
     },
@@ -41,7 +47,6 @@
         "account": "חשבון"
     },
     "account": {
-        "preferences": "העדפות",
         "contactSupport": "פנייה לתמיכה",
         "signOut": "להתנתק",
         "subscriptionTitle": "קודם צריך לבטל את המנוי",
@@ -165,7 +170,8 @@
             "hint": "Box מקבץ עמיתים על הלוח. כולם חולקים את אותה מכונה.",
             "submit": "יצירת Box",
             "failed": "לא ניתן ליצור את ה-Box"
-        }
+        },
+        "waiting": "{count, plural, one {עמית אחד מחכה לך} two {# עמיתים מחכים לך} other {# עמיתים מחכים לך}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "דילוג",
         "done": "סיום"
+    },
+    "templates": {
+        "fromTemplate": "מתבנית",
+        "title": "תבניות",
+        "empty": "עדיין אין תבנית",
+        "install": "התקנה",
+        "installNamed": "התקנת {title}",
+        "installing": "מתקין…",
+        "failed": "לא ניתן היה להתקין את התבנית",
+        "loadFailed": "לא ניתן לטעון תבניות",
+        "alreadyInstalled": "\"{title}\" כבר נמצאת בלוח שלך",
+        "open": "פתיחה",
+        "landed": "{count, plural, one {עמית אחד מ-\"{title}\" נחת בלוח שלך} two {שני עמיתים מ-\"{title}\" נחתו בלוח שלך} other {# עמיתים מ-\"{title}\" נחתו בלוח שלך}}",
+        "notImported": "לא ניתן היה לייבא את {name}.",
+        "inactiveCount": "{count, plural, one {אחד מהם לא פעיל: בתוכנית שלך אין מקום פנוי לעמית.} two {שניים מהם לא פעילים: בתוכנית שלך אין מקום פנוי לעמית.} other {# מהם לא פעילים: בתוכנית שלך אין מקום פנוי לעמית.}}"
     }
 }

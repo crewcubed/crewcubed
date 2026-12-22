@@ -1,0 +1,143 @@
+{
+    "contextMenu": {
+        "newCoworker": "Нов колега",
+        "rename": "Преименуване",
+        "share": "Споделяне",
+        "duplicate": "Дублиране",
+        "saveAsTemplate": "Запазване като шаблон",
+        "moveToBox": "Преместване в Box",
+        "noOtherBox": "Няма друг Box, който управляваш",
+        "delete": "Изтриване",
+        "manageAccess": "Управление на достъпа",
+        "boxAccessAdminOnly": "Само администратор може да променя кой има достъп до Box",
+        "untitledBox": "Box без заглавие",
+        "thisCoworker": "този колега"
+    },
+    "toolbar": {
+        "placementPrompt": "Постави {name} в Box",
+        "placementPromptDefault": "Постави колегата си в Box",
+        "placementProgress": "Колега {current} от {total}",
+        "newCoworker": "Нов колега",
+        "template": "Шаблон",
+        "create": "Създаване",
+        "search": "Търсене",
+        "unplaced": "{count} непоставени"
+    },
+    "isoBoard": {
+        "boxCta": "Шаблони за {name}",
+        "boxCtaFallback": "Разгледай шаблони",
+        "recruitFirst": "Щракни, за да наемеш първия си колега",
+        "createBox": "Щракни, за да създадеш Box",
+        "settingUpTemplate": "{title} се настройва…",
+        "settingUpCoworker": "Колегата ти се настройва…",
+        "installTemplate": "Щракни, за да инсталираш {title}",
+        "addBoxOnSide": "Добавяне на Box от тази страна",
+        "numberedBox": "{number} · {name}",
+        "keys": {
+            "wholeBoard": "Цялото табло",
+            "noBox": "Няма Box {number}"
+        }
+    },
+    "discoveries": {
+        "statusDigging": "Запознаваме се с {name}",
+        "statusDone": "{name} с един поглед",
+        "found": "{count} намерени",
+        "sources": {
+            "website": "Твоят уебсайт",
+            "domain": "Твоят домейн",
+            "registry": "Публичен регистър",
+            "web": "Мрежата"
+        },
+        "teasers": {
+            "profile": "Четем {domain}…",
+            "stack": "Надникваме под капака на {domain}…",
+            "dns": "Проверяваме как работиш с имейл…",
+            "registry": "Търсим те в публичния регистър…",
+            "site": "Четем всяка страница на {domain}…",
+            "search": "Търсим {name} в мрежата…",
+            "linkedinPerson": "Търсим те в LinkedIn…",
+            "linkedinCompany": "Намираме {name} в LinkedIn…",
+            "googleBusiness": "Четем отзивите ти в Google…",
+            "catalog": "Разглеждаме магазина на {domain}…",
+            "synthesis": "Сглобяваме всичко…"
+        },
+        "cards": {
+            "identity": {
+                "title": "Намерихме те"
+            },
+            "audience": {
+                "title": "На кого продаваш"
+            },
+            "tools": {
+                "title": "Забелязани инструменти"
+            },
+            "mail": {
+                "title": "Пощата ти",
+                "runsOn": "Имейлът работи с <b>{provider}</b>"
+            },
+            "social": {
+                "title": "Къде присъстваш"
+            },
+            "brand": {
+                "title": "Твоята марка"
+            },
+            "registry": {
+                "title": "На хартия",
+                "since": "От <b>{year}</b>",
+                "people": "<b>{headcount}</b> души"
+            },
+            "person": {
+                "title": "Това ти ли си, {firstName}?"
+            },
+            "linkedin": {
+                "title": "Твоята страница в LinkedIn",
+                "followers": "последователи",
+                "team": "в екипа"
+            },
+            "reviews": {
+                "title": "Какво казват клиентите",
+                "count": "<n>{count}</n> отзива в Google"
+            },
+            "products": {
+                "title": "Какво продаваш"
+            },
+            "competitors": {
+                "title": "С кого се конкурираш"
+            },
+            "customers": {
+                "title": "Кой вече купува"
+            },
+            "brain": {
+                "title": "Brain на фирмата",
+                "pages": "{count, plural, one {# страница, която колегите четат} other {# страници, които колегите четат}} преди да започнат",
+                "productsAndCompetitors": "+ {products, plural, one {# продукт} other {# продукта}}, {competitors, plural, one {# конкурент} other {# конкурента}}",
+                "productsOnly": "+ {products, plural, one {# продукт} other {# продукта}}",
+                "competitorsOnly": "+ {competitors, plural, one {# конкурент} other {# конкурента}}"
+            }
+        }
+    },
+    "boardToasts": {
+        "createdInactive": "„{name}“ е създадена, но е неактивна",
+        "createdInactiveHint": "Планът ти няма свободно място за колега. Активирай я от панела на колегата.",
+        "addFailed": "Колегата не можа да бъде добавена",
+        "lookFailed": "Външният вид на колегата не можа да се промени",
+        "duplicateFailed": "Колегата не можа да бъде дублирана",
+        "importFailed": "Шаблонът не можа да бъде импортиран",
+        "importInterrupted": "Импортът е прекъснат",
+        "importInterruptedHint": "Провери машината си, преди да импортираш отново.",
+        "moveAgentFailed": "Колегата не можа да бъде преместена",
+        "moveBoxFailed": "Box не можа да бъде преместен",
+        "renameAgentFailed": "Колегата не можа да бъде преименувана",
+        "renameBoxFailed": "Box не можа да бъде преименуван",
+        "resizeBoxFailed": "Размерът на Box не можа да се промени",
+        "markReadFailed": "Не можа да се отбележи като прочетено",
+        "deleteBoxFailed": "Box не можа да бъде изтрит",
+        "checkConnection": "Провери връзката си и опитай отново.",
+        "shareLinkGone": "Тази връзка за споделяне вече не е налична",
+        "prepareBoxFailed": "Box не можа да бъде подготвен",
+        "startCoworkerFailed": "Колегата не можа да бъде стартирана",
+        "placeOutsideBox": "Докосни свободно място в Box",
+        "placeOnTakenSpot": "Мястото е заето. Докосни свободно.",
+        "placeInBox": "Докосни свободно място в {box}"
+    }
+}

@@ -54,7 +54,7 @@
     },
     "socialApps": {
         "label": "Tiện ích thêm",
-        "caption": "Toàn quyền với tài khoản của bạn, như chính bạn.",
+        "caption": "Coworker của bạn, ngay trong các ứng dụng bạn dùng.",
         "lede": "Việc gì bạn làm tay, coworker làm được.",
         "details": "{app} cho coworker làm gì",
         "add": "Thêm {app}",
@@ -70,8 +70,22 @@
                 "send": "Gửi tin nhắn, tệp, tin thoại",
                 "reply": "Đọc và trả lời mọi cuộc trò chuyện",
                 "check": "Kiểm tra số có dùng WhatsApp"
+            },
+            "slack_slot": {
+                "answer": "Nhận việc từ DM hoặc lượt nhắc",
+                "post": "Đăng vào kênh, gửi DM",
+                "read": "Đọc kênh và luồng thảo luận",
+                "share": "Chia sẻ tệp và thả cảm xúc"
+            },
+            "x": {
+                "post": "Đăng bài, kèm hình ảnh",
+                "reply": "Trả lời và xóa bài đăng",
+                "message": "Gửi tin nhắn trực tiếp",
+                "read": "Đọc lượt nhắc và hồ sơ"
             }
-        }
+        },
+        "payAsYouGo": "<b>Trả theo mức dùng</b>, bằng credit",
+        "creditCaption": "Mỗi bài đăng trừ vào credit Rerun của bạn."
     },
     "enterprise": {
         "name": "Enterprise",
@@ -188,7 +202,7 @@
             },
             "addons": {
                 "question": "Tiện ích thêm hoạt động ra sao?",
-                "answer": "Đó không phải một gói khác. Máy lớn hơn và dung lượng thêm tính theo tháng cùng gói. Credit Rerun trả một lần, không bao giờ hết hạn: cần thì mua thêm."
+                "answer": "Đó không phải một gói khác. Máy lớn hơn và dung lượng thêm tính theo tháng cùng gói. Credit Rerun trả một lần, không bao giờ hết hạn: cần thì mua thêm. X trả theo mức dùng: mỗi bài đăng hoặc lượt đọc trừ vào credit Rerun của bạn."
             },
             "removeAddon": {
                 "question": "Gỡ tiện ích bổ sung thì sao?",
@@ -285,7 +299,7 @@
             },
             "updates": {
                 "question": "Tôi có được tính năng mới không?",
-                "answer": "Có. Workspace trọn đời chạy cùng bản Rerun như mọi workspace khác, gồm cả bản cập nhật."
+                "answer": "Bạn giữ các tính năng và giới hạn của gói đã mua, vẫn hoạt động, kèm cập nhật bảo mật và bảo trì. Tính năng mới có thể dành riêng cho gói đăng ký hoặc bán riêng."
             }
         }
     },

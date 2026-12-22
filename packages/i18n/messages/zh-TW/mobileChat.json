@@ -51,6 +51,18 @@
         "defaultFor": "{name} 的預設模型",
         "request": "輸入您的請求"
     },
+    "context": {
+        "usedLabel": "已使用的上下文：{percent}%",
+        "percent": "{percent}%",
+        "title": "上下文",
+        "input": "輸入",
+        "cached": "快取",
+        "reasoning": "推理",
+        "output": "輸出",
+        "total": "總計",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "這段對話"
+    },
     "desktop": {
         "connecting": "正在連線到螢幕…",
         "dropping": "螢幕連線一直中斷，請稍後再試。",
@@ -271,6 +283,10 @@
             "paused": "已暫停"
         }
     },
+    "newThreadPull": {
+        "hint": "上滑開始新對話",
+        "release": "放開以開始新對話"
+    },
     "paidSources": {
         "count": "{count, plural, other {# 個來源}}",
         "emailsVerified": "{checked, plural, other {# 個電子郵件}}中已驗證 {valid} 個",
@@ -299,7 +315,10 @@
         "badgeCount": "已排入佇列 · {count}",
         "order": "依序逐則傳送",
         "clear": "清除",
-        "clearLabel": "移除所有佇列中的訊息"
+        "clearLabel": "移除所有佇列中的訊息",
+        "dragToReorder": "長按後拖曳即可重新排序",
+        "moveUp": "上移",
+        "moveDown": "下移"
     },
     "side": {
         "strip": "{name} 會繼續工作 · 不會加入對話",
@@ -366,6 +385,7 @@
         "pause": "暫停",
         "play": "播放語音訊息",
         "recording": "錄音中",
+        "recordingStopped": "錄音已停止",
         "seek": "跳轉",
         "sendFailed": "無法傳送這段錄音。",
         "sending": "正在傳送錄音",

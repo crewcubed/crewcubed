@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "Não foi possível carregar suas faturas",
-            "title": "Faturas",
-            "empty": "Nenhuma fatura ainda.",
             "status": {
                 "draft": "Rascunho",
                 "open": "Em aberto",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "Imagens"
+            },
+            "managed": {
+                "x": {
+                    "post": "Posts no X",
+                    "post_read": "Posts do X lidos",
+                    "user_read": "Perfis do X lidos",
+                    "dm": "Mensagens enviadas no X",
+                    "dm_read": "Mensagens do X lidas",
+                    "delete": "Posts excluídos no X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "Faturamento",
                 "renews": "{brand} Pro · renova em {date}",
+                "offer": "{brand} Pro · oferta {offer} até {date}",
                 "ends": "{brand} Pro · termina em {date}",
                 "declined": "{brand} Pro · pagamento recusado",
                 "trial": "Teste grátis · {count, plural, one {# dia restante} other {# dias restantes}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} por mês · termina em {date}",
                 "yearlyRenews": "{amount} por ano · renova em {date}",
                 "yearlyEnds": "{amount} por ano · termina em {date}",
-                "trialLine": "Grátis até {date}, depois {amount} por mês"
+                "trialLine": "Grátis até {date}, depois {amount} por mês",
+                "offerLine": "Oferta {offer} até {date}, depois {amount} por mês"
             },
             "credits": {
                 "title": "Créditos {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "Vagas atualizadas",
                 "addedBody": "Conecte a nova conta pelo app para começar a usar a vaga.",
                 "removedBody": "A vaga sai do seu plano em {date}."
+            },
+            "creditSold": {
+                "paidWith": "Pago com créditos {brand}",
+                "open": "Abrir"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "Seus 3 dias extras foram adicionados",
             "doneSubtitle": "Seu teste dura 3 dias a mais. Abra o app para continuar com seus coworkers.",
             "subtitleLight": "Seu teste de {workspace} ganha mais 3 dias, sem custo. Seu cartão só é cobrado quando ele termina."
+        },
+        "credit": {
+            "title": "Comprar créditos",
+            "subtitle": "Escolha um valor para {workspace}. O Stripe cuida do pagamento.",
+            "button": "Continuar para o pagamento",
+            "pack": "{amount} · {credits} créditos",
+            "doneTitle": "Seus créditos foram adicionados",
+            "doneSubtitle": "Abra o app para continuar com seus coworkers."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "Retomar agora",
         "resumed": "Seu workspace está voltando",
         "resumeFailed": "Não foi possível retomar seu workspace"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Cobrado pela App Store} other {Cobrado pelo Google Play}}",
+        "trialing": "Grátis até {date}",
+        "renews": "Renova em {date}",
+        "ending": "Termina em {date}",
+        "pastDue": "Pagamento recusado",
+        "manage": "Gerencie no seu celular."
     }
 }

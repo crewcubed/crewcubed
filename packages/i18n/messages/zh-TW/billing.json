@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "無法載入您的發票",
-            "title": "發票",
-            "empty": "尚無發票。",
             "status": {
                 "draft": "草稿",
                 "open": "未付款",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "圖片"
+            },
+            "managed": {
+                "x": {
+                    "post": "X 上的貼文",
+                    "post_read": "已讀取的 X 貼文",
+                    "user_read": "已讀取的 X 個人檔案",
+                    "dm": "X 上傳送的訊息",
+                    "dm_read": "已讀取的 X 訊息",
+                    "delete": "X 上刪除的貼文"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "帳單",
                 "renews": "{brand} Pro · {date} 續訂",
+                "offer": "{brand} Pro · {offer} 優惠至 {date}",
                 "ends": "{brand} Pro · {date} 結束",
                 "declined": "{brand} Pro · 付款遭拒",
                 "trial": "免費試用 · {count, plural, other {還剩 # 天}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "每月 {amount} · {date} 結束",
                 "yearlyRenews": "每年 {amount} · {date} 續訂",
                 "yearlyEnds": "每年 {amount} · {date} 結束",
-                "trialLine": "{date} 前免費，之後每月 {amount}"
+                "trialLine": "{date} 前免費，之後每月 {amount}",
+                "offerLine": "{offer} 優惠至 {date}，之後每月 {amount}"
             },
             "credits": {
                 "title": "{brand} 點數",
@@ -1159,6 +1169,10 @@
                 "title": "名額已更新",
                 "addedBody": "在應用程式中連結新帳號，讓名額開始工作。",
                 "removedBody": "此名額將於 {date} 從您的方案中移除。"
+            },
+            "creditSold": {
+                "paidWith": "使用 {brand} 點數付費",
+                "open": "開啟"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "您的 3 天額外試用已新增",
             "doneSubtitle": "您的試用延長了 3 天。開啟應用程式，繼續和您的同事一起工作。",
             "subtitleLight": "您的 {workspace} 試用再增加 3 天，免費。試用結束時才會從信用卡扣款。"
+        },
+        "credit": {
+            "title": "購買點數",
+            "subtitle": "為 {workspace} 選擇金額。付款由 Stripe 處理。",
+            "button": "繼續付款",
+            "pack": "{amount} · {credits} 點數",
+            "doneTitle": "點數已入帳",
+            "doneSubtitle": "開啟應用程式，繼續與您的同事一起工作。"
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "立即恢復",
         "resumed": "您的工作區正在恢復",
         "resumeFailed": "無法恢復您的工作區"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {由 App Store 扣款} other {由 Google Play 扣款}}",
+        "trialing": "{date} 前免費",
+        "renews": "{date} 續訂",
+        "ending": "{date} 結束",
+        "pastDue": "付款遭拒",
+        "manage": "請在您的手機上管理。"
     }
 }

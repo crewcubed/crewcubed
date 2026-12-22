@@ -1,4 +1,4 @@
-import type { AiConnectionView, AiConnectionsView } from '@rerun/contracts'
+import type { AiConnectionView, AiConnectionsView, UpdateConnectionInput } from '@rerun/contracts'
 import { Fragment, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing, withAlpha } from '@/theme/tokens'
 
 import { CUSTOM_BASE_URL_PLACEHOLDER } from './ApiKeyForm'
+import { CustomRetrySettings } from './CustomRetrySettings'
 import { ConnectionBadge, ErrorLine, LogoTile, PlanWindowRow, ReadOnlyNote, SheetFrame, UsageBar } from './bits'
 import { signsIn } from './routes'
 
@@ -28,16 +29,20 @@ type ConnectionDetailProps = {
     // The machine checks the address first and may keep another form of it (`https`, `/v1`).
     onBaseUrl: (baseUrl: string) => Promise<void>
     onExtraModels: (extraModels: string[]) => void
+    // The attempts of a custom endpoint whose server fails.
+    onRetry: (patch: UpdateConnectionInput) => Promise<void>
     onSignInAgain: () => void
     replacement: { key: string; onKey: (key: string) => void; busy: boolean; error: string | null; onSave: () => void }
     onRemove: () => void
     // Why the caller can only read the connection (a member), or null when they run it.
     readOnlyReason?: AccessReason | null
+    // Rerun's credit bought through the store, where it sells the credit here.
+    onAddCredit?: (() => void) | null
 }
 
 // The web's ConnectionDetail: what is wrong first, then the plan's usage, the models, the address of
 // an OpenRouter router or a custom endpoint, and the delete at the very bottom. Every edit persists at once.
-export function ConnectionDetail({ connection, view, error, onBack, onRename, onModels, onBaseUrl, onExtraModels, onSignInAgain, replacement, onRemove, readOnlyReason }: ConnectionDetailProps) {
+export function ConnectionDetail({ connection, view, error, onBack, onRename, onModels, onBaseUrl, onExtraModels, onRetry, onSignInAgain, replacement, onRemove, readOnlyReason, onAddCredit }: ConnectionDetailProps) {
     const t = useTranslations('mobileProviders.detail')
     const readOnly = !!readOnlyReason
     const isRerun = connection.kind === 'included'
@@ -58,7 +63,7 @@ export function ConnectionDetail({ connection, view, error, onBack, onRename, on
             <ReadOnlyNote reason={readOnlyReason} />
             <ErrorLine error={error} />
 
-            {isRerun ? <CreditBlock view={view} /> : connection.status === 'reconnect' && <ReconnectBlock connection={connection} readOnly={readOnly} onSignInAgain={onSignInAgain} replacement={replacement} />}
+            {isRerun ? <CreditBlock view={view} onAddCredit={onAddCredit ?? null} /> : connection.status === 'reconnect' && <ReconnectBlock connection={connection} readOnly={readOnly} onSignInAgain={onSignInAgain} replacement={replacement} />}
 
             {connection.kind === 'plan' && connection.status === 'connected' && <PlanUsage connection={connection} />}
 
@@ -72,6 +77,7 @@ export function ConnectionDetail({ connection, view, error, onBack, onRename, on
 
             {(isOpenRouter || isCustom) && <BaseUrl key={connection.baseUrl} baseUrl={connection.baseUrl} custom={isCustom} readOnly={readOnly} onCommit={onBaseUrl} />}
             {((isOpenRouter && connection.credentialOnFile) || isCustom) && <CustomModels connection={connection} readOnly={readOnly} onChange={onExtraModels} />}
+            {isCustom && connection.retry && <CustomRetrySettings key={`${connection.retry.attempts}:${connection.retry.delaySeconds}`} retry={connection.retry} readOnly={readOnly} onPatch={onRetry} />}
 
             {!isRerun && <Button label={t('removeButton', { name: connection.name })} symbol="trash" variant="destructive" disabled={readOnly} onPress={onRemove} />}
         </SheetFrame>
@@ -84,9 +90,10 @@ function Notice({ tone, children }: { tone: 'orange' | 'red'; children: ReactNod
     return <View style={{ gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: 1, borderColor: withAlpha(color, 0.3), backgroundColor: withAlpha(color, theme.scheme === 'dark' ? 0.1 : 0.06) }}>{children}</View>
 }
 
-// No Top up here: the app sells nothing.
-function CreditBlock({ view }: { view: AiConnectionsView }) {
+// Top up only where the store sells the credit here.
+function CreditBlock({ view, onAddCredit }: { view: AiConnectionsView; onAddCredit: (() => void) | null }) {
     const t = useTranslations('mobileProviders.credit')
+    const tBilling = useTranslations('mobileBilling.sheet.credit')
     const body = (
         <>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -101,6 +108,11 @@ function CreditBlock({ view }: { view: AiConnectionsView }) {
             <AppText variant="footnote" tone="muted">
                 {view.credit.usedUp ? t('usedUp', { backOn: view.credit.backOn }) : t('included')}
             </AppText>
+            {onAddCredit && (
+                <View style={{ alignSelf: 'flex-start' }}>
+                    <Button label={tBilling('title')} symbol="plus" variant={view.credit.usedUp ? 'default' : 'outline'} size="sm" onPress={onAddCredit} />
+                </View>
+            )}
         </>
     )
     if (view.credit.usedUp) return <Notice tone="red">{body}</Notice>

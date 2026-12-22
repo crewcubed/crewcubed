@@ -51,6 +51,18 @@
         "defaultFor": "{name}의 기본 모델",
         "request": "요청을 입력하세요"
     },
+    "context": {
+        "usedLabel": "사용한 컨텍스트: {percent}%",
+        "percent": "{percent}%",
+        "title": "컨텍스트",
+        "input": "입력",
+        "cached": "캐시됨",
+        "reasoning": "추론",
+        "output": "출력",
+        "total": "합계",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "이 대화"
+    },
     "desktop": {
         "connecting": "화면에 연결하는 중…",
         "dropping": "화면 연결이 자꾸 끊겨요. 잠시 후 다시 시도하세요.",
@@ -271,6 +283,10 @@
             "paused": "일시 중지됨"
         }
     },
+    "newThreadPull": {
+        "hint": "위로 밀어 새 대화 시작",
+        "release": "손을 떼면 새 대화 시작"
+    },
     "paidSources": {
         "count": "{count, plural, other {출처 #개}}",
         "emailsVerified": "{checked, plural, other {이메일 #개}} 중 {valid}개 확인됨",
@@ -299,7 +315,10 @@
         "badgeCount": "대기 중 · {count}",
         "order": "순서대로 하나씩 보냄",
         "clear": "지우기",
-        "clearLabel": "대기 중인 메시지 모두 삭제"
+        "clearLabel": "대기 중인 메시지 모두 삭제",
+        "dragToReorder": "길게 누른 뒤 끌어서 순서 변경",
+        "moveUp": "위로 이동",
+        "moveDown": "아래로 이동"
     },
     "side": {
         "strip": "{name}은(는) 계속 작업합니다 · 대화에 추가되지 않음",
@@ -366,6 +385,7 @@
         "pause": "일시 정지",
         "play": "음성 메시지 재생",
         "recording": "녹음 중",
+        "recordingStopped": "녹음이 중지됨",
         "seek": "탐색",
         "sendFailed": "녹음을 보내지 못했어요.",
         "sending": "녹음을 보내는 중",

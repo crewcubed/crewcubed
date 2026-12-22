@@ -51,6 +51,18 @@
         "defaultFor": "Predeterminado para {name}",
         "request": "Escribe tu solicitud"
     },
+    "context": {
+        "usedLabel": "Contexto usado: {percent} %",
+        "percent": "{percent} %",
+        "title": "Contexto",
+        "input": "Entrada",
+        "cached": "En caché",
+        "reasoning": "Razonamiento",
+        "output": "Salida",
+        "total": "Total",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "Esta conversación"
+    },
     "desktop": {
         "connecting": "Conectando con la pantalla…",
         "dropping": "La pantalla se desconecta todo el rato. Inténtalo de nuevo en un momento.",
@@ -271,6 +283,10 @@
             "paused": "En pausa"
         }
     },
+    "newThreadPull": {
+        "hint": "Desliza arriba: nueva conversación",
+        "release": "Suelta para una nueva conversación"
+    },
     "paidSources": {
         "count": "{count, plural, one {# fuente} other {# fuentes}}",
         "emailsVerified": "{valid} de {checked, plural, one {# correo verificado} other {# correos verificados}}",
@@ -299,7 +315,10 @@
         "badgeCount": "En cola · {count}",
         "order": "Se envían uno a uno, en orden",
         "clear": "Borrar",
-        "clearLabel": "Quitar todos los mensajes en cola"
+        "clearLabel": "Quitar todos los mensajes en cola",
+        "dragToReorder": "Mantén y arrastra para ordenar",
+        "moveUp": "Subir",
+        "moveDown": "Bajar"
     },
     "side": {
         "strip": "{name} sigue trabajando · no se añade a la conversación",
@@ -366,6 +385,7 @@
         "pause": "Pausa",
         "play": "Reproducir el mensaje de voz",
         "recording": "Grabando",
+        "recordingStopped": "Grabación detenida",
         "seek": "Buscar",
         "sendFailed": "No se pudo enviar esa grabación.",
         "sending": "Enviando la grabación",

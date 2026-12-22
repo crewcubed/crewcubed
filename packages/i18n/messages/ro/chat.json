@@ -252,7 +252,9 @@
         "limitUntil": "Limita {plan} atinsă · {model} până la {time}",
         "limitUntilDate": "Limita {plan} atinsă · {model} până pe {date}, {time}",
         "back": "{plan} resetat. Din nou pe {model}.",
-        "failed": "{plan} indisponibil · {model}"
+        "backSignedIn": "{plan} reconectat. Din nou pe {model}.",
+        "failed": "{plan} indisponibil · {model}",
+        "signedOut": "{plan} deconectat · {model}"
     },
     "limitPause": {
         "resumesAt": "se reia la {time}",
@@ -413,7 +415,13 @@
         "badgeCount": "În coadă · {count}",
         "order": "Trimise pe rând, în ordine",
         "clear": "Golește",
-        "clearLabel": "Elimină toate mesajele în așteptare"
+        "clearLabel": "Elimină toate mesajele în așteptare",
+        "reorderRole": "mesaj în așteptare",
+        "reorderInstructions": "Apăsați Spațiu pentru a prelua mesajul, săgețile pentru a-l muta, din nou Spațiu pentru a-l plasa și Escape pentru a-l readuce.",
+        "reorderPicked": "Mesajul {position} din {count} preluat",
+        "reorderMoved": "Acum pe poziția {position} din {count}",
+        "reorderDropped": "Plasat pe poziția {position} din {count}",
+        "reorderCancelled": "Readus la locul inițial"
     },
     "side": {
         "command": "Întrebați în paralel",
@@ -448,7 +456,8 @@
         "cached": "Din cache",
         "reasoning": "Raționament",
         "output": "Ieșire",
-        "total": "Total"
+        "total": "Total",
+        "conversation": "Această conversație"
     },
     "feedback": {
         "negativeTitle": "Trimiteți feedback negativ",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "Permiteți o dată",
             "moreDurations": "Permiteți mai mult timp",
+            "allWindows": "Toate ferestrele {app}",
             "routinesOff": "Rutinele tot nu îl vor folosi: acest computer funcționează doar cât timp cineva este într-un chat",
             "menu": {
                 "hour": "Timp de o oră",
@@ -748,6 +758,34 @@
         "failed": "Eșuat",
         "answered": "A răspuns",
         "viewReport": "Vezi raportul"
+    },
+    "meeting": {
+        "event": {
+            "joined": "A intrat",
+            "waiting": "Așteaptă să fie primit",
+            "admitted": "Primit în apel",
+            "posted": "A scris în chatul apelului",
+            "left": "A ieșit",
+            "recapSent": "Rezumat trimis",
+            "failed": "Nu a putut intra"
+        },
+        "failure": {
+            "invalidLink": "Acest link nu deschide un apel",
+            "denied": "Gazda nu l-a primit",
+            "removed": "Scos din apel",
+            "unavailable": "Apelul nu a putut fi accesat",
+            "cancelled": "Apelurile necesită o mașină mai mare",
+            "busy": "Deja în alt apel"
+        },
+        "open": "Deschideți apelul",
+        "leave": "Ieșiți",
+        "retry": "Reîncercați",
+        "actions": "{count, plural, =0 {Nicio acțiune} one {# acțiune} few {# acțiuni} other {# de acțiuni}}",
+        "needsMachine": {
+            "title": "Disponibil de la {size}",
+            "description": "Apelurile necesită o mașină mai mare",
+            "upgrade": "Treceți la {size}"
+        }
     },
     "featureRequest": {
         "kinds": {

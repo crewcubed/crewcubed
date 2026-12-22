@@ -1,5 +1,7 @@
 {
     "_context": {
+        "store.billedBy": "A plan bought in the mobile app. Keep \"App Store\" and \"Google Play\" as they are.",
+        "store.manage": "Under the Billing title of a plan bought in the mobile app: it is changed and cancelled in the phone's store.",
         "plan.referrals.status.subscribed": "Badge on a referred friend who paid: both accounts got one free month.",
         "plan.referrals.monthsOf": "{earned} free months earned out of the {cap} maximum, like \"2 of 12\".",
         "trialOffer.limitsDuringTrial": "{agents} is how many coworkers can run during the trial, {credits} the credit it comes with.",
@@ -182,8 +184,6 @@
         },
         "invoices": {
             "loadFailed": "Could not load your invoices",
-            "title": "Invoices",
-            "empty": "No invoice yet.",
             "status": {
                 "draft": "Draft",
                 "open": "Open",
@@ -971,6 +971,16 @@
             },
             "image": {
                 "generate": "Images"
+            },
+            "managed": {
+                "x": {
+                    "post": "Posts on X",
+                    "post_read": "X posts read",
+                    "user_read": "X profiles read",
+                    "dm": "Messages sent on X",
+                    "dm_read": "X messages read",
+                    "delete": "Posts deleted on X"
+                }
             }
         }
     },
@@ -1014,6 +1024,7 @@
             "home": {
                 "title": "Billing",
                 "renews": "{brand} Pro · renews {date}",
+                "offer": "{brand} Pro · {offer} offer until {date}",
                 "ends": "{brand} Pro · ends {date}",
                 "declined": "{brand} Pro · payment declined",
                 "trial": "Free trial · {count, plural, one {# day left} other {# days left}}"
@@ -1106,7 +1117,8 @@
                 "monthlyEnds": "{amount} a month · ends {date}",
                 "yearlyRenews": "{amount} a year · renews {date}",
                 "yearlyEnds": "{amount} a year · ends {date}",
-                "trialLine": "Free until {date}, then {amount} a month"
+                "trialLine": "Free until {date}, then {amount} a month",
+                "offerLine": "{offer} offer until {date}, then {amount} a month"
             },
             "credits": {
                 "title": "{brand} credits",
@@ -1271,6 +1283,10 @@
                 "title": "Slots updated",
                 "addedBody": "Connect the new account from the app to put the slot to work.",
                 "removedBody": "The slot leaves your plan on {date}."
+            },
+            "creditSold": {
+                "paidWith": "Paid with {brand} credits",
+                "open": "Open"
             }
         },
         "payment": {
@@ -1450,6 +1466,14 @@
             "doneTitle": "Your 3 extra days are added",
             "doneSubtitle": "Your trial runs 3 days longer. Open the app to carry on with your coworkers.",
             "subtitleLight": "Your trial of {workspace} gets 3 more days, at no charge. Your card is charged only when it ends."
+        },
+        "credit": {
+            "title": "Buy credits",
+            "subtitle": "Pick an amount for {workspace}. Stripe takes the payment.",
+            "button": "Continue to payment",
+            "pack": "{amount} · {credits} credits",
+            "doneTitle": "Your credits are added",
+            "doneSubtitle": "Open the app to carry on with your coworkers."
         }
     },
     "moreTime": {
@@ -1466,5 +1490,13 @@
         "resumeNow": "Resume now",
         "resumed": "Your workspace is coming back",
         "resumeFailed": "Could not resume your workspace"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Billed by the App Store} other {Billed by Google Play}}",
+        "trialing": "Free until {date}",
+        "renews": "Renews {date}",
+        "ending": "Ends {date}",
+        "pastDue": "Payment declined",
+        "manage": "Manage it on your phone."
     }
 }

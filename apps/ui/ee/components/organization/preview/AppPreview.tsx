@@ -1,15 +1,17 @@
 'use client'
 
-import { formatCredits, MICROS_PER_CREDIT, type Brand } from '@rerun/contracts'
+import { formatCredits, hasWordmark, MICROS_PER_CREDIT, type Brand } from '@rerun/contracts'
 import { QuestionForm, ToolCallRow } from '@rerun/ui/chat'
 import { Orb } from '@rerun/ui/foreman'
 import { CoworkerPortraitsProvider, type PortraitIdentity } from '@rerun/ui/inbox'
 import { AgentBuddy } from '@rerun/ui/iso-grid'
 import { Badge, ScrollFade } from '@rerun/ui/primitives'
+import { formatNumber } from '@rerun/i18n/format'
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, type ReactNode } from 'react'
 
 import { PromptInput, PromptInputButton, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from '@/components/ai-elements/prompt-input'
+import { BrandWordmark } from '@/components/brand/BrandWordmark'
 import { MessageView } from '@/components/chat/MessageView'
 import { Progress } from '@/components/ui/progress'
 import type { CoworkerMenuActions } from '@/components/agent/CoworkerMenuItems'
@@ -63,10 +65,10 @@ export function PreviewPortraits({ brand, coworkerImageUrls, children }: { brand
 function AppScreen({ brand }: { brand: Brand }) {
     const t = useTranslations('organization.preview')
     return (
-        <main className="flex h-dvh overflow-hidden bg-background text-foreground">
+        <main className="flex h-dvh overflow-hidden bg-shell-frame text-foreground">
             <Sidebar brand={brand} />
-            <section className="flex min-w-0 flex-1 flex-col">
-                <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+            <section className="m-2 ms-0 flex min-w-0 flex-1 flex-col overflow-hidden rounded-shell bg-shell-surface shadow-shell [--background:var(--shell-surface)]">
+                <header className="flex h-12 shrink-0 items-center gap-2 px-4">
                     <AgentBuddy agentId="lab-nova" mood="idle" size={28} facing="right" />
                     <span className="truncate text-sm font-medium">Nova</span>
                     <Badge size="xs" tone="brand" className="ms-auto">
@@ -79,23 +81,31 @@ function AppScreen({ brand }: { brand: Brand }) {
     )
 }
 
+// The full logo, when the organization gave one, takes the place of the icon and the name in the
+// workspace's button.
 function Sidebar({ brand }: { brand: Brand }) {
     const t = useTranslations('organization.preview')
+    const tList = useTranslations('workspaceView.list')
     const locale = useLocale()
+    const wordmark = hasWordmark(brand) ? <BrandWordmark wordmark={brand.wordmark} name={brand.name} className="h-5 max-w-44" /> : null
     return (
-        <aside className="flex h-full w-72 shrink-0 flex-col border-e border-border bg-sidebar">
-            <div className="flex h-12 shrink-0 items-center border-b border-border px-2">
+        <aside className="flex h-full w-72 shrink-0 flex-col">
+            <div className="flex h-12 shrink-0 items-center gap-1 ps-2 pe-3">
                 <span className="flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-sm font-medium">
-                    <SquareLogo name={brand.name} iconUrl={brand.iconUrl} className="size-6 rounded-md" />
-                    <span className="truncate">{brand.name}</span>
+                    {wordmark ?? (
+                        <>
+                            <SquareLogo name={brand.name} iconUrl={brand.iconUrl} className="size-6 rounded-md" />
+                            <span className="truncate">{brand.name}</span>
+                        </>
+                    )}
                     <ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                </span>
+                <span className="flex-1" />
+                <span role="img" aria-label={t('search')} className="flex size-8 items-center justify-center text-muted-foreground">
+                    <SearchIcon className="size-4" />
                 </span>
             </div>
             <div className="space-y-0.5 px-3 pt-2 pb-2 text-sm text-muted-foreground">
-                <p className="flex h-8 items-center gap-2 px-2">
-                    <SearchIcon className="size-4" />
-                    {t('search')}
-                </p>
                 <p className="flex h-8 items-center gap-2 px-2">
                     <InboxIcon className="size-4" />
                     {t('inbox')}
@@ -104,8 +114,12 @@ function Sidebar({ brand }: { brand: Brand }) {
                     </Badge>
                 </p>
             </div>
+            <h2 className="flex items-baseline gap-1.5 pt-3 pe-3 pb-1.5 ps-5 text-sm font-medium">
+                {tList('label')}
+                <span className="text-xs font-normal text-muted-foreground tabular-nums">{formatNumber(TEAM.length, locale)}</span>
+            </h2>
             <TeamList className="min-h-0 flex-1 overflow-hidden px-2" />
-            <div className="space-y-1.5 border-t border-border p-4 text-xs">
+            <div className="space-y-1.5 p-4 text-xs">
                 <p className="flex justify-between">
                     <span className="text-muted-foreground">{t('credits')}</span>
                     <span className="tabular-nums">{t('creditsLeft', { amount: formatCredits(CREDIT_LEFT * MICROS_PER_CREDIT, locale) })}</span>

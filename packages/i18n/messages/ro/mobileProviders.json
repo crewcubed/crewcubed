@@ -96,13 +96,25 @@
         "addHelpCustom": "Orice id de model pe care îl servește serverul, de ex. llama3.3:70b.",
         "add": "Adăugați"
     },
+    "retry": {
+        "title": "Dacă serverul eșuează",
+        "attempts": "Încercări",
+        "attemptsHelp": "De la {min} la {max}",
+        "delay": "Prima așteptare, în secunde",
+        "delayHelp": "{min} la {max}, dublat mereu",
+        "save": "Salvați",
+        "later": "Rulați rutinele mai târziu",
+        "laterHelp": "La fiecare {minutes} minute, timp de {hours, plural, one {o oră} few {# ore} other {# de ore}}"
+    },
     "apiKey": {
         "name": "Nume",
         "keyLabel": "Cheie API",
         "keyOptional": "Cheie API (opțională)",
         "modelLabel": "ID model",
         "keyPlaceholder": "Lipiți cheia",
-        "connect": "Conectați"
+        "connect": "Conectați",
+        "azureEndpoint": "Endpoint",
+        "azureDeployments": "Implementări"
     },
     "modelSheet": {
         "title": "Alegeți modelul",
@@ -223,5 +235,17 @@
         "checking": "Se verifică codul…",
         "paste": "Lipiți",
         "connect": "Conectați"
+    },
+    "microsoft": {
+        "codeStep": "Obțineți un cod de la Microsoft",
+        "approveStep": "Aprobați-l pe Microsoft",
+        "getCode": "Obțineți codul",
+        "gettingCode": "Se obține codul…",
+        "getNewCode": "Obțineți un cod nou",
+        "copyCode": "Copiați codul",
+        "openMicrosoft": "Deschideți Microsoft",
+        "enterHint": "Lipiți codul pe pagina Microsoft și conectați-vă cu contul de serviciu. Acest ecran îl preia singur.",
+        "plans": "Funcționează cu o licență Microsoft 365 Copilot plătită.",
+        "expired": "Codul a expirat. Obțineți unul nou."
     }
 }

@@ -34,6 +34,12 @@
         "asleepAbout": "休眠中 · {about}",
         "you": "您：{message}"
     },
+    "state": {
+        "waiting": "轮到您了",
+        "error": "出错",
+        "doneCount": "已完成 <number>{count}</number>",
+        "doneLabel": "{count, plural, other {# 个结果尚未打开}}"
+    },
     "foreman": {
         "askAnything": "随便问"
     },
@@ -41,7 +47,6 @@
         "account": "账号"
     },
     "account": {
-        "preferences": "偏好设置",
         "contactSupport": "联系客服",
         "signOut": "退出登录",
         "subscriptionTitle": "请先取消订阅",
@@ -165,7 +170,8 @@
             "hint": "Box 用于在看板上将同事分组。他们共用同一台机器。",
             "submit": "创建 Box",
             "failed": "无法创建 Box"
-        }
+        },
+        "waiting": "{count, plural, other {# 位同事在等你}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "跳过",
         "done": "完成"
+    },
+    "templates": {
+        "fromTemplate": "从模板创建",
+        "title": "模板",
+        "empty": "暂无模板",
+        "install": "安装",
+        "installNamed": "安装 {title}",
+        "installing": "正在安装…",
+        "failed": "无法安装模板",
+        "loadFailed": "无法加载模板",
+        "alreadyInstalled": "“{title}”已在您的看板上",
+        "open": "打开",
+        "landed": "{count, plural, other {“{title}”中的 # 位同事已加入您的看板}}",
+        "notImported": "无法导入 {name}。",
+        "inactiveCount": "{count, plural, other {其中 # 位处于未激活状态：您的套餐没有空余的同事名额。}}"
     }
 }

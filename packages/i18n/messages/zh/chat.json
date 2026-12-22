@@ -252,7 +252,9 @@
         "limitUntil": "已达到 {plan} 限额 · {model}，直到 {time}",
         "limitUntilDate": "已达到 {plan} 限额 · {model}，直到 {date} {time}",
         "back": "{plan} 已重置。已切回 {model}。",
-        "failed": "{plan} 不可用 · {model}"
+        "backSignedIn": "{plan} 已重新连接。已切回 {model}。",
+        "failed": "{plan} 不可用 · {model}",
+        "signedOut": "{plan} 已退出登录 · {model}"
     },
     "limitPause": {
         "resumesAt": "{time} 恢复",
@@ -413,7 +415,13 @@
         "badgeCount": "排队中 · {count}",
         "order": "按顺序逐条发送",
         "clear": "清空",
-        "clearLabel": "移除所有排队的消息"
+        "clearLabel": "移除所有排队的消息",
+        "reorderRole": "排队中的消息",
+        "reorderInstructions": "按空格键拿起消息，按方向键移动，再按空格键放下，按 Esc 键放回原位。",
+        "reorderPicked": "已拿起第 {position} 条消息，共 {count} 条",
+        "reorderMoved": "现在位于第 {position} 位，共 {count} 位",
+        "reorderDropped": "已放在第 {position} 位，共 {count} 位",
+        "reorderCancelled": "已放回原位"
     },
     "side": {
         "command": "顺便问一下",
@@ -448,7 +456,8 @@
         "cached": "缓存",
         "reasoning": "推理",
         "output": "输出",
-        "total": "总计"
+        "total": "总计",
+        "conversation": "本次对话"
     },
     "feedback": {
         "negativeTitle": "提交负面反馈",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "允许一次",
             "moreDurations": "允许更长时间",
+            "allWindows": "所有 {app} 窗口",
             "routinesOff": "例行任务仍不会使用它：这台电脑只在有人在聊天中时工作",
             "menu": {
                 "hour": "1 小时",
@@ -748,6 +758,34 @@
         "failed": "失败",
         "answered": "已回复",
         "viewReport": "查看报告"
+    },
+    "meeting": {
+        "event": {
+            "joined": "已加入",
+            "waiting": "等待放行",
+            "admitted": "已放行",
+            "posted": "已在通话聊天中发言",
+            "left": "已离开",
+            "recapSent": "摘要已发送",
+            "failed": "无法加入"
+        },
+        "failure": {
+            "invalidLink": "此链接无法打开通话",
+            "denied": "主持人未放行",
+            "removed": "已被移出通话",
+            "unavailable": "无法连接通话",
+            "cancelled": "通话需要更大的机器",
+            "busy": "已在另一个通话中"
+        },
+        "open": "打开通话",
+        "leave": "离开",
+        "retry": "重试",
+        "actions": "{count, plural, =0 {无待办} other {# 项待办}}",
+        "needsMachine": {
+            "title": "{size}起可用",
+            "description": "通话需要更大的机器",
+            "upgrade": "切换到{size}"
+        }
     },
     "featureRequest": {
         "kinds": {

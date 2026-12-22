@@ -1,6 +1,6 @@
 'use client'
 
-import { SERVICE_CATEGORIES, type ServiceCategory } from '@rerun/contracts'
+import { isBrandIconSrc, SERVICE_CATEGORIES, type ServiceCategory } from '@rerun/contracts'
 import { AnimatedList, AnimatedListItem, Marquee, MOTION } from '@rerun/ui/motion'
 import { AppCoin } from '@rerun/ui/new-agent'
 import { ScrollFade, StatusDot } from '@rerun/ui/primitives'
@@ -9,6 +9,8 @@ import { useCallback, useMemo, useRef, useState, type ReactNode, type RefObject 
 import { useTranslations } from 'next-intl'
 
 import { CatalogAppTitle } from '@/components/services/ThirdPartyFilter'
+import { isPremiumApp } from '@/lib/services/catalog-filters'
+import { UsagePriceLabel } from './UsagePriceLabel'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { ShaderBand, BRAND_BAND_COLORS } from '@/components/ui/shader-band'
@@ -227,11 +229,19 @@ function CatalogTile({ app, accountsOf, onConnect, addReason }: AppsProps & { ap
             <div className="flex min-w-0 flex-1 flex-col">
                 <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-foreground">
                     <span className="min-w-0 truncate">
-                        <CatalogAppTitle name={app.name} thirdParty={app.thirdParty} premium={!!app.paidApp} />
+                        <CatalogAppTitle name={app.name} thirdParty={app.thirdParty} premium={isPremiumApp(app)} />
                     </span>
                     {accounts.length > 0 && <StatusDot tone="success" />}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">{app.summary}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                    {app.usagePrice && (
+                        <>
+                            <UsagePriceLabel price={app.usagePrice} />
+                            {' · '}
+                        </>
+                    )}
+                    {app.summary}
+                </span>
             </div>
             <ConnectButton app={app} accounts={accounts} onConnect={onConnect} addReason={addReason} />
         </div>
@@ -366,8 +376,8 @@ function groupByApp(items: VaultListItem[]) {
     return byApp
 }
 
-// An icon that is not an address names a glyph of the app, which a coin does not draw.
-const withLogo = (apps: VaultCatalogApp[]) => apps.filter(app => !!app.icon && /^https?:\/\//i.test(app.icon))
+// An icon that is not an image names a glyph of the app, which a coin does not draw.
+const withLogo = (apps: VaultCatalogApp[]) => apps.filter(app => isBrandIconSrc(app.icon))
 
 function featuredApps(apps: VaultCatalogApp[]): VaultCatalogApp[] {
     return apps.filter(app => app.featuredRank != null).sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))

@@ -62,6 +62,8 @@
             "archived": "Gesprek gearchiveerd",
             "restored": "Gesprek hersteld",
             "deleted": "Gesprek verwijderd",
+            "archivedMany": "{count, plural, one {# gesprek gearchiveerd} other {# gesprekken gearchiveerd}}",
+            "deletedMany": "{count, plural, one {# gesprek verwijderd} other {# gesprekken verwijderd}}",
             "undo": "Ongedaan maken",
             "dismiss": "Sluiten"
         },
@@ -69,6 +71,31 @@
             "title": "Dit gesprek verwijderen?",
             "description": "De berichten zijn dan voorgoed weg. Archiveer hem liever om ze te bewaren.",
             "confirm": "Verwijderen"
+        },
+        "selection": {
+            "selectFor": "{title} selecteren",
+            "all": "Alles selecteren",
+            "count": "{count, plural, =0 {Niets geselecteerd} one {# geselecteerd} other {# geselecteerd}}",
+            "countRich": "{count, plural, one {<n>#</n> geselecteerd} other {<n>#</n> geselecteerd}}",
+            "clear": "Selectie wissen",
+            "archive": "Archiveren",
+            "delete": "Verwijderen",
+            "olderThan": {
+                "7": "Ouder dan 1 week",
+                "30": "Ouder dan 1 maand",
+                "90": "Ouder dan 3 maanden",
+                "trigger": "Oudere selecteren"
+            },
+            "periods": {
+                "7": "1 week",
+                "30": "1 maand",
+                "90": "3 maanden"
+            },
+            "deleteConfirm": {
+                "title": "{count, plural, one {# gesprek} other {# gesprekken}} verwijderen?",
+                "description": "De berichten zijn definitief weg. Archiveer ze om ze te bewaren.",
+                "confirm": "Verwijderen"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "Werken op de pc's die mensen koppelden",
                 "help": "Laat de coworker commando's uitvoeren, bestanden lezen en schrijven en lange taken starten op de computers die mensen vanuit de {brand}-desktop-app aan de workspace koppelden, genoemd met #. Elk commando en elke map buiten de toegestane wacht op een ja van de persoon in de chat, tenzij de eigenaar van de computer anders heeft ingesteld."
             },
+            "meetings": {
+                "label": "Gesprekken joinen",
+                "blurb": "Google Meet",
+                "help": "Laat de coworker als deelnemer aan een Google Meet-gesprek meedoen, onder zijn eigen naam, via een link of een uitnodiging. Hij antwoordt in de gespreks-chat als iemand hem aanspreekt en schrijft daarna de samenvatting en de afgesproken acties. Gesprekken hebben een Medium-machine of groter nodig."
+            },
             "paidData": {
                 "label": "Leads, data & media",
                 "blurb": "Betaald met je {brand}-credits",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "Alleen een admin of een manager van deze Box kan dit wijzigen",
         "creditPaused": "{brand}-credits zijn gepauzeerd",
-        "creditNotIncluded": "Je abonnement bevat geen {brand}-credits"
+        "creditNotIncluded": "Je abonnement bevat geen {brand}-credits",
+        "requestQuota": "Aanvraaglimiet"
     },
     "modelSelector": {
         "setUp": "Model instellen",
@@ -688,6 +721,11 @@
                 "hint": "Log in met je Google-account",
                 "nudge": "Heb je Google AI Pro?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "Log in met je werkaccount",
+                "nudge": "Heb je Microsoft 365 Copilot?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Log in met je Kimi-account",
@@ -703,6 +741,8 @@
             "openrouter": "Elk model",
             "grok": "SuperGrok",
             "antigravity": "Pro of Ultra",
+            "azure": "Het budget van je bedrijf",
+            "microsoft": "Business of Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "Draai op het abonnement waarvoor je al betaalt",
@@ -1024,7 +1064,6 @@
         "closePanel": "Paneel sluiten"
     },
     "agentPanel": {
-        "threads": "Gesprekken",
         "coworkerCard": "Coworker-kaart"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "E-mail {address}, wie mag schrijven",
         "addressLabel": "Adres van {name}",
         "copy": "Adres kopiëren",
+        "senderNameLabel": "Afzendernaam",
         "allowedLabel": "Ook toegestaan",
         "allowedHelper": "Leden van de workspace mogen altijd schrijven.",
         "addSender": "Afzender toevoegen",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "Eerst vragen",
             "ignore": "Negeren"
-        }
+        },
+        "addressInput": "Adres",
+        "locked": "Blijft na hernoemen",
+        "availability": {
+            "checking": "Controleren",
+            "taken": "Bezet",
+            "availableForGood": "Beschikbaar. Later niet te wijzigen",
+            "failed": "Niet gecontroleerd. Opnieuw proberen"
+        },
+        "pick": "{address} gebruiken"
     }
 }

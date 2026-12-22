@@ -252,7 +252,9 @@
         "limitUntil": "{plan} 한도 도달 · {time}까지 {model}",
         "limitUntilDate": "{plan} 한도 도달 · {date} {time}까지 {model}",
         "back": "{plan} 한도 초기화. 다시 {model} 사용.",
-        "failed": "{plan} 사용 불가 · {model}"
+        "backSignedIn": "{plan} 다시 연결됨. 다시 {model} 사용.",
+        "failed": "{plan} 사용 불가 · {model}",
+        "signedOut": "{plan} 로그아웃됨 · {model}"
     },
     "limitPause": {
         "resumesAt": "{time}에 재개",
@@ -413,7 +415,13 @@
         "badgeCount": "대기 중 · {count}",
         "order": "순서대로 하나씩 보냄",
         "clear": "지우기",
-        "clearLabel": "대기 중인 메시지 모두 삭제"
+        "clearLabel": "대기 중인 메시지 모두 삭제",
+        "reorderRole": "대기 중인 메시지",
+        "reorderInstructions": "스페이스바로 메시지를 집고, 방향키로 옮기고, 스페이스바를 다시 눌러 놓으세요. Esc를 누르면 제자리로 돌아가요.",
+        "reorderPicked": "메시지 {count}개 중 {position}번째를 집었어요",
+        "reorderMoved": "현재 {count}개 중 {position}번째 위치예요",
+        "reorderDropped": "{count}개 중 {position}번째 위치에 놓았어요",
+        "reorderCancelled": "제자리로 돌렸어요"
     },
     "side": {
         "command": "옆에서 질문하기",
@@ -448,7 +456,8 @@
         "cached": "캐시됨",
         "reasoning": "추론",
         "output": "출력",
-        "total": "합계"
+        "total": "합계",
+        "conversation": "이 대화"
     },
     "feedback": {
         "negativeTitle": "부정적인 피드백 보내기",
@@ -702,6 +711,7 @@
         "screenGrant": {
             "allowOnce": "한 번 허용",
             "moreDurations": "더 오래 허용",
+            "allWindows": "{app}의 모든 창",
             "routinesOff": "루틴은 계속 사용할 수 없어요: 이 컴퓨터는 누군가 대화 중일 때만 작동해요",
             "menu": {
                 "hour": "1시간 동안",
@@ -748,6 +758,34 @@
         "failed": "실패",
         "answered": "응답함",
         "viewReport": "보고서 보기"
+    },
+    "meeting": {
+        "event": {
+            "joined": "참여했어요",
+            "waiting": "입장 승인 대기 중",
+            "admitted": "입장했어요",
+            "posted": "통화 채팅에 작성했어요",
+            "left": "나갔어요",
+            "recapSent": "요약을 보냈어요",
+            "failed": "참여하지 못했어요"
+        },
+        "failure": {
+            "invalidLink": "이 링크로는 통화를 열 수 없어요",
+            "denied": "호스트가 입장을 허용하지 않았어요",
+            "removed": "통화에서 제외됐어요",
+            "unavailable": "통화에 연결하지 못했어요",
+            "cancelled": "통화에는 더 큰 머신이 필요해요",
+            "busy": "이미 다른 통화 중이에요"
+        },
+        "open": "통화 열기",
+        "leave": "나가기",
+        "retry": "다시 시도",
+        "actions": "{count, plural, =0 {액션 없음} other {액션 #개}}",
+        "needsMachine": {
+            "title": "{size}부터 사용 가능",
+            "description": "통화에는 더 큰 머신이 필요해요",
+            "upgrade": "{size}(으)로 전환"
+        }
     },
     "featureRequest": {
         "kinds": {

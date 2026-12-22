@@ -62,6 +62,8 @@
             "archived": "대화를 보관했어요",
             "restored": "대화를 복원했어요",
             "deleted": "대화를 삭제했어요",
+            "archivedMany": "{count, plural, other {대화 #개 보관됨}}",
+            "deletedMany": "{count, plural, other {대화 #개 삭제됨}}",
             "undo": "실행 취소",
             "dismiss": "닫기"
         },
@@ -69,6 +71,31 @@
             "title": "이 대화를 삭제할까요?",
             "description": "메시지가 영구적으로 사라져요. 메시지를 남기려면 대신 보관하세요.",
             "confirm": "삭제"
+        },
+        "selection": {
+            "selectFor": "{title} 선택",
+            "all": "모두 선택",
+            "count": "{count, plural, =0 {선택 없음} other {#개 선택됨}}",
+            "countRich": "{count, plural, other {<n>#</n>개 선택됨}}",
+            "clear": "선택 해제",
+            "archive": "보관",
+            "delete": "삭제",
+            "olderThan": {
+                "7": "1주보다 오래됨",
+                "30": "1개월보다 오래됨",
+                "90": "3개월보다 오래됨",
+                "trigger": "오래된 항목 선택"
+            },
+            "periods": {
+                "7": "1주",
+                "30": "1개월",
+                "90": "3개월"
+            },
+            "deleteConfirm": {
+                "title": "{count, plural, other {대화 #개}} 삭제할까요?",
+                "description": "메시지가 영구적으로 삭제돼요. 남기려면 대신 보관하세요.",
+                "confirm": "삭제"
+            }
         }
     },
     "agentComputerThumbnail": {
@@ -404,6 +431,11 @@
                 "blurb": "사람들이 연결한 PC에서 작업",
                 "help": "동료가 {brand} 데스크톱 앱으로 워크스페이스에 연결된 컴퓨터(# 이름)에서 명령을 실행하고, 파일을 읽고 쓰고, 긴 작업을 시작할 수 있어요. 허용된 폴더 밖의 모든 명령과 폴더는 컴퓨터 소유자가 따로 정하지 않았다면 대화에서 승인을 기다려요."
             },
+            "meetings": {
+                "label": "통화 참여",
+                "blurb": "Google Meet",
+                "help": "동료가 링크나 초대로 자기 이름의 참가자로 Google Meet 통화에 참여할 수 있어요. 누군가 말을 걸면 통화 채팅으로 답하고, 이후 요약과 합의한 액션을 작성해요. 통화에는 Medium 이상의 머신이 필요해요."
+            },
             "paidData": {
                 "label": "리드, 데이터, 미디어",
                 "blurb": "{brand} 크레딧으로 결제",
@@ -628,7 +660,8 @@
     "modelsShared": {
         "boxManageReason": "이 Box의 관리자나 매니저만 바꿀 수 있어요",
         "creditPaused": "{brand} 크레딧이 일시 중지됐어요",
-        "creditNotIncluded": "요금제에 {brand} 크레딧이 포함돼 있지 않아요"
+        "creditNotIncluded": "요금제에 {brand} 크레딧이 포함돼 있지 않아요",
+        "requestQuota": "요청 할당량"
     },
     "modelSelector": {
         "setUp": "모델 설정",
@@ -688,6 +721,11 @@
                 "hint": "Google 계정으로 로그인",
                 "nudge": "Google AI Pro를 쓰고 있나요?"
             },
+            "microsoft": {
+                "plan": "Microsoft 365 Copilot",
+                "hint": "회사 계정으로 로그인",
+                "nudge": "Microsoft 365 Copilot을 쓰고 있나요?"
+            },
             "kimi": {
                 "plan": "Kimi Code",
                 "hint": "Kimi 계정으로 로그인",
@@ -703,6 +741,8 @@
             "openrouter": "모든 모델",
             "grok": "SuperGrok",
             "antigravity": "Pro 또는 Ultra",
+            "azure": "회사 예산",
+            "microsoft": "Business 또는 Enterprise",
             "kimi": "Kimi Code"
         },
         "pitchHeading": "이미 결제 중인 요금제로 실행",
@@ -1024,7 +1064,6 @@
         "closePanel": "패널 닫기"
     },
     "agentPanel": {
-        "threads": "대화",
         "coworkerCard": "동료 카드"
     },
     "agentAccessRow": {
@@ -1434,6 +1473,7 @@
         "open": "{address} 이메일, 보낼 수 있는 사람 설정",
         "addressLabel": "{name}의 주소",
         "copy": "주소 복사",
+        "senderNameLabel": "보낸 사람 이름",
         "allowedLabel": "추가 허용",
         "allowedHelper": "워크스페이스 멤버는 항상 보낼 수 있어요.",
         "addSender": "발신자 추가",
@@ -1448,6 +1488,15 @@
         "unknown": {
             "ask": "먼저 물어보기",
             "ignore": "무시"
-        }
+        },
+        "addressInput": "주소",
+        "locked": "이름을 바꿔도 유지돼요",
+        "availability": {
+            "checking": "확인 중",
+            "taken": "사용 중",
+            "availableForGood": "사용 가능. 나중에 변경할 수 없어요",
+            "failed": "확인하지 못했어요. 다시 시도하는 중"
+        },
+        "pick": "{address} 사용"
     }
 }

@@ -14,6 +14,8 @@ import * as Haptics from '@/lib/haptics'
 
 import { AddProvider } from './AddProvider'
 import { describeUsage, ReadOnlyNote, SheetFrame } from './bits'
+import { usePurchaseSheet } from '@/store/useStoreBilling'
+
 import { ConnectionDetail } from './ConnectionDetail'
 import { DefaultModelPicker } from './DefaultModelPicker'
 import { useCrewCubedCreditsLeft } from './CrewCubedCreditsLeft' // [CREW-CUBED] Upgrades
@@ -90,6 +92,7 @@ export function ConnectionDetailScreen({ connectionId }: { connectionId: string 
     const [keyBusy, setKeyBusy] = useState(false)
     const [keyError, setKeyError] = useState<string | null>(null)
     const readOnlyReason = useReadOnlyReason()
+    const addCredit = usePurchaseSheet('credit')
     const t = useTranslations('mobileProviders.detail')
     const tUsage = useTranslations('mobileProviders.usage')
     const tCommon = useTranslations('mobileCommon.actions')
@@ -151,6 +154,7 @@ export function ConnectionDetailScreen({ connectionId }: { connectionId: string 
                 onPress: async () => {
                     try {
                         await deleteAiConnection(caller, connectionId)
+                        track('ai_connection_disconnected', { provider: connection.provider })
                         leave()
                     } catch (err) {
                         setError(messageOf(err, t('deleteFailed')))
@@ -170,10 +174,12 @@ export function ConnectionDetailScreen({ connectionId }: { connectionId: string 
             onModels={onModels}
             onBaseUrl={baseUrl => patch({ baseUrl }, {})}
             onExtraModels={extraModels => patch({ extraModels }, { extraModels })}
+            onRetry={body => patch(body, connection.retry && body.retryLater !== undefined ? { retry: { ...connection.retry, later: body.retryLater } } : {})}
             onSignInAgain={() => connection.provider !== 'rerun' && router.push(connectHref(connection.provider, connectionId))}
             replacement={{ key, onKey: setKey, busy: keyBusy, error: keyError, onSave: saveKey }}
             onRemove={remove}
             readOnlyReason={readOnlyReason}
+            onAddCredit={addCredit}
         />
     )
 }

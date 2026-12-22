@@ -15,7 +15,7 @@ import { useSession } from '@/supabase/session/SessionProvider'
 import type { CancelFlowHeader } from '../../cancel-subscription/CancelFlow'
 import { appSlotsOf, useAppSlots } from '../AppsSection'
 import { useCreditUsage } from '../credit-usage/useCreditUsage'
-import { useInvoices } from '../InvoicesPane'
+import { useInvoices } from '../invoices'
 import { SuccessPanel } from '../parts'
 import { useReferrals } from '../referrals/useReferrals'
 import { daysLeft } from './account'
@@ -90,7 +90,9 @@ function useHomeHeader(state: SubscriptionState, trialDaysLeft: number | null): 
               ? t('ends', { date })
               : state.status === 'trialing'
                 ? t('trial', { count: trialDaysLeft ?? 0 })
-                : t('renews', { date })
+                : state.partnerOffer
+                  ? t('offer', { offer: state.partnerOffer.name, date: billingDate(state.partnerOffer.endsAt, locale) })
+                  : t('renews', { date })
     return { icon: CreditCardIcon, title: t('title'), description }
 }
 

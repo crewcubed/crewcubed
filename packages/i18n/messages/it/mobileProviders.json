@@ -96,13 +96,25 @@
         "addHelpCustom": "Qualsiasi ID di modello offerto dal tuo server, ad es. llama3.3:70b.",
         "add": "Aggiungi"
     },
+    "retry": {
+        "title": "Se il server non risponde",
+        "attempts": "Tentativi",
+        "attemptsHelp": "Da {min} a {max}",
+        "delay": "Prima attesa, in secondi",
+        "delayHelp": "Da {min} a {max}, raddoppia ogni volta",
+        "save": "Salva",
+        "later": "Riesegui le routine più tardi",
+        "laterHelp": "Ogni {minutes} minuti, per {hours, plural, one {un'ora} other {# ore}}"
+    },
     "apiKey": {
         "name": "Nome",
         "keyLabel": "Chiave API",
         "keyOptional": "Chiave API (facoltativa)",
         "modelLabel": "ID del modello",
         "keyPlaceholder": "Incolla la tua chiave",
-        "connect": "Connetti"
+        "connect": "Connetti",
+        "azureEndpoint": "Endpoint",
+        "azureDeployments": "Distribuzioni"
     },
     "modelSheet": {
         "title": "Seleziona modello",
@@ -223,5 +235,17 @@
         "checking": "Controllo del codice…",
         "paste": "Incolla",
         "connect": "Connetti"
+    },
+    "microsoft": {
+        "codeStep": "Ottieni un codice da Microsoft",
+        "approveStep": "Approvalo su Microsoft",
+        "getCode": "Ottieni codice",
+        "gettingCode": "Recupero del codice…",
+        "getNewCode": "Ottieni un nuovo codice",
+        "copyCode": "Copia codice",
+        "openMicrosoft": "Apri Microsoft",
+        "enterHint": "Incolla il codice nella pagina di Microsoft e accedi con il tuo account di lavoro. Questa schermata se ne accorge da sola.",
+        "plans": "Funziona con una licenza Microsoft 365 Copilot a pagamento.",
+        "expired": "Quel codice è scaduto. Ottienine uno nuovo."
     }
 }

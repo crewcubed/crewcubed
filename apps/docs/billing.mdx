@@ -1,6 +1,6 @@
 ---
 title: "Plans and billing"
-description: "One plan, Pro, with unlimited coworkers, its machine sizes, paid apps, credit packs and the free trial."
+description: "One plan, Pro, with unlimited coworkers, its machine sizes, paid apps, credit packs, the free trial, and buying it in the mobile app."
 ---
 
 Rerun Cloud sells a single plan, **Pro**, with unlimited coworkers. There are no tiers to compare and no feature held back for a higher one.
@@ -12,14 +12,14 @@ Rerun Cloud sells a single plan, **Pro**, with unlimited coworkers. There are no
 ## The Pro plan
 
 <Card title="Pro" icon="box">
-  **Billed per month or per year**, at the price the plan dialog shows when you start it. 5 day free trial.
+  **Billed per month or per year**, at the price the plan dialog shows when you start it. 5 day free trial on the web, 3 days in the [mobile app](#buying-in-the-mobile-app).
 
   Includes **unlimited coworkers**, **unlimited seats**, **your own private machine** (Small: 2 vCPU, 8 GB of memory, 20 GB of disk) and **500 Rerun credits every month**.
 </Card>
 
 Also included:
 
-- **Bring your own AI.** Your API key, your Claude, ChatGPT, Grok, Google AI or Kimi Code subscription, or the Rerun models on the credits above.
+- **Bring your own AI.** Your API key, your company's Azure budget, your Claude, ChatGPT, Grok, Google AI, Kimi Code or Microsoft 365 Copilot subscription, or the Rerun models on the credits above.
 - **Every app of the library**, except the three [paid apps](#paid-apps), plus any MCP server and any API you wire yourself.
 - **Unlimited runs.** No run quotas and no per-task fee.
 - **The coworker and template library.**
@@ -36,9 +36,11 @@ Every workspace runs on one machine, shared by all its coworkers: their files, t
 | **Medium** | 4 vCPU | 16 GB | 60 GB | +\$20/mo | +\$192/yr (\$16/mo) |
 | **Large** | 8 vCPU | 32 GB | 150 GB | +\$70/mo | +\$672/yr (\$56/mo) |
 
+A Medium machine also lets its coworkers [sit in video calls](/agents/meetings), one at a time; a Large one, three at a time.
+
 On top of any size, **extra storage** adds 50 GB for \$10 a month (\$120 a year), up to 10 packs.
 
-Open **Billing**, then **Change size** on the **Machine** tile, to pick a size and the storage. The tile shows the size you run on and how full it is: its disk, and the memory and CPU it used over the last minute. A meter turns orange from 80% and red from 90%. While the machine is stopped, memory and CPU show only what the size gives. Only an admin can change it.
+Open **Settings**, then **Billing**, then **Change size** on the **Machine** tile, to pick a size and the storage. The tile shows the size you run on and how full it is: its disk, and the memory and CPU it used over the last minute. A meter turns orange from 80% and red from 90%. While the machine is stopped, memory and CPU show only what the size gives. Only an admin can change it.
 
 - **A larger size or more storage** is billed today for what is left of the current period. The machine grows within a few minutes: the disk in place, the memory with one restart of under a minute, as soon as no coworker is running. Files, coworkers and chats stay as they are.
 - **A smaller size or less storage** costs nothing today and lands at the next renewal: the workspace keeps what it paid for until then, then moves to a fresh machine of the new size, a few minutes offline. Picking the size you still have before the renewal keeps it, at no charge.
@@ -61,8 +63,11 @@ Three apps are sold by the slot, on the same invoice as your plan. Each connecte
 
 A slot follows the billing of your plan, and carries no yearly discount. Open the workspace pill, then the app under **Apps**, to connect an account, add a slot or see what each slot is used by, or click **Manage slots** on the **Paid apps** tile of **Billing** to add or remove slots. Only an admin can manage paid apps.
 
+**X** sits with them, without a slot: it is [paid as you go](/vault#apps-paid-as-you-go), each call taken off your Rerun credit (**2 credits per post**). It carries the **Pro** badge in the library, has its own button under **Apps** in the workspace pill and its own line on the **Paid apps** tile and page of **Billing**, all of which open it in the Vault.
+
 - **During your trial**, one slot per app costs \$0. Once Pro starts, its price comes on top of the plan: a LinkedIn Pro slot on monthly billing makes \$38/mo (\$29 for Pro, \$9 for the slot). Adding a second slot of the same app ends the trial, like [any change during the trial](#managing-the-subscription).
 - **On Pro**, the first slot of an app is free for 5 days, then billed at the price of the app.
+- **On a lifetime plan**, slots are billed monthly. The first slot a workspace ever adds opens a Stripe page that asks for a card and is free for 5 days, one slot per app; the slots after it are billed at the price of the app. A restricted lifetime plan has no paid apps.
 - **Adding a slot** bills today for what is left of the current period.
 - **Removing a slot** works once no account fills it: disconnect the account first. The slot stays on your plan until the next renewal.
 - **An account without a paid slot** is paused (when a free slot ends unpaid, or a slot is removed under it). **Resume** on its row adds a slot and brings it back. After 7 days without one, it is disconnected.
@@ -73,7 +78,7 @@ In a workspace run by an agency, WhatsApp Pro, LinkedIn Pro and Slack Pro slots 
 
 ## Rerun credits
 
-One dollar is 100 credits. Credits only pay for the Rerun models (Fast, Balanced and Smart) and the paid data your coworkers look up. When a coworker runs on your own API key or on your Claude, ChatGPT, Grok, Google AI or Kimi Code subscription, the model costs you nothing on the Rerun side.
+One dollar is 100 credits. Credits only pay for the Rerun models (Fast, Balanced and Smart), the paid data your coworkers look up, and the calls of an app paid as you go, like [X](/vault#apps-paid-as-you-go). A model call takes off what the model provider charged, plus a small cut that covers our service fees: reselling credits is not our business, the cut only keeps it from running at a loss. When a coworker runs on your own API key, on your Azure resource, or on your Claude, ChatGPT, Grok, Google AI, Kimi Code or Microsoft 365 Copilot subscription, the model costs you nothing on the Rerun side.
 
 Pro includes 500 credits every month, yearly billing included. They reset each month: what is left does not carry over.
 
@@ -85,7 +90,7 @@ During the trial the tile shows the trial credits left, and its page offers **St
 
 ### Credit usage
 
-**Billing** shows what is left on the **Rerun credits** tile: the credits of the month and those from packs. Click **See usage** for the detail: credits used each day of the current period, the split between **AI models** and **Paid data**, and the spend by coworker.
+**Billing** shows what is left on the **Rerun credits** tile: the credits of the month and those from packs. Click **See usage** for the detail: credits used each day of the current period, the split between **AI models** and **Paid data**, and the spend by coworker. The calls of X count with **Paid data**, under their own lines (**Posts on X**, **X posts read**…).
 
 The **Allow spending** switch on the **Rerun credits** page stops all spending of credits. While it is off, your coworkers cannot use the Rerun models or paid data. Coworkers on your own AI keep working.
 
@@ -97,7 +102,7 @@ Your account comes with 350 free credits, once, enough for the Chief of Staff to
 
 The trial runs 4 coworkers at once: coworkers past the fourth are built and wait, switched off, for Pro to start. It has no seat limit: invite your team from day one.
 
-Starting the trial from the web asks for a card: \$0 is charged today, and the card is charged the plan's price on day 5, the date shown before you confirm. One card gets one trial: a card that already had one on another workspace is not charged and gets no second trial: Pro is offered instead, billed the day you subscribe. We email you the day before the trial ends, with the time and the amount of the first charge, and a **Manage my subscription** button. Cancel before from **Billing** (**Cancel trial**) and you pay nothing: your coworkers keep running until the trial ends. A trial started from the mobile app needs no card, and stops at its end unless you add one: the emails of the day before, of two hours before and of the end carry a link (**Activate my subscription**, **Start my plan** two hours before) that opens Stripe's page for your workspace, without signing in on the web first. The link works for 7 days, and only for the workspace and the person it was sent to.
+Starting the trial from the web asks for a card: \$0 is charged today, and the card is charged the plan's price on day 5, the date shown before you confirm. One card gets one trial: a card that already had one on another workspace is not charged and gets no second trial: Pro is offered instead, billed the day you subscribe. We email you the day before the trial ends, with the time and the amount of the first charge, and a **Manage my subscription** button. Cancel before from **Billing** (**Cancel trial**) and you pay nothing: your coworkers keep running until the trial ends. The mobile app has a trial of its own, through the App Store or Google Play: see [Buying in the mobile app](#buying-in-the-mobile-app). A trial started without a card from an older version of the app stops at its end unless you add one: the emails of the day before, of two hours before and of the end carry a link (**Activate my subscription**, **Start my plan** two hours before) that opens Stripe's page for your workspace, without signing in on the web first. The link works for 7 days, and only for the workspace and the person it was sent to.
 
 If you stop on the card screen without starting the trial, we email you an hour later, then a day later with a link that starts the trial without a card (valid 7 days, for your workspace only).
 
@@ -117,6 +122,52 @@ If the trial credits run out before day 5, the coworker that stopped offers to s
   The [Rerun API](/api/authentication) follows the subscription: it works during the trial and on Pro, and every key stops answering once the subscription is over.
 </Note>
 
+## Buying in the mobile app
+
+On Rerun Cloud, the iPhone and Android app sells Pro, credit and options through your phone's store: the App Store on an iPhone or iPad, Google Play on Android. The store charges the payment method of your store account, at the price the app shows, which is the store's own, in your currency. Only an admin buys.
+
+### The trial in the app
+
+When you finish the questions of a new workspace in the app, it offers Pro: **Start free trial** opens the store's payment sheet. The trial lasts 3 days, the store charges nothing during them, then renews Pro every month. The free days come with the monthly plan only: the yearly plan starts billed. There is no trial without the store's sheet: closing the offer leaves the workspace without a plan, on a screen that offers the trial again. An older version of the app starts no trial: update it, or start the trial on the web.
+
+**Restore** on the offer, or **Restore purchases** in **Subscription**, sends the purchases of your store account again and ties them back to your workspace, on a new phone for example. A purchase already tied to another workspace stays with it.
+
+### Subscription
+
+In the app, **Preferences** > **Subscription** shows your plan, its renewal, your credit and your options, bought in the store or on the web.
+
+You change and cancel a plan bought in the app in your store only: **Manage in the App Store** or **Manage in Google Play** opens it, the same as the iPhone **Settings** > your name > **Subscriptions**, or **Payments & subscriptions** in Google Play. Your coworkers keep running until the end of the period the store billed. On the web, **Billing** shows such a plan without its buttons: **Billed by the App Store** or **Billed by Google Play**, the date it renews or ends, and **Manage it on your phone**. **Add credits** still works there.
+
+Refunds are the store's: ask Apple or Google. A credit pack the store refunds is taken back from your credits, and a refunded plan or option ends.
+
+### Credit and options in the app
+
+The app sells credit in packs of 1,000, 2,000, 5,000 and 10,000 credits, which never expire, like the packs of the web. The packs of \$200 and \$500 stay on the web.
+
+The options are monthly subscriptions of the store:
+
+- **Machine**: Medium or Large, see [Machine sizes](#machine-sizes).
+- **Storage**: 50 GB more per level, up to 10 levels.
+- **LinkedIn Pro**, **WhatsApp Pro** and **Slack Pro**: 1, 2 or 3 accounts each. Going to more accounts is an upgrade the store prorates.
+
+Credit and options can be bought in the app even when Pro is paid on the web, and credit bought on the web works the same on a plan billed by a store. On a plan billed by a store, the accounts of a paid app are bought in the store only: there is no free first account nor trial slot, and the web adds no slot.
+
+### One payer for the plan
+
+A plan is billed by one payer only. A plan paid on the web is not sold again in the app, which says so, and a plan billed by a store is not sold on the web. Once a plan is over, the other side can sell it again.
+
+### Paying on the web from the United States
+
+In the United States, the iPhone app also offers **Subscribe on the web** next to the store's purchase, and a link to the credit packs of the web, the \$200 and \$500 ones included. It opens a page that pays on Stripe for your workspace without signing in first. The link works for 7 days, and only for the workspace and the person it was made for. On Android, the link shows once Google allows it.
+
+### Emails and notifications
+
+The store reminds you of its own trial and renewals. A plan it bills gets none of the emails of a Stripe plan about money: the end of the trial coming, the countdown of a cancellation, the renewal reminder, the 3 more days, the yearly plan or the referral link. The email about the end of a trial that did not convert still goes out. If the store cannot charge a renewal, an admin who has the app gets a notification that names the store and the date the workspace pauses, and no email: update the payment method in the store.
+
+### Leaving
+
+Deleting your account or a workspace does not cancel a plan a store bills: cancel it in your phone's store, as [Delete your account](/teams#delete-your-account) reminds you.
+
 ## When you hit a limit
 
 Only the trial has a coworker limit. Going over it does not delete anything. The coworkers past the fourth are switched off and stay exactly as they were: their prompt, their skills, their memory and their data are untouched.
@@ -133,7 +184,7 @@ Open the workspace pill in the top left corner, then **Settings**, then **Billin
 
 - **Rerun credits**: what is left, **Add credits** and **See usage**.
 - **Machine**: the size you run on, how much of its disk, memory and CPU is in use, and **Change size**.
-- **Paid apps**: your LinkedIn Pro, WhatsApp Pro and Slack Pro slots, and **Manage slots**.
+- **Paid apps**: your LinkedIn Pro, WhatsApp Pro and Slack Pro slots, and **Manage slots**, plus what a post on X costs in credits.
 - **Payment**: the card you are charged on and the business name on your invoices, and **Update**.
 
 Then the last invoices (**All invoices** lists them all, ready to download), **Refer a friend** and **Cancel plan**. Each button opens its page in the same window, and the arrow in its header brings you back.
@@ -158,7 +209,7 @@ If a payment is declined, the workspace keeps running for a while, then pauses: 
 
 Once your workspace pays for Pro, open the workspace pill, then **Invite friends**, or **Billing** then **Refer a friend**. Only an admin can open it. Copy your link and send it to a friend.
 
-On the iPhone and Android app, open the menu, then **Invite friends**: scratch the strip to see your link the first time, then copy it or send it by Messages, WhatsApp or Mail. Below, the months you earned and the friends who signed up.
+On the iPhone and Android app, open **Preferences** (the gear at the bottom of the home screen; on an iPad, the menu), then **Invite friends**: scratch the strip to see your link the first time, then copy it or send it by Messages, WhatsApp or Mail. Below, the months you earned and the friends who signed up.
 
 When the friend creates an account through that link and pays for Pro for the first time, you both get a month free. The trial does not count: the friend gets the month on the first charge after the 5-day trial, so their second month is free.
 
@@ -186,7 +237,7 @@ Cancelling a monthly Pro plan offers a pause instead, once per subscription: **1
 
 Without a plan, **Billing** shows the offer that fits the workspace, such as **Subscribe** or **Restart Pro**. Once the plan has ended, it still lists the invoices you were charged: **Past invoices** opens them, each one ready to download.
 
-To leave Rerun altogether, cancel the subscription first, then [delete your account](/teams#delete-your-account).
+To leave Rerun altogether, cancel the subscription first, then [delete your account](/teams#delete-your-account). A plan bought in the mobile app is cancelled in your phone's store: see [Subscription](#subscription).
 
 ## Enterprise
 

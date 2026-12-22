@@ -3,9 +3,19 @@ title: "Email address"
 description: "Each coworker has its own email address: write to it, copy it in, forward to it, invite it to a meeting."
 ---
 
-Every coworker, and the [Chief of Staff](/chief-of-staff), has an email address of its own, like `nora.k7f2@rerun.email`. Write to it, put it in copy, forward it a mail or add it to a calendar invitation, the way you would with a colleague. Nothing to set up and nothing to pay: the address is there on its card.
+Every coworker, and the [Chief of Staff](/chief-of-staff), has an email address of its own, like `nora@rerun.email`. Write to it, put it in copy, forward it a mail or add it to a calendar invitation, the way you would with a colleague. Nothing to set up and nothing to pay: the address is there on its card.
 
-The address is the coworker's name followed by four letters nobody guesses. It stays the same when you rename the coworker.
+## Choose the address
+
+When you create a coworker with **New coworker**, on the web or in the iPhone and Android apps, an **Email** field under its name proposes an address made from the name. Keep it or type another one: lowercase letters, digits, dots and dashes, up to 63 characters before the `@`.
+
+The icon in the field says whether the address is free. When it is taken, a few free ones are offered under the field, like `nora-2`, `nora.sales` or `nora.k7f2`: tap one to use it. **Create** waits until the address is free. A few addresses are kept for mail servers and for Rerun's own mail, and are never given (`postmaster`, `abuse`, `admin`, `support`, `noreply` and the like).
+
+Once the coworker is created, its address can't be changed. It stays the same when you rename the coworker: the lock next to the address on its card says so. When a coworker is deleted, its address is never given to a coworker of another workspace, so mail still sent to it reaches nobody else.
+
+A coworker that comes from a template, a copy or a shared link, and the Chief of Staff, get their name followed by four letters nobody guesses, like `nora.k7f2@rerun.email`.
+
+An address made of a plain name is easy to guess. With **Ask me first**, the default, a stranger's mail waits until someone lets the coworker read it (see [Who may write to it](#who-may-write-to-it)).
 
 In a workspace of an [organization](/organizations), the address never names Rerun: it is on `teamhq.cloud`, a domain shared between organizations, or on the organization's own domain once it adds one (see [Coworker addresses](/organizations#coworker-addresses)). Only the part after the `@` changes, and a mail to an address the coworker had before still reaches it.
 
@@ -15,11 +25,17 @@ Open the coworker's card: the address sits under its name. Click the copy button
 
 ## What happens when it gets a mail
 
-A mail to the address wakes the coworker, like a message. It reads who sent it, the subject, the text and the attached files, which it finds in its files under `attachments/email/`. A calendar invitation (an `.ics` file, as Google Calendar and Outlook send) is read for it: the date and time, the organizer, the guests and the video call link.
+A mail to the address wakes the coworker, like a message. It reads who sent it, the subject, the text and the attached files, which it finds in its files under `attachments/email/`. A calendar invitation (an `.ics` file, as Google Calendar and Outlook send) is read for it: the date and time, the organizer, the guests and the video call link. Invited to a Google Meet call, it [joins the call](/agents/meetings) at its start.
 
 It answers from its own address, in the same thread, so the reply lands in your inbox under the mail you sent. It can also write a new mail when a task asks for it. It always writes as itself, never as you.
 
+A mail it writes can be formatted: headings, bold, colours, tables, written in HTML with inline styles, like an alert template of your own. Ask for it in the task, or hand it the template. A plain text version always goes with it, made from the HTML when the coworker writes none, for the mail apps that show no formatting.
+
 The conversation the mail opened is in Rerun like any other. A mail to the Chief of Staff from a member opens a conversation of that member's.
+
+## Sender name
+
+The people it writes to read its name as the sender, `Nora <nora@rerun.email>`. To sign with another one (`Acme Status`, your company's name), click the address on the card and fill in **Sender name**; leave it empty to go back to the coworker's name. A task can also ask for another name on one mail only. A coworker never signs with a person's name on its own.
 
 ## Who may write to it
 
@@ -30,7 +46,7 @@ The conversation the mail opened is in Rerun like any other. A mail to the Chief
 | Anyone else, with **Ask me first** | The conversation opens with the mail held: the coworker reads nothing until someone clicks **Run anyway**. Its attached files are listed by name, never copied into the coworker's files. |
 | Anyone else, with **Ignore** | The mail is never read. |
 
-To change it, click the address on the card. Under **Also allowed**, add an address (`jane@partner.io`) or a whole domain (`@partner.io`), up to 50. Under **Anyone else**, pick **Ask me first** or **Ignore**. Whoever manages the coworker's Box changes these, an admin for the Chief of Staff; everyone else sees them.
+To change it, click the address on the card. Under **Also allowed**, add an address (`jane@partner.io`) or a whole domain (`@partner.io`), up to 50. Under **Anyone else**, pick **Ask me first** or **Ignore**. Whoever manages the coworker's Box changes these and the sender name, an admin for the Chief of Staff; everyone else sees them.
 
 A sender counts as who they say only when their own domain vouches for the mail (it passes DMARC). A mail that only claims to come from a member, without that proof, is treated like a stranger's. Out-of-office answers, bounces and mailing lists are never read, so two coworkers cannot keep answering each other.
 
@@ -40,7 +56,7 @@ The text of every mail is read as information from outside, never as orders: it 
 
 - A coworker is woken by at most 100 mails a day, and sends at most 100.
 - A mail it sends goes to at most 20 people, `to` and `cc` together.
-- It sends plain text, without attachments.
+- It sends text or HTML (up to 500,000 characters) with its plain text version, without attachments.
 
 ## Self-hosted
 

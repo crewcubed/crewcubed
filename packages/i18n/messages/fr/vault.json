@@ -253,5 +253,19 @@
         "appCount": "{count, plural, one {# app} many {# d’apps} other {# apps}}",
         "results": "{count, plural, =0 {Aucune app} one {# app} many {# d’apps} other {# apps}}",
         "discover": "Découvrir"
+    },
+    "approval": {
+        "title": "Publication",
+        "askBeforePosting": "Demander avant de publier"
+    },
+    "usagePrice": {
+        "post": "{count, plural, one {# crédit} other {# crédits}} par post"
+    },
+    "creditBilling": {
+        "title": "Facturation",
+        "paidWith": "Payé avec vos crédits {brand}",
+        "usedUp": "Plus de crédits",
+        "buy": "Acheter des crédits",
+        "billing": "Facturation"
     }
 }

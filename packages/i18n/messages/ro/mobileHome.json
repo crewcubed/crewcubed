@@ -34,6 +34,12 @@
         "asleepAbout": "Inactiv · {about}",
         "you": "Dumneavoastră: {message}"
     },
+    "state": {
+        "waiting": "E rândul dvs.",
+        "error": "Eroare",
+        "doneCount": "Gata <number>{count}</number>",
+        "doneLabel": "{count, plural, one {# rezultat încă nedeschis} few {# rezultate încă nedeschise} other {# de rezultate încă nedeschise}}"
+    },
     "foreman": {
         "askAnything": "Întrebați orice"
     },
@@ -41,7 +47,6 @@
         "account": "Cont"
     },
     "account": {
-        "preferences": "Preferințe",
         "contactSupport": "Contactați asistența",
         "signOut": "Deconectați-vă",
         "subscriptionTitle": "Anulați mai întâi abonamentul",
@@ -165,7 +170,8 @@
             "hint": "Un Box grupează coworkeri pe board. Toți folosesc aceeași mașină.",
             "submit": "Creează Box-ul",
             "failed": "Box-ul nu a putut fi creat"
-        }
+        },
+        "waiting": "{count, plural, one {# coworker vă așteaptă} few {# coworkeri vă așteaptă} other {# de coworkeri vă așteaptă}}"
     },
     "machine": {
         "saturated": {
@@ -302,5 +308,20 @@
     "whatsNew": {
         "skip": "Omite",
         "done": "Gata"
+    },
+    "templates": {
+        "fromTemplate": "Dintr-un șablon",
+        "title": "Șabloane",
+        "empty": "Niciun șablon încă",
+        "install": "Instalează",
+        "installNamed": "Instalează {title}",
+        "installing": "Se instalează…",
+        "failed": "Șablonul nu a putut fi instalat",
+        "loadFailed": "Șabloane neîncărcate",
+        "alreadyInstalled": "„{title}” este deja pe panoul dumneavoastră",
+        "open": "Deschide",
+        "landed": "{count, plural, one {# coworker din „{title}” a ajuns pe panoul dumneavoastră} few {# coworkeri din „{title}” au ajuns pe panoul dumneavoastră} other {# de coworkeri din „{title}” au ajuns pe panoul dumneavoastră}}",
+        "notImported": "{name} nu a putut fi importat.",
+        "inactiveCount": "{count, plural, one {# dintre ei este inactiv: abonamentul nu mai are niciun loc liber pentru coworkeri.} few {# dintre ei sunt inactivi: abonamentul nu mai are niciun loc liber pentru coworkeri.} other {# dintre ei sunt inactivi: abonamentul nu mai are niciun loc liber pentru coworkeri.}}"
     }
 }

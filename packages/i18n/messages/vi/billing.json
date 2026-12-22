@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "Không thể tải hóa đơn của bạn",
-            "title": "Hóa đơn",
-            "empty": "Chưa có hóa đơn nào.",
             "status": {
                 "draft": "Nháp",
                 "open": "Chưa thanh toán",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "Hình ảnh"
+            },
+            "managed": {
+                "x": {
+                    "post": "Bài đăng trên X",
+                    "post_read": "Bài đăng X đã đọc",
+                    "user_read": "Hồ sơ X đã đọc",
+                    "dm": "Tin nhắn đã gửi trên X",
+                    "dm_read": "Tin nhắn X đã đọc",
+                    "delete": "Bài đăng đã xóa trên X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "Thanh toán",
                 "renews": "{brand} Pro · gia hạn {date}",
+                "offer": "{brand} Pro · ưu đãi {offer} đến {date}",
                 "ends": "{brand} Pro · kết thúc {date}",
                 "declined": "{brand} Pro · thanh toán bị từ chối",
                 "trial": "Dùng thử miễn phí · {count, plural, other {còn # ngày}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} một tháng · kết thúc {date}",
                 "yearlyRenews": "{amount} một năm · gia hạn {date}",
                 "yearlyEnds": "{amount} một năm · kết thúc {date}",
-                "trialLine": "Miễn phí đến {date}, sau đó {amount} một tháng"
+                "trialLine": "Miễn phí đến {date}, sau đó {amount} một tháng",
+                "offerLine": "Ưu đãi {offer} đến {date}, sau đó {amount} mỗi tháng"
             },
             "credits": {
                 "title": "Credit {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "Đã cập nhật slot",
                 "addedBody": "Hãy kết nối tài khoản mới từ ứng dụng để slot bắt đầu hoạt động.",
                 "removedBody": "Slot sẽ rời khỏi gói của bạn vào {date}."
+            },
+            "creditSold": {
+                "paidWith": "Thanh toán bằng credit {brand}",
+                "open": "Mở"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "3 ngày thêm của bạn đã được thêm",
             "doneSubtitle": "Bản dùng thử của bạn dài thêm 3 ngày. Hãy mở ứng dụng để tiếp tục cùng các coworker của bạn.",
             "subtitleLight": "Bản dùng thử {workspace} của bạn được thêm 3 ngày, miễn phí. Thẻ của bạn chỉ bị trừ tiền khi bản dùng thử kết thúc."
+        },
+        "credit": {
+            "title": "Mua credit",
+            "subtitle": "Chọn số tiền cho {workspace}. Stripe sẽ xử lý thanh toán.",
+            "button": "Tiếp tục thanh toán",
+            "pack": "{amount} · {credits} credit",
+            "doneTitle": "Đã thêm credit của bạn",
+            "doneSubtitle": "Mở ứng dụng để tiếp tục làm việc với các coworker."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "Tiếp tục ngay",
         "resumed": "Workspace của bạn đang quay lại",
         "resumeFailed": "Không thể tiếp tục workspace của bạn"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Thanh toán qua App Store} other {Thanh toán qua Google Play}}",
+        "trialing": "Miễn phí đến {date}",
+        "renews": "Gia hạn {date}",
+        "ending": "Kết thúc {date}",
+        "pastDue": "Thanh toán bị từ chối",
+        "manage": "Quản lý trên điện thoại của bạn."
     }
 }

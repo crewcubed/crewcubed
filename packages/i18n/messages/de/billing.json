@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "Deine Rechnungen konnten nicht geladen werden",
-            "title": "Rechnungen",
-            "empty": "Noch keine Rechnung.",
             "status": {
                 "draft": "Entwurf",
                 "open": "Offen",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "Bilder"
+            },
+            "managed": {
+                "x": {
+                    "post": "Posts auf X",
+                    "post_read": "Gelesene X-Posts",
+                    "user_read": "Gelesene X-Profile",
+                    "dm": "Auf X gesendete Nachrichten",
+                    "dm_read": "Gelesene X-Nachrichten",
+                    "delete": "Auf X gelöschte Posts"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "Abrechnung",
                 "renews": "{brand} Pro · verlängert sich am {date}",
+                "offer": "{brand} Pro · {offer}-Angebot bis {date}",
                 "ends": "{brand} Pro · endet am {date}",
                 "declined": "{brand} Pro · Zahlung abgelehnt",
                 "trial": "Kostenlose Testphase · {count, plural, one {noch # Tag} other {noch # Tage}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} pro Monat · endet am {date}",
                 "yearlyRenews": "{amount} pro Jahr · verlängert sich am {date}",
                 "yearlyEnds": "{amount} pro Jahr · endet am {date}",
-                "trialLine": "Kostenlos bis {date}, danach {amount} pro Monat"
+                "trialLine": "Kostenlos bis {date}, danach {amount} pro Monat",
+                "offerLine": "{offer}-Angebot bis {date}, danach {amount} pro Monat"
             },
             "credits": {
                 "title": "{brand}-Guthaben",
@@ -1159,6 +1169,10 @@
                 "title": "Slots aktualisiert",
                 "addedBody": "Verbinde das neue Konto in der App, damit der Slot genutzt wird.",
                 "removedBody": "Der Slot entfällt am {date} aus deinem Tarif."
+            },
+            "creditSold": {
+                "paidWith": "Mit {brand}-Credits bezahlt",
+                "open": "Öffnen"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "Deine 3 zusätzlichen Tage sind hinzugefügt",
             "doneSubtitle": "Deine Testphase läuft 3 Tage länger. Öffne die App, um mit deinen Coworkern weiterzumachen.",
             "subtitleLight": "Deine Testphase von {workspace} bekommt 3 Tage dazu, kostenlos. Deine Karte wird erst belastet, wenn sie endet."
+        },
+        "credit": {
+            "title": "Credits kaufen",
+            "subtitle": "Wähle einen Betrag für {workspace}. Stripe wickelt die Zahlung ab.",
+            "button": "Weiter zur Zahlung",
+            "pack": "{amount} · {credits} Credits",
+            "doneTitle": "Deine Credits sind gutgeschrieben",
+            "doneSubtitle": "Öffne die App, um mit deinen Coworkern weiterzumachen."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "Jetzt fortsetzen",
         "resumed": "Dein Workspace kommt zurück",
         "resumeFailed": "Dein Workspace konnte nicht fortgesetzt werden"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Abrechnung über den App Store} other {Abrechnung über Google Play}}",
+        "trialing": "Kostenlos bis {date}",
+        "renews": "Verlängert sich am {date}",
+        "ending": "Endet am {date}",
+        "pastDue": "Zahlung abgelehnt",
+        "manage": "Verwalte es auf deinem Handy."
     }
 }

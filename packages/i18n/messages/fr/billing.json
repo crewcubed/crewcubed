@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "Impossible de charger vos factures",
-            "title": "Factures",
-            "empty": "Aucune facture pour l'instant.",
             "status": {
                 "draft": "Brouillon",
                 "open": "En attente",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "Images"
+            },
+            "managed": {
+                "x": {
+                    "post": "Posts sur X",
+                    "post_read": "Posts X lus",
+                    "user_read": "Profils X lus",
+                    "dm": "Messages envoyés sur X",
+                    "dm_read": "Messages X lus",
+                    "delete": "Posts supprimés sur X"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "Facturation",
                 "renews": "{brand} Pro · renouvellement le {date}",
+                "offer": "{brand} Pro · offre {offer} jusqu'au {date}",
                 "ends": "{brand} Pro · prend fin le {date}",
                 "declined": "{brand} Pro · paiement refusé",
                 "trial": "Essai gratuit · {count, plural, one {# jour restant} other {# jours restants}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "{amount} par mois · fin le {date}",
                 "yearlyRenews": "{amount} par an · renouvellement le {date}",
                 "yearlyEnds": "{amount} par an · fin le {date}",
-                "trialLine": "Gratuit jusqu'au {date}, puis {amount} par mois"
+                "trialLine": "Gratuit jusqu'au {date}, puis {amount} par mois",
+                "offerLine": "Offre {offer} jusqu'au {date}, puis {amount} par mois"
             },
             "credits": {
                 "title": "Crédits {brand}",
@@ -1159,6 +1169,10 @@
                 "title": "Places mises à jour",
                 "addedBody": "Connectez le nouveau compte depuis l'app pour utiliser la place.",
                 "removedBody": "La place quitte votre abonnement le {date}."
+            },
+            "creditSold": {
+                "paidWith": "Payé en crédits {brand}",
+                "open": "Ouvrir"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "Vos 3 jours en plus sont ajoutés",
             "doneSubtitle": "Votre essai dure 3 jours de plus. Ouvrez l'app pour continuer avec vos coworkers.",
             "subtitleLight": "Votre essai sur {workspace} gagne 3 jours, sans frais. Votre carte n'est débitée qu'à la fin."
+        },
+        "credit": {
+            "title": "Acheter des crédits",
+            "subtitle": "Choisissez un montant pour {workspace}. Stripe encaisse le paiement.",
+            "button": "Continuer vers le paiement",
+            "pack": "{amount} · {credits} crédits",
+            "doneTitle": "Vos crédits sont ajoutés",
+            "doneSubtitle": "Ouvrez l'app pour continuer avec vos coworkers."
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "Reprendre maintenant",
         "resumed": "Votre workspace revient",
         "resumeFailed": "Impossible de reprendre votre workspace"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {Facturé par l'App Store} other {Facturé par Google Play}}",
+        "trialing": "Gratuit jusqu'au {date}",
+        "renews": "Se renouvelle le {date}",
+        "ending": "Se termine le {date}",
+        "pastDue": "Paiement refusé",
+        "manage": "Gérez-le sur votre téléphone."
     }
 }

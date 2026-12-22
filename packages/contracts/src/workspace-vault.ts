@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { paidAppSlugSchema } from './paid-app.js'
 import { authMethodSummarySchema } from './service.js'
 import { VAULT_ITEM_ID_RE, vaultItemKindSchema } from './vault.js'
 
@@ -29,6 +30,9 @@ export const workspaceVaultEntrySchema = z.object({
     canChange: z.boolean(),
     // A server's host or a secret's variable, for the entries that are not catalog apps.
     detail: z.string().nullable(),
+    // An app that asks before what a coworker posts or sends through it (X): whether it still does. Absent
+    // on an app without the setting.
+    askBeforeWriting: z.boolean().optional(),
 })
 export type WorkspaceVaultEntry = z.infer<typeof workspaceVaultEntrySchema>
 
@@ -50,6 +54,9 @@ export const workspaceVaultSchema = z.object({
 })
 export type WorkspaceVault = z.infer<typeof workspaceVaultSchema>
 
+export const vaultUsagePriceSchema = z.object({ operation: z.string(), billedMicros: z.number().int().nonnegative() })
+export type VaultUsagePriceView = z.infer<typeof vaultUsagePriceSchema>
+
 // An app of the catalog as the Vault offers it, with its sign-in methods (a key app's form is drawn
 // from them) and the sentences of its "Connect" sheet in the caller's language.
 export const vaultCatalogAppSchema = z.object({
@@ -63,6 +70,11 @@ export const vaultCatalogAppSchema = z.object({
     multiInstance: z.boolean(),
     thirdParty: z.boolean(),
     authMethods: z.array(authMethodSummarySchema),
+    // A paid app (LinkedIn Pro, WhatsApp Pro, Slack Pro), connected on its own screen rather than with
+    // the methods above. Only the builds that connect paid apps get one in the catalog.
+    paidApp: paidAppSlugSchema.optional(),
+    // An app Rerun pays per call (X): what one unit of it (`post`) takes off the Rerun credit.
+    usagePrice: vaultUsagePriceSchema.optional(),
 })
 export type VaultCatalogAppView = z.infer<typeof vaultCatalogAppSchema>
 
@@ -74,10 +86,31 @@ export const addVaultServiceInputSchema = z.object({
     agentIds: z.array(z.string()).optional(),
 })
 
+export const setVaultEntryApprovalInputSchema = z.object({ askBeforeWriting: z.boolean() })
+
 export const configureVaultEntryInputSchema = z.object({
     values: z.record(z.string(), z.string()),
     authMethodId: z.string().optional(),
 })
+
+// A server of one's own, outside the catalog: its address, and the headers that carry its key, kept in
+// the entry's secrets. One without a key of its own is offered the browser sign-in.
+export const addVaultMcpInputSchema = z.object({
+    name: z.string().trim().min(1).max(80),
+    url: z.string().trim().max(2000).regex(/^https?:\/\//i),
+    headers: z.array(z.object({ name: z.string().trim().min(1).max(100), value: z.string().min(1).max(4000) })).max(10).optional(),
+    agentIds: z.array(z.string()).optional(),
+})
+export type AddVaultMcpInputView = z.infer<typeof addVaultMcpInputSchema>
+
+// A key of a service outside the catalog: one variable the coworkers read in their shell.
+export const addVaultSecretInputSchema = z.object({
+    name: z.string().trim().min(1).max(80),
+    key: z.string().trim().min(1).max(120).regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+    value: z.string().min(1).max(10_000),
+    agentIds: z.array(z.string()).optional(),
+})
+export type AddVaultSecretInputView = z.infer<typeof addVaultSecretInputSchema>
 
 // What adding (or keying) an app left: ready, a form still to fill, or a sign-in to run.
 export const vaultAddResultSchema = z.object({

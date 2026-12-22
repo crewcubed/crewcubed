@@ -1,0 +1,271 @@
+{
+    "title": "Vault",
+    "description": "Влез веднъж в приложение, после избери колегите, които го ползват.",
+    "row": {
+        "everyone": "Всеки колега",
+        "everyoneShort": "Всички",
+        "unused": "Още няма колега",
+        "usedBy": "{names}",
+        "usedByMore": "{names} и още {count, plural, one {#} other {#}}"
+    },
+    "status": {
+        "connected": "Свързано",
+        "needsAuth": "Излязло",
+        "signInRequired": "Нужен е вход",
+        "needsConfig": "Ненастроено"
+    },
+    "health": {
+        "title": "Връзка",
+        "test": "Тест на връзката",
+        "testAgain": "Нов тест",
+        "testing": "Тестване…",
+        "stage": {
+            "saved": "Запазено",
+            "authorized": "Упълномощено",
+            "connected": "Свързано",
+            "operational": "Работи"
+        },
+        "running": {
+            "authorized": "Проверка на ключа…",
+            "connected": "Достигане до сървъра…",
+            "operational": "Зареждане…"
+        },
+        "badge": {
+            "operational": "Работи",
+            "connected": "Свързано",
+            "noTools": "Без инструменти",
+            "notTested": "Не е тествано",
+            "noAnswer": "Няма отговор",
+            "failing": "С грешки"
+        },
+        "key": "Ключ",
+        "tools": "{count, plural, one {# инструмент} other {# инструмента}}",
+        "coworkers": "{count, plural, =0 {без колега} one {# колега} other {# колеги}}",
+        "block": {
+            "notSetUp": "Още не е настроено.",
+            "signedOut": "Излязло {when}. Колегите му не могат да го ползват, докато някой не влезе отново.",
+            "neverTested": "Никога не е тествано. Пусни тест, за да видиш дали колегите му могат да го ползват.",
+            "noTools": "Сървърът му отговаря, но не изброява инструмент: колегите нямат какво да извикат.",
+            "noCoworker": "Работи, но още няма колега, който да го има."
+        },
+        "rawError": "Сървърът каза",
+        "testedAgo": "Тествано {when}",
+        "passedAgo": "Успешно {when}",
+        "signIn": {
+            "rejected": {
+                "title": "{name} отказа входа.",
+                "detail": "Свържи го отново, за да влезеш пак."
+            },
+            "forbidden": {
+                "detail": "Този вход не може да чете твоя акаунт в {name}."
+            },
+            "outage": {
+                "detail": "Входът е запазен. Опитай отново след минута."
+            }
+        }
+    },
+    "detail": {
+        "signedOut": "Излязло: колегите му не могат да ползват {name}, докато някой не влезе отново.",
+        "moreScopes": "Колега има нужда от {count, plural, one {разрешение} other {# разрешения}}, които {name} не даде. Свържи отново, за да {count, plural, one {го} other {ги}} разрешиш.",
+        "notSetUp": "{name} още не е настроено.",
+        "reconnect": "Свързване отново",
+        "changeCredentials": "Промяна на данните за вход",
+        "everyone": "Всеки колега",
+        "everyoneHint": "Новите колеги го получават.",
+        "coworkers": "Колеги",
+        "noCoworkers": "В това работно пространство още няма колега.",
+        "hiddenCoworkers": "{count, plural, one {# колега} other {# колеги}} в Boxes, които не виждаш",
+        "variables": "Променливи",
+        "rename": "Преименуване на акаунта",
+        "accountName": "Име на акаунта",
+        "namePlaceholder": "Дай име на акаунта",
+        "renameSecret": "Преименуване на тайната",
+        "secretName": "Име на тайната",
+        "boxHolders": "{count, plural, =0 {Никой колега от този Box не го има} other {{count} от {total} го имат}}",
+        "wholeBox": "Всеки колега от {box}"
+    },
+    "delete": {
+        "button": "Изтриване",
+        "title": "Да се изтрие ли {name}?",
+        "loses": "Тези колеги го губят: {names}.",
+        "nobody": "Никой колега не го ползва.",
+        "confirm": "Изтриване",
+        "deleted": "{name} е изтрито"
+    },
+    "reasons": {
+        "adminOnly": "Само за администратор",
+        "manageBox": "Не управляваш Box на този колега",
+        "manageAny": "Управлявай Box, за да добавяш във Vault",
+        "paidAppEveryone": "Платено приложение се прикачва колега по колега",
+        "updateBox": "Преименуването идва със следващото обновяване на машината ти"
+    },
+    "addPage": {
+        "title": "Добавяне във Vault",
+        "mcp": "MCP сървър",
+        "secret": "Тайна"
+    },
+    "errors": {
+        "changeFailed": "Промяната не можа да се запази"
+    },
+    "addSecret": {
+        "name": "Име",
+        "namePlaceholder": "Продукционен ключ на Stripe",
+        "variable": "Променлива",
+        "variableHint": "Колегите я четат под това име.",
+        "variableInvalid": "Букви, цифри и долни черти, без цифра в началото",
+        "value": "Стойност",
+        "valueHint": "Никога не се показва отново.",
+        "add": "Добавяне на тайна"
+    },
+    "addMcp": {
+        "name": "Име",
+        "namePlaceholder": "Документи на компанията",
+        "target": "Адрес или команда",
+        "targetHint": "https адрес или командата, която машината стартира.",
+        "header": "Заглавка",
+        "headerValue": "Стойност",
+        "variable": "Променлива",
+        "add": "Добавяне на сървър",
+        "addServers": "Добавяне на {count} сървъра",
+        "incomplete": "Дай на всеки сървър име и адрес или команда",
+        "partlyAdded": "{count, plural, one {# сървър е добавен, следващият се провали: {reason}} other {# сървъра са добавени, следващият се провали: {reason}}}",
+        "addHeader": "Добавяне на заглавка",
+        "auth": {
+            "key": "API ключ",
+            "keyPlaceholder": "Постави ключа",
+            "keyHint": "Изпраща се с всяко извикване. Без вход през браузъра.",
+            "emptyKeyHint": "Остави празно, за да влезеш през браузъра, ако сървърът поиска.",
+            "places": {
+                "bearer": "Authorization: Bearer",
+                "query": "В адреса",
+                "bearerShort": "Bearer",
+                "queryShort": "В URL"
+            },
+            "param": "Име на параметъра",
+            "tabs": {
+                "label": "Как да се свържеш",
+                "key": "API ключ",
+                "client": "OAuth приложение",
+                "headers": "Заглавки"
+            },
+            "client": {
+                "redirect": "Redirect URI",
+                "redirectHint": "Добави го в OAuth приложението, което създаваш при доставчика.",
+                "copy": "Копиране на Redirect URI",
+                "id": "Client ID",
+                "secret": "Client secret",
+                "methods": {
+                    "post": "Изпраща се в тялото на заявката",
+                    "basic": "HTTP Basic заглавка",
+                    "postShort": "Тяло",
+                    "basicShort": "Basic"
+                }
+            }
+        }
+    },
+    "editMcp": {
+        "title": "Сървър",
+        "edit": "Редактиране",
+        "save": "Запазване",
+        "cancel": "Отказ",
+        "unchanged": "Без промяна",
+        "incomplete": "Дай на сървъра име и адрес или команда"
+    },
+    "paid": {
+        "managedInApp": "Мястото и таксуването му са в прозореца на {provider} от менюто Приложения.",
+        "paused": "На пауза",
+        "connecting": "Свързване",
+        "disconnectDescription": "Колегите му веднага губят инструментите на {provider}. Мястото му остава в твоя план, готово за друг акаунт.",
+        "disconnected": "{name} е изключено"
+    },
+    "list": {
+        "unnamed": "Акаунт без име"
+    },
+    "naming": {
+        "title": "Дай име на акаунта",
+        "label": "Име на акаунта",
+        "hint": "Ти и твоите колеги виждате това име навсякъде, където се показва {app}, затова избери име, което го отличава.",
+        "work": "Работен",
+        "personal": "Личен",
+        "others": "Другите ти акаунти в {app}",
+        "required": "Дай име на този акаунт.",
+        "taken": "Друг акаунт в {app} вече има това име.",
+        "save": "Запазване"
+    },
+    "apps": {
+        "search": "Търсене на приложения",
+        "searchTitle": "Търсене",
+        "custom": "Персонализирани",
+        "featured": "Препоръчани",
+        "seeAll": "Виж всички",
+        "connect": "Свързване",
+        "manage": "Управление",
+        "noMatch": "Няма приложение за „{query}“",
+        "signInFirst": "Вход",
+        "signIn": "Нов вход",
+        "accounts": "Акаунти",
+        "addAccount": "Добавяне на акаунт",
+        "coworkers": "Колеги",
+        "whoUses": "Колеги, които могат да ползват {app}",
+        "moreApps": "{count, plural, one {# приложение още} other {# приложения още}}",
+        "categoryHeads": {
+            "productivity": {
+                "title": "Където се върши работата",
+                "line": "Поща, календари, документи и чатове."
+            },
+            "payments": {
+                "title": "Следи парите",
+                "line": "Плащания, фактури и банкови сметки."
+            },
+            "ecommerce": {
+                "title": "Управлявай магазина",
+                "line": "Поръчки, продукти и онлайн магазини."
+            },
+            "crm": {
+                "title": "Познавай всеки клиент",
+                "line": "Контакти, сделки и разговори."
+            },
+            "marketing": {
+                "title": "Разкажи за себе си",
+                "line": "Публикации, кампании и реклами."
+            },
+            "seo": {
+                "title": "Изкачи класирането",
+                "line": "Ключови думи, одити и позиции."
+            },
+            "analytics": {
+                "title": "Чети числата",
+                "line": "Трафик, фунии и използване."
+            },
+            "dev": {
+                "title": "Пусни го",
+                "line": "Код, задачи, внедрявания и грешки."
+            },
+            "other": {
+                "title": "Всичко останало",
+                "line": "Още приложения за твоите колеги."
+            }
+        },
+        "toolCount": "{count, plural, one {# инструмент} other {# инструмента}}",
+        "toolsChange": "{count, plural, =0 {Всички само четат} one {# от тях променя неща} other {# от тях променят неща}}",
+        "installed": "Инсталирани",
+        "categories": "Категории",
+        "appCount": "{count, plural, one {# приложение} other {# приложения}}",
+        "results": "{count, plural, =0 {Няма приложение} one {# приложение} other {# приложения}}",
+        "discover": "Открий"
+    },
+    "approval": {
+        "title": "Публикуване",
+        "askBeforePosting": "Питане преди публикуване"
+    },
+    "usagePrice": {
+        "post": "{count, plural, one {# кредит} other {# кредита}} на публикация"
+    },
+    "creditBilling": {
+        "title": "Таксуване",
+        "paidWith": "Плаща се с кредитите ти от {brand}",
+        "usedUp": "Няма кредити",
+        "buy": "Купуване на кредити",
+        "billing": "Таксуване"
+    }
+}

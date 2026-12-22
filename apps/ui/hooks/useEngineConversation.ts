@@ -1,24 +1,25 @@
 'use client'
 
 import { useChat } from '@ai-sdk/react'
-import { sleep, turnOpenerId } from '@rerun/contracts'
+import { contextStatsOf, conversationTokensOf, REQUEST_ALREADY_ANSWERED, sleep, turnOpenerId, withoutLastTurn, type UsageSeed } from '@rerun/contracts'
 import type { ChatOnDataCallback, ChatOnErrorCallback, ChatOnFinishCallback, UIMessage } from 'ai'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { getRunAction } from '@/app/api/_actions/agent.actions'
-import type { SessionUsageSeed } from '@/app/api/_services/chat.service'
 import { useConversationWindow } from '@/hooks/useConversationWindow'
 import { useRunReconnect, type RunReconnectTarget } from '@/hooks/useRunReconnect'
 import { useTranscriptCatchUp } from '@/hooks/useTranscriptCatchUp'
 import { classifyChatError, teammateRunOf, unwrapChatError } from '@/lib/chat-error'
 import { lastUserText } from '@/lib/chat-payload'
-import { contextStatsOf } from '@/lib/chat/context-stats'
 import { ReplayChatTransport, withoutStreamedReply } from '@/lib/chat/replay-transport'
 import type { TranscriptPage, TranscriptTail } from '@/lib/chat/session-snapshot'
 import { historyCovers, needsReconcile } from '@/lib/chat/transcript-reconcile'
 
 const HISTORY_RETRY_MS = 600
 const RECONCILE_ATTEMPTS = 5
+
+// The hub refused an answer sent from a card the conversation no longer waits on (RER-1510).
+const answeredElsewhere = (error: Error | undefined) => !!error && unwrapChatError(error.message) === REQUEST_ALREADY_ANSWERED
 
 const NO_TAIL = () => Promise.resolve(null)
 const NO_OLDER = () => Promise.reject(new Error('No conversation'))
@@ -134,8 +135,12 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         }
     }, [])
 
+    // Usage of the conversation as the hub read it with the transcript on screen, so the context gauge
+    // shows as soon as it reopens: the transcript read back carries no usage of its own. A tail put on
+    // screen brings its own.
+    const [seededUsage, setSeededUsage] = useState<UsageSeed | null>(null)
     // A long conversation holds its last turns, the older ones read as the person scrolls up.
-    const conversationWindow = useConversationWindow({ conversationId, messages, messagesRef, setMessages, fetchTail: history?.fetchTail ?? NO_TAIL, fetchOlder: history?.fetchOlder ?? NO_OLDER, seekId: history?.seekId })
+    const conversationWindow = useConversationWindow({ conversationId, messages, messagesRef, setMessages, fetchTail: history?.fetchTail ?? NO_TAIL, fetchOlder: history?.fetchOlder ?? NO_OLDER, seekId: history?.seekId, onUsage: setSeededUsage })
     const { readHistory, applyHistory } = conversationWindow
     const readHistoryOrNothing = useCallback(() => readHistory().catch(() => []), [readHistory])
 
@@ -143,19 +148,17 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
     // the reconnect flow clears the chat's own `error`, and because a genuine run failure must stay
     // visible rather than be swallowed as a drop. It belongs to the conversation it was read for.
     const [runError, setRunError] = useState<string | null>(null)
-    // Usage of the conversation's last finished run, so the context gauge shows as soon as it reopens:
-    // the transcript read back carries no usage of its own.
-    const [seededUsage, setSeededUsage] = useState<SessionUsageSeed | null>(null)
     useEffect(() => {
         setRunError(null)
         setSeededUsage(null)
     }, [conversationId])
     const contextStats = useMemo(() => contextStatsOf(messages, seededUsage, model), [messages, model, seededUsage])
+    const conversationTokens = useMemo(() => conversationTokensOf(messages, seededUsage), [messages, seededUsage])
 
     const reconnecting = useRunReconnect({
         error,
         completedRef,
-        start: () => reconnect?.({ readHistoryOrNothing, setRunError }) ?? null,
+        start: () => (answeredElsewhere(error) ? null : (reconnect?.({ readHistoryOrNothing, setRunError }) ?? null)),
         resumeStream,
         messages,
         setMessages: applyHistory as (messages: never[]) => void,
@@ -230,6 +233,19 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         callbacks.current.onRefused?.({ ...sent, teammateRun: teammateRunOf(error.message) })
     }, [error])
 
+    // The card was answered from the island, the inbox, a phone or by a teammate while this chat still
+    // showed it: nothing left. The answer just put on screen goes first, so a read that fails never
+    // shows it as sent; the conversation read again shows the one given and what followed.
+    useEffect(() => {
+        if (!answeredElsewhere(error)) return
+        lastSentRef.current = null
+        clearError()
+        setMessages(withoutLastTurn)
+        void readHistoryOrNothing().then(read => {
+            if (read.length > 0 && mountedRef.current) applyHistory(read)
+        })
+    }, [error, clearError, setMessages, readHistoryOrNothing, applyHistory])
+
     // `stopping` is true from the click to the engine's answer, whichever button asked: a queued
     // message waits behind it.
     const [stopping, setStopping] = useState(false)
@@ -275,7 +291,8 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         messages,
         setMessages,
         status,
-        error,
+        // Read again rather than shown: the effect above clears it before anyone acts on it.
+        error: answeredElsewhere(error) ? undefined : error,
         clearError,
         resumeStream,
         stopStream,
@@ -290,6 +307,7 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         setRunError,
         setSeededUsage,
         contextStats,
+        conversationTokens,
         send,
         regenerate,
         retryLastTurn,

@@ -70,8 +70,6 @@
         },
         "invoices": {
             "loadFailed": "請求書を読み込めませんでした",
-            "title": "請求書",
-            "empty": "請求書はまだありません。",
             "status": {
                 "draft": "下書き",
                 "open": "未払い",
@@ -859,6 +857,16 @@
             },
             "image": {
                 "generate": "画像"
+            },
+            "managed": {
+                "x": {
+                    "post": "Xへの投稿",
+                    "post_read": "読み取ったXの投稿",
+                    "user_read": "読み取ったXのプロフィール",
+                    "dm": "Xで送信したメッセージ",
+                    "dm_read": "読み取ったXのメッセージ",
+                    "delete": "Xで削除した投稿"
+                }
             }
         }
     },
@@ -902,6 +910,7 @@
             "home": {
                 "title": "請求",
                 "renews": "{brand} Pro · {date}に更新",
+                "offer": "{brand} Pro · {date}まで{offer}特典",
                 "ends": "{brand} Pro · {date}に終了",
                 "declined": "{brand} Pro · お支払いが拒否されました",
                 "trial": "無料トライアル · {count, plural, other {残り#日}}"
@@ -994,7 +1003,8 @@
                 "monthlyEnds": "月額{amount} · {date}に終了",
                 "yearlyRenews": "年額{amount} · {date}に更新",
                 "yearlyEnds": "年額{amount} · {date}に終了",
-                "trialLine": "{date}まで無料、その後は月額{amount}"
+                "trialLine": "{date}まで無料、その後は月額{amount}",
+                "offerLine": "{date}まで{offer}特典、その後は月額{amount}"
             },
             "credits": {
                 "title": "{brand}クレジット",
@@ -1159,6 +1169,10 @@
                 "title": "枠を更新しました",
                 "addedBody": "アプリから新しいアカウントを接続すると、枠を使えるようになります。",
                 "removedBody": "この枠は{date}にプランから外れます。"
+            },
+            "creditSold": {
+                "paidWith": "{brand} クレジットで支払い",
+                "open": "開く"
             }
         },
         "payment": {
@@ -1338,6 +1352,14 @@
             "doneTitle": "追加の3日を反映しました",
             "doneSubtitle": "トライアルが3日長くなりました。アプリを開いて、コワーカーとの作業を続けましょう。",
             "subtitleLight": "{workspace}のトライアルが無料で3日延びます。カードに請求されるのは終了時だけです。"
+        },
+        "credit": {
+            "title": "クレジットを購入",
+            "subtitle": "{workspace}の金額を選んでください。お支払いはStripeで処理されます。",
+            "button": "支払いに進む",
+            "pack": "{amount} · {credits}クレジット",
+            "doneTitle": "クレジットを追加しました",
+            "doneSubtitle": "アプリを開いて、コワーカーとの作業を続けましょう。"
         }
     },
     "moreTime": {
@@ -1354,5 +1376,13 @@
         "resumeNow": "今すぐ再開",
         "resumed": "ワークスペースが戻ってきます",
         "resumeFailed": "ワークスペースを再開できませんでした"
+    },
+    "store": {
+        "billedBy": "{store, select, apple {App Storeで請求} other {Google Playで請求}}",
+        "trialing": "{date}まで無料",
+        "renews": "{date}に更新",
+        "ending": "{date}に終了",
+        "pastDue": "お支払いが拒否されました",
+        "manage": "お使いのスマートフォンで管理してください。"
     }
 }

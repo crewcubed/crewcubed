@@ -71,6 +71,12 @@
         }
       ],
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Rerun uses Face ID to unlock the app when you turn on App lock."
+        }
+      ],
+      [
         "expo-media-library",
         {
           "photosPermission": "Crew Cubed uses your photo library to attach photos to a message.",
@@ -91,8 +97,18 @@
           "speechRecognitionPermission": "Crew Cubed turns what you say into text when you call a coworker."
         }
       ],
+      [
+        "expo-iap",
+        {
+          "android": {
+            "store": "play"
+          }
+        }
+      ],
       "./plugins/with-notification-service",
       "./plugins/without-background-playback",
+      "./plugins/with-storekit-config",
+      "./plugins/with-home-launch-screen",
       [
         "expo-splash-screen",
         {

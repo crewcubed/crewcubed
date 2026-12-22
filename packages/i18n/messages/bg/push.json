@@ -1,0 +1,22 @@
+{
+    "states": {
+        "done": "Готово",
+        "error": "Неуспех",
+        "question": "Въпрос",
+        "approval": "Изисква одобрение",
+        "connector": "Изисква приложение",
+        "info": "Новина"
+    },
+    "subtitle": "{source} · {state}",
+    "androidTitle": "{agent} · {subtitle}",
+    "fallbackAgent": "твоят колега",
+    "mention": {
+        "title": "{name} те спомена",
+        "body": "В {agent}: {message}"
+    },
+    "paymentFailed": {
+        "title": "Плащането ти към {brand} не мина",
+        "body": "Обнови картата си преди {date}, за да продължат да работят твоите колеги. Връзката е в нашия имейл.",
+        "storeBody": "{store, select, apple {Обнови начина си на плащане в App Store преди {date}, за да продължат да работят твоите колеги.} other {Обнови начина си на плащане в Google Play преди {date}, за да продължат да работят твоите колеги.}}"
+    }
+}

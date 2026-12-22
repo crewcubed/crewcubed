@@ -51,6 +51,18 @@
         "defaultFor": "Mặc định cho {name}",
         "request": "Nhập yêu cầu của bạn"
     },
+    "context": {
+        "usedLabel": "Ngữ cảnh đã dùng: {percent}%",
+        "percent": "{percent}%",
+        "title": "Ngữ cảnh",
+        "input": "Đầu vào",
+        "cached": "Đã lưu đệm",
+        "reasoning": "Suy luận",
+        "output": "Đầu ra",
+        "total": "Tổng",
+        "usedOfMax": "{used} / {max}",
+        "conversation": "Cuộc trò chuyện này"
+    },
     "desktop": {
         "connecting": "Đang kết nối với màn hình…",
         "dropping": "Màn hình liên tục bị ngắt. Hãy thử lại sau giây lát.",
@@ -271,6 +283,10 @@
             "paused": "Đã tạm dừng"
         }
     },
+    "newThreadPull": {
+        "hint": "Vuốt lên để bắt đầu cuộc trò chuyện mới",
+        "release": "Thả tay để bắt đầu cuộc trò chuyện mới"
+    },
     "paidSources": {
         "count": "{count, plural, other {# nguồn}}",
         "emailsVerified": "{valid} trên {checked, plural, other {# email}} đã được xác minh",
@@ -299,7 +315,10 @@
         "badgeCount": "Đang xếp hàng · {count}",
         "order": "Gửi lần lượt từng tin, theo thứ tự",
         "clear": "Xóa hết",
-        "clearLabel": "Xóa tất cả tin nhắn đang xếp hàng"
+        "clearLabel": "Xóa tất cả tin nhắn đang xếp hàng",
+        "dragToReorder": "Nhấn giữ rồi kéo để sắp xếp lại",
+        "moveUp": "Di chuyển lên",
+        "moveDown": "Di chuyển xuống"
     },
     "side": {
         "strip": "{name} vẫn đang làm việc · không thêm vào cuộc trò chuyện",
@@ -366,6 +385,7 @@
         "pause": "Tạm dừng",
         "play": "Phát tin nhắn thoại",
         "recording": "Đang ghi âm",
+        "recordingStopped": "Đã dừng ghi âm",
         "seek": "Tua",
         "sendFailed": "Không thể gửi bản ghi âm đó.",
         "sending": "Đang gửi bản ghi âm",

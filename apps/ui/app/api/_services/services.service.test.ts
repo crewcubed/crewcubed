@@ -192,7 +192,7 @@ describe('installService with a key the app refuses', () => {
 
         await expect(installService('agent', 'buffer', KEY)).rejects.toMatchObject({ code: 'serviceKeyRejected' })
         expect(updateVaultItemEnv).toHaveBeenCalledWith({}, 'item-1', { remove: ['RERUN_SVC_BUFFER_BUFFER_KEY'] })
-        expect(patchVaultItem).toHaveBeenCalledWith({}, 'item-1', { status: 'needs_config', mcpServers: [], skills: [] })
+        expect(patchVaultItem).toHaveBeenCalledWith({}, 'item-1', { status: 'needs_config', mcpServers: [], skills: [], oauth: null })
         expect(decompileService).not.toHaveBeenCalled()
         expect(deleteVaultItem).not.toHaveBeenCalled()
     })
@@ -488,7 +488,7 @@ describe('search_docs', () => {
         vi.mocked(searchDocs).mockResolvedValue(answer)
 
         await expect(dispatchHubTool('agent', 'search_docs', { query: 'webhook trigger' }, 7)).resolves.toEqual(answer)
-        expect(searchDocs).toHaveBeenCalledWith('webhook trigger', RERUN_BRAND)
+        expect(searchDocs).toHaveBeenCalledWith('webhook trigger', RERUN_BRAND, { chiefOfStaff: true })
         expect(resolveAgentTarget).not.toHaveBeenCalled()
     })
 

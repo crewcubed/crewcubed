@@ -54,7 +54,7 @@
     },
     "socialApps": {
         "label": "Add-ons",
-        "caption": "Volledige toegang tot je account, net als jij.",
+        "caption": "Je coworkers, in de apps waarin je werkt.",
         "lede": "Alles wat jij met de hand doet, kunnen je Coworkers ook.",
         "details": "Wat je Coworkers met {app} kunnen",
         "add": "{app} toevoegen",
@@ -70,8 +70,22 @@
                 "send": "Berichten, bestanden, spraakberichten sturen",
                 "reply": "Elke chat lezen en beantwoorden",
                 "check": "Nummers op WhatsApp controleren"
+            },
+            "slack_slot": {
+                "answer": "Werk oppakken uit een DM of vermelding",
+                "post": "Posten in kanalen, DM's sturen",
+                "read": "Kanalen en threads lezen",
+                "share": "Bestanden delen en reageren"
+            },
+            "x": {
+                "post": "Posten, met afbeeldingen",
+                "reply": "Reageren en posts verwijderen",
+                "message": "Directe berichten sturen",
+                "read": "Vermeldingen en profielen lezen"
             }
-        }
+        },
+        "payAsYouGo": "<b>Betalen naar gebruik</b>, in credits",
+        "creditCaption": "Elke post gaat van je Rerun-credits af."
     },
     "enterprise": {
         "name": "Enterprise",
@@ -188,7 +202,7 @@
             },
             "addons": {
                 "question": "Hoe werken add-ons?",
-                "answer": "Geen extra abonnement. Een grotere machine en extra opslag worden elke maand met je abonnement gefactureerd. Rerun-credits betaal je eenmalig en ze verlopen nooit: koop er bij wanneer je wilt."
+                "answer": "Geen extra abonnement. Een grotere machine en extra opslag worden elke maand met je abonnement gefactureerd. Rerun-credits betaal je eenmalig en ze verlopen nooit: koop er bij wanneer je wilt. X betaal je naar gebruik: elke post of leesactie gaat van je Rerun-credits af."
             },
             "removeAddon": {
                 "question": "Wat gebeurt er als ik een add-on verwijder?",
@@ -285,7 +299,7 @@
             },
             "updates": {
                 "question": "Krijg ik nieuwe functies?",
-                "answer": "Ja. Een lifetime-workspace draait dezelfde Rerun als elke andere, updates inbegrepen."
+                "answer": "Je houdt de functies en limieten van de deal die je kocht, werkend en met beveiligings- en onderhoudsupdates. Nieuwe functies kunnen voorbehouden zijn aan abonnementen of apart verkocht worden."
             }
         }
     },

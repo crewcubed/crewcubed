@@ -3,9 +3,11 @@ import { z } from 'zod'
 import { featureRequestSendSchema } from './chat-hitl.js'
 import { hubForemanSideQuestionRequestSchema, hubSideQuestionRequestSchema, sideQuestionErrorSchema, sideQuestionReplySchema } from './chat-side-question.js'
 import { antigravitySignInFinishInputSchema, antigravitySignInStartSchema } from './antigravity.js'
+import { microsoftSignInPollInputSchema, microsoftSignInStartInputSchema, microsoftSignInStartSchema, microsoftSignInStatusSchema } from './microsoft.js'
 import { agentKeysListSchema, createCoworkerSchema, createdCoworkerSchema, updateAgentKeysSchema, updateCoworkerSchema } from './agent.js'
 import { accountDeletionStatusSchema, appSessionSchema, backupCodeRequestSchema, deleteAccountRequestSchema, emailCodePreparedSchema, emailCodeRequestSchema, passkeyAloneSignInRequestSchema, passkeyOptionsSchema, passkeySignInRequestSchema, phoneCodeRequestSchema, phoneCodeSentSchema, phoneSignInRequestSchema, raisedSessionSchema, signInRefusalSchema } from './app-auth.js'
 import { agentViewSchema, boardAgentSchema, boxSchema, coworkerEmailViewSchema, workspaceSummarySchema } from './board.js'
+import { coworkerAddressAvailabilitySchema, coworkerAddressQuerySchema } from './coworker-address.js'
 import { brainConfirmSectionsSchema, brainItemMetaPatchSchema, brainPageResponseSchema, brainProposalResponseSchema, brainProposalsListSchema, brainRevertRequestSchema, brainRevisionContentSchema } from './brain.js'
 import {
     brainOverviewSchema,
@@ -65,6 +67,7 @@ import { desktopSocketRequestSchema, desktopSocketSchema, takeoverRequestSchema,
 import { coworkerStickerSchema, stickerIconSchema } from './coworker-look.js'
 import { savedCoworkerLookSchema, stickerIconPageQuerySchema, stickerIconPageSchema, stickerPictureSchema } from './sticker-catalog.js'
 import { coworkerFilesSchema } from './file.js'
+import { libraryTemplateSummarySchema, templateInstallOutcomeSchema, templateInstallRequestSchema } from './template-library.js'
 import { coworkerTableQuerySchema, coworkerTableSchema, engineDbRowsSchema } from './engine-data.js'
 import {
     foremanEngineConversationSchema,
@@ -77,6 +80,7 @@ import {
     foremanTrialResultSchema,
 } from './foreman.js'
 import { hubEndpoint, hubErrorSchema, type HubEndpoint, type HubPage } from './hub-endpoint.js'
+import { meetingActionSchema, meetingSchema } from './meeting.js'
 import { devicePushRequestSchema, devicePushSchema, deviceTokenSchema, meSchema, memberProfileSchema } from './me.js'
 import { inboxMentionSchema, mentionMemberSchema } from './member-mentions.js'
 import { messageFeedbackDetailsRequestSchema, messageFeedbackEntrySchema, messageFeedbackRateRequestSchema, messageFeedbackScopeSchema } from './message-feedback.js'
@@ -85,19 +89,35 @@ import { notificationPrefsPatchSchema, notificationPrefsSchema } from './notific
 import { memberInviteInputSchema, memberInviteSchema, onboardingAppsInputSchema, onboardingEngineSchema, onboardingStateSchema } from './onboarding.js'
 import { changeOpenChatsSchema, openChatsSchema } from './open-chats.js'
 import { newBoxSchema } from './organization-api-schemas.js'
+import {
+    paidAppCheckpointRequestSchema,
+    paidAppConnectOutcomeSchema,
+    paidAppConnectRequestSchema,
+    paidAppNewCodeSchema,
+    paidAppRefusalSchema,
+    paidAppViewSchema,
+    slackCoworkerAddedSchema,
+    slackWorkspaceRequestSchema,
+    slackWorkspaceSchema,
+    whatsappRoutingSchema,
+    whatsappSenderAgentRequestSchema,
+    whatsappSenderRouteRequestSchema,
+    whatsappUnlistedRouteSchema,
+} from './paid-app.js'
 import { paidDataAlwaysAllowSchema } from './paid-data.js'
 import { makePublishedPublicSchema, publishedLinkChangedSchema, publishedLinkReadSchema, publishedPageOpenSchema } from './published.js'
 import { remoteAccessModeSchema, remoteComputerRuleSchema, remoteComputerSettingsPatchSchema, remoteCoworkerApprovalSchema } from './remote-computer.js'
 import { routineDetailSchema, routineRunSchema, routinesViewSchema, updateRoutineSchema } from './routine.js'
 import { connectTargetSchema, installedServiceSchema, installResultSchema, installServiceInputSchema, mcpServerViewSchema, resolvedServiceSchema, resolveServicesInputSchema, serviceSearchQuerySchema, serviceSearchResultSchema, signInClaimSchema } from './service.js'
 import { sessionSourceSchema } from './session.js'
+import { storeBillingSchema, storePurchaseRequestSchema, storePurchaseResultSchema, storeWebCheckoutQuerySchema, storeWebCheckoutSchema } from './store-billing.js'
 import { routineOfferDecidedSchema, routineOfferDecideRequestSchema, routineOfferReadSchema } from './routine-offer.js'
 import { conversationRoutineRunsSchema } from './routine-runs.js'
 import { skillProposalDecideRequestSchema, skillProposalSchema, skillProposalsListSchema } from './skill-proposal.js'
 import { skillSummariesViewSchema } from './skill.js'
 import { attachVaultAccountInputSchema, coworkerVaultAccountsSchema } from './vault.js'
 import { voiceCallSchema } from './voice-call.js'
-import { addVaultServiceInputSchema, configureVaultEntryInputSchema, setVaultEntryAccessInputSchema, vaultAddResultSchema, vaultCatalogAppSchema, workspaceVaultSchema } from './workspace-vault.js'
+import { addVaultMcpInputSchema, addVaultSecretInputSchema, addVaultServiceInputSchema, configureVaultEntryInputSchema, setVaultEntryAccessInputSchema, setVaultEntryApprovalInputSchema, vaultAddResultSchema, vaultCatalogAppSchema, workspaceVaultSchema } from './workspace-vault.js'
 
 // The bodies and queries of the calls that had no schema of their own: the hub read them by hand, or
 // declared them in its route file, and the app sent an object literal.
@@ -113,7 +133,9 @@ export const takeoverFinishQuerySchema = z.object({ keepOpen: z.literal('1').opt
 export const computerSummarySchema = z.object({ id: z.string(), name: z.string(), handle: z.string(), status: z.enum(['online', 'busy', 'paused', 'offline']) })
 export type ComputerSummary = z.infer<typeof computerSummarySchema>
 
-export const computersListSchema = z.object({ computers: z.array(computerSummarySchema) })
+// `canLink`: Computers is open to the caller, who may link one from the desktop app. Left out by
+// the hubs before it: read as "only when one is linked".
+export const computersListSchema = z.object({ computers: z.array(computerSummarySchema), canLink: z.boolean().optional() })
 
 // The approval modes of the coworkers on one computer, which the app sets. `settings` is null while
 // the workspace machine does not answer.
@@ -150,6 +172,9 @@ export const hubChatRequestSchema = z.object({
     // The message this one replaces with everything after it (an edited message, a reply asked
     // again), by the id the transcript gives it. 409 `engine_outdated` on a machine that predates it.
     replaceFrom: z.string().optional(),
+    // The card this message answers, by its tool call id: 409 `request_already_answered` when the
+    // conversation no longer waits on it.
+    answering: z.string().optional(),
     // A turn of a voice call.
     call: voiceCallSchema.optional(),
 })
@@ -255,6 +280,10 @@ export const mobileApi = {
     getRewind: hubEndpoint({ method: 'GET', path: '/api/v1/rewind', response: rewindViewSchema }),
     getRewindCard: hubEndpoint({ method: 'GET', path: '/api/v1/rewind/card', query: rewindCardQuerySchema, response: 'bytes', errors: { 404: hubErrorSchema } }),
     shareRewind: hubEndpoint({ method: 'POST', path: '/api/v1/rewind/share', response: rewindSharedSchema, errors: { 404: hubErrorSchema } }),
+    // The template library, and installing one in a Box. 422: no plan, a managed workspace paused, or a
+    // template that is no longer offered; 403: the Box does not let the caller create coworkers.
+    listTemplates: hubEndpoint({ method: 'GET', path: '/api/v1/templates', response: z.array(libraryTemplateSummarySchema) }),
+    installTemplate: hubEndpoint({ method: 'POST', path: '/api/v1/templates/{slug}/install', body: templateInstallRequestSchema, response: templateInstallOutcomeSchema, errors: { 403: hubErrorSchema, 422: hubErrorSchema } }),
     unshareRewind: hubEndpoint({ method: 'DELETE', path: '/api/v1/rewind/share', response: 'none' }),
     // The reminder of the Home when the machine was saturated long enough in the last 24 hours.
     getMachineSaturation: hubEndpoint({ method: 'GET', path: '/api/v1/machine/saturation', response: machineSaturationViewSchema }),
@@ -264,6 +293,8 @@ export const mobileApi = {
 
     listAgents: hubEndpoint({ method: 'GET', path: '/api/v1/agents', response: z.array(boardAgentSchema) }),
     createAgent: hubEndpoint({ method: 'POST', path: '/api/v1/agents', body: createCoworkerSchema, response: createdCoworkerSchema }),
+    // Whether a new coworker's address is still free while it is typed, and else which are.
+    checkCoworkerAddress: hubEndpoint({ method: 'GET', path: '/api/v1/coworker-email/availability', query: coworkerAddressQuerySchema, response: coworkerAddressAvailabilitySchema }),
     getConversationsOverview: hubEndpoint({ method: 'GET', path: '/api/v1/agents/conversations', response: agentConversationsOverviewSchema }),
     listBoxes: hubEndpoint({ method: 'GET', path: '/api/v1/boxes', response: z.array(boxSchema) }),
     // An empty Box placed on the board as the web places it, its creator able to manage it: 422 when the workspace has no machine to run it.
@@ -293,6 +324,9 @@ export const mobileApi = {
     listAgentFiles: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/files', response: coworkerFilesSchema }),
     // The first rows of a table the coworker keeps, or of the Box database with `scope: 'shared'`: 404 for a table it does not have.
     readAgentTable: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/tables/{table}', query: coworkerTableQuerySchema, response: coworkerTableSchema, errors: { 404: hubErrorSchema } }),
+    // A call the coworker was sent into, followed live by its chat card: 404 once the meeting is gone.
+    getMeeting: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/meetings/{meetingId}', response: meetingSchema, errors: { 404: hubErrorSchema } }),
+    actOnMeeting: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/meetings/{meetingId}', body: meetingActionSchema, response: meetingSchema, errors: { 404: hubErrorSchema } }),
     listAgentServices: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/services', response: z.array(installedServiceSchema) }),
     listAgentRoutines: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/routines', response: routinesViewSchema }),
     // One routine as the phone edits it: 404 for one the coworker does not have.
@@ -344,7 +378,30 @@ export const mobileApi = {
     connectVaultEntry: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/connect', response: connectTargetSchema }),
     claimVaultSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/authorized', body: signInClaimSchema, response: 'none' }),
     setVaultEntryAccess: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/coworkers', body: setVaultEntryAccessInputSchema, response: 'none' }),
+    // "Ask before posting" on an app that has it (X).
+    setVaultEntryApproval: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/approval', body: setVaultEntryApprovalInputSchema, response: 'none' }),
     deleteVaultEntry: hubEndpoint({ method: 'DELETE', path: '/api/v1/vault/{id}', response: 'none' }),
+    // A server of one's own and a key of a service outside the catalog, as the web's "Other" adds them.
+    addVaultMcpServer: hubEndpoint({ method: 'POST', path: '/api/v1/vault/mcp', body: addVaultMcpInputSchema, response: vaultAddResultSchema }),
+    addVaultSecret: hubEndpoint({ method: 'POST', path: '/api/v1/vault/secrets', body: addVaultSecretInputSchema, response: vaultAddResultSchema }),
+    // The paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro): the workspace's accounts and what it may
+    // connect next, a sign-in and its steps, who answers on a WhatsApp number, the customer's Slack, and
+    // the coworkers an account is lent to. A slot to buy goes through the store (postStorePurchase).
+    getPaidApp: hubEndpoint({ method: 'GET', path: '/api/v1/apps/{app}', response: paidAppViewSchema, errors: { 422: paidAppRefusalSchema } }),
+    connectPaidAppAccount: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/connections', body: paidAppConnectRequestSchema, response: paidAppConnectOutcomeSchema, errors: { 422: paidAppRefusalSchema } }),
+    disconnectPaidAppAccount: hubEndpoint({ method: 'DELETE', path: '/api/v1/apps/{app}/connections/{id}', response: 'none', errors: { 422: paidAppRefusalSchema } }),
+    checkPaidAppSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/connections/{id}/checkpoint', body: paidAppCheckpointRequestSchema, response: paidAppConnectOutcomeSchema, errors: { 422: paidAppRefusalSchema } }),
+    cancelPaidAppSignIn: hubEndpoint({ method: 'DELETE', path: '/api/v1/apps/{app}/connections/{id}/checkpoint', response: 'none' }),
+    resendPaidAppCode: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/connections/{id}/code', response: paidAppNewCodeSchema, errors: { 422: paidAppRefusalSchema } }),
+    getWhatsappRouting: hubEndpoint({ method: 'GET', path: '/api/v1/apps/{app}/connections/{id}/routing', response: whatsappRoutingSchema }),
+    setWhatsappUnlisted: hubEndpoint({ method: 'PUT', path: '/api/v1/apps/{app}/connections/{id}/routing', body: whatsappUnlistedRouteSchema, response: whatsappRoutingSchema }),
+    addWhatsappSender: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/connections/{id}/routing/senders', body: whatsappSenderRouteRequestSchema, response: whatsappRoutingSchema, errors: { 422: paidAppRefusalSchema } }),
+    setWhatsappSenderAgent: hubEndpoint({ method: 'PATCH', path: '/api/v1/apps/{app}/connections/{id}/routing/senders/{routeId}', body: whatsappSenderAgentRequestSchema, response: whatsappRoutingSchema }),
+    removeWhatsappSender: hubEndpoint({ method: 'DELETE', path: '/api/v1/apps/{app}/connections/{id}/routing/senders/{routeId}', response: whatsappRoutingSchema }),
+    connectSlackWorkspace: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/workspace', body: slackWorkspaceRequestSchema, response: slackWorkspaceSchema, errors: { 422: paidAppRefusalSchema } }),
+    addCoworkerToSlack: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/apps/{app}', response: slackCoworkerAddedSchema, errors: { 422: paidAppRefusalSchema } }),
+    lendPaidAppAccount: hubEndpoint({ method: 'PUT', path: '/api/v1/agents/{id}/apps/{app}/connections/{connectionId}', response: 'none', errors: { 422: paidAppRefusalSchema } }),
+    takeBackPaidAppAccount: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/apps/{app}/connections/{connectionId}', response: 'none' }),
 
     // 304: the transcript the app holds, named by the ETag it sent back, has not changed.
     getConversationMessages: hubEndpoint({ method: 'GET', path: '/api/v1/conversations/{id}/messages', response: z.array(conversationMessageSchema), emptyStatus: 304, headers: ['ETag'] }),
@@ -451,6 +508,8 @@ export const mobileApi = {
     finishAntigravitySignIn: hubEndpoint({ method: 'POST', path: '/api/v1/ai-connections/antigravity/finish', body: antigravitySignInFinishInputSchema, response: aiConnectionCreatedSchema, errors: { 400: hubErrorSchema, 404: hubErrorSchema, ...NO_PLAN } }),
     startKimiSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/ai-connections/kimi/start', response: kimiSignInStartSchema, errors: { 400: hubErrorSchema, ...NO_PLAN } }),
     pollKimiSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/ai-connections/kimi/poll', body: kimiSignInPollInputSchema, response: kimiSignInPollSchema, errors: { 400: hubErrorSchema, 404: hubErrorSchema, ...NO_PLAN } }),
+    startMicrosoftSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/ai-connections/microsoft/start', body: microsoftSignInStartInputSchema, response: microsoftSignInStartSchema, errors: { 400: hubErrorSchema, ...NO_PLAN } }),
+    pollMicrosoftSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/ai-connections/microsoft/poll', body: microsoftSignInPollInputSchema, response: microsoftSignInStatusSchema, errors: { 400: hubErrorSchema, 404: hubErrorSchema, ...NO_PLAN } }),
 
     // The pop-in that offers to connect an AI plan (`planNudgeDue`): when it was shown on the workspace,
     // and one more show, kept before it opens and refused while the last one is too recent.
@@ -462,6 +521,13 @@ export const mobileApi = {
     // The What's new sheet: the announcements written for the phone, and the cursor of what was read there.
     getWhatsNew: hubEndpoint({ method: 'GET', path: '/api/v1/changelog', query: whatsNewQuerySchema, response: whatsNewFeedSchema }),
     markWhatsNewSeen: hubEndpoint({ method: 'POST', path: '/api/v1/changelog/seen', body: markWhatsNewSeenSchema, response: 'none' }),
+
+    // Buying in the app (Apple In-App Purchase, Google Play Billing): what the workspace may buy and
+    // holds, a transaction handed over for the hub to verify and apply, and in the United States the
+    // signed link to the web's checkout.
+    getStoreBilling: hubEndpoint({ method: 'GET', path: '/api/v1/billing/store', response: storeBillingSchema }),
+    postStorePurchase: hubEndpoint({ method: 'POST', path: '/api/v1/billing/store/purchases', body: storePurchaseRequestSchema, response: storePurchaseResultSchema, errors: { 403: hubErrorSchema, 422: hubErrorSchema } }),
+    getStoreWebCheckout: hubEndpoint({ method: 'GET', path: '/api/v1/billing/store/web-checkout', query: storeWebCheckoutQuerySchema, response: storeWebCheckoutSchema, errors: { 404: hubErrorSchema } }),
 
     getOnboarding: hubEndpoint({ method: 'GET', path: '/api/v1/onboarding', response: onboardingStateSchema }),
     saveOnboardingIntake: hubEndpoint({ method: 'POST', path: '/api/v1/onboarding/intake', body: foremanIntakeSchema, response: 'none', status: 200 }),

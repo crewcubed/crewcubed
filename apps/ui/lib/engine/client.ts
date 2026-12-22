@@ -35,6 +35,8 @@ export {
     supportsGrok,
     supportsAntigravity,
     supportsKimi,
+    supportsAzure,
+    supportsMicrosoft,
     supportsHeldTrigger,
     supportsMcpFileSecrets,
     supportsMemberInstructions,
@@ -66,6 +68,7 @@ export { clearMachineStorage, getMachineStorage } from './client/storage'
 export {
     cancelAntigravitySignIn,
     cancelKimiSignIn,
+    cancelMicrosoftSignIn,
     createConnection,
     deleteConnection,
     getConnectionUsage,
@@ -73,17 +76,20 @@ export {
     patchConnection,
     pollKimiSignIn,
     probeCustomEndpoint,
+    readMicrosoftSignIn,
     retireModels,
     setBoxBackups,
     setBoxDefault,
     setBoxRoutes,
     startAntigravitySignIn,
     startKimiSignIn,
+    startMicrosoftSignIn,
     submitAntigravitySignInCode,
     updateConnectionKeys,
     type AntigravitySignInSession,
     type KimiSignInPollAnswer,
     type KimiSignInSession,
+    type MicrosoftSignInSession,
 } from './client/connections'
 
 export {
@@ -149,6 +155,8 @@ export type { ImportSkillOptions } from './client/skills'
 
 export { createSchedule, deleteSchedule, getSchedule, listSchedules, runScheduleNow, updateSchedule } from './client/schedules'
 export type { ScheduleCreateParams, ScheduleUpdateParams } from './client/schedules'
+
+export { getMeeting, leaveMeeting, retryMeeting } from './client/meetings'
 
 export { createTrigger, deleteTrigger, fireTrigger, getTrigger, listTriggers, rotateTriggerToken, runHeldMessage, updateTrigger } from './client/triggers'
 export type { TriggerCreateParams, TriggerFireOutcome, TriggerFirePayload, TriggerUpdateParams } from './client/triggers'
