@@ -24,6 +24,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { useOnboardingRoute } from '@/components/onboarding/useOnboardingRoute'
 import { PlanNudgeWatch } from '@/components/plan-nudge/PlanNudgeWatch'
 import { SystemDialogHost } from '@/components/ui/system-dialogs'
+import { ChiefRequestsWatch } from '@/lib/crew-cubed-chief-requests' // [CREW-CUBED] Chief asks an admin
 import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] app sign-in on app.crewcubed.com
 import { UpdateRequired } from '@/components/update/UpdateRequired'
 import { useUpdateRequired } from '@/components/update/useUpdateRequired'
@@ -190,6 +191,7 @@ function App() {
                                             {/* [CREW-CUBED] template library */}<Stack.Screen name="templates/[slug]" />
                                             {/* [CREW-CUBED] Core Crew from the Crew Cubed service */}<Stack.Screen name="templates/core/[id]" />
                                             {/* [CREW-CUBED] a Crew Member shared on crewcubed.com/s/<code> */}<Stack.Screen name="share/[code]" options={sheetOptions(scheme, [1])} />
+                                            {/* [CREW-CUBED] Chief asks an admin */}<Stack.Screen name="chief-requests" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="whats-new" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="referral" options={sheetOptions(scheme, [1])} />
                                             {/* No gesture closes the paywall: only its cross. An iPad shows it as the centred sheet. */}
@@ -209,6 +211,7 @@ function App() {
                                 {signedIn && <AppLockGate onSignOut={() => void signOut()} />}
                                 {signedIn && <PlanNudgeWatch />}
                                 {signedIn && <WhatsNewWatch />}
+                                {/* [CREW-CUBED] Chief asks an admin */}{signedIn && <ChiefRequestsWatch />}
                                 {PERF_LOG && <FrameMonitor top={4} />}
                                 <OpenStartRoute />
                             </InboxProvider>
