@@ -2,6 +2,7 @@
 import type { BuildingRewrites } from '@rerun/contracts'
 import type { Locale } from '@rerun/i18n'
 import ar from '../../crew-cubed/building-texts/ar.json'
+import bg from '../../crew-cubed/building-texts/bg.json'
 import de from '../../crew-cubed/building-texts/de.json'
 import es from '../../crew-cubed/building-texts/es.json'
 import fr from '../../crew-cubed/building-texts/fr.json'
@@ -19,4 +20,4 @@ import vi from '../../crew-cubed/building-texts/vi.json'
 import zh from '../../crew-cubed/building-texts/zh.json'
 import zhTW from '../../crew-cubed/building-texts/zh-TW.json'
 
-export const BUILDING_REWRITES: Partial<Record<Locale, BuildingRewrites>> = { ar, de, es, fr, he, it, ja, ko, nl, pt, ro, ru, tr, uk, vi, zh, 'zh-TW': zhTW }
+export const BUILDING_REWRITES: Partial<Record<Locale, BuildingRewrites>> = { ar, bg, de, es, fr, he, it, ja, ko, nl, pt, ro, ru, tr, uk, vi, zh, 'zh-TW': zhTW }

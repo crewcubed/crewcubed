@@ -24,9 +24,9 @@ Box is rewritten whole.
 | ar | مبنى | مباني | ja | ビル | ビル |
 | zh | 大楼 | 大楼 | it | Edificio | Edifici |
 | zh-TW | 大樓 | 大樓 | he | בניין | בניינים |
-| ru | Здание | Здания | | | |
+| ru | Здание | Здания | bg | Сграда | Сгради |
 
-Russian came with Rerun desktop 0.14.0 (2026-12-17): 164 texts, written the same way.
+Russian came with Rerun desktop 0.14.0 (2026-12-17): 164 texts, written the same way. Bulgarian followed on 2026-12-23: 180 texts.
 
 Capitalised like Rerun's "Box", where the language has capitals, because it names a thing of the
 product. One table in code (`BUILDING_WORDS`), so a word can change in one place and the texts are
