@@ -47,9 +47,10 @@ export type ServiceEnv = {
     // first rollout runs on our own workspace before every customer's (docs/crew-cubed/app-guide.md).
     GUIDE_ROLLOUT_WORKSPACES?: string
     // Which workspaces' Chief get our tools (docs/crew-cubed/chief-powers.md, "Token"): ids, comma-separated, or `all`.
-    // Unset reaches nobody. Chief's rules (lib/chief-rules.ts) go to the same workspaces, since they teach the tools.
+    // Unset reaches nobody.
     CHIEF_LINK_ROLLOUT?: string
-    // Which of them also get the tools that change the crew (docs/crew-cubed/designs/chief-crew-manager.md).
+    // Which of them also get the tools that change the crew (docs/crew-cubed/designs/chief-crew-manager.md), and Chief's
+    // latest rules (lib/chief-rules.ts), which teach those tools. The others keep the rules they have.
     CHIEF_CREW_ROLLOUT?: string
     // An ISO date: every link issued before it is replaced on the next sweep, when one may have leaked.
     CHIEF_LINK_ROTATE_BEFORE?: string
@@ -118,7 +119,7 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_LINK_ROLLOUT))
+    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_CREW_ROLLOUT))
     console.log('[crew-cubed-service] guide sweep', JSON.stringify(result))
     return Response.json(result)
 }
