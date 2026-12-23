@@ -1,13 +1,15 @@
 // What Chief may ask to change (docs/crew-cubed/designs/chief-approvals.md): each change is prepared with reads only, for
 // the card an admin sees, and made by `run`, which only the approve route calls (lib/chief-requests.ts).
-import { chiefIdOf, CUBE_NAMES, newDeptSchema, renameDeptSchema, sameDeptName, type ChiefRequest } from '@rerun/contracts'
+import { newDeptSchema, renameDeptSchema, sameDeptName, type ChiefRequest } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { ChiefRefusal } from './chief-errors.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
-import { HIDDEN_TEXT, oneLine, row, tidy, visible, visibleLine } from './chief-text.js'
+import { createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
+import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { CREW_CHANGES, type CrewChangeKind } from './chief-crew-changes.js'
+import { setUp } from './chief-setup.js'
 import type { Person } from './person.js'
 
 export type ChangeContext = {
@@ -15,8 +17,9 @@ export type ChangeContext = {
     workspaceId: number
     // Chief, by his link: never the target of a change.
     chiefId: string | null
-    // Whether this workspace has the changes of lib/chief-crew-changes.ts.
+    // Whether this workspace has the changes of lib/chief-crew-changes.ts, and the newest (NEXT_CHANGES).
     crewTools: boolean
+    nextTools: boolean
     // Takes hub calls from the chief key's budget before they are made; throws a `limited` refusal.
     reserve(hubCalls: number): Promise<void>
 }
@@ -25,9 +28,8 @@ type Card = Pick<ChiefRequest, 'title' | 'rows' | 'note'>
 // `landed`: for a write the hub does in several steps, so its no may come after the change: what is so now, or null.
 // `input`: what was asked, with what was settled at the asking (the cube), so a second look settles it the same way.
 export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall, person: Person): Promise<string>; landed?(): Promise<string | null> }
-export type Change<I> = { input: z.ZodType<I>; writeCalls: number; prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
+export type Change<I> = { input: z.ZodType<I>; writeCalls: number | ((input: I) => number); prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
 
-const WRITE_TIMEOUT_MS = 55_000
 const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Member slot for each. An admin can switch any of them off or on from the Crew Member menu on the phone or the desktop.'
 
 // A Chief on rules before v5 still sends it. An admin's tap decides now.
@@ -113,43 +115,8 @@ const renameDept: Change<z.infer<typeof renameInput>> = {
 
 // --- a Crew Member ---------------------------------------------------------------------------------------
 
-// Every field the hub would also take (tools, models, apps, a setup script) is left out: the input is refused if it has one.
-const createMemberInput = z.strictObject({
-    deptId: z.string().min(1).describe('The Dept. it goes to, from crew_list_depts.'),
-    name: oneLine(60).describe('Its name.'),
-    description: oneLine(200).describe('One line on what it does.'),
-    instructions: z.string().max(20_000).transform(tidy).pipe(z.string().min(40).refine(visible, HIDDEN_TEXT)).describe('Its full instructions in markdown, written for this company: who it is, what it owns, how it works, what it never does. An admin reads them before it is made.'),
-    confirmed,
-})
-type Cube = { id: string; name: string }
+const createMemberInput = z.strictObject({ deptId: z.string().min(1).describe('The Dept. it goes to, from crew_list_depts.'), ...memberFields(20_000), confirmed })
 type MemberInput = z.infer<typeof createMemberInput> & { cube?: Cube | null }
-
-const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), space_id: z.string().nullish() })) })
-const createdAnswer = z.looseObject({ name: z.string(), active: z.boolean() })
-const createAccess = z.object({ settings: z.object({ features: z.looseObject({ createCoworkers: z.boolean().optional() }) }) })
-const cubePictures = z.object({ images: z.array(z.object({ id: z.string(), name: z.string() })) })
-const wearers = z.object({ agents: z.array(z.looseObject({ look: z.unknown() })) })
-const wornPicture = z.looseObject({ image: z.looseObject({ id: z.string() }) })
-
-// The cube picture a new Crew Member wears: its namesake's, else one nobody here wears yet, never Chief's. Our apps
-// draw a cube for one without a picture; the hub's web page shows initials.
-function cubePictureFor(name: string, library: unknown, crew: unknown): Cube | null {
-    const pictures = cubePictures.safeParse(library)
-    if (!pictures.success) return null
-    const plain = (text: string) => text.trim().toLowerCase()
-    const cubes = pictures.data.images.filter(image => plain(image.name) !== 'chief' && CUBE_NAMES.some(cube => plain(cube) === plain(image.name)))
-    const namesake = cubes.find(image => plain(image.name) === plain(name))
-    if (namesake) return namesake
-    const worn = new Set(
-        wearers.parse(crew).agents.flatMap(({ look }) => {
-            const picture = wornPicture.safeParse(look)
-            return picture.success ? [picture.data.image.id] : []
-        }),
-    )
-    const free = cubes.filter(image => !worn.has(image.id))
-    const pool = free.length ? free : cubes
-    return pool[Math.floor(Math.random() * pool.length)] ?? null
-}
 
 const createMember: Change<MemberInput> = {
     input: createMemberInput,
@@ -166,8 +133,7 @@ const createMember: Change<MemberInput> = {
         const { deptId, name, description, instructions } = asked
         if (createAccess.parse(access).settings.features.createCoworkers === false) throw new ChiefRefusal('refused', 'New Crew Members are switched off for this workspace.')
         const dept = deptOf(boxes, deptId)
-        // A second Chief would be taken for the real one, by people and by our own lists.
-        if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'There is one Chief in a workspace. Give the Crew Member another name and description.')
+        refuseSecondChief(name, description)
         const twin = crewAnswer.parse(crew).agents.find(agent => agent.space_id === dept.id && agent.name.trim().toLowerCase() === name.toLowerCase())
         if (twin) throw new ChiefRefusal('refused', `${dept.name} already has a Crew Member called ${twin.name}. Nothing changed.`)
         const cube = asked.cube === undefined ? cubePictureFor(name, library, crew) : asked.cube
@@ -179,7 +145,7 @@ const createMember: Change<MemberInput> = {
                 note: 'It starts switched on while your plan has a free slot, and can use the apps you shared with everyone.',
             },
             async run(org) {
-                const made = createdAnswer.parse(await org('createCoworker', { params: { workspaceId: ctx.workspaceId }, body: { name, description, soul: instructions, spaceId: dept.id, ...(cube ? { imageId: cube.id } : {}) }, timeoutMs: WRITE_TIMEOUT_MS }))
+                const made = await createCrewMember(org, ctx.workspaceId, { name, description, instructions, spaceId: dept.id, cube })
                 return `${made.name} is now in the Dept. ${dept.name}, ${made.active ? 'switched on' : 'switched off, because the plan has no free Crew Member slot'}.`
             },
         }
@@ -187,5 +153,7 @@ const createMember: Change<MemberInput> = {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each change checks its own input
-export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept, ...CREW_CHANGES }
-export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept' | CrewChangeKind
+export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept, setUp, ...CREW_CHANGES }
+export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept' | 'setUp' | CrewChangeKind
+// The newest, tried in a few workspaces before everybody's (CHIEF_NEXT_ROLLOUT).
+export const NEXT_CHANGES: ReadonlySet<string> = new Set<ChangeKind>(['setUp'])

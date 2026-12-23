@@ -24,6 +24,7 @@ async function setup(options: FakeHubOptions = {}) {
         reserve,
         ask: async kind => ({ title: kind, state: 'waiting', text: OUTCOME_TEXTS.waiting }),
         outcomes: async () => [],
+        serviceOrigin: 'https://service.test',
     }
     const call = async (name: string, args?: unknown) => {
         try {
@@ -147,13 +148,16 @@ describe('what Chief reads', () => {
     })
 
     it('says no forbidden word in descriptions, refusals or pace answers', () => {
-        const texts = [...toolList(true).flatMap(tool => [tool.description, JSON.stringify(tool.inputSchema)]), ...Object.values(CHIEF_TEXTS), ...Object.values(OUTCOME_TEXTS), WAITING_ANSWER, ...Object.values(PACE_TEXTS)]
+        const texts = [...toolList({ crew: true, next: true }).flatMap(tool => [tool.description, JSON.stringify(tool.inputSchema)]), ...Object.values(CHIEF_TEXTS), ...Object.values(OUTCOME_TEXTS), WAITING_ANSWER, ...Object.values(PACE_TEXTS)]
         for (const text of texts) expect(forbiddenIn(text), text).toEqual([])
     })
 
-    it('lists its tools, each input as JSON Schema, those that change the crew only where they are on', () => {
-        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', ...CREW, 'crew_requests', 'crew_list_apps', 'crew_status'])
-        expect(toolList(false).map(tool => tool.name)).toEqual(CHIEF_TOOLS.map(tool => tool.name).filter(name => !CREW.includes(name)))
-        for (const tool of toolList(true)) expect(tool.inputSchema).toMatchObject({ type: 'object' })
+    it('lists its tools, each input as JSON Schema, the newer ones only where they are on', () => {
+        const newest = ['crew_set_up', 'crew_open_settings']
+        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', 'crew_set_up', ...CREW, 'crew_requests', 'crew_list_apps', 'crew_status', 'crew_open_settings'])
+        const without = (left: string[]) => CHIEF_TOOLS.map(tool => tool.name).filter(name => !left.includes(name))
+        expect(toolList({ crew: false, next: false }).map(tool => tool.name)).toEqual(without([...CREW, ...newest]))
+        expect(toolList({ crew: true, next: false }).map(tool => tool.name)).toEqual(without(newest))
+        for (const tool of toolList({ crew: true, next: true })) expect(tool.inputSchema).toMatchObject({ type: 'object' })
     })
 })

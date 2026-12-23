@@ -39,6 +39,9 @@ export type FakeHubOptions = {
     // What add_vault_entry does: answer, fail before keeping anything, or keep the entry and lose the answer.
     addVault?: 'ok' | 'error' | 'lost'
     create?: 'ok' | 'noSlot' | 'timeout' | 'refused'
+    // What happens to one Crew Member, by its name.
+    createFails?: Record<string, 'lost' | 'refused'>
+    onCreate?: () => void
     createSwitchedOff?: boolean
     pictures?: { id: string; name: string }[] | 'down'
     machine?: string
@@ -105,6 +108,10 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (path.startsWith('/workspaces/') && !path.startsWith('/workspaces/7')) return json({ error: 'Not found' }, 404)
         if (path === '/workspaces' && method === 'GET') return json({ data: [{ id: 6, status: 'archived', machine: 'running' }, { id: 7, status: options.status ?? 'active', machine: options.machine ?? 'running' }], nextCursor: null })
         if (path === '/workspaces/7/coworkers' && method === 'POST') {
+            const failure = options.createFails?.[body.name]
+            if (failure === 'lost') return json({ error: 'The engine did not answer' }, 502)
+            if (failure === 'refused') return json({ error: 'no' }, 422)
+            options.onCreate?.()
             if (options.create === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
             if (options.create === 'refused') return json({ error: 'Box not found' }, 422)
             state.agents.push({ id: 'made', name: body.name, description: body.description, status: 'idle', space_id: body.spaceId, soul: body.soul })
@@ -139,7 +146,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (path === '/workspaces/7/boxes' && method === 'GET') return json({ boxes: state.boxes.map(b => ({ ...b, createdAt: null })) })
         if (path === '/workspaces/7/boxes' && method === 'POST') {
             if (options.dept === 'busy') return json({ error: 'Too many requests' }, 429)
-            state.boxes.push({ id: `b${state.boxes.length + 1}`, name: body.names[0], coworkerCount: 0 })
+            for (const name of body.names) state.boxes.push({ id: `b${state.boxes.length + 1}`, name, coworkerCount: 0 })
             if (options.dept === 'lost') return json({ error: 'The engine did not answer' }, 502)
             return json({}, 201)
         }

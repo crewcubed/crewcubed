@@ -4,6 +4,7 @@ import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
+import { screenPage } from './chief-screens.js'
 import { sharePage } from './share-page.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
@@ -13,7 +14,7 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
-import { hasCrewTools, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { hasCrewTools, hasNextTools, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
 import { questionCards, viewOf } from './chief-questions.js'
 import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
@@ -49,9 +50,11 @@ export type ServiceEnv = {
     // Which workspaces' Chief get our tools (docs/crew-cubed/chief-powers.md, "Token"): ids, comma-separated, or `all`.
     // Unset reaches nobody.
     CHIEF_LINK_ROLLOUT?: string
-    // Which of them also get the tools that change the crew (docs/crew-cubed/designs/chief-crew-manager.md), and Chief's
-    // latest rules (lib/chief-rules.ts), which teach those tools. The others keep the rules they have.
+    // Which of them also get the tools that change the crew (docs/crew-cubed/designs/chief-crew-manager.md).
     CHIEF_CREW_ROLLOUT?: string
+    // Which of those try the newest tools first, and Chief's latest rules (lib/chief-rules.ts), which teach them. The
+    // others keep the rules they have: `all` once the newest are everybody's.
+    CHIEF_NEXT_ROLLOUT?: string
     // An ISO date: every link issued before it is replaced on the next sweep, when one may have leaked.
     CHIEF_LINK_ROTATE_BEFORE?: string
     // Chief's own organization key, and the switch that stops his tools and what they asked for.
@@ -119,12 +122,13 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_CREW_ROLLOUT))
+    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_NEXT_ROLLOUT))
     console.log('[crew-cubed-service] guide sweep', JSON.stringify(result))
     return Response.json(result)
 }
 
 const DEFAULT_SERVICE_ORIGIN = 'https://service.crewcubed.com'
+export const serviceOriginOf = (env: ServiceEnv) => (env.SERVICE_ORIGIN ?? DEFAULT_SERVICE_ORIGIN).replace(/\/+$/, '')
 
 async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
     if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
@@ -135,7 +139,7 @@ async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch)
     if (Number.isNaN(rotateBefore)) return Response.json({ error: 'CHIEF_LINK_ROTATE_BEFORE is not a date' }, { status: 503 })
     const now = Math.floor(Date.now() / 1000)
     // A date still to come would replace every link on every run.
-    const settings = { serviceOrigin: (env.SERVICE_ORIGIN ?? DEFAULT_SERVICE_ORIGIN).replace(/\/+$/, ''), rotateBefore: Math.min(rotateBefore, now) }
+    const settings = { serviceOrigin: serviceOriginOf(env), rotateBefore: Math.min(rotateBefore, now) }
     const result = await sweepChiefLinks(org, redis, now, linkRolloutOf(env.CHIEF_LINK_ROLLOUT), settings)
     console.log('[crew-cubed-service] chief link sweep', JSON.stringify(result))
     return Response.json(result)
@@ -144,7 +148,7 @@ async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch)
 // Vercel may hand the function the rewritten address (`/api/v1?path=depts/b1`) or the one asked for (`/s/<code>`).
 export function pathOf(url: URL): string {
     const rewritten = url.pathname === '/api/v1' ? url.searchParams.get('path') : null
-    const path = rewritten !== null ? `/v1/${rewritten}` : url.pathname.replace(/^\/api(?=\/v1(\/|$))/, '').replace(/^\/s\/(?=[^/]+\/?$)/, '/v1/share-page/')
+    const path = rewritten !== null ? `/v1/${rewritten}` : url.pathname.replace(/^\/api(?=\/v1(\/|$))/, '').replace(/^\/s\/(?=[^/]+\/?$)/, '/v1/share-page/').replace(/^\/open\/(?=[^/]+\/?$)/, '/v1/open/')
     return path.replace(/\/+$/, '')
 }
 
@@ -169,7 +173,7 @@ async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId,
     if (env.CHIEF_MCP_PAUSED === 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
     const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
     const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view } : {}) })
-    return approveRequest(store, { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }, approvedClient(config), person, id)
+    return approveRequest(store, { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }, approvedClient(config), person, id)
 }
 
 // Vercel puts the visitor's address first in x-forwarded-for.
@@ -188,6 +192,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             return await payPage(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable'), pay[1] ?? null, new URL(req.url).searchParams.get('go') === '1')
         }
         if (req.method === 'GET' && requested === '/v1/returned') return returnedPage(new URL(req.url).searchParams, req.headers.get('user-agent') ?? '')
+        const screen = requested.match(/^\/v1\/open\/([a-z_]+)$/)?.[1]
+        if (req.method === 'GET' && screen) return screenPage(screen)
         // Vercel Cron calls with GET (vercel.json, every 15 minutes); a scheduler may also POST.
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/guide/sweep') return await guideSweep(req, env, send)

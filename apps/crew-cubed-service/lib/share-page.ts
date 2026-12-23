@@ -23,7 +23,7 @@ const STYLE =
     'a.other{display:block;text-align:center;color:#5b3fd6;text-decoration:none;font-weight:600;padding:10px}.note{font-size:13px;color:#6b6880;text-align:center;margin:8px 0 0}' +
     '@media (prefers-color-scheme:dark){body{background:#141319;color:#eeedf3}.lead,.card p{color:#b3b0c2}.card{background:#1e1d26;border-color:#2e2c3a}.apps li{background:#2a2934}.face{background:#2a2934}}'
 
-function page(title: string, head: string, body: string, status = 200): Response {
+export function page(title: string, head: string, body: string, status = 200): Response {
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escape(title)} · Crew Cubed</title>${head}<style>${STYLE}</style></head><body><main>${body}</main></body></html>`
     return new Response(html, {
         status,

@@ -1,13 +1,15 @@
 // Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
+import { SETTINGS_SCREENS } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
 import { paceOf, PACE_TEXTS, type Pace } from '../chief/pace.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
-import { CHIEF_CHANGES, type ChangeKind } from './chief-changes.js'
+import { CHIEF_CHANGES, NEXT_CHANGES, type ChangeKind } from './chief-changes.js'
 import { isCrewChange, modelsAnswer } from './chief-crew-changes.js'
 import type { Outcome } from './chief-requests.js'
+import { SCREEN_NAMES, stepsTo } from './chief-screens.js'
 import { coreTemplates, listBoxes } from './depts.js'
 import { ServiceError } from './errors.js'
 import type { ChiefCall } from './hub.js'
@@ -23,11 +25,15 @@ export type ChiefContext = {
     // Files a change for an admin and holds the call for the answer (lib/chief-requests.ts).
     ask(kind: ChangeKind, input: unknown): Promise<Outcome>
     outcomes(): Promise<Outcome[]>
+    serviceOrigin: string
 }
+
+// Which of the newer tools a workspace has (CHIEF_CREW_ROLLOUT, CHIEF_NEXT_ROLLOUT).
+export type Reach = { crew: boolean; next: boolean }
 
 export type ToolAnswer = { text: string; data: unknown }
 
-type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writes: boolean; crew?: boolean; run(ctx: ChiefContext, input: I): Promise<ToolAnswer> }
+type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writes: boolean; crew?: boolean; next?: boolean; run(ctx: ChiefContext, input: I): Promise<ToolAnswer> }
 
 const answer = (sentence: string, data: unknown): ToolAnswer => ({ text: `${sentence}\n${JSON.stringify(data)}`, data })
 
@@ -61,6 +67,7 @@ const change = (name: string, kind: ChangeKind, description: string): ToolDef<un
     input: (CHIEF_CHANGES[kind] as (typeof CHIEF_CHANGES)[string]).input,
     writes: true,
     crew: isCrewChange(kind),
+    next: NEXT_CHANGES.has(kind),
     async run(ctx, input) {
         const { state, title, text } = await ctx.ask(kind, input)
         return answer(text, { request: title, state })
@@ -195,6 +202,19 @@ const status: ToolDef<z.infer<typeof statusInput>> = {
     },
 }
 
+// --- crew_open_settings ----------------------------------------------------------------------------------
+
+const openSettings: ToolDef<{ screen: (typeof SETTINGS_SCREENS)[number] }> = {
+    name: 'crew_open_settings',
+    description: `A link that opens one screen of Settings in the Crew Cubed desktop app: ${SETTINGS_SCREENS.map(screen => `${screen} (${SCREEN_NAMES[screen].what})`).join(', ')}. Give the person the link and the steps from the answer. It changes nothing.`,
+    input: z.strictObject({ screen: z.enum(SETTINGS_SCREENS) }),
+    writes: false,
+    next: true,
+    async run(ctx, { screen }) {
+        return answer('Give the person this link and, for a phone or an older app, the steps.', { link: `${ctx.serviceOrigin}/open/${screen}`, steps: stepsTo(screen) })
+    },
+}
+
 // --- the list and the call -------------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each tool checks its own input
@@ -205,6 +225,7 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     change('crew_create_dept', 'createDept', 'Ask to add a Dept. to this workspace.'),
     change('crew_rename_dept', 'renameDept', 'Ask to rename a Dept. of this workspace.'),
     change('crew_create_member', 'createMember', 'Ask to build one new Crew Member in any Dept. Use it only when no Core Crew fits.'),
+    change('crew_set_up', 'setUp', 'Ask to set up a whole crew at once: new Depts., one Core Crew and up to four Crew Members of their own. Use it when a business starts out. The admin reads everything on one card.'),
     change('crew_change_member', 'changeMember', 'Ask to change one Crew Member: its name, its description, its Dept., or switched on or off. One of these a call.'),
     change('crew_change_instructions', 'changeInstructions', 'Ask to add a rule or a section at the end of the instructions of a Crew Member.'),
     change('crew_lend_app', 'lendApp', 'Ask to lend a Crew Member an app this workspace has, or to take it back.'),
@@ -216,22 +237,25 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     requests,
     listApps,
     status,
+    openSettings,
 ]
 
 export const CHIEF_TOOL_NAMES = CHIEF_TOOLS.map(tool => tool.name)
 export const WRITING_TOOLS: ReadonlySet<string> = new Set(CHIEF_TOOLS.filter(tool => tool.writes).map(tool => tool.name))
 
 // What tools/list shows: each input as JSON Schema, made from the same zod schema that checks it.
-export function toolList(withCrew: boolean): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
-    return CHIEF_TOOLS.filter(tool => withCrew || !tool.crew).map(tool => {
+const reaches = (tool: ToolDef<unknown>, { crew, next }: Reach) => (crew || !tool.crew) && (next || !tool.next)
+
+export function toolList(reach: Reach): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
+    return CHIEF_TOOLS.filter(tool => reaches(tool, reach)).map(tool => {
         const { $schema: _, ...inputSchema } = z.toJSONSchema(tool.input, { io: 'input' }) as Record<string, unknown>
         return { name: tool.name, description: tool.description, inputSchema }
     })
 }
 
-export async function runTool(ctx: ChiefContext, name: string, args: unknown, withCrew = true): Promise<ToolAnswer> {
+export async function runTool(ctx: ChiefContext, name: string, args: unknown, reach: Reach = { crew: true, next: true }): Promise<ToolAnswer> {
     const tool = CHIEF_TOOLS.find(entry => entry.name === name)
-    if (!tool || (tool.crew && !withCrew)) throw new ChiefRefusal('unknownTool')
+    if (!tool || !reaches(tool, reach)) throw new ChiefRefusal('unknownTool')
     const input = tool.input.safeParse(args ?? {})
     if (!input.success) throw new ChiefRefusal('badInput', `The request is not valid: ${input.error.issues[0]?.path.join('.') || 'input'} ${input.error.issues[0]?.message ?? ''}`.trim())
     try {

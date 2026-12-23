@@ -1,0 +1,36 @@
+# Chief sets up a business, coaches the crew and opens Settings
+
+Status: built 2026-12-23, tried in our own workspace first (`CHIEF_NEXT_ROLLOUT`). Follows `chief-approvals.md` (an admin's tap makes
+every change) and `chief-crew-manager.md`. Jason, 2026-12-23: One-Card Setup, Crew Coach, and Chief opening settings screens.
+
+## One-Card Setup
+
+`crew_set_up`: up to four new Depts., one Core Crew, up to four Crew Members of the business's own, on one card. Before, a new customer
+tapped once per thing. Everything is on the card, every instruction to its end.
+
+- **Depts. by name**, since a new one has no id yet. A name must fit exactly one Dept., there already or new.
+- **The same checks as the single changes** (`lib/chief-members.ts`): no second Chief, no two of one name, no hidden text, the
+  workspace's switch for new Crew Members, each its own cube.
+- **Several writes, so it can stop half way.** In order: Depts., Core Crew, Crew Members. At the first that fails it stops and the
+  answer says what was made, what was refused or unclear, and what was not started (`PartlyMade`). Nothing is taken back: Chief never deletes.
+- **Time.** The apps wait 130 seconds. A write may take 55, so none starts after 65.
+- No schedules and no apps on this card: each has its own card and needs the Crew Member to exist.
+
+## Crew Coach
+
+Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for at most two troubles seen twice he asks for one rule with
+`crew_change_instructions`. Off until somebody asks. The week after he says whether it helped.
+
+## Opening Settings
+
+`crew_open_settings` answers `<service>/open/<screen>` with the steps.
+
+- **Desktop app:** a click on such a link opens that screen of Settings instead of a page (`open-settings.ts`): the hosted page's own gear,
+  then the entry by its label in the page's language. Only screens on the list, and only a click by the person.
+- **Everywhere else** (a phone, a browser, an older desktop app) the link is a page of ours with the steps. The phone app has no such
+  screens for most of these.
+- Billing and API keys are not on the list.
+
+## Rollout
+
+`CHIEF_NEXT_ROLLOUT` names who has these tools and rules v8. The others keep rules v7. For everybody: `all`, with the App Guide.
