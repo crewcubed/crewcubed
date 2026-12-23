@@ -174,6 +174,19 @@ export const hasCrewTools = (env: { CHIEF_CREW_ROLLOUT?: string }, workspaceId: 
     return rollout === 'all' || rollout.has(workspaceId)
 }
 
+// Who tries the newest tools and rules: named in both, as those tools stand on the crew ones.
+export function nextRolloutOf(env: { CHIEF_CREW_ROLLOUT?: string; CHIEF_NEXT_ROLLOUT?: string }): LinkRollout {
+    const [crew, next] = [linkRolloutOf(env.CHIEF_CREW_ROLLOUT), linkRolloutOf(env.CHIEF_NEXT_ROLLOUT)]
+    if (crew === 'all') return next
+    return next === 'all' ? crew : new Set([...next].filter(id => crew.has(id)))
+}
+
+// The newest tools and Chief's latest rules, for the workspaces that try them first (CHIEF_NEXT_ROLLOUT); a crew one too.
+export const hasNextTools = (env: { CHIEF_CREW_ROLLOUT?: string; CHIEF_NEXT_ROLLOUT?: string }, workspaceId: number): boolean => {
+    const rollout = nextRolloutOf(env)
+    return rollout === 'all' || rollout.has(workspaceId)
+}
+
 // CHIEF_LINK_ROTATE_BEFORE in seconds, NaN when it is no date.
 export const rotateBefore = (env: { CHIEF_LINK_ROTATE_BEFORE?: string }): number => (env.CHIEF_LINK_ROTATE_BEFORE ? Date.parse(env.CHIEF_LINK_ROTATE_BEFORE) / 1000 : 0)
 // What a leaked link asked for is void too. An unreadable date voids everything.

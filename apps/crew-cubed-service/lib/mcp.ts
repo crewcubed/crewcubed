@@ -3,15 +3,15 @@
 // request can name another (docs/crew-cubed/chief-powers.md, section 4).
 import { z } from 'zod'
 
-import { hasCrewTools, linkedChiefId, tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
+import { hasCrewTools, hasNextTools, linkedChiefId, tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
 import { askFor, outcomes, outcomeWithin, type RequestStore } from './chief-requests.js'
-import { runTool, toolList, WRITING_TOOLS, type ChiefContext } from './chief-tools.js'
+import { runTool, toolList, WRITING_TOOLS, type ChiefContext, type Reach } from './chief-tools.js'
 import { chiefClient, type HubConfig } from './hub.js'
 import { activeWorkspace } from './identity.js'
 import { StoreDown, upstash, type Redis } from './redis.js'
-import type { ServiceEnv } from './router.js'
+import { serviceOriginOf, type ServiceEnv } from './router.js'
 
 export type ChiefEnv = ServiceEnv & { ORG_KEY_CHIEF?: string; CHIEF_MCP_PAUSED?: string }
 
@@ -32,6 +32,8 @@ export function tokenOf(url: URL): string | null {
     if (url.pathname === '/api/mcp') return url.searchParams.get('token')
     return url.pathname.match(/^\/mcp\/v1\/([^/]+)\/?$/)?.[1] ?? null
 }
+
+const reachOf = (env: ChiefEnv, workspaceId: number | null): Reach => ({ crew: workspaceId !== null && hasCrewTools(env, workspaceId), next: workspaceId !== null && hasNextTools(env, workspaceId) })
 
 const rpc = (id: unknown, body: { result: unknown } | { error: { code: number; message: string } }) => Response.json({ jsonrpc: '2.0', id, ...body })
 const notFound = () => new Response('Not found', { status: 404 })
@@ -76,7 +78,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         return rpc(id, { result: { protocolVersion: typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : SUPPORTED_PROTOCOL_VERSIONS[0], capabilities: { tools: {} }, serverInfo: SERVER_INFO } })
     }
     if (method === 'ping') return rpc(id, { result: {} })
-    if (method === 'tools/list') return rpc(id, { result: { tools: toolList(workspaceId !== null && hasCrewTools(env, workspaceId)) } })
+    if (method === 'tools/list') return rpc(id, { result: { tools: toolList(reachOf(env, workspaceId)) } })
     if (method !== 'tools/call') return rpc(id, { error: { code: -32601, message: 'Method not found' } })
 
     const name = typeof params?.name === 'string' ? params.name : ''
@@ -94,6 +96,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         const reserve = hubBudget(redis, workspaceId, now)
         await reserve(1)
         const ws = workspaceId
+        const reach = reachOf(env, ws)
         const store: RequestStore = { redis, workspaceId: ws, nowSeconds: () => Math.floor(now().getTime() / 1000), voidBefore: voidBefore(env) }
         const chiefId = await linkedChiefId(redis, ws)
         const ctx: ChiefContext = {
@@ -101,10 +104,11 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
             workspaceId: ws,
             workspace: await activeWorkspace(org, ws),
             reserve,
-            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, crewTools: hasCrewTools(env, ws), chiefId, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
+            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, crewTools: reach.crew, nextTools: reach.next, chiefId, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
             outcomes: () => outcomes(store),
+            serviceOrigin: serviceOriginOf(env),
         }
-        const answer = await runTool(ctx, name, args, hasCrewTools(env, ws))
+        const answer = await runTool(ctx, name, args, reach)
         log('ok')
         return toolText(id, answer.text, answer.data)
     } catch (err) {

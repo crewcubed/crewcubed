@@ -12,6 +12,7 @@ import { restoredBounds, trackBounds } from './window-state'
 import { attachContextMenu, desktopSettings, explainBackgroundOnce, hasTray } from './native'
 import { attachPageZoom } from './page-zoom'
 import { showInAppBrowser } from './in-app-browser'
+import { openSettingsLink } from './crew-cubed/open-settings' // [CREW-CUBED] Chief's settings links
 import { guardSignInWindow, isSignInPopup } from './crew-cubed/sign-in-window' // [CREW-CUBED] app sign-in popup
 
 export const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs')
@@ -87,6 +88,7 @@ export async function openExternal(url: string): Promise<boolean> {
 // A link the person clicked: in Rerun's browser over the page it was clicked in, when they keep links
 // in Rerun and that page hosts the browser, in the system's browser otherwise.
 export async function openLink(url: string, from?: WebContents): Promise<boolean> {
+    if (openSettingsLink(url)) return true // [CREW-CUBED] Chief's settings links
     if (from && !from.isDestroyed() && isWebUrl(url) && desktopSettings().linkTarget === 'app' && showInAppBrowser(from, url)) return true
     return openExternal(url)
 }

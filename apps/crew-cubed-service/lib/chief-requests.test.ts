@@ -239,7 +239,8 @@ describe('the card', () => {
             createDept: ['crew_create_dept', { name: 'Sales' }, {}],
             renameDept: ['crew_rename_dept', { deptId: 'b2', name: 'Lobby' }, { deptId: 'Front Desk' }],
         }
-        expect([...Object.keys(inputs), ...Object.keys(CREW_CHANGES)].sort()).toEqual(Object.keys(CHIEF_CHANGES).sort())
+        // setUp: chief-setup.test.ts
+        expect([...Object.keys(inputs), 'setUp', ...Object.keys(CREW_CHANGES)].sort()).toEqual(Object.keys(CHIEF_CHANGES).sort())
         for (const [kind, [tool, args, shownAs]] of Object.entries(inputs)) {
             const fields = Object.keys((CHIEF_CHANGES[kind]!.input as unknown as { shape: object }).shape).filter(field => field !== 'confirmed')
             expect(Object.keys(args).sort()).toEqual(fields.sort())

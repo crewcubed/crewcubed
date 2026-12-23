@@ -4,12 +4,13 @@ import { createHash, randomBytes } from 'node:crypto'
 import { CHIEF_REQUEST_STATES, chiefRequestRowSchema, type AnsweredChiefRequest, type ChiefRequest, type ChiefRequestState } from '@rerun/contracts'
 import { z } from 'zod'
 
-import { CHIEF_CHANGES, type ChangeContext, type ChangeKind, type Prepared } from './chief-changes.js'
+import { CHIEF_CHANGES, NEXT_CHANGES, type ChangeContext, type ChangeKind, type Prepared } from './chief-changes.js'
 import { isCrewChange } from './chief-crew-changes.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
+import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { countRequest } from './chief-limits.js'
 import { ServiceError } from './errors.js'
-import { HubBusy, HubFailed, HubNotFound, type ApprovedCall } from './hub.js'
+import { HubFailed, type ApprovedCall } from './hub.js'
 import type { Person } from './person.js'
 import type { Redis } from './redis.js'
 
@@ -19,6 +20,9 @@ export const ANSWER_LIFE_SECONDS = 2 * 60 * 60
 export const ANSWERS_MAX = 3
 const lifeOf = (kind: string) => (kind === 'answerQuestion' ? ANSWER_LIFE_SECONDS : REQUEST_LIFE_SECONDS)
 const KEPT_SECONDS = 48 * 60 * 60
+// The weekly Crew Coach asks what became of last week's rules.
+const COACHED_KEPT_SECONDS = 9 * 24 * 60 * 60
+const keptOf = (kind: string) => (kind === 'changeInstructions' ? COACHED_KEPT_SECONDS : KEPT_SECONDS)
 const RUNNING_MAX_SECONDS = 5 * 60
 // How long one without a clear answer stands for the same change asked again: time to look at the Dept.
 const UNKNOWN_SECONDS = 10 * 60
@@ -85,9 +89,9 @@ function stateOf(record: RequestRecord, store: Pick<RequestStore, 'nowSeconds' |
     return record.state
 }
 
-const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + KEPT_SECONDS
+const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + keptOf(record.kind)
 
-const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' ? (record.text ?? '') : state === 'waiting' && record.kind === 'answerQuestion' ? WAITING_ANSWER : OUTCOME_TEXTS[state])
+const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' || (state === 'unknown' && record.text) ? (record.text ?? '') : state === 'waiting' && record.kind === 'answerQuestion' ? WAITING_ANSWER : OUTCOME_TEXTS[state])
 
 async function all(store: RequestStore): Promise<Stored[]> {
     const flat = await store.redis(['HGETALL', requestKey(store.workspaceId)])
@@ -135,7 +139,7 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const id = randomBytes(16).toString('hex')
     const record: RequestRecord = { kind, ...prepared.card, input: prepared.input, fingerprint, askedAt: now, state: 'waiting' }
     await store.redis(['HSET', requestKey(store.workspaceId), id, JSON.stringify(record)])
-    await store.redis(['EXPIRE', requestKey(store.workspaceId), KEPT_SECONDS + REQUEST_LIFE_SECONDS])
+    await store.redis(['EXPIRE', requestKey(store.workspaceId), COACHED_KEPT_SECONDS + REQUEST_LIFE_SECONDS])
     return id
 }
 
@@ -206,14 +210,11 @@ const REASONS: Record<string, string> = {
 }
 const refusedBecause = (err: unknown): string => (err instanceof ChiefRefusal ? err.message : ((err instanceof HubFailed && err.reason && REASONS[err.reason]) || 'Your workspace refused it, so nothing changed.'))
 
-// The hub said no to the write itself: nothing was made. Every other failure after it was sent leaves it open.
-const clearlyRefused = (err: unknown) => err instanceof ChiefRefusal || err instanceof HubNotFound || err instanceof HubBusy || (err instanceof HubFailed && err.status < 500)
-
 export async function approveRequest(store: RequestStore, ctx: ChangeContext, approved: ApprovedCall, person: Person, id: string): Promise<AnsweredChiefRequest> {
     const stored = await waiting(store, id)
     const change = CHIEF_CHANGES[stored.record.kind]
     if (!change || (stored.record.kind === 'answerQuestion' && !person.shown)) throw gone()
-    if (isCrewChange(stored.record.kind) && !ctx.crewTools) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
+    if ((isCrewChange(stored.record.kind) && !ctx.crewTools) || (NEXT_CHANGES.has(stored.record.kind) && !ctx.nextTools)) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
     const finish = async (from: Stored, state: 'done' | 'failed' | 'unknown', text: string): Promise<AnsweredChiefRequest> => {
         await swap(store, from, { ...ANSWERED, state, text, answeredAt: store.nowSeconds() })
         return { state, text }
@@ -222,7 +223,7 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
     let prepared: Prepared<unknown>
     try {
         prepared = await change.prepare(ctx, stored.record.input)
-        await ctx.reserve(change.writeCalls)
+        await ctx.reserve(typeof change.writeCalls === 'number' ? change.writeCalls : change.writeCalls(stored.record.input))
     } catch (err) {
         const refusal = refusalOf(err)
         if (refusal.code === 'refused') return finish(stored, 'failed', refusal.message)
@@ -238,6 +239,7 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
         const text = await prepared.run(approved, person)
         return await finish(running, 'done', text).catch(() => ({ state: 'done' as const, text }))
     } catch (err) {
+        if (err instanceof PartlyMade) return finish(running, err.unclear ? 'unknown' : 'failed', err.message).catch(() => ({ state: 'unknown' as const, text: err.message }))
         console.error('[crew-cubed-service] chief request not made', store.workspaceId, stored.record.kind, err instanceof Error ? err.name : 'unknown')
         const landed = clearlyRefused(err) && prepared.landed ? await prepared.landed().catch(() => null) : null
         if (landed) return finish(running, 'done', landed).catch(() => ({ state: 'done' as const, text: landed }))

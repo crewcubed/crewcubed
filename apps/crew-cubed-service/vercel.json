@@ -11,6 +11,10 @@
             "destination": "/api/v1?path=share-page/:code"
         },
         {
+            "source": "/open/:screen",
+            "destination": "/api/v1?path=open/:screen"
+        },
+        {
             "source": "/mcp/v1/:token",
             "destination": "/api/mcp?token=:token"
         }
