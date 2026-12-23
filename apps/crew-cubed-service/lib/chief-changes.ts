@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { ChiefRefusal } from './chief-errors.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
-import { createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
+import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { CREW_CHANGES, type CrewChangeKind } from './chief-crew-changes.js'
 import { setUp } from './chief-setup.js'
@@ -54,7 +54,6 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
         const template = templates.find(entry => entry.id === input.templateId)
         if (!template) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(boxes, input.deptId) as Box
-        const names = template.coworkers.map(member => member.name)
         return {
             input,
             card: {
@@ -65,7 +64,8 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
             async run(org) {
                 const entry = await installOne(org, ctx.workspaceId, template.id, dept, WRITE_TIMEOUT_MS)
                 if (entry.alreadyInstalled) return `${template.name} is already in this workspace. Nothing changed.`
-                return `Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}. ${SWITCH_STEPS}`
+                const names = template.coworkers.map(member => member.name)
+                return [`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}.`, ...(await arrivals(ctx, template, entry)), SWITCH_STEPS].join(' ')
             },
         }
     },

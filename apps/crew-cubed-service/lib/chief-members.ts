@@ -1,10 +1,11 @@
 // What every change that makes a Crew Member shares (lib/chief-changes.ts, lib/chief-setup.ts).
-import { chiefIdOf, CUBE_NAMES } from '@rerun/contracts'
+import { chiefIdOf, CUBE_NAMES, type OrganizationTemplate } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { ChiefRefusal } from './chief-errors.js'
 import { HIDDEN_TEXT, oneLine, tidy, visible } from './chief-text.js'
-import type { ApprovedCall } from './hub.js'
+import type { InstallEntry } from './depts.js'
+import { HubFailed, type ApprovedCall, type ChiefCall } from './hub.js'
 
 export const WRITE_TIMEOUT_MS = 55_000
 
@@ -53,4 +54,29 @@ export function refuseSecondChief(name: string, description: string): void {
 type NewCrewMember = { name: string; description: string; instructions: string; spaceId: string; cube: Cube | null }
 export async function createCrewMember(org: ApprovedCall, workspaceId: number, { name, description, instructions, spaceId, cube }: NewCrewMember): Promise<z.infer<typeof createdAnswer>> {
     return createdAnswer.parse(await org('createCoworker', { params: { workspaceId }, body: { name, description, soul: instructions, spaceId, ...(cube ? { imageId: cube.id } : {}) }, timeoutMs: WRITE_TIMEOUT_MS }))
+}
+
+// The workspace reads nothing of a Crew Member that is switched off: it answers one of these instead.
+const OFF_REASONS = ['coworkerSwitchedOffByHand', 'coworkerInactiveNoSlot', 'templateSubscriptionEnded']
+export const isSwitchedOff = (err: unknown): boolean => err instanceof HubFailed && err.reason !== undefined && OFF_REASONS.includes(err.reason)
+
+type Reading = { org: ChiefCall; workspaceId: number; reserve(hubCalls: number): Promise<void> }
+
+// The hub answers an install the same when some of a Core Crew could not be made, or were made switched off: who.
+export async function arrivals(ctx: Reading, template: OrganizationTemplate, { coworkerIds }: InstallEntry): Promise<string[]> {
+    const { workspaceId } = ctx
+    try {
+        await ctx.reserve(1 + coworkerIds.length)
+        const crew = crewAnswer.parse(await ctx.org('listCoworkers', { params: { workspaceId } })).agents
+        const here = crew.filter(agent => coworkerIds.includes(agent.id))
+        const missing = template.coworkers.filter(member => !here.some(agent => agent.name.trim().toLowerCase() === member.name.trim().toLowerCase())).map(member => member.name)
+        const on = await Promise.all(here.map(agent => ctx.org('getCoworker', { params: { workspaceId, coworkerId: agent.id } }).then(() => true, err => !isSwitchedOff(err))))
+        const off = here.filter((_, i) => !on[i]).map(agent => agent.name)
+        return [
+            ...(missing.length ? [`Not made: ${missing.join(', ')}. Adding the Core Crew again does not bring them: ask for each as a new Crew Member.`] : []),
+            ...(off.length ? [`Switched off, because the plan has no free Crew Member slot: ${off.join(', ')}.`] : []),
+        ]
+    } catch {
+        return coworkerIds.length < template.coworkers.length ? [`Only ${coworkerIds.length} of its ${template.coworkers.length} Crew Members were made: look at who is there.`] : []
+    }
 }

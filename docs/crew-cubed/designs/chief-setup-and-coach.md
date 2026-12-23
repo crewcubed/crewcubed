@@ -12,14 +12,16 @@ tapped once per thing. Everything is on the card, every instruction to its end.
 - **The same checks as the single changes** (`lib/chief-members.ts`): no second Chief, no two of one name, no hidden text, the
   workspace's switch for new Crew Members, each its own cube.
 - **Several writes, so it can stop half way.** In order: Depts., Core Crew, Crew Members. At the first that fails it stops and the
-  answer says what was made, what was refused or unclear, and what was not started (`PartlyMade`). Nothing is taken back: Chief never deletes.
-- **Time.** The apps wait 130 seconds. A write may take 55, so none starts after 65.
+  answer says what was made, what was refused or unclear, and what was not started (`PartlyMade`). The hub answers well when only some Depts.
+  or some of a Core Crew were made: the answer names those missing. Nothing is taken back: Chief never deletes.
+- **Time.** The apps wait 130 seconds. A write may take 55, and the reads before up to 20, so none starts after 50.
 - No schedules and no apps on this card: each has its own card and needs the Crew Member to exist.
 
 ## Crew Coach
 
 Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for at most two troubles seen twice he asks for one rule with
-`crew_change_instructions`. Off until somebody asks. The week after he says whether it helped.
+`crew_change_instructions`. Off until somebody asks. The week after he says whether it helped:
+`crew_requests` keeps an instructions change for nine days, the others two.
 
 ## Opening Settings
 
@@ -33,4 +35,4 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 
 ## Rollout
 
-`CHIEF_NEXT_ROLLOUT` names who has these tools and rules v8. The others keep rules v7. For everybody: `all`, with the App Guide.
+`CHIEF_NEXT_ROLLOUT` names who has these tools and rules v8. The others keep the rules they have. For everybody: `all`, with the App Guide.

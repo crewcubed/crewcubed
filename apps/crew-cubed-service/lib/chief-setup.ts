@@ -5,13 +5,13 @@ import { z } from 'zod'
 
 import type { Change } from './chief-changes.js'
 import { ChiefRefusal } from './chief-errors.js'
-import { createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
+import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 
-// The apps wait 130 seconds for an approval. No write starts later than this, and each may take WRITE_TIMEOUT_MS.
-export const SETUP_START_MS = 65_000
+// The apps wait 130 seconds for an approval: 20 for the reads before, this long to start the last write, WRITE_TIMEOUT_MS for it.
+export const SETUP_START_MS = 50_000
 const DEPTS_MAX = 4
 const MEMBERS_MAX = 4
 
@@ -29,8 +29,15 @@ const setupInput = z
 type SetupInput = z.infer<typeof setupInput> & { cubes?: (Cube | null)[] }
 
 const refuse = (text: string) => new ChiefRefusal('refused', text)
+const madeDepts = z.object({ boxes: z.array(z.object({ boxId: z.string(), name: z.string() })) })
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 const count = (many: number, one: string, more: string) => `${many} ${many === 1 ? one : more}`
+
+class DeptsMissing extends ChiefRefusal {
+    constructor(names: string[]) {
+        super('refused', `the ${names.length === 1 ? 'Dept.' : 'Depts.'} ${names.join(', ')}`)
+    }
+}
 
 export const setUp: Change<SetupInput> = {
     input: setupInput as unknown as z.ZodType<SetupInput>,
@@ -62,6 +69,7 @@ export const setUp: Change<SetupInput> = {
         if (coreCrew && !template) throw refuse('That template is not in the Crew Cubed library.')
         const crewDept = coreCrew && deptOf(coreCrew.dept)
         const crew = crewAnswer.parse(crewRead).agents
+        if (template?.coworkers.length && template.coworkers.every(member => crew.some(agent => same(agent.name, member.name)))) throw refuse(`${template.name} is in this workspace already, by the names of its Crew Members. Leave it out.`)
         const taken = [...crew.map(agent => ({ name: agent.name, dept: agent.space_id })), ...(template?.coworkers ?? []).map(member => ({ name: member.name, dept: crewDept?.id }))]
         const cubes: (Cube | null)[] = []
         const joining = members.map((member, i) => {
@@ -91,15 +99,25 @@ export const setUp: Change<SetupInput> = {
                 const started = Date.now()
                 const made: string[] = []
                 const switchedOff: string[] = []
-                let ids = new Map(boxes.map(box => [box.name, box.id]))
-                const steps: { what: string; make(): Promise<string> }[] = [
+                const notes: string[] = []
+                const ids = new Map(boxes.map(box => [box.name, box.id]))
+                // Each puts what it made in `made`, before it may throw.
+                const steps: { what: string; make(): Promise<unknown> }[] = [
                     ...(newDepts.length
                         ? [
                               {
                                   what: `the ${newDepts.length === 1 ? 'Dept.' : 'Depts.'} ${newDepts.join(', ')}`,
                                   async make() {
-                                      await org('createBoxes', { params: { workspaceId: ctx.workspaceId }, body: { names: newDepts } })
-                                      return this.what
+                                      // The hub answers 200 when only some were made.
+                                      const { boxes: there } = madeDepts.parse(await org('createBoxes', { params: { workspaceId: ctx.workspaceId }, body: { names: newDepts } }))
+                                      for (const name of newDepts) {
+                                          const box = there.find(entry => sameDeptName(entry.name, name))
+                                          if (!box) continue
+                                          ids.set(name, box.boxId)
+                                          made.push(`the Dept. ${name}`)
+                                      }
+                                      const missing = newDepts.filter(name => !ids.has(name))
+                                      if (missing.length) throw new DeptsMissing(missing)
                                   },
                               },
                           ]
@@ -109,8 +127,10 @@ export const setUp: Change<SetupInput> = {
                               {
                                   what: template.name,
                                   async make() {
-                                      const { alreadyInstalled } = await installOne(org, ctx.workspaceId, template.id, crewDept, WRITE_TIMEOUT_MS)
-                                      return alreadyInstalled ? `${template.name} (it was here already)` : template.name
+                                      const entry = await installOne(org, ctx.workspaceId, template.id, crewDept, WRITE_TIMEOUT_MS)
+                                      if (entry.alreadyInstalled) return notes.push(`${template.name} was in this workspace already, so it was not added to ${crewDept.name}.`)
+                                      made.push(template.name)
+                                      notes.push(...(await arrivals(ctx, template, entry)))
                                   },
                               },
                           ]
@@ -118,25 +138,25 @@ export const setUp: Change<SetupInput> = {
                     ...joining.map(({ name, description, instructions, dept, cube }) => ({
                         what: name,
                         async make() {
-                            if (!ids.has(dept.name)) ids = new Map((await listBoxes(ctx.org, ctx.workspaceId)).map(box => [box.name, box.id]))
                             const spaceId = ids.get(dept.name)
                             if (!spaceId) throw refuse(`The Dept. ${dept.name} is not there.`)
                             const { active } = await createCrewMember(org, ctx.workspaceId, { name, description, instructions, spaceId, cube })
+                            made.push(name)
                             if (!active) switchedOff.push(name)
-                            return name
                         },
                     })),
                 ]
-                const outcome = () => `${made.length ? `Made: ${made.join(', ')}.` : 'Nothing was made.'}${switchedOff.length ? ` Switched off, because the plan has no free Crew Member slot: ${switchedOff.join(', ')}.` : ''}`
+                const outcome = () => `${made.length ? `Made: ${made.join(', ')}.` : 'Nothing was made.'}${switchedOff.length ? ` Switched off, because the plan has no free Crew Member slot: ${switchedOff.join(', ')}.` : ''}${notes.map(note => ` ${note}`).join('')}`
                 for (const [i, step] of steps.entries()) {
                     const rest = steps.slice(i + 1).map(({ what }) => what)
                     if (Date.now() - started > SETUP_START_MS) throw new PartlyMade(`${outcome()} It took too long, so the rest was not started: ${[step.what, ...rest].join(', ')}. Ask for those again.`, false)
                     try {
-                        made.push(await step.make())
+                        await step.make()
                     } catch (err) {
                         const refused = clearlyRefused(err)
+                        const what = err instanceof DeptsMissing ? err.message : step.what
                         console.error('[crew-cubed-service] chief setup stopped', ctx.workspaceId, i, err instanceof Error ? err.name : 'unknown')
-                        throw new PartlyMade(`${outcome()} ${refused ? `Your workspace refused ${step.what}.` : `No clear answer for ${step.what}: look at what is there first.`}${rest.length ? ` Not started: ${rest.join(', ')}.` : ''}`, !refused)
+                        throw new PartlyMade(`${outcome()} ${refused ? `Your workspace refused ${what}.` : `No clear answer for ${what}: look at what is there first.`}${rest.length ? ` Not started: ${rest.join(', ')}.` : ''}`, !refused)
                     }
                 }
                 return outcome()

@@ -14,7 +14,7 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
-import { hasCrewTools, hasNextTools, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { hasCrewTools, hasNextTools, nextRolloutOf, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
 import { questionCards, viewOf } from './chief-questions.js'
 import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
@@ -122,7 +122,7 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
-    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), linkRolloutOf(env.CHIEF_NEXT_ROLLOUT))
+    const result = await sweepGuides(org, kv, Math.floor(Date.now() / 1000), rolloutOf(env), nextRolloutOf(env))
     console.log('[crew-cubed-service] guide sweep', JSON.stringify(result))
     return Response.json(result)
 }

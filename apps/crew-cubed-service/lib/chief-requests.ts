@@ -20,6 +20,9 @@ export const ANSWER_LIFE_SECONDS = 2 * 60 * 60
 export const ANSWERS_MAX = 3
 const lifeOf = (kind: string) => (kind === 'answerQuestion' ? ANSWER_LIFE_SECONDS : REQUEST_LIFE_SECONDS)
 const KEPT_SECONDS = 48 * 60 * 60
+// The weekly Crew Coach asks what became of last week's rules.
+const COACHED_KEPT_SECONDS = 9 * 24 * 60 * 60
+const keptOf = (kind: string) => (kind === 'changeInstructions' ? COACHED_KEPT_SECONDS : KEPT_SECONDS)
 const RUNNING_MAX_SECONDS = 5 * 60
 // How long one without a clear answer stands for the same change asked again: time to look at the Dept.
 const UNKNOWN_SECONDS = 10 * 60
@@ -86,7 +89,7 @@ function stateOf(record: RequestRecord, store: Pick<RequestStore, 'nowSeconds' |
     return record.state
 }
 
-const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + KEPT_SECONDS
+const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + keptOf(record.kind)
 
 const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' || (state === 'unknown' && record.text) ? (record.text ?? '') : state === 'waiting' && record.kind === 'answerQuestion' ? WAITING_ANSWER : OUTCOME_TEXTS[state])
 
@@ -136,7 +139,7 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const id = randomBytes(16).toString('hex')
     const record: RequestRecord = { kind, ...prepared.card, input: prepared.input, fingerprint, askedAt: now, state: 'waiting' }
     await store.redis(['HSET', requestKey(store.workspaceId), id, JSON.stringify(record)])
-    await store.redis(['EXPIRE', requestKey(store.workspaceId), KEPT_SECONDS + REQUEST_LIFE_SECONDS])
+    await store.redis(['EXPIRE', requestKey(store.workspaceId), COACHED_KEPT_SECONDS + REQUEST_LIFE_SECONDS])
     return id
 }
 

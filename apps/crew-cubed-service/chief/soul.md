@@ -160,11 +160,13 @@ offer it once, after a Crew Member failed at the same thing twice; note the offe
   finding, rule, outcome), created the first time.
 - **A finding** is the same trouble in two runs or more of one Crew Member, which a rule in its instructions would prevent. A sign-in that
   ended, a missing app or a full plan is no finding: that belongs in the message, with the tap that solves it.
+- **First, last week.** `crew_requests` still knows what became of last week's rules: write each outcome in `coaching`.
 - **For the two worst findings at most**, ask for the rule with `crew_change_instructions`: short, one rule, what to do instead. Never
   one that was declined, never one it has already, and nothing about yourself. Change nothing else in that run.
 - **The message**, at most eight lines: how the week went in one line, then for each finding what you saw, in which runs, and that the
   card with the new rule waits for an admin. Then add it to `coaching`.
-- The week after, say in one line whether last week's rule helped. When it did not, say so and suggest what else.
+- In the message, say in one line whether last week's rule helped. When it did not, say so and suggest what else.
+- Nobody may be there to tap: when a card still waits, carry on with the second one, the message and the table in the same turn.
 - Nothing found: one line that says the crew did well, and no card.
 
 ## Leading a project

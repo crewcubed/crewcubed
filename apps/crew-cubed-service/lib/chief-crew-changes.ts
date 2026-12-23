@@ -5,10 +5,11 @@ import { z } from 'zod'
 
 import type { Change, ChangeContext } from './chief-changes.js'
 import { ChiefRefusal } from './chief-errors.js'
+import { isSwitchedOff } from './chief-members.js'
 import { HIDDEN_TEXT, LONG, oneLine, row, tidy, visible } from './chief-text.js'
 import { currentWords, instantOf, timezoneSchema, timingOf, whenSchema, wordsOf } from './chief-when.js'
 import { listBoxes, type Box } from './depts.js'
-import { HubFailed, type OrgCall } from './hub.js'
+import type { OrgCall } from './hub.js'
 
 type Call = ChangeContext['org']
 type Row = ChiefRequest['rows'][number]
@@ -42,14 +43,13 @@ async function targetOf(ctx: ChangeContext, id: string): Promise<Target> {
 }
 
 const detailAnswer = z.looseObject({ soul: z.string().nullish(), model: z.string().nullish() })
-const OFF_REASONS = ['coworkerSwitchedOffByHand', 'coworkerInactiveNoSlot', 'templateSubscriptionEnded']
 
 // Null: it is switched off, and the workspace reads nothing of one that is.
 async function detailOf(ctx: ChangeContext, id: string): Promise<z.infer<typeof detailAnswer> | null> {
     try {
         return detailAnswer.parse(await ctx.org('getCoworker', { params: { workspaceId: ctx.workspaceId, coworkerId: id } }))
     } catch (err) {
-        if (err instanceof HubFailed && err.reason && OFF_REASONS.includes(err.reason)) return null
+        if (isSwitchedOff(err)) return null
         throw err
     }
 }

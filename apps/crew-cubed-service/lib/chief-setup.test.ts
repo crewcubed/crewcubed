@@ -103,6 +103,41 @@ describe('One-Card Setup', () => {
         expect((await t.chief('crew_requests', {})).text).toContain(said)
     })
 
+    it('says which Dept. was not made, though the hub answered well', async () => {
+        const t = setup({ deptFails: ['Office'] })
+        await t.chief('crew_set_up', { ...BARBER, newDepts: ['The Chair', 'Office'] })
+        t.pass(60_000)
+        const { state, text } = await t.approve()
+        expect(state).toBe('failed')
+        expect(text).toBe('Made: the Dept. The Chair. Your workspace refused the Dept. Office. Not started: Core Crew · Barbershops, Nora, Otto.')
+    })
+
+    it('says who of the Core Crew is missing, and goes on', async () => {
+        const t = setup({ installMisses: true })
+        await t.chief('crew_set_up', BARBER)
+        t.pass(60_000)
+        const { state, text } = await t.approve()
+        expect(state).toBe('done')
+        expect(text).toContain('Nora, Otto. Not made: Stella.')
+    })
+
+    it('says who of the Core Crew is switched off', async () => {
+        const t = setup()
+        t.hub.state.off.push('new-0')
+        await t.chief('crew_set_up', BARBER)
+        t.pass(60_000)
+        expect((await t.approve()).text).toContain('no free Crew Member slot: Grace.')
+    })
+
+    it('refuses a Core Crew that is here already, and never calls it made', async () => {
+        const t = setup({ install: 'already' })
+        await t.chief('crew_set_up', BARBER)
+        t.pass(60_000)
+        expect((await t.approve()).text).toBe('Made: the Dept. The Chair, Nora, Otto. Core Crew · Barbershops was in this workspace already, so it was not added to The Chair.')
+        const again = { coreCrew: { templateId: 't-barber', dept: 'Front Desk' }, members: [member('Ivy')] }
+        expect((await t.chief('crew_set_up', again)).text).toContain('is in this workspace already')
+    })
+
     it('starts nothing new once the apps would stop waiting', async () => {
         const t = setup({ onCreate: () => void vi.setSystemTime(Date.now() + SETUP_START_MS + 1) })
         await t.chief('crew_set_up', BARBER)
