@@ -90,7 +90,7 @@ export async function bringGuideUpToDate(org: OrgCall, kv: KvCommand, workspaceI
 
 export type GuideSweep = { visited: number; outcomes: Partial<{ [key in GuideOutcome | 'failed']: number }>; rules: Partial<{ [key in RulesOutcome | 'failed']: number }>; more: boolean; skipped?: { workspaceId: number; reason: string }[] }
 
-// `rulesFor` holds the rules back to the workspaces whose Chief has our tools (CHIEF_LINK_ROLLOUT): the rules teach them.
+// `rulesFor` holds the rules back to the workspaces whose Chief has the crew tools (CHIEF_CREW_ROLLOUT): the rules teach them.
 // One page walk of the organization's workspaces; only those due a visit cost hub calls, at most
 // WRITES_PER_RUN of them, and the next hourly run picks up the rest.
 export async function sweepGuides(org: OrgCall, kv: KvCommand, nowSeconds: number, only: ReadonlySet<number> | null = null, rulesFor: LinkRollout = 'all'): Promise<GuideSweep> {

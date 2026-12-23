@@ -243,7 +243,7 @@ that exists: switching on or off is an admin's, in the apps (phone: PR #110).
   unknown token). No in-memory cache. The workspace id comes only from that record.
 - **Link** (`lib/chief-link.ts`, 2026-12-22; replaces the planned `ensureChief` credential steps). A sweep every 15 minutes with
   `ORG_KEY_APP` adds the address to the Vault (`add_vault_entry`, lent to Chief alone) in the workspaces
-  `CHIEF_LINK_ROLLOUT` names; unset reaches nobody, and the rules block is updated only there too. `chieflink:v1:<workspaceId>` holds Chief's id, the entry, the live
+  `CHIEF_LINK_ROLLOUT` names; unset reaches nobody. The rules block is updated only where `CHIEF_CREW_ROLLOUT` reaches. `chieflink:v1:<workspaceId>` holds Chief's id, the entry, the live
   token's hash and a `pending` one: the hub dials a new address before it answers, so both work for that moment. The
   door refuses any token the record does not name. A link is replaced every day (up to a day later while Chief works), and at once when anyone but Chief holds it. Rotation (`CHIEF_LINK_ROTATE_BEFORE`) adds the new entry under the
   other of two names, then deletes the old. An entry an admin deleted, or took from Chief, is never put back.
