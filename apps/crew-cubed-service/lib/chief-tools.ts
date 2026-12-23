@@ -211,7 +211,7 @@ const openSettings: ToolDef<{ screen: (typeof SETTINGS_SCREENS)[number] }> = {
     writes: false,
     next: true,
     async run(ctx, { screen }) {
-        return answer('Give the person this link and, for a phone or an older app, the steps.', { link: `${ctx.serviceOrigin}/open/${screen}`, steps: stepsTo(screen) })
+        return answer('You opened nothing: the screen opens when the person clicks this link in the desktop app. Give them the link and the steps.', { link: `${ctx.serviceOrigin}/open/${screen}`, steps: stepsTo(screen) })
     },
 }
 

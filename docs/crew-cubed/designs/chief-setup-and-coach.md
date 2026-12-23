@@ -1,6 +1,7 @@
 # Chief sets up a business, coaches the crew and opens Settings
 
-Status: built 2026-12-23, tried in our own workspace first (`CHIEF_NEXT_ROLLOUT`). Follows `chief-approvals.md` (an admin's tap makes
+Status: built 2026-12-23, tried live in our own workspace, then on for every workspace the same night (`CHIEF_NEXT_ROLLOUT=all`,
+Jason: "turn on One-Card Setup and Crew Coach for customers"). Follows `chief-approvals.md` (an admin's tap makes
 every change) and `chief-crew-manager.md`. Jason, 2026-12-23: One-Card Setup, Crew Coach, and Chief opening settings screens.
 
 ## One-Card Setup
@@ -35,4 +36,4 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 
 ## Rollout
 
-`CHIEF_NEXT_ROLLOUT` names who has these tools and rules v8. The others keep the rules they have. For everybody: `all`, with the App Guide.
+`CHIEF_NEXT_ROLLOUT` names who has these tools and the rules that teach them (v8, v9). The others keep the rules they have. For everybody: `all`, with the App Guide.
