@@ -691,6 +691,10 @@
   "from": "bcb8a3af",
   "to": "Eliminar Edificio"
  },
+ "tools.labels.file_in_box": {
+  "from": "a98fde4b",
+  "to": "Archivar en un Edificio"
+ },
  "tools.labels.list_spaces": {
   "from": "39c54ae7",
   "to": "Listar Edificios"

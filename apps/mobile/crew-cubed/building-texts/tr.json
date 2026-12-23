@@ -691,6 +691,10 @@
   "from": "ff3c28d2",
   "to": "Binayı sil"
  },
+ "tools.labels.file_in_box": {
+  "from": "1f960ee1",
+  "to": "Bir Binaya yerleştir"
+ },
  "tools.labels.list_spaces": {
   "from": "5d31ce11",
   "to": "Binalar listesi"

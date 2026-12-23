@@ -691,6 +691,10 @@
   "from": "400f6d52",
   "to": "Xóa Tòa nhà"
  },
+ "tools.labels.file_in_box": {
+  "from": "033ab296",
+  "to": "Xếp vào Tòa nhà"
+ },
  "tools.labels.list_spaces": {
   "from": "9326d8a3",
   "to": "Liệt kê Tòa nhà"

@@ -691,6 +691,10 @@
   "from": "9436b668",
   "to": "Excluir Prédio"
  },
+ "tools.labels.file_in_box": {
+  "from": "7a099292",
+  "to": "Arquivar em um Prédio"
+ },
  "tools.labels.list_spaces": {
   "from": "39c54ae7",
   "to": "Listar Prédios"

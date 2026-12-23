@@ -691,6 +691,10 @@
   "from": "39c65935",
   "to": "Gebouw verwijderen"
  },
+ "tools.labels.file_in_box": {
+  "from": "98e6c217",
+  "to": "In een Gebouw opbergen"
+ },
  "tools.labels.list_spaces": {
   "from": "136e5720",
   "to": "Gebouwen tonen"

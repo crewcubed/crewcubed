@@ -691,6 +691,10 @@
   "from": "a1a67bce",
   "to": "حذف المبنى"
  },
+ "tools.labels.file_in_box": {
+  "from": "f1552a46",
+  "to": "الحفظ في مبنى"
+ },
  "tools.labels.list_spaces": {
   "from": "d07faf16",
   "to": "عرض المباني"

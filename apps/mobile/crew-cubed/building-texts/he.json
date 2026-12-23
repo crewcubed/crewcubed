@@ -691,6 +691,10 @@
   "from": "adc1fc91",
   "to": "מחיקת בניין"
  },
+ "tools.labels.file_in_box": {
+  "from": "82fc8b2b",
+  "to": "תיוק בבניין"
+ },
  "tools.labels.list_spaces": {
   "from": "e684dd3c",
   "to": "רשימת בניינים"

@@ -691,6 +691,10 @@
   "from": "b1e0dd6a",
   "to": "Supprimer le Bâtiment"
  },
+ "tools.labels.file_in_box": {
+  "from": "f50182db",
+  "to": "Ranger dans un Bâtiment"
+ },
  "tools.labels.list_spaces": {
   "from": "9918ef8f",
   "to": "Lister les Bâtiments"

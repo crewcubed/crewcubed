@@ -691,6 +691,10 @@
   "from": "218ee654",
   "to": "删除大楼"
  },
+ "tools.labels.file_in_box": {
+  "from": "53bbb3d9",
+  "to": "归入大楼"
+ },
  "tools.labels.list_spaces": {
   "from": "fcc753c9",
   "to": "列出大楼"
