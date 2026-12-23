@@ -6,34 +6,29 @@ import { z } from 'zod'
 import { ChiefRefusal } from './chief-errors.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
+import { HIDDEN_TEXT, oneLine, row, tidy, visible, visibleLine } from './chief-text.js'
+import { CREW_CHANGES, type CrewChangeKind } from './chief-crew-changes.js'
+import type { Person } from './person.js'
 
 export type ChangeContext = {
     org: ChiefCall
     workspaceId: number
+    // Chief, by his link: never the target of a change.
+    chiefId: string | null
+    // Whether this workspace has the changes of lib/chief-crew-changes.ts.
+    crewTools: boolean
     // Takes hub calls from the chief key's budget before they are made; throws a `limited` refusal.
     reserve(hubCalls: number): Promise<void>
 }
 
 type Card = Pick<ChiefRequest, 'title' | 'rows' | 'note'>
+// `landed`: for a write the hub does in several steps, so its no may come after the change: what is so now, or null.
 // `input`: what was asked, with what was settled at the asking (the cube), so a second look settles it the same way.
-export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall): Promise<string> }
-type Change<I> = { input: z.ZodType<I>; writeCalls: number; prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
+export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall, person: Person): Promise<string>; landed?(): Promise<string | null> }
+export type Change<I> = { input: z.ZodType<I>; writeCalls: number; prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
 
 const WRITE_TIMEOUT_MS = 55_000
 const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Member slot for each. An admin can switch any of them off or on from the Crew Member menu on the phone or the desktop.'
-
-const row = (label: string, value: string, long = false) => ({ label, value, long })
-
-// Characters a reader cannot see, or that show the text around them in another order.
-const HIDDEN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u2028-\u202E\u2800\uFFF9-\uFFFB]|\p{Default_Ignorable_Code_Point}/u
-// The joiners an emoji or a script such as Persian needs.
-const JOINERS = /(?<=[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F])\u200D(?=\p{Extended_Pictographic})|(?<=[\p{Extended_Pictographic}\d#*])\uFE0F|(?<=[\p{L}\p{M}])(?<!\p{Script=Latin})[\u200C\u200D](?=\p{L})(?!\p{Script=Latin})/gu
-const visible = (text: string) => !HIDDEN.test(text.replace(JOINERS, ''))
-const HIDDEN_TEXT = 'has characters nobody can see. Write it again without them.'
-const visibleLine = (text: string) => visible(text) && !/[\t\n]/.test(text) && /[\p{L}\p{N}\p{P}\p{S}]/u.test(text)
-const oneLine = (max: number) => z.string().trim().min(1).max(max).refine(visibleLine, HIDDEN_TEXT)
-// Nothing may sit below a page of blank lines, or far to the right of what is on screen.
-const tidy = (text: string) => text.replace(/\r\n?/g, '\n').replace(/[^\S\n]{9,}/g, ' '.repeat(8)).replace(/\n(?:[^\S\n]*\n){2,}/g, '\n\n').trim()
 
 // A Chief on rules before v5 still sends it. An admin's tap decides now.
 const confirmed = z.boolean().optional().describe('Not used.')
@@ -192,5 +187,5 @@ const createMember: Change<MemberInput> = {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each change checks its own input
-export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept }
-export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept'
+export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept, ...CREW_CHANGES }
+export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept' | CrewChangeKind

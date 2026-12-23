@@ -3,7 +3,7 @@
 // request can name another (docs/crew-cubed/chief-powers.md, section 4).
 import { z } from 'zod'
 
-import { tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
+import { hasCrewTools, linkedChiefId, tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
 import { askFor, outcomes, outcomeWithin, type RequestStore } from './chief-requests.js'
@@ -76,7 +76,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         return rpc(id, { result: { protocolVersion: typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : SUPPORTED_PROTOCOL_VERSIONS[0], capabilities: { tools: {} }, serverInfo: SERVER_INFO } })
     }
     if (method === 'ping') return rpc(id, { result: {} })
-    if (method === 'tools/list') return rpc(id, { result: { tools: toolList() } })
+    if (method === 'tools/list') return rpc(id, { result: { tools: toolList(workspaceId !== null && hasCrewTools(env, workspaceId)) } })
     if (method !== 'tools/call') return rpc(id, { error: { code: -32601, message: 'Method not found' } })
 
     const name = typeof params?.name === 'string' ? params.name : ''
@@ -95,15 +95,16 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         await reserve(1)
         const ws = workspaceId
         const store: RequestStore = { redis, workspaceId: ws, nowSeconds: () => Math.floor(now().getTime() / 1000), voidBefore: voidBefore(env) }
+        const chiefId = await linkedChiefId(redis, ws)
         const ctx: ChiefContext = {
             org,
             workspaceId: ws,
             workspace: await activeWorkspace(org, ws),
             reserve,
-            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
+            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, crewTools: hasCrewTools(env, ws), chiefId, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
             outcomes: () => outcomes(store),
         }
-        const answer = await runTool(ctx, name, args)
+        const answer = await runTool(ctx, name, args, hasCrewTools(env, ws))
         log('ok')
         return toolText(id, answer.text, answer.data)
     } catch (err) {

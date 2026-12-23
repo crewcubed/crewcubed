@@ -65,6 +65,7 @@ Sections 3 to 5 are for engineers; Jason can skip them.
 | Chief's rules, soul and help skills (this file, section 1) | **On for every workspace** with the tools, 2026-12-22. A block a customer edited is left alone. |
 | Chief's tools (sections 2-4) | **On for every workspace** (`CHIEF_LINK_ROLLOUT=all`; Jason's go, 2026-12-22). |
 | Issuing tokens (the link sweep) | **On for every workspace**, five new links a run (2026-12-22). |
+| Morning Brief, Project Lead and the crew tools | **Built 2026-12-22**, tried in our own workspace first (`CHIEF_CREW_ROLLOUT`): `designs/chief-crew-manager.md`. |
 | The admin spend screen (phase 1c) | **Not started.** |
 | Admin approves (phase 2) | **Live**, 2026-12-22, tried by Jason on the phone and the desktop: `designs/chief-approvals.md`. An admin's tap in our app makes every change Chief asks for. |
 

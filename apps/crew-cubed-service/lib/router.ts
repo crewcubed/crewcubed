@@ -1,7 +1,7 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
-import { bearerOf, callerOf, requireAdmin, sessionOf } from './identity.js'
+import { bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
-import { APPROVED_OPERATIONS, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
+import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { sharePage } from './share-page.js'
@@ -13,7 +13,9 @@ import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
-import { linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { hasCrewTools, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { questionCards, viewOf } from './chief-questions.js'
+import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
 import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
@@ -47,6 +49,8 @@ export type ServiceEnv = {
     // Which workspaces' Chief get our tools (docs/crew-cubed/chief-powers.md, "Token"): ids, comma-separated, or `all`.
     // Unset reaches nobody. Chief's rules (lib/chief-rules.ts) go to the same workspaces, since they teach the tools.
     CHIEF_LINK_ROLLOUT?: string
+    // Which of them also get the tools that change the crew (docs/crew-cubed/designs/chief-crew-manager.md).
+    CHIEF_CREW_ROLLOUT?: string
     // An ISO date: every link issued before it is replaced on the next sweep, when one may have leaked.
     CHIEF_LINK_ROTATE_BEFORE?: string
     // Chief's own organization key, and the switch that stops his tools and what they asked for.
@@ -156,12 +160,15 @@ function requestStore(env: ServiceEnv, send: typeof fetch, workspaceId: number):
 }
 
 // An admin's answer to what Chief asked (docs/crew-cubed/designs/chief-approvals.md): the only place that can write for him.
-async function answerRequest(env: ServiceEnv, send: typeof fetch, workspaceId: number, id: string, answer: 'approve' | 'decline') {
+async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId, userId }: Caller, token: string, cardId: string, answer: 'approve' | 'decline') {
     const store = requestStore(env, send, workspaceId)
+    const view = await viewOf(store, cardId, userId)
+    const id = view?.requestId ?? cardId
     if (answer === 'decline') return declineRequest(store, id)
     if (env.CHIEF_MCP_PAUSED === 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
     const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
-    return approveRequest(store, { org: chiefClient(config), workspaceId, reserve: approvalBudget(store.redis, () => new Date()) }, orgClient(config, APPROVED_OPERATIONS), id)
+    const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view } : {}) })
+    return approveRequest(store, { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }, approvedClient(config), person, id)
 }
 
 // Vercel puts the visitor's address first in x-forwarded-for.
@@ -202,15 +209,20 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
 
         // The apps ask for these every few seconds: the hub's session and our store, no organization call.
         if (req.method === 'GET' && path === '/v1/chief/requests') {
-            const { workspaceId, admin, workspace } = await sessionOf(req, env.HUB_ORIGIN, send)
-            return jsonResponse({ admin, workspace, requests: admin ? await waitingRequests(requestStore(env, send, workspaceId)) : [] })
+            const { workspaceId, userId, admin, workspace } = await sessionOf(req, env.HUB_ORIGIN, send)
+            if (!admin) return jsonResponse({ admin, workspace, requests: [] })
+            const store = requestStore(env, send, workspaceId)
+            const { requests, answers } = await waitingRequests(store)
+            // The person's own chats are read only while an answer waits for somebody.
+            const questions = answers ? await questionCards(store, personOf({ origin: env.HUB_ORIGIN, token: bearerOf(req) as string, workspaceId, userId, send })) : []
+            return jsonResponse({ admin, workspace, requests: [...requests, ...questions].sort((a, b) => a.askedAt - b.askedAt) })
         }
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)
         const request = path.match(/^\/v1\/chief\/requests\/([0-9a-f]{32})\/(approve|decline)$/)
         if (request && req.method === 'POST') {
             requireAdmin(caller)
-            return jsonResponse(await answerRequest(env, send, caller.workspaceId, request[1] as string, request[2] as 'approve' | 'decline'))
+            return jsonResponse(await answerRequest(env, send, caller, bearerOf(req) as string, request[1] as string, request[2] as 'approve' | 'decline'))
         }
         if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org))
         if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body))

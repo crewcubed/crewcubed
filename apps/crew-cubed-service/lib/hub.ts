@@ -12,14 +12,15 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 
 // Reads only: what Chief wants changed is a request an admin answers (docs/crew-cubed/designs/chief-approvals.md).
 // `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
-export const CHIEF_OPERATIONS = ['listTemplates', 'listBoxes', 'listCoworkers', 'listCoworkerImages', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
+export const CHIEF_OPERATIONS = ['listTemplates', 'listBoxes', 'listCoworkers', 'getCoworker', 'listCoworkerImages', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
-export const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault']
+const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules', 'list_ai_connections']
 
 // The writes behind an admin's Approve. Only the approve route (lib/router.ts) builds this client.
-// Never `updateCoworker` or a delete: no change Chief can ask for needs them yet.
-export const APPROVED_OPERATIONS = ['installTemplates', 'createBoxes', 'renameBox', 'createCoworker'] as const satisfies readonly OrgOperation[]
+// Never a delete. Workspace tools are held to APPROVED_WORKSPACE_TOOLS, by name.
+export const APPROVED_OPERATIONS = ['installTemplates', 'createBoxes', 'renameBox', 'createCoworker', 'updateCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 type ApprovedOperation = (typeof APPROVED_OPERATIONS)[number]
+const APPROVED_WORKSPACE_TOOLS: readonly string[] = ['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model']
 
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
 // the credit moved from the organization's reserve to a workspace, and `listCoworkers` with `runWorkspaceTool`,
@@ -43,13 +44,15 @@ export function orgClient(config: HubConfig, allowed: readonly OrgOperation[] = 
     return client(config, allowed)
 }
 
-export function chiefClient(config: HubConfig): ChiefCall {
-    const call = client(config, CHIEF_OPERATIONS)
-    return async (operation, input) => {
-        if (operation === 'runWorkspaceTool' && !CHIEF_WORKSPACE_TOOLS.includes(String(input?.params?.tool))) throw new Error(`Workspace tool not allowed: ${String(input?.params?.tool)}`)
+export const chiefClient = (config: HubConfig): ChiefCall => heldToTools(client(config, CHIEF_OPERATIONS), CHIEF_WORKSPACE_TOOLS)
+export const approvedClient = (config: HubConfig): ApprovedCall => heldToTools(client(config, APPROVED_OPERATIONS), APPROVED_WORKSPACE_TOOLS)
+
+const heldToTools =
+    <Op extends OrgOperation>(call: OrgCall<Op>, tools: readonly string[]): OrgCall<Op> =>
+    async (operation, input) => {
+        if (operation === 'runWorkspaceTool' && !tools.includes(String(input?.params?.tool))) throw new Error(`Workspace tool not allowed: ${String(input?.params?.tool)}`)
         return call(operation, input)
     }
-}
 
 function client<Op extends OrgOperation>(config: HubConfig, allowed: readonly Op[]): (operation: Op, input?: CallInput) => Promise<unknown> {
     return async (operation, input = {}) => {

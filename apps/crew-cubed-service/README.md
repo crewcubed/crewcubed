@@ -70,6 +70,7 @@ admin answers in our apps, `GET /v1/chief/requests` and `POST /v1/chief/requests
 `docs/crew-cubed/designs/chief-approvals.md`. With the link, the sweep also switches off, once, the hub's own tool that
 lets Chief build a Crew Member without that card.
 
+- `CHIEF_CREW_ROLLOUT`: which of them also get the tools that change the crew (`docs/crew-cubed/designs/chief-crew-manager.md`), ids with commas or `all`. Unset reaches nobody.
 - `CHIEF_LINK_ROLLOUT`: the workspaces that get a link, ids with commas, or `all`. Unset reaches nobody. The hourly guide
   sweep updates Chief's rules only there too: outside it a Chief keeps the rules it has.
 - `CHIEF_LINK_ROTATE_BEFORE`: an ISO date. Every link issued before it is replaced, and every request asked before it is void, when one may have leaked. Vercel's

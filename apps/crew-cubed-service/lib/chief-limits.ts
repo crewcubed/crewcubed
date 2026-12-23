@@ -1,11 +1,11 @@
 // How much Chief's tools may do (docs/crew-cubed/chief-powers.md, "Limits"): per workspace 30 tool calls a
-// minute, 40 hub calls a minute, 1,000 a day and 20 requests for an admin a day; per chief key 75 hub calls a minute for the
+// minute, 40 hub calls a minute, 1,000 a day and 40 requests for an admin a day; per chief key 75 hub calls a minute for the
 // tools of all workspaces and 40 for approvals, which no Chief can use up. Together they stay below the hub's 120.
 // Fixed windows by epoch minute and UTC day, counted in one script so a key never lives without its TTL.
 import { ChiefRefusal } from './chief-errors.js'
 import type { Redis } from './redis.js'
 
-export const LIMITS = { toolCallsPerMinute: 30, toolCallsPerDay: 1_000, requestsPerDay: 20, workspaceHubCallsPerMinute: 40, hubCallsPerMinute: 75, approvalHubCallsPerMinute: 40 } as const
+export const LIMITS = { toolCallsPerMinute: 30, toolCallsPerDay: 1_000, requestsPerDay: 40, workspaceHubCallsPerMinute: 40, hubCallsPerMinute: 75, approvalHubCallsPerMinute: 40 } as const
 
 const MINUTE_TTL = 120
 const DAY_TTL = 172_800

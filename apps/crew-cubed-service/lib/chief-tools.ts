@@ -6,6 +6,7 @@ import { matchTrades } from '../chief/trades.js'
 import { paceOf, PACE_TEXTS, type Pace } from '../chief/pace.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
 import { CHIEF_CHANGES, type ChangeKind } from './chief-changes.js'
+import { isCrewChange, modelsAnswer } from './chief-crew-changes.js'
 import type { Outcome } from './chief-requests.js'
 import { coreTemplates, listBoxes } from './depts.js'
 import { ServiceError } from './errors.js'
@@ -26,7 +27,7 @@ export type ChiefContext = {
 
 export type ToolAnswer = { text: string; data: unknown }
 
-type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writes: boolean; run(ctx: ChiefContext, input: I): Promise<ToolAnswer> }
+type ToolDef<I> = { name: string; description: string; input: z.ZodType<I>; writes: boolean; crew?: boolean; run(ctx: ChiefContext, input: I): Promise<ToolAnswer> }
 
 const answer = (sentence: string, data: unknown): ToolAnswer => ({ text: `${sentence}\n${JSON.stringify(data)}`, data })
 
@@ -59,6 +60,7 @@ const change = (name: string, kind: ChangeKind, description: string): ToolDef<un
     description: `${description} An admin approves it on a card in the Crew Cubed app, so do not ask with ask_user first. The answer says whether it was made, declined or still waits.`,
     input: (CHIEF_CHANGES[kind] as (typeof CHIEF_CHANGES)[string]).input,
     writes: true,
+    crew: isCrewChange(kind),
     async run(ctx, input) {
         const { state, title, text } = await ctx.ask(kind, input)
         return answer(text, { request: title, state })
@@ -125,6 +127,23 @@ const listApps: ToolDef<object> = {
     },
 }
 
+// --- crew_list_models ------------------------------------------------------------------------------------
+
+const listModels: ToolDef<object> = {
+    name: 'crew_list_models',
+    description: 'The AI connections of this workspace, the models each has, and the model the workspace uses.',
+    input: z.object({}),
+    writes: false,
+    crew: true,
+    async run(ctx) {
+        await ctx.reserve(1)
+        const { connections, default: standard } = modelsAnswer.parse(await ctx.org('runWorkspaceTool', { params: { workspaceId: ctx.workspaceId, tool: 'list_ai_connections' }, body: {} }))
+        // Never a connection's name: somebody's address may be in it.
+        const shown = connections.map(({ id, provider, connected, models }) => ({ connectionId: id, provider, signedIn: connected, models }))
+        return answer(shown.length ? `${shown.length} AI connections.` : 'No AI connection yet.', { connections: shown, workspaceUses: standard && { connectionId: standard.connectionId, model: standard.model } })
+    },
+}
+
 // --- crew_status -----------------------------------------------------------------------------------------
 
 const statusInput = z.object({ topic: z.enum(['depts', 'crew', 'pace']).describe('depts: the Depts. and their size. crew: each Crew Member, its Dept. and what it is doing. pace: whether spend is on pace this month.') })
@@ -186,6 +205,14 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     change('crew_create_dept', 'createDept', 'Ask to add a Dept. to this workspace.'),
     change('crew_rename_dept', 'renameDept', 'Ask to rename a Dept. of this workspace.'),
     change('crew_create_member', 'createMember', 'Ask to build one new Crew Member in any Dept. Use it only when no Core Crew fits.'),
+    change('crew_change_member', 'changeMember', 'Ask to change one Crew Member: its name, its description, its Dept., or switched on or off. One of these a call.'),
+    change('crew_change_instructions', 'changeInstructions', 'Ask to add a rule or a section at the end of the instructions of a Crew Member.'),
+    change('crew_lend_app', 'lendApp', 'Ask to lend a Crew Member an app this workspace has, or to take it back.'),
+    change('crew_set_schedule', 'setSchedule', 'Ask to give a Crew Member a schedule, or to change, pause or resume one it has. At most one run a day.'),
+    listModels,
+    change('crew_choose_model', 'chooseModel', 'Ask to change the AI model of one Crew Member, or of the whole workspace.'),
+    change('crew_answer_question', 'answerQuestion', 'Send the answer the person gave you to a Crew Member that waits on them with a question. They see the question and the answer on a card first.'),
+    change('crew_invite', 'invite', 'Ask to invite a person to this workspace by email, as a member.'),
     requests,
     listApps,
     status,
@@ -195,16 +222,16 @@ export const CHIEF_TOOL_NAMES = CHIEF_TOOLS.map(tool => tool.name)
 export const WRITING_TOOLS: ReadonlySet<string> = new Set(CHIEF_TOOLS.filter(tool => tool.writes).map(tool => tool.name))
 
 // What tools/list shows: each input as JSON Schema, made from the same zod schema that checks it.
-export function toolList(): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
-    return CHIEF_TOOLS.map(tool => {
+export function toolList(withCrew: boolean): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
+    return CHIEF_TOOLS.filter(tool => withCrew || !tool.crew).map(tool => {
         const { $schema: _, ...inputSchema } = z.toJSONSchema(tool.input, { io: 'input' }) as Record<string, unknown>
         return { name: tool.name, description: tool.description, inputSchema }
     })
 }
 
-export async function runTool(ctx: ChiefContext, name: string, args: unknown): Promise<ToolAnswer> {
+export async function runTool(ctx: ChiefContext, name: string, args: unknown, withCrew = true): Promise<ToolAnswer> {
     const tool = CHIEF_TOOLS.find(entry => entry.name === name)
-    if (!tool) throw new ChiefRefusal('unknownTool')
+    if (!tool || (tool.crew && !withCrew)) throw new ChiefRefusal('unknownTool')
     const input = tool.input.safeParse(args ?? {})
     if (!input.success) throw new ChiefRefusal('badInput', `The request is not valid: ${input.error.issues[0]?.path.join('.') || 'input'} ${input.error.issues[0]?.message ?? ''}`.trim())
     try {
