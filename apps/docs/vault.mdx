@@ -8,11 +8,11 @@ import { Shot, Loop } from '/snippets/media.jsx'
 
 The Vault is where your workspace keeps the accounts and keys its coworkers share: the apps you signed in to, the secrets you added and the MCP servers you registered. You sign in to an app once, then switch it on for the coworkers that need it, or for every coworker.
 
-Values never leave your workspace's machine and are never shown again once saved, in the Vault or anywhere else. A coworker with the shell can still read them on the machine: see [What members share](/teams#what-members-share) and [Where credentials live](/agents/apps#where-credentials-live).
+Values never leave your workspace's machine and are never shown again once saved, in the Vault or anywhere else. A **Secret** and the key of an app are variables of the coworkers they are lent to, which read them in their commands. The key of an MCP server of your own goes to that server's host only: see [Where a server's keys go](#where-a-servers-keys-go), [What members share](/teams#what-members-share) and [Where credentials live](/agents/apps#where-credentials-live).
 
 ## Open the Vault
 
-Click the workspace pill in the top left corner, then **Vault**. An orange dot next to it means an app of the Vault is signed out.
+Click the workspace pill in the top left corner, then **Vault & Apps**, under **Tools**.
 
 The Vault lives on your workspace's machine. On Rerun Cloud, the entry stays disabled until your free trial starts.
 
@@ -150,6 +150,20 @@ To fix a wrong address or rename a server, open its entry and click **Edit** in 
 
 The entry keeps its coworkers, and their tools keep their names. A remote server is tested again, with the same steps as when it was added: if nothing answers at the new address, or the server refuses the header, the address or the header is outlined and the entry stays as it was, except that a server you had signed in to asks for its sign-in again. At a new address, or when you add or remove a header, the old sign-in is forgotten: a server that asks for one opens on **Sign-in required**, and you click **Connect** to sign in again. A change of name alone keeps the sign-in.
 
+### Where a server's keys go
+
+The API key, the headers and the key in the address of an MCP server you added are sent to that server's address, by Rerun, on each call, and nowhere else:
+
+- they are not variables of the coworkers: a coworker's commands, scripts and `env` do not see them, and its instructions do not name them;
+- they never enter the conversation, the model or the logs;
+- a coworker only reaches the servers of the entries lent to it, each with its own key: two coworkers lent two entries of the same server each call it as their own account. Change a key and the next call sends the new one; take the entry back and the coworker loses the server at once.
+
+A value the server's command also reads, or reads as a file, stays a variable of the coworkers, as does every **Secret** and the key of an app of the library.
+
+To check it before going live, ask the coworker to run `env` in its shell: the key is not there. Then ask it to use one of the server's tools: the call goes through.
+
+This keeps a key out of what a coworker does in its normal work, not out of reach of a coworker set on finding it: coworkers run as the same user as Rerun on the workspace's machine. The Vault's keys and sign-ins are written sealed when your workspace has a seal key (see [Engine credentials](/self-host/configuration#engine-credentials)), which protects a copy of the machine's disk, not the machine itself. To keep a key from the people who use a coworker, put that coworker in a workspace of its own.
+
 ## Share an entry
 
 Open an entry and click **Coworkers that can use** the app, under its accounts:
@@ -179,6 +193,14 @@ To go back to the name the account had, empty the field and press Enter: the fie
 Open the secret and click the pencil next to its name, at the top. Type the new name, up to 120 characters, then press Enter or click elsewhere. Escape cancels, and so does an empty field: a secret always keeps a name.
 
 Only the name changes. The values, the variable coworkers read them under, and the coworkers that use it stay as they are, so nothing has to be typed again and the coworkers keep working. The new name shows in the Vault, in a coworker's **Apps** tab and in what coworkers read about their Vault.
+
+### Limit Google Drive to some folders
+
+A Google Drive account reaches the whole Drive by default. To keep its coworkers in a few folders, choose **Some folders** under **Access**: right after you sign in, under the account's name, or later in the account's entry. Tick the folders in the tree of My Drive, or find one by name with **Search folders**, which also finds folders shared with the account. Each folder brings everything under it, and you can tick up to 50. The card shows how many are ticked, and the account cannot be saved with none.
+
+From then on, every coworker and the Chief of Staff using that account read, write, move, share and search only in those folders and under them. Rerun refuses anything else before Google is called, a search included: what it finds outside the folders never reaches the coworker. A new file needs a destination among those folders, and the account no longer lists shared drives. Choose **Whole Drive** to lift the limit.
+
+The limit holds the Google Drive app only. Google Docs, Sheets or Slides connected with the same Google account still reach every file of their kind. To keep two coworkers in different folders, add a second Google Drive account to the Vault and give each coworker its own. In the [mobile app](/iphone-app), the same choice is under **Access** in the account's sheet.
 
 ### Delete an entry
 

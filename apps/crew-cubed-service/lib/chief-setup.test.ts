@@ -184,7 +184,8 @@ describe('One-Card Setup', () => {
 describe('settings links', () => {
     it('gives a link and the steps, and the link is a page with them', async () => {
         const t = setup()
-        expect((await t.chief('crew_open_settings', { screen: 'members' })).data).toEqual({ link: 'https://service.test/open/members', steps: 'In the Crew Cubed desktop app, click the gear at the bottom left, then Members.' })
+        expect((await t.chief('crew_open_settings', { screen: 'members' })).data).toEqual({ link: 'https://service.test/open/members', steps: "In the Crew Cubed desktop app, click your workspace's name at the top left, then Settings, then Members." })
+        expect((await t.chief('crew_open_settings', { screen: 'profile' })).data).toMatchObject({ steps: 'In the Crew Cubed desktop app, click your name at the bottom left, then Profile.' })
         expect((await t.chief('crew_open_settings', { screen: 'billing' })).error).toBe(true)
         for (const path of ['/open/members', '/api/v1?path=open/members']) {
             const res = await handle(new Request(`https://service.test${path}`), ENV, t.hub.send)

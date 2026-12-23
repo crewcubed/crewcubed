@@ -23,6 +23,7 @@ import { ForemanDetails } from '@/components/foreman/ForemanDetails'
 import { DetailsColumn } from '@/components/workspace-view/DetailsColumn'
 import { CardToggle, DetailsToggle } from '@/components/workspace-view/DetailsToggle'
 import { useDetailsColumn, useDetailsOpen } from '@/components/workspace-view/useDetailsOpen'
+import { ForemanAlertDock } from '@/components/foreman/ForemanAlertDock'
 import { ForemanComposerSlot } from '@/components/foreman/ForemanComposerSlot'
 import { ForemanDockResizeHandle } from '@/components/foreman/ForemanDockResizeHandle'
 import { ForemanResizeHandle } from '@/components/foreman/ForemanResizeHandle'
@@ -64,6 +65,7 @@ import { useSessionLimitPause } from '@/hooks/useSessionLimitPause'
 import { useSession } from '@/supabase/session/SessionProvider'
 import { useIsMobile } from '@rerun/ui/primitives/use-is-mobile'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 
 const FOREMAN_MESSAGE_ACTIONS = ['copy', 'fork', 'delete'] as const satisfies readonly MessageAction[]
 const NO_REPLAY = () => {}
@@ -83,7 +85,7 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
     // A send the engine refused because the thread still holds a run is given back: a queued message
     // goes back to waiting, it left on its own and will leave on its own again; a typed one goes back to
     // the composer the user is still looking at.
-    const { messages, setMessages, readHistory, applyHistory, sendingRef, clearError, messageFeed, sendMessage, status, error, dismissError, stop, stopping, regenerate, retryLastTurn, answerWidget, dismissWidget, pendingWidget, restoreDone, restoredProposals, contextStats, conversationTokens, runError, reconnecting, activeRunId, sentRunId, runLeftGoing } = useForemanChat({
+    const { messages, setMessages, readHistory, applyHistory, sendingRef, clearError, messageFeed, sendMessage, status, error, dismissError, stop, stopping, regenerate, retryLastTurn, answerWidget, dismissWidget, pendingWidget, restoreDone, restoredProposals, contextStats, conversationTokens, runError, reconnecting, activeRunId, sentRunId, runLeftGoing, followRun } = useForemanChat({
         simpleView: pinned,
         onRefused: ({ text, queued: wasQueued }) => {
             if (wasQueued) enqueueMessage(text, null, { front: true })
@@ -269,8 +271,10 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
         if (send(KICKOFF_MARKER)) useForemanStore.getState().setGreetPending(false)
     }, [greetPending, companion, surface, restoreDone, busy, messages.length, send])
 
-    // `stop` cancels the run on the engine too, not only the stream.
-    const handleStop = useCallback(() => void stop(), [stop])
+    // `stop` cancels the run on the engine too; a run it did not stop is followed again, and said.
+    const sayRunGoesOn = useCallback((stopped: boolean) => stopped || toast.error(tChat('stopRunFailed')), [tChat])
+    const handleStop = useCallback(() => void stop().then(sayRunGoesOn), [stop, sayRunGoesOn])
+    const handleWidgetDismiss = useCallback((toolCallId: string) => void dismissWidget(toolCallId).then(sayRunGoesOn), [dismissWidget, sayRunGoesOn])
 
     const displayedError = runError || error ? unwrapChatError(runError ?? error?.message) : null
     const noticeError = useMemo(() => (displayedError === null ? null : { kind: classifyChatError(displayedError), message: displayedError }), [displayedError])
@@ -350,11 +354,12 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
     const proposalDock = useMemo(
         () => (
             <>
+                <ForemanAlertDock sessionId={sessionId} status={inThread ? threads.find(thread => thread.id === sessionId)?.status : foremanGeneral?.status} messages={messages} onRunStarted={followRun} onChanged={refreshThreads} />
                 <RoutineOfferDock agentId={FOREMAN_AGENT_ID} nameShown={routineOfferAgentName} sessionId={routineOfferSessionId} runStatus={status} />
                 {skillProposals.pinned.length > 0 && <SkillProposalDock agentId={FOREMAN_AGENT_ID} proposals={skillProposals.pinned} pendingId={skillProposals.pendingId} onDecide={skillProposals.decide} />}
             </>
         ),
-        [routineOfferAgentName, routineOfferSessionId, status, skillProposals.pinned, skillProposals.pendingId, skillProposals.decide],
+        [sessionId, inThread, threads, foremanGeneral, messages, followRun, refreshThreads, routineOfferAgentName, routineOfferSessionId, status, skillProposals.pinned, skillProposals.pendingId, skillProposals.decide],
     )
     const stopTask = useMemo(() => (activeRunId ? (taskId: string) => void cancelSubRunAction(FOREMAN_AGENT_ID, activeRunId, taskId) : undefined), [activeRunId])
 
@@ -525,7 +530,7 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
                                 error={noticeError}
                                 limitResumesAt={limitResumesAt}
                                 onWidgetAnswer={answerWidget}
-                                onWidgetDismiss={dismissWidget}
+                                onWidgetDismiss={handleWidgetDismiss}
                                 skillProposals={transcriptProposals}
                                 onOpenTable={hasCard ? openCardTable : undefined}
                                 pending={pendingWidget}

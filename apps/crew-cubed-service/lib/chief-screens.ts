@@ -18,11 +18,14 @@ export const SCREEN_NAMES: Record<SettingsScreen, { name: string; what: string }
     preferences: { name: 'Preferences', what: 'the language, the theme and the text size' },
 }
 
-export const stepsTo = (screen: SettingsScreen) => `In the Crew Cubed desktop app, click the gear at the bottom left, then ${SCREEN_NAMES[screen].name}.`
+const MY_ACCOUNT: readonly SettingsScreen[] = ['profile', 'security', 'preferences']
+
+export const stepsTo = (screen: SettingsScreen) =>
+    MY_ACCOUNT.includes(screen) ? `In the Crew Cubed desktop app, click your name at the bottom left, then ${SCREEN_NAMES[screen].name}.` : `In the Crew Cubed desktop app, click your workspace's name at the top left, then Settings, then ${SCREEN_NAMES[screen].name}.`
 
 export function screenPage(asked: string): Response {
     const screen = SETTINGS_SCREENS.find(name => name === asked)
-    if (!screen) return page('Settings', '', '<h1>This screen does not exist</h1><p class="lead">Open the Crew Cubed desktop app and click the gear at the bottom left.</p>', 404)
+    if (!screen) return page('Settings', '', `<h1>This screen does not exist</h1><p class="lead">Open the Crew Cubed desktop app, click your workspace's name at the top left, then Settings.</p>`, 404)
     const { name, what } = SCREEN_NAMES[screen]
     return page(name, '', `<h1>${name}</h1><p class="lead">Here you see ${what}.</p><div class="card"><h2>How to get there</h2><p>${stepsTo(screen)}</p><p>In an up-to-date desktop app, the link in Chief's chat opens it for you.</p></div><p class="note">Some screens need an admin.</p>`)
 }

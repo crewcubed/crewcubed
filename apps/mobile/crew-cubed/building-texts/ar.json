@@ -315,9 +315,17 @@
   "from": "e48baba7",
   "to": "المباني الخاصة بـ {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "4c96d848",
+  "to": "يتلقى كل شخص بريدًا إلكترونيًا ورابطًا خاصًا به. أنت تختار دوره والمباني التي يعمل فيها."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "المباني"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "15588bd1",
+  "to": "مباني محددة"
  },
  "dialogs.members.scope.all.description": {
   "from": "82d041d0",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "7e2fd908",
   "to": "فقط في المباني التي يصلون إليها"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "578435b2",
+  "to": "يدير الزملاء والمباني وBrain، ويدعو الأشخاص"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "baaebe2c",
+  "to": "يكلّف زملاء المباني الخاصة به بالعمل"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

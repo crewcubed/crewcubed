@@ -315,9 +315,17 @@
   "from": "e2a264eb",
   "to": "{person} 的大樓"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "eee3f7a9",
+  "to": "每個人都會收到一封電子郵件和專屬連結。由您選擇他們的角色和所在的大樓。"
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "大樓"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "389b8a65",
+  "to": "指定的大樓"
  },
  "dialogs.members.scope.all.description": {
   "from": "057787a2",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "3bfa3869",
   "to": "僅限他們可存取的大樓"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "4899ecb3",
+  "to": "管理同事、大樓和 Brain，邀請成員"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "eef6a2e3",
+  "to": "安排所屬大樓的同事工作"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

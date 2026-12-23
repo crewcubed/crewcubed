@@ -87,6 +87,33 @@ describe('useForemanChat, the conversation of the Chief of Staff', () => {
         expect(useForemanStore.getState().engineRunId).toBeNull()
     })
 
+    it('follows again the run a refused stop names, when it was pressed before the run had a name here', async () => {
+        const { chat, fetchMock } = await mountThread({ blank: true })
+        fetchMock.mockImplementation(async (_input, init) => (init?.method === 'DELETE' ? Response.json({ error: 'The run did not stop', leftGoing: ['run-9'] }, { status: 502 }) : Response.json({ ok: true })))
+
+        let stopped: boolean | undefined
+        await act(async () => void (stopped = await chat.current!.stop()))
+        await settle()
+
+        expect(stopped).toBe(false)
+        expect(useForemanStore.getState().engineRunId).toBe('run-9')
+        expect(chat.current!.runLeftGoing).toBe(true)
+    })
+
+    it('follows the run the hub left going, not the one it held and the hub did stop', async () => {
+        const { chat, fetchMock } = await mountThread({ blank: true })
+        act(() => useForemanStore.getState().setEngineRunId('run-1'))
+        fetchMock.mockImplementation(async (_input, init) => (init?.method === 'DELETE' ? Response.json({ error: 'The run did not stop', leftGoing: ['run-9'] }, { status: 502 }) : Response.json({ ok: true })))
+
+        let stopped: boolean | undefined
+        await act(async () => void (stopped = await chat.current!.stop()))
+        await settle()
+
+        expect(stopped).toBe(false)
+        expect(useForemanStore.getState().engineRunId).toBe('run-9')
+        expect(chat.current!.runLeftGoing).toBe(true)
+    })
+
     it('reads the conversation back with the failure of its last run, and its older turns as the person scrolls up', async () => {
         const { chat, fetchMock } = await mountThread({
             blank: false,
@@ -106,6 +133,24 @@ describe('useForemanChat, the conversation of the Chief of Staff', () => {
 
         expect(fetchMock).toHaveBeenCalledWith('/api/chat/foreman/engine/messages?sessionId=thread-1&before=engine-u1')
         expect(ids(chat)[0]).toBe('engine-u0')
+    })
+
+    it('reads the conversation again before following a held message run anyway, so its alert goes (RER-1633)', async () => {
+        const HELD_ALERT = { type: 'tool-notify_user', toolCallId: 'held-1', state: 'output-available', input: { kind: 'info', message: 'A message was held', held: true }, output: 'Delivered.' }
+        const { chat } = await mountThread({
+            blank: false,
+            routes: {
+                '/api/chat/foreman/engine?sessionId=thread-1&paged=1': { sessionId: 'thread-1', messages: [said('engine-u1', 'user', 'An email arrived'), { id: 'engine-a1', role: 'assistant', parts: [HELD_ALERT] }], olderCursor: null, activeRunId: null },
+                '/api/chat/foreman/engine/messages?sessionId=thread-1&from=': { messages: [said('engine-u2', 'user', 'An email arrived')], olderCursor: null, from: null },
+            },
+        })
+        expect(ids(chat)).toEqual(['engine-u1', 'engine-a1'])
+
+        await act(async () => chat.current!.followRun('run-held'))
+        await settle()
+
+        expect(ids(chat)).toEqual(['engine-u2'])
+        expect(useForemanStore.getState().engineRunId).toBe('run-held')
     })
 
     it('holds the question the conversation stopped on, and closing it ends the run', async () => {

@@ -24,24 +24,6 @@
             "creditUsage": "Kredi kullanımı",
             "creditsLeft": "{credits} kaldı"
         },
-        "referrals": {
-            "linkLabel": "Davet bağlantınız",
-            "copy": "Kopyala",
-            "copied": "Kopyalandı",
-            "capped": "{cap} ayın tamamı kazanıldı. Bağlantınız arkadaşlarınıza hâlâ bir ay kazandırıyor.",
-            "freeMonths": "Ücretsiz aylar",
-            "monthsOf": "{earned} / {cap}",
-            "progressLabel": "Kazanılan ücretsiz ay: {earned} / {cap}",
-            "friends": "Arkadaşlar",
-            "empty": "Bağlantınızla kaydolan arkadaşlarınız burada görünür.",
-            "more": "+{count} kişi daha",
-            "status": {
-                "subscribed": "+1 ay",
-                "trial": "Deneme",
-                "signed_up": "Kaydoldu",
-                "canceled": "İptal edildi"
-            }
-        },
         "change": {
             "changeScheduledTitle": "Değişiklik planlandı",
             "changeToSlots": "{count, plural, one {<n></n> {provider} yerine geç} other {<n></n> {provider} yerine geç}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "Deneme kredisi kalmadı",
             "outOfCredits": "Kredi tükendi",
             "left": "{figure} kaldı",
-            "ariaUsed": "Kullanılan {brand} kredisi"
+            "ariaUsed": "Kullanılan {brand} kredisi",
+            "info": {
+                "open": "Krediler ne işe yarar",
+                "title": "Krediler isteğe bağlıdır",
+                "subtitle": "Coworker'larınız onlarsız da çalışır.",
+                "ownAi": "{brand} yapay zekâsı",
+                "bestModel": "Her görev için en iyi model",
+                "paidData": "Ücretli veriler",
+                "paidDataDetail": "E-postalar, telefonlar, şirketler…",
+                "spends": "Kredi",
+                "docs": "Krediler nasıl çalışır"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "Faturalandırma",
             "home": {
                 "title": "Faturalandırma",
-                "renews": "{brand} Pro · {date} tarihinde yenilenir",
-                "offer": "{brand} Pro · {date} tarihine kadar {offer} teklifi",
-                "ends": "{brand} Pro · {date} tarihinde biter",
-                "declined": "{brand} Pro · ödeme reddedildi",
-                "trial": "Ücretsiz deneme · {count, plural, one {# gün kaldı} other {# gün kaldı}}"
+                "description": "Planınız, kredileriniz, makineniz ve faturalarınız."
             },
             "plan": {
                 "title": "Planı yönet",
@@ -956,10 +945,6 @@
                 "title": "Faturalar",
                 "description": "Her ödeme, indirmeye hazır."
             },
-            "referral": {
-                "title": "Arkadaşını davet et",
-                "description": "Bir arkadaşınız Pro için ödeme yaptığında ikiniz de bir ay ücretsiz kazanırsınız."
-            },
             "cancel": {
                 "title": "{brand} Pro'yu iptal et",
                 "trialTitle": "Denemeyi iptal et",
@@ -999,12 +984,24 @@
                     "ends": "Bitiş: {date}",
                     "monthlyFrom": "{date} tarihinden itibaren aylık"
                 },
-                "monthlyRenews": "Ayda {amount} · {date} tarihinde yenilenir",
-                "monthlyEnds": "Ayda {amount} · {date} tarihinde biter",
-                "yearlyRenews": "Yılda {amount} · {date} tarihinde yenilenir",
-                "yearlyEnds": "Yılda {amount} · {date} tarihinde biter",
                 "trialLine": "{date} tarihine kadar ücretsiz, ardından ayda {amount}",
-                "offerLine": "{date} tarihine kadar {offer} teklifi, ardından ayda {amount}"
+                "offerLine": "{date} tarihine kadar {offer} teklifi, ardından ayda {amount}",
+                "lines": {
+                    "planDetail": "Çalışma alanı, coworker'ları ve Brain",
+                    "slots": "{count, plural, one {# yer} other {# yer}}",
+                    "discount": "İndirim",
+                    "adjustment": "Vergi ve krediler"
+                },
+                "sheet": {
+                    "title": "Sonraki fatura",
+                    "firstTitle": "İlk fatura",
+                    "lastTitle": "Bu dönemden sonra fatura yok",
+                    "on": "{date} tarihinde",
+                    "onCard": "{date} tarihinde, {card} kartından",
+                    "ends": "Plan {date} tarihinde sona erer: başka ücret alınmaz.",
+                    "totalMonth": "Aylık toplam",
+                    "totalYear": "Yıllık toplam"
+                }
             },
             "credits": {
                 "title": "{brand} kredisi",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "Kullanımı gör",
                 "details": "Ayrıntılar",
                 "leftLabel": "Kalan kredi",
-                "month": "Bu ay {month} / {total}",
-                "monthAndPacks": "Bu ay {month} / {total} · paketlerden {packs}",
                 "trialLine": "Deneme kredileri, Pro başladığında aktarılır",
                 "locked": {
                     "pastDue": "Önce reddedilen faturayı ödeyin.",
                     "canceling": "Kredi eklemek için Pro'yu sürdürün."
-                }
+                },
+                "left": "{count, plural, one {<n>{countText}</n> kredi kaldı} other {<n>{countText}</n> kredi kaldı}}",
+                "monthOf": "Aylık {total} içinden {month}",
+                "monthOfAndPacks": "Aylık {total} içinden {month} · paketlerden {packs}",
+                "resets": "Ay, {date} tarihinde {total} ile yeniden başlar."
             },
             "machine": {
                 "title": "Makine",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} / {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "Ücretli uygulamalar",
                 "manage": "Yerleri yönet",
-                "off": "Kapalı",
-                "slots": "{count} · {amount}"
+                "notOn": "Kapalı",
+                "slotsMonthly": "{count, plural, one {# yer} other {# yer}} · {amount}/ay",
+                "slotsYearly": "{count, plural, one {# yer} other {# yer}} · {amount}/yıl"
             },
             "payment": {
                 "title": "Ödeme",
                 "update": "Güncelle",
                 "add": "Kart ekle",
-                "noCard": "Henüz kart yok"
+                "noCard": "Henüz kart yok",
+                "change": "Kartı değiştir",
+                "declinedOn": "{date} tarihinde reddedildi",
+                "billedTo": "Fatura alıcısı: {name}"
             },
             "history": "Geçmiş",
             "allInvoices": "Tüm faturalar",
@@ -1384,5 +1388,45 @@
         "ending": "Bitiş: {date}",
         "pastDue": "Ödeme reddedildi",
         "manage": "Telefonunuzdan yönetin."
+    },
+    "invite": {
+        "title": "Bir arkadaşınız abone olur, ikiniz de bir ay kazanırsınız",
+        "rule": "Bir arkadaşınız ilk ayını bağlantınızla öderse, hem onun hem sizin sonraki faturanızdan bir ay düşülür. Birden fazla arkadaş davet edin: ücretsiz aylarınız birikir.",
+        "postX": "X'te paylaşın",
+        "linkedin": "LinkedIn'de",
+        "email": "E-postayla",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "copyLink": "Bağlantıyı kopyala",
+        "tagMe": "Size +1 ay",
+        "tagFriend": "Arkadaşınıza +1 ay",
+        "postText": "AI coworker'larım {brand} üzerinde çalışıyor. Bağlantımla abone olun, ikimiz de bir ay ücretsiz kazanalım.",
+        "mailSubject": "{brand} için ücretsiz bir ay",
+        "mailBody": "Merhaba,\n\nAI coworker'larım için {brand} kullanıyorum. Bağlantımla kaydolun: abone olduğunuzda ikimiz de bir ay ücretsiz kazanırız.\n\n{link}",
+        "months": {
+            "title": "{count, plural, one {# ay kazanıldı} other {# ay kazanıldı}} (en fazla {cap})",
+            "none": "İlk ayınız, bir arkadaşınız planı için ödeme yaptığında gelir.",
+            "earned": "Kazanılan her ay bir faturadan düşülür.",
+            "nextInvoice": "Kazanılan her ay bir faturadan düşülür. Sonraki fatura {date}: {amount}",
+            "capped": "Tüm {cap} ay kazanıldı. Bağlantınız her arkadaşa yine de bir ay veriyor."
+        },
+        "friends": {
+            "title": "{count, plural, one {# arkadaş bağlantınızla kaydoldu} other {# arkadaş bağlantınızla kaydoldu}}",
+            "emptyTitle": "Arkadaşlarınız",
+            "empty": "Henüz kimse yok. Bağlantınızla kaydolan arkadaşlar burada görünür.",
+            "more": "+{count} daha",
+            "line": {
+                "subscribed": "{date} tarihinde abone oldu · ikinize de bir ay ücretsiz",
+                "trial": "{date} tarihine kadar deneme sürümünde · abone olursa ikiniz de bir ay kazanırsınız",
+                "signed_up": "{date} tarihinde kaydoldu · deneme henüz başlamadı",
+                "canceled": "{date} tarihinde ayrıldı · abone olmadan"
+            },
+            "badge": {
+                "subscribed": "+1 ay",
+                "trial": "Deneme sürümünde",
+                "signed_up": "Kaydoldu",
+                "canceled": "Ayrıldı"
+            }
+        }
     }
 }

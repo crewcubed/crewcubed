@@ -8,29 +8,37 @@ import { openSettingsScript, settingsScreenOf } from '../src/main/crew-cubed/ope
 const SERVICE = 'https://service.test'
 const run = (script: string) => (0, eval)(script) as Promise<boolean>
 
-// Settings as the hosted page draws it: a gear, then a dialog whose entries come first.
-function page(lang: string, gear: string, entries: string[]) {
-    document.documentElement.lang = lang
-    document.body.innerHTML = `<button aria-label="${gear}" id="other"></button><footer><button aria-label="${gear}" id="gear"></button></footer>`
-    const clicked = vi.fn()
-    document.getElementById('gear')!.addEventListener('click', () =>
+// Settings as the hosted page keeps them (Rerun's usePanelLinks and useSettingsUrl): its address opens them, only while
+// they are closed; Back closes them; a page the person may not open gives way to another.
+function hostedPage({ refused = [] as string[] } = {}) {
+    const opened: string[] = []
+    const current = () => new URL(location.href).searchParams.get('settings')
+    const view = () => document.querySelector('[data-settings-view]')
+    const real = history.pushState.bind(history)
+    vi.spyOn(history, 'pushState').mockImplementation((state, title, href) => {
+        real(state, title, href)
         setTimeout(() => {
-            const dialog = document.createElement('div')
-            dialog.setAttribute('role', 'dialog')
-            for (const label of entries) {
-                const button = document.createElement('button')
-                button.textContent = label
-                button.addEventListener('click', () => clicked(label))
-                dialog.append(button)
-            }
-            document.body.append(dialog)
-        }, 60),
-    )
-    return clicked
+            const page = current()
+            if (!page || view()) return
+            opened.push(page)
+            const node = document.createElement('div')
+            node.setAttribute('data-settings-view', 'true')
+            document.body.append(node)
+            if (refused.includes(page)) history.replaceState(null, '', '/?settings=general')
+        }, 20)
+    })
+    const onPop = () => current() === null && view()?.remove()
+    window.addEventListener('popstate', onPop)
+    leave = () => window.removeEventListener('popstate', onPop)
+    return opened
 }
+let leave = () => {}
 
 afterEach(() => {
+    leave()
+    vi.restoreAllMocks()
     document.body.innerHTML = ''
+    history.replaceState(null, '', '/')
 })
 
 describe("Chief's settings links", () => {
@@ -40,25 +48,31 @@ describe("Chief's settings links", () => {
         expect(settingsScreenOf(`${SERVICE}/open/members`, null)).toBeNull()
     })
 
-    it('clicks the gear, then the entry, whatever its case', async () => {
-        const clicked = page('en', 'Settings', ['General', 'Audit Log', 'Members'])
-        expect(await run(openSettingsScript('audit_log'))).toBe(true)
-        expect(clicked.mock.calls).toEqual([['Audit Log']])
-        // Open already: no second dialog.
+    it('opens the screen by its address, and keeps the rest of the address', async () => {
+        history.replaceState(null, '', '/?workspace=7')
+        const opened = hostedPage()
         expect(await run(openSettingsScript('members'))).toBe(true)
-        expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+        expect(location.search).toBe('?workspace=7&settings=members')
+        expect(opened).toEqual(['members'])
     })
 
-    it("reads the page's language", async () => {
-        const clicked = page('de', 'Einstellungen', ['Allgemein', 'Mitglieder'])
-        expect(await run(openSettingsScript('members'))).toBe(true)
-        expect(clicked).toHaveBeenCalledWith('Mitglieder')
+    it('moves from one screen to another, and stays on the one already open', async () => {
+        const opened = hostedPage()
+        await run(openSettingsScript('members'))
+        expect(await run(openSettingsScript('notifications'))).toBe(true)
+        expect(await run(openSettingsScript('notifications'))).toBe(true)
+        expect(opened).toEqual(['members', 'coworker_notifications'])
+        expect(document.querySelectorAll('[data-settings-view]')).toHaveLength(1)
     })
 
-    it('says no when there is no gear, or no such entry', async () => {
-        document.body.innerHTML = '<p>Sign in</p>'
+    it('says no where the page has no Settings, and leaves its address alone', async () => {
+        history.replaceState(null, '', '/auth?next=1')
         expect(await run(openSettingsScript('members'))).toBe(false)
-        page('en', 'Settings', ['General'])
-        expect(await run(openSettingsScript('usage'))).toBe(false)
+        expect(location.pathname + location.search).toBe('/auth?next=1')
+    }, 10_000)
+
+    it('says no to a screen the person may not open', async () => {
+        hostedPage({ refused: ['audit_log'] })
+        expect(await run(openSettingsScript('audit_log'))).toBe(false)
     })
 })

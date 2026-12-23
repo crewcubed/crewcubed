@@ -1,6 +1,6 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { BrandLogo } from '@/components/brand/BrandLogo'
@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { isChargedInvoice } from '@/ee/lib/billing/invoice-items'
 import type { SubscriptionState } from '@/ee/services/billing'
 import { APP_SLUGS } from '@/lib/apps/types'
-import { BarChart3, Building2, CoinsIcon, CreditCardIcon, FileTextIcon, Grid2x2Icon, ServerIcon, TriangleAlertIcon, UserPlus } from '@/lib/icons'
+import { BarChart3, Building2, CoinsIcon, CreditCardIcon, FileTextIcon, Grid2x2Icon, ServerIcon, TriangleAlertIcon } from '@/lib/icons'
 import { useSession } from '@/supabase/session/SessionProvider'
 
 import type { CancelFlowHeader } from '../../cancel-subscription/CancelFlow'
@@ -23,11 +23,10 @@ import { AppsPanel } from './AppsPanel'
 import { CancelFlowPanel, CancelPanel } from './CancelPanels'
 import { CreditsPanel, UsagePanel } from './CreditsPanels'
 import { Home } from './Home'
-import { BusinessPanel, CardPanel, InvoicesPanel, PaymentPanel, ReferralPanel } from './PaymentPanels'
+import { BusinessPanel, CardPanel, InvoicesPanel, PaymentPanel } from './PaymentPanels'
 import { MachinePanel } from './MachinePanel'
 import { PlanPanel } from './PlanPanel'
 import { TilesFrame, type TilesHeader } from './TilesFrame'
-import { billingDate } from './bits'
 import type { MachineDraft } from './useMachineChange'
 import type { PanelProps, Success, TilesData, View } from './views'
 
@@ -72,32 +71,18 @@ export function usePageHeader(view: Exclude<View, 'home' | 'cancelFlow'>, state:
             return { icon: Building2, title: t('business.title'), description: t('business.description'), backLabel: t('payment.title') }
         case 'invoices':
             return { icon: FileTextIcon, title: t('invoices.title'), description: t('invoices.description'), backLabel: billing }
-        case 'referral':
-            return { icon: UserPlus, title: t('referral.title'), description: t('referral.description'), backLabel: billing }
         case 'cancel':
             return { icon: TriangleAlertIcon, title: trial ? t('cancel.trialTitle') : t('cancel.title'), description: t('cancel.description'), backLabel: billing }
     }
 }
 
-function useHomeHeader(state: SubscriptionState, trialDaysLeft: number | null): Header {
+function useHomeHeader(): Header {
     const t = useTranslations('billing.tiles.pages.home')
-    const locale = useLocale()
-    const date = state.periodEnd ? billingDate(state.periodEnd, locale) : ''
-    const description =
-        state.status === 'past_due'
-            ? t('declined')
-            : state.cancelAtPeriodEnd
-              ? t('ends', { date })
-              : state.status === 'trialing'
-                ? t('trial', { count: trialDaysLeft ?? 0 })
-                : state.partnerOffer
-                  ? t('offer', { offer: state.partnerOffer.name, date: billingDate(state.partnerOffer.endsAt, locale) })
-                  : t('renews', { date })
-    return { icon: CreditCardIcon, title: t('title'), description }
+    return { icon: CreditCardIcon, title: t('title'), description: t('description') }
 }
 
 // The billing of a workspace with a plan to manage: a home of tiles, and a page for each thing it
-// changes, sliding in under the header of the Settings dialog, which goes back.
+// changes, sliding in under the header of Settings, which goes back.
 export function BillingTiles({ state, initialView = 'home', onChanged }: { state: SubscriptionState; initialView?: View; onChanged: () => Promise<void> }) {
     const t = useTranslations('billing')
     const { workspace, refreshWorkspace } = useSession()
@@ -152,7 +137,7 @@ export function BillingTiles({ state, initialView = 'home', onChanged }: { state
         setReloads(count => count + 1)
     }
 
-    const homeHeader = useHomeHeader(state, data.trialDaysLeft)
+    const homeHeader = useHomeHeader()
     const viewHeader = usePageHeader(view === 'home' ? 'plan' : view === 'cancelFlow' ? 'cancel' : view, state)
     const planHeader = usePageHeader('plan', state)
     const machineHeader = usePageHeader('machine', state)
@@ -200,8 +185,6 @@ export function BillingTiles({ state, initialView = 'home', onChanged }: { state
         <BusinessPanel {...props} />
     ) : view === 'invoices' ? (
         <InvoicesPanel {...props} />
-    ) : view === 'referral' ? (
-        <ReferralPanel {...props} />
     ) : view === 'cancel' ? (
         <CancelPanel {...props} />
     ) : view === 'cancelFlow' ? (

@@ -315,9 +315,17 @@
   "from": "e2a264eb",
   "to": "{person} 的大楼"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "6359817c",
+  "to": "每个人都会收到一封邮件和一个专属链接。由您选择他们的角色和所在的大楼。"
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "大楼"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "389b8a65",
+  "to": "指定的大楼"
  },
  "dialogs.members.scope.all.description": {
   "from": "c8c77eb3",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "a9954bdb",
   "to": "仅限他们可访问的大楼"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "05b3c20c",
+  "to": "管理同事、大楼和 Brain，邀请成员"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "283511a4",
+  "to": "安排所在大楼的同事开展工作"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

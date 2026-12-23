@@ -315,9 +315,17 @@
   "from": "7cf1544a",
   "to": "Tòa nhà của {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "1ac61885",
+  "to": "Mỗi người nhận một email và một liên kết riêng. Bạn chọn vai trò của họ và các Tòa nhà họ làm việc."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Tòa nhà"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "d0504aeb",
+  "to": "Tòa nhà được chỉ định"
  },
  "dialogs.members.scope.all.description": {
   "from": "6e8854e9",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "eab4ca8c",
   "to": "Chỉ trong các Tòa nhà họ truy cập được"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "94a67432",
+  "to": "Điều hành coworker, Tòa nhà và Brain, mời người khác"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "8b42bf1f",
+  "to": "Giao việc cho coworker trong Tòa nhà của mình"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

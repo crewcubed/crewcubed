@@ -3,13 +3,13 @@ import { RERUN_BUDGET_ERROR_CODE } from './run-errors.js'
 
 // What the chat can say something useful about. `generic` is the catch-all, and still gets a block
 // of its own rather than the raw provider text.
-export type ChatErrorKind = 'budget' | 'usage_limit' | 'unauthorized' | 'overloaded' | 'context_window' | 'provider_error' | 'thinking_replay' | 'interrupted' | 'run_in_flight' | 'session_gone' | 'session_archived' | 'machine_memory' | 'machine_disk' | 'machine_busy' | 'machine_starting' | 'tool_loop' | 'generic'
+export type ChatErrorKind = 'budget' | 'usage_limit' | 'unauthorized' | 'overloaded' | 'context_window' | 'provider_error' | 'thinking_replay' | 'interrupted' | 'run_in_flight' | 'session_gone' | 'session_archived' | 'machine_memory' | 'machine_disk' | 'machine_busy' | 'machine_starting' | 'tool_loop' | 'connection_lost' | 'generic'
 
 // A run the engine paused rather than ended stopped on a spent plan, or on an endpoint that failed every
 // attempt its owner set (RER-1514), whose words are the server's own: the pause, not the wording, says it
 // carries on. Only what never ends a run (the Rerun credit, which the engine never pauses on, a send
 // turned away, a conversation gone) keeps its card.
-const NEVER_PAUSED_KINDS: readonly ChatErrorKind[] = ['budget', 'run_in_flight', 'session_gone', 'session_archived']
+const NEVER_PAUSED_KINDS: readonly ChatErrorKind[] = ['budget', 'run_in_flight', 'session_gone', 'session_archived', 'connection_lost']
 export const resumesByItself = (kind: ChatErrorKind | null | undefined): boolean => kind != null && !NEVER_PAUSED_KINDS.includes(kind)
 
 // The AI SDK throws `new Error(await response.text())` on a failed /api/chat request, so
@@ -122,7 +122,7 @@ export const CUSTOM_ENDPOINT_REFUSED = 'Custom endpoint refused the request'
 // "The 'gpt-6-astra' model is not supported when using Codex with a ChatGPT account".
 // Shared with the engine's `classifyProviderError`, so both ends agree.
 export const SUBSCRIPTION_LIMIT =
-    /hit your (?:session|weekly|opus|sonnet|usage) limit|usage limit reached|usage_limit_exceeded|5-hour limit|quota exceeded|monthly spend limit|usage credits|not supported when using codex with a chatgpt account|does not exist or you do not have access|opencode console credits used up|opencode go limit reached|active opencode go subscription is required|openai api credits used up|no credits remaining|insufficient_quota|credit balance is too low|workspace is out of credits\. (?:add credits to continue|ask your workspace owner)|hit your spend cap set (?:in|by)|grok weekly limit reached|no grok subscription on this xai account|grok plan does not include|google ai plan limit reached|google ai plan does not include|google needs to verify this account|kimi code limit reached|no kimi code plan on this kimi account|kimi code plan does not include|azure resource has no deployment|microsoft 365 copilot limit reached|microsoft 365 copilot does not serve|no microsoft 365 copilot licence on this account/i
+    /hit your (?:session|weekly|opus|sonnet|usage) limit|usage limit reached|usage_limit_exceeded|5-hour limit|quota exceeded|monthly spend limit|usage credits|not supported when using codex with a chatgpt account|does not exist or you do not have access|opencode console credits used up|opencode go limit reached|active opencode go subscription is required|openai api credits used up|no credits remaining|insufficient_quota|credit balance is too low|reached your specified (?:workspace )?api usage limits|workspace is out of credits\. (?:add credits to continue|ask your workspace owner)|hit your spend cap set (?:in|by)|grok weekly limit reached|no grok subscription on this xai account|grok plan does not include|google ai plan limit reached|google ai plan does not include|google needs to verify this account|kimi code limit reached|no kimi code plan on this kimi account|kimi code plan does not include|azure resource has no deployment|microsoft 365 copilot limit reached|microsoft 365 copilot does not serve|no microsoft 365 copilot licence on this account/i
 
 // The subset of `SUBSCRIPTION_LIMIT` that names OpenAI: the engine's sentence, or OpenAI's own one,
 // which points at platform.openai.com. An OpenAI-compatible gateway answering `insufficient_quota`
@@ -132,6 +132,10 @@ export const OPENAI_API_CREDITS = /openai api credits used up|no credits remaini
 // Anthropic's own sentence for an API account with no credit, answered as a 400 rather than a 402,
 // so nothing but the text tells it from a malformed request.
 export const ANTHROPIC_API_CREDITS = /credit balance is too low to access the anthropic api/i
+
+// Anthropic's sentence for a key at the spend limit its owner set in the Console, on the organization
+// or on one of its workspaces, a 400 as well.
+export const ANTHROPIC_API_SPEND_LIMIT = /reached your specified (?:workspace )?api usage limits/i
 
 // An Anthropic key created for every workspace of its organization: `/v1/models` lists the models
 // for it, then every message needs an `anthropic-workspace-id` header the engine does not send. The
@@ -225,6 +229,10 @@ export const SESSION_ARCHIVED = 'session_archived'
 // conversation again instead.
 export const REQUEST_ALREADY_ANSWERED = 'request_already_answered'
 
+// Set by the phone when its network cut a reply it was reading and every attempt to pick the run up
+// again failed: the run itself may well have finished on the machine (RER-1648).
+export const STREAM_DROPPED = 'stream_dropped'
+
 // The engine's code for a message sent under an approval card its coworker addressed to another member
 // (`approver` of its config): that member alone answers it, and nothing else lands in the conversation
 // until they do. The body names them (`approver`).
@@ -252,6 +260,7 @@ function isRerunCreditRefusal(m: string): boolean {
 export function classifyChatError(message: string): ChatErrorKind {
     const m = message.toLowerCase()
     if (!m) return 'generic'
+    if (m === STREAM_DROPPED) return 'connection_lost'
     // Anthropic refusing a thinking block the engine replayed against another tool list: the engine
     // built the request wrong, so another model fails the same way while a fresh run starts clean.
     if (THINKING_REPLAY_REJECTED.test(m)) return 'thinking_replay'

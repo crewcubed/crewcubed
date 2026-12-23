@@ -141,7 +141,7 @@ A ready-made integration with an external service: Stripe, Gmail, Notion, Slack 
 
 ## Vault
 
-Where the apps of the workspace live. You sign in to an app once, in the Vault, then pick the coworkers that use it, or **Every coworker**. It also holds MCP servers and secrets the coworkers read. Open it from the workspace pill, then **Vault**. See [Vault](/vault) and [Apps](/agents/apps).
+Where the apps of the workspace live. You sign in to an app once, in the Vault, then pick the coworkers that use it, or **Every coworker**. It also holds MCP servers and secrets the coworkers read. Open it from the workspace pill, then **Vault & Apps**. See [Vault](/vault) and [Apps](/agents/apps).
 
 LinkedIn Pro and WhatsApp Pro are [paid apps](/billing#paid-apps), attached coworker by coworker. [Slack Pro](/agents/slack), the third one, puts a coworker in your Slack under its own name.
 
@@ -173,7 +173,7 @@ Rename a conversation wherever you use Rerun, and the new name shows on every de
 
 A message you send while the coworker is still answering waits above the message box, marked **Queued**, and leaves on its own once the run ends. Write as many as you like: each waits on its own line, in the order you wrote them, under **Queued** with their count. They leave one by one: the first once the run ends, the next once the coworker has answered the first, and so on. They stay in line if you reload the page or close the app meanwhile.
 
-On each line, the arrow stops the run and sends that message at once, the others keep waiting; the cross removes it. **Clear** removes them all. Drag a line up or down to change the order they leave in, from the web, the desktop app or the iPhone and Android app (hold the line a moment first on a touch screen). <kbd>⌘</kbd> <kbd>Enter</kbd> (<kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows and Linux) does the same from the message box: it stops the run and sends what you just wrote, or the first message in line when the box is empty. With **Enter key** set to **New line** in **Preferences**, it sends like <kbd>Enter</kbd> instead and puts the message in line (see [Enter key](/teams#enter-key)). When you come back to a conversation whose run is over, what was still waiting does not leave on its own: it goes back into the message box, as one message, for you to read again and send. If you already started writing there, it stays in line instead, and its arrow sends it.
+On each line, the arrow stops the run and sends that message at once, the others keep waiting: what the coworker had already written stays in the conversation, above your message, and the coworker answers with it in mind rather than starting over. The cross removes a line. **Clear** removes them all. Drag a line up or down to change the order they leave in, from the web, the desktop app or the iPhone and Android app (hold the line a moment first on a touch screen). <kbd>⌘</kbd> <kbd>Enter</kbd> (<kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows and Linux) does the same from the message box: it stops the run and sends what you just wrote, or the first message in line when the box is empty. With **Enter key** set to **New line** in **Preferences**, it sends like <kbd>Enter</kbd> instead and puts the message in line (see [Enter key](/teams#enter-key)). When you come back to a conversation whose run is over, what was still waiting does not leave on its own: it goes back into the message box, as one message, for you to read again and send. If you already started writing there, it stays in line instead, and its arrow sends it.
 
 ### Edit, delete and copy a message
 
@@ -206,6 +206,15 @@ Ask a coworker a quick question while it works, without stopping it: click <kbd>
 Press <kbd>Enter</kbd> (<kbd>⌘</kbd> <kbd>Enter</kbd> with [Enter key](/teams#enter-key) set to **New line**), or click the microphone and say the question, and the answer opens in a card above the message box, while the run goes on above it, its **Stop** still there. The coworker answers from the conversation and from what it has done so far in this run, in a few sentences, with no tool. Neither the question nor the answer is added to the conversation: the coworker never reads them again, and they are not in its history. One question at a time: a new one replaces the card, and the cross or <kbd>Esc</kbd> closes it for good. It also works when nothing runs, and in your Chief of Staff's conversations.
 
 The question runs on the model picked for the conversation and is paid like a message on that model, with the conversation it reads: from your Rerun credits when it runs on Rerun. A question holds up to 4,000 characters, and the coworker reads the most recent part of a long conversation. On a self-hosted install, it needs an engine updated since it shipped.
+
+### Formulas and diagrams
+
+An answer can hold math and diagrams, in a coworker's conversations and in the Chief of Staff's:
+
+- A formula between dollars, `$E=mc^2$` within a sentence or `$$\int_0^1 x^2\,dx$$`, shows drawn by [KaTeX](https://katex.org). A price stays a price: there is no space just inside the dollars of a formula and no digit right after its last one, so `$5 and $10` is never read as one, and `\$` always writes a dollar.
+- A ```` ```mermaid ```` block shows as a diagram, as in the [Brain](/brain#diagrams).
+
+In the [iPhone and Android app](/iphone-app), a `$$` formula and a diagram are drawn by your workspace's server, with a button to switch to their source; a formula within a sentence is written with the symbols the phone has (α, x², √, ∑). Offline, or when a formula or a diagram has a mistake, the block shows its source.
 
 ## Close, archive and delete a conversation
 

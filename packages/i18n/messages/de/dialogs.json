@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "Einladen",
             "sent": "Einladung an {email} gesendet",
-            "role": "Rolle"
+            "role": "Rolle",
+            "bandTitle": "Lade dein Team ein",
+            "bandDescription": "Jede Person bekommt eine E-Mail und einen eigenen Link. Du wählst ihre Rolle und die Boxes, in denen sie arbeitet.",
+            "adminsOnly": "Nur Admins laden ein",
+            "askAdmins": "Frag {admins}.",
+            "team": "{people, plural, one {# Person} other {# Personen}}{pending, plural, =0 {} other { · # ausstehend}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "Du kannst deine eigene Rolle nicht ändern",
         "adminGivesAdmin": "Nur ein Admin vergibt Admin",
         "roleTooWide": "Über deiner eigenen Rolle",
-        "nowRole": "{name} ist jetzt {role}"
+        "nowRole": "{name} ist jetzt {role}",
+        "sectionCount": "{count, plural, one {# Person} other {# Personen}}",
+        "noRole": "Keine Rolle",
+        "namedBoxes": "Ausgewählte Boxes"
     },
     "createWorkspace": {
         "nameRequired": "Name ist erforderlich",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "API-Schlüssel",
-        "connectSection": "Client verbinden",
-        "keysSection": "Schlüssel",
+        "connectSection": "MCP-Client verbinden",
+        "connectDescription": "Claude, ChatGPT, Cursor oder ein anderes Tool handelt in {brand} mit einem Schlüssel dieses Workspace.",
+        "keysSection": "API-Schlüssel",
+        "keysDescription": "{count, plural, =0 {Jeder Schlüssel handelt mit seinen Rechten: Behandle ihn wie ein Passwort.} one {# Schlüssel · er handelt mit seinen Rechten: Behandle ihn wie ein Passwort.} other {# Schlüssel · jeder handelt mit seinen Rechten: Behandle sie wie Passwörter.}}",
         "docsLink": "API-Schlüssel",
         "newKey": {
             "open": "Neuer Schlüssel",
@@ -388,10 +398,13 @@
         },
         "revoked": "{name} widerrufen",
         "adminOnly": "Nur Admins können API-Schlüssel verwalten",
-        "empty": "Noch kein Schlüssel. Behandle einen Schlüssel wie ein Passwort: Er handelt mit deinem Zugriff.",
-        "lastUsed": "Genutzt {time}",
-        "neverUsed": "Nie genutzt",
-        "revokeThisKey": "Diesen Schlüssel widerrufen",
+        "empty": "Noch kein Schlüssel.",
+        "neverUsed": "nie verwendet",
+        "usedAgo": "verwendet {time}",
+        "neverUsedFor": "seit {days, plural, one {# Tag} other {# Tagen}} unbenutzt",
+        "createdBy": "erstellt von {name} am {date}",
+        "revokeOne": "Widerrufen",
+        "revokeNamed": "{name} widerrufen",
         "created": {
             "warning": "Kopiere diesen Schlüssel jetzt. Er wird nie wieder angezeigt.",
             "copyKey": "Schlüssel kopieren",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "Webhooks",
         "adminOnly": "Nur Admins können Webhooks verwalten",
-        "endpointsSection": "Endpunkte",
+        "endpointsSection": "Deine Endpunkte",
+        "endpointsDescription": "{brand} sendet einen signierten POST an jede URL, wenn ein von dir gewähltes Ereignis eintritt.",
         "emptyTitle": "Noch kein Webhook",
         "emptyDescription": "Erhalte einen POST auf deinem Server, in Slack oder auf deinem Handy, wenn eine Ausführung endet oder ein Coworker dich braucht.",
         "docsLink": "So funktionieren Webhooks",
@@ -417,7 +431,15 @@
             "never": "Noch keine Zustellungen",
             "paused": "Pausiert"
         },
-        "rowSummary": "{host} · {count, plural, one {# Ereignis} other {# Ereignisse}} · {coworkers}",
+        "rowScope": "{count, plural, one {# Ereignis} other {# Ereignisse}} · {coworkers}",
+        "last": {
+            "delivered": "Zuletzt gesendet {time} · {code}",
+            "pending": "Gesendet {time} · wartet auf Antwort",
+            "retrying": "Fehlgeschlagen {time} · {code} · nächster Versuch {when}",
+            "retryingSoon": "Fehler {time} · {code} · neuer Versuch",
+            "failed": "Aufgegeben {time} nach {attempts} Versuchen · {code}",
+            "paused": "Pausiert: Es wird nichts gesendet"
+        },
         "toggle": "An {name} senden",
         "paused": "{name} ist pausiert",
         "resumed": "{name} ist aktiv",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "Signatur-Secret",
-            "secretHelp": "Prüfe damit den Header {header}, so wie bei Stripe.",
+            "secretHelp": "Prüfe damit den Header <mono>{header}</mono> jeder Zustellung: Er beweist, dass sie von {brand} kommt.",
             "showSecret": "Secret anzeigen",
             "hideSecret": "Secret ausblenden",
             "copySecret": "Secret kopieren",
             "secretCopied": "Secret kopiert",
             "rotate": "Erneuern",
             "deliveriesSection": "Letzte Zustellungen",
+            "deliveriesDescription": "{brand} wiederholt eine fehlgeschlagene Zustellung {hours} Stunden lang.",
             "sendTest": "Test senden",
             "testSent": "Testereignis gesendet",
             "noDeliveries": "Noch nichts gesendet. Sende ein Testereignis, um es hier zu sehen.",
@@ -455,9 +478,12 @@
             "redelivered": "Erneut gesendet",
             "testEvent": "Testereignis",
             "coworkersSection": "Coworker",
+            "coworkersDescription": "Nur die Ereignisse dieser Coworker werden gesendet.",
             "eventsSection": "Ereignisse",
+            "eventsDescription": "Was eine Zustellung auslöst.",
             "delete": "Löschen",
-            "deleteTitle": "Diesen Webhook löschen"
+            "deleteTitle": "Diesen Webhook löschen",
+            "deleteDescription": "Er empfängt nichts mehr, und sein Zustellprotokoll wird mitgelöscht."
         },
         "delete": {
             "title": "Diesen Webhook löschen?",
@@ -939,14 +965,11 @@
             "soul": "Soul"
         },
         "table": {
-            "title": "Ereignisse",
-            "when": "Wann",
-            "who": "Wer",
-            "what": "Was",
-            "box": "Box",
-            "from": "Quelle",
+            "title": "{count, plural, one {# Ereignis} other {# Ereignisse}}",
             "more": "{count} weitere anzeigen",
-            "none": "Kein Ereignis passt zu diesen Filtern"
+            "none": "Kein Ereignis passt zu diesen Filtern",
+            "description": "Neueste zuerst. Öffne eine Zeile für Details.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "{brand}-App",
@@ -955,13 +978,10 @@
             "run": "Coworker-Ausführung"
         },
         "detail": {
-            "what": "Aktion",
             "who": "Von",
             "when": "Datum",
             "change": "Änderung",
-            "box": "Box",
-            "source": "Quelle",
-            "noBox": "Ganzer Workspace"
+            "source": "Quelle"
         },
         "empty": {
             "title": "Noch nichts protokolliert",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "Admin"
+                "name": "Admin",
+                "summary": "Alles, inklusive Abrechnung und Rollen"
             },
             "manager": {
-                "name": "Manager"
+                "name": "Manager",
+                "summary": "Steuert die Coworker, die Boxes und das Brain, lädt Personen ein"
             },
             "member": {
-                "name": "Mitglied"
+                "name": "Mitglied",
+                "summary": "Setzt die Coworker der eigenen Boxes ein"
             },
             "viewer": {
-                "name": "Betrachter"
+                "name": "Betrachter",
+                "summary": "Liest das Brain, ändert nichts"
             },
             "billing": {
-                "name": "Abrechnung"
+                "name": "Abrechnung",
+                "summary": "Bezahlt die Rechnungen, verfolgt die Nutzung"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, one {# Mitglied hat} other {# Mitglieder haben}} diese Rolle. Gib ihnen:",
             "replacement": "Ihre neue Rolle",
             "confirm": "Löschen"
-        }
+        },
+        "summaryGroups": "Arbeitet mit {groups}",
+        "summaryNothing": "Noch keine Berechtigung",
+        "listTitle": "{count, plural, one {# Rolle} other {# Rollen}}",
+        "listDescription": "Jede Person hat eine. Die Rolle einer Person änderst du unter Mitglieder.",
+        "matrixTitle": "Im Detail, Gruppe für Gruppe",
+        "matrixDescription": "Jeder Klick hebt eine Zelle eine Stufe höher: Lesen, Schreiben, Verwalten. Öffne eine Gruppe, um eine einzelne Berechtigung anzuhaken."
     }
 }

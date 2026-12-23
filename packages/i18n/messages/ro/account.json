@@ -1,16 +1,22 @@
 {
     "language": {
         "field": "Limbă",
+        "coworkers": "Doar pentru dumneavoastră: coworkerii vorbesc limba spațiului de lucru.",
+        "appLanguage": "Limba aplicației",
         "automatic": "Automat",
         "automaticHint": "Urmează browserul: {language}.",
+        "chosen": "Aleasă de dumneavoastră, pe toate dispozitivele.",
         "failed": "Limba nu a putut fi schimbată. Încercați din nou."
     },
     "display": {
+        "title": "Afișare",
+        "thisDevice": "Doar pe acest dispozitiv, aplicat imediat.",
         "theme": "Temă",
         "font": "Font",
         "fontDefault": "Implicit",
         "fontSystem": "Sistem",
         "fontSerif": "Serif",
+        "themeHint": "Luminos, întunecat sau ca sistemul.",
         "chatTextSize": "Dimensiunea textului din chat",
         "chatTextSizeHint": "Doar mesajele din chat își schimbă dimensiunea.",
         "small": "Mic",
@@ -21,8 +27,10 @@
         "enterKeyNewLine": "Rând nou",
         "enterKeySendHint": "Shift + Enter pentru un rând nou",
         "enterKeyNewLineHint": "{mod} + Enter trimite",
+        "linksHint": "Unde se deschide un link postat într-un chat.",
+        "animations": "Animații",
         "reduceMotion": "Reduceți animațiile",
-        "reduceMotionHint": "Doar pe acest dispozitiv",
+        "reduceMotionHint": "Ferestrele și listele apar fără mișcare.",
         "reduceMotionSystem": "Sistemul dumneavoastră reduce deja animațiile",
         "holidayTheme": "Temă de sărbători",
         "holidayThemeHint": "Căciuli de Moș Crăciun și zăpadă, până pe 6 ianuarie"
@@ -93,8 +101,10 @@
     },
     "security": {
         "twoStep": "Verificare în doi pași",
-        "hint": "Încă un pas după conectare.",
         "on": "Activată",
+        "off": "Dezactivată",
+        "onHint": "Conectarea cere și un cod sau o cheie.",
+        "offHint": "Conectarea se face într-un singur pas. Adăugați o metodă pentru a vă proteja contul.",
         "remove": "Eliminați",
         "app": {
             "title": "Aplicație de autentificare",
@@ -120,7 +130,8 @@
         "lastMethod": "Aceasta este ultima dumneavoastră metodă: verificarea în doi pași se dezactivează, iar codurile de rezervă nu mai funcționează.",
         "backup": {
             "title": "Coduri de rezervă",
-            "description": "Au rămas {left, number} din {total, number}.",
+            "left": "{left, number} din {total, number} rămase · pentru a intra fără telefon",
+            "few": "{left, plural, one {Doar # cod} few {Doar # coduri} other {Doar # de coduri}} din {total, number}: generați altele noi",
             "newCodes": "Coduri noi",
             "newTitle": "Generați coduri de rezervă noi?",
             "newDescription": "Codurile salvate nu vor mai funcționa."
@@ -134,6 +145,8 @@
             "signOutOthersDescription": "Toate celelalte browsere și aplicații conectate la acest cont vor trebui să se conecteze din nou.",
             "signedOut": "Deconectat",
             "activeNow": "Activ acum",
+            "lastActive": "Activ {ago}",
+            "lastActiveOn": "Ultima activitate pe {date}",
             "device": {
                 "browserOn": "{browser} pe {os}",
                 "browser": "{browser}",
@@ -182,6 +195,56 @@
             "chromebook": "Chromebook",
             "securityKey": "Cheie de securitate",
             "passkey": "Cheie de acces"
+        }
+    },
+    "overview": {
+        "memberSince": "Membru din {date}",
+        "changePhoto": "Schimbați fotografia",
+        "edit": "Editați profilul",
+        "graph": {
+            "title": "{count, plural, one {# rulare în ultimul an} few {# rulări în ultimul an} other {# de rulări în ultimul an}}",
+            "detail": "Ați fost aici {days, plural, one {# zi} few {# zile} other {# de zile}} · {streak, plural, =0 {nicio serie acum} one {# zi la rând acum} few {# zile la rând acum} other {# de zile la rând acum}}, recordul dvs. este de {record, plural, one {# zi} few {# zile} other {# de zile}}",
+            "label": "{count, plural, one {# rulare în ultimul an} few {# rulări în ultimul an} other {# de rulări în ultimul an}}",
+            "runs": "{count, plural, =0 {Nicio rulare} one {# rulare} few {# rulări} other {# de rulări}}",
+            "here": "ați fost aici",
+            "less": "Mai puțin",
+            "more": "Mai mult"
+        },
+        "crew": {
+            "title": "Echipa dvs.",
+            "detail": "Coworkerii care au făcut cel mai mult pentru dvs. anul acesta",
+            "runs": "{count, plural, one {# rulare} few {# rulări} other {# de rulări}}"
+        },
+        "card": {
+            "subtitle": "Anul meu {year} cu coworkerii mei",
+            "hoursValue": "{hours} h",
+            "hoursLabel": "de muncă delegată",
+            "runsLabel": "{count, plural, one {rulare} few {rulări} other {de rulări}}",
+            "daysLabel": "{count, plural, one {zi activă} few {zile active} other {de zile active}}",
+            "topValue": "Top {percent} %",
+            "topLabel": "dintre spațiile de lucru {brand}"
+        },
+        "share": {
+            "title": "Distribuiți cardul",
+            "withLink": "Fiecare distribuire include linkul dvs. de recomandare. Dacă un prieten se abonează prin el, primiți fiecare câte o lună.",
+            "withoutLink": "Descărcați imaginea anului dvs. sau copiați-o pentru a o publica.",
+            "copy": "Copiați",
+            "copyLink": "Copiați linkul",
+            "copied": "Copiat",
+            "copyFailed": "Linkul nu a putut fi copiat.",
+            "postX": "Publicați pe X",
+            "linkedin": "LinkedIn",
+            "download": "Descărcați",
+            "copyImage": "Copiați imaginea",
+            "pictureFailed": "Imaginea nu a putut fi creată. Reîncercați.",
+            "postText": "Anul meu {year} cu coworkerii mei pe {brand}",
+            "fileName": "anul-meu-{year}-pe-rerun.png"
+        },
+        "referrals": {
+            "count": "{count, plural, =0 {Nimeni nu s-a înscris încă prin linkul dvs.} one {# înscriere datorită dvs.} few {# înscrieri datorită dvs.} other {# de înscrieri datorită dvs.}}",
+            "none": "Un prieten care se abonează vă aduce câte o lună fiecăruia.",
+            "statuses": "{subscribed, plural, one {# abonat} few {# abonați} other {# de abonați}} · {trial, plural, one {# în probă} few {# în probă} other {# în probă}}",
+            "months": "{count, plural, one {# lună câștigată} few {# luni câștigate} other {# de luni câștigate}}"
         }
     }
 }

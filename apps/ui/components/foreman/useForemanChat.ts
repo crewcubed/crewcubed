@@ -164,7 +164,7 @@ export function useForemanChat({ onRefused, simpleView = false }: ForemanChatOpt
             holdRun(null)
         },
     })
-    const { messages, setMessages, status, clearError, stopStream, messagesRef, conversationWindow, readHistory, applyHistory, reconnecting, runError, setRunError, setSeededUsage, contextStats, conversationTokens, send: sendToEngine, regenerate: regenerateTurn, retryLastTurn: retryTurn, stopping, stopRun, attachToRun: attach } = chat
+    const { messages, setMessages, status, clearError, stopStream, messagesRef, conversationWindow, readHistory, readHistoryOrNothing, applyHistory, reconnecting, runError, setRunError, setSeededUsage, contextStats, conversationTokens, send: sendToEngine, regenerate: regenerateTurn, retryLastTurn: retryTurn, stopping, stopRun, attachToRun: attach } = chat
     const { openOn } = conversationWindow
 
     const liveStatus = useRef(status)
@@ -223,6 +223,21 @@ export function useForemanChat({ onRefused, simpleView = false }: ForemanChatOpt
         [attach, holdRun, setRunError]
     )
 
+    // A run started beside the composer (a held message run anyway) is followed like one found on arrival,
+    // once the conversation is read again: the engine took the held message and its alert out to start it.
+    const followRun = useCallback(
+        (runId: string) => {
+            const conversationId = sessionId
+            holdRun(runId)
+            void readHistoryOrNothing().then(read => {
+                if (!stillOnScreen(conversationId)) return
+                if (read.length > 0) applyHistory(read)
+                return attachToRun(conversationId, runId)
+            })
+        },
+        [holdRun, readHistoryOrNothing, applyHistory, attachToRun, sessionId]
+    )
+
     // The run a stop the engine refused left going, followed again: what waits in the queue leaves
     // once it is over rather than into it.
     const [stopRefusedFor, setStopRefusedFor] = useState<string | null>(null)
@@ -242,21 +257,26 @@ export function useForemanChat({ onRefused, simpleView = false }: ForemanChatOpt
                 clearError()
                 const res = await fetch(`${ENGINE_ROUTE}?${params}`, { method: 'DELETE' }).catch(() => null)
                 if (res?.ok) return true
-                if (runId && stillOnScreen(sessionId)) {
-                    holdRun(runId)
-                    setStopRefusedFor(runId)
-                    void attachToRun(sessionId, runId)
+                // The hub names the runs it left going: the one this tab held may be stopped while another goes on,
+                // and a stop pressed before the run was named here holds none.
+                const named = ((await res?.json().catch(() => null)) as { leftGoing?: string[] } | null)?.leftGoing ?? []
+                const leftGoing = named.length === 0 || (runId && named.includes(runId)) ? runId : named[0]
+                if (leftGoing && stillOnScreen(sessionId)) {
+                    holdRun(leftGoing)
+                    setStopRefusedFor(leftGoing)
+                    void attachToRun(sessionId, leftGoing)
                 }
                 return false
             }),
         [stopRun, stopStream, clearError, holdRun, sessionId, attachToRun]
     )
 
-    // Closing a question ends the turn without answering it, the way an agent's chat does.
+    // Closing a question ends the turn without answering it, the way an agent's chat does. Resolves as
+    // `stop` does, so the column says when the run goes on.
     const dismissWidget = useCallback(
         (toolCallId: string) => {
             setDismissedCallId(toolCallId)
-            void stop()
+            return stop()
         },
         [stop]
     )
@@ -357,5 +377,5 @@ export function useForemanChat({ onRefused, simpleView = false }: ForemanChatOpt
     const { olderLeft, loadingOlder, olderFailed, loadOlder, retryOlder } = conversationWindow
     const messageFeed = useMemo(() => ({ olderLeft, loadingOlder, olderFailed, loadOlder, retryOlder }), [olderLeft, loadingOlder, olderFailed, loadOlder, retryOlder])
 
-    return { messages, setMessages, status, clearError, messageFeed, readHistory, applyHistory, sendingRef: chat.sendingRef, error, dismissError, stop, stopping, sendMessage: send, regenerate, retryLastTurn, answerWidget, dismissWidget, pendingWidget, restoreDone, restoredProposals, contextStats, conversationTokens, runError, reconnecting, activeRunId, sentRunId, runLeftGoing }
+    return { messages, setMessages, status, clearError, messageFeed, readHistory, applyHistory, sendingRef: chat.sendingRef, error, dismissError, stop, stopping, sendMessage: send, regenerate, retryLastTurn, answerWidget, dismissWidget, pendingWidget, restoreDone, restoredProposals, contextStats, conversationTokens, runError, reconnecting, activeRunId, sentRunId, runLeftGoing, followRun }
 }

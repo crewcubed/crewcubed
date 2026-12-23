@@ -28,8 +28,8 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 
 `crew_open_settings` answers `<service>/open/<screen>` with the steps.
 
-- **Desktop app:** a click on such a link opens that screen of Settings instead of a page (`open-settings.ts`): the hosted page's own gear,
-  then the entry by its label in the page's language. Only screens on the list, and only a click by the person.
+- **Desktop app:** a click on such a link opens that screen of Settings instead of a page (`open-settings.ts`): the hosted page's
+  own address for it (`?settings=members`), set without a reload, so nothing depends on Rerun's buttons or words. Only screens on the list, and only a click by the person.
 - **Phone app:** the screens it has open there (`crew-cubed-settings-link.ts`): Notifications, Storage, Preferences, Profile.
 - **Everywhere else** (a browser, an older app, a screen the phone lacks) the link is a page of ours with the steps.
 - Billing and API keys are not on the list.

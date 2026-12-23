@@ -307,5 +307,38 @@
         "signOut": "サインアウト",
         "prompt": "{brand}のロックを解除",
         "cancel": "キャンセル"
+    },
+    "machine": {
+        "title": "マシン",
+        "name": "{size, select, small {スモールマシン} medium {ミディアムマシン} large {ラージマシン} other {マシン}}",
+        "specs": "{vcpus} vCPU · {memory}GB",
+        "state": {
+            "running": "稼働中",
+            "memory": "メモリ不足",
+            "disk": "ディスク残りわずか",
+            "full": "フル稼働",
+            "backup": "バックアップ中",
+            "updating": "更新中",
+            "restarting": "再起動中",
+            "archived": "アーカイブ済み",
+            "restoring": "再開中"
+        },
+        "meter": {
+            "disk": "ディスク",
+            "memory": "メモリ",
+            "cpu": "CPU"
+        },
+        "upgrade": "マシンをアップグレード"
+    },
+    "addOns": {
+        "title": "アドオン",
+        "connected": "{count, plural, other {#件接続済み}}",
+        "signedOut": "{count, plural, other {#件ログアウト}}",
+        "hint": {
+            "linkedin": "LinkedInで見込み客探し",
+            "whatsapp": "WhatsAppで返信",
+            "slack": "Slackに参加",
+            "x": "Xに投稿、1件ごとに課金"
+        }
     }
 }

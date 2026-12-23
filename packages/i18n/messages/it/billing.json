@@ -24,24 +24,6 @@
             "creditUsage": "Uso dei crediti",
             "creditsLeft": "{credits} rimasti"
         },
-        "referrals": {
-            "linkLabel": "Il tuo link di invito",
-            "copy": "Copia",
-            "copied": "Copiato",
-            "capped": "Tutti i {cap} mesi guadagnati. Il tuo link regala comunque un mese agli amici.",
-            "freeMonths": "Mesi gratis",
-            "monthsOf": "{earned} su {cap}",
-            "progressLabel": "{earned} mesi gratis guadagnati su {cap}",
-            "friends": "Amici",
-            "empty": "Gli amici che si iscrivono con il tuo link compaiono qui.",
-            "more": "+{count} altri",
-            "status": {
-                "subscribed": "+1 mese",
-                "trial": "Prova",
-                "signed_up": "Iscritto",
-                "canceled": "Annullato"
-            }
-        },
         "change": {
             "changeScheduledTitle": "Modifica programmata",
             "changeToSlots": "Passa a {count, plural, one {<n></n> slot {provider}} other {<n></n> slot {provider}}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "Crediti di prova esauriti",
             "outOfCredits": "Crediti esauriti",
             "left": "{figure} rimasti",
-            "ariaUsed": "Crediti {brand} usati"
+            "ariaUsed": "Crediti {brand} usati",
+            "info": {
+                "open": "A cosa servono i crediti",
+                "title": "I crediti sono facoltativi",
+                "subtitle": "I tuoi coworker lavorano anche senza.",
+                "ownAi": "L’IA di {brand}",
+                "bestModel": "Il modello migliore per ogni attività",
+                "paidData": "Dati a pagamento",
+                "paidDataDetail": "Email, telefoni, aziende…",
+                "spends": "Crediti",
+                "docs": "Come funzionano i crediti"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "Fatturazione",
             "home": {
                 "title": "Fatturazione",
-                "renews": "{brand} Pro · si rinnova il {date}",
-                "offer": "{brand} Pro · offerta {offer} fino al {date}",
-                "ends": "{brand} Pro · termina il {date}",
-                "declined": "{brand} Pro · pagamento rifiutato",
-                "trial": "Prova gratuita · {count, plural, one {# giorno rimasto} other {# giorni rimasti}}"
+                "description": "Il tuo piano, i tuoi crediti, la tua macchina e le tue fatture."
             },
             "plan": {
                 "title": "Gestisci il piano",
@@ -956,10 +945,6 @@
                 "title": "Fatture",
                 "description": "Ogni addebito, pronto da scaricare."
             },
-            "referral": {
-                "title": "Invita un amico",
-                "description": "Un amico passa a Pro, e avete entrambi un mese gratis."
-            },
             "cancel": {
                 "title": "Disdici {brand} Pro",
                 "trialTitle": "Annulla la prova",
@@ -999,12 +984,24 @@
                     "ends": "Termina il {date}",
                     "monthlyFrom": "Mensile dal {date}"
                 },
-                "monthlyRenews": "{amount} al mese · si rinnova il {date}",
-                "monthlyEnds": "{amount} al mese · termina il {date}",
-                "yearlyRenews": "{amount} all'anno · si rinnova il {date}",
-                "yearlyEnds": "{amount} all'anno · termina il {date}",
                 "trialLine": "Gratis fino al {date}, poi {amount} al mese",
-                "offerLine": "Offerta {offer} fino al {date}, poi {amount} al mese"
+                "offerLine": "Offerta {offer} fino al {date}, poi {amount} al mese",
+                "lines": {
+                    "planDetail": "Il workspace, i suoi coworker e il Brain",
+                    "slots": "{count, plural, one {# slot} other {# slot}}",
+                    "discount": "Sconto",
+                    "adjustment": "Tasse e crediti"
+                },
+                "sheet": {
+                    "title": "Prossima fattura",
+                    "firstTitle": "Prima fattura",
+                    "lastTitle": "Nessuna fattura dopo questo periodo",
+                    "on": "Il {date}",
+                    "onCard": "Il {date}, sulla {card}",
+                    "ends": "Il piano termina il {date}: non ti verrà addebitato altro.",
+                    "totalMonth": "Totale al mese",
+                    "totalYear": "Totale all'anno"
+                }
             },
             "credits": {
                 "title": "Crediti {brand}",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "Vedi l'uso",
                 "details": "Dettagli",
                 "leftLabel": "Crediti rimasti",
-                "month": "{month} su {total} questo mese",
-                "monthAndPacks": "{month} su {total} questo mese · {packs} da pacchetti",
                 "trialLine": "Crediti di prova, riportati quando inizia Pro",
                 "locked": {
                     "pastDue": "Paga prima la fattura rifiutata.",
                     "canceling": "Riprendi Pro per aggiungere crediti."
-                }
+                },
+                "left": "{count, plural, one {<n>{countText}</n> credito rimasto} other {<n>{countText}</n> crediti rimasti}}",
+                "monthOf": "{month} dei {total} del mese",
+                "monthOfAndPacks": "{month} dei {total} del mese · {packs} dai pacchetti",
+                "resets": "Il mese riparte da {total} il {date}."
             },
             "machine": {
                 "title": "Macchina",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} GB su {total}",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "App a pagamento",
                 "manage": "Gestisci gli slot",
-                "off": "Spento",
-                "slots": "{count} · {amount}"
+                "notOn": "Non attiva",
+                "slotsMonthly": "{count, plural, one {# slot} other {# slot}} · {amount}/mese",
+                "slotsYearly": "{count, plural, one {# slot} other {# slot}} · {amount}/anno"
             },
             "payment": {
                 "title": "Pagamento",
                 "update": "Aggiorna",
                 "add": "Aggiungi carta",
-                "noCard": "Ancora nessuna carta"
+                "noCard": "Ancora nessuna carta",
+                "change": "Cambia carta",
+                "declinedOn": "Rifiutata il {date}",
+                "billedTo": "Intestata a {name}"
             },
             "history": "Cronologia",
             "allInvoices": "Tutte le fatture",
@@ -1384,5 +1388,45 @@
         "ending": "Termina il {date}",
         "pastDue": "Pagamento rifiutato",
         "manage": "Gestiscilo dal tuo telefono."
+    },
+    "invite": {
+        "title": "Un amico si abbona, ognuno guadagna un mese",
+        "rule": "Quando un amico paga il primo mese con il tuo link, un mese viene scalato dalla sua prossima fattura e dalla tua. Invita più amici: i tuoi mesi gratis si sommano.",
+        "postX": "Pubblica su X",
+        "linkedin": "Su LinkedIn",
+        "email": "Per e-mail",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "copyLink": "Copia il link",
+        "tagMe": "+1 mese per te",
+        "tagFriend": "+1 mese per il tuo amico",
+        "postText": "I miei coworker AI girano su {brand}. Abbonati con il mio link e ognuno guadagna un mese gratis.",
+        "mailSubject": "Un mese gratis di {brand}",
+        "mailBody": "Ciao,\n\nuso {brand} per i miei coworker AI. Registrati con il mio link: quando ti abboni, ognuno guadagna un mese gratis.\n\n{link}",
+        "months": {
+            "title": "{count, plural, one {# mese guadagnato} other {# mesi guadagnati}} su {cap}",
+            "none": "Il tuo primo mese arriva quando un amico paga il suo piano.",
+            "earned": "Ogni mese guadagnato viene scalato da una fattura.",
+            "nextInvoice": "Ogni mese guadagnato viene scalato da una fattura. Prossima fattura il {date}: {amount}",
+            "capped": "Tutti i {cap} mesi guadagnati. Il tuo link regala comunque un mese a ogni amico."
+        },
+        "friends": {
+            "title": "{count, plural, one {# amico si è registrato con il tuo link} other {# amici si sono registrati con il tuo link}}",
+            "emptyTitle": "I tuoi amici",
+            "empty": "Nessuno per ora. Gli amici che si registrano con il tuo link compaiono qui.",
+            "more": "+{count} altri",
+            "line": {
+                "subscribed": "Abbonato il {date} · un mese gratis per entrambi",
+                "trial": "In prova fino al {date} · se si abbona, ognuno guadagna un mese",
+                "signed_up": "Registrato il {date} · non ha ancora iniziato una prova",
+                "canceled": "Uscito il {date} · senza abbonarsi"
+            },
+            "badge": {
+                "subscribed": "+1 mese",
+                "trial": "In prova",
+                "signed_up": "Registrato",
+                "canceled": "Uscito"
+            }
+        }
     }
 }

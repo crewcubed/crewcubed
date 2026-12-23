@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "Convidar",
             "sent": "Convite enviado para {email}",
-            "role": "Função"
+            "role": "Função",
+            "bandTitle": "Convide sua equipe",
+            "bandDescription": "Cada pessoa recebe um e-mail e um link só dela. Você escolhe a função e os Boxes em que ela trabalha.",
+            "adminsOnly": "Só um admin pode convidar",
+            "askAdmins": "Peça a {admins}.",
+            "team": "{people, plural, one {# pessoa} other {# pessoas}}{pending, plural, =0 {} one { · # pendente} other { · # pendentes}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "Você não pode alterar sua própria função",
         "adminGivesAdmin": "Só um Admin concede Admin",
         "roleTooWide": "Além da sua própria função",
-        "nowRole": "{name} agora é {role}"
+        "nowRole": "{name} agora é {role}",
+        "sectionCount": "{count, plural, one {# pessoa} other {# pessoas}}",
+        "noRole": "Sem função",
+        "namedBoxes": "Boxes designados"
     },
     "createWorkspace": {
         "nameRequired": "O nome é obrigatório",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "Chaves de API",
-        "connectSection": "Conectar um cliente",
-        "keysSection": "Chaves",
+        "connectSection": "Conectar um cliente MCP",
+        "connectDescription": "Claude, ChatGPT, Cursor ou outra ferramenta age no {brand} com uma chave deste workspace.",
+        "keysSection": "Chaves de API",
+        "keysDescription": "{count, plural, =0 {Cada chave age com o acesso dela: trate-a como uma senha.} one {# chave · ela age com o acesso dela: trate-a como uma senha.} other {# chaves · cada uma age com o acesso dela: trate-as como senhas.}}",
         "docsLink": "Chaves de API",
         "newKey": {
             "open": "Nova chave",
@@ -388,10 +398,13 @@
         },
         "revoked": "{name} revogada",
         "adminOnly": "Só um admin pode gerenciar as chaves de API",
-        "empty": "Nenhuma chave ainda. Trate uma chave como uma senha: ela age com o seu acesso.",
-        "lastUsed": "Usada {time}",
-        "neverUsed": "Nunca usada",
-        "revokeThisKey": "Revogar esta chave",
+        "empty": "Nenhuma chave ainda.",
+        "neverUsed": "nunca usada",
+        "usedAgo": "usada {time}",
+        "neverUsedFor": "sem uso há {days, plural, one {# dia} other {# dias}}",
+        "createdBy": "criada por {name} em {date}",
+        "revokeOne": "Revogar",
+        "revokeNamed": "Revogar {name}",
         "created": {
             "warning": "Copie esta chave agora. Ela nunca mais será mostrada.",
             "copyKey": "Copiar a chave",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "Webhooks",
         "adminOnly": "Só um admin pode gerenciar os webhooks",
-        "endpointsSection": "Endpoints",
+        "endpointsSection": "Seus endpoints",
+        "endpointsDescription": "O {brand} envia um POST assinado para cada URL quando acontece um evento que você escolheu.",
         "emptyTitle": "Nenhum webhook ainda",
         "emptyDescription": "Receba um POST no seu servidor, no Slack ou no seu celular quando uma execução termina ou um coworker precisa de você.",
         "docsLink": "Como os webhooks funcionam",
@@ -417,7 +431,15 @@
             "never": "Nenhum envio ainda",
             "paused": "Pausado"
         },
-        "rowSummary": "{host} · {count, plural, one {# evento} other {# eventos}} · {coworkers}",
+        "rowScope": "{count, plural, one {# evento} other {# eventos}} · {coworkers}",
+        "last": {
+            "delivered": "Último envio {time} · {code}",
+            "pending": "Enviado {time} · aguardando resposta",
+            "retrying": "Falhou {time} · {code} · próxima tentativa {when}",
+            "retryingSoon": "Falhou {time} · {code} · tentando de novo",
+            "failed": "Abandonado {time} após {attempts} tentativas · {code}",
+            "paused": "Pausado: nada é enviado"
+        },
         "toggle": "Enviar para {name}",
         "paused": "{name} está pausado",
         "resumed": "{name} está ativo",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "Segredo de assinatura",
-            "secretHelp": "Use-o para verificar o cabeçalho {header}, do mesmo jeito que você verifica o da Stripe.",
+            "secretHelp": "Use-o para verificar o cabeçalho <mono>{header}</mono> de cada envio: ele prova que o envio vem do {brand}.",
             "showSecret": "Mostrar o segredo",
             "hideSecret": "Ocultar o segredo",
             "copySecret": "Copiar o segredo",
             "secretCopied": "Segredo copiado",
             "rotate": "Trocar",
             "deliveriesSection": "Envios recentes",
+            "deliveriesDescription": "O {brand} tenta de novo um envio que falha, por {hours} horas.",
             "sendTest": "Enviar um teste",
             "testSent": "Evento de teste enviado",
             "noDeliveries": "Nada enviado ainda. Envie um evento de teste para vê-lo aqui.",
@@ -455,9 +478,12 @@
             "redelivered": "Enviado de novo",
             "testEvent": "Evento de teste",
             "coworkersSection": "Coworkers",
+            "coworkersDescription": "Só os eventos destes coworkers são enviados.",
             "eventsSection": "Eventos",
+            "eventsDescription": "O que dispara um envio.",
             "delete": "Excluir",
-            "deleteTitle": "Excluir este webhook"
+            "deleteTitle": "Excluir este webhook",
+            "deleteDescription": "Ele não recebe mais nada, e o histórico de envios vai junto."
         },
         "delete": {
             "title": "Excluir este webhook?",
@@ -939,14 +965,11 @@
             "soul": "Soul"
         },
         "table": {
-            "title": "Eventos",
-            "when": "Quando",
-            "who": "Quem",
-            "what": "O quê",
-            "box": "Box",
-            "from": "Origem",
+            "title": "{count, plural, one {# evento} other {# eventos}}",
             "more": "Mostrar mais {count}",
-            "none": "Nenhum evento corresponde a estes filtros"
+            "none": "Nenhum evento corresponde a estes filtros",
+            "description": "Mais recentes primeiro. Abra uma linha para o detalhe.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "App do {brand}",
@@ -955,13 +978,10 @@
             "run": "Execução de um coworker"
         },
         "detail": {
-            "what": "Ação",
             "who": "Por",
             "when": "Data",
             "change": "Mudança",
-            "box": "Box",
-            "source": "Origem",
-            "noBox": "Todo o workspace"
+            "source": "Origem"
         },
         "empty": {
             "title": "Nada registrado ainda",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "Admin"
+                "name": "Admin",
+                "summary": "Tudo, incluindo cobrança e funções"
             },
             "manager": {
-                "name": "Manager"
+                "name": "Manager",
+                "summary": "Gerencia os coworkers, os Boxes e o Brain, convida pessoas"
             },
             "member": {
-                "name": "Membro"
+                "name": "Membro",
+                "summary": "Coloca os coworkers dos seus Boxes para trabalhar"
             },
             "viewer": {
-                "name": "Visualizador"
+                "name": "Visualizador",
+                "summary": "Lê o Brain, não altera nada"
             },
             "billing": {
-                "name": "Cobrança"
+                "name": "Cobrança",
+                "summary": "Paga as faturas, acompanha o uso"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, one {# membro tem} many {# membros têm} other {# membros têm}} esta função. Dê a eles:",
             "replacement": "A nova função deles",
             "confirm": "Excluir"
-        }
+        },
+        "summaryGroups": "Trabalha com {groups}",
+        "summaryNothing": "Nenhuma permissão ainda",
+        "listTitle": "{count, plural, one {# função} other {# funções}}",
+        "listDescription": "Cada pessoa tem uma. A função de alguém é alterada em Membros.",
+        "matrixTitle": "O detalhe, grupo por grupo",
+        "matrixDescription": "Cada clique sobe uma célula um nível: Leitura, Escrita, Gerenciamento. Abra um grupo para marcar uma única permissão."
     }
 }

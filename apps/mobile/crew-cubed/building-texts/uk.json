@@ -315,9 +315,17 @@
   "from": "fac53813",
   "to": "Будівлі: {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "6c753807",
+  "to": "Кожна людина отримає email і власне посилання. Ви обираєте її роль і Будівлі, у яких вона працює."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Будівлі"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "195da19d",
+  "to": "Названі Будівлі"
  },
  "dialogs.members.scope.all.description": {
   "from": "f7744227",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "8fcab426",
   "to": "Лише в Будівлях, до яких вони мають доступ"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "6bf8e90d",
+  "to": "Керує колегами, Будівлями і Brain, запрошує людей"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "0f14ba49",
+  "to": "Дає роботу колегам зі своїх Будівель"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

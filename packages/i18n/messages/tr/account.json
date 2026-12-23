@@ -1,16 +1,22 @@
 {
     "language": {
         "field": "Dil",
+        "coworkers": "Yalnızca sizin için: coworker'larınız çalışma alanının dilini konuşur.",
+        "appLanguage": "Uygulama dili",
         "automatic": "Otomatik",
         "automaticHint": "Tarayıcınızı izler: {language}.",
+        "chosen": "Sizin seçiminiz, tüm cihazlarınızda.",
         "failed": "Dil değiştirilemedi. Tekrar deneyin."
     },
     "display": {
+        "title": "Görünüm",
+        "thisDevice": "Yalnızca bu cihazda, hemen uygulanır.",
         "theme": "Tema",
         "font": "Yazı tipi",
         "fontDefault": "Varsayılan",
         "fontSystem": "Sistem",
         "fontSerif": "Serif",
+        "themeHint": "Açık, koyu veya sisteminiz gibi.",
         "chatTextSize": "Sohbet metni boyutu",
         "chatTextSizeHint": "Yalnızca sohbet mesajlarının boyutu değişir.",
         "small": "Küçük",
@@ -21,8 +27,10 @@
         "enterKeyNewLine": "Yeni satır",
         "enterKeySendHint": "Yeni satır için Shift + Enter",
         "enterKeyNewLineHint": "{mod} + Enter gönderir",
+        "linksHint": "Bir sohbette paylaşılan bağlantının açıldığı yer.",
+        "animations": "Animasyonlar",
         "reduceMotion": "Hareketi azalt",
-        "reduceMotionHint": "Yalnızca bu cihazda",
+        "reduceMotionHint": "Pencereler ve listeler hareketsiz görünür.",
         "reduceMotionSystem": "Sisteminiz hareketi zaten azaltıyor",
         "holidayTheme": "Yılbaşı teması",
         "holidayThemeHint": "Noel Baba şapkaları ve kar, 6 Ocak’a kadar"
@@ -93,8 +101,10 @@
     },
     "security": {
         "twoStep": "İki adımlı doğrulama",
-        "hint": "Girişten sonra bir adım daha.",
         "on": "Açık",
+        "off": "Kapalı",
+        "onHint": "Giriş yaparken bir kod veya anahtar da istenir.",
+        "offHint": "Giriş tek adımda yapılıyor. Hesabınızı korumak için bir yöntem ekleyin.",
         "remove": "Kaldır",
         "app": {
             "title": "Kimlik doğrulama uygulaması",
@@ -120,7 +130,8 @@
         "lastMethod": "Bu son yönteminiz: iki adımlı doğrulama kapanır ve yedek kodlarınız artık çalışmaz.",
         "backup": {
             "title": "Yedek kodlar",
-            "description": "Kalan: {left, number} / {total, number}.",
+            "left": "{total, number} kodun {left, number} tanesi kaldı · telefonunuz olmadan giriş için",
+            "few": "{left, plural, other {Yalnızca # kod kaldı}} ({total, number} kodun): yenilerini oluşturun",
             "newCodes": "Yeni kodlar",
             "newTitle": "Yeni yedek kodlar oluşturulsun mu?",
             "newDescription": "Kaydettiğiniz kodlar artık çalışmaz."
@@ -134,6 +145,8 @@
             "signOutOthersDescription": "Bu hesaba giriş yapmış diğer tüm tarayıcılar ve uygulamalar yeniden giriş yapmak zorunda kalacak.",
             "signedOut": "Çıkış yapıldı",
             "activeNow": "Şu an etkin",
+            "lastActive": "{ago} aktif",
+            "lastActiveOn": "Son etkinlik: {date}",
             "device": {
                 "browserOn": "{os} üzerinde {browser}",
                 "browser": "{browser}",
@@ -182,6 +195,56 @@
             "chromebook": "Chromebook",
             "securityKey": "Güvenlik anahtarı",
             "passkey": "Geçiş anahtarı"
+        }
+    },
+    "overview": {
+        "memberSince": "Üyelik tarihi: {date}",
+        "changePhoto": "Fotoğrafı değiştir",
+        "edit": "Profili düzenle",
+        "graph": {
+            "title": "{count, plural, one {Son bir yılda # çalıştırma} other {Son bir yılda # çalıştırma}}",
+            "detail": "{days, plural, one {# gün} other {# gün}} buradaydınız · {streak, plural, =0 {şu an seri yok} one {şu an # gün üst üste} other {şu an # gün üst üste}}, rekorunuz {record, plural, one {# gün} other {# gün}}",
+            "label": "{count, plural, one {Son bir yılda # çalıştırma} other {Son bir yılda # çalıştırma}}",
+            "runs": "{count, plural, =0 {Çalıştırma yok} one {# çalıştırma} other {# çalıştırma}}",
+            "here": "buradaydınız",
+            "less": "Az",
+            "more": "Çok"
+        },
+        "crew": {
+            "title": "Ekibiniz",
+            "detail": "Bu yıl sizin için en çok iş yapan coworker'lar",
+            "runs": "{count, plural, one {# çalıştırma} other {# çalıştırma}}"
+        },
+        "card": {
+            "subtitle": "Coworker'larımla {year} yılım",
+            "hoursValue": "{hours} sa",
+            "hoursLabel": "devredilen iş",
+            "runsLabel": "{count, plural, one {çalıştırma} other {çalıştırma}}",
+            "daysLabel": "{count, plural, one {aktif gün} other {aktif gün}}",
+            "topValue": "İlk %{percent}",
+            "topLabel": "{brand} çalışma alanları arasında"
+        },
+        "share": {
+            "title": "Kartınızı paylaşın",
+            "withLink": "Her paylaşım davet bağlantınızı içerir. Bir arkadaşınız bununla abone olursa ikiniz de bir ay kazanırsınız.",
+            "withoutLink": "Yılınızın görselini indirin ya da paylaşmak için kopyalayın.",
+            "copy": "Kopyala",
+            "copyLink": "Bağlantıyı kopyala",
+            "copied": "Kopyalandı",
+            "copyFailed": "Bağlantı kopyalanamadı.",
+            "postX": "X'te paylaş",
+            "linkedin": "LinkedIn",
+            "download": "İndir",
+            "copyImage": "Görseli kopyala",
+            "pictureFailed": "Görsel oluşturulamadı. Tekrar deneyin.",
+            "postText": "{brand}'da coworker'larımla {year} yılım",
+            "fileName": "rerunda-{year}-yilim.png"
+        },
+        "referrals": {
+            "count": "{count, plural, =0 {Bağlantınızla henüz kimse kaydolmadı} one {Sayenizde # kişi kaydoldu} other {Sayenizde # kişi kaydoldu}}",
+            "none": "Abone olan bir arkadaşınız ikinize de bir ay kazandırır.",
+            "statuses": "{subscribed, plural, one {# abone} other {# abone}} · {trial, plural, one {# deneme sürümünde} other {# deneme sürümünde}}",
+            "months": "{count, plural, one {# ay kazanıldı} other {# ay kazanıldı}}"
         }
     }
 }

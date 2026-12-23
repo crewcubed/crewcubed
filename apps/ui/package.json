@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3050",
-    "build": "next build",
+    "build": "export NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=8192}\" && next build",
     "start": "next start",
     "lint": "eslint",
     "ts-check": "export NODE_OPTIONS=\"${NODE_OPTIONS:-} --max-old-space-size=10240\" && ([ -f next-env.d.ts ] || next typegen >/dev/null) && tsc --noEmit && ([ ! -f ../../cloud/scripts/check.sh ] || bash ../../cloud/scripts/check.sh)",
@@ -77,6 +77,7 @@
     "fflate": "^0.8.2",
     "google-auth-library": "^11.4.1",
     "input-otp": "^1.5.0",
+    "katex": "^0.16.47",
     "libphonenumber-js": "^1.13.14",
     "lucide-react": "^1.64.0",
     "modern-screenshot": "^4.7.0",

@@ -38,6 +38,14 @@
             "busy": "{agent}はまだ作業中です。しばらくしてからもう一度お試しください。",
             "failed": "回答を送信できませんでした。もう一度お試しください。"
         },
+        "decision": {
+            "approve": "承認",
+            "decline": "却下",
+            "approved": "承認済み",
+            "declined": "却下済み",
+            "sent": "送信済み：「{answer}」",
+            "connect": "{app} を接続"
+        },
         "quickReply": {
             "start": "クイック返信",
             "title": "対応が必要",
@@ -52,41 +60,14 @@
             "backToInbox": "受信トレイに戻る",
             "goThroughSkipped": "スキップしたものを確認"
         },
-        "markAll": {
-            "label": "通知を既読にする",
-            "markRead": "{count, plural, other {#件の通知を既読にする}}",
-            "nothingToMark": "既読にする通知はありません",
-            "clearAll": "{count, plural, other {すべてクリア（リクエスト#件を含む）}}",
-            "confirmTitle": "すべての通知をクリアしますか？",
-            "confirmDescription": "{count, plural, other {回答待ちのリクエスト#件が未回答のまま受信トレイから消え、コワーカーは待ち続けます。}}",
-            "confirm": "すべてクリア"
-        },
-        "rowMenu": {
-            "options": "通知のオプション",
-            "undo": "元に戻す",
-            "unfollow": "スケジュールタスクのフォローを解除",
-            "unfollowed": "{name}のスケジュールタスクのフォローを解除しました。",
-            "mute": "{name}をミュート",
-            "muted": "{name}をミュートしました。",
-            "settings": "通知設定"
-        },
         "untitledSession": "無題のセッション",
-        "reasons": {
-            "mine": "あなたが開始した実行です",
-            "participant": "あなたが参加している会話です",
-            "followed": "{agentName}のスケジュールタスクをフォローしています",
-            "allActivity": "{agentName}のすべてのアクティビティを受け取っています",
-            "everything": "ワークスペースのすべての実行を受け取っています",
-            "workspace": "あなたのワークスペースに関する通知です",
-            "mentioned": "あなたがメンションされました"
-        },
         "mention": {
             "title": "{name}があなたをメンションしました",
             "body": "{agent}内 · {message}"
         }
     },
     "settings": {
-        "scopeTitle": "通知する内容",
+        "scopeTitle": "通知の対象",
         "recommended": "おすすめ",
         "notificationsFor": "{name}の通知",
         "scopes": {
@@ -130,20 +111,21 @@
             "allSettings": "すべての通知設定"
         },
         "perCoworker": {
-            "title": "コワーカーごと",
-            "detail": "各コワーカーのベルからも設定できます。",
+            "title": "個別に設定したコワーカー",
+            "detail": "上の設定に従わないコワーカー。各コワーカーのベルからも設定できます。",
             "add": "追加",
             "allListed": "すべてのコワーカーがすでに一覧にあります",
-            "empty": "すべてのコワーカーが上のルールに従います。",
+            "empty": "すべて上の設定に従います。",
             "following": "スケジュールタスクをフォロー中",
             "alreadyDefault": "{name}はすでにあなたの設定に従っています",
-            "reset": "{name}をリセット"
+            "reset": "{name}をリセット",
+            "emptyTitle": "個別に設定したコワーカーはいません"
         },
         "channels": {
-            "title": "通知方法",
+            "title": "通知の受け取り方",
             "toast": {
-                "label": "アプリ内のトースト",
-                "description": "{brand}を開いている間、受信トレイの上に表示されます。"
+                "label": "アプリ内",
+                "description": "{brand} を開いているとき、受信トレイの上に表示されます。"
             },
             "sound": {
                 "label": "サウンド",
@@ -153,24 +135,36 @@
             "email": {
                 "label": "メール",
                 "description": "不在中にあなたの対応が必要になったとき。1件の事象につきメール1通、1日3通までです。"
-            }
+            },
+            "detail": "実行があなたに関係するとき、上の設定に従って通知します。",
+            "silentDetail": "上で「なし」を選んでいる間は何も送信されません。",
+            "silentReason": "上で「なし」を選んでいます"
         },
         "accountEmails": {
-            "title": "アカウントのメール",
+            "title": "{brand} からのメール",
+            "sentTo": "{email} に送信。すべてのワークスペースで共通です。",
+            "sameEverywhere": "すべてのワークスペースで共通です。",
             "billing": {
                 "label": "トライアルと請求",
-                "description": "トライアルのリマインダー、請求のお知らせ、AIアカウントやクレジットが原因でコワーカーが停止したときのアラート。"
+                "description": "トライアル終了、請求書、クレジットや AI アカウントでコワーカーが止まったとき。",
+                "off": "オフ：クレジット不足でコワーカーが止まっても通知されません。"
             },
             "product": {
                 "label": "製品のアップデート",
-                "description": "新機能、使い方のヒント、ときどき製品ニュース。"
+                "description": "新機能とちょっとしたヒントをときどき。"
+            },
+            "coworkerAlerts": {
+                "title": "コワーカーのアラート",
+                "description": "実行の失敗や承認待ちは、ワークスペースごとに設定します。",
+                "row": "ワークスペースの通知",
+                "rowHint": "ワークスペースの設定で"
             }
         },
         "saveFailed": "通知設定を保存できませんでした",
         "networkError": "ネットワークエラー",
         "alerts": {
             "title": "アラートの条件",
-            "detail": "あなたが閲覧できる実行を対象に集計します。",
+            "detail": "あなた専用です。あなたが閲覧できる実行を対象に集計します。",
             "kinds": {
                 "failures": {
                     "label": "実行の失敗"
@@ -206,12 +200,12 @@
             "estimate": "{count, plural, =0 {過去7日間では発生しませんでした。} other {過去7日間で#回発生していました。}}",
             "rules": {
                 "add": "新しいアラート",
-                "toggle": "このアラートのオン・オフを切り替え",
                 "fired": "{count, plural, =0 {今週は発生なし} other {今週#回発生}}",
                 "startTitle": "まずは1つから",
                 "startDetail": "1つ選んで、あとから調整してください。",
                 "use": "このアラートを使う",
-                "limit": "アラートは{max}件まで設定できます。追加するには1件削除してください。"
+                "limit": "アラートは{max}件まで設定できます。追加するには1件削除してください。",
+                "off": "オフ"
             },
             "values": {
                 "failures": "{count, plural, other {#件の実行}}",
@@ -224,15 +218,14 @@
                 "approvals": "<scopeToken></scopeToken>で承認が<countToken></countToken>以上待機したら、<channelToken></channelToken>で通知します。"
             },
             "editor": {
-                "description": "変更は自動で保存されます。",
-                "back": "アラート",
                 "delete": "アラートを削除",
                 "confirmTitle": "このアラートを削除しますか？",
                 "confirmDescription": "発生しても通知されなくなります。"
             },
             "loadFailed": "アラートを読み込めませんでした。",
             "retry": "再試行"
-        }
+        },
+        "scopeDetail": "この workspace のみ：他の workspace はそれぞれの設定を保持します。"
     },
     "emailPreferences": {
         "coworkerTitle": "コワーカーの通知",

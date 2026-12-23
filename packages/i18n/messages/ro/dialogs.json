@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "Invitați",
             "sent": "Invitație trimisă către {email}",
-            "role": "Rol"
+            "role": "Rol",
+            "bandTitle": "Invitați-vă echipa",
+            "bandDescription": "Fiecare persoană primește un e-mail și un link propriu. Dumneavoastră alegeți rolul și Boxes în care lucrează.",
+            "adminsOnly": "Doar un admin poate invita",
+            "askAdmins": "Contactați {admins}.",
+            "team": "{people, plural, one {# persoană} few {# persoane} other {# de persoane}}{pending, plural, =0 {} one { · # în așteptare} few { · # în așteptare} other { · # în așteptare}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "Nu vă puteți schimba propriul rol",
         "adminGivesAdmin": "Doar un Admin poate acorda Admin",
         "roleTooWide": "Dincolo de rolul dumneavoastră",
-        "nowRole": "{name} are acum rolul {role}"
+        "nowRole": "{name} are acum rolul {role}",
+        "sectionCount": "{count, plural, one {# persoană} few {# persoane} other {# de persoane}}",
+        "noRole": "Fără rol",
+        "namedBoxes": "Boxes desemnate"
     },
     "createWorkspace": {
         "nameRequired": "Numele este obligatoriu",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "Chei API",
-        "connectSection": "Conectați un client",
-        "keysSection": "Chei",
+        "connectSection": "Conectați un client MCP",
+        "connectDescription": "Claude, ChatGPT, Cursor sau alt instrument acționează în {brand} cu o cheie a acestui spațiu de lucru.",
+        "keysSection": "Chei API",
+        "keysDescription": "{count, plural, =0 {Fiecare cheie acționează cu accesul ei: tratați-o ca pe o parolă.} one {# cheie · acționează cu accesul ei: tratați-o ca pe o parolă.} few {# chei · fiecare acționează cu accesul ei: tratați-le ca pe niște parole.} other {# de chei · fiecare acționează cu accesul ei: tratați-le ca pe niște parole.}}",
         "docsLink": "Chei API",
         "newKey": {
             "open": "Cheie nouă",
@@ -388,10 +398,13 @@
         },
         "revoked": "Cheia {name} a fost revocată",
         "adminOnly": "Doar un administrator poate gestiona cheile API",
-        "empty": "Nicio cheie încă. Tratați o cheie ca pe o parolă: acționează cu accesul dumneavoastră.",
-        "lastUsed": "Folosită {time}",
-        "neverUsed": "Nefolosită niciodată",
-        "revokeThisKey": "Revocați această cheie",
+        "empty": "Nicio cheie încă.",
+        "neverUsed": "nefolosită niciodată",
+        "usedAgo": "folosită {time}",
+        "neverUsedFor": "nefolosită de {days, plural, one {# zi} few {# zile} other {# de zile}}",
+        "createdBy": "creată de {name} pe {date}",
+        "revokeOne": "Revocați",
+        "revokeNamed": "Revocați {name}",
         "created": {
             "warning": "Copiați această cheie acum. Nu va mai fi afișată niciodată.",
             "copyKey": "Copiați cheia",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "Webhook-uri",
         "adminOnly": "Doar un administrator poate gestiona webhook-urile",
-        "endpointsSection": "Endpoint-uri",
+        "endpointsSection": "Endpoint-urile dvs.",
+        "endpointsDescription": "{brand} trimite un POST semnat către fiecare URL când se produce un eveniment ales de dumneavoastră.",
         "emptyTitle": "Niciun webhook încă",
         "emptyDescription": "Primiți un POST pe server, în Slack sau pe telefon când se termină o rulare sau când un coworker are nevoie de dumneavoastră.",
         "docsLink": "Cum funcționează webhook-urile",
@@ -417,7 +431,15 @@
             "never": "Nicio livrare încă",
             "paused": "Întrerupt"
         },
-        "rowSummary": "{host} · {count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}} · {coworkers}",
+        "rowScope": "{count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}} · {coworkers}",
+        "last": {
+            "delivered": "Ultima trimitere {time} · {code}",
+            "pending": "Trimis {time} · se așteaptă un răspuns",
+            "retrying": "Eșuat {time} · {code} · următoarea încercare {when}",
+            "retryingSoon": "Eșuat {time} · {code} · se reîncearcă",
+            "failed": "Abandonat {time} după {attempts} încercări · {code}",
+            "paused": "Întrerupt: nu se trimite nimic"
+        },
         "toggle": "Trimiteți către {name}",
         "paused": "{name} este întrerupt",
         "resumed": "{name} este activ",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "Secret de semnare",
-            "secretHelp": "Verificați cu el antetul {header}, așa cum îl verificați pe cel de la Stripe.",
+            "secretHelp": "Verificați cu el antetul <mono>{header}</mono> al fiecărei livrări: dovedește că livrarea vine de la {brand}.",
             "showSecret": "Afișați secretul",
             "hideSecret": "Ascundeți secretul",
             "copySecret": "Copiați secretul",
             "secretCopied": "Secret copiat",
             "rotate": "Reînnoiți",
             "deliveriesSection": "Livrări recente",
+            "deliveriesDescription": "{brand} reîncearcă o livrare eșuată timp de {hours} ore.",
             "sendTest": "Trimiteți un test",
             "testSent": "Eveniment de test trimis",
             "noDeliveries": "Nimic trimis încă. Trimiteți un eveniment de test pentru a-l vedea aici.",
@@ -455,9 +478,12 @@
             "redelivered": "Trimis din nou",
             "testEvent": "Eveniment de test",
             "coworkersSection": "Coworkeri",
+            "coworkersDescription": "Se trimit doar evenimentele acestor coworkeri.",
             "eventsSection": "Evenimente",
+            "eventsDescription": "Ce declanșează o livrare.",
             "delete": "Ștergeți",
-            "deleteTitle": "Ștergeți acest webhook"
+            "deleteTitle": "Ștergeți acest webhook",
+            "deleteDescription": "Nu mai primește nimic, iar jurnalul său de livrări dispare odată cu el."
         },
         "delete": {
             "title": "Ștergeți acest webhook?",
@@ -939,14 +965,11 @@
             "soul": "Suflet"
         },
         "table": {
-            "title": "Evenimente",
-            "when": "Când",
-            "who": "Cine",
-            "what": "Ce",
-            "box": "Box",
-            "from": "Din",
+            "title": "{count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}}",
             "more": "Afișați încă {count}",
-            "none": "Niciun eveniment nu corespunde acestor filtre"
+            "none": "Niciun eveniment nu corespunde acestor filtre",
+            "description": "Cele mai noi primele. Deschideți o linie pentru detalii.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "Aplicația {brand}",
@@ -955,13 +978,10 @@
             "run": "Rularea unui coworker"
         },
         "detail": {
-            "what": "Acțiune",
             "who": "De către",
             "when": "Data",
             "change": "Modificare",
-            "box": "Box",
-            "source": "Sursă",
-            "noBox": "Tot spațiul de lucru"
+            "source": "Sursă"
         },
         "empty": {
             "title": "Nimic înregistrat încă",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "Admin"
+                "name": "Admin",
+                "summary": "Totul, inclusiv facturarea și rolurile"
             },
             "manager": {
-                "name": "Manager"
+                "name": "Manager",
+                "summary": "Gestionează coworkerii, Boxes și Brain, invită persoane"
             },
             "member": {
-                "name": "Membru"
+                "name": "Membru",
+                "summary": "Pune la lucru coworkerii din propriile Boxes"
             },
             "viewer": {
-                "name": "Vizualizator"
+                "name": "Vizualizator",
+                "summary": "Citește Brain, nu modifică nimic"
             },
             "billing": {
-                "name": "Facturare"
+                "name": "Facturare",
+                "summary": "Plătește facturile, urmărește consumul"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, one {# membru are} few {# membri au} other {# de membri au}} acest rol. Dați-le:",
             "replacement": "Noul lor rol",
             "confirm": "Ștergeți"
-        }
+        },
+        "summaryGroups": "Lucrează cu {groups}",
+        "summaryNothing": "Nicio permisiune încă",
+        "listTitle": "{count, plural, one {# rol} few {# roluri} other {# de roluri}}",
+        "listDescription": "Fiecare persoană are unul. Rolul unei persoane se schimbă din Membri.",
+        "matrixTitle": "Detaliul, grup cu grup",
+        "matrixDescription": "Fiecare clic urcă o celulă cu un nivel: Citire, Scriere, Administrare. Deschideți un grup pentru a bifa o singură permisiune."
     }
 }

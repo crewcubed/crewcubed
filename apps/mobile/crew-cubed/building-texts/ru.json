@@ -315,9 +315,17 @@
   "from": "fac53813",
   "to": "Здания: {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "9d6cb2e9",
+  "to": "Каждый получит письмо и личную ссылку. Вы выбираете роль и Здания, в которых человек работает."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Здания"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "88faf6df",
+  "to": "Назначенные Здания"
  },
  "dialogs.members.scope.all.description": {
   "from": "6da28de5",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "e89b51e7",
   "to": "Только в доступных им Зданиях"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "002361e2",
+  "to": "Управляет коллегами, Зданиями и Brain, приглашает людей"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "94ceca22",
+  "to": "Поручает работу коллегам своих Зданий"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

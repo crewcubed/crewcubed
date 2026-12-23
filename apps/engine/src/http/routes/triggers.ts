@@ -4,7 +4,7 @@ import { deleteTrigger, isSafeSlug, listTriggers, readTrigger, rotateTriggerToke
 import { buildTriggerMessage, callerText } from '../../triggers/message.js'
 import { headerOf, tokenMatches, verifyTriggerCall } from '../../triggers/verify.js'
 import { claimDelivery, releaseDelivery } from '../../triggers/deliveries.js'
-import { vaultEnvFor } from '../../vault/runtime.js'
+import { vaultVariablesFor } from '../../vault/runtime.js'
 import { logger } from '../../lib/logger.js'
 import { fireTrigger } from '../../runtime/trigger-runner.js'
 import { holdTrigger } from '../../runtime/held-trigger.js'
@@ -83,7 +83,7 @@ triggerRoutes.post('/:slug/fire', async c => {
         return c.json({ error: 'trigger not found' }, 404)
     }
     const agent = await getAgent(agentId)
-    const checked = verifyTriggerCall(trigger.verification, fire, name => vaultEnvFor(agent)[name])
+    const checked = verifyTriggerCall(trigger.verification, fire, name => vaultVariablesFor(agent)[name])
     if (!checked.ok) {
         logger.warn({ agent: agentId, trigger: slug, reason: checked.reason }, 'trigger call refused by its verification')
         return c.json({ error: 'trigger not found' }, 404)
@@ -97,9 +97,10 @@ triggerRoutes.post('/:slug/fire', async c => {
     try {
         const message = buildTriggerMessage(trigger, call, nowIso())
         // What the caller wrote is read for orders planted for the coworker before any model reads it;
-        // a payload read as one opens its conversation held, with no run.
-        const screened = await screenWithHub(agent, { kind: 'trigger', source: `trigger:${slug}`, content: callerText(call).slice(0, SCREEN_MAX_CHARS) })
-        const holdReason = screened.verdict === 'injection' ? 'injection' : (fire.hold ?? null)
+        // a payload read as one opens its conversation held, with no run. A member's own mail is not
+        // read: written to the coworker, it always addresses it, which the screening takes for planted.
+        const screened = fire.fromMember ? null : await screenWithHub(agent, { kind: 'trigger', source: `trigger:${slug}`, content: callerText(call).slice(0, SCREEN_MAX_CHARS) })
+        const holdReason = screened?.verdict === 'injection' ? 'injection' : (fire.hold ?? null)
         if (holdReason) {
             const { sessionId } = await holdTrigger(agentId, trigger, message, holdReason)
             return c.json({ runId: null, sessionId, triggerSlug: slug, held: true }, 202)

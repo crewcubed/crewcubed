@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "Uitnodigen",
             "sent": "Uitnodiging gestuurd naar {email}",
-            "role": "Rol"
+            "role": "Rol",
+            "bandTitle": "Nodig je team uit",
+            "bandDescription": "Iedereen krijgt een e-mail en een eigen link. Jij kiest hun rol en de Boxes waarin ze werken.",
+            "adminsOnly": "Alleen een admin kan uitnodigen",
+            "askAdmins": "Vraag het aan {admins}.",
+            "team": "{people, plural, one {# persoon} other {# personen}}{pending, plural, =0 {} one { · # in afwachting} other { · # in afwachting}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "Je kunt je eigen rol niet wijzigen",
         "adminGivesAdmin": "Alleen een Admin geeft Admin",
         "roleTooWide": "Buiten je eigen rol",
-        "nowRole": "{name} is nu {role}"
+        "nowRole": "{name} is nu {role}",
+        "sectionCount": "{count, plural, one {# persoon} other {# personen}}",
+        "noRole": "Geen rol",
+        "namedBoxes": "Toegewezen Boxes"
     },
     "createWorkspace": {
         "nameRequired": "Naam is verplicht",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "API-sleutels",
-        "connectSection": "Client koppelen",
-        "keysSection": "Sleutels",
+        "connectSection": "MCP-client koppelen",
+        "connectDescription": "Claude, ChatGPT, Cursor of een andere tool werkt in {brand} met een sleutel van deze workspace.",
+        "keysSection": "API-sleutels",
+        "keysDescription": "{count, plural, =0 {Elke sleutel werkt met zijn eigen toegang: behandel hem als een wachtwoord.} one {# sleutel · hij werkt met zijn eigen toegang: behandel hem als een wachtwoord.} other {# sleutels · elke sleutel werkt met zijn eigen toegang: behandel ze als wachtwoorden.}}",
         "docsLink": "API-sleutels",
         "newKey": {
             "open": "Nieuwe sleutel",
@@ -388,10 +398,13 @@
         },
         "revoked": "{name} ingetrokken",
         "adminOnly": "Alleen een admin kan API-sleutels beheren",
-        "empty": "Nog geen sleutel. Behandel een sleutel als een wachtwoord: hij handelt met jouw toegang.",
-        "lastUsed": "Gebruikt {time}",
-        "neverUsed": "Nooit gebruikt",
-        "revokeThisKey": "Deze sleutel intrekken",
+        "empty": "Nog geen sleutel.",
+        "neverUsed": "nooit gebruikt",
+        "usedAgo": "gebruikt {time}",
+        "neverUsedFor": "al {days, plural, one {# dag} other {# dagen}} ongebruikt",
+        "createdBy": "aangemaakt door {name} op {date}",
+        "revokeOne": "Intrekken",
+        "revokeNamed": "{name} intrekken",
         "created": {
             "warning": "Kopieer deze sleutel nu. Hij wordt nooit meer getoond.",
             "copyKey": "Sleutel kopiëren",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "Webhooks",
         "adminOnly": "Alleen een admin kan webhooks beheren",
-        "endpointsSection": "Endpoints",
+        "endpointsSection": "Je endpoints",
+        "endpointsDescription": "{brand} stuurt een ondertekende POST naar elke URL bij een gekozen gebeurtenis.",
         "emptyTitle": "Nog geen webhook",
         "emptyDescription": "Ontvang een POST op je server, in Slack of op je telefoon wanneer een run eindigt of een coworker je nodig heeft.",
         "docsLink": "Zo werken webhooks",
@@ -417,7 +431,15 @@
             "never": "Nog niets afgeleverd",
             "paused": "Gepauzeerd"
         },
-        "rowSummary": "{host} · {count, plural, one {# gebeurtenis} other {# gebeurtenissen}} · {coworkers}",
+        "rowScope": "{count, plural, one {# gebeurtenis} other {# gebeurtenissen}} · {coworkers}",
+        "last": {
+            "delivered": "Laatst verstuurd {time} · {code}",
+            "pending": "Verstuurd {time} · wacht op antwoord",
+            "retrying": "Mislukt {time} · {code} · volgende poging {when}",
+            "retryingSoon": "Mislukt {time} · {code} · nieuwe poging bezig",
+            "failed": "Opgegeven {time} na {attempts} pogingen · {code}",
+            "paused": "Gepauzeerd: niets verstuurd"
+        },
         "toggle": "Naar {name} sturen",
         "paused": "{name} is gepauzeerd",
         "resumed": "{name} staat aan",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "Ondertekeningsgeheim",
-            "secretHelp": "Controleer er de header {header} mee, zoals je dat bij Stripe doet.",
+            "secretHelp": "Controleer er de header <mono>{header}</mono> van elke levering mee: die bewijst dat de levering van {brand} komt.",
             "showSecret": "Geheim tonen",
             "hideSecret": "Geheim verbergen",
             "copySecret": "Geheim kopiëren",
             "secretCopied": "Geheim gekopieerd",
             "rotate": "Vernieuwen",
             "deliveriesSection": "Recente leveringen",
+            "deliveriesDescription": "{brand} probeert een mislukte levering {hours} uur lang opnieuw.",
             "sendTest": "Test sturen",
             "testSent": "Testgebeurtenis verstuurd",
             "noDeliveries": "Nog niets verstuurd. Stuur een testgebeurtenis om het hier te zien.",
@@ -455,9 +478,12 @@
             "redelivered": "Opnieuw verstuurd",
             "testEvent": "Testgebeurtenis",
             "coworkersSection": "Coworkers",
+            "coworkersDescription": "Alleen de gebeurtenissen van deze coworkers worden verstuurd.",
             "eventsSection": "Gebeurtenissen",
+            "eventsDescription": "Wat een levering start.",
             "delete": "Verwijderen",
-            "deleteTitle": "Deze webhook verwijderen"
+            "deleteTitle": "Deze webhook verwijderen",
+            "deleteDescription": "Hij ontvangt niets meer, en zijn leveringslog verdwijnt mee."
         },
         "delete": {
             "title": "Deze webhook verwijderen?",
@@ -939,14 +965,11 @@
             "soul": "Soul"
         },
         "table": {
-            "title": "Gebeurtenissen",
-            "when": "Wanneer",
-            "who": "Wie",
-            "what": "Wat",
-            "box": "Box",
-            "from": "Bron",
+            "title": "{count, plural, one {# gebeurtenis} other {# gebeurtenissen}}",
             "more": "{count} meer tonen",
-            "none": "Geen gebeurtenis past bij deze filters"
+            "none": "Geen gebeurtenis past bij deze filters",
+            "description": "Nieuwste eerst. Open een regel om te zien wat er veranderde.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "{brand}-app",
@@ -955,13 +978,10 @@
             "run": "Coworker-run"
         },
         "detail": {
-            "what": "Actie",
             "who": "Door",
             "when": "Datum",
             "change": "Wijziging",
-            "box": "Box",
-            "source": "Bron",
-            "noBox": "Hele workspace"
+            "source": "Bron"
         },
         "empty": {
             "title": "Nog niets vastgelegd",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "Admin"
+                "name": "Admin",
+                "summary": "Alles, facturatie en rollen inbegrepen"
             },
             "manager": {
-                "name": "Manager"
+                "name": "Manager",
+                "summary": "Beheert de coworkers, de Boxes en het Brain, nodigt mensen uit"
             },
             "member": {
-                "name": "Lid"
+                "name": "Lid",
+                "summary": "Zet de coworkers van de eigen Boxes aan het werk"
             },
             "viewer": {
-                "name": "Kijker"
+                "name": "Kijker",
+                "summary": "Leest het Brain, wijzigt niets"
             },
             "billing": {
-                "name": "Facturatie"
+                "name": "Facturatie",
+                "summary": "Betaalt de facturen, volgt het verbruik"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, one {# lid heeft} other {# leden hebben}} deze rol. Geef ze:",
             "replacement": "Hun nieuwe rol",
             "confirm": "Verwijderen"
-        }
+        },
+        "summaryGroups": "Werkt met {groups}",
+        "summaryNothing": "Nog geen rechten",
+        "listTitle": "{count, plural, one {# rol} other {# rollen}}",
+        "listDescription": "Iedereen heeft er één. Iemands rol wijzig je bij Leden.",
+        "matrixTitle": "Per groep in detail",
+        "matrixDescription": "Elke klik zet een cel een niveau hoger: Lezen, Schrijven, Beheren. Open een groep om één recht aan te vinken."
     }
 }

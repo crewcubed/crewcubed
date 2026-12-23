@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "新功能",
+        "whatsNewUnread": "有新内容",
         "gettingStarted": "快速入门",
         "docs": "文档",
         "community": "社区",
@@ -16,18 +17,6 @@
         "hireExpert": "聘请专家",
         "mobileApp": "获取移动应用",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "重启机器",
-        "cancel": "取消",
-        "failed": "出了点问题",
-        "restart": {
-            "title": "重启机器？",
-            "description": "此工作区的所有同事将在几分钟内无法访问。",
-            "confirmLabel": "重启",
-            "pending": "正在重启机器…",
-            "success": "已开始重启，机器将在几分钟后恢复。"
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhook",
         "settings": "设置",
         "members": "成员",
+        "title": "工作区菜单",
+        "tools": "工具",
         "brain": "Brain",
         "brainProposals": "{count, plural, other {# 条待审核提议}}",
+        "vaultAndApps": "Vault 与应用",
         "aiProviders": "AI 服务商",
-        "vault": "Vault",
-        "vaultSignedOut": "Vault 中有应用已退出登录",
         "computers": "电脑",
         "servers": "服务器",
+        "discover": "发现",
         "inviteFriends": "邀请好友",
-        "freeMonth": "免费一个月",
+        "freeMonth": "免费获得 1 个月",
         "newWorkspace": "新建工作区",
-        "admin": "管理",
-        "adminPanel": "管理后台",
         "account": "账号",
-        "signOut": "退出登录"
+        "signOut": "退出登录",
+        "machine": {
+            "title": "机器",
+            "name": "{size, select, small {小型机器} medium {中型机器} large {大型机器} other {机器}}",
+            "specs": "{vcpus} vCPU · {memory} GB",
+            "state": {
+                "running": "运行中",
+                "memory": "内存紧张",
+                "disk": "磁盘将满",
+                "full": "满负荷",
+                "backup": "正在备份",
+                "updating": "正在更新",
+                "restarting": "正在重启",
+                "archived": "已归档",
+                "restoring": "正在重新激活"
+            },
+            "upgrade": "升级机器"
+        }
     },
     "update": {
         "reload": "重新加载",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "设置",
-        "description": "您的工作区和账号，集中在一处。",
+        "workspaceSettings": "工作区设置",
+        "eyebrow": "工作区设置 · {group}",
+        "back": "返回应用",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "工作区",
             "account": "我的账号"
+        },
+        "groups": {
+            "workspace": "工作区",
+            "team": "团队",
+            "plan": "套餐",
+            "developers": "开发者",
+            "activity": "提醒与审计"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "隐私",
                 "description": "AI 在哪里运行、读取什么。"
+            },
+            "storage": {
+                "label": "存储",
+                "description": "占用机器磁盘的内容。"
             },
             "members": {
                 "label": "成员",
@@ -326,23 +345,21 @@
                 "label": "用量",
                 "description": "同事每天的花费。"
             },
-            "storage": {
-                "label": "存储",
-                "description": "占用机器磁盘的内容。"
-            },
-            "developers": {
-                "label": "API 和 MCP",
-                "description": "API 密钥、MCP 和 Webhook。"
-            },
             "apiKeys": {
-                "label": "API 密钥",
-                "title": "API 密钥和 MCP",
+                "label": "API 密钥和 MCP",
                 "description": "供您的工具使用的密钥和 MCP 服务器。"
             },
             "webhooks": {
                 "label": "Webhook",
-                "title": "Webhook",
                 "description": "发送到您自有端点的事件。"
+            },
+            "coworkerNotifications": {
+                "label": "通知",
+                "description": "哪些事值得打扰您。更改会自动保存。"
+            },
+            "alerts": {
+                "label": "提醒",
+                "description": "运行失败或审批积压时通知您。"
             },
             "auditLog": {
                 "label": "审计日志",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "个人资料",
-                "description": "您的照片、姓名和登录方式。"
+                "description": "您的一年、卡片、照片和登录方式。"
+            },
+            "invite": {
+                "label": "邀请好友",
+                "description": "您和每位通过您的链接订阅的好友，都可获得一个月免费。"
             },
             "security": {
                 "label": "安全",
-                "description": "两步验证、通行密钥和会话。"
+                "description": "两步验证、通行密钥和已连接的设备。"
             },
             "emails": {
                 "label": "邮件",
                 "description": "选择您要接收哪些账号邮件。"
-            },
-            "notifications": {
-                "label": "通知",
-                "description": "哪些内容会送达您，以及送到哪里。"
-            },
-            "coworkerNotifications": {
-                "label": "同事",
-                "title": "同事通知",
-                "description": "哪些事值得打扰您。更改会自动保存。"
-            },
-            "alerts": {
-                "label": "提醒",
-                "title": "运行提醒",
-                "description": "运行失败或审批积压时通知您。"
             },
             "preferences": {
                 "label": "偏好设置",
@@ -383,8 +390,8 @@
         "dangerZone": "危险区域",
         "sections": {
             "signIn": "登录方式",
-            "display": "显示",
-            "desktop": "桌面应用"
+            "desktop": "桌面应用",
+            "photo": "照片和姓名"
         }
     },
     "machineState": {

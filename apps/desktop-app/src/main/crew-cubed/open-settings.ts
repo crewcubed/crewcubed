@@ -1,7 +1,7 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// A settings link of Chief's, clicked in the app: that screen opens in the main window. When the page has no
-// gear to click (another page of the app, a narrow window), the link opens as a page with the steps.
+// A settings link of Chief's, clicked in the app: that screen opens in the main window. When the page does
+// not get there (the sign-in, another page of the app), the link opens as a page with the steps.
 import { shell } from 'electron'
 import { getMainWindow } from '../main-window'
 import { serverOrigin } from '../server'

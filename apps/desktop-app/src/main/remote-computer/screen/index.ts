@@ -7,7 +7,7 @@ import type { DesktopScreenPermission, RemoteScreenEndReason } from '@rerun/cont
 import { shellPlatform } from '../../identity'
 import { ScreenController, ScreenFailure, type ScreenPermissions } from './controller'
 import { helperAvailable, ScreenHelper } from './helper'
-import { hideOverlay, passThroughIds, showOverlay } from './overlay'
+import { bannerIds, hideOverlay, passThroughIds, showOverlay } from './overlay'
 
 // The name the app was built under (build-config.ts): Crew Cubed's, or an organization's.
 const PRODUCT_NAME = __RERUN_PRODUCT_NAME__
@@ -84,7 +84,7 @@ export function screenController(hooks: Hooks): ScreenController {
         helper,
         permissions: screenPermissions,
         capture: (windowId, maxWidth) => captureWindow(helper, windowId, maxWidth),
-        overlay: { show: showOverlay, hide: hideOverlay, passThroughIds },
+        overlay: { show: showOverlay, hide: hideOverlay, passThroughIds, bannerIds },
         onEnded: hooks.onEnded,
         onChange: hooks.onChange,
         shortcut: {

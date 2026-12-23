@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "Nouveautés",
+        "whatsNewUnread": "Du nouveau",
         "gettingStarted": "Premiers pas",
         "docs": "Documentation",
         "community": "Communauté",
@@ -16,18 +17,6 @@
         "hireExpert": "Engager un expert",
         "mobileApp": "Télécharger l’app mobile",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "Redémarrer la machine",
-        "cancel": "Annuler",
-        "failed": "Une erreur est survenue",
-        "restart": {
-            "title": "Redémarrer la machine ?",
-            "description": "Tous les coworkers de ce workspace seront injoignables pendant quelques minutes.",
-            "confirmLabel": "Redémarrer",
-            "pending": "Redémarrage de la machine…",
-            "success": "Redémarrage lancé, la machine revient dans quelques minutes."
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhooks",
         "settings": "Paramètres",
         "members": "Membres",
+        "title": "Menu du workspace",
+        "tools": "Outils",
         "brain": "Brain",
         "brainProposals": "{count, plural, one {# proposition à examiner} other {# propositions à examiner}}",
+        "vaultAndApps": "Vault & Apps",
         "aiProviders": "Fournisseurs d'IA",
-        "vault": "Vault",
-        "vaultSignedOut": "Une app du Vault est déconnectée",
         "computers": "Ordinateurs",
         "servers": "Serveurs",
+        "discover": "Découvrir",
         "inviteFriends": "Inviter des amis",
-        "freeMonth": "Mois offert",
+        "freeMonth": "1 mois offert",
         "newWorkspace": "Nouveau workspace",
-        "admin": "Admin",
-        "adminPanel": "Panneau d'admin",
         "account": "Compte",
-        "signOut": "Se déconnecter"
+        "signOut": "Se déconnecter",
+        "machine": {
+            "title": "Machine",
+            "name": "{size, select, small {Petite machine} medium {Machine moyenne} large {Grande machine} other {Machine}}",
+            "specs": "{vcpus} vCPU · {memory} Go",
+            "state": {
+                "running": "En marche",
+                "memory": "Mémoire à l’étroit",
+                "disk": "Disque presque plein",
+                "full": "Pleine capacité",
+                "backup": "Sauvegarde",
+                "updating": "Mise à jour",
+                "restarting": "Redémarrage",
+                "archived": "Archivée",
+                "restoring": "Réactivation"
+            },
+            "upgrade": "Machine plus grande"
+        }
     },
     "update": {
         "reload": "Recharger",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "Paramètres",
-        "description": "Votre workspace et votre compte, au même endroit.",
+        "workspaceSettings": "Paramètres du workspace",
+        "eyebrow": "Paramètres du workspace · {group}",
+        "back": "Retour à l'app",
+        "escKey": "Échap",
         "scopes": {
-            "workspace": "Workspace",
             "account": "Mon compte"
+        },
+        "groups": {
+            "workspace": "Workspace",
+            "team": "Équipe",
+            "plan": "Offre",
+            "developers": "Développeurs",
+            "activity": "Alertes et audit"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "Confidentialité",
                 "description": "Où l'IA s'exécute et ce qu'elle lit."
+            },
+            "storage": {
+                "label": "Stockage",
+                "description": "Ce qui occupe le disque de la machine."
             },
             "members": {
                 "label": "Membres",
@@ -326,23 +345,21 @@
                 "label": "Consommation",
                 "description": "Ce que les coworkers ont dépensé, jour par jour."
             },
-            "storage": {
-                "label": "Stockage",
-                "description": "Ce qui occupe le disque de la machine."
-            },
-            "developers": {
-                "label": "API et MCP",
-                "description": "Clés API, MCP et webhooks."
-            },
             "apiKeys": {
-                "label": "Clés API",
-                "title": "Clés API et MCP",
+                "label": "Clés API et MCP",
                 "description": "Clés et serveur MCP pour vos outils."
             },
             "webhooks": {
                 "label": "Webhooks",
-                "title": "Webhooks",
                 "description": "Événements envoyés à vos propres endpoints."
+            },
+            "coworkerNotifications": {
+                "label": "Notifications",
+                "description": "Ce qui mérite de vous interrompre. Enregistré au fur et à mesure."
+            },
+            "alerts": {
+                "label": "Alertes",
+                "description": "Soyez prévenu quand des exécutions échouent ou que des validations s'accumulent."
             },
             "auditLog": {
                 "label": "Journal d'audit",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "Profil",
-                "description": "Votre photo, votre nom et votre façon de vous connecter."
+                "description": "Votre année, votre carte, votre photo et votre connexion."
+            },
+            "invite": {
+                "label": "Inviter un ami",
+                "description": "Un mois offert pour vous et pour chaque ami qui s'abonne avec votre lien."
             },
             "security": {
                 "label": "Sécurité",
-                "description": "Validation en deux étapes, clés d'accès et sessions."
+                "description": "Validation en deux étapes, clés d’accès et appareils connectés."
             },
             "emails": {
                 "label": "E-mails",
                 "description": "Choisissez les e-mails de compte que vous recevez."
-            },
-            "notifications": {
-                "label": "Notifications",
-                "description": "Ce qui vous parvient, et où."
-            },
-            "coworkerNotifications": {
-                "label": "Coworkers",
-                "title": "Notifications des coworkers",
-                "description": "Ce qui mérite de vous interrompre. Enregistré au fur et à mesure."
-            },
-            "alerts": {
-                "label": "Alertes",
-                "title": "Alertes d'exécution",
-                "description": "Soyez prévenu quand des exécutions échouent ou que des validations s'accumulent."
             },
             "preferences": {
                 "label": "Préférences",
@@ -383,8 +390,8 @@
         "dangerZone": "Zone de danger",
         "sections": {
             "signIn": "Connexion",
-            "display": "Affichage",
-            "desktop": "App de bureau"
+            "desktop": "App de bureau",
+            "photo": "Photo et nom"
         }
     },
     "machineState": {

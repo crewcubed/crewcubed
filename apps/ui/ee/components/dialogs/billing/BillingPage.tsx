@@ -42,15 +42,15 @@ import type { View } from './tiles/views'
 // screen under the user's eyes.
 type Resolved = { kind: 'loading' } | { kind: 'checkout'; route: CheckoutRoute } | { kind: 'plan' } | { kind: 'lifetime' } | { kind: 'credit'; route: CheckoutRoute } | { kind: 'store'; provider: StoreProvider } | { kind: 'error' }
 
-// Opened from a button about credit or referrals, the page starts on that page.
-const HIGHLIGHT_VIEW: Partial<Record<BillingHighlight, View>> = { credit_pack: 'credits', referrals: 'referral', machine: 'machine', storage_pack: 'machine' }
+// Opened from a button about credit or the machine, the page starts on that page.
+const HIGHLIGHT_VIEW: Partial<Record<BillingHighlight, View>> = { credit_pack: 'credits', machine: 'machine', storage_pack: 'machine' }
 
 // `auto`: what the request asked for, the credit or the checkout.
 type Overlay = 'auto' | 'checkout' | null
 
 const closeSettings = () => useSettingsStore.getState().setOpen(false)
 
-// The Billing page of the Settings dialog, where every openBilling() of an admin lands. A plan that
+// The Billing page of Settings, where every openBilling() of an admin lands. A plan that
 // is paid or on a card trial, and a lifetime deal, are managed in tiles on the page. A workspace
 // with no plan to manage is sold one by the checkout, a dialog over the page: Rerun credit is sold
 // to every workspace, and one with no paid plan buys it from a dialog of its own.

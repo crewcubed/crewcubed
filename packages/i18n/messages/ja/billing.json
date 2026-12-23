@@ -24,24 +24,6 @@
             "creditUsage": "クレジットの使用状況",
             "creditsLeft": "残り{credits}"
         },
-        "referrals": {
-            "linkLabel": "あなたの紹介リンク",
-            "copy": "コピー",
-            "copied": "コピーしました",
-            "capped": "{cap}か月分をすべて獲得しました。リンクからは引き続き友だちに1か月無料が付与されます。",
-            "freeMonths": "無料期間",
-            "monthsOf": "{earned}/{cap}",
-            "progressLabel": "無料期間{cap}か月中{earned}か月を獲得",
-            "friends": "友だち",
-            "empty": "あなたのリンクから登録した友だちがここに表示されます。",
-            "more": "ほか{count}人",
-            "status": {
-                "subscribed": "+1か月",
-                "trial": "トライアル",
-                "signed_up": "登録済み",
-                "canceled": "解約済み"
-            }
-        },
         "change": {
             "changeScheduledTitle": "変更を予約しました",
             "changeToSlots": "{count, plural, other {{provider}の枠を<n></n>枠に変更}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "トライアルのクレジットはありません",
             "outOfCredits": "クレジットがありません",
             "left": "残り{figure}",
-            "ariaUsed": "使用済みの{brand}クレジット"
+            "ariaUsed": "使用済みの{brand}クレジット",
+            "info": {
+                "open": "クレジットの用途",
+                "title": "クレジットは任意です",
+                "subtitle": "コワーカーはクレジットなしでも働けます。",
+                "ownAi": "{brand} の AI",
+                "bestModel": "タスクごとに最適なモデル",
+                "paidData": "有料データ",
+                "paidDataDetail": "メール、電話番号、企業情報…",
+                "spends": "クレジット",
+                "docs": "クレジットの仕組み"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "請求",
             "home": {
                 "title": "請求",
-                "renews": "{brand} Pro · {date}に更新",
-                "offer": "{brand} Pro · {date}まで{offer}特典",
-                "ends": "{brand} Pro · {date}に終了",
-                "declined": "{brand} Pro · お支払いが拒否されました",
-                "trial": "無料トライアル · {count, plural, other {残り#日}}"
+                "description": "プラン、クレジット、マシン、請求書。"
             },
             "plan": {
                 "title": "プランを管理",
@@ -956,10 +945,6 @@
                 "title": "請求書",
                 "description": "すべての請求をダウンロードできます。"
             },
-            "referral": {
-                "title": "友だちを紹介",
-                "description": "友だちがProを購入すると、お二人とも1か月無料になります。"
-            },
             "cancel": {
                 "title": "{brand} Proを解約",
                 "trialTitle": "トライアルを解約",
@@ -999,12 +984,24 @@
                     "ends": "{date}に終了",
                     "monthlyFrom": "{date}から月払い"
                 },
-                "monthlyRenews": "月額{amount} · {date}に更新",
-                "monthlyEnds": "月額{amount} · {date}に終了",
-                "yearlyRenews": "年額{amount} · {date}に更新",
-                "yearlyEnds": "年額{amount} · {date}に終了",
                 "trialLine": "{date}まで無料、その後は月額{amount}",
-                "offerLine": "{date}まで{offer}特典、その後は月額{amount}"
+                "offerLine": "{date}まで{offer}特典、その後は月額{amount}",
+                "lines": {
+                    "planDetail": "ワークスペース、コワーカー、Brain",
+                    "slots": "{count, plural, other {#枠}}",
+                    "discount": "割引",
+                    "adjustment": "税金とクレジット"
+                },
+                "sheet": {
+                    "title": "次回の請求書",
+                    "firstTitle": "初回の請求書",
+                    "lastTitle": "この期間後の請求はありません",
+                    "on": "{date}に請求",
+                    "onCard": "{date}に{card}で請求",
+                    "ends": "プランは{date}に終了します。以降の請求はありません。",
+                    "totalMonth": "月額合計",
+                    "totalYear": "年額合計"
+                }
             },
             "credits": {
                 "title": "{brand}クレジット",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "使用状況を見る",
                 "details": "詳細",
                 "leftLabel": "残りのクレジット",
-                "month": "今月の{total}中{month}",
-                "monthAndPacks": "今月の{total}中{month} · パックから{packs}",
                 "trialLine": "トライアルのクレジット、Proの開始時に繰り越し",
                 "locked": {
                     "pastDue": "先に拒否された請求をお支払いください。",
                     "canceling": "クレジットを追加するにはProを再開してください。"
-                }
+                },
+                "left": "{count, plural, other {残り<n>{countText}</n>クレジット}}",
+                "monthOf": "今月分{total}のうち{month}",
+                "monthOfAndPacks": "今月分{total}のうち{month} · パック{packs}",
+                "resets": "{date}に{total}クレジットで新しい月が始まります。"
             },
             "machine": {
                 "title": "マシン",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{total}GB中{used}GB",
                     "total": "{total}GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "有料アプリ",
                 "manage": "枠を管理",
-                "off": "オフ",
-                "slots": "{count} · {amount}"
+                "notOn": "オフ",
+                "slotsMonthly": "{count, plural, other {#枠}} · {amount}/月",
+                "slotsYearly": "{count, plural, other {#枠}} · {amount}/年"
             },
             "payment": {
                 "title": "お支払い",
                 "update": "更新",
                 "add": "カードを追加",
-                "noCard": "カードは未登録です"
+                "noCard": "カードは未登録です",
+                "change": "カードを変更",
+                "declinedOn": "{date}に決済が拒否されました",
+                "billedTo": "請求先：{name}"
             },
             "history": "履歴",
             "allInvoices": "すべての請求書",
@@ -1384,5 +1388,45 @@
         "ending": "{date}に終了",
         "pastDue": "お支払いが拒否されました",
         "manage": "お使いのスマートフォンで管理してください。"
+    },
+    "invite": {
+        "title": "友達が登録すると、お互いに1か月分がもらえます",
+        "rule": "友達があなたのリンクから初月分を支払うと、友達とあなたの次回の請求から1か月分が差し引かれます。複数の友達を招待すると、無料の月数が積み上がります。",
+        "postX": "Xに投稿",
+        "linkedin": "LinkedInで共有",
+        "email": "メールで送る",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "copyLink": "リンクをコピー",
+        "tagMe": "あなたに1か月分",
+        "tagFriend": "友達に1か月分",
+        "postText": "私のAIコワーカーは{brand}で動いています。私のリンクから登録すると、お互いに1か月無料になります。",
+        "mailSubject": "{brand}が1か月無料になります",
+        "mailBody": "こんにちは。\n\n私はAIコワーカーのために{brand}を使っています。私のリンクから登録して購読すると、お互いに1か月無料になります。\n\n{link}",
+        "months": {
+            "title": "{cap}か月中、{count, plural, other {#か月}}獲得",
+            "none": "友達がプランの料金を支払うと、最初の1か月分がもらえます。",
+            "earned": "獲得した月数は、請求から差し引かれます。",
+            "nextInvoice": "獲得した月数は、請求から差し引かれます。次回の請求日 {date}：{amount}",
+            "capped": "{cap}か月分をすべて獲得しました。あなたのリンクからは、引き続き友達に1か月分が付きます。"
+        },
+        "friends": {
+            "title": "{count, plural, other {#人の友達がリンクから登録}}",
+            "emptyTitle": "あなたの友達",
+            "empty": "まだ誰もいません。リンクから登録した友達がここに表示されます。",
+            "more": "ほか{count}人",
+            "line": {
+                "subscribed": "{date}に登録 · お互いに1か月無料",
+                "trial": "{date}までトライアル中 · 登録すると、お互いに1か月分",
+                "signed_up": "{date}にサインアップ · トライアル未開始",
+                "canceled": "{date}に退出 · 未登録のまま"
+            },
+            "badge": {
+                "subscribed": "+1か月",
+                "trial": "トライアル中",
+                "signed_up": "サインアップ済み",
+                "canceled": "退出"
+            }
+        }
     }
 }

@@ -315,9 +315,17 @@
   "from": "c6b454a4",
   "to": "{person} için Binalar"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "eba33c95",
+  "to": "Her kişi bir e-posta ve kendine ait bir bağlantı alır. Rolünü ve hangi Binalarda çalışacağını siz seçersiniz."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Binalar"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "ae045aa1",
+  "to": "Atanan Binalar"
  },
  "dialogs.members.scope.all.description": {
   "from": "f8f2c395",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "6c5b380c",
   "to": "Yalnızca eriştikleri Binalar"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "9ac7e453",
+  "to": "Coworker'ları, Binaları ve Brain'i yönetir, kişileri davet eder"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "e9441d10",
+  "to": "Kendi Binalarındaki coworker'lara iş verir"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",
