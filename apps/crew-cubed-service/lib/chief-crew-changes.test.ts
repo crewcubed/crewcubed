@@ -121,7 +121,6 @@ describe('a change on the crew', () => {
         ['the Dept. it is in', 'crew_change_member', { deptId: 'b2' }],
         ['a Dept. that is gone', 'crew_change_member', { deptId: 'gone' }],
         ['on when it is on', 'crew_change_member', { on: true }],
-        ['a rule it has', 'crew_change_instructions', { add: 'Be kind.' }],
         ['hidden text', 'crew_change_instructions', { add: 'Be\u202E kind to all.' }],
         ['a rewrite', 'crew_change_instructions', { add: 'x', rewrite: 'y' }],
         ['a secret', 'crew_lend_app', { app: 'stripe', lend: true }],
@@ -134,11 +133,13 @@ describe('a change on the crew', () => {
         ['a new schedule over an old one', 'crew_set_schedule', { name: 'Daily  Report!', instructions: 'y', when: weekdays, timezone: NY }],
         ['a repeating schedule made single', 'crew_set_schedule', { slug: 'daily-report', when: { date: '2027-01-15', time: '09:00' }, timezone: NY }],
         ['a date gone by', 'crew_set_schedule', { name: 'x', instructions: 'y', when: { date: '2026-12-01', time: '09:00' }, timezone: NY }],
+        ['an hour the clocks skip', 'crew_set_schedule', { name: 'x', instructions: 'y', when: { date: '2027-03-14', time: '02:30' }, timezone: NY }],
+        ['a single schedule that ran, again', 'crew_set_schedule', { slug: 'once', when: { date: '2027-01-15', time: '09:00' }, timezone: NY }],
         ['a schedule that is gone', 'crew_set_schedule', { slug: 'gone', on: false }],
         ['a model nobody signed in to', 'crew_choose_model', { connectionId: 'c2', model: 'gpt' }],
         ['a model it does not have', 'crew_choose_model', { connectionId: 'c1', model: 'gpt' }],
     ])('is refused before any card: %s', async (_, name, args) => {
-        const t = setup({ schedules: [SCHEDULE] })
+        const t = setup({ schedules: [SCHEDULE, { ...SCHEDULE, slug: 'once', name: 'Once', cron: null, runAt: '2026-12-01T09:00:00Z', lastRunAt: '2026-12-01T09:00:00Z' }] })
         const said = await t.chief(name, { memberId: 'n', ...args })
         expect(said.error, said.text).toBe(true)
         expect(await t.cards()).toEqual([])
@@ -149,7 +150,6 @@ describe('a change on the crew', () => {
         ['crew_change_member', { name: 'Nell' }, { coworkerConfig: 'view' }],
         ['crew_change_instructions', { add: 'x' }, { coworkerConfig: 'hidden' }],
         ['crew_lend_app', { app: 'gmail', lend: true }, { vault: false }],
-        ['crew_lend_app', { app: 'gmail', lend: true }, { connectApps: false }],
         ['crew_set_schedule', { name: 'x', instructions: 'y', when: weekdays, timezone: NY }, { routines: false }],
         ['crew_choose_model', { connectionId: 'c1', model: 'large' }, { modelPicker: false }],
     ])('keeps to what the workspace switched off: %s %j %j', async (name, args, features) => {
@@ -175,6 +175,22 @@ describe('a change on the crew', () => {
         t.hub.state.vault.unshift({ ...VAULT[0]!, id: 'a-new-first', sharedWithAll: false, coworkers: [] } as never)
         await t.answer('approve')
         expect(t.writes()[0]?.body).toEqual({ entryId: 'v0', agentId: 'n' })
+    })
+
+    it('says when a schedule is paused, and when it may run right away', async () => {
+        const t = setup({ schedules: [{ ...SCHEDULE, enabled: false }] })
+        await t.chief('crew_set_schedule', { memberId: 'n', slug: 'daily-report', when: weekdays, timezone: NY })
+        await t.chief('crew_set_schedule', { memberId: 'n', slug: 'daily-report', name: 'Report' })
+        const [retimed, renamed] = await t.cards()
+        expect(shown(retimed).State).toBe('Paused')
+        expect(retimed!.note).toContain('right after you approve')
+        expect(renamed!.note).not.toContain('right after you approve')
+    })
+
+    it.each([['changed', 'done'], ['unchanged', 'unknown']] as const)('looks again after a no from the Vault: %s is %s', async (lateNo, state) => {
+        const t = setup({ lateNo })
+        await t.chief('crew_lend_app', { memberId: 'n', app: 'gmail', lend: true })
+        expect((await t.answer('approve')).state).toBe(state)
     })
 
     it('is refused when the Crew Member changed since', async () => {
@@ -244,6 +260,25 @@ describe('an answer to a question', () => {
             const [id] = [...t.hub.hashes.get('chiefreq:v1:7')!.keys()]
             expect((await t.answer('approve', id)).error.code).toBe('requestGone')
         }
+    })
+
+    it('shows what each choice means, and has long text read to the end', async () => {
+        const t = setup({ waiting: { person: [{ ...question('s1', 'q1', 'Which?'), questions: [{ question: 'Which?', multiple: true, options: [{ label: 'Wipe', description: 'Deletes the list' }, 'Keep'] }] }] } })
+        await t.chief('crew_answer_question', { memberId: 'n', answer: 'Keep. '.repeat(100) })
+        const [card] = await t.cards()
+        expect(shown(card)).toMatchObject({ 'Choices, one or more': 'Wipe: Deletes the list\nKeep' })
+        expect(card!.rows.find(row => row.label === 'Your answer')?.long).toBe(true)
+    })
+
+    it('hides no other card when the chats cannot be read, and the same words may answer another question', async () => {
+        const down = setup({ waiting, chatsDown: true })
+        await down.chief('crew_answer_question', { memberId: 'n', answer: 'Yes' })
+        await down.chief('crew_change_member', { memberId: 'n', on: false })
+        expect((await down.cards()).map(card => card.title)).toEqual(['Switch Nora off'])
+        const t = setup({ waiting })
+        await t.chief('crew_answer_question', { memberId: 'n', answer: 'Yes' })
+        await t.answer('decline')
+        expect((await t.chief('crew_answer_question', { memberId: 'n', answer: 'Yes' })).state).toBe('waiting')
     })
 
     it('runs out after two hours, erased, and three may wait at once', async () => {

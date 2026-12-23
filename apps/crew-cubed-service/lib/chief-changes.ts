@@ -22,8 +22,9 @@ export type ChangeContext = {
 }
 
 type Card = Pick<ChiefRequest, 'title' | 'rows' | 'note'>
+// `landed`: for a write the hub does in several steps, so its no may come after the change: what is so now, or null.
 // `input`: what was asked, with what was settled at the asking (the cube), so a second look settles it the same way.
-export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall, person: Person): Promise<string> }
+export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall, person: Person): Promise<string>; landed?(): Promise<string | null> }
 export type Change<I> = { input: z.ZodType<I>; writeCalls: number; prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
 
 const WRITE_TIMEOUT_MS = 55_000
@@ -32,7 +33,7 @@ const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Memb
 // A Chief on rules before v5 still sends it. An admin's tap decides now.
 const confirmed = z.boolean().optional().describe('Not used.')
 
-export const deptOf = (boxes: Box[], deptId: string): Box => {
+const deptOf = (boxes: Box[], deptId: string): Box => {
     const dept = boxes.find(box => box.id === deptId)
     if (!dept) throw new ChiefRefusal('refused', 'This Dept. no longer exists.')
     return dept

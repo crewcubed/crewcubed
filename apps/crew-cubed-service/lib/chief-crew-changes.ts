@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import type { Change, ChangeContext } from './chief-changes.js'
 import { ChiefRefusal } from './chief-errors.js'
-import { HIDDEN_TEXT, oneLine, row, tidy, visible } from './chief-text.js'
+import { HIDDEN_TEXT, LONG, oneLine, row, tidy, visible } from './chief-text.js'
 import { currentWords, instantOf, timezoneSchema, timingOf, whenSchema, wordsOf } from './chief-when.js'
 import { listBoxes, type Box } from './depts.js'
 import { HubFailed, type OrgCall } from './hub.js'
@@ -152,7 +152,6 @@ const changeInstructions: Change<z.infer<typeof instructionsInput>> = {
         const target = await targetOf(ctx, input.memberId)
         await allowed(ctx, { editsCrew: true })
         const now = (await detailWhenOn(ctx, target)).soul?.trimEnd() ?? ''
-        if (now.includes(input.add)) throw refuse('Its instructions say this already. Nothing changed.')
         const soul = now ? `${now}\n\n${input.add}` : input.add
         if (soul.length > SOUL_MAX) throw refuse('Its instructions are full. An admin shortens them in the Crew Cubed desktop app first.')
         return {
@@ -192,7 +191,7 @@ const lendApp: Change<LendInput> = {
     writeCalls: 1,
     async prepare(ctx, input) {
         await ctx.reserve(4)
-        const [target, vault] = await Promise.all([targetOf(ctx, input.memberId), readTool(ctx.org, ctx.workspaceId, 'list_vault').then(answer => vaultAnswer.parse(answer)), allowed(ctx, { features: ['vault', 'connectApps'] })])
+        const [target, vault] = await Promise.all([targetOf(ctx, input.memberId), readTool(ctx.org, ctx.workspaceId, 'list_vault').then(answer => vaultAnswer.parse(answer)), allowed(ctx, { features: ['vault'] })])
         if (!vault.available) throw refuse('This workspace keeps no shared apps yet: each Crew Member has its own.')
         // Apps only: never a secret, and never a server somebody added by its address, which our own link to Chief is.
         const accounts = [
@@ -209,6 +208,7 @@ const lendApp: Change<LendInput> = {
         const { name } = target.member
         const has = entry.coworkers.some(holder => holder.id === target.member.id)
         if (has === input.lend) throw refuse(input.lend ? `${name} has it already. Nothing changed.` : `${name} does not have it. Nothing changed.`)
+        const lent = input.lend ? `${name} can use ${app} now.` : `${name} no longer has ${app}.`
         if (input.lend && !entry.works) throw refuse(`This account of ${app} does not work right now. Somebody signs in to it again first.`)
         return {
             input: { ...input, entryId: entry.id },
@@ -219,7 +219,12 @@ const lendApp: Change<LendInput> = {
             },
             async run(org) {
                 await writeTool(org, ctx.workspaceId, input.lend ? 'attach_vault_entry' : 'detach_vault_entry', { entryId: entry.id, agentId: target.member.id })
-                return input.lend ? `${name} can use ${app} now.` : `${name} no longer has ${app}.`
+                return lent
+            },
+            async landed() {
+                const after = vaultAnswer.parse(await readTool(ctx.org, ctx.workspaceId, 'list_vault'))
+                const kept = after.available && [...after.entries, ...after.paidAccounts].find(candidate => candidate.id === entry.id)
+                return Boolean(kept) && (kept as { coworkers: { id: string }[] }).coworkers.some(holder => holder.id === target.member.id) === input.lend ? lent : null
             },
         }
     },
@@ -241,7 +246,7 @@ const scheduleInput = z
     .refine(input => input.slug !== undefined || (input.name && input.instructions && input.when), 'A new schedule needs name, instructions, when and timezone.')
     .refine(input => [input.name, input.instructions, input.when, input.on].some(value => value !== undefined), 'Say what to change.')
 
-const schedulesAnswer = z.object({ schedules: z.array(z.looseObject({ slug: z.string(), name: z.string(), enabled: z.boolean(), cron: z.string().nullish(), runAt: z.string().nullish(), timezone: z.string().nullish(), everyWeeks: z.number().nullish(), kind: z.string().optional() })) })
+const schedulesAnswer = z.object({ schedules: z.array(z.looseObject({ slug: z.string(), name: z.string(), enabled: z.boolean(), cron: z.string().nullish(), runAt: z.string().nullish(), timezone: z.string().nullish(), everyWeeks: z.number().nullish(), lastRunAt: z.string().nullish(), kind: z.string().optional() })) })
 
 const setSchedule: Change<z.infer<typeof scheduleInput>> = {
     input: scheduleInput,
@@ -257,7 +262,11 @@ const setSchedule: Change<z.infer<typeof scheduleInput>> = {
         const current = schedules.find(schedule => schedule.slug === slug)
         const words = when && timezone ? wordsOf(when, timezone) : null
         const timing = when && timezone ? timingOf(when, timezone) : null
-        if (when && 'date' in when && instantOf(when.date, when.time, timezone as string).getTime() <= Date.now()) throw refuse('That date and time are already past.')
+        if (when && 'date' in when) {
+            const at = instantOf(when.date, when.time, timezone as string)
+            if (!at) throw refuse('The clocks skip that time on that day. Take another hour.')
+            if (at.getTime() <= Date.now()) throw refuse('That date and time are already past.')
+        }
         const state = (enabled: boolean) => (enabled ? 'On' : 'Paused')
 
         if (slug === undefined) {
@@ -268,6 +277,8 @@ const setSchedule: Change<z.infer<typeof scheduleInput>> = {
             if (current.kind === 'script') throw refuse('This schedule runs a command. An admin changes it in the Crew Cubed desktop app.')
             // The workspace keeps the old timing beside the new one when the sort changes.
             if (timing && 'runAt' in timing !== Boolean(current.runAt)) throw refuse('A schedule that repeats cannot become one that runs once, or the other way round. Ask for a new one, and pause this one.')
+            // The workspace never runs a single one twice, whatever its new date.
+            if (current.runAt && current.lastRunAt && (timing || on)) throw refuse('This schedule ran already, and it runs once only. Ask for a new one.')
         }
         return {
             input,
@@ -278,10 +289,11 @@ const setSchedule: Change<z.infer<typeof scheduleInput>> = {
                     ...(current ? [row(name === undefined ? 'Schedule' : 'Name now', current.name)] : []),
                     ...(name === undefined ? [] : [row(current ? 'New name' : 'Schedule', name)]),
                     ...(words === null ? [] : [...(current ? [row('Runs now', currentWords(current))] : []), row(current ? 'Will run' : 'Runs', words)]),
-                    ...(current && on === undefined ? [] : [...(current ? [row('Now', state(current.enabled))] : []), row(current ? 'After' : 'State', state(on ?? true))]),
+                    ...(current && on !== undefined ? [row('Now', state(current.enabled)), row('After', state(on))] : [row('State', state(current?.enabled ?? true))]),
                     ...(instructions === undefined ? [] : [row(current ? 'New instructions' : 'Instructions', instructions, true)]),
                 ],
-                note: 'Each run uses some of your AI credit or plan.',
+                // The workspace counts from the last run, so a missed time is made up for at once.
+                note: `Each run uses some of your AI credit or plan.${current && !current.runAt && (timing || on) ? ' If its time has passed since it last ran, it also runs once right after you approve.' : ''}`,
             },
             async run(org) {
                 await writeTool(org, ctx.workspaceId, 'upsert_schedule', {
@@ -318,7 +330,7 @@ const chooseModel: Change<z.infer<typeof modelInput>> = {
     async prepare(ctx, input) {
         await ctx.reserve(5)
         const target = input.memberId === undefined ? null : await targetOf(ctx, input.memberId)
-        await allowed(ctx, { features: target ? ['modelPicker'] : ['modelPicker', 'aiProviders'] })
+        await allowed(ctx, { features: ['modelPicker'] })
         const { connections, default: standard } = modelsAnswer.parse(await readTool(ctx.org, ctx.workspaceId, 'list_ai_connections'))
         const connection = connections.find(candidate => candidate.id === input.connectionId)
         if (!connection?.connected) throw refuse('That AI connection is not signed in. An admin sees them in AI Providers.')
@@ -356,7 +368,7 @@ const answerQuestion: Change<z.infer<typeof answerInput>> = {
         const target = await targetOf(ctx, input.memberId)
         return {
             input,
-            card: { title: `Answer ${target.member.name}`, rows: [...who(target), row('Your answer', input.answer)], note: 'It is sent as you, and the Crew Member goes on with its work.' },
+            card: { title: `Answer ${target.member.name}`, rows: [...who(target), row('Your answer', input.answer, input.answer.length > LONG)], note: 'It is sent as you, and the Crew Member goes on with its work.' },
             async run(_org, person) {
                 if (!person.shown) throw refuse('No question waits any more.')
                 await person.reply(person.shown, input.answer)

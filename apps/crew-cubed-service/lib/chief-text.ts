@@ -2,6 +2,8 @@
 // (docs/crew-cubed/designs/chief-approvals.md).
 import { z } from 'zod'
 
+// Past this a value is read in a box of its own, to the end, before Approve answers.
+export const LONG = 300
 export const row = (label: string, value: string, long = false) => ({ label, value, long })
 
 // Characters a reader cannot see, or that show the text around them in another order.

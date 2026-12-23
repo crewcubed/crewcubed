@@ -29,8 +29,12 @@ export type FakeHubOptions = {
     connections?: { id: string; name: string; provider: string; models: string[]; connected: boolean }[]
     features?: Record<string, unknown>
     // What each person's app sees waiting, by the bearer of their session.
-    waiting?: Record<string, { sessionId: string; agentId: string; toolCallId: string; questions: { question: string; options?: string[] }[]; status?: string }[]>
+    waiting?: Record<string, { sessionId: string; agentId: string; toolCallId: string; questions: { question: string; options?: (string | { label: string; description: string })[]; multiple?: boolean }[]; status?: string }[]>
     // A refusal of any write on a Crew Member, with the hub's reason.
+    // A no from the Vault, after the change was made or before.
+    lateNo?: 'changed' | 'unchanged'
+    // The person's chats do not answer.
+    chatsDown?: boolean
     refuseWrite?: { status: number; reason?: string }
     // What add_vault_entry does: answer, fail before keeping anything, or keep the entry and lose the answer.
     addVault?: 'ok' | 'error' | 'lost'
@@ -83,6 +87,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             return json({ user: { id: bearer === 'Bearer other' ? 'u2' : 'u1', email: null, name: null, avatarUrl: null }, workspace: { id: workspace, name: 'The Shop', iconUrl: null, plan: 'x', subscribed: true, role: options.role ?? 'admin' } })
         }
         if (url.pathname.startsWith('/api/v1/')) {
+            if (options.chatsDown) return json({ error: 'down' }, 503)
             const mine = state.waiting[(new Headers(init?.headers).get('authorization') ?? '').replace('Bearer ', '')] ?? []
             if (url.pathname === '/api/v1/inbox') return json({ items: mine.map((item, i) => ({ id: item.sessionId, sessionId: item.sessionId, sessionIds: [item.sessionId], agentId: item.agentId, agentName: 'x', status: item.status ?? 'awaiting_question', title: 't', message: null, updatedAt: `2026-12-22T1${i}:00:00Z`, count: 1 })), running: 0 })
             const [, id, what] = url.pathname.match(/^\/api\/v1\/conversations\/([^/]+)\/(messages|reply)$/) ?? []
@@ -109,7 +114,13 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: (options.paidAccounts ?? []).map((account, i) => ({ id: `paid-${i}`, name: 'Paid', coworkers: [], ...account })), coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
         if (path === '/workspaces/7/tools/list_schedules') return json({ schedules: state.schedules })
         if (path === '/workspaces/7/tools/list_ai_connections') return json({ default: { connectionId: 'c1', model: 'small', connectionName: 'x' }, connections: options.connections ?? [{ id: 'c1', name: 'boss@shop.test', provider: 'claude', models: ['small', 'large'], connected: true }, { id: 'c2', name: 'Old', provider: 'openai', models: ['gpt'], connected: false }], backups: {}, routing: {} })
-        if (['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model'].some(tool => path === `/workspaces/7/tools/${tool}`)) return json({})
+        if (['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model'].some(tool => path === `/workspaces/7/tools/${tool}`)) {
+            if (options.lateNo) {
+                if (options.lateNo === 'changed') state.vault.find(entry => entry.id === body.entryId)?.coworkers.push({ id: body.agentId, name: 'x' })
+                return json({ error: { code: 'refused', message: 'x' } }, 422)
+            }
+            return json({})
+        }
         if (path === '/workspaces/7/tools/add_vault_entry') {
             if (options.addVault === 'error') return json({ error: { code: 'refused', message: `Could not reach ${body.url}` } }, 422)
             await options.onDial?.(body.url)

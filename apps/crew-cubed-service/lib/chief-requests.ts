@@ -58,7 +58,7 @@ export type RequestStore = {
 export const OUTCOME_TEXTS = {
     waiting: 'It waits for an admin, who sees it in the Crew Cubed app on the phone and in the Crew Cubed desktop app.',
     running: 'An admin approved it and it is being made. Look again in a minute.',
-    unknown: 'An admin approved it, but Crew Cubed got no clear answer. It may have happened: look at the Dept. before asking again.',
+    unknown: 'An admin approved it, but Crew Cubed got no clear answer. It may have happened: look at what is there before asking again.',
     declined: 'An admin declined it. Nothing changed. Do not ask for the same change again.',
     expired: 'Nobody answered it in time. Nothing changed.',
     changed: 'Something changed since this was asked, so nothing was done. Look again and ask again.',
@@ -119,7 +119,8 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const same = kept.filter(({ record }) => record.fingerprint === fingerprint).map(stored => ({ id: stored.id, state: stateOf(stored.record, store), answeredAt: stored.record.answeredAt ?? 0 }))
     const open = same.find(({ state, answeredAt }) => state === 'waiting' || state === 'running' || (state === 'unknown' && now < answeredAt + UNKNOWN_SECONDS))
     if (open) return open.id
-    if (same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', OUTCOME_TEXTS.declined)
+    // The same words may answer another question.
+    if (kind !== 'answerQuestion' && same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', OUTCOME_TEXTS.declined)
     const standing = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
     if (kind === 'answerQuestion' && standing.filter(({ record }) => record.kind === kind).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
     if (standing.length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
@@ -235,7 +236,9 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
         return await finish(running, 'done', text).catch(() => ({ state: 'done' as const, text }))
     } catch (err) {
         console.error('[crew-cubed-service] chief request not made', store.workspaceId, stored.record.kind, err instanceof Error ? err.name : 'unknown')
-        const [state, text] = clearlyRefused(err) ? (['failed', refusedBecause(err)] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
+        const landed = clearlyRefused(err) && prepared.landed ? await prepared.landed().catch(() => null) : null
+        if (landed) return finish(running, 'done', landed).catch(() => ({ state: 'done' as const, text: landed }))
+        const [state, text] = clearlyRefused(err) && !prepared.landed ? (['failed', refusedBecause(err)] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
         return finish(running, state, text).catch(() => ({ state, text }))
     }
 }

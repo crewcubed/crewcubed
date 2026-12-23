@@ -87,3 +87,11 @@ Requests a day go from 20 to 40, since running a crew takes more of them. Ten ma
 - An admin who was not asked never sees the question; an answer to a question that changed is refused; the reply carries the person's session, never our key.
 - Each `when` gives the right cron and words; bad days, times and zones are refused.
 - Outside the rollout a tool is neither listed nor answered, and its requests are not approved.
+
+## Review of the code (2026-12-22, a second fresh reader)
+
+No write without a tap was found. Changed after it: a schedule moved or resumed says it may run at once (the engine counts from the last run), a single one
+that ran is refused, a paused one says so; the clocks' skipped hour is refused; reading the admin's chats has 4 seconds and never hides the other cards; a no
+from the Vault is looked at again before it is told; choices show their descriptions and long text is read to the end; the same words may answer another question.
+
+Known and left: a chat that cannot be read for a moment takes its card off the screen until the next look.

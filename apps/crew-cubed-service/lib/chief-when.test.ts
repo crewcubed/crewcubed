@@ -18,10 +18,11 @@ describe('when a schedule runs', () => {
     })
 
     it('reads one date on the clock of its own zone, winter and summer', () => {
-        expect(instantOf('2027-01-15', '09:00', NY).toISOString()).toBe('2027-01-15T14:00:00.000Z')
-        expect(instantOf('2027-07-15', '09:00', NY).toISOString()).toBe('2027-07-15T13:00:00.000Z')
-        expect(instantOf('2027-03-14', '09:00', NY).toISOString()).toBe('2027-03-14T13:00:00.000Z')
-        expect(instantOf('2027-07-15', '09:00', 'Asia/Kolkata').toISOString()).toBe('2027-07-15T03:30:00.000Z')
+        expect(instantOf('2027-01-15', '09:00', NY)?.toISOString()).toBe('2027-01-15T14:00:00.000Z')
+        expect(instantOf('2027-07-15', '09:00', NY)?.toISOString()).toBe('2027-07-15T13:00:00.000Z')
+        expect(instantOf('2027-03-14', '09:00', NY)?.toISOString()).toBe('2027-03-14T13:00:00.000Z')
+        expect(instantOf('2027-07-15', '09:00', 'Asia/Kolkata')?.toISOString()).toBe('2027-07-15T03:30:00.000Z')
+        expect(instantOf('2027-03-14', '02:30', NY)).toBeNull()
         const once = whenSchema.parse({ date: '2027-01-15', time: '09:00' })
         expect(wordsOf(once, NY)).toBe('Once, Friday, January 15, 2027 at 09:00, America/New_York')
     })

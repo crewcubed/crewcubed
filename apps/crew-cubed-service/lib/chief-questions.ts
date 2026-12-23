@@ -6,7 +6,7 @@ import type { ChiefRequest } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { ANSWER_LIFE_SECONDS, waitingAnswers, type RequestStore } from './chief-requests.js'
-import { row } from './chief-text.js'
+import { LONG, row } from './chief-text.js'
 import type { Person } from './person.js'
 
 const viewSchema = z.object({ requestId: z.string(), userId: z.string(), sessionId: z.string(), toolCallId: z.string() })
@@ -14,18 +14,20 @@ export type QuestionView = z.infer<typeof viewSchema>
 
 const viewKey = (workspaceId: number, id: string) => `chiefview:v1:${workspaceId}:${id}`
 
-const LONG = 300
+const read = (label: string, value: string) => row(label, value, value.length > LONG)
 
 export async function questionCards(store: RequestStore, person: Person): Promise<ChiefRequest[]> {
+    const answers = await waitingAnswers(store)
+    // Chats that cannot be read must not hide the other cards.
+    const questions = await person.questionsFrom(answers.map(({ memberId }) => memberId)).catch(() => new Map<string, never>())
     const cards = await Promise.all(
-        (await waitingAnswers(store)).map(async ({ request, memberId }): Promise<ChiefRequest | null> => {
-            // One Crew Member that cannot be read must not hide the other cards.
-            const question = await person.questionFrom(memberId).catch(() => null)
+        answers.map(async ({ request, memberId }): Promise<ChiefRequest | null> => {
+            const question = questions.get(memberId)
             if (!question) return null
             const view: QuestionView = { requestId: request.id, userId: person.userId, sessionId: question.sessionId, toolCallId: question.toolCallId }
             const id = createHash('sha256').update(JSON.stringify(Object.values(view))).digest('hex').slice(0, 32)
             await store.redis(['SET', viewKey(store.workspaceId, id), JSON.stringify(view), 'EX', ANSWER_LIFE_SECONDS])
-            const asked = [row('It asks', question.question, question.question.length > LONG), ...(question.options.length ? [row('Choices', question.options.join('\n'))] : [])]
+            const asked = [read('It asks', question.question), ...(question.choices.length ? [read(question.several ? 'Choices, one or more' : 'Choices', question.choices.join('\n'))] : [])]
             return { ...request, id, rows: [...request.rows.slice(0, 2), ...asked, ...request.rows.slice(2)] }
         }),
     )

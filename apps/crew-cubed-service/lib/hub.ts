@@ -14,13 +14,13 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 // `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
 export const CHIEF_OPERATIONS = ['listTemplates', 'listBoxes', 'listCoworkers', 'getCoworker', 'listCoworkerImages', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
-export const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules', 'list_ai_connections']
+const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules', 'list_ai_connections']
 
 // The writes behind an admin's Approve. Only the approve route (lib/router.ts) builds this client.
 // Never a delete. Workspace tools are held to APPROVED_WORKSPACE_TOOLS, by name.
 export const APPROVED_OPERATIONS = ['installTemplates', 'createBoxes', 'renameBox', 'createCoworker', 'updateCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 type ApprovedOperation = (typeof APPROVED_OPERATIONS)[number]
-export const APPROVED_WORKSPACE_TOOLS: readonly string[] = ['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model']
+const APPROVED_WORKSPACE_TOOLS: readonly string[] = ['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model']
 
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
 // the credit moved from the organization's reserve to a workspace, and `listCoworkers` with `runWorkspaceTool`,

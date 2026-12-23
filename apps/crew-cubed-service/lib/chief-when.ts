@@ -34,8 +34,9 @@ export const timezoneSchema = z
         }
     }, 'must be a time zone such as America/New_York')
 
-// The moment a clock in `zone` shows `date` and `time`: the offset is read at that moment, twice for a clock change.
-export function instantOf(date: string, clock: string, zone: string): Date {
+// The moment a clock in `zone` shows `date` and `time`: the offset is read at that moment, twice for a clock change. Null
+// for a time the clocks skip that day.
+export function instantOf(date: string, clock: string, zone: string): Date | null {
     const wanted = Date.parse(`${date}T${clock}:00Z`)
     const shownAt = (at: number) => {
         const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(at).map(part => [part.type, part.value]))
@@ -43,25 +44,25 @@ export function instantOf(date: string, clock: string, zone: string): Date {
     }
     let at = wanted
     for (let step = 0; step < 2; step++) at += wanted - shownAt(at)
-    return new Date(at)
+    return shownAt(at) === wanted ? new Date(at) : null
 }
 
 export function timingOf(when: When, zone: string): { cron: string } | { runAt: string } {
     const [hour, minute] = when.time.split(':').map(Number)
     if ('days' in when) return { cron: `${minute} ${hour} * * ${daysOf(when.days).map(day => DAYS.indexOf(day)).join(',')}` }
     if ('dayOfMonth' in when) return { cron: `${minute} ${hour} ${when.dayOfMonth} * *` }
-    return { runAt: instantOf(when.date, when.time, zone).toISOString() }
+    return { runAt: instantOf(when.date, when.time, zone)?.toISOString() ?? '' }
 }
 
 const daysOf = (days: readonly Day[]): Day[] => DAYS.filter(day => days.includes(day))
 const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 
-const longDate = (at: Date, zone: string) => new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(at)
+const longDate = (date: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
 
 export function wordsOf(when: When, zone: string): string {
     const at = `at ${when.time}, ${zone}`
     if ('dayOfMonth' in when) return `On day ${when.dayOfMonth} of every month ${at}`
-    if ('date' in when) return `Once, ${longDate(instantOf(when.date, when.time, zone), zone)} ${at}`
+    if ('date' in when) return `Once, ${longDate(when.date)} ${at}`
     const days = daysOf(when.days)
     if (days.length === 7) return `Every day ${at}`
     if (days.length === 5 && WEEKDAYS.every(day => days.includes(day))) return `Every weekday ${at}`
