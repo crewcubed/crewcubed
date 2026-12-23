@@ -80,11 +80,17 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Rename, duplicate, move to another Dept. or delete (desktop):** right-click it in the Crew list.
 - **Pins:** pin the Crew Members you talk to most so they stay at the top, after Chief. On the desktop,
   right-click one, then **Pin to Top**. Pins follow the person to the phone and other computers.
-- **Ask Chief to do it:** Chief can add a Core Crew, build a new Crew Member, or add or rename a Dept. He only asks:
+- **Ask Chief to do it:** Chief can add a Core Crew, build a new Crew Member, or add or rename a Dept. He can also
+  rename, move or switch a Crew Member on or off, add to its instructions, lend it an app, give it a schedule, pick an AI
+  model, send your answer to a Crew Member that waits on you, or invite somebody by email. He only asks:
   a card, **Chief Needs Your OK**, opens for an admin in the phone app and the desktop app, and nothing changes until
   an admin taps **Approve**. For a new Crew Member, read its instructions to the end first; **Approve** works after
   that. **Decline** ends it, and **Not Now** leaves it waiting. A request nobody answers ends after a day: ask Chief
   again. No card? Update the app and open it again. Chief never deletes.
+- **Morning Brief:** ask Chief for one and tell him the hour. Each morning he writes one short message: what got done, what is
+  stuck, what waits on you and what is planned. Each brief uses a little credit. Tell him to change or stop it.
+- **A project:** give Chief a goal that takes several Crew Members. He shows you a plan, hands out the steps, checks the work
+  and gives you one result. Tell him to stop at any time. Anything sent, spent or published still waits for your OK.
 
 ## Chats
 
