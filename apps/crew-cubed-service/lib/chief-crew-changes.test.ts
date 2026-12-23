@@ -177,6 +177,17 @@ describe('a change on the crew', () => {
         expect(t.writes()[0]?.body).toEqual({ entryId: 'v0', agentId: 'n' })
     })
 
+    it('takes the only account that fits, and says which on the card', async () => {
+        const t = setup({ vault: [{ ...VAULT[0]!, id: 'v0', status: 'needs_auth', account: 'old@shop.test' }, VAULT[0]!] })
+        await t.chief('crew_lend_app', { memberId: 'n', app: 'gmail', lend: true })
+        expect(shown((await t.cards())[0]).Account).toContain('boss@shop.test')
+        await t.answer('approve')
+        expect(t.writes()[0]?.body).toEqual({ entryId: 'v1', agentId: 'n' })
+        const back = setup({ vault: [{ ...VAULT[0]!, id: 'v0', account: 'old@shop.test' }, { ...VAULT[0]!, coworkers: [{ id: 'n', name: 'Nora' }] }] })
+        await back.chief('crew_lend_app', { memberId: 'n', app: 'gmail', lend: false })
+        expect(shown((await back.cards())[0]).Account).toContain('boss@shop.test')
+    })
+
     it('shows a new schedule as paused when it is made paused', async () => {
         const t = setup()
         await t.chief('crew_set_schedule', { memberId: 'n', name: 'Open up', instructions: 'Read the bookings.', when: weekdays, timezone: NY, on: false })

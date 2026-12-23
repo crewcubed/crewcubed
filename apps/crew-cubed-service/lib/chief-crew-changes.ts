@@ -171,7 +171,7 @@ const lendInput = z.strictObject({
     memberId,
     app: z.string().trim().toLowerCase().min(1).max(80).describe('The app, as crew_list_apps names it.'),
     lend: z.boolean().describe('true lends it, false takes it back.'),
-    account: z.number().int().min(1).max(50).optional().describe('Which account of the app, from 1, when there are several.'),
+    account: z.number().int().min(1).max(50).optional().describe('Which account of the app, from 1. Leave it out first: when only one fits, it is taken.'),
 })
 type LendInput = z.infer<typeof lendInput> & { entryId?: string }
 
@@ -200,14 +200,15 @@ const lendApp: Change<LendInput> = {
         ].sort((a, b) => a.id.localeCompare(b.id))
         const app = appName(input.app)
         if (!accounts.length) throw refuse(`This workspace has no ${app} yet. Somebody connects it first.`)
-        const settledId = input.entryId
+        const has = (account: (typeof accounts)[number]) => account.coworkers.some(holder => holder.id === target.member.id)
+        const fitting = accounts.filter(account => (input.lend ? account.works && !account.sharedWithAll && !has(account) : has(account)))
+        const settledId = input.entryId ?? (input.account === undefined && fitting.length === 1 ? fitting[0]?.id : undefined)
         if (settledId === undefined && accounts.length > 1 && input.account === undefined) throw refuse(`There are ${accounts.length} accounts of ${app}. Send account, from 1 to ${accounts.length}: the card names it for the admin.`)
         const entry = settledId === undefined ? accounts[(input.account ?? 1) - 1] : accounts.find(candidate => candidate.id === settledId)
         if (!entry) throw refuse(settledId === undefined ? `There is no account ${input.account} of ${app}: there are ${accounts.length}.` : 'That account is no longer in this workspace.')
         if (entry.sharedWithAll) throw refuse(`Every Crew Member has this account of ${app}. An admin changes that in the Crew Cubed desktop app.`)
         const { name } = target.member
-        const has = entry.coworkers.some(holder => holder.id === target.member.id)
-        if (has === input.lend) throw refuse(input.lend ? `${name} has it already. Nothing changed.` : `${name} does not have it. Nothing changed.`)
+        if (has(entry) === input.lend) throw refuse(input.lend ? `${name} has it already. Nothing changed.` : `${name} does not have it. Nothing changed.`)
         const lent = input.lend ? `${name} can use ${app} now.` : `${name} no longer has ${app}.`
         if (input.lend && !entry.works) throw refuse(`This account of ${app} does not work right now. Somebody signs in to it again first.`)
         return {
