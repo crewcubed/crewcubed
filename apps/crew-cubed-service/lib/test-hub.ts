@@ -153,7 +153,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             const landed = (body.names as string[]).filter(name => !options.deptFails?.includes(name)).map((name, i) => ({ id: `b${state.boxes.length + 1 + i}`, name, coworkerCount: 0 }))
             state.boxes.push(...landed)
             if (options.dept === 'lost') return json({ error: 'The engine did not answer' }, 502)
-            return json({ boxes: landed.map(({ id, name }) => ({ boxId: id, name })), ...(options.deptFails ? { failed: options.deptFails.map(name => ({ name, error: 'no' })) } : {}) }, 201)
+            return json({ boxes: landed.map(({ id, name }) => ({ spaceId: id, name })), ...(options.deptFails ? { failed: options.deptFails.map(name => ({ name, error: 'no' })) } : {}) }, 201)
         }
         if (path.startsWith('/workspaces/7/boxes/') && method === 'PATCH') {
             const box = state.boxes.find(b => b.id === path.split('/').pop())

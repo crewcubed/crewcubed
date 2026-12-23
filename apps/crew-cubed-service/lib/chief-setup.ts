@@ -29,7 +29,7 @@ const setupInput = z
 type SetupInput = z.infer<typeof setupInput> & { cubes?: (Cube | null)[] }
 
 const refuse = (text: string) => new ChiefRefusal('refused', text)
-const madeDepts = z.object({ boxes: z.array(z.object({ boxId: z.string(), name: z.string() })) })
+const madeDepts = z.object({ boxes: z.array(z.object({ spaceId: z.string(), name: z.string() })) })
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 const count = (many: number, one: string, more: string) => `${many} ${many === 1 ? one : more}`
 
@@ -113,7 +113,7 @@ export const setUp: Change<SetupInput> = {
                                       for (const name of newDepts) {
                                           const box = there.find(entry => sameDeptName(entry.name, name))
                                           if (!box) continue
-                                          ids.set(name, box.boxId)
+                                          ids.set(name, box.spaceId)
                                           made.push(`the Dept. ${name}`)
                                       }
                                       const missing = newDepts.filter(name => !ids.has(name))

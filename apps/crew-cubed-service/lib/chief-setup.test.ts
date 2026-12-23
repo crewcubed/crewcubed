@@ -1,4 +1,6 @@
 // One-Card Setup and the settings links, from Chief's call to an admin's tap (docs/crew-cubed/designs/chief-setup-and-coach.md).
+import { readFileSync } from 'node:fs'
+
 import { SETTINGS_SCREENS } from '@rerun/contracts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -101,6 +103,10 @@ describe('One-Card Setup', () => {
         expect(answer.text).toContain(said)
         expect(answer.text).toContain('Not started: Otto.')
         expect((await t.chief('crew_requests', {})).text).toContain(said)
+    })
+
+    it("reads the hub's answer in the hub's own words", () => {
+        expect(readFileSync(new URL('../../ui/app/api/_services/mcp-account/boxes.ts', import.meta.url), 'utf8')).toContain('return { boxes: boxes.map(box => ({ spaceId: box.boxId, name: box.name })), ...(failed ? { failed } : {}) }')
     })
 
     it('says which Dept. was not made, though the hub answered well', async () => {
