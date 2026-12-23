@@ -7,13 +7,15 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { cn } from '../cn'
 import { Checkbox } from '../forms/checkbox'
 import { CheckIcon, ChevronRightIcon } from '../icons'
-import { GLIDE, MOTION } from '../motion'
+import { GLIDE, ICON_MOVE, ICON_POSES, ICON_REST, MOTION, type IconPose } from '../motion'
 import { unfoldFrom } from '../motion/presets'
+import { SHEET_SCRIM, SheetPanel } from './sheet-panel'
 import { useOpenState } from './use-open-state'
 
 // The menu and each submenu keep their own open state, so their content can stay mounted while it
 // folds back into its trigger. `null`: a content placed under a bare Radix root, drawn without motion.
-const MenuOpenContext = React.createContext<boolean | null>(null)
+type MenuOpen = { open: boolean; setOpen: (open: boolean) => void }
+const MenuOpenContext = React.createContext<MenuOpen | null>(null)
 const SubOpenContext = React.createContext<boolean | null>(null)
 
 type Glide = { scope: string; active: string | null; setActive: React.Dispatch<React.SetStateAction<string | null>> }
@@ -42,12 +44,29 @@ function useGlide(enabled: boolean, lit = false) {
   }
 }
 
-function withGlide<E extends React.FocusEvent>(own: ((event: E) => void) | undefined, glide: ((event: E) => void) | undefined) {
-  if (!glide) return own
+function chain<E extends React.FocusEvent>(own: ((event: E) => void) | undefined, ...more: (((event: E) => void) | undefined)[]) {
   return (event: E) => {
     own?.(event)
-    glide(event)
+    for (const handler of more) handler?.(event)
   }
+}
+
+// Whether the row is lit, by the pointer or the keyboard: Radix moves the focus to the highlighted row.
+const ItemLitContext = React.createContext(false)
+
+function useLit() {
+  const [lit, setLit] = React.useState(false)
+  return { lit, onFocus: () => setLit(true), onBlur: () => setLit(false) }
+}
+
+// A row's icon answers the highlight with its own small gesture, held while the row is lit.
+function DropdownMenuIcon({ pose, className, children }: { pose: IconPose; className?: string; children: React.ReactNode }) {
+  const lit = React.useContext(ItemLitContext)
+  return (
+    <motion.span aria-hidden animate={lit ? ICON_POSES[pose] : ICON_REST} transition={ICON_MOVE} className={cn("flex shrink-0 [&_svg:not([class*='size-'])]:size-4", className)}>
+      {children}
+    </motion.span>
+  )
 }
 
 const ITEM_HIGHLIGHT = "transition-colors duration-(--motion-fast) ease-standard focus:bg-popover-hover"
@@ -59,8 +78,9 @@ function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange)
+  const menu = React.useMemo(() => ({ open: isOpen, setOpen }), [isOpen, setOpen])
   return (
-    <MenuOpenContext.Provider value={isOpen}>
+    <MenuOpenContext.Provider value={menu}>
       <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={isOpen} onOpenChange={setOpen} {...props} />
     </MenuOpenContext.Provider>
   )
@@ -87,16 +107,21 @@ function DropdownMenuTrigger({
 
 const CONTENT = "z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-(--shadow-popover) outline-hidden"
 
+// The menu grows out of its trigger and folds back into it. `sheet`: on a phone the same rows come up
+// in a sheet from the bottom edge instead, `className` then dresses its body and `sheetClassName` the
+// sheet itself; an `aria-label` names it, apart from its trigger.
 function DropdownMenuContent({
   className,
   align = "start",
   side = "bottom",
   sideOffset = 4,
+  sheet = false,
+  sheetClassName,
   children,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  const open = React.useContext(MenuOpenContext)
-  if (open === null)
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & { sheet?: boolean; sheetClassName?: string }) {
+  const menu = React.useContext(MenuOpenContext)
+  if (menu === null)
     return (
       <DropdownMenuPrimitive.Portal>
         <DropdownMenuPrimitive.Content data-slot="dropdown-menu-content" side={side} sideOffset={sideOffset} align={align} className={cn(CONTENT, className)} {...props}>
@@ -104,14 +129,27 @@ function DropdownMenuContent({
         </DropdownMenuPrimitive.Content>
       </DropdownMenuPrimitive.Portal>
     )
+  const named = sheet && props["aria-label"] !== undefined ? { "aria-labelledby": undefined } : {}
   return (
     <AnimatePresence>
-      {open && (
-        <DropdownMenuPrimitive.Portal forceMount>
-          <DropdownMenuPrimitive.Content forceMount asChild data-slot="dropdown-menu-content" side={side} sideOffset={sideOffset} align={align} {...props}>
-            <motion.div {...unfoldFrom(side)} className={cn(CONTENT, className)}>
-              {children}
-            </motion.div>
+      {/* Radix's menu portal takes one child: the scrim has its own. */}
+      {menu.open && sheet && (
+        <DropdownMenuPrimitive.Portal key="scrim" forceMount>
+          <motion.div {...MOTION.fade} className={SHEET_SCRIM} />
+        </DropdownMenuPrimitive.Portal>
+      )}
+      {menu.open && (
+        <DropdownMenuPrimitive.Portal key="content" forceMount>
+          <DropdownMenuPrimitive.Content forceMount asChild data-slot="dropdown-menu-content" data-menu-sheet={sheet || undefined} side={side} sideOffset={sideOffset} align={align} {...props} {...named}>
+            {sheet ? (
+              <SheetPanel onClose={() => menu.setOpen(false)} className={sheetClassName} bodyClassName={className}>
+                {children}
+              </SheetPanel>
+            ) : (
+              <motion.div {...unfoldFrom(side)} className={cn(CONTENT, className)}>
+                {children}
+              </motion.div>
+            )}
           </DropdownMenuPrimitive.Content>
         </DropdownMenuPrimitive.Portal>
       )}
@@ -145,30 +183,34 @@ function DropdownMenuItem({
   variant?: "default" | "destructive"
 }) {
   const glide = useGlide(!asChild)
+  const lit = useLit()
   return (
-    <DropdownMenuPrimitive.Item
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      asChild={asChild}
-      onFocus={withGlide(onFocus, glide?.onFocus)}
-      onBlur={withGlide(onBlur, glide?.onBlur)}
-      className={cn(
-        "group/dropdown-menu-item relative isolate flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
-        !glide && ITEM_HIGHLIGHT,
-        className
-      )}
-      {...props}
-    >
-      {glide ? (
-        <>
-          {glide.highlight}
-          {children}
-        </>
-      ) : (
-        children
-      )}
-    </DropdownMenuPrimitive.Item>
+    // Around the item, not in it: an `asChild` item hands its props to its one child.
+    <ItemLitContext.Provider value={lit.lit}>
+      <DropdownMenuPrimitive.Item
+        data-slot="dropdown-menu-item"
+        data-inset={inset}
+        data-variant={variant}
+        asChild={asChild}
+        onFocus={chain(onFocus, glide?.onFocus, lit.onFocus)}
+        onBlur={chain(onBlur, glide?.onBlur, lit.onBlur)}
+        className={cn(
+          "group/dropdown-menu-item relative isolate flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+          !glide && ITEM_HIGHLIGHT,
+          className
+        )}
+        {...props}
+      >
+        {glide ? (
+          <>
+            {glide.highlight}
+            {children}
+          </>
+        ) : (
+          children
+        )}
+      </DropdownMenuPrimitive.Item>
+    </ItemLitContext.Provider>
   )
 }
 
@@ -344,13 +386,15 @@ function DropdownMenuSubTrigger({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
   inset?: boolean
 }) {
-  const glide = useGlide(true, React.useContext(SubOpenContext) === true)
+  const open = React.useContext(SubOpenContext) === true
+  const glide = useGlide(true, open)
+  const lit = useLit()
   return (
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
-      onFocus={withGlide(onFocus, glide?.onFocus)}
-      onBlur={withGlide(onBlur, glide?.onBlur)}
+      onFocus={chain(onFocus, glide?.onFocus, lit.onFocus)}
+      onBlur={chain(onBlur, glide?.onBlur, lit.onBlur)}
       className={cn(
         "relative isolate flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[state=open]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         !glide && cn(ITEM_HIGHLIGHT, "data-[state=open]:bg-popover-hover"),
@@ -359,7 +403,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {glide?.highlight}
-      {children}
+      <ItemLitContext.Provider value={lit.lit || open}>{children}</ItemLitContext.Provider>
       <ChevronRightIcon className="ms-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   )
@@ -400,6 +444,7 @@ export {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuItem,
+  DropdownMenuIcon,
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,

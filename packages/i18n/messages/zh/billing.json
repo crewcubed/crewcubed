@@ -24,24 +24,6 @@
             "creditUsage": "积分用量",
             "creditsLeft": "剩余 {credits}"
         },
-        "referrals": {
-            "linkLabel": "您的推荐链接",
-            "copy": "复制",
-            "copied": "已复制",
-            "capped": "已获得全部 {cap} 个月。您的链接仍会为好友提供一个月免费。",
-            "freeMonths": "免费月数",
-            "monthsOf": "{earned} / {cap}",
-            "progressLabel": "已获得 {earned} / {cap} 个免费月",
-            "friends": "好友",
-            "empty": "通过您的链接注册的好友会显示在这里。",
-            "more": "还有 {count} 位",
-            "status": {
-                "subscribed": "+1 个月",
-                "trial": "试用中",
-                "signed_up": "已注册",
-                "canceled": "已取消"
-            }
-        },
         "change": {
             "changeScheduledTitle": "已安排变更",
             "changeToSlots": "{count, plural, other {改为 <n></n> 个 {provider} 席位}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "试用积分已用完",
             "outOfCredits": "积分已用完",
             "left": "剩余 {figure}",
-            "ariaUsed": "已用 {brand} 积分"
+            "ariaUsed": "已用 {brand} 积分",
+            "info": {
+                "open": "积分的用途",
+                "title": "积分是可选的",
+                "subtitle": "没有积分，你的同事也能工作。",
+                "ownAi": "{brand} 自有 AI",
+                "bestModel": "每项任务的最佳模型",
+                "paidData": "付费数据",
+                "paidDataDetail": "邮箱、电话、公司信息…",
+                "spends": "积分",
+                "docs": "积分如何运作"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "账单",
             "home": {
                 "title": "账单",
-                "renews": "{brand} Pro · {date} 续订",
-                "offer": "{brand} Pro · {offer} 优惠至 {date}",
-                "ends": "{brand} Pro · {date} 结束",
-                "declined": "{brand} Pro · 付款被拒绝",
-                "trial": "免费试用 · {count, plural, other {剩余 # 天}}"
+                "description": "您的套餐、积分、机器和发票。"
             },
             "plan": {
                 "title": "管理套餐",
@@ -956,10 +945,6 @@
                 "title": "发票",
                 "description": "每一笔扣款，随时可下载。"
             },
-            "referral": {
-                "title": "推荐好友",
-                "description": "好友付费订阅 Pro，你们双方都可获得一个月免费。"
-            },
             "cancel": {
                 "title": "取消 {brand} Pro",
                 "trialTitle": "取消试用",
@@ -999,12 +984,24 @@
                     "ends": "{date} 结束",
                     "monthlyFrom": "{date} 起按月"
                 },
-                "monthlyRenews": "每月 {amount} · {date} 续订",
-                "monthlyEnds": "每月 {amount} · {date} 结束",
-                "yearlyRenews": "每年 {amount} · {date} 续订",
-                "yearlyEnds": "每年 {amount} · {date} 结束",
                 "trialLine": "{date} 前免费，之后每月 {amount}",
-                "offerLine": "{offer} 优惠至 {date}，之后每月 {amount}"
+                "offerLine": "{offer} 优惠至 {date}，之后每月 {amount}",
+                "lines": {
+                    "planDetail": "工作区、其同事和 Brain",
+                    "slots": "{count, plural, other {# 个席位}}",
+                    "discount": "折扣",
+                    "adjustment": "税费和抵扣"
+                },
+                "sheet": {
+                    "title": "下一张发票",
+                    "firstTitle": "首张发票",
+                    "lastTitle": "本期结束后不再开具发票",
+                    "on": "于 {date}",
+                    "onCard": "{date}，从 {card} 扣款",
+                    "ends": "套餐将于 {date} 结束：不再扣费。",
+                    "totalMonth": "每月合计",
+                    "totalYear": "每年合计"
+                }
             },
             "credits": {
                 "title": "{brand} 积分",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "查看用量",
                 "details": "详情",
                 "leftLabel": "剩余积分",
-                "month": "本月 {month} / {total}",
-                "monthAndPacks": "本月 {month} / {total} · 积分包 {packs}",
                 "trialLine": "试用积分，Pro 开始后保留",
                 "locked": {
                     "pastDue": "请先支付被拒绝的款项。",
                     "canceling": "恢复 Pro 后即可添加积分。"
-                }
+                },
+                "left": "{count, plural, other {剩余 <n>{countText}</n> 积分}}",
+                "monthOf": "本月 {total} 中剩余 {month}",
+                "monthOfAndPacks": "本月 {total} 中剩余 {month} · 积分包 {packs}",
+                "resets": "{date} 将重新恢复为每月 {total}。"
             },
             "machine": {
                 "title": "机器",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} / {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}：{percent}"
                 }
             },
             "apps": {
                 "title": "付费应用",
                 "manage": "管理席位",
-                "off": "未开启",
-                "slots": "{count} · {amount}"
+                "notOn": "未开通",
+                "slotsMonthly": "{count, plural, other {# 个席位}} · {amount}/月",
+                "slotsYearly": "{count, plural, other {# 个席位}} · {amount}/年"
             },
             "payment": {
                 "title": "付款",
                 "update": "更新",
                 "add": "添加银行卡",
-                "noCard": "尚未添加银行卡"
+                "noCard": "尚未添加银行卡",
+                "change": "更换卡片",
+                "declinedOn": "{date} 被拒绝",
+                "billedTo": "账单抬头：{name}"
             },
             "history": "历史记录",
             "allInvoices": "全部发票",
@@ -1384,5 +1388,45 @@
         "ending": "{date} 结束",
         "pastDue": "付款被拒绝",
         "manage": "请在您的手机上管理。"
+    },
+    "invite": {
+        "title": "好友订阅，你们各得一个月",
+        "rule": "好友通过您的链接支付首月费用后，您和好友的下一张账单都会减免一个月。邀请多位好友，免费月数可累加。",
+        "postX": "在 X 上发布",
+        "linkedin": "分享到 LinkedIn",
+        "email": "通过邮件",
+        "copy": "复制",
+        "copied": "已复制",
+        "copyLink": "复制链接",
+        "tagMe": "您得 1 个月",
+        "tagFriend": "好友得 1 个月",
+        "postText": "我的 AI 同事运行在 {brand} 上。通过我的链接订阅，我们各得一个月免费。",
+        "mailSubject": "免费领取一个月 {brand}",
+        "mailBody": "你好，\n\n我用 {brand} 来管理我的 AI 同事。通过我的链接注册，您订阅后，我们各得一个月免费。\n\n{link}",
+        "months": {
+            "title": "已获得 {count, plural, other {# 个月}}，上限 {cap} 个月",
+            "none": "好友支付套餐费用后，您将获得第一个月。",
+            "earned": "每获得一个月，就减免一张账单。",
+            "nextInvoice": "每获得一个月，就减免一张账单。下一张账单日期 {date}：{amount}",
+            "capped": "已获得全部 {cap} 个月。您的链接仍会为每位好友提供一个月。"
+        },
+        "friends": {
+            "title": "{count, plural, other {# 位好友通过您的链接注册}}",
+            "emptyTitle": "您的好友",
+            "empty": "暂时还没有。通过您的链接注册的好友会显示在这里。",
+            "more": "另有 {count} 位",
+            "line": {
+                "subscribed": "{date} 订阅 · 双方各得一个月免费",
+                "trial": "试用至 {date} · 若订阅，你们各得一个月",
+                "signed_up": "{date} 注册 · 尚未开始试用",
+                "canceled": "{date} 离开 · 未订阅"
+            },
+            "badge": {
+                "subscribed": "+1 个月",
+                "trial": "试用中",
+                "signed_up": "已注册",
+                "canceled": "已离开"
+            }
+        }
     }
 }

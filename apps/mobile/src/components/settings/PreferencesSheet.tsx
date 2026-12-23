@@ -31,6 +31,9 @@ import { track } from '@/lib/analytics'
 import { useAppLockAvailable } from '@/lib/app-lock'
 import { useLinkTarget, type LinkTarget } from '@/lib/link-target'
 import { usePushPermission } from '@/notifications/usePushPermission'
+import { useAddOns } from '@/components/settings/addons/useAddOns'
+import { MoodDot } from '@/components/settings/machine/MachineMood'
+import { useMachineLine } from '@/components/settings/machine/useMachineLine'
 import { sellsHere, useStoreBilling } from '@/store/useStoreBilling'
 import { APPEARANCE_LABELS, useAppearancePreference } from '@/theme/appearance'
 import { useTheme } from '@/theme/theme'
@@ -77,6 +80,10 @@ export function PreferencesSheet() {
     const tBilling = useTranslations('mobileBilling.subscription')
     // Billing is an admin's: the row shows where the store sells and the caller may buy.
     const subscription = sellsHere(useStoreBilling().billing)
+    const machine = useMachineLine()
+    const tMachine = useTranslations('mobileSettings.machine')
+    const { addOns } = useAddOns({ vault: false })
+    const tAddOns = useTranslations('mobileSettings.addOns')
     const locale = useLocale()
     const callVoice = callVoiceFor(locale, useCallPrefs().voices[locale])
 
@@ -123,6 +130,18 @@ export function PreferencesSheet() {
                 {subscription && !SERVICE_ORIGIN /* [CREW-CUBED] Upgrades: Crew Cubed sells its own */ && (
                     <>
                         <SettingsRow testID="row-subscription" icon="credit-card" label={tBilling('title')} accessory="chevron" onPress={() => router.push('/settings/subscription')} />
+                        <Separator />
+                    </>
+                )}
+                {machine && (
+                    <>
+                        <SettingsRow testID="row-machine" icon="server" label={tMachine('title')} valueIcon={<MoodDot mood={machine.mood} />} value={tMachine(`state.${machine.mood}`)} accessory="chevron" onPress={() => router.push('/settings/machine')} />
+                        <Separator />
+                    </>
+                )}
+                {addOns && addOns.length > 0 && (
+                    <>
+                        <SettingsRow testID="row-add-ons" icon="puzzle" label={tAddOns('title')} accessory="chevron" onPress={() => router.push('/settings/add-ons')} />
                         <Separator />
                     </>
                 )}

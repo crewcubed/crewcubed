@@ -15,6 +15,9 @@ export type InboxEntry = {
     actor?: { name: string; avatarUrl: string | null }
 }
 
+/** What the Chief of Staff has to tell on its own: `id` names its conversation, `items` are its points, none when it gave only a title. */
+export type ChiefOfStaffRecap = { id: string; title: string; items: string[] }
+
 export type InboxAnnouncement = {
     key: string
     item: InboxEntry
@@ -25,6 +28,14 @@ export type InboxAnnouncement = {
 }
 
 export type RowMenuProps<T extends InboxEntry> = { item: T; onOpenChange: (open: boolean) => void }
+
+/**
+ * What settles a row on the spot: `onDecided` takes the receipt the row shows before it folds away; `onGone`
+ * folds it away at once, its request answered elsewhere; `onOpen` opens it as the row does.
+ */
+// `onHold(true)` as an answer leaves: the list keeps the row as it is until its receipt is read (`onDecided`
+// then settles it), `onHold(false)` when the answer did not go.
+export type RowDecisionProps<T extends InboxEntry> = { item: T; onHold: (held: boolean) => void; onDecided: (receipt: string) => void; onGone: () => void; onOpen: () => void }
 
 /** What the open card shows: the list, or a detail named by `key`, sliding in `direction`. */
 export type CardStep = { key: string; direction: number; showsDetail: boolean; detail: ReactNode; detailClassName: string }

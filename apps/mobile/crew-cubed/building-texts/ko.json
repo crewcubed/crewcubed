@@ -315,9 +315,17 @@
   "from": "efda24e3",
   "to": "{person}의 건물"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "e2085494",
+  "to": "각자 이메일과 전용 링크를 받아요. 역할과 일할 건물은 직접 정해요."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "건물"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "e1dddcb7",
+  "to": "지정된 건물"
  },
  "dialogs.members.scope.all.description": {
   "from": "34cef37a",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "9b2d7343",
   "to": "접근할 수 있는 건물에서만"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "33e96874",
+  "to": "동료, 건물, 브레인을 운영하고 사람을 초대해요"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "ac3a1e82",
+  "to": "자신의 건물에 있는 동료에게 일을 맡겨요"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, FOREMAN_AGENT_ID, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, type UsageSeed, reportBestEffortFailure, CALL_SESSION_TITLE, isCallPickUp } from '@rerun/contracts'
+import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, findPendingAlert, FOREMAN_AGENT_ID, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, type UsageSeed, reportBestEffortFailure, CALL_SESSION_TITLE, isCallPickUp } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
 
 import { workspaceFounderUserId, type WorkspaceContext } from '@/app/api/_auth/ownership'
@@ -14,8 +14,9 @@ import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
 import { seedSessionTitle } from '@/lib/chat/session-title'
 import { transformEngineMessages } from '@/lib/chat/engine-history'
 import { sweepZombieSessions } from '@/lib/board/live-sessions'
-import { openSkillProposal, pendingRequestPeek } from '@/lib/chat/pending-request-peek'
-import { cancelRun, getSessionMessagePage, getSessionMessages, listRuns, listSkillProposals } from '@/lib/engine/client'
+import { openSkillProposal, pendingRequestPeek, type PendingRequestPeek } from '@/lib/chat/pending-request-peek'
+import { getSessionMessagePage, getSessionMessages, listRuns, listSkillProposals } from '@/lib/engine/client'
+import { cancelRuns } from '@/lib/engine/cancel-runs'
 import { EMPTY_MESSAGE_PAGE } from '@/lib/engine/message-page'
 import type { TranscriptPage, TranscriptTail } from '@/lib/chat/session-snapshot'
 import { readTranscriptTail, transcriptPageOf } from '@/lib/chat/transcript-page'
@@ -103,16 +104,19 @@ export async function loadForemanConversation(ctx: WorkspaceContext, options: Fo
 }
 
 // One conversation of the caller, General or a thread, with what it takes to reopen it. Opening it is
-// reading it: a thread a check-in left waiting for them stops waiting.
+// reading it: a thread a check-in left waiting for them stops waiting. A message the screening held
+// keeps it waiting until it is run anyway or marked read, as in a coworker's chat (RER-1633).
 export async function loadForemanConversationById(ctx: WorkspaceContext, sessionId: string, options: ForemanReadOptions = {}): Promise<ForemanConversation | null> {
     const supabase = createServiceRoleClient()
     const owner = await ownedBy(ctx)
     const { data } = await selectMaybeSingle(supabase, 'sessions', ENGINE_CONVERSATION_COLUMNS, { ...owner, id: sessionId })
     if (!data) return null
+    const conversation = await readEngineConversation(ctx, data, options)
+    if (findPendingAlert(conversation.messages).held) return conversation
     const { data: read, error } = await supabase.from('sessions').update<SessionUpdate>({ status: 'idle' }).eq('id', sessionId).eq('owner_user_id', ctx.userId).eq('status', 'awaiting_ack').select('id')
     if (error) console.error('[foreman] failed to mark the thread as read', error)
     else if (read?.length) await copyToShippedForemanRow(sessionId)
-    return readEngineConversation(ctx, data, options)
+    return conversation
 }
 
 async function readEngineConversation(ctx: WorkspaceContext, data: EngineConversationRow, { paged = false }: ForemanReadOptions = {}): Promise<ForemanConversation> {
@@ -246,15 +250,22 @@ export async function readForemanEngineMessages(ctx: WorkspaceContext, sessionId
     return readEngineTranscript(await getWorkspaceConnection(ctx.workspace.id), session.engineSessionId)
 }
 
+// What a conversation of the Chief of Staff waits on, read the way a coworker's is: null when it has no transcript yet.
+export async function readForemanPendingRequest(ctx: WorkspaceContext, sessionId: string): Promise<PendingRequestPeek | null> {
+    const messages = await readForemanEngineMessages(ctx, sessionId)
+    return messages.length ? pendingRequestPeek(messages) : null
+}
+
 // Stop covers the whole conversation, not just the run this tab happens to be streaming: after a
 // reload the column no longer holds the id of the run it is looking at.
-export async function cancelForemanSessionRuns(ctx: WorkspaceContext, sessionId: string): Promise<void> {
+// Answers the runs the engine did not confirm stopped.
+export async function cancelForemanSessionRuns(ctx: WorkspaceContext, sessionId: string): Promise<string[]> {
     const session = await engineSessionOf(ctx, sessionId)
-    if (!session?.engineSessionId) return
+    if (!session?.engineSessionId) return []
     const { engineSessionId } = session
     const conn = await getWorkspaceConnection(ctx.workspace.id)
     const runs = await listRuns(conn, FOREMAN_AGENT_ID, { sessionId: engineSessionId, status: 'running', limit: 200 })
-    await Promise.all(runs.filter(run => run.sessionId === engineSessionId && run.status === 'running').map(run => cancelRun(conn, FOREMAN_AGENT_ID, run.id).catch(err => reportBestEffortFailure(err, 'run not cancelled', { run: run.id }))))
+    return cancelRuns(conn, FOREMAN_AGENT_ID, runs.filter(run => run.sessionId === engineSessionId && run.status === 'running').map(run => run.id))
 }
 
 // The engine session a conversation of the caller continues: null for a conversation that is not

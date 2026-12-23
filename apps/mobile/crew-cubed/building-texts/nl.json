@@ -315,9 +315,17 @@
   "from": "b4a53c0e",
   "to": "Gebouwen van {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "779abf5e",
+  "to": "Iedereen krijgt een e-mail en een eigen link. Jij kiest hun rol en de Gebouwen waarin ze werken."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Gebouwen"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "feb8ae71",
+  "to": "Toegewezen Gebouwen"
  },
  "dialogs.members.scope.all.description": {
   "from": "06f39bfb",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "156ea22d",
   "to": "Alleen in de Gebouwen waar ze bij kunnen"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "61f2a4d3",
+  "to": "Beheert de coworkers, de Gebouwen en het Brain, nodigt mensen uit"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "a215d8bd",
+  "to": "Zet de coworkers van de eigen Gebouwen aan het werk"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

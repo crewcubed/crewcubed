@@ -307,9 +307,17 @@
   "from": "137ba8d2",
   "to": "Сгради на {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "63d9b303",
+  "to": "Всеки получава имейл и своя връзка. Ти избираш ролята и Сградите, в които работи."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Сгради"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "ded3e60f",
+  "to": "Избрани Сгради"
  },
  "dialogs.members.scope.all.description": {
   "from": "b59fa8e6",
@@ -366,6 +374,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "3e794fff",
   "to": "Само в Сградите, до които имат достъп"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "dbf7fe40",
+  "to": "Води колегите, Сградите и Brain, кани хора"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "8c814cd0",
+  "to": "Дава работа на колегите от своите Сгради"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

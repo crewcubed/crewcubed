@@ -307,5 +307,38 @@
         "signOut": "Se déconnecter",
         "prompt": "Déverrouiller {brand}",
         "cancel": "Annuler"
+    },
+    "machine": {
+        "title": "Machine",
+        "name": "{size, select, small {Petite machine} medium {Machine moyenne} large {Grande machine} other {Machine}}",
+        "specs": "{vcpus} vCPU · {memory} Go",
+        "state": {
+            "running": "En marche",
+            "memory": "Mémoire à l’étroit",
+            "disk": "Disque presque plein",
+            "full": "Pleine capacité",
+            "backup": "Sauvegarde",
+            "updating": "Mise à jour",
+            "restarting": "Redémarrage",
+            "archived": "Archivée",
+            "restoring": "Réactivation"
+        },
+        "meter": {
+            "disk": "Disque",
+            "memory": "Mémoire",
+            "cpu": "CPU"
+        },
+        "upgrade": "Machine plus grande"
+    },
+    "addOns": {
+        "title": "Add-ons",
+        "connected": "{count, plural, one {# connecté} many {# connectés} other {# connectés}}",
+        "signedOut": "{count, plural, one {# déconnecté} many {# déconnectés} other {# déconnectés}}",
+        "hint": {
+            "linkedin": "Prospecter sur LinkedIn",
+            "whatsapp": "Répondre sur WhatsApp",
+            "slack": "Rejoindre votre Slack",
+            "x": "Publier sur X, payé au post"
+        }
     }
 }

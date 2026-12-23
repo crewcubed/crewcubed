@@ -24,24 +24,6 @@
             "creditUsage": "크레딧 사용량",
             "creditsLeft": "{credits} 남음"
         },
-        "referrals": {
-            "linkLabel": "내 추천 링크",
-            "copy": "복사",
-            "copied": "복사됨",
-            "capped": "최대 {cap}개월을 모두 받았어요. 친구는 여전히 내 링크로 한 달 무료예요.",
-            "freeMonths": "무료 개월 수",
-            "monthsOf": "{earned} / {cap}",
-            "progressLabel": "무료 {cap}개월 중 {earned}개월 받음",
-            "friends": "친구",
-            "empty": "내 링크로 가입한 친구가 여기에 표시돼요.",
-            "more": "+{count}명 더",
-            "status": {
-                "subscribed": "+1개월",
-                "trial": "체험 중",
-                "signed_up": "가입함",
-                "canceled": "취소됨"
-            }
-        },
         "change": {
             "changeScheduledTitle": "변경 예약됨",
             "changeToSlots": "{count, plural, other {{provider} 슬롯 <n></n>개로 변경}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "체험 크레딧 없음",
             "outOfCredits": "크레딧 소진",
             "left": "{figure} 남음",
-            "ariaUsed": "사용한 {brand} 크레딧"
+            "ariaUsed": "사용한 {brand} 크레딧",
+            "info": {
+                "open": "크레딧의 용도",
+                "title": "크레딧은 선택 사항이에요",
+                "subtitle": "동료는 크레딧 없이도 일해요.",
+                "ownAi": "{brand} 자체 AI",
+                "bestModel": "작업마다 가장 알맞은 모델",
+                "paidData": "유료 데이터",
+                "paidDataDetail": "이메일, 전화번호, 회사 정보…",
+                "spends": "크레딧",
+                "docs": "크레딧 작동 방식"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "결제",
             "home": {
                 "title": "결제",
-                "renews": "{brand} Pro · {date} 갱신",
-                "offer": "{brand} Pro · {date}까지 {offer} 혜택",
-                "ends": "{brand} Pro · {date} 종료",
-                "declined": "{brand} Pro · 결제 거절됨",
-                "trial": "무료 체험 · {count, plural, other {#일 남음}}"
+                "description": "요금제, 크레딧, 머신, 청구서"
             },
             "plan": {
                 "title": "요금제 관리",
@@ -956,10 +945,6 @@
                 "title": "청구서",
                 "description": "모든 결제 내역을 다운로드할 수 있어요."
             },
-            "referral": {
-                "title": "친구 추천",
-                "description": "친구가 Pro를 결제하면 둘 다 한 달 무료예요."
-            },
             "cancel": {
                 "title": "{brand} Pro 취소",
                 "trialTitle": "체험 취소",
@@ -999,12 +984,24 @@
                     "ends": "{date} 종료",
                     "monthlyFrom": "{date}부터 월간"
                 },
-                "monthlyRenews": "월 {amount} · {date} 갱신",
-                "monthlyEnds": "월 {amount} · {date} 종료",
-                "yearlyRenews": "연 {amount} · {date} 갱신",
-                "yearlyEnds": "연 {amount} · {date} 종료",
                 "trialLine": "{date}까지 무료, 이후 월 {amount}",
-                "offerLine": "{date}까지 {offer} 혜택, 이후 월 {amount}"
+                "offerLine": "{date}까지 {offer} 혜택, 이후 월 {amount}",
+                "lines": {
+                    "planDetail": "워크스페이스, 동료, Brain",
+                    "slots": "{count, plural, other {슬롯 #개}}",
+                    "discount": "할인",
+                    "adjustment": "세금 및 크레딧"
+                },
+                "sheet": {
+                    "title": "다음 청구서",
+                    "firstTitle": "첫 청구서",
+                    "lastTitle": "이번 기간 이후 청구 없음",
+                    "on": "{date} 청구",
+                    "onCard": "{date} 청구 · {card}",
+                    "ends": "요금제가 {date}에 종료돼요. 이후에는 청구되지 않아요.",
+                    "totalMonth": "월 합계",
+                    "totalYear": "연 합계"
+                }
             },
             "credits": {
                 "title": "{brand} 크레딧",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "사용량 보기",
                 "details": "자세히",
                 "leftLabel": "남은 크레딧",
-                "month": "이번 달 {total} 중 {month}",
-                "monthAndPacks": "이번 달 {total} 중 {month} · 팩 {packs}",
                 "trialLine": "체험 크레딧, Pro를 시작해도 이어져요",
                 "locked": {
                     "pastDue": "거절된 청구서를 먼저 결제하세요.",
                     "canceling": "크레딧을 추가하려면 Pro를 다시 시작하세요."
-                }
+                },
+                "left": "{count, plural, other {<n>{countText}</n> 크레딧 남음}}",
+                "monthOf": "이번 달 {total} 중 {month}",
+                "monthOfAndPacks": "이번 달 {total} 중 {month} · 팩 {packs}",
+                "resets": "{date}에 {total} 크레딧으로 새 달이 시작돼요."
             },
             "machine": {
                 "title": "머신",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{total}GB 중 {used}GB",
                     "total": "{total}GB",
-                    "vcpus": "vCPU {count}개"
+                    "vcpus": "vCPU {count}개",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "유료 앱",
                 "manage": "슬롯 관리",
-                "off": "꺼짐",
-                "slots": "{count} · {amount}"
+                "notOn": "사용 안 함",
+                "slotsMonthly": "{count, plural, other {슬롯 #개}} · {amount}/월",
+                "slotsYearly": "{count, plural, other {슬롯 #개}} · {amount}/년"
             },
             "payment": {
                 "title": "결제 수단",
                 "update": "변경",
                 "add": "카드 추가",
-                "noCard": "아직 카드 없음"
+                "noCard": "아직 카드 없음",
+                "change": "카드 변경",
+                "declinedOn": "{date} 결제 거절됨",
+                "billedTo": "청구 대상: {name}"
             },
             "history": "내역",
             "allInvoices": "모든 청구서",
@@ -1384,5 +1388,45 @@
         "ending": "{date}에 종료",
         "pastDue": "결제가 거절됐어요",
         "manage": "휴대폰에서 관리하세요."
+    },
+    "invite": {
+        "title": "친구가 구독하면 서로 한 달씩 받아요",
+        "rule": "친구가 내 링크로 첫 달을 결제하면, 친구와 내 다음 청구서에서 한 달 요금이 빠져요. 여러 친구를 초대하면 무료 개월 수가 쌓여요.",
+        "postX": "X에 게시",
+        "linkedin": "LinkedIn에 공유",
+        "email": "이메일로 보내기",
+        "copy": "복사",
+        "copied": "복사됨",
+        "copyLink": "링크 복사",
+        "tagMe": "나에게 1개월",
+        "tagFriend": "친구에게 1개월",
+        "postText": "제 AI 동료는 {brand}에서 일해요. 제 링크로 구독하면 서로 한 달 무료예요.",
+        "mailSubject": "{brand} 한 달 무료",
+        "mailBody": "안녕하세요,\n\n저는 AI 동료를 위해 {brand}를 쓰고 있어요. 제 링크로 가입해서 구독하면 서로 한 달 무료예요.\n\n{link}",
+        "months": {
+            "title": "최대 {cap}개월 중 {count, plural, other {#개월}} 받음",
+            "none": "친구가 플랜을 결제하면 첫 달을 받아요.",
+            "earned": "받은 개월 수만큼 청구서에서 빠져요.",
+            "nextInvoice": "받은 개월 수만큼 청구서에서 빠져요. 다음 청구일 {date}: {amount}",
+            "capped": "{cap}개월을 모두 받았어요. 내 링크로는 계속 친구에게 한 달이 주어져요."
+        },
+        "friends": {
+            "title": "{count, plural, other {내 링크로 가입한 친구 #명}}",
+            "emptyTitle": "내 친구",
+            "empty": "아직 없어요. 내 링크로 가입한 친구가 여기에 표시돼요.",
+            "more": "외 {count}명",
+            "line": {
+                "subscribed": "{date} 구독 · 서로 한 달 무료",
+                "trial": "{date}까지 체험 중 · 구독하면 서로 한 달씩",
+                "signed_up": "{date} 가입 · 아직 체험 전",
+                "canceled": "{date} 이탈 · 구독 안 함"
+            },
+            "badge": {
+                "subscribed": "+1개월",
+                "trial": "체험 중",
+                "signed_up": "가입함",
+                "canceled": "이탈"
+            }
+        }
     }
 }

@@ -38,6 +38,14 @@
             "busy": "{agent} todavía está trabajando. Vuelve a intentarlo en un momento.",
             "failed": "Tu respuesta no se envió. Vuelve a intentarlo."
         },
+        "decision": {
+            "approve": "Aprobar",
+            "decline": "Rechazar",
+            "approved": "Aprobado",
+            "declined": "Rechazado",
+            "sent": "Enviado: «{answer}»",
+            "connect": "Conectar {app}"
+        },
         "quickReply": {
             "start": "Respuesta rápida",
             "title": "Te necesitan",
@@ -52,41 +60,14 @@
             "backToInbox": "Volver a la bandeja de entrada",
             "goThroughSkipped": "Revisar las omitidas"
         },
-        "markAll": {
-            "label": "Marcar las notificaciones como leídas",
-            "markRead": "{count, plural, one {Marcar # notificación como leída} other {Marcar # notificaciones como leídas}}",
-            "nothingToMark": "No hay notificaciones que marcar",
-            "clearAll": "{count, plural, one {Borrar todo, incluida # solicitud} other {Borrar todo, incluidas # solicitudes}}",
-            "confirmTitle": "¿Borrar todas las notificaciones?",
-            "confirmDescription": "{count, plural, one {# solicitud pendiente sale de la bandeja de entrada sin respuesta, y tu coworker sigue esperando.} other {# solicitudes pendientes salen de la bandeja de entrada sin respuesta, y tus coworkers siguen esperando.}}",
-            "confirm": "Borrar todo"
-        },
-        "rowMenu": {
-            "options": "Opciones de notificación",
-            "undo": "Deshacer",
-            "unfollow": "Dejar de seguir sus tareas programadas",
-            "unfollowed": "Ya no sigues las tareas programadas de {name}.",
-            "mute": "Silenciar a {name}",
-            "muted": "{name} está silenciado.",
-            "settings": "Ajustes de notificaciones"
-        },
         "untitledSession": "Sesión sin título",
-        "reasons": {
-            "mine": "Iniciaste esta ejecución",
-            "participant": "Participas en esta conversación",
-            "followed": "Sigues las tareas programadas de {agentName}",
-            "allActivity": "Recibes toda la actividad de {agentName}",
-            "everything": "Recibes todas las ejecuciones del workspace",
-            "workspace": "Esto tiene que ver con tu workspace",
-            "mentioned": "Te mencionaron"
-        },
         "mention": {
             "title": "{name} te mencionó",
             "body": "En {agent} · {message}"
         }
     },
     "settings": {
-        "scopeTitle": "Notificarme sobre",
+        "scopeTitle": "Qué te notifica",
         "recommended": "Recomendado",
         "notificationsFor": "Notificaciones de {name}",
         "scopes": {
@@ -130,20 +111,21 @@
             "allSettings": "Todos los ajustes de notificaciones"
         },
         "perCoworker": {
-            "title": "Por coworker",
-            "detail": "También se ajusta desde la campana de cada coworker.",
+            "title": "Coworkers aparte",
+            "detail": "Los que no siguen el ajuste de arriba. También se ajusta desde la campana de cada coworker.",
             "add": "Añadir",
             "allListed": "Todos los coworkers ya están en la lista",
-            "empty": "Cada coworker sigue la regla de arriba.",
+            "empty": "Cada uno sigue el ajuste de arriba.",
             "following": "Sigue sus tareas programadas",
             "alreadyDefault": "{name} ya sigue tu ajuste",
-            "reset": "Restablecer {name}"
+            "reset": "Restablecer {name}",
+            "emptyTitle": "Ningún coworker aparte"
         },
         "channels": {
-            "title": "Cómo",
+            "title": "Dónde se te avisa",
             "toast": {
-                "label": "Aviso en la app",
-                "description": "Aparece sobre tu bandeja de entrada mientras {brand} está abierto."
+                "label": "En la app",
+                "description": "Una burbuja sobre tu bandeja, con {brand} abierto."
             },
             "sound": {
                 "label": "Sonido",
@@ -153,24 +135,36 @@
             "email": {
                 "label": "Email",
                 "description": "Cuando te necesita mientras no estás. Un email por incidente, nunca más de 3 al día."
-            }
+            },
+            "detail": "Cuando una ejecución te concierne, según el ajuste de arriba.",
+            "silentDetail": "No se te envía nada mientras “Nada” esté elegido arriba.",
+            "silentReason": "Elegiste “Nada” arriba"
         },
         "accountEmails": {
-            "title": "Emails de la cuenta",
+            "title": "Correos de {brand}",
+            "sentTo": "Enviados a {email}, los mismos en todos tus workspaces.",
+            "sameEverywhere": "Los mismos en todos tus workspaces.",
             "billing": {
                 "label": "Prueba y facturación",
-                "description": "Recordatorios de la prueba, avisos de facturación y alertas cuando una cuenta de IA o tus créditos detienen a tus coworkers."
+                "description": "Fin de la prueba, facturas, y cuando los créditos o una cuenta de IA detienen a un coworker.",
+                "off": "Desactivado: ya no sabrás cuándo un coworker se detiene por falta de créditos."
             },
             "product": {
                 "label": "Novedades del producto",
-                "description": "Nuevas funciones, consejos y noticias ocasionales del producto."
+                "description": "Nuevas funciones y algunos consejos, de vez en cuando."
+            },
+            "coworkerAlerts": {
+                "title": "Alertas de tus coworkers",
+                "description": "Una ejecución que falla, una aprobación que espera: se configuran por workspace.",
+                "row": "Notificaciones del workspace",
+                "rowHint": "En la configuración del workspace"
             }
         },
         "saveFailed": "No se pudieron guardar tus ajustes de notificaciones",
         "networkError": "Error de red",
         "alerts": {
             "title": "Avísame si",
-            "detail": "Se cuenta sobre las ejecuciones que puedes ver.",
+            "detail": "Solo para ti. Se cuentan sobre las ejecuciones que puedes ver.",
             "kinds": {
                 "failures": {
                     "label": "Fallan ejecuciones"
@@ -206,12 +200,12 @@
             "estimate": "{count, plural, =0 {No habría saltado en los últimos 7 días.} one {Habría saltado una vez en los últimos 7 días.} other {Habría saltado # veces en los últimos 7 días.}}",
             "rules": {
                 "add": "Nueva alerta",
-                "toggle": "Activar o desactivar esta alerta",
                 "fired": "{count, plural, =0 {Sin avisos esta semana} one {Saltó una vez esta semana} other {Saltó # veces esta semana}}",
                 "startTitle": "Empieza con una",
                 "startDetail": "Elige una y luego ajústala.",
                 "use": "Usar esta alerta",
-                "limit": "Puedes configurar hasta {max} alertas. Elimina una para añadir otra."
+                "limit": "Puedes configurar hasta {max} alertas. Elimina una para añadir otra.",
+                "off": "Desactivada"
             },
             "values": {
                 "failures": "{count, plural, one {# ejecución} other {# ejecuciones}}",
@@ -224,15 +218,14 @@
                 "approvals": "Avísame si una aprobación espera más de <countToken></countToken>, para <scopeToken></scopeToken>, <channelToken></channelToken>."
             },
             "editor": {
-                "description": "Se guarda sobre la marcha.",
-                "back": "Alertas",
                 "delete": "Eliminar alerta",
                 "confirmTitle": "¿Eliminar esta alerta?",
                 "confirmDescription": "Dejarás de recibir avisos cuando ocurra."
             },
             "loadFailed": "No se pudieron cargar tus alertas.",
             "retry": "Reintentar"
-        }
+        },
+        "scopeDetail": "Solo en este workspace: tus otros workspaces conservan su ajuste."
     },
     "emailPreferences": {
         "coworkerTitle": "Notificaciones de coworkers",

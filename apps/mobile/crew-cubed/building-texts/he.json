@@ -315,9 +315,17 @@
   "from": "5c9f2d3b",
   "to": "הבניינים של {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "e3d8273a",
+  "to": "כל אדם מקבל אימייל וקישור משלו. אתה בוחר את התפקיד שלו ואת הבניינים שבהם הוא עובד."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "בניינים"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "37a7e5a0",
+  "to": "בניינים שנבחרו"
  },
  "dialogs.members.scope.all.description": {
   "from": "1bcdf727",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "c0983f45",
   "to": "רק בבניינים שהם ניגשים אליהם"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "31420028",
+  "to": "מנהל את העמיתים, הבניינים וה-Brain, ומזמין אנשים"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "72136b8e",
+  "to": "מפעיל את העמיתים של הבניינים שלו"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

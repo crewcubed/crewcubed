@@ -307,5 +307,38 @@
         "signOut": "تسجيل الخروج",
         "prompt": "افتح قفل {brand}",
         "cancel": "إلغاء"
+    },
+    "machine": {
+        "title": "الجهاز",
+        "name": "{size, select, small {جهاز صغير} medium {جهاز متوسط} large {جهاز كبير} other {الجهاز}}",
+        "specs": "{vcpus} vCPU · {memory} GB",
+        "state": {
+            "running": "يعمل",
+            "memory": "الذاكرة ضيقة",
+            "disk": "القرص يمتلئ",
+            "full": "بكامل طاقته",
+            "backup": "نسخ احتياطي",
+            "updating": "جارٍ التحديث",
+            "restarting": "إعادة التشغيل",
+            "archived": "مؤرشف",
+            "restoring": "إعادة التفعيل"
+        },
+        "meter": {
+            "disk": "القرص",
+            "memory": "الذاكرة",
+            "cpu": "المعالج"
+        },
+        "upgrade": "ترقية الجهاز"
+    },
+    "addOns": {
+        "title": "الإضافات",
+        "connected": "{count, plural, zero {لا حسابات متصلة} one {حساب واحد متصل} two {حسابان متصلان} few {# حسابات متصلة} many {# حسابًا متصلًا} other {# حساب متصل}}",
+        "signedOut": "{count, plural, zero {لا حسابات مفصولة} one {حساب واحد مفصول} two {حسابان مفصولان} few {# حسابات مفصولة} many {# حسابًا مفصولًا} other {# حساب مفصول}}",
+        "hint": {
+            "linkedin": "البحث عن عملاء على LinkedIn",
+            "whatsapp": "الرد على WhatsApp",
+            "slack": "الانضمام إلى Slack",
+            "x": "انشر على X، بسعر لكل منشور"
+        }
     }
 }

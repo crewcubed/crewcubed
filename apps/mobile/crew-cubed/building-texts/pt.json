@@ -315,9 +315,17 @@
   "from": "1696d158",
   "to": "Prédios de {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "bb86486b",
+  "to": "Cada pessoa recebe um e-mail e um link só dela. Você escolhe a função e os Prédios em que ela trabalha."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Prédios"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "ab13d62f",
+  "to": "Prédios designados"
  },
  "dialogs.members.scope.all.description": {
   "from": "21cfb98a",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "b2a36eab",
   "to": "Somente nos Prédios que acessam"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "d6b2e677",
+  "to": "Gerencia os coworkers, os Prédios e o Brain, convida pessoas"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "a13f7e39",
+  "to": "Coloca os coworkers dos seus Prédios para trabalhar"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

@@ -14,14 +14,14 @@ import { reconcileVault } from '../../vault/apply.js'
 import { ensureForeman } from '../../agents/foreman.js'
 import { startScheduler } from '../../runtime/scheduler.js'
 import { reconcileInterruptedRuns } from '../../runtime/reconcile.js'
-import { installBrowserInBackground, installDesktopInBackground, installPipInBackground, updateCliToolsInBackground } from './update.js'
+import { installBrowserInBackground, installCoworkerToolsInBackground, installDesktopInBackground, updateCliToolsInBackground } from './update.js'
 import { CODEX_VERSION } from '../../runtime/codex-cli.js'
 import { AGY_VERSION, updateInstalledAgy } from '../../runtime/agy-cli.js'
 import { KIMI_VERSION, updateInstalledKimi } from '../../runtime/kimi-cli.js'
 import { forgetConnectionCache, listConnections } from '../../connections/registry.js'
 import { reconcileConnections } from '../../connections/migrate.js'
-import { forgetVaultCache } from '../../vault/store.js'
-import { fetchDataKeys, keepAskingForDataKeys, onSecretsUnlocked, secretsHealth } from '../../secrets/keyring.js'
+import { forgetVaultCache, sealVaultFiles } from '../../vault/store.js'
+import { fetchDataKeys, keepAskingForDataKeys, onSecretsUnlocked, secretsHealth, whenDataKeysHeld } from '../../secrets/keyring.js'
 import { refreshStalePlanLimits } from '../../connections/plan-limit-readers.js'
 import { refreshStaleCustomCatalogs } from '../../connections/custom-catalog.js'
 import { refreshOpencodeCatalog } from '../../connections/opencode-catalog.js'
@@ -103,6 +103,7 @@ export async function runCommand(): Promise<void> {
     if (secrets.state === 'locked') logger.warn({ sealedFiles: secrets.sealedFiles, reason: secrets.reason }, 'credentials sealed and no key yet: serving /health, every route that needs a credential answers 503 until the app hands it')
     else logger.info({ state: secrets.state, reason: secrets.reason }, 'credentials')
     await prepareDataDir()
+    await whenDataKeysHeld(sealVaultFiles)
     await clearAbandonedAgySignIns()
     await clearAbandonedKimiSignIns()
     await resetCredentialFiles()
@@ -114,7 +115,7 @@ export async function runCommand(): Promise<void> {
     void tellAboutStoppedCommands(stoppedCommands)
     if (await installBrowserInBackground()) logger.info('chromium missing: installing it in the background')
     if (installDesktopInBackground()) logger.info('desktop missing: installing it in the background')
-    if (installPipInBackground()) logger.info('pip missing: installing it in the background')
+    if (installCoworkerToolsInBackground()) logger.info('coworker tools missing: installing them in the background')
     const cliTools = updateCliToolsInBackground()
     if (cliTools === 'spawned') logger.info({ codex: CODEX_VERSION }, 'codex CLI off its pin: installing it in the background')
     if (cliTools === 'no-root') logger.warn({ codex: CODEX_VERSION }, 'codex CLI off its pin and the service user cannot sudo: run `sudo rerun update-cli-tools`')

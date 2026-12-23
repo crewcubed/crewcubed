@@ -3,46 +3,44 @@
 import { hasWordmark, isWhiteLabel } from '@rerun/contracts'
 import { useBrand } from '@/components/brand/BrandProvider'
 import { BrandWordmark } from '@/components/brand/BrandWordmark'
-import { RERUN_CLOUD } from '@rerun/cloud/edition'
 import { useWorkspaceManager } from '@/components/brand/useWorkspaceManager'
 import { useWorkspaceFeatures } from '@/components/workspace/workspace-features'
 import { UpgradePill } from '@rerun/cloud/billing.client'
-import { OrganizationMenuItem } from '@rerun/cloud/organizations.client'
 import { usePaidAppsStore } from '@rerun/cloud/apps.client'
 import { useEnabledPaidApps } from '@/components/layout/FeatureFlagsProvider'
 import { HelpButton } from '@/components/layout/HelpButton'
-import { WhatsNewMenuItem } from '@/components/layout/ToolbarActions'
-import { RewindMenuItem } from '@/components/rewind/RewindEntry'
-import { MobileAppMenuItem, useNudgeMobileApp } from '@/components/mobile-app/MobileAppNudge'
-import type { PowerAction } from '@/components/layout/WorkspacePowerControl'
-import { useVaultSignedOutCount } from '@/components/layout/workspace-menu/useVaultSignedOutCount'
+import { useNudgeMobileApp } from '@/components/mobile-app/MobileAppNudge'
+import { HIDDEN_WHEN_EMPTY, RAISED } from '@/components/layout/workspace-menu/menu-surface'
 import { WorkspaceMenuApps } from '@/components/layout/workspace-menu/WorkspaceMenuApps'
-import { WorkspaceMenuBilling } from '@/components/layout/workspace-menu/WorkspaceMenuBilling'
 import { WorkspaceMenuDeveloper } from '@/components/layout/workspace-menu/WorkspaceMenuDeveloper'
 import { WorkspaceMenuDialogs } from '@/components/layout/workspace-menu/WorkspaceMenuDialogs'
+import { WorkspaceMenuDiscover } from '@/components/layout/workspace-menu/WorkspaceMenuDiscover'
 import { WorkspaceMenuAccount } from '@/components/layout/workspace-menu/WorkspaceMenuAccount'
+import { ViewMenuRow } from '@/components/workspace-view/ViewMenuRow'
 import { keepEscapeForName, WorkspaceMenuHeader } from '@/components/layout/workspace-menu/WorkspaceMenuHeader'
-import { WorkspaceMenuMachine } from '@/components/layout/workspace-menu/WorkspaceMenuMachine'
-import { WorkspaceMenuRoles } from '@/components/layout/workspace-menu/WorkspaceMenuRoles'
+import { WorkspaceMenuMachineCard } from '@/components/layout/workspace-menu/WorkspaceMenuMachineCard'
+import { WorkspaceMenuTools } from '@/components/layout/workspace-menu/WorkspaceMenuTools'
 import { WorkspaceMenuWorkspaces } from '@/components/layout/workspace-menu/WorkspaceMenuWorkspaces'
 import { WorkspaceLogoImage, WorkspacePill } from '@rerun/ui/chrome'
 import { PRICING_ICONS, switchableWorkspaces } from '@/components/layout/WorkspaceSwitchItems'
 import { useIsMobile } from '@rerun/ui/primitives'
 import { useNeedsPlanToConnect } from '@/components/connections/NoPlanNotice'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { BILLING_ENABLED, isLifetimePlan } from '@rerun/cloud/billing'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useBrainProposalCount } from '@/hooks/useBrainProposalCount'
-import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { useCanRefer } from '@/hooks/useCanRefer'
 import { useRerunCredit } from '@/hooks/useRerunCredit'
 import { useBrainStore } from '@/stores/brain.store'
+import { useMachineHealthStore } from '@/stores/machine-health.store'
 import { useSession } from '@/supabase/session/SessionProvider'
 import { ChevronDownIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
-import { Fragment, useState } from 'react'
+import { Appear, staggerDelay } from '@rerun/ui/motion'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
 // `column`: at the top of the Simple view's list, in the flow, alone: help and the offer sit at its foot.
-export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corner' | 'column' }) {
+// `accountAtFoot`: the person has their own door at the foot of that list, so the menu leaves them out.
+export function WorkspaceSwitcher({ placement = 'corner', accountAtFoot = false }: { placement?: 'corner' | 'column'; accountAtFoot?: boolean }) {
     const brand = useBrand()
     const whiteLabel = isWhiteLabel(brand)
     const manager = useWorkspaceManager()
@@ -53,23 +51,24 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
     const { workspace, workspaces, signOut } = useSession()
     const paidApps = useEnabledPaidApps()
     const openApp = usePaidAppsStore(s => s.openApp)
-    const isAdmin = useIsAdmin()
     const [serversOpen, setServersOpen] = useState(false)
     const [createOpen, setCreateOpen] = useState(false)
-    // The confirmation cannot live inside the menu: closing the menu would unmount it before it
-    // ever opens.
-    const [powerAction, setPowerAction] = useState<PowerAction | null>(null)
     const refreshBrainProposals = useBrainStore(s => s.refreshProposalCount)
     const brainProposals = useBrainProposalCount(Boolean(workspace))
     // Brain, AI providers and the Vault all live on the workspace's machine, and a workspace gets one
     // only once it is on a plan.
     const needsPlan = useNeedsPlanToConnect()
-    // Entries of the Vault waiting on a sign-in: the layout's count, read again each time the menu opens.
-    const { vaultSignedOut, refreshVaultSignedOut } = useVaultSignedOutCount()
+    const canRefer = useCanRefer()
     const credit = useRerunCredit()
     const isMobile = useIsMobile()
     const [switching, setSwitching] = useState(false)
     const nudgeMobileApp = useNudgeMobileApp()
+    const refreshMachine = useMachineHealthStore(s => s.refreshMachine)
+    // Read ahead, so the machine's line has its size and gauges the first time the menu opens.
+    const workspaceId = workspace?.id
+    useEffect(() => {
+        if (workspaceId !== undefined && !needsPlan) void refreshMachine(workspaceId)
+    }, [workspaceId, needsPlan, refreshMachine])
 
     if (!workspace) return null
 
@@ -82,8 +81,6 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
     const wordmark = whiteLabel && hasWordmark(brand) ? <BrandWordmark wordmark={brand.wordmark} name={brand.name} className="h-5 max-w-44" /> : null
 
     const listInPlace = isMobile && switching
-    // Refer a friend lives in the plan dialog, which only a paying Stripe subscriber gets.
-    const canRefer = !whiteLabel && !managed && BILLING_ENABLED && workspace.subscription_status === 'active' && !!workspace.stripe_customer_id && !isLifetimePlan(workspace)
     const showCredit = features.billing && !credit.none && (credit.budgetMicros > 0 || managed) && workspace.subscription_status !== 'past_due'
 
     const workspacesSection = <WorkspaceMenuWorkspaces managed={managed} onCreate={() => setCreateOpen(true)} />
@@ -104,27 +101,42 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
         />
     )
 
-    const workspaceItemsSection = (
+    // From the workspace and what runs on it to the person using it, coming in one after the other as
+    // the menu unfolds. The other workspaces hang off the header.
+    const sections = listInPlace ? (
         <>
-            <WorkspaceMenuMachine features={features} whiteLabel={whiteLabel} needsPlan={needsPlan} needsPlanReason={needsPlanReason} brainProposals={brainProposals} vaultSignedOut={vaultSignedOut} />
-            <WorkspaceMenuDeveloper onOpenServers={() => setServersOpen(true)} />
-            <WorkspaceMenuBilling canRefer={canRefer} />
-            <WhatsNewMenuItem />
-            <RewindMenuItem />
-            <OrganizationMenuItem offer={!managed} />
-            <WorkspaceMenuApps apps={paidApps} needsPlan={needsPlan} onOpen={slug => openApp(slug)} />
+            {headerSection}
+            {workspacesSection}
+        </>
+    ) : (
+        <>
+            <Appear delay={staggerDelay(1)}>{headerSection}</Appear>
+            {/* Before a plan the workspace has no machine yet. */}
+            {!needsPlan && (
+                <Appear delay={staggerDelay(2)}>
+                    <WorkspaceMenuMachineCard isMobile={isMobile} />
+                </Appear>
+            )}
+            <Appear delay={staggerDelay(3)} className={HIDDEN_WHEN_EMPTY}>
+                <div className={cn('flex flex-col gap-1.5 rounded-[10px] p-1', RAISED)}>
+                    <WorkspaceMenuTools
+                        features={features}
+                        whiteLabel={whiteLabel}
+                        needsPlan={needsPlan}
+                        needsPlanReason={needsPlanReason}
+                        brainProposals={brainProposals}
+                        servers={<WorkspaceMenuDeveloper onOpenServers={() => setServersOpen(true)} />}
+                        addOns={<WorkspaceMenuApps apps={paidApps} needsPlan={needsPlan} onOpen={(slug, reconnectId) => openApp(slug, reconnectId ? { reconnectId } : { intro: true })} />}
+                    />
+                    <WorkspaceMenuDiscover canRefer={canRefer} offerWhiteLabel={!managed} nudgeMobileApp={nudgeMobileApp} />
+                </div>
+            </Appear>
+            <Appear delay={staggerDelay(4)} className="empty:hidden">
+                <ViewMenuRow />
+                {!accountAtFoot && <WorkspaceMenuAccount onSignOut={signOut} />}
+            </Appear>
         </>
     )
-
-    const mobileAppSection = nudgeMobileApp && <MobileAppMenuItem />
-
-    const showAdmin = RERUN_CLOUD && isAdmin
-    const rolesSection = showAdmin && <WorkspaceMenuRoles showAdmin={showAdmin} onPickPower={setPowerAction} />
-
-    const footerSection = <WorkspaceMenuAccount onSignOut={signOut} />
-
-    // From the workspace and what runs on it to the person using it. The other workspaces hang off the header.
-    const sections = (listInPlace ? [headerSection, workspacesSection] : [headerSection, workspaceItemsSection, mobileAppSection, rolesSection, footerSection]).filter(Boolean)
 
     return (
         // Leaves room for the view controls in the top-right corner: on a phone the workspace name
@@ -135,7 +147,7 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
                 onOpenChange={open => {
                     if (!open) return setSwitching(false)
                     void refreshBrainProposals()
-                    refreshVaultSignedOut()
+                    if (!needsPlan) void refreshMachine(workspace.id)
                 }}
             >
                 {placement === 'column' ? (
@@ -158,17 +170,17 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
                     </div>
                 )}
                 <DropdownMenuContent
+                    sheet={isMobile}
+                    aria-label={t('title')}
                     align="start"
                     side="bottom"
-                    className="w-64 max-h-[calc(100dvh-5rem)] overflow-y-auto"
+                    sideOffset={6}
+                    collisionPadding={12}
+                    className={isMobile ? 'flex flex-col gap-1.5' : 'flex w-72 max-h-[calc(100dvh-5rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain rounded-2xl bg-popover-sunken p-1.5'}
+                    sheetClassName="bg-popover-sunken"
                     onEscapeKeyDown={keepEscapeForName}
                 >
-                    {sections.map((section, index) => (
-                        <Fragment key={index}>
-                            {index > 0 && <DropdownMenuSeparator />}
-                            {section}
-                        </Fragment>
-                    ))}
+                    {sections}
                 </DropdownMenuContent>
             </DropdownMenu>
             {/* The Simple view's list keeps them at its foot, out of the way of the workspace's name. */}
@@ -188,9 +200,6 @@ export function WorkspaceSwitcher({ placement = 'corner' }: { placement?: 'corne
                 onCreateOpenChange={setCreateOpen}
                 serversOpen={serversOpen}
                 onServersOpenChange={setServersOpen}
-                powerAction={powerAction}
-                onPowerActionChange={setPowerAction}
-                onVaultClosed={refreshVaultSignedOut}
             />
         </div>
     )

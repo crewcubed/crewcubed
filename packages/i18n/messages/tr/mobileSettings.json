@@ -307,5 +307,38 @@
         "signOut": "Çıkış yap",
         "prompt": "{brand} kilidini aç",
         "cancel": "İptal"
+    },
+    "machine": {
+        "title": "Makine",
+        "name": "{size, select, small {Küçük makine} medium {Orta makine} large {Büyük makine} other {Makine}}",
+        "specs": "{vcpus} vCPU · {memory} GB",
+        "state": {
+            "running": "Çalışıyor",
+            "memory": "Bellek dar",
+            "disk": "Disk doluyor",
+            "full": "Tam kapasite",
+            "backup": "Yedekleniyor",
+            "updating": "Güncelleniyor",
+            "restarting": "Yeniden başlatılıyor",
+            "archived": "Arşivlendi",
+            "restoring": "Geri geliyor"
+        },
+        "meter": {
+            "disk": "Disk",
+            "memory": "Bellek",
+            "cpu": "CPU"
+        },
+        "upgrade": "Makineyi yükselt"
+    },
+    "addOns": {
+        "title": "Eklentiler",
+        "connected": "{count, plural, one {# bağlı} other {# bağlı}}",
+        "signedOut": "{count, plural, one {# oturum kapandı} other {# oturum kapandı}}",
+        "hint": {
+            "linkedin": "LinkedIn'de müşteri bulun",
+            "whatsapp": "WhatsApp'ta yanıtlayın",
+            "slack": "Slack'inize katılın",
+            "x": "X'te paylaş, gönderi başına"
+        }
     }
 }

@@ -24,24 +24,6 @@
             "creditUsage": "Ползване на кредити",
             "creditsLeft": "Остават {credits}"
         },
-        "referrals": {
-            "linkLabel": "Твоята връзка за препоръка",
-            "copy": "Копиране",
-            "copied": "Копирано",
-            "capped": "Всички {cap} месеца са спечелени. Връзката ти пак дава месец на приятелите.",
-            "freeMonths": "Безплатни месеци",
-            "monthsOf": "{earned} от {cap}",
-            "progressLabel": "{earned} от {cap} спечелени безплатни месеца",
-            "friends": "Приятели",
-            "empty": "Приятелите, които се регистрират с твоята връзка, ще се появят тук.",
-            "more": "+{count} още",
-            "status": {
-                "subscribed": "+1 месец",
-                "trial": "Пробен период",
-                "signed_up": "Регистриран",
-                "canceled": "Прекратен"
-            }
-        },
         "change": {
             "changeScheduledTitle": "Промяната е насрочена",
             "changeToSlots": "Промяна на {count, plural, one {<n></n> място за {provider}} other {<n></n> места за {provider}}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "Няма пробни кредити",
             "outOfCredits": "Без кредити",
             "left": "остават {figure}",
-            "ariaUsed": "Използвани кредити {brand}"
+            "ariaUsed": "Използвани кредити {brand}",
+            "info": {
+                "open": "За какво са кредитите",
+                "title": "Кредитите не са задължителни",
+                "subtitle": "Колегите ти работят и без тях.",
+                "ownAi": "Собственият ИИ на {brand}",
+                "bestModel": "Най-добрият модел за всяка задача",
+                "paidData": "Платени данни",
+                "paidDataDetail": "Имейли, телефони, фирми…",
+                "spends": "Кредити",
+                "docs": "Как работят кредитите"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "Фактуриране",
             "home": {
                 "title": "Фактуриране",
-                "renews": "{brand} Pro · подновява се на {date}",
-                "offer": "{brand} Pro · оферта {offer} до {date}",
-                "ends": "{brand} Pro · свършва на {date}",
-                "declined": "{brand} Pro · плащането е отказано",
-                "trial": "Безплатен период · {count, plural, one {остава # ден} other {остават # дена}}"
+                "description": "Планът, кредитите, машината и фактурите ти."
             },
             "plan": {
                 "title": "Управление на плана",
@@ -956,10 +945,6 @@
                 "title": "Фактури",
                 "description": "Всяка такса, готова за изтегляне."
             },
-            "referral": {
-                "title": "Покани приятел",
-                "description": "Приятел плаща за Pro и двамата получавате месец безплатно."
-            },
             "cancel": {
                 "title": "Отказ от {brand} Pro",
                 "trialTitle": "Отказ от пробния период",
@@ -999,12 +984,24 @@
                     "ends": "Свършва на {date}",
                     "monthlyFrom": "Месечно от {date}"
                 },
-                "monthlyRenews": "{amount} на месец · подновява се на {date}",
-                "monthlyEnds": "{amount} на месец · свършва на {date}",
-                "yearlyRenews": "{amount} на година · подновява се на {date}",
-                "yearlyEnds": "{amount} на година · свършва на {date}",
                 "trialLine": "Безплатно до {date}, после {amount} на месец",
-                "offerLine": "Оферта {offer} до {date}, след това {amount} на месец"
+                "offerLine": "Оферта {offer} до {date}, след това {amount} на месец",
+                "lines": {
+                    "planDetail": "Работното пространство, колегите и Brain",
+                    "slots": "{count, plural, one {# място} other {# места}}",
+                    "discount": "Отстъпка",
+                    "adjustment": "Данъци и кредити"
+                },
+                "sheet": {
+                    "title": "Следваща фактура",
+                    "firstTitle": "Първа фактура",
+                    "lastTitle": "Без фактура след този период",
+                    "on": "На {date}",
+                    "onCard": "На {date}, по {card}",
+                    "ends": "Планът свършва на {date}: нищо повече не се таксува.",
+                    "totalMonth": "Общо на месец",
+                    "totalYear": "Общо на година"
+                }
             },
             "credits": {
                 "title": "Кредити {brand}",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "Използване",
                 "details": "Подробности",
                 "leftLabel": "Оставащи кредити",
-                "month": "{month} от {total} този месец",
-                "monthAndPacks": "{month} от {total} този месец · {packs} от пакети",
                 "trialLine": "Пробни кредити, пренасят се, когато започне Pro",
                 "locked": {
                     "pastDue": "Първо плати отказаната фактура.",
                     "canceling": "Поднови Pro, за да добавиш кредити."
-                }
+                },
+                "left": "{count, plural, one {Остава <n>{countText}</n> кредит} other {Остават <n>{countText}</n> кредита}}",
+                "monthOf": "{month} от {total} за месеца",
+                "monthOfAndPacks": "{month} от {total} за месеца · {packs} от пакети",
+                "resets": "Месецът започва отново с {total} на {date}."
             },
             "machine": {
                 "title": "Машина",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} от {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "Платени приложения",
                 "manage": "Управление на местата",
-                "off": "Изключено",
-                "slots": "{count} · {amount}"
+                "notOn": "Изключено",
+                "slotsMonthly": "{count, plural, one {# място} other {# места}} · {amount}/мес.",
+                "slotsYearly": "{count, plural, one {# място} other {# места}} · {amount}/год."
             },
             "payment": {
                 "title": "Плащане",
                 "update": "Обновяване",
                 "add": "Добавяне на карта",
-                "noCard": "Още няма карта"
+                "noCard": "Още няма карта",
+                "change": "Смяна на картата",
+                "declinedOn": "Отказано на {date}",
+                "billedTo": "Фактурира се на {name}"
             },
             "history": "История",
             "allInvoices": "Всички фактури",
@@ -1384,5 +1388,45 @@
         "ending": "Свършва на {date}",
         "pastDue": "Плащането е отказано",
         "manage": "Управлява се от телефона ти."
+    },
+    "invite": {
+        "title": "Приятел се абонира, всеки от вас получава месец",
+        "rule": "Когато приятел плати първия си месец с линка ти, един месец отпада от следващата му фактура и от твоята. Покани няколко приятели: безплатните месеци се събират.",
+        "postX": "Публикуване в X",
+        "linkedin": "В LinkedIn",
+        "email": "По имейл",
+        "copy": "Копиране",
+        "copied": "Копирано",
+        "copyLink": "Копиране на линка",
+        "tagMe": "+1 месец за теб",
+        "tagFriend": "+1 месец за приятеля ти",
+        "postText": "Моите ИИ колеги работят с {brand}. Абонирай се с моя линк и всеки от нас получава безплатен месец.",
+        "mailSubject": "Безплатен месец в {brand}",
+        "mailBody": "Здрасти,\n\nИзползвам {brand} за моите ИИ колеги. Регистрирай се с моя линк: когато се абонираш, всеки от нас получава безплатен месец.\n\n{link}",
+        "months": {
+            "title": "{count, plural, one {# спечелен месец} other {# спечелени месеца}} от {cap}",
+            "none": "Първият ти месец идва, когато приятел плати плана си.",
+            "earned": "Всеки спечелен месец отпада от фактура.",
+            "nextInvoice": "Всеки спечелен месец отпада от фактура. Следваща фактура на {date}: {amount}",
+            "capped": "Спечели всички {cap} месеца. Линкът ти пак дава месец на всеки приятел."
+        },
+        "friends": {
+            "title": "{count, plural, one {# приятел се регистрира с линка ти} other {# приятели се регистрираха с линка ти}}",
+            "emptyTitle": "Твоите приятели",
+            "empty": "Още никой. Тук ще видиш приятелите, които се регистрират с линка ти.",
+            "more": "+{count} още",
+            "line": {
+                "subscribed": "Абонамент от {date} · безплатен месец за всеки от вас",
+                "trial": "Пробен период до {date} · ако се абонира, всеки от вас получава месец",
+                "signed_up": "Регистрация на {date} · още няма пробен период",
+                "canceled": "Напусна на {date} · без абонамент"
+            },
+            "badge": {
+                "subscribed": "+1 месец",
+                "trial": "Пробен период",
+                "signed_up": "Регистрация",
+                "canceled": "Напусна"
+            }
+        }
     }
 }

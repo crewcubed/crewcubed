@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "邀请",
             "sent": "已向 {email} 发送邀请",
-            "role": "角色"
+            "role": "角色",
+            "bandTitle": "邀请您的团队",
+            "bandDescription": "每个人都会收到一封邮件和一个专属链接。由您选择他们的角色和所在的 Boxes。",
+            "adminsOnly": "只有管理员可以邀请",
+            "askAdmins": "请联系 {admins}。",
+            "team": "{people, plural, other {# 人}}{pending, plural, =0 {} other { · # 人待接受}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "您无法更改自己的角色",
         "adminGivesAdmin": "只有管理员才能授予管理员角色",
         "roleTooWide": "超出您自己的角色权限",
-        "nowRole": "{name} 现在是{role}"
+        "nowRole": "{name} 现在是{role}",
+        "sectionCount": "{count, plural, other {# 人}}",
+        "noRole": "无角色",
+        "namedBoxes": "指定的 Boxes"
     },
     "createWorkspace": {
         "nameRequired": "名称为必填项",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "API 密钥",
-        "connectSection": "连接客户端",
-        "keysSection": "密钥",
+        "connectSection": "连接 MCP 客户端",
+        "connectDescription": "Claude、ChatGPT、Cursor 或其他工具可使用此工作区的密钥在 {brand} 中操作。",
+        "keysSection": "API 密钥",
+        "keysDescription": "{count, plural, =0 {每个密钥都按其权限操作，请像密码一样妥善保管。} other {# 个密钥 · 每个密钥都按其权限操作，请像密码一样妥善保管。}}",
         "docsLink": "API 密钥",
         "newKey": {
             "open": "新建密钥",
@@ -388,10 +398,13 @@
         },
         "revoked": "已撤销 {name}",
         "adminOnly": "只有管理员可以管理 API 密钥",
-        "empty": "还没有密钥。请像对待密码一样对待密钥：它以你的权限执行操作。",
-        "lastUsed": "使用于 {time}",
+        "empty": "还没有密钥。",
         "neverUsed": "从未使用",
-        "revokeThisKey": "撤销此密钥",
+        "usedAgo": "{time}使用",
+        "neverUsedFor": "{days, plural, other {# 天}}内未使用",
+        "createdBy": "由 {name} 于 {date} 创建",
+        "revokeOne": "撤销",
+        "revokeNamed": "撤销 {name}",
         "created": {
             "warning": "请立即复制此密钥。它不会再次显示。",
             "copyKey": "复制密钥",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "Webhook",
         "adminOnly": "只有管理员可以管理 Webhook",
-        "endpointsSection": "端点",
+        "endpointsSection": "您的端点",
+        "endpointsDescription": "当您选择的事件发生时，{brand} 会向每个 URL 发送带签名的 POST 请求。",
         "emptyTitle": "还没有 Webhook",
         "emptyDescription": "运行结束或同事需要您时，在您的服务器、Slack 或手机上收到一个 POST。",
         "docsLink": "Webhook 的工作原理",
@@ -417,7 +431,15 @@
             "never": "尚无投递",
             "paused": "已暂停"
         },
-        "rowSummary": "{host} · {count, plural, other {# 个事件}} · {coworkers}",
+        "rowScope": "{count, plural, other {# 个事件}} · {coworkers}",
+        "last": {
+            "delivered": "最近发送：{time} · {code}",
+            "pending": "{time}已发送 · 等待响应",
+            "retrying": "{time}失败 · {code} · 下次重试：{when}",
+            "retryingSoon": "{time}失败 · {code} · 正在重试",
+            "failed": "{time}放弃，已尝试 {attempts} 次 · {code}",
+            "paused": "已暂停：不会发送任何内容"
+        },
         "toggle": "发送到 {name}",
         "paused": "{name} 已暂停",
         "resumed": "{name} 已开启",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "签名密钥",
-            "secretHelp": "用它校验 {header} 标头，方式与校验 Stripe 的签名相同。",
+            "secretHelp": "用它校验每次投递的 <mono>{header}</mono> 标头，可证明投递来自 {brand}。",
             "showSecret": "显示密钥",
             "hideSecret": "隐藏密钥",
             "copySecret": "复制密钥",
             "secretCopied": "密钥已复制",
             "rotate": "轮换",
             "deliveriesSection": "最近投递",
+            "deliveriesDescription": "投递失败时，{brand} 会在 {hours} 小时内重试。",
             "sendTest": "发送测试",
             "testSent": "测试事件已发送",
             "noDeliveries": "尚未发送任何内容。发送一个测试事件即可在此查看。",
@@ -455,9 +478,12 @@
             "redelivered": "已重新发送",
             "testEvent": "测试事件",
             "coworkersSection": "同事",
+            "coworkersDescription": "仅发送这些同事的事件。",
             "eventsSection": "事件",
+            "eventsDescription": "触发投递的事件。",
             "delete": "删除",
-            "deleteTitle": "删除此 Webhook"
+            "deleteTitle": "删除此 Webhook",
+            "deleteDescription": "它将不再接收任何内容，其投递日志也会一并删除。"
         },
         "delete": {
             "title": "删除此 Webhook？",
@@ -939,14 +965,11 @@
             "soul": "灵魂"
         },
         "table": {
-            "title": "事件",
-            "when": "时间",
-            "who": "操作人",
-            "what": "操作",
-            "box": "Box",
-            "from": "来源",
+            "title": "{count, plural, other {# 个事件}}",
             "more": "再显示 {count} 条",
-            "none": "没有符合这些筛选条件的事件"
+            "none": "没有符合这些筛选条件的事件",
+            "description": "最新的在前。打开一行查看变更内容。",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "{brand} 应用",
@@ -955,13 +978,10 @@
             "run": "同事运行"
         },
         "detail": {
-            "what": "操作",
             "who": "操作人",
             "when": "日期",
             "change": "更改",
-            "box": "Box",
-            "source": "来源",
-            "noBox": "整个工作区"
+            "source": "来源"
         },
         "empty": {
             "title": "暂无记录",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "管理员"
+                "name": "管理员",
+                "summary": "全部权限，包括账单和角色"
             },
             "manager": {
-                "name": "经理"
+                "name": "经理",
+                "summary": "管理同事、Boxes 和 Brain，邀请成员"
             },
             "member": {
-                "name": "成员"
+                "name": "成员",
+                "summary": "安排所在 Boxes 的同事开展工作"
             },
             "viewer": {
-                "name": "查看者"
+                "name": "查看者",
+                "summary": "读取 Brain，不做任何更改"
             },
             "billing": {
-                "name": "账单"
+                "name": "账单",
+                "summary": "支付账单，查看用量"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, other {# 名成员拥有此角色。}}请为他们选择：",
             "replacement": "他们的新角色",
             "confirm": "删除"
-        }
+        },
+        "summaryGroups": "可使用 {groups}",
+        "summaryNothing": "暂无权限",
+        "listTitle": "{count, plural, other {# 个角色}}",
+        "listDescription": "每人都有一个角色。可在“成员”中更改某人的角色。",
+        "matrixTitle": "按组查看详情",
+        "matrixDescription": "每点击一次，单元格提升一级：读取、写入、管理。展开一个组可勾选单个权限。"
     }
 }

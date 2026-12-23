@@ -40,7 +40,7 @@ A Medium machine also lets its coworkers [sit in video calls](/agents/meetings),
 
 On top of any size, **extra storage** adds 50 GB for \$10 a month (\$120 a year), up to 10 packs.
 
-Open **Settings**, then **Billing**, then **Change size** on the **Machine** tile, to pick a size and the storage. The tile shows the size you run on and how full it is: its disk, and the memory and CPU it used over the last minute. A meter turns orange from 80% and red from 90%. While the machine is stopped, memory and CPU show only what the size gives. Only an admin can change it.
+Open **Settings**, then **Billing**, then **Change size** on the **Machine** tile, to pick a size and the storage. The tile shows the size you run on and how full it is: its disk, and the memory and CPU it used over the last minute. A meter turns orange from 80% and red from 90%. While the machine is stopped, memory and CPU show only what the size gives. The same meters are on the machine's line of the workspace menu, whose **Upgrade machine** opens this tile. Only an admin can change it.
 
 - **A larger size or more storage** is billed today for what is left of the current period. The machine grows within a few minutes: the disk in place, the memory with one restart of under a minute, as soon as no coworker is running. Files, coworkers and chats stay as they are.
 - **A smaller size or less storage** costs nothing today and lands at the next renewal: the workspace keeps what it paid for until then, then moves to a fresh machine of the new size, a few minutes offline. Picking the size you still have before the renewal keeps it, at no charge.
@@ -61,9 +61,9 @@ Three apps are sold by the slot, on the same invoice as your plan. Each connecte
 | **WhatsApp Pro** | One WhatsApp number they answer from, with text, files and voice notes. A new message wakes the coworker up | \$9/mo | \$108/yr |
 | **Slack Pro** | One coworker in your Slack as an app of its own: a DM or a mention gives it work, it answers in the thread. See [Slack Pro](/agents/slack) | \$3/mo | \$36/yr |
 
-A slot follows the billing of your plan, and carries no yearly discount. Open the workspace pill, then the app under **Apps**, to connect an account, add a slot or see what each slot is used by, or click **Manage slots** on the **Paid apps** tile of **Billing** to add or remove slots. Only an admin can manage paid apps.
+A slot follows the billing of your plan, and carries no yearly discount. Open the workspace menu, then **Add-ons** and the app, to add an account; its accounts and what each slot is used by are in the app's window, from **Vault & Apps**. Or click **Manage slots** on the **Paid apps** tile of **Billing** to add or remove slots. Only an admin can manage paid apps.
 
-**X** sits with them, without a slot: it is [paid as you go](/vault#apps-paid-as-you-go), each call taken off your Rerun credit (**2 credits per post**). It carries the **Pro** badge in the library, has its own button under **Apps** in the workspace pill and its own line on the **Paid apps** tile and page of **Billing**, all of which open it in the Vault.
+**X** sits with them, without a slot: it is [paid as you go](/vault#apps-paid-as-you-go), each call taken off your Rerun credit (**2 credits per post**). It carries the **Pro** badge in the library, has its own line under **Add-ons** in the workspace menu and on the **Paid apps** tile and page of **Billing**, all of which open it in the Vault.
 
 - **During your trial**, one slot per app costs \$0. Once Pro starts, its price comes on top of the plan: a LinkedIn Pro slot on monthly billing makes \$38/mo (\$29 for Pro, \$9 for the slot). Adding a second slot of the same app ends the trial, like [any change during the trial](#managing-the-subscription).
 - **On Pro**, the first slot of an app is free for 5 days, then billed at the price of the app.
@@ -90,7 +90,9 @@ During the trial the tile shows the trial credits left, and its page offers **St
 
 ### Credit usage
 
-**Billing** shows what is left on the **Rerun credits** tile: the credits of the month and those from packs. Click **See usage** for the detail: credits used each day of the current period, the split between **AI models** and **Paid data**, and the spend by coworker. The calls of X count with **Paid data**, under their own lines (**Posts on X**, **X posts read**…).
+The workspace menu shows what is left under the workspace's name. The figure and its bar turn orange when less than a quarter of the credits is left, and red under a tenth. Once they run out, an admin gets an **Add credits** button right under the bar (**Start Pro now** during the trial). The **i** next to **Credits** says what they pay for: the Rerun AI, which picks the best model for each task, and the paid data. Click the meter to open **Billing**.
+
+**Billing** shows what is left on the **Rerun credits** tile: the credits of the month and those from packs, and the day the month's credits start again. Click **See usage** for the detail: credits used each day of the current period, the split between **AI models** and **Paid data**, and the spend by coworker. The calls of X count with **Paid data**, under their own lines (**Posts on X**, **X posts read**…).
 
 The **Allow spending** switch on the **Rerun credits** page stops all spending of credits. While it is off, your coworkers cannot use the Rerun models or paid data. Coworkers on your own AI keep working.
 
@@ -180,14 +182,14 @@ The same applies through the API: [`create_agent`](/api/tools/agents#create_agen
 
 Open the workspace pill in the top left corner, then **Settings**, then **Billing**: it is a page of Settings, like **Usage**. Every **Upgrade** button of the app opens the same page. Only an admin can manage billing.
 
-**Billing** opens on your plan, with its price and its next renewal, and a banner when something needs you: a declined payment, credits running low, a plan that ends, or the date your trial turns into Pro. Under it, four tiles:
+**Billing** opens on a banner when something needs you: a declined payment, credits running low, a plan that ends, or the date your trial turns into Pro. Then your plan, with what it costs a month (or a year) and **Manage plan**, and its next invoice line by line: the plan, a machine above Small, storage packs and each paid app with its slots, a promo you keep, the tax and the credits Stripe adds or takes off, the total charged, and the day and card it is charged on. During the trial it is the first invoice, on the day Pro starts; once the plan is cancelled, the sheet only says the day it ends, since nothing more is charged. Under a partner offer that covers your renewals (JoinSecret, for example), the plan says until when the offer runs, and the invoice shown is the first one billed in full, on the day the offer ends. Under it, four tiles:
 
 - **Rerun credits**: what is left, **Add credits** and **See usage**.
 - **Machine**: the size you run on, how much of its disk, memory and CPU is in use, and **Change size**.
-- **Paid apps**: your LinkedIn Pro, WhatsApp Pro and Slack Pro slots, and **Manage slots**, plus what a post on X costs in credits.
-- **Payment**: the card you are charged on and the business name on your invoices, and **Update**.
+- **Paid apps**: your LinkedIn Pro, WhatsApp Pro and Slack Pro slots and what they cost, and **Manage slots**, plus what a post on X costs in credits.
+- **Payment**: the card you are charged on and the name the invoices are billed to, and **Update**. After a declined payment, the day it was declined and **Change card**.
 
-Then the last invoices (**All invoices** lists them all, ready to download), **Refer a friend** and **Cancel plan**. Each button opens its page in the same window, and the arrow in its header brings you back.
+Then the **History** of the last invoices (**All invoices** lists them all, ready to download), **Refer a friend** (it opens [Invite a friend](#invite-a-friend) in My account) and **Cancel plan**. Each other button opens its page in the same window, and the arrow in its header brings you back.
 
 From there you change your machine size and your app slots, buy credits, switch between monthly and yearly (**Manage plan**), replace your card, add your business details (VAT number or tax ID) for the invoices, and cancel.
 
@@ -205,9 +207,11 @@ A customer who uses Rerun a lot is asked once for a review on Trustpilot: three 
 
 If a payment is declined, the workspace keeps running for a while, then pauses: 3 days after your first paid month, one more day for each month you have paid, up to 7 days from the fifth. A first payment declined at the end of a trial leaves a day. The email about the declined payment gives the exact date, and its **Pay with another card** button opens the invoice. An admin who has the mobile app also gets a notification on their phone with that date: the link to pay stays in the email. If the workspace pauses, a second email says so: nothing is deleted, everything is kept 90 days, and **Use another card** brings it back. **Update card and pay** in Billing brings it back as soon as the payment goes through.
 
-## Refer a friend
+## Invite a friend
 
-Once your workspace pays for Pro, open the workspace pill, then **Invite friends**, or **Billing** then **Refer a friend**. Only an admin can open it. Copy your link and send it to a friend.
+Once your workspace pays for Pro, open the workspace pill, then **Invite friends**: it opens **Invite a friend**, a page of My account (your name at the bottom of the sidebar, right under **Profile**). Only an admin can open it.
+
+At the top, the offer and your link: **Post on X**, **On LinkedIn** and **By email** send it, **Copy** puts it on your clipboard. Under it, the months you earned out of 12, on a track with 1, 3, 6 and 12 marked, and the date and amount of your next invoice, which they come off. Then the friends who signed up with your link, each with where they stand and when.
 
 On the iPhone and Android app, open **Preferences** (the gear at the bottom of the home screen; on an iPad, the menu), then **Invite friends**: scratch the strip to see your link the first time, then copy it or send it by Messages, WhatsApp or Mail. Below, the months you earned and the friends who signed up.
 
@@ -217,11 +221,11 @@ When the friend creates an account through that link and pays for Pro for the fi
 - Your month goes on your Pro plan: if you canceled it by the time your friend pays, you get nothing for that friend.
 - You earn up to 12 free months. Past that, your link still gives your friends their month.
 - A friend who cancels before paying earns nothing. A month already earned stays yours.
-- **Refer a friend** lists the friends who signed up with your link: signed up, in trial, subscribed (**+1 month**) or canceled.
+- **Invite a friend** lists the friends who signed up with your link: **Signed up** (the day they did), **On trial** (until the day it ends), **+1 month** (the day they paid) or **Left** (their trial ended without a payment).
 
 Only a new account can use a referral link.
 
-Three weeks after the first payment of a monthly or yearly plan, if you opened Rerun on at least 10 of the last 30 days, the owner of the workspace gets your link by email once, with a button to **Refer a friend**.
+Three weeks after the first payment of a monthly or yearly plan, if you opened Rerun on at least 10 of the last 30 days, the owner of the workspace gets your link by email once, with a button that opens **Invite a friend**.
 
 ## Cancelling
 

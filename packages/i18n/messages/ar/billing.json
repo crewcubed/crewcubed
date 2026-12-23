@@ -24,24 +24,6 @@
             "creditUsage": "استخدام الرصيد",
             "creditsLeft": "متبقٍ {credits}"
         },
-        "referrals": {
-            "linkLabel": "رابط الإحالة الخاص بك",
-            "copy": "نسخ",
-            "copied": "تم النسخ",
-            "capped": "حصلت على كل الأشهر الـ {cap}. لا يزال رابطك يمنح الأصدقاء شهرًا.",
-            "freeMonths": "الأشهر المجانية",
-            "monthsOf": "{earned} من {cap}",
-            "progressLabel": "حصلت على {earned} من {cap} أشهر مجانية",
-            "friends": "الأصدقاء",
-            "empty": "يظهر هنا الأصدقاء الذين يسجّلون عبر رابطك.",
-            "more": "+{count} آخرين",
-            "status": {
-                "subscribed": "+1 شهر",
-                "trial": "تجربة",
-                "signed_up": "مسجّل",
-                "canceled": "ملغى"
-            }
-        },
         "change": {
             "changeScheduledTitle": "تمت جدولة التغيير",
             "changeToSlots": "التغيير إلى {count, plural, zero {<n></n> خانة {provider}} one {<n></n> خانة {provider}} two {<n></n> خانتين {provider}} few {<n></n> خانات {provider}} many {<n></n> خانة {provider}} other {<n></n> خانة {provider}}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "لم تتبقَّ أرصدة تجربة",
             "outOfCredits": "نفدت الأرصدة",
             "left": "متبقٍ {figure}",
-            "ariaUsed": "أرصدة {brand} المستخدمة"
+            "ariaUsed": "أرصدة {brand} المستخدمة",
+            "info": {
+                "open": "فيمَ تُستخدم الأرصدة",
+                "title": "الأرصدة اختيارية",
+                "subtitle": "يعمل زملاؤك بدونها.",
+                "ownAi": "ذكاء {brand}",
+                "bestModel": "أفضل نموذج لكل مهمة",
+                "paidData": "بيانات مدفوعة",
+                "paidDataDetail": "بريد إلكتروني، هواتف، شركات…",
+                "spends": "أرصدة",
+                "docs": "كيف تعمل الأرصدة"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "الفوترة",
             "home": {
                 "title": "الفوترة",
-                "renews": "{brand} Pro · يتجدد في {date}",
-                "offer": "{brand} Pro · عرض {offer} حتى {date}",
-                "ends": "{brand} Pro · ينتهي في {date}",
-                "declined": "{brand} Pro · رُفضت الدفعة",
-                "trial": "تجربة مجانية · {count, plural, zero {لم يتبقَّ أي يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يومًا} other {بقي # يوم}}"
+                "description": "خطتك وأرصدتك وجهازك وفواتيرك."
             },
             "plan": {
                 "title": "إدارة الخطة",
@@ -956,10 +945,6 @@
                 "title": "الفواتير",
                 "description": "كل عملية خصم، جاهزة للتنزيل."
             },
-            "referral": {
-                "title": "ادعُ صديقًا",
-                "description": "يدفع صديقك مقابل Pro، فتحصلان كلاكما على شهر مجاني."
-            },
             "cancel": {
                 "title": "إلغاء {brand} Pro",
                 "trialTitle": "إلغاء التجربة",
@@ -999,12 +984,24 @@
                     "ends": "ينتهي في {date}",
                     "monthlyFrom": "شهري بدءًا من {date}"
                 },
-                "monthlyRenews": "{amount} شهريًا · يتجدد في {date}",
-                "monthlyEnds": "{amount} شهريًا · ينتهي في {date}",
-                "yearlyRenews": "{amount} سنويًا · يتجدد في {date}",
-                "yearlyEnds": "{amount} سنويًا · ينتهي في {date}",
                 "trialLine": "مجاني حتى {date}، ثم {amount} شهريًا",
-                "offerLine": "عرض {offer} حتى {date}، ثم {amount} شهريًا"
+                "offerLine": "عرض {offer} حتى {date}، ثم {amount} شهريًا",
+                "lines": {
+                    "planDetail": "مساحة العمل وزملاؤها وBrain",
+                    "slots": "{count, plural, zero {لا خانات} one {خانة واحدة} two {خانتان} few {# خانات} many {# خانة} other {# خانة}}",
+                    "discount": "خصم",
+                    "adjustment": "الضرائب والأرصدة"
+                },
+                "sheet": {
+                    "title": "الفاتورة التالية",
+                    "firstTitle": "الفاتورة الأولى",
+                    "lastTitle": "لا فاتورة بعد هذه الفترة",
+                    "on": "في {date}",
+                    "onCard": "في {date}، على {card}",
+                    "ends": "تنتهي الخطة في {date}: لن تُفرض أي رسوم بعدها.",
+                    "totalMonth": "الإجمالي شهريًا",
+                    "totalYear": "الإجمالي سنويًا"
+                }
             },
             "credits": {
                 "title": "أرصدة {brand}",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "عرض الاستخدام",
                 "details": "التفاصيل",
                 "leftLabel": "الأرصدة المتبقية",
-                "month": "{month} من {total} هذا الشهر",
-                "monthAndPacks": "{month} من {total} هذا الشهر · {packs} من الحزم",
                 "trialLine": "أرصدة التجربة، تبقى معك عند بدء Pro",
                 "locked": {
                     "pastDue": "ادفع الفاتورة المرفوضة أولًا.",
                     "canceling": "استأنف Pro لإضافة أرصدة."
-                }
+                },
+                "left": "{count, plural, zero {<n>{countText}</n> رصيد متبقٍ} one {<n>{countText}</n> رصيد متبقٍ} two {<n>{countText}</n> رصيدان متبقيان} few {<n>{countText}</n> أرصدة متبقية} many {<n>{countText}</n> رصيدًا متبقيًا} other {<n>{countText}</n> رصيد متبقٍ}}",
+                "monthOf": "{month} من {total} لهذا الشهر",
+                "monthOfAndPacks": "{month} من {total} لهذا الشهر · {packs} من الحزم",
+                "resets": "يبدأ الشهر من جديد بـ {total} في {date}."
             },
             "machine": {
                 "title": "الجهاز",
@@ -1035,20 +1034,25 @@
                     "cpu": "المعالج",
                     "used": "{used} من {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "التطبيقات المدفوعة",
                 "manage": "إدارة الخانات",
-                "off": "متوقف",
-                "slots": "{count} · {amount}"
+                "notOn": "غير مفعّل",
+                "slotsMonthly": "{count, plural, zero {لا خانات} one {خانة واحدة} two {خانتان} few {# خانات} many {# خانة} other {# خانة}} · {amount}/شهريًا",
+                "slotsYearly": "{count, plural, zero {لا خانات} one {خانة واحدة} two {خانتان} few {# خانات} many {# خانة} other {# خانة}} · {amount}/سنويًا"
             },
             "payment": {
                 "title": "الدفع",
                 "update": "تحديث",
                 "add": "إضافة بطاقة",
-                "noCard": "لا توجد بطاقة بعد"
+                "noCard": "لا توجد بطاقة بعد",
+                "change": "تغيير البطاقة",
+                "declinedOn": "رُفضت في {date}",
+                "billedTo": "باسم {name}"
             },
             "history": "السجل",
             "allInvoices": "كل الفواتير",
@@ -1384,5 +1388,45 @@
         "ending": "ينتهي في {date}",
         "pastDue": "تم رفض الدفع",
         "manage": "أدِره من هاتفك."
+    },
+    "invite": {
+        "title": "صديق يشترك، وتحصلان على شهر لكل منكما",
+        "rule": "عندما يدفع صديق شهره الأول عبر رابطك، يُخصم شهر من فاتورته التالية ومن فاتورتك. ادعُ عدة أصدقاء: تتراكم أشهرك المجانية.",
+        "postX": "انشر على X",
+        "linkedin": "على LinkedIn",
+        "email": "بالبريد",
+        "copy": "نسخ",
+        "copied": "تم النسخ",
+        "copyLink": "انسخ الرابط",
+        "tagMe": "+1 شهر لك",
+        "tagFriend": "+1 شهر لصديقك",
+        "postText": "زملائي من الذكاء الاصطناعي يعملون على {brand}. اشترك عبر رابطي ونحصل كلانا على شهر مجاني.",
+        "mailSubject": "شهر مجاني من {brand}",
+        "mailBody": "مرحبًا،\n\nأستخدم {brand} لزملائي من الذكاء الاصطناعي. سجّل عبر رابطي: عندما تشترك، نحصل كلانا على شهر مجاني.\n\n{link}",
+        "months": {
+            "title": "{count, plural, zero {# أشهر مكتسبة} one {شهر واحد مكتسب} two {شهران مكتسبان} few {# أشهر مكتسبة} many {# شهرًا مكتسبًا} other {# شهر مكتسب}} من {cap}",
+            "none": "يأتي شهرك الأول عندما يدفع صديق ثمن خطته.",
+            "earned": "يُخصم كل شهر مكتسب من فاتورة.",
+            "nextInvoice": "يُخصم كل شهر مكتسب من فاتورة. الفاتورة التالية في {date}: {amount}",
+            "capped": "اكتسبت كل الأشهر ({cap}). لا يزال رابطك يمنح كل صديق شهرًا."
+        },
+        "friends": {
+            "title": "{count, plural, zero {لم يسجّل أي صديق عبر رابطك} one {سجّل صديق واحد عبر رابطك} two {سجّل صديقان عبر رابطك} few {سجّل # أصدقاء عبر رابطك} many {سجّل # صديقًا عبر رابطك} other {سجّل # صديق عبر رابطك}}",
+            "emptyTitle": "أصدقاؤك",
+            "empty": "لا أحد بعد. يظهر هنا الأصدقاء الذين يسجّلون عبر رابطك.",
+            "more": "+{count} آخرون",
+            "line": {
+                "subscribed": "اشترك في {date} · شهر مجاني لكل منكما",
+                "trial": "في فترة تجريبية حتى {date} · إذا اشترك، تحصلان على شهر لكل منكما",
+                "signed_up": "سجّل في {date} · لم يبدأ فترة تجريبية بعد",
+                "canceled": "غادر في {date} · دون اشتراك"
+            },
+            "badge": {
+                "subscribed": "+1 شهر",
+                "trial": "فترة تجريبية",
+                "signed_up": "سجّل",
+                "canceled": "غادر"
+            }
+        }
     }
 }

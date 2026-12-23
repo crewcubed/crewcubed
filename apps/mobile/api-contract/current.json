@@ -13243,6 +13243,9 @@
                                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                                             "type": "string"
                                         },
+                                        "creditTotal": {
+                                            "type": "number"
+                                        },
                                         "credits": {
                                             "type": "number"
                                         },
@@ -19096,6 +19099,67 @@
                 "x-mobile-api": "archiveConversation"
             }
         },
+        "/api/v1/conversations/{id}/decision": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "nullable": true,
+                                    "properties": {
+                                        "choices": {
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "form": {
+                                            "enum": [
+                                                "decide",
+                                                "choose"
+                                            ],
+                                            "type": "string"
+                                        },
+                                        "toolCallId": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "toolCallId",
+                                        "form",
+                                        "choices"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getConversationDecision"
+            }
+        },
         "/api/v1/conversations/{id}/feature-requests": {
             "post": {
                 "parameters": [
@@ -21245,6 +21309,54 @@
                 "x-mobile-api": "listForemanConversations"
             }
         },
+        "/api/v1/foreman/conversations/{id}/points": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "points": {
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "points"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getCheckinPoints"
+            }
+        },
         "/api/v1/foreman/files": {
             "get": {
                 "parameters": [],
@@ -21520,6 +21632,129 @@
                 "x-mobile-api": "markInboxRead"
             }
         },
+        "/api/v1/invitations/{token}/accept": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "token",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "workspaceId": {
+                                            "maximum": 9007199254740991,
+                                            "minimum": -9007199254740991,
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "workspaceId"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "410": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "acceptInvitation"
+            }
+        },
         "/api/v1/machine": {
             "get": {
                 "parameters": [],
@@ -21568,6 +21803,72 @@
                                                 "diskUsedGib",
                                                 "diskGib",
                                                 "memoryLimitGb"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "machine": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "diskGib": {
+                                                    "type": "number"
+                                                },
+                                                "mood": {
+                                                    "enum": [
+                                                        "running",
+                                                        "memory",
+                                                        "disk",
+                                                        "full",
+                                                        "backup",
+                                                        "updating",
+                                                        "restarting",
+                                                        "archived",
+                                                        "restoring"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "size": {
+                                                    "enum": [
+                                                        "small",
+                                                        "medium",
+                                                        "large"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "usage": {
+                                                    "nullable": true,
+                                                    "properties": {
+                                                        "cpuShare": {
+                                                            "type": "number"
+                                                        },
+                                                        "memoryGib": {
+                                                            "type": "number"
+                                                        },
+                                                        "usedMemoryGib": {
+                                                            "type": "number"
+                                                        },
+                                                        "vcpus": {
+                                                            "type": "number"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "usedMemoryGib",
+                                                        "memoryGib",
+                                                        "cpuShare",
+                                                        "vcpus"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "usedDiskGib": {
+                                                    "nullable": true,
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "mood",
+                                                "size",
+                                                "diskGib",
+                                                "usedDiskGib",
+                                                "usage"
                                             ],
                                             "type": "object"
                                         },
@@ -25622,6 +25923,45 @@
                                                         "nullable": true,
                                                         "type": "string"
                                                     },
+                                                    "driveFolders": {
+                                                        "items": {
+                                                            "properties": {
+                                                                "folderId": {
+                                                                    "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                                                                    "type": "string"
+                                                                },
+                                                                "path": {
+                                                                    "items": {
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                                                                                "type": "string"
+                                                                            },
+                                                                            "name": {
+                                                                                "maxLength": 500,
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "name"
+                                                                        ],
+                                                                        "type": "object"
+                                                                    },
+                                                                    "maxItems": 50,
+                                                                    "minItems": 1,
+                                                                    "type": "array"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "folderId",
+                                                                "path"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "nullable": true,
+                                                        "type": "array"
+                                                    },
                                                     "hiddenCoworkers": {
                                                         "maximum": 9007199254740991,
                                                         "minimum": 0,
@@ -26541,6 +26881,229 @@
                     }
                 },
                 "x-mobile-api": "setVaultEntryAccess"
+            }
+        },
+        "/api/v1/vault/{id}/drive/folders": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "parent",
+                        "required": false,
+                        "schema": {
+                            "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "required": false,
+                        "schema": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "folders": {
+                                            "items": {
+                                                "properties": {
+                                                    "hasChildren": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "hasChildren"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "hits": {
+                                            "items": {
+                                                "properties": {
+                                                    "folder": {
+                                                        "properties": {
+                                                            "hasChildren": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "hasChildren"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "inMyDrive": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "path": {
+                                                        "items": {
+                                                            "properties": {
+                                                                "id": {
+                                                                    "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "maxLength": 500,
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "maxItems": 50,
+                                                        "minItems": 1,
+                                                        "type": "array"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "folder",
+                                                    "path",
+                                                    "inMyDrive"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "listVaultDriveFolders"
+            }
+        },
+        "/api/v1/vault/{id}/drive/scope": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "folders": {
+                                        "items": {
+                                            "properties": {
+                                                "folderId": {
+                                                    "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                                                    "type": "string"
+                                                },
+                                                "path": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "pattern": "^[A-Za-z0-9_-]{1,200}$",
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "maxLength": 500,
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "maxItems": 50,
+                                                    "minItems": 1,
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "required": [
+                                                "folderId",
+                                                "path"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "maxItems": 50,
+                                        "minItems": 1,
+                                        "nullable": true,
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "folders"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "setVaultDriveScope"
             }
         },
         "/api/v1/workspaces": {

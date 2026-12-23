@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "מה חדש",
+        "whatsNewUnread": "יש משהו חדש",
         "gettingStarted": "צעדים ראשונים",
         "docs": "תיעוד",
         "community": "קהילה",
@@ -16,18 +17,6 @@
         "hireExpert": "לשכור מומחה",
         "mobileApp": "להוריד את האפליקציה לנייד",
         "academy": "האקדמיה של {brand}"
-    },
-    "power": {
-        "menuItem": "להפעיל מחדש את המכונה",
-        "cancel": "ביטול",
-        "failed": "משהו השתבש",
-        "restart": {
-            "title": "להפעיל מחדש את המכונה?",
-            "description": "כל העמיתים של סביבת העבודה הזו לא יהיו זמינים לכמה דקות.",
-            "confirmLabel": "להפעיל מחדש",
-            "pending": "מפעיל מחדש את המכונה…",
-            "success": "ההפעלה מחדש התחילה, המכונה תחזור בעוד כמה דקות."
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "וובהוקים",
         "settings": "הגדרות",
         "members": "חברים",
+        "title": "תפריט סביבת העבודה",
+        "tools": "כלים",
         "brain": "Brain",
         "brainProposals": "{count, plural, one {הצעה אחת לבדיקה} two {שתי הצעות לבדיקה} other {# הצעות לבדיקה}}",
+        "vaultAndApps": "Vault ואפליקציות",
         "aiProviders": "ספקי AI",
-        "vault": "Vault",
-        "vaultSignedOut": "אפליקציה ב-Vault מנותקת",
         "computers": "מחשבים",
         "servers": "שרתים",
+        "discover": "גלו",
         "inviteFriends": "להזמין חברים",
-        "freeMonth": "חודש חינם",
+        "freeMonth": "קבלו חודש חינם",
         "newWorkspace": "סביבת עבודה חדשה",
-        "admin": "ניהול",
-        "adminPanel": "לוח ניהול",
         "account": "חשבון",
-        "signOut": "להתנתק"
+        "signOut": "להתנתק",
+        "machine": {
+            "title": "מכונה",
+            "name": "{size, select, small {מכונה קטנה} medium {מכונה בינונית} large {מכונה גדולה} other {מכונה}}",
+            "specs": "{vcpus} vCPU · {memory} GB",
+            "state": {
+                "running": "פועלת",
+                "memory": "זיכרון בלחץ",
+                "disk": "הדיסק מתמלא",
+                "full": "בתפוסה מלאה",
+                "backup": "מגבה",
+                "updating": "מתעדכנת",
+                "restarting": "מופעלת מחדש",
+                "archived": "בארכיון",
+                "restoring": "מופעלת מחדש מהארכיון"
+            },
+            "upgrade": "שדרוג המכונה"
+        }
     },
     "update": {
         "reload": "לרענן",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "הגדרות",
-        "description": "סביבת העבודה והחשבון שלך, במקום אחד.",
+        "workspaceSettings": "הגדרות סביבת העבודה",
+        "eyebrow": "הגדרות סביבת העבודה · {group}",
+        "back": "חזרה לאפליקציה",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "סביבת העבודה",
             "account": "החשבון שלי"
+        },
+        "groups": {
+            "workspace": "סביבת העבודה",
+            "team": "צוות",
+            "plan": "תוכנית",
+            "developers": "מפתחים",
+            "activity": "התרעות וביקורת"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "פרטיות",
                 "description": "היכן ה-AI פועל ומה הוא קורא."
+            },
+            "storage": {
+                "label": "אחסון",
+                "description": "מה תופס את הדיסק של המכונה."
             },
             "members": {
                 "label": "חברים",
@@ -326,23 +345,21 @@
                 "label": "שימוש",
                 "description": "כמה העמיתים הוציאו, יום אחרי יום."
             },
-            "storage": {
-                "label": "אחסון",
-                "description": "מה תופס את הדיסק של המכונה."
-            },
-            "developers": {
-                "label": "API ו-MCP",
-                "description": "מפתחות API, MCP ו-Webhooks."
-            },
             "apiKeys": {
-                "label": "מפתחות API",
-                "title": "מפתחות API ו-MCP",
+                "label": "מפתחות API ו-MCP",
                 "description": "מפתחות ושרת MCP לכלים שלך."
             },
             "webhooks": {
                 "label": "וובהוקים",
-                "title": "וובהוקים",
                 "description": "אירועים שנשלחים לנקודות הקצה שלך."
+            },
+            "coworkerNotifications": {
+                "label": "התראות",
+                "description": "על מה שווה להפריע לך. נשמר תוך כדי."
+            },
+            "alerts": {
+                "label": "התרעות",
+                "description": "לדעת מתי הרצות נכשלות או אישורים מצטברים."
             },
             "auditLog": {
                 "label": "יומן ביקורת",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "פרופיל",
-                "description": "התמונה והשם שלך ואיך אתה מתחבר."
+                "description": "השנה שלך, הכרטיס, התמונה ואופן הכניסה."
+            },
+            "invite": {
+                "label": "להזמין חבר",
+                "description": "חודש חינם לך ולכל חבר שנרשם למנוי דרך הקישור שלך."
             },
             "security": {
                 "label": "אבטחה",
-                "description": "אימות דו-שלבי, מפתחות גישה והתחברויות פעילות."
+                "description": "אימות דו-שלבי, מפתחות גישה ומכשירים מחוברים."
             },
             "emails": {
                 "label": "אימיילים",
                 "description": "לבחור אילו אימיילים של החשבון לקבל."
-            },
-            "notifications": {
-                "label": "התראות",
-                "description": "מה מגיע אליך, ולאן."
-            },
-            "coworkerNotifications": {
-                "label": "עמיתים",
-                "title": "התראות עמיתים",
-                "description": "על מה שווה להפריע לך. נשמר תוך כדי."
-            },
-            "alerts": {
-                "label": "התרעות",
-                "title": "התרעות הרצה",
-                "description": "לדעת מתי הרצות נכשלות או אישורים מצטברים."
             },
             "preferences": {
                 "label": "העדפות",
@@ -383,8 +390,8 @@
         "dangerZone": "אזור מסוכן",
         "sections": {
             "signIn": "התחברות",
-            "display": "תצוגה",
-            "desktop": "אפליקציית מחשב"
+            "desktop": "אפליקציית מחשב",
+            "photo": "תמונה ושם"
         }
     },
     "machineState": {

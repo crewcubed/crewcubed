@@ -315,9 +315,17 @@
   "from": "778a8638",
   "to": "Gebäude von {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "d23d83eb",
+  "to": "Jede Person bekommt eine E-Mail und einen eigenen Link. Du wählst ihre Rolle und die Gebäude, in denen sie arbeitet."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Gebäude"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "7c5233a1",
+  "to": "Ausgewählte Gebäude"
  },
  "dialogs.members.scope.all.description": {
   "from": "2a3869b7",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "652489c9",
   "to": "Nur in den Gebäuden, die sie erreichen"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "e2457525",
+  "to": "Steuert die Coworker, die Gebäude und das Brain, lädt Personen ein"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "73cd8a8c",
+  "to": "Setzt die Coworker der eigenen Gebäude ein"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

@@ -116,8 +116,10 @@ The key never touches the disk. At start, `rerun run` asks the app once (`GET /a
   minute; once the key comes, they run and the caches are read again. It never exits for a missing key.
 
 Every read goes through `src/secrets/files.ts`: a sealed file without its key throws
-`SealedSecretError`, never an empty content, so a read-modify-write can never wipe it. This release
-reads sealed files and writes in clear.
+`SealedSecretError`, never an empty content, so a read-modify-write can never wipe it. Once it holds
+the key, the engine writes the Vault's `.env` and `tokens/<server>.json` sealed, and seals those it
+finds in clear (`sealVaultFiles`, at start and whenever a key comes); every other credential is still
+written in clear, for an engine it may be rolled back to.
 
 `migrate`, `restore-finalize`, `doctor`, `agent` and `mcp` ask the app for the key for 5 s, then go on
 without it. `rerun unseal` (engine stopped) puts every sealed file back in clear, before going back to
@@ -196,7 +198,7 @@ rerun release <action>          What an update does as root to the releases: pla
                                 rollback, drop-previous, sweep-legacy
 rerun install-browser           Install Chromium for the browser tool
 rerun install-desktop           Install the window manager and VNC server behind the screen
-rerun install-pip               Install pip, so the coworkers can add the Python libraries they need
+rerun install-tools             Install what the coworkers' commands reach for: pip, python, file, rg, sqlite3
 rerun update-cli-tools          Install the Codex CLI this release pins
 rerun start | stop | restart    Control the systemd service
 rerun status                    Show the service status

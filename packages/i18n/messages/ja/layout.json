@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "最新情報",
+        "whatsNewUnread": "新しいお知らせがあります",
         "gettingStarted": "はじめに",
         "docs": "ドキュメント",
         "community": "コミュニティ",
@@ -16,18 +17,6 @@
         "hireExpert": "エキスパートに依頼",
         "mobileApp": "モバイルアプリを入手",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "マシンを再起動",
-        "cancel": "キャンセル",
-        "failed": "問題が発生しました",
-        "restart": {
-            "title": "マシンを再起動しますか？",
-            "description": "このワークスペースのすべてのコワーカーが数分間利用できなくなります。",
-            "confirmLabel": "再起動",
-            "pending": "マシンを再起動中…",
-            "success": "再起動を開始しました。数分でマシンが復帰します。"
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhook",
         "settings": "設定",
         "members": "メンバー",
+        "title": "ワークスペースメニュー",
+        "tools": "ツール",
         "brain": "Brain",
         "brainProposals": "{count, plural, other {確認待ちの提案#件}}",
+        "vaultAndApps": "Vault とアプリ",
         "aiProviders": "AIプロバイダー",
-        "vault": "Vault",
-        "vaultSignedOut": "Vaultのアプリがログアウトしています",
         "computers": "コンピューター",
         "servers": "サーバー",
+        "discover": "見つける",
         "inviteFriends": "友達を招待",
         "freeMonth": "1か月無料",
         "newWorkspace": "新しいワークスペース",
-        "admin": "管理",
-        "adminPanel": "管理パネル",
         "account": "アカウント",
-        "signOut": "サインアウト"
+        "signOut": "サインアウト",
+        "machine": {
+            "title": "マシン",
+            "name": "{size, select, small {スモールマシン} medium {ミディアムマシン} large {ラージマシン} other {マシン}}",
+            "specs": "{vcpus} vCPU · {memory}GB",
+            "state": {
+                "running": "稼働中",
+                "memory": "メモリ不足",
+                "disk": "ディスク残りわずか",
+                "full": "フル稼働",
+                "backup": "バックアップ中",
+                "updating": "更新中",
+                "restarting": "再起動中",
+                "archived": "アーカイブ済み",
+                "restoring": "再開中"
+            },
+            "upgrade": "マシンをアップグレード"
+        }
     },
     "update": {
         "reload": "再読み込み",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "設定",
-        "description": "ワークスペースとアカウントを、ひとつの場所で。",
+        "workspaceSettings": "ワークスペースの設定",
+        "eyebrow": "ワークスペースの設定 · {group}",
+        "back": "アプリに戻る",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "ワークスペース",
             "account": "マイアカウント"
+        },
+        "groups": {
+            "workspace": "ワークスペース",
+            "team": "チーム",
+            "plan": "プラン",
+            "developers": "開発者",
+            "activity": "アラートと監査"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "プライバシー",
                 "description": "AIの実行場所と読み取る内容。"
+            },
+            "storage": {
+                "label": "ストレージ",
+                "description": "マシンのディスクの使用内容を表示します。"
             },
             "members": {
                 "label": "メンバー",
@@ -326,23 +345,21 @@
                 "label": "使用状況",
                 "description": "コワーカーが使った量を、日ごとに表示します。"
             },
-            "storage": {
-                "label": "ストレージ",
-                "description": "マシンのディスクの使用内容を表示します。"
-            },
-            "developers": {
-                "label": "APIとMCP",
-                "description": "APIキー、MCP、Webhook。"
-            },
             "apiKeys": {
-                "label": "APIキー",
-                "title": "APIキーとMCP",
+                "label": "APIキーとMCP",
                 "description": "ツール用のキーとMCPサーバー。"
             },
             "webhooks": {
                 "label": "Webhook",
-                "title": "Webhook",
                 "description": "自分のエンドポイントに送信されるイベント。"
+            },
+            "coworkerNotifications": {
+                "label": "通知",
+                "description": "通知を受け取る価値があるもの。変更は自動で保存されます。"
+            },
+            "alerts": {
+                "label": "アラート",
+                "description": "実行の失敗や承認の滞留を知らせます。"
             },
             "auditLog": {
                 "label": "監査ログ",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "プロフィール",
-                "description": "写真、名前、サインイン方法。"
+                "description": "あなたの1年、カード、写真、サインイン方法。"
+            },
+            "invite": {
+                "label": "友達を招待",
+                "description": "あなたと、あなたのリンクから登録した友達全員に、1か月分が無料になります。"
             },
             "security": {
                 "label": "セキュリティ",
-                "description": "2段階認証、パスキー、セッション。"
+                "description": "2段階認証、パスキー、接続済みのデバイス。"
             },
             "emails": {
                 "label": "メール",
                 "description": "受け取るアカウントのメールを選びます。"
-            },
-            "notifications": {
-                "label": "通知",
-                "description": "届く内容と届け先。"
-            },
-            "coworkerNotifications": {
-                "label": "コワーカー",
-                "title": "コワーカーの通知",
-                "description": "通知を受け取る価値があるもの。変更は自動で保存されます。"
-            },
-            "alerts": {
-                "label": "アラート",
-                "title": "実行アラート",
-                "description": "実行の失敗や承認の滞留を知らせます。"
             },
             "preferences": {
                 "label": "環境設定",
@@ -383,8 +390,8 @@
         "dangerZone": "危険な操作",
         "sections": {
             "signIn": "サインイン",
-            "display": "表示",
-            "desktop": "デスクトップアプリ"
+            "desktop": "デスクトップアプリ",
+            "photo": "写真と名前"
         }
     },
     "machineState": {

@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "Có gì mới",
+        "whatsNewUnread": "Có điều mới",
         "gettingStarted": "Bắt đầu",
         "docs": "Tài liệu",
         "community": "Cộng đồng",
@@ -16,18 +17,6 @@
         "hireExpert": "Thuê chuyên gia",
         "mobileApp": "Tải ứng dụng di động",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "Khởi động lại máy",
-        "cancel": "Hủy",
-        "failed": "Đã xảy ra lỗi",
-        "restart": {
-            "title": "Khởi động lại máy?",
-            "description": "Mọi coworker của workspace này sẽ không truy cập được trong vài phút.",
-            "confirmLabel": "Khởi động lại",
-            "pending": "Đang khởi động lại máy…",
-            "success": "Đã bắt đầu khởi động lại, máy sẽ hoạt động trở lại sau vài phút."
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhook",
         "settings": "Cài đặt",
         "members": "Thành viên",
+        "title": "Menu workspace",
+        "tools": "Công cụ",
         "brain": "Brain",
         "brainProposals": "{count, plural, other {# đề xuất cần xem}}",
+        "vaultAndApps": "Vault và ứng dụng",
         "aiProviders": "Nhà cung cấp AI",
-        "vault": "Vault",
-        "vaultSignedOut": "Một ứng dụng trong Vault đã bị đăng xuất",
         "computers": "Máy tính",
         "servers": "Máy chủ",
+        "discover": "Khám phá",
         "inviteFriends": "Mời bạn bè",
-        "freeMonth": "Tháng miễn phí",
+        "freeMonth": "Nhận 1 tháng miễn phí",
         "newWorkspace": "Workspace mới",
-        "admin": "Quản trị",
-        "adminPanel": "Bảng quản trị",
         "account": "Tài khoản",
-        "signOut": "Đăng xuất"
+        "signOut": "Đăng xuất",
+        "machine": {
+            "title": "Máy",
+            "name": "{size, select, small {Máy nhỏ} medium {Máy vừa} large {Máy lớn} other {Máy}}",
+            "specs": "{vcpus} vCPU · {memory} GB",
+            "state": {
+                "running": "Đang chạy",
+                "memory": "Bộ nhớ chật",
+                "disk": "Ổ đĩa sắp đầy",
+                "full": "Hết công suất",
+                "backup": "Đang sao lưu",
+                "updating": "Đang cập nhật",
+                "restarting": "Đang khởi động lại",
+                "archived": "Đã lưu trữ",
+                "restoring": "Đang kích hoạt lại"
+            },
+            "upgrade": "Nâng cấp máy"
+        }
     },
     "update": {
         "reload": "Tải lại",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "Cài đặt",
-        "description": "Workspace và tài khoản của bạn, ở cùng một nơi.",
+        "workspaceSettings": "Cài đặt workspace",
+        "eyebrow": "Cài đặt workspace · {group}",
+        "back": "Quay lại ứng dụng",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "Workspace",
             "account": "Tài khoản của tôi"
+        },
+        "groups": {
+            "workspace": "Workspace",
+            "team": "Đội ngũ",
+            "plan": "Gói",
+            "developers": "Nhà phát triển",
+            "activity": "Cảnh báo và kiểm tra"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "Quyền riêng tư",
                 "description": "Nơi AI chạy và những gì AI đọc."
+            },
+            "storage": {
+                "label": "Lưu trữ",
+                "description": "Những gì đang chiếm ổ đĩa của máy."
             },
             "members": {
                 "label": "Thành viên",
@@ -326,23 +345,21 @@
                 "label": "Mức sử dụng",
                 "description": "Các coworker đã tiêu bao nhiêu, theo từng ngày."
             },
-            "storage": {
-                "label": "Lưu trữ",
-                "description": "Những gì đang chiếm ổ đĩa của máy."
-            },
-            "developers": {
-                "label": "API & MCP",
-                "description": "API key, MCP và webhook."
-            },
             "apiKeys": {
-                "label": "API key",
-                "title": "API key & MCP",
+                "label": "API key & MCP",
                 "description": "Key và máy chủ MCP cho công cụ của bạn."
             },
             "webhooks": {
                 "label": "Webhook",
-                "title": "Webhook",
                 "description": "Sự kiện được gửi đến endpoint của riêng bạn."
+            },
+            "coworkerNotifications": {
+                "label": "Thông báo",
+                "description": "Những việc đáng để làm phiền bạn. Tự động lưu khi bạn chọn."
+            },
+            "alerts": {
+                "label": "Cảnh báo",
+                "description": "Nhận tin khi các lượt chạy thất bại hoặc yêu cầu phê duyệt dồn lại."
             },
             "auditLog": {
                 "label": "Nhật ký kiểm tra",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "Hồ sơ",
-                "description": "Ảnh, tên và cách bạn đăng nhập."
+                "description": "Năm của bạn, thẻ, ảnh và cách bạn đăng nhập."
+            },
+            "invite": {
+                "label": "Mời bạn bè",
+                "description": "Một tháng miễn phí cho bạn và cho mỗi người bạn đăng ký qua liên kết của bạn."
             },
             "security": {
                 "label": "Bảo mật",
-                "description": "Xác minh hai bước, passkey và phiên đăng nhập."
+                "description": "Xác minh hai bước, passkey và thiết bị đã kết nối."
             },
             "emails": {
                 "label": "Email",
                 "description": "Chọn những email tài khoản bạn muốn nhận."
-            },
-            "notifications": {
-                "label": "Thông báo",
-                "description": "Bạn nhận được gì và ở đâu."
-            },
-            "coworkerNotifications": {
-                "label": "Coworker",
-                "title": "Thông báo coworker",
-                "description": "Những việc đáng để làm phiền bạn. Tự động lưu khi bạn chọn."
-            },
-            "alerts": {
-                "label": "Cảnh báo",
-                "title": "Cảnh báo lượt chạy",
-                "description": "Nhận tin khi các lượt chạy thất bại hoặc yêu cầu phê duyệt dồn lại."
             },
             "preferences": {
                 "label": "Tùy chọn",
@@ -383,8 +390,8 @@
         "dangerZone": "Vùng nguy hiểm",
         "sections": {
             "signIn": "Đăng nhập",
-            "display": "Hiển thị",
-            "desktop": "Ứng dụng máy tính"
+            "desktop": "Ứng dụng máy tính",
+            "photo": "Ảnh và tên"
         }
     },
     "machineState": {

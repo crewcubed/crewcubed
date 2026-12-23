@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "Noutăți",
+        "whatsNewUnread": "Ceva nou",
         "gettingStarted": "Primii pași",
         "docs": "Documentație",
         "community": "Comunitate",
@@ -16,18 +17,6 @@
         "hireExpert": "Angajați un expert",
         "mobileApp": "Descărcați aplicația mobilă",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "Reporniți mașina",
-        "cancel": "Anulați",
-        "failed": "Ceva nu a funcționat",
-        "restart": {
-            "title": "Reporniți mașina?",
-            "description": "Niciun coworker din acest spațiu de lucru nu va fi accesibil timp de câteva minute.",
-            "confirmLabel": "Reporniți",
-            "pending": "Se repornește mașina…",
-            "success": "Repornirea a început, mașina revine în câteva minute."
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhook-uri",
         "settings": "Setări",
         "members": "Membri",
+        "title": "Meniul spațiului de lucru",
+        "tools": "Instrumente",
         "brain": "Brain",
         "brainProposals": "{count, plural, one {# propunere de revizuit} few {# propuneri de revizuit} other {# de propuneri de revizuit}}",
+        "vaultAndApps": "Vault și aplicații",
         "aiProviders": "Furnizori AI",
-        "vault": "Vault",
-        "vaultSignedOut": "O aplicație din Vault este deconectată",
         "computers": "Calculatoare",
         "servers": "Servere",
+        "discover": "Descoperă",
         "inviteFriends": "Invitați prieteni",
-        "freeMonth": "O lună gratuită",
+        "freeMonth": "1 lună gratuită",
         "newWorkspace": "Spațiu de lucru nou",
-        "admin": "Administrare",
-        "adminPanel": "Panou de administrare",
         "account": "Cont",
-        "signOut": "Deconectați-vă"
+        "signOut": "Deconectați-vă",
+        "machine": {
+            "title": "Mașină",
+            "name": "{size, select, small {Mașină mică} medium {Mașină medie} large {Mașină mare} other {Mașină}}",
+            "specs": "{vcpus} vCPU · {memory} GB",
+            "state": {
+                "running": "Pornită",
+                "memory": "Memorie la limită",
+                "disk": "Disc aproape plin",
+                "full": "La capacitate maximă",
+                "backup": "Backup în curs",
+                "updating": "Se actualizează",
+                "restarting": "Repornește",
+                "archived": "Arhivată",
+                "restoring": "Se reactivează"
+            },
+            "upgrade": "Mașină mai mare"
+        }
     },
     "update": {
         "reload": "Reîncărcați",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "Setări",
-        "description": "Spațiul dumneavoastră de lucru și contul, într-un singur loc.",
+        "workspaceSettings": "Setările spațiului de lucru",
+        "eyebrow": "Setările spațiului de lucru · {group}",
+        "back": "Înapoi la aplicație",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "Spațiu de lucru",
             "account": "Contul meu"
+        },
+        "groups": {
+            "workspace": "Spațiu de lucru",
+            "team": "Echipă",
+            "plan": "Plan",
+            "developers": "Dezvoltatori",
+            "activity": "Alerte și audit"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "Confidențialitate",
                 "description": "Unde rulează IA și ce citește."
+            },
+            "storage": {
+                "label": "Stocare",
+                "description": "Ce ocupă discul mașinii."
             },
             "members": {
                 "label": "Membri",
@@ -326,23 +345,21 @@
                 "label": "Consum",
                 "description": "Ce au cheltuit coworkerii, zi de zi."
             },
-            "storage": {
-                "label": "Stocare",
-                "description": "Ce ocupă discul mașinii."
-            },
-            "developers": {
-                "label": "API și MCP",
-                "description": "Chei API, MCP și webhook-uri."
-            },
             "apiKeys": {
-                "label": "Chei API",
-                "title": "Chei API și MCP",
+                "label": "Chei API și MCP",
                 "description": "Chei și server MCP pentru instrumentele dvs."
             },
             "webhooks": {
                 "label": "Webhook-uri",
-                "title": "Webhook-uri",
                 "description": "Evenimente trimise către propriile endpoint-uri."
+            },
+            "coworkerNotifications": {
+                "label": "Notificări",
+                "description": "Ce merită să vă întrerupă. Se salvează automat."
+            },
+            "alerts": {
+                "label": "Alerte",
+                "description": "Aflați când rulările eșuează sau aprobările se adună."
             },
             "auditLog": {
                 "label": "Jurnal de audit",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "Profil",
-                "description": "Fotografia, numele și modul dumneavoastră de conectare."
+                "description": "Anul dvs., cardul, fotografia și modul de conectare."
+            },
+            "invite": {
+                "label": "Invitați un prieten",
+                "description": "O lună gratuită pentru dvs. și fiecare prieten care se abonează cu linkul dvs."
             },
             "security": {
                 "label": "Securitate",
-                "description": "Verificare în doi pași, chei de acces și sesiuni."
+                "description": "Verificare în doi pași, chei de acces și dispozitive conectate."
             },
             "emails": {
                 "label": "E-mailuri",
                 "description": "Alegeți ce e-mailuri de cont primiți."
-            },
-            "notifications": {
-                "label": "Notificări",
-                "description": "Ce vă ajunge și unde."
-            },
-            "coworkerNotifications": {
-                "label": "Coworkeri",
-                "title": "Notificări coworkeri",
-                "description": "Ce merită să vă întrerupă. Se salvează automat."
-            },
-            "alerts": {
-                "label": "Alerte",
-                "title": "Alerte de rulare",
-                "description": "Aflați când rulările eșuează sau aprobările se adună."
             },
             "preferences": {
                 "label": "Preferințe",
@@ -383,8 +390,8 @@
         "dangerZone": "Zonă periculoasă",
         "sections": {
             "signIn": "Conectare",
-            "display": "Afișare",
-            "desktop": "Aplicația desktop"
+            "desktop": "Aplicația desktop",
+            "photo": "Fotografie și nume"
         }
     },
     "machineState": {

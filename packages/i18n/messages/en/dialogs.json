@@ -31,7 +31,6 @@
         "apiKeys.keysSection": "Section title above the list of API keys.",
         "apiKeys.docsLink": "Link to the documentation page about API keys.",
         "apiKeys.revoked": "Toast after an API key is revoked. {name} is the name the user gave the key.",
-        "apiKeys.lastUsed": "Under an API key: when it was last used. {time} is a short relative time such as '3d ago'.",
         "apiKeys.revoke.description": "{name} is the name of the API key being revoked.",
         "apiKeys.revoke.confirm": "Button that revokes (permanently disables) the API key.",
         "copy.snippet": "Accessible label of a copy button. {label} is the name of the snippet (a command, a config file).",
@@ -87,7 +86,8 @@
         "headerBar.backTo": "Accessible label of the back button in a dialog header. {page} is the name of the page it goes back to, like Billing.",
         "deleteWorkspace.title": "{name} is the name of the workspace about to be deleted, like Acme.",
         "deleteWorkspace.type": "<strong></strong> is replaced by the workspace name in a copyable chip. The user must type that name.",
-        "subscriptionOffer.plans.kimi": "Kimi Code is the name of Moonshot AI's paid coding plan: a product name, keep it as it is."
+        "subscriptionOffer.plans.kimi": "Kimi Code is the name of Moonshot AI's paid coding plan: a product name, keep it as it is.",
+        "auditLog.table.inBox": "One line of the audit log on a phone: {sentence} is what happened, {box} the Box it happened in (or \"Whole workspace\")."
     },
     "account": {
         "emailChangeNeedsCurrentAddress": "This change still has to be confirmed from your current address.",
@@ -137,7 +137,12 @@
             "boxes": "Boxes",
             "submit": "Invite",
             "sent": "Invitation sent to {email}",
-            "role": "Role"
+            "role": "Role",
+            "bandTitle": "Invite your team",
+            "bandDescription": "Each person gets an email and a link of their own. You choose their role and the Boxes they work in.",
+            "adminsOnly": "Only an admin invites",
+            "askAdmins": "Ask {admins}.",
+            "team": "{people, plural, one {# person} other {# people}}{pending, plural, =0 {} other { · # pending}}"
         },
         "scope": {
             "all": {
@@ -184,7 +189,10 @@
         "ownRole": "You can't change your own role",
         "adminGivesAdmin": "Only an Admin gives Admin",
         "roleTooWide": "Beyond your own role",
-        "nowRole": "{name} is now {role}"
+        "nowRole": "{name} is now {role}",
+        "sectionCount": "{count, plural, one {# person} other {# people}}",
+        "noRole": "No role",
+        "namedBoxes": "Named Boxes"
     },
     "createWorkspace": {
         "nameRequired": "Name is required",
@@ -433,8 +441,10 @@
     },
     "apiKeys": {
         "title": "API keys",
-        "connectSection": "Connect a client",
-        "keysSection": "Keys",
+        "connectSection": "Connect an MCP client",
+        "connectDescription": "Claude, ChatGPT, Cursor or another tool acts in {brand} with a key of this workspace.",
+        "keysSection": "API keys",
+        "keysDescription": "{count, plural, =0 {Each key acts with its access: treat it like a password.} one {# key · it acts with its access: treat it like a password.} other {# keys · each acts with its access: treat it like a password.}}",
         "docsLink": "API keys",
         "newKey": {
             "open": "New key",
@@ -478,10 +488,13 @@
         },
         "revoked": "{name} revoked",
         "adminOnly": "Only an admin can manage API keys",
-        "empty": "No key yet. Treat a key like a password: it acts with your access.",
-        "lastUsed": "Used {time}",
-        "neverUsed": "Never used",
-        "revokeThisKey": "Revoke this key",
+        "empty": "No key yet.",
+        "neverUsed": "never used",
+        "usedAgo": "used {time}",
+        "neverUsedFor": "never used in {days, plural, one {# day} other {# days}}",
+        "createdBy": "created by {name} on {date}",
+        "revokeOne": "Revoke",
+        "revokeNamed": "Revoke {name}",
         "created": {
             "warning": "Copy this key now. It will never be shown again.",
             "copyKey": "Copy the key",
@@ -497,7 +510,8 @@
     "webhooks": {
         "title": "Webhooks",
         "adminOnly": "Only an admin can manage webhooks",
-        "endpointsSection": "Endpoints",
+        "endpointsSection": "Your endpoints",
+        "endpointsDescription": "{brand} sends a signed POST to each URL when an event you picked happens.",
         "emptyTitle": "No webhook yet",
         "emptyDescription": "Get a POST on your server, in Slack or on your phone when a run ends or a coworker needs you.",
         "docsLink": "How webhooks work",
@@ -507,7 +521,15 @@
             "never": "No deliveries yet",
             "paused": "Paused"
         },
-        "rowSummary": "{host} · {count, plural, one {# event} other {# events}} · {coworkers}",
+        "rowScope": "{count, plural, one {# event} other {# events}} · {coworkers}",
+        "last": {
+            "delivered": "Last sent {time} · {code}",
+            "pending": "Sent {time} · waiting for an answer",
+            "retrying": "Failed {time} · {code} · next try {when}",
+            "retryingSoon": "Failed {time} · {code} · trying again",
+            "failed": "Gave up {time} after {attempts} tries · {code}",
+            "paused": "Paused: nothing is sent"
+        },
         "toggle": "Send to {name}",
         "paused": "{name} is paused",
         "resumed": "{name} is on",
@@ -525,13 +547,14 @@
         },
         "detail": {
             "secretSection": "Signing secret",
-            "secretHelp": "Check the {header} header with it, the way you check Stripe's.",
+            "secretHelp": "Check the <mono>{header}</mono> header of each delivery with it: it proves the delivery comes from {brand}.",
             "showSecret": "Show the secret",
             "hideSecret": "Hide the secret",
             "copySecret": "Copy the secret",
             "secretCopied": "Secret copied",
             "rotate": "Rotate",
             "deliveriesSection": "Recent deliveries",
+            "deliveriesDescription": "{brand} retries a delivery that fails, for {hours} hours.",
             "sendTest": "Send a test",
             "testSent": "Test event sent",
             "noDeliveries": "Nothing sent yet. Send a test event to see it here.",
@@ -545,9 +568,12 @@
             "redelivered": "Sent again",
             "testEvent": "Test event",
             "coworkersSection": "Coworkers",
+            "coworkersDescription": "Only the events of these coworkers are sent.",
             "eventsSection": "Events",
+            "eventsDescription": "What triggers a delivery.",
             "delete": "Delete",
-            "deleteTitle": "Delete this webhook"
+            "deleteTitle": "Delete this webhook",
+            "deleteDescription": "It receives nothing more, and its delivery log goes with it."
         },
         "delete": {
             "title": "Delete this webhook?",
@@ -1029,14 +1055,11 @@
             "soul": "Soul"
         },
         "table": {
-            "title": "Events",
-            "when": "When",
-            "who": "Who",
-            "what": "What",
-            "box": "Box",
-            "from": "From",
+            "title": "{count, plural, one {# event} other {# events}}",
             "more": "Show {count} more",
-            "none": "No event matches these filters"
+            "none": "No event matches these filters",
+            "description": "Newest first. Open a line to see what changed.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "{brand} app",
@@ -1045,13 +1068,10 @@
             "run": "Coworker run"
         },
         "detail": {
-            "what": "Action",
             "who": "By",
             "when": "Date",
             "change": "Change",
-            "box": "Box",
-            "source": "From",
-            "noBox": "Whole workspace"
+            "source": "From"
         },
         "empty": {
             "title": "Nothing logged yet",
@@ -1123,19 +1143,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "Admin"
+                "name": "Admin",
+                "summary": "Everything, billing and roles included"
             },
             "manager": {
-                "name": "Manager"
+                "name": "Manager",
+                "summary": "Runs the coworkers, the Boxes and the Brain, invites people"
             },
             "member": {
-                "name": "Member"
+                "name": "Member",
+                "summary": "Puts the coworkers of their Boxes to work"
             },
             "viewer": {
-                "name": "Viewer"
+                "name": "Viewer",
+                "summary": "Reads the Brain, changes nothing"
             },
             "billing": {
-                "name": "Billing"
+                "name": "Billing",
+                "summary": "Pays the invoices, follows the usage"
             }
         },
         "groups": {
@@ -1232,6 +1257,12 @@
             "heldBy": "{count, plural, one {# member has} other {# members have}} this role. Give them:",
             "replacement": "Their new role",
             "confirm": "Delete"
-        }
+        },
+        "summaryGroups": "Works with {groups}",
+        "summaryNothing": "No permission yet",
+        "listTitle": "{count, plural, one {# role} other {# roles}}",
+        "listDescription": "Everyone has one. A person's role changes from Members.",
+        "matrixTitle": "The detail, group by group",
+        "matrixDescription": "Each click moves a cell up a level: Read, Write, Manage. Open a group to tick a single permission."
     }
 }

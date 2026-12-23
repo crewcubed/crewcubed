@@ -62,7 +62,7 @@ import {
     kimiSignInPollSchema,
     kimiSignInStartSchema,
 } from './connection-sign-in.js'
-import { activeRunSchema, agentConversationsOverviewSchema, conversationHitSchema, conversationListQuerySchema, conversationMessageSchema, conversationPageQuerySchema, conversationPageSchema, generalThreadPageQuerySchema, generalThreadPageSchema, threadPlacesSchema, conversationReplyResultSchema, conversationReplySchema, conversationSchema, forkedConversationSchema, inboxSchema, markHandledSchema, renameConversationSchema, sessionKindSchema } from './conversation.js'
+import { activeRunSchema, agentConversationsOverviewSchema, conversationHitSchema, conversationListQuerySchema, conversationMessageSchema, conversationPageQuerySchema, conversationPageSchema, generalThreadPageQuerySchema, generalThreadPageSchema, threadPlacesSchema, conversationDecisionSchema, conversationReplyResultSchema, conversationReplySchema, conversationSchema, forkedConversationSchema, inboxSchema, markHandledSchema, renameConversationSchema, sessionKindSchema } from './conversation.js'
 import { desktopSocketRequestSchema, desktopSocketSchema, takeoverRequestSchema, takeoverResultSchema } from './desktop.js'
 import { coworkerStickerSchema, stickerIconSchema } from './coworker-look.js'
 import { savedCoworkerLookSchema, stickerIconPageQuerySchema, stickerIconPageSchema, stickerPictureSchema } from './sticker-catalog.js'
@@ -70,6 +70,7 @@ import { coworkerFilesSchema } from './file.js'
 import { libraryTemplateSummarySchema, templateInstallOutcomeSchema, templateInstallRequestSchema } from './template-library.js'
 import { coworkerTableQuerySchema, coworkerTableSchema, engineDbRowsSchema } from './engine-data.js'
 import {
+    checkinPointsResponseSchema,
     foremanEngineConversationSchema,
     foremanEngineFilesSchema,
     foremanEngineMessagesSchema,
@@ -86,7 +87,7 @@ import { inboxMentionSchema, mentionMemberSchema } from './member-mentions.js'
 import { messageFeedbackDetailsRequestSchema, messageFeedbackEntrySchema, messageFeedbackRateRequestSchema, messageFeedbackScopeSchema } from './message-feedback.js'
 import { messageReactionsSchema, setMessageReactionSchema } from './message-reactions.js'
 import { notificationPrefsPatchSchema, notificationPrefsSchema } from './notifications.js'
-import { memberInviteInputSchema, memberInviteSchema, onboardingAppsInputSchema, onboardingEngineSchema, onboardingStateSchema } from './onboarding.js'
+import { invitationAcceptedSchema, memberInviteInputSchema, memberInviteSchema, onboardingAppsInputSchema, onboardingEngineSchema, onboardingStateSchema } from './onboarding.js'
 import { changeOpenChatsSchema, openChatsSchema } from './open-chats.js'
 import { newBoxSchema } from './organization-api-schemas.js'
 import {
@@ -115,6 +116,7 @@ import { routineOfferDecidedSchema, routineOfferDecideRequestSchema, routineOffe
 import { conversationRoutineRunsSchema } from './routine-runs.js'
 import { skillProposalDecideRequestSchema, skillProposalSchema, skillProposalsListSchema } from './skill-proposal.js'
 import { skillSummariesViewSchema } from './skill.js'
+import { setVaultDriveScopeInputSchema, vaultDriveFoldersQuerySchema, vaultDriveFoldersSchema } from './drive-folders.js'
 import { attachVaultAccountInputSchema, coworkerVaultAccountsSchema } from './vault.js'
 import { voiceCallSchema } from './voice-call.js'
 import { addVaultMcpInputSchema, addVaultSecretInputSchema, addVaultServiceInputSchema, configureVaultEntryInputSchema, setVaultEntryAccessInputSchema, setVaultEntryApprovalInputSchema, vaultAddResultSchema, vaultCatalogAppSchema, workspaceVaultSchema } from './workspace-vault.js'
@@ -274,6 +276,9 @@ export const mobileApi = {
     listMembers: hubEndpoint({ method: 'GET', path: '/api/v1/members', response: z.array(memberProfileSchema) }),
     // 409: the address is already a member, or the workspace has no seat left for it.
     inviteMember: hubEndpoint({ method: 'POST', path: '/api/v1/members/invites', body: memberInviteInputSchema, response: memberInviteSchema, errors: { 409: hubErrorSchema } }),
+    // An invitation's link opened on the phone, for whoever is signed in: 403 for another address, 404 not
+    // found here, 409 already used or no seat left, 410 expired.
+    acceptInvitation: hubEndpoint({ method: 'POST', path: '/api/v1/invitations/{token}/accept', response: invitationAcceptedSchema, errors: { 403: hubErrorSchema, 404: hubErrorSchema, 409: hubErrorSchema, 410: hubErrorSchema } }),
     // The banner of the Home when the machine of the workspace is saturated, out of memory or its disk fills up.
     getMachineHealth: hubEndpoint({ method: 'GET', path: '/api/v1/machine', response: machineHealthViewSchema }),
     // The yearly Rewind of the workspace, its card as a picture, and its public page.
@@ -380,6 +385,9 @@ export const mobileApi = {
     setVaultEntryAccess: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/coworkers', body: setVaultEntryAccessInputSchema, response: 'none' }),
     // "Ask before posting" on an app that has it (X).
     setVaultEntryApproval: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/approval', body: setVaultEntryApprovalInputSchema, response: 'none' }),
+    // The folders a Google Drive account is held to (RER-1616): browsing its Drive to choose them, and the choice.
+    listVaultDriveFolders: hubEndpoint({ method: 'GET', path: '/api/v1/vault/{id}/drive/folders', query: vaultDriveFoldersQuerySchema, response: vaultDriveFoldersSchema }),
+    setVaultDriveScope: hubEndpoint({ method: 'POST', path: '/api/v1/vault/{id}/drive/scope', body: setVaultDriveScopeInputSchema, response: 'none' }),
     deleteVaultEntry: hubEndpoint({ method: 'DELETE', path: '/api/v1/vault/{id}', response: 'none' }),
     // A server of one's own and a key of a service outside the catalog, as the web's "Other" adds them.
     addVaultMcpServer: hubEndpoint({ method: 'POST', path: '/api/v1/vault/mcp', body: addVaultMcpInputSchema, response: vaultAddResultSchema }),
@@ -432,6 +440,8 @@ export const mobileApi = {
     acknowledgeConversation: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/acknowledge', response: 'none' }),
     // A button under a push: 409 once the card it names is no longer the one waiting, or the coworker is still busy.
     replyToConversation: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/reply', body: conversationReplySchema, response: conversationReplyResultSchema, errors: { 409: hubErrorSchema } }),
+    // The buttons a row of « Needs you » answers its request with, when there is a decision to make.
+    getConversationDecision: hubEndpoint({ method: 'GET', path: '/api/v1/conversations/{id}/decision', response: conversationDecisionSchema }),
     listSkillProposals: hubEndpoint({ method: 'GET', path: '/api/v1/conversations/{id}/skill-proposals', response: skillProposalsListSchema }),
     decideSkillProposal: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/skill-proposals', body: skillProposalDecideRequestSchema, response: skillProposalDecidedSchema }),
     // The offer to make the first real mission of a trial a routine, in the conversation it ran in.
@@ -540,6 +550,8 @@ export const mobileApi = {
 
     getForemanEngineFiles: hubEndpoint({ method: 'GET', path: '/api/v1/foreman/files', response: foremanEngineFilesSchema }),
     listForemanConversations: hubEndpoint({ method: 'GET', path: '/api/v1/foreman/conversations', query: conversationListQuerySchema, response: z.array(conversationSchema) }),
+    // The points of a check-in that spoke, under its title on the card pinned on top of « Needs you ».
+    getCheckinPoints: hubEndpoint({ method: 'GET', path: '/api/v1/foreman/conversations/{id}/points', response: checkinPointsResponseSchema }),
     getForemanState: hubEndpoint({ method: 'GET', path: '/api/chat/foreman/state', response: foremanStateSchema }),
     getForemanConversation: hubEndpoint({ method: 'GET', path: '/api/chat/foreman/engine', query: foremanConversationQuerySchema, response: foremanConversationReplySchema }),
     sendForemanMessage: hubEndpoint({ method: 'POST', path: '/api/chat/foreman/engine', body: hubForemanChatRequestSchema, response: 'ui-message-stream', headers: CHAT_HEADERS, errors: { 409: hubErrorSchema } }),
@@ -563,7 +575,7 @@ export const mobileApi = {
 export type MobileApi = typeof mobileApi
 
 // The pages of the hub the app shows rather than calls: the board behind the sign-in, a coworker's
-// screen, the web app a person can open from a chat, the Rewind and the diagrams.
+// screen, the web app a person can open from a chat, the Rewind, the diagrams and the formulas.
 export const mobilePages = {
     authBoard: { method: 'GET', path: '/render/app-auth', query: z.object({ theme: z.enum(['light', 'dark']) }) },
     // The viewer reads its socket and its mode from the fragment, which no request carries.
@@ -573,4 +585,6 @@ export const mobilePages = {
     rewindStory: { method: 'GET', path: '/rewind-embed' },
     // A diagram of a Brain page or a chat, drawn from the Mermaid source the app hands it.
     diagramEmbed: { method: 'GET', path: '/diagram-embed' },
+    // A `$$` formula of a chat, drawn by KaTeX from the source the app hands it.
+    mathEmbed: { method: 'GET', path: '/math-embed' },
 } satisfies Record<string, HubPage>

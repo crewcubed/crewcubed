@@ -315,9 +315,17 @@
   "from": "1696d158",
   "to": "Edificios de {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "0b428053",
+  "to": "Cada persona recibe un correo y un enlace propio. Tú eliges su rol y los Edificios en los que trabaja."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Edificios"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "a14f3db9",
+  "to": "Edificios asignados"
  },
  "dialogs.members.scope.all.description": {
   "from": "9a81b007",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "560eed45",
   "to": "Solo en los Edificios a los que acceden"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "131619be",
+  "to": "Gestiona los coworkers, los Edificios y el Brain, invita a personas"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "3e588cae",
+  "to": "Pone a trabajar a los coworkers de sus Edificios"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

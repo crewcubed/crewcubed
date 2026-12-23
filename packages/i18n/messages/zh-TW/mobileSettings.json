@@ -307,5 +307,38 @@
         "signOut": "登出",
         "prompt": "解鎖 {brand}",
         "cancel": "取消"
+    },
+    "machine": {
+        "title": "機器",
+        "name": "{size, select, small {小型機器} medium {中型機器} large {大型機器} other {機器}}",
+        "specs": "{vcpus} vCPU · {memory} GB",
+        "state": {
+            "running": "運行中",
+            "memory": "記憶體吃緊",
+            "disk": "磁碟將滿",
+            "full": "滿載",
+            "backup": "正在備份",
+            "updating": "正在更新",
+            "restarting": "正在重新啟動",
+            "archived": "已封存",
+            "restoring": "正在重新啟用"
+        },
+        "meter": {
+            "disk": "磁碟",
+            "memory": "記憶體",
+            "cpu": "CPU"
+        },
+        "upgrade": "升級機器"
+    },
+    "addOns": {
+        "title": "附加應用",
+        "connected": "{count, plural, other {已連結 # 個}}",
+        "signedOut": "{count, plural, other {已登出 # 個}}",
+        "hint": {
+            "linkedin": "在 LinkedIn 上開發客戶",
+            "whatsapp": "在 WhatsApp 上回覆",
+            "slack": "加入你的 Slack",
+            "x": "在 X 發文，按篇計費"
+        }
     }
 }

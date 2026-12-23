@@ -7,6 +7,7 @@
     },
     "menu": {
         "whatsNew": "Wat is er nieuw",
+        "whatsNewUnread": "Iets nieuws",
         "gettingStarted": "Aan de slag",
         "docs": "Documentatie",
         "community": "Community",
@@ -16,18 +17,6 @@
         "hireExpert": "Een expert inhuren",
         "mobileApp": "Mobiele app downloaden",
         "academy": "{brand} Academy"
-    },
-    "power": {
-        "menuItem": "Machine herstarten",
-        "cancel": "Annuleren",
-        "failed": "Er ging iets mis",
-        "restart": {
-            "title": "Machine herstarten?",
-            "description": "Alle coworkers van deze workspace zijn een paar minuten onbereikbaar.",
-            "confirmLabel": "Herstarten",
-            "pending": "Machine wordt herstart…",
-            "success": "Herstart gestart, de machine is over een paar minuten terug."
-        }
     },
     "providerStatus": {
         "headline": {
@@ -86,20 +75,37 @@
         "webhooks": "Webhooks",
         "settings": "Instellingen",
         "members": "Leden",
+        "title": "Workspacemenu",
+        "tools": "Tools",
         "brain": "Brain",
         "brainProposals": "{count, plural, one {# voorstel te beoordelen} other {# voorstellen te beoordelen}}",
+        "vaultAndApps": "Vault & apps",
         "aiProviders": "AI-providers",
-        "vault": "Vault",
-        "vaultSignedOut": "Een app in de Vault is uitgelogd",
         "computers": "Computers",
         "servers": "Servers",
+        "discover": "Ontdekken",
         "inviteFriends": "Vrienden uitnodigen",
-        "freeMonth": "Gratis maand",
+        "freeMonth": "1 maand gratis",
         "newWorkspace": "Nieuwe workspace",
-        "admin": "Admin",
-        "adminPanel": "Adminpaneel",
         "account": "Account",
-        "signOut": "Uitloggen"
+        "signOut": "Uitloggen",
+        "machine": {
+            "title": "Machine",
+            "name": "{size, select, small {Kleine machine} medium {Middelgrote machine} large {Grote machine} other {Machine}}",
+            "specs": "{vcpus} vCPU · {memory} GB",
+            "state": {
+                "running": "Actief",
+                "memory": "Geheugen krap",
+                "disk": "Schijf raakt vol",
+                "full": "Volledig belast",
+                "backup": "Back-up bezig",
+                "updating": "Wordt bijgewerkt",
+                "restarting": "Herstart",
+                "archived": "Gearchiveerd",
+                "restoring": "Wordt heractiveerd"
+            },
+            "upgrade": "Machine upgraden"
+        }
     },
     "update": {
         "reload": "Opnieuw laden",
@@ -296,10 +302,19 @@
     },
     "settings": {
         "title": "Instellingen",
-        "description": "Je workspace en je account, op één plek.",
+        "workspaceSettings": "Workspace-instellingen",
+        "eyebrow": "Workspace-instellingen · {group}",
+        "back": "Terug naar de app",
+        "escKey": "Esc",
         "scopes": {
-            "workspace": "Workspace",
             "account": "Mijn account"
+        },
+        "groups": {
+            "workspace": "Workspace",
+            "team": "Team",
+            "plan": "Abonnement",
+            "developers": "Ontwikkelaars",
+            "activity": "Waarschuwingen en audit"
         },
         "entries": {
             "general": {
@@ -309,6 +324,10 @@
             "privacy": {
                 "label": "Privacy",
                 "description": "Waar AI draait en wat het leest."
+            },
+            "storage": {
+                "label": "Opslag",
+                "description": "Wat de schijf van de machine vult."
             },
             "members": {
                 "label": "Leden",
@@ -326,23 +345,21 @@
                 "label": "Gebruik",
                 "description": "Wat de coworkers hebben uitgegeven, dag voor dag."
             },
-            "storage": {
-                "label": "Opslag",
-                "description": "Wat de schijf van de machine vult."
-            },
-            "developers": {
-                "label": "API & MCP",
-                "description": "API-sleutels, MCP en webhooks."
-            },
             "apiKeys": {
-                "label": "API-sleutels",
-                "title": "API-sleutels & MCP",
+                "label": "API-sleutels & MCP",
                 "description": "Sleutels en MCP-server voor je tools."
             },
             "webhooks": {
                 "label": "Webhooks",
-                "title": "Webhooks",
                 "description": "Events die naar je eigen endpoints worden gestuurd."
+            },
+            "coworkerNotifications": {
+                "label": "Meldingen",
+                "description": "Waarvoor je gestoord mag worden. Wordt meteen opgeslagen."
+            },
+            "alerts": {
+                "label": "Waarschuwingen",
+                "description": "Hoor het als runs mislukken of goedkeuringen blijven liggen."
             },
             "auditLog": {
                 "label": "Auditlog",
@@ -350,29 +367,19 @@
             },
             "profile": {
                 "label": "Profiel",
-                "description": "Je foto, je naam en hoe je inlogt."
+                "description": "Je jaar, je kaart, je foto en hoe je inlogt."
+            },
+            "invite": {
+                "label": "Een vriend uitnodigen",
+                "description": "Een gratis maand voor jou en voor elke vriend die zich abonneert via je link."
             },
             "security": {
                 "label": "Beveiliging",
-                "description": "Verificatie in twee stappen, passkeys en sessies."
+                "description": "Verificatie in twee stappen, passkeys en gekoppelde apparaten."
             },
             "emails": {
                 "label": "E-mails",
                 "description": "Kies welke account-e-mails je ontvangt."
-            },
-            "notifications": {
-                "label": "Meldingen",
-                "description": "Wat je bereikt, en waar."
-            },
-            "coworkerNotifications": {
-                "label": "Coworkers",
-                "title": "Coworker-meldingen",
-                "description": "Waarvoor je gestoord mag worden. Wordt meteen opgeslagen."
-            },
-            "alerts": {
-                "label": "Waarschuwingen",
-                "title": "Waarschuwingen voor runs",
-                "description": "Hoor het als runs mislukken of goedkeuringen blijven liggen."
             },
             "preferences": {
                 "label": "Voorkeuren",
@@ -383,8 +390,8 @@
         "dangerZone": "Gevarenzone",
         "sections": {
             "signIn": "Inloggen",
-            "display": "Weergave",
-            "desktop": "Desktop-app"
+            "desktop": "Desktop-app",
+            "photo": "Foto en naam"
         }
     },
     "machineState": {

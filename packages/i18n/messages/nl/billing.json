@@ -24,24 +24,6 @@
             "creditUsage": "Creditverbruik",
             "creditsLeft": "{credits} over"
         },
-        "referrals": {
-            "linkLabel": "Je uitnodigingslink",
-            "copy": "Kopiëren",
-            "copied": "Gekopieerd",
-            "capped": "Alle {cap} maanden verdiend. Je link geeft vrienden nog steeds een maand.",
-            "freeMonths": "Gratis maanden",
-            "monthsOf": "{earned} van {cap}",
-            "progressLabel": "{earned} van {cap} gratis maanden verdiend",
-            "friends": "Vrienden",
-            "empty": "Vrienden die zich via jouw link aanmelden, zie je hier.",
-            "more": "+{count} meer",
-            "status": {
-                "subscribed": "+1 maand",
-                "trial": "Proefperiode",
-                "signed_up": "Aangemeld",
-                "canceled": "Opgezegd"
-            }
-        },
         "change": {
             "changeScheduledTitle": "Wijziging gepland",
             "changeToSlots": "Wijzigen naar {count, plural, one {<n></n> {provider}-plek} other {<n></n> {provider}-plekken}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "Geen proefcredits meer",
             "outOfCredits": "Credits op",
             "left": "{figure} over",
-            "ariaUsed": "{brand}-credits verbruikt"
+            "ariaUsed": "{brand}-credits verbruikt",
+            "info": {
+                "open": "Waar credits voor zijn",
+                "title": "Credits zijn optioneel",
+                "subtitle": "Je coworkers werken ook zonder.",
+                "ownAi": "De AI van {brand}",
+                "bestModel": "Het beste model voor elke taak",
+                "paidData": "Betaalde gegevens",
+                "paidDataDetail": "E-mails, telefoonnummers, bedrijven…",
+                "spends": "Credits",
+                "docs": "Zo werken credits"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "Facturatie",
             "home": {
                 "title": "Facturatie",
-                "renews": "{brand} Pro · verlengt {date}",
-                "offer": "{brand} Pro · {offer}-aanbieding tot {date}",
-                "ends": "{brand} Pro · eindigt {date}",
-                "declined": "{brand} Pro · betaling geweigerd",
-                "trial": "Gratis proefperiode · {count, plural, one {nog # dag} other {nog # dagen}}"
+                "description": "Je abonnement, je credits, je machine en je facturen."
             },
             "plan": {
                 "title": "Abonnement beheren",
@@ -956,10 +945,6 @@
                 "title": "Facturen",
                 "description": "Elke afschrijving, klaar om te downloaden."
             },
-            "referral": {
-                "title": "Nodig een vriend uit",
-                "description": "Betaalt een vriend voor Pro, dan krijgen jullie allebei een maand gratis."
-            },
             "cancel": {
                 "title": "{brand} Pro opzeggen",
                 "trialTitle": "Proefperiode opzeggen",
@@ -999,12 +984,24 @@
                     "ends": "Eindigt {date}",
                     "monthlyFrom": "Maandelijks vanaf {date}"
                 },
-                "monthlyRenews": "{amount} per maand · verlengt {date}",
-                "monthlyEnds": "{amount} per maand · eindigt {date}",
-                "yearlyRenews": "{amount} per jaar · verlengt {date}",
-                "yearlyEnds": "{amount} per jaar · eindigt {date}",
                 "trialLine": "Gratis tot {date}, daarna {amount} per maand",
-                "offerLine": "{offer}-aanbieding tot {date}, daarna {amount} per maand"
+                "offerLine": "{offer}-aanbieding tot {date}, daarna {amount} per maand",
+                "lines": {
+                    "planDetail": "De workspace, de coworkers en de Brain",
+                    "slots": "{count, plural, one {# plek} other {# plekken}}",
+                    "discount": "Korting",
+                    "adjustment": "Btw en tegoed"
+                },
+                "sheet": {
+                    "title": "Volgende factuur",
+                    "firstTitle": "Eerste factuur",
+                    "lastTitle": "Geen factuur meer na deze periode",
+                    "on": "Op {date}",
+                    "onCard": "Op {date}, met {card}",
+                    "ends": "Het abonnement stopt op {date}: niets meer te betalen.",
+                    "totalMonth": "Totaal per maand",
+                    "totalYear": "Totaal per jaar"
+                }
             },
             "credits": {
                 "title": "{brand}-credits",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "Verbruik bekijken",
                 "details": "Details",
                 "leftLabel": "Credits over",
-                "month": "{month} van {total} deze maand",
-                "monthAndPacks": "{month} van {total} deze maand · {packs} uit pakketten",
                 "trialLine": "Proefcredits, gaan mee zodra Pro start",
                 "locked": {
                     "pastDue": "Betaal eerst de geweigerde factuur.",
                     "canceling": "Hervat Pro om credits toe te voegen."
-                }
+                },
+                "left": "{count, plural, one {<n>{countText}</n> credit over} other {<n>{countText}</n> credits over}}",
+                "monthOf": "{month} van de {total} van deze maand",
+                "monthOfAndPacks": "{month} van de {total} van deze maand · {packs} uit pakketten",
+                "resets": "Op {date} begint de maand weer met {total}."
             },
             "machine": {
                 "title": "Machine",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} van {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "Betaalde apps",
                 "manage": "Plekken beheren",
-                "off": "Uit",
-                "slots": "{count} · {amount}"
+                "notOn": "Uit",
+                "slotsMonthly": "{count, plural, one {# plek} other {# plekken}} · {amount}/mnd",
+                "slotsYearly": "{count, plural, one {# plek} other {# plekken}} · {amount}/jr"
             },
             "payment": {
                 "title": "Betaling",
                 "update": "Bijwerken",
                 "add": "Kaart toevoegen",
-                "noCard": "Nog geen kaart"
+                "noCard": "Nog geen kaart",
+                "change": "Kaart wijzigen",
+                "declinedOn": "Geweigerd op {date}",
+                "billedTo": "Gefactureerd aan {name}"
             },
             "history": "Geschiedenis",
             "allInvoices": "Alle facturen",
@@ -1384,5 +1388,45 @@
         "ending": "Eindigt op {date}",
         "pastDue": "Betaling geweigerd",
         "manage": "Beheer het op je telefoon."
+    },
+    "invite": {
+        "title": "Vriend neemt abonnement, jullie krijgen elk een maand",
+        "rule": "Als een vriend zijn eerste maand betaalt met jouw link, gaat er een maand af van zijn volgende factuur en van de jouwe. Nodig meerdere vrienden uit: je gratis maanden tellen op.",
+        "postX": "Posten op X",
+        "linkedin": "Op LinkedIn",
+        "email": "Per e-mail",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "copyLink": "Link kopiëren",
+        "tagMe": "+1 maand voor jou",
+        "tagFriend": "+1 maand voor je vriend",
+        "postText": "Mijn AI-coworkers draaien op {brand}. Neem een abonnement via mijn link en we krijgen allebei een gratis maand.",
+        "mailSubject": "Een gratis maand {brand}",
+        "mailBody": "Hoi,\n\nIk gebruik {brand} voor mijn AI-coworkers. Meld je aan via mijn link: als je een abonnement neemt, krijgen we allebei een gratis maand.\n\n{link}",
+        "months": {
+            "title": "{count, plural, one {# maand verdiend} other {# maanden verdiend}} van {cap}",
+            "none": "Je eerste maand komt als een vriend zijn abonnement betaalt.",
+            "earned": "Elke verdiende maand gaat van een factuur af.",
+            "nextInvoice": "Elke verdiende maand gaat van een factuur af. Volgende factuur op {date}: {amount}",
+            "capped": "Alle {cap} maanden verdiend. Met je link krijgt elke vriend nog steeds een maand."
+        },
+        "friends": {
+            "title": "{count, plural, one {# vriend heeft zich aangemeld via je link} other {# vrienden hebben zich aangemeld via je link}}",
+            "emptyTitle": "Je vrienden",
+            "empty": "Nog niemand. Vrienden die zich aanmelden via je link verschijnen hier.",
+            "more": "+{count} meer",
+            "line": {
+                "subscribed": "Geabonneerd op {date} · een gratis maand voor jullie allebei",
+                "trial": "Proefperiode tot {date} · als hij een abonnement neemt, krijgen jullie allebei een maand",
+                "signed_up": "Aangemeld op {date} · nog geen proefperiode gestart",
+                "canceled": "Vertrokken op {date} · zonder abonnement"
+            },
+            "badge": {
+                "subscribed": "+1 maand",
+                "trial": "Proefperiode",
+                "signed_up": "Aangemeld",
+                "canceled": "Vertrokken"
+            }
+        }
     }
 }

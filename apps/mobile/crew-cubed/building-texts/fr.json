@@ -315,9 +315,17 @@
   "from": "1696d158",
   "to": "Bâtiments de {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "d2376d98",
+  "to": "Chaque personne reçoit un e-mail et un lien personnel. Vous choisissez son rôle et les Bâtiments où elle travaille."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Bâtiments"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "f8d98a32",
+  "to": "Bâtiments nommés"
  },
  "dialogs.members.scope.all.description": {
   "from": "1c16cc6c",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "c6bbf129",
   "to": "Seulement dans leurs Bâtiments"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "3d71e73f",
+  "to": "Gère les coworkers, les Bâtiments et le Brain, invite des personnes"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "edd3e935",
+  "to": "Fait travailler les coworkers de ses Bâtiments"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

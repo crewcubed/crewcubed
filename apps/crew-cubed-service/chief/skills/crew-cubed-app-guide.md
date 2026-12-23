@@ -139,6 +139,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 - A Crew Member that needs an app (mail, calendar and others) shows **Connect**: the person signs in
   themselves. Nobody asks for a password in a chat, and a key goes into the card shown for it.
+- **Google Drive, only some folders:** right after you connect it, or later in its entry under **Vault & Apps**, choose
+  **Some Folders** under **Access** and tick up to 50. Each brings everything under it.
 - Before it sends, spends, deletes or publishes, a Crew Member asks first. The question shows in the chat and
   in a notification, and can be answered from either.
 
@@ -158,6 +160,15 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   moving while you work in another app.
 - **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
+
+## Settings on the Desktop
+
+- **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
+  name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
+- **You** (Profile, Security, Preferences): click your name at the bottom left.
+- Settings fill the window. **Back to app**, or Esc, takes you back to where you were.
+- **Needs You**, at the top of the list, holds only what waits on you: questions, approvals, an app to connect, an
+  error that stopped somebody. Many can be answered right on their line.
 
 ## Getting Help
 

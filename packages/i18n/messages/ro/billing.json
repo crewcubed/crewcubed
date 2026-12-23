@@ -24,24 +24,6 @@
             "creditUsage": "Consum de credite",
             "creditsLeft": "{credits} rămase"
         },
-        "referrals": {
-            "linkLabel": "Linkul dvs. de recomandare",
-            "copy": "Copiați",
-            "copied": "Copiat",
-            "capped": "Ați obținut toate cele {cap} luni. Linkul tot le oferă prietenilor o lună.",
-            "freeMonths": "Luni gratuite",
-            "monthsOf": "{earned} din {cap}",
-            "progressLabel": "{earned} din {cap} luni gratuite obținute",
-            "friends": "Prieteni",
-            "empty": "Prietenii care se înscriu cu linkul dvs. apar aici.",
-            "more": "+{count}",
-            "status": {
-                "subscribed": "+1 lună",
-                "trial": "Probă",
-                "signed_up": "Înscris",
-                "canceled": "Anulat"
-            }
-        },
         "change": {
             "changeScheduledTitle": "Modificare programată",
             "changeToSlots": "Treceți la {count, plural, one {<n></n> loc {provider}} few {<n></n> locuri {provider}} other {<n></n> de locuri {provider}}}",
@@ -884,7 +866,18 @@
             "noTrialCreditsLeft": "Nu mai aveți credite de probă",
             "outOfCredits": "Credite epuizate",
             "left": "{figure} rămase",
-            "ariaUsed": "Credite {brand} folosite"
+            "ariaUsed": "Credite {brand} folosite",
+            "info": {
+                "open": "La ce folosesc creditele",
+                "title": "Creditele sunt opționale",
+                "subtitle": "Coworkerii tăi lucrează și fără ele.",
+                "ownAi": "AI-ul {brand}",
+                "bestModel": "Cel mai bun model pentru fiecare sarcină",
+                "paidData": "Date plătite",
+                "paidDataDetail": "E-mailuri, telefoane, companii…",
+                "spends": "Credite",
+                "docs": "Cum funcționează creditele"
+            }
         }
     },
     "creditsBar": {
@@ -909,11 +902,7 @@
             "billing": "Facturare",
             "home": {
                 "title": "Facturare",
-                "renews": "{brand} Pro · se reînnoiește pe {date}",
-                "offer": "{brand} Pro · oferta {offer} până pe {date}",
-                "ends": "{brand} Pro · se încheie pe {date}",
-                "declined": "{brand} Pro · plată refuzată",
-                "trial": "Probă gratuită · {count, plural, one {# zi rămasă} few {# zile rămase} other {# de zile rămase}}"
+                "description": "Planul, creditele, mașina și facturile dumneavoastră."
             },
             "plan": {
                 "title": "Gestionați planul",
@@ -956,10 +945,6 @@
                 "title": "Facturi",
                 "description": "Fiecare plată, gata de descărcat."
             },
-            "referral": {
-                "title": "Recomandați unui prieten",
-                "description": "Un prieten plătește Pro, primiți amândoi o lună gratuită."
-            },
             "cancel": {
                 "title": "Anulați {brand} Pro",
                 "trialTitle": "Anulați proba",
@@ -999,12 +984,24 @@
                     "ends": "Se încheie pe {date}",
                     "monthlyFrom": "Lunar de la {date}"
                 },
-                "monthlyRenews": "{amount} pe lună · se reînnoiește pe {date}",
-                "monthlyEnds": "{amount} pe lună · se încheie pe {date}",
-                "yearlyRenews": "{amount} pe an · se reînnoiește pe {date}",
-                "yearlyEnds": "{amount} pe an · se încheie pe {date}",
                 "trialLine": "Gratuit până pe {date}, apoi {amount} pe lună",
-                "offerLine": "Oferta {offer} până pe {date}, apoi {amount} pe lună"
+                "offerLine": "Oferta {offer} până pe {date}, apoi {amount} pe lună",
+                "lines": {
+                    "planDetail": "Spațiul de lucru, coworkerii săi și Brain",
+                    "slots": "{count, plural, one {# loc} few {# locuri} other {# de locuri}}",
+                    "discount": "Reducere",
+                    "adjustment": "Taxe și credite"
+                },
+                "sheet": {
+                    "title": "Următoarea factură",
+                    "firstTitle": "Prima factură",
+                    "lastTitle": "Nicio factură după această perioadă",
+                    "on": "Pe {date}",
+                    "onCard": "Pe {date}, pe cardul {card}",
+                    "ends": "Planul se încheie pe {date}: nu se mai facturează nimic.",
+                    "totalMonth": "Total pe lună",
+                    "totalYear": "Total pe an"
+                }
             },
             "credits": {
                 "title": "Credite {brand}",
@@ -1012,13 +1009,15 @@
                 "seeUsage": "Vedeți consumul",
                 "details": "Detalii",
                 "leftLabel": "Credite rămase",
-                "month": "{month} din {total} luna aceasta",
-                "monthAndPacks": "{month} din {total} luna aceasta · {packs} din pachete",
                 "trialLine": "Credite de probă, păstrate după ce începe Pro",
                 "locked": {
                     "pastDue": "Plătiți mai întâi factura refuzată.",
                     "canceling": "Reluați Pro pentru a adăuga credite."
-                }
+                },
+                "left": "{count, plural, one {<n>{countText}</n> credit rămas} few {<n>{countText}</n> credite rămase} other {<n>{countText}</n> de credite rămase}}",
+                "monthOf": "{month} din cele {total} ale lunii",
+                "monthOfAndPacks": "{month} din cele {total} ale lunii · {packs} din pachete",
+                "resets": "Luna reîncepe de la {total} pe {date}."
             },
             "machine": {
                 "title": "Mașină",
@@ -1035,20 +1034,25 @@
                     "cpu": "CPU",
                     "used": "{used} din {total} GB",
                     "total": "{total} GB",
-                    "vcpus": "{count} vCPU"
+                    "vcpus": "{count} vCPU",
+                    "gauge": "{label}: {percent}"
                 }
             },
             "apps": {
                 "title": "Aplicații plătite",
                 "manage": "Gestionați locurile",
-                "off": "Dezactivat",
-                "slots": "{count} · {amount}"
+                "notOn": "Inactiv",
+                "slotsMonthly": "{count, plural, one {# loc} few {# locuri} other {# de locuri}} · {amount}/lună",
+                "slotsYearly": "{count, plural, one {# loc} few {# locuri} other {# de locuri}} · {amount}/an"
             },
             "payment": {
                 "title": "Plată",
                 "update": "Actualizați",
                 "add": "Adăugați card",
-                "noCard": "Niciun card încă"
+                "noCard": "Niciun card încă",
+                "change": "Schimbați cardul",
+                "declinedOn": "Refuzat pe {date}",
+                "billedTo": "Facturat către {name}"
             },
             "history": "Istoric",
             "allInvoices": "Toate facturile",
@@ -1384,5 +1388,45 @@
         "ending": "Se încheie la {date}",
         "pastDue": "Plată respinsă",
         "manage": "Gestionați-l de pe telefon."
+    },
+    "invite": {
+        "title": "Un prieten se abonează, primiți fiecare câte o lună",
+        "rule": "Când un prieten își plătește prima lună cu linkul dumneavoastră, o lună se scade din următoarea factură a lui și din a dumneavoastră. Invitați mai mulți prieteni: lunile gratuite se adună.",
+        "postX": "Postați pe X",
+        "linkedin": "Pe LinkedIn",
+        "email": "Prin e-mail",
+        "copy": "Copiați",
+        "copied": "Copiat",
+        "copyLink": "Copiați linkul",
+        "tagMe": "+1 lună pentru dumneavoastră",
+        "tagFriend": "+1 lună pentru prieten",
+        "postText": "Coworkerii mei AI lucrează pe {brand}. Abonați-vă cu linkul meu și primim fiecare o lună gratuită.",
+        "mailSubject": "O lună gratuită de {brand}",
+        "mailBody": "Bună,\n\nFolosesc {brand} pentru coworkerii mei AI. Înscrieți-vă cu linkul meu: când vă abonați, primim fiecare o lună gratuită.\n\n{link}",
+        "months": {
+            "title": "{count, plural, one {# lună câștigată} few {# luni câștigate} other {# de luni câștigate}} din {cap}",
+            "none": "Prima lună vine când un prieten plătește planul.",
+            "earned": "Fiecare lună câștigată se scade dintr-o factură.",
+            "nextInvoice": "Fiecare lună câștigată se scade dintr-o factură. Următoarea factură pe {date}: {amount}",
+            "capped": "Toate cele {cap} luni sunt câștigate. Linkul încă oferă o lună fiecărui prieten."
+        },
+        "friends": {
+            "title": "{count, plural, one {# prieten s-a înscris cu linkul dumneavoastră} few {# prieteni s-au înscris cu linkul dumneavoastră} other {# de prieteni s-au înscris cu linkul dumneavoastră}}",
+            "emptyTitle": "Prietenii dumneavoastră",
+            "empty": "Nimeni încă. Prietenii care se înscriu cu linkul dumneavoastră apar aici.",
+            "more": "+{count} în plus",
+            "line": {
+                "subscribed": "Abonat pe {date} · o lună gratuită pentru fiecare",
+                "trial": "În probă până pe {date} · dacă se abonează, primiți fiecare o lună",
+                "signed_up": "Înscris pe {date} · nu a început încă proba",
+                "canceled": "Plecat pe {date} · fără abonare"
+            },
+            "badge": {
+                "subscribed": "+1 lună",
+                "trial": "În probă",
+                "signed_up": "Înscris",
+                "canceled": "Plecat"
+            }
+        }
     }
 }

@@ -47,7 +47,12 @@
             "boxes": "Boxes",
             "submit": "להזמין",
             "sent": "ההזמנה נשלחה אל {email}",
-            "role": "תפקיד"
+            "role": "תפקיד",
+            "bandTitle": "להזמין את הצוות",
+            "bandDescription": "כל אדם מקבל אימייל וקישור משלו. אתה בוחר את התפקיד שלו ואת ה-Boxes שבהם הוא עובד.",
+            "adminsOnly": "רק מנהל יכול להזמין",
+            "askAdmins": "כדאי לפנות אל {admins}.",
+            "team": "{people, plural, one {אדם אחד} two {שני אנשים} other {# אנשים}}{pending, plural, =0 {} one { · # ממתין} two { · # ממתינים} other { · # ממתינים}}"
         },
         "scope": {
             "all": {
@@ -94,7 +99,10 @@
         "ownRole": "אי אפשר לשנות את התפקיד שלך",
         "adminGivesAdmin": "רק מנהל נותן תפקיד מנהל",
         "roleTooWide": "מעל התפקיד שלך",
-        "nowRole": "{name} הוא עכשיו {role}"
+        "nowRole": "{name} הוא עכשיו {role}",
+        "sectionCount": "{count, plural, one {אדם אחד} two {שני אנשים} other {# אנשים}}",
+        "noRole": "ללא תפקיד",
+        "namedBoxes": "Boxes שנבחרו"
     },
     "createWorkspace": {
         "nameRequired": "חובה להזין שם",
@@ -343,8 +351,10 @@
     },
     "apiKeys": {
         "title": "מפתחות API",
-        "connectSection": "לחבר לקוח",
-        "keysSection": "מפתחות",
+        "connectSection": "לחבר לקוח MCP",
+        "connectDescription": "Claude, ChatGPT, Cursor או כלי אחר פועלים ב-{brand} עם מפתח של סביבת העבודה הזו.",
+        "keysSection": "מפתחות API",
+        "keysDescription": "{count, plural, =0 {כל מפתח פועל עם הגישה שלו: יש להתייחס אליו כמו לסיסמה.} one {מפתח אחד · הוא פועל עם הגישה שלו: יש להתייחס אליו כמו לסיסמה.} two {שני מפתחות · כל אחד פועל עם הגישה שלו: יש להתייחס אליהם כמו לסיסמאות.} other {# מפתחות · כל אחד פועל עם הגישה שלו: יש להתייחס אליהם כמו לסיסמאות.}}",
         "docsLink": "מפתחות API",
         "newKey": {
             "open": "מפתח חדש",
@@ -388,10 +398,13 @@
         },
         "revoked": "{name} בוטל",
         "adminOnly": "רק מנהל יכול לנהל מפתחות API",
-        "empty": "עדיין אין מפתח. יש להתייחס למפתח כמו לסיסמה: הוא פועל עם הגישה שלך.",
-        "lastUsed": "שימוש אחרון {time}",
+        "empty": "עדיין אין מפתח.",
         "neverUsed": "לא היה בשימוש",
-        "revokeThisKey": "לבטל את המפתח הזה",
+        "usedAgo": "שימוש אחרון {time}",
+        "neverUsedFor": "לא היה בשימוש כבר {days, plural, one {יום אחד} two {יומיים} other {# ימים}}",
+        "createdBy": "נוצר על ידי {name} ב-{date}",
+        "revokeOne": "לבטל",
+        "revokeNamed": "לבטל את {name}",
         "created": {
             "warning": "יש להעתיק את המפתח עכשיו. הוא לא יוצג שוב.",
             "copyKey": "להעתיק את המפתח",
@@ -407,7 +420,8 @@
     "webhooks": {
         "title": "וובהוקים",
         "adminOnly": "רק מנהל יכול לנהל וובהוקים",
-        "endpointsSection": "נקודות קצה",
+        "endpointsSection": "נקודות הקצה שלך",
+        "endpointsDescription": "{brand} שולח POST חתום לכל URL כשמתרחש אירוע שבחרת.",
         "emptyTitle": "עדיין אין וובהוק",
         "emptyDescription": "לקבל POST בשרת שלך, ב-Slack או בטלפון כשהרצה מסתיימת או כשעמית צריך אותך.",
         "docsLink": "איך וובהוקים עובדים",
@@ -417,7 +431,15 @@
             "never": "עדיין אין שליחות",
             "paused": "מושהה"
         },
-        "rowSummary": "{host} · {count, plural, one {אירוע אחד} two {שני אירועים} other {# אירועים}} · {coworkers}",
+        "rowScope": "{count, plural, one {אירוע אחד} two {שני אירועים} other {# אירועים}} · {coworkers}",
+        "last": {
+            "delivered": "נשלח לאחרונה {time} · {code}",
+            "pending": "נשלח {time} · ממתין לתשובה",
+            "retrying": "נכשל {time} · {code} · הניסיון הבא {when}",
+            "retryingSoon": "נכשל {time} · {code} · מנסה שוב",
+            "failed": "הופסק {time} אחרי {attempts} ניסיונות · {code}",
+            "paused": "מושהה: שום דבר לא נשלח"
+        },
         "toggle": "לשלוח אל {name}",
         "paused": "{name} מושהה",
         "resumed": "{name} פעיל",
@@ -435,13 +457,14 @@
         },
         "detail": {
             "secretSection": "סוד חתימה",
-            "secretHelp": "יש לבדוק איתו את הכותרת {header}, כמו שבודקים את זו של Stripe.",
+            "secretHelp": "יש לבדוק איתו את הכותרת <mono>{header}</mono> של כל שליחה: היא מוכיחה שהשליחה מגיעה מ-{brand}.",
             "showSecret": "להציג את הסוד",
             "hideSecret": "להסתיר את הסוד",
             "copySecret": "להעתיק את הסוד",
             "secretCopied": "הסוד הועתק",
             "rotate": "להחליף",
             "deliveriesSection": "שליחות אחרונות",
+            "deliveriesDescription": "{brand} מנסה שוב שליחה שנכשלה, במשך {hours} שעות.",
             "sendTest": "לשלוח בדיקה",
             "testSent": "אירוע הבדיקה נשלח",
             "noDeliveries": "עדיין לא נשלח כלום. אפשר לשלוח אירוע בדיקה כדי לראות אותו כאן.",
@@ -455,9 +478,12 @@
             "redelivered": "נשלח שוב",
             "testEvent": "אירוע בדיקה",
             "coworkersSection": "עמיתים",
+            "coworkersDescription": "רק האירועים של העמיתים האלה נשלחים.",
             "eventsSection": "אירועים",
+            "eventsDescription": "מה מפעיל שליחה.",
             "delete": "למחוק",
-            "deleteTitle": "למחוק את הוובהוק הזה"
+            "deleteTitle": "למחוק את הוובהוק הזה",
+            "deleteDescription": "הוא לא יקבל יותר שום דבר, ויומן השליחות שלו יימחק איתו."
         },
         "delete": {
             "title": "למחוק את הוובהוק הזה?",
@@ -939,14 +965,11 @@
             "soul": "נשמה"
         },
         "table": {
-            "title": "אירועים",
-            "when": "מתי",
-            "who": "מי",
-            "what": "מה",
-            "box": "Box",
-            "from": "מקור",
+            "title": "{count, plural, one {אירוע אחד} two {# אירועים} other {# אירועים}}",
             "more": "להציג עוד {count}",
-            "none": "אין אירוע שמתאים למסננים האלה"
+            "none": "אין אירוע שמתאים למסננים האלה",
+            "description": "מהחדש לישן. פתחו שורה כדי לראות מה השתנה.",
+            "inBox": "{sentence} · {box}"
         },
         "sources": {
             "app": "אפליקציית {brand}",
@@ -955,13 +978,10 @@
             "run": "הרצה של עמית"
         },
         "detail": {
-            "what": "פעולה",
             "who": "בוצע על ידי",
             "when": "תאריך",
             "change": "שינוי",
-            "box": "Box",
-            "source": "מקור",
-            "noBox": "כל סביבת העבודה"
+            "source": "מקור"
         },
         "empty": {
             "title": "עדיין לא נרשם דבר",
@@ -1033,19 +1053,24 @@
         },
         "defaults": {
             "admin": {
-                "name": "מנהל"
+                "name": "מנהל",
+                "summary": "הכול, כולל חיוב ותפקידים"
             },
             "manager": {
-                "name": "מנהל צוות"
+                "name": "מנהל צוות",
+                "summary": "מנהל את העמיתים, ה-Boxes וה-Brain, ומזמין אנשים"
             },
             "member": {
-                "name": "חבר"
+                "name": "חבר",
+                "summary": "מפעיל את העמיתים של ה-Boxes שלו"
             },
             "viewer": {
-                "name": "צופה"
+                "name": "צופה",
+                "summary": "קורא את ה-Brain, לא משנה דבר"
             },
             "billing": {
-                "name": "חיוב"
+                "name": "חיוב",
+                "summary": "משלם את החשבוניות, עוקב אחר השימוש"
             }
         },
         "groups": {
@@ -1142,6 +1167,12 @@
             "heldBy": "{count, plural, one {לחבר # יש} two {ל-# חברים יש} other {ל-# חברים יש}} את התפקיד הזה. תן להם:",
             "replacement": "התפקיד החדש שלהם",
             "confirm": "מחיקה"
-        }
+        },
+        "summaryGroups": "עובד עם {groups}",
+        "summaryNothing": "עדיין אין הרשאות",
+        "listTitle": "{count, plural, one {תפקיד אחד} two {שני תפקידים} other {# תפקידים}}",
+        "listDescription": "לכל אחד יש תפקיד. משנים תפקיד של אדם בעמוד חברים.",
+        "matrixTitle": "הפירוט, קבוצה אחר קבוצה",
+        "matrixDescription": "כל לחיצה מעלה תא ברמה אחת: קריאה, כתיבה, ניהול. אפשר לפתוח קבוצה כדי לסמן הרשאה בודדת."
     }
 }

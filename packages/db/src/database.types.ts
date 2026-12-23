@@ -4700,6 +4700,45 @@ export type Database = {
           },
         ]
       }
+      vault_drive_scopes: {
+        Row: {
+          folders: Json
+          updated_at: string
+          updated_by: string | null
+          vault_item_id: string
+          workspace_id: number
+        }
+        Insert: {
+          folders: Json
+          updated_at?: string
+          updated_by?: string | null
+          vault_item_id: string
+          workspace_id: number
+        }
+        Update: {
+          folders?: Json
+          updated_at?: string
+          updated_by?: string | null
+          vault_item_id?: string
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vault_drive_scopes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vault_drive_scopes_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       web_fetch_events: {
         Row: {
           content_chars: number
@@ -5320,6 +5359,7 @@ export type Database = {
           invited_by: string | null
           role: Database["public"]["Enums"]["workspace_role"]
           role_id: string
+          sign_in_asked_at: string | null
           status: string
           token: string
           workspace_id: number
@@ -5334,6 +5374,7 @@ export type Database = {
           invited_by?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
           role_id?: string
+          sign_in_asked_at?: string | null
           status?: string
           token: string
           workspace_id: number
@@ -5348,6 +5389,7 @@ export type Database = {
           invited_by?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
           role_id?: string
+          sign_in_asked_at?: string | null
           status?: string
           token?: string
           workspace_id?: number

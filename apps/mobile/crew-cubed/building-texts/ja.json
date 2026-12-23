@@ -315,9 +315,17 @@
   "from": "bb412715",
   "to": "{person}のビル"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "394ce5ec",
+  "to": "メンバーごとに、本人専用のメールとリンクが届きます。ロールと、作業するビルはあなたが選びます。"
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "ビル"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "5d0fa23b",
+  "to": "指定のビル"
  },
  "dialogs.members.scope.all.description": {
   "from": "ea525f46",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "1ae2d9bb",
   "to": "アクセスできるビルのみ"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "8bb76bca",
+  "to": "コワーカー、ビル、Brainを運用し、メンバーを招待"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "f8e1fa63",
+  "to": "自分のビルのコワーカーに仕事を任せる"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

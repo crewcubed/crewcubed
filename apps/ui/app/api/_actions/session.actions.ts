@@ -2,14 +2,16 @@
 
 import { z } from 'zod'
 
-import { CONVERSATION_BULK_MAX, conversationTargetSchema, reportBestEffortFailure, THREAD_PAGE_SIZE, type SessionHistoryEntry, type SessionHistoryPage, type ThreadPage, type ThreadPlaces, type ForkedThread, type ConversationTarget } from '@rerun/contracts'
+import { CONVERSATION_BULK_MAX, conversationTargetSchema, FOREMAN_AGENT_ID, reportBestEffortFailure, THREAD_PAGE_SIZE, type SessionHistoryEntry, type SessionHistoryPage, type ThreadPage, type ThreadPlaces, type ForkedThread, type ConversationTarget } from '@rerun/contracts'
 import { assertSessionInWorkspace } from '@/app/api/_auth/access'
 import { requireWorkspaceContext } from '@/app/api/_auth/ownership'
 import { clearSessionAlert, findIdleSessions, findSessionActiveRun, runHeldSessionMessage } from '@/app/api/_services/chat.service'
 import { ApiError } from '@/lib/api-error'
+import { cancelRunAction } from '@/app/api/_actions/agent.actions'
 import { failure, failureOf, type ActionFailure, type ErrorCode } from '@/lib/i18n/action-error'
 import { historyCursorSchema, historyOptionsSchema, sessionHistoryFilterSchema, type HistoryOptions, type SessionHistoryFilter } from '@/lib/chat/history-filter'
 import type { PendingRequestPeek } from '@/lib/chat/pending-request-peek'
+import { copyToShippedForemanRow, readForemanPendingRequest } from '@/lib/foreman/conversation'
 import { listAgentThreadPlaces } from '@/app/api/_services/thread-places.service'
 import { adoptEngineSession, archiveConversation, cancelSessionRuns, conversationsDeletable, conversationTakesMessageEdits, deleteConversation, deleteConversationMessage, finalizeSession, generalMessageCount, readPendingRequest, resetGeneral, restoreConversation, searchWorkspaceConversations, type ConversationHit } from '@/app/api/_services/conversation.service'
 import { renameSession } from '@/app/api/_services/conversation-rename.service'
@@ -24,13 +26,14 @@ export async function finalizeSessionAction(sessionId: string, status: 'idle' | 
 
 export async function acknowledgeSessionAlertAction(sessionId: string): Promise<void> {
     await assertSessionInWorkspace(sessionId)
-    await clearSessionAlert(sessionId)
+    if (await clearSessionAlert(sessionId)) await copyToShippedForemanRow(sessionId)
 }
 
 // `ran` is false when there was nothing left to run: another member ran it or marked it read first.
-export async function runHeldMessageAction(sessionId: string): Promise<{ ok: true; ran: boolean } | ActionFailure> {
+export async function runHeldMessageAction(sessionId: string): Promise<{ ok: true; ran: boolean; runId: string | null } | ActionFailure> {
     try {
-        return { ok: true, ran: await runHeldSessionMessage(sessionId) }
+        const runId = await runHeldSessionMessage(sessionId)
+        return { ok: true, ran: runId !== null, runId }
     } catch (err) {
         if (err instanceof ApiError && err.code) return failure(err.code)
         return failureOf(err)
@@ -150,6 +153,25 @@ export async function peekPendingRequestAction(sessionId: string): Promise<Pendi
     return readPendingRequest(sessionId).catch(() => null)
 }
 
+const peekTargetSchema = z.object({ agentId: z.string().min(1), sessionId: z.string().min(1) })
+const peekTargetsSchema = z.array(peekTargetSchema).max(CONVERSATION_BULK_MAX)
+
+export type PeekTarget = z.infer<typeof peekTargetSchema>
+
+// Every row of « Needs you » in one call: Next runs a client's actions one after the other, so a read
+// per row would queue the buttons row after row, and an answer behind them. Null for a row that cannot be read.
+export async function peekPendingRequestsAction(targets: PeekTarget[]): Promise<Record<string, PendingRequestPeek | null>> {
+    const parsed = peekTargetsSchema.safeParse(targets)
+    if (!parsed.success) return {}
+    const foremanCtx = parsed.data.some(target => target.agentId === FOREMAN_AGENT_ID) ? await requireWorkspaceContext().catch(() => null) : null
+    const read = async ({ agentId, sessionId }: PeekTarget) => {
+        if (agentId !== FOREMAN_AGENT_ID) return readPendingRequest(sessionId)
+        return foremanCtx ? readForemanPendingRequest(foremanCtx, sessionId) : null
+    }
+    const peeks = await Promise.all(parsed.data.map(target => read(target).catch(() => null)))
+    return Object.fromEntries(parsed.data.map(({ sessionId }, index) => [sessionId, peeks[index]]))
+}
+
 // Sessions among these the engine confirms are no longer running, for the board's zombie sweep.
 export async function findIdleSessionsAction(sessionIds: string[]): Promise<string[]> {
     return findIdleSessions(sessionIds).catch(() => [])
@@ -162,10 +184,16 @@ export async function fetchSessionActiveRun(sessionId: string): Promise<string |
     return findSessionActiveRun(sessionId)
 }
 
-export async function cancelSessionRunsAction(sessionId: string): Promise<boolean> {
-    return cancelSessionRuns(sessionId)
-        .then(() => true)
-        .catch(() => false)
+// False when a run of the conversation was not confirmed stopped: it may still be running. The run the
+// tab holds rides in the same call, because a browser runs its server actions one after the other.
+export async function cancelSessionRunsAction(sessionId: string, run?: { agentId: string; runId: string }): Promise<boolean> {
+    const [sessionStopped, runStopped] = await Promise.all([
+        cancelSessionRuns(sessionId)
+            .then(leftGoing => leftGoing.length === 0)
+            .catch(() => false),
+        run ? cancelRunAction(run.agentId, run.runId) : true,
+    ])
+    return sessionStopped && runStopped
 }
 
 export async function deleteConversationMessageAction(sessionId: string, messageId: string): Promise<{ ok: true; deletedIds: string[] } | ActionFailure> {

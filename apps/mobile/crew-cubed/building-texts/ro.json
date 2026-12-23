@@ -315,9 +315,17 @@
   "from": "ac0a0751",
   "to": "Clădiri pentru {person}"
  },
+ "dialogs.members.invite.bandDescription": {
+  "from": "7b92ce11",
+  "to": "Fiecare persoană primește un e-mail și un link propriu. Dumneavoastră alegeți rolul și Clădirile în care lucrează."
+ },
  "dialogs.members.invite.boxes": {
   "from": "2348ae92",
   "to": "Clădiri"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "3546ca0a",
+  "to": "Clădiri desemnate"
  },
  "dialogs.members.scope.all.description": {
   "from": "56edcd79",
@@ -374,6 +382,14 @@
  "dialogs.roles.boxScope.use": {
   "from": "ae632293",
   "to": "Doar în Clădirile la care au acces"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "b2478340",
+  "to": "Gestionează coworkerii, Clădirile și Brain, invită persoane"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "f6e4bf05",
+  "to": "Pune la lucru coworkerii din propriile Clădiri"
  },
  "dialogs.roles.groups.boxes": {
   "from": "2348ae92",

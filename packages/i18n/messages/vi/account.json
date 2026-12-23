@@ -1,16 +1,22 @@
 {
     "language": {
         "field": "Ngôn ngữ",
+        "coworkers": "Chỉ cho bạn: coworker nói ngôn ngữ của workspace.",
+        "appLanguage": "Ngôn ngữ ứng dụng",
         "automatic": "Tự động",
         "automaticHint": "Theo trình duyệt của bạn: {language}.",
+        "chosen": "Do bạn chọn, trên mọi thiết bị của bạn.",
         "failed": "Không thể đổi ngôn ngữ. Hãy thử lại."
     },
     "display": {
+        "title": "Hiển thị",
+        "thisDevice": "Chỉ trên thiết bị này, áp dụng ngay.",
         "theme": "Giao diện",
         "font": "Phông chữ",
         "fontDefault": "Mặc định",
         "fontSystem": "Hệ thống",
         "fontSerif": "Có chân",
+        "themeHint": "Sáng, tối hoặc theo hệ thống.",
         "chatTextSize": "Cỡ chữ trong chat",
         "chatTextSizeHint": "Chỉ cỡ chữ của tin nhắn trong chat thay đổi.",
         "small": "Nhỏ",
@@ -21,8 +27,10 @@
         "enterKeyNewLine": "Xuống dòng",
         "enterKeySendHint": "Shift + Enter để xuống dòng",
         "enterKeyNewLineHint": "{mod} + Enter để gửi",
+        "linksHint": "Nơi mở liên kết được đăng trong chat.",
+        "animations": "Hiệu ứng chuyển động",
         "reduceMotion": "Giảm chuyển động",
-        "reduceMotionHint": "Chỉ trên thiết bị này",
+        "reduceMotionHint": "Cửa sổ và danh sách hiện ra không có chuyển động.",
         "reduceMotionSystem": "Hệ thống của bạn đã giảm chuyển động",
         "holidayTheme": "Chủ đề mùa lễ",
         "holidayThemeHint": "Mũ ông già Noel và tuyết, đến ngày 6 tháng 1"
@@ -93,8 +101,10 @@
     },
     "security": {
         "twoStep": "Xác minh hai bước",
-        "hint": "Thêm một bước nữa sau khi bạn đăng nhập.",
         "on": "Bật",
+        "off": "Đang tắt",
+        "onHint": "Khi đăng nhập, bạn cũng cần nhập mã hoặc dùng khóa.",
+        "offHint": "Đăng nhập chỉ cần một bước. Thêm một phương thức để bảo vệ tài khoản.",
         "remove": "Xóa",
         "app": {
             "title": "Ứng dụng xác thực",
@@ -120,7 +130,8 @@
         "lastMethod": "Đây là phương thức cuối cùng của bạn: xác minh hai bước sẽ tắt và các mã dự phòng sẽ ngừng hoạt động.",
         "backup": {
             "title": "Mã dự phòng",
-            "description": "Còn {left, number} trên {total, number} mã.",
+            "left": "Còn {left, number}/{total, number} · để đăng nhập khi không có điện thoại",
+            "few": "{left, plural, other {Chỉ còn # mã}}/{total, number}: hãy tạo mã mới",
             "newCodes": "Mã mới",
             "newTitle": "Tạo mã dự phòng mới?",
             "newDescription": "Các mã bạn đã lưu sẽ ngừng hoạt động."
@@ -134,6 +145,8 @@
             "signOutOthersDescription": "Mọi trình duyệt và ứng dụng khác đang đăng nhập vào tài khoản này sẽ phải đăng nhập lại.",
             "signedOut": "Đã đăng xuất",
             "activeNow": "Đang hoạt động",
+            "lastActive": "Hoạt động {ago}",
+            "lastActiveOn": "Hoạt động lần cuối {date}",
             "device": {
                 "browserOn": "{browser} trên {os}",
                 "browser": "{browser}",
@@ -182,6 +195,56 @@
             "chromebook": "Chromebook",
             "securityKey": "Khóa bảo mật",
             "passkey": "Passkey"
+        }
+    },
+    "overview": {
+        "memberSince": "Thành viên từ {date}",
+        "changePhoto": "Đổi ảnh của bạn",
+        "edit": "Sửa hồ sơ",
+        "graph": {
+            "title": "{count, plural, other {# lượt chạy trong năm qua}}",
+            "detail": "Bạn đã ghé {days, plural, other {# ngày}} · {streak, plural, =0 {hiện chưa có chuỗi ngày} other {hiện đang # ngày liên tiếp}}, kỷ lục của bạn là {record, plural, other {# ngày}}",
+            "label": "{count, plural, other {# lượt chạy trong năm qua}}",
+            "runs": "{count, plural, =0 {Không có lượt chạy} other {# lượt chạy}}",
+            "here": "bạn đã ghé",
+            "less": "Ít",
+            "more": "Nhiều"
+        },
+        "crew": {
+            "title": "Đội của bạn",
+            "detail": "Những coworker làm nhiều nhất cho bạn năm nay",
+            "runs": "{count, plural, other {# lượt chạy}}"
+        },
+        "card": {
+            "subtitle": "Năm {year} của tôi cùng các coworker",
+            "hoursValue": "{hours} giờ",
+            "hoursLabel": "công việc đã giao",
+            "runsLabel": "{count, plural, other {lượt chạy}}",
+            "daysLabel": "{count, plural, other {ngày hoạt động}}",
+            "topValue": "Top {percent} %",
+            "topLabel": "workspace trên {brand}"
+        },
+        "share": {
+            "title": "Chia sẻ thẻ của bạn",
+            "withLink": "Mỗi lượt chia sẻ đều kèm liên kết giới thiệu của bạn. Bạn bè đăng ký gói qua liên kết đó: mỗi người nhận một tháng.",
+            "withoutLink": "Tải ảnh về năm của bạn, hoặc sao chép để đăng.",
+            "copy": "Sao chép",
+            "copyLink": "Sao chép liên kết",
+            "copied": "Đã sao chép",
+            "copyFailed": "Không thể sao chép liên kết.",
+            "postX": "Đăng lên X",
+            "linkedin": "LinkedIn",
+            "download": "Tải xuống",
+            "copyImage": "Sao chép ảnh",
+            "pictureFailed": "Không thể tạo ảnh. Hãy thử lại.",
+            "postText": "Năm {year} của tôi cùng các coworker trên {brand}",
+            "fileName": "năm-{year}-của-tôi-trên-rerun.png"
+        },
+        "referrals": {
+            "count": "{count, plural, =0 {Chưa có ai đăng ký qua liên kết của bạn} other {# người đã đăng ký nhờ bạn}}",
+            "none": "Bạn bè đăng ký gói thì cả hai đều nhận một tháng.",
+            "statuses": "{subscribed, plural, other {# đã đăng ký gói}} · {trial, plural, other {# đang dùng thử}}",
+            "months": "{count, plural, other {Đã nhận # tháng}}"
         }
     }
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import type { QuestionItem } from './chat-hitl.js'
 import { messageReactionSchema } from './message-reactions.js'
 import { usageSeedSchema } from './token-usage.js'
 import { sessionSourceSchema, type SessionSource } from './session.js'
@@ -31,6 +32,17 @@ const needsYouStatuses: ReadonlySet<string> = new Set(NEEDS_YOU_STATUSES)
 // Takes any status: an inbox row also carries `done`, which no session has.
 export function needsYou(status: string): boolean {
     return needsYouStatuses.has(status)
+}
+
+// What « Needs you » lists, on the web and on the phone: what blocks on the person (a request, an error,
+// a teammate's mention). A finished run or a heads-up only waits to be read.
+export function waitsOnYou(status: string): boolean {
+    return status !== 'done' && status !== 'awaiting_ack'
+}
+
+/** The options a « Needs you » row answers a request with, each a whole answer: one question, single choice. None otherwise. */
+export function singleChoiceOptions(questions: QuestionItem[]): string[] {
+    return questions.length === 1 && !questions[0].multiple ? questions[0].options.map(option => option.label) : []
 }
 
 export const sessionOutcomeSchema = z.enum(['done', 'nothing', 'failed'])
@@ -328,6 +340,12 @@ export type ConversationReply = z.infer<typeof conversationReplySchema>
 
 export const conversationReplyResultSchema = z.object({ runId: z.string().nullable() })
 export type ConversationReplyResult = z.infer<typeof conversationReplyResultSchema>
+
+// The answer a « Needs you » row of the app settles its request with, sent back as a reply: Approve /
+// Decline for one approval, one of the options of a single question. Null when the request is answered
+// in its conversation (words, several questions, a credential, an app to connect).
+export const conversationDecisionSchema = z.object({ toolCallId: z.string(), form: z.enum(['decide', 'choose']), choices: z.array(z.string()) }).nullable()
+export type ConversationDecision = z.infer<typeof conversationDecisionSchema>
 
 export const markHandledSchema = z.union([z.object({ sessionIds: z.array(z.string()).min(1) }), z.object({ all: z.literal(true) })])
 
