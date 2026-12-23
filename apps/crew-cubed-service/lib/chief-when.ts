@@ -59,8 +59,16 @@ const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 
 const longDate = (date: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
 
+// 09:00 as 9:00 AM.
+function clockWords(time: string): string {
+    const [hour = 0, minute = 0] = time.split(':').map(Number)
+    return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`
+}
+
+const zoneWords = (zone: string) => zone.replaceAll('_', ' ')
+
 export function wordsOf(when: When, zone: string): string {
-    const at = `at ${when.time}, ${zone}`
+    const at = `at ${clockWords(when.time)}, ${zoneWords(zone)}`
     if ('dayOfMonth' in when) return `On day ${when.dayOfMonth} of every month ${at}`
     if ('date' in when) return `Once, ${longDate(when.date)} ${at}`
     const days = daysOf(when.days)
@@ -84,5 +92,5 @@ export function currentWords(schedule: { cron?: string | null; runAt?: string | 
         return wordsOf({ days, time: clock(hour, minute) }, zone) + often
     }
     if (monthly) return wordsOf({ dayOfMonth: Number(monthly[3]), time: clock(monthly[2] ?? '', monthly[1] ?? '') }, zone)
-    return `${cron || 'No time set'}, ${zone}${often}`
+    return `${cron || 'No time set'}, ${zoneWords(zone)}${often}`
 }

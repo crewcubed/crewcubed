@@ -75,8 +75,8 @@ const CASES: [string, string, Record<string, unknown>, FakeHubOptions, Record<st
     ['a loan', 'crew_lend_app', { app: 'gmail', lend: true }, {}, { App: 'Gmail', Account: 'Gmail (boss@shop.test)' }, tool('attach_vault_entry'), { entryId: 'v1', agentId: 'n' }],
     ['a loan taken back', 'crew_lend_app', { app: 'gmail', lend: false }, { vault: [{ ...VAULT[0]!, coworkers: [{ id: 'n', name: 'Nora' }] }] }, { App: 'Gmail' }, tool('detach_vault_entry'), { entryId: 'v1', agentId: 'n' }],
     ['a paid app', 'crew_lend_app', { app: 'linkedin', lend: true }, { paidAccounts: [{ id: 'p1', name: 'Shop page', slug: 'linkedin', status: 'connected' }] }, { Account: 'Shop page' }, tool('attach_vault_entry'), { entryId: 'p1', agentId: 'n' }],
-    ['a schedule', 'crew_set_schedule', { name: 'Open up', instructions: 'Read the bookings.', when: weekdays, timezone: NY }, { schedules: [SCHEDULE] }, { Schedule: 'Open up', Runs: `Every weekday at 08:30, ${NY}`, State: 'On', Instructions: 'Read the bookings.' }, tool('upsert_schedule'), { agentId: 'n', name: 'Open up', body: 'Read the bookings.', cron: '30 8 * * 1,2,3,4,5', timezone: NY, everyWeeks: 1, enabled: true }],
-    ['another hour', 'crew_set_schedule', { slug: 'daily-report', when: weekdays, timezone: NY }, { schedules: [SCHEDULE] }, { Schedule: 'Daily report', 'Runs now': 'Every Monday at 09:00, UTC (every 2 weeks)', 'Will run': `Every weekday at 08:30, ${NY}` }, tool('upsert_schedule'), { agentId: 'n', slug: 'daily-report', cron: '30 8 * * 1,2,3,4,5', timezone: NY, everyWeeks: 1 }],
+    ['a schedule', 'crew_set_schedule', { name: 'Open up', instructions: 'Read the bookings.', when: weekdays, timezone: NY }, { schedules: [SCHEDULE] }, { Schedule: 'Open up', Runs: 'Every weekday at 8:30 AM, America/New York', State: 'On', Instructions: 'Read the bookings.' }, tool('upsert_schedule'), { agentId: 'n', name: 'Open up', body: 'Read the bookings.', cron: '30 8 * * 1,2,3,4,5', timezone: NY, everyWeeks: 1, enabled: true }],
+    ['another hour', 'crew_set_schedule', { slug: 'daily-report', when: weekdays, timezone: NY }, { schedules: [SCHEDULE] }, { Schedule: 'Daily report', 'Runs now': 'Every Monday at 9:00 AM, UTC (every 2 weeks)', 'Will run': 'Every weekday at 8:30 AM, America/New York' }, tool('upsert_schedule'), { agentId: 'n', slug: 'daily-report', cron: '30 8 * * 1,2,3,4,5', timezone: NY, everyWeeks: 1 }],
     ['a pause', 'crew_set_schedule', { slug: 'daily-report', on: false }, { schedules: [SCHEDULE] }, { Schedule: 'Daily report', Now: 'On', After: 'Paused' }, tool('upsert_schedule'), { agentId: 'n', slug: 'daily-report', enabled: false }],
     ['a model', 'crew_choose_model', { connectionId: 'c1', model: 'large' }, {}, { 'Model now': 'small', 'New model': 'large', 'Runs on': 'boss@shop.test (claude)' }, member, { connectionId: 'c1', model: 'large' }],
 ]
@@ -175,6 +175,14 @@ describe('a change on the crew', () => {
         t.hub.state.vault.unshift({ ...VAULT[0]!, id: 'a-new-first', sharedWithAll: false, coworkers: [] } as never)
         await t.answer('approve')
         expect(t.writes()[0]?.body).toEqual({ entryId: 'v0', agentId: 'n' })
+    })
+
+    it('shows a new schedule as paused when it is made paused', async () => {
+        const t = setup()
+        await t.chief('crew_set_schedule', { memberId: 'n', name: 'Open up', instructions: 'Read the bookings.', when: weekdays, timezone: NY, on: false })
+        expect(shown((await t.cards())[0]).State).toBe('Paused')
+        await t.answer('approve')
+        expect(t.hub.calls.find(call => call.path.endsWith('/upsert_schedule'))?.body).toMatchObject({ enabled: false })
     })
 
     it('says when a schedule is paused, and when it may run right away', async () => {
