@@ -74,7 +74,8 @@ One new read, `crew_list_models`: each AI connection's id, provider, models and 
 ### Trying a step in our workspace first
 
 `CHIEF_CREW_ROLLOUT` (ids or `all`; unset reaches nobody): which workspaces list and answer the seven tools and `crew_list_models`, checked
-again at the approval. Rules v6 teach these tools, so they follow the same switch; the other workspaces keep the rules they have.
+again at the approval. `all` since 2026-12-23. Newer rules follow `CHIEF_NEXT_ROLLOUT`
+(`chief-setup-and-coach.md`); the other workspaces keep the rules they have.
 
 Requests a day go from 20 to 40, since running a crew takes more of them. Ten may still wait at once.
 

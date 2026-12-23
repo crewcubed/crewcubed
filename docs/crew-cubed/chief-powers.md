@@ -65,7 +65,8 @@ Sections 3 to 5 are for engineers; Jason can skip them.
 | Chief's rules, soul and help skills (this file, section 1) | **On for every workspace** with the tools, 2026-12-22. A block a customer edited is left alone. |
 | Chief's tools (sections 2-4) | **On for every workspace** (`CHIEF_LINK_ROLLOUT=all`; Jason's go, 2026-12-22). |
 | Issuing tokens (the link sweep) | **On for every workspace**, five new links a run (2026-12-22). |
-| Morning Brief, Project Lead and the crew tools | **Built 2026-12-22**, tried in our own workspace first (`CHIEF_CREW_ROLLOUT`): `designs/chief-crew-manager.md`. |
+| Morning Brief, Project Lead and the crew tools | **Live for every workspace since 2026-12-23** (`CHIEF_CREW_ROLLOUT=all`): `designs/chief-crew-manager.md`. |
+| One-Card Setup, Crew Coach, settings links | **Built 2026-12-23**, tried in our own workspace first (`CHIEF_NEXT_ROLLOUT`): `designs/chief-setup-and-coach.md`. |
 | The admin spend screen (phase 1c) | **Not started.** |
 | Admin approves (phase 2) | **Live**, 2026-12-22, tried by Jason on the phone and the desktop: `designs/chief-approvals.md`. An admin's tap in our app makes every change Chief asks for. |
 
@@ -243,7 +244,7 @@ that exists: switching on or off is an admin's, in the apps (phone: PR #110).
   unknown token). No in-memory cache. The workspace id comes only from that record.
 - **Link** (`lib/chief-link.ts`, 2026-12-22; replaces the planned `ensureChief` credential steps). A sweep every 15 minutes with
   `ORG_KEY_APP` adds the address to the Vault (`add_vault_entry`, lent to Chief alone) in the workspaces
-  `CHIEF_LINK_ROLLOUT` names; unset reaches nobody. The rules block is updated only where `CHIEF_CREW_ROLLOUT` reaches. `chieflink:v1:<workspaceId>` holds Chief's id, the entry, the live
+  `CHIEF_LINK_ROLLOUT` names; unset reaches nobody. The rules block is updated only where `CHIEF_NEXT_ROLLOUT` and `CHIEF_CREW_ROLLOUT` both reach. `chieflink:v1:<workspaceId>` holds Chief's id, the entry, the live
   token's hash and a `pending` one: the hub dials a new address before it answers, so both work for that moment. The
   door refuses any token the record does not name. A link is replaced every day (up to a day later while Chief works), and at once when anyone but Chief holds it. Rotation (`CHIEF_LINK_ROTATE_BEFORE`) adds the new entry under the
   other of two names, then deletes the old. An entry an admin deleted, or took from Chief, is never put back.
