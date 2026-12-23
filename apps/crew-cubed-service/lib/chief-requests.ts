@@ -55,6 +55,9 @@ export type RequestStore = {
     voidBefore: number
 }
 
+// A second try the same day: no card was shown for it.
+export const ASKED_AND_DECLINED = 'An admin declined this same change less than a day ago, so they were not asked again. Nothing changed.'
+
 export const OUTCOME_TEXTS = {
     waiting: 'It waits for an admin, who sees it in the Crew Cubed app on the phone and in the Crew Cubed desktop app.',
     running: 'An admin approved it and it is being made. Look again in a minute.',
@@ -120,7 +123,7 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const open = same.find(({ state, answeredAt }) => state === 'waiting' || state === 'running' || (state === 'unknown' && now < answeredAt + UNKNOWN_SECONDS))
     if (open) return open.id
     // The same words may answer another question.
-    if (kind !== 'answerQuestion' && same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', OUTCOME_TEXTS.declined)
+    if (kind !== 'answerQuestion' && same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', ASKED_AND_DECLINED)
     const standing = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
     if (kind === 'answerQuestion' && standing.filter(({ record }) => record.kind === kind).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
     if (standing.length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
