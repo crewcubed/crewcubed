@@ -29,8 +29,8 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 
 - **Desktop app:** a click on such a link opens that screen of Settings instead of a page (`open-settings.ts`): the hosted page's own gear,
   then the entry by its label in the page's language. Only screens on the list, and only a click by the person.
-- **Everywhere else** (a phone, a browser, an older desktop app) the link is a page of ours with the steps. The phone app has no such
-  screens for most of these.
+- **Phone app:** the screens it has open there (`crew-cubed-settings-link.ts`): Notifications, Storage, Preferences, Profile.
+- **Everywhere else** (a browser, an older app, a screen the phone lacks) the link is a page of ours with the steps.
 - Billing and API keys are not on the list.
 
 ## Rollout

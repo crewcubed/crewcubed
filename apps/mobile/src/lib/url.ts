@@ -1,6 +1,7 @@
 import { siteOf } from '@rerun/contracts'
 import { Linking } from 'react-native'
 
+import { openSettingsLink } from '@/lib/crew-cubed-settings-link' // [CREW-CUBED] Chief's settings links
 import { openInAppBrowser, type LinkOrigin } from '@/lib/in-app-browser'
 import { loadLinkTarget } from '@/lib/link-target'
 
@@ -16,6 +17,7 @@ export const isWebUrl = (url: string): boolean => /^https?:\/\//i.test(url)
 // page there. Resolves to whether something opened.
 export async function openExternalUrl(url: string, from?: LinkOrigin): Promise<boolean> {
     if (!isWebUrl(url)) return false
+    if (openSettingsLink(url)) return true // [CREW-CUBED] Chief's settings links
     if ((await loadLinkTarget()) === 'app') {
         openInAppBrowser({ url, from })
         return true
