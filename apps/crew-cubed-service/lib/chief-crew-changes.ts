@@ -289,7 +289,7 @@ const setSchedule: Change<z.infer<typeof scheduleInput>> = {
                     ...(current ? [row(name === undefined ? 'Schedule' : 'Name now', current.name)] : []),
                     ...(name === undefined ? [] : [row(current ? 'New name' : 'Schedule', name)]),
                     ...(words === null ? [] : [...(current ? [row('Runs now', currentWords(current))] : []), row(current ? 'Will run' : 'Runs', words)]),
-                    ...(current && on !== undefined ? [row('Now', state(current.enabled)), row('After', state(on))] : [row('State', state(current?.enabled ?? true))]),
+                    ...(current && on !== undefined ? [row('Now', state(current.enabled)), row('After', state(on))] : [row('State', state(on ?? current?.enabled ?? true))]),
                     ...(instructions === undefined ? [] : [row(current ? 'New instructions' : 'Instructions', instructions, true)]),
                 ],
                 // The workspace counts from the last run, so a missed time is made up for at once.
