@@ -62,11 +62,11 @@ Sections 3 to 5 are for engineers; Jason can skip them.
 |---|---|
 | Service and phone, phase 1a (template library, add to a Dept., Dept. actions, pins) | **Done and live** at `service.crewcubed.com` and in the phone update. Not yet tried by Jason on a phone. |
 | `our-chief.md` (the earlier Chief design) and its reviews | **Written, never pushed.** PR 1 puts it on `dev`. |
-| Chief's rules, soul and help skills (this file, section 1) | **Built in PR 2**, waiting for review. Not in any customer's Chief yet. |
-| Chief's tools (sections 2-4) | **Live in our own workspace only** (`CHIEF_LINK_ROLLOUT`), 2026-12-22. |
-| Issuing tokens (the link sweep) | **Live in our own workspace only**, 2026-12-22. |
+| Chief's rules, soul and help skills (this file, section 1) | **On for every workspace** with the tools, 2026-12-22. A block a customer edited is left alone. |
+| Chief's tools (sections 2-4) | **On for every workspace** (`CHIEF_LINK_ROLLOUT=all`; Jason's go, 2026-12-22). |
+| Issuing tokens (the link sweep) | **On for every workspace**, five new links a run (2026-12-22). |
 | The admin spend screen (phase 1c) | **Not started.** |
-| Admin approves (phase 2) | **Built 2026-12-22**, in our own workspace first: `designs/chief-approvals.md`. An admin's tap in our app makes every change Chief asks for. |
+| Admin approves (phase 2) | **Live**, 2026-12-22, tried by Jason on the phone and the desktop: `designs/chief-approvals.md`. An admin's tap in our app makes every change Chief asks for. |
 
 ## Goals
 

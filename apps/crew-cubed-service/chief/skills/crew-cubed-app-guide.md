@@ -80,7 +80,11 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Rename, duplicate, move to another Dept. or delete (desktop):** right-click it in the Crew list.
 - **Pins:** pin the Crew Members you talk to most so they stay at the top, after Chief. On the desktop,
   right-click one, then **Pin to Top**. Pins follow the person to the phone and other computers.
-- Chief can add a Core Crew, or add or rename a Dept., after a yes on a card. He never deletes.
+- **Ask Chief to do it:** Chief can add a Core Crew, build a new Crew Member, or add or rename a Dept. He only asks:
+  a card, **Chief Needs Your OK**, opens for an admin in the phone app and the desktop app, and nothing changes until
+  an admin taps **Approve**. For a new Crew Member, read its instructions to the end first; **Approve** works after
+  that. **Decline** ends it, and **Not Now** leaves it waiting. A request nobody answers ends after a day: ask Chief
+  again. No card? Update the app and open it again. Chief never deletes.
 
 ## Chats
 
