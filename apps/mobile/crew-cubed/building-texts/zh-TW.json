@@ -691,6 +691,10 @@
   "from": "dbb15d4e",
   "to": "刪除大樓"
  },
+ "tools.labels.file_in_box": {
+  "from": "bb55f56f",
+  "to": "歸入大樓"
+ },
  "tools.labels.list_spaces": {
   "from": "fcc753c9",
   "to": "列出大樓"

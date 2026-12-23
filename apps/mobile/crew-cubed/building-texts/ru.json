@@ -691,6 +691,10 @@
   "from": "64afca0b",
   "to": "Удаление Здания"
  },
+ "tools.labels.file_in_box": {
+  "from": "d609a60a",
+  "to": "Размещение в Здании"
+ },
  "tools.labels.list_spaces": {
   "from": "526d6827",
   "to": "Список Зданий"

@@ -691,6 +691,10 @@
   "from": "b01b3356",
   "to": "Ștergere Clădire"
  },
+ "tools.labels.file_in_box": {
+  "from": "7706400e",
+  "to": "Arhivare într-o Clădire"
+ },
  "tools.labels.list_spaces": {
   "from": "f2a36138",
   "to": "Listare Clădiri"

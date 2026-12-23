@@ -691,6 +691,10 @@
   "from": "716c8eae",
   "to": "ビルを削除"
  },
+ "tools.labels.file_in_box": {
+  "from": "4f2f2f41",
+  "to": "ビルに整理"
+ },
  "tools.labels.list_spaces": {
   "from": "3b4e95e3",
   "to": "ビル一覧"

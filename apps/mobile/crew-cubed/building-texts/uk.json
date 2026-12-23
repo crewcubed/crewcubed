@@ -691,6 +691,10 @@
   "from": "19e39fd3",
   "to": "Видалити Будівлю"
  },
+ "tools.labels.file_in_box": {
+  "from": "972a5df2",
+  "to": "Помістити в Будівлю"
+ },
  "tools.labels.list_spaces": {
   "from": "526d6827",
   "to": "Список Будівель"

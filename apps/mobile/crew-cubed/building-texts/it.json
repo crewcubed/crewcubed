@@ -691,6 +691,10 @@
   "from": "f50a6bf9",
   "to": "Elimina Edificio"
  },
+ "tools.labels.file_in_box": {
+  "from": "d99e876c",
+  "to": "Archivia in un Edificio"
+ },
  "tools.labels.list_spaces": {
   "from": "2315dac2",
   "to": "Elenca Edifici"

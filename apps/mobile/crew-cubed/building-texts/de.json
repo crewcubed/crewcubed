@@ -691,6 +691,10 @@
   "from": "bf54d769",
   "to": "Gebäude löschen"
  },
+ "tools.labels.file_in_box": {
+  "from": "c17bbb7e",
+  "to": "In einem Gebäude ablegen"
+ },
  "tools.labels.list_spaces": {
   "from": "aa23910d",
   "to": "Gebäude auflisten"

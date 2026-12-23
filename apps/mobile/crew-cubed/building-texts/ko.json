@@ -691,6 +691,10 @@
   "from": "d3b98d67",
   "to": "건물 삭제"
  },
+ "tools.labels.file_in_box": {
+  "from": "b20387ab",
+  "to": "건물에 정리"
+ },
  "tools.labels.list_spaces": {
   "from": "54920730",
   "to": "건물 목록"
