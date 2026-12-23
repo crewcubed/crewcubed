@@ -22,7 +22,16 @@ export type FakeHubOptions = {
     vault?: FakeVaultEntry[]
     vaultMissing?: boolean
     vaultCrewUnread?: boolean
-    paidAccounts?: { slug: string; status: string }[]
+    paidAccounts?: { id?: string; name?: string; slug: string; status: string; coworkers?: { id: string }[] }[]
+    // Ids switched off: the hub reads nothing of them.
+    off?: string[]
+    schedules?: Record<string, unknown>[]
+    connections?: { id: string; name: string; provider: string; models: string[]; connected: boolean }[]
+    features?: Record<string, unknown>
+    // What each person's app sees waiting, by the bearer of their session.
+    waiting?: Record<string, { sessionId: string; agentId: string; toolCallId: string; questions: { question: string; options?: string[] }[]; status?: string }[]>
+    // A refusal of any write on a Crew Member, with the hub's reason.
+    refuseWrite?: { status: number; reason?: string }
     // What add_vault_entry does: answer, fail before keeping anything, or keep the entry and lose the answer.
     addVault?: 'ok' | 'error' | 'lost'
     create?: 'ok' | 'noSlot' | 'timeout' | 'refused'
@@ -50,6 +59,9 @@ export function fakeHub(options: FakeHubOptions = {}) {
         boxes: [...(options.boxes ?? [{ id: 'b1', name: 'Crew HQ', coworkerCount: 1 }, { id: 'b2', name: 'Front Desk', coworkerCount: 0 }])],
         agents: [...(options.agents ?? [{ id: 'chief', name: 'Chief', description: 'Lead', status: 'idle', space_id: 'b1', handle: 'chief', soul: 'secret soul' }])],
         vault: [...(options.vault ?? [])].map(entry => ({ sharedWithAll: false, coworkers: [], ...entry })) as Required<Pick<FakeVaultEntry, 'id' | 'kind' | 'name' | 'status' | 'sharedWithAll' | 'coworkers'>>[],
+        waiting: structuredClone(options.waiting ?? {}),
+        off: [...(options.off ?? [])],
+        schedules: [...(options.schedules ?? [])],
         templates: options.templates ?? [
             { id: 't-barber', name: 'Core Crew · Barbershops', coworkers: [{ name: 'Grace', role: 'Booking desk assistant' }, { name: 'Stella', role: 'Reviews manager' }] },
             { id: 't-internal', name: 'Internal only', coworkers: [], reach: 'internal' as const },
@@ -65,9 +77,23 @@ export function fakeHub(options: FakeHubOptions = {}) {
 
         if (url.origin === KV) return redis(body as (string | number)[])
         if (url.pathname === '/api/v1/me') {
-            if (new Headers(init?.headers).get('authorization') !== 'Bearer person') return json({ error: 'Not signed in' }, 401)
+            const bearer = new Headers(init?.headers).get('authorization')
+            if (bearer !== 'Bearer person' && bearer !== 'Bearer other') return json({ error: 'Not signed in' }, 401)
             const workspace = Number(new Headers(init?.headers).get('x-workspace-id'))
-            return json({ user: { id: 'u1', email: null, name: null, avatarUrl: null }, workspace: { id: workspace, name: 'The Shop', iconUrl: null, plan: 'x', subscribed: true, role: options.role ?? 'admin' } })
+            return json({ user: { id: bearer === 'Bearer other' ? 'u2' : 'u1', email: null, name: null, avatarUrl: null }, workspace: { id: workspace, name: 'The Shop', iconUrl: null, plan: 'x', subscribed: true, role: options.role ?? 'admin' } })
+        }
+        if (url.pathname.startsWith('/api/v1/')) {
+            const mine = state.waiting[(new Headers(init?.headers).get('authorization') ?? '').replace('Bearer ', '')] ?? []
+            if (url.pathname === '/api/v1/inbox') return json({ items: mine.map((item, i) => ({ id: item.sessionId, sessionId: item.sessionId, sessionIds: [item.sessionId], agentId: item.agentId, agentName: 'x', status: item.status ?? 'awaiting_question', title: 't', message: null, updatedAt: `2026-12-22T1${i}:00:00Z`, count: 1 })), running: 0 })
+            const [, id, what] = url.pathname.match(/^\/api\/v1\/conversations\/([^/]+)\/(messages|reply)$/) ?? []
+            const at = mine.findIndex(item => item.sessionId === id)
+            if (what === 'messages') return json([{ id: 'm', role: 'assistant', parts: [{ type: 'tool-ask_user', toolCallId: mine[at]?.toolCallId, input: { questions: mine[at]?.questions } }] }])
+            if (what === 'reply') {
+                if (mine[at]?.toolCallId !== body.toolCallId) return json({ error: 'x', code: 'requestAlreadyAnswered' }, 409)
+                mine.splice(at, 1)
+                return json({ runId: 'r' })
+            }
+            if (url.pathname === '/api/v1/members/invites') return options.refuseWrite ? json({ error: 'x', code: options.refuseWrite.reason }, options.refuseWrite.status) : json({ inviteUrl: 'https://secret.test/join' })
         }
         const path = url.pathname.slice(BASE.length)
         if (path === '/workspaces/7' && method === 'GET') return json({ id: 7, status: options.status ?? 'active', credit: { usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, given: options.creditGiven ?? true } })
@@ -80,7 +106,10 @@ export function fakeHub(options: FakeHubOptions = {}) {
             return json({ agentId: 'made', name: body.name, handle: 'made', spaceId: body.spaceId, active: options.create !== 'noSlot', connectors: [] }, 201)
         }
         if (path === '/organization/coworker-images') return options.pictures === 'down' ? json({ error: 'down' }, 502) : json({ images: options.pictures ?? [], chiefOfStaffImageUrl: null })
-        if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: options.paidAccounts ?? [], coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
+        if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: (options.paidAccounts ?? []).map((account, i) => ({ id: `paid-${i}`, name: 'Paid', coworkers: [], ...account })), coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
+        if (path === '/workspaces/7/tools/list_schedules') return json({ schedules: state.schedules })
+        if (path === '/workspaces/7/tools/list_ai_connections') return json({ default: { connectionId: 'c1', model: 'small', connectionName: 'x' }, connections: options.connections ?? [{ id: 'c1', name: 'boss@shop.test', provider: 'claude', models: ['small', 'large'], connected: true }, { id: 'c2', name: 'Old', provider: 'openai', models: ['gpt'], connected: false }], backups: {}, routing: {} })
+        if (['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model'].some(tool => path === `/workspaces/7/tools/${tool}`)) return json({})
         if (path === '/workspaces/7/tools/add_vault_entry') {
             if (options.addVault === 'error') return json({ error: { code: 'refused', message: `Could not reach ${body.url}` } }, 422)
             await options.onDial?.(body.url)
@@ -109,8 +138,15 @@ export function fakeHub(options: FakeHubOptions = {}) {
             return json({})
         }
         if (path === '/workspaces/7/coworkers' && method === 'GET') return json({ agents: state.agents.map(a => ({ created_at: 'x', look: null, handle: a.name.toLowerCase(), ...a })) })
+        if (path.startsWith('/workspaces/7/coworkers/') && method === 'GET') {
+            const agent = state.agents.find(a => a.id === path.split('/').pop())
+            if (!agent) return json({ error: 'Not found' }, 404)
+            if (state.off.includes(agent.id)) return json({ error: { code: 'refused', reason: 'coworkerSwitchedOffByHand', message: 'x' } }, 422)
+            return json({ ...agent, soul: agent.soul ?? 'Be kind.', model: 'small', mcpServers: [] })
+        }
         if (path.startsWith('/workspaces/7/coworkers/') && method === 'PATCH') {
             const agent = state.agents.find(a => a.id === path.split('/').pop())
+            if (options.refuseWrite) return json({ error: { code: 'refused', reason: options.refuseWrite.reason, message: 'x' } }, options.refuseWrite.status)
             if (agent) Object.assign(agent, body)
             return json({ ok: true })
         }
@@ -124,7 +160,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             if (options.install === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
             return json({ installed: [{ templateId: body.templates[0].id, coworkerIds: ids, alreadyInstalled: options.install === 'already' }] })
         }
-        if (path === '/workspaces/7/access' && method === 'GET') return json({ followsDefaults: true, settings: { features: { usage: options.usageFeature ?? true, createCoworkers: !options.createSwitchedOff } } })
+        if (path === '/workspaces/7/access' && method === 'GET') return json({ followsDefaults: true, settings: { features: { usage: options.usageFeature ?? true, createCoworkers: !options.createSwitchedOff, ...options.features } } })
         if (path === '/usage' && method === 'GET')
             return json({ workspaces: [{ workspaceId: 6, name: 'Other', usedMicros: 1, leftMicros: 1, spentPerDayMicros: 1 }, { workspaceId: 7, name: 'Ours', usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, spentPerDayMicros: options.spentPerDayMicros ?? 1_000_000 }] })
         return json({ error: 'unexpected' }, 500)

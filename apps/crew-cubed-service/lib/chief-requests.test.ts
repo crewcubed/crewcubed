@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { forbiddenIn } from '../chief/words.js'
 import { CHIEF_CHANGES } from './chief-changes.js'
+import { CREW_CHANGES } from './chief-crew-changes.js'
 import { tokenKey } from './chief-link.js'
 import { LIMITS } from './chief-limits.js'
 import { OUTCOME_TEXTS, WAITING_MAX } from './chief-requests.js'
@@ -207,14 +208,15 @@ describe('a change Chief asks for', () => {
         expect(await t.chief('crew_create_dept', { name: 'Sales' })).toMatchObject({ state: 'unknown' })
     })
 
-    it('is one card however often it is asked, ten at most, twenty a day', async () => {
+    it('is one card however often it is asked, ten at most, forty a day', async () => {
         const t = setup()
         for (let i = 0; i < 3; i++) await t.chief('crew_create_dept', { name: 'Sales' })
         expect((await t.list()).requests).toHaveLength(1)
         for (let i = 1; i < WAITING_MAX; i++) await t.chief('crew_create_dept', { name: `Dept ${i}` })
         expect(await t.chief('crew_create_dept', { name: 'One more' })).toMatchObject({ error: true, text: expect.stringContaining('Too many requests wait') })
         let asked = WAITING_MAX
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 40; i++) {
+            t.pass(60_000)
             await t.answer('decline')
             if (!(await t.chief('crew_create_dept', { name: `Flood ${i}` })).error) asked += 1
         }
@@ -237,7 +239,7 @@ describe('the card', () => {
             createDept: ['crew_create_dept', { name: 'Sales' }, {}],
             renameDept: ['crew_rename_dept', { deptId: 'b2', name: 'Lobby' }, { deptId: 'Front Desk' }],
         }
-        expect(Object.keys(inputs).sort()).toEqual(Object.keys(CHIEF_CHANGES).sort())
+        expect([...Object.keys(inputs), ...Object.keys(CREW_CHANGES)].sort()).toEqual(Object.keys(CHIEF_CHANGES).sort())
         for (const [kind, [tool, args, shownAs]] of Object.entries(inputs)) {
             const fields = Object.keys((CHIEF_CHANGES[kind]!.input as unknown as { shape: object }).shape).filter(field => field !== 'confirmed')
             expect(Object.keys(args).sort()).toEqual(fields.sort())

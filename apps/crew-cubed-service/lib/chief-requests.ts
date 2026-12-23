@@ -5,13 +5,19 @@ import { CHIEF_REQUEST_STATES, chiefRequestRowSchema, type AnsweredChiefRequest,
 import { z } from 'zod'
 
 import { CHIEF_CHANGES, type ChangeContext, type ChangeKind, type Prepared } from './chief-changes.js'
+import { isCrewChange } from './chief-crew-changes.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countRequest } from './chief-limits.js'
 import { ServiceError } from './errors.js'
 import { HubBusy, HubFailed, HubNotFound, type ApprovedCall } from './hub.js'
+import type { Person } from './person.js'
 import type { Redis } from './redis.js'
 
 const REQUEST_LIFE_SECONDS = 24 * 60 * 60
+// A question is answered soon or not at all. Chief cannot see whether one waits, so few such requests may stand at once.
+export const ANSWER_LIFE_SECONDS = 2 * 60 * 60
+export const ANSWERS_MAX = 3
+const lifeOf = (kind: string) => (kind === 'answerQuestion' ? ANSWER_LIFE_SECONDS : REQUEST_LIFE_SECONDS)
 const KEPT_SECONDS = 48 * 60 * 60
 const RUNNING_MAX_SECONDS = 5 * 60
 // How long one without a clear answer stands for the same change asked again: time to look at the Dept.
@@ -54,9 +60,10 @@ export const OUTCOME_TEXTS = {
     running: 'An admin approved it and it is being made. Look again in a minute.',
     unknown: 'An admin approved it, but Crew Cubed got no clear answer. It may have happened: look at the Dept. before asking again.',
     declined: 'An admin declined it. Nothing changed. Do not ask for the same change again.',
-    expired: 'Nobody answered it in a day. Nothing changed.',
+    expired: 'Nobody answered it in time. Nothing changed.',
     changed: 'Something changed since this was asked, so nothing was done. Look again and ask again.',
 } as const
+export const WAITING_ANSWER = 'It is not sent yet. The card shows only to an admin this Crew Member waits on with one question, for two hours. If they see none, they answer in the chat of the Crew Member.'
 
 function read(id: string, raw: unknown): Stored | null {
     if (typeof raw !== 'string') return null
@@ -70,14 +77,14 @@ function read(id: string, raw: unknown): Stored | null {
 
 function stateOf(record: RequestRecord, store: Pick<RequestStore, 'nowSeconds' | 'voidBefore'>): ChiefRequestState {
     const now = store.nowSeconds()
-    if (record.state === 'waiting' && (now >= record.askedAt + REQUEST_LIFE_SECONDS || record.askedAt < store.voidBefore)) return 'expired'
+    if (record.state === 'waiting' && (now >= record.askedAt + lifeOf(record.kind) || record.askedAt < store.voidBefore)) return 'expired'
     if (record.state === 'running' && now >= (record.answeredAt ?? 0) + RUNNING_MAX_SECONDS) return 'unknown'
     return record.state
 }
 
 const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + KEPT_SECONDS
 
-const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' ? (record.text ?? '') : OUTCOME_TEXTS[state])
+const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' ? (record.text ?? '') : state === 'waiting' && record.kind === 'answerQuestion' ? WAITING_ANSWER : OUTCOME_TEXTS[state])
 
 async function all(store: RequestStore): Promise<Stored[]> {
     const flat = await store.redis(['HGETALL', requestKey(store.workspaceId)])
@@ -113,7 +120,9 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const open = same.find(({ state, answeredAt }) => state === 'waiting' || state === 'running' || (state === 'unknown' && now < answeredAt + UNKNOWN_SECONDS))
     if (open) return open.id
     if (same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', OUTCOME_TEXTS.declined)
-    if (kept.filter(({ record }) => stateOf(record, store) === 'waiting').length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
+    const standing = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
+    if (kind === 'answerQuestion' && standing.filter(({ record }) => record.kind === kind).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
+    if (standing.length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
 
     const prepared: Prepared<unknown> = await change.prepare(ctx, asked)
     await countRequest(store.redis, store.workspaceId, new Date(now * 1000))
@@ -150,8 +159,23 @@ export const outcomes = async (store: RequestStore): Promise<Outcome[]> => (awai
 
 // --- the admin's side ------------------------------------------------------------------------------------
 
-export async function waitingRequests(store: RequestStore): Promise<ChiefRequest[]> {
-    return (await all(store)).flatMap(({ id, record }) => (stateOf(record, store) === 'waiting' ? [{ id, kind: record.kind, title: record.title, rows: record.rows, note: record.note, askedAt: record.askedAt, expiresAt: record.askedAt + REQUEST_LIFE_SECONDS }] : []))
+const cardOf = ({ id, record }: Stored): ChiefRequest => ({ id, kind: record.kind, title: record.title, rows: record.rows, note: record.note, askedAt: record.askedAt, expiresAt: record.askedAt + lifeOf(record.kind) })
+
+export type Waiting = { requests: ChiefRequest[]; answers: boolean }
+
+// An answer to a question is not among them: only the admin it waits on sees one (lib/chief-questions.ts).
+export async function waitingRequests(store: RequestStore): Promise<Waiting> {
+    const kept = await all(store)
+    // What ran out keeps its title only, as an answered one does.
+    await Promise.all(kept.filter(({ record }) => record.input !== null && stateOf(record, store) === 'expired').map(stored => swap(store, stored, ANSWERED)))
+    const waiting = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
+    return { requests: waiting.filter(({ record }) => record.kind !== 'answerQuestion').map(cardOf), answers: waiting.some(({ record }) => record.kind === 'answerQuestion') }
+}
+
+const answerAsked = z.object({ memberId: z.string() })
+
+export async function waitingAnswers(store: RequestStore): Promise<{ request: ChiefRequest; memberId: string }[]> {
+    return (await all(store)).flatMap(stored => (stored.record.kind === 'answerQuestion' && stateOf(stored.record, store) === 'waiting' ? [{ request: cardOf(stored), memberId: answerAsked.parse(stored.record.input).memberId }] : []))
 }
 
 const gone = () => new ServiceError('requestGone', 'This request was already answered, or it ran out.')
@@ -168,13 +192,24 @@ export async function declineRequest(store: RequestStore, id: string): Promise<A
     return { state: 'declined', text: 'Declined. Nothing changed.' }
 }
 
-// The hub said no to the write itself: nothing was made. Every other failure after it was sent leaves it open.
-const clearlyRefused = (err: unknown) => err instanceof HubNotFound || err instanceof HubBusy || (err instanceof HubFailed && err.status < 500)
+// Why, when the hub gave a reason a person can act on.
+const REASONS: Record<string, string> = {
+    noFreeCoworkerSlot: 'There is no free Crew Member slot on the plan, so nothing changed. Switch another Crew Member off first.',
+    templateSubscriptionEnded: 'This Crew Member came from a template whose subscription ended, so nothing changed.',
+    alreadyMember: 'They are in this workspace already. Nothing changed.',
+    seatLimit: 'There is no free place for another person on the plan. Nothing changed.',
+    requestAlreadyAnswered: 'This question was answered already. Nothing was sent.',
+}
+const refusedBecause = (err: unknown): string => (err instanceof ChiefRefusal ? err.message : ((err instanceof HubFailed && err.reason && REASONS[err.reason]) || 'Your workspace refused it, so nothing changed.'))
 
-export async function approveRequest(store: RequestStore, ctx: ChangeContext, approved: ApprovedCall, id: string): Promise<AnsweredChiefRequest> {
+// The hub said no to the write itself: nothing was made. Every other failure after it was sent leaves it open.
+const clearlyRefused = (err: unknown) => err instanceof ChiefRefusal || err instanceof HubNotFound || err instanceof HubBusy || (err instanceof HubFailed && err.status < 500)
+
+export async function approveRequest(store: RequestStore, ctx: ChangeContext, approved: ApprovedCall, person: Person, id: string): Promise<AnsweredChiefRequest> {
     const stored = await waiting(store, id)
     const change = CHIEF_CHANGES[stored.record.kind]
-    if (!change) throw gone()
+    if (!change || (stored.record.kind === 'answerQuestion' && !person.shown)) throw gone()
+    if (isCrewChange(stored.record.kind) && !ctx.crewTools) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
     const finish = async (from: Stored, state: 'done' | 'failed' | 'unknown', text: string): Promise<AnsweredChiefRequest> => {
         await swap(store, from, { ...ANSWERED, state, text, answeredAt: store.nowSeconds() })
         return { state, text }
@@ -196,11 +231,11 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
     const running = await swap(store, stored, { state: 'running', answeredAt: store.nowSeconds() })
     if (!running) throw gone()
     try {
-        const text = await prepared.run(approved)
+        const text = await prepared.run(approved, person)
         return await finish(running, 'done', text).catch(() => ({ state: 'done' as const, text }))
     } catch (err) {
         console.error('[crew-cubed-service] chief request not made', store.workspaceId, stored.record.kind, err instanceof Error ? err.name : 'unknown')
-        const [state, text] = clearlyRefused(err) ? (['failed', 'Your workspace refused it, so nothing changed.'] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
+        const [state, text] = clearlyRefused(err) ? (['failed', refusedBecause(err)] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
         return finish(running, state, text).catch(() => ({ state, text }))
     }
 }

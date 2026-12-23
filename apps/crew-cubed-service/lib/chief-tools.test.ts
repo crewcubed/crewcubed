@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { forbiddenIn } from '../chief/words.js'
 import { paceOf, PACE_TEXTS, type PaceInput } from '../chief/pace.js'
 import { CHIEF_TEXTS } from './chief-errors.js'
-import { OUTCOME_TEXTS } from './chief-requests.js'
+import { OUTCOME_TEXTS, WAITING_ANSWER } from './chief-requests.js'
 import { CHIEF_TOOLS, runTool, toolList, type ChiefContext } from './chief-tools.js'
 import { APP_OPERATIONS, APPROVED_OPERATIONS, CHIEF_OPERATIONS, chiefClient } from './hub.js'
 import { activeWorkspace } from './identity.js'
@@ -40,16 +40,16 @@ async function setup(options: FakeHubOptions = {}) {
 
 describe("Chief's hub client", () => {
     it('reaches exactly the operations Chief needs, with his own key', async () => {
-        expect([...CHIEF_OPERATIONS].sort()).toEqual(['getUsage', 'getWorkspace', 'getWorkspaceAccess', 'listBoxes', 'listCoworkerImages', 'listCoworkers', 'listTemplates', 'runWorkspaceTool'])
+        expect([...CHIEF_OPERATIONS].sort()).toEqual(['getCoworker', 'getUsage', 'getWorkspace', 'getWorkspaceAccess', 'listBoxes', 'listCoworkerImages', 'listCoworkers', 'listTemplates', 'runWorkspaceTool'])
         const { hub, ctx } = await setup()
-        for (const write of [...APPROVED_OPERATIONS, 'updateCoworker', 'deleteBox', 'deleteCoworker']) await expect((ctx.org as (op: string) => Promise<unknown>)(write)).rejects.toThrow(`Operation not allowed: ${write}`)
+        for (const write of [...APPROVED_OPERATIONS.filter(operation => operation !== 'runWorkspaceTool'), 'updateCoworker', 'deleteBox', 'deleteCoworker']) await expect((ctx.org as (op: string) => Promise<unknown>)(write)).rejects.toThrow(`Operation not allowed: ${write}`)
         expect(hub.calls.every(call => call.auth === 'Bearer rko_chief')).toBe(true)
         expect(APP_OPERATIONS).toContain('updateCoworker')
     })
 
-    it("reaches one of the hub's workspace tools, the list of apps, and no other", async () => {
+    it("reaches three of the hub's workspace tools, lists all, and no other", async () => {
         const { hub, ctx } = await setup()
-        for (const tool of ['answer_card', 'list_pending_cards', 'read_conversation', 'db_execute', 'create_agent_share', 'add_vault_entry', 'update_agent', undefined])
+        for (const tool of ['answer_card', 'list_pending_cards', 'read_conversation', 'db_execute', 'create_agent_share', 'add_vault_entry', 'update_agent', 'attach_vault_entry', 'upsert_schedule', 'set_default_model', undefined])
             await expect(ctx.org('runWorkspaceTool', { params: { workspaceId: 7, ...(tool ? { tool } : {}) }, body: {} })).rejects.toThrow('Workspace tool not allowed')
         expect(hub.calls.some(call => call.path.includes('/tools/'))).toBe(false)
     })
@@ -138,6 +138,8 @@ describe('pace', () => {
     })
 })
 
+const CREW = ['crew_change_member', 'crew_change_instructions', 'crew_lend_app', 'crew_set_schedule', 'crew_list_models', 'crew_choose_model', 'crew_answer_question', 'crew_invite']
+
 describe('what Chief reads', () => {
     it('said no forbidden word in any answer or refusal above', () => {
         expect(spoken.length).toBeGreaterThan(8)
@@ -145,12 +147,13 @@ describe('what Chief reads', () => {
     })
 
     it('says no forbidden word in descriptions, refusals or pace answers', () => {
-        const texts = [...toolList().flatMap(tool => [tool.description, JSON.stringify(tool.inputSchema)]), ...Object.values(CHIEF_TEXTS), ...Object.values(OUTCOME_TEXTS), ...Object.values(PACE_TEXTS)]
+        const texts = [...toolList(true).flatMap(tool => [tool.description, JSON.stringify(tool.inputSchema)]), ...Object.values(CHIEF_TEXTS), ...Object.values(OUTCOME_TEXTS), WAITING_ANSWER, ...Object.values(PACE_TEXTS)]
         for (const text of texts) expect(forbiddenIn(text), text).toEqual([])
     })
 
-    it('lists nine tools, each input as JSON Schema', () => {
-        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', 'crew_requests', 'crew_list_apps', 'crew_status'])
-        for (const tool of toolList()) expect(tool.inputSchema).toMatchObject({ type: 'object' })
+    it('lists its tools, each input as JSON Schema, those that change the crew only where they are on', () => {
+        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', ...CREW, 'crew_requests', 'crew_list_apps', 'crew_status'])
+        expect(toolList(false).map(tool => tool.name)).toEqual(CHIEF_TOOLS.map(tool => tool.name).filter(name => !CREW.includes(name)))
+        for (const tool of toolList(true)) expect(tool.inputSchema).toMatchObject({ type: 'object' })
     })
 })

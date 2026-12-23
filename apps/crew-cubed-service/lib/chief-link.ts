@@ -63,6 +63,8 @@ async function readLink(redis: Redis, workspaceId: number): Promise<LinkRecord |
     return linkRecord.parse(JSON.parse(raw))
 }
 
+export const linkedChiefId = async (redis: Redis, workspaceId: number): Promise<string | null> => (await readLink(redis, workspaceId))?.chiefId ?? null
+
 const writeLink = (redis: Redis, workspaceId: number, link: LinkRecord) => redis(['SET', linkKey(workspaceId), JSON.stringify(link)])
 
 // Asked by the door on every request. With no record, no token works.
@@ -165,6 +167,12 @@ export async function ensureChiefLink(org: OrgCall, redis: Redis, workspaceId: n
 }
 
 const switchOwnCreateOff = (org: OrgCall, workspaceId: number, chiefId: string) => org('updateCoworker', { params: { workspaceId, coworkerId: chiefId }, body: { tools: { createAgent: false } } })
+
+// Which workspaces have the tools that change the crew (CHIEF_CREW_ROLLOUT, as CHIEF_LINK_ROLLOUT; unset reaches nobody).
+export const hasCrewTools = (env: { CHIEF_CREW_ROLLOUT?: string }, workspaceId: number): boolean => {
+    const rollout = linkRolloutOf(env.CHIEF_CREW_ROLLOUT)
+    return rollout === 'all' || rollout.has(workspaceId)
+}
 
 // CHIEF_LINK_ROTATE_BEFORE in seconds, NaN when it is no date.
 export const rotateBefore = (env: { CHIEF_LINK_ROTATE_BEFORE?: string }): number => (env.CHIEF_LINK_ROTATE_BEFORE ? Date.parse(env.CHIEF_LINK_ROTATE_BEFORE) / 1000 : 0)
