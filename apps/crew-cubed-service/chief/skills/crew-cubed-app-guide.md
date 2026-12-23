@@ -87,8 +87,13 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   an admin taps **Approve**. For a new Crew Member, read its instructions to the end first; **Approve** works after
   that. **Decline** ends it, and **Not Now** leaves it waiting. A request nobody answers ends after a day: ask Chief
   again. No card? Update the app and open it again. Chief never deletes.
+- **Set up a whole crew:** tell Chief what your business does and ask him to set up your crew. He proposes the Depts., a Core Crew
+  for your trade and the Crew Members it lacks, then asks for all of it on one card.
 - **Morning Brief:** ask Chief for one and tell him the hour. Each morning he writes one short message: what got done, what is
   stuck, what waits on you and what is planned. Each brief uses a little credit. Tell him to change or stop it.
+- **Crew Coach:** ask Chief to turn it on. Once a week he looks at how the crew worked, and when a Crew Member keeps running
+  into the same trouble he asks for a better instruction, two at most. It uses a little credit. Ask him to stop it any time.
+- **Find a setting:** ask Chief where a setting is. In the desktop app his link opens that screen; elsewhere it shows the steps.
 - **A project:** give Chief a goal that takes several Crew Members. He shows you a plan, hands out the steps, checks the work
   and gives you one result. Tell him to stop at any time. Anything sent, spent or published still waits for your OK.
 
