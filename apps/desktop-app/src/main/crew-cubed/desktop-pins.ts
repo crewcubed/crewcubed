@@ -43,7 +43,7 @@ async function call(method: 'GET' | 'PUT', workspace: string, body?: PinList): P
     if (!token) return { status: 'failed' }
     const res = await fetch(`${origins.service}/v1/pins`, {
         method,
-        headers: { authorization: `Bearer ${token}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: workspace, ...(body ? { 'content-type': 'application/json' } : {}) },
+        headers: { authorization: `Bearer ${token}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: workspace, [CREW_CUBED_SERVICE_HEADERS.timeZone]: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(SERVICE_TIMEOUT_MS),
     }).catch(() => null)
