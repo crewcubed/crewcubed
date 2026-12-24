@@ -67,15 +67,23 @@ jobs:
           git fetch --quiet upstream master
           git fetch --quiet --tags origin
           theirs="$(git show upstream/master:apps/desktop-app/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')"
+          # Read before the published releases: a build that finishes in between then shows as released.
+          building="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow crew-cubed-desktop-release.yml --branch "desktop-v$theirs" --limit 20 --json status -q '[.[] | select(.status != "completed")] | length')"
           released="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json tagName -q '.[].tagName' | sed -n 's/^desktop-v//p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
           echo "Rerun desktop: $theirs. Crew Cubed released: ${released:-none}."
           if [ -n "$released" ] && [ "$(printf '%s\n%s\n' "$released" "$theirs" | sort -V | tail -1)" = "$released" ]; then
             echo "Nothing to do."
             echo "action=none" >> "$GITHUB_OUTPUT"
           elif git rev-parse -q --verify "refs/tags/desktop-v$theirs" >/dev/null; then
-            # Tagged by an earlier run whose release failed (a notarization timeout, a busy Mac runner): build it again.
-            echo "desktop-v$theirs is tagged but not released: releasing it again."
-            echo "action=release" >> "$GITHUB_OUTPUT"
+            if [ "$building" -gt 0 ]; then
+              # A second build would wait its turn, then overwrite the files of the version just published.
+              echo "desktop-v$theirs is still being released: nothing to do."
+              echo "action=none" >> "$GITHUB_OUTPUT"
+            else
+              # Tagged by an earlier run whose release failed (a notarization timeout, a busy Mac runner): build it again.
+              echo "desktop-v$theirs is tagged but not released: releasing it again."
+              echo "action=release" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "action=sync" >> "$GITHUB_OUTPUT"
           fi

@@ -96,7 +96,8 @@ It publishes nothing and opens the issue "Desktop sync with Rerun needs a person
   a fine-grained token for this repository with Contents and Workflows read and write)
 
 Fix it by hand with the sync above and merge it; the next hourly run releases it. A tag whose release
-failed (a notarization timeout) is released again by the next run. Phones stay manual.
+failed (a notarization timeout) is released again by the next run; while its release is still queued or
+building, the run does nothing. Phones stay manual.
 
 Each release also carries the installers under names without the version
 (`crew-cubed-mac-arm64.dmg`, …), so `crewcubed.com/download/*` points at
