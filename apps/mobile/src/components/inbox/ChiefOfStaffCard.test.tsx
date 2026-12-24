@@ -26,6 +26,15 @@ describe('the Chief of Staff\'s card on the phone', () => {
         expect(onOpen).toHaveBeenCalledWith(recap)
     })
 
+    // [CREW-CUBED]
+    it('says Crew Member where Rerun\'s Chief of Staff wrote coworker, and leaves the Box app its name', async () => {
+        mockFetchPoints.mockResolvedValue(['A coworker lost its Box sign-in', 'Dropbox works'])
+        await render(<ChiefOfStaffCard recap={{ ...recap, title: 'Three coworkers are waiting on you' }} onOpen={jest.fn()} />)
+        expect(await screen.findByText('Three Crew Members are waiting on you')).toBeTruthy()
+        expect(screen.getByText('A Crew Member lost its Box sign-in')).toBeTruthy()
+        expect(screen.getByText('Dropbox works')).toBeTruthy()
+    })
+
     it('shows its title alone when the points cannot be read', async () => {
         mockFetchPoints.mockRejectedValue(new Error('offline'))
         await render(<ChiefOfStaffCard recap={recap} onOpen={jest.fn()} />)

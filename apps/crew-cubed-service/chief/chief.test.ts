@@ -20,9 +20,9 @@ describe("Chief's soul", () => {
         expect(Math.max(...Object.keys(versions).map(Number))).toBe(block.version)
     })
 
-    it('says no forbidden word, outside its two marked lines', () => {
+    it('says no forbidden word, outside its three marked lines', () => {
         expect(forbiddenIn(rulesBlocks(soul)[0].text)).toEqual([])
-        expect(soul.split('\n').filter(line => line.includes(ALLOW_MARKER))).toHaveLength(2)
+        expect(soul.split('\n').filter(line => line.includes(ALLOW_MARKER))).toHaveLength(3)
     })
 
     it('ships its block to the reconcile of live Chiefs (pnpm chief:guide)', () => {
