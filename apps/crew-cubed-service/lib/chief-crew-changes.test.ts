@@ -233,10 +233,10 @@ describe('a change on the crew', () => {
         expect(t.writes()).toEqual([])
     })
 
-    it('reaches four workspace tools behind the tap, and no other', async () => {
+    it('reaches only the workspace tools it needs behind the tap', async () => {
         const { send, calls } = fakeHub()
         const org = approvedClient({ origin: HUB, orgKey: 'k', fetch: send })
-        for (const name of ['delete_vault_entry', 'share_vault_entry', 'add_vault_entry', 'answer_card', 'db_execute', 'delete_schedule', 'upsert_trigger', 'list_vault']) await expect(org('runWorkspaceTool', { params: { workspaceId: 7, tool: name }, body: {} })).rejects.toThrow('Workspace tool not allowed')
+        for (const name of ['delete_vault_entry', 'share_vault_entry', 'add_vault_entry', 'answer_card', 'db_execute', 'delete_schedule', 'delete_skill', 'delete_trigger', 'delete_agent', 'delete_box', 'rotate_trigger_token', 'list_triggers', 'list_vault']) await expect(org('runWorkspaceTool', { params: { workspaceId: 7, tool: name }, body: {} })).rejects.toThrow('Workspace tool not allowed')
         expect(calls).toEqual([])
     })
 })

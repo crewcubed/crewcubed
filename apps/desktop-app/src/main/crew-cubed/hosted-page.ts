@@ -8,6 +8,7 @@ import { tellPagePortraitCubes } from './portrait-cubes'
 import { tellPageRecent } from './recent-order'
 import { tellPagePins } from './desktop-pins'
 import { allCubePictures } from './cubes'
+import { crewServiceOrigin } from './service-call'
 import { hostedPageScript } from './hosted-page-script'
 import { deptRoomPicture } from './dept-room'
 import './template-cubes'
@@ -29,7 +30,7 @@ function addToHostedPage(contents: WebContents): void {
             tellPagePortraitCubes(contents)
             tellPageRecent(contents)
             tellPagePins(contents)
-            return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())}); window.__crewCubedDeptRoom?.(${JSON.stringify(deptRoomPicture())})`, true)
+            return contents.executeJavaScript(`window.__crewCubedCubes?.(${JSON.stringify(allCubePictures())}); window.__crewCubedDeptRoom?.(${JSON.stringify(deptRoomPicture())}); window.__crewCubedSettingsLinks?.(${JSON.stringify(crewServiceOrigin())})`, true)
         }),
         'crew-cubed hosted page',
     )

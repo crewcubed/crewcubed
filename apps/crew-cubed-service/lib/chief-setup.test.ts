@@ -169,10 +169,10 @@ describe('One-Card Setup', () => {
         expect(t.writes()).toEqual([])
     })
 
-    it('is only where the newest tools are on, also at the tap', async () => {
-        const env = { ...ENV, CHIEF_NEXT_ROLLOUT: '' }
+    it('is only where the crew tools are on, also at the tap', async () => {
+        const env = { ...ENV, CHIEF_CREW_ROLLOUT: '' }
         expect((await setup({}, env).chief('crew_set_up', BARBER)).error).toBe(true)
-        expect((await setup({}, { ...ENV, CHIEF_CREW_ROLLOUT: '' }).chief('crew_set_up', BARBER)).error).toBe(true)
+        expect((await setup({}, { ...ENV, CHIEF_NEXT_ROLLOUT: '' }).chief('crew_set_up', BARBER)).error).toBe(false)
         const t = setup()
         await t.chief('crew_set_up', BARBER)
         t.pass(60_000)

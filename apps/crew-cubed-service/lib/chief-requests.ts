@@ -4,21 +4,25 @@ import { createHash, randomBytes } from 'node:crypto'
 import { CHIEF_REQUEST_STATES, chiefRequestRowSchema, type AnsweredChiefRequest, type ChiefRequest, type ChiefRequestState } from '@rerun/contracts'
 import { z } from 'zod'
 
-import { CHIEF_CHANGES, NEXT_CHANGES, type ChangeContext, type ChangeKind, type Prepared } from './chief-changes.js'
+import { CHIEF_CHANGES, NEXT_CHANGES, type Change, type ChangeContext, type ChangeKind, type Prepared } from './chief-changes.js'
 import { isCrewChange } from './chief-crew-changes.js'
 import { ChiefRefusal, refusalOf } from './chief-errors.js'
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { countRequest } from './chief-limits.js'
 import { ServiceError } from './errors.js'
-import { HubFailed, type ApprovedCall } from './hub.js'
+import { HubBusy, HubFailed, type ApprovedCall } from './hub.js'
 import type { Person } from './person.js'
 import type { Redis } from './redis.js'
 
 const REQUEST_LIFE_SECONDS = 24 * 60 * 60
-// A question is answered soon or not at all. Chief cannot see whether one waits, so few such requests may stand at once.
+// Shown only to the admin they are about, beside something of theirs (lib/chief-questions.ts). Answered soon or not at all, and
+// Chief cannot see whether anybody sees one, so few may stand at once.
+export const PERSONAL_KINDS = ['answerQuestion', 'answerApproval', 'archiveChats'] as const
+export type PersonalKind = (typeof PERSONAL_KINDS)[number]
+const isPersonal = (kind: string): kind is PersonalKind => (PERSONAL_KINDS as readonly string[]).includes(kind)
 export const ANSWER_LIFE_SECONDS = 2 * 60 * 60
 export const ANSWERS_MAX = 3
-const lifeOf = (kind: string) => (kind === 'answerQuestion' ? ANSWER_LIFE_SECONDS : REQUEST_LIFE_SECONDS)
+const lifeOf = (kind: string) => (isPersonal(kind) ? ANSWER_LIFE_SECONDS : REQUEST_LIFE_SECONDS)
 const KEPT_SECONDS = 48 * 60 * 60
 // The weekly Crew Coach asks what became of last week's rules.
 const COACHED_KEPT_SECONDS = 9 * 24 * 60 * 60
@@ -47,6 +51,8 @@ const recordSchema = z.object({
     state: z.enum(CHIEF_REQUEST_STATES),
     answeredAt: z.number().optional(),
     text: z.string().optional(),
+    // The id of the second card, once the first was approved.
+    secondId: z.string().optional(),
 })
 type RequestRecord = z.infer<typeof recordSchema>
 type Stored = { id: string; raw: string; record: RequestRecord }
@@ -71,6 +77,12 @@ export const OUTCOME_TEXTS = {
     changed: 'Something changed since this was asked, so nothing was done. Look again and ask again.',
 } as const
 export const WAITING_ANSWER = 'It is not sent yet. The card shows only to an admin this Crew Member waits on with one question, for two hours. If they see none, they answer in the chat of the Crew Member.'
+export const WAITING_PERSONAL: Record<PersonalKind, string> = {
+    answerQuestion: WAITING_ANSWER,
+    answerApproval: 'It is not decided yet. The card shows only to an admin this Crew Member waits on with an approval, for two hours. If they see none, they answer in the chat of the Crew Member.',
+    archiveChats: 'Nothing is archived yet. The card shows each admin their own old chats, for two hours. If they see none, they have no finished chat that old with this Crew Member.',
+}
+const TWICE = 'It asks for two approvals, on two cards. The first may be given already.'
 
 function read(id: string, raw: unknown): Stored | null {
     if (typeof raw !== 'string') return null
@@ -91,7 +103,7 @@ function stateOf(record: RequestRecord, store: Pick<RequestStore, 'nowSeconds' |
 
 const isOld = (record: RequestRecord, now: number): boolean => now >= (record.answeredAt ?? record.askedAt) + keptOf(record.kind)
 
-const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' || (state === 'unknown' && record.text) ? (record.text ?? '') : state === 'waiting' && record.kind === 'answerQuestion' ? WAITING_ANSWER : OUTCOME_TEXTS[state])
+const textOf = (record: RequestRecord, state: ChiefRequestState): string => (state === 'done' || state === 'failed' || (state === 'unknown' && record.text) ? (record.text ?? '') : state === 'waiting' && isPersonal(record.kind) ? WAITING_PERSONAL[record.kind] : state === 'waiting' && record.secondId ? `${OUTCOME_TEXTS.waiting} ${TWICE}` : OUTCOME_TEXTS[state])
 
 async function all(store: RequestStore): Promise<Stored[]> {
     const flat = await store.redis(['HGETALL', requestKey(store.workspaceId)])
@@ -126,10 +138,10 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     const same = kept.filter(({ record }) => record.fingerprint === fingerprint).map(stored => ({ id: stored.id, state: stateOf(stored.record, store), answeredAt: stored.record.answeredAt ?? 0 }))
     const open = same.find(({ state, answeredAt }) => state === 'waiting' || state === 'running' || (state === 'unknown' && now < answeredAt + UNKNOWN_SECONDS))
     if (open) return open.id
-    // The same words may answer another question.
-    if (kind !== 'answerQuestion' && same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', ASKED_AND_DECLINED)
+    // The same words may be about another question.
+    if (!isPersonal(kind) && same.some(({ state, answeredAt }) => state === 'declined' && now < answeredAt + REQUEST_LIFE_SECONDS)) throw new ChiefRefusal('refused', ASKED_AND_DECLINED)
     const standing = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
-    if (kind === 'answerQuestion' && standing.filter(({ record }) => record.kind === kind).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
+    if (isPersonal(kind) && standing.filter(({ record }) => isPersonal(record.kind)).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
     if (standing.length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
 
     const prepared: Prepared<unknown> = await change.prepare(ctx, asked)
@@ -167,37 +179,52 @@ export const outcomes = async (store: RequestStore): Promise<Outcome[]> => (awai
 
 // --- the admin's side ------------------------------------------------------------------------------------
 
-const cardOf = ({ id, record }: Stored): ChiefRequest => ({ id, kind: record.kind, title: record.title, rows: record.rows, note: record.note, askedAt: record.askedAt, expiresAt: record.askedAt + lifeOf(record.kind) })
+// A second card is another one to the apps, so a second tap on the first answers nothing.
+const shownId = ({ id, record }: Stored) => record.secondId ?? id
+const cardOf = (stored: Stored): ChiefRequest => cardWith(shownId(stored), stored.record)
+const cardWith = (id: string, record: RequestRecord): ChiefRequest => ({ id, kind: record.kind, title: record.title, rows: record.rows, note: record.note, askedAt: record.askedAt, expiresAt: record.askedAt + lifeOf(record.kind) })
 
-export type Waiting = { requests: ChiefRequest[]; answers: boolean }
+export type Waiting = { requests: ChiefRequest[]; personal: boolean }
 
-// An answer to a question is not among them: only the admin it waits on sees one (lib/chief-questions.ts).
+// The personal ones are not among them (lib/chief-questions.ts).
 export async function waitingRequests(store: RequestStore): Promise<Waiting> {
     const kept = await all(store)
     // What ran out keeps its title only, as an answered one does.
     await Promise.all(kept.filter(({ record }) => record.input !== null && stateOf(record, store) === 'expired').map(stored => swap(store, stored, ANSWERED)))
     const waiting = kept.filter(({ record }) => stateOf(record, store) === 'waiting')
-    return { requests: waiting.filter(({ record }) => record.kind !== 'answerQuestion').map(cardOf), answers: waiting.some(({ record }) => record.kind === 'answerQuestion') }
+    return { requests: waiting.filter(({ record }) => !isPersonal(record.kind)).map(cardOf), personal: waiting.some(({ record }) => isPersonal(record.kind)) }
 }
 
-const answerAsked = z.object({ memberId: z.string() })
-
-export async function waitingAnswers(store: RequestStore): Promise<{ request: ChiefRequest; memberId: string }[]> {
-    return (await all(store)).flatMap(stored => (stored.record.kind === 'answerQuestion' && stateOf(stored.record, store) === 'waiting' ? [{ request: cardOf(stored), memberId: answerAsked.parse(stored.record.input).memberId }] : []))
+export async function waitingPersonal(store: RequestStore): Promise<{ request: ChiefRequest; kind: PersonalKind; input: unknown }[]> {
+    return (await all(store)).flatMap(stored => (isPersonal(stored.record.kind) && stateOf(stored.record, store) === 'waiting' ? [{ request: cardOf(stored), kind: stored.record.kind, input: stored.record.input }] : []))
 }
 
 const gone = () => new ServiceError('requestGone', 'This request was already answered, or it ran out.')
 const ANSWERED: Partial<RequestRecord> = { rows: [], note: '', input: null }
 
 async function waiting(store: RequestStore, id: string): Promise<Stored> {
-    const stored = await one(store, id)
+    const stored = (await all(store)).find(candidate => shownId(candidate) === id)
     if (!stored || stateOf(stored.record, store) !== 'waiting') throw gone()
     return stored
 }
 
-export async function declineRequest(store: RequestStore, id: string): Promise<AnsweredChiefRequest> {
-    if (!(await swap(store, await waiting(store, id), { ...ANSWERED, state: 'declined', answeredAt: store.nowSeconds() }))) throw gone()
-    return { state: 'declined', text: 'Declined. Nothing changed.' }
+// Some changes tell somebody no; every other decline changes nothing.
+export async function declineRequest(store: RequestStore, ctx: ChangeContext, person: Person, id: string): Promise<AnsweredChiefRequest> {
+    const stored = await waiting(store, id)
+    const { kind, input } = stored.record
+    if (isPersonal(kind) && !person.shown) throw gone()
+    let text = 'Declined. Nothing changed.'
+    if (kind === 'answerApproval') {
+        try {
+            text = (await (await (CHIEF_CHANGES[kind] as Change<unknown>).prepare(ctx, input)).declined?.(person)) ?? text
+        } catch (err) {
+            const noOneToTell = err instanceof ChiefRefusal ? err.code === 'refused' : clearlyRefused(err) && !(err instanceof HubBusy)
+            if (!noOneToTell) throw new ServiceError('hubUnavailable', 'Crew Cubed could not reach your workspace. Nothing changed. Try again in a minute.')
+            text = 'Declined. The Crew Member was not told: it was answered already, or somebody else answers for it.'
+        }
+    }
+    if (!(await swap(store, stored, { ...ANSWERED, state: 'declined', answeredAt: store.nowSeconds() }))) throw gone()
+    return { state: 'declined', text }
 }
 
 // Why, when the hub gave a reason a person can act on.
@@ -207,23 +234,25 @@ const REASONS: Record<string, string> = {
     alreadyMember: 'They are in this workspace already. Nothing changed.',
     seatLimit: 'There is no free place for another person on the plan. Nothing changed.',
     requestAlreadyAnswered: 'This question was answered already. Nothing was sent.',
+    boxStillHoldsCoworkers: 'This Dept. still has Crew Members, so nothing changed.',
 }
 const refusedBecause = (err: unknown): string => (err instanceof ChiefRefusal ? err.message : ((err instanceof HubFailed && err.reason && REASONS[err.reason]) || 'Your workspace refused it, so nothing changed.'))
 
 export async function approveRequest(store: RequestStore, ctx: ChangeContext, approved: ApprovedCall, person: Person, id: string): Promise<AnsweredChiefRequest> {
     const stored = await waiting(store, id)
     const change = CHIEF_CHANGES[stored.record.kind]
-    if (!change || (stored.record.kind === 'answerQuestion' && !person.shown)) throw gone()
-    if ((isCrewChange(stored.record.kind) && !ctx.crewTools) || (NEXT_CHANGES.has(stored.record.kind) && !ctx.nextTools)) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
+    if (!change || (isPersonal(stored.record.kind) && !person.shown)) throw gone()
+    if (((stored.record.kind === 'setUp' || isCrewChange(stored.record.kind)) && !ctx.crewTools) || (NEXT_CHANGES.has(stored.record.kind) && !ctx.nextTools)) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
     const finish = async (from: Stored, state: 'done' | 'failed' | 'unknown', text: string): Promise<AnsweredChiefRequest> => {
         await swap(store, from, { ...ANSWERED, state, text, answeredAt: store.nowSeconds() })
         return { state, text }
     }
 
+    const second = stored.record.secondId !== undefined
     let prepared: Prepared<unknown>
     try {
         prepared = await change.prepare(ctx, stored.record.input)
-        await ctx.reserve(typeof change.writeCalls === 'number' ? change.writeCalls : change.writeCalls(stored.record.input))
+        if (!prepared.again || second) await ctx.reserve(typeof change.writeCalls === 'number' ? change.writeCalls : change.writeCalls(stored.record.input))
     } catch (err) {
         const refusal = refusalOf(err)
         if (refusal.code === 'refused') return finish(stored, 'failed', refusal.message)
@@ -231,7 +260,13 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
         throw new ServiceError('hubUnavailable', 'Crew Cubed could not reach your workspace. Nothing changed. Try again in a minute.')
     }
     const { title, rows, note } = stored.record
-    if (JSON.stringify(prepared.card) !== JSON.stringify({ title, rows, note })) return finish(stored, 'failed', OUTCOME_TEXTS.changed)
+    const expected = second ? { ...prepared.card, ...prepared.again } : prepared.card
+    if (JSON.stringify(expected) !== JSON.stringify({ title, rows, note })) return finish(stored, 'failed', OUTCOME_TEXTS.changed)
+
+    if (prepared.again && !second) {
+        if (!(await swap(store, stored, { ...prepared.again, secondId: randomBytes(16).toString('hex') }))) throw gone()
+        return { state: 'waiting', text: 'Nothing is deleted yet. One more card asks you to confirm it.' }
+    }
 
     const running = await swap(store, stored, { state: 'running', answeredAt: store.nowSeconds() })
     if (!running) throw gone()

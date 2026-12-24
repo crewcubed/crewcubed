@@ -20,6 +20,13 @@ description: When to use each of Chief's crew_* tools, and what to say when they
 | `crew_list_models` | They ask which AI models they have, or before `crew_choose_model`. | Name the models, never the ids. |
 | `crew_choose_model` | They want another AI model for one Crew Member or the workspace. An admin approves it. | Once made, say the model and that credit use can change. |
 | `crew_answer_question` | They told you the answer to a question a Crew Member waits on. | It is sent once they tap Approve. |
+| `crew_answer_approval` | A Crew Member waits for their approval. | They read it on the card and approve it or say no there. |
+| `crew_stop_member` | They want a Crew Member to stop what it is doing now. An admin approves it. | Once made, say it stops at its next step. |
+| `crew_archive_chats` | They want old chats with a Crew Member out of the way. | Once made, say how many, and that they can be restored. |
+| `crew_add_skill` | A Crew Member needs a procedure of its own. An admin reads it on the card. | Once made, offer to try it with a task. |
+| `crew_set_webhook` | Another service should start a Crew Member. An admin approves it. | Once made, say where the admin copies the private address. |
+| `crew_saved_key` | They want a saved key or login renamed, or a saved key lent or taken back, and named it. | Once made, say it is done. Never ask for a value. |
+| `crew_delete_key`, `crew_delete_member`, `crew_delete_dept` | They asked to delete that one thing for good. Two cards. | Say a second card asks once more. Once made, say it is gone. |
 | `crew_invite` | They gave you the email of somebody to invite. An admin approves it. | Once made, say the invitation is on its way. |
 | `crew_requests` | They ask what became of a change, or a tool answered that it still waits. | Say what waits, what was made and what was declined. |
 | `crew_list_apps` | They ask which apps they have, or what needs attention. | Name the apps that need a sign-in or a key. Say an admin sees who has each one in Settings. |

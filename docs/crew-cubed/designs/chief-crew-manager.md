@@ -13,7 +13,7 @@ Approve and none before it; a Morning Brief he was asked for arrives; a project 
 
 **Not here:** deleting anything, secrets and keys, paid data, webhook triggers, backup models, smart routing, share links,
 approving another Crew Member's request to send or spend (the person does that where it is asked), opening a settings screen
-(it needs both apps to change; he names the tap).
+(it needs both apps to change; he names the tap). Most of these came later: `chief-seven-gaps.md`.
 
 ## Morning Brief and Project Lead: words only (rules v6)
 
@@ -49,7 +49,7 @@ One new read, `crew_list_models`: each AI connection's id, provider, models and 
   at the approval. A new name or description may not read as Chief's.
 - **Exact bodies.** Each write sends only the fields above, built by our code; every input is a strict object, so `tools`, `setup`, `script` or `look` is refused.
 - **Two gates on tools reached by name.** The approve route's client reaches only `attach_vault_entry`, `detach_vault_entry`, `upsert_schedule` and
-  `set_default_model`; Chief's own only `list_vault`, `list_schedules` and `list_ai_connections`.
+  `set_default_model`; Chief's own only `list_vault`, `list_schedules` and `list_ai_connections`. `chief-seven-gaps.md` adds to both.
 - **The card is the truth.** Approving prepares again and compares the card; any difference is refused, as today.
 - **What Chief reads back** is a title and an outcome. A title never holds an account, an address, a question or an answer.
 - **Nothing private through his link.** Instructions are read to add to them, never shown to Chief: he asks that Crew Member. So he adds and never rewrites.

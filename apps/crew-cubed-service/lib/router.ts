@@ -16,7 +16,7 @@ import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
 import { sweepGuides } from './guide.js'
 import { hasCrewTools, hasNextTools, nextRolloutOf, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
-import { questionCards, viewOf } from './chief-questions.js'
+import { personalCards, viewOf } from './chief-questions.js'
 import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
 import { approvalBudget } from './chief-limits.js'
@@ -178,11 +178,12 @@ async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId,
     const store = requestStore(env, send, workspaceId)
     const view = await viewOf(store, cardId, userId)
     const id = view?.requestId ?? cardId
-    if (answer === 'decline') return declineRequest(store, id)
-    if (env.CHIEF_MCP_PAUSED === 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
+    // A no goes through while the changes are paused.
+    if ((env.CHIEF_MCP_PAUSED === 'on' && answer === 'approve') || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
     const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
-    const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view } : {}) })
-    return approveRequest(store, { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }, approvedClient(config), person, id)
+    const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view.shown } : {}) })
+    const ctx = { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }
+    return answer === 'decline' ? declineRequest(store, ctx, person, id) : approveRequest(store, ctx, approvedClient(config), person, id)
 }
 
 // Vercel puts the visitor's address first in x-forwarded-for.
@@ -228,10 +229,10 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             const { workspaceId, userId, admin, workspace } = await sessionOf(req, env.HUB_ORIGIN, send)
             if (!admin) return jsonResponse({ admin, workspace, requests: [] })
             const store = requestStore(env, send, workspaceId)
-            const { requests, answers } = await waitingRequests(store)
-            // The person's own chats are read only while an answer waits for somebody.
-            const questions = answers ? await questionCards(store, personOf({ origin: env.HUB_ORIGIN, token: bearerOf(req) as string, workspaceId, userId, send })) : []
-            return jsonResponse({ admin, workspace, requests: [...requests, ...questions].sort((a, b) => a.askedAt - b.askedAt) })
+            const { requests, personal } = await waitingRequests(store)
+            // The person's own chats are read only while a personal card waits.
+            const own = personal ? await personalCards(store, personOf({ origin: env.HUB_ORIGIN, token: bearerOf(req) as string, workspaceId, userId, send })) : []
+            return jsonResponse({ admin, workspace, requests: [...requests, ...own].sort((a, b) => a.askedAt - b.askedAt) })
         }
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)

@@ -26,10 +26,19 @@ export type FakeHubOptions = {
     // Ids switched off: the hub reads nothing of them.
     off?: string[]
     schedules?: Record<string, unknown>[]
+    // What a Crew Member has already, by its id, and what could not be read of it.
+    holds?: Record<string, { skills?: unknown[]; schedules?: unknown[]; triggers?: unknown[]; unavailable?: string[] }>
+    // What each Crew Member is doing, by its id.
+    running?: Record<string, string[]>
+    // Runs whose stop fails.
+    stopFails?: string[]
+    // Every person's finished chats.
+    chats?: { id: string; agentId: string; title: string; status?: string; kind?: string; updatedAt: string }[]
+    archiveFails?: string[]
     connections?: { id: string; name: string; provider: string; models: string[]; connected: boolean }[]
     features?: Record<string, unknown>
     // What each person's app sees waiting, by the bearer of their session.
-    waiting?: Record<string, { sessionId: string; agentId: string; toolCallId: string; questions: { question: string; options?: (string | { label: string; description: string })[]; multiple?: boolean }[]; status?: string }[]>
+    waiting?: Record<string, { sessionId: string; agentId: string; toolCallId: string; questions?: { question: string; options?: (string | { label: string; description: string })[]; multiple?: boolean }[]; approvals?: { action: string; detail?: string }[]; status?: string }[]>
     // A refusal of any write on a Crew Member, with the hub's reason.
     // A no from the Vault, after the change was made or before.
     lateNo?: 'changed' | 'unchanged'
@@ -71,6 +80,8 @@ export function fakeHub(options: FakeHubOptions = {}) {
         agents: [...(options.agents ?? [{ id: 'chief', name: 'Chief', description: 'Lead', status: 'idle', space_id: 'b1', handle: 'chief', soul: 'secret soul' }])],
         vault: [...(options.vault ?? [])].map(entry => ({ sharedWithAll: false, coworkers: [], ...entry })) as Required<Pick<FakeVaultEntry, 'id' | 'kind' | 'name' | 'status' | 'sharedWithAll' | 'coworkers'>>[],
         waiting: structuredClone(options.waiting ?? {}),
+        chats: structuredClone(options.chats ?? []),
+        running: structuredClone(options.running ?? {}),
         off: [...(options.off ?? [])],
         schedules: [...(options.schedules ?? [])],
         templates: options.templates ?? [
@@ -96,14 +107,29 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (url.pathname.startsWith('/api/v1/')) {
             if (options.chatsDown) return json({ error: 'down' }, 503)
             const mine = state.waiting[(new Headers(init?.headers).get('authorization') ?? '').replace('Bearer ', '')] ?? []
-            if (url.pathname === '/api/v1/inbox') return json({ items: mine.map((item, i) => ({ id: item.sessionId, sessionId: item.sessionId, sessionIds: [item.sessionId], agentId: item.agentId, agentName: 'x', status: item.status ?? 'awaiting_question', title: 't', message: null, updatedAt: `2026-12-22T1${i}:00:00Z`, count: 1 })), running: 0 })
+            if (url.pathname === '/api/v1/inbox') return json({ items: mine.map((item, i) => ({ id: item.sessionId, sessionId: item.sessionId, sessionIds: [item.sessionId], agentId: item.agentId, agentName: 'x', status: item.status ?? (item.approvals ? 'awaiting_approval' : 'awaiting_question'), title: 't', message: null, updatedAt: `2026-12-22T1${i}:00:00Z`, count: 1 })), running: 0 })
             const [, id, what] = url.pathname.match(/^\/api\/v1\/conversations\/([^/]+)\/(messages|reply)$/) ?? []
             const at = mine.findIndex(item => item.sessionId === id)
-            if (what === 'messages') return json([{ id: 'm', role: 'assistant', parts: [{ type: 'tool-ask_user', toolCallId: mine[at]?.toolCallId, input: { questions: mine[at]?.questions } }] }])
+            if (what === 'messages') return json([{ id: 'm', role: 'assistant', parts: [mine[at]?.approvals ? { type: 'tool-request_approval', toolCallId: mine[at]?.toolCallId, input: { approvals: mine[at]?.approvals } } : { type: 'tool-ask_user', toolCallId: mine[at]?.toolCallId, input: { questions: mine[at]?.questions } }] }])
             if (what === 'reply') {
                 if (mine[at]?.toolCallId !== body.toolCallId) return json({ error: 'x', code: 'requestAlreadyAnswered' }, 409)
                 mine.splice(at, 1)
                 return json({ runId: 'r' })
+            }
+            const listed = url.pathname.match(/^\/api\/v1\/agents\/([^/]+)\/conversations$/)?.[1]
+            if (listed) return json(state.chats.filter(chat => chat.agentId === listed && chat.updatedAt < (url.searchParams.get('before') ?? '9')).map(chat => ({ status: 'idle', kind: 'thread', ...chat, engineSessionId: 'e', source: 'dashboard', originAgentName: null })))
+            const archived = url.pathname.match(/^\/api\/v1\/conversations\/([^/]+)\/archive$/)?.[1]
+            if (archived) {
+                if (options.archiveFails?.includes(archived)) return json({ error: 'x' }, 502)
+                state.chats = state.chats.filter(chat => chat.id !== archived)
+                return new Response(null, { status: 204 })
+            }
+            const [, kindGone, gone] = url.pathname.match(/^\/api\/v1\/(agents|vault)\/([^/]+)$/) ?? []
+            if (method === 'DELETE' && kindGone) {
+                if (options.refuseWrite) return json({ error: 'x', code: options.refuseWrite.reason }, options.refuseWrite.status)
+                if (kindGone === 'agents') state.agents = state.agents.filter(agent => agent.id !== gone)
+                else state.vault = state.vault.filter(entry => entry.id !== gone)
+                return new Response(null, { status: 204 })
             }
             if (url.pathname === '/api/v1/members/invites') return options.refuseWrite ? json({ error: 'x', code: options.refuseWrite.reason }, options.refuseWrite.status) : json({ inviteUrl: 'https://secret.test/join' })
         }
@@ -124,6 +150,10 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (path === '/organization/coworker-images') return options.pictures === 'down' ? json({ error: 'down' }, 502) : json({ images: options.pictures ?? [], chiefOfStaffImageUrl: null })
         if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: (options.paidAccounts ?? []).map((account, i) => ({ id: `paid-${i}`, name: 'Paid', coworkers: [], ...account })), coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
         if (path === '/workspaces/7/tools/list_schedules') return json({ schedules: state.schedules })
+        if (path === '/workspaces/7/tools/get_team_status') return json({ checkedAt: 'x', agents: state.agents.filter(agent => !body.agentId || agent.id === body.agentId).map(agent => ({ id: agent.id, name: agent.name, status: 'working', running: (state.running[agent.id] ?? []).map(runId => ({ runId, sessionId: `s-${runId}`, trigger: 'chat', startedAt: 'x', steps: 3 })), waitingOn: [], lastRun: null })) })
+        if (path === '/workspaces/7/tools/cancel_run') return options.stopFails?.includes(body.runId) ? json({ error: 'x' }, 502) : json({ cancelled: true })
+        if (path === '/workspaces/7/tools/upsert_trigger') return json({ slug: 'made', url: 'https://hub.test/hook/PRIVATE' })
+        if (['upsert_skill', 'rename_vault_entry'].some(tool => path === `/workspaces/7/tools/${tool}`)) return json({})
         if (path === '/workspaces/7/tools/list_ai_connections') return json({ default: { connectionId: 'c1', model: 'small', connectionName: 'x' }, connections: options.connections ?? [{ id: 'c1', name: 'boss@shop.test', provider: 'claude', models: ['small', 'large'], connected: true }, { id: 'c2', name: 'Old', provider: 'openai', models: ['gpt'], connected: false }], backups: {}, routing: {} })
         if (['attach_vault_entry', 'detach_vault_entry', 'upsert_schedule', 'set_default_model'].some(tool => path === `/workspaces/7/tools/${tool}`)) {
             if (options.lateNo) {
@@ -155,6 +185,10 @@ export function fakeHub(options: FakeHubOptions = {}) {
             if (options.dept === 'lost') return json({ error: 'The engine did not answer' }, 502)
             return json({ boxes: landed.map(({ id, name }) => ({ spaceId: id, name })), ...(options.deptFails ? { failed: options.deptFails.map(name => ({ name, error: 'no' })) } : {}) }, 201)
         }
+        if (path.startsWith('/workspaces/7/boxes/') && method === 'DELETE') {
+            state.boxes = state.boxes.filter(box => box.id !== path.split('/').pop())
+            return json({})
+        }
         if (path.startsWith('/workspaces/7/boxes/') && method === 'PATCH') {
             const box = state.boxes.find(b => b.id === path.split('/').pop())
             if (box) box.name = body.name
@@ -165,7 +199,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
             const agent = state.agents.find(a => a.id === path.split('/').pop())
             if (!agent) return json({ error: 'Not found' }, 404)
             if (state.off.includes(agent.id)) return json({ error: { code: 'refused', reason: 'coworkerSwitchedOffByHand', message: 'x' } }, 422)
-            return json({ ...agent, soul: agent.soul ?? 'Be kind.', model: 'small', mcpServers: [] })
+            return json({ skills: [], schedules: [], triggers: [], ...options.holds?.[agent.id], ...agent, soul: agent.soul ?? 'Be kind.', model: 'small', mcpServers: [] })
         }
         if (path.startsWith('/workspaces/7/coworkers/') && method === 'PATCH') {
             const agent = state.agents.find(a => a.id === path.split('/').pop())

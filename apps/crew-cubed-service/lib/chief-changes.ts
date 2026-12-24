@@ -9,6 +9,7 @@ import type { ApprovedCall, ChiefCall } from './hub.js'
 import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { CREW_CHANGES, type CrewChangeKind } from './chief-crew-changes.js'
+import { NEWEST_CHANGES, type NewestChangeKind } from './chief-next-changes.js'
 import { setUp } from './chief-setup.js'
 import type { Person } from './person.js'
 
@@ -27,7 +28,9 @@ export type ChangeContext = {
 type Card = Pick<ChiefRequest, 'title' | 'rows' | 'note'>
 // `landed`: for a write the hub does in several steps, so its no may come after the change: what is so now, or null.
 // `input`: what was asked, with what was settled at the asking (the cube), so a second look settles it the same way.
-export type Prepared<I> = { input: I; card: Card; run(org: ApprovedCall, person: Person): Promise<string>; landed?(): Promise<string | null> }
+// `again`: the words of a second card, for what cannot be undone: only its approval runs the change.
+// `declined`: what a no does, for a change where it does something.
+export type Prepared<I> = { input: I; card: Card; again?: Pick<Card, 'title' | 'note'>; run(org: ApprovedCall, person: Person): Promise<string>; declined?(person: Person): Promise<string>; landed?(): Promise<string | null> }
 export type Change<I> = { input: z.ZodType<I>; writeCalls: number | ((input: I) => number); prepare(ctx: ChangeContext, input: I): Promise<Prepared<I>> }
 
 const SWITCH_STEPS = 'They start switched on while the plan has a free Crew Member slot for each. An admin can switch any of them off or on from the Crew Member menu on the phone or the desktop.'
@@ -153,7 +156,7 @@ const createMember: Change<MemberInput> = {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each change checks its own input
-export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept, setUp, ...CREW_CHANGES }
-export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept' | 'setUp' | CrewChangeKind
+export const CHIEF_CHANGES: Record<string, Change<any>> = { createMember, installTemplate, createDept, renameDept, setUp, ...CREW_CHANGES, ...NEWEST_CHANGES }
+export type ChangeKind = 'createMember' | 'installTemplate' | 'createDept' | 'renameDept' | 'setUp' | CrewChangeKind | NewestChangeKind
 // The newest, tried in a few workspaces before everybody's (CHIEF_NEXT_ROLLOUT).
-export const NEXT_CHANGES: ReadonlySet<string> = new Set<ChangeKind>(['setUp'])
+export const NEXT_CHANGES: ReadonlySet<string> = new Set(Object.keys(NEWEST_CHANGES))

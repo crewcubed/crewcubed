@@ -14,7 +14,7 @@ tapped once per thing. Everything is on the card, every instruction to its end.
   workspace's switch for new Crew Members, each its own cube.
 - **Several writes, so it can stop half way.** In order: Depts., Core Crew, Crew Members. At the first that fails it stops and the
   answer says what was made, what was refused or unclear, and what was not started (`PartlyMade`). The hub answers well when only some Depts.
-  or some of a Core Crew were made: the answer names those missing. Nothing is taken back: Chief never deletes.
+  or some of a Core Crew were made: the answer names those missing. Nothing is taken back.
 - **Time.** The apps wait 130 seconds. A write may take 55, and the reads before up to 20, so none starts after 50.
 - No schedules and no apps on this card: each has its own card and needs the Crew Member to exist.
 

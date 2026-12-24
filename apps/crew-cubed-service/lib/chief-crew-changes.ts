@@ -14,26 +14,26 @@ import type { OrgCall } from './hub.js'
 type Call = ChangeContext['org']
 type Row = ChiefRequest['rows'][number]
 
-const memberId = z.string().min(1).max(64).describe('The Crew Member, by its id from team_status.')
-const refuse = (text: string) => new ChiefRefusal('refused', text)
-const longText = (max: number) => z.string().max(max).transform(tidy).pipe(z.string().min(1).refine(visible, HIDDEN_TEXT))
+export const memberId = z.string().min(1).max(64).describe('The Crew Member, by its id from team_status.')
+export const refuse = (text: string) => new ChiefRefusal('refused', text)
+export const longText = (max: number) => z.string().max(max).transform(tidy).pipe(z.string().min(1).refine(visible, HIDDEN_TEXT))
 
 // --- what every change checks ----------------------------------------------------------------------------
 
 // Our key may do what the workspace switched off for its people: a change they could not make themselves is refused here.
 type Needs = { features?: readonly WorkspaceFeature[]; editsCrew?: boolean }
 const access = z.object({ settings: z.object({ features: workspaceFeaturesSchema.partial() }) })
-async function allowed(ctx: ChangeContext, { features = [], editsCrew = false }: Needs): Promise<void> {
+export async function allowed(ctx: ChangeContext, { features = [], editsCrew = false }: Needs): Promise<void> {
     const on = access.parse(await ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } })).settings.features
     if (features.some(feature => on[feature] === false) || (editsCrew && (on.coworkerConfig ?? 'edit') !== 'edit')) throw refuse('This is switched off for this workspace.')
 }
 
 const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish(), space_id: z.string().nullish(), created_at: z.string().nullish() })) })
 type Member = z.infer<typeof crewAnswer>['agents'][number]
-type Target = { member: Member; crew: Member[]; boxes: Box[]; dept: string }
+export type Target = { member: Member; crew: Member[]; boxes: Box[]; dept: string }
 
 // The Crew Member a change is about, never Chief: by his link, and by what makes the apps take one for him.
-async function targetOf(ctx: ChangeContext, id: string): Promise<Target> {
+export async function targetOf(ctx: ChangeContext, id: string): Promise<Target> {
     const [boxes, crew] = await Promise.all([listBoxes(ctx.org, ctx.workspaceId), ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }).then(answer => crewAnswer.parse(answer).agents)])
     const oldestFirst = [...crew].sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? ''))
     if (id === ctx.chiefId || id === chiefIdOf(oldestFirst, ctx.chiefId)) throw refuse('Chief is not changed this way. An admin changes him in the Crew Cubed app.')
@@ -42,10 +42,13 @@ async function targetOf(ctx: ChangeContext, id: string): Promise<Target> {
     return { member, crew, boxes, dept: boxes.find(box => box.id === member.space_id)?.name ?? 'None' }
 }
 
-const detailAnswer = z.looseObject({ soul: z.string().nullish(), model: z.string().nullish() })
+const named = z.looseObject({ slug: z.string(), name: z.string(), enabled: z.boolean().optional() })
+// `unavailable` names the parts the workspace could not read: such a list is empty and says nothing.
+const detailAnswer = z.looseObject({ soul: z.string().nullish(), model: z.string().nullish(), skills: z.array(named).optional(), schedules: z.array(named).optional(), triggers: z.array(named).optional(), unavailable: z.array(z.string()).optional() })
+export type Detail = z.infer<typeof detailAnswer>
 
 // Null: it is switched off, and the workspace reads nothing of one that is.
-async function detailOf(ctx: ChangeContext, id: string): Promise<z.infer<typeof detailAnswer> | null> {
+export async function optionalDetail(ctx: ChangeContext, id: string): Promise<Detail | null> {
     try {
         return detailAnswer.parse(await ctx.org('getCoworker', { params: { workspaceId: ctx.workspaceId, coworkerId: id } }))
     } catch (err) {
@@ -54,15 +57,15 @@ async function detailOf(ctx: ChangeContext, id: string): Promise<z.infer<typeof 
     }
 }
 
-async function detailWhenOn(ctx: ChangeContext, target: Target) {
-    const detail = await detailOf(ctx, target.member.id)
+export async function detailWhenOn(ctx: ChangeContext, target: Target) {
+    const detail = await optionalDetail(ctx, target.member.id)
     if (!detail) throw refuse(`${target.member.name} is switched off. Ask to switch it on first.`)
     return detail
 }
 
-const who = ({ member, dept }: Target): Row[] => [row('Crew Member', member.name), row('Dept.', dept)]
-const readTool = (org: Call, workspaceId: number, tool: string, body: unknown = {}) => org('runWorkspaceTool', { params: { workspaceId, tool }, body })
-const writeTool = (org: OrgCall<'runWorkspaceTool'>, workspaceId: number, tool: string, body: unknown) => org('runWorkspaceTool', { params: { workspaceId, tool }, body, timeoutMs: 45_000 })
+export const who = ({ member, dept }: Target): Row[] => [row('Crew Member', member.name), row('Dept.', dept)]
+export const readTool = (org: Call, workspaceId: number, tool: string, body: unknown = {}) => org('runWorkspaceTool', { params: { workspaceId, tool }, body })
+export const writeTool = (org: OrgCall<'runWorkspaceTool'>, workspaceId: number, tool: string, body: unknown) => org('runWorkspaceTool', { params: { workspaceId, tool }, body, timeoutMs: 45_000 })
 
 // --- its name, its line, its Dept., on or off ------------------------------------------------------------
 
@@ -90,7 +93,7 @@ const changeMember: Change<z.infer<typeof changeInput>> = {
         const taken = (name: string, deptId: string | null | undefined) => crew.some(other => other.id !== member.id && other.space_id === deptId && other.name.trim().toLowerCase() === name.trim().toLowerCase())
 
         if (input.on !== undefined) {
-            const isOn = (await detailOf(ctx, member.id)) !== null
+            const isOn = (await optionalDetail(ctx, member.id)) !== null
             if (isOn === input.on) throw refuse(`${member.name} is already switched ${isOn ? 'on' : 'off'}. Nothing changed.`)
             const word = (on: boolean) => (on ? 'Switched on' : 'Switched off')
             return {
@@ -175,11 +178,11 @@ const lendInput = z.strictObject({
 })
 type LendInput = z.infer<typeof lendInput> & { entryId?: string }
 
-const holders = z.array(z.looseObject({ id: z.string() }))
-const vaultAnswer = z.union([
+const holders = z.array(z.looseObject({ id: z.string(), name: z.string().optional() }))
+export const vaultAnswer = z.union([
     z.looseObject({
         available: z.literal(true),
-        entries: z.array(z.looseObject({ id: z.string(), kind: z.string(), name: z.string(), slug: z.string().optional(), account: z.string().optional(), status: z.string(), sharedWithAll: z.boolean(), coworkers: holders })),
+        entries: z.array(z.looseObject({ id: z.string(), kind: z.string(), name: z.string(), slug: z.string().optional(), account: z.string().optional(), status: z.string(), sharedWithAll: z.boolean(), coworkers: holders, hiddenCoworkers: z.number().optional() })),
         paidAccounts: z.array(z.looseObject({ id: z.string(), slug: z.string(), name: z.string(), account: z.string().optional(), status: z.string(), coworkers: holders })),
     }),
     z.looseObject({ available: z.literal(false) }),
@@ -371,7 +374,7 @@ const answerQuestion: Change<z.infer<typeof answerInput>> = {
             input,
             card: { title: `Answer ${target.member.name}`, rows: [...who(target), row('Your answer', input.answer, input.answer.length > LONG)], note: 'It is sent as you, and the Crew Member goes on with its work.' },
             async run(_org, person) {
-                if (!person.shown) throw refuse('No question waits any more.')
+                if (person.shown?.kind !== 'question') throw refuse('No question waits any more.')
                 await person.reply(person.shown, input.answer)
                 return `Your answer went to ${target.member.name}.`
             },

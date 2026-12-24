@@ -67,6 +67,7 @@ Sections 3 to 5 are for engineers; Jason can skip them.
 | Issuing tokens (the link sweep) | **On for every workspace**, five new links a run (2026-12-22). |
 | Morning Brief, Project Lead and the crew tools | **Live for every workspace since 2026-12-23** (`CHIEF_CREW_ROLLOUT=all`): `designs/chief-crew-manager.md`. |
 | One-Card Setup, Crew Coach, settings links | **Live for every workspace since 2026-12-23** (`CHIEF_NEXT_ROLLOUT=all`): `designs/chief-setup-and-coach.md`. |
+| Approvals, stop, old chats, skills, webhook triggers, saved keys, deletes | Built 2026-12-23, tried in our own workspace first (`CHIEF_NEXT_ROLLOUT`): `designs/chief-seven-gaps.md`. |
 | The admin spend screen (phase 1c) | **Not started.** |
 | Admin approves (phase 2) | **Live**, 2026-12-22, tried by Jason on the phone and the desktop: `designs/chief-approvals.md`. An admin's tap in our app makes every change Chief asks for. |
 
@@ -86,7 +87,8 @@ state and the first 200 characters of their description; a nameless pace signal;
 templates; adding or renaming a Dept.; a new Crew Member; which apps work or need a sign-in. **Installs:** the hub switches new members on while the workspace has free
 slots, as an install from the phone does; they run and use credit until an admin switches them off. Chief
 only asks: an admin approves each of these changes in our app (2026-12-22, `designs/chief-approvals.md`; before that, a yes in the chat was enough, P7). Never through Chief: dollars,
-credit left, people's names or emails, souls, URLs, deletes, moves, switching a Crew Member on or off.
+credit left, people's names or emails, souls, URLs, deletes, moves, switching a Crew Member on or off. (Later changes, each behind an admin's
+tap: `designs/chief-crew-manager.md` and `designs/chief-seven-gaps.md`.)
 
 ## Non-goals (this round)
 
