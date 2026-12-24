@@ -20,7 +20,7 @@ describe('the Crew Cubed service on the phone', () => {
         await callService('https://s.test', caller, '/v1/depts', null, {}, send as unknown as typeof fetch)
         const [url, init] = send.mock.calls[0] as unknown as [string, RequestInit]
         expect(url).toBe('https://s.test/v1/depts')
-        expect(init.headers).toMatchObject({ Authorization: 'Bearer token', 'x-workspace-id': '7' })
+        expect(init.headers).toMatchObject({ Authorization: 'Bearer token', 'x-workspace-id': '7', 'x-time-zone': Intl.DateTimeFormat().resolvedOptions().timeZone })
     })
 
     it("shows the service's own words when it refuses", async () => {

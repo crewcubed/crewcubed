@@ -317,7 +317,8 @@ export const answeredChiefRequestSchema = z.object({ state: z.enum(CHIEF_REQUEST
 export type AnsweredChiefRequest = z.infer<typeof answeredChiefRequestSchema>
 
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
-export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id' } as const
+// `timeZone` is the device's, sent with the pins as an app opens.
+export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id', timeZone: 'x-time-zone' } as const
 
 type ServiceEndpoint = { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; body?: z.ZodType; response: z.ZodType | 'none'; admin: boolean }
 

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
+import { deviceTimeZone } from '@/lib/time'
 
 export type ServiceCaller = { accessToken: string; workspaceId: number }
 
@@ -25,9 +26,10 @@ type Call = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unkno
 export async function callService<T>(origin: string, caller: ServiceCaller, path: string, schema: { parse: (value: unknown) => T } | null, { method = 'GET', body, timeoutMs }: Call = {}, send: typeof fetch = fetch): Promise<T> {
     const controller = new AbortController()
     const timer = timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs)
+    const timeZone = deviceTimeZone()
     const res = await send(`${origin}${path}`, {
         method,
-        headers: { Accept: 'application/json', Authorization: `Bearer ${caller.accessToken}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(caller.workspaceId), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        headers: { Accept: 'application/json', Authorization: `Bearer ${caller.accessToken}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(caller.workspaceId), ...(timeZone ? { [CREW_CUBED_SERVICE_HEADERS.timeZone]: timeZone } : {}), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
         body: body === undefined ? undefined : JSON.stringify(body),
         ...(timeoutMs === undefined ? {} : { signal: controller.signal }),
     }).finally(() => clearTimeout(timer))

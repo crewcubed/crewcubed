@@ -176,6 +176,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 - **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
   name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
+- **Time zone:** Settings, then **General**, then **Time zone**, then **Save**. Only an admin can. New schedules and the times Crew Members
+  give follow it. A schedule made before keeps its own: ask Chief to move it.
 - **Inviting somebody:** Settings, then **Members** (on the phone, Preferences, then **Invite Members**). Write their email, pick their role, and choose **All Depts.** or
   **Choose Depts.** and tick one or more. They get those Depts. when they join, within 15 minutes at most; with none ticked they
   join without a Dept. On the phone everybody is invited as a Member. An admin changes this any time on the desktop, by

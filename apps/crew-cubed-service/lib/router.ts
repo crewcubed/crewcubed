@@ -1,4 +1,7 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
+import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
+
+import { giveCheckInZone } from './check-in-zone.js'
 import { bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
@@ -268,6 +271,12 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             // Both apps read the pins as they open, so somebody who just joined has their Depts. right away.
             later(giveInviteDepts(org, inviteKv(env, send), caller.workspaceId).catch(err => console.error('[crew-cubed-service] invite depts not given', caller.workspaceId, err instanceof Error ? err.message : err)))
             const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
+            if (caller.admin && paused === 'off')
+                later(
+                    giveCheckInZone(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }, req.headers.get(CREW_CUBED_SERVICE_HEADERS.timeZone))
+                        .then(outcome => outcome !== 'notNow' && outcome !== 'noZone' && console.log('[crew-cubed-service] check-in time zone', caller.workspaceId, outcome))
+                        .catch(err => console.error('[crew-cubed-service] check-in time zone not given', caller.workspaceId, err instanceof Error ? err.message : err)),
+                )
             const rollout = rolloutOf(env)
             if (rollout === null || rollout.has(caller.workspaceId)) {
                 later(
