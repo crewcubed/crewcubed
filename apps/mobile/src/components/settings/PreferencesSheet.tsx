@@ -25,7 +25,7 @@ import { SheetHeader } from '@/components/ui/SheetHeader'
 import { AccountPhoto } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Rows, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
-import { PHONE_ALIAS_SUFFIX, SOURCE_LICENSE, SOURCE_URL } from '@/config/brand'
+import { LICENSES_URL, PHONE_ALIAS_SUFFIX } from '@/config/brand'
 import { environment, onCustomServer, webHost } from '@/config/environment'
 import { track } from '@/lib/analytics'
 import { useAppLockAvailable } from '@/lib/app-lock'
@@ -97,6 +97,7 @@ export function PreferencesSheet() {
         ...(contactSupport ? [{ label: t('contactSupport'), icon: 'life-buoy' as const, external: false, onPress: contactSupport }] : []),
         ...(privacyUrl ? [{ label: t('privacy'), icon: 'shield-check' as const, external: true, onPress: () => void WebBrowser.openBrowserAsync(privacyUrl) }] : []),
         ...(termsUrl ? [{ label: t('terms'), icon: 'file-text' as const, external: true, onPress: () => void WebBrowser.openBrowserAsync(termsUrl) }] : []),
+        { label: t('licenses'), icon: 'book' as const, external: true, onPress: () => void WebBrowser.openBrowserAsync(LICENSES_URL) }, // [CREW-CUBED] offers the app's source, as its licence asks
     ]
     const email = user?.email && !isPhoneAlias(user.email) ? user.email : null
     const version = `${Application.nativeApplicationVersion ?? '0.0.0'} (${appBuild})`
@@ -200,11 +201,6 @@ export function PreferencesSheet() {
                     </Rows>
                 </Card>
             )}
-
-            {/* [CREW-CUBED] the app's source, as its licence asks */}
-            <Card>
-                <SettingsRow testID="row-source-code" icon="code" label={t('sourceCode')} value={SOURCE_LICENSE} accessory="external" onPress={() => void WebBrowser.openBrowserAsync(SOURCE_URL)} />
-            </Card>
 
             <Card>
                 <SettingsRow icon="info" label={t('version')} value={version} />

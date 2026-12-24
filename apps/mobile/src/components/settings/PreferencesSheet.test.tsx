@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
 import type { ReactNode } from 'react'
 
 import { InTab } from '@/components/layout/InTab'
@@ -46,6 +47,15 @@ describe('the preferences', () => {
         await render(<PreferencesSheet />)
         await fireEvent.press(screen.getByText('Invite friends'))
         expect(router.push).toHaveBeenCalledWith('/referral')
+    })
+
+    // [CREW-CUBED]
+    it('links to the Licenses page, and names neither the licence nor the source code', async () => {
+        const open = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({ type: WebBrowser.WebBrowserResultType.CANCEL })
+        await render(<PreferencesSheet />)
+        await fireEvent.press(screen.getByText('Licenses'))
+        expect(open).toHaveBeenCalledWith('https://crewcubed.com/licenses')
+        expect(screen.queryByText(/source code|AGPL/i)).toBeNull()
     })
 
     it('closes as a sheet, and has nothing to close as a tab of the Home', async () => {

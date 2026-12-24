@@ -5,6 +5,8 @@ import type { DesktopIdentity } from './channels'
 
 export const BRAND_NAME = 'Crew Cubed'
 export const MARKETING_URL = 'https://crewcubed.com'
+// AGPL-3.0 section 13: people who use the app over a network can get its source. This page offers it.
+export const LICENSES_URL = `${MARKETING_URL}/licenses`
 export const DEFAULT_SERVER_URL = 'https://app.crewcubed.com'
 export const RELEASES_URL = 'https://github.com/crewcubed/crewcubed/releases'
 

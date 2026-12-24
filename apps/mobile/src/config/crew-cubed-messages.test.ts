@@ -9,7 +9,7 @@ describe('Crew Cubed texts', () => {
         const messages = messagesFor(locale)
         expect(messages.mobileCoworker.look.cubeHint).toBe(CREW_CUBED_MESSAGES[locale].mobileCoworker.look.cubeHint)
         expect(messages.mobileCoworker.look.pickCube).toBe(CREW_CUBED_MESSAGES[locale].mobileCoworker.look.pickCube)
-        expect(messages.mobileSettings.preferences.sourceCode).toBe(CREW_CUBED_MESSAGES[locale].mobileSettings.preferences.sourceCode)
+        expect(messages.mobileSettings.preferences.licenses).toBe(CREW_CUBED_MESSAGES[locale].mobileSettings.preferences.licenses)
     })
 
     it("keep Rerun's own texts of the same groups", () => {

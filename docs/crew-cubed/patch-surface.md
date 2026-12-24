@@ -116,7 +116,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/main/identity.ts` | c | Registers both the `crew-cubed` scheme and Rerun's `rerun-desktop` scheme the hub hands back. |
 | `apps/desktop-app/src/main/main-window.ts` | c | Keeps the web app's sign-in popups (`rerun-sign-in`, `composio-oauth`, `managed-oauth`, `mcp-oauth`) inside the app instead of the system browser (connecting an app showed "Not found" on app.crewcubed.com, 2026-12-15). |
 | `apps/desktop-app/src/main/index.ts` | c | Crew HQ (Blocks) and local shell pages hook lines, marked `// [CREW-CUBED] Blocks` and `// [CREW-CUBED] local shell pages`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
-| `apps/desktop-app/src/main/menu.ts` | c | Crew HQ (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
+| `apps/desktop-app/src/main/menu.ts` | c | The Licenses item (must stay, as on the phone) and the About line; Crew HQ (Blocks) hook lines, marked `// [CREW-CUBED] Blocks`; menu.ts and index.ts also hold the docs URL, product name and the hosted-page import. Already minimal: one marked line per hook. |
 | `apps/mobile/src/components/home/CoworkerRow.test.tsx` | c | List-row menu: a long press calls `onLongPress`, a tap still opens the conversation (one test marked `[CREW-CUBED] row menu`). |
 | `apps/mobile/jest.config.js` | c | Crew Member and Dept.: adds `crew-cubed/jest.rerun-words.js` to `setupFiles`, so Rerun's tests read Rerun's English; ours unmock it. |
 | `apps/mobile/src/components/settings/PreferencesSheet.tsx` | c | Preferences: the profile circle shows the account photo (`AccountPhoto`), Workspace and AI Providers are bold, the AI Providers row carries the workspace's provider logos (`CrewCubedPreferences.tsx`). |
@@ -192,7 +192,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/components/onboarding/useIntake.test.ts` | c | Test expectations of the Crew Cubed name, scheme or hub: they follow the code they test. |
 | `apps/mobile/src/components/orb/ForemanOrb.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
 | `apps/mobile/src/components/providers/__fixtures__/ai-connections.ts` | c | Test expectations of the Crew Cubed name, scheme or hub: they follow the code they test. |
-| `apps/mobile/src/components/settings/PreferencesSheet.tsx` | c | AGPL source-code row (must stay) and phone-alias e-mails. |
+| `apps/mobile/src/components/settings/PreferencesSheet.tsx` | c | Licenses row (must stay: it opens crewcubed.com/licenses, which offers our source as the AGPL asks) and phone-alias e-mails. |
 | `apps/mobile/src/components/update/store-listing.test.ts` | c | Support chat, store listing ids and hub environments of Crew Cubed. |
 | `apps/mobile/src/components/update/store-listing.ts` | c | Support chat, store listing ids and hub environments of Crew Cubed. |
 | `apps/mobile/src/config/environment.test.ts` | c | Support chat, store listing ids and hub environments of Crew Cubed. |
