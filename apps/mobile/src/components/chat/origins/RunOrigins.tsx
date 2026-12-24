@@ -11,6 +11,7 @@ import { AppText } from '@/components/ui/AppText'
 import { Badge } from '@/components/ui/Badge'
 import { GlassButton } from '@/components/ui/GlassButton'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { useBrandName } from '@/data/useBrand' // [CREW-CUBED] never Rerun's name for its model
 import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 
@@ -160,9 +161,10 @@ export function RouteDivider({ choice, connectionNames, modelNames }: { choice: 
     const t = useTranslations('mobileChat.origins')
     const tSheet = useTranslations('mobileProviders.modelSheet')
     const theme = useTheme()
+    const brand = useBrandName()
     const [open, setOpen] = useState(false)
     const connection = choice.connectionId === RERUN_CONNECTION_ID ? undefined : connectionNames?.get(choice.connectionId)
-    const label = modelNames?.get(routeModelKey(choice.connectionId, choice.model)) ?? modelLabel(choice.model)
+    const label = modelNames?.get(routeModelKey(choice.connectionId, choice.model)) ?? modelLabel(choice.model, brand)
     const model = connection ? t('routeModelOn', { model: label, connection }) : label
     const runsOn = choice.effort ? `${model} · ${tSheet(REASONING_EFFORT_KEY[choice.effort])}` : model
     const route = choice.name ?? t('routeOtherwise')

@@ -38,6 +38,13 @@ describe('RouteDivider', () => {
         await rerender(<RouteDivider choice={choice} connectionNames={names} modelNames={new Map()} />)
         expect(screen.getByText(new RegExp(`${uuid} on NeuroBlock`))).toBeTruthy()
     })
+
+    // [CREW-CUBED]
+    it("calls the included model by our name when the hub's list lacks it", async () => {
+        await render(<RouteDivider choice={{ ...fallback('rerun'), provider: 'rerun', model: 'rerun-max' }} />)
+        expect(screen.getByText(/Crew Cubed/)).toBeTruthy()
+        expect(screen.queryByText(/Rerun/)).toBeNull()
+    })
 })
 
 describe('ForkedFromDivider', () => {

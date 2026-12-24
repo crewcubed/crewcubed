@@ -25,7 +25,7 @@ export function ServerStep() {
                 value={address}
                 onChangeText={type}
                 onSubmitEditing={connect}
-                placeholder="rerun.example.com"
+                placeholder="server.example.com"
                 placeholderTextColor={theme.mutedForeground}
                 keyboardType="url"
                 textContentType="URL"
