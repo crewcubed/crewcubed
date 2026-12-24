@@ -1,7 +1,8 @@
 import { app, Menu, type MenuItemConstructorOptions } from 'electron'
-import { MARKETING_URL } from '../shared/crew-cubed-brand'
+import { LICENSES_URL, MARKETING_URL } from '../shared/crew-cubed-brand'
 import { devToolsAllowed } from './identity'
-import { brandName, t, underBrand } from './messages'
+import { LICENSES_TEXT } from './crew-cubed/licenses-text' // [CREW-CUBED] Licenses
+import { brandName, shellLocale, t, underBrand } from './messages'
 import { quickAskMenuAccelerator } from './quick-ask'
 import { crewBlocksMenuItems } from './crew-blocks/register' // [CREW-CUBED] Blocks
 
@@ -23,10 +24,12 @@ const DOCS_URL = MARKETING_URL
 export function buildMenu(actions: MenuActions): Menu {
     const mac = process.platform === 'darwin'
     const name = brandName()
+    const licenses: MenuItemConstructorOptions = { id: 'licenses', label: LICENSES_TEXT[shellLocale()], click: () => actions.openLink(LICENSES_URL) } // [CREW-CUBED] Licenses
     const appMenu: MenuItemConstructorOptions = {
         label: name,
         submenu: [
             { role: 'about', label: t('menu.app.about', { name }) },
+            licenses, // [CREW-CUBED] Licenses
             { label: t('menu.app.checkForUpdates'), click: actions.checkForUpdates },
             { type: 'separator' },
             { role: 'hide', label: t('menu.app.hide', { name }) },
@@ -44,7 +47,7 @@ export function buildMenu(actions: MenuActions): Menu {
             { id: 'quick-ask', label: t('tray.quickAsk'), accelerator: quickAskMenuAccelerator('text'), registerAccelerator: false, click: actions.quickAsk },
             { id: 'quick-ask-voice', label: t('tray.quickAskVoice'), accelerator: quickAskMenuAccelerator('voice'), registerAccelerator: false, click: actions.voiceQuickAsk },
             { type: 'separator' },
-            ...(mac ? [] : [{ label: t('menu.app.checkForUpdates'), click: actions.checkForUpdates }, { type: 'separator' as const }]),
+            ...(mac ? [] : [{ label: t('menu.app.checkForUpdates'), click: actions.checkForUpdates }, licenses /* [CREW-CUBED] Licenses */, { type: 'separator' as const }]),
             mac ? { role: 'close' as const, label: t('menu.file.closeWindow') } : { role: 'quit' as const, label: t('menu.app.quit', { name }) },
         ],
     }
@@ -104,5 +107,5 @@ export function buildMenu(actions: MenuActions): Menu {
 
 export function installMenu(actions: MenuActions): void {
     Menu.setApplicationMenu(buildMenu(actions))
-    app.setAboutPanelOptions({ applicationName: brandName(), applicationVersion: app.getVersion(), copyright: 'Crew Cubed · AGPL-3.0. Based on Rerun.', website: MARKETING_URL })
+    app.setAboutPanelOptions({ applicationName: brandName(), applicationVersion: app.getVersion(), copyright: '© Crew Cubed · crewcubed.com/licenses', website: MARKETING_URL })
 }

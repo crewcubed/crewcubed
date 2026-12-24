@@ -49,7 +49,7 @@ const azureSigning = process.env.RERUN_AZURE_SIGNING_ENDPOINT
 const config: Configuration = {
     appId: identity.appId,
     productName: identity.productName,
-    copyright: 'Copyright © Crew Cubed. AGPL-3.0. Based on Rerun.',
+    copyright: 'Copyright © Crew Cubed. Licenses: crewcubed.com/licenses',
     directories: { output: `release/${channel}`, buildResources: 'resources' },
     // `resources` is the buildResources folder, never packed on its own: the main process loads the
     // tray icons from `app.asar/resources/tray` (a `?asset` import of electron-vite's public folder).
