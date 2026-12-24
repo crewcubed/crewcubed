@@ -28,6 +28,7 @@ labels (`labels.ts`):
 - Desktop only: a count Rerun writes with a plural rule ("214 coworkers", "3 Boxes") is renamed by the page
   script (`COUNTED`), since plural texts are not patterns.
 - Never renamed: anything a person or an agent wrote (a Crew Member's "Hi, I'm Scout, your new coworker").
+  The exception is Chief (Jason, 2026-12-24: "we need Chief to speak our language"), see below.
 - Crew HQ's own "Untitled Building" is now "Untitled Dept.".
 
 ## Title Case
@@ -60,5 +61,9 @@ unmocks it and checks the real words; `packages/contracts/src/crew-cubed-buildin
 
 - The 16 other languages still say their word for Building (`building-languages.md`); their Dept. and
   Crew Member words are the next step.
-- Chief's own words: Rerun Cloud's engine tells Chief to say "coworker" and "Box". A standing instruction
-  in the workspace ("Call coworkers Crew Members and Boxes Depts.") is the way to change what it says.
+- Chief's own words: Rerun Cloud's engine tells Chief to say "coworker" (`vocabulary.ts`), so he can slip. Rule 1 of
+  his rules block (`apps/crew-cubed-service/chief/soul.md`, v11) says that ours replaces that instruction, and both apps
+  correct "coworker" in what he says (`chiefWords`, `packages/contracts/src/crew-cubed-chief-words.ts`): the phone in his
+  chat, his questions and the card on top of Needs You; the desktop in his chat (`chief-words-script.ts`). The same goes
+  for Rerun's built-in Chief of Staff, which our rules do not reach. Code, links, file names and quotes stay as written,
+  and so does "Box", which is also an app. Copy and share on the phone give the corrected text; on the desktop, Copy gives his own.

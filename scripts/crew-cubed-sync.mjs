@@ -58,6 +58,9 @@ const BRAND_RULES = [
     // Kept out of Rerun's own files (docs/crew-cubed/patch-surface.md): each needs its one hook to stay.
     ['apps/desktop-app/src/shared/messages.ts', /renameRerun\(/, "the desktop texts rename Rerun's leftover names (shared/crew-cubed-messages.ts)"],
     ['apps/mobile/src/config/brand.ts', /PRIVACY_URL = `https:\/\/\$\{BRAND_SITE\}\/privacy`/, 'Privacy opens on the website (the web app has no such page)'],
+    ['apps/mobile/src/components/inbox/ChiefOfStaffCard.tsx', /chiefWords\(recap\.title\)[\s\S]*chiefWords\(point\)/, 'the card on top of Needs You says Crew Member'],
+    ['apps/mobile/src/components/chat/Messages.tsx', /useInChiefWords\(/, 'what Chief says in the phone chat says Crew Member'],
+    ['apps/mobile/src/components/chat/ConversationPane.tsx', /<ChiefWords value=\{isChiefChat\(props\.coworker\)\}>/, 'the phone chat knows when it is Chief\'s'],
     ['apps/mobile/src/components/settings/PreferencesSheet.tsx', /openBrowserAsync\(LICENSES_URL\)/, 'the phone links to the Licenses page, which offers our source (AGPL-3.0 section 13)'],
     ['apps/desktop-app/src/main/menu.ts', /openLink\(LICENSES_URL\)/, 'the desktop links to the Licenses page, which offers our source (AGPL-3.0 section 13)'],
     ['apps/mobile/src/components/home/SideRail.tsx', /referral && !SERVICE_ORIGIN/, "the side rail never offers Rerun's referral"],

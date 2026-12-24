@@ -81,6 +81,7 @@ import { QuoteBanner, QuoteReplyContext, useQuoteReply, type QuoteSide } from '.
 import { useTranscriptWindow } from './transcript-window'
 import { transcriptScrollProps } from './transcript-scroll'
 import { TranscriptScrollView } from './TranscriptScrollView'
+import { ChiefWords, isChiefChat } from './crew-cubed-chief-words' // [CREW-CUBED]
 import { useReadAbove } from './useReadAbove'
 import { useThreadScroll } from './useThreadScroll'
 import { NewThreadPullHint } from './pull-new-thread/NewThreadPullHint'
@@ -133,7 +134,9 @@ type ConversationPaneProps = {
 export function ConversationPane(props: ConversationPaneProps) {
     return (
         <LinkAuthorScope author={props.coworker}>
-            <ConversationPaneBody {...props} />
+            <ChiefWords value={isChiefChat(props.coworker)}>{/* [CREW-CUBED] Chief says Crew Member */}
+                <ConversationPaneBody {...props} />
+            </ChiefWords>
         </LinkAuthorScope>
     )
 }
