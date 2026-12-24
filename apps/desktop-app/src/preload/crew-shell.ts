@@ -77,6 +77,8 @@ const page: CrewCubedPageApi = {
     creditsLeft: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.creditsLeft) as Promise<number | null>,
     forgetCubePick: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.forgetCubePick, String(agentId)),
     ourShareLink: (rerunToken) => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.ourShareLink, String(rerunToken)) as Promise<string | null>,
+    inviteDepts: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.inviteDepts) as ReturnType<CrewCubedPageApi['inviteDepts']>,
+    saveInviteDepts: (email, deptIds) => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.saveInviteDepts, String(email), Array.isArray(deptIds) ? deptIds.map(String) : []) as ReturnType<CrewCubedPageApi['saveInviteDepts']>,
 }
 
 if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

@@ -71,6 +71,7 @@ function world({ stripeFails = 0, role = 'admin', machineSize = 'small', decline
                 const session = sessions.get(url.searchParams.get('subscription') ?? '')
                 return json({ data: session ? [session] : [] })
             }
+            if (url.pathname === '/v1/checkout/sessions/cs_plan') return json({ customer: 'cus_plan' })
             if (url.pathname === '/v1/checkout/sessions') {
                 state.checkouts += 1
                 return json({ id: `cs_${state.checkouts}`, url: `https://checkout.stripe.com/c/pay/cs_${state.checkouts}` })
@@ -99,7 +100,7 @@ function world({ stripeFails = 0, role = 'admin', machineSize = 'small', decline
             return json(next)
         }
         if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: null, name: null, avatarUrl: null }, workspace: { id: 7, name: 'W', iconUrl: null, plan: 'x', subscribed: true, role } })
-        if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
+        if (url.pathname === '/api/organization/v1/workspaces/7' && method === 'GET') return json({ id: 7, externalId: [...externalIds].find(([, id]) => id === 7)?.[0] ?? null, status: 'active', machineSize: state.machineSize, credit: { usedMicros: 0, leftMicros: 2_500_000, given: true } })
         if (url.pathname === '/api/organization/v1/workspaces' && method === 'GET') {
             const externalId = url.searchParams.get('externalId') ?? ''
             const id = externalIds.get(externalId)
@@ -688,5 +689,21 @@ describe('the Crew Cubed plan ends', () => {
         w.kv.delete('upgrades:v1:lock:7')
         expect((await deliver(w, plan({ cancel_at_period_end: true }))).status).toBe(200)
         expect(machineCancels(w)).toBe(true)
+    })
+})
+
+describe('Settings → Billing', () => {
+    const billing = (w: ReturnType<typeof world>, body: unknown) => handle(new Request('https://service.test/v1/upgrades/billing', { method: 'POST', headers: { authorization: 'Bearer t', 'x-workspace-id': '7', 'content-type': 'application/json' }, body: JSON.stringify(body) }), ENV, w.send)
+
+    it("opens the plan's customer, and only when asked for the plan", async () => {
+        const w = world()
+        w.externalIds.set('cs_plan', 7)
+        expect((await billing(w, { plan: true })).status).toBe(200)
+        expect(w.calls.find(call => call.url === '/v1/billing_portal/sessions')?.body).toContain('customer=cus_plan')
+        expect((await (await billing(w, {})).json()).error.code).toBe('notForSale')
+    })
+
+    it('says so when the workspace has neither a plan bought at Stripe nor upgrades', async () => {
+        expect((await (await billing(world(), { plan: true })).json()).error.code).toBe('notForSale')
     })
 })

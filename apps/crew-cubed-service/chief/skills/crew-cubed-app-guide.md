@@ -165,7 +165,13 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 - **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
   name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
+- **Inviting somebody:** Settings, then **Members**. Write their email, pick their role, and choose **All Depts.** or
+  **Choose Depts.** and tick one or more. They get those Depts. when they join, within 15 minutes at most; with none ticked they
+  join without a Dept. An admin changes this any time by clicking the person under **Members**.
+- **Billing**, in Settings, opens in a window over the app.
 - **You** (Profile, Security, Preferences): click your name at the bottom left.
+- **Your Year in Review:** in **Profile**, until January 31, click **Watch**. Below it, **Download** saves a picture of
+  your year.
 - Settings fill the window. **Back to app**, or Esc, takes you back to where you were.
 - **Needs You**, at the top of the list, holds only what waits on you: questions, approvals, an app to connect, an
   error that stopped somebody. Many can be answered right on their line.

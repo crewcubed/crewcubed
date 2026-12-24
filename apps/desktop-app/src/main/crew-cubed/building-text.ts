@@ -90,6 +90,8 @@ export function labelTexts(): Record<string, string> {
     // The library is the Crew Library (Jason, 2026-12-17): its sidebar row, its title, its search and its call to browse.
     cased['Templates'] = 'Crew Library'
     cased['Template library'] = 'Crew Library'
+    // The invitation offers the Depts. themselves (invite-depts-script.ts).
+    cased['None, assign later'] = 'Choose Depts.'
     cased['Browse templates'] = 'Open Crew Library'
     cased['Search templates'] = 'Search Crew Library'
     return cased
