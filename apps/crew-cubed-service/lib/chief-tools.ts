@@ -66,7 +66,7 @@ const change = (name: string, kind: ChangeKind, description: string): ToolDef<un
     description: `${description} An admin approves it on a card in the Crew Cubed app, so do not ask with ask_user first. The answer says whether it was made, declined or still waits.`,
     input: (CHIEF_CHANGES[kind] as (typeof CHIEF_CHANGES)[string]).input,
     writes: true,
-    crew: isCrewChange(kind),
+    crew: kind === 'setUp' || isCrewChange(kind),
     next: NEXT_CHANGES.has(kind),
     async run(ctx, input) {
         const { state, title, text } = await ctx.ask(kind, input)
@@ -209,7 +209,7 @@ const openSettings: ToolDef<{ screen: (typeof SETTINGS_SCREENS)[number] }> = {
     description: `A link that opens one screen of Settings in the Crew Cubed desktop app: ${SETTINGS_SCREENS.map(screen => `${screen} (${SCREEN_NAMES[screen].what})`).join(', ')}. Give the person the link and the steps from the answer. It changes nothing.`,
     input: z.strictObject({ screen: z.enum(SETTINGS_SCREENS) }),
     writes: false,
-    next: true,
+    crew: true,
     async run(ctx, { screen }) {
         return answer('You opened nothing: the screen opens when the person clicks this link in the desktop app. Give them the link and the steps.', { link: `${ctx.serviceOrigin}/open/${screen}`, steps: stepsTo(screen) })
     },
@@ -233,6 +233,15 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     listModels,
     change('crew_choose_model', 'chooseModel', 'Ask to change the AI model of one Crew Member, or of the whole workspace.'),
     change('crew_answer_question', 'answerQuestion', 'Send the answer the person gave you to a Crew Member that waits on them with a question. They see the question and the answer on a card first.'),
+    change('crew_answer_approval', 'answerApproval', 'A Crew Member waits for the approval of the person: bring that approval up on a card. They read exactly what it wants to do and approve it or say no there. You never see it.'),
+    change('crew_stop_member', 'stopWork', 'Ask to stop what a Crew Member is working on right now.'),
+    change('crew_archive_chats', 'archiveChats', 'Ask to archive the finished chats with a Crew Member that nobody used for a while. The person sees their titles on the card, you do not. They can be restored.'),
+    change('crew_add_skill', 'addSkill', 'Ask to give a Crew Member a new skill: a procedure it follows whenever a task fits.'),
+    change('crew_set_webhook', 'setWebhook', 'Ask to give a Crew Member a webhook trigger, so another service can start it, or to change, pause or resume one it has.'),
+    change('crew_saved_key', 'savedKey', 'Ask to rename a saved key or login, or to lend a saved key to a Crew Member or take it back. You never see a value. A new key is asked for with request_secret.'),
+    change('crew_delete_key', 'deleteKey', 'Ask to delete a saved key or login for good. It takes two cards.'),
+    change('crew_delete_member', 'deleteMember', 'Ask to delete a Crew Member for good, with its chats, memory and files. It takes two cards. Switching it off keeps everything: offer that first.'),
+    change('crew_delete_dept', 'deleteDept', 'Ask to delete an empty Dept. for good. It takes two cards.'),
     change('crew_invite', 'invite', 'Ask to invite a person to this workspace by email, as a member.'),
     requests,
     listApps,

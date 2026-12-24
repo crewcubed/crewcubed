@@ -2,7 +2,7 @@
 //
 // What Chief asks an admin: one request at a time, with everything that would be written, then Approve or Decline
 // (docs/crew-cubed/designs/chief-approvals.md). The request on screen never changes under the finger.
-import type { AnsweredChiefRequest, ChiefRequest, ChiefRequestList } from '@rerun/contracts'
+import { declinesTogether, type AnsweredChiefRequest, type ChiefRequest, type ChiefRequestList } from '@rerun/contracts'
 import { router } from 'expo-router'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
@@ -63,6 +63,7 @@ export default function ChiefRequests() {
 
     const requests = loaded.state === 'ready' ? loaded.list.requests : []
     const request = requests[0]
+    const together = requests.filter(declinesTogether)
     const answered = (id: string) => {
         waiting.current = waiting.current.filter(other => other !== id)
     }
@@ -86,7 +87,7 @@ export default function ChiefRequests() {
 
     const declineAll = async (): Promise<string | null> => {
         if (!accessToken || workspaceId === undefined) return t('loadFailed')
-        const answers = await Promise.allSettled(requests.map(each => answerChiefRequest({ accessToken, workspaceId }, each.id, 'decline').then(() => answered(each.id))))
+        const answers = await Promise.allSettled(together.filter(each => waiting.current.includes(each.id)).map(each => answerChiefRequest({ accessToken, workspaceId }, each.id, 'decline').then(() => answered(each.id))))
         const failed = answers.find(each => each.status === 'rejected')
         if (failed) return failed.reason instanceof ServiceCallError ? failed.reason.message : t('loadFailed')
         // Closed meanwhile: going back would close the screen under the sheet.
@@ -119,7 +120,7 @@ export default function ChiefRequests() {
                     workspace={loaded.list.workspace}
                     total={requests.length}
                     onAnswer={how => answer(how, request)}
-                    onDeclineAll={requests.length > 1 ? declineAll : null}
+                    onDeclineAll={together.length > 1 ? declineAll : null}
                 />
             ) : (
                 <Told text={t('empty')} label={t('done')} onPress={() => router.back()} />

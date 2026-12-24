@@ -3,7 +3,7 @@
 import { SETTINGS_SCREENS } from '@rerun/contracts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { openSettingsScript, settingsScreenOf } from '../src/main/crew-cubed/open-settings-script'
+import { openAskedScreenScript, openSettingsScript, settingsScreenOf } from '../src/main/crew-cubed/open-settings-script'
 
 const SERVICE = 'https://service.test'
 const run = (script: string) => (0, eval)(script) as Promise<boolean>
@@ -74,5 +74,62 @@ describe("Chief's settings links", () => {
     it('says no to a screen the person may not open', async () => {
         hostedPage({ refused: ['audit_log'] })
         expect(await run(openSettingsScript('audit_log'))).toBe(false)
+    })
+})
+
+describe('a screen the person asked for', () => {
+    const page = () => {
+        const api = new Function('soon', `${openAskedScreenScript()}; return openAskedScreen`)(() => {}) as () => void
+        ;(window as unknown as { __crewCubedSettingsLinks: (origin: string) => void }).__crewCubedSettingsLinks(SERVICE)
+        document.body.innerHTML = '<div id="chat"></div><textarea></textarea>'
+        return api
+    }
+    const type = (text: string) => {
+        const field = document.querySelector('textarea')!
+        field.value = text
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    const say = (id: string, html: string) => document.querySelector('#chat')!.insertAdjacentHTML('beforeend', `<div data-message-id="${id}">${html}</div>`)
+    const link = (href = `${SERVICE}/open/members`) => `Here you go: <a href="${href}">Members</a>`
+    const settled = () => new Promise((next) => setTimeout(next, 400))
+
+    it('opens by itself, once, when Chief answers with its link', async () => {
+        const opened = hostedPage()
+        const look = page()
+        type('Open the members screen, please!')
+        say('1', 'Open the members screen, please! 2:14 PM')
+        type('')
+        look()
+        say('2', link())
+        look()
+        look()
+        await settled()
+        expect(opened).toEqual(['members'])
+        history.replaceState(null, '', '/')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+        look()
+        await settled()
+        expect(opened).toEqual(['members'])
+    })
+
+    it('stays closed for an old link, for one nobody asked for here, and for any other link', async () => {
+        const opened = hostedPage()
+        const cases: [string, () => void][] = [
+            ['an old chat', () => { say('1', 'Open the members screen'); say('2', link()) }],
+            ['a link there before', () => { say('1', 'members screen'); say('2', link()); type('members screen') }],
+            ['a draft not sent', () => { say('1', 'members screen'); type('members screen'); say('2', link()) }],
+            ['another chat', () => { say('0', 'Hi'); type('members screen'); type(''); history.replaceState(null, '', '/?chat=2'); document.querySelector('#chat')!.innerHTML = ''; say('1', 'members screen'); say('2', link()) }],
+            ['words typed in another chat', () => { type('What is the weather'); say('1', 'Hello'); say('2', link()) }],
+            ['another address', () => { type('members screen'); say('1', 'members screen'); say('2', link('https://else.test/open/members')) }],
+            ['another page of ours', () => { type('members screen'); say('1', 'members screen'); say('2', link(`${SERVICE}/open/billing`)) }],
+            ['a link further up', () => { type('members screen'); say('1', 'members screen'); say('2', link()); say('3', 'Anything else?') }],
+        ]
+        for (const [name, act] of cases) {
+            const look = page()
+            act()
+            look()
+            await settled()
+            expect(opened, name).toEqual([])
+        }
     })
 })

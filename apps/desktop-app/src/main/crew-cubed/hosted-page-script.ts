@@ -12,6 +12,7 @@ import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
 import { inviteDeptsScript } from './invite-depts-script'
 import { whatsNewScript } from './whats-new-script'
+import { openAskedScreenScript } from './open-settings-script'
 import { newDeptMenuScript } from './new-dept-menu-script'
 import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
@@ -197,6 +198,7 @@ ${inviteDeptsScript()}
 ${newDeptMenuScript()}
 ${recentListScript()}
 ${pinsScript()}
+${openAskedScreenScript()}
 
     function update() {
         hqFirst()
@@ -221,6 +223,7 @@ ${pinsScript()}
         hidePinnedPageRows()
         drawRecentList()
         addPinItem()
+        openAskedScreen()
         if (!style.isConnected) document.head.appendChild(style)
         const show = SIGN_IN.test(location.pathname) && window.innerWidth >= MIN_WIDTH
         const existing = document.getElementById(BOARD_ID)

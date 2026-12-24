@@ -86,14 +86,23 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   a card, **Chief Needs Your OK**, opens for an admin in the phone app and the desktop app, and nothing changes until
   an admin taps **Approve**. For a new Crew Member, read its instructions to the end first; **Approve** works after
   that. **Decline** ends it, and **Not Now** leaves it waiting. A request nobody answers ends after a day: ask Chief
-  again. No card? Update the app and open it again. Chief never deletes.
+  again. No card? Update the app and open it again.
+- **Answer an approval through Chief:** when a Crew Member waits for your OK, ask Chief to bring it up. The card shows exactly what it
+  wants to do. **Approve** lets it, **Decline** tells it no. Only the admin it asked sees that card.
+- **Stop a Crew Member:** ask Chief to stop it, then tap **Approve**. It stops at its next step; what it did so far stays done.
+- **Give one a skill:** ask Chief for a skill, a procedure the Crew Member follows whenever a task fits. You read all of it on the card.
+- **Start one from another service (webhook):** ask Chief for a webhook trigger. Once you approve, open that Crew Member in the desktop app, then
+  **Routines**, then the webhook, and copy its **Webhook URL** into the other service. Keep that address private: whoever has it can
+  start the Crew Member. Chief never sees it.
+- **Delete with Chief:** he can delete a Crew Member, an empty Dept. or a saved key or login, only when you ask. Two cards in a row say what is
+  lost, and it cannot be undone. To keep everything, ask him to switch the Crew Member off instead. He never deletes chats or files.
 - **Set up a whole crew:** tell Chief what your business does and ask him to set up your crew. He proposes the Depts., a Core Crew
   for your trade and the Crew Members it lacks, then asks for all of it on one card.
 - **Morning Brief:** ask Chief for one and tell him the hour. Each morning he writes one short message: what got done, what is
   stuck, what waits on you and what is planned. Each brief uses a little credit. Tell him to change or stop it.
 - **Crew Coach:** ask Chief to turn it on. Once a week he looks at how the crew worked, and when a Crew Member keeps running
   into the same trouble he asks for a better instruction, two at most. It uses a little credit. Ask him to stop it any time.
-- **Find a setting:** ask Chief where a setting is. In the desktop app his link opens that screen; elsewhere it shows the steps.
+- **Find a setting:** ask Chief where a setting is. In the desktop app that screen opens by itself; elsewhere his link shows the steps.
 - **A project:** give Chief a goal that takes several Crew Members. He shows you a plan, hands out the steps, checks the work
   and gives you one result. Tell him to stop at any time. Anything sent, spent or published still waits for your OK.
 
@@ -102,7 +111,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Rename (desktop):** double-click the chat's tab. **General** keeps its name.
 - **Archive or delete several (desktop):** open the Crew Member's **Conversations** and tick the ones you want, or use
   **Select older than** for finished chats, then **Archive** or **Delete**. Delete asks first. You can also ask
-  Chief to archive a Crew Member's old chats.
+  Chief to archive your old chats with a Crew Member: a card lists them first, twenty at a time.
 - **Messages waiting in line:** while a Crew Member works, new messages wait. On the desktop, drag them to
   change the order, or click the arrow on one to stop the work and send it now.
 - A voice message lasts up to 5 minutes, then waits for you to send it.
@@ -141,6 +150,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   themselves. Nobody asks for a password in a chat, and a key goes into the card shown for it.
 - **Google Drive, only some folders:** right after you connect it, or later in its entry under **Vault & Apps**, choose
   **Some Folders** under **Access** and tick up to 50. Each brings everything under it.
+- **Saved keys and logins:** they are in **Vault & Apps**. Tell Chief the exact name of one and he can rename it, lend a key to a Crew Member, take
+  it back or delete it, after your OK. He never sees or asks for its value.
 - Before it sends, spends, deletes or publishes, a Crew Member asks first. The question shows in the chat and
   in a notification, and can be answered from either.
 

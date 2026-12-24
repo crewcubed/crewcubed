@@ -6,6 +6,16 @@ import { z } from 'zod'
 export const LONG = 300
 export const row = (label: string, value: string, long = false) => ({ label, value, long })
 
+// Text nobody of ours wrote (a Crew Member's ask, a name somebody typed). One of a few lines or more is read to its end, or
+// what follows could sit below the screen.
+const READ_CHARS = 120
+const READ_LINES = 3
+export const readRow = (label: string, text: string) => {
+    const value = shownText(text)
+    return row(label, value, value.length > READ_CHARS || value.split('\n').length > READ_LINES)
+}
+export const shownText = (text: string, otherwise = 'Text that cannot be shown here') => (visible(text) ? tidy(text) : otherwise) || otherwise
+
 // Characters a reader cannot see, or that show the text around them in another order.
 const HIDDEN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u2028-\u202E\u2800\uFFF9-\uFFFB]|\p{Default_Ignorable_Code_Point}/u
 // The joiners an emoji or a script such as Persian needs.
