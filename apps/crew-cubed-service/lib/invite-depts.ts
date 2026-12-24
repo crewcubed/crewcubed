@@ -1,7 +1,7 @@
 // The Depts. an admin picked for somebody they invite (Jason, 2026-12-23, docs/crew-cubed/invite-depts.md). The hub's
 // invitation knows only "every Dept." or "none yet", so the picks wait here, by address, and are given with the
 // organization key once the person is in. One hash per workspace, and an index of the workspaces that have any.
-import { inviteDeptsSchema, type InviteDepts, type SavedInviteDepts } from '@rerun/contracts'
+import { inviteDeptsSchema, memberInvitationSchema, type InviteDepts, type SavedInviteDepts, type SentInvitation } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { listBoxes } from './depts.js'
@@ -10,8 +10,9 @@ import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 
-type Org = OrgCall<'listBoxes' | 'listBoxMembers' | 'listWorkspaceMembers' | 'setBoxMemberAccess'>
+type Org = OrgCall<'listBoxes' | 'listBoxMembers' | 'listWorkspaceMembers' | 'setBoxMemberAccess' | 'addWorkspaceMember'>
 
+const ALREADY_IN = 'This person is already in your workspace. Set their Depts. in the desktop app: Settings, then Members.'
 const INDEX = 'invite-depts:v1:workspaces'
 const picksKey = (workspaceId: number) => `invite-depts:v1:${workspaceId}`
 // The picks are saved just before the invitation goes out: a sweep in between must not drop them.
@@ -61,10 +62,28 @@ export async function saveInviteDepts(org: Org, kv: KvCommand, caller: Caller, b
     }
     const [boxes, people] = await Promise.all([listBoxes(org, caller.workspaceId), peopleOf(org, caller.workspaceId)])
     if (deptIds.some(id => !boxes.some(box => box.id === id))) throw new ServiceError('deptNotFound', 'One of these Depts. no longer exists.')
-    if (people.members.some(member => sameAddress(member.email, email))) throw new ServiceError('badInput', 'This person is already in your workspace. Open them below to set their Depts.')
+    if (people.members.some(member => sameAddress(member.email, email))) throw new ServiceError('badInput', ALREADY_IN)
     await kv(['HSET', picksKey(caller.workspaceId), email, JSON.stringify({ deptIds, at: now } satisfies Pick)])
     await kv(['HSET', INDEX, String(caller.workspaceId), '1'])
     return { email, deptIds }
+}
+
+// The phone's invitation: its hub call takes an address only and gives every Dept., so the organization key sends it,
+// as a Member and in the brand's name. The picks are kept first: an invitation never goes out without them.
+export async function inviteMember(org: Org, kv: KvCommand, caller: Caller, body: unknown, now?: number): Promise<SentInvitation> {
+    requireAdmin(caller)
+    const input = memberInvitationSchema.safeParse(body)
+    if (!input.success) throw new ServiceError('badInput', input.error.issues[0]?.message ?? 'The request is not valid.')
+    const { email, deptIds } = input.data
+    if ((await peopleOf(org, caller.workspaceId)).members.some(member => sameAddress(member.email, email))) throw new ServiceError('badInput', ALREADY_IN)
+    const saved = await saveInviteDepts(org, kv, caller, { email, deptIds: deptIds ?? [] }, now)
+    try {
+        await org('addWorkspaceMember', { params: { workspaceId: caller.workspaceId }, body: { email, role: 'member', boxScope: deptIds === null ? 'all' : 'assigned' } })
+    } catch (err) {
+        if (err instanceof HubFailed && err.reason === 'seatLimit') throw new ServiceError('badInput', 'Your workspace has no place left for another person.')
+        throw err
+    }
+    return { email, deptIds: deptIds === null ? null : saved.deptIds }
 }
 
 export type GivenDepts = { given: number; waiting: number; dropped: number; failed: number }

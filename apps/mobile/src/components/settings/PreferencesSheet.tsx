@@ -75,6 +75,7 @@ export function PreferencesSheet() {
     const canLinkComputers = useCanLinkComputers()
     const t = useTranslations('mobileSettings.preferences')
     const tUpgrades = useTranslations('mobileUpgrades.screen') // [CREW-CUBED] Upgrades
+    const tInvite = useTranslations('mobileInvite.screen') // [CREW-CUBED] Invite Members
     const tHome = useTranslations('mobileHome')
     const tVoice = useTranslations('mobileSettings.voice')
     const tBilling = useTranslations('mobileBilling.subscription')
@@ -150,6 +151,12 @@ export function PreferencesSheet() {
                     <>
                         <Separator />
                         <SettingsRow testID="row-upgrades" icon="zap" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} /* [CREW-CUBED] Upgrades */ />
+                    </>
+                )}
+                {SERVICE_ORIGIN && me?.workspace.role === 'admin' && (
+                    <>
+                        <Separator />
+                        <SettingsRow testID="row-invite" icon="user-plus" label={tInvite('title')} accessory="chevron" onPress={() => router.push('/settings/invite')} /* [CREW-CUBED] Invite Members */ />
                     </>
                 )}
                 {referral && !SERVICE_ORIGIN /* [CREW-CUBED] no Rerun referral offer */ && (

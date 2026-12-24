@@ -9,7 +9,7 @@ import { sharePage } from './share-page.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
-import { giveInviteDepts, inviteDepts, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
+import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
 import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
@@ -249,6 +249,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
         if (path === '/v1/members/depts' && req.method === 'GET') return jsonResponse(await inviteDepts(org, inviteKv(env, send), caller))
         if (path === '/v1/members/depts' && req.method === 'POST') return jsonResponse(await saveInviteDepts(org, inviteKv(env, send), caller, body))
+        if (path === '/v1/members/invite' && req.method === 'POST') return jsonResponse(await inviteMember(org, inviteKv(env, send), caller, body))
         if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
         if (req.method === 'GET' && path === '/v1/picture-names') return jsonResponse(await pictureNames(org))
         if (req.method === 'GET' && path === '/v1/upgrades') return jsonResponse(await upgradesView(upgradeDeps(env, org, send), caller))

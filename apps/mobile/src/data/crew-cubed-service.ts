@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, inviteDeptsViewSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, sentInvitationSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type InviteDepts, type SentInvitation, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -52,6 +52,11 @@ export const createDept = (caller: ServiceCaller, name: string): Promise<Dept> =
 export const renameDept = (caller: ServiceCaller, deptId: string, name: string): Promise<Dept> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, deptSchema, { method: 'PATCH', body: { name } })
 
 export const deleteDept = (caller: ServiceCaller, deptId: string): Promise<void> => callService(origin(), caller, `/v1/depts/${encodeURIComponent(deptId)}`, null, { method: 'DELETE' })
+
+export const fetchInviteDepts = (caller: ServiceCaller): Promise<InviteDepts> => callService(origin(), caller, '/v1/members/depts', inviteDeptsViewSchema)
+
+// Null is every Dept., an empty list none.
+export const sendInvitation = (caller: ServiceCaller, email: string, deptIds: string[] | null): Promise<SentInvitation> => callService(origin(), caller, '/v1/members/invite', sentInvitationSchema, { method: 'POST', body: { email, deptIds } })
 
 export const moveCrewMember = (caller: ServiceCaller, crewMemberId: string, deptId: string): Promise<MovedCrewMember> => callService(origin(), caller, `/v1/crew-members/${encodeURIComponent(crewMemberId)}/dept`, movedCrewMemberSchema, { method: 'PATCH', body: { deptId } })
 
