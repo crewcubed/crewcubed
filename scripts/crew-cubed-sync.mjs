@@ -45,6 +45,7 @@ const BRAND_RULES = [
     ['apps/mobile/src/i18n/messages.ts', /withCrewCubedTexts\('en'/, 'the mobile app carries the Crew Cubed texts (config/crew-cubed-messages.ts)'],
     ['apps/mobile/app.config.ts', /\.\/crew-cubed\/locales\//, 'the iOS permission prompts come from apps/mobile/crew-cubed/locales'],
     ['apps/mobile/src/components/home/HomeScreen.tsx', /= withChiefPinned\(/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
+    ['apps/mobile/src/components/ui/CoworkerFace.tsx', /<AgentBuddy /, "the phone's Home, chat, details and inbox show cube agents (Rerun 0.18.0 drew its boxes there through FrontBuddy)"],
 ]
 
 // Crew Cubed's own copies of files Rerun ships with its name in them: none may say Rerun.
@@ -54,6 +55,7 @@ const BRAND_BANS = [
     ['apps/desktop-app/electron-builder.config.ts', /downloads\.rerun\.build\/desktop/, "the desktop build publishes to Rerun's update server"],
     ['apps/mobile/app.json', /"projectId"/, "an EAS project id is committed in app.json"],
     ['apps/mobile/app.json', /build\.rerun|"owner"/, "Rerun's Expo owner or bundle id is back in app.json"],
+    ['apps/mobile/src/app/_layout.tsx', /name="templates"/, "Rerun's template sheet is registered: Expo Router gives its options to our templates/index page, which opens broken"],
     ['apps/mobile/eas.json', /ascAppId/, "an App Store Connect app id is committed in eas.json"],
     ['apps/desktop-app/src/shared/crew-blocks/strings.ts', /\bBox(es)?\b/, 'a Crew HQ text says Box again (it is a Building, docs/crew-cubed/building-rename.md)'],
 ]
@@ -132,6 +134,10 @@ function brandProblems({ texts = true } = {}) {
         const text = read(file)
         if (text === null) problems.push(`${file} is gone (${meaning})`)
         else if (!pattern.test(text)) problems.push(`${file}: no longer true that ${meaning}`)
+    }
+    for (const file of git('ls-files', 'apps/mobile/src').split('\n')) {
+        if (!file.endsWith('.tsx') || file.includes('.test.') || file.endsWith('/buddy/FrontBuddy.tsx')) continue
+        if (/<FrontBuddy\b/.test(read(file) ?? '')) problems.push(`${file}: draws Rerun's box from the front, not a cube agent (use AgentBuddy)`)
     }
     for (const [file, pattern, meaning] of BRAND_BANS) {
         const text = read(file)

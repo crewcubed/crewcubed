@@ -1,4 +1,4 @@
-import { FrontBuddy } from '@/components/buddy/FrontBuddy'
+import { AgentBuddy } from '@/components/buddy/AgentBuddy' // [CREW-CUBED] cube agents
 import { ForemanOrb } from '@/components/orb/ForemanOrb'
 import { moodOf } from '@/components/ui/CoworkerAvatar'
 import type { Coworker } from '@/types/coworker'
@@ -13,5 +13,5 @@ const FACE_SHARE = 0.92
 export function CoworkerFace({ coworker, size, animated = true }: { coworker: Pick<Coworker, 'id' | 'kind' | 'status'>; size: number; animated?: boolean }) {
     if (coworker.kind === 'foreman') return <ForemanOrb size={size * 0.86} state={coworker.status === 'working' ? 'thinking' : 'idle'} facing="right" animated={animated} style={{ margin: size * 0.07 }} />
     const face = Math.round(size * FACE_SHARE)
-    return <FrontBuddy agentId={coworker.id} size={face} mood={moodOf(coworker.status)} animated={animated} style={{ margin: (size - face) / 2 }} />
+    return <AgentBuddy agentId={coworker.id} size={face} mood={moodOf(coworker.status)} animated={animated} style={{ margin: (size - face) / 2 }} /> // [CREW-CUBED] cube agents
 }
