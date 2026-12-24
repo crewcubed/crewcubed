@@ -11,6 +11,7 @@ import { SettingsSheet } from '@/components/settings/SettingsSheet'
 import { AppText } from '@/components/ui/AppText'
 import { Card, GROUPED_ROW_HEIGHT, Separator, SettingsRow } from '@/components/ui/GroupedList'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { DESKTOP_DOWNLOAD_URL } from '@/config/brand' // [CREW-CUBED] our download page
 import { foremanLabel, useChiefOfStaff, useForemanName } from '@/data/useForemanName'
 import { useWorkspaceAgents } from '@/data/useWorkspaceAgents'
 import { useBrandName } from '@/data/useBrand'
@@ -39,8 +40,6 @@ function Failed({ text }: { text: string }) {
 
 // A computer links itself from the desktop app: the phone hands its download page to the computer
 // (AirDrop, a message to oneself), as the web's Computers panel links to it.
-const DESKTOP_DOWNLOAD_URL = 'https://rerun.build/download'
-
 function shareDesktopDownload() {
     void Share.share(Platform.OS === 'ios' ? { url: DESKTOP_DOWNLOAD_URL } : { message: DESKTOP_DOWNLOAD_URL }).catch(() => undefined)
 }
