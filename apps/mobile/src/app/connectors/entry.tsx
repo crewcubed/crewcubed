@@ -69,7 +69,6 @@ export default function VaultEntrySheet() {
 
     return (
         <>
-            <WebConnectHost />
             <ScrollView contentContainerStyle={{ paddingTop: spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
                 <View style={{ width: '100%', maxWidth: 540, alignSelf: 'center', gap: spacing.xl, paddingHorizontal: 20 }}>
                     <View style={{ alignItems: 'center', gap: 6 }}>
@@ -110,6 +109,8 @@ export default function VaultEntrySheet() {
                     {signedOut && entry.signsIn ? <ReconnectButton connector={connector} onPress={() => void reconnect()} busy={busy} /> : <PillButton label={tCommon('done')} onPress={() => router.back()} />}
                 </View>
             </ScrollView>
+            {/* After the sheet's scroll view, never before: crew-cubed-web-connect.tsx, WebConnectHost */}
+            <WebConnectHost />
         </>
     )
 }

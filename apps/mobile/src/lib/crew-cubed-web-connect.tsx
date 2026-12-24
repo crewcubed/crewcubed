@@ -185,6 +185,9 @@ export const popupOnly = (url: string) => {
 const onHub = (url: string) => url.startsWith(`${HUB_ORIGIN}/`) || url === HUB_ORIGIN
 const hubPath = (url: string) => (onHub(url) ? new URL(url).pathname : null)
 
+// Inside a native form sheet, mount this after the sheet's scroll view. react-native-screens (4.30) takes a view before
+// it for a header and moves the scroll view down by that view's height: while the sign-in is open that is this modal,
+// a full screen, and nothing moves the content back when it closes, so the sheet stays blank (AgentMail, 2026-12-24).
 export function WebConnectHost() {
     const [pending, setPending] = useState<Pending | null>(null)
     const insets = useSafeAreaInsets()
