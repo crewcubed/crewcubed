@@ -365,3 +365,7 @@ export const savedInviteDeptsSchema = z.object({ email: z.string(), deptIds: z.a
 export type SavedInviteDepts = z.infer<typeof savedInviteDeptsSchema>
 export const inviteDeptsViewSchema = z.object({ admin: z.boolean(), depts: z.array(z.object({ id: z.string(), name: z.string() })), picks: z.array(savedInviteDeptsSchema) })
 export type InviteDepts = z.infer<typeof inviteDeptsViewSchema>
+// An invitation sent by the service, from the phone: null is every Dept., an empty list none.
+export const memberInvitationSchema = inviteDeptsSchema.extend({ deptIds: inviteDeptsSchema.shape.deptIds.nullable() })
+export const sentInvitationSchema = z.object({ email: z.string(), deptIds: z.array(z.string()).nullable() })
+export type SentInvitation = z.infer<typeof sentInvitationSchema>

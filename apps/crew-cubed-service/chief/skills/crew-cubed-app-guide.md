@@ -158,16 +158,17 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Look and motion (desktop):** in Preferences, **Font** (Default, System or Serif) and **Reduce motion**. In the
   desktop app's own settings, **Reduce motion on battery**, and **Animate in the background**, which keeps the Crew
   moving while you work in another app.
-- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Appearance,
+- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Invite Members, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
 
 ## Settings on the Desktop
 
 - **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
   name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
-- **Inviting somebody:** Settings, then **Members**. Write their email, pick their role, and choose **All Depts.** or
+- **Inviting somebody:** Settings, then **Members** (on the phone, Preferences, then **Invite Members**). Write their email, pick their role, and choose **All Depts.** or
   **Choose Depts.** and tick one or more. They get those Depts. when they join, within 15 minutes at most; with none ticked they
-  join without a Dept. An admin changes this any time by clicking the person under **Members**.
+  join without a Dept. On the phone everybody is invited as a Member. An admin changes this any time on the desktop, by
+  clicking the person under **Members**.
 - **Billing**, in Settings, opens in a window over the app.
 - **You** (Profile, Security, Preferences): click your name at the bottom left.
 - **Your Year in Review:** in **Profile**, until January 31, click **Watch**. Below it, **Download** saves a picture of

@@ -28,4 +28,12 @@ picks wait with the Crew Cubed service.
 - The person is matched by the invited address. Somebody who joins with another address gets nothing by themselves:
   an admin sets their Depts. on their page.
 
-The phone's invitation still gives every Dept.
+## The phone
+
+Preferences → Invite Members (`apps/mobile/src/components/settings/invite/InviteScreen.tsx`), for admins. The hub's own
+call for the phone takes an address only and gives every Dept., so the service sends the invitation:
+`POST /v1/members/invite` `{ email, deptIds }`, where `null` is every Dept. and an empty list none. It keeps the picks
+first, then calls the organization API's `addWorkspaceMember` as a Member. The hub sends its usual email, in the
+brand's name instead of the admin's. Another role, a pending invitation and withdrawing one stay on the desktop.
+
+The question about the team in the first-time setup still uses the hub's call: every Dept.

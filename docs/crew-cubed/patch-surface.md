@@ -45,6 +45,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After Chief asks an admin | **+0** (none newly hooked: `apps/desktop-app/src/main/index.ts` gains an import and `registerCrewRequests()`, `electron.vite.config.ts` one preload in its marked line, `apps/mobile/src/app/_layout.tsx` the watcher and the `chief-requests` screen; the rest are our own files) |
 | After Chief opens Settings | **+1** (1 newly hooked: `apps/mobile/src/lib/url.ts`, an import and one marked line in `openExternalUrl`; `apps/desktop-app/src/main/main-window.ts`, already hooked, gains an import and one marked line in `openLink`) |
 | After Depts. in an invitation and billing in the app | **+0** (none newly hooked: `apps/desktop-app/src/main/index.ts` gains an import and `registerInviteDepts()`, `main-window.ts` an import and one marked line in `openLink`; the rest are our own files) |
+| After Invite Members on the phone | **+0** (none newly hooked: `apps/mobile/src/components/settings/PreferencesSheet.tsx` gains a marked `useTranslations` line and one marked row; the screen, its route and texts are our own files) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 

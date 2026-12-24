@@ -138,6 +138,33 @@ const TEMPLATE_TEXTS = {
     categories: { agencies: 'Agencies', ecommerce: 'E-commerce', saas: 'SaaS', sales: 'Sales', recruiting: 'Recruiting', 'real-estate': 'Real Estate', legal: 'Legal & Compliance', creators: 'Creators', productivity: 'Productivity', other: 'Other' },
 }
 
+// Invite Members (docs/crew-cubed/invite-depts.md): English in every pack until it is translated.
+const INVITE_TEXTS = {
+    screen: {
+        title: 'Invite Members',
+        intro: 'They get an email with a link to join your workspace as a Member.',
+        email: 'Email',
+        placeholder: 'name@company.com',
+        access: 'Depts.',
+        all: 'All Depts.',
+        allDetail: 'Every Dept., and new ones as you add them.',
+        choose: 'Choose Depts.',
+        chooseDetail: 'Only the ones you pick. Change it later in the desktop app.',
+        pick: 'Pick One or More',
+        none: 'With none picked, they join without a Dept.',
+        noDepts: 'Your workspace has no Depts. yet.',
+        send: 'Send Invitation',
+        sent: 'Invitation Sent',
+        sentAll: '{email} gets every Dept. when they join.',
+        sentSome: '{email} gets {depts} when they join.',
+        sentNone: '{email} joins without a Dept.',
+        failed: "Couldn't Send the Invitation",
+        loadFailed: "Couldn't load your Depts.",
+        retry: 'Try Again',
+        onlyAdmin: 'Only an admin of your workspace can invite people.',
+    },
+}
+
 // Upgrades (docs/crew-cubed/upgrades.md): English in every pack until it is translated.
 const UPGRADES_TEXTS = {
     screen: {
@@ -244,7 +271,7 @@ const CHIEF_REQUEST_TEXTS = {
     },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS }
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { sourceCode: 'Source code', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -270,7 +297,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

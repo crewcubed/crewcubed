@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
-import { giveInviteDepts, inviteDepts, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
+import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
 
 const ADMIN = { workspaceId: 7, userId: 'u1', admin: true }
 const NOW = 1_800_000_000
@@ -10,6 +10,7 @@ type Member = { userId: string; email: string | null; role: string; boxScope: st
 function world({ members = [] as Member[], invitations = [] as string[], access = {} as Record<string, string>, fail = {} as Record<string, unknown> } = {}) {
     const hashes = new Map<string, Map<string, string>>()
     const given: string[] = []
+    const sent: unknown[] = []
     const kv = async (command: (string | number)[]) => {
         const [name, key, field, value] = command.map(String)
         const hash = hashes.get(key as string) ?? new Map<string, string>()
@@ -23,10 +24,14 @@ function world({ members = [] as Member[], invitations = [] as string[], access 
         if (operation === 'listBoxes') return { boxes: [{ id: 'sales', name: 'Sales', coworkerCount: 1 }, { id: 'hr', name: 'HR', coworkerCount: 0 }] }
         if (operation === 'listWorkspaceMembers') return { members, invitations: invitations.map(email => ({ email })) }
         if (operation === 'listBoxMembers') return { members: Object.entries(access).flatMap(([key, level]) => (key.startsWith(`${boxId}:`) ? [{ userId: key.split(':')[1], access: level }] : [])) }
+        if (operation === 'addWorkspaceMember') {
+            if (fail.invite) throw fail.invite
+            return sent.push(input?.body)
+        }
         if (fail[boxId]) throw fail[boxId]
         given.push(`${boxId}:${userId}:${(input?.body as { access: string }).access}`)
     }) as OrgCall
-    return { kv, org, given, members, invitations }
+    return { kv, org, given, sent, members, invitations }
 }
 const joined = (over: Partial<Member> = {}): Member => ({ userId: 'new', email: 'Ann@shop.com', role: 'member', boxScope: 'assigned', ...over })
 const pick = (w: ReturnType<typeof world>, deptIds: string[], email = 'ann@shop.com') => saveInviteDepts(w.org, w.kv, ADMIN, { email, deptIds }, NOW)
@@ -96,5 +101,37 @@ describe('Depts. picked in an invitation', () => {
         await expect(pick(w, ['sales'])).rejects.toMatchObject({ code: 'badInput' })
         await expect(pick(w, ['sales'], 'nobody')).rejects.toMatchObject({ code: 'badInput' })
         expect(await inviteDepts(w.org, w.kv, { ...ADMIN, admin: false })).toEqual({ admin: false, depts: [], picks: [] })
+    })
+})
+
+describe("the phone's invitation", () => {
+    it('sends the invitation without any Dept. and keeps the picks', async () => {
+        const w = world()
+        expect(await inviteMember(w.org, w.kv, ADMIN, { email: ' Ann@Shop.com', deptIds: ['hr'] }, NOW)).toEqual({ email: 'ann@shop.com', deptIds: ['hr'] })
+        expect(w.sent).toEqual([{ email: 'ann@shop.com', role: 'member', boxScope: 'assigned' }])
+        expect((await inviteDepts(w.org, w.kv, ADMIN)).picks).toEqual([{ email: 'ann@shop.com', deptIds: ['hr'] }])
+    })
+
+    it('opens every Dept. or none, and forgets earlier picks', async () => {
+        const w = world()
+        await pick(w, ['sales'])
+        await inviteMember(w.org, w.kv, ADMIN, { email: 'ann@shop.com', deptIds: null })
+        await inviteMember(w.org, w.kv, ADMIN, { email: 'bob@shop.com', deptIds: [] })
+        expect(w.sent).toMatchObject([{ boxScope: 'all' }, { boxScope: 'assigned' }])
+        expect((await inviteDepts(w.org, w.kv, ADMIN)).picks).toEqual([])
+    })
+
+    it('sends nothing for a member, a missing Dept., somebody already in or a request with no choice', async () => {
+        const w = world({ members: [joined()] })
+        await expect(inviteMember(w.org, w.kv, { ...ADMIN, admin: false }, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ code: 'notAdmin' })
+        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co', deptIds: ['gone'] })).rejects.toMatchObject({ code: 'deptNotFound' })
+        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'ann@shop.com', deptIds: null })).rejects.toMatchObject({ code: 'badInput' })
+        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co' })).rejects.toMatchObject({ code: 'badInput' })
+        expect(w.sent).toEqual([])
+    })
+
+    it('says when the workspace is full', async () => {
+        const w = world({ fail: { invite: new HubFailed(409, 'seatLimit', 'x') } })
+        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ message: 'Your workspace has no place left for another person.' })
     })
 })
