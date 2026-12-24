@@ -23,7 +23,8 @@ finish there (an emailed link, a Google popup) (Jason, 2026-12-19).
   showed Rerun's name.
 - **The sheet over the app's sheet (iOS):** iOS presents a modal only from the screen in front, so the app's connect
   and Vault entry sheets (`app/connectors/connect.tsx`, `entry.tsx`) mount a `WebConnectHost` of their own; the host
-  mounted last shows the sign-in. A server the service cannot name (ElevenLabs) goes to the browser
+  mounted last shows the sign-in. It goes after the sheet's scroll view: before it, the sheet library takes the open
+  sign-in for a header and leaves the sheet blank once it closes (2026-12-24). A server the service cannot name (ElevenLabs) goes to the browser
   route instead of an error.
 - **Which server a Crew Member's app signs in to:** the service first asks the hub, with the person's session, for
   the sign-in it holds for the app (`getServiceDetailsAction`, the action behind the web app's Connect button;
