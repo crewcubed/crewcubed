@@ -136,8 +136,10 @@ function brandProblems({ texts = true } = {}) {
         else if (!pattern.test(text)) problems.push(`${file}: no longer true that ${meaning}`)
     }
     for (const file of git('ls-files', 'apps/mobile/src').split('\n')) {
-        if (!file.endsWith('.tsx') || file.includes('.test.') || file.endsWith('/buddy/FrontBuddy.tsx')) continue
-        if (/<FrontBuddy\b/.test(read(file) ?? '')) problems.push(`${file}: draws Rerun's box from the front, not a cube agent (use AgentBuddy)`)
+        if (!/\.tsx?$/.test(file) || file.includes('.test.')) continue
+        const text = read(file) ?? ''
+        if (/https?:\/\/[\w.-]*rerun\.(build|site)\b/i.test(text)) problems.push(`${file}: links to Rerun's site (use config/brand.ts)`)
+        if (!file.endsWith('/buddy/FrontBuddy.tsx') && /<FrontBuddy\b/.test(text)) problems.push(`${file}: draws Rerun's box from the front, not a cube agent (use AgentBuddy)`)
     }
     for (const [file, pattern, meaning] of BRAND_BANS) {
         const text = read(file)

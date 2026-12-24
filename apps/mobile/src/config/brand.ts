@@ -13,6 +13,8 @@ export const PRIVACY_URL = `${WEB_ORIGIN}/privacy`
 export const TERMS_URL = `${WEB_ORIGIN}/terms`
 // The website people buy from, put where Rerun's strings name rerun.build.
 export const BRAND_SITE = 'crewcubed.com'
+// Where the desktop app is downloaded: its links follow the latest release.
+export const DESKTOP_DOWNLOAD_URL = `https://${BRAND_SITE}/features/apps/#download`
 // Where Contact support goes until the app has a support chat: the website, never the web app.
 export const SUPPORT_URL = `https://${BRAND_SITE}`
 // AGPL-3.0 section 13: people who use the app over a network can get its source.

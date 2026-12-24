@@ -175,6 +175,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/components/auth/SignInSheet.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
 | `apps/mobile/src/components/auth/steps/StartStep.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
 | `apps/mobile/src/components/buddy/AgentBuddy.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
+| `apps/mobile/src/components/computers/ComputerScreens.tsx` | c | Link a Computer shares crewcubed.com's download page (`DESKTOP_DOWNLOAD_URL` in `config/brand.ts`), not rerun.build's. |
 | `apps/mobile/src/components/ui/CoworkerFace.tsx` | c | Draws the cube agent (`AgentBuddy`) where Rerun draws its box from the front (`FrontBuddy`, 0.18.0): Home, chat, details, inbox. |
 | `apps/mobile/src/components/buddy/look.ts` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
 | `apps/mobile/src/components/chat/AgentModelSheet.test.tsx` | c | Test expectations of the Crew Cubed name, scheme or hub: they follow the code they test. |
