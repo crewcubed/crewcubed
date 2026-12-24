@@ -304,6 +304,8 @@ export type ChiefRequestState = (typeof CHIEF_REQUEST_STATES)[number]
 export const chiefRequestRowSchema = z.object({ label: z.string(), value: z.string(), long: z.boolean() })
 export const chiefRequestSchema = z.object({ id: z.string(), kind: z.string(), title: z.string(), rows: z.array(chiefRequestRowSchema), note: z.string(), askedAt: z.number(), expiresAt: z.number() })
 export type ChiefRequest = z.infer<typeof chiefRequestSchema>
+// Decline All leaves out what tells a Crew Member no: that is said to a card that was read.
+export const declinesTogether = (request: Pick<ChiefRequest, 'kind'>): boolean => request.kind !== 'answerApproval'
 // The screens of Settings a link of Chief's opens (`<service>/open/<screen>`), by their id in the hosted page.
 export const SETTINGS_SCREENS = ['general', 'privacy', 'members', 'roles', 'usage', 'storage', 'audit_log', 'notifications', 'profile', 'security', 'preferences'] as const
 export type SettingsScreen = (typeof SETTINGS_SCREENS)[number]

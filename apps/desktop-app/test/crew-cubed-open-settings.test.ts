@@ -117,6 +117,8 @@ describe('a screen the person asked for', () => {
         const cases: [string, () => void][] = [
             ['an old chat', () => { say('1', 'Open the members screen'); say('2', link()) }],
             ['a link there before', () => { say('1', 'members screen'); say('2', link()); type('members screen') }],
+            ['a draft not sent', () => { say('1', 'members screen'); type('members screen'); say('2', link()) }],
+            ['another chat', () => { say('0', 'Hi'); type('members screen'); type(''); history.replaceState(null, '', '/?chat=2'); document.querySelector('#chat')!.innerHTML = ''; say('1', 'members screen'); say('2', link()) }],
             ['words typed in another chat', () => { type('What is the weather'); say('1', 'Hello'); say('2', link()) }],
             ['another address', () => { type('members screen'); say('1', 'members screen'); say('2', link('https://else.test/open/members')) }],
             ['another page of ours', () => { type('members screen'); say('1', 'members screen'); say('2', link(`${SERVICE}/open/billing`)) }],

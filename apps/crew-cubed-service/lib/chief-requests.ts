@@ -215,12 +215,14 @@ export async function declineRequest(store: RequestStore, ctx: ChangeContext, pe
     if (isPersonal(kind) && !person.shown) throw gone()
     let text = 'Declined. Nothing changed.'
     if (kind === 'answerApproval') {
+        let prepared: Prepared<unknown> | null = null
         try {
-            text = (await (await (CHIEF_CHANGES[kind] as Change<unknown>).prepare(ctx, input)).declined?.(person)) ?? text
+            prepared = await (CHIEF_CHANGES[kind] as Change<unknown>).prepare(ctx, input)
+            text = (await prepared.declined?.(person)) ?? text
         } catch (err) {
-            const noOneToTell = err instanceof ChiefRefusal ? err.code === 'refused' : clearlyRefused(err) && !(err instanceof HubBusy)
-            if (!noOneToTell) throw new ServiceError('hubUnavailable', 'Crew Cubed could not reach your workspace. Nothing changed. Try again in a minute.')
-            text = 'Declined. The Crew Member was not told: it was answered already, or somebody else answers for it.'
+            const answeredAlready = err instanceof ChiefRefusal ? err.code === 'refused' : clearlyRefused(err) && !(err instanceof HubBusy)
+            if (!answeredAlready) throw new ServiceError('hubUnavailable', prepared ? 'Your workspace gave no clear answer. The no may have been sent: look in the chat of the Crew Member.' : 'Crew Cubed could not reach your workspace. Nothing changed. Try again in a minute.')
+            text = 'Declined. It was answered already, or somebody else answers for it.'
         }
     }
     if (!(await swap(store, stored, { ...ANSWERED, state: 'declined', answeredAt: store.nowSeconds() }))) throw gone()

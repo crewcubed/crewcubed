@@ -111,12 +111,19 @@ describe('an approval a Crew Member waits for', () => {
         }
     })
 
+    it('has every ask read to its end, with nothing pushed below blank lines', async () => {
+        const t = setup({ waiting: { person: [ask('q1', { action: `Send the report${'\n'.repeat(200)}`, detail: `a${'\n'.repeat(200)}Wipe it` })] } })
+        await t.chief('crew_answer_approval', { memberId: 'n' })
+        expect((await t.cards())[0]!.rows).toEqual(expect.arrayContaining([{ label: 'It wants to', value: 'Send the report', long: true }, { label: 'Details', value: 'a\n\nWipe it', long: true }]))
+    })
+
     it('keeps waiting when the no could not be sent', async () => {
         const t = setup({ waiting })
         await t.chief('crew_answer_approval', { memberId: 'n' })
         const [card] = await t.cards()
         const down = await handle(new Request(`https://service.test/v1/chief/requests/${card!.id}/decline`, { method: 'POST', headers: { authorization: ME, 'x-workspace-id': '7' } }), ENV, (async (url, init) => (String(url).endsWith('/reply') ? Response.json({ error: 'down' }, { status: 502 }) : t.hub.send(url, init))) as typeof fetch)
         expect(down.status).toBeGreaterThanOrEqual(500)
+        expect(JSON.stringify(await down.json())).toContain('may have been sent')
         expect(await t.cards()).toHaveLength(1)
     })
 })
@@ -142,7 +149,7 @@ describe('old chats', () => {
         await t.chief('crew_archive_chats', ask)
         const [card] = await t.cards()
         t.hub.state.chats[0]!.updatedAt = '2026-12-22T11:00:00Z'
-        expect(await t.answer('approve', card!.id)).toEqual({ state: 'failed', text: '1 old chat with Nora is archived. 1 could not be. Ask again for those.' })
+        expect(await t.answer('approve', card!.id)).toEqual({ state: 'unknown', text: '1 old chat with Nora is archived. 1 gave no clear answer. Ask again for those.' })
         expect(t.hub.state.chats.map(({ id }) => id)).toEqual(['c1', 'c2'])
     })
 
@@ -227,7 +234,7 @@ describe('a skill and a webhook trigger', () => {
 
 describe('saved keys and logins', () => {
     it.each([
-        ['renames', { name: 'boss@shop.test', newName: 'Office Mail' }, { Name: 'Gmail', Kind: 'App login', 'New name': 'Office Mail' }, '/tools/rename_vault_entry', { entryId: 'v1', name: 'Office Mail' }],
+        ['renames', { name: 'gmail', newName: 'Office Mail' }, { Name: 'Gmail', Kind: 'App login', 'New name': 'Office Mail' }, '/tools/rename_vault_entry', { entryId: 'v1', name: 'Office Mail' }],
         ['lends', { name: 'shop key', lendTo: 'n' }, { Name: 'Shop Key', Kind: 'Key', After: 'It can use this key' }, '/tools/attach_vault_entry', { entryId: 'v2', agentId: 'n' }],
     ] as const)('%s one', async (_, args, rows, path, body) => {
         const t = setup()
@@ -239,12 +246,24 @@ describe('saved keys and logins', () => {
 
     it('never touches a server, his own link, or one of two with the same name', async () => {
         const t = setup()
-        for (const name of ['Crew Cubed tools', 'Twin', 'Nothing']) {
+        for (const name of ['Crew Cubed tools', 'Twin', 'Nothing', 'boss@shop.test']) {
             expect((await t.chief('crew_delete_key', { name })).error, name).toBe(true)
             expect((await t.chief('crew_saved_key', { name, newName: 'x' })).error, name).toBe(true)
         }
-        for (const args of [{ name: 'Gmail', lendTo: 'n' }, { name: 'For All', lendTo: 'n' }, { name: 'Shop Key', lendTo: 'chief' }, { name: 'Shop Key', takeBackFrom: 'n' }, { name: 'Shop Key', newName: 'Gmail' }, { name: 'Shop Key', newName: 'x', lendTo: 'n' }, { name: 'Shop Key' }]) expect((await t.chief('crew_saved_key', args)).error, JSON.stringify(args)).toBe(true)
+        for (const args of [{ name: 'Gmail', lendTo: 'n' }, { name: 'Shop Key', lendTo: 'chief' }, { name: 'Shop Key', newName: 'Gmail' }, { name: 'Shop Key', newName: 'x', lendTo: 'n' }, { name: 'Shop Key' }]) expect((await t.chief('crew_saved_key', args)).error, JSON.stringify(args)).toBe(true)
         expect(await t.cards()).toEqual([])
+    })
+
+    it('tells who has a key on the card only, and writes nothing when it is so already', async () => {
+        for (const [args, now] of [[{ name: 'For All', lendTo: 'n' }, 'Every Crew Member has it'], [{ name: 'Shop Key', takeBackFrom: 'n' }, 'It does not have this key']] as const) {
+            const t = setup()
+            const asked = await t.chief('crew_saved_key', args)
+            expect(asked.state).toBe('waiting')
+            expect(asked.text).not.toContain(now)
+            expect(shown((await t.cards())[0])).toMatchObject({ Now: now, After: 'Nothing changes' })
+            expect((await t.answer('approve')).text).toContain('nothing changed')
+            expect(t.writes()).toEqual([])
+        }
     })
 
     it('says nothing of an account or who has it to Chief', async () => {
@@ -313,6 +332,26 @@ describe('a delete', () => {
         t.hub.state.boxes.find(box => box.id === 'b3')!.coworkerCount = 1
         expect((await t.answer('approve')).state).toBe('failed')
         expect(t.writes()).toEqual([])
+    })
+
+    it('does not say deleted while the Crew Member is still there', async () => {
+        const t = setup()
+        await t.chief('crew_delete_member', { memberId: 'n' })
+        await t.answer('approve')
+        const nora = t.hub.state.agents.find(agent => agent.id === 'n')!
+        const [card] = await t.cards()
+        const res = await handle(new Request(`https://service.test/v1/chief/requests/${card!.id}/approve`, { method: 'POST', headers: { authorization: ME, 'x-workspace-id': '7' } }), ENV, (async (url, init) => {
+            const answer = await t.hub.send(url, init)
+            if (init?.method === 'DELETE') t.hub.state.agents.push(nora)
+            return answer
+        }) as typeof fetch)
+        expect(await res.json()).toMatchObject({ state: 'unknown', text: expect.stringContaining('may not be deleted') })
+    })
+
+    it('shows no name that reads in another order', async () => {
+        const t = setup({ holds: { n: { schedules: [{ slug: 'd', name: 'Da\u202Eily' }] } } })
+        await t.chief('crew_delete_member', { memberId: 'n' })
+        expect(shown((await t.cards())[0])['Its schedules']).toBe('One without a readable name')
     })
 
     it('says why the workspace refused it', async () => {

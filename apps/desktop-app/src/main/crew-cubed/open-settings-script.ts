@@ -67,7 +67,7 @@ export function openAskedScreenScript(): string {
     document.addEventListener('input', (event) => {
         const field = event.target.closest?.('textarea, [contenteditable="true"]')
         const words = field ? plain(field.value ?? field.textContent ?? '').slice(0, 80) : ''
-        if (words.length > 3) typed = { words, at: Date.now(), there: new Set(messageRows().map((row) => row.dataset.messageId)) }
+        if (words.length > 3) typed = { words, field, at: Date.now(), place: location.pathname + location.search, there: new Set(messageRows().map((row) => row.dataset.messageId)) }
     }, true)
 
     function openAskedScreen() {
@@ -76,6 +76,9 @@ export function openAskedScreenScript(): string {
         const rows = messageRows()
         const last = rows.at(-1)
         if (!last || typed.there.has(last.dataset.messageId)) return
+        // Not sent yet, or another chat. A new chat gets its address with its first message.
+        if (typed.field.isConnected && plain(typed.field.value ?? typed.field.textContent ?? '')) return
+        if (typed.there.size && typed.place !== location.pathname + location.search) return
         const link = [...last.querySelectorAll('a[href]')].find((a) => a.href.startsWith(service + '/open/'))
         const page = link && Object.hasOwn(SETTINGS_PAGES, link.href.slice(service.length + 6)) ? SETTINGS_PAGES[link.href.slice(service.length + 6)] : null
         if (!page || !rows.slice(-1 - ABOVE, -1).some((row) => plain(row.textContent).includes(typed.words))) return

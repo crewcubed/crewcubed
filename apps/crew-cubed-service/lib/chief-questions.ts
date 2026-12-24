@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 import type { ArchiveInput } from './chief-next-changes.js'
 import { ANSWER_LIFE_SECONDS, waitingPersonal, type PersonalKind, type RequestStore } from './chief-requests.js'
-import { LONG, row, visible } from './chief-text.js'
+import { readRow, row, shownText, visible } from './chief-text.js'
 import type { Person, Shown } from './person.js'
 
 const CHATS_MAX = 20
@@ -19,8 +19,6 @@ const viewSchema = z.object({ requestId: z.string(), userId: z.string(), shown: 
 export type PersonalView = z.infer<typeof viewSchema>
 
 const viewKey = (workspaceId: number, id: string) => `chiefview:v1:${workspaceId}:${id}`
-
-const read = (label: string, value: string) => row(label, value, value.length > LONG)
 
 type Asked = Awaited<ReturnType<typeof waitingPersonal>>[number]
 type Beside = { shown: Shown; rows: ChiefRequest['rows'] }
@@ -35,7 +33,7 @@ const READERS: Record<PersonalKind, Reader> = {
             const found = questions.get(memberOf(each))
             if (!found) return null
             const { question, choices, several, sessionId, toolCallId } = found
-            return { shown: { kind: 'question', sessionId, toolCallId }, rows: [read('It asks', question), ...(choices.length ? [read(several ? 'Choices, one or more' : 'Choices', choices.join('\n'))] : [])] }
+            return { shown: { kind: 'question', sessionId, toolCallId }, rows: [readRow('It asks', question), ...(choices.length ? [readRow(several ? 'Choices, one or more' : 'Choices', choices.join('\n'))] : [])] }
         }
     },
     async answerApproval(person, asked) {
@@ -46,7 +44,7 @@ const READERS: Record<PersonalKind, Reader> = {
             if (!found || !found.asks.every(({ action, detail }) => visible(action) && visible(detail ?? ''))) return null
             const { asks, sessionId, toolCallId } = found
             const place = (index: number) => (asks.length > 1 ? ` (${index + 1} of ${asks.length})` : '')
-            return { shown: { kind: 'approval', sessionId, toolCallId }, rows: asks.flatMap(({ action, detail }, index) => [read(`It wants to${place(index)}`, action), ...(detail ? [read(`Details${place(index)}`, detail)] : [])]) }
+            return { shown: { kind: 'approval', sessionId, toolCallId }, rows: asks.flatMap(({ action, detail }, index) => [row(`It wants to${place(index)}`, shownText(action), true), ...(detail ? [row(`Details${place(index)}`, shownText(detail), true)] : [])]) }
         }
     },
     async archiveChats(person, asked) {
@@ -55,8 +53,8 @@ const READERS: Record<PersonalKind, Reader> = {
             const old = lists.get(each.request.id) ?? []
             if (!old.length) return null
             const chats = old.slice(0, CHATS_MAX)
-            const title = (text: string) => (visible(text) && text.trim() ? text.trim().replace(/\s+/g, ' ') : 'A chat without a readable name')
-            return { shown: { kind: 'chats', chats: chats.map(({ id }) => id) }, rows: [row(old.length > chats.length ? `The first ${chats.length} of your old chats` : 'Chats', chats.map(chat => title(chat.title)).join('\n'), chats.length > 5)] }
+            const title = (text: string) => shownText(text.replace(/\s+/g, ' '), 'A chat without a readable name')
+            return { shown: { kind: 'chats', chats: chats.map(({ id }) => id) }, rows: [row(old.length > chats.length ? `The first ${chats.length} of your old chats` : 'Chats', chats.map(chat => title(chat.title)).join('\n'), true)] }
         }
     },
 }

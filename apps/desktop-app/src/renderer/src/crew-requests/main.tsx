@@ -3,7 +3,7 @@
 // One request at a time, with everything that would be written, then Approve or Decline
 // (docs/crew-cubed/designs/chief-approvals.md). The request on screen never changes under the pointer: another one takes
 // its place only once it is answered.
-import type { AnsweredChiefRequest, ChiefRequest, ChiefRequestList } from '@rerun/contracts'
+import { declinesTogether, type AnsweredChiefRequest, type ChiefRequest, type ChiefRequestList } from '@rerun/contracts'
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { CrewRequestsApi } from '../../../shared/crew-requests/channels'
@@ -110,6 +110,7 @@ function Requests({ api }: { api: CrewRequestsApi }) {
         )
     }
 
+    const together = requests.filter(declinesTogether)
     const place = requests.findIndex(request => request.id === shown.id)
     const holding = async (how: () => Promise<Answer>): Promise<Answer> => {
         held.current = true
@@ -121,7 +122,7 @@ function Requests({ api }: { api: CrewRequestsApi }) {
     const declineAll = async (): Promise<Answer> => {
         held.current = true
         let failed: Answer | null = null
-        for (const each of requests) {
+        for (const each of together) {
             const answer = await api.decline(each.id)
             if (!answer.ok) failed = answer
         }
@@ -138,7 +139,7 @@ function Requests({ api }: { api: CrewRequestsApi }) {
             intro={workspace ? t('intro', { workspace }) : t('introPlain')}
             onApprove={() => holding(() => api.approve(shown.id))}
             onDecline={() => holding(() => api.decline(shown.id))}
-            onDeclineAll={requests.length > 1 ? declineAll : null}
+            onDeclineAll={together.length > 1 ? declineAll : null}
             onLater={() => api.later()}
             onAnswered={answer => {
                 held.current = true

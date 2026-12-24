@@ -4,9 +4,9 @@ import { engineSlug, VAULT_ENTRY_NAME_MAX } from '@rerun/contracts'
 import { z } from 'zod'
 
 import type { Change } from './chief-changes.js'
-import { allowed, detailWhenOn, longText, memberId, optionalDetail, readTool, refuse, targetOf, vaultAnswer, who, writeTool, type Detail } from './chief-crew-changes.js'
+import { allowed, crewAnswer, detailWhenOn, longText, memberId, optionalDetail, readTool, refuse, targetOf, vaultAnswer, who, writeTool, type Detail } from './chief-crew-changes.js'
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
-import { oneLine, row } from './chief-text.js'
+import { oneLine, readRow, row, shownText } from './chief-text.js'
 import { listBoxes } from './depts.js'
 
 const WRITE_TIMEOUT_MS = 45_000
@@ -56,11 +56,11 @@ const archiveChats: Change<ArchiveInput> = {
             card: { title: `Archive old chats with ${name}`, rows: [...who(target), row('Not used for', `${input.olderThanDays} days or more`)], note: 'They leave the chat lists of everyone who shares them. Nothing is deleted, and you can restore any of them.' },
             async run(_org, person) {
                 if (person.shown?.kind !== 'chats') throw refuse('There are no such old chats any more.')
-                const { archived, left } = await person.archive(input, person.shown.chats)
+                const { archived, left, unclear } = await person.archive(input, person.shown.chats)
                 if (!archived && left) throw new PartlyMade('Your workspace did not archive them. Try again in a minute.', true)
                 if (!archived) return 'They were used or archived since, so nothing changed.'
                 const said = `${archived} old ${archived === 1 ? 'chat' : 'chats'} with ${name} ${archived === 1 ? 'is' : 'are'} archived.`
-                if (left) throw new PartlyMade(`${said} ${left} could not be. Ask again for those.`, false)
+                if (left) throw new PartlyMade(`${said} ${left} ${unclear ? 'gave no clear answer' : 'could not be'}. Ask again for those.`, unclear)
                 return said
             },
         }
@@ -69,26 +69,31 @@ const archiveChats: Change<ArchiveInput> = {
 
 // --- what it is doing now --------------------------------------------------------------------------------
 
-const RUNS_MAX = 10
+// What one approval may take of the calls all workspaces share.
+const RUNS_MAX = 20
+const cancelAnswer = z.looseObject({ cancelled: z.boolean().optional() })
 const teamAnswer = z.looseObject({ agents: z.array(z.looseObject({ id: z.string(), running: z.array(z.looseObject({ runId: z.string() })) })) })
 
 const stopWork: Change<z.infer<typeof approvalInput>> = {
     input: approvalInput,
-    writeCalls: RUNS_MAX,
+    writeCalls: 0,
     async prepare(ctx, input) {
         await ctx.reserve(3)
         const [target, team] = await Promise.all([targetOf(ctx, input.memberId), readTool(ctx.org, ctx.workspaceId, 'get_team_status', { agentId: input.memberId }).then(answer => teamAnswer.parse(answer))])
         const { name } = target.member
-        const runs = (team.agents.find(agent => agent.id === target.member.id)?.running ?? []).slice(0, RUNS_MAX)
+        const all = team.agents.find(agent => agent.id === target.member.id)?.running ?? []
+        const runs = all.slice(0, RUNS_MAX)
         if (!runs.length) throw refuse(`${name} is not working right now. There is nothing to stop.`)
         return {
             input,
             card: { title: `Stop ${name}`, rows: [...who(target), row('Stops', 'Everything it is working on now, for anybody')], note: 'What it did so far stays done, and work it handed to others goes on. It stays switched on, with its schedules.' },
             async run(org) {
+                await ctx.reserve(runs.length)
                 const answers = await Promise.allSettled(runs.map(({ runId }) => writeTool(org, ctx.workspaceId, 'cancel_run', { agentId: target.member.id, runId })))
                 const failed = answers.filter(answer => answer.status === 'rejected')
                 if (failed.length === answers.length) throw (failed[0] as PromiseRejectedResult).reason
-                if (failed.length) throw new PartlyMade(`${name} stopped part of its work. Look at what it is doing before you ask again.`, failed.some(({ reason }) => !clearlyRefused(reason)))
+                if (failed.length || all.length > runs.length) throw new PartlyMade(`${name} stopped part of its work. Look at what it is doing before you ask again.`, failed.some(({ reason }) => !clearlyRefused(reason)))
+                if (answers.every(answer => answer.status === 'fulfilled' && cancelAnswer.safeParse(answer.value).data?.cancelled === false)) return `${name} had finished already. There was nothing to stop.`
                 return `${name} was told to stop and stops at its next step.`
             },
         }
@@ -164,7 +169,7 @@ const setWebhook: Change<z.infer<typeof webhookInput>> = {
                 title: current ? `Change a webhook trigger of ${memberName}` : `Give ${memberName} a webhook trigger`,
                 rows: [
                     ...who(target),
-                    row('Webhook Trigger', current?.name ?? input.name),
+                    readRow('Webhook Trigger', current?.name ?? input.name),
                     ...(current && input.on !== undefined ? [row('Now', state(current.enabled)), row('After', state(input.on))] : [row('State', state(input.on ?? current?.enabled))]),
                     ...(input.instructions === undefined ? [] : [row(current ? 'New instructions' : 'Instructions', input.instructions, true)]),
                 ],
@@ -183,7 +188,7 @@ const setWebhook: Change<z.infer<typeof webhookInput>> = {
 
 // The workspace takes 60 characters for an app login and more for a key: the shorter one fits both.
 const APP_NAME_MAX = 60
-const entryName = oneLine(VAULT_ENTRY_NAME_MAX).describe('The saved key or login, by the exact name the person gave you. An app account may also be named by its address.')
+const entryName = oneLine(VAULT_ENTRY_NAME_MAX).describe('The saved key or login, by the exact name the person gave you.')
 const KINDS = { service: 'App login', secret: 'Key' } as const
 type Entry = Extract<z.infer<typeof vaultAnswer>, { available: true }>['entries'][number]
 
@@ -193,14 +198,14 @@ async function savedEntry(ctx: Parameters<typeof readTool>[0], workspaceId: numb
     if (!vault.available) throw refuse('This workspace keeps no saved keys and logins yet: each Crew Member has its own.')
     const all = vault.entries.filter(entry => Object.hasOwn(KINDS, entry.kind))
     const name = wanted.name.toLowerCase()
-    const named = wanted.entryId === undefined ? all.filter(entry => entry.name.trim().toLowerCase() === name || entry.account?.trim().toLowerCase() === name) : all.filter(entry => entry.id === wanted.entryId)
+    const named = wanted.entryId === undefined ? all.filter(entry => entry.name.trim().toLowerCase() === name) : all.filter(entry => entry.id === wanted.entryId)
     if (named.length > 1) throw refuse('Several saved keys or logins have this name. An admin tells them apart in Vault & Apps in the Crew Cubed desktop app.')
     const [entry] = named
     if (!entry) throw refuse('There is no saved key or login by this name. Ask the person for the exact name, as Vault & Apps shows it.')
     return { entry, all }
 }
 
-const aboutEntry = (entry: Entry) => [row('Name', entry.name), row('Kind', KINDS[entry.kind as keyof typeof KINDS]), ...(entry.account && entry.account !== entry.name ? [row('Account', entry.account)] : [])]
+const aboutEntry = (entry: Entry) => [readRow('Name', entry.name), row('Kind', KINDS[entry.kind as keyof typeof KINDS]), ...(entry.account && entry.account !== entry.name ? [readRow('Account', entry.account)] : [])]
 const holdersOf = (entry: Entry) => (entry.sharedWithAll ? 'Every Crew Member' : [...entry.coworkers.map(holder => holder.name ?? 'A Crew Member').sort(), ...(entry.hiddenCoworkers ? [`${entry.hiddenCoworkers} more`] : [])].join(', ') || 'Nobody')
 
 const keyInput = z
@@ -237,16 +242,18 @@ const savedKey: Change<z.infer<typeof keyInput> & { entryId?: string }> = {
         const target = await targetOf(ctx, (input.lendTo ?? input.takeBackFrom) as string)
         const { name } = target.member
         if (entry.kind !== 'secret') throw refuse('That is the login of an app. Use crew_lend_app for it.')
-        if (entry.sharedWithAll) throw refuse('Every Crew Member has it. An admin changes that in Vault & Apps in the Crew Cubed desktop app.')
-        if (entry.coworkers.some(holder => holder.id === target.member.id) === lend) throw refuse(lend ? `${name} has it already. Nothing changed.` : `${name} does not have it. Nothing changed.`)
+        // Who has a key is on the card only: a refusal here would tell Chief.
+        const has = entry.coworkers.some(holder => holder.id === target.member.id)
+        const now = entry.sharedWithAll ? 'Every Crew Member has it' : has ? 'It has this key' : 'It does not have this key'
         return {
             input: settled,
             card: {
                 title: lend ? `Lend a key to ${name}` : `Take a key back from ${name}`,
-                rows: [...who(target), ...aboutEntry(entry), row('After', lend ? 'It can use this key' : 'It can no longer use this key')],
+                rows: [...who(target), ...aboutEntry(entry), row('Now', now), row('After', entry.sharedWithAll || has === lend ? 'Nothing changes' : lend ? 'It can use this key' : 'It can no longer use this key')],
                 note: lend ? `${name} can read this key and act with it, within its instructions. Its value never shows here or in a chat with Chief.` : 'The key stays saved for the others. If you want its old value to stop working, change it at the service it belongs to.',
             },
             async run(org) {
+                if (entry.sharedWithAll || has === lend) return 'It was so already, so nothing changed. An admin sees who has it in Vault & Apps.'
                 await writeTool(org, ctx.workspaceId, lend ? 'attach_vault_entry' : 'detach_vault_entry', { entryId: entry.id, agentId: target.member.id })
                 return lend ? `${name} can use the key ${entry.name} now.` : `${name} no longer has the key ${entry.name}.`
             },
@@ -268,7 +275,7 @@ const deleteKey: Change<z.infer<typeof deleteKeyInput> & { entryId?: string }> =
         const { entry } = await savedEntry(ctx.org, ctx.workspaceId, input)
         return {
             input: { ...input, entryId: entry.id },
-            card: { title: 'Delete a saved key or login', rows: [...aboutEntry(entry), row('Who loses it', holdersOf(entry))], note: 'What is saved is erased, and whoever has it can no longer use it. A second card asks once more.' },
+            card: { title: 'Delete a saved key or login', rows: [...aboutEntry(entry), readRow('Who loses it', holdersOf(entry))], note: 'What is saved is erased, and whoever has it can no longer use it. A second card asks once more.' },
             again: { title: 'Really delete this saved key or login?', note: LAST_CARD },
             async run(_org, person) {
                 await person.deleteSaved(entry.id)
@@ -278,11 +285,11 @@ const deleteKey: Change<z.infer<typeof deleteKeyInput> & { entryId?: string }> =
     },
 }
 
-const names = (list: { name: string }[] | undefined) => (list?.length ? list.map(({ name }) => name).sort().join(', ') : 'None')
+const names = (list: { name: string }[] | undefined) => (list?.length ? list.map(({ name }) => shownText(name, 'One without a readable name')).sort().join(', ') : 'None')
 
 const deleteMember: Change<z.infer<typeof approvalInput>> = {
     input: approvalInput,
-    writeCalls: 0,
+    writeCalls: 1,
     async prepare(ctx, input) {
         await ctx.reserve(4)
         const target = await targetOf(ctx, input.memberId)
@@ -296,15 +303,18 @@ const deleteMember: Change<z.infer<typeof approvalInput>> = {
                 title: `Delete ${member.name}`,
                 rows: [
                     ...who(target),
-                    row('What it does', member.description || 'Nothing said'),
+                    readRow('What it does', member.description || 'Nothing said'),
                     row('Lost for good', 'Its instructions, its memory, its files and every chat with it, for everybody'),
-                    ...(detail ? [row('Its skills', names(detail.skills)), row('Its schedules', names(detail.schedules)), row('Its webhook triggers', names(detail.triggers))] : [row('Also', 'It is switched off. Its skills, schedules and webhook triggers go too')]),
+                    ...(detail ? [readRow('Its skills', names(detail.skills)), readRow('Its schedules', names(detail.schedules)), readRow('Its webhook triggers', names(detail.triggers))] : [row('Also', 'It is switched off. Its skills, schedules and webhook triggers go too')]),
                 ],
                 note: 'To keep all of this, decline and ask Chief to switch it off instead. A second card asks once more.',
             },
             again: { title: `Really delete ${member.name}?`, note: LAST_CARD },
             async run(_org, person) {
                 await person.deleteMember(member.id)
+                // The workspace answers yes also when its last step failed.
+                const crew = await ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }).then(answer => crewAnswer.parse(answer).agents, () => null)
+                if (!crew || crew.some(({ id }) => id === member.id)) throw new PartlyMade(`${member.name} may not be deleted. Look at the crew before you ask again.`, true)
                 return `${member.name} is deleted.`
             },
         }

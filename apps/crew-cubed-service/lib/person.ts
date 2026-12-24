@@ -3,6 +3,7 @@
 import { conversationMessageSchema, conversationSchema, CREW_CUBED_SERVICE_HEADERS, findPendingHitl, inboxSchema, pendingApprovals, pendingQuestions, type HitlKind, type InboxStatus } from '@rerun/contracts'
 import { z } from 'zod'
 
+import { clearlyRefused } from './chief-partly.js'
 import { HubFailed, HubNotFound } from './hub.js'
 
 type InChat = { sessionId: string; toolCallId: string }
@@ -25,8 +26,8 @@ export type Person = {
     decide(approval: InChat, yes: boolean): Promise<void>
     // Finished chats with a Crew Member this person sees and nobody used for that long, the newest first.
     oldChats(asked: OldChats): Promise<OldChat[]>
-    // Those of `chats` that are still old and finished.
-    archive(asked: OldChats, chats: readonly string[]): Promise<{ archived: number; left: number }>
+    // Those of `chats` that are still old and finished. `unclear`: one of those left got no clear answer.
+    archive(asked: OldChats, chats: readonly string[]): Promise<{ archived: number; left: number; unclear: boolean }>
     invite(email: string): Promise<void>
     deleteMember(crewMemberId: string): Promise<void>
     deleteSaved(entryId: string): Promise<void>
@@ -35,6 +36,8 @@ export type Person = {
 
 const TIMEOUT_MS = 20_000
 const DELETE_TIMEOUT_MS = 60_000
+// The hub tries a busy workspace again for about 25 seconds before it answers.
+const REPLY_TIMEOUT_MS = 45_000
 // The apps wait 20 seconds for their list, which holds other cards too.
 const READ_TIMEOUT_MS = 4_000
 const LIST_LIMIT = 100
@@ -44,12 +47,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const refusalCode = z.looseObject({ code: z.string() })
 
 export function personOf(session: { origin: string; token: string; workspaceId: number; userId: string; send: typeof fetch; shown?: Shown }): Person {
-    const call = async (method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<unknown> => {
+    const call = async (method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown, timeoutMs = method === 'GET' ? READ_TIMEOUT_MS : method === 'DELETE' ? DELETE_TIMEOUT_MS : TIMEOUT_MS): Promise<unknown> => {
         const res = await session.send(new URL(path, session.origin), {
             method,
             headers: { authorization: `Bearer ${session.token}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(session.workspaceId), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
             body: body === undefined ? undefined : JSON.stringify(body),
-            signal: AbortSignal.timeout(method === 'GET' ? READ_TIMEOUT_MS : method === 'DELETE' ? DELETE_TIMEOUT_MS : TIMEOUT_MS),
+            signal: AbortSignal.timeout(timeoutMs),
         })
         const data: unknown = await res.json().catch(() => null)
         if (res.ok) return data
@@ -93,21 +96,23 @@ export function personOf(session: { origin: string; token: string; workspaceId: 
             }),
         approvalsFrom: ids => waiting(ids, 'awaiting_approval', 'approval', input => ({ asks: pendingApprovals(input) })),
         async reply({ sessionId, toolCallId }, text) {
-            await call('POST', `${chat(sessionId)}/reply`, { action: 'reply', toolCallId, text })
+            await call('POST', `${chat(sessionId)}/reply`, { action: 'reply', toolCallId, text }, REPLY_TIMEOUT_MS)
         },
         async decide({ sessionId, toolCallId }, yes) {
-            await call('POST', `${chat(sessionId)}/reply`, { action: yes ? 'approve' : 'deny', toolCallId })
+            await call('POST', `${chat(sessionId)}/reply`, { action: yes ? 'approve' : 'deny', toolCallId }, REPLY_TIMEOUT_MS)
         },
         oldChats,
         async archive(asked, chats) {
             const still = new Set((await oldChats(asked)).map(({ id }) => id))
             const wanted = chats.filter(id => still.has(id))
             let archived = 0
+            let unclear = false
             for (let i = 0; i < wanted.length; i += ARCHIVE_AT_ONCE) {
                 const answers = await Promise.allSettled(wanted.slice(i, i + ARCHIVE_AT_ONCE).map(id => call('POST', `${chat(id)}/archive`)))
                 archived += answers.filter(answer => answer.status === 'fulfilled').length
+                unclear ||= answers.some(answer => answer.status === 'rejected' && !clearlyRefused(answer.reason))
             }
-            return { archived, left: wanted.length - archived }
+            return { archived, left: wanted.length - archived, unclear }
         },
         async invite(email) {
             // The answer holds the invitation's link: it goes nowhere.

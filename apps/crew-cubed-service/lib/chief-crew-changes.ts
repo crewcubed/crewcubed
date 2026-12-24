@@ -28,7 +28,7 @@ export async function allowed(ctx: ChangeContext, { features = [], editsCrew = f
     if (features.some(feature => on[feature] === false) || (editsCrew && (on.coworkerConfig ?? 'edit') !== 'edit')) throw refuse('This is switched off for this workspace.')
 }
 
-const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish(), space_id: z.string().nullish(), created_at: z.string().nullish() })) })
+export const crewAnswer = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish(), space_id: z.string().nullish(), created_at: z.string().nullish() })) })
 type Member = z.infer<typeof crewAnswer>['agents'][number]
 export type Target = { member: Member; crew: Member[]; boxes: Box[]; dept: string }
 

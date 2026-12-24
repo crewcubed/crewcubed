@@ -50,7 +50,7 @@ the first card answers nothing. The second approval prepares and compares again,
 - **Skill:** a name in use, by its name or its file, or when the list could not be read: the workspace replaces a skill of the same name.
 - **Webhook:** the hub's answer holds the private address. It is dropped, never stored, logged or told to Chief: the admin copies it from Routines.
 - **Keys:** app logins and keys only. A server added by its address is never touched, which Chief's own link is. Chief has no list: he sends the
-  name the person gave, and hears neither the account nor who has it. A name two entries share is refused.
+  name the person gave, and hears neither the account nor who has it: the card says who has it, also when nothing would change. A name two entries share is refused.
 - **Dept.:** one with Crew Members, and the last one.
 
 ## Settings screens open by themselves
@@ -63,3 +63,9 @@ screens: the link shows the steps, as before.
 
 `CHIEF_NEXT_ROLLOUT`, checked at the asking and at the tap. What it held before (`crew_set_up`, `crew_open_settings`) now follows
 `CHIEF_CREW_ROLLOUT`. Rules v10.
+
+## Review of the code (2026-12-23, a fresh reader)
+
+No write without a tap and no delete on one approval was found. Changed after it: every ask of an approval is read to its end; Decline All leaves approvals
+waiting, since it would tell a Crew Member no unread; a no without a clear answer says so; names somebody typed show a stand-in when they hold characters
+nobody can see; a deleted Crew Member is looked for before it is called deleted; a draft or another chat opens no settings screen.
