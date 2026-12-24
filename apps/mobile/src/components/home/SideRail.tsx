@@ -19,6 +19,7 @@ import { GLASS_BUTTON_SIZE } from '@/components/ui/GlassButton'
 import { Section, SettingsRow } from '@/components/ui/GroupedList'
 import { Icon } from '@/components/ui/Icon'
 import { MenuItem, MenuToggle, NativeMenu } from '@/components/ui/NativeMenu'
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] no Rerun referral offer
 import { useReferral } from '@/data/useReferral'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
@@ -62,7 +63,7 @@ export function SideRail() {
                     {features?.vault !== false && <SettingsRow label={t('rail.vault')} icon="lock-keyhole" accessory="chevron" onPress={() => leave(() => router.push('/vault'))} />}
                 </Section>
                 <Section title={t('rail.moreSection')}>
-                    {referral && <SettingsRow label={t('rail.inviteFriends')} icon="gift" accessory="chevron" onPress={() => leave(() => router.push('/referral'))} />}
+                    {referral && !SERVICE_ORIGIN && <SettingsRow label={t('rail.inviteFriends')} icon="gift" accessory="chevron" onPress={() => leave(() => router.push('/referral'))} />}
                     <SettingsRow label={t('rail.settings')} icon="settings" accessory="chevron" onPress={() => leave(() => router.push('/settings'))} />
                     {contactSupport && <SettingsRow label={t('rail.support')} icon="life-buoy" accessory="chevron" onPress={() => leave(contactSupport)} />}
                 </Section>

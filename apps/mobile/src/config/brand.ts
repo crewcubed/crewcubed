@@ -9,10 +9,11 @@ export const BUNDLE_ID = 'com.crewcubed.app'
 
 export const WEB_ORIGIN = 'https://app.crewcubed.com'
 export const WEB_HOST = 'app.crewcubed.com'
-export const PRIVACY_URL = `${WEB_ORIGIN}/privacy`
-export const TERMS_URL = `${WEB_ORIGIN}/terms`
 // The website people buy from, put where Rerun's strings name rerun.build.
 export const BRAND_SITE = 'crewcubed.com'
+// On the website: the web app has neither page.
+export const PRIVACY_URL = `https://${BRAND_SITE}/privacy`
+export const TERMS_URL = `https://${BRAND_SITE}/terms`
 // Where the desktop app is downloaded: its links follow the latest release.
 export const DESKTOP_DOWNLOAD_URL = `https://${BRAND_SITE}/features/apps/#download`
 // Where Contact support goes until the app has a support chat: the website, never the web app.

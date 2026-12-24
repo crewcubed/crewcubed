@@ -42,6 +42,8 @@ const BRAND_RULES = [
     ['apps/mobile/src/config/brand.ts', /BRAND_NAME = 'Crew Cubed'/, 'the mobile brand name is Crew Cubed'],
     // Kept out of Rerun's own files (docs/crew-cubed/patch-surface.md): each needs its one hook to stay.
     ['apps/desktop-app/src/shared/messages.ts', /renameRerun\(/, "the desktop texts rename Rerun's leftover names (shared/crew-cubed-messages.ts)"],
+    ['apps/mobile/src/config/brand.ts', /PRIVACY_URL = `https:\/\/\$\{BRAND_SITE\}\/privacy`/, 'Privacy opens on the website (the web app has no such page)'],
+    ['apps/mobile/src/components/home/SideRail.tsx', /referral && !SERVICE_ORIGIN/, "the side rail never offers Rerun's referral"],
     ['apps/mobile/src/i18n/messages.ts', /withCrewCubedTexts\('en'/, 'the mobile app carries the Crew Cubed texts (config/crew-cubed-messages.ts)'],
     ['apps/mobile/app.config.ts', /\.\/crew-cubed\/locales\//, 'the iOS permission prompts come from apps/mobile/crew-cubed/locales'],
     ['apps/mobile/src/components/home/HomeScreen.tsx', /= withChiefPinned\(/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
@@ -56,6 +58,8 @@ const BRAND_BANS = [
     ['apps/mobile/app.json', /"projectId"/, "an EAS project id is committed in app.json"],
     ['apps/mobile/app.json', /build\.rerun|"owner"/, "Rerun's Expo owner or bundle id is back in app.json"],
     ['apps/mobile/src/app/_layout.tsx', /name="templates"/, "Rerun's template sheet is registered: Expo Router gives its options to our templates/index page, which opens broken"],
+    ['apps/mobile/src/components/chat/origins/RunOrigins.tsx', /modelLabel\(choice\.model\)/, "Smart routing can name the model Rerun (pass useBrandName to modelLabel)"],
+    ['apps/mobile/src/components/auth/steps/ServerStep.tsx', /rerun\.example/, "the server step's example address names Rerun"],
     ['apps/mobile/eas.json', /ascAppId/, "an App Store Connect app id is committed in eas.json"],
     ['apps/desktop-app/src/shared/crew-blocks/strings.ts', /\bBox(es)?\b/, 'a Crew HQ text says Box again (it is a Building, docs/crew-cubed/building-rename.md)'],
 ]

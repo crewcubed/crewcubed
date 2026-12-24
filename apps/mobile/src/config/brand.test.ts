@@ -1,5 +1,5 @@
 import { LOCALES } from '@rerun/i18n'
-import { BUNDLE_ID, BRAND_NAME, DEFAULT_API_URL, DEFAULT_PASSKEY_DOMAINS, DEFAULT_SUPABASE_PUBLISHABLE_KEY, DEFAULT_SUPABASE_URL, APP_SCHEME, APP_SLUG } from '@/config/brand'
+import { BUNDLE_ID, BRAND_NAME, DEFAULT_API_URL, DEFAULT_PASSKEY_DOMAINS, DEFAULT_SUPABASE_PUBLISHABLE_KEY, DEFAULT_SUPABASE_URL, APP_SCHEME, APP_SLUG, PRIVACY_URL, TERMS_URL } from '@/config/brand'
 
 declare const __dirname: string
 
@@ -24,6 +24,10 @@ describe('Crew Cubed defaults', () => {
         expect(appJson.android.package).toBe(BUNDLE_ID)
         expect(appJson.android.adaptiveIcon.backgroundColor).toBe('#000000')
         expect(appJson.web.favicon).toBe('./assets/images/favicon.png')
+    })
+
+    it('sends Privacy and Terms to the website, which has the pages', () => {
+        expect([PRIVACY_URL, TERMS_URL]).toEqual(['https://crewcubed.com/privacy', 'https://crewcubed.com/terms'])
     })
 
     it('points every EAS profile at the Crew Cubed hub unless an environment overrides it', () => {
