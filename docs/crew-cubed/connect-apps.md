@@ -55,7 +55,7 @@ provider and comes back. The sheet loads only the hub's `/api/` paths (and its f
 | `managed` | Sheet: `POST /api/oauth/managed/{slug}/start {agentId, key}` | Refused by the hub on every Crew Cubed workspace (`signInNotOffered`, see known gap 2); the sheet shows the refusal |
 | `oauth` (the app's own MCP server) | Service `GET /v1/crew-members/{id}/sign-in/{key}` → sheet: `POST /api/mcp/oauth/start {agentId, serverName, mcpUrl}` | `/api/mcp/oauth/callback`; an answer that names another server is refused. Then the service marks the app connected (`POST /v1/crew-members/{id}/sign-in/{key}`) |
 | `app` (LinkedIn Pro, WhatsApp Pro) | Service lists the workspace's accounts → native action sheet → `POST /v1/crew-members/{id}/accounts {entryId}` | The account is lent to the Crew Member |
-| An entry of the workspace's Vault (the Apps screen, Rerun 0.16.0) | Sheet tries `POST /api/oauth/composio/start {vaultItemId}`, then `/api/oauth/managed/{slug}/start {vaultItemId}`, then `/api/mcp/oauth/start {vaultItemId, serverName: slug}`; each refuses an entry of another kind (`vaultEntryOtherServer`) and the next is tried | The callback stores the sign-in on the entry. Then the service turns an MCP entry active (`POST /v1/vault/{entryId}/signed-in`); a Composio or managed entry is already active |
+| An entry of the workspace's Vault (the Apps screen, Rerun 0.16.0) | Sheet tries `POST /api/oauth/composio/start {vaultItemId}`, then `/api/oauth/managed/{slug}/start {vaultItemId}`, then `/api/mcp/oauth/start {vaultItemId, serverName: slug}`; each refuses an entry of another kind (`noProviderConnectionToSetUp`, `unknownOAuthProvider`, `vaultEntryOtherServer`) and the next is tried | The callback stores the sign-in on the entry. Then the service turns an MCP entry active (`POST /v1/vault/{entryId}/signed-in`); a Composio or managed entry is already active |
 
 After each one the phone reads the app back from the hub, and shows it connected only when the hub says
 `active`. A cancelled sheet is read back once. Composio and managed keep the hub's word if the read lags.
@@ -63,7 +63,11 @@ After each one the phone reads the app back from the hub, and shows it connected
 A Vault entry is read back from the workspace's Vault (`listVault`) until it is `connected`. Rerun's own Vault
 route (`POST /api/v1/vault/{id}/connect`, then `/api/oauth/mobile/start`) is served on our host since 2026-12-22:
 `runVaultConnect` in `oauth-connect.ts` calls `connectVaultOnCrewCubedHub` first, and takes that
-route from the browser link. An entry whose MCP server is not named after its catalogue slug is refused by the hub (`vaultEntryOtherServer`), and the sheet shows that.
+route from the browser link. An entry whose MCP server is not named after its catalogue slug (a second account,
+`agentmail-k3x9ab`) is refused by all three: the sheet then takes that browser route by itself, which reads the
+name off the entry. A refusal for any other reason is shown. An entry left waiting for a key, of an app whose
+recommended method is a sign-in, is first switched to the sign-in (`POST /api/v1/vault/{id}/configure`,
+`useConnectFlow.ts`): it has nothing to sign in to until then.
 
 Routing: `apps/mobile/src/lib/crew-cubed-connect.ts`, called first by Rerun's `connect` in
 `apps/mobile/src/lib/oauth-connect.ts` (marked `[CREW-CUBED]`). When the app cannot be read or waits on nothing,
