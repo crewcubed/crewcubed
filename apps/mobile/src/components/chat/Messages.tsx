@@ -16,6 +16,7 @@ import { radius, spacing, withAlpha } from '@/theme/tokens'
 import type { FileOwner } from '@/api/files'
 import { isImageItem, openViewer, type ViewerItem } from '@/components/viewer/viewer-store'
 
+import { useInChiefWords } from './crew-cubed-chief-words' // [CREW-CUBED]
 import { AuthedImage } from './cards/CardParts'
 import { LinkMessageScope } from './link-origin'
 import { Markdown } from './Markdown'
@@ -161,8 +162,9 @@ type AnswerActions = {
     onRate?: (rating: MessageFeedbackRating) => void
 }
 
-export function AssistantMessage({ text, showActions, streaming = false, owner = null, actions, messageId }: { text: string; showActions: boolean; streaming?: boolean; owner?: FileOwner | null; actions?: AnswerActions; messageId?: string }) {
+export function AssistantMessage({ text: written, showActions, streaming = false, owner = null, actions, messageId }: { text: string; showActions: boolean; streaming?: boolean; owner?: FileOwner | null; actions?: AnswerActions; messageId?: string }) {
     const t = useTranslations('mobileChat.messages')
+    const text = useInChiefWords(written) // [CREW-CUBED] Chief says Crew Member
     const plain = text.replace(/\*\*/g, '')
     const rate = (rating: MessageFeedbackRating) => {
         Haptics.selectionAsync()

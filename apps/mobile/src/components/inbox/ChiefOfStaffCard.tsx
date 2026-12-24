@@ -1,4 +1,4 @@
-import { FOREMAN_AGENT_ID } from '@rerun/contracts'
+import { chiefWords, FOREMAN_AGENT_ID } from '@rerun/contracts'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
@@ -43,7 +43,7 @@ export function ChiefOfStaffCard({ recap, onOpen }: { recap: InboxRowItem; onOpe
         <Animated.View entering={FADE_IN} layout={layoutTransition} style={{ marginHorizontal: spacing.lg, marginBottom: spacing.md, padding: spacing.lg, gap: spacing.sm, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: theme.card }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}>
                 <AppText variant="headline" maxFontSizeMultiplier={1.4} style={{ flex: 1 }}>
-                    {recap.title}
+                    {chiefWords(recap.title) /* [CREW-CUBED] */}
                 </AppText>
                 <CoworkerFace coworker={{ id: FOREMAN_AGENT_ID, kind: 'foreman', status: 'idle' }} size={FACE} animated={false} />
             </View>
@@ -53,7 +53,7 @@ export function ChiefOfStaffCard({ recap, onOpen }: { recap: InboxRowItem; onOpe
                         <View key={index} style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.scheme === 'dark' ? brand.soft : brand.base, transform: [{ translateY: -2 }] }} />
                             <AppText variant="footnote" numberOfLines={2} maxFontSizeMultiplier={1.4} style={{ flex: 1 }}>
-                                {point}
+                                {chiefWords(point) /* [CREW-CUBED] */}
                             </AppText>
                         </View>
                     ))}

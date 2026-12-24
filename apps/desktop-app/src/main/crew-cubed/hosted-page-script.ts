@@ -17,6 +17,7 @@ import { newDeptMenuScript } from './new-dept-menu-script'
 import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
+import { chiefWordsScript } from './chief-words-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 import { libraryCatalogueScript } from './library-catalogue'
@@ -88,6 +89,7 @@ ${barHoleScript()}
     function renameText(node) {
         const text = node.nodeValue
         if (!text) return
+        chiefText(node)
         if (text.includes('Rerun') && RERUN_TEXTS.some((pattern) => pattern.test(text.trim()))) node.nodeValue = text.replaceAll('Rerun', 'Crew Cubed')
         const building = buildingText(node.nodeValue, node.parentElement)
         if (building !== null && building !== node.nodeValue) node.nodeValue = building
@@ -173,6 +175,7 @@ ${barHoleScript()}
     let chief = null
     window.__crewCubedPinChief = (workspace, id) => {
         chief = workspace && id ? { workspace, id } : null
+        chiefAnswers()
         keepChiefFirst()
     }
     function keepChiefFirst() {
@@ -198,6 +201,7 @@ ${inviteDeptsScript()}
 ${newDeptMenuScript()}
 ${recentListScript()}
 ${pinsScript()}
+${chiefWordsScript()}
 ${openAskedScreenScript()}
 
     function update() {

@@ -13,6 +13,7 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 import { AttachmentStrip } from '../AttachmentStrip'
 import { attachFailureMessage, oneAfterAnother, type ComposerAttachment } from '../attachments'
 import { AttachMenu, RoundButton } from '../ComposerControls'
+import { useChiefWords } from '../crew-cubed-chief-words' // [CREW-CUBED]
 import { Markdown } from '../Markdown'
 import { useAttachmentPicker } from '../useAttachmentPicker'
 import { useVoiceMessage, type VoiceSender } from '../useVoiceMessage'
@@ -89,6 +90,7 @@ function CustomOptionRow({ open, onOpen, children }: { open: boolean; onOpen: ()
 // writes it, the files uploaded first so the message only names their paths.
 export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcribe }: HitlWidgetProps) {
     const t = useTranslations('mobileHitl')
+    const chiefSays = useChiefWords() // [CREW-CUBED] Chief says Crew Member; the answer sent keeps the option as he wrote it
     const questions = pendingQuestions(pending.input)
     const [index, setIndex] = useState(0)
     const [answers, setAnswers] = useState<Answer[]>(() => questions.map(() => EMPTY))
@@ -213,10 +215,10 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
                                 <View style={{ flex: 1, minHeight: 32, justifyContent: 'center' }}>
                                     {step.header && (
                                         <AppText variant="footnote" tone="muted" medium numberOfLines={1}>
-                                            {step.header}
+                                            {chiefSays(step.header)}
                                         </AppText>
                                     )}
-                                    <Markdown text={step.question} />
+                                    <Markdown text={chiefSays(step.question)} />{/* [CREW-CUBED] */}
                                 </View>
                             </View>
                             {step.multiple && step.options.length > 0 && (
@@ -230,7 +232,7 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
                             ) : (
                                 <View style={{ gap: spacing.sm }}>
                                     {step.options.map((option, position) => (
-                                        <OptionRow key={option.label} index={position} label={option.label} description={option.description} selected={answer.picked.includes(option.label)} multiple={Boolean(step.multiple)} onPress={() => pick(at, option.label)} />
+                                        <OptionRow key={option.label} index={position} label={chiefSays(option.label)} description={option.description && chiefSays(option.description)} selected={answer.picked.includes(option.label)} multiple={Boolean(step.multiple)} onPress={() => pick(at, option.label)} />
                                     ))}
                                     <CustomOptionRow open={Boolean(customOpen[at])} onOpen={() => openCustom(at)}>
                                         {input(t('question.somethingElse'), true)}

@@ -161,6 +161,7 @@ export * from './brand-icon.js'
 export * from './mcp-oauth-client.js'
 export * from './coworker-line.js'
 export * from './crew-cubed-chief.js' // [CREW-CUBED] Chief pinned first
+export * from './crew-cubed-chief-words.js' // [CREW-CUBED] Chief says Crew Member
 export * from './crew-cubed-cubes.js' // [CREW-CUBED] cube faces
 export * from './crew-cubed-cube-props.js' // [CREW-CUBED] template cards
 export * from './crew-cubed-template-cubes.js' // [CREW-CUBED] template cards
