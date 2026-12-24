@@ -1,7 +1,10 @@
 name: Bug report
-description: Something does not work as the docs say
+description: Something in the Crew Cubed app does not work
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: This page is public. Leave out passwords, keys, account details and customer information.
   - type: textarea
     id: what
     attributes:
@@ -16,23 +19,17 @@ body:
       placeholder: "1. ...\n2. ..."
     validations:
       required: true
-  - type: textarea
-    id: logs
+  - type: dropdown
+    id: device
     attributes:
-      label: Logs
-      description: "`docker compose logs app engine`, with any key removed."
-      render: shell
+      label: Where you use it
+      options: [Mac, Windows, Linux, iPhone or iPad, Android]
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
-      label: Version
-      description: The release tag or commit you run.
-    validations:
-      required: true
-  - type: dropdown
-    id: setup
-    attributes:
-      label: How you run it
-      options: [docker compose, Dokploy or Coolify, from source, other]
+      label: App version
+      description: On a computer, open About Crew Cubed.
     validations:
       required: true

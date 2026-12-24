@@ -77,7 +77,7 @@ npx expo config --type public
 ### Build numbers follow Rerun's
 
 Do this before the first build, and again after each sync with Rerun that ships a new build
-(`CREW_CUBED_SYNC.md`). The hub reads the build number the app sends, per platform, for two things:
+(`docs/crew-cubed/sync.md`). The hub reads the build number the app sends, per platform, for two things:
 
 - A build below the platform's minimum opens on the "update required" screen and nothing else
   (`src/components/update/useUpdateRequired.ts`). Development builds skip the check.

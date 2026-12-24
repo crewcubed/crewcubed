@@ -582,10 +582,10 @@ Done when: the step 2 commands; the numbers pass or have gone to Jason; Jason ha
 | The menu item and switch label (their strings, as found by the search) | Modify. "Crew HQ". | The name. |
 | `D/e2e/crew-cubed-local-shell.mjs` | Modify. The switch label and its assertion. | It fails on the rename otherwise. |
 | Comments naming "Crew Campus" across `D/src`, `D/crew-campus-test`, `D/test` | Modify. Reworded, or on the allow-list. | No stale name to mislead. |
-| `scripts/crew-cubed-sync.mjs`, `.github/workflows/crew-cubed-campus-canary.yml`, `crew-cubed-follow-rerun.yml`, `CREW_CUBED_SYNC.md` | Modify. Wording a person reads; flags, labels, the issue title used as a search key and paths keep their names. | The follow job and its open issue must keep working. |
+| `scripts/crew-cubed-sync.mjs`, `.github/workflows/crew-cubed-campus-canary.yml`, `crew-cubed-follow-rerun.yml`, `docs/crew-cubed/sync.md` | Modify. Wording a person reads; flags, labels, the issue title used as a search key and paths keep their names. | The follow job and its open issue must keep working. |
 | `docs/crew-cubed/desktop-app.md`, `two-views.md`, `local-shell-pages.md`, `face-menu.md`, `cube-portraits.md`, `crew-dept-words.md`, `building-languages.md`, `building-rename.md`, `patch-surface.md` | Modify. The view's name; the WebView phone plan struck from `two-views.md`. | Docs follow the code. |
 
-Done when: the step 3 commands; `rg -n "Crew Campus" apps packages scripts .github CREW_CUBED_SYNC.md docs/crew-cubed` returns only the allow-list; `pnpm hygiene:diff`.
+Done when: the step 3 commands; `rg -n "Crew Campus" apps packages scripts .github docs/crew-cubed/sync.md docs/crew-cubed` returns only the allow-list; `pnpm hygiene:diff`.
 
 **As built (step 4), 2026-12-15.** Where this differs from the table above, this wins.
 
@@ -600,7 +600,7 @@ Done when: the step 3 commands; `rg -n "Crew Campus" apps packages scripts .gith
   `shared/crew-blocks/campus.ts`, are still used by the floors.
 - The allow-list of "Crew Campus" left after the search: the canary's workflow name, git user and issue
   title, the follow job's commit message and issue title, the `crew-campus` label's description, the
-  sync script's commit suffix (all used as names or search keys), their quotes in `CREW_CUBED_SYNC.md`,
+  sync script's commit suffix (all used as names or search keys), their quotes in `docs/crew-cubed/sync.md`,
   and lines that say what the view used to be called (`strings.ts`, `two-views.md`, `desktop-app.md`,
   `patch-surface.md`, this file and `crew-hq-numbers.md`).
 - `chief-tv` never started in Jason's 3b recording. Cause: `crewHqDebug.play` kept a forced scene for

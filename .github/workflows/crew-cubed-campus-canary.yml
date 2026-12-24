@@ -7,7 +7,7 @@
 # throwaway branch from Crew Cubed's dev, then run the brand check, the desktop typecheck and tests
 # (the release's own gate) and Crew HQ's tests. It pushes nothing, tags nothing and releases
 # nothing. A failure opens or updates one issue labelled crew-campus; the release workflow is not
-# affected, since it never runs Crew HQ's tests (CREW_CUBED_SYNC.md, "Crew HQ").
+# affected, since it never runs Crew HQ's tests (docs/crew-cubed/sync.md, "Crew HQ").
 
 name: Crew Campus canary
 
@@ -121,7 +121,7 @@ jobs:
           TITLE: 'Hosted pages canary: the sign-in cubes or the renamed texts broke'
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          body="The desktop app's additions to app.crewcubed.com failed a check: ${RUN_URL} (screenshots in the run's hosted-pages artifact). Rerun probably changed its sign-in page. Nothing is blocked: at worst the cubes sit wrong or a text says Rerun. Fix apps/desktop-app/src/main/crew-cubed/ (CREW_CUBED_SYNC.md, \"Hosted pages\")."
+          body="The desktop app's additions to app.crewcubed.com failed a check: ${RUN_URL} (screenshots in the run's hosted-pages artifact). Rerun probably changed its sign-in page. Nothing is blocked: at worst the cubes sit wrong or a text says Rerun. Fix apps/desktop-app/src/main/crew-cubed/ (docs/crew-cubed/sync.md, \"Hosted pages\")."
           gh label create crew-campus --repo "$GITHUB_REPOSITORY" --color 5319e7 --description 'Crew Campus canary' --force >/dev/null
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$TITLE\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
@@ -142,7 +142,7 @@ jobs:
         run: |
           body="A trial merge of Rerun's master or dev into dev fails a check (see which in the run): ${RUN_URL}
 
-          If the merge, the brand check, ts-check, test or build failed, the hourly release would meet the same change: it then releases Rerun's update without Crew HQ by itself (CREW_CUBED_SYNC.md, \"Crew HQ\"), and Crew HQ needs fixing before it can come back. If only Crew HQ's own tests failed, releases are not affected: fix Crew HQ before Rerun ships the change."
+          If the merge, the brand check, ts-check, test or build failed, the hourly release would meet the same change: it then releases Rerun's update without Crew HQ by itself (docs/crew-cubed/sync.md, \"Crew HQ\"), and Crew HQ needs fixing before it can come back. If only Crew HQ's own tests failed, releases are not affected: fix Crew HQ before Rerun ships the change."
           gh label create crew-campus --repo "$GITHUB_REPOSITORY" --color 5319e7 --description 'Crew Campus canary' --force >/dev/null
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"

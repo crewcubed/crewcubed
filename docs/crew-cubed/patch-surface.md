@@ -46,6 +46,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After Chief opens Settings | **+1** (1 newly hooked: `apps/mobile/src/lib/url.ts`, an import and one marked line in `openExternalUrl`; `apps/desktop-app/src/main/main-window.ts`, already hooked, gains an import and one marked line in `openLink`) |
 | After Depts. in an invitation and billing in the app | **+0** (none newly hooked: `apps/desktop-app/src/main/index.ts` gains an import and `registerInviteDepts()`, `main-window.ts` an import and one marked line in `openLink`; the rest are our own files) |
 | After Invite Members on the phone | **+0** (none newly hooked: `apps/mobile/src/components/settings/PreferencesSheet.tsx` gains a marked `useTranslations` line and one marked row; the screen, its route and texts are our own files) |
+| After our own pages on GitHub | **+11** (Rerun's root pages, the issue forms and the two app READMEs are replaced whole and listed in `CREW_CUBED_OWN`, so a sync keeps ours; the sync guide moved to `docs/crew-cubed/sync.md`) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -226,10 +227,10 @@ config changed, so the next phone release is probably a store build rather than 
 
 ## Files put back to Rerun's in this change
 
-- `apps/desktop-app/README.md`
+- `apps/desktop-app/README.md` (ours again since 2026-12-23, see `CREW_CUBED_OWN`)
 - `apps/docs/desktop-app.mdx`
 - `apps/docs/self-host/desktop.mdx`
-- `apps/mobile/README.md`
+- `apps/mobile/README.md` (ours again since 2026-12-23, see `CREW_CUBED_OWN`)
 - `apps/mobile/locales/ar.json`
 - `apps/mobile/locales/de.json`
 - `apps/mobile/locales/en.json`

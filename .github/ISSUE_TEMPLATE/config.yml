@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security issue
-    url: https://github.com/rerun-build/rerun/blob/master/SECURITY.md
-    about: Please report vulnerabilities privately.
-  - name: Rerun Cloud support
-    url: https://rerun.build
-    about: Questions about a hosted workspace go to support, not here.
+  - name: Security problem
+    url: https://github.com/crewcubed/crewcubed/blob/dev/SECURITY.md
+    about: Please report these privately, by email.
+  - name: Help with your account or your crew
+    url: https://crewcubed.com/help/
+    about: Visit the Help Center or email support@crewcubed.com. Please do not post account details here.
