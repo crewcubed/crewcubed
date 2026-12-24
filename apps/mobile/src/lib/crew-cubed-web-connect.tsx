@@ -43,8 +43,9 @@ type ConnectBase = { agentId: string; workspaceId: number; title: string }
 // `mcp` signs in to one MCP server of the app, named by the Crew Cubed service; the others to the app by its key.
 // `vault` signs in an app of the workspace's Vault (the phone's Apps screen): the phone cannot read which
 // kind of sign-in the entry uses, so the sheet asks each start route the hub has for a Vault entry in turn,
-// and each refuses an entry of another kind (`vaultEntryOtherServer`). A catalogue app's MCP server is named
-// after its slug, as the engine installs it.
+// and each refuses an entry of another kind (OTHER_KIND_CODES). A catalogue app's MCP server is named after its
+// slug, except on a second account of the app (`agentmail-k3x9ab`), a name the phone cannot read: when every route
+// refuses the entry as another kind, the sign-in goes on in the browser, on the route that reads the name itself.
 export type WebConnectRequest =
     | (ConnectBase & { kind: Exclude<WebConnectKind, 'mcp'>; key: string })
     | (ConnectBase & { kind: 'mcp'; serverName: string; mcpUrl: string })
@@ -120,6 +121,10 @@ function toBase64Url(text: string): string {
     return out
 }
 
+// How the hub's start routes say "not my kind of entry": no Composio connection, no such managed provider, another
+// server. None is a reason to show: AgentMail, an MCP app, failed as "no Composio connection" (2026-12-24).
+const OTHER_KIND_CODES = ['vaultEntryOtherServer', 'noProviderConnectionToSetUp', 'unknownOAuthProvider']
+
 type Start = { path: string; body: string }
 
 export function startsOf(request: WebConnectRequest): Start[] {
@@ -138,19 +143,22 @@ export function startOf(request: Exclude<WebConnectRequest, { kind: 'vault' }>):
     return { path: START_PATHS[request.kind](parseServiceRegistryKey(request.key).slug), body: JSON.stringify({ agentId: request.agentId, key: request.key }) }
 }
 
-function startScript(request: WebConnectRequest, session: object): string {
+export function startScript(request: WebConnectRequest, session: object): string {
     const cookies = cookieAssignments(JSON.stringify(session))
     return `(function () {
   var report = function (m) { window.ReactNativeWebView.postMessage(JSON.stringify(m)) };
   var starts = ${JSON.stringify(startsOf(request))};
+  var otherKind = ${JSON.stringify(request.kind === 'vault' ? OTHER_KIND_CODES : [])};
   var reason = null;
+  var refusedAsOther = 0;
   var next = function (i) {
-    if (i >= starts.length) return report({ error: reason || 'The sign-in could not start.' });
+    if (i >= starts.length) return report(refusedAsOther === starts.length ? { otherKind: true } : { error: reason || 'The sign-in could not start.' });
     fetch(starts[i].path, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-workspace-id': ${JSON.stringify(String(request.workspaceId))} }, body: starts[i].body })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
       .then(function (res) {
         if (res.ok && res.j && res.j.authorizationUrl) return (window.location.href = res.j.authorizationUrl);
-        if (res.j && res.j.code !== 'vaultEntryOtherServer') reason = reason || res.j.error || res.j.message || null;
+        if (res.j && otherKind.indexOf(res.j.code) !== -1) refusedAsOther++;
+        else if (res.j) reason = reason || res.j.error || res.j.message || null;
         next(i + 1);
       })
       .catch(function () { next(i + 1) });
@@ -262,7 +270,8 @@ export function WebConnectHost() {
                         }}
                         onMessage={event => {
                             try {
-                                const message = JSON.parse(event.nativeEvent.data) as { error?: string; result?: HubResult | null }
+                                const message = JSON.parse(event.nativeEvent.data) as { error?: string; otherKind?: boolean; result?: HubResult | null }
+                                if (message.otherKind) finish(browserSignInAvailable() ? { status: 'browser' } : { status: 'error', message: 'The sign-in could not start.' })
                                 if (message.error) finish({ status: 'error', message: message.error })
                                 if (message.result) finish(endOf(message.result, pending.kind === 'mcp' ? pending.serverName : undefined))
                             } catch {}

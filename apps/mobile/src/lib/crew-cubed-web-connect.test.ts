@@ -1,4 +1,4 @@
-import { cookieAssignments, cookieValues, popupOnly, startOf, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
+import { cookieAssignments, cookieValues, popupOnly, startOf, startScript, startsOf, webConnectAvailable } from './crew-cubed-web-connect'
 
 jest.mock('@/auth/supabase', () => ({ supabase: { auth: {} } }))
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
@@ -56,6 +56,45 @@ describe('startsOf a Vault entry', () => {
 
     it('tries Composio alone for an entry with no catalogue slug', () => {
         expect(startsOf({ kind: 'vault', vaultItemId: 'v1', slug: null, workspaceId: 7, title: 'Mine' })).toHaveLength(1)
+    })
+})
+
+// The script as the web view runs it, against a hub that answers each start route in turn.
+describe('the start script', () => {
+    type Answer = { status: number; body: object }
+    const vault = { kind: 'vault' as const, vaultItemId: 'v1', slug: 'agentmail', workspaceId: 7, title: 'AgentMail' }
+    const noComposio: Answer = { status: 400, body: { code: 'noProviderConnectionToSetUp', error: 'AgentMail has no Composio connection to set up.' } }
+    const noProvider: Answer = { status: 404, body: { code: 'unknownOAuthProvider', error: 'Unknown provider: agentmail' } }
+    const otherServer: Answer = { status: 400, body: { code: 'vaultEntryOtherServer', error: 'Another server.' } }
+
+    const run = async (answers: Answer[], request: Parameters<typeof startScript>[0] = vault) => {
+        const posted: unknown[] = []
+        const page = { location: { href: '' }, ReactNativeWebView: { postMessage: (text: string) => posted.push(JSON.parse(text)) } }
+        let call = 0
+        const hub = () => {
+            const { status, body } = answers[call++]
+            return Promise.resolve({ ok: status < 400, json: () => Promise.resolve(body) })
+        }
+        new Function('window', 'document', 'fetch', startScript(request, {}))(page, { cookie: '' }, hub)
+        await new Promise(resolve => setTimeout(resolve, 0))
+        return { posted, href: page.location.href, calls: call }
+    }
+
+    it("goes to an MCP app's own sign-in past the routes of other kinds", async () => {
+        expect(await run([noComposio, noProvider, { status: 200, body: { authorizationUrl: 'https://clerk.example/authorize' } }])).toEqual({ posted: [], href: 'https://clerk.example/authorize', calls: 3 })
+    })
+
+    it("shows the app's own reason, never that it has no Composio connection", async () => {
+        const refused = { status: 400, body: { code: 'clientRegistrationRefused', error: 'The server refused.' } }
+        expect((await run([noComposio, noProvider, refused])).posted).toEqual([{ error: 'The server refused.' }])
+    })
+
+    it('hands an entry every route refuses as another kind to the browser (a second account)', async () => {
+        expect((await run([noComposio, noProvider, otherServer])).posted).toEqual([{ otherKind: true }])
+    })
+
+    it("keeps a Crew Member's own refusal, whatever its code", async () => {
+        expect((await run([noComposio], { kind: 'composio', agentId: 'c1', key: 'gmail', workspaceId: 7, title: 'Gmail' })).posted).toEqual([{ error: 'AgentMail has no Composio connection to set up.' }])
     })
 })
 

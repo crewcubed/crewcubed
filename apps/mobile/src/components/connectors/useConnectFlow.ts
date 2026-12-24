@@ -111,7 +111,8 @@ export function useConnectFlow({ door, connector, agentId, lending }: { door: Co
         if (!caller || !connector) return
         if (connector.requiresSecrets && phase === 'intro') return setPhase('key')
         setPhase('connecting')
-        const waiting = pendingEntryOf(door.entriesOf(connector.slug)) ?? kept
+        const listed = pendingEntryOf(door.entriesOf(connector.slug))
+        const waiting = listed ?? kept
         const keyed = connector.requiresSecrets && !waiting?.signsIn
         if (keyed) {
             const added = waiting ? await keyVaultEntry(caller, waiting.id, values, method?.id) : await addToVault(caller, connector.slug, { values, authMethodId: method?.id })
@@ -121,7 +122,10 @@ export function useConnectFlow({ door, connector, agentId, lending }: { door: Co
             door.reload()
             return fail(null)
         }
-        const added = waiting ? { status: 'needs_auth' as const, itemId: waiting.id, account: waiting.account } : await addToVault(caller, connector.slug)
+        // [CREW-CUBED] An entry left waiting for a key (AgentMail added with its API key) has nothing to sign in to: it
+        // is switched to the app's sign-in first, as the web's form does.
+        const switched = listed && !listed.signsIn && listed.state === 'toConnect' ? await keyVaultEntry(caller, listed.id, {}, method?.id) : null
+        const added = switched ?? (waiting ? { status: 'needs_auth' as const, itemId: waiting.id, account: waiting.account } : await addToVault(caller, connector.slug))
         setItemId(added.itemId)
         if (added.status === 'installed') return done(added.account)
         const outcome = await runVaultConnect(caller, added.itemId)
