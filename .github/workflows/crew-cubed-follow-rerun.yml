@@ -193,7 +193,7 @@ jobs:
           title='Crew Campus was left out of a release'
           body="Rerun's desktop ${VERSION} broke Crew HQ, so it was released without it: ${RUN_URL}
 
-          Crew HQ is no longer on dev. Fix it against the new Rerun code on a branch, then bring it back with Jason's GO (CREW_CUBED_SYNC.md, \"Crew HQ\")."
+          Crew HQ is no longer on dev. Fix it against the new Rerun code on a branch, then bring it back with Jason's GO (docs/crew-cubed/sync.md, \"Crew HQ\")."
           gh label create crew-campus --repo "$GITHUB_REPOSITORY" --color 5319e7 --description 'Crew Campus canary' --force >/dev/null
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label crew-campus --search "\"$title\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
@@ -233,7 +233,7 @@ jobs:
         run: |
           body="Rerun's desktop ${VERSION} was not released automatically. The run stopped at a check: ${RUN_URL}
 
-          Fix it by hand (node scripts/crew-cubed-sync.mjs, see CREW_CUBED_SYNC.md), then release. The next hourly run tries again on its own."
+          Fix it by hand (node scripts/crew-cubed-sync.mjs, see docs/crew-cubed/sync.md), then release. The next hourly run tries again on its own."
           n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number')"
           if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
           else gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body "$body"; fi

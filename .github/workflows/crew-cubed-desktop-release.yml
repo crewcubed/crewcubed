@@ -207,7 +207,7 @@ jobs:
           notes="Crew Cubed ${VERSION} for macOS (Apple Silicon and Intel), Windows and Linux.
 
           The app loads https://app.crewcubed.com and updates from this release.
-          AGPL-3.0. Based on Rerun."
+          Licenses and source code: https://crewcubed.com/licenses"
           # Stable names for the installers (crew-cubed-mac-arm64.dmg, …), so crewcubed.com/download/* can
           # point at releases/latest/download/<name> and never needs a change. The updater keeps using the
           # versioned files named in latest*.yml.

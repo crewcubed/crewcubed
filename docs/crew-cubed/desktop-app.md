@@ -8,7 +8,7 @@ A web deploy reaches the app without a desktop release. The shell only adds what
 a native window and menus, sign-in through the system browser, links and downloads that behave like a
 desktop app, and updates of its own from GitHub Releases of `crewcubed/crewcubed`.
 
-AGPL-3.0. Based on Rerun. The Rerun name and logo are not used for this app (`TRADEMARK.md`).
+License: AGPL-3.0. Credits: `TRADEMARK.md`.
 
 ```
 src/main/       the main process: window, navigation rules, permissions, IPC, deep links, updater

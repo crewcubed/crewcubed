@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Brings the latest Rerun into Crew Cubed on a branch of its own, and says what to ship afterwards.
-// It never pushes. See CREW_CUBED_SYNC.md.
+// It never pushes. See docs/crew-cubed/sync.md.
 //
 //   node scripts/crew-cubed-sync.mjs            merge Rerun's released code (master)
 //   node scripts/crew-cubed-sync.mjs --from dev merge Rerun's development branch
@@ -23,9 +23,24 @@ const CREW_CUBED_OWN = [
     'apps/mobile/src/components/orb/ForemanOrb.tsx',
     'apps/mobile/src/components/auth/AuthBoard.tsx',
     'apps/mobile/src/app/coworker/[id]/look.tsx',
+    // The pages a visitor of github.com/crewcubed/crewcubed opens.
+    'README.md',
+    'apps/desktop-app/README.md',
+    'apps/mobile/README.md',
+    'INSTALL.md',
+    'CONTRIBUTING.md',
+    'SECURITY.md',
+    'TRADEMARK.md',
+    'CODE_OF_CONDUCT.md',
+    '.github/ISSUE_TEMPLATE/bug_report.yml',
+    '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml',
 ]
 
 const BRAND_RULES = [
+    ['README.md', /<h1 align="center">Crew Cubed<\/h1>/, 'the front page on GitHub is ours'],
+    ['README.md', /is a modified version of open-source software/, 'the front page says the code is modified, and since when (AGPL-3.0 section 5)'],
+    ['TRADEMARK.md', /Crew Cubed is based on Rerun/, 'the credits name the project Crew Cubed is built on'],
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /BRAND_NAME = 'Crew Cubed'/, 'the desktop app is named Crew Cubed'],
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /DEFAULT_SERVER_URL = 'https:\/\/app\.crewcubed\.com'/, 'the desktop app opens app.crewcubed.com'],
     ['apps/desktop-app/src/shared/crew-cubed-brand.ts', /GITHUB_RELEASE = \{ owner: 'crewcubed', repo: 'crewcubed' \}/, 'desktop updates come from crewcubed/crewcubed'],
@@ -54,6 +69,9 @@ const BRAND_RULES = [
 const NO_RERUN_DIRS = ['apps/mobile/crew-cubed/locales']
 
 const BRAND_BANS = [
+    ['README.md', /rerun|banner-(?:cream|night)/i, 'the front page names Rerun or shows its art'],
+    ['SECURITY.md', /rerun\.build/, 'security reports go to Rerun'],
+    ['.github/ISSUE_TEMPLATE/config.yml', /rerun/i, 'the issue page sends people to Rerun'],
     ['apps/desktop-app/electron-builder.config.ts', /downloads\.rerun\.build\/desktop/, "the desktop build publishes to Rerun's update server"],
     ['apps/mobile/app.json', /"projectId"/, "an EAS project id is committed in app.json"],
     ['apps/mobile/app.json', /build\.rerun|"owner"/, "Rerun's Expo owner or bundle id is back in app.json"],
@@ -75,7 +93,7 @@ const BLOCKS_MARKED_LINES = [
 ]
 
 // Everything Crew HQ adds. Taking these out, and the marked lines, leaves Rerun's code as Rerun wrote it:
-// how a Rerun update ships when a Rerun change breaks Crew HQ (CREW_CUBED_SYNC.md, "Crew HQ").
+// how a Rerun update ships when a Rerun change breaks Crew HQ (docs/crew-cubed/sync.md, "Crew HQ").
 const CAMPUS_PATHS = [
     'apps/desktop-app/src/main/crew-blocks',
     'apps/desktop-app/src/preload/crew-blocks.ts',
@@ -166,7 +184,7 @@ function brandProblems({ texts = true } = {}) {
         const expected = present ? wired : 0
         const text = read(file)
         const found = text === null ? 0 : text.split('\n').filter(line => line.trimEnd().endsWith(BLOCKS_MARK)).length
-        if (found !== expected) problems.push(`${file}: expected ${expected} Blocks line(s) ending in "${BLOCKS_MARK}", found ${found} (see CREW_CUBED_SYNC.md, Blocks)`)
+        if (found !== expected) problems.push(`${file}: expected ${expected} Blocks line(s) ending in "${BLOCKS_MARK}", found ${found} (see docs/crew-cubed/sync.md, Blocks)`)
     }
     return problems
 }
@@ -386,7 +404,7 @@ function main() {
     }
 
     let problems = brandProblems({ texts: false })
-    let message = `chore: sync with Rerun ${from} (${upstreamSha})`
+    let message = `chore: update the base code (${from} ${upstreamSha})`
     if (orCampusOff && problems.length > 0 && problems.every(problem => problem.includes(BLOCKS_MARK)) && campusPresent()) {
         console.log('The merge only breaks Crew HQ\'s marked lines: taking Crew HQ out so Rerun\'s update can ship.')
         campusOff()
