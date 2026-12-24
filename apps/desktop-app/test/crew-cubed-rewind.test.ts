@@ -12,7 +12,8 @@ const STORY =
     '<div><button data-rewind-control id="sound"></button><button data-rewind-control id="close"></button></div>' +
     '<div><button data-rewind-control id="download">Download</button><button data-rewind-control id="copy">Copy link</button><button data-rewind-control id="share">Share</button>' +
     '<span><button data-rewind-control id="stop">Stop sharing</button></span></div></div></div>'
-const BANNER = '<div id="banner" style="--rw-ink: #fff"><span id="until">Rewind 2026 · until Jan 31</span><button id="watch">Watch</button></div>'
+const banner = (style: string) =>
+    `<div role="dialog" id="account"><div id="banner" style="${style}"><span aria-hidden>2026</span><div><span id="until">Rewind 2026 · until Jan 31</span></div><button id="watch"><i id="icon"></i>Watch</button></div></div>`
 const at = (id: string) => document.getElementById(id)!
 
 beforeEach(() => { document.body.innerHTML = '' })
@@ -41,12 +42,12 @@ describe('Year in Review', () => {
         expect(escapes).toHaveBeenCalledTimes(1)
     })
 
-    it('opens from Watch, in our words, without the hub sharing it', () => {
-        document.body.innerHTML = BANNER
+    it.each(['--rw-ink: #fff', '--deep-band: #0e005a', ''])('opens from Watch however the banner is styled (%s), in our words, without the hub sharing it', style => {
+        document.body.innerHTML = banner(style)
         const draw = script()
         draw()
         expect(at('until').textContent).toBe('2026 · Until Jan 31')
-        at('watch').click()
+        at('icon').dispatchEvent(new MouseEvent('click', { bubbles: true }))
         document.body.insertAdjacentHTML('beforeend', STORY)
         draw()
         draw()
@@ -61,6 +62,22 @@ describe('Year in Review', () => {
         at('story').remove()
         document.body.insertAdjacentHTML('beforeend', STORY)
         draw()
+        expect(at('story').style.visibility).toBe('hidden')
+    })
+
+    it('keeps the story closed after a click elsewhere, or long after a click in the account screen', () => {
+        document.body.innerHTML = '<button id="chat">Chat</button>' + banner('')
+        const draw = script()
+        at('chat').click()
+        document.body.insertAdjacentHTML('beforeend', STORY)
+        draw()
+        expect(at('story').style.visibility).toBe('hidden')
+        at('story').remove()
+        at('watch').click()
+        vi.useFakeTimers({ now: Date.now() + 60_000 })
+        document.body.insertAdjacentHTML('beforeend', STORY)
+        draw()
+        vi.useRealTimers()
         expect(at('story').style.visibility).toBe('hidden')
     })
 

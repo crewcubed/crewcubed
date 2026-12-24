@@ -25,7 +25,8 @@ export const REWIND_WORDS: [string, string][] = [
 export function rewindScript(): string {
     return `
     const REWIND_WORDS = ${JSON.stringify(REWIND_WORDS)}.map(([source, text]) => [new RegExp(source, 'i'), text])
-    let rewindAsked = false
+    const ASKED_FOR_MS = 10000
+    let rewindAskedAt = 0
 
     function rewordRewind(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -37,23 +38,28 @@ export function rewindScript(): string {
         }
     }
 
-    // The profile's banner is the one place outside the story, with a button, that wears the story's ink itself.
-    const rewindBanner = (node) => (node.closest('[role="dialog"] [aria-roledescription="story"]') ? null : node.closest('div[style*="--rw-ink"]'))
+    // Watch is known by where it is clicked, a button of the account screen, never by the banner's look: the hub
+    // restyled it once and Watch stopped opening anything. The story the hub opens by itself follows no such click.
     document.addEventListener('click', (event) => {
-        const button = event.target?.closest?.('button')
-        if (button && rewindBanner(button)) rewindAsked = true
+        const dialog = event.target?.closest?.('button')?.closest('[role="dialog"]')
+        if (dialog && !dialog.querySelector('[aria-roledescription="story"]')) rewindAskedAt = Date.now()
     }, true)
+    // The banner is what holds the year written large behind it.
+    const rewindBanners = () => [...document.querySelectorAll('span[aria-hidden]')]
+        .filter((span) => /^20\\d\\d$/.test(span.textContent.trim()) && !span.closest('[aria-roledescription="story"]'))
+        .map((span) => span.parentElement)
 
     function drawRewind() {
         for (const story of document.querySelectorAll('[role="dialog"] [aria-roledescription="story"]')) {
             const dialog = story.closest('[role="dialog"]')
             if (!dialog.dataset.crewCubedRewind) {
-                dialog.dataset.crewCubedRewind = rewindAsked ? 'open' : 'closed'
-                if (!rewindAsked) {
+                const asked = Date.now() - rewindAskedAt < ASKED_FOR_MS
+                dialog.dataset.crewCubedRewind = asked ? 'open' : 'closed'
+                if (!asked) {
                     dialog.style.visibility = 'hidden'
                     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
                 }
-                rewindAsked = false
+                rewindAskedAt = 0
             }
             if (dialog.dataset.crewCubedRewind !== 'open') continue
             rewordRewind(dialog)
@@ -70,7 +76,7 @@ export function rewindScript(): string {
         for (const item of document.querySelectorAll('[role="menuitem"]')) {
             if (/^(Rewind \\d{4}|\\d{4} in Review)$/.test(item.textContent.trim()) && item.style.display !== 'none') item.style.display = 'none'
         }
-        for (const banner of document.querySelectorAll('div[style*="--rw-ink"]')) if (rewindBanner(banner)) rewordRewind(banner)
+        for (const banner of rewindBanners()) rewordRewind(banner)
         for (const span of document.querySelectorAll('figure span')) {
             if (span.childElementCount === 0 && span.textContent === location.host) span.firstChild.nodeValue = '${SHARE_CARD_HOST}'
         }
