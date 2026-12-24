@@ -358,3 +358,10 @@ export type CrewCubedServiceApi = typeof crewCubedServiceApi
 
 // Dept. names compare as the hub's `boxFor` does: trimmed, case ignored.
 export const sameDeptName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+// The Depts. picked for somebody invited (docs/crew-cubed/invite-depts.md): `depts` to pick from, `picks` still waiting.
+export const inviteDeptsSchema = z.object({ email: z.string().trim().toLowerCase().max(200).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Write a whole email address.'), deptIds: z.array(z.string().min(1).max(64)).max(200) })
+export const savedInviteDeptsSchema = z.object({ email: z.string(), deptIds: z.array(z.string()) })
+export type SavedInviteDepts = z.infer<typeof savedInviteDeptsSchema>
+export const inviteDeptsViewSchema = z.object({ admin: z.boolean(), depts: z.array(z.object({ id: z.string(), name: z.string() })), picks: z.array(savedInviteDeptsSchema) })
+export type InviteDepts = z.infer<typeof inviteDeptsViewSchema>

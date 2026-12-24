@@ -20,7 +20,7 @@ import { prepareSession } from '../session'
 import { LOCAL_ORIGIN } from '../url-policy'
 import { callCrewService, crewServiceOrigin } from './service-call'
 import { isMainPage } from './recent-order-model'
-import { centredOver, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall, type UpgradesPath } from './upgrades-model'
+import { BILLING_SIGN_IN, centredOver, isBillingLink, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall, type UpgradesPath } from './upgrades-model'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-upgrades.cjs')
 const FAILED = { ok: false, message: null } as const
@@ -89,6 +89,14 @@ async function billing(): Promise<UpgradesResult<null>> {
     if (!answer.ok) return answer
     openStripe(answer.value.url)
     return { ok: true, value: null }
+}
+
+// Settings → Billing, which the hub opens as a link: Stripe's page for this workspace's plan, over the workspace
+// (Jason, 2026-12-23). Where the service finds none, Stripe's own sign-in by email opens in the same window.
+export function openBillingLink(url: string): boolean {
+    if (!isBillingLink(url, crewServiceOrigin())) return false
+    void call('/v1/upgrades/billing', billingPortalSchema, { plan: true }).then(answer => openStripe(answer.ok ? answer.value.url : BILLING_SIGN_IN))
+    return true
 }
 
 async function buyCredits(priceId: unknown): Promise<UpgradesResult<null>> {

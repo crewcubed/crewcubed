@@ -86,3 +86,19 @@ export function centredOver(parent: Bounds | null, width: number, height: number
     const h = Math.min(height, Math.max(480, parent.height - 48))
     return { x: Math.round(parent.x + (parent.width - w) / 2), y: Math.round(parent.y + (parent.height - h) / 2), width: w, height: h }
 }
+
+// Crew Cubed's own billing sign-in at Stripe, for a workspace whose plan the service cannot find.
+export const BILLING_SIGN_IN = 'https://billing.stripe.com/p/login/6oU7sKeK080og1E2ExaZi01'
+// What the organization brand's Payment page may say, which the hub's Billing opens: today's sign-in, the one of
+// the Stripe account left on 2026-12-12, and the service's own page (docs/crew-cubed/upgrades.md).
+const BILLING_LINKS = [BILLING_SIGN_IN, 'https://billing.stripe.com/p/login/4gM14m5QS7v30Y29IEbZe01']
+
+export function isBillingLink(raw: string, service: string | null): boolean {
+    try {
+        const { origin, pathname } = new URL(raw)
+        const page = `${origin}${pathname.replace(/\/+$/, '')}`
+        return BILLING_LINKS.includes(page) || (!!service && page === `${new URL(service).origin}/v1/pay`)
+    } catch {
+        return false
+    }
+}

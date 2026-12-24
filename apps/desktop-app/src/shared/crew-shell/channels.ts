@@ -4,7 +4,7 @@
 // coworker dock), drawn by the shell itself on an organization's server: their paths on
 // `rerun-shell://app/`, their channels and what crosses them.
 
-import type { CoworkerDockRect, CoworkerDockView, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
+import type { CoworkerDockRect, CoworkerDockView, InviteDepts, NotchIslandView, QuickAskShortcutKind } from '@rerun/contracts'
 
 export const CREW_SHELL_PAGES = {
     quickAsk: '/quick-ask.html',
@@ -116,6 +116,9 @@ export const CREW_CUBED_PAGE_IPC = {
     forgetCubePick: 'crew-cubed:page:forget-cube-pick',
     // Rerun's Share dialog showed its link: the same link on our address (share-link-script.ts).
     ourShareLink: 'crew-cubed:page:our-share-link',
+    // The Depts. picked for somebody invited (invite-depts-script.ts).
+    inviteDepts: 'crew-cubed:page:invite-depts',
+    saveInviteDepts: 'crew-cubed:page:save-invite-depts',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
@@ -130,4 +133,6 @@ export type CrewCubedPageApi = {
     creditsLeft: () => Promise<number | null>
     forgetCubePick: (agentId: string) => void
     ourShareLink: (rerunToken: string) => Promise<string | null>
+    inviteDepts: () => Promise<InviteDepts | null>
+    saveInviteDepts: (email: string, deptIds: string[]) => Promise<{ ok: boolean; message: string | null }>
 }

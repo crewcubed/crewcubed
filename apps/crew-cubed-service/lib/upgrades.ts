@@ -261,8 +261,18 @@ export async function changeUpgrades(deps: UpgradeDeps, caller: Caller, body: un
     return { url, view: await upgradesView(deps, caller) }
 }
 
-export async function billingPortal(deps: UpgradeDeps, caller: Caller): Promise<{ url: string }> {
+// The workspace carries the Checkout that sold its plan as `externalId`; one made by hand carries none.
+async function planCustomerOf(deps: UpgradeDeps, workspaceId: number): Promise<string | null> {
+    const { externalId } = (await deps.org('getWorkspace', { params: { workspaceId } })) as { externalId?: string | null }
+    return externalId?.startsWith('cs_') ? await deps.stripe.customerOfSession(externalId).catch(() => null) : null
+}
+
+// `plan: true` is Settings → Billing: the plan's own customer first, who is another one than the upgrades'.
+export async function billingPortal(deps: UpgradeDeps, caller: Caller, body?: unknown): Promise<{ url: string }> {
     requireAdmin(caller)
+    const forPlan = !!body && typeof body === 'object' && 'plan' in body && body.plan === true
+    const planCustomer = forPlan ? await planCustomerOf(deps, caller.workspaceId) : null
+    if (planCustomer) return deps.stripe.portal(planCustomer, deps.returnUrl)
     const record = await loadRecord(deps.kv, caller.workspaceId)
     if (!record.customerId) throw new ServiceError('notForSale', 'This workspace has no upgrades to manage yet.')
     return deps.stripe.portal(record.customerId, deps.returnUrl)

@@ -1,7 +1,7 @@
 // [CREW-CUBED] Upgrades, the desktop's part (docs/crew-cubed/upgrades.md).
 import { upgradesViewSchema } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
-import { centredOver, isPaymentPage, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall } from '../src/main/crew-cubed/upgrades-model'
+import { BILLING_SIGN_IN, centredOver, isBillingLink, isPaymentPage, isUpgradesPage, paymentWindowUrl, readAnswer, staysInPaymentWindow, upgradesCall } from '../src/main/crew-cubed/upgrades-model'
 import { upgradesText } from '../src/shared/crew-upgrades/strings'
 
 describe('upgradesCall', () => {
@@ -26,6 +26,20 @@ describe('readAnswer', () => {
 
     it('refuses an answer of the wrong shape', () => {
         expect(readAnswer(200, { nope: true }, upgradesViewSchema)).toEqual({ ok: false, message: null })
+    })
+})
+
+describe('Settings → Billing', () => {
+    const service = 'https://service.crewcubed.com'
+    it("knows Crew Cubed's own billing pages and nobody else's", () => {
+        expect(isBillingLink(BILLING_SIGN_IN, service)).toBe(true)
+        expect(isBillingLink(`${BILLING_SIGN_IN}/?prefilled_email=a`, service)).toBe(true)
+        expect(isBillingLink('https://billing.stripe.com/p/login/4gM14m5QS7v30Y29IEbZe01', service)).toBe(true)
+        expect(isBillingLink(`${service}/v1/pay`, service)).toBe(true)
+        expect(isBillingLink('https://billing.stripe.com/p/login/somebodyelse', service)).toBe(false)
+        expect(isBillingLink('https://crewcubed.com/help', service)).toBe(false)
+        expect(isBillingLink('nope', null)).toBe(false)
+        expect(isPaymentPage(BILLING_SIGN_IN, service)).toBe(true)
     })
 })
 

@@ -232,7 +232,7 @@ Both call the same endpoints, so both show the same thing.
 |---|---|---|
 | `GET /v1/upgrades` | any member | `UpgradesView`: `forSale`, `offer`, `paid`, `running`, `status` (`none`, `active`, `pastDue`, `settingUp` = paid but the machine is not at that size yet), `renewsAt`, `endsAtPeriodEnd`, `canChange`, `credits` (`left`, `packs`, `owed`) |
 | `POST /v1/upgrades` `{ machineSize, proApps }` | admins | `{ url, view }`: `url` to open for a first purchase, null when charged on file |
-| `POST /v1/upgrades/billing` | admins | `{ url }` of Stripe's customer portal |
+| `POST /v1/upgrades/billing` | admins | `{ url }` of Stripe's customer portal; with `plan: true`, the plan's customer first |
 | `POST /v1/upgrades/credits` `{ priceId }` | admins | `{ url }` of a one-time Checkout for that pack |
 | `GET /v1/pay/<id>` | anyone with the link | Crew Cubed's pay page (HTML): what is bought, a button to Stripe's Checkout; "expired" after 30 minutes |
 | `GET /v1/pay` | anyone | a page saying where upgrades live in the apps, for the hub's payment link (below) |
@@ -374,6 +374,10 @@ credit. Where they would be:
 - **Settings → Billing** and the machine overlay's **Pay** button open the organization brand's **Payment page**
   (`billingUrl`, set in Rerun's console or `updateOrganizationBrand`). Setting it to `/v1/pay` sends both to a
   Crew Cubed page that says where Upgrades are. That is Jason's change to production settings, not done here.
+  On the desktop the brand's link never leaves the app (Jason, 2026-12-23): `openBillingLink` (`upgrades.ts`) opens
+  the payment window on the customer portal of the workspace's plan (`POST /v1/upgrades/billing` with `plan: true`:
+  the Checkout in the workspace's `externalId`, then the upgrades' customer), or on Stripe's sign-in by email when
+  neither is known. It answers only Crew Cubed's own billing links (`isBillingLink`); a new one is added there.
 - The phone's chat "Add credits" button (a coworker short of credit for paid data) opened the hub's web page. It
   now opens Settings → Upgrades (`apps/mobile/src/components/chat/hitl/SpendWidget.tsx`, marked).
 

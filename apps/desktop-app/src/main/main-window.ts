@@ -13,6 +13,7 @@ import { attachContextMenu, desktopSettings, explainBackgroundOnce, hasTray } fr
 import { attachPageZoom } from './page-zoom'
 import { showInAppBrowser } from './in-app-browser'
 import { openSettingsLink } from './crew-cubed/open-settings' // [CREW-CUBED] Chief's settings links
+import { openBillingLink } from './crew-cubed/upgrades' // [CREW-CUBED] Settings → Billing
 import { guardSignInWindow, isSignInPopup } from './crew-cubed/sign-in-window' // [CREW-CUBED] app sign-in popup
 
 export const PRELOAD_PATH = join(import.meta.dirname, '../preload/index.cjs')
@@ -89,6 +90,7 @@ export async function openExternal(url: string): Promise<boolean> {
 // in Rerun and that page hosts the browser, in the system's browser otherwise.
 export async function openLink(url: string, from?: WebContents): Promise<boolean> {
     if (openSettingsLink(url)) return true // [CREW-CUBED] Chief's settings links
+    if (openBillingLink(url)) return true // [CREW-CUBED] Settings → Billing
     if (from && !from.isDestroyed() && isWebUrl(url) && desktopSettings().linkTarget === 'app' && showInAppBrowser(from, url)) return true
     return openExternal(url)
 }

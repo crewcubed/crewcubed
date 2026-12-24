@@ -9,7 +9,8 @@ import { sharePage } from './share-page.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
-import { forStripeMode, upstashCommands } from './kv.js'
+import { giveInviteDepts, inviteDepts, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
+import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
@@ -128,6 +129,11 @@ async function guideSweep(req: Request, env: ServiceEnv, send: typeof fetch): Pr
 }
 
 const DEFAULT_SERVICE_ORIGIN = 'https://service.crewcubed.com'
+function inviteKv(env: ServiceEnv, send: typeof fetch): KvCommand {
+    if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
+    return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not keep your choice of Depts. Try again in a moment.')
+}
+
 export const serviceOriginOf = (env: ServiceEnv) => (env.SERVICE_ORIGIN ?? DEFAULT_SERVICE_ORIGIN).replace(/\/+$/, '')
 
 async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
@@ -142,6 +148,9 @@ async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch)
     const settings = { serviceOrigin: serviceOriginOf(env), rotateBefore: Math.min(rotateBefore, now) }
     const result = await sweepChiefLinks(org, redis, now, linkRolloutOf(env.CHIEF_LINK_ROLLOUT), settings)
     console.log('[crew-cubed-service] chief link sweep', JSON.stringify(result))
+    // Whoever joined since: the Depts. picked in their invitation (lib/invite-depts.ts).
+    const depts = await sweepInviteDepts(org, inviteKv(env, send)).catch(err => ({ error: err instanceof Error ? err.message : 'unknown' }))
+    console.log('[crew-cubed-service] invite depts sweep', JSON.stringify(depts))
     return Response.json(result)
 }
 
@@ -238,11 +247,13 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         const dept = path.match(/^\/v1\/depts\/([^/]+)$/)?.[1]
         if (dept && req.method === 'PATCH') return jsonResponse(await renameDept(org, caller, decodeURIComponent(dept), body))
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
+        if (path === '/v1/members/depts' && req.method === 'GET') return jsonResponse(await inviteDepts(org, inviteKv(env, send), caller))
+        if (path === '/v1/members/depts' && req.method === 'POST') return jsonResponse(await saveInviteDepts(org, inviteKv(env, send), caller, body))
         if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
         if (req.method === 'GET' && path === '/v1/picture-names') return jsonResponse(await pictureNames(org))
         if (req.method === 'GET' && path === '/v1/upgrades') return jsonResponse(await upgradesView(upgradeDeps(env, org, send), caller))
         if (req.method === 'POST' && path === '/v1/upgrades') return jsonResponse(await changeUpgrades(upgradeDeps(env, org, send), caller, body))
-        if (req.method === 'POST' && path === '/v1/upgrades/billing') return jsonResponse(await billingPortal(upgradeDeps(env, org, send), caller))
+        if (req.method === 'POST' && path === '/v1/upgrades/billing') return jsonResponse(await billingPortal(upgradeDeps(env, org, send), caller, body))
         if (req.method === 'POST' && path === '/v1/upgrades/credits') {
             const deps = upgradeDeps(env, org, send)
             return jsonResponse(await buyCredits(deps, caller, body, (await loadRecord(deps.kv, caller.workspaceId)).customerId))
@@ -252,6 +263,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             const store = upstashStore({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
             if (req.method === 'PUT') return jsonResponse(await storePins(store, caller, body))
             const pins = await getPins(store, caller)
+            // Both apps read the pins as they open, so somebody who just joined has their Depts. right away.
+            later(giveInviteDepts(org, inviteKv(env, send), caller.workspaceId).catch(err => console.error('[crew-cubed-service] invite depts not given', caller.workspaceId, err instanceof Error ? err.message : err)))
             const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
             const rollout = rolloutOf(env)
             if (rollout === null || rollout.has(caller.workspaceId)) {

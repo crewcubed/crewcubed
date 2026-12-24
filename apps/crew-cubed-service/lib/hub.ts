@@ -7,7 +7,7 @@ import { ServiceError } from './errors.js'
 
 export type OrgOperation = keyof typeof organizationApi
 
-export const APP_OPERATIONS = ['getWorkspace', 'listWorkspaces', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages', 'listCoworkers', 'listBoxMembers', 'getCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
+export const APP_OPERATIONS = ['getWorkspace', 'listWorkspaces', 'listTemplates', 'installTemplates', 'listBoxes', 'createBoxes', 'renameBox', 'deleteBox', 'updateCoworker', 'createTemplate', 'listTeam', 'listCoworkerImages', 'listCoworkers', 'listBoxMembers', 'getCoworker', 'runWorkspaceTool', 'listWorkspaceMembers', 'setBoxMemberAccess'] as const satisfies readonly OrgOperation[]
 export type AppOperation = (typeof APP_OPERATIONS)[number]
 
 // Reads only: what Chief wants changed is a request an admin answers (docs/crew-cubed/designs/chief-approvals.md).

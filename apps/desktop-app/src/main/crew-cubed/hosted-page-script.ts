@@ -10,6 +10,7 @@ import { shareLinkScript } from './share-link-script'
 import { updateCheckScript } from './update-check-script'
 import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
+import { inviteDeptsScript } from './invite-depts-script'
 import { whatsNewScript } from './whats-new-script'
 import { newDeptMenuScript } from './new-dept-menu-script'
 import { barHoleScript } from './bar-hole-script'
@@ -192,6 +193,7 @@ ${updateCheckScript()}
 ${lookPictureScript()}
 ${whatsNewScript()}
 ${rewindScript()}
+${inviteDeptsScript()}
 ${newDeptMenuScript()}
 ${recentListScript()}
 ${pinsScript()}
@@ -209,6 +211,7 @@ ${pinsScript()}
         watchLookPictures()
         drawWhatsNew()
         drawRewind()
+        drawInviteDepts()
         drawNewDeptItem()
         drawBarHole()
         keepChiefFirst()
