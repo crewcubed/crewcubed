@@ -13,11 +13,11 @@
 // The daily canary runs both (.github/workflows/crew-cubed-campus-canary.yml, job hosted-pages).
 
 import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
 
 const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(DESKTOP_DIR, 'package.json'))
@@ -44,7 +44,7 @@ const failures = []
 const check = (ok, what) => { console.log(`[e2e] ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what) }
 const cubes = (page) => page.evaluate(() => document.querySelectorAll('#crew-cubed-sign-in-board img').length)
 
-const userData = mkdtempSync(join(tmpdir(), 'crew-cubed-hosted-e2e-'))
+const userData = temporaryFolder('crew-cubed-hosted-e2e-')
 const app = await electron.launch({ executablePath: require('electron'), args: [...(process.env.CI ? ['--no-sandbox'] : []), DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: hub, RERUN_DESKTOP_USER_DATA: userData } })
 try {
     const page = await app.firstWindow()

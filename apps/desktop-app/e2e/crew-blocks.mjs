@@ -11,11 +11,11 @@
 //   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
 //   node apps/desktop-app/e2e/crew-blocks.mjs [outDir]
 
-import { mkdirSync, mkdtempSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DESKTOP_DIR, LOADS, overviewRow as row, startFakeHub } from './crew-hub-fixture.mjs'
+import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
 
 const require = createRequire(join(DESKTOP_DIR, 'package.json'))
 const { _electron: electron } = require('playwright')
@@ -26,7 +26,7 @@ const fakeHub = await startFakeHub(LOADS.A)
 const base = fakeHub.base
 
 async function launch(extraArgs) {
-    const userData = mkdtempSync(join(tmpdir(), 'crew-campus-e2e-'))
+    const userData = temporaryFolder('crew-campus-e2e-')
     const app = await electron.launch({ executablePath: require('electron'), args: [...extraArgs, DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: base, RERUN_DESKTOP_USER_DATA: userData } })
     const first = await app.firstWindow()
     await first.waitForURL((url) => url.toString().startsWith(base), { timeout: 30000 })

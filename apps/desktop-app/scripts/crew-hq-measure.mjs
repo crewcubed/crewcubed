@@ -14,11 +14,12 @@
 // when the director picks them. `hq-full` keeps the cap full (`?hqdemo=full`, every Crew Member but the
 // working ones idle). The 3D town (`3d`, measured in step 1) is gone.
 
-import { mkdtempSync, readdirSync, statSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { hostname, tmpdir } from 'node:os'
+import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { DESKTOP_DIR, LOADS, startFakeHub } from '../e2e/crew-hub-fixture.mjs'
+import { temporaryFolder } from '../e2e/crew-cubed-temp-folder.mjs'
 
 const VIEWS = { 'hq-still': 'off', 'hq-idle': null, 'hq-full': 'full' }
 const option = (name, fallback) => {
@@ -48,7 +49,7 @@ const hub = await startFakeHub(LOADS.crew30)
 const app = await electron.launch({
     executablePath: require('electron'),
     args: [DESKTOP_DIR],
-    env: { ...process.env, RERUN_DESKTOP_URL: hub.base, RERUN_DESKTOP_USER_DATA: mkdtempSync(join(tmpdir(), 'crew-hq-measure-')) },
+    env: { ...process.env, RERUN_DESKTOP_URL: hub.base, RERUN_DESKTOP_USER_DATA: temporaryFolder('crew-hq-measure-') },
 })
 
 // Whether the main window was in front at this sample; it is brought back in front when it was not.

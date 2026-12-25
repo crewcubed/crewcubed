@@ -10,11 +10,11 @@
 //   node apps/desktop-app/e2e/crew-cubed-local-shell.mjs [outDir]
 
 import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
 
 const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(DESKTOP_DIR, 'package.json'))
@@ -164,7 +164,7 @@ async function waitFor(read, predicate, timeoutMs = 20_000) {
 const windowUrls = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((window) => ({ url: window.webContents.getURL(), visible: window.isVisible() })))
 const pageOf = (app, path) => waitFor(() => app.windows().find((candidate) => candidate.url() === `rerun-shell://app${path}`), Boolean)
 
-const userData = mkdtempSync(join(tmpdir(), 'crew-shell-e2e-'))
+const userData = temporaryFolder('crew-shell-e2e-')
 const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: base, RERUN_DESKTOP_USER_DATA: userData, CREW_CUBED_LOCAL_SHELL: '1', CREW_CUBED_TEMPLATE_SETTLE_MS: '1500' } })
 const errors = []
 app.on('window', (window) => window.on('console', (message) => message.type() === 'error' && errors.push(`${window.url()}: ${message.text()}`)))
