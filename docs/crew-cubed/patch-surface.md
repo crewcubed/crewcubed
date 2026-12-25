@@ -48,6 +48,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After Invite Members on the phone | **+0** (none newly hooked: `apps/mobile/src/components/settings/PreferencesSheet.tsx` gains a marked `useTranslations` line and one marked row; the screen, its route and texts are our own files) |
 | After our own pages on GitHub | **+11** (Rerun's root pages, the issue forms and the two app READMEs are replaced whole and listed in `CREW_CUBED_OWN`, so a sync keeps ours; the sync guide moved to `docs/crew-cubed/sync.md`) |
 | After Chief speaks our words | **+4** (`ChiefOfStaffCard.tsx`, `ConversationPane.tsx`, `Messages.tsx` and `QuestionWidget.tsx` on the phone: an import and a marked line or two each, using `crew-cubed-chief-words.ts`; the desktop's part is our own page script) |
+| After the tests delete their temporary folders | **+1** (newly hooked: `apps/desktop-app/vitest.config.ts`, a `globalSetup` entry; the clean-up is our own file, `test/crew-cubed-temp-folder.ts`, so Rerun's tests stay as they are) |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -144,6 +145,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/desktop-app/src/worker/files.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/test/remote-files.test.ts` | c | Computer control texts and names a person sees (work folder `~/Crew Cubed`, process name, "Update Crew Cubed", `.crew-cubed-part`). |
 | `apps/desktop-app/test/remote-screen.test.ts` | c | Screen helper binary named `crew-cubed-screen-helper` and its Accessibility message: macOS shows the binary name in its permission list. |
+| `apps/desktop-app/vitest.config.ts` | c | `globalSetup` runs `test/crew-cubed-temp-folder.ts`: the tests' temporary folders go in one folder, deleted when the run ends. |
 | `apps/mobile/.env.example` | c | App name, bundle ids, scheme, hub URLs, EAS profiles. Expo has no white-label setting for these. |
 | `apps/mobile/app.config.ts` | c | App name, bundle ids, scheme, hub URLs, EAS profiles. Expo has no white-label setting for these. |
 | `apps/mobile/app.json` | c | App name, bundle ids, scheme, hub URLs, EAS profiles. Expo has no white-label setting for these. |
