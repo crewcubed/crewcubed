@@ -85,6 +85,23 @@ At launch, `src/config/environment.ts` picks the server:
 | `preview-simulator` | the preview channel as an iOS simulator build |
 | `production` | a store build on the `production` channel (App Store / Play, TestFlight) |
 
+## The first open of a build
+
+A build opens on the code inside it and fetches the latest over the air for the next open, so what was fixed after the
+build was missing until then (2026-12-23: iPhone 92 and Android 55 showed Rerun's boxes on their first open).
+`src/lib/crew-cubed-first-open.tsx` keeps the splash screen on the first open until that download is in, five seconds at
+most, then restarts on it (three more at most, should the restart hang). With nothing newer, or no connection, the app opens as
+it is. It waits once per build.
+
+- It lets the session finish refreshing first: a restart while the new token is saved would sign the person out.
+- Opened by a push, or by one of its buttons, it never waits nor restarts: the restart would lose it. So it is the first import of
+  the root layout, before `background-pushes`.
+
+The code that waits is the build's own: an update over the air cannot add it to a build already installed.
+
+Before every phone build, the checkout is `dev` with nothing left to commit, and `node scripts/crew-cubed-sync.mjs --check` passes.
+After the build, send an update over the air only for what was merged since.
+
 ## Open source and Rerun Cloud
 
 Like the web app, what the hosted product runs differently is imported from `@rerun/cloud-mobile/<module>`.

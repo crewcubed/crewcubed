@@ -67,6 +67,7 @@ const BRAND_RULES = [
     ['apps/mobile/src/i18n/messages.ts', /withCrewCubedTexts\('en'/, 'the mobile app carries the Crew Cubed texts (config/crew-cubed-messages.ts)'],
     ['apps/mobile/app.config.ts', /\.\/crew-cubed\/locales\//, 'the iOS permission prompts come from apps/mobile/crew-cubed/locales'],
     ['apps/mobile/src/components/home/HomeScreen.tsx', /= withChiefPinned\(/, 'Chief is the first pinned coworker of the phone Home (config/crew-cubed-chief.ts)'],
+    ['apps/mobile/src/app/_layout.tsx', /crew-cubed-first-open'[\s\S]*background-pushes'[\s\S]*<FirstOpenUpdate>/, 'the first open of a phone build runs the latest code, and reads the push that opened the app before background-pushes does (lib/crew-cubed-first-open.tsx)'],
     ['apps/mobile/src/components/ui/CoworkerFace.tsx', /<AgentBuddy /, "the phone's Home, chat, details and inbox show cube agents (Rerun 0.18.0 drew its boxes there through FrontBuddy)"],
 ]
 
