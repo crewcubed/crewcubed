@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
+import { FirstOpenUpdate } from '@/lib/crew-cubed-first-open' // [CREW-CUBED] first: it reads the push that opened the app before background-pushes clears it
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { BuddyClock } from '@/components/buddy/motion'
 import { WhatsNewWatch } from '@/components/changelog/WhatsNewWatch'
@@ -230,11 +231,14 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
             {/* Before App, whose first render waits on the fonts: the screens it mounts then already read it. */}
             <ReducedMotionOverride />
-            <AuthProvider>
-                <I18nProvider>
-                    <App />
-                </I18nProvider>
-            </AuthProvider>
+            {/* [CREW-CUBED] the first open of a build runs the latest code */}
+            <FirstOpenUpdate>
+                <AuthProvider>
+                    <I18nProvider>
+                        <App />
+                    </I18nProvider>
+                </AuthProvider>
+            </FirstOpenUpdate>
         </GestureHandlerRootView>
     )
 }
