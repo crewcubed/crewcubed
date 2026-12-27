@@ -31,6 +31,7 @@ let mockAnsweredIcons: ReadonlyMap<string, string | null> = new Map()
 jest.mock('@/data/sticker-icons', () => ({ useAnsweredStickerIcons: () => mockAnsweredIcons }))
 jest.mock('@/data/useBrand', () => ({ useBrandName: () => 'Rerun', useUnderBrand: () => false }))
 jest.mock('./CrewWidget', () => ({ __esModule: true, default: { updateSnapshot: jest.fn() } }))
+jest.mock('@/notifications/push', () => ({ pushSyncSnapshot: () => ({ on: null }), subscribePushSync: () => () => {} }))
 jest.mock('./live-activity', () => ({ syncCrewActivity: jest.fn(async () => {}) }))
 const mockDeleted: string[] = []
 const mockOnDisk: string[] = []

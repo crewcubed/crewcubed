@@ -12,7 +12,7 @@ import CrewWidget from './CrewWidget'
 import { CubeFace, PICTURE_WAIT_MS } from './CubeFace'
 import { facesDirectory, withDrawnFaces } from './activity-roster'
 import { crewWidgetPropsOf, FACE_SIZE, faceFileName, faceFilePrefix, isStaleFace, LOGO_FILE_NAME, type CrewWidgetMember, type CrewWidgetProps, type CrewWidgetState } from './crew-props'
-import { syncCrewActivity } from './live-activity'
+import { sendCrewActivity, useBannerOnPush } from './crew-cubed-banner' // [CREW-CUBED] the banner starts when notifications are turned on
 
 // The buddy grows into place when it mounts: drawn before then, the picture would catch it halfway.
 const FACE_SETTLE_MS = 900
@@ -131,6 +131,8 @@ export function WidgetSync({ coworkers }: { coworkers: HomeCoworker[] }) {
     const next = current[0] ?? closing[0] ?? null
     const facesReady = current.length === 0
     const pushed = useRef('')
+    const sent = useRef<CrewWidgetProps | null>(null) // [CREW-CUBED]
+    useBannerOnPush(sent) // [CREW-CUBED]
     const drawn = useCallback((uri: string) => setTried(current => new Set(current).add(uri)), [])
     const [logoTried, setLogoTried] = useState(false)
 
@@ -149,7 +151,8 @@ export function WidgetSync({ coworkers }: { coworkers: HomeCoworker[] }) {
         if (serialized === pushed.current) return
         pushed.current = serialized
         CrewWidget.updateSnapshot(ready)
-        void syncCrewActivity(ready)
+        sent.current = ready // [CREW-CUBED]
+        void sendCrewActivity(ready)
     }, [facesReady, logoTried, props])
 
     if (!next) return null
