@@ -53,17 +53,19 @@ async function waitingMonths(deps: PlanCreditDeps): Promise<{ invoiceId: string;
     return flat.flatMap((value, index) => (index % 2 ? [{ invoiceId: String(flat[index - 1]), month: JSON.parse(String(value)) as Month }] : []))
 }
 
-export const CHECKOUT_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/
-
-// The sign-up has made the workspace of this Checkout: its month goes in now. Anyone may say so, as it only gives what that
-// customer paid for, once, to the workspace carrying the Checkout; a wrong id finds nothing.
+// The sign-up has made the workspace of this Checkout (lib/signup.ts): its month goes in now.
 export async function giveReadyMonths(deps: PlanCreditDeps, checkoutId: string): Promise<void> {
     if (!deps.billingOrg) return
     for (const { invoiceId, month } of await waitingMonths(deps)) {
         if (month.checkoutId && month.checkoutId !== checkoutId) continue
-        const state = await give(deps, invoiceId, month)
-        if (typeof state !== 'object') await deps.kv(['HDEL', WAITING, invoiceId])
-        else if (!month.checkoutId && state.waits.checkoutId) await wait(deps, invoiceId, state.waits)
+        try {
+            const state = await give(deps, invoiceId, month)
+            if (typeof state !== 'object') await deps.kv(['HDEL', WAITING, invoiceId])
+            else if (!month.checkoutId && state.waits.checkoutId) await wait(deps, invoiceId, state.waits)
+        } catch (err) {
+            // Another customer's month that fails must not keep this one's out.
+            console.error('[crew-cubed-service] plan credits: not given yet', invoiceId, err instanceof Error ? err.message : 'unknown')
+        }
     }
 }
 

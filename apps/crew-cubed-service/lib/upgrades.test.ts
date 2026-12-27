@@ -751,30 +751,6 @@ describe('AI credits in the Crew Cubed plan', () => {
         expect(waiting(w)).toEqual({})
     })
 
-    const ready = (w: ReturnType<typeof world>, checkoutId: unknown) => handle(new Request('https://service.test/v1/plan-credits/ready', { method: 'POST', body: JSON.stringify({ checkoutId }) }), ON, w.send)
-
-    it('gives the first month the moment the sign-up says the workspace is ready, once', async () => {
-        const w = bought({ made: false })
-        const id = 'cs_live_a1B2c3D4e5F6'
-        w.sessions.set('sub_plan', { id, payment_link: 'plink_plan' })
-        await paid(w, invoice('in_1', 'subscription_create'))
-        await ready(w, id)
-        expect(w.state.allocations).toEqual([])
-        w.externalIds.set(id, 7)
-        const before = w.calls.length
-        expect((await ready(w, 'cs_live_somebodyElse')).status).toBe(200)
-        // A month known to belong to another Checkout is not even looked up.
-        expect(w.calls.slice(before).map(call => call.url)).toEqual(['/'])
-        expect((await ready(w, id)).status).toBe(200)
-        await ready(w, id)
-        await sweep(w)
-        expect(w.state.allocations.map(each => each.credits)).toEqual([500])
-    })
-
-    it('takes only a Checkout id', async () => {
-        for (const id of ['', 'sub_plan', 7, 'cs_live_', undefined]) expect((await ready(bought(), id)).status).toBe(400)
-    })
-
     it('waits when the Checkout does not name its subscription yet', async () => {
         const w = bought({ checkout: false })
         await paid(w, invoice('in_1', 'subscription_create'))

@@ -7,6 +7,16 @@ const SIGNATURE_TOLERANCE_SECONDS = 300
 
 export type StripePrice = { id: string; unit_amount: number | null; currency: string; active: boolean; metadata?: Record<string, string> }
 export type StripeSubscriptionItem = { id: string; quantity?: number; price: { id: string }; current_period_end?: number }
+type CheckoutField = { key: string; text?: { value: string | null }; dropdown?: { value: string | null } }
+export type PlanCheckout = {
+    id: string
+    mode: string
+    status: string | null
+    payment_status: string
+    payment_link: string | null
+    customer_details: { email: string | null; name: string | null; business_name?: string | null; individual_name?: string | null } | null
+    custom_fields?: CheckoutField[]
+}
 export type StripeInvoice = { object?: string; id?: string; billing_reason?: string | null }
 export type StripeSubscription = {
     id: string
@@ -57,6 +67,7 @@ export function stripeClient(secretKey: string, send: typeof fetch = fetch) {
         // The Checkout that started a subscription, or null when it began another way.
         sessionOf: async (subscriptionId: string) => (await call<{ data: { id: string; payment_link: string | null }[] }>('GET', `/v1/checkout/sessions?subscription=${encodeURIComponent(subscriptionId)}&limit=1`)).data[0] ?? null,
         customerOfSession: async (id: string) => (await call<{ customer: string | null }>('GET', `/v1/checkout/sessions/${encodeURIComponent(id)}`)).customer,
+        checkoutOf: (id: string) => call<PlanCheckout>('GET', `/v1/checkout/sessions/${encodeURIComponent(id)}`),
         checkout: (body: Record<string, FormValue>) => call<{ id: string; url: string }>('POST', '/v1/checkout/sessions', body),
         updateSubscription: (id: string, body: Record<string, FormValue>, idempotencyKey: string) => call<StripeSubscription>('POST', `/v1/subscriptions/${encodeURIComponent(id)}`, body, idempotencyKey),
         portal: (customer: string, returnUrl: string) => call<{ url: string }>('POST', '/v1/billing_portal/sessions', { customer, return_url: returnUrl }),

@@ -4,7 +4,7 @@ import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
 import { giveCheckInZone } from './check-in-zone.js'
 import { bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
-import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, type HubConfig, type OrgCall } from './hub.js'
+import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { screenPage } from './chief-screens.js'
@@ -17,15 +17,16 @@ import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
 import { payPage, returnedPage } from './pay-page.js'
-import { sweepGuides } from './guide.js'
-import { hasCrewTools, hasNextTools, nextRolloutOf, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
+import { bringGuideUpToDate, sweepGuides } from './guide.js'
+import { ensureChiefLink, hasCrewTools, hasNextTools, nextRolloutOf, linkedChiefId, linkRolloutOf, rotateBefore as rotateBeforeOf, sweepChiefLinks, voidBefore } from './chief-link.js'
 import { personalCards, viewOf } from './chief-questions.js'
 import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
 import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
+import { advanceSignUp, noteSignUp, sweepSignUps, workspaceSetUp, type SignUpDeps } from './signup.js'
+import { resendMail } from './signup-email.js'
 import { refreshEmailPage } from './crew-email.js'
-import { CHECKOUT_ID, giveReadyMonths } from './plan-credits.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -70,6 +71,12 @@ export type ServiceEnv = {
     SHARE_ORIGIN?: string
     // The bearer a scheduler sends to POST /v1/upgrades/sweep (Vercel Cron sends CRON_SECRET).
     CRON_SECRET?: string
+    // New customers' workspaces made by the service (docs/crew-cubed/designs/sign-up.md): `on`, or the HQ Chief makes them.
+    SIGN_UPS?: string
+    RESEND_API_KEY?: string
+    SIGN_UP_EMAIL_FROM?: string
+    // The signing secret of the organization's webhook for `workspace.ready` and `workspace.setup_failed`.
+    HUB_EVENTS_SECRET?: string
     SERVICE_ORIGIN?: string
 }
 
@@ -95,19 +102,67 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         returnUrl: env.UPGRADES_RETURN_URL ?? `${payOrigin}/v1/returned`,
         payOrigin,
         planLink: env.PLAN_PAYMENT_LINK ?? PLAN_PAYMENT_LINK,
+        signUp: null,
         planCredits: /^\d{1,5}$/.test(env.PLAN_MONTHLY_CREDITS ?? '') ? Number(env.PLAN_MONTHLY_CREDITS) : 0,
         alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }
 }
 
+// Null while sign-ups are not made here (SIGN_UPS): the HQ Chief makes them then.
+function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): SignUpDeps | null {
+    if (env.SIGN_UPS !== 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return null
+    const redis = upstash({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send })
+    return {
+        ...deps,
+        signUpOrg: signUpClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }),
+        sendMail: env.RESEND_API_KEY ? resendMail(env.RESEND_API_KEY, env.SIGN_UP_EMAIL_FROM ?? 'Crew Cubed <chief@crewcubed.com>', send) : null,
+        wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
+        prepareChief: async workspaceId => {
+            const now = Math.floor(Date.now() / 1000)
+            const rotateBefore = rotateBeforeOf(env)
+            // Only once the tools are every workspace's; otherwise their sweeps decide.
+            if (linkRolloutOf(env.CHIEF_LINK_ROLLOUT) === 'all' && !Number.isNaN(rotateBefore)) await ensureChiefLink(deps.org, redis, workspaceId, now, { serviceOrigin: serviceOriginOf(env), rotateBefore: Math.min(rotateBefore, now) })
+            if (!rolloutOf(env)) await bringGuideUpToDate(deps.org, deps.kv, workspaceId, now)
+        },
+    }
+}
+
+// Its own path and cron, so a slow hub never holds up the upgrades' sweep.
+async function signUpSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return Response.json({ error: 'not allowed' }, { status: 401 })
+    if (env.SIGN_UPS !== 'on') return Response.json({ off: true })
+    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
+    const signUps = signUpDeps(env, upgradeDeps(env, orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }), send), send)
+    if (signUps) await sweepSignUps(signUps)
+    return Response.json({ done: true })
+}
+
+// The hub's signed events (`workspace.ready`, `workspace.setup_failed`), signed the way Stripe signs.
+async function hubEvent(req: Request, env: ServiceEnv, send: typeof fetch, later: Later): Promise<Response> {
+    if (!env.HUB_EVENTS_SECRET || !env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
+    const raw = await req.text()
+    if (!(await verifyStripeSignature(raw, req.headers.get('rerun-signature'), env.HUB_EVENTS_SECRET))) return Response.json({ error: 'bad signature' }, { status: 400 })
+    const event = JSON.parse(raw) as { type?: string; workspace?: { id?: string | number } }
+    const workspaceId = Number(event.workspace?.id)
+    if ((event.type === 'workspace.ready' || event.type === 'workspace.setup_failed') && Number.isInteger(workspaceId) && workspaceId > 0) {
+        const signUps = signUpDeps(env, upgradeDeps(env, orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }), send), send)
+        if (signUps) later(workspaceSetUp(signUps, workspaceId).catch(err => console.error('[crew-cubed-service] sign-up: event not handled', workspaceId, err instanceof Error ? err.message : 'unknown')))
+    }
+    return Response.json({ received: true })
+}
+
 // Stripe's calls carry no hub session and are signed over the raw body, so they come before everything else.
-async function stripeWebhook(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+async function stripeWebhook(req: Request, env: ServiceEnv, send: typeof fetch, later: Later): Promise<Response> {
     const secret = env.STRIPE_UPGRADES_WEBHOOK_SECRET
     if (!secret || !env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
     const raw = await req.text()
     if (!(await verifyStripeSignature(raw, req.headers.get('stripe-signature'), secret))) return Response.json({ error: 'bad signature' }, { status: 400 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
-    await handleStripeEvent(upgradeDeps(env, org, send), JSON.parse(raw))
+    const deps = upgradeDeps(env, org, send)
+    const signUps = signUpDeps(env, deps, send)
+    // The row is saved before Stripe hears `received`; the work goes on after it.
+    const signUp = signUps && (async (id: string) => void ((await noteSignUp(signUps, id)) && later(advanceSignUp(signUps, id))))
+    await handleStripeEvent({ ...deps, signUp }, JSON.parse(raw))
     return Response.json({ received: true })
 }
 
@@ -116,16 +171,6 @@ async function sweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
     const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
     return Response.json(await sweepUpgrades(upgradeDeps(env, org, send)))
-}
-
-// The sign-up says a paid workspace exists, so the credits of its plan go in at once (lib/plan-credits.ts).
-async function planReady(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
-    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
-    const { checkoutId } = ((await req.json().catch(() => null)) ?? {}) as { checkoutId?: unknown }
-    if (typeof checkoutId !== 'string' || !CHECKOUT_ID.test(checkoutId)) return Response.json({ error: 'bad checkout id' }, { status: 400 })
-    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
-    await giveReadyMonths(upgradeDeps(env, org, send), checkoutId)
-    return Response.json({ received: true })
 }
 
 export function rolloutOf(env: ServiceEnv): ReadonlySet<number> | null {
@@ -211,8 +256,9 @@ export type Later = (work: Promise<unknown>) => void
 export async function handle(req: Request, env: ServiceEnv, send: typeof fetch = fetch, later: Later = () => {}): Promise<Response> {
     try {
         const requested = pathOf(new URL(req.url))
-        if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
-        if (req.method === 'POST' && requested === '/v1/plan-credits/ready') return await planReady(req, env, send)
+        if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send, later)
+        if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/sign-ups/sweep') return await signUpSweep(req, env, send)
+        if (req.method === 'POST' && requested === '/v1/hub/events') return await hubEvent(req, env, send, later)
         const pay = requested.match(/^\/v1\/pay(?:\/([^/]+))?$/)
         if (req.method === 'GET' && pay) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return payPage(async () => null, pay[1] ?? null)

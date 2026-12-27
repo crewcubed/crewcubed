@@ -150,7 +150,7 @@ export async function buyCredits(deps: CreditDeps, caller: Caller, body: unknown
     return { url: await payLink(deps.kv, deps.payOrigin, session.url, summary) }
 }
 
-export type CheckoutSession = { id?: string; mode?: string; payment_status?: string; metadata?: Record<string, string> | null }
+export type CheckoutSession = { id?: string; mode?: string; payment_status?: string; payment_link?: string | null; metadata?: Record<string, string> | null }
 
 // A paid credits Checkout: its credits, owed until the hub has moved them. Answers false for any other session.
 export async function grantPaidCredits(deps: CreditDeps, session: CheckoutSession): Promise<boolean> {

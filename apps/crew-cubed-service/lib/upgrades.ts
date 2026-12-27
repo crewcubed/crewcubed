@@ -46,6 +46,8 @@ export type UpgradeDeps = {
     planLink: string
     // AI credits each paid month of the plan includes; 0 gives none (lib/plan-credits.ts).
     planCredits: number
+    // A Checkout of the Crew Cubed plan is done: its workspace is made (lib/signup.ts). Null while that is switched off.
+    signUp: ((checkoutId: string) => Promise<void>) | null
 }
 
 export type UpgradeRecord = {
@@ -420,6 +422,7 @@ export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): 
     if (!(UPGRADE_EVENTS as readonly string[]).includes(event.type)) return
     const object = event.data.object
     if (object.object === 'checkout.session' && (await grantPaidCredits(deps, object))) return
+    if (object.object === 'checkout.session' && object.payment_link === deps.planLink && object.id) await deps.signUp?.(object.id)
     if (object.object === 'charge') {
         await takeBackRefundedCredits(deps, object)
         return
