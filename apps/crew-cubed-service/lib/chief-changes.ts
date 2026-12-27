@@ -4,6 +4,7 @@ import { newDeptSchema, renameDeptSchema, sameDeptName, type ChiefRequest } from
 import { z } from 'zod'
 
 import { ChiefRefusal } from './chief-errors.js'
+import { wearOwnCubes } from './core-cubes.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
 import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
@@ -68,6 +69,7 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
                 const entry = await installOne(org, ctx.workspaceId, template.id, dept, WRITE_TIMEOUT_MS)
                 if (entry.alreadyInstalled) return `${template.name} is already in this workspace. Nothing changed.`
                 const names = template.coworkers.map(member => member.name)
+                await wearOwnCubes(ctx.org, org, ctx.workspaceId, entry.coworkerIds)
                 return [`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}.`, ...(await arrivals(ctx, template, entry)).notes, SWITCH_STEPS].join(' ')
             },
         }

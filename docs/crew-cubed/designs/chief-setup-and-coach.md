@@ -37,6 +37,12 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 - **Everywhere else** (a browser, an older app, a screen the phone lacks) the link is a page of ours with the steps.
 - Billing and API keys are not on the list.
 
+## Pictures
+
+A template install leaves the pictures out, and our checker on the Mac mini gives whoever has none a random cube within a minute. So right
+after a Core Crew is installed, from a card or the phone's Crew Library, `lib/core-cubes.ts` gives each of its Crew Members the cube its
+original wears in the Template Studio. A new name in the Studio needs a line there. A picture never fails an install.
+
 ## Rollout
 
 `CHIEF_NEXT_ROLLOUT` names who has these tools and the rules that teach them (v8, v9; v14 sorts the Core Crew into Depts.; v15 recommends and waits for a yes). The others keep the rules they have. For everybody: `all`, with the App Guide.

@@ -20,7 +20,7 @@ const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules'
 // `deleteBox` is the one delete, of an empty Dept., after a second card; the other deletes go out as the admin (lib/person.ts).
 // Workspace tools are held to APPROVED_WORKSPACE_TOOLS, by name.
 export const APPROVED_OPERATIONS = ['installTemplates', 'createBoxes', 'renameBox', 'deleteBox', 'createCoworker', 'updateCoworker', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
-type ApprovedOperation = (typeof APPROVED_OPERATIONS)[number]
+export type ApprovedOperation = (typeof APPROVED_OPERATIONS)[number]
 const APPROVED_WORKSPACE_TOOLS: readonly string[] = ['attach_vault_entry', 'detach_vault_entry', 'rename_vault_entry', 'upsert_schedule', 'upsert_trigger', 'upsert_skill', 'cancel_run', 'set_default_model']
 
 // The billing path's owner key (docs/crew-cubed/upgrades.md) reaches only these: the machine's size and
