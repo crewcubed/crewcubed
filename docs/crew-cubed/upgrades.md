@@ -205,7 +205,9 @@ renewal. `PLAN_MONTHLY_CREDITS` is how many; unset or 0 gives none, which is how
 - **When.** On `invoice.paid` for a subscription that began at the plan's payment link, for its first month (`billing_reason:
   subscription_create`) and each renewal (`subscription_cycle`). A change of the plan or a hand-made invoice brings none.
 - **Which workspace.** The one whose `externalId` is the plan's Checkout id. At the first payment Chief has not made it yet, so
-  the month waits (Upstash hash `upgrades:v1:plan-credits:waiting`) and the sweep looks every 15 minutes. After a day without a workspace
+  the month waits (Upstash hash `upgrades:v1:plan-credits:waiting`). The sign-up then calls `POST /v1/plan-credits/ready`
+  `{ checkoutId }` and it goes in within seconds (Jason, 2026-12-27: 15 minutes is too long); the 15-minute sweep is the safety net. The call
+  needs no key: it only gives what that customer paid for, once, to the workspace carrying that Checkout. After a day without a workspace
   Jason hears of it once. A renewal finds it at once.
 - **Once only.** The month is named `plan:<invoice id>`, and the hub's `requestId` is made from that name (`requestIdOf`). The hub
   keeps each `requestId` for good, so an event sent twice moves nothing twice. Only the service gives these credits: the sign-up must never

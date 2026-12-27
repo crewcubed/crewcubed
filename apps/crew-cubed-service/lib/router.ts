@@ -25,6 +25,7 @@ import { approveRequest, declineRequest, waitingRequests, type RequestStore } fr
 import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
 import { refreshEmailPage } from './crew-email.js'
+import { CHECKOUT_ID, giveReadyMonths } from './plan-credits.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
 
 // KV_REST_API_URL and KV_REST_API_TOKEN are set by Vercel's Upstash for Redis integration.
@@ -117,6 +118,16 @@ async function sweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise
     return Response.json(await sweepUpgrades(upgradeDeps(env, org, send)))
 }
 
+// The sign-up says a paid workspace exists, so the credits of its plan go in at once (lib/plan-credits.ts).
+async function planReady(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
+    const { checkoutId } = ((await req.json().catch(() => null)) ?? {}) as { checkoutId?: unknown }
+    if (typeof checkoutId !== 'string' || !CHECKOUT_ID.test(checkoutId)) return Response.json({ error: 'bad checkout id' }, { status: 400 })
+    const org = orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send })
+    await giveReadyMonths(upgradeDeps(env, org, send), checkoutId)
+    return Response.json({ received: true })
+}
+
 export function rolloutOf(env: ServiceEnv): ReadonlySet<number> | null {
     const ids = (env.GUIDE_ROLLOUT_WORKSPACES ?? '').split(',').map(id => id.trim()).filter(id => /^\d+$/.test(id))
     return ids.length > 0 ? new Set(ids.map(Number)) : null
@@ -201,6 +212,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
     try {
         const requested = pathOf(new URL(req.url))
         if (req.method === 'POST' && requested === '/v1/stripe/webhook') return await stripeWebhook(req, env, send)
+        if (req.method === 'POST' && requested === '/v1/plan-credits/ready') return await planReady(req, env, send)
         const pay = requested.match(/^\/v1\/pay(?:\/([^/]+))?$/)
         if (req.method === 'GET' && pay) {
             if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return payPage(async () => null, pay[1] ?? null)

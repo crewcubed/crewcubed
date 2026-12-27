@@ -1,7 +1,7 @@
 // [CREW-CUBED] The AI credits every Crew Cubed plan includes (docs/crew-cubed/upgrades.md, "Credits in the plan"): moved
 // into the workspace when the plan is bought and at each renewal, from the same reserve as the packs (lib/credits.ts).
 // The first payment comes before Chief has made the workspace, so a paid month waits here until the workspace is found by
-// the plan's Checkout id; the sweep looks every 15 minutes.
+// the plan's Checkout id: at once when the sign-up says it is ready (`giveReadyMonths`), else at the sweep, every 15 minutes.
 import { payOwed, type CreditDeps } from './credits.js'
 import type { OrgCall } from './hub.js'
 import type { StripeInvoice } from './stripe.js'
@@ -18,19 +18,19 @@ const GIVEN_KEPT_SECONDS = 90 * 24 * 60 * 60
 export const WAITS_FOR_MS = 24 * 60 * 60 * 1000
 
 // `credits` is what the plan included on the day it was paid.
-type Month = { planId: string; credits: number; since: number; told: boolean }
+type Month = { planId: string; credits: number; since: number; told: boolean; checkoutId?: string }
 
 type Found = { data?: { id: number; externalId: string | null }[] } | undefined
 
 // `gone`: not one of our plans, so nothing to wait for.
-async function give(deps: PlanCreditDeps, invoiceId: string, month: Month): Promise<'given' | 'waits' | 'gone'> {
+async function give(deps: PlanCreditDeps, invoiceId: string, month: Month): Promise<'given' | 'gone' | { waits: Month }> {
     const session = await deps.stripe.sessionOf(month.planId)
     // Stripe can say an invoice is paid a moment before the Checkout names its subscription.
-    if (!session) return 'waits'
+    if (!session) return { waits: month }
     if (session.payment_link !== deps.planLink) return 'gone'
     const found = (await deps.org('listWorkspaces', { query: { externalId: session.id } })) as Found
     const workspaceId = found?.data?.find(workspace => workspace.externalId === session.id)?.id
-    if (workspaceId === undefined) return 'waits'
+    if (workspaceId === undefined) return { waits: { ...month, checkoutId: session.id } }
     // Owed under the invoice's name, which the hub moves once.
     await payOwed(deps, workspaceId, { sessionId: `plan:${invoiceId}`, credits: month.credits })
     await deps.kv(['SET', givenKey(invoiceId), '1', 'EX', GIVEN_KEPT_SECONDS])
@@ -43,20 +43,37 @@ export async function givePlanMonth(deps: PlanCreditDeps, invoice: StripeInvoice
     if (!deps.planCredits || !deps.billingOrg || !invoice.id || !MONTHS.includes(invoice.billing_reason ?? '')) return
     if (await deps.kv(['GET', givenKey(invoice.id)])) return
     const month: Month = { planId, credits: deps.planCredits, since: now, told: false }
-    if ((await give(deps, invoice.id, month)) === 'waits') await wait(deps, invoice.id, month)
+    const state = await give(deps, invoice.id, month)
+    if (typeof state === 'object') await wait(deps, invoice.id, state.waits)
+}
+
+async function waitingMonths(deps: PlanCreditDeps): Promise<{ invoiceId: string; month: Month }[]> {
+    const flat = await deps.kv(['HGETALL', WAITING])
+    if (!Array.isArray(flat)) return []
+    return flat.flatMap((value, index) => (index % 2 ? [{ invoiceId: String(flat[index - 1]), month: JSON.parse(String(value)) as Month }] : []))
+}
+
+export const CHECKOUT_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/
+
+// The sign-up has made the workspace of this Checkout: its month goes in now. Anyone may say so, as it only gives what that
+// customer paid for, once, to the workspace carrying the Checkout; a wrong id finds nothing.
+export async function giveReadyMonths(deps: PlanCreditDeps, checkoutId: string): Promise<void> {
+    if (!deps.billingOrg) return
+    for (const { invoiceId, month } of await waitingMonths(deps)) {
+        if (month.checkoutId && month.checkoutId !== checkoutId) continue
+        const state = await give(deps, invoiceId, month)
+        if (typeof state !== 'object') await deps.kv(['HDEL', WAITING, invoiceId])
+        else if (!month.checkoutId && state.waits.checkoutId) await wait(deps, invoiceId, state.waits)
+    }
 }
 
 // Every paid month still waiting for its workspace, tried again. After a day Jason hears of it once, and it goes on waiting.
 export async function giveWaitingMonths(deps: PlanCreditDeps, now = Date.now()): Promise<void> {
     if (!deps.billingOrg) return
-    const flat = await deps.kv(['HGETALL', WAITING])
-    if (!Array.isArray(flat)) return
-    for (let index = 0; index + 1 < flat.length; index += 2) {
-        const invoiceId = String(flat[index])
+    for (const { invoiceId, month } of await waitingMonths(deps)) {
         try {
-            const month = JSON.parse(String(flat[index + 1])) as Month
             const state = await give(deps, invoiceId, month)
-            if (state !== 'waits') await deps.kv(['HDEL', WAITING, invoiceId])
+            if (typeof state !== 'object') await deps.kv(['HDEL', WAITING, invoiceId])
             else if (!month.told && now - month.since >= WAITS_FOR_MS) {
                 // No Checkout after a day: a subscription that never began at our payment link.
                 if (!(await deps.stripe.sessionOf(month.planId))) await deps.kv(['HDEL', WAITING, invoiceId])
