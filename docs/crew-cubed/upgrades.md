@@ -81,7 +81,7 @@ phone / desktop ── /v1/upgrades ──▶ service ──▶ Stripe (Praesepe
                                       ▼
                    hub: getWorkspace (app key), resizeWorkspace (owner key)
                    Upstash: upgrades:v1:{ws}, upgrades:v1:checkout:{ws}, upgrades:v1:lock:{ws},
-                            upgrades:v1:pay:{id}, upgrades:v1:problems, upgrades:v1:credits-owed:{ws}
+                            upgrades:v1:pay:{id}, upgrades:v1:problems, upgrades:v1:credits-due:{ws}
 ```
 
 A live Stripe key reads and writes those keys under `upgrades:live:v1:` instead (`forStripeMode`,
@@ -178,9 +178,9 @@ How it reaches the workspace:
    `crewCubedKind: credits` and `crewCubedCredits`.
 4. On `checkout.session.completed` (or `checkout.session.async_payment_succeeded`) with
    `payment_status: paid`, the service records the pack as **owed** (Upstash
-   `upgrades:v1:credits-owed:{workspace}`) and calls `allocateCredit` with a `requestId` made from the
+   `upgrades:v1:credits-due:{workspace}`) and calls `allocateCredit` with a `requestId` made from the
    Checkout session id, so a repeated webhook or retry never moves it twice.
-5. If the hub refuses (the reserve is too low), the pack stays owed, the screen says "N credits you paid for
+5. If the hub refuses (the reserve is too low), the pack stays owed, the screen says "N credits
    are on the way", and Jason is told **at once** through Chief to add credit. If Chief cannot pass it on (for
    example `UPGRADES_ALERT_WORKSPACE` names a workspace with no Chief Crew Member), every sweep tries that alert
    again until it goes through. The log line `credits: not moved yet` carries the hub's status and reason. The sweep (every 15 minutes)
@@ -196,6 +196,28 @@ How it reaches the workspace:
 
 Code: `apps/crew-cubed-service/lib/credits.ts`. The owner key reaches `getCredit`, `allocateCredit` and `takeBackCredit` as
 well as `resizeWorkspace` (`BILLING_OPERATIONS`), and nothing else.
+
+## Credits in the plan
+
+Every Crew Cubed plan includes AI credits each month (Jason, 2026-12-27: 500), given when the plan is bought and at every
+renewal. `PLAN_MONTHLY_CREDITS` is how many; unset or 0 gives none, which is how it stays off until launch.
+
+- **When.** On `invoice.paid` for a subscription that began at the plan's payment link, for its first month (`billing_reason:
+  subscription_create`) and each renewal (`subscription_cycle`). A change of the plan or a hand-made invoice brings none.
+- **Which workspace.** The one whose `externalId` is the plan's Checkout id. At the first payment Chief has not made it yet, so
+  the month waits (Upstash hash `upgrades:v1:plan-credits:waiting`) and the sweep looks every 15 minutes. After a day without a workspace
+  Jason hears of it once. A renewal finds it at once.
+- **Once only.** The month is named `plan:<invoice id>`, and the hub's `requestId` is made from that name (`requestIdOf`). The hub
+  keeps each `requestId` for good, so an event sent twice moves nothing twice. Only the service gives these credits: the sign-up must never
+  create a workspace with `credits`, or the first month would come twice. When the hub's own top-up fails
+  (`organizationCreditFailed`) that id is spent, but the credit may have arrived: nothing asks under a new id, Jason is told once to look
+  at the balance, and the entry in `upgrades:v1:credits-due:{ws}` is removed by hand afterwards.
+- **Whatever was paid.** An invoice of $0 (a 100% code) brings the month too.
+- **From the reserve**, like the packs: 500 credits cost $5. When the reserve is short the month is owed, Jason is told at once, and
+  the sweep moves it later. The reserve alert also runs when only plan credits are on.
+- **Unused credits stay.** The hub's credit never expires, and nothing takes a month back: not a renewal, not a cancel, not a refund of the plan.
+
+Code: `apps/crew-cubed-service/lib/plan-credits.ts`.
 
 ## Where the screen lives
 

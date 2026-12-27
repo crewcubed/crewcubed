@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { requestIdOf } from './credits.js'
 import { handle } from './router.js'
 import { stripeForm, verifyStripeSignature } from './stripe.js'
 
@@ -26,7 +27,7 @@ type Sub = { id: string; status: string; customer: string; cancel_at_period_end?
 const item = (price: string): Item => ({ id: `si_${price}`, quantity: 1, price: { id: price }, current_period_end: 1_900_000_000 })
 const sub = (price: string | null, over: Partial<Sub> = {}): Sub => ({ id: 'sub_1', status: 'active', customer: 'cus_1', metadata: { crewCubedWorkspaceId: '7' }, items: { data: price ? [item(price)] : [] }, pending_update: null, ...over })
 
-function world({ stripeFails = 0, role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0, unspentCredits = 1_000_000 } = {}) {
+function world({ stripeFails = 0, role = 'admin', machineSize = 'small', declines = 0, tooFull = false, badPrice = false, reserveMicros = 50_000_000, allocationFails = 0, chiefFails = 0, unspentCredits = 1_000_000, spentIds = 0 } = {}) {
     const kv = new Map<string, string>()
     const subs = new Map<string, Sub>()
     // Checkout session per subscription, and the workspace that carries each session id.
@@ -34,6 +35,7 @@ function world({ stripeFails = 0, role = 'admin', machineSize = 'small', decline
     const externalIds = new Map<string, number>()
     const state = { stripeFails, machineSize, declines, checkouts: 0, keys: [] as string[], resizes: [] as string[], reserveMicros, allocationFails, chiefFails, unspentCredits, takenBack: [] as { credits: number; requestId: string }[], allocations: [] as { credits: number; requestId: string }[] }
     const calls: { method: string; url: string; body?: string }[] = []
+    const dead = new Set<string>()
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
         const method = init?.method ?? 'GET'
@@ -45,6 +47,7 @@ function world({ stripeFails = 0, role = 'admin', machineSize = 'small', decline
             const hash = (): Record<string, string> => JSON.parse(kv.get(key) ?? '{}')
             if (command === 'HGET') return json({ result: hash()[value!] ?? null })
             if (command === 'HSET') return kv.set(key, JSON.stringify({ ...hash(), [value!]: flags[0]! })), json({ result: 1 })
+            if (command === 'HSETNX') return value! in hash() ? json({ result: 0 }) : (kv.set(key, JSON.stringify({ ...hash(), [value!]: flags[0]! })), json({ result: 1 }))
             if (command === 'HDEL') {
                 const next = hash()
                 delete next[value!]
@@ -133,6 +136,8 @@ function world({ stripeFails = 0, role = 'admin', machineSize = 'small', decline
                 return json({ error: { code: 'organizationCreditInsufficient', message: 'reserve too low' } }, 409)
             }
             const change = JSON.parse(String(init?.body)) as { credits: number; requestId: string }
+            // The hub's own top-up failed: it answers this id the same from then on.
+            if (dead.has(change.requestId) || dead.size < spentIds) return dead.add(change.requestId), json({ error: { code: 'refused', reason: 'organizationCreditFailed', message: 'x' } }, 422)
             if (!state.allocations.some(each => each.requestId === change.requestId)) state.allocations.push(change)
             return json({ balanceMicros: state.reserveMicros })
         }
@@ -467,7 +472,7 @@ describe('When the hub refuses after payment', () => {
         await handle(await signedEvent(creditsSession()), ENV, w.send)
         await sweep(w)
         expect(chief(w)).toHaveLength(1)
-        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('paid for 1,000 AI credits that could not be moved yet')
+        expect(JSON.parse(chief(w)[0]!.body!).message).toContain('is owed 1,000 AI credits that could not be moved yet')
         const key = 'upgrades:v1:problems'
         const problems = JSON.parse(w.kv.get(key)!) as Record<string, string>
         const aged = { ...JSON.parse(problems['7:credits']!), since: Date.now() - 25 * 60 * 60 * 1000 }
@@ -486,7 +491,7 @@ describe('When the hub refuses after payment', () => {
         await sweep(w)
         await sweep(w)
         expect(chief(w)).toHaveLength(2)
-        expect(JSON.parse(chief(w)[1]!.body!).message).toContain('paid for 1,000 AI credits that could not be moved yet')
+        expect(JSON.parse(chief(w)[1]!.body!).message).toContain('is owed 1,000 AI credits that could not be moved yet')
     })
 
     const refunded = (amountRefunded: number, over: Record<string, unknown> = {}) => ({
@@ -705,5 +710,140 @@ describe('Settings → Billing', () => {
 
     it('says so when the workspace has neither a plan bought at Stripe nor upgrades', async () => {
         expect((await (await billing(world(), { plan: true })).json()).error.code).toBe('notForSale')
+    })
+})
+
+describe('AI credits in the Crew Cubed plan', () => {
+    const ON = { ...ENV, PLAN_MONTHLY_CREDITS: '500' }
+    const HOUR = 60 * 60 * 1000
+    const WAITING = 'upgrades:v1:plan-credits:waiting'
+    const invoice = (id: string, billing_reason = 'subscription_cycle') => ({ id: `evt_${id}`, type: 'invoice.paid', data: { object: { object: 'invoice', id, billing_reason, parent: { subscription_details: { subscription: 'sub_plan' } } } } })
+    const paid = async (w: ReturnType<typeof world>, event: unknown, env: Record<string, string> = ON) => handle(await signedEvent(event), env, w.send)
+    const sweep = (w: ReturnType<typeof world>, env: Record<string, string> = ON) => handle(new Request('https://service.test/v1/upgrades/sweep', { method: 'POST', headers: { authorization: 'Bearer cron-secret' } }), env, w.send)
+    const told = (w: ReturnType<typeof world>) => w.calls.filter(call => call.url.endsWith('/tools/send_message') && call.body?.includes('was paid a day ago')).length
+    const waiting = (w: ReturnType<typeof world>) => JSON.parse(w.kv.get(WAITING) ?? '{}') as Record<string, string>
+    const age = (w: ReturnType<typeof world>, id: string) => w.kv.set(WAITING, JSON.stringify({ ...waiting(w), [id]: JSON.stringify({ ...JSON.parse(waiting(w)[id]!), since: Date.now() - 25 * HOUR }) }))
+
+    function bought({ link = 'plink_plan', made = true, checkout = true, ...over }: { link?: string; made?: boolean; checkout?: boolean; allocationFails?: number; spentIds?: number } = {}) {
+        const w = world({ reserveMicros: 1_000_000_000, ...over })
+        w.subs.set('sub_plan', { ...sub('price_plan'), id: 'sub_plan', metadata: {} })
+        if (checkout) w.sessions.set('sub_plan', { id: 'cs_plan', payment_link: link })
+        if (made) w.externalIds.set('cs_plan', 7)
+        return w
+    }
+
+    it('gives a renewal its credits, once however often Stripe says so, and the next one too', async () => {
+        const w = bought()
+        for (const id of ['in_2', 'in_2', 'in_3']) expect((await paid(w, invoice(id))).status).toBe(200)
+        expect(w.state.allocations.map(each => each.credits)).toEqual([500, 500])
+    })
+
+    it('keeps the first month until Chief has made the workspace, then gives it once', async () => {
+        const w = bought({ made: false })
+        await paid(w, invoice('in_1', 'subscription_create'))
+        await sweep(w)
+        expect(w.state.allocations).toEqual([])
+        w.externalIds.set('cs_plan', 7)
+        await sweep(w)
+        await sweep(w)
+        await paid(w, invoice('in_1', 'subscription_create'))
+        expect(w.state.allocations).toEqual([{ credits: 500, requestId: await requestIdOf('plan:in_1') }])
+        expect(waiting(w)).toEqual({})
+    })
+
+    it('waits when the Checkout does not name its subscription yet', async () => {
+        const w = bought({ checkout: false })
+        await paid(w, invoice('in_1', 'subscription_create'))
+        w.sessions.set('sub_plan', { id: 'cs_plan', payment_link: 'plink_plan' })
+        await sweep(w)
+        expect(w.state.allocations).toHaveLength(1)
+    })
+
+    it('gives nothing to another brand, for another kind of invoice, or while switched off', async () => {
+        const brand = bought({ link: 'plink_other' })
+        await paid(brand, invoice('in_1', 'subscription_create'))
+        expect([brand.state.allocations, waiting(brand)]).toEqual([[], {}])
+        const change = bought()
+        await paid(change, invoice('in_1', 'subscription_update'))
+        await paid(change, invoice('in_2'), ENV)
+        await paid(change, invoice('in_3'), { ...ENV, PLAN_MONTHLY_CREDITS: 'lots' })
+        expect(change.state.allocations).toEqual([])
+        // The bigger machine's own invoice.
+        const machine = bought()
+        machine.subs.set('sub_plan', { ...sub('price_medium'), id: 'sub_plan' })
+        await paid(machine, invoice('in_1'))
+        expect(machine.state.allocations).toEqual([])
+    })
+
+    it('owes a month the reserve cannot cover, and gives it later', async () => {
+        const w = bought({ allocationFails: 1 })
+        await paid(w, invoice('in_2'))
+        expect(w.state.allocations).toEqual([])
+        await sweep(w)
+        expect(w.state.allocations.map(each => each.credits)).toEqual([500])
+    })
+
+    it('never asks under a new id after the hub failed itself, and has Jason look once', async () => {
+        const w = bought({ spentIds: 1 })
+        await paid(w, invoice('in_2'))
+        await sweep(w)
+        await sweep(w)
+        expect(w.state.allocations).toEqual([])
+        expect(w.calls.filter(call => call.url.endsWith('/tools/send_message') && call.body?.includes("balance first"))).toHaveLength(1)
+        expect(JSON.parse(w.kv.get('upgrades:v1:credits-due:7')!)).toHaveProperty('plan:in_2')
+    })
+
+    it('does not give a month again when Stripe repeats it after the amount changed', async () => {
+        const w = bought()
+        await paid(w, invoice('in_2'))
+        await paid(w, invoice('in_2'), { ...ENV, PLAN_MONTHLY_CREDITS: '600' })
+        expect(w.state.allocations.map(each => each.credits)).toEqual([500])
+    })
+
+    it('keeps a month that came in while another was being moved', async () => {
+        const w = bought({ allocationFails: 2 })
+        await Promise.all([paid(w, invoice('in_2')), paid(w, invoice('in_3'))])
+        await sweep(w)
+        await sweep(w)
+        expect(w.state.allocations).toHaveLength(2)
+    })
+
+    it('moves what the old list still owed', async () => {
+        const w = bought()
+        w.kv.set('upgrades:v1:credits-owed:7', JSON.stringify([{ sessionId: 'cs_old', credits: 1000 }]))
+        await paid(w, invoice('in_2'))
+        expect(w.state.allocations.map(each => each.credits).sort()).toEqual([1000, 500])
+        expect(w.kv.has('upgrades:v1:credits-owed:7')).toBe(false)
+    })
+
+    it('gives waiting months though another workspace cannot be read', async () => {
+        const w = bought()
+        w.kv.set('upgrades:v1:problems', JSON.stringify({ '99:resize': JSON.stringify({ since: Date.now(), alerted: false, detail: 'x' }) }))
+        w.kv.set('upgrades:v1:99', JSON.stringify({ subscriptionId: 'sub_x', status: 'active' }))
+        w.kv.set(WAITING, JSON.stringify({ in_1: JSON.stringify({ planId: 'sub_plan', credits: 500, since: Date.now(), told: false }) }))
+        expect((await sweep(w)).status).toBe(200)
+        expect(w.state.allocations).toHaveLength(1)
+    })
+
+    it('tells Jason once after a day without a workspace, and still gives it when there is one', async () => {
+        const w = bought({ made: false })
+        await paid(w, invoice('in_1', 'subscription_create'))
+        await sweep(w)
+        expect(told(w)).toBe(0)
+        age(w, 'in_1')
+        await sweep(w)
+        await sweep(w)
+        expect(told(w)).toBe(1)
+        w.externalIds.set('cs_plan', 7)
+        await sweep(w)
+        expect(w.state.allocations).toHaveLength(1)
+    })
+
+    it('forgets a subscription that never had a Checkout after a day', async () => {
+        const w = bought({ checkout: false })
+        await paid(w, invoice('in_1', 'subscription_create'))
+        age(w, 'in_1')
+        await sweep(w)
+        expect([told(w), waiting(w)]).toEqual([0, {}])
     })
 })

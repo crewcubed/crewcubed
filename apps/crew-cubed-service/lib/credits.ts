@@ -26,7 +26,9 @@ export type CreditDeps = {
 type Owed = { sessionId: string; credits: number }
 
 const CREDITS_KIND = 'credits'
-const owedKey = (workspaceId: number) => `upgrades:v1:credits-owed:${workspaceId}`
+// A hash, one field per payment: two at once must not write over each other. Before 2026-12-27 it was one JSON list.
+const owedKey = (workspaceId: number) => `upgrades:v1:credits-due:${workspaceId}`
+const oldOwedKey = (workspaceId: number) => `upgrades:v1:credits-owed:${workspaceId}`
 
 // Stripe's session id, made into the hub's `requestId` (a GUID): every retry of one payment names the same
 // movement, so the hub never moves its credit twice.
@@ -51,43 +53,68 @@ export async function creditPacks(deps: CreditDeps): Promise<CreditPack[]> {
         .sort((a, b) => a.credits - b.credits)
 }
 
+const owe = (kv: KvCommand, workspaceId: number, entry: Owed) => kv(['HSET', owedKey(workspaceId), entry.sessionId, JSON.stringify(entry)])
+
 async function loadOwed(kv: KvCommand, workspaceId: number): Promise<Owed[]> {
-    const raw = await kv(['GET', owedKey(workspaceId)])
-    if (typeof raw !== 'string') return []
-    try {
-        return JSON.parse(raw) as Owed[]
-    } catch {
-        return []
+    const old = await kv(['GET', oldOwedKey(workspaceId)])
+    if (typeof old === 'string') {
+        for (const entry of JSON.parse(old) as Owed[]) await owe(kv, workspaceId, entry)
+        await kv(['DEL', oldOwedKey(workspaceId)])
     }
+    const flat = await kv(['HGETALL', owedKey(workspaceId)])
+    return Array.isArray(flat) ? flat.filter((_, i) => i % 2 === 1).map(value => JSON.parse(String(value)) as Owed) : []
 }
 
-const saveOwed = (kv: KvCommand, workspaceId: number, owed: Owed[]) => (owed.length ? kv(['SET', owedKey(workspaceId), JSON.stringify(owed)]) : kv(['DEL', owedKey(workspaceId)]))
+// The hub took the credit back after a failure of its own, and answers this `requestId` the same for good. It may still have
+// arrived, so a new id could give it twice: a person looks. Kept owed, also when a second try took it off meanwhile.
+async function tellSpent(deps: CreditDeps, workspaceId: number, entry: Owed): Promise<void> {
+    await owe(deps.kv, workspaceId, entry)
+    const key = `upgrades:v1:credits-spent:${entry.sessionId}`
+    if ((await deps.kv(['SET', key, '1', 'NX'])) !== 'OK') return
+    if (!(await tellJason(deps, `Workspace ${workspaceId}: ${entry.credits.toLocaleString('en-US')} AI credits (${entry.sessionId}) failed in the Rerun console and will not be tried again on their own. Look at that workspace's balance first; add them by hand only when they are not there.`))) await deps.kv(['DEL', key])
+}
 
-async function allocate(deps: CreditDeps, workspaceId: number, owed: Owed): Promise<boolean> {
-    if (!deps.billingOrg) return false
+// Null once it is in; otherwise why not.
+async function allocate(deps: CreditDeps, workspaceId: number, owed: Owed): Promise<string | null> {
+    if (!deps.billingOrg) return 'no owner key'
     try {
         await deps.billingOrg('allocateCredit', { params: { workspaceId }, body: { credits: owed.credits, requestId: await requestIdOf(owed.sessionId) } })
-        return true
+        return null
     } catch (err) {
+        if (err instanceof HubFailed && err.reason === 'organizationCreditFailed') await tellSpent(deps, workspaceId, owed)
         const why = err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof ServiceError ? err.code : 'unexpected'
         console.error('[crew-cubed-service] credits: not moved yet', workspaceId, owed.sessionId, owed.credits, why)
-        return false
+        return why
     }
 }
 
-// Every pack owed to the workspace, moved again; what still cannot move stays owed. Answers what is left owed.
+// Every payment owed to the workspace, moved again; what still cannot move stays owed. Answers what is left owed.
 export async function settleOwed(deps: CreditDeps, workspaceId: number): Promise<number> {
-    const owed = await loadOwed(deps.kv, workspaceId)
-    if (owed.length === 0) return 0
-    const left: Owed[] = []
-    for (const entry of owed) if (!(await allocate(deps, workspaceId, entry))) left.push(entry)
-    if (left.length !== owed.length) await saveOwed(deps.kv, workspaceId, left)
-    const credits = left.reduce((sum, entry) => sum + entry.credits, 0)
+    let why = ''
+    for (const entry of await loadOwed(deps.kv, workspaceId)) {
+        const refused = await allocate(deps, workspaceId, entry)
+        if (refused) why = refused
+        else await deps.kv(['HDEL', owedKey(workspaceId), entry.sessionId])
+    }
+    // Read again: another payment may have come in meanwhile.
+    const left = async () => (await loadOwed(deps.kv, workspaceId)).reduce((sum, entry) => sum + entry.credits, 0)
+    let credits = await left()
+    if (credits === 0) {
+        await clearProblem(deps, workspaceId, 'credits')
+        // One refused just before that had its problem cleared too: noted again below.
+        credits = await left()
+    }
     if (credits > 0) {
         await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
-        await tellAtOnce(deps, workspaceId, 'credits', `Workspace ${workspaceId} paid for ${credits.toLocaleString('en-US')} AI credits that could not be moved yet: the reserve is probably too low. Add credit in the Rerun console; the service moves them within 15 minutes.`)
-    } else await clearProblem(deps, workspaceId, 'credits')
+        await tellAtOnce(deps, workspaceId, 'credits', `Workspace ${workspaceId} is owed ${credits.toLocaleString('en-US')} AI credits that could not be moved yet${why ? ` (${why})` : ''}. When the reserve is too low, add credit in the Rerun console; the service moves them within 15 minutes.`)
+    }
     return credits
+}
+
+// Credits already paid for, kept as owed first, so nothing is lost when the hub refuses.
+export async function payOwed(deps: CreditDeps, workspaceId: number, entry: Owed): Promise<void> {
+    await deps.kv(['HSETNX', owedKey(workspaceId), entry.sessionId, JSON.stringify(entry)])
+    await settleOwed(deps, workspaceId)
 }
 
 export async function creditsView(deps: CreditDeps, workspaceId: number, leftMicros: number | null): Promise<UpgradeCredits> {
@@ -132,9 +159,7 @@ export async function grantPaidCredits(deps: CreditDeps, session: CheckoutSessio
     const workspaceId = Number(session.metadata.crewCubedWorkspaceId)
     const credits = Number(session.metadata.crewCubedCredits)
     if (!Number.isInteger(workspaceId) || workspaceId <= 0 || !Number.isSafeInteger(credits) || credits <= 0) return true
-    const owed = await loadOwed(deps.kv, workspaceId)
-    if (!owed.some(entry => entry.sessionId === session.id)) await saveOwed(deps.kv, workspaceId, [...owed, { sessionId: session.id, credits }])
-    await settleOwed(deps, workspaceId)
+    await payOwed(deps, workspaceId, { sessionId: session.id, credits })
     return true
 }
 

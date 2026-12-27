@@ -17,7 +17,7 @@ export const UPGRADES_STRINGS = {
     creditPrice: '{price}, once. Never expires.',
     buy: 'Buy',
     creditsNone: 'No credit packs on sale right now.',
-    creditsOwed: '{count} credits you paid for are on the way.',
+    creditsOwed: '{count} credits are on the way.',
     machine: 'Machine',
     proApps: 'Pro apps',
     proAppsLater: 'Pro apps are coming soon.',

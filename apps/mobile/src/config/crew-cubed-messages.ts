@@ -178,7 +178,7 @@ const UPGRADES_TEXTS = {
         creditPrice: '{price}, once. Never expires.',
         buy: 'Buy',
         creditsNone: 'No credit packs on sale right now.',
-        creditsOwed: '{count, plural, one {# credit you paid for is} other {# credits you paid for are}} on the way.',
+        creditsOwed: '{count, plural, one {# credit is} other {# credits are}} on the way.',
         machine: 'Machine',
         proApps: 'Pro apps',
         included: 'Included',
