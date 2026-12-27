@@ -225,7 +225,7 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     change('crew_create_dept', 'createDept', 'Ask to add a Dept. to this workspace.'),
     change('crew_rename_dept', 'renameDept', 'Ask to rename a Dept. of this workspace.'),
     change('crew_create_member', 'createMember', 'Ask to build one new Crew Member in any Dept. Use it only when no Core Crew fits.'),
-    change('crew_set_up', 'setUp', 'Ask to set up a whole crew at once: new Depts., one Core Crew and up to four Crew Members of their own. Use it when a business starts out. The admin reads everything on one card.'),
+    change('crew_set_up', 'setUp', 'Ask to set up a whole crew at once: new Depts., one Core Crew with each of its Crew Members in the Dept. of its work, and up to four Crew Members of their own. Use it when a business starts out. The admin reads everything on one card.'),
     change('crew_change_member', 'changeMember', 'Ask to change one Crew Member: its name, its description, its Dept., or switched on or off. One of these a call.'),
     change('crew_change_instructions', 'changeInstructions', 'Ask to add a rule or a section at the end of the instructions of a Crew Member.'),
     change('crew_lend_app', 'lendApp', 'Ask to lend a Crew Member an app this workspace has, or to take it back.'),

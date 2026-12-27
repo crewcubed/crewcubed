@@ -68,7 +68,7 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
                 const entry = await installOne(org, ctx.workspaceId, template.id, dept, WRITE_TIMEOUT_MS)
                 if (entry.alreadyInstalled) return `${template.name} is already in this workspace. Nothing changed.`
                 const names = template.coworkers.map(member => member.name)
-                return [`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}.`, ...(await arrivals(ctx, template, entry)), SWITCH_STEPS].join(' ')
+                return [`Added ${template.name} to the Dept. ${dept.name}${names.length ? `: ${names.join(', ')}` : ''}.`, ...(await arrivals(ctx, template, entry)).notes, SWITCH_STEPS].join(' ')
             },
         }
     },
