@@ -1,17 +1,21 @@
 // [CREW-CUBED] Preferences, Jason 2026-12-14: the account's own photo in the profile circle, "Workspace" and
 // "AI Providers" in bold, and the logos of the workspace's providers beside "AI Providers". Jason 2026-12-17:
-// Notifications, Storage and Upgrades right under "AI Providers", in bold.
+// Notifications, Storage and Upgrades right under "AI Providers", in bold. Jason 2026-12-27: Billing under Upgrades.
 import type { Me, Provider } from '@rerun/contracts'
 import { Image } from 'expo-image'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
+import { useTranslations } from 'use-intl'
 
+import { useAuth } from '@/auth/AuthProvider'
 import { initialsOf } from '@/components/home/account-actions'
 import { AppText } from '@/components/ui/AppText'
 import { Icon } from '@/components/ui/Icon'
-import { GROUPED_ROW_HEIGHT } from '@/components/ui/GroupedList'
+import { GROUPED_ROW_HEIGHT, Separator, SettingsRow } from '@/components/ui/GroupedList'
 import { ProviderLogo } from '@/components/ui/ProviderLogo'
+import { planBillingUrl } from '@/data/crew-cubed-service'
 import { useAiConnections } from '@/data/useAiConnections'
+import { openInPhoneBrowser } from '@/lib/url'
 import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 
@@ -72,6 +76,28 @@ export function StrongLinkRow({ testID, label, value, onPress }: { testID: strin
             ) : null}
             <Icon name="chevron-right" size={13} color={theme.mutedForeground} />
         </Pressable>
+    )
+}
+
+// The page of the workspace's plan at Stripe (card, invoices, cancelling), in the phone's browser as every payment.
+export function BillingRow() {
+    const t = useTranslations('mobileUpgrades.screen')
+    const { session, me } = useAuth()
+    const opening = useRef(false)
+    const open = async () => {
+        if (!session || !me || opening.current) return
+        opening.current = true
+        try {
+            await openInPhoneBrowser(await planBillingUrl({ accessToken: session.access_token, workspaceId: me.workspace.id }))
+        } finally {
+            opening.current = false
+        }
+    }
+    return (
+        <>
+            <Separator />
+            <SettingsRow testID="row-billing" icon="credit-card" label={t('billing')} accessory="external" onPress={() => void open()} />
+        </>
     )
 }
 

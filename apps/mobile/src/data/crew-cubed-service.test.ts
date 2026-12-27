@@ -1,9 +1,10 @@
 import { serviceOriginFor } from '@/config/crew-cubed-service'
 import { coreCrewAsTemplate } from '@/components/templates/core-crew-template'
 
-import { callService, ServiceCallError } from './crew-cubed-service'
+import { BILLING_SIGN_IN, callService, planBillingUrl, ServiceCallError } from './crew-cubed-service'
 
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
+jest.mock('@/config/crew-cubed-service', () => ({ ...jest.requireActual('@/config/crew-cubed-service'), SERVICE_ORIGIN: 'https://s.test' }))
 
 const caller = { accessToken: 'token', workspaceId: 7 }
 
@@ -28,6 +29,15 @@ describe('the Crew Cubed service on the phone', () => {
         const failure = callService('https://s.test', caller, '/v1/depts', null, { method: 'POST', body: { name: 'Ops' } }, send as unknown as typeof fetch)
         await expect(failure).rejects.toBeInstanceOf(ServiceCallError)
         await expect(failure).rejects.toMatchObject({ code: 'notAdmin', message: 'Only an admin of your workspace can do this.' })
+    })
+
+    it("opens the plan's billing page, and Stripe's sign-in where the service finds no plan", async () => {
+        const send = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ url: 'https://billing.stripe.com/p/session/x' }), { status: 200 }))
+        expect(await planBillingUrl(caller)).toBe('https://billing.stripe.com/p/session/x')
+        expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual({ plan: true })
+        send.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'notForSale', message: 'No upgrades yet.' } }), { status: 409 }))
+        expect(await planBillingUrl(caller)).toBe(BILLING_SIGN_IN)
+        send.mockRestore()
     })
 
     it('draws a Core Crew template with the library card, its members as Crew Members', () => {

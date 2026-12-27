@@ -163,7 +163,7 @@ export function SwitchRow({ label, icon, value, onValueChange, disabled, testID 
             <AppText variant="body" numberOfLines={1} style={[LABEL, { flex: 1 }]}>
                 {label}
             </AppText>
-            <Switch testID={testID} value={value} onValueChange={onValueChange} disabled={disabled} accessibilityLabel={label} />
+            <Switch testID={testID} value={value} onValueChange={onValueChange} disabled={disabled} accessibilityLabel={label} style={{ alignSelf: 'center' }} /* [CREW-CUBED] iOS puts it at the row's top otherwise */ />
         </View>
     )
 }

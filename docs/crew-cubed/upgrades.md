@@ -42,7 +42,8 @@ An **Upgrades** screen, the same on the phone and the desktop app.
 - **AI credits**: packs bought once (no subscription), each with its credits and its price, a **Buy**
   button per pack, what the workspace has left this month and any credits paid for that are still on the
   way. Section "AI credits" below.
-- **Billing** opens Stripe's customer portal: card, invoices. Plan changes are made on our screen only.
+- **Billing** opens Stripe's customer portal: card, invoices. On the phone it is also a row of Preferences, for admins
+  (Jason, 2026-12-27): the plan's customer, else Stripe's sign-in by email, as Settings → Billing on the desktop. Plan changes are made on our screen only.
 - A member who is not an admin sees the screen read-only with "Only an admin of your workspace can
   change upgrades." The service refuses their changes with `notAdmin`.
 

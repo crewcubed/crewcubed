@@ -22,7 +22,7 @@ import { useInTab } from '@/components/layout/InTab'
 import { AppText } from '@/components/ui/AppText'
 import { EdgeFade } from '@/components/ui/EdgeFade'
 import { SheetHeader } from '@/components/ui/SheetHeader'
-import { AccountPhoto } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
+import { AccountPhoto, BillingRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Rows, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { LICENSES_URL, PHONE_ALIAS_SUFFIX } from '@/config/brand'
@@ -154,6 +154,7 @@ export function PreferencesSheet() {
                         <SettingsRow testID="row-upgrades" icon="zap" label={tUpgrades('title')} accessory="chevron" onPress={() => router.push('/settings/upgrades')} /* [CREW-CUBED] Upgrades */ />
                     </>
                 )}
+                {SERVICE_ORIGIN && me?.workspace.role === 'admin' && <BillingRow /* [CREW-CUBED] Billing */ />}
                 {SERVICE_ORIGIN && me?.workspace.role === 'admin' && (
                     <>
                         <Separator />
