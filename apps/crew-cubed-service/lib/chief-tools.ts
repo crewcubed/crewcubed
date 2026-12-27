@@ -220,7 +220,7 @@ const openSettings: ToolDef<{ screen: (typeof SETTINGS_SCREENS)[number] }> = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each tool checks its own input
 export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     listTemplates,
-    change('crew_install_template', 'installTemplate', 'Ask to add one Core Crew template to one Dept. Its new Crew Members start switched on.'),
+    change('crew_install_template', 'installTemplate', 'Ask to add one Core Crew template to one Dept. Its new Crew Members start switched on. Not for somebody who just signed up or wants a whole crew: propose it in the chat first, then use crew_set_up.'),
     listDepts,
     change('crew_create_dept', 'createDept', 'Ask to add a Dept. to this workspace.'),
     change('crew_rename_dept', 'renameDept', 'Ask to rename a Dept. of this workspace.'),

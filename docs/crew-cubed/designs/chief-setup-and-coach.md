@@ -39,4 +39,4 @@ Rules only (`chief/soul.md`): once a week Chief reads the week's runs, and for a
 
 ## Rollout
 
-`CHIEF_NEXT_ROLLOUT` names who has these tools and the rules that teach them (v8, v9; v14 sorts the Core Crew into Depts.). The others keep the rules they have. For everybody: `all`, with the App Guide.
+`CHIEF_NEXT_ROLLOUT` names who has these tools and the rules that teach them (v8, v9; v14 sorts the Core Crew into Depts.; v15 recommends and waits for a yes). The others keep the rules they have. For everybody: `all`, with the App Guide.

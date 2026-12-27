@@ -184,10 +184,10 @@ function greeting(row: Row): string {
     // A row saved before the start page has a trade and no use.
     const use = row.use ?? (row.line ? 'business' : undefined)
     const business = `My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}.`
-    if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello and help me set it up.`
-    if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello and help me set up both, one after the other.`
-    if (use === 'business') return `Hi Chief, I just signed up. ${business} Say hello and help me set up my crew.`
-    return 'Hi Chief, I just signed up. Say hello, ask me what I want a crew for, and help me set it up.'
+    if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
+    if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello, ask me what you need to know, and recommend a crew before you add anybody: the business first, then my personal life.`
+    if (use === 'business') return `Hi Chief, I just signed up. ${business} Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
+    return 'Hi Chief, I just signed up. Say hello, ask me what I want a crew for, and recommend one before you add anybody.'
 }
 
 const failure = (err: unknown) => (err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof Error ? err.message : 'unknown')

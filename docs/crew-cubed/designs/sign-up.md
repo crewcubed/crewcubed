@@ -19,7 +19,8 @@ own sweep, every 15 minutes: takes up any row an event missed or a failure left
 ```
 
 - **Chief only.** No Core Crew: Chief recommends one in the first chat ("Setting up a business" in `chief/soul.md`). What the customer
-  answered before paying goes into the hello.
+  answered before paying goes into the hello, which asks him to recommend before he adds anybody (rules v15): in the first real sign-up,
+  2026-12-27, the trade in it made him ask for the whole Core Crew in Crew HQ at once.
 - **Once.** The workspace's `externalId` is the Checkout id, so the hub answers the same workspace again. The row says what is done. The
   email carries an idempotency key. The hello is marked before it is sent: better never than twice.
 - **The customer comes last.** Nobody is invited before Chief is there. The credits, tools, check-in and hello never hold the invitation up.
