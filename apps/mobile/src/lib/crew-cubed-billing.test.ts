@@ -13,9 +13,9 @@ describe('the billing page', () => {
         browser.mockReset().mockResolvedValue(undefined)
     })
 
-    it('opens over the app', async () => {
+    it('opens over the app, as a card', async () => {
         await openBillingPage(PAGE)
-        expect(sheet).toHaveBeenCalledWith(PAGE)
+        expect(sheet).toHaveBeenCalledWith(PAGE, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET })
         expect(browser).not.toHaveBeenCalled()
     })
 
