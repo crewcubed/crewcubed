@@ -14,6 +14,7 @@ export type PlanCheckout = {
     status: string | null
     payment_status: string
     payment_link: string | null
+    client_reference_id?: string | null
     customer_details: { email: string | null; name: string | null; business_name?: string | null; individual_name?: string | null } | null
     custom_fields?: CheckoutField[]
 }

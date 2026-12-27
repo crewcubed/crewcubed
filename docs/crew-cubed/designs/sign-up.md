@@ -18,8 +18,8 @@ hub workspace.ready (signed) ─▶ Chief there? ─▶ credits ─▶ his tools
 own sweep, every 15 minutes: takes up any row an event missed or a failure left
 ```
 
-- **Chief only.** No Core Crew: Chief recommends one in the first chat (`chief-setup-and-coach.md`). The trade the customer typed at
-  Checkout goes into the hello.
+- **Chief only.** No Core Crew: Chief recommends one in the first chat ("Setting up a business" in `chief/soul.md`). What the customer
+  answered before paying goes into the hello.
 - **Once.** The workspace's `externalId` is the Checkout id, so the hub answers the same workspace again. The row says what is done. The
   email carries an idempotency key. The hello is marked before it is sent: better never than twice.
 - **The customer comes last.** Nobody is invited before Chief is there. The credits, tools, check-in and hello never hold the invitation up.
@@ -39,6 +39,26 @@ It needs `ORG_KEY_BILLING` and `UPGRADES_ALERT_WORKSPACE` (`upgrades.md`): witho
 
 The code is `lib/signup.ts`, `lib/signup-email.ts` and `signUpDeps` in `lib/router.ts`. The welcome email's wording is Jason's.
 
+## The start page
+
+Every Buy button leads to `crewcubed.com/start/` (Jason, 2026-12-27), since Stripe's own page cannot ask one thing or another by the answer
+before. "What do you plan to use Crew Cubed for?" decides the rest:
+
+| Answer | Asked | The workspace |
+|---|---|---|
+| Business | Business Name, What Kind of Business? | Named after the business |
+| Personal | Your Home Crew Name | Named after the home crew |
+| Both | All three | Named after the business; home gets its own Dept. with its name |
+
+The page is a static file and stores nothing. It puts the answers in the payment link's `client_reference_id`, which Stripe hands back on the
+Checkout: `1`, then `b`, `p` or `a` (both), `-`, then base64url of the UTF-8 text `business\nline\nhome`. Stripe takes at most 200 characters,
+so the page holds the three together to 145 bytes. `lib/signup-answers.ts` reads it. What does not read is no answer: the sign-up goes on
+under the buyer's own name and Chief asks what the crew is for. The fields that were on Stripe's page are still read, for a Checkout opened
+before they went.
+
+The website is not in this repository (`~/Code/biz-in-a-box/site`: `start/start.js` and the last section of `tools/build_pages.py`). A change of
+the format is made there and here together, this side first.
+
 ## Settings
 
 | Name | What |
@@ -54,6 +74,8 @@ The code is `lib/signup.ts`, `lib/signup-email.ts` and `signUpDeps` in `lib/rout
 2. One test on a preview with a Stripe test key: buy, watch, read the email, delete the test workspace on his yes.
 3. `SIGN_UPS=on` and deploy, then switch Wes's "Stripe sign-up" trigger off at once: events that come while both are off are lost. In the
    minutes both are on, the HQ Chief finds the workspace already there and stops. Then compare Stripe's Checkouts of that hour with the workspaces.
-4. Rollback: Wes's trigger on, then `SIGN_UPS` off. A row under way stays saved and goes on only when it is switched on again: look first.
+4. The start page comes after that: this service first, then take the fields off Stripe's payment link, then deploy the website at once.
+5. Rollback: put the fields back on the payment link (Business name, `lineofbusiness`, `start`) and the Buy buttons back on it, since the HQ
+   Chief does not read the start page's answers. Then Wes's trigger on, then `SIGN_UPS` off. A row under way stays saved and goes on only when it is switched on again: look first.
 
 "Make a workspace for …" said by Jason to the HQ Chief stays as it is.
