@@ -46,6 +46,7 @@ export type ServiceEnv = {
     UPGRADE_CREDIT_PRICES?: string
     // The payment link that sells the Crew Cubed plan; not a secret. Defaults to the live one.
     PLAN_PAYMENT_LINK?: string
+    PLAN_MONTHLY_CREDITS?: string
     // Jason's own workspace: Chief there tells him when a paid upgrade could not be applied.
     UPGRADES_ALERT_WORKSPACE?: string
     // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
@@ -93,6 +94,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         returnUrl: env.UPGRADES_RETURN_URL ?? `${payOrigin}/v1/returned`,
         payOrigin,
         planLink: env.PLAN_PAYMENT_LINK ?? PLAN_PAYMENT_LINK,
+        planCredits: /^\d{1,5}$/.test(env.PLAN_MONTHLY_CREDITS ?? '') ? Number(env.PLAN_MONTHLY_CREDITS) : 0,
         alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }
 }

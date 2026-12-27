@@ -22,7 +22,8 @@ import type { BillingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
-import type { StripeClient, StripeSubscription } from './stripe.js'
+import { givePlanMonth, giveWaitingMonths } from './plan-credits.js'
+import type { StripeClient, StripeInvoice, StripeSubscription } from './stripe.js'
 import { alertIfOverdue, alertLowReserve, clearProblem, noteProblem, openProblems, tellJason } from './upgrade-care.js'
 
 type PaidSize = Exclude<UpgradeMachineSize, 'small'>
@@ -43,6 +44,8 @@ export type UpgradeDeps = {
     alertWorkspace: number | null
     // The Stripe payment link that sells the Crew Cubed plan (lib: followPlan).
     planLink: string
+    // AI credits each paid month of the plan includes; 0 gives none (lib/plan-credits.ts).
+    planCredits: number
 }
 
 export type UpgradeRecord = {
@@ -387,14 +390,20 @@ async function bringToPaidSize(deps: UpgradeDeps, workspaceId: number, size: Upg
 export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promise<{ problems: number }> {
     const problems = await openProblems(deps)
     for (const { workspaceId, kind } of problems) {
-        if (kind === 'resize') {
-            const record = await loadRecord(deps.kv, workspaceId)
-            if (keepsUpgrades(record)) await bringToPaidSize(deps, workspaceId, targetSize(record))
-            else await clearProblem(deps, workspaceId, 'resize')
-        } else await settleOwed(deps, workspaceId)
+        try {
+            if (kind === 'resize') {
+                const record = await loadRecord(deps.kv, workspaceId)
+                if (keepsUpgrades(record)) await bringToPaidSize(deps, workspaceId, targetSize(record))
+                else await clearProblem(deps, workspaceId, 'resize')
+            } else await settleOwed(deps, workspaceId)
+        } catch (err) {
+            // One workspace that cannot be read must not hold up the others.
+            console.error('[crew-cubed-service] upgrades: sweep could not look at', workspaceId, kind, err instanceof Error ? err.message : 'unknown')
+        }
         await alertIfOverdue(deps, workspaceId, kind, now)
     }
-    if (deps.billingOrg && deps.creditPrices.length > 0) {
+    await giveWaitingMonths(deps, now)
+    if (deps.billingOrg && (deps.creditPrices.length > 0 || deps.planCredits > 0)) {
         const credit = (await deps.billingOrg('getCredit', {}).catch(() => null)) as { balanceMicros?: number } | null
         if (typeof credit?.balanceMicros === 'number') await alertLowReserve(deps, Math.floor(credit.balanceMicros / MICROS_PER_CREDIT))
     }
@@ -403,7 +412,7 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
 
 // Since API version 2025-03-31 an invoice names its subscription under `parent`, no longer at the top.
 type InvoiceParent = { parent?: { subscription_details?: { subscription?: string | null } | null } | null }
-type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & InvoiceParent & CheckoutSession & RefundedCharge } }
+type StripeEvent = { type: string; data: { object: { object?: string; id?: string; subscription?: string | null } & StripeInvoice & InvoiceParent & CheckoutSession & RefundedCharge } }
 
 export const UPGRADE_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'charge.refunded'] as const
 
@@ -420,4 +429,5 @@ export async function handleStripeEvent(deps: UpgradeDeps, event: StripeEvent): 
     const subscription = await deps.stripe.subscription(subscriptionId)
     if (workspaceOf(subscription) !== null) await applySubscription(deps, subscription)
     else if (object.object === 'subscription') await followPlan(deps, subscription.id)
+    else if (event.type === 'invoice.paid') await givePlanMonth(deps, object, subscription.id)
 }
