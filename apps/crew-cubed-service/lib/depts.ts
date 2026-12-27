@@ -24,9 +24,10 @@ export type Offered = { core: OrganizationTemplate[]; library: LibraryCopy[] }
 // The plain "Core Crew" (no trade after it) leads the list, as on the desktop (Jason, 2026-12-17): the hub
 // lists it last, being the newest.
 export function plainCoreCrewFirst<T extends { name: string }>(templates: T[]): T[] {
-    const isPlain = (template: T) => template.name.trim().toLowerCase() === 'core crew'
     return [...templates.filter(isPlain), ...templates.filter(template => !isPlain(template))]
 }
+const isPlain = (template: { name: string }) => template.name.trim().toLowerCase() === 'core crew'
+export const plainCoreCrew = <T extends { name: string }>(templates: T[]): T | undefined => templates.find(isPlain)
 
 export async function offeredTemplates(org: Call<'listTemplates'>): Promise<Offered> {
     const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')

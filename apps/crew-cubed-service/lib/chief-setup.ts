@@ -9,6 +9,7 @@ import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, m
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { wearOwnCubes } from './core-cubes.js'
+import { JOB_READS, lacksJobs, withJobs } from './core-jobs.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 
 // The apps wait 130 seconds for an approval: 20 for the reads before, this long to start the last write, WRITE_TIMEOUT_MS for it.
@@ -78,8 +79,10 @@ export const setUp: Change<SetupInput> = {
             return installDept(all, found.id) as Box
         }
 
-        const template = coreCrew && templates.find(entry => entry.id === coreCrew.templateId)
-        if (coreCrew && !template) throw refuse('That template is not in the Crew Cubed library.')
+        const found = coreCrew && templates.find(entry => entry.id === coreCrew.templateId)
+        if (coreCrew && !found) throw refuse('That template is not in the Crew Cubed library.')
+        if (found && lacksJobs(found)) await ctx.reserve(JOB_READS)
+        const template = found && (await withJobs(ctx.org, found))
         const crewDept = coreCrew && deptOf(coreCrew.dept)
         const crew = crewAnswer.parse(crewRead).agents
         if (template?.coworkers.length && template.coworkers.every(member => crew.some(agent => same(agent.name, member.name)))) throw refuse(`${template.name} is in this workspace already, by the names of its Crew Members. Leave it out.`)
@@ -113,7 +116,7 @@ export const setUp: Change<SetupInput> = {
                 title: total ? `Set up ${count(total, 'Crew Member', 'Crew Members')}` : `Add ${count(newDepts.length, 'Dept.', 'Depts.')}`,
                 rows: [
                     ...(newDepts.length ? [row('New Depts.', newDepts.join('\n'))] : []),
-                    ...(template && crewDept ? [row('Core Crew', moving.length ? template.name : `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => `${member.name}${member.role ? `: ${member.role}` : ''}${moving.length ? `, in ${placeOf(member.name)?.name}` : ''}`).join('\n') || 'None')] : []),
+                    ...(template && crewDept ? [row('Core Crew', moving.length ? template.name : `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => `${member.name}${moving.length ? `, in ${placeOf(member.name)?.name}` : ''}${member.role ? `: ${member.role}` : ''}`).join('\n') || 'None')] : []),
                     ...joining.flatMap(({ name, description, dept, cube, instructions }) => [row(name, `${description}\nIn ${dept.name}${cube ? `, with the cube ${cube.name}` : ''}`), row(`Instructions of ${name}`, instructions, true)]),
                 ],
                 note: 'Each starts switched on while your plan has a free slot, and can use the apps you shared with everyone.',

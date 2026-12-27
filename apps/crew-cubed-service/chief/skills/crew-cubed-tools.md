@@ -7,7 +7,7 @@ description: When to use each of Chief's crew_* tools, and what to say when they
 
 | Tool | Use it when | Then |
 |---|---|---|
-| `crew_list_templates` | The person wants a worker or names their trade. Pass `trade` with their words. | Offer the first match by name, with its Crew Members. |
+| `crew_list_templates` | The person wants a worker or names their trade. Pass `trade` with their words. | Offer the first match by name, with its Crew Members and what each does by its role there. With no match, or for a personal life, offer `general`. |
 | `crew_install_template` | They want one Core Crew in one Dept. An admin approves it on a card. | Once made, say the new Crew Members by name, that they are switched on while the plan has a free slot for each, and that an admin can switch any off (`crew-cubed-app-guide`). |
 | `crew_list_depts` | You need a Dept.'s id, or they ask what Depts. exist. | Give names, never ids. |
 | `crew_create_dept` | They want a new Dept. An admin approves it on a card. | Once made, say it is there. |

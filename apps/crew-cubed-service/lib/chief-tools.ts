@@ -10,7 +10,8 @@ import { CHIEF_CHANGES, NEXT_CHANGES, type ChangeKind } from './chief-changes.js
 import { isCrewChange, modelsAnswer } from './chief-crew-changes.js'
 import type { Outcome } from './chief-requests.js'
 import { SCREEN_NAMES, stepsTo } from './chief-screens.js'
-import { coreTemplates, listBoxes } from './depts.js'
+import { JOB_READS, lacksJobs, withJobs } from './core-jobs.js'
+import { coreTemplates, listBoxes, plainCoreCrew } from './depts.js'
 import { ServiceError } from './errors.js'
 import type { ChiefCall } from './hub.js'
 import type { ActiveWorkspace } from './identity.js'
@@ -45,17 +46,24 @@ const listTemplatesInput = z.object({ trade: z.string().trim().max(100).optional
 
 const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
     name: 'crew_list_templates',
-    description: 'List the Core Crew templates this workspace can add. With trade, only the Core Crews for that trade, with their Crew Members.',
+    description: 'List the Core Crew templates this workspace can add. With trade, only the Core Crews for that trade, with their Crew Members and what each one does. `general` is the Core Crew for everybody else: a trade we have no crew for, or a personal life.',
     input: listTemplatesInput,
     writes: false,
     async run(ctx, { trade }) {
         await ctx.reserve(1)
         const templates = await coreTemplates(ctx.org)
-        if (!trade) return answer(`${templates.length} Core Crew templates.`, { templates: templates.map(({ id, name }) => ({ id, name })) })
-        const names = matchTrades(trade).map(match => match.templateName)
+        const names = trade ? matchTrades(trade).map(match => match.templateName) : []
         const matches = names.flatMap(name => templates.filter(template => template.name === name))
-        const shown = matches.map(({ id, name, description, coworkers }) => ({ id, name, description, crewMembers: coworkers }))
-        return answer(shown.length ? `${shown.length} Core Crew for that trade, best first.` : 'No Core Crew for that trade. Offer the general Core Crew, or build from scratch and say so.', { templates: shown })
+        const general = matches.length ? undefined : plainCoreCrew(templates)
+        const wanted = general ? [general] : matches
+        const toRead = wanted.filter(lacksJobs).length
+        if (toRead) await ctx.reserve(toRead * JOB_READS)
+        const read = await Promise.all(wanted.map(template => withJobs(ctx.org, template).catch(() => template)))
+        const shown = read.map(({ id, name, description, coworkers }) => ({ id, name, description, crewMembers: coworkers }))
+        const jobs = shown.length ? ' Tell the person what each one does from its role here, in your own words and nothing more; one without a role you only name.' : ''
+        if (matches.length) return answer(`${matches.length} Core Crew for that trade, best first.${jobs}`, { templates: shown })
+        const list = trade ? [] : templates.map(({ id, name }) => ({ id, name }))
+        return answer(`${trade ? 'No Core Crew for that trade. Offer the general Core Crew, or build from scratch and say so.' : `${templates.length} Core Crew templates.`}${jobs}`, { templates: list, ...(shown[0] ? { general: shown[0] } : {}) })
     },
 }
 

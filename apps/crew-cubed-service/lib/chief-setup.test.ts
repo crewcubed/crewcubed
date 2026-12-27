@@ -83,7 +83,7 @@ describe('One-Card Setup', () => {
         await t.chief('crew_set_up', SORTED)
         const rows = Object.fromEntries((await t.card())?.rows.map(row => [row.label, row.value]) ?? [])
         expect(rows['Core Crew']).toBe('Core Crew · Barbershops')
-        expect(rows['Its Crew Members']).toBe('Grace: Booking desk assistant, in Front Desk\nStella: Reviews manager, in Office')
+        expect(rows['Its Crew Members']).toBe('Grace, in Front Desk: Booking desk assistant\nStella, in Office: Reviews manager')
         t.pass(60_000)
         expect(await t.approve()).toEqual({ state: 'done', text: 'Made: the Dept. Office, Core Crew · Barbershops, Nora.' })
         expect(moves(t).map(call => [call.path.split('/').pop(), call.body])).toEqual([['new-1', { spaceId: 'b3' }]])
