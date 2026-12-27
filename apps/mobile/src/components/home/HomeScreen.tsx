@@ -28,7 +28,7 @@ import { SortableGrid } from '@/components/home/SortableGrid'
 import { useForemanLast } from '@/components/home/useForemanLast'
 import { useGroupMode } from '@/components/home/useGroupMode'
 import { usePinnedAgents } from '@/components/home/usePinnedAgents'
-import { useServicePins } from '@/data/crew-cubed-pins' // [CREW-CUBED] pins saved to the person's account
+import { useBoardWithPins, useServicePins } from '@/data/crew-cubed-pins' // [CREW-CUBED] pins saved to the person's account
 import { chiefIdOf, withChiefPinned } from '@/config/crew-cubed-chief' // [CREW-CUBED] Chief
 import { useInTab } from '@/components/layout/InTab'
 import { usePaneInsets } from '@/components/layout/PaneSize'
@@ -66,7 +66,8 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     // Under the tab bar, the bottom inset is the bar itself: the search sits just above it.
     const searchBottom = useInTab() ? insets.bottom + spacing.sm : bottomBarInset(insets.bottom)
     const { session, me } = useAuth()
-    const board = useBoard()
+    const crew = useBoard()
+    const board = useBoardWithPins(crew) // [CREW-CUBED] the first open waits for the saved pins
     const inbox = useInbox()
     const unseen = useUnseenDone()
     const [group] = useGroupMode(board.state === 'ready' ? suggestedGroup(board.boxes) : undefined)
@@ -102,7 +103,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const foremanName = useForemanName()
     const chiefOfStaff = useChiefOfStaff()
     const memberMenu = useCrewMemberMenu(board.reload, board.state === 'ready' ? board.boxes : []) // [CREW-CUBED] row menu
-    const chiefId = chiefIdOf(board.state === 'ready' ? board.coworkers : []) // [CREW-CUBED] Chief
+    const chiefId = chiefIdOf(crew.state === 'ready' ? crew.coworkers : []) // [CREW-CUBED] Chief
     const pins = withChiefPinned(useServicePins(usePinnedAgents(), chiefId), chiefId) // [CREW-CUBED] Chief, pins saved to the person's account
     const cell = usePinnedCell()
     const [reordering, setReordering] = useState(false)

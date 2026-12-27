@@ -26,6 +26,8 @@ layout (Rerun's own Home pins, `rerun:simple-pins:<ws>`) still keeps its pins pe
 - The first read on a phone (per person and workspace) adds the phone's own pins after the saved ones and
   saves that, so nothing pinned before step 3 is lost. A mark file
   (`crew-cubed-pins/<workspace>-<person>.json` in the app's documents) remembers that it was done.
+- Until that first read has answered, Home keeps its loading rows (at most 2.5 seconds), so Chief is not
+  drawn alone before the other pins. Later opens draw the phone's own file at once and never wait.
 - A change is saved on top of the newest saved list: on 409 it reads again and applies the change to it,
   up to 3 tries. A change that cannot be saved (offline, signed out, the service down) is kept in the mark
   file (at most 200), even after the app is closed, and replayed in order on top of the saved list at the

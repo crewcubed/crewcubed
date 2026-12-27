@@ -5,7 +5,7 @@
 // when Home opens and each time the app comes back to the front.
 import { pinListSchema, type PinChange, type PinList } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -80,23 +80,66 @@ function engineFor(origin: string, key: string): PinsSync {
     return engine
 }
 
+// The first open on a phone knows no pins yet: Home keeps its loading rows until the saved list has been
+// asked for, so Chief is not drawn alone first. Not longer than this, and never again once it was read.
+const FIRST_PINS_MS = 2_500
+const answered = new Set<string>()
+const waiting = new Set<() => void>()
+
+function settle(key: string) {
+    if (answered.has(key)) return
+    answered.add(key)
+    for (const listener of waiting) listener()
+}
+
+const listen = (listener: () => void) => {
+    waiting.add(listener)
+    return () => {
+        waiting.delete(listener)
+    }
+}
+
+function useKey(): string | null {
+    const { session, me } = useAuth()
+    const userId = session?.user.id
+    return me && userId ? `${me.workspace.id}-${userId}` : null
+}
+
+export function useBoardWithPins<B extends { state: string; reload: () => void }>(board: B): B | { state: 'loading'; reload: () => void } {
+    const key = useKey()
+    const waits = useSyncExternalStore(
+        listen,
+        useCallback(() => {
+            if (!SERVICE_ORIGIN || !key || answered.has(key)) return false
+            if (!readMarks(key).merged) return true
+            answered.add(key)
+            return false
+        }, [key])
+    )
+    useEffect(() => {
+        if (!waits || !key) return
+        const timer = setTimeout(() => settle(key), FIRST_PINS_MS)
+        return () => clearTimeout(timer)
+    }, [waits, key])
+    return waits && board.state === 'ready' ? { state: 'loading', reload: board.reload } : board
+}
+
 // Chief is never saved as a pin: Home puts Chief first on its own (withChiefPinned).
 export function useServicePins<P extends Pins>(pins: P, chiefId: string | null): P {
     const { session, me } = useAuth()
     const accessToken = session?.access_token
-    const userId = session?.user.id
     const workspaceId = me?.workspace.id
-    const key = workspaceId !== undefined && userId ? `${workspaceId}-${userId}` : null
+    const key = useKey()
     if (key && workspaceId !== undefined) live.set(key, { pins, chiefId, caller: accessToken ? { accessToken, workspaceId } : null })
     const engine = useMemo(() => (SERVICE_ORIGIN && key ? engineFor(SERVICE_ORIGIN, key) : null), [key])
     const signedIn = Boolean(accessToken)
 
     useEffect(() => {
-        if (!engine || !signedIn) return
-        void engine.sync()
+        if (!engine || !signedIn || !key) return
+        void engine.sync().then(() => settle(key))
         const subscription = AppState.addEventListener('change', state => state === 'active' && void engine.sync())
         return () => subscription.remove()
-    }, [engine, signedIn])
+    }, [engine, signedIn, key])
 
     return useMemo(() => {
         if (!engine) return pins
