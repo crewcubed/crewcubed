@@ -33,6 +33,10 @@
             "schedule": "*/15 * * * *"
         },
         {
+            "path": "/v1/sign-ups/sweep",
+            "schedule": "4,19,34,49 * * * *"
+        },
+        {
             "path": "/v1/guide/sweep",
             "schedule": "41 * * * *"
         },

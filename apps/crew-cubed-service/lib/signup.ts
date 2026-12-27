@@ -1,0 +1,265 @@
+// [CREW-CUBED] A new customer's workspace, made by the service (docs/crew-cubed/designs/sign-up.md): Stripe's signed event starts
+// it, the hub's `workspace.ready` finishes it, and the 15-minute sweep picks up whatever was missed. No AI takes part.
+// Every step can run again: a row in Upstash says what is done, and Stripe's Checkout id names the workspace, so a
+// repeated event never makes a second one.
+import { createHash, randomUUID } from 'node:crypto'
+
+import { CHIEF_DESCRIPTION, chiefIdOf } from '@rerun/contracts'
+import { z } from 'zod'
+
+import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
+import { HubFailed, type OrgCall, type SignUpOperation } from './hub.js'
+import { giveReadyMonths, type PlanCreditDeps } from './plan-credits.js'
+import { welcomeEmail, type SendMail } from './signup-email.js'
+import type { PlanCheckout } from './stripe.js'
+import { tellJason } from './upgrade-care.js'
+
+export type SignUpDeps = PlanCreditDeps & {
+    signUpOrg: OrgCall<SignUpOperation>
+    // Chief's own tools and the App Guide, at once instead of at their next sweep.
+    prepareChief: (workspaceId: number) => Promise<void>
+    sendMail: SendMail | null
+    wait: (ms: number) => Promise<void>
+}
+
+type Row = {
+    name: string
+    greetingName: string
+    email: string
+    line: string | null
+    since: number
+    workspaceId?: number
+    greeted?: boolean
+    invited?: boolean
+    // This address bought a workspace before: allowed, and Jason hears of it in case it was a mistake.
+    again?: boolean
+    // When Jason last heard of it, and whether that was a refusal: he is reminded each day it stays open.
+    told?: { at: number; refused: boolean }
+}
+
+const ROWS = 'upgrades:v1:signups'
+// sha256 of each customer's address, and the Checkout of their latest workspace.
+const EMAILS = 'upgrades:v1:signup-emails'
+const doneKey = (id: string) => `upgrades:v1:signup-done:${id}`
+const lockKey = (id: string) => `upgrades:v1:signup-lock:${id}`
+const DONE_KEPT_SECONDS = 90 * 24 * 60 * 60
+// Longer than the function may run (vercel.json).
+const LOCK_SECONDS = 310
+export const TROUBLE_AFTER_MS = 30 * 60 * 1000
+const REMIND_AFTER_MS = 24 * 60 * 60 * 1000
+const TRIES = 3
+
+export const CHIEF_DEPT = 'Crew HQ'
+const CHECK_IN = {
+    name: 'Daily check-in',
+    cron: '0 9 * * 1-5',
+    body: 'Daily check-in. Follow "The daily check-in" in your instructions: read only, one subject at most, notify a person only when something is worth their time, otherwise end in one line.',
+    description: 'Chief looks over the team once a weekday and speaks only when something needs a person.',
+}
+
+const emailHash = (email: string) => createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+const sameName = (a: string | null, b: string) => (a ?? '').trim().toLowerCase() === b.trim().toLowerCase()
+const oneLine = (text: string, max: number) => text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, max).trim()
+
+const workspaceView = z.looseObject({ id: z.number(), setup: z.looseObject({ status: z.string() }).nullish() })
+const created = z.object({ workspace: z.looseObject({ id: z.number(), externalId: z.string().nullable() }) })
+const workspacePage = z.object({ data: z.array(z.looseObject({ externalId: z.string().nullable() })) })
+const crewList = z.object({ agents: z.array(z.looseObject({ id: z.string(), name: z.string(), description: z.string().nullish() })) })
+const deptList = z.object({ boxes: z.array(z.looseObject({ id: z.string(), name: z.string() })) })
+const imageList = z.object({ images: z.array(z.looseObject({ id: z.string(), name: z.string().nullish() })) })
+
+async function readRow(deps: SignUpDeps, id: string): Promise<Row | null> {
+    const raw = await deps.kv(['HGET', ROWS, id])
+    return typeof raw === 'string' ? (JSON.parse(raw) as Row) : null
+}
+const saveRow = (deps: SignUpDeps, id: string, row: Row) => deps.kv(['HSET', ROWS, id, JSON.stringify(row)])
+
+async function allRows(deps: SignUpDeps): Promise<{ id: string; row: Row }[]> {
+    const flat = await deps.kv(['HGETALL', ROWS])
+    if (!Array.isArray(flat)) return []
+    return flat.flatMap((value, index) => (index % 2 ? [{ id: String(flat[index - 1]), row: JSON.parse(String(value)) as Row }] : []))
+}
+
+// Written down before Stripe gets its answer, so a sign-up is never lost. True when there is one to set up.
+export async function noteSignUp(deps: SignUpDeps, checkoutId: string, now = Date.now()): Promise<boolean> {
+    if (await deps.kv(['GET', doneKey(checkoutId)])) return false
+    if (await readRow(deps, checkoutId)) return true
+    // Read again from Stripe: only what it answers is used.
+    const checkout: PlanCheckout = await deps.stripe.checkoutOf(checkoutId)
+    // A 100% code pays nothing and is a sign-up all the same.
+    const paid = checkout.payment_status === 'paid' || checkout.payment_status === 'no_payment_required'
+    if (checkout.payment_link !== deps.planLink || checkout.mode !== 'subscription' || checkout.status !== 'complete' || !paid) return false
+    // Made before the service made them (the HQ Chief's): an old event sent again starts nothing.
+    // A hub that cannot be asked must not cost us the sign-up: it is saved all the same.
+    const there = await deps.signUpOrg('listWorkspaces', { query: { externalId: checkoutId } }).then(answer => workspacePage.parse(answer).data, () => [])
+    if (there.some(workspace => workspace.externalId === checkoutId)) return false
+    const buyer = checkout.customer_details
+    const line = checkout.custom_fields?.find(field => field.key === 'lineofbusiness')
+    const name = oneLine(buyer?.business_name || buyer?.name || '', 60)
+    const row: Row = {
+        name: name || 'My Business',
+        greetingName: oneLine(buyer?.individual_name ?? '', 60).split(' ')[0] || name || 'there',
+        email: (buyer?.email ?? '').trim().toLowerCase(),
+        line: oneLine(line?.dropdown?.value ?? line?.text?.value ?? '', 80) || null,
+        since: now,
+    }
+    await deps.kv(['HSETNX', ROWS, checkoutId, JSON.stringify(row)])
+    return true
+}
+
+async function createWorkspace(deps: SignUpDeps, id: string, row: Row): Promise<number> {
+    // Chief works without his picture, so a library that cannot be read holds nothing up.
+    const images = await deps.signUpOrg('listCoworkerImages').then(answer => imageList.parse(answer).images, () => [])
+    const imageId = images.find(image => image.name === 'Chief')?.id
+    const answer = created.parse(
+        await deps.signUpOrg('createWorkspace', {
+            // No `credits`: the plan's own come with its invoice (lib/plan-credits.ts). No members: the customer comes last.
+            body: {
+                name: row.name,
+                locale: 'en',
+                externalId: id,
+                boxes: [{ name: CHIEF_DEPT }],
+                coworkers: [{ name: 'Chief', box: CHIEF_DEPT, soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION, ...(imageId ? { imageId } : {}) }],
+            },
+            timeoutMs: 60_000,
+        }),
+    )
+    if (answer.workspace.externalId !== id) throw new Error('The workspace does not carry its Checkout id')
+    return answer.workspace.id
+}
+
+// The hub makes Chief itself; what its setup left out is made here.
+async function chiefOf(deps: SignUpDeps, workspaceId: number): Promise<string> {
+    const params = { workspaceId }
+    const find = async () => chiefIdOf(crewList.parse(await deps.signUpOrg('listCoworkers', { params })).agents)
+    const there = await find()
+    if (there) return there
+    const dept = async () => deptList.parse(await deps.signUpOrg('listBoxes', { params })).boxes.find(box => sameName(box.name, CHIEF_DEPT))?.id
+    let spaceId = await dept()
+    if (!spaceId) {
+        await deps.signUpOrg('createBoxes', { params, body: { names: [CHIEF_DEPT] }, timeoutMs: 60_000 })
+        spaceId = await dept()
+    }
+    if (!spaceId) throw new Error('Crew HQ was not made')
+    await deps.signUpOrg('createCoworker', { params, body: { name: 'Chief', soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION, spaceId }, timeoutMs: 60_000 })
+    const made = await find()
+    if (!made) throw new Error('Chief was not made')
+    return made
+}
+
+async function checkIn(deps: SignUpDeps, workspaceId: number, agentId: string): Promise<void> {
+    const tool = (name: string, body: unknown) => deps.signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: name }, body })
+    if (JSON.stringify(await tool('list_schedules', { agentId })).includes(CHECK_IN.name)) return
+    // No time zone: the task takes the workspace's own.
+    await tool('upsert_schedule', { agentId, ...CHECK_IN })
+}
+
+const greeting = (row: Row) => `Hi Chief, I just signed up. My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}. Say hello and help me set up my crew.`
+
+const failure = (err: unknown) => (err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof Error ? err.message : 'unknown')
+const machineNotUp = (err: unknown) => err instanceof HubFailed && /machine|no server/i.test(`${err.reason ?? ''} ${err.message}`)
+const refused = (err: unknown) => err instanceof HubFailed && err.status >= 400 && err.status < 500 && !machineNotUp(err)
+
+export type SignUpOutcome = 'done' | 'waits' | 'locked' | 'none'
+
+async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutcome> {
+    if (row.workspaceId === undefined) {
+        if (!row.email) throw new Error('Stripe has no email address for it')
+        const before = await deps.kv(['HGET', EMAILS, emailHash(row.email)])
+        row.again = typeof before === 'string' && before !== id
+        row.workspaceId = await createWorkspace(deps, id, row)
+        await saveRow(deps, id, row)
+        await deps.kv(['HSET', EMAILS, emailHash(row.email), id])
+    }
+    const workspaceId = row.workspaceId
+    const { setup } = workspaceView.parse(await deps.signUpOrg('getWorkspace', { params: { workspaceId } }))
+    if (setup?.status === 'pending' || setup?.status === 'running') return 'waits'
+    const chiefId = await chiefOf(deps, workspaceId)
+
+    if (!row.invited) {
+        // None of these keeps the customer out: the credits, the tools and the guide have a sweep of their own.
+        const missed: string[] = []
+        for (const [what, work] of [
+            ['credits', () => giveReadyMonths(deps, id)],
+            ['tools', () => deps.prepareChief(workspaceId)],
+            ['check-in', () => checkIn(deps, workspaceId, chiefId)],
+        ] as const) await work().catch(work).catch((err: unknown) => missed.push(`${what}: ${failure(err)}`))
+        if (missed.length > 0) console.error('[crew-cubed-service] sign-up: left for later', workspaceId, missed.join('; '))
+        // Chief's first message runs on the plan's credits. Marked first: better never than twice.
+        if (deps.planCredits > 0 && !row.greeted) {
+            row.greeted = true
+            await saveRow(deps, id, row)
+            await deps
+                .signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: 'send_message' }, body: { agentId: chiefId, message: greeting(row), waitSeconds: 1 } })
+                .catch((err: unknown) => console.error('[crew-cubed-service] sign-up: Chief did not say hello', workspaceId, failure(err)))
+        }
+        // Last, so nobody signs in to an empty workspace. The hub sends no email of its own.
+        await deps.signUpOrg('addWorkspaceMember', { params: { workspaceId }, body: { email: row.email, role: 'admin', notify: false } }).catch((err: unknown) => {
+            if (!(err instanceof HubFailed && err.reason === 'alreadyMember')) throw err
+        })
+        row.invited = true
+        await saveRow(deps, id, row)
+    }
+    if (!deps.sendMail) throw new Error('No email service is set up')
+    await deps.sendMail(welcomeEmail(row.email, row.greetingName), `sign-up-${id}`)
+    await deps.kv(['SET', doneKey(id), String(workspaceId), 'EX', DONE_KEPT_SECONDS])
+    // The customer's name and address leave our store with the row.
+    await deps.kv(['HDEL', ROWS, id])
+    await tellJason(deps, `A new customer is set up in workspace ${workspaceId} and the welcome email is sent.${row.again ? ' The same email address already bought a workspace before: check with them in case it was a mistake.' : ''}`)
+    return 'done'
+}
+
+// Never the customer's own words: this text reaches Jason through an AI, and the logs.
+async function trouble(deps: SignUpDeps, id: string, what: string, refusal: boolean, now: number): Promise<void> {
+    const row = await readRow(deps, id)
+    if (!row || (!refusal && now - row.since < TROUBLE_AFTER_MS)) return
+    // Again after a day, or when what only took long is now refused.
+    if (row.told && now - row.told.at < REMIND_AFTER_MS && (row.told.refused || !refusal)) return
+    const where = row.workspaceId === undefined ? `(Stripe checkout ${id}) has no workspace yet` : row.invited ? `can sign in to workspace ${row.workspaceId} but has no welcome email yet` : `has workspace ${row.workspaceId}, not finished`
+    if (await tellJason(deps, `A paid sign-up ${where}: ${what}. The service keeps trying every 15 minutes.`)) await saveRow(deps, id, { ...row, told: { at: now, refused: refusal } })
+}
+
+// Takes one sign-up as far as it can go now.
+export async function advanceSignUp(deps: SignUpDeps, id: string, now = Date.now()): Promise<SignUpOutcome> {
+    const mine = randomUUID()
+    // Another run may be just ending, and the hub says `ready` only once.
+    for (let attempt = 1; (await deps.kv(['SET', lockKey(id), mine, 'NX', 'EX', LOCK_SECONDS])) !== 'OK'; attempt++) {
+        if (attempt >= 5) return 'locked'
+        await deps.wait(3_000)
+    }
+    try {
+        for (let attempt = 1; ; attempt++) {
+            const row = await readRow(deps, id)
+            if (!row) return 'none'
+            // Done while an older run still held its copy.
+            if (await deps.kv(['GET', doneKey(id)])) return void (await deps.kv(['HDEL', ROWS, id])), 'none'
+            try {
+                const outcome = await steps(deps, id, row)
+                if (outcome === 'waits') await trouble(deps, id, 'the hub is still setting it up', false, now)
+                return outcome
+            } catch (err) {
+                console.error('[crew-cubed-service] sign-up: stopped', id, failure(err))
+                if (!refused(err) && !machineNotUp(err) && attempt < TRIES) {
+                    await deps.wait(attempt * 5_000)
+                    continue
+                }
+                await trouble(deps, id, failure(err), !machineNotUp(err), now)
+                return 'waits'
+            }
+        }
+    } finally {
+        if ((await deps.kv(['GET', lockKey(id)])) === mine) await deps.kv(['DEL', lockKey(id)])
+    }
+}
+
+export async function sweepSignUps(deps: SignUpDeps, now = Date.now()): Promise<void> {
+    for (const { id } of await allRows(deps)) {
+        await advanceSignUp(deps, id, now).catch(err => console.error('[crew-cubed-service] sign-up: sweep failed', id, failure(err)))
+    }
+}
+
+// The hub says a workspace's setup ended, well or not: only a signal, everything is read again.
+export async function workspaceSetUp(deps: SignUpDeps, workspaceId: number): Promise<void> {
+    const found = (await allRows(deps)).find(({ row }) => row.workspaceId === workspaceId)
+    if (found) await advanceSignUp(deps, found.id)
+}

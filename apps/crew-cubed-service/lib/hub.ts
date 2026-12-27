@@ -29,6 +29,11 @@ const APPROVED_WORKSPACE_TOOLS: readonly string[] = ['attach_vault_entry', 'deta
 export const BILLING_OPERATIONS = ['resizeWorkspace', 'getCredit', 'allocateCredit', 'takeBackCredit', 'listCoworkers', 'runWorkspaceTool'] as const satisfies readonly OrgOperation[]
 export type BillingOperation = (typeof BILLING_OPERATIONS)[number]
 
+// A new customer's workspace (lib/signup.ts), with the app key: these never reach a phone's request.
+export const SIGN_UP_OPERATIONS = ['createWorkspace', 'getWorkspace', 'listWorkspaces', 'listCoworkerImages', 'listBoxes', 'createBoxes', 'listCoworkers', 'createCoworker', 'runWorkspaceTool', 'addWorkspaceMember'] as const satisfies readonly OrgOperation[]
+export type SignUpOperation = (typeof SIGN_UP_OPERATIONS)[number]
+const SIGN_UP_WORKSPACE_TOOLS: readonly string[] = ['list_schedules', 'upsert_schedule', 'send_message']
+
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }
 
 export type CallInput = { params?: Record<string, string | number>; query?: Record<string, string>; body?: unknown; timeoutMs?: number }
@@ -47,6 +52,7 @@ export function orgClient(config: HubConfig, allowed: readonly OrgOperation[] = 
 
 export const chiefClient = (config: HubConfig): ChiefCall => heldToTools(client(config, CHIEF_OPERATIONS), CHIEF_WORKSPACE_TOOLS)
 export const approvedClient = (config: HubConfig): ApprovedCall => heldToTools(client(config, APPROVED_OPERATIONS), APPROVED_WORKSPACE_TOOLS)
+export const signUpClient = (config: HubConfig): OrgCall<SignUpOperation> => heldToTools(client(config, SIGN_UP_OPERATIONS), SIGN_UP_WORKSPACE_TOOLS)
 
 const heldToTools =
     <Op extends OrgOperation>(call: OrgCall<Op>, tools: readonly string[]): OrgCall<Op> =>
