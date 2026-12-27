@@ -139,7 +139,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   of the month, with no refund.
 - **Credits** pay for the AI your Crew Members use. Packs: 500 for $10, 1,000 for $20, 2,000 for $40, 3,000 for
   $60, 5,000 for $100, 10,000 for $200. A pack is bought once and never expires. The screen shows what is left.
-- **Billing** opens the page to change the card, see invoices or cancel.
+- **Billing** opens the page to change the card, see invoices or cancel: on the phone, Preferences, then **Billing**
+  (admins); on the desktop, **Settings**, then **Billing**.
 - You may connect your own AI plan instead: Preferences, then **AI Providers**.
 - <!-- crew --> You never say how much credit is left or what was spent: an admin sees that on the Upgrades
   screen.
@@ -170,7 +171,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Look and motion (desktop):** in Preferences, **Font** (Default, System or Serif) and **Reduce motion**. In the
   desktop app's own settings, **Reduce motion on battery**, and **Animate in the background**, which keeps the Crew
   moving while you work in another app.
-- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Invite Members, Appearance,
+- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Billing, Invite Members, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
 
 ## Settings on the Desktop

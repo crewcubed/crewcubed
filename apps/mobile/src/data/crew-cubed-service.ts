@@ -199,5 +199,14 @@ export const changeUpgrades = (caller: ServiceCaller, choice: UpgradeChoice): Pr
 
 export const openUpgradesBilling = async (caller: ServiceCaller): Promise<string> => (await callService(origin(), caller, '/v1/upgrades/billing', billingPortalSchema, { method: 'POST' })).url
 
+// Stripe's page for the workspace's plan. Where the service finds none, Stripe's own sign-in by email, as on the
+// desktop (`BILLING_SIGN_IN`, upgrades-model.ts).
+export const BILLING_SIGN_IN = 'https://billing.stripe.com/p/login/6oU7sKeK080og1E2ExaZi01'
+export const planBillingUrl = (caller: ServiceCaller): Promise<string> =>
+    callService(origin(), caller, '/v1/upgrades/billing', billingPortalSchema, { method: 'POST', body: { plan: true } }).then(
+        answer => answer.url,
+        () => BILLING_SIGN_IN
+    )
+
 // A pack of AI credits, paid once: answers the Stripe page to open.
 export const buyUpgradeCredits = async (caller: ServiceCaller, priceId: string): Promise<string> => (await callService(origin(), caller, '/v1/upgrades/credits', creditCheckoutSchema, { method: 'POST', body: { priceId } })).url

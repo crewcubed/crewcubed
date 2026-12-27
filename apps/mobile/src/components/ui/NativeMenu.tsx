@@ -12,13 +12,16 @@ import { fonts } from '@/theme/tokens'
 
 export type { MenuBadge, MenuIcon } from '@/components/ui/menu-types'
 
+// [CREW-CUBED] Every Host below ignores the safe area, as SegmentedControl's does: after a scroll under the status
+// bar iOS could keep the top inset, and a menu stayed drawn over the next row.
+
 // A tap on `trigger` opens the system menu (UIMenu, in glass on iOS 26). Its rows are the
 // platform-neutral MenuItem, MenuToggle, MenuSection and SubMenu below; Android draws its own.
 export function NativeMenu({ trigger, children, glass, label }: NativeMenuProps) {
     const theme = useTheme()
     const modifiers = [...(glass ? [glassEffect({ glass: { variant: 'regular', interactive: true }, shape: glass })] : []), ...(label ? [accessibilityLabel(label)] : [])]
     return (
-        <Host matchContents colorScheme={theme.scheme}>
+        <Host matchContents ignoreSafeArea="all" colorScheme={theme.scheme}>
             <Menu label={<RNHostView matchContents>{trigger}</RNHostView>} modifiers={modifiers}>
                 {children}
             </Menu>
@@ -31,7 +34,7 @@ export function NativeMenu({ trigger, children, glass, label }: NativeMenuProps)
 export function ValueMenu({ value, label, children }: ValueMenuProps) {
     const theme = useTheme()
     return (
-        <Host matchContents colorScheme={theme.scheme}>
+        <Host matchContents ignoreSafeArea="all" colorScheme={theme.scheme}>
             <Menu
                 label={
                     <HStack spacing={4}>
@@ -99,7 +102,7 @@ export function SubMenu({ label, icon, children }: SubMenuProps) {
 export function LongPressMenu({ onPress, label, items, children }: LongPressMenuProps) {
     const theme = useTheme()
     return (
-        <Host matchContents colorScheme={theme.scheme}>
+        <Host matchContents ignoreSafeArea="all" colorScheme={theme.scheme}>
             <ContextMenu>
                 <ContextMenu.Items>{items}</ContextMenu.Items>
                 <ContextMenu.Trigger>
