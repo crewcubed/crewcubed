@@ -218,6 +218,8 @@ describe('sign-ups made by the service', () => {
         expect(w.workspaces[0]!.boxes.map(box => box.name)).toEqual(depts)
         expect(w.hellos).toHaveLength(1)
         expect(w.hellos[0]).toContain(hello)
+        // A hello that names a trade once made Chief add the whole Core Crew unasked.
+        expect(w.hellos[0]).toMatch(/recommend (a crew|one) before you add anybody/)
         expect(w.mails).toHaveLength(1)
     })
 
