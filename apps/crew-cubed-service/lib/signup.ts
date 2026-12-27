@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
 import { HubFailed, type OrgCall, type SignUpOperation } from './hub.js'
 import { giveReadyMonths, type PlanCreditDeps } from './plan-credits.js'
+import { startAnswers, type StartAnswers } from './signup-answers.js'
 import { welcomeEmail, type SendMail } from './signup-email.js'
 import type { PlanCheckout } from './stripe.js'
 import { tellJason } from './upgrade-care.js'
@@ -27,6 +28,9 @@ type Row = {
     greetingName: string
     email: string
     line: string | null
+    // From the start page. Without them (an old link) Chief asks.
+    use?: StartAnswers['use']
+    home?: string
     since: number
     workspaceId?: number
     greeted?: boolean
@@ -50,6 +54,7 @@ const REMIND_AFTER_MS = 24 * 60 * 60 * 1000
 const TRIES = 3
 
 export const CHIEF_DEPT = 'Crew HQ'
+const HOME_DEPT_MAX = 45
 const CHECK_IN = {
     name: 'Daily check-in',
     cron: '0 9 * * 1-5',
@@ -94,13 +99,21 @@ export async function noteSignUp(deps: SignUpDeps, checkoutId: string, now = Dat
     const there = await deps.signUpOrg('listWorkspaces', { query: { externalId: checkoutId } }).then(answer => workspacePage.parse(answer).data, () => [])
     if (there.some(workspace => workspace.externalId === checkoutId)) return false
     const buyer = checkout.customer_details
+    const answers = startAnswers(checkout.client_reference_id)
+    // The form on Stripe's own page asked these until the start page did.
     const line = checkout.custom_fields?.find(field => field.key === 'lineofbusiness')
-    const name = oneLine(buyer?.business_name || buyer?.name || '', 60)
+    const business = oneLine(answers ? answers.business : (buyer?.business_name ?? ''), 60)
+    const home = oneLine(answers?.home ?? '', HOME_DEPT_MAX)
+    const person = oneLine(buyer?.individual_name || buyer?.name || '', 60)
+    const use = answers?.use ?? (business ? 'business' : undefined)
     const row: Row = {
-        name: name || 'My Business',
-        greetingName: oneLine(buyer?.individual_name ?? '', 60).split(' ')[0] || name || 'there',
+        name: business || home || person || 'My Crew',
+        // On the old form the buyer's `name` could be the business.
+        greetingName: oneLine(buyer?.individual_name || (answers ? buyer?.name : '') || '', 60).split(' ')[0] || business || home || person || 'there',
         email: (buyer?.email ?? '').trim().toLowerCase(),
-        line: oneLine(line?.dropdown?.value ?? line?.text?.value ?? '', 80) || null,
+        line: oneLine(answers ? answers.line : (line?.dropdown?.value ?? line?.text?.value ?? ''), 80) || null,
+        ...(use ? { use } : {}),
+        ...(home ? { home } : {}),
         since: now,
     }
     await deps.kv(['HSETNX', ROWS, checkoutId, JSON.stringify(row)])
@@ -154,7 +167,28 @@ async function checkIn(deps: SignUpDeps, workspaceId: number, agentId: string): 
     await tool('upsert_schedule', { agentId, ...CHECK_IN })
 }
 
-const greeting = (row: Row) => `Hi Chief, I just signed up. My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}. Say hello and help me set up my crew.`
+// Work and home in one workspace: home gets a Dept. of its own.
+async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promise<void> {
+    const { home } = row
+    if (row.use !== 'both' || !home) return
+    const params = { workspaceId }
+    const { boxes } = deptList.parse(await deps.signUpOrg('listBoxes', { params }))
+    if (boxes.some(box => sameName(box.name, home))) return
+    // Its own words for a refusal could carry the name, and these reach the logs.
+    await deps.signUpOrg('createBoxes', { params, body: { names: [home] }, timeoutMs: 60_000 }).catch((err: unknown) => {
+        throw new Error(err instanceof HubFailed ? `refused with ${err.status}` : 'no answer')
+    })
+}
+
+function greeting(row: Row): string {
+    // A row saved before the start page has a trade and no use.
+    const use = row.use ?? (row.line ? 'business' : undefined)
+    const business = `My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}.`
+    if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello and help me set it up.`
+    if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello and help me set up both, one after the other.`
+    if (use === 'business') return `Hi Chief, I just signed up. ${business} Say hello and help me set up my crew.`
+    return 'Hi Chief, I just signed up. Say hello, ask me what I want a crew for, and help me set it up.'
+}
 
 const failure = (err: unknown) => (err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof Error ? err.message : 'unknown')
 const machineNotUp = (err: unknown) => err instanceof HubFailed && /machine|no server/i.test(`${err.reason ?? ''} ${err.message}`)
@@ -183,6 +217,7 @@ async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutc
             ['credits', () => giveReadyMonths(deps, id)],
             ['tools', () => deps.prepareChief(workspaceId)],
             ['check-in', () => checkIn(deps, workspaceId, chiefId)],
+            ['home Dept.', () => homeDept(deps, workspaceId, row)],
         ] as const) await work().catch(work).catch((err: unknown) => missed.push(`${what}: ${failure(err)}`))
         if (missed.length > 0) console.error('[crew-cubed-service] sign-up: left for later', workspaceId, missed.join('; '))
         // Chief's first message runs on the plan's credits. Marked first: better never than twice.

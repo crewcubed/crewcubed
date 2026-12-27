@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
 import { handle, type ServiceEnv } from './router.js'
+import { startAnswers } from './signup-answers.js'
 
 const ID = 'cs_test_a1B2c3D4e5F6'
 const ENV: ServiceEnv = {
@@ -34,6 +35,8 @@ const checkout = (over: object = {}) => ({
     ...over,
 })
 
+const reference = (letter: string, ...parts: string[]) => `1${letter}-${Buffer.from(parts.join('\n')).toString('base64url')}`
+
 type Workspace = { id: number; name: string; externalId: string | null; setup: { status: string } | null; boxes: { id: string; name: string }[]; agents: { id: string; name: string; description: string; soul: string }[]; schedules: { name: string }[]; members: string[]; credits: number }
 type Fault = { path: RegExp; status: number; error?: object; times: number; after?: boolean }
 
@@ -43,6 +46,7 @@ function world() {
     const workspaces: Workspace[] = []
     const mails: { to: string[]; subject: string; html: string; from: string; key: string }[] = []
     const told: string[] = []
+    const hellos: string[] = []
     const log: string[] = []
     const faults: Fault[] = []
     const state = { hubMakesChief: true }
@@ -111,7 +115,7 @@ function world() {
             if (rest === 'coworkers') return at.agents.push({ id: 'chief', ...body }), json({})
             if (rest === 'tools/list_schedules') return json({ content: [{ type: 'text', text: JSON.stringify(at.schedules) }] })
             if (rest === 'tools/upsert_schedule') return at.schedules.push(body), json({})
-            if (rest === 'tools/send_message') return json({})
+            if (rest === 'tools/send_message') return hellos.push(body.message), json({})
             if (rest === 'credit') return (at.credits += body.credits), json({})
             if (rest === 'members' && method === 'GET') return json({ members: at.members.map(email => ({ email, role: 'admin' })), invitations: [] })
             if (rest === 'members' && at.members.includes(body.email)) return json({ error: { code: 'refused', reason: 'alreadyMember', message: 'x' } }, 422)
@@ -150,7 +154,7 @@ function world() {
         return new Request(`https://service.test${path}`, { method: 'POST', headers: { [header]: `t=${at},v1=${mac}` }, body: raw })
     }
     return {
-        kv, checkouts, workspaces, mails, told, log, faults, state, setUp, run,
+        kv, checkouts, workspaces, mails, told, hellos, log, faults, state, setUp, run,
         bought: async (id = ID, env = ENV) => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'checkout.session.completed', data: { object: { object: 'checkout.session', id, mode: 'subscription', payment_link: 'plink_plan' } } }), env),
         invoice: async () => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'invoice.paid', data: { object: { object: 'invoice', id: 'in_1', billing_reason: 'subscription_create', subscription: 'sub_plan' } } })),
         ready: async (id = 40, secret = 'whsec_hub', type = 'workspace.ready') => run(await signed('/v1/hub/events', 'rerun-signature', secret, { type, workspace: { id: String(id) } })),
@@ -195,6 +199,79 @@ describe('sign-ups made by the service', () => {
         expect([...w.kv.values()].join()).not.toContain('sam@fade.test')
         expect(w.told).toHaveLength(1)
     })
+
+    const buyer = { email: 'sam@fade.test', name: 'Sam Lee' }
+    it.each([
+        ['business', reference('b', 'Café Büro', 'Coffee shop', ''), 'Café Büro', ['Crew HQ'], 'My business is called Café Büro and this is what we do: Coffee shop. Say hello'],
+        ['personal', reference('p', '', '', 'The Lee House'), 'The Lee House', ['Crew HQ'], 'for my personal life, not for a business. I call it The Lee House.'],
+        ['both', reference('a', 'Fade Bros', 'Barbershop', 'The Lee House'), 'Fade Bros', ['Crew HQ', 'The Lee House'], 'called The Lee House: keep it in its own Dept.'],
+        ['an unreadable answer', '1b-%%%', 'Sam Lee', ['Crew HQ'], 'ask me what I want a crew for'],
+        ['no answer at all', null, 'Sam Lee', ['Crew HQ'], 'ask me what I want a crew for'],
+    ])('sets up what the start page was told: %s', async (_, client_reference_id, name, depts, hello) => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id, customer_details: buyer, custom_fields: [] }))
+        await w.bought()
+        w.setUp()
+        await w.ready()
+        await w.sweep()
+        expect(w.workspaces).toMatchObject([{ name, members: ['sam@fade.test'] }])
+        expect(w.workspaces[0]!.boxes.map(box => box.name)).toEqual(depts)
+        expect(w.hellos).toHaveLength(1)
+        expect(w.hellos[0]).toContain(hello)
+        expect(w.mails).toHaveLength(1)
+    })
+
+    it('lets the customer in when the home Dept. cannot be made', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'Home'), customer_details: buyer, custom_fields: [] }))
+        await w.bought()
+        w.setUp()
+        w.faults.push({ path: /POST .*\/boxes/, status: 422, error: { message: 'Fade Bros cannot have Home' }, times: 9 })
+        await w.ready()
+        expect(w.mails).toHaveLength(1)
+        expect(w.hellos[0]).toContain('make that Dept. if it is not there')
+        const logged = errors.mock.calls.flat().join(' ')
+        expect(logged).toContain('home Dept.: refused with 422')
+        expect(logged).not.toMatch(/Fade|Home/)
+    })
+
+    it('makes one home Dept. when the invitation had to be tried again', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'Home'), customer_details: buyer, custom_fields: [] }))
+        await w.bought()
+        w.setUp()
+        w.faults.push({ path: /POST .*\/members/, status: 500, times: 1 })
+        await w.ready()
+        expect(w.workspaces[0]!.boxes.map(box => box.name)).toEqual(['Crew HQ', 'Home'])
+        expect(w.hellos).toHaveLength(1)
+        expect(w.mails[0]!.html).toContain('Hi Sam,')
+    })
+
+    it('says hello with the business of a row saved before the start page', async () => {
+        const w = world()
+        await w.bought()
+        const { use: _, ...old } = w.rows()[0]!
+        w.kv.set('upgrades:v1:signups', JSON.stringify({ [ID]: JSON.stringify(old) }))
+        w.setUp()
+        await w.ready()
+        expect(w.hellos[0]).toContain('My business is called Fade Bros and this is what we do: Barbershop.')
+    })
+
+    // Written by start.js itself: change the format there and here together.
+    it('reads what the page writes', () => {
+        const written = '1a-Q2Fmw6kgSm9zw6kgQ2Fmw6kgSm9zw6kgQ2Fmw6kgSm9zw6kgQ2Fmw6kgSm9zw6kgQ2Fmw6kgSm9zw6kKQmFyYmVyL3Nob3AgKyBzcGE_CuadjuWutiDwn4-gIOadjuWutiDwn4-gIOadjuWutiDwn4-gIOadjuWutiDwn4-gIOadjuWutiDwn4-g'
+        expect(written.length).toBeLessThanOrEqual(200)
+        expect(startAnswers(written)).toEqual({ use: 'both', business: 'Café José '.repeat(5).trim(), line: 'Barber/shop + spa?', home: '李家 🏠 '.repeat(5).trim() })
+    })
+
+    it.each([
+        ['a name missing', reference('b', '', 'Barbershop', '')],
+        ['the home name missing', reference('a', 'Fade Bros', '', ' ')],
+        ['too few parts', reference('p', 'x')],
+        ['an unknown use', reference('z', 'a', 'b', 'c')],
+        ['broken text', `1p-${Buffer.from([10, 10, 0xff, 0xfe]).toString('base64url')}`],
+        ['another reference', 'partner_42'],
+    ])('takes no answer from a reference with %s', (_, value) => expect(startAnswers(value)).toBeNull())
 
     it('gives the credits before the hello when the invoice came first', async () => {
         const w = world()
