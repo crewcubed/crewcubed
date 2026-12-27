@@ -1,5 +1,5 @@
 import { NO_UPGRADES, type UpgradesView } from '@rerun/contracts'
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { Alert } from 'react-native'
 
 import { UpgradesScreen, type UpgradesActions } from '@/components/settings/upgrades/UpgradesScreen'
@@ -35,7 +35,7 @@ const view = (over: Partial<UpgradesView> = {}): UpgradesView => ({
 })
 
 function actions(first: UpgradesView): UpgradesActions & { [K in keyof UpgradesActions]: jest.Mock } {
-    return { load: jest.fn().mockResolvedValue(first), change: jest.fn().mockResolvedValue({ url: 'https://checkout.stripe.test/cs', view: first }), billing: jest.fn().mockResolvedValue('https://billing.stripe.test'), buyCredits: jest.fn().mockResolvedValue('https://checkout.stripe.test/credits'), open: jest.fn().mockResolvedValue(undefined) }
+    return { load: jest.fn().mockResolvedValue(first), change: jest.fn().mockResolvedValue({ url: 'https://checkout.stripe.test/cs', view: first }), billing: jest.fn().mockResolvedValue('https://billing.stripe.test'), buyCredits: jest.fn().mockResolvedValue('https://checkout.stripe.test/credits'), open: jest.fn().mockResolvedValue(undefined), openBilling: jest.fn().mockResolvedValue(undefined) }
 }
 
 describe('Settings → Upgrades', () => {
@@ -83,6 +83,17 @@ describe('Settings → Upgrades', () => {
     it('says when a smaller machine starts', async () => {
         await render(<UpgradesScreen actions={actions(view({ status: 'active', paid: { machineSize: 'medium', proApps: { whatsapp: 0, linkedin: 0, slack: 0 } }, running: { machineSize: 'large' }, scheduled: { machineSize: 'medium', at: '2027-01-15T12:00:00.000Z' } }))} />)
         expect(await screen.findByTestId('upgrades-notice')).toHaveTextContent(/Changes to Medium on/)
+    })
+
+    it('opens billing over the app, and reads again once it closes', async () => {
+        const fake = actions(view({ status: 'active', paid: { machineSize: 'medium', proApps: { whatsapp: 0, linkedin: 0, slack: 0 } }, running: { machineSize: 'medium' } }))
+        await render(<UpgradesScreen actions={fake} />)
+        const billing = await screen.findByText('Billing')
+        const before = fake.load.mock.calls.length
+        await fireEvent.press(billing)
+        await waitFor(() => expect(fake.load.mock.calls.length).toBe(before + 1))
+        expect(fake.openBilling).toHaveBeenCalledWith('https://billing.stripe.test')
+        expect(fake.open).not.toHaveBeenCalled()
     })
 
     it('shows the service message when a change is refused', async () => {

@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CheckRow, Section, Separator } from '@/components/ui/GroupedList'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { buyUpgradeCredits, changeUpgrades, fetchUpgrades, openUpgradesBilling, ServiceCallError, type ServiceCaller } from '@/data/crew-cubed-service'
+import { openBillingPage } from '@/lib/crew-cubed-billing'
 import { openInPhoneBrowser } from '@/lib/url'
 import { spacing } from '@/theme/tokens'
 
@@ -27,10 +28,12 @@ export type UpgradesActions = {
     billing: (caller: ServiceCaller) => Promise<string>
     buyCredits: (caller: ServiceCaller, priceId: string) => Promise<string>
     open: (url: string) => Promise<unknown>
+    openBilling: (url: string) => Promise<unknown>
 }
 
 // Paying happens on Crew Cubed's own web page in the phone's browser, never inside the app (Jason, 2026-12-15).
-const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, buyCredits: buyUpgradeCredits, open: openInPhoneBrowser }
+// Billing, which sells nothing, opens over the app (Jason, 2026-12-27).
+const ACTIONS: UpgradesActions = { load: fetchUpgrades, change: changeUpgrades, billing: openUpgradesBilling, buyCredits: buyUpgradeCredits, open: openInPhoneBrowser, openBilling: openBillingPage }
 
 function Stepper({ label, value, onChange, disabled }: { label: string; value: number; onChange: (next: number) => void; disabled: boolean }) {
     const t = useTranslations('mobileUpgrades.screen')
@@ -133,7 +136,9 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
     const billing = async () => {
         if (!caller) return
         try {
-            await actions.open(await actions.billing(caller))
+            await actions.openBilling(await actions.billing(caller))
+            // The sheet never sends the app to the back: what changed there is read as it closes.
+            await read()
         } catch (err) {
             Alert.alert(t('changeFailed'), err instanceof ServiceCallError ? err.message : undefined)
         }

@@ -226,8 +226,10 @@ Code: `apps/crew-cubed-service/lib/plan-credits.ts`.
 - **Phone**: Settings → **Upgrades** (the Home button of 2026-12-16 was dropped on 2026-12-17, Jason: the
   bold row in Preferences is enough; `apps/mobile/src/app/settings/upgrades.tsx`,
   `src/components/settings/upgrades/UpgradesScreen.tsx`), a row under Notifications and Storage, shown when
-  the app has a service address. Paying opens Crew Cubed's pay page, and Billing Stripe's portal, in the
-  phone's own browser (no Stripe and no Apple or Google in-app purchase inside the app); the screen reads
+  the app has a service address. Paying opens Crew Cubed's pay page in the
+  phone's own browser (no Stripe and no Apple or Google in-app purchase inside the app). Billing
+  opens Stripe's portal in the system's browser sheet over the app (`src/lib/crew-cubed-billing.ts`, Jason, 2026-12-27:
+  "open in our own app rather than open the browser"). The screen reads
   again when the app comes back to the front. The chat's "Add credits" button (a coworker short of credit
   for paid data, `SpendWidget.tsx`) opens this screen instead of the hub's page. Texts: `mobileUpgrades.screen.*` in `src/config/crew-cubed-messages.ts` (English in every
   pack until translated).

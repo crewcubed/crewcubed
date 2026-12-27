@@ -5,8 +5,8 @@ import { AccountPhoto, AiProvidersRow, BillingRow, providersToShow, StrongValueR
 const connections: { provider: string }[] = []
 jest.mock('@/data/useAiConnections', () => ({ useAiConnections: () => ({ view: { connections } }) }))
 
-const mockOpen = jest.fn(async (_url: string) => true)
-jest.mock('@/lib/url', () => ({ openInPhoneBrowser: (url: string) => mockOpen(url) }))
+const mockOpen = jest.fn(async (_url: string) => {})
+jest.mock('@/lib/crew-cubed-billing', () => ({ openBillingPage: (url: string) => mockOpen(url) }))
 const mockBilling = jest.fn(async (_caller: unknown) => 'https://billing.stripe.com/p/session/x')
 jest.mock('@/data/crew-cubed-service', () => ({ planBillingUrl: (caller: unknown) => mockBilling(caller) }))
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ me: { workspace: { id: 7 } }, session: { access_token: 'token' } }) }))
@@ -34,7 +34,7 @@ describe('Crew Cubed Preferences', () => {
         expect(providersToShow([])).toEqual(['claude', 'openai', 'google', 'grok'])
     })
 
-    it("opens the plan's billing page in the phone's browser, once for two quick taps", async () => {
+    it("opens the plan's billing page over the app, once for two quick taps", async () => {
         let answer = (_url: string) => {}
         mockBilling.mockReturnValueOnce(new Promise(resolve => (answer = resolve)))
         await render(<BillingRow />)
