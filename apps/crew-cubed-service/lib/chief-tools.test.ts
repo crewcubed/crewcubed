@@ -93,6 +93,15 @@ describe('the other tools', () => {
         expect((await call('crew_list_templates', { trade: 'I sell rockets' })).data).toEqual({ templates: [] })
     })
 
+    it('shows the general Core Crew, with its jobs, when no trade fits or none was named', async () => {
+        const { call } = await setup({ templates: [{ id: 't-plain', name: 'Core Crew', coworkers: [{ name: 'Leo', role: 'Keeps track of bills' }] }] })
+        const general = { id: 't-plain', name: 'Core Crew', description: 'Core Crew team', crewMembers: [{ name: 'Leo', role: 'Keeps track of bills' }] }
+        expect((await call('crew_list_templates', { trade: 'I sell rockets' })).data).toEqual({ templates: [], general })
+        const all = await call('crew_list_templates', {})
+        expect(all.data).toEqual({ templates: [{ id: 't-plain', name: 'Core Crew' }], general })
+        expect(all.text).toContain('from its role here')
+    })
+
     it('lists Depts.', async () => {
         const { call } = await setup()
         expect((await call('crew_list_depts')).data).toEqual({ depts: [{ id: 'b1', name: 'Crew HQ', crewMembers: 1 }, { id: 'b2', name: 'Front Desk', crewMembers: 0 }] })

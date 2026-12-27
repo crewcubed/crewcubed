@@ -176,7 +176,7 @@ writing operation runs when an admin approves it (`designs/chief-approvals.md`).
 
 | Tool | Hub calls | Answer |
 |---|---|---|
-| `crew_list_templates` `{trade?}` | `listTemplates` | Without `trade`: id and name of every Core Crew template (reach `all`, without our copies of the library). With `trade`: only the matching ones, with description and Crew Members. |
+| `crew_list_templates` `{trade?}` | `listTemplates`; `listBoxes`, `listCoworkers` of the Template Studio | Without `trade`: id and name of every Core Crew template (reach `all`, without our copies of the library). With `trade`: only the matching ones, with description and Crew Members. No match or no `trade`: `general`, the plain Core Crew. The hub leaves a member's role empty, so its one-line job is read in the Studio's Dept. of the same name (`lib/core-jobs.ts`). A card waits when they cannot be read: it is compared word for word at the approval. |
 | `crew_install_template` `{templateId, deptId}` | `listTemplates`, `listBoxes`; approved: `installTemplates` | The new Crew Members, that they start switched on while the plan has slots, and where an admin switches them off. |
 | `crew_list_depts` | `listBoxes` | id, name, Crew Member count. |
 | `crew_create_dept` `{name}` | `listBoxes`; approved: `createBoxes` | A sentence with its state. Duplicate names refused. |

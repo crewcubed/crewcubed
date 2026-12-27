@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { ChiefRefusal } from './chief-errors.js'
 import { wearOwnCubes } from './core-cubes.js'
+import { JOB_READS, lacksJobs, withJobs } from './core-jobs.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
 import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
@@ -55,9 +56,11 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
     async prepare(ctx, input) {
         await ctx.reserve(2)
         const [templates, boxes] = await Promise.all([coreTemplates(ctx.org), listBoxes(ctx.org, ctx.workspaceId)])
-        const template = templates.find(entry => entry.id === input.templateId)
-        if (!template) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
+        const found = templates.find(entry => entry.id === input.templateId)
+        if (!found) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(boxes, input.deptId) as Box
+        if (lacksJobs(found)) await ctx.reserve(JOB_READS)
+        const template = await withJobs(ctx.org, found)
         return {
             input,
             card: {
