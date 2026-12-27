@@ -227,6 +227,21 @@ describe('push registration', () => {
         expect(mockRequestPermissions).toHaveBeenCalledTimes(1)
     })
 
+    // [CREW-CUBED] iOS keeps the mark in its keychain when the app is deleted, and forgets the permission.
+    it('asks again on an iPhone where the app was deleted and installed again', async () => {
+        await askForPushOnce(caller)
+        mockPermissions.status = 'undetermined'
+        await askForPushOnce(caller)
+        expect(mockRequestPermissions).toHaveBeenCalledTimes(Platform.OS === 'ios' ? 2 : 1)
+    })
+
+    it('does not ask again once the person said no', async () => {
+        await askForPushOnce(caller)
+        mockPermissions.status = 'denied'
+        await askForPushOnce(caller)
+        expect(mockRequestPermissions).toHaveBeenCalledTimes(1)
+    })
+
     it('registers at launch where the permission comes with the install (Android before 13), without asking', async () => {
         await registerDevice(caller)
         expect(mockRequestPermissions).not.toHaveBeenCalled()

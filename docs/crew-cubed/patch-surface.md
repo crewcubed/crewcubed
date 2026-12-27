@@ -211,6 +211,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/lib/url.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/notifications/answer-from-push.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/notifications/push.test.tsx` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
+| `apps/mobile/src/notifications/push.ts` | c | On iOS the app asks for notifications again after it was deleted and installed again, marked `[CREW-CUBED]`. |
 | `apps/mobile/src/notifications/shortcut-link.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/notifications/shortcut-link.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
 | `apps/mobile/src/perf/chat-renders.test.tsx` | c | Test expectations of the Crew Cubed name, scheme or hub: they follow the code they test. |
