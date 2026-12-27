@@ -172,9 +172,12 @@ export async function registerDevice(caller: Caller, push?: boolean): Promise<bo
 
 // Asked once, after the first message the person sends: by then a coworker has something to say back.
 // Allowed, push is on for the workspace the message was sent in.
+// [CREW-CUBED] iOS keeps the mark when the app is deleted but forgets its answer: installed again, the app
+// asks again, or no notification and no Live Activity would ever come back.
 export async function askForPushOnce(caller: Caller): Promise<void> {
     if (!pushAvailable) return
-    if (await SecureStore.getItemAsync(ASKED_KEY)) return
+    const forgotten = Platform.OS === 'ios' && (await pushPermission()) === 'undetermined' // [CREW-CUBED]
+    if (!forgotten && (await SecureStore.getItemAsync(ASKED_KEY))) return
     await SecureStore.setItemAsync(ASKED_KEY, '1')
     await createAndroidChannels()
     const { status } = await Notifications.requestPermissionsAsync()
