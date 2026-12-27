@@ -65,6 +65,68 @@ describe('One-Card Setup', () => {
         expect(t.hub.calls.every(call => call.method !== 'DELETE')).toBe(true)
     })
 
+    const SORTED = { newDepts: ['Office'], coreCrew: { templateId: 't-barber', dept: 'Front Desk', places: [{ member: 'stella', dept: 'office' }] }, members: [member('Nora', 'Office')] }
+    const moves = (t: ReturnType<typeof setup>) => t.writes().filter(call => call.method === 'PATCH')
+
+    it('puts each of the Core Crew in the Dept. of its work, on the same card', async () => {
+        const t = setup()
+        await t.chief('crew_set_up', SORTED)
+        const rows = Object.fromEntries((await t.card())?.rows.map(row => [row.label, row.value]) ?? [])
+        expect(rows['Core Crew']).toBe('Core Crew · Barbershops')
+        expect(rows['Its Crew Members']).toBe('Grace: Booking desk assistant, in Front Desk\nStella: Reviews manager, in Office')
+        t.pass(60_000)
+        expect(await t.approve()).toEqual({ state: 'done', text: 'Made: the Dept. Office, Core Crew · Barbershops, Nora.' })
+        expect(moves(t).map(call => [call.path.split('/').pop(), call.body])).toEqual([['new-1', { spaceId: 'b3' }]])
+        expect(t.hub.state.agents.map(agent => [agent.name, agent.space_id])).toEqual([['Chief', 'b1'], ['Grace', 'b2'], ['Stella', 'b3'], ['Nora', 'b3']])
+    })
+
+    it('says who did not move, and goes on', async () => {
+        const t = setup({ refuseWrite: { status: 422 } })
+        await t.chief('crew_set_up', SORTED)
+        t.pass(60_000)
+        expect(await t.approve()).toEqual({ state: 'done', text: 'Made: the Dept. Office, Core Crew · Barbershops, Nora. Not moved, so still in Front Desk: Stella.' })
+    })
+
+    it('never calls a move without a clear answer not moved', async () => {
+        const t = setup({ refuseWrite: { status: 502 } })
+        await t.chief('crew_set_up', SORTED)
+        t.pass(60_000)
+        const { text } = await t.approve()
+        expect(text).toContain('No clear answer on moving Stella')
+        expect(text).not.toContain('Not moved')
+    })
+
+    it('leaves one that arrived switched off where it is, and says why', async () => {
+        const t = setup()
+        t.hub.state.off.push('new-1')
+        await t.chief('crew_set_up', SORTED)
+        t.pass(60_000)
+        expect((await t.approve()).text).toContain('In Front Desk for now, because one that is switched off cannot move: Stella.')
+        expect(moves(t)).toEqual([])
+    })
+
+    it('moves nobody of a Core Crew that was here already', async () => {
+        const t = setup({ install: 'already' })
+        await t.chief('crew_set_up', SORTED)
+        t.pass(60_000)
+        await t.approve()
+        expect(moves(t)).toEqual([])
+    })
+
+    it('does not move one that was never made', async () => {
+        const t = setup({ installMisses: true })
+        await t.chief('crew_set_up', SORTED)
+        t.pass(60_000)
+        expect((await t.approve()).text).toContain('Not made: Stella.')
+        expect(moves(t)).toEqual([])
+    })
+
+    it('refuses a place where one of that name works already', async () => {
+        const t = setup({ agents: [{ id: 'chief', name: 'Chief', space_id: 'b1' }, { id: 'x', name: 'Stella', space_id: 'b2' }] })
+        const asked = { coreCrew: { templateId: 't-barber', dept: 'Crew HQ', places: [{ member: 'Stella', dept: 'Front Desk' }] } }
+        expect((await t.chief('crew_set_up', asked)).text).toContain('Front Desk already has a Crew Member called Stella')
+    })
+
     it.each([
         ['one thing alone', { newDepts: ['Office'] }],
         ['nothing', {}],
@@ -73,6 +135,10 @@ describe('One-Card Setup', () => {
         ['a Dept. nobody has', { members: [member('Nora', 'Attic')] }],
         ['a template that is not ours', { coreCrew: { templateId: 't-internal', dept: 'Front Desk' } }],
         ['a name the Core Crew brings', { ...BARBER, members: [member('Grace', 'The Chair')] }],
+        ['a place for nobody of the Core Crew', { coreCrew: { ...SORTED.coreCrew, dept: 'Front Desk', places: [{ member: 'Zed', dept: 'Crew HQ' }] } }],
+        ['a place in no Dept.', { coreCrew: { ...SORTED.coreCrew, places: [{ member: 'Stella', dept: 'Attic' }] } }],
+        ['two places for one', { coreCrew: { ...SORTED.coreCrew, places: [{ member: 'Stella', dept: 'Crew HQ' }, { member: 'stella', dept: 'Front Desk' }] } }],
+        ['a name the Core Crew brings to that Dept.', { ...SORTED, members: [member('Stella', 'Office')] }],
         ['two of one name', { members: [member('Nora'), member('nora')] }],
         ['a second Chief', { members: [member('Chief')] }],
         ['too many', { members: ['A', 'B', 'C', 'D', 'E'].map(name => member(name)) }],

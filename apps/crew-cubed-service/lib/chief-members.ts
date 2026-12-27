@@ -62,8 +62,10 @@ export const isSwitchedOff = (err: unknown): boolean => err instanceof HubFailed
 
 type Reading = { org: ChiefCall; workspaceId: number; reserve(hubCalls: number): Promise<void> }
 
+export type Arrived = { id: string; name: string; on: boolean }
 // The hub answers an install the same when some of a Core Crew could not be made, or were made switched off: who.
-export async function arrivals(ctx: Reading, template: OrganizationTemplate, { coworkerIds }: InstallEntry): Promise<string[]> {
+// `here` is null when the crew could not be read.
+export async function arrivals(ctx: Reading, template: OrganizationTemplate, { coworkerIds }: InstallEntry): Promise<{ notes: string[]; here: Arrived[] | null }> {
     const { workspaceId } = ctx
     try {
         await ctx.reserve(1 + coworkerIds.length)
@@ -72,11 +74,12 @@ export async function arrivals(ctx: Reading, template: OrganizationTemplate, { c
         const missing = template.coworkers.filter(member => !here.some(agent => agent.name.trim().toLowerCase() === member.name.trim().toLowerCase())).map(member => member.name)
         const on = await Promise.all(here.map(agent => ctx.org('getCoworker', { params: { workspaceId, coworkerId: agent.id } }).then(() => true, err => !isSwitchedOff(err))))
         const off = here.filter((_, i) => !on[i]).map(agent => agent.name)
-        return [
+        const notes = [
             ...(missing.length ? [`Not made: ${missing.join(', ')}. Adding the Core Crew again does not bring them: ask for each as a new Crew Member.`] : []),
             ...(off.length ? [`Switched off, because the plan has no free Crew Member slot: ${off.join(', ')}.`] : []),
         ]
+        return { notes, here: here.map((agent, i) => ({ id: agent.id, name: agent.name, on: on[i] === true })) }
     } catch {
-        return coworkerIds.length < template.coworkers.length ? [`Only ${coworkerIds.length} of its ${template.coworkers.length} Crew Members were made: look at who is there.`] : []
+        return { notes: coworkerIds.length < template.coworkers.length ? [`Only ${coworkerIds.length} of its ${template.coworkers.length} Crew Members were made: look at who is there.`] : [], here: null }
     }
 }

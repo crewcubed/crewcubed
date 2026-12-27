@@ -5,15 +5,17 @@ import { z } from 'zod'
 
 import type { Change } from './chief-changes.js'
 import { ChiefRefusal } from './chief-errors.js'
-import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
+import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Arrived, type Cube } from './chief-members.js'
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 
 // The apps wait 130 seconds for an approval: 20 for the reads before, this long to start the last write, WRITE_TIMEOUT_MS for it.
 export const SETUP_START_MS = 50_000
+const MOVE_TIMEOUT_MS = 20_000
 const DEPTS_MAX = 4
 const MEMBERS_MAX = 4
+const PLACES_MAX = 12
 
 const deptName = newDeptSchema.shape.name.refine(visibleLine, HIDDEN_TEXT)
 const inDept = deptName.describe('The Dept. it goes to, by its name: one there already, or one of newDepts.')
@@ -21,7 +23,17 @@ const inDept = deptName.describe('The Dept. it goes to, by its name: one there a
 const setupInput = z
     .strictObject({
         newDepts: z.array(deptName).max(DEPTS_MAX).default([]).describe('Names of Depts. to add. Leave it out when those there are enough.'),
-        coreCrew: z.strictObject({ templateId: z.string().min(1).describe('From crew_list_templates.'), dept: inDept }).optional(),
+        coreCrew: z
+            .strictObject({
+                templateId: z.string().min(1).describe('From crew_list_templates.'),
+                dept: inDept,
+                places: z
+                    .array(z.strictObject({ member: z.string().min(1).max(60).describe('One of the Core Crew, by its name in the template.'), dept: inDept }))
+                    .max(PLACES_MAX)
+                    .optional()
+                    .describe('Who of the Core Crew goes to another Dept. than dept, by the work it does. The others go to dept.'),
+            })
+            .optional(),
         members: z.array(z.strictObject({ ...memberFields(8_000), dept: inDept })).max(MEMBERS_MAX).default([]).describe('Crew Members the Core Crew lacks, only those the business needs.'),
     })
     .refine(({ newDepts, coreCrew, members }) => Boolean(coreCrew) || members.length > 0 || newDepts.length > 1, 'asks for too little. Use the tool for that one thing.')
@@ -41,7 +53,7 @@ class DeptsMissing extends ChiefRefusal {
 
 export const setUp: Change<SetupInput> = {
     input: setupInput as unknown as z.ZodType<SetupInput>,
-    writeCalls: ({ newDepts, coreCrew, members }) => (newDepts.length ? 2 : 0) + (coreCrew ? 1 : 0) + members.length,
+    writeCalls: ({ newDepts, coreCrew, members }) => (newDepts.length ? 2 : 0) + (coreCrew ? 1 : 0) + (coreCrew?.places?.length ?? 0) + members.length,
     async prepare(ctx, asked) {
         const { newDepts, coreCrew, members } = asked
         await ctx.reserve(5)
@@ -70,7 +82,17 @@ export const setUp: Change<SetupInput> = {
         const crewDept = coreCrew && deptOf(coreCrew.dept)
         const crew = crewAnswer.parse(crewRead).agents
         if (template?.coworkers.length && template.coworkers.every(member => crew.some(agent => same(agent.name, member.name)))) throw refuse(`${template.name} is in this workspace already, by the names of its Crew Members. Leave it out.`)
-        const taken = [...crew.map(agent => ({ name: agent.name, dept: agent.space_id })), ...(template?.coworkers ?? []).map(member => ({ name: member.name, dept: crewDept?.id }))]
+        const places = new Map<string, Box>()
+        for (const { member, dept } of coreCrew?.places ?? []) {
+            const placed = template?.coworkers.find(entry => same(entry.name, member))
+            if (!template || !placed) throw refuse(`${template?.name ?? 'That Core Crew'} has nobody called ${member}. It has ${template?.coworkers.map(entry => entry.name).join(', ')}.`)
+            if (places.has(placed.name)) throw refuse(`places names ${placed.name} twice.`)
+            places.set(placed.name, deptOf(dept))
+        }
+        const placeOf = (name: string) => places.get(name) ?? crewDept
+        const moving = [...places].filter(([, dept]) => dept.id !== crewDept?.id)
+        for (const [name, dept] of moving) if (crew.some(agent => agent.space_id === dept.id && same(agent.name, name))) throw refuse(`${dept.name} already has a Crew Member called ${name}. Take another Dept.`)
+        const taken = [...crew.map(agent => ({ name: agent.name, dept: agent.space_id })), ...(template?.coworkers ?? []).map(member => ({ name: member.name, dept: placeOf(member.name)?.id }))]
         const cubes: (Cube | null)[] = []
         const joining = members.map((member, i) => {
             const dept = deptOf(member.dept)
@@ -90,7 +112,7 @@ export const setUp: Change<SetupInput> = {
                 title: total ? `Set up ${count(total, 'Crew Member', 'Crew Members')}` : `Add ${count(newDepts.length, 'Dept.', 'Depts.')}`,
                 rows: [
                     ...(newDepts.length ? [row('New Depts.', newDepts.join('\n'))] : []),
-                    ...(template && crewDept ? [row('Core Crew', `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => (member.role ? `${member.name}: ${member.role}` : member.name)).join('\n') || 'None')] : []),
+                    ...(template && crewDept ? [row('Core Crew', moving.length ? template.name : `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => `${member.name}${member.role ? `: ${member.role}` : ''}${moving.length ? `, in ${placeOf(member.name)?.name}` : ''}`).join('\n') || 'None')] : []),
                     ...joining.flatMap(({ name, description, dept, cube, instructions }) => [row(name, `${description}\nIn ${dept.name}${cube ? `, with the cube ${cube.name}` : ''}`), row(`Instructions of ${name}`, instructions, true)]),
                 ],
                 note: 'Each starts switched on while your plan has a free slot, and can use the apps you shared with everyone.',
@@ -100,6 +122,7 @@ export const setUp: Change<SetupInput> = {
                 const made: string[] = []
                 const switchedOff: string[] = []
                 const notes: string[] = []
+                let arrived: Arrived[] | null | undefined
                 const ids = new Map(boxes.map(box => [box.name, box.id]))
                 // Each puts what it made in `made`, before it may throw.
                 const steps: { what: string; make(): Promise<unknown> }[] = [
@@ -130,7 +153,37 @@ export const setUp: Change<SetupInput> = {
                                       const entry = await installOne(org, ctx.workspaceId, template.id, crewDept, WRITE_TIMEOUT_MS)
                                       if (entry.alreadyInstalled) return notes.push(`${template.name} was in this workspace already, so it was not added to ${crewDept.name}.`)
                                       made.push(template.name)
-                                      notes.push(...(await arrivals(ctx, template, entry)))
+                                      const came = await arrivals(ctx, template, entry)
+                                      arrived = came.here
+                                      notes.push(...came.notes)
+                                  },
+                              },
+                          ]
+                        : []),
+                    // The hub puts a whole template in one Dept.: those who belong elsewhere move right after. One that cannot
+                    // move is there and works, so it is said and the rest goes on.
+                    ...(moving.length
+                        ? [
+                              {
+                                  what: `moving ${moving.map(([name, dept]) => `${name} to ${dept.name}`).join(', ')}`,
+                                  async make() {
+                                      if (arrived === undefined) return
+                                      const said = { refused: [] as string[], unclear: [] as string[], off: [] as string[] }
+                                      // One after another: each move makes the hub write its whole map of who is in which Dept.
+                                      for (const [name, dept] of moving) {
+                                          const member = arrived?.find(agent => same(agent.name, name))
+                                          // Never made: arrivals() said so.
+                                          if (arrived && !member) continue
+                                          const spaceId = ids.get(dept.name)
+                                          const timeoutMs = Math.min(MOVE_TIMEOUT_MS, started + SETUP_START_MS + WRITE_TIMEOUT_MS - Date.now())
+                                          if (member && !member.on) said.off.push(name)
+                                          else if (!member || !spaceId || timeoutMs <= 0) said.refused.push(name)
+                                          else await org('updateCoworker', { params: { workspaceId: ctx.workspaceId, coworkerId: member.id }, body: { spaceId }, timeoutMs }).catch(err => (clearlyRefused(err) ? said.refused : said.unclear).push(name))
+                                      }
+                                      const main = crewDept?.name
+                                      if (said.off.length) notes.push(`In ${main} for now, because one that is switched off cannot move: ${said.off.join(', ')}.`)
+                                      if (said.refused.length) notes.push(`Not moved, so still in ${main}: ${said.refused.join(', ')}.`)
+                                      if (said.unclear.length) notes.push(`No clear answer on moving ${said.unclear.join(', ')}: look at the Dept.`)
                                   },
                               },
                           ]

@@ -204,7 +204,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
         if (path.startsWith('/workspaces/7/coworkers/') && method === 'PATCH') {
             const agent = state.agents.find(a => a.id === path.split('/').pop())
             if (options.refuseWrite) return json({ error: { code: 'refused', reason: options.refuseWrite.reason, message: 'x' } }, options.refuseWrite.status)
-            if (agent) Object.assign(agent, body)
+            if (agent) Object.assign(agent, body, body.spaceId ? { space_id: body.spaceId } : {})
             return json({ ok: true })
         }
         if (path === '/workspaces/7/templates' && method === 'POST') {
