@@ -22,6 +22,22 @@ function stubOrg() {
     return { org, installs }
 }
 
+describe('a Core Crew from the phone', () => {
+    it('arrives in its own cubes', async () => {
+        const given: unknown[] = []
+        const org = (async (operation, input) => {
+            if (operation === 'listTemplates') return { data: [template('t-core', 'Core Crew')] }
+            if (operation === 'listBoxes') return { boxes: [{ id: 'b1', name: 'Front Desk', coworkerCount: 0 }] }
+            if (operation === 'installTemplates') return { installed: [{ templateId: 't-core', coworkerIds: ['c1'], alreadyInstalled: false }] }
+            if (operation === 'listCoworkerImages') return { images: [{ id: 'i1', name: 'Gem' }] }
+            if (operation === 'listCoworkers') return { agents: [{ id: 'c1', name: 'Callie' }] }
+            return given.push([operation, input?.params?.coworkerId, input?.body])
+        }) as OrgCall
+        await installTemplate(org, { workspaceId: 7, userId: 'u1', admin: true }, { templateId: 't-core' })
+        expect(given).toEqual([['updateCoworker', 'c1', { imageId: 'i1' }]])
+    })
+})
+
 const admin = { workspaceId: 7, userId: 'u1', admin: true }
 
 describe('our copies of the library', () => {

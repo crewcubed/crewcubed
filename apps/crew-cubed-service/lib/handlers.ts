@@ -3,6 +3,7 @@ import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organiz
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
+import { wearOwnCubes } from './core-cubes.js'
 import { createDeptNamed, offeredTemplates, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
 import { ServiceError } from './errors.js'
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
@@ -33,6 +34,7 @@ export async function installTemplate(org: OrgCall, caller: Caller, body: unknow
     const dept = installDept(await boxes(org, caller), input.deptId)
     const result = await installOne(org, caller.workspaceId, input.templateId, dept)
     if (result.alreadyInstalled) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
+    if (core.some(template => template.id === input.templateId)) await wearOwnCubes(org, org, caller.workspaceId, result.coworkerIds)
     const landed = dept ?? (await boxes(org, caller))[0]
     if (!landed) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
     return { templateId: input.templateId, deptId: landed.id, memberIds: result.coworkerIds, warnings: [] }

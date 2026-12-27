@@ -8,6 +8,7 @@ import { ChiefRefusal } from './chief-errors.js'
 import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Arrived, type Cube } from './chief-members.js'
 import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
+import { wearOwnCubes } from './core-cubes.js'
 import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
 
 // The apps wait 130 seconds for an approval: 20 for the reads before, this long to start the last write, WRITE_TIMEOUT_MS for it.
@@ -153,7 +154,7 @@ export const setUp: Change<SetupInput> = {
                                       const entry = await installOne(org, ctx.workspaceId, template.id, crewDept, WRITE_TIMEOUT_MS)
                                       if (entry.alreadyInstalled) return notes.push(`${template.name} was in this workspace already, so it was not added to ${crewDept.name}.`)
                                       made.push(template.name)
-                                      const came = await arrivals(ctx, template, entry)
+                                      const [came] = await Promise.all([arrivals(ctx, template, entry), wearOwnCubes(ctx.org, org, ctx.workspaceId, entry.coworkerIds)])
                                       arrived = came.here
                                       notes.push(...came.notes)
                                   },

@@ -68,6 +68,16 @@ describe('One-Card Setup', () => {
     const SORTED = { newDepts: ['Office'], coreCrew: { templateId: 't-barber', dept: 'Front Desk', places: [{ member: 'stella', dept: 'office' }] }, members: [member('Nora', 'Office')] }
     const moves = (t: ReturnType<typeof setup>) => t.writes().filter(call => call.method === 'PATCH')
 
+    it('dresses each of the Core Crew in its own cube, from both cards', async () => {
+        const pictures = ['Grace', 'Stella', 'Roger'].map(name => ({ id: `img-${name}`, name }))
+        for (const [name, args] of [['crew_set_up', SORTED], ['crew_install_template', { templateId: 't-barber', deptId: 'b2' }]] as const) {
+            const t = setup({ pictures })
+            await t.chief(name, args)
+            await t.approve()
+            expect(moves(t).flatMap(({ body }) => ((body as any).imageId ? [(body as any).imageId] : [])).sort()).toEqual(['img-Grace', 'img-Stella'])
+        }
+    })
+
     it('puts each of the Core Crew in the Dept. of its work, on the same card', async () => {
         const t = setup()
         await t.chief('crew_set_up', SORTED)
