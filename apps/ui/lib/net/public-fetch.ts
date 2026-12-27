@@ -1,10 +1,12 @@
 import dns from 'node:dns'
 import { lookup } from 'node:dns/promises'
 import { BlockList, isIP, type LookupFunction } from 'node:net'
+import { announcesMoreThan, bestEffort } from '@rerun/contracts'
 import { Agent } from 'undici'
 import { discardBody } from './discard-body'
 
 const FETCH_TIMEOUT_MS = 10_000
+const MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 const MAX_REDIRECTS = 3
 
 const NON_PUBLIC = new BlockList()
@@ -72,9 +74,56 @@ export const publicOnlyLookup: LookupFunction = (hostname, options, callback) =>
 
 const publicOnlyDispatcher = new Agent({ connect: { lookup: publicOnlyLookup } })
 
+export class ResponseTooLargeError extends Error {
+    constructor(readonly maxBytes: number) {
+        super(`The answer is longer than ${maxBytes} bytes`)
+        this.name = 'ResponseTooLargeError'
+    }
+}
+
+// Reading past `maxBytes` fails with a ResponseTooLargeError. Nothing is pulled before somebody reads,
+// so a caller that only looks at the status and the headers still lets the body go untouched.
+function cappedBody(res: Response, maxBytes: number): ReadableStream<Uint8Array> | null {
+    const source = res.body
+    if (!source) return null
+    if (announcesMoreThan(res, maxBytes)) {
+        bestEffort(source.cancel(), 'discard a capped read')
+        return new ReadableStream({ start: controller => controller.error(new ResponseTooLargeError(maxBytes)) })
+    }
+    const reader = source.getReader()
+    let size = 0
+    return new ReadableStream<Uint8Array>(
+        {
+            async pull(controller) {
+                const { done, value } = await reader.read()
+                if (done) return controller.close()
+                size += value.byteLength
+                if (size > maxBytes) {
+                    bestEffort(reader.cancel(), 'discard a capped read')
+                    return controller.error(new ResponseTooLargeError(maxBytes))
+                }
+                controller.enqueue(value)
+            },
+            cancel: reason => reader.cancel(reason),
+        },
+        { highWaterMark: 0 },
+    )
+}
+
+function withCappedBody(res: Response, maxBytes: number): Response {
+    const body = cappedBody(res, maxBytes)
+    if (!body) return res
+    const capped = new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
+    Object.defineProperty(capped, 'url', { value: res.url })
+    Object.defineProperty(capped, 'redirected', { value: res.redirected })
+    return capped
+}
+
+type FetchPublicOptions = { timeoutMs?: number; maxRedirects?: number; maxBytes?: number }
+
 // Only GET and HEAD follow a redirect, each hop re-checked. A POST gets its 3xx back as is: a token
 // or registration endpoint has no reason to redirect, and replaying the body elsewhere would leak it.
-export async function fetchPublic(url: string, init: RequestInit = {}, { timeoutMs = FETCH_TIMEOUT_MS, maxRedirects = MAX_REDIRECTS }: { timeoutMs?: number; maxRedirects?: number } = {}): Promise<Response> {
+export async function fetchPublic(url: string, init: RequestInit = {}, { timeoutMs = FETCH_TIMEOUT_MS, maxRedirects = MAX_REDIRECTS, maxBytes = MAX_RESPONSE_BYTES }: FetchPublicOptions = {}): Promise<Response> {
     const method = (init.method ?? 'GET').toUpperCase()
     const followsRedirects = method === 'GET' || method === 'HEAD'
     let current = url
@@ -82,7 +131,7 @@ export async function fetchPublic(url: string, init: RequestInit = {}, { timeout
         await assertPublicUrl(current)
         const res = await fetch(current, { ...init, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs), dispatcher: publicOnlyDispatcher } as RequestInit)
         const location = res.headers.get('location')
-        if (!followsRedirects || res.status < 300 || res.status >= 400 || !location || hop >= maxRedirects) return res
+        if (!followsRedirects || res.status < 300 || res.status >= 400 || !location || hop >= maxRedirects) return withCappedBody(res, maxBytes)
         discardBody(res)
         current = new URL(location, current).toString()
     }

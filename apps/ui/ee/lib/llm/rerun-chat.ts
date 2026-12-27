@@ -1,6 +1,6 @@
 import { after } from 'next/server'
 import { openRouterApiBase, PROMPT_CACHE_TTL_HEADER, promptCacheTtlOf, RERUN_BUDGET_ERROR_CODE, rerunTierOf, withAnthropicCacheBreakpoints, type AiRegion, type CatalogEntry, type PromptCacheTtl } from '@rerun/contracts'
-import { notInRegionAnswer } from '@/lib/ai/openrouter'
+import { notInRegionAnswer, readChatRequest } from '@/lib/ai/openrouter'
 import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
 import { RERUN_TIER_REASONING, RERUN_UPSTREAM_MODELS } from '@/lib/engine/constants'
 import { MICROS_PER_USD } from '@/ee/lib/billing/plans'
@@ -45,17 +45,12 @@ export async function POST(req: Request) {
     const token = header.startsWith('Bearer ') ? header.slice(7) : ''
     if (!token) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-    // Nothing bounds this body (the route sits outside the proxy's size cap, images travel inline),
-    // so only a box the hub knows gets it read.
+    // Only a box the hub knows gets its body read.
     const resolved = await getWorkspaceBudgetByEngineKey(token)
     if (!resolved) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-    let body: Record<string, unknown>
-    try {
-        body = (await req.json()) as Record<string, unknown>
-    } catch {
-        return Response.json({ error: 'Invalid JSON' }, { status: 400 })
-    }
+    const body = await readChatRequest(req)
+    if (body instanceof Response) return body
 
     // The box names an alias, the hub says what it resolves to. Rewriting rather than refusing an
     // unknown id is what lets a box that has not self-updated keep running the current model, and

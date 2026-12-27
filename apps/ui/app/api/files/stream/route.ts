@@ -1,4 +1,4 @@
-import { LEGACY_UPLOAD_MAX_BYTES, MAX_UPLOAD_FILE_BYTES } from '@rerun/contracts'
+import { LEGACY_UPLOAD_MAX_BYTES, MAX_UPLOAD_FILE_BYTES, readCapped } from '@rerun/contracts'
 import { AuthorizationError } from '@/app/api/_auth/ownership'
 import { resolveRunTarget } from '@/app/api/_services/chat.service'
 import { requireWorkspaceConnection } from '@/app/api/_auth/workspace-target'
@@ -68,15 +68,13 @@ async function upload(req: Request) {
 type UploadCopy = Awaited<ReturnType<typeof getTranslations<'files.uploadOutcome'>>>
 
 async function uploadThroughLegacyRoute(conn: EngineConnection, base: string, input: { dir: string; name: string; size: number; req: Request }, t: UploadCopy): Promise<Response> {
-    if (input.size > LEGACY_UPLOAD_MAX_BYTES) {
-        return Response.json(
-            { error: t('engineUpdateNeeded', { limit: LEGACY_UPLOAD_MAX_BYTES / MB }) },
-            { status: 409 },
-        )
-    }
-    const blob = await input.req.blob()
-    await engine.uploadFile(conn, base, new File([blob], input.name), input.dir)
-    return Response.json({ path: [input.dir, input.name].filter(Boolean).join('/'), bytes: blob.size }, { status: 201 })
+    const tooLarge = () => Response.json({ error: t('engineUpdateNeeded', { limit: LEGACY_UPLOAD_MAX_BYTES / MB }) }, { status: 409 })
+    if (input.size > LEGACY_UPLOAD_MAX_BYTES || !input.req.body) return tooLarge()
+    // The size is the caller's word: the bytes are counted as they come.
+    const bytes = await readCapped(input.req.body, LEGACY_UPLOAD_MAX_BYTES)
+    if (!bytes) return tooLarge()
+    await engine.uploadFile(conn, base, new File([bytes], input.name), input.dir)
+    return Response.json({ path: [input.dir, input.name].filter(Boolean).join('/'), bytes: bytes.byteLength }, { status: 201 })
 }
 
 function errorResponse(err: unknown, name: string, t: UploadCopy): Response {

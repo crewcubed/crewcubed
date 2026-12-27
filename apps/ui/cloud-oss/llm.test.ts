@@ -4,6 +4,7 @@ vi.mock('@/app/api/_services/workspace-engine.service', () => ({ authenticateEng
 vi.mock('@/lib/workspace/ai-data.server', () => ({ workspaceAiRegion: vi.fn(async () => 'us') }))
 
 const { rerunChatCompletions } = await import('./llm')
+const { endlessBody, streamedRequest } = await import('@/test/endless-body')
 
 const request = () => new Request('http://app/api/llm/chat/completions', { method: 'POST', headers: { authorization: 'Bearer box' }, body: JSON.stringify({ model: 'rerun-pro', messages: [] }) })
 
@@ -12,6 +13,18 @@ describe('rerunChatCompletions', () => {
     afterEach(() => {
         vi.unstubAllEnvs()
         vi.unstubAllGlobals()
+    })
+
+    it('answers 413 to a box sending a body that never ends, and stops reading it', async () => {
+        const upstream = vi.fn()
+        vi.stubGlobal('fetch', upstream)
+        const body = endlessBody(1024 * 1024)
+
+        const response = await rerunChatCompletions(streamedRequest('http://app/api/llm/chat/completions', body.stream, { authorization: 'Bearer box' }))
+
+        expect(response.status).toBe(413)
+        expect(body.pulled()).toBeLessThanOrEqual(52 * 1024 * 1024)
+        expect(upstream).not.toHaveBeenCalled()
     })
 
     it('drops the encoding of a body fetch has already decompressed, so a call that does not stream can parse it', async () => {

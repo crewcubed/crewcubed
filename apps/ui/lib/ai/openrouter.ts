@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { isNotInRegionError, openRouterApiBase, type AiRegion } from '@rerun/contracts'
+import { isNotInRegionError, openRouterApiBase, readTextCapped, type AiRegion } from '@rerun/contracts'
 
 export function hasOpenRouterKey(): boolean {
     return Boolean(process.env.OPENROUTER_API_KEY)
@@ -27,4 +27,18 @@ export async function notInRegionAnswer(upstream: Response, region: AiRegion): P
     if (!isNotInRegionError(await upstream.clone().text().catch(() => ''))) return null
     const message = `This model is not offered in ${REGION_NAMES[region]}. Pick another model, or change the region in Settings › Privacy.`
     return Response.json({ error: { message, code: MODEL_NOT_IN_REGION_ERROR } }, { status: 403 })
+}
+
+// What a box sends `/api/llm`, which sits outside the proxy's size cap since images travel inline.
+// Past what any provider takes in one request, the hub does not read on.
+const MAX_CHAT_REQUEST_BYTES = 50 * 1024 * 1024
+
+export async function readChatRequest(req: Request): Promise<Record<string, unknown> | Response> {
+    try {
+        const text = await readTextCapped(req, MAX_CHAT_REQUEST_BYTES)
+        if (text === null) return Response.json({ error: 'Request too large' }, { status: 413 })
+        return JSON.parse(text) as Record<string, unknown>
+    } catch {
+        return Response.json({ error: 'Invalid JSON' }, { status: 400 })
+    }
 }

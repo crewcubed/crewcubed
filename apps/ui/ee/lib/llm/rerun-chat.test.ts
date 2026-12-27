@@ -7,6 +7,7 @@ import { markModelKey, workspaceKeySpentThisMonth, workspaceModelPlanOf } from '
 import type { WorkspaceModelPlan } from './workspace-model-route'
 import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
 import { POST } from './rerun-chat'
+import { endlessBody, streamedRequest } from '@/test/endless-body'
 
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }))
 vi.mock('@/lib/workspace/ai-data.server', () => ({ workspaceAiRegion: vi.fn(async () => 'global') }))
@@ -52,6 +53,27 @@ describe('POST /api/llm/chat/completions', () => {
         else process.env.RERUN_MAX_API_KEY = originalMaxKey
         if (originalOpenRouterKey === undefined) delete process.env.OPENROUTER_API_KEY
         else process.env.OPENROUTER_API_KEY = originalOpenRouterKey
+    })
+
+    it('answers 413 to a box sending a body that never ends, and stops reading it', async () => {
+        const fetchMock = vi.spyOn(globalThis, 'fetch')
+        const body = endlessBody(1024 * 1024)
+
+        const response = await POST(streamedRequest('https://hub.test/api/llm/chat/completions', body.stream, { authorization: 'Bearer engine-key', 'content-type': 'application/json' }))
+
+        expect(response.status).toBe(413)
+        expect(body.pulled()).toBeLessThanOrEqual(52 * 1024 * 1024)
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('still takes a request carrying a 5 MB image inline', async () => {
+        const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ choices: [] }))
+        const image = `data:image/png;base64,${'A'.repeat(7_000_000)}`
+
+        const response = await POST(request(RERUN_MODEL, { messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: image } }] }] }))
+
+        expect(response.status).toBe(200)
+        expect(String(fetchMock.mock.calls[0]?.[1]?.body)).toContain(image)
     })
 
     it('refuses with 402 and calls no model while the workspace credit is paused', async () => {

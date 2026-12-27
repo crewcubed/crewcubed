@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { hubEndpoint, hubErrorSchema } from '@rerun/contracts'
 import { z } from 'zod'
 
+import { endlessBody, streamedRequest } from '@/test/endless-body'
+
 const mocks = vi.hoisted(() => ({ requireWorkspaceContext: vi.fn(), requirePermission: vi.fn(), recordBuildDay: vi.fn(), user: null as Record<string, unknown> | null }))
 
 vi.mock('@/app/api/v1/_lib/build-days', () => ({ recordBuildDay: mocks.recordBuildDay }))
@@ -240,5 +242,51 @@ describe('apiRoute on a mobile endpoint', () => {
     it('names the endpoint it answers for, for the coverage test', () => {
         expect(apiRoute(named, { auth: 'member' }, async () => ({ name: '' })).endpoint).toBe(named)
         expect(hubErrorSchema.safeParse({ error: 'x', extra: 1 }).success).toBe(true)
+    })
+})
+
+describe('apiRoute body size', () => {
+    const MB = 1024 * 1024
+    const url = 'https://app.rerun.build/api/v1/test'
+
+    beforeEach(() => {
+        mocks.requireWorkspaceContext.mockReset()
+        mocks.requireWorkspaceContext.mockResolvedValue({ userId: 'user-1' })
+    })
+
+    it('answers 413 to a public route sent a body that never ends, and stops reading it', async () => {
+        const body = endlessBody()
+        const handler = vi.fn(async () => ({}))
+        const res = await apiRoute({ auth: 'public', body: z.object({ email: z.string() }) }, handler)(streamedRequest(url, body.stream), segment)
+        expect(res.status).toBe(413)
+        expect(handler).not.toHaveBeenCalled()
+        expect(body.pulled()).toBeLessThan(MB)
+    })
+
+    it('answers 413 to a body whose announced length is past the cap, before reading it', async () => {
+        const body = endlessBody()
+        const res = await apiRoute({ auth: 'member', body: z.object({}) }, async () => ({}))(streamedRequest(url, body.stream, { 'content-length': String(50 * MB) }), segment)
+        expect(res.status).toBe(413)
+        expect(body.pulled()).toBeLessThan(MB)
+    })
+
+    it('stops a signed-in route at its own cap', async () => {
+        const body = endlessBody()
+        const res = await apiRoute({ auth: 'member', body: z.object({}) }, async () => ({}))(streamedRequest(url, body.stream), segment)
+        expect(res.status).toBe(413)
+        expect(body.pulled()).toBeLessThan(11 * MB)
+    })
+
+    it('still reads the largest body a route takes: a sticker picture of 8 MB', async () => {
+        const data = 'a'.repeat(8_000_000)
+        const route = apiRoute({ auth: 'member', body: z.object({ data: z.string() }) }, async ({ body }) => ({ length: body.data.length }))
+        const res = await route(new Request(url, { method: 'POST', body: JSON.stringify({ data }) }), segment)
+        expect(await res.json()).toEqual({ length: 8_000_000 })
+    })
+
+    it('still reads a sign-in request on a public route', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({ email: z.string() }) }, async ({ body }) => body)
+        const res = await route(new Request(url, { method: 'POST', body: JSON.stringify({ email: 'ana@example.com' }) }), segment)
+        expect(await res.json()).toEqual({ email: 'ana@example.com' })
     })
 })

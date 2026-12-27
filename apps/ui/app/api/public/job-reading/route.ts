@@ -1,5 +1,7 @@
 import { EMPTY_READING, MAX_READABLE_LENGTH, MIN_READABLE_LENGTH, type JobReading } from '@rerun/ui/new-agent/reading'
 
+import { readTextCapped } from '@rerun/contracts'
+
 import { readAgentJob } from '@/lib/ai/read-agent-job'
 import { createReadingLimiter } from '@/lib/new-agent/public-reading-limit'
 import { readerCatalog } from '@/lib/new-agent/reader-catalog'
@@ -13,6 +15,8 @@ import { isLandingOrigin } from '@/lib/site'
 // since the composer sends its visitor to the app just as well with nothing read.
 
 const CACHE_MAX = 500
+// Far more than the MAX_READABLE_LENGTH characters the composer sends: anything longer reads as nothing.
+const MAX_BODY_BYTES = 16 * 1024
 const cache = new Map<string, JobReading>()
 const allow = createReadingLimiter()
 
@@ -31,7 +35,9 @@ function remember(text: string, reading: JobReading) {
 }
 
 async function read(request: Request): Promise<JobReading> {
-    const text = (await request.text()).trim().slice(0, MAX_READABLE_LENGTH)
+    const body = await readTextCapped(request, MAX_BODY_BYTES)
+    if (body === null) return EMPTY_READING
+    const text = body.trim().slice(0, MAX_READABLE_LENGTH)
     if (text.length < MIN_READABLE_LENGTH) return EMPTY_READING
 
     const known = cache.get(text)

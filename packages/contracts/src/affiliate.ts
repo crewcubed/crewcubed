@@ -3,6 +3,7 @@
 // lost there is a payout an affiliate never sees. The prefix is `/r` rather than the vendor name so
 // a blocklist has nothing to match on.
 
+import { announcesMoreThan, readCapped } from './capped-read.js'
 import { callPixelWhenLoaded } from './pixels.js'
 
 export const AFFILIATE_PROGRAM_ID = 'cmtiy5ghr0015cy8j2yvr4zrf'
@@ -76,6 +77,15 @@ function clientIp(headers: Headers): string | null {
     return headers.get('x-forwarded-for')?.split(',')[0].trim() || null
 }
 
+// These routes take anyone, outside the proxy that caps a body: a call of the pixel weighs a few KB.
+const MAX_AFFILIATE_BODY_BYTES = 64 * 1024
+
+async function affiliateBody(request: Request): Promise<Uint8Array<ArrayBuffer> | undefined | null> {
+    if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return undefined
+    if (announcesMoreThan(request, MAX_AFFILIATE_BODY_BYTES)) return null
+    return readCapped(request.body, MAX_AFFILIATE_BODY_BYTES)
+}
+
 export async function proxyAffiliateApi(request: Request, endpoint: AffiliateApiEndpoint): Promise<Response> {
     const upstream = new URL(AFFILIATE_API_ENDPOINTS[endpoint])
     upstream.search = new URL(request.url).search
@@ -91,14 +101,12 @@ export async function proxyAffiliateApi(request: Request, endpoint: AffiliateApi
         headers.set('x-forwarded-for', ip)
     }
 
+    const body = await affiliateBody(request)
+    if (body === null) return new Response(null, { status: 413 })
+
     let upstreamResponse: Response
     try {
-        upstreamResponse = await fetch(upstream, {
-            method: request.method,
-            headers,
-            body: request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer(),
-            cache: 'no-store',
-        })
+        upstreamResponse = await fetch(upstream, { method: request.method, headers, body, cache: 'no-store' })
     } catch {
         // A tracking call that cannot reach the vendor is not worth a 500 in the logs of every page.
         return new Response(null, { status: 502 })

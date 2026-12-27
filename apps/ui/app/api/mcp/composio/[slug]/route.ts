@@ -1,6 +1,6 @@
 import { after } from 'next/server'
 
-import { DRIVE_TOOLKIT, FOREMAN_AGENT_ID, isRecord, SERVICE_INSTANCE_ID_RE, serviceRegistryKey } from '@rerun/contracts'
+import { DRIVE_TOOLKIT, FOREMAN_AGENT_ID, isRecord, readCapped, SERVICE_INSTANCE_ID_RE, serviceRegistryKey } from '@rerun/contracts'
 import { loadManifest } from '@/app/api/_services/services.service'
 import { alertLostVaultEntry } from '@/app/api/_services/vault-alert.service'
 import { authenticateEngineToken, getWorkspaceConnection, type AuthenticatedWorkspace } from '@/app/api/_services/workspace-engine.service'
@@ -256,8 +256,8 @@ async function uploadBoxFile(ctx: BoxFileRequest, requested: string): Promise<Co
         discardBody(res)
         throw tooLarge
     }
-    const bytes = new Uint8Array(await res.arrayBuffer())
-    if (bytes.byteLength > MAX_ATTACHMENT_BYTES) throw tooLarge
+    const bytes = res.body ? await readCapped(res.body, MAX_ATTACHMENT_BYTES) : new Uint8Array()
+    if (!bytes) throw tooLarge
 
     const contentType = res.headers.get('Content-Type')?.split(';')[0].trim() ?? ''
     const mimetype = contentType.includes('/') ? contentType : 'application/octet-stream'
