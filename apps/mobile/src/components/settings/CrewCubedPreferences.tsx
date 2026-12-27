@@ -15,7 +15,7 @@ import { GROUPED_ROW_HEIGHT, Separator, SettingsRow } from '@/components/ui/Grou
 import { ProviderLogo } from '@/components/ui/ProviderLogo'
 import { planBillingUrl } from '@/data/crew-cubed-service'
 import { useAiConnections } from '@/data/useAiConnections'
-import { openInPhoneBrowser } from '@/lib/url'
+import { openBillingPage } from '@/lib/crew-cubed-billing'
 import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 
@@ -79,7 +79,7 @@ export function StrongLinkRow({ testID, label, value, onPress }: { testID: strin
     )
 }
 
-// The page of the workspace's plan at Stripe (card, invoices, cancelling), in the phone's browser as every payment.
+// The page of the workspace's plan at Stripe (card, invoices, cancelling), over the app.
 export function BillingRow() {
     const t = useTranslations('mobileUpgrades.screen')
     const { session, me } = useAuth()
@@ -88,7 +88,7 @@ export function BillingRow() {
         if (!session || !me || opening.current) return
         opening.current = true
         try {
-            await openInPhoneBrowser(await planBillingUrl({ accessToken: session.access_token, workspaceId: me.workspace.id }))
+            await openBillingPage(await planBillingUrl({ accessToken: session.access_token, workspaceId: me.workspace.id }))
         } finally {
             opening.current = false
         }
@@ -96,7 +96,7 @@ export function BillingRow() {
     return (
         <>
             <Separator />
-            <SettingsRow testID="row-billing" icon="credit-card" label={t('billing')} accessory="external" onPress={() => void open()} />
+            <SettingsRow testID="row-billing" icon="credit-card" label={t('billing')} accessory="chevron" onPress={() => void open()} />
         </>
     )
 }
