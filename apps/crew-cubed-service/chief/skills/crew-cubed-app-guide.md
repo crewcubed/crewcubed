@@ -157,9 +157,10 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 ## The Apps
 
-- **Phone:** iPhone, in public beta on TestFlight; Android is coming. **Desktop:** Mac, Windows and Linux,
-  downloaded from crewcubed.com; it updates itself. On Windows, if "Windows protected your PC" shows, choose
-  **More info**, then **Run anyway**.
+- **Phone:** iPhone, in public beta on TestFlight; Android, in beta, from the link in the welcome email (email
+  support@crewcubed.com if you do not have it). **Desktop:** Mac, Windows and Linux, downloaded from
+  crewcubed.com; it updates itself. On Windows, if "Windows protected your PC" shows, choose **More info**, then
+  **Run anyway**.
 - Sign in with Google, Apple, a code sent to your email or your phone number.
 - **Desktop only:** notifications, a count on the app icon, **Quick ask** (⌘⇧Spacebar on a Mac, Ctrl Shift Spacebar
   on Windows and Linux) to ask Chief from any app, or on a Mac a click on the Crew Cubed icon in the menu bar
