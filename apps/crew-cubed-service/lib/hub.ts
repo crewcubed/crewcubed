@@ -34,6 +34,10 @@ export const SIGN_UP_OPERATIONS = ['createWorkspace', 'getWorkspace', 'listWorks
 export type SignUpOperation = (typeof SIGN_UP_OPERATIONS)[number]
 const SIGN_UP_WORKSPACE_TOOLS: readonly string[] = ['list_schedules', 'upsert_schedule', 'send_message']
 
+// A plan that ended closes its workspaces, and one paid after all opens them (lib/plan-end.ts), with the app key. No delete.
+export const CLOSING_OPERATIONS = ['getWorkspace', 'archiveWorkspace', 'restoreWorkspace'] as const satisfies readonly OrgOperation[]
+export type ClosingOperation = (typeof CLOSING_OPERATIONS)[number]
+
 export type HubConfig = { origin: string; orgKey: string; fetch?: typeof fetch }
 
 export type CallInput = { params?: Record<string, string | number>; query?: Record<string, string>; body?: unknown; timeoutMs?: number }

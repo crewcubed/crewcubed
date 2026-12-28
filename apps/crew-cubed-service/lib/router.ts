@@ -4,7 +4,7 @@ import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
 import { giveCheckInZone } from './check-in-zone.js'
 import { bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
-import { approvedClient, BILLING_OPERATIONS, chiefClient, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
+import { approvedClient, BILLING_OPERATIONS, chiefClient, CLOSING_OPERATIONS, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { screenPage } from './chief-screens.js'
@@ -50,6 +50,8 @@ export type ServiceEnv = {
     // The payment link that sells the Crew Cubed plan; not a secret. Defaults to the live one.
     PLAN_PAYMENT_LINK?: string
     PLAN_MONTHLY_CREDITS?: string
+    // `on`: a plan that ended closes its workspaces (docs/crew-cubed/designs/plan-end.md).
+    PLAN_END_CLOSES?: string
     // Jason's own workspace: Chief there tells him when a paid upgrade could not be applied.
     UPGRADES_ALERT_WORKSPACE?: string
     // While set, the App Guide and the email page reach only these workspaces (ids, comma-separated): the
@@ -106,6 +108,7 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
         payOrigin,
         planLink: env.PLAN_PAYMENT_LINK ?? PLAN_PAYMENT_LINK,
         signUp: null,
+        closingOrg: env.PLAN_END_CLOSES === 'on' && env.ORG_KEY_APP ? orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }, CLOSING_OPERATIONS) : null,
         planCredits: /^\d{1,5}$/.test(env.PLAN_MONTHLY_CREDITS ?? '') ? Number(env.PLAN_MONTHLY_CREDITS) : 0,
         alertWorkspace: /^\d+$/.test(env.UPGRADES_ALERT_WORKSPACE ?? '') ? Number(env.UPGRADES_ALERT_WORKSPACE) : null,
     }

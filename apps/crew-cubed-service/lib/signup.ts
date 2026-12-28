@@ -11,12 +11,13 @@ import { BUTLER_RULES_BLOCK_TEXT } from '../chief/butler-rules.generated.js'
 import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
 import { payOwed } from './credits.js'
 import { HubFailed, type OrgCall, type SignUpOperation } from './hub.js'
+import { closedOf, endedAlready } from './plan-end.js'
 import { giveReadyMonths, type PlanCreditDeps } from './plan-credits.js'
 import { startAnswers, type StartAnswers } from './signup-answers.js'
 import { welcomeEmail, type SendMail } from './signup-email.js'
 import type { PlanCheckout } from './stripe.js'
 import { tellJason } from './upgrade-care.js'
-import { noteWorkspace, type WorkspaceKind } from './workspace-kind.js'
+import { noteWorkspace, SECOND_ENDING, type WorkspaceKind } from './workspace-kind.js'
 
 export type SignUpDeps = PlanCreditDeps & {
     signUpOrg: OrgCall<SignUpOperation>
@@ -44,6 +45,8 @@ type Row = {
     second?: Part
     // This address bought a workspace before: allowed, and Jason hears of it in case it was a mistake.
     again?: boolean
+    // Theirs from a plan that ended, closed but kept (lib/plan-end.ts).
+    closedBefore?: number[]
     // When Jason last heard of it, and whether that was a refusal: he is reminded each day it stays open.
     told?: { at: number; refused: boolean }
 }
@@ -69,8 +72,6 @@ const LEADS: Readonly<Record<WorkspaceKind, { kind: LeadKind; soul: string; desc
     work: { kind: 'chief', soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION },
     personal: { kind: 'butler', soul: BUTLER_RULES_BLOCK_TEXT, description: BUTLER_DESCRIPTION },
 }
-// The Checkout names the first workspace; the Personal one made beside a Work one carries it with this ending.
-export const SECOND_ENDING = ':personal'
 const HOME_DEPT_MAX = 45
 const CHECK_IN = {
     name: 'Daily check-in',
@@ -233,10 +234,10 @@ export type SignUpOutcome = 'done' | 'waits' | 'locked' | 'none'
 async function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part, kind: WorkspaceKind, first: boolean): Promise<'ready' | 'waits'> {
     if (part.workspaceId === undefined) {
         part.workspaceId = await createWorkspace(deps, first ? id : `${id}${SECOND_ENDING}`, nameOf(row, kind), kind)
+        // Before the row says it is made, so a failure here is tried again: a Personal workspace is never taken for a Work one.
+        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, id, kind, part.workspaceId)
         await saveRow(deps, id, row)
         if (first) await deps.kv(['HSET', EMAILS, emailHash(row.email), id])
-        // Before anybody is let in: a Personal workspace is never taken for a Work one.
-        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, id, kind, part.workspaceId)
     }
     const workspaceId = part.workspaceId
     const { setup } = workspaceView.parse(await deps.signUpOrg('getWorkspace', { params: { workspaceId } }))
@@ -271,11 +272,17 @@ async function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part
     return 'ready'
 }
 
+function againNote(row: Row): string {
+    if (row.closedBefore?.length) return ` The same customer has workspace ${row.closedBefore.join(' and ')} closed from a plan that ended. If they want it back, ask Claude Code to bring it back, so the new plan pays for it.`
+    return row.again ? ' The same email address already bought a workspace before: check with them in case it was a mistake.' : ''
+}
+
 async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutcome> {
     if (row.workspaceId === undefined) {
         if (!row.email) throw new Error('Stripe has no email address for it')
         const before = await deps.kv(['HGET', EMAILS, emailHash(row.email)])
         row.again = typeof before === 'string' && before !== id
+        if (row.again) row.closedBefore = await closedOf(deps.kv, String(before))
     }
     if ((await workspaceSteps(deps, id, row, row, firstKind(deps, row), true)) === 'waits') return 'waits'
     const workspaceId = row.workspaceId as number
@@ -290,7 +297,7 @@ async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutc
     // The customer's name and address leave our store with the row.
     await deps.kv(['HDEL', ROWS, id])
     const beside = row.second?.workspaceId === undefined ? '' : ` Their Personal workspace is ${row.second.workspaceId}.`
-    await tellJason(deps, `A new customer is set up in workspace ${workspaceId} and the welcome email is sent.${beside}${row.again ? ' The same email address already bought a workspace before: check with them in case it was a mistake.' : ''}`)
+    await tellJason(deps, `A new customer is set up in workspace ${workspaceId} and the welcome email is sent.${beside}${againNote(row)}`)
     return 'done'
 }
 
@@ -318,6 +325,12 @@ export async function advanceSignUp(deps: SignUpDeps, id: string, now = Date.now
             if (!row) return 'none'
             // Done while an older run still held its copy.
             if (await deps.kv(['GET', doneKey(id)])) return void (await deps.kv(['HDEL', ROWS, id])), 'none'
+            // Refunded and cancelled meanwhile: what was made is closed with its plan (lib/plan-end.ts).
+            if (await endedAlready(deps.kv, id)) {
+                await deps.kv(['SET', doneKey(id), 'ended', 'EX', DONE_KEPT_SECONDS])
+                await deps.kv(['HDEL', ROWS, id])
+                return 'none'
+            }
             try {
                 const outcome = await steps(deps, id, row)
                 if (outcome === 'waits') await trouble(deps, id, 'the hub is still setting it up', false, now)

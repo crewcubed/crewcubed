@@ -10,6 +10,9 @@ const KINDS = 'workspace-kinds:v1'
 // What one payer has, by the Checkout that pays for it.
 const PAIRS = 'workspace-pairs:v1'
 
+// The Checkout names the first workspace; the Personal one made beside a Work one carries it with this ending.
+export const SECOND_ENDING = ':personal'
+
 export const otherKind = (kind: WorkspaceKind): WorkspaceKind => (kind === 'work' ? 'personal' : 'work')
 
 export async function kindOf(kv: Command, workspaceId: number): Promise<WorkspaceKind> {
