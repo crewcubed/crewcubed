@@ -42,8 +42,9 @@ describe('the Home Crew', () => {
         expect(soulOf('Roxy')).not.toContain('advice')
     })
 
-    it('never pays', () => {
-        expect(homeSoul(HOME_CREW.find(member => member.name === 'Penny')!)).toContain('You never pay, move money or cancel anything')
-        expect(homeSoul(HOME_CREW.find(member => member.name === 'Shay')!)).toContain('You never check out or pay')
+    it('buys or pays only on a yes to that one purchase', () => {
+        expect(homeSoul(HOME_CREW.find(member => member.name === 'Penny')!)).toContain('only when the person says yes to that one')
+        expect(homeSoul(HOME_CREW.find(member => member.name === 'Shay')!)).toContain('One yes is one purchase.')
+        for (const member of HOME_CREW) expect(homeSoul(member)).toContain('Never ask for, type or repeat a password, a card number')
     })
 })
