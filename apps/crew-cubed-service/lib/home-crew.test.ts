@@ -114,6 +114,8 @@ describe('the Personal templates beside the Home Crew', () => {
         expect(homeSoul(memberOf('Job Hunt'))).toContain('never add a job, a title, a degree, a skill or a number that is not theirs')
         expect(homeSoul(memberOf('Tutor'))).toContain('start helping right away and teach while you do it')
         expect(homeSoul(memberOf('Tutor'))).toContain('never do is hand over a finished piece with no teaching in it')
+        expect(homeSoul(memberOf('Tutor'))).toContain('write one model paragraph in full')
+        expect(homeSoul(memberOf('Tutor'))).toContain('work one example all the way through')
     })
 
     it('keep only what a job needs about a child', () => {
