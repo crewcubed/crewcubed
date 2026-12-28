@@ -112,7 +112,8 @@ describe('the Personal templates beside the Home Crew', () => {
         expect(homeSoul(memberOf('Letters & Paperwork'))).toContain('You never promise how their own matter will come out.')
         expect(homeSoul(memberOf('Scam Guard'))).toContain('you never call something safe')
         expect(homeSoul(memberOf('Job Hunt'))).toContain('never add a job, a title, a degree, a skill or a number that is not theirs')
-        expect(homeSoul(memberOf('Tutor'))).toContain('you do not write the essay')
+        expect(homeSoul(memberOf('Tutor'))).toContain('start helping right away and teach while you do it')
+        expect(homeSoul(memberOf('Tutor'))).toContain('never do is hand over a finished piece with no teaching in it')
     })
 
     it('keep only what a job needs about a child', () => {
@@ -134,5 +135,18 @@ describe('the Personal templates beside the Home Crew', () => {
             expect(soul, member.name).toContain('setting a dose or telling somebody to start, stop or change a prescribed medicine')
         }
         for (const title of ['Pets', 'Kids & School']) expect(homeSoul(memberOf(title)), title).toContain('help first')
+    })
+
+    it('help first on everything, then point onward (Jason, 2026-12-27)', () => {
+        const rules = readFileSync(new URL('../chief/butler-parts.md', import.meta.url), 'utf8')
+        expect(rules).toContain('**Help first, then forward.**')
+        expect(rules).toContain('teach while doing it')
+        for (const member of [...HOME_CREW, ...members]) {
+            expect(homeSoul(member), member.name).toContain('Help first, then point onward.')
+            expect(homeSoul(member), member.name).toContain('Never answer with only a no or only a referral.')
+        }
+        expect(homeSoul(memberOf('Home Upkeep'))).toContain('help first: say what is likely wrong, what they can safely check or do themselves')
+        expect(homeSoul(memberOf('Job Hunt'))).toContain('show how to present what they really did at its strongest')
+        expect(homeSoul(memberOf('Travel'))).toContain('still do everything short of it')
     })
 })
