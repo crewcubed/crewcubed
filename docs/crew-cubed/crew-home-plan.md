@@ -1,91 +1,105 @@
-# [CREW-CUBED] Crew Home: a second workspace for home (Phase 2)
+# [CREW-CUBED] Work and Personal: two workspaces, one plan (Home Base)
 
-Status: planned 2026-12-17, not built. Phase 2: it starts once Crew HQ (Phase 1) is done (Jason, 2026-12-17:
-"We do Crew Home as Phase 2 after Crew HQ is done, then we tackle Home").
+Status: locked by Jason 2026-12-27. Build started the same day on `feat/work-personal-foundation`, behind a
+flag that is off by default. Earlier versions of this plan (a second workspace at +$29 on 2026-12-17, then one
+workspace with roles and tags) are in git history.
 
-## The decision
+## The decisions (Jason, 2026-12-27)
 
-A customer's home crew is **a second workspace**, not a section of the work one. To Crew Cubed it is simply
-a second workspace; "Work" and "Home" are how it is marketed (Jason: "It doesn't matter if it's work and home
-to us, that's just how we market it").
+| # | Decision |
+|---|---|
+| 1 | **Work and Personal are two different workspaces.** "No way around it." |
+| 2 | **$50 a month, one price.** Nothing changes in Stripe. |
+| 3 | **One Work and one Personal per payer**, never two of a kind. We set the type; the customer cannot change it. |
+| 4 | At sign-up they pick one, or both. **The other is free when they turn it on**, and is made only then. |
+| 5 | **500 credits in each workspace.** |
+| 6 | **No limits on Personal.** |
+| 7 | **Templates are split by type.** Core Crews by trade and business Specialists for Work; a basic Home Crew and Personal templates for Personal. |
+| 8 | Work: **Chief**, **Crew HQ**, **Core Crew**. Personal: **Butler**, **Home Base**, **Home Crew**. Owners can rename either lead. |
+| 9 | People move between their workspaces with the drop-down the apps already have. No Work \| Personal switch. |
+| 10 | No kids' accounts in version 1. Collect only what a feature needs. |
 
-Why not one workspace with a Home Dept.: a Dept. (Rerun's Box) only groups Crew Members. Rerun's own docs
-(`apps/docs/teams.mdx`, `apps/docs/brain.mdx`) say a Box hides nothing:
+## Why two workspaces
 
-- The Brain, the shared folder and the shared database belong to the whole workspace. A page can be filed
-  under a Box, but that only organizes it.
-- Everyone who reaches a Box sees its Crew Members' conversations, and an admin reaches every Box. No
-  conversation can be made private from an admin.
-- Rerun's guidance: data some members must never reach belongs in a workspace of its own.
+One workspace cannot keep the Personal side private. Every Crew Member of a workspace lives on one machine and
+runs as one user, and most have a shell. Tested on 2026-12-27 with a throwaway engine test: one Crew Member's
+`shell_exec` read another's memory file (`agents/<id>/memory/*.md`) on the first try. Roles and Dept. access
+close the doors in the app, not the folders on the machine. The Brain is also one pool per workspace
+(`apps/ui/app/api/_actions/brain.actions.ts`, `apps/engine/src/http/routes/search.ts`).
 
-A second workspace gives each side its own Chief, Brain, files, invites and conversations, with no change to
-Rerun's code.
+A workspace of its own has its own machine, Brain, files, people and chats, with no change to Rerun's code.
+
+## The money
+
+Wholesale is $15 a workspace today, falling to a $10 floor at 60 workspaces. 500 credits cost us about $5 when
+they are all used. Card fees are about $1.75 on $50.
+
+| Customer has | Pays | Left today | Left at the $10 rate |
+|---|---|---|---|
+| One workspace | $50 | about $30 | about $35 |
+| Both | $50 | about $10 | about $20 |
+
+To check on the invoice: whether the lower rate applies to every workspace or only to those past each step.
 
 ## How it works
 
-- **One login, one drop-down.** The apps already switch workspaces from a drop-down.
-- **Work or home, asked at the start.** Creating a workspace asks "Is this for work or for home?". The answer
-  picks the building (Crew HQ or Crew Home), the starter crew and the Specialists suggested first. Setup can
-  create one or both.
-- **The type is our setting.** Stored in the Crew Cubed service, never in Rerun. A switch in Preferences
-  changes it at any time; nothing is deleted, the Crew Members stay.
-- **Start over** is separate: it wipes the crew and its chats, behind a confirmation.
-- **Invites** follow the workspace: someone is invited to the work one, the home one, or both. Inside one
-  workspace an invite can already be limited to some Depts.
-- **Each workspace has its own Chief** (a regular Crew Member, so the home one can wear another star colour and
-  another name, which keeps "Call Chief" unambiguous).
+- **Type.** The Crew Cubed service keeps each workspace's type (`work` or `personal`) and which payer it
+  belongs to. Rerun does not know it. A workspace made before this has no record and counts as Work.
+- **Sign-up.** crewcubed.com/start/ already asks Business, Personal or Both. Business makes a Work workspace,
+  Personal a Personal one, Both makes the two. Each gets its lead, its first Dept. and its 500 credits.
+- **Turning on the other.** An admin of a payer's workspace asks for the other type; the service makes it if
+  that payer has none of that type. Cancelling the plan ends both.
+- **Someone who works for someone else** is a guest in their employer's Work workspace. For a Personal of
+  their own they sign up themselves; the employer cannot see into it.
+- **Leads.** Chief stays as he is, in the Dept. Crew HQ. Butler is the lead of a Personal workspace, in the
+  Dept. Home Base, found by his own description (as Chief is, `packages/contracts/src/crew-cubed-chief.ts`),
+  with his own rules block and version list. A workspace has one lead, so the code that expects one lead keeps
+  working: it learns "the lead of this workspace".
+- **Templates.** The service knows which templates are Personal. The catalog, the install step and the lead's
+  template tool answer by workspace type, and an install of the wrong type is refused. The phone's library is
+  our code. The desktop's library page is Rerun's: our script hides the wrong cards there (display only).
+- **Home Base.** A second set for the Crew HQ view (`docs/crew-cubed/crew-hq.md`): house art and a map of
+  rooms. Art generation is a spend and waits for Jason's go.
 
-## Price
+## The starter Home Crew (proposed, not yet approved)
 
-Cost to us: the wholesale fee per workspace, $15 a month at our tier on 2026-12-17, falling $0.10 for each
-workspace past 10 to a floor of $10 at 60 (Jason). The AI is the customer's own plan, so a second workspace
-adds no AI cost to us unless they buy our credit packs, which carry their own margin.
+| Crew Member | Job |
+|---|---|
+| Butler | Greets, sends the morning brief, sends work to the right Crew Member |
+| Calendar | Family schedule, reminders, clashes |
+| Meals & Groceries | Dinner ideas, recipes, the shopping list |
+| Bills & Money | Due dates, explains a confusing bill or letter, finds cheaper plans. Never pays. |
+| Shopping & Deals | Finds the thing, compares, watches for a better price |
 
-| Workspace | Price | Margin at $15 | Margin at the $10 floor |
-|---|---|---|---|
-| First | $50 a month | $35 | $40 |
-| **Second (add-on)** | **+$29 a month** | $14 | $19 |
+More Personal templates follow (ideas from the GrokBots and elsewhere): Health & Fitness, Entertainment,
+Travel, Home Upkeep, Wellness Coach, Parenting Tips, Job Hunt, Tutor, Scam Guard, Pets.
 
-- The $29 applies only while the first workspace is paid, on the same account. Both: $79 a month.
-- Room to move: $25 still clears $10 at today's cost; kept for a launch promotion ("Work + Home for $75").
-- To check: whether a lower rate applies to every workspace we run or only to the ones past each step
-  (the invoice shows it), and the minimum number of workspaces the white-label terms bill.
+- Each ships with routines so the crew acts first (a morning brief, a dinner idea at 4 PM).
+- "Wellness Coach" and "Parenting Tips", never "Therapy" or "Child Care". Anything touching health, money or
+  law carries a "not medical, financial or legal advice" line, and gets a legal read before launch.
 
-## Crew Home itself
+## Build order
 
-- A second building beside Crew HQ, drawn the same way, with home rooms: a kitchen for the chef, a home gym for
-  the fitness coach, a garage for the deal finder. It comes alive in the evening, Crew HQ during work hours.
-- Cubes dressed up (outfits on top of the cube, as the seasonal hats are drawn).
-- A small starter crew (the home Chief and two helpers), then personal Specialists one at a time: every extra
-  agent uses more of the customer's AI plan.
+Small PRs to `dev`, behind a flag that is off by default. Work workspaces must look and work as they do now,
+with tests. Each screen is tested on desktop and phone with screenshots.
 
-## Personal Specialists (first ideas)
+1. Service: workspace type, Butler (detection, rules, sign-up), templates by type
+2. Apps: Butler's name, star and office wherever Chief's show
+3. Home Crew and Personal templates in the Template Studio
+4. Turning on the other workspace, from the apps
+5. Welcome email, start and welcome pages for Personal and Both (wording needs Jason's yes)
+6. Home Base view (art on Jason's go)
 
-Home Life (dinner ideas, recipes, nearby restaurants, groceries), Health & Fitness (workouts, meals, skin
-care), Deal Finder / Personal Shopper (price drops), Calendar Keeper (schedule, morning brief), Entertainment
-(TV, film, nightlife, releases), Wellness Coach, Parenting Tips, Home Improvement, Gardening, image and meme
-design. Ideas also from the top personal templates of grokmarket.io and grok.com's marketplace (not pulled yet).
+## Later
 
-- Wellness Coach and Parenting Tips, never "Therapy" or "Child Care", and every helper that touches health,
-  money or law carries a "not medical, financial or legal advice" line.
-- Private helpers: a workspace admin sees every chat, so a helper like Wellness Coach is offered for a
-  workspace of one, and its install says that admins can read its chats. A device lock in our apps would only
-  hide a chat on that phone, so it is not sold as privacy.
-- Parked: reading SMS or iMessage (no app may read iMessages on an iPhone; maybe through the Mac app later);
-  image and meme design depends on the AI plan the customer connects.
+A big Call button on Home. A Crew Member with its own phone number (a spend). Dressing up and accessorizing a
+cube. Price-drop alerts and booking a table (tool checks first). Explaining a letter sent by email. A cheaper
+Personal-only price.
 
-## For both workspaces (can start before Phase 2)
+## Open
 
-- **Call Chief**: one button on the phone's Home, using the voice calls Rerun shipped in mobile 1.0.6.
-- **Proactive Crew Members**: each Specialist and Core Crew ships with routines already set (a morning brief,
-  a price watch, a Friday summary) and triggers where they fit (an email arrives). Routines and triggers are
-  Rerun's, so nothing of Rerun changes. To check: whether an install carries its routines, or Chief sets them
-  up right after.
-- Rerun's own Chief of Staff and its check-ins stay off (the workspace switch `chiefOfStaff`): our Chief is a
-  regular Crew Member, and a second chief would confuse.
-
-## Stores
-
-Personal customers weaken the "sold to businesses" exception to Apple's and Google's in-app payment rules.
-Settle how the phone sells Upgrades before a public store submission (fallback: no Upgrades row in the store
-builds; upgrades on the web or desktop).
+- Jason's approval of the starter Home Crew and the first Personal templates.
+- Jason's go for art (Butler's cube, Home Base).
+- Stores: personal customers weaken the "sold to businesses" exception to Apple's and Google's in-app payment
+  rules. Settle how the phone sells Upgrades before a public store submission.
+- Rerun's own Chief of Staff stays off, as before.
