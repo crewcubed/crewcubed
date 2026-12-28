@@ -5,6 +5,7 @@ import { LICENSES_TEXT } from './crew-cubed/licenses-text' // [CREW-CUBED] Licen
 import { brandName, shellLocale, t, underBrand } from './messages'
 import { quickAskMenuAccelerator } from './quick-ask'
 import { crewBlocksMenuItems } from './crew-blocks/register' // [CREW-CUBED] Blocks
+import { otherWorkspaceMenuItems } from './crew-cubed/other-workspace' // [CREW-CUBED] The plan's other workspace
 
 export type MenuActions = {
     openLink: (url: string) => void
@@ -46,6 +47,7 @@ export function buildMenu(actions: MenuActions): Menu {
             // The shortcuts are global (registered by quick-ask.ts): the menu only shows them.
             { id: 'quick-ask', label: t('tray.quickAsk'), accelerator: quickAskMenuAccelerator('text'), registerAccelerator: false, click: actions.quickAsk },
             { id: 'quick-ask-voice', label: t('tray.quickAskVoice'), accelerator: quickAskMenuAccelerator('voice'), registerAccelerator: false, click: actions.voiceQuickAsk },
+            ...otherWorkspaceMenuItems(), // [CREW-CUBED] The plan's other workspace
             { type: 'separator' },
             ...(mac ? [] : [{ label: t('menu.app.checkForUpdates'), click: actions.checkForUpdates }, licenses /* [CREW-CUBED] Licenses */, { type: 'separator' as const }]),
             mac ? { role: 'close' as const, label: t('menu.file.closeWindow') } : { role: 'quit' as const, label: t('menu.app.quit', { name }) },

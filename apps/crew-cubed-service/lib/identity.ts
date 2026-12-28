@@ -10,7 +10,7 @@ export type Caller = { workspaceId: number; userId: string; admin: boolean }
 export const bearerOf = (req: Request): string | undefined => req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
 
 // The person, from the hub alone. Enough to read what belongs to our own store; anything else goes through `callerOf`.
-export async function sessionOf(req: Request, hubOrigin: string, send: typeof fetch = fetch): Promise<Caller & { workspace: string }> {
+export async function sessionOf(req: Request, hubOrigin: string, send: typeof fetch = fetch): Promise<Caller & { workspace: string; email: string | null }> {
     const token = bearerOf(req)
     const workspaceHeader = req.headers.get(CREW_CUBED_SERVICE_HEADERS.workspace)
     const workspaceId = Number(workspaceHeader)
@@ -22,7 +22,7 @@ export async function sessionOf(req: Request, hubOrigin: string, send: typeof fe
     const me = meSchema.safeParse(await res.json().catch(() => null))
     if (!me.success) throw new ServiceError('hubUnavailable', 'Crew Cubed could not read your account. Try again in a moment.')
     if (me.data.workspace.id !== workspaceId) throw new ServiceError('wrongWorkspace', 'This workspace is not the one you are signed in to.')
-    return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin', workspace: me.data.workspace.name ?? '' }
+    return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin', workspace: me.data.workspace.name ?? '', email: me.data.user.email }
 }
 
 export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, send: typeof fetch = fetch): Promise<Caller> {

@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl'
 import { fetchWorkspaces } from '@/api/account'
 import { useAuth } from '@/auth/AuthProvider'
 import { useBrandWordmark } from '@/components/home/BrandWordmark'
+import { OtherWorkspaceItem } from '@/components/home/OtherWorkspaceItem'
 import { WorkspaceLogo } from '@/components/home/WorkspaceLogo'
 import { useWorkspaceLogoFiles, workspaceInitials, workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
@@ -21,17 +22,19 @@ const EMPTY_WORKSPACES: WorkspaceSummary[] = []
 
 export function WorkspaceMenu() {
     const { me, switchWorkspace } = useAuth()
-    const workspaces = useWorkspaces()
-    return <WorkspaceMenuView current={me?.workspace} workspaces={workspaces} onSwitch={switchWorkspace} />
+    const { workspaces, reload } = useWorkspaceList()
+    return <WorkspaceMenuView current={me?.workspace} workspaces={workspaces} onSwitch={switchWorkspace} onMade={reload} />
 }
 
 export function WorkspaceSubmenu() {
     const { me, switchWorkspace } = useAuth()
     const t = useTranslations('mobileHome')
-    const workspaces = useWorkspaces()
+    const { workspaces, reload } = useWorkspaceList()
     return (
         <SubMenu label={workspaceLabel(me?.workspace, t)} icon="layers">
             <WorkspaceToggles current={me?.workspace} workspaces={workspaces} onSwitch={switchWorkspace} />
+            {/* [CREW-CUBED] The plan's other workspace, where there is one to turn on. */}
+            <OtherWorkspaceItem onReady={reload} />
         </SubMenu>
     )
 }
@@ -39,6 +42,10 @@ export function WorkspaceSubmenu() {
 // Read again when the app comes back to the foreground, and when the phone moves to a workspace the
 // list does not hold yet: one joined from an invitation, or from the web.
 export function useWorkspaces(): WorkspaceSummary[] {
+    return useWorkspaceList().workspaces
+}
+
+function useWorkspaceList(): { workspaces: WorkspaceSummary[]; reload: () => void } {
     const { me, session } = useAuth()
     const accessToken = session?.access_token
     const userId = session?.user.id
@@ -52,12 +59,12 @@ export function useWorkspaces(): WorkspaceSummary[] {
         if (unknown) void reload()
     }, [unknown, currentId, reload])
 
-    return workspaces
+    return { workspaces, reload: () => void reload() }
 }
 
 type WorkspaceSwitchProps = { current: WorkspaceSummary | undefined; workspaces: WorkspaceSummary[]; onSwitch: (workspaceId: number) => void }
 
-function WorkspaceMenuView({ current, workspaces, onSwitch }: WorkspaceSwitchProps) {
+function WorkspaceMenuView({ current, workspaces, onSwitch, onMade }: WorkspaceSwitchProps & { onMade: () => void }) {
     const theme = useTheme()
     const t = useTranslations('mobileHome')
     const name = workspaceLabel(current, t)
@@ -82,6 +89,8 @@ function WorkspaceMenuView({ current, workspaces, onSwitch }: WorkspaceSwitchPro
             }
         >
             <WorkspaceToggles current={current} workspaces={workspaces} onSwitch={onSwitch} />
+            {/* [CREW-CUBED] The plan's other workspace, where there is one to turn on. */}
+            <OtherWorkspaceItem onReady={onMade} />
         </NativeMenu>
     )
 }

@@ -2,7 +2,7 @@
 import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
 
 import { giveCheckInZone } from './check-in-zone.js'
-import { bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
+import { activeWorkspace, bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, CLOSING_OPERATIONS, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
@@ -26,6 +26,7 @@ import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
 import { kindOf, type WorkspaceKind } from './workspace-kind.js'
 import { advanceSignUp, noteSignUp, sweepSignUps, workspaceSetUp, type SignUpDeps } from './signup.js'
+import { advanceOtherWorkspace, otherWorkspace, otherWorkspaceSetUp, startOtherWorkspace, sweepOtherWorkspaces } from './other-workspace.js'
 import { resendMail } from './signup-email.js'
 import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
@@ -141,6 +142,7 @@ async function signUpSweep(req: Request, env: ServiceEnv, send: typeof fetch): P
     if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) return Response.json({ error: 'not set up' }, { status: 503 })
     const signUps = signUpDeps(env, upgradeDeps(env, orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }), send), send)
     if (signUps) await sweepSignUps(signUps)
+    if (signUps) await sweepOtherWorkspaces(signUps)
     return Response.json({ done: true })
 }
 
@@ -154,6 +156,7 @@ async function hubEvent(req: Request, env: ServiceEnv, send: typeof fetch, later
     if ((event.type === 'workspace.ready' || event.type === 'workspace.setup_failed') && Number.isInteger(workspaceId) && workspaceId > 0) {
         const signUps = signUpDeps(env, upgradeDeps(env, orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }), send), send)
         if (signUps) later(workspaceSetUp(signUps, workspaceId).catch(err => console.error('[crew-cubed-service] sign-up: event not handled', workspaceId, err instanceof Error ? err.message : 'unknown')))
+        if (signUps) later(otherWorkspaceSetUp(signUps, workspaceId).catch(err => console.error('[crew-cubed-service] other workspace: event not handled', workspaceId, err instanceof Error ? err.message : 'unknown')))
     }
     return Response.json({ received: true })
 }
@@ -309,6 +312,26 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             // The person's own chats are read only while a personal card waits.
             const own = personal ? await personalCards(store, personOf({ origin: env.HUB_ORIGIN, token: bearerOf(req) as string, workspaceId, userId, send })) : []
             return jsonResponse({ admin, workspace, requests: [...requests, ...own].sort((a, b) => a.askedAt - b.askedAt) })
+        }
+
+        // The other workspace of the plan (lib/other-workspace.ts). The person's address comes from the hub's own session.
+        if (path === '/v1/workspaces/other' && (req.method === 'GET' || req.method === 'POST')) {
+            const session = await sessionOf(req, env.HUB_ORIGIN, send)
+            await activeWorkspace(org, session.workspaceId)
+            const who = { workspaceId: session.workspaceId, email: session.email }
+            // Without Stripe or the store there is nothing to show, and nothing to turn on.
+            const deps = (() => {
+                try {
+                    return signUpDeps(env, upgradeDeps(env, org, send), send)
+                } catch {
+                    return null
+                }
+            })()
+            if (req.method === 'GET') return jsonResponse(session.admin ? await otherWorkspace(deps, who) : { state: 'unavailable' })
+            requireAdmin(session)
+            const { answer, checkoutId } = await startOtherWorkspace(deps, who, body)
+            if (deps && checkoutId) later(advanceOtherWorkspace(deps, checkoutId).catch(err => console.error('[crew-cubed-service] other workspace: not started', err instanceof Error ? err.message : 'unknown')))
+            return jsonResponse(answer, 202)
         }
 
         const caller = await callerOf(req, env.HUB_ORIGIN, org, send)

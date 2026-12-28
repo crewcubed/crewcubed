@@ -98,6 +98,20 @@ export type LibraryCopy = z.infer<typeof libraryCopySchema>
 
 // `kind`: Work or Personal (docs/crew-cubed/crew-home-plan.md). `core` holds the Core Crews of a Work workspace, the Home
 // Crews of a Personal one. A service from before it sends none: a Work workspace.
+// The other workspace of a plan (Work beside Personal, or Personal beside Work): free, turned on once by the person who pays.
+// `unavailable`: nothing to show. `none`: it can be turned on. `making`: on its way. `ready`: there, under `workspaceId`.
+export const crewCubedOtherWorkspaceSchema = z.object({
+    kind: z.enum(['work', 'personal']).optional(),
+    other: z.enum(['work', 'personal']).optional(),
+    state: z.enum(['unavailable', 'none', 'making', 'ready']),
+    workspaceId: z.number().optional(),
+    // Its lead and where he lives: Butler in Home Base, Chief in Crew HQ.
+    lead: z.string().optional(),
+    dept: z.string().optional(),
+})
+export type CrewCubedOtherWorkspace = z.infer<typeof crewCubedOtherWorkspaceSchema>
+export const crewCubedOtherWorkspaceStartSchema = z.object({ name: z.string().max(200).optional() })
+
 export const coreCrewCatalogSchema = z.object({ kind: z.enum(['work', 'personal']).optional(), core: z.array(coreCrewTemplateSchema), library: z.array(libraryCopySchema).default([]) })
 export type CoreCrewCatalog = z.infer<typeof coreCrewCatalogSchema>
 
@@ -328,6 +342,8 @@ const endpoint = <const E extends ServiceEndpoint>(e: E): E => e
 
 export const crewCubedServiceApi = {
     catalog: endpoint({ method: 'GET', path: '/v1/catalog', response: coreCrewCatalogSchema, admin: false }),
+    otherWorkspace: endpoint({ method: 'GET', path: '/v1/workspaces/other', response: crewCubedOtherWorkspaceSchema, admin: false }),
+    startOtherWorkspace: endpoint({ method: 'POST', path: '/v1/workspaces/other', body: crewCubedOtherWorkspaceStartSchema, response: crewCubedOtherWorkspaceSchema, admin: true }),
     installTemplate: endpoint({ method: 'POST', path: '/v1/templates/install', body: installCoreTemplateSchema, response: installedCoreTemplateSchema, admin: true }),
     listDepts: endpoint({ method: 'GET', path: '/v1/depts', response: deptListSchema, admin: false }),
     createDept: endpoint({ method: 'POST', path: '/v1/depts', body: newDeptSchema, response: deptSchema, admin: true }),
