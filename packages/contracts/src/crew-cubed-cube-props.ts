@@ -3,10 +3,10 @@
 // What each cube agent holds, and the words that call for it, so a template's coworkers wear the cube
 // that fits their job and tools: Dash's magnifier for a lead scout, Leo's calculator for a bookkeeper.
 
-import { CUBE_NAMES, HASHED_CUBES } from './crew-cubed-cubes.js'
+import { CUBE_NAMES, HASHED_CUBES, type HOME_CUBE_NAMES } from './crew-cubed-cubes.js'
 
-// Chief's cube is picked only: no word and no hash ever lands a template's coworker on it.
-type CubeName = Exclude<(typeof CUBE_NAMES)[number], 'Chief'>
+// Chief's cube and the Home Crew's are picked only: no word and no hash ever lands a template's coworker on one.
+type CubeName = Exclude<(typeof CUBE_NAMES)[number], 'Chief' | (typeof HOME_CUBE_NAMES)[number]>
 
 const CUBE_WORDS: Record<CubeName, readonly string[]> = {
     Chase: ['phone', 'call', 'calls', 'sms', 'text', 'texting', 'whatsapp', 'twilio', 'voice', 'receptionist', 'dialer'],

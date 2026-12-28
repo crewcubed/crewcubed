@@ -86,6 +86,7 @@ function Limb({ angle, swing, style, colour, art }: { angle: SharedValue<number>
 function Body({ face }: { face: HqFace | null }) {
     if (!face) return <View pointerEvents="none" style={[styles.plain, { backgroundColor: '#2563eb' }]} />
     if (face.kind === 'upload') return <Image source={{ uri: face.source as string }} contentFit="cover" cachePolicy="memory-disk" style={[styles.upload, { borderColor: face.colour }]} accessibilityIgnoresInvertColors />
+    if (face.whole) return <Image pointerEvents="none" source={face.source} contentFit="contain" style={styles.whole} accessibilityIgnoresInvertColors />
     const { l, r, t } = face.body
     const clip = { top: (t / 100) * S, right: ((r + 1) / 100) * S, bottom: 0.23 * S, left: ((l + 1) / 100) * S }
     return (
@@ -126,7 +127,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
                 <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} art={art?.armL} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
                 <Body face={face} />
-                {face && <Hat body={face.body} upload={face.kind === 'upload'} size={S} />}
+                {face && !face.whole && <Hat body={face.body} upload={face.kind === 'upload'} size={S} />}
                 {cap && <View pointerEvents="none" style={[styles.cap, { backgroundColor: cap }]} />}
                 {held.back && (
                     <View pointerEvents="none" style={styles.back}>
@@ -210,6 +211,7 @@ const styles = StyleSheet.create({
     limbArt: { position: 'absolute' },
     legArt: { top: 0.74 * S, width: 0.2 * S, height: 0.26 * S },
     clip: { position: 'absolute', overflow: 'hidden', borderRadius: 6 },
+    whole: { position: 'absolute', left: -0.25 * S, top: -0.5 * S, width: 1.5 * S, height: 1.5 * S },
     upload: { position: 'absolute', top: 0.06 * S, right: 0.18 * S, bottom: 0.24 * S, left: 0.18 * S, borderRadius: 10, borderWidth: 2 },
     plain: { position: 'absolute', top: 0.04 * S, right: 0.18 * S, bottom: 0.24 * S, left: 0.18 * S, borderRadius: 10 },
     cap: { position: 'absolute', top: 0.01 * S, left: 0.26 * S, width: 0.48 * S, height: 0.12 * S, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },

@@ -1,0 +1,68 @@
+// [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+//
+// The Home Crew's cubes in Home Base, against the fake hub (crew-hub-fixture.mjs): each Crew Member wears one of
+// them, and the stage must draw its body art whole with its own arms and legs. Captures the building.
+//
+//   pnpm --filter rerun-desktop build   (RERUN_DESKTOP_CHANNEL=dev)
+//   node apps/desktop-app/e2e/crew-home-cubes.mjs [outDir]
+
+import { mkdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { CUBE_NAMES, HOME_CUBE_NAMES, lookWearingCube } from '@rerun/contracts'
+import { DESKTOP_DIR, startFakeHub } from './crew-hub-fixture.mjs'
+import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
+
+const require = createRequire(join(DESKTOP_DIR, 'package.json'))
+const { _electron: electron } = require('playwright')
+const outDir = process.argv[2] ?? join(DESKTOP_DIR, '../../.context/verify/crew-home-cubes')
+mkdirSync(outDir, { recursive: true })
+
+const WINGS = ['Kitchen', 'Money', 'Upkeep', 'Family', 'Travel']
+const STATUSES = ['idle', 'running', 'idle', 'waiting']
+const wearing = (name) => lookWearingCube({ eyes: 'dot', mouth: 'smile', color: '#3fa7ff' }, CUBE_NAMES.indexOf(name))
+const crew = HOME_CUBE_NAMES.filter((name) => name !== 'Butler')
+const HOME = {
+    boxes: [{ id: 'box-home', name: 'Home Base', createdAt: '2026-01-02T00:00:00Z' }, ...WINGS.map((name, i) => ({ id: `box-${i}`, name, createdAt: `2026-01-0${i + 3}T00:00:00Z` }))],
+    agents: [
+        { id: 'agent-butler', name: 'Butler', spaceId: 'box-home', status: 'idle', disabledAt: null, templateId: null, look: wearing('Butler') },
+        ...crew.map((name, i) => ({ id: `agent-${name.toLowerCase()}`, name, spaceId: `box-${i % WINGS.length}`, status: STATUSES[i % STATUSES.length], disabledAt: null, templateId: null, look: wearing(name) })),
+    ],
+    chiefOfStaff: false,
+}
+
+const fakeHub = await startFakeHub(HOME)
+const userData = temporaryFolder('crew-home-cubes-e2e-')
+const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: fakeHub.base, RERUN_DESKTOP_USER_DATA: userData } })
+let failed = false
+const check = (what, ok, seen) => {
+    console.log(`[e2e] ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${JSON.stringify(seen)}`}`)
+    if (!ok) failed = true
+}
+
+try {
+    const first = await app.firstWindow()
+    await first.waitForURL((url) => url.toString().startsWith(fakeHub.base), { timeout: 30000 })
+    const opened = app.waitForEvent('window', (page) => page.url().includes('crew-blocks.html'))
+    await app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.getMenuItemById('crew-blocks')?.click())
+    const page = await opened
+    page.on('pageerror', (error) => console.log('[page crash]', String(error.stack ?? error).slice(0, 600)))
+    await page.waitForSelector('.hq-plane', { timeout: 30000 })
+    await page.waitForSelector('.hq-character', { timeout: 30000 })
+    await page.waitForTimeout(2000)
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().includes('crew-blocks.html'))?.setContentSize(1400, 900))
+    await page.waitForTimeout(1500)
+
+    const drawn = await page.$$eval('.hq-character', (items) => items.map((item) => ({ id: item.dataset.agent, whole: !!item.querySelector('.hq-body-whole'), loaded: [...item.querySelectorAll('img.hq-body')].every((img) => img.complete && img.naturalWidth > 0), limbs: item.querySelectorAll('.hq-limb.has-art').length })))
+    check(`all ${HOME.agents.length} Crew Members are on the stage`, drawn.length === HOME.agents.length, drawn.length)
+    check('each wears its body art, whole and loaded', drawn.every((one) => one.whole && one.loaded), drawn.filter((one) => !one.whole || !one.loaded))
+    check('each has its own two arms and two legs', drawn.every((one) => one.limbs === 4), drawn.filter((one) => one.limbs !== 4))
+    await page.screenshot({ path: join(outDir, 'home-cubes.png') })
+    const plane = await page.$('.hq-plane')
+    await plane?.screenshot({ path: join(outDir, 'home-cubes-plane.png') })
+} finally {
+    await app.close()
+    fakeHub.close()
+}
+console.log(failed ? '[e2e] FAILED' : `[e2e] passed, captures in ${outDir}`)
+process.exit(failed ? 1 : 0)

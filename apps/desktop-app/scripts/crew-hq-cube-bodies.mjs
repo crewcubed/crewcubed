@@ -6,7 +6,7 @@
 // picture. Writes src/renderer/src/crew-blocks/hq/cube-bodies.json; `--check` fails when that file is stale.
 //   node apps/desktop-app/scripts/crew-hq-cube-bodies.mjs [--check]
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { CUBE_NAMES } from '@rerun/contracts'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,7 @@ const DESKTOP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CUBES_DIR = join(DESKTOP_DIR, 'resources/crew-cubed/cubes')
 const CHIEF_OF_STAFF = join(DESKTOP_DIR, 'src/renderer/src/crew-blocks/chief.png')
 const OUT = join(DESKTOP_DIR, 'src/renderer/src/crew-blocks/hq/cube-bodies.json')
+const ART_DIR = join(DESKTOP_DIR, 'src/renderer/src/crew-blocks/hq/art')
 
 const OPAQUE = 128
 const hex = (channel) => Math.round(channel).toString(16).padStart(2, '0')
@@ -83,10 +84,41 @@ async function measure(file) {
     return { l: round((l / width) * 100), r: round((r / width) * 100), t: round((top / height) * 100), colour }
 }
 
+// A cube with a body picture of its own (art/bodies/<cube>.webp: the body and what it wears, no arms, legs
+// or props, drawn whole) is measured there: the picture is 1.5 boxes wide and tall, the character's box
+// at its bottom centre. A hat makes the top band useless, so the sides are read lower, where only the
+// body is; the top is left at 0, since nothing is clipped and no seasonal hat goes on. The colour is the leg's.
+async function measureBodyArt(file, legFile) {
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const box = (info.width * 2) / 3
+    const [x0, y0] = [(info.width - box) / 2, info.height - box]
+    const span = (y) => {
+        let left = -1
+        let right = -1
+        for (let x = 0; x < info.width; x++) {
+            if (data[(y * info.width + x) * 4 + 3] < OPAQUE) continue
+            if (left < 0) left = x
+            right = x
+        }
+        return left < 0 ? null : [left, right]
+    }
+    const band = []
+    for (let y = Math.round(y0 + box * 0.45); y <= Math.round(y0 + box * 0.7); y++) band.push(span(y) ?? [x0, x0 + box])
+    const left = median(band.map(([l]) => l))
+    const right = median(band.map(([, r]) => r))
+    const leg = await sharp(legFile).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const colour = colourOf(leg.data, leg.info.width, [0, leg.info.height - 1]) ?? '#8a8f99'
+    return { l: round(((left - x0) / box) * 100), r: round(((x0 + box - 1 - right) / box) * 100), t: 0, colour }
+}
+
 const cubes = {}
-for (const name of CUBE_NAMES) cubes[name] = await measure(join(CUBES_DIR, `${name.toLowerCase()}.png`))
+for (const name of CUBE_NAMES) {
+    const file = name.toLowerCase()
+    const bodyArt = join(ART_DIR, 'bodies', `${file}.webp`)
+    cubes[name] = existsSync(bodyArt) ? await measureBodyArt(bodyArt, join(ART_DIR, 'limbs', file, 'leg-l.webp')) : await measure(join(CUBES_DIR, `${file}.png`))
+}
 const chiefOfStaff = await measure(CHIEF_OF_STAFF)
-const all = Object.values(cubes)
+const all = CUBE_NAMES.filter((name) => !existsSync(join(ART_DIR, 'bodies', `${name.toLowerCase()}.webp`))).map((name) => cubes[name])
 const fallback = { l: median(all.map((cube) => cube.l)), r: median(all.map((cube) => cube.r)), t: median(all.map((cube) => cube.t)) }
 const lines = Object.entries(cubes).map(([name, cube]) => `  ${JSON.stringify(name)}: ${JSON.stringify(cube)}`)
 const text = `{\n "fallback": ${JSON.stringify(fallback)},\n "chiefOfStaff": ${JSON.stringify(chiefOfStaff)},\n "cubes": {\n${lines.join(',\n')}\n }\n}\n`

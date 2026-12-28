@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CUBE_NAMES, HQ_CORPORATE_MAP, HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
+import { CUBE_NAMES, HOME_CUBE_NAMES, HQ_CORPORATE_MAP, HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 import bodies from '../src/renderer/src/crew-blocks/hq/cube-bodies.json'
 import { ROOM_ART, ROOM_FURNITURE, WING_WALLS } from '../src/renderer/src/crew-blocks/hq/art'
@@ -52,6 +52,21 @@ describe('the mansion set art', () => {
 
     it.each([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS])('has a wall for the %s Wing', (wall) => {
         expect(statSync(fileOf(WING_WALLS[wall])).size).toBeGreaterThan(0)
+    })
+})
+
+describe("the Home Crew's cube art", () => {
+    const HQ = join(__dirname, '../src/renderer/src/crew-blocks/hq/art')
+    const CUBES = join(__dirname, '../resources/crew-cubed/cubes')
+
+    it.each(HOME_CUBE_NAMES.map((name) => name.toLowerCase()))('ships a face, a body and four limbs for %s, each small', (cube) => {
+        expect(statSync(join(CUBES, `${cube}.png`)).size).toBeLessThan(30 * 1024)
+        expect(statSync(join(HQ, 'bodies', `${cube}.webp`)).size).toBeLessThan(30 * 1024)
+        for (const part of ['arm-l', 'arm-r', 'leg-l', 'leg-r']) expect(statSync(join(HQ, 'limbs', cube, `${part}.webp`)).size).toBeLessThan(8 * 1024)
+    })
+
+    it('has body art for no other cube', () => {
+        expect(readdirSync(join(HQ, 'bodies')).sort()).toEqual(HOME_CUBE_NAMES.map((name) => `${name.toLowerCase()}.webp`).sort())
     })
 })
 
