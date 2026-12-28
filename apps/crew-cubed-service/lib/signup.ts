@@ -180,9 +180,11 @@ async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promis
     })
 }
 
+// A row saved before the start page has a trade and no use.
+const useOf = (row: Row) => row.use ?? (row.line ? 'business' : undefined)
+
 function greeting(row: Row): string {
-    // A row saved before the start page has a trade and no use.
-    const use = row.use ?? (row.line ? 'business' : undefined)
+    const use = useOf(row)
     const business = `My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}.`
     if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
     if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello, ask me what you need to know, and recommend a crew before you add anybody: the business first, then my personal life.`
@@ -236,7 +238,7 @@ async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutc
         await saveRow(deps, id, row)
     }
     if (!deps.sendMail) throw new Error('No email service is set up')
-    await deps.sendMail(welcomeEmail(row.email, row.greetingName), `sign-up-${id}`)
+    await deps.sendMail(welcomeEmail(row.email, { greetingName: row.greetingName, name: row.name, use: useOf(row), home: row.home, credits: deps.planCredits }), `sign-up-${id}`)
     await deps.kv(['SET', doneKey(id), String(workspaceId), 'EX', DONE_KEPT_SECONDS])
     // The customer's name and address leave our store with the row.
     await deps.kv(['HDEL', ROWS, id])
