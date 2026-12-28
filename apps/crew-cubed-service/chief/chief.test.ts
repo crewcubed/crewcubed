@@ -58,8 +58,11 @@ describe("Butler's rules", () => {
 
     it('use the words of a home, and keep what must never be promised', () => {
         const plain = readable(BUTLER_RULES_BLOCK_TEXT)
-        for (const word of ['Butler', 'Home Base', 'Home Crew', 'Crew Member', 'Dept.', 'Chosen Crew', 'the Crew Cubed app on your phone', 'the Crew Cubed desktop app', 'not medical advice', 'not financial, investment or tax advice', 'not legal advice', 'a parent or guardian']) expect(plain, word).toContain(word.toLowerCase())
+        for (const word of ['Butler', 'Home Base', 'Home Crew', 'Crew Member', 'Wing', 'Chosen Crew', 'the Crew Cubed app on your phone', 'the Crew Cubed desktop app', 'not medical advice', 'not financial, investment or tax advice', 'not legal advice', 'a parent or guardian']) expect(plain, word).toContain(word.toLowerCase())
         expect(plain).not.toMatch(/\btherapy\b|\bchild care\b/)
+        // A Dept. is a Wing in a home, and no sentence lost its full stop to the change.
+        expect(BUTLER_RULES_BLOCK_TEXT).not.toMatch(/\bDepts?\./)
+        expect(BUTLER_RULES_BLOCK_TEXT).toContain('A Crew Member lives in exactly one Wing. Its handle')
     })
 
     it('stop the build when Chief\'s rules lose a part Butler\'s are written from', () => {

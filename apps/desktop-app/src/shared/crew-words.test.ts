@@ -32,7 +32,8 @@ describe('the texts of the open workspace', () => {
 
     it('leave nothing of a Work workspace in a Personal one', () => {
         const said = JSON.stringify([PAGE_STRINGS.butler, crewShellStrings()].map(pack => JSON.parse(JSON.stringify(pack)) as unknown))
-        expect(JSON.stringify(PAGE_STRINGS.butler)).not.toMatch(/\bChief\b|Crew HQ|Core Crew/)
+        expect(JSON.stringify(PAGE_STRINGS.butler)).not.toMatch(/\bChief\b|Crew HQ|Core Crew|\bDepts?\./)
+        expect(JSON.stringify(PAGE_STRINGS.butler)).toContain('Wing')
         expect(said).toContain('Home Base')
         expect(PAGE_STRINGS.chief.title).toBe('Crew HQ')
     })

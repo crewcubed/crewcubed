@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { homePack, homeWords, leadLabel, packFor } from './crew-cubed-home-words.js'
+import { homePack, homeWords, leadLabel, packFor, wingWords } from './crew-cubed-home-words.js'
 
 describe('the words of a Personal workspace', () => {
     it('says Butler, Home Base and Home Crew', () => {
@@ -18,7 +18,22 @@ describe('the words of a Personal workspace', () => {
         expect(homeWords("Your Chief of Staff can't be reached right now.")).toBe("Butler can't be reached right now.")
         expect(homeWords('Opens your Chief of Staff with the request typed in.')).toBe('Opens Butler with the request typed in.')
         expect(homeWords('Chiefs and mischief')).toBe('Chiefs and mischief')
-        expect(homeWords('Crew Cubed, Crew Member, Dept.')).toBe('Crew Cubed, Crew Member, Dept.')
+        expect(homeWords('Crew Cubed and Crew Member')).toBe('Crew Cubed and Crew Member')
+    })
+
+    it('calls a Dept. a Wing, and keeps the full stop only where a sentence ends', () => {
+        expect(wingWords('Untitled Dept.')).toBe('Untitled Wing')
+        expect(wingWords('No Dept.')).toBe('No Wing')
+        expect(wingWords('Dept.')).toBe('Wing')
+        expect(wingWords('{name}, {dept}, {status}')).toBe('{name}, {dept}, {status}')
+        expect(wingWords('Only an admin of your workspace can change Depts.')).toBe('Only an admin of your workspace can change Wings.')
+        expect(wingWords('Your workspace has no Dept. yet. Make one to add a crew.')).toBe('Your workspace has no Wing yet. Make one to add a crew.')
+        expect(wingWords('Every Dept., and new ones as you add them')).toBe('Every Wing, and new ones as you add them')
+        expect(wingWords('Moved to the Dept. {box}')).toBe('Moved to the Wing {box}')
+        expect(wingWords('A Crew Member lives in exactly one Dept. Its handle is its @mention.')).toBe('A Crew Member lives in exactly one Wing. Its handle is its @mention.')
+        expect(wingWords('Add, rename or delete Depts. in the desktop app.')).toBe('Add, rename or delete Wings in the desktop app.')
+        expect(homeWords('Chief moved it to another Dept. in Crew HQ')).toBe('Butler moved it to another Wing in Home Base')
+        expect(wingWords('Department of nothing')).toBe('Department of nothing')
     })
 
     it('changes every text of a pack, and nothing else in it', () => {

@@ -1,6 +1,6 @@
 // Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
-import { LEAD_DEPTS, LEAD_NAMES, SETTINGS_SCREENS, type LeadKind } from '@rerun/contracts'
+import { LEAD_DEPTS, LEAD_NAMES, SETTINGS_SCREENS, wingWords, type LeadKind } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
@@ -302,7 +302,10 @@ export function toolList(reach: Reach, personal = false): { name: string; descri
         return { name: tool.name, description: tool.description, inputSchema }
     })
     if (!personal) return list
-    return JSON.parse(HOME_WORDS.reduce((text, [from, to]) => text.replace(from, to), JSON.stringify(list))) as typeof list
+    const home = JSON.parse(HOME_WORDS.reduce((text, [from, to]) => text.replace(from, to), JSON.stringify(list))) as typeof list
+    // And a Dept. is a Wing there, in every description, the inputs' own included.
+    const wings = (value: unknown): unknown => (typeof value === 'string' ? wingWords(value) : Array.isArray(value) ? value.map(wings) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, each]) => [key, wings(each)])) : value)
+    return home.map(tool => ({ name: tool.name, description: wingWords(tool.description), inputSchema: wings(tool.inputSchema) as Record<string, unknown> }))
 }
 
 export async function runTool(ctx: ChiefContext, name: string, args: unknown, reach: Reach = { crew: true, next: true }): Promise<ToolAnswer> {
