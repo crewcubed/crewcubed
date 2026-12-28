@@ -52,7 +52,7 @@ function world() {
     const hellos: string[] = []
     const log: string[] = []
     const faults: Fault[] = []
-    const state = { hubMakesChief: true }
+    const state = { hubMakesChief: true, me: { email: 'sam@fade.test' as string | null, role: 'admin' } }
     const json = (data: unknown, status = 200) => Response.json(data, { status })
     const send = (async (input: URL | RequestInfo, init?: RequestInit) => {
         const url = new URL(String(input))
@@ -93,6 +93,7 @@ function world() {
                 if (!mails.some(mail => mail.key === key)) mails.push({ ...body, key })
                 return json({ id: 'm' })
             }
+            if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: state.me.email, name: null, avatarUrl: null }, workspace: { id: Number(new Headers(init?.headers).get('x-workspace-id')), name: 'W', iconUrl: null, plan: 'x', subscribed: true, role: state.me.role } })
             if (path === '/workspaces/900/coworkers') return json({ agents: [{ id: 'hq', name: 'Chief', description: null }] })
             if (path === '/workspaces/900/tools/send_message') return told.push(body.message), json({})
             if (path === '/organization/coworker-images') return json({ images: [{ id: 'img', name: 'Chief' }] })
@@ -161,6 +162,7 @@ function world() {
         bought: async (id = ID, env = ENV) => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'checkout.session.completed', data: { object: { object: 'checkout.session', id, mode: 'subscription', payment_link: 'plink_plan' } } }), env),
         invoice: async (id = 'in_1', reason = 'subscription_create') => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'invoice.paid', data: { object: { object: 'invoice', id, billing_reason: reason, subscription: 'sub_plan' } } })),
         ready: async (id = 40, secret = 'whsec_hub', type = 'workspace.ready') => run(await signed('/v1/hub/events', 'rerun-signature', secret, { type, workspace: { id: String(id) } })),
+        other: (workspaceId: number, env: ServiceEnv, body?: object) => run(new Request('https://service.test/v1/workspaces/other', { method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer person', 'x-workspace-id': String(workspaceId) }, ...(body ? { body: JSON.stringify(body) } : {}) }), env),
         sweep: (env = ENV) => run(new Request('https://service.test/v1/sign-ups/sweep', { headers: { authorization: 'Bearer cron' } }), env),
         rows: () => Object.values(JSON.parse(kv.get('upgrades:v1:signups') ?? '{}') as Record<string, string>).map(row => JSON.parse(row)),
         second: (over: object = {}, id = 'cs_test_second123456') => {
@@ -597,5 +599,139 @@ describe('sign-ups made by the service', () => {
         await w.ready()
         expect(w.workspaces[0]!.name).toBe('<b>Joe</b> & Co')
         expect(w.mails[0]!.html).toContain('Hi &#60;b&#62;Joe')
+    })
+})
+
+// lib/other-workspace.ts: whoever started with one workspace turns the other on later, free, once.
+describe('the other workspace of a plan', () => {
+    const HOME: ServiceEnv = { ...ENV, PERSONAL_WORKSPACES: 'on' }
+    beforeEach(() => {
+        vi.useFakeTimers()
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+        vi.restoreAllMocks()
+    })
+
+    // A customer from before the two kinds: one workspace, no record of what it is.
+    const customer = async (env: ServiceEnv = ENV) => {
+        const w = world()
+        await w.bought(ID, env)
+        await w.invoice()
+        w.setUp()
+        await w.sweep(env)
+        expect(w.workspaces).toMatchObject([{ id: 40, members: ['sam@fade.test'] }])
+        return w
+    }
+
+    it('shows nothing and makes nothing while the switch is off', async () => {
+        const w = await customer()
+        expect(await (await w.other(40, ENV)).json()).toEqual({ state: 'unavailable' })
+        const res = await w.other(40, ENV, {})
+        expect(res.status).toBe(409)
+        expect((await res.json()).error.code).toBe('notForSale')
+        expect(w.workspaces).toHaveLength(1)
+    })
+
+    it('offers a Work customer the Personal one, makes it with Butler and a month of credits, and lets them in', async () => {
+        const w = await customer()
+        expect(await (await w.other(40, HOME)).json()).toEqual({ kind: 'work', other: 'personal', state: 'none', lead: 'Butler', dept: 'Home Base' })
+        const res = await w.other(40, HOME, { name: '  The Lees\n ' })
+        expect(res.status).toBe(202)
+        expect(await res.json()).toMatchObject({ other: 'personal', state: 'making' })
+        expect(w.workspaces[1]).toMatchObject({ id: 41, name: 'The Lees', externalId: `${ID}:personal`, members: [] })
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'making' })
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.workspaces[1]).toMatchObject({ credits: 500, members: ['sam@fade.test'], boxes: [{ name: 'Home Base' }], schedules: [{ name: 'Daily check-in' }], agents: [{ name: 'Butler', soul: BUTLER_RULES_BLOCK_TEXT, description: BUTLER_DESCRIPTION }] })
+        expect(w.hellos.at(-1)).toMatch(/^Hi Butler, I just turned on my Personal workspace\. It is for my home and personal life, and I call it The Lees\./)
+        expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 41: 'personal' })
+        expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ work: 40, personal: 41 })
+        // No welcome email for it, and nothing of the customer stays behind.
+        expect(w.mails).toHaveLength(1)
+        expect(w.kv.get('upgrades:v1:other-workspaces')).toBe('{}')
+        expect(w.told.at(-1)).toContain('turned on their Personal workspace: 41, beside workspace 40')
+        // From either side it is there now, and asking again makes no third.
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 41 })
+        expect(await (await w.other(41, HOME)).json()).toMatchObject({ kind: 'personal', other: 'work', state: 'ready', workspaceId: 40 })
+        expect(await (await w.other(41, HOME, {})).json()).toMatchObject({ state: 'ready', workspaceId: 40 })
+        expect(await (await w.other(40, HOME, {})).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
+        expect(w.workspaces).toHaveLength(2)
+        expect(w.workspaces[1]!.credits).toBe(500)
+    })
+
+    it('gives a Personal customer a Work one, led by Chief', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('p', '', '', 'The Lees') }))
+        await w.bought(ID, HOME)
+        await w.invoice()
+        w.setUp()
+        await w.sweep(HOME)
+        expect(await (await w.other(40, HOME)).json()).toEqual({ kind: 'personal', other: 'work', state: 'none', lead: 'Chief', dept: 'Crew HQ' })
+        await w.other(40, HOME, {})
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.workspaces[1]).toMatchObject({ name: 'My Business', externalId: `${ID}:work`, credits: 500, members: ['sam@fade.test'], agents: [{ name: 'Chief', soul: RULES_BLOCK_TEXT }] })
+        expect(w.hellos.at(-1)).toMatch(/^Hi Chief, I just turned on my Work workspace\./)
+        expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 40: 'personal' })
+        expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40, work: 41 })
+    })
+
+    it('is only for the person who pays, and an admin at that', async () => {
+        const w = await customer()
+        w.state.me = { email: 'joe@fade.test', role: 'admin' }
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'unavailable' })
+        const res = await w.other(40, HOME, {})
+        expect(res.status).toBe(403)
+        expect((await res.json()).error.code).toBe('notAdmin')
+        w.state.me = { email: 'sam@fade.test', role: 'member' }
+        expect(await (await w.other(40, HOME)).json()).toEqual({ state: 'unavailable' })
+        expect((await w.other(40, HOME, {})).status).toBe(403)
+        expect(w.workspaces).toHaveLength(1)
+        expect(w.kv.get('upgrades:v1:other-workspaces')).toBeUndefined()
+    })
+
+    it('is not offered when the plan has ended, or when no plan pays for the workspace', async () => {
+        const w = await customer()
+        w.kv.set('upgrades:v1:plan-ends', JSON.stringify({ sub_old: JSON.stringify({ checkoutId: ID, workspaceIds: [40], since: 0, ends: '2026-12-01T00:00:00.000Z', ended: true, final: true, closed: [40] }) }))
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'unavailable' })
+        expect((await (await w.other(40, HOME, {})).json()).error.code).toBe('planInactive')
+        // Ours, with no Checkout behind it.
+        w.workspaces.push({ id: 77, name: 'Studio', externalId: 'crewcubed-template-studio', setup: null, boxes: [], agents: [], schedules: [], members: [], credits: 0 })
+        expect(await (await w.other(77, HOME)).json()).toEqual({ state: 'unavailable' })
+        expect((await (await w.other(77, HOME, {})).json()).error.code).toBe('planInactive')
+        expect(w.workspaces).toHaveLength(2)
+    })
+
+    it('waits while the sign-up itself is still making a second one, so there is never a third', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'The Lees') }))
+        await w.bought(ID, HOME)
+        await w.invoice()
+        w.setUp()
+        await w.sweep(HOME)
+        // The Work one is ready; the sign-up's Personal one is on its way.
+        expect(w.workspaces).toHaveLength(2)
+        expect(await (await w.other(40, HOME, {})).json()).toMatchObject({ other: 'personal', state: 'making' })
+        expect(w.kv.get('upgrades:v1:other-workspaces')).toBeUndefined()
+        w.setUp()
+        await w.sweep(HOME)
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
+        expect(w.workspaces).toHaveLength(2)
+    })
+
+    it('picks up one the hub was slow with at the next sweep, and tells Jason when it is refused', async () => {
+        const w = await customer()
+        w.faults.push({ path: /^POST \/workspaces$/, status: 422, error: { code: 'refused', message: 'no' }, times: 1 })
+        await w.other(40, HOME, {})
+        expect(w.workspaces).toHaveLength(1)
+        expect(w.told.at(-1)).toContain("A customer's second workspace (beside workspace 40) is not finished")
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'making' })
+        await w.sweep(HOME)
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.workspaces[1]).toMatchObject({ name: 'My Home', members: ['sam@fade.test'], credits: 500 })
+        expect(w.told.filter(text => text.includes('not finished'))).toHaveLength(1)
     })
 })

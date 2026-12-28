@@ -51,9 +51,6 @@ type Row = {
     told?: { at: number; refused: boolean }
 }
 
-// How far one workspace of a sign-up has come.
-type Part = { workspaceId?: number; greeted?: boolean; invited?: boolean }
-
 const ROWS = 'upgrades:v1:signups'
 // sha256 of each customer's address, and the Checkout of their latest workspace.
 const EMAILS = 'upgrades:v1:signup-emails'
@@ -82,7 +79,7 @@ const CHECK_IN = {
 
 const emailHash = (email: string) => createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
 const sameName = (a: string | null, b: string) => (a ?? '').trim().toLowerCase() === b.trim().toLowerCase()
-const oneLine = (text: string, max: number) => text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, max).trim()
+export const oneLine = (text: string, max: number) => text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, max).trim()
 
 const workspaceView = z.looseObject({ id: z.number(), setup: z.looseObject({ status: z.string() }).nullish() })
 const created = z.object({ workspace: z.looseObject({ id: z.number(), externalId: z.string().nullable() }) })
@@ -95,6 +92,8 @@ async function readRow(deps: SignUpDeps, id: string): Promise<Row | null> {
     const raw = await deps.kv(['HGET', ROWS, id])
     return typeof raw === 'string' ? (JSON.parse(raw) as Row) : null
 }
+// Still being set up: nothing else is made for its Checkout meanwhile.
+export const signUpOpen = async (deps: SignUpDeps, id: string): Promise<boolean> => (await readRow(deps, id)) !== null
 const saveRow = (deps: SignUpDeps, id: string, row: Row) => deps.kv(['HSET', ROWS, id, JSON.stringify(row)])
 
 async function allRows(deps: SignUpDeps): Promise<{ id: string; row: Row }[]> {
@@ -210,7 +209,7 @@ const firstKind = (deps: SignUpDeps, row: Row): WorkspaceKind => (deps.personalW
 const wantsSecond = (deps: SignUpDeps, row: Row): boolean => deps.personalWorkspaces && row.use === 'both'
 const nameOf = (row: Row, kind: WorkspaceKind): string => (kind === 'personal' && row.home ? row.home : row.name)
 
-const HOME_HELLO = 'Say hello, ask me what you need to know, and recommend a crew before you add anybody.'
+export const HOME_HELLO = 'Say hello, ask me what you need to know, and recommend a crew before you add anybody.'
 
 function greeting(deps: SignUpDeps, row: Row, kind: WorkspaceKind): string {
     const use = useOf(row)
@@ -223,21 +222,39 @@ function greeting(deps: SignUpDeps, row: Row, kind: WorkspaceKind): string {
     return 'Hi Chief, I just signed up. Say hello, ask me what I want a crew for, and recommend one before you add anybody.'
 }
 
-const failure = (err: unknown) => (err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof Error ? err.message : 'unknown')
-const machineNotUp = (err: unknown) => err instanceof HubFailed && /machine|no server/i.test(`${err.reason ?? ''} ${err.message}`)
-const refused = (err: unknown) => err instanceof HubFailed && err.status >= 400 && err.status < 500 && !machineNotUp(err)
+export const failure = (err: unknown) => (err instanceof HubFailed ? `${err.status} ${err.reason ?? err.message}` : err instanceof Error ? err.message : 'unknown')
+export const machineNotUp = (err: unknown) => err instanceof HubFailed && /machine|no server/i.test(`${err.reason ?? ''} ${err.message}`)
+export const refused = (err: unknown) => err instanceof HubFailed && err.status >= 400 && err.status < 500 && !machineNotUp(err)
 
 export type SignUpOutcome = 'done' | 'waits' | 'locked' | 'none'
 
-// One workspace of a sign-up, as far as it can go now: made, its lead ready, the customer let in. `part` is the row itself for
-// the first workspace and `row.second` for the Personal one beside a Work one; both are saved with the row.
-async function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part, kind: WorkspaceKind, first: boolean): Promise<'ready' | 'waits'> {
+// What differs between one workspace and the next: the first of a sign-up, the Personal one beside it, and the one a
+// customer turns on later (lib/other-workspace.ts).
+export type Making = {
+    // The Checkout that pays for it, and the name the hub keeps it under: a second call never makes a second one.
+    checkoutId: string
+    externalId: string
+    name: string
+    email: string
+    greeting: string
+    save: () => Promise<unknown>
+    // Its first month of the plan's credits.
+    credits: () => Promise<unknown>
+    made?: () => Promise<unknown>
+    more?: (workspaceId: number) => Promise<unknown>
+}
+
+// How far one workspace has come.
+export type Part = { workspaceId?: number; greeted?: boolean; invited?: boolean }
+
+// One workspace, as far as it can go now: made, its lead ready, the customer let in.
+export async function makeWorkspace(deps: SignUpDeps, making: Making, part: Part, kind: WorkspaceKind): Promise<'ready' | 'waits'> {
     if (part.workspaceId === undefined) {
-        part.workspaceId = await createWorkspace(deps, first ? id : `${id}${SECOND_ENDING}`, nameOf(row, kind), kind)
+        part.workspaceId = await createWorkspace(deps, making.externalId, making.name, kind)
         // Before the row says it is made, so a failure here is tried again: a Personal workspace is never taken for a Work one.
-        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, id, kind, part.workspaceId)
-        await saveRow(deps, id, row)
-        if (first) await deps.kv(['HSET', EMAILS, emailHash(row.email), id])
+        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, making.checkoutId, kind, part.workspaceId)
+        await making.save()
+        await making.made?.()
     }
     const workspaceId = part.workspaceId
     const { setup } = workspaceView.parse(await deps.signUpOrg('getWorkspace', { params: { workspaceId } }))
@@ -248,28 +265,52 @@ async function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part
     // None of these keeps the customer out: the credits, the tools and the guide have a sweep of their own.
     const missed: string[] = []
     for (const [what, work] of [
-        // The first workspace's month comes with its invoice. The one beside it starts with a month of its own, then follows each renewal.
-        ['credits', () => (first ? giveReadyMonths(deps, id) : deps.planCredits > 0 && deps.billingOrg ? payOwed(deps, workspaceId, { sessionId: `plan-start:${id}${SECOND_ENDING}`, credits: deps.planCredits }) : Promise.resolve())],
+        ['credits', making.credits],
         ['tools', () => deps.prepareChief(workspaceId)],
         ['check-in', () => checkIn(deps, workspaceId, leadId, kind)],
-        ['home Dept.', () => (first ? homeDept(deps, workspaceId, row) : Promise.resolve())],
+        ['home Dept.', () => Promise.resolve(making.more?.(workspaceId))],
     ] as const) await work().catch(work).catch((err: unknown) => missed.push(`${what}: ${failure(err)}`))
     if (missed.length > 0) console.error('[crew-cubed-service] sign-up: left for later', workspaceId, missed.join('; '))
     // The lead's first message runs on the plan's credits. Marked first: better never than twice.
     if (deps.planCredits > 0 && !part.greeted) {
         part.greeted = true
-        await saveRow(deps, id, row)
+        await making.save()
         await deps
-            .signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: 'send_message' }, body: { agentId: leadId, message: greeting(deps, row, kind), waitSeconds: 1 } })
+            .signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: 'send_message' }, body: { agentId: leadId, message: making.greeting, waitSeconds: 1 } })
             .catch((err: unknown) => console.error('[crew-cubed-service] sign-up: the lead did not say hello', workspaceId, failure(err)))
     }
     // Last, so nobody signs in to an empty workspace. The hub sends no email of its own.
-    await deps.signUpOrg('addWorkspaceMember', { params: { workspaceId }, body: { email: row.email, role: 'admin', notify: false } }).catch((err: unknown) => {
+    await deps.signUpOrg('addWorkspaceMember', { params: { workspaceId }, body: { email: making.email, role: 'admin', notify: false } }).catch((err: unknown) => {
         if (!(err instanceof HubFailed && err.reason === 'alreadyMember')) throw err
     })
     part.invited = true
-    await saveRow(deps, id, row)
+    await making.save()
     return 'ready'
+}
+
+// A month of the plan's credits for a workspace made beside the first, which gets its own with its invoice.
+export const startCredits = (deps: SignUpDeps, workspaceId: number, externalId: string) =>
+    deps.planCredits > 0 && deps.billingOrg ? payOwed(deps, workspaceId, { sessionId: `plan-start:${externalId}`, credits: deps.planCredits }) : Promise.resolve()
+
+// `part` is the row itself for the first workspace and `row.second` for the Personal one beside a Work one; both are saved with the row.
+function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part, kind: WorkspaceKind, first: boolean): Promise<'ready' | 'waits'> {
+    const externalId = first ? id : `${id}${SECOND_ENDING}`
+    return makeWorkspace(
+        deps,
+        {
+            checkoutId: id,
+            externalId,
+            name: nameOf(row, kind),
+            email: row.email,
+            greeting: greeting(deps, row, kind),
+            save: () => saveRow(deps, id, row),
+            // The first workspace's month comes with its invoice. The one beside it starts with a month of its own, then follows each renewal.
+            credits: () => (first ? giveReadyMonths(deps, id) : startCredits(deps, part.workspaceId as number, externalId)),
+            ...(first ? { made: () => deps.kv(['HSET', EMAILS, emailHash(row.email), id]), more: (workspaceId: number) => homeDept(deps, workspaceId, row) } : {}),
+        },
+        part,
+        kind,
+    )
 }
 
 function againNote(row: Row): string {

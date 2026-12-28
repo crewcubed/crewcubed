@@ -122,6 +122,30 @@ Open for the design: what a part of the house the person makes up looks like, ho
 carrying what, and that they leave the picture), and how many job looks ship first. All art is a spend: cost
 first, then Jason's go.
 
+## Turning on the other workspace
+
+Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Personal is released.
+
+- **Who.** Only the person who pays: an admin of the workspace whose email address is the one on the plan's Stripe
+  checkout. Everybody else sees nothing.
+- **What.** The other kind, never a second of the same: Personal beside Work, or Work beside Personal. Once per plan.
+  Asking again answers with the one that is already there.
+- **How it is made.** With the sign-up's own steps (`lib/other-workspace.ts` calls `makeWorkspace` in `lib/signup.ts`):
+  the workspace, its lead (Butler in Home Base, or Chief in Crew HQ), a month of the plan's credits, the daily
+  check-in, the lead's hello, and last the customer let in as admin. The 15-minute sweep picks up whatever was missed,
+  and Jason is told when it is done or stuck.
+- **Not when.** The plan has ended, the sign-up is still setting up, or no plan pays for the workspace.
+- **No email.** The apps tell the person when it is ready. A welcome email for it waits for Jason's wording.
+- **Where.** Phone: a line under the workspaces in the workspace menu ("Turn On Personal", then "Setting Up
+  Personal…"), a confirmation first, and a notice with "Open It" when it is ready. Desktop: a line in the File menu
+  that is hidden unless there is one to turn on.
+- **Service.** `GET /v1/workspaces/other` says what to show (`unavailable`, `none`, `making`, `ready`);
+  `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
+  or `:work` after it, so a second call can never make a second one.
+
+Not built yet: giving the new workspace a name from the apps (the service takes one; the apps send none, so it is
+"My Home" or "My Business" until renamed).
+
 ## Build order
 
 Small PRs to `dev`, behind a flag that is off by default. Work workspaces must look and work as they do now,

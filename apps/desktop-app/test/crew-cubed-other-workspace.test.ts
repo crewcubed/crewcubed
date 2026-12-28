@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { otherWorkspaceAsk, otherWorkspaceLine, otherWorkspaceReady, readOtherCall, startOtherCall } from '../src/main/crew-cubed/other-workspace-model'
+
+describe("the File menu's line for the plan's other workspace", () => {
+    it('shows nothing unless there is one to turn on or one on its way', () => {
+        expect(otherWorkspaceLine(null)).toBeNull()
+        expect(otherWorkspaceLine({ state: 'unavailable' })).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'unavailable' })).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 })).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'none' })).toEqual({ label: 'Turn On Personal Workspace…', enabled: true })
+        expect(otherWorkspaceLine({ kind: 'personal', other: 'work', state: 'making' })).toEqual({ label: 'Setting Up Work Workspace…', enabled: false })
+    })
+
+    it('asks first, naming the lead the service gave', () => {
+        const personal = otherWorkspaceAsk({ kind: 'work', other: 'personal', state: 'none', lead: 'Butler', dept: 'Home Base' })
+        expect(personal.message).toBe('Turn on your Personal workspace?')
+        expect(personal.detail).toBe('A second workspace for your home and personal life, kept apart from work. It is included in your plan and gets its own monthly credits. Butler leads your crew there.')
+        expect(personal.buttons).toEqual(['Turn On', 'Cancel'])
+        const work = otherWorkspaceAsk({ kind: 'personal', other: 'work', state: 'none', lead: 'Chief', dept: 'Crew HQ' })
+        expect(work.message).toBe('Turn on your Work workspace?')
+        expect(work.detail).toContain('Chief leads your crew there.')
+    })
+
+    it('says where the lead is waiting once it is ready', () => {
+        expect(otherWorkspaceReady({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 41, lead: 'Butler', dept: 'Home Base' })).toEqual({
+            message: 'Your Personal workspace is ready',
+            detail: 'Butler is waiting for you in Home Base. Pick it from your list of workspaces. If it is not there yet, choose View, then Reload.',
+            buttons: ['OK'],
+        })
+    })
+
+    it('names no lead of its own, and never the maker: what it says of the lead is what the service said', () => {
+        const bare = JSON.stringify([otherWorkspaceLine({ kind: 'personal', other: 'work', state: 'none' }), otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'making' }), otherWorkspaceAsk({ kind: 'personal', other: 'work', state: 'none' }), otherWorkspaceReady({ kind: 'work', other: 'personal', state: 'ready' })])
+        expect(bare).not.toMatch(/Chief|Butler|Crew HQ|Home Base|Core Crew|Home Crew|Dept\.|rerun/i)
+    })
+
+    it('calls the service as the person, in the open workspace', () => {
+        expect(readOtherCall('https://s.test', 'token', '7')).toMatchObject({ url: 'https://s.test/v1/workspaces/other', init: { method: 'GET', headers: { authorization: 'Bearer token', 'x-workspace-id': '7' } } })
+        const start = startOtherCall('https://s.test', 'token', '7')
+        expect(start.init).toMatchObject({ method: 'POST', body: '{}' })
+    })
+})

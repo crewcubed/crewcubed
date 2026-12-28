@@ -1,0 +1,160 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
+import { Alert } from 'react-native'
+
+import { OtherWorkspaceItem, otherWorkspaceLine } from '@/components/home/OtherWorkspaceItem'
+import { forgetOtherWorkspaces, POLL_MS } from '@/data/crew-cubed-other-workspace'
+import { messagesFor } from '@/i18n/messages'
+
+const mockAuth = { role: 'admin' as string, switchWorkspace: jest.fn() }
+jest.mock('@/auth/AuthProvider', () => ({
+    useAuth: () => ({ session: { access_token: 'token' }, me: { workspace: { id: 7, role: mockAuth.role } }, switchWorkspace: mockAuth.switchWorkspace }),
+}))
+jest.mock('@/config/crew-cubed-service', () => ({ ...jest.requireActual('@/config/crew-cubed-service'), SERVICE_ORIGIN: 'https://s.test' }))
+jest.mock('@/components/ui/NativeMenu', () => {
+    const { Pressable, Text } = jest.requireActual('react-native')
+    return {
+        MenuItem: ({ label, subtitle, disabled, onPress }: { label: string; subtitle?: string; disabled?: boolean; onPress: () => void }) => (
+            <Pressable onPress={onPress} disabled={disabled} accessibilityState={{ disabled: !!disabled }}>
+                <Text>{label}</Text>
+                {subtitle ? <Text>{subtitle}</Text> : null}
+            </Pressable>
+        ),
+    }
+})
+const mockTexts = (lead: 'chief' | 'butler') => (messagesFor('en', 'crewCubed', lead) as unknown as { mobileOtherWorkspace: Record<string, Record<string, string>> }).mobileOtherWorkspace
+let mockLead: 'chief' | 'butler' = 'chief'
+jest.mock('use-intl', () => ({
+    useTranslations: () => (key: string, values: Record<string, string> = {}) => {
+        const [group, name] = key.split('.') as [string, string]
+        return mockTexts(mockLead)[group]![name]!.replace(/\{(\w+)\}/g, (_, word: string) => values[word] ?? '')
+    },
+}))
+
+const t = (key: string, values: Record<string, string> = {}) => {
+    const [group, name] = key.split('.') as [string, string]
+    return mockTexts('chief')[group]![name]!.replace(/\{(\w+)\}/g, (_, word: string) => values[word] ?? '')
+}
+
+// The service's answer lands a few turns after the clock stops: the clock is moved once more so it lands inside `act`.
+const settle = async (ms: number) => {
+    await jest.advanceTimersByTimeAsync(ms)
+    for (let turn = 0; turn < 5; turn++) await jest.advanceTimersByTimeAsync(1)
+}
+const tick = (ms: number) => act(() => settle(ms))
+
+describe("the line that turns on the plan's other workspace", () => {
+    let answersQueue: object[]
+    let calls: { url: string; method: string }[]
+    let alert: jest.SpyInstance
+    beforeEach(() => {
+        jest.useFakeTimers()
+        forgetOtherWorkspaces()
+        mockAuth.role = 'admin'
+        mockAuth.switchWorkspace.mockClear()
+        mockLead = 'chief'
+        answersQueue = []
+        calls = []
+        alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+        globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+            calls.push({ url, method: init?.method ?? 'GET' })
+            const next = answersQueue.length > 1 ? answersQueue.shift()! : answersQueue[0]!
+            return new Response(JSON.stringify(next), { status: 200 })
+        }) as unknown as typeof fetch
+    })
+    afterEach(async () => {
+        // Unmounted before what the lines share is forgotten, so no line of this test asks again in the next one.
+        await cleanup()
+        forgetOtherWorkspaces()
+        jest.useRealTimers()
+        jest.restoreAllMocks()
+    })
+
+    it('says nothing unless there is one to turn on or one on its way', () => {
+        expect(otherWorkspaceLine(null, t)).toBeNull()
+        expect(otherWorkspaceLine({ state: 'unavailable' }, t)).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'unavailable' }, t)).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 }, t)).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'none' }, t)).toEqual({ label: 'Turn On Personal', subtitle: 'Included in your plan', disabled: false })
+        expect(otherWorkspaceLine({ kind: 'personal', other: 'work', state: 'making' }, t)).toEqual({ label: 'Setting Up Work…', disabled: true })
+    })
+
+    it('keeps the lead of the other workspace in its words, whichever workspace is open', () => {
+        // In a Personal workspace the app's words are the home ones; these must not turn Chief into Butler.
+        const home = JSON.stringify(mockTexts('butler'))
+        expect(home).toBe(JSON.stringify(mockTexts('chief')))
+        expect(home).not.toMatch(/Chief|Butler|Crew HQ|Home Base|Core Crew|Dept\./)
+    })
+
+    it('draws nothing for somebody who is not an admin, and asks the service nothing', async () => {
+        mockAuth.role = 'member'
+        answersQueue = [{ kind: 'work', other: 'personal', state: 'none', lead: 'Butler', dept: 'Home Base' }]
+        await render(<OtherWorkspaceItem />)
+        await tick(10)
+        expect(screen.toJSON()).toBeNull()
+        expect(calls).toEqual([])
+    })
+
+    it('asks first, turns it on, waits, then tells the person once and offers to open it', async () => {
+        answersQueue = [
+            { kind: 'work', other: 'personal', state: 'none', lead: 'Butler', dept: 'Home Base' },
+            { kind: 'work', other: 'personal', state: 'making', lead: 'Butler', dept: 'Home Base' },
+            { kind: 'work', other: 'personal', state: 'making', lead: 'Butler', dept: 'Home Base' },
+            { kind: 'work', other: 'personal', state: 'ready', workspaceId: 41, lead: 'Butler', dept: 'Home Base' },
+        ]
+        const onReady = jest.fn()
+        await render(<OtherWorkspaceItem onReady={onReady} />)
+        await tick(10)
+        expect(screen.getByText('Turn On Personal')).toBeTruthy()
+        expect(screen.getByText('Included in your plan')).toBeTruthy()
+
+        await fireEvent.press(screen.getByText('Turn On Personal'))
+        expect(calls.filter(call => call.method === 'POST')).toEqual([])
+        const [title, body, buttons] = alert.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]]
+        expect(title).toBe('Turn on your Personal workspace?')
+        expect(body).toContain('home and personal life')
+        expect(body).toContain('Butler leads your crew there.')
+        expect(buttons.map(button => button.text)).toEqual(['Cancel', 'Turn On'])
+
+        await act(async () => {
+            buttons[1]!.onPress!()
+            await settle(10)
+        })
+        expect(calls.at(-1)).toEqual({ url: 'https://s.test/v1/workspaces/other', method: 'POST' })
+        expect(screen.getByText('Setting Up Personal…')).toBeTruthy()
+
+        await tick(POLL_MS + 10)
+        expect(screen.getByText('Setting Up Personal…')).toBeTruthy()
+        await tick(POLL_MS + 10)
+        expect(screen.toJSON()).toBeNull()
+        expect(onReady).toHaveBeenCalled()
+        const [readyTitle, readyBody, readyButtons] = alert.mock.calls.at(-1) as [string, string, { text: string; onPress?: () => void }[]]
+        expect(readyTitle).toBe('Your Personal workspace is ready')
+        expect(readyBody).toBe('Butler is waiting for you in Home Base.')
+        readyButtons.find(button => button.text === 'Open It')!.onPress!()
+        expect(mockAuth.switchWorkspace).toHaveBeenCalledWith(41)
+
+        // Ready is the end: nothing more is asked, and the person is not told twice.
+        const asked = calls.length
+        const told = alert.mock.calls.length
+        await tick(POLL_MS * 3)
+        expect(calls).toHaveLength(asked)
+        expect(alert.mock.calls).toHaveLength(told)
+    })
+
+    it('says so when the service refuses', async () => {
+        answersQueue = [{ kind: 'personal', other: 'work', state: 'none', lead: 'Chief', dept: 'Crew HQ' }]
+        mockLead = 'butler'
+        await render(<OtherWorkspaceItem />)
+        await tick(10)
+        await fireEvent.press(screen.getByText('Turn On Work'))
+        const [, body, buttons] = alert.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]]
+        expect(body).toContain('Chief leads your crew there.')
+        globalThis.fetch = jest.fn(async () => new Response(JSON.stringify({ error: { code: 'notAdmin', message: 'Only the person who pays for this plan can turn on its other workspace.' } }), { status: 403 })) as unknown as typeof fetch
+        await act(async () => {
+            buttons[1]!.onPress!()
+            await settle(10)
+        })
+        expect(alert.mock.calls.at(-1)).toEqual(["Couldn't turn it on", 'Only the person who pays for this plan can turn on its other workspace.'])
+        expect(screen.getByText('Turn On Work')).toBeTruthy()
+    })
+})
