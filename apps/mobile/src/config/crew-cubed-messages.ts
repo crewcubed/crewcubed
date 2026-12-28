@@ -280,6 +280,7 @@ const OTHER_WORKSPACE_TEXTS = {
         title: 'Turn on your {kind} workspace?',
         personal: 'A second workspace for your home and personal life, kept apart from work. It is included in your plan and gets its own monthly credits. {lead} leads your crew there.',
         work: 'A second workspace for your work, kept apart from your personal life. It is included in your plan and gets its own monthly credits. {lead} leads your crew there.',
+        name: 'What should it be called? Leave it empty for {usual}.',
         confirm: 'Turn On',
         cancel: 'Cancel',
         failed: "Couldn't turn it on",

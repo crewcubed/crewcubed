@@ -147,6 +147,9 @@ describe('the Personal templates beside the Home Crew', () => {
             expect(homeSoul(member), member.name).toContain('Help first, then point onward.')
             expect(homeSoul(member), member.name).toContain('Never answer with only a no or only a referral.')
         }
+        expect(homeSoul(memberOf('Home Upkeep'))).toContain('Never assume which country they live in')
+        expect(homeSoul(memberOf('Home Upkeep'))).toContain('Never give a pressure, temperature, size, voltage or price from memory')
+        expect(homeSoul(memberOf('Home Upkeep'))).not.toMatch(/boiler|mains/)
         expect(homeSoul(memberOf('Home Upkeep'))).toContain('help first: say what is likely wrong, what they can safely check or do themselves')
         expect(homeSoul(memberOf('Job Hunt'))).toContain('show how to present what they really did at its strongest')
         expect(homeSoul(memberOf('Travel'))).toContain('still do everything short of it')

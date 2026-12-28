@@ -6,6 +6,7 @@
 import { bestEffort, crewCubedOtherWorkspaceSchema, type CrewCubedOtherWorkspace } from '@rerun/contracts'
 import { dialog, Menu, type MenuItemConstructorOptions } from 'electron'
 import { onDockState } from '../crew-blocks/data'
+import { askName } from './name-window'
 import {
     OTHER_WORKSPACE_FAILED,
     OTHER_WORKSPACE_MENU_ID,
@@ -28,6 +29,7 @@ let workspace: string | null = null
 let startedHere = false
 let timer: ReturnType<typeof setTimeout> | null = null
 let reading = false
+let asking = false
 
 function show(next: CrewCubedOtherWorkspace | null): void {
     answer = next
@@ -73,13 +75,15 @@ async function read(): Promise<void> {
 
 async function turnOn(): Promise<void> {
     const offered = answer
-    if (!offered || offered.state !== 'none') return
+    if (asking || !offered || offered.state !== 'none') return
+    const askedIn = workspace
     const main = await mainWindow()
     const over = main && !main.isDestroyed() ? main : null
-    const ask = { type: 'question' as const, ...otherWorkspaceAsk(offered), defaultId: 0, cancelId: 1 }
-    const { response } = await (over ? dialog.showMessageBox(over, ask) : dialog.showMessageBox(ask))
-    if (response !== 0) return
-    const result = await callCrewService(startOtherCall, crewCubedOtherWorkspaceSchema, { signedOut: OTHER_WORKSPACE_SIGNED_OUT, timeoutMs: 30_000 })
+    asking = true
+    const name = await askName(over, otherWorkspaceAsk(offered)).finally(() => (asking = false))
+    // Another workspace was opened behind the question: it was asked of the one before.
+    if (name === null || askedIn !== workspace) return
+    const result = await callCrewService(startOtherCall(name), crewCubedOtherWorkspaceSchema, { signedOut: OTHER_WORKSPACE_SIGNED_OUT, timeoutMs: 30_000 })
     if (!result.ok) {
         const failed = { type: 'warning' as const, message: OTHER_WORKSPACE_FAILED, detail: result.message ?? '', buttons: ['OK'] }
         return void (await (over ? dialog.showMessageBox(over, failed) : dialog.showMessageBox(failed)))

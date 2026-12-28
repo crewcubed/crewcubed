@@ -3,7 +3,7 @@
 // second of the same kind: the kind is ours to set. Made with the sign-up's own steps, so every step can run again.
 import { randomUUID } from 'node:crypto'
 
-import { LEAD_DEPTS, LEAD_NAMES, type CrewCubedOtherWorkspace } from '@rerun/contracts'
+import { LEAD_DEPTS, LEAD_NAMES, OTHER_WORKSPACE_NAME_MAX, OTHER_WORKSPACE_NAMES, type CrewCubedOtherWorkspace } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { ServiceError } from './errors.js'
@@ -21,11 +21,9 @@ const lockKey = (id: string) => `upgrades:v1:other-workspace-lock:${id}`
 // Longer than the function may run (vercel.json).
 const LOCK_SECONDS = 310
 const TROUBLE_AFTER_MS = 30 * 60 * 1000
-const NAME_MAX = 45
 // The Work one made beside a Personal first. The Personal one beside a Work first is named as a sign-up names it.
 export const WORK_ENDING = ':work'
 const ENDINGS: Readonly<Record<WorkspaceKind, string>> = { personal: SECOND_ENDING, work: WORK_ENDING }
-const DEFAULT_NAMES: Readonly<Record<WorkspaceKind, string>> = { personal: 'My Home', work: 'My Business' }
 
 const workspaceView = z.looseObject({ externalId: z.string().nullish() })
 const startBody = z.object({ name: z.string().max(200).optional() }).nullish()
@@ -101,7 +99,7 @@ export async function startOtherWorkspace(deps: SignUpDeps | null, caller: Other
     const row: Row = {
         from: caller.workspaceId,
         kind: standing.other,
-        name: oneLine(asked.data?.name ?? '', NAME_MAX) || DEFAULT_NAMES[standing.other],
+        name: oneLine(asked.data?.name ?? '', OTHER_WORKSPACE_NAME_MAX) || OTHER_WORKSPACE_NAMES[standing.other],
         email: (caller.email as string).trim().toLowerCase(),
         since: now,
         part: {},

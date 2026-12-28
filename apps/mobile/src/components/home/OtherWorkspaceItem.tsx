@@ -2,13 +2,14 @@
 //
 // The line under the workspaces that turns on the plan's other one (docs/crew-cubed/crew-home-plan.md). Nothing is drawn
 // when there is nothing to turn on: the switch is off, the person does not pay for the plan, or it is already there.
-import type { CrewCubedOtherWorkspace } from '@rerun/contracts'
+import { OTHER_WORKSPACE_NAMES, type CrewCubedOtherWorkspace } from '@rerun/contracts'
 import { useEffect } from 'react'
 import { Alert } from 'react-native'
 import { useTranslations } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
 import { MenuItem } from '@/components/ui/NativeMenu'
+import { promptText } from '@/components/ui/system-dialogs'
 import { takeReadyNotice, useOtherWorkspace } from '@/data/crew-cubed-other-workspace'
 
 type Texts = (key: string, values?: Record<string, string>) => string
@@ -43,10 +44,16 @@ export function OtherWorkspaceItem({ onReady }: { onReady?: () => void }) {
     const line = otherWorkspaceLine(other, t)
     if (!line || !other?.other) return null
     const kind = t(`kinds.${other.other}`)
+    const usual = OTHER_WORKSPACE_NAMES[other.other]
+    // One dialog asks both: turn it on, and what to call it.
     const ask = () =>
-        Alert.alert(t('ask.title', { kind }), t(`ask.${other.other}`, { lead: other.lead ?? '' }), [
-            { text: t('ask.cancel'), style: 'cancel' },
-            { text: t('ask.confirm'), onPress: () => void turnOn().catch((err: unknown) => Alert.alert(t('ask.failed'), err instanceof Error ? err.message : undefined)) },
-        ])
+        promptText({
+            title: t('ask.title', { kind }),
+            message: `${t(`ask.${other.other}`, { lead: other.lead ?? '' })}\n\n${t('ask.name', { usual })}`,
+            cancelLabel: t('ask.cancel'),
+            submitLabel: t('ask.confirm'),
+            preferred: true,
+            onSubmit: name => void turnOn(name).catch((err: unknown) => Alert.alert(t('ask.failed'), err instanceof Error ? err.message : undefined)),
+        })
     return <MenuItem label={line.label} icon="plus" {...(line.subtitle ? { subtitle: line.subtitle } : {})} disabled={line.disabled} onPress={ask} />
 }

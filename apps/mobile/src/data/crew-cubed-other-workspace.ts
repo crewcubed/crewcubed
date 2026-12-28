@@ -2,7 +2,7 @@
 //
 // The other workspace of the plan (docs/crew-cubed/crew-home-plan.md): Personal beside Work, or Work beside Personal, turned on
 // once by the person who pays. The service decides everything; the phone asks, shows and waits.
-import { crewCubedOtherWorkspaceSchema, type CrewCubedOtherWorkspace } from '@rerun/contracts'
+import { crewCubedOtherWorkspaceSchema, OTHER_WORKSPACE_NAME_MAX, type CrewCubedOtherWorkspace } from '@rerun/contracts'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
@@ -41,8 +41,10 @@ export async function readOtherWorkspace(origin: string, caller: ServiceCaller, 
     }
 }
 
-export async function turnOnOtherWorkspace(origin: string, caller: ServiceCaller, send?: typeof fetch): Promise<CrewCubedOtherWorkspace> {
-    const answer = await callService(origin, caller, PATH, crewCubedOtherWorkspaceSchema, { method: 'POST', body: {}, timeoutMs: 30_000 }, send)
+// Without a name the service gives it its usual one.
+export async function turnOnOtherWorkspace(origin: string, caller: ServiceCaller, name: string, send?: typeof fetch): Promise<CrewCubedOtherWorkspace> {
+    const called = name.trim().slice(0, OTHER_WORKSPACE_NAME_MAX)
+    const answer = await callService(origin, caller, PATH, crewCubedOtherWorkspaceSchema, { method: 'POST', body: called ? { name: called } : {}, timeoutMs: 30_000 }, send)
     startedHere.add(caller.workspaceId)
     keep(caller.workspaceId, answer)
     return answer
@@ -61,7 +63,7 @@ export function forgetOtherWorkspaces(): void {
 
 export const otherWorkspaceOf = (workspaceId: number | undefined): CrewCubedOtherWorkspace | null => (workspaceId === undefined ? null : (answers.get(workspaceId) ?? null))
 
-export function useOtherWorkspace(): { other: CrewCubedOtherWorkspace | null; turnOn: () => Promise<CrewCubedOtherWorkspace> } {
+export function useOtherWorkspace(): { other: CrewCubedOtherWorkspace | null; turnOn: (name: string) => Promise<CrewCubedOtherWorkspace> } {
     const { session, me } = useAuth()
     const accessToken = session?.access_token
     const workspaceId = me?.workspace.id
@@ -78,9 +80,9 @@ export function useOtherWorkspace(): { other: CrewCubedOtherWorkspace | null; tu
         return () => clearInterval(timer)
     }, [accessToken, workspaceId, admin, state])
 
-    const turnOn = useCallback(() => {
+    const turnOn = useCallback((name: string) => {
         if (!SERVICE_ORIGIN || !accessToken || workspaceId === undefined) return Promise.reject(new Error('Crew Cubed is not reachable from this app.'))
-        return turnOnOtherWorkspace(SERVICE_ORIGIN, { accessToken, workspaceId })
+        return turnOnOtherWorkspace(SERVICE_ORIGIN, { accessToken, workspaceId }, name)
     }, [accessToken, workspaceId])
 
     return { other: admin ? other : null, turnOn }

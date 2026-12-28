@@ -131,7 +131,8 @@ you can, do the part that is yours, then say who else to turn to and why, in the
 referral. Nell helps with the work itself and teaches while doing it: she shows each step, writes a model or a worked
 answer when it helps, and has the learner do the next part. For writing she always gives the outline and one model paragraph in full, then says what makes it work
 (Jason: "Have Nell write a model paragraph too"); for a problem, one example worked all the way through. Bo explains what is likely wrong and what is safe to check
-before saying a job needs a licensed person. Reid says no to an untrue line on a resume, then makes the true record as
+before saying a job needs a licensed person. Bo never assumes a country, gives no pressure, size or price from memory, and
+for danger such as a gas smell says first to get out and call. Reid says no to an untrue line on a resume, then makes the true record as
 strong as it can be. Butler's rules are version 4 with this. The yes before a booking, a purchase or anything sent is
 unchanged.
 
@@ -192,8 +193,9 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
   `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
   or `:work` after it, so a second call can never make a second one.
 
-Not built yet: giving the new workspace a name from the apps (the service takes one; the apps send none, so it is
-"My Home" or "My Business" until renamed).
+- **Its name.** The same question asks what to call it. Left empty, it is "My Home" or "My Business". Phone: the
+  one-field dialog. Desktop: a small window with a form and no scripts (`name-window.ts`), as Electron's dialogs have
+  no text field.
 
 ## Build order
 
