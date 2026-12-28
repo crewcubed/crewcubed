@@ -10,6 +10,7 @@ let mockWorkspaceId: number | null = 7
 import { renderHook } from '@testing-library/react-native'
 
 import { chiefLabel } from '@/components/ui/ChiefStar'
+import { chiefIdOf, withChiefPinned } from './crew-cubed-chief'
 import { currentLeadKind, noteLead, resetLeadsForTest, useLeadKind } from './crew-cubed-lead'
 
 const BUTLER = [{ id: 'b', name: 'Jeeves', description: BUTLER_DESCRIPTION }, { id: 'h', name: 'Holly' }]
@@ -46,6 +47,21 @@ describe('who leads the open workspace', () => {
         expect([chiefLabel('Chief'), chiefLabel('Ada')]).toEqual(['Chief', 'Ada (Chief)'])
         noteLead(7, BUTLER)
         expect([chiefLabel('Butler'), chiefLabel('Jeeves')]).toEqual(['Butler', 'Jeeves (Butler)'])
+    })
+})
+
+// Jason, 2026-12-28: Butler is pinned first and starred just like Chief.
+describe('Butler on the phone Home', () => {
+    it('is pinned first and stays there, also under a name of the family\'s own', () => {
+        const calls: string[] = []
+        const pins = { pinned: ['h'], pin: (id: string) => calls.push(`pin ${id}`), unpin: (id: string) => calls.push(`unpin ${id}`), reorder: (ids: string[]) => calls.push(`reorder ${ids.join(',')}`) }
+        const leadId = chiefIdOf([BUTLER[1], BUTLER[0]])
+        expect(leadId).toBe('b')
+        const locked = withChiefPinned(pins, leadId)
+        expect(locked.pinned).toEqual(['b', 'h'])
+        locked.unpin('b')
+        locked.reorder(['h', 'b'])
+        expect(calls).toEqual(['reorder h'])
     })
 })
 

@@ -11,6 +11,7 @@ import { clearlyRefused, PartlyMade } from './chief-partly.js'
 import { countRequest } from './chief-limits.js'
 import { ServiceError } from './errors.js'
 import { HubBusy, HubFailed, type ApprovedCall } from './hub.js'
+import { namesIn, preparedAtHome, sayAtHome } from './home-says.js'
 import type { Person } from './person.js'
 import type { Redis } from './redis.js'
 
@@ -144,7 +145,7 @@ export async function askFor(store: RequestStore, ctx: ChangeContext, kind: Chan
     if (isPersonal(kind) && standing.filter(({ record }) => isPersonal(record.kind)).length >= ANSWERS_MAX) throw new ChiefRefusal('refused', 'Several answers wait for an admin already. Ask them to answer those first.')
     if (standing.length >= WAITING_MAX) throw new ChiefRefusal('refused', 'Too many requests wait for an admin already. Ask them to answer those first.')
 
-    const prepared: Prepared<unknown> = await change.prepare(ctx, asked)
+    const prepared: Prepared<unknown> = await prepareFor(change, ctx, asked)
     await countRequest(store.redis, store.workspaceId, new Date(now * 1000))
     const old = kept.filter(({ record }) => isOld(record, now)).map(({ id }) => id)
     if (old.length) await store.redis(['HDEL', requestKey(store.workspaceId), ...old])
@@ -202,6 +203,12 @@ export async function waitingPersonal(store: RequestStore): Promise<{ request: C
 const gone = () => new ServiceError('requestGone', 'This request was already answered, or it ran out.')
 const ANSWERED: Partial<RequestRecord> = { rows: [], note: '', input: null }
 
+// Butler's cards say what a home calls things. A second look says it the same way, so a card still matches itself.
+const prepareFor = async (change: Change<unknown>, ctx: ChangeContext, input: unknown): Promise<Prepared<unknown>> => {
+    const prepared = await change.prepare(ctx, input)
+    return ctx.personal ? preparedAtHome(prepared) : prepared
+}
+
 async function waiting(store: RequestStore, id: string): Promise<Stored> {
     const stored = (await all(store)).find(candidate => shownId(candidate) === id)
     if (!stored || stateOf(stored.record, store) !== 'waiting') throw gone()
@@ -217,7 +224,7 @@ export async function declineRequest(store: RequestStore, ctx: ChangeContext, pe
     if (kind === 'answerApproval') {
         let prepared: Prepared<unknown> | null = null
         try {
-            prepared = await (CHIEF_CHANGES[kind] as Change<unknown>).prepare(ctx, input)
+            prepared = await prepareFor(CHIEF_CHANGES[kind] as Change<unknown>, ctx, input)
             text = (await prepared.declined?.(person)) ?? text
         } catch (err) {
             const answeredAlready = err instanceof ChiefRefusal ? err.code === 'refused' : clearlyRefused(err) && !(err instanceof HubBusy)
@@ -245,6 +252,7 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
     const change = CHIEF_CHANGES[stored.record.kind]
     if (!change || (isPersonal(stored.record.kind) && !person.shown)) throw gone()
     if (((stored.record.kind === 'setUp' || isCrewChange(stored.record.kind)) && !ctx.crewTools) || (NEXT_CHANGES.has(stored.record.kind) && !ctx.nextTools)) throw new ServiceError('servicePaused', 'This change is paused right now. Try again later.')
+    const say = (text: string) => (ctx.personal ? sayAtHome(text, namesIn([stored.record.input, stored.record.rows.map(({ value }) => value)])) : text)
     const finish = async (from: Stored, state: 'done' | 'failed' | 'unknown', text: string): Promise<AnsweredChiefRequest> => {
         await swap(store, from, { ...ANSWERED, state, text, answeredAt: store.nowSeconds() })
         return { state, text }
@@ -253,11 +261,11 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
     const second = stored.record.secondId !== undefined
     let prepared: Prepared<unknown>
     try {
-        prepared = await change.prepare(ctx, stored.record.input)
+        prepared = await prepareFor(change, ctx, stored.record.input)
         if (!prepared.again || second) await ctx.reserve(typeof change.writeCalls === 'number' ? change.writeCalls : change.writeCalls(stored.record.input))
     } catch (err) {
         const refusal = refusalOf(err)
-        if (refusal.code === 'refused') return finish(stored, 'failed', refusal.message)
+        if (refusal.code === 'refused') return finish(stored, 'failed', say(refusal.message))
         // The hub or the store did not answer: the request still waits, to be tapped again.
         throw new ServiceError('hubUnavailable', 'Crew Cubed could not reach your workspace. Nothing changed. Try again in a minute.')
     }
@@ -280,7 +288,7 @@ export async function approveRequest(store: RequestStore, ctx: ChangeContext, ap
         console.error('[crew-cubed-service] chief request not made', store.workspaceId, stored.record.kind, err instanceof Error ? err.name : 'unknown')
         const landed = clearlyRefused(err) && prepared.landed ? await prepared.landed().catch(() => null) : null
         if (landed) return finish(running, 'done', landed).catch(() => ({ state: 'done' as const, text: landed }))
-        const [state, text] = clearlyRefused(err) && !prepared.landed ? (['failed', refusedBecause(err)] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
+        const [state, text] = clearlyRefused(err) && !prepared.landed ? (['failed', say(refusedBecause(err))] as const) : (['unknown', OUTCOME_TEXTS.unknown] as const)
         return finish(running, state, text).catch(() => ({ state, text }))
     }
 }

@@ -7,6 +7,7 @@ import { CHIEF_CHANGES } from './chief-changes.js'
 import { CREW_CHANGES } from './chief-crew-changes.js'
 import { NEWEST_CHANGES } from './chief-next-changes.js'
 import { tokenKey } from './chief-link.js'
+import { toolList } from './chief-tools.js'
 import { LIMITS } from './chief-limits.js'
 import { OUTCOME_TEXTS, WAITING_MAX } from './chief-requests.js'
 import { handleMcp } from './mcp.js'
@@ -308,5 +309,48 @@ describe('what is refused before any card', () => {
         await t.chief('crew_install_template', install)
         await t.chief('crew_create_dept', { name: 'Sales' })
         for (const request of (await t.list()).requests) for (const text of [request.title, request.note, ...request.rows.map((row: { label: string }) => row.label)]) expect(forbiddenIn(text), text).toEqual([])
+    })
+})
+
+// Jason, 2026-12-28: Butler has the same powers as Chief. Same tools, same cards, same writes; only the words are a home's.
+describe('a change Butler asks for', () => {
+    const butlers = (options: FakeHubOptions = {}) => {
+        const t = setup(options, { ...ENV, CHIEF_CREW_ROLLOUT: 'all', CHIEF_NEXT_ROLLOUT: 'all' })
+        t.hub.hashes.set('workspace-kinds:v1', new Map([['7', 'personal']]))
+        return t
+    }
+
+    it('makes the same write as Chief, on a card in the words of a home', async () => {
+        const t = butlers()
+        let shown: Record<string, any> | null = null
+        const answer = await t.chief('crew_create_dept', { name: 'Kitchen' }, async () => {
+            if (shown) return
+            shown = await t.list()
+            await t.answer('approve')
+        })
+        expect(shown).toMatchObject({ requests: [{ kind: 'createDept', title: 'Add the Wing Kitchen', rows: [{ label: 'New Wing', value: 'Kitchen' }] }] })
+        expect(answer).toEqual({ text: 'Added the Wing Kitchen.', state: 'done', error: false })
+        expect(t.writes()).toHaveLength(1)
+        expect(t.writes()[0]).toMatchObject({ auth: 'Bearer rko_chief', body: { names: ['Kitchen'] } })
+    })
+
+    it('leaves a name as it was typed, also one with a word of ours', async () => {
+        const t = butlers()
+        await t.chief('crew_create_dept', { name: 'Chief Dept. Fun' })
+        expect((await t.list()).requests[0]).toMatchObject({ title: 'Add the Wing Chief Dept. Fun', rows: [{ label: 'New Wing', value: 'Chief Dept. Fun' }] })
+        expect((await t.answer('approve')).body).toEqual({ state: 'done', text: 'Added the Wing Chief Dept. Fun.' })
+    })
+
+    it('is offered every tool Chief is, and no other', () => {
+        const names = (personal: boolean) => toolList({ crew: true, next: true }, personal).map(tool => tool.name)
+        expect(names(true)).toEqual(names(false))
+        expect(names(true).length).toBeGreaterThan(20)
+    })
+
+    it('refuses in the words of a home, and is never the target of a change', async () => {
+        const t = butlers()
+        expect(await t.chief('crew_create_dept', { name: 'Front Desk' })).toMatchObject({ text: expect.stringContaining('A Wing called Front Desk already exists.'), error: true })
+        expect(await t.chief('crew_change_member', { memberId: 'chief', name: 'Jeeves' })).toMatchObject({ text: expect.stringContaining('Butler is not changed this way.'), error: true })
+        expect(t.writes()).toEqual([])
     })
 })

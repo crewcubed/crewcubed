@@ -145,6 +145,16 @@ describe('the app guide', () => {
         expect(guideVersions[String(latest)], 'run pnpm chief:guide').toBe(createHash('sha256').update(markdown).digest('hex'))
     })
 
+    it("ships Butler's too, written from it, under a version of its own", async () => {
+        const { butlerGuide } = await import('./butler.mjs')
+        const { BUTLER_GUIDE_MARKDOWN, BUTLER_GUIDE_VERSION } = await import('./butler-guide.generated')
+        const home = butlerGuide(markdown)
+        expect(BUTLER_GUIDE_MARKDOWN, 'run pnpm chief:guide').toBe(home)
+        expect((JSON.parse(read('./butler-guide-versions.json')) as Record<string, string>)[String(BUTLER_GUIDE_VERSION)]).toBe(createHash('sha256').update(home).digest('hex'))
+        expect(home.split('\n- ').length).toBe(markdown.split('\n- ').length)
+        expect(forbiddenIn(home)).toEqual(forbiddenIn(markdown))
+    })
+
     it('tells a Crew Member where its address is', () => {
         expect(markdown).toContain('`crew-email-addresses`')
     })

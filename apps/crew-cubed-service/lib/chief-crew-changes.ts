@@ -346,7 +346,7 @@ const chooseModel: Change<z.infer<typeof modelInput>> = {
             input,
             card: {
                 title: target ? `Change the AI model of ${target.member.name}` : 'Change the AI model of the workspace',
-                rows: [...(target ? who(target) : [row('For', 'Chief and every Crew Member without a model of its own')]), row('Model now', now ?? 'None'), row('New model', input.model), row('Runs on', connection.name === connection.provider ? connection.name : `${connection.name} (${connection.provider})`)],
+                rows: [...(target ? who(target) : [row('For', `${ctx.personal ? 'Butler' : 'Chief'} and every Crew Member without a model of its own`)]), row('Model now', now ?? 'None'), row('New model', input.model), row('Runs on', connection.name === connection.provider ? connection.name : `${connection.name} (${connection.provider})`)],
                 note: 'Another model can use more or less credit, and answer differently.',
             },
             async run(org) {

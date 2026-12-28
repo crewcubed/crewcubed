@@ -1,13 +1,15 @@
 // The door Chief's tools come through: POST /mcp/v1/<token>, a stateless JSON-RPC 2.0 MCP server written
 // by hand like the hub's own (apps/ui/lib/mcp/hub-rpc.ts). The token names one workspace; nothing in a
 // request can name another (docs/crew-cubed/chief-powers.md, section 4).
+import { homeWords } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { hasCrewTools, hasNextTools, linkedChiefId, tokenIsLive, tokenKey, voidBefore } from './chief-link.js'
 import { CHIEF_TEXTS, ChiefRefusal, refusalOf } from './chief-errors.js'
 import { countToolCall, hubBudget } from './chief-limits.js'
 import { askFor, outcomes, outcomeWithin, type RequestStore } from './chief-requests.js'
-import { runTool, toolList, WRITING_TOOLS, type ChiefContext, type Reach } from './chief-tools.js'
+import { runTool, toolList, WRITING_TOOLS, type ChiefContext, type Reach, type ToolAnswer } from './chief-tools.js'
+import { namesIn, sayAtHome } from './home-says.js'
 import { chiefClient, type HubConfig } from './hub.js'
 import { activeWorkspace } from './identity.js'
 import { StoreDown, upstash, type Redis } from './redis.js'
@@ -115,13 +117,20 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         }
         const answer = await runTool(ctx, name, args, reach)
         log('ok')
-        return toolText(id, answer.text, answer.data)
+        return toolText(id, personal ? answerAtHome(answer) : answer.text, answer.data)
     } catch (err) {
         const refusal = refusalOf(err)
         if (refusal.code === 'failed') console.error(JSON.stringify({ chief: 'unexpected', ws: workspaceId, tool: name, error: err instanceof Error ? err.name : 'unknown' }))
         log(refusal.code)
-        return toolRefusal(id, refusal.message)
+        return toolRefusal(id, personal ? sayAtHome(refusal.message, namesIn(args)) : refusal.message)
     }
+}
+
+// The sentence above the data. What became of a request was said in the words of a home when it was filed.
+function answerAtHome({ text, data }: ToolAnswer): string {
+    if (data && typeof data === 'object' && 'request' in data) return text
+    const [sentence = '', ...rest] = text.split('\n')
+    return [homeWords(sentence), ...rest].join('\n')
 }
 
 function parseJson(raw: unknown): unknown {

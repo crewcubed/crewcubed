@@ -64,4 +64,24 @@ export function butlerBody(chiefBlock, parts) {
     return text
 }
 
+// The App Guide for a home (skills/crew-cubed-app-guide.md): the same help for the same apps, in its words.
+export function butlerGuide(markdown) {
+    let text = markdown
+    const swaps = [
+        ['Ready-made teams for a trade are', 'Ready-made teams for a part of home life are'],
+        ["such as your company's", "such as your family's"],
+        ['tell Chief what your business does and ask him', 'tell Chief about your home and ask him'],
+        ['for your trade and the Crew Members it lacks', 'for what you need and the Crew Members it lacks'],
+        ['Your workspace drawn as an office building', 'Your home drawn as a building'],
+        ['Crew HQ', 'Home Base'],
+        ['Core Crew', 'Home Crew'],
+        [/\bChief\b(?! of Staff)/g, 'Butler'],
+    ]
+    for (const [from, to] of swaps) text = swap(text, from, to)
+    text = text.split('\n').map(wingLine).join('\n')
+    const stray = text.split('\n').find(line => /\b(business|trade|Chief)\b|\bDepts?\./.test(line))
+    if (stray) throw new Error(`Butler's guide still says a word of Chief's: ${stray.trim()}`)
+    return text
+}
+
 export const butlerBlock = (body, version) => `<!-- crew-cubed:butler-rules v${version} -->\n${body}<!-- /crew-cubed:butler-rules -->`

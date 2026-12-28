@@ -32,7 +32,7 @@ writeFileSync(new URL('./rules-block.generated.ts', import.meta.url), `// Writte
 
 // [CREW-CUBED] Butler's rules block, written from Chief's and butler-parts.md (chief/butler.mjs). Its version rises by itself
 // whenever its text changes, which every new version of Chief's rules does.
-const { butlerBody, butlerBlock } = await import('./butler.mjs')
+const { butlerBody, butlerBlock, butlerGuide } = await import('./butler.mjs')
 const body = butlerBody(block[0], readFileSync(new URL('./butler-parts.md', import.meta.url), 'utf8'))
 const butlerUrl = new URL('./butler-rules-versions.json', import.meta.url)
 const butlerRules = JSON.parse(readFileSync(butlerUrl, 'utf8'))
@@ -44,3 +44,15 @@ if (butlerVersion !== newest) {
     writeFileSync(butlerUrl, `${JSON.stringify(butlerRules, null, 4)}\n`)
 }
 writeFileSync(new URL('./butler-rules.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from soul.md and butler-parts.md. Do not edit.\nexport const BUTLER_RULES_VERSION = ${butlerVersion}\nexport const BUTLER_RULES_BLOCK_TEXT = ${JSON.stringify(butlerBlock(body, butlerVersion))}\n`)
+
+// [CREW-CUBED] Butler's App Guide, written from the same guide. Its own version, so a change here rewrites no Work workspace's guide.
+const homeGuide = butlerGuide(markdown)
+const homeGuideUrl = new URL('./butler-guide-versions.json', import.meta.url)
+const homeGuides = JSON.parse(readFileSync(homeGuideUrl, 'utf8'))
+const newestGuide = Math.max(0, ...Object.keys(homeGuides).map(Number))
+const homeGuideVersion = homeGuides[newestGuide] === sha(homeGuide) ? newestGuide : newestGuide + 1
+if (homeGuideVersion !== newestGuide) {
+    homeGuides[homeGuideVersion] = sha(homeGuide)
+    writeFileSync(homeGuideUrl, `${JSON.stringify(homeGuides, null, 4)}\n`)
+}
+writeFileSync(new URL('./butler-guide.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from skills/crew-cubed-app-guide.md. Do not edit.\nexport const BUTLER_GUIDE_VERSION = ${homeGuideVersion}\nexport const BUTLER_GUIDE_MARKDOWN = ${JSON.stringify(homeGuide)}\n`)
