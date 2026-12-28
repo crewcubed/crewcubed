@@ -6,7 +6,7 @@ import { BrowserWindow } from 'electron'
 import { nameAnswer, namePageUrl, type NameQuestion } from './name-form'
 
 const PARTITION = 'crew-cubed-name'
-const SIZE = { width: 440, height: 300 }
+const SIZE = { width: 440, height: 260 }
 
 // '' when the person left it empty, null when they cancelled or closed the window.
 export function askName(over: BrowserWindow | null, question: NameQuestion): Promise<string | null> {
