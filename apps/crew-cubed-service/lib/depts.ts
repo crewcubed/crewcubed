@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { LIBRARY_COPIES } from '../catalog/library.js'
 import { ServiceError } from './errors.js'
 import type { CallInput } from './hub.js'
+import { templateIsFor, type WorkspaceKind } from './workspace-kind.js'
 
 // Any caller that may reach these operations: the app's and Chief's both can.
 type Call<Op extends string> = (operation: Op, input?: CallInput) => Promise<unknown>
@@ -26,19 +27,21 @@ export type Offered = { core: OrganizationTemplate[]; library: LibraryCopy[] }
 export function plainCoreCrewFirst<T extends { name: string }>(templates: T[]): T[] {
     return [...templates.filter(isPlain), ...templates.filter(template => !isPlain(template))]
 }
-const isPlain = (template: { name: string }) => template.name.trim().toLowerCase() === 'core crew'
+// The plain Home Crew leads a Personal workspace's list the same way.
+const isPlain = (template: { name: string }) => ['core crew', 'home crew'].includes(template.name.trim().toLowerCase())
 export const plainCoreCrew = <T extends { name: string }>(templates: T[]): T | undefined => templates.find(isPlain)
 
-export async function offeredTemplates(org: Call<'listTemplates'>): Promise<Offered> {
-    const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all')
+// `kind`: a Work workspace is offered the Core Crews and our library; a Personal one the Home Crews only.
+export async function offeredTemplates(org: Call<'listTemplates'>, kind: WorkspaceKind = 'work'): Promise<Offered> {
+    const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all' && templateIsFor(template, kind))
     return {
         core: plainCoreCrewFirst(everywhere.filter(template => !(template.id in LIBRARY_COPIES))),
         library: everywhere.flatMap(template => (LIBRARY_COPIES[template.id] ? [{ id: template.id, slug: LIBRARY_COPIES[template.id] as string }] : [])),
     }
 }
 
-export async function coreTemplates(org: Call<'listTemplates'>): Promise<OrganizationTemplate[]> {
-    return (await offeredTemplates(org)).core
+export async function coreTemplates(org: Call<'listTemplates'>, kind: WorkspaceKind = 'work'): Promise<OrganizationTemplate[]> {
+    return (await offeredTemplates(org, kind)).core
 }
 
 export async function listBoxes(org: Call<'listBoxes'>, workspaceId: number): Promise<Box[]> {

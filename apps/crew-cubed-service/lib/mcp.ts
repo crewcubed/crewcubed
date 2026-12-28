@@ -12,6 +12,7 @@ import { chiefClient, type HubConfig } from './hub.js'
 import { activeWorkspace } from './identity.js'
 import { StoreDown, upstash, type Redis } from './redis.js'
 import { serviceOriginOf, type ServiceEnv } from './router.js'
+import { kindOf } from './workspace-kind.js'
 
 export type ChiefEnv = ServiceEnv & { ORG_KEY_CHIEF?: string; CHIEF_MCP_PAUSED?: string }
 
@@ -61,11 +62,14 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
 
     // Which workspace: only from the token's record. Paused, the door answers without looking.
     let workspaceId: number | null = null
+    // Butler's workspace: the same tools, in the words of a home.
+    let personal = false
     if (redis) {
         try {
             const record = tokenRecord.safeParse(parseJson(await redis(['GET', tokenKey(token)])))
             if (!record.success || !(await tokenIsLive(redis, record.data.workspaceId, token))) return notFound()
             workspaceId = record.data.workspaceId
+            personal = (await kindOf(redis, workspaceId)) === 'personal'
         } catch (err) {
             if (err instanceof StoreDown) return rpc(id, { error: { code: -32603, message: CHIEF_TEXTS.storeDown } })
             throw err
@@ -78,7 +82,7 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
         return rpc(id, { result: { protocolVersion: typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : SUPPORTED_PROTOCOL_VERSIONS[0], capabilities: { tools: {} }, serverInfo: SERVER_INFO } })
     }
     if (method === 'ping') return rpc(id, { result: {} })
-    if (method === 'tools/list') return rpc(id, { result: { tools: toolList(reachOf(env, workspaceId)) } })
+    if (method === 'tools/list') return rpc(id, { result: { tools: toolList(reachOf(env, workspaceId), personal) } })
     if (method !== 'tools/call') return rpc(id, { error: { code: -32601, message: 'Method not found' } })
 
     const name = typeof params?.name === 'string' ? params.name : ''
@@ -104,9 +108,10 @@ export async function handleMcp(req: Request, env: ChiefEnv, send: typeof fetch 
             workspaceId: ws,
             workspace: await activeWorkspace(org, ws),
             reserve,
-            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, crewTools: reach.crew, nextTools: reach.next, chiefId, reserve }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
+            ask: async (kind, input) => outcomeWithin(store, await askFor(store, { org, workspaceId: ws, crewTools: reach.crew, nextTools: reach.next, chiefId, reserve, personal }, kind, input), arrived + HOLD_MS, () => now().getTime(), sleep),
             outcomes: () => outcomes(store),
             serviceOrigin: serviceOriginOf(env),
+            personal,
         }
         const answer = await runTool(ctx, name, args, reach)
         log('ok')

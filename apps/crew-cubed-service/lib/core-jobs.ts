@@ -9,7 +9,7 @@ import type { ChiefOperation, OrgCall } from './hub.js'
 const depts = z.object({ boxes: z.array(z.object({ id: z.string(), name: z.string() })) })
 const crew = z.object({ agents: z.array(z.looseObject({ name: z.string(), description: z.string().nullish(), space_id: z.string().nullish() })) })
 const plain = (text: string) => text.trim().toLowerCase()
-const lineOf = (template: OrganizationTemplate) => plain(template.name.replace(/^core crew · /i, ''))
+const lineOf = (template: OrganizationTemplate) => plain(template.name.replace(/^(core|home) crew · /i, ''))
 
 export const JOB_READS = 2
 export const lacksJobs = (template: OrganizationTemplate): boolean => template.sourceWorkspaceId !== null && template.coworkers.some(member => !member.role)

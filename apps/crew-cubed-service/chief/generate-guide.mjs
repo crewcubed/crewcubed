@@ -29,3 +29,18 @@ if (rules[block[1]] !== blockSha) {
     writeFileSync(rulesUrl, `${JSON.stringify(rules, null, 4)}\n`)
 }
 writeFileSync(new URL('./rules-block.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from soul.md. Do not edit.\nexport const RULES_VERSION = ${Number(block[1])}\nexport const RULES_BLOCK_TEXT = ${JSON.stringify(block[0])}\n`)
+
+// [CREW-CUBED] Butler's rules block, written from Chief's and butler-parts.md (chief/butler.mjs). Its version rises by itself
+// whenever its text changes, which every new version of Chief's rules does.
+const { butlerBody, butlerBlock } = await import('./butler.mjs')
+const body = butlerBody(block[0], readFileSync(new URL('./butler-parts.md', import.meta.url), 'utf8'))
+const butlerUrl = new URL('./butler-rules-versions.json', import.meta.url)
+const butlerRules = JSON.parse(readFileSync(butlerUrl, 'utf8'))
+const sha = text => createHash('sha256').update(text).digest('hex')
+const newest = Math.max(0, ...Object.keys(butlerRules).map(Number))
+const butlerVersion = newest > 0 && butlerRules[newest] === sha(butlerBlock(body, newest)) ? newest : newest + 1
+if (butlerVersion !== newest) {
+    butlerRules[butlerVersion] = sha(butlerBlock(body, butlerVersion))
+    writeFileSync(butlerUrl, `${JSON.stringify(butlerRules, null, 4)}\n`)
+}
+writeFileSync(new URL('./butler-rules.generated.ts', import.meta.url), `// Written by chief/generate-guide.mjs from soul.md and butler-parts.md. Do not edit.\nexport const BUTLER_RULES_VERSION = ${butlerVersion}\nexport const BUTLER_RULES_BLOCK_TEXT = ${JSON.stringify(butlerBlock(body, butlerVersion))}\n`)

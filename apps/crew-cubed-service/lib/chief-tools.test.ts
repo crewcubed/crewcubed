@@ -102,6 +102,39 @@ describe('the other tools', () => {
         expect(all.text).toContain('from its role here')
     })
 
+    // docs/crew-cubed/crew-home-plan.md: Butler's workspace is offered the Home Crews, never a Core Crew by trade.
+    it('lists the Home Crews in a Personal workspace, and the one named for a need first', async () => {
+        const templates = [
+            { id: 't-barber', name: 'Core Crew · Barbershops', coworkers: [{ name: 'Grace', role: 'Booking desk assistant' }] },
+            { id: 't-travel', name: 'Home Crew · Travel', coworkers: [{ name: 'Jett', role: 'Plans the trip' }] },
+            { id: 't-home', name: 'Home Crew', coworkers: [{ name: 'Holly', role: 'Keeps the family calendar' }] },
+        ]
+        const { ctx, call } = await setup({ templates })
+        ctx.personal = true
+        const general = { id: 't-home', name: 'Home Crew', description: 'Home Crew team', crewMembers: [{ name: 'Holly', role: 'Keeps the family calendar' }] }
+        const all = await call('crew_list_templates', {})
+        expect(all.data).toEqual({ templates: [{ id: 't-home', name: 'Home Crew', description: 'Home Crew team' }, { id: 't-travel', name: 'Home Crew · Travel', description: 'Home Crew · Travel team' }], general })
+        expect(all.text).toContain('2 Home Crew templates.')
+        expect((await call('crew_list_templates', { trade: 'help planning our travels' })).data).toEqual({ templates: [{ id: 't-travel', name: 'Home Crew · Travel', description: 'Home Crew · Travel team', crewMembers: [{ name: 'Jett', role: 'Plans the trip' }] }] })
+        expect((await call('crew_list_templates', { trade: 'I run a barbershop' })).data).toMatchObject({ general })
+        // And a Work workspace never sees them.
+        ctx.personal = false
+        expect((await call('crew_list_templates', {})).data).toEqual({ templates: [{ id: 't-barber', name: 'Core Crew · Barbershops' }] })
+    })
+
+    it('names the tools for Butler in the words of a home', () => {
+        const home = JSON.stringify(toolList({ crew: true, next: true }, true))
+        expect(home).not.toMatch(/Core Crew|business|trade we have/)
+        expect(home).toContain('Home Crew')
+        expect(toolList({ crew: true, next: true }, true).map(tool => tool.name)).toEqual(toolList({ crew: true, next: true }).map(tool => tool.name))
+        expect(JSON.stringify(toolList({ crew: true, next: true }))).toContain('Core Crew')
+    })
+
+    it('shows the crew of a home without Butler', async () => {
+        const { call } = await setup({ boxes: [{ id: 'b1', name: 'Home Base', coworkerCount: 1 }, { id: 'b2', name: 'Kitchen', coworkerCount: 1 }], agents: [{ id: 'butler', name: 'Butler', description: 'Lead', status: 'idle', space_id: 'b1' }, { id: 'basil', name: 'Basil', description: 'Plans meals', status: 'idle', space_id: 'b2' }] })
+        expect((await call('crew_status', { topic: 'crew' })).data).toEqual({ crewMembers: [{ name: 'Basil', dept: 'Kitchen', state: 'idle', description: 'Plans meals' }] })
+    })
+
     it('lists Depts.', async () => {
         const { call } = await setup()
         expect((await call('crew_list_depts')).data).toEqual({ depts: [{ id: 'b1', name: 'Crew HQ', crewMembers: 1 }, { id: 'b2', name: 'Front Desk', crewMembers: 0 }] })

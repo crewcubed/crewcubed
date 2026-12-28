@@ -6,6 +6,7 @@ import { payOwed, type CreditDeps } from './credits.js'
 import type { OrgCall } from './hub.js'
 import type { StripeInvoice } from './stripe.js'
 import { tellJason } from './upgrade-care.js'
+import { pairOf } from './workspace-kind.js'
 
 export type PlanCreditDeps = CreditDeps & { org: OrgCall; planLink: string; planCredits: number }
 
@@ -18,7 +19,8 @@ const GIVEN_KEPT_SECONDS = 90 * 24 * 60 * 60
 export const WAITS_FOR_MS = 24 * 60 * 60 * 1000
 
 // `credits` is what the plan included on the day it was paid.
-type Month = { planId: string; credits: number; since: number; told: boolean; checkoutId?: string }
+// `first`: the month the plan began. The workspace beside the first one is given its own start by the sign-up.
+type Month = { planId: string; credits: number; since: number; told: boolean; checkoutId?: string; first?: boolean }
 
 type Found = { data?: { id: number; externalId: string | null }[] } | undefined
 
@@ -33,6 +35,11 @@ async function give(deps: PlanCreditDeps, invoiceId: string, month: Month): Prom
     if (workspaceId === undefined) return { waits: { ...month, checkoutId: session.id } }
     // Owed under the invoice's name, which the hub moves once.
     await payOwed(deps, workspaceId, { sessionId: `plan:${invoiceId}`, credits: month.credits })
+    // Work and Personal are two workspaces of one payer, and each renewal brings the plan's credits to both (lib/workspace-kind.ts).
+    if (!month.first) {
+        const pair = await pairOf(deps.kv, session.id)
+        for (const beside of [pair.work, pair.personal]) if (beside !== undefined && beside !== workspaceId) await payOwed(deps, beside, { sessionId: `plan:${invoiceId}:${beside}`, credits: month.credits })
+    }
     await deps.kv(['SET', givenKey(invoiceId), '1', 'EX', GIVEN_KEPT_SECONDS])
     return 'given'
 }
@@ -42,7 +49,7 @@ const wait = (deps: PlanCreditDeps, invoiceId: string, month: Month) => deps.kv(
 export async function givePlanMonth(deps: PlanCreditDeps, invoice: StripeInvoice, planId: string, now = Date.now()): Promise<void> {
     if (!deps.planCredits || !deps.billingOrg || !invoice.id || !MONTHS.includes(invoice.billing_reason ?? '')) return
     if (await deps.kv(['GET', givenKey(invoice.id)])) return
-    const month: Month = { planId, credits: deps.planCredits, since: now, told: false }
+    const month: Month = { planId, credits: deps.planCredits, since: now, told: false, ...(invoice.billing_reason === 'subscription_create' ? { first: true } : {}) }
     const state = await give(deps, invoice.id, month)
     if (typeof state === 'object') await wait(deps, invoice.id, state.waits)
 }

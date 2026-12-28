@@ -8,10 +8,11 @@ import { createDeptNamed, offeredTemplates, installDept, installOne, listBoxes, 
 import { ServiceError } from './errors.js'
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
+import type { WorkspaceKind } from './workspace-kind.js'
 
-export async function catalog(org: OrgCall): Promise<CoreCrewCatalog> {
-    const { core, library } = await offeredTemplates(org)
-    return { core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })), library }
+export async function catalog(org: OrgCall, kind: WorkspaceKind = 'work'): Promise<CoreCrewCatalog> {
+    const { core, library } = await offeredTemplates(org, kind)
+    return { kind, core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })), library }
 }
 
 const boxes = (org: OrgCall, caller: Caller) => listBoxes(org, caller.workspaceId)
@@ -26,10 +27,11 @@ async function deptById(org: OrgCall, caller: Caller, deptId: string) {
     return dept
 }
 
-export async function installTemplate(org: OrgCall, caller: Caller, body: unknown): Promise<InstalledCoreTemplate> {
+// A template of the other kind of workspace is not in this one's library, so it is refused like any stranger.
+export async function installTemplate(org: OrgCall, caller: Caller, body: unknown, kind: WorkspaceKind = 'work'): Promise<InstalledCoreTemplate> {
     requireAdmin(caller)
     const input = parse(installCoreTemplateSchema, body)
-    const { core, library } = await offeredTemplates(org)
+    const { core, library } = await offeredTemplates(org, kind)
     if (![...core, ...library].some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
     const dept = installDept(await boxes(org, caller), input.deptId)
     const result = await installOne(org, caller.workspaceId, input.templateId, dept)

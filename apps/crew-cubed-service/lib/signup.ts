@@ -4,16 +4,19 @@
 // repeated event never makes a second one.
 import { createHash, randomUUID } from 'node:crypto'
 
-import { CHIEF_DESCRIPTION, chiefIdOf } from '@rerun/contracts'
+import { BUTLER_DESCRIPTION, CHIEF_DESCRIPTION, LEAD_DEPTS, LEAD_NAMES, leadOf, type LeadKind } from '@rerun/contracts'
 import { z } from 'zod'
 
+import { BUTLER_RULES_BLOCK_TEXT } from '../chief/butler-rules.generated.js'
 import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
+import { payOwed } from './credits.js'
 import { HubFailed, type OrgCall, type SignUpOperation } from './hub.js'
 import { giveReadyMonths, type PlanCreditDeps } from './plan-credits.js'
 import { startAnswers, type StartAnswers } from './signup-answers.js'
 import { welcomeEmail, type SendMail } from './signup-email.js'
 import type { PlanCheckout } from './stripe.js'
 import { tellJason } from './upgrade-care.js'
+import { noteWorkspace, type WorkspaceKind } from './workspace-kind.js'
 
 export type SignUpDeps = PlanCreditDeps & {
     signUpOrg: OrgCall<SignUpOperation>
@@ -21,6 +24,8 @@ export type SignUpDeps = PlanCreditDeps & {
     prepareChief: (workspaceId: number) => Promise<void>
     sendMail: SendMail | null
     wait: (ms: number) => Promise<void>
+    // Work and Personal as two workspaces (docs/crew-cubed/crew-home-plan.md). Off: one workspace, Chief, and home in a Dept.
+    personalWorkspaces: boolean
 }
 
 type Row = {
@@ -35,11 +40,16 @@ type Row = {
     workspaceId?: number
     greeted?: boolean
     invited?: boolean
+    // The Personal workspace of somebody who asked for both: made after the Work one, the customer let in to each.
+    second?: Part
     // This address bought a workspace before: allowed, and Jason hears of it in case it was a mistake.
     again?: boolean
     // When Jason last heard of it, and whether that was a refusal: he is reminded each day it stays open.
     told?: { at: number; refused: boolean }
 }
+
+// How far one workspace of a sign-up has come.
+type Part = { workspaceId?: number; greeted?: boolean; invited?: boolean }
 
 const ROWS = 'upgrades:v1:signups'
 // sha256 of each customer's address, and the Checkout of their latest workspace.
@@ -53,7 +63,14 @@ export const TROUBLE_AFTER_MS = 30 * 60 * 1000
 const REMIND_AFTER_MS = 24 * 60 * 60 * 1000
 const TRIES = 3
 
-export const CHIEF_DEPT = 'Crew HQ'
+export const CHIEF_DEPT = LEAD_DEPTS.chief
+// What the lead of each kind of workspace is made with. Butler's picture is the library's "Butler", when it has one.
+const LEADS: Readonly<Record<WorkspaceKind, { kind: LeadKind; soul: string; description: string }>> = {
+    work: { kind: 'chief', soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION },
+    personal: { kind: 'butler', soul: BUTLER_RULES_BLOCK_TEXT, description: BUTLER_DESCRIPTION },
+}
+// The Checkout names the first workspace; the Personal one made beside a Work one carries it with this ending.
+export const SECOND_ENDING = ':personal'
 const HOME_DEPT_MAX = 45
 const CHECK_IN = {
     name: 'Daily check-in',
@@ -120,57 +137,61 @@ export async function noteSignUp(deps: SignUpDeps, checkoutId: string, now = Dat
     return true
 }
 
-async function createWorkspace(deps: SignUpDeps, id: string, row: Row): Promise<number> {
-    // Chief works without his picture, so a library that cannot be read holds nothing up.
+async function createWorkspace(deps: SignUpDeps, externalId: string, name: string, kind: WorkspaceKind): Promise<number> {
+    const lead = LEADS[kind]
+    const [leadName, dept] = [LEAD_NAMES[lead.kind], LEAD_DEPTS[lead.kind]]
+    // The lead works without his picture, so a library that cannot be read holds nothing up.
     const images = await deps.signUpOrg('listCoworkerImages').then(answer => imageList.parse(answer).images, () => [])
-    const imageId = images.find(image => image.name === 'Chief')?.id
+    const imageId = images.find(image => image.name === leadName)?.id
     const answer = created.parse(
         await deps.signUpOrg('createWorkspace', {
             // No `credits`: the plan's own come with its invoice (lib/plan-credits.ts). No members: the customer comes last.
             body: {
-                name: row.name,
+                name,
                 locale: 'en',
-                externalId: id,
-                boxes: [{ name: CHIEF_DEPT }],
-                coworkers: [{ name: 'Chief', box: CHIEF_DEPT, soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION, ...(imageId ? { imageId } : {}) }],
+                externalId,
+                boxes: [{ name: dept }],
+                coworkers: [{ name: leadName, box: dept, soul: lead.soul, description: lead.description, ...(imageId ? { imageId } : {}) }],
             },
             timeoutMs: 60_000,
         }),
     )
-    if (answer.workspace.externalId !== id) throw new Error('The workspace does not carry its Checkout id')
+    if (answer.workspace.externalId !== externalId) throw new Error('The workspace does not carry its Checkout id')
     return answer.workspace.id
 }
 
-// The hub makes Chief itself; what its setup left out is made here.
-async function chiefOf(deps: SignUpDeps, workspaceId: number): Promise<string> {
+// The hub makes the lead itself; what its setup left out is made here.
+async function leadIdOf(deps: SignUpDeps, workspaceId: number, kind: WorkspaceKind): Promise<string> {
+    const lead = LEADS[kind]
+    const [leadName, deptName] = [LEAD_NAMES[lead.kind], LEAD_DEPTS[lead.kind]]
     const params = { workspaceId }
-    const find = async () => chiefIdOf(crewList.parse(await deps.signUpOrg('listCoworkers', { params })).agents)
+    const find = async () => leadOf(crewList.parse(await deps.signUpOrg('listCoworkers', { params })).agents)?.id ?? null
     const there = await find()
     if (there) return there
-    const dept = async () => deptList.parse(await deps.signUpOrg('listBoxes', { params })).boxes.find(box => sameName(box.name, CHIEF_DEPT))?.id
+    const dept = async () => deptList.parse(await deps.signUpOrg('listBoxes', { params })).boxes.find(box => sameName(box.name, deptName))?.id
     let spaceId = await dept()
     if (!spaceId) {
-        await deps.signUpOrg('createBoxes', { params, body: { names: [CHIEF_DEPT] }, timeoutMs: 60_000 })
+        await deps.signUpOrg('createBoxes', { params, body: { names: [deptName] }, timeoutMs: 60_000 })
         spaceId = await dept()
     }
-    if (!spaceId) throw new Error('Crew HQ was not made')
-    await deps.signUpOrg('createCoworker', { params, body: { name: 'Chief', soul: RULES_BLOCK_TEXT, description: CHIEF_DESCRIPTION, spaceId }, timeoutMs: 60_000 })
+    if (!spaceId) throw new Error(`${deptName} was not made`)
+    await deps.signUpOrg('createCoworker', { params, body: { name: leadName, soul: lead.soul, description: lead.description, spaceId }, timeoutMs: 60_000 })
     const made = await find()
-    if (!made) throw new Error('Chief was not made')
+    if (!made) throw new Error(`${leadName} was not made`)
     return made
 }
 
-async function checkIn(deps: SignUpDeps, workspaceId: number, agentId: string): Promise<void> {
+async function checkIn(deps: SignUpDeps, workspaceId: number, agentId: string, kind: WorkspaceKind): Promise<void> {
     const tool = (name: string, body: unknown) => deps.signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: name }, body })
     if (JSON.stringify(await tool('list_schedules', { agentId })).includes(CHECK_IN.name)) return
     // No time zone: the task takes the workspace's own.
-    await tool('upsert_schedule', { agentId, ...CHECK_IN })
+    await tool('upsert_schedule', { agentId, ...CHECK_IN, description: CHECK_IN.description.replace('Chief', LEAD_NAMES[LEADS[kind].kind]) })
 }
 
-// Work and home in one workspace: home gets a Dept. of its own.
+// Work and home in one workspace, while each has no workspace of its own: home gets a Dept.
 async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promise<void> {
     const { home } = row
-    if (row.use !== 'both' || !home) return
+    if (deps.personalWorkspaces || row.use !== 'both' || !home) return
     const params = { workspaceId }
     const { boxes } = deptList.parse(await deps.signUpOrg('listBoxes', { params }))
     if (boxes.some(box => sameName(box.name, home))) return
@@ -183,9 +204,18 @@ async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promis
 // A row saved before the start page has a trade and no use.
 const useOf = (row: Row) => row.use ?? (row.line ? 'business' : undefined)
 
-function greeting(row: Row): string {
+// Which workspace a sign-up starts with, and whether a Personal one follows it.
+const firstKind = (deps: SignUpDeps, row: Row): WorkspaceKind => (deps.personalWorkspaces && useOf(row) === 'personal' ? 'personal' : 'work')
+const wantsSecond = (deps: SignUpDeps, row: Row): boolean => deps.personalWorkspaces && row.use === 'both'
+const nameOf = (row: Row, kind: WorkspaceKind): string => (kind === 'personal' && row.home ? row.home : row.name)
+
+const HOME_HELLO = 'Say hello, ask me what you need to know, and recommend a crew before you add anybody.'
+
+function greeting(deps: SignUpDeps, row: Row, kind: WorkspaceKind): string {
     const use = useOf(row)
     const business = `My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}.`
+    if (kind === 'personal') return `Hi Butler, I just signed up. This workspace is for my home and personal life${row.home ? `. I call it ${row.home}` : ''}. ${HOME_HELLO}`
+    if (deps.personalWorkspaces && use === 'both') return `Hi Chief, I just signed up. ${business} My personal life has a workspace of its own, so this one is only for the business. ${HOME_HELLO}`
     if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
     if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello, ask me what you need to know, and recommend a crew before you add anybody: the business first, then my personal life.`
     if (use === 'business') return `Hi Chief, I just signed up. ${business} Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
@@ -198,51 +228,69 @@ const refused = (err: unknown) => err instanceof HubFailed && err.status >= 400 
 
 export type SignUpOutcome = 'done' | 'waits' | 'locked' | 'none'
 
+// One workspace of a sign-up, as far as it can go now: made, its lead ready, the customer let in. `part` is the row itself for
+// the first workspace and `row.second` for the Personal one beside a Work one; both are saved with the row.
+async function workspaceSteps(deps: SignUpDeps, id: string, row: Row, part: Part, kind: WorkspaceKind, first: boolean): Promise<'ready' | 'waits'> {
+    if (part.workspaceId === undefined) {
+        part.workspaceId = await createWorkspace(deps, first ? id : `${id}${SECOND_ENDING}`, nameOf(row, kind), kind)
+        await saveRow(deps, id, row)
+        if (first) await deps.kv(['HSET', EMAILS, emailHash(row.email), id])
+        // Before anybody is let in: a Personal workspace is never taken for a Work one.
+        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, id, kind, part.workspaceId)
+    }
+    const workspaceId = part.workspaceId
+    const { setup } = workspaceView.parse(await deps.signUpOrg('getWorkspace', { params: { workspaceId } }))
+    if (setup?.status === 'pending' || setup?.status === 'running') return 'waits'
+    const leadId = await leadIdOf(deps, workspaceId, kind)
+    if (part.invited) return 'ready'
+
+    // None of these keeps the customer out: the credits, the tools and the guide have a sweep of their own.
+    const missed: string[] = []
+    for (const [what, work] of [
+        // The first workspace's month comes with its invoice. The one beside it starts with a month of its own, then follows each renewal.
+        ['credits', () => (first ? giveReadyMonths(deps, id) : deps.planCredits > 0 && deps.billingOrg ? payOwed(deps, workspaceId, { sessionId: `plan-start:${id}${SECOND_ENDING}`, credits: deps.planCredits }) : Promise.resolve())],
+        ['tools', () => deps.prepareChief(workspaceId)],
+        ['check-in', () => checkIn(deps, workspaceId, leadId, kind)],
+        ['home Dept.', () => (first ? homeDept(deps, workspaceId, row) : Promise.resolve())],
+    ] as const) await work().catch(work).catch((err: unknown) => missed.push(`${what}: ${failure(err)}`))
+    if (missed.length > 0) console.error('[crew-cubed-service] sign-up: left for later', workspaceId, missed.join('; '))
+    // The lead's first message runs on the plan's credits. Marked first: better never than twice.
+    if (deps.planCredits > 0 && !part.greeted) {
+        part.greeted = true
+        await saveRow(deps, id, row)
+        await deps
+            .signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: 'send_message' }, body: { agentId: leadId, message: greeting(deps, row, kind), waitSeconds: 1 } })
+            .catch((err: unknown) => console.error('[crew-cubed-service] sign-up: the lead did not say hello', workspaceId, failure(err)))
+    }
+    // Last, so nobody signs in to an empty workspace. The hub sends no email of its own.
+    await deps.signUpOrg('addWorkspaceMember', { params: { workspaceId }, body: { email: row.email, role: 'admin', notify: false } }).catch((err: unknown) => {
+        if (!(err instanceof HubFailed && err.reason === 'alreadyMember')) throw err
+    })
+    part.invited = true
+    await saveRow(deps, id, row)
+    return 'ready'
+}
+
 async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutcome> {
     if (row.workspaceId === undefined) {
         if (!row.email) throw new Error('Stripe has no email address for it')
         const before = await deps.kv(['HGET', EMAILS, emailHash(row.email)])
         row.again = typeof before === 'string' && before !== id
-        row.workspaceId = await createWorkspace(deps, id, row)
-        await saveRow(deps, id, row)
-        await deps.kv(['HSET', EMAILS, emailHash(row.email), id])
     }
-    const workspaceId = row.workspaceId
-    const { setup } = workspaceView.parse(await deps.signUpOrg('getWorkspace', { params: { workspaceId } }))
-    if (setup?.status === 'pending' || setup?.status === 'running') return 'waits'
-    const chiefId = await chiefOf(deps, workspaceId)
-
-    if (!row.invited) {
-        // None of these keeps the customer out: the credits, the tools and the guide have a sweep of their own.
-        const missed: string[] = []
-        for (const [what, work] of [
-            ['credits', () => giveReadyMonths(deps, id)],
-            ['tools', () => deps.prepareChief(workspaceId)],
-            ['check-in', () => checkIn(deps, workspaceId, chiefId)],
-            ['home Dept.', () => homeDept(deps, workspaceId, row)],
-        ] as const) await work().catch(work).catch((err: unknown) => missed.push(`${what}: ${failure(err)}`))
-        if (missed.length > 0) console.error('[crew-cubed-service] sign-up: left for later', workspaceId, missed.join('; '))
-        // Chief's first message runs on the plan's credits. Marked first: better never than twice.
-        if (deps.planCredits > 0 && !row.greeted) {
-            row.greeted = true
-            await saveRow(deps, id, row)
-            await deps
-                .signUpOrg('runWorkspaceTool', { params: { workspaceId, tool: 'send_message' }, body: { agentId: chiefId, message: greeting(row), waitSeconds: 1 } })
-                .catch((err: unknown) => console.error('[crew-cubed-service] sign-up: Chief did not say hello', workspaceId, failure(err)))
-        }
-        // Last, so nobody signs in to an empty workspace. The hub sends no email of its own.
-        await deps.signUpOrg('addWorkspaceMember', { params: { workspaceId }, body: { email: row.email, role: 'admin', notify: false } }).catch((err: unknown) => {
-            if (!(err instanceof HubFailed && err.reason === 'alreadyMember')) throw err
-        })
-        row.invited = true
-        await saveRow(deps, id, row)
+    if ((await workspaceSteps(deps, id, row, row, firstKind(deps, row), true)) === 'waits') return 'waits'
+    const workspaceId = row.workspaceId as number
+    // The Personal workspace of somebody who asked for both. The one email names both, so it waits for this one too.
+    if (wantsSecond(deps, row)) {
+        row.second ??= {}
+        if ((await workspaceSteps(deps, id, row, row.second, 'personal', false)) === 'waits') return 'waits'
     }
     if (!deps.sendMail) throw new Error('No email service is set up')
-    await deps.sendMail(welcomeEmail(row.email, { greetingName: row.greetingName, name: row.name, use: useOf(row), home: row.home, credits: deps.planCredits }), `sign-up-${id}`)
+    await deps.sendMail(welcomeEmail(row.email, { greetingName: row.greetingName, name: row.name, use: useOf(row), home: row.home, credits: deps.planCredits, ownWorkspaces: deps.personalWorkspaces }), `sign-up-${id}`)
     await deps.kv(['SET', doneKey(id), String(workspaceId), 'EX', DONE_KEPT_SECONDS])
     // The customer's name and address leave our store with the row.
     await deps.kv(['HDEL', ROWS, id])
-    await tellJason(deps, `A new customer is set up in workspace ${workspaceId} and the welcome email is sent.${row.again ? ' The same email address already bought a workspace before: check with them in case it was a mistake.' : ''}`)
+    const beside = row.second?.workspaceId === undefined ? '' : ` Their Personal workspace is ${row.second.workspaceId}.`
+    await tellJason(deps, `A new customer is set up in workspace ${workspaceId} and the welcome email is sent.${beside}${row.again ? ' The same email address already bought a workspace before: check with them in case it was a mistake.' : ''}`)
     return 'done'
 }
 
@@ -297,6 +345,6 @@ export async function sweepSignUps(deps: SignUpDeps, now = Date.now()): Promise<
 
 // The hub says a workspace's setup ended, well or not: only a signal, everything is read again.
 export async function workspaceSetUp(deps: SignUpDeps, workspaceId: number): Promise<void> {
-    const found = (await allRows(deps)).find(({ row }) => row.workspaceId === workspaceId)
+    const found = (await allRows(deps)).find(({ row }) => row.workspaceId === workspaceId || row.second?.workspaceId === workspaceId)
     if (found) await advanceSignUp(deps, found.id)
 }

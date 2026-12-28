@@ -23,6 +23,8 @@ export type ChangeContext = {
     // Whether this workspace has the changes of lib/chief-crew-changes.ts, and the newest (NEXT_CHANGES).
     crewTools: boolean
     nextTools: boolean
+    // A Personal workspace, led by Butler: its templates are the Home Crews (lib/workspace-kind.ts).
+    personal?: boolean
     // Takes hub calls from the chief key's budget before they are made; throws a `limited` refusal.
     reserve(hubCalls: number): Promise<void>
 }
@@ -55,7 +57,7 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
     writeCalls: 1,
     async prepare(ctx, input) {
         await ctx.reserve(2)
-        const [templates, boxes] = await Promise.all([coreTemplates(ctx.org), listBoxes(ctx.org, ctx.workspaceId)])
+        const [templates, boxes] = await Promise.all([coreTemplates(ctx.org, ctx.personal ? 'personal' : 'work'), listBoxes(ctx.org, ctx.workspaceId)])
         const found = templates.find(entry => entry.id === input.templateId)
         if (!found) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(boxes, input.deptId) as Box
@@ -65,7 +67,7 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
             input,
             card: {
                 title: `Add ${template.name} to ${dept.name}`,
-                rows: [row('Core Crew', template.name), row('Dept.', dept.name), row('Crew Members', template.coworkers.map(member => (member.role ? `${member.name}: ${member.role}` : member.name)).join('\n') || 'None')],
+                rows: [row(ctx.personal ? 'Home Crew' : 'Core Crew', template.name), row('Dept.', dept.name), row('Crew Members', template.coworkers.map(member => (member.role ? `${member.name}: ${member.role}` : member.name)).join('\n') || 'None')],
                 note: 'They start switched on while your plan has a free slot for each.',
             },
             async run(org) {

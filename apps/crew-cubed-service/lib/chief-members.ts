@@ -46,9 +46,9 @@ export function cubePictureFor(name: string, library: unknown, crew: unknown, gi
     return pool[Math.floor(Math.random() * pool.length)] ?? null
 }
 
-// A second Chief would be taken for the real one, by people and by our own lists.
+// A second lead (Chief, or Butler in a Personal workspace) would be taken for the real one, by people and by our own lists.
 export function refuseSecondChief(name: string, description: string): void {
-    if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'There is one Chief in a workspace. Give the Crew Member another name and description.')
+    if (chiefIdOf([{ id: 'new', name, description }])) throw new ChiefRefusal('refused', 'A workspace has one lead. Give the Crew Member another name and description.')
 }
 
 type NewCrewMember = { name: string; description: string; instructions: string; spaceId: string; cube: Cube | null }

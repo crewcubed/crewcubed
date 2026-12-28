@@ -64,7 +64,7 @@ export const setUp: Change<SetupInput> = {
             ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }),
             ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } }),
             asked.cubes || !members.length ? null : ctx.org('listCoworkerImages').catch(() => null),
-            coreCrew ? coreTemplates(ctx.org) : [],
+            coreCrew ? coreTemplates(ctx.org, ctx.personal ? 'personal' : 'work') : [],
         ])
         if (members.length && createAccess.parse(access).settings.features.createCoworkers === false) throw refuse('New Crew Members are switched off for this workspace.')
         for (const [i, name] of newDepts.entries()) {
@@ -116,7 +116,7 @@ export const setUp: Change<SetupInput> = {
                 title: total ? `Set up ${count(total, 'Crew Member', 'Crew Members')}` : `Add ${count(newDepts.length, 'Dept.', 'Depts.')}`,
                 rows: [
                     ...(newDepts.length ? [row('New Depts.', newDepts.join('\n'))] : []),
-                    ...(template && crewDept ? [row('Core Crew', moving.length ? template.name : `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => `${member.name}${moving.length ? `, in ${placeOf(member.name)?.name}` : ''}${member.role ? `: ${member.role}` : ''}`).join('\n') || 'None')] : []),
+                    ...(template && crewDept ? [row(ctx.personal ? 'Home Crew' : 'Core Crew', moving.length ? template.name : `${template.name}, in ${crewDept.name}`), row('Its Crew Members', template.coworkers.map(member => `${member.name}${moving.length ? `, in ${placeOf(member.name)?.name}` : ''}${member.role ? `: ${member.role}` : ''}`).join('\n') || 'None')] : []),
                     ...joining.flatMap(({ name, description, dept, cube, instructions }) => [row(name, `${description}\nIn ${dept.name}${cube ? `, with the cube ${cube.name}` : ''}`), row(`Instructions of ${name}`, instructions, true)]),
                 ],
                 note: 'Each starts switched on while your plan has a free slot, and can use the apps you shared with everyone.',

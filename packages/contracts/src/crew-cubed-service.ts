@@ -96,7 +96,9 @@ export type CoreCrewTemplate = z.infer<typeof coreCrewTemplateSchema>
 export const libraryCopySchema = z.object({ id: z.string(), slug: z.string() })
 export type LibraryCopy = z.infer<typeof libraryCopySchema>
 
-export const coreCrewCatalogSchema = z.object({ core: z.array(coreCrewTemplateSchema), library: z.array(libraryCopySchema).default([]) })
+// `kind`: Work or Personal (docs/crew-cubed/crew-home-plan.md). `core` holds the Core Crews of a Work workspace, the Home
+// Crews of a Personal one. A service from before it sends none: a Work workspace.
+export const coreCrewCatalogSchema = z.object({ kind: z.enum(['work', 'personal']).optional(), core: z.array(coreCrewTemplateSchema), library: z.array(libraryCopySchema).default([]) })
 export type CoreCrewCatalog = z.infer<typeof coreCrewCatalogSchema>
 
 export const deptNameSchema = z.string().trim().min(1).max(60)

@@ -24,6 +24,7 @@ import { personOf } from './person.js'
 import { approveRequest, declineRequest, waitingRequests, type RequestStore } from './chief-requests.js'
 import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
+import { kindOf, type WorkspaceKind } from './workspace-kind.js'
 import { advanceSignUp, noteSignUp, sweepSignUps, workspaceSetUp, type SignUpDeps } from './signup.js'
 import { resendMail } from './signup-email.js'
 import { refreshEmailPage } from './crew-email.js'
@@ -73,6 +74,8 @@ export type ServiceEnv = {
     CRON_SECRET?: string
     // New customers' workspaces made by the service (docs/crew-cubed/designs/sign-up.md): `on`, or the HQ Chief makes them.
     SIGN_UPS?: string
+    // `on`: Personal gets a workspace of its own, led by Butler, and Both makes two (docs/crew-cubed/crew-home-plan.md).
+    PERSONAL_WORKSPACES?: string
     RESEND_API_KEY?: string
     SIGN_UP_EMAIL_FROM?: string
     // The signing secret of the organization's webhook for `workspace.ready` and `workspace.setup_failed`.
@@ -117,6 +120,7 @@ function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): Sig
         signUpOrg: signUpClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }),
         sendMail: env.RESEND_API_KEY ? resendMail(env.RESEND_API_KEY, env.SIGN_UP_EMAIL_FROM ?? 'Crew Cubed <chief@crewcubed.com>', send) : null,
         wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
+        personalWorkspaces: env.PERSONAL_WORKSPACES === 'on',
         prepareChief: async workspaceId => {
             const now = Math.floor(Date.now() / 1000)
             const rotateBefore = rotateBeforeOf(env)
@@ -195,6 +199,12 @@ function inviteKv(env: ServiceEnv, send: typeof fetch): KvCommand {
     return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not keep your choice of Depts. Try again in a moment.')
 }
 
+// Without a store nothing was ever marked Personal.
+async function workspaceKind(env: ServiceEnv, send: typeof fetch, workspaceId: number): Promise<WorkspaceKind> {
+    if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return 'work'
+    return kindOf(upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach your library. Try again in a moment.'), workspaceId)
+}
+
 export const serviceOriginOf = (env: ServiceEnv) => (env.SERVICE_ORIGIN ?? DEFAULT_SERVICE_ORIGIN).replace(/\/+$/, '')
 
 async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
@@ -243,7 +253,7 @@ async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId,
     if ((env.CHIEF_MCP_PAUSED === 'on' && answer === 'approve') || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
     const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
     const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view.shown } : {}) })
-    const ctx = { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()) }
+    const ctx = { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()), personal: (await kindOf(store.redis, workspaceId)) === 'personal' }
     return answer === 'decline' ? declineRequest(store, ctx, person, id) : approveRequest(store, ctx, approvedClient(config), person, id)
 }
 
@@ -304,8 +314,9 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             requireAdmin(caller)
             return jsonResponse(await answerRequest(env, send, caller, bearerOf(req) as string, request[1] as string, request[2] as 'approve' | 'decline'))
         }
-        if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org))
-        if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body))
+        // Work or Personal decides the library (lib/workspace-kind.ts). A store that cannot be asked shows the Work one and installs nothing.
+        if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org, await workspaceKind(env, send, caller.workspaceId).catch((): WorkspaceKind => 'work')))
+        if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body, await workspaceKind(env, send, caller.workspaceId)))
         if (req.method === 'GET' && path === '/v1/depts') return jsonResponse(await listDepts(org, caller))
         if (req.method === 'POST' && path === '/v1/depts') return jsonResponse(await createDept(org, caller, body), 201)
         const dept = path.match(/^\/v1\/depts\/([^/]+)$/)?.[1]
