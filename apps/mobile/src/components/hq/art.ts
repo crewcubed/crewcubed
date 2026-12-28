@@ -50,8 +50,15 @@ export const WING_WALLS: Record<HqWingWall, Picture> = {
 }
 
 const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
-// The mansion's bottom floor: the back hall where the corporate set has its lobby, and the living quarters.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters }
+const family = art(require('./art/mansion/family.webp'), 527, 210)
+// The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
+// Butler's small office and the rest of his Wing beside it.
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters, 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
+
+// The family's floor is drawn over the crew that walks it: a wall of closed doors that hides all but
+// FAMILY_STRIP px above the floor line, so only legs show.
+export const FAMILY_ART = family
+export const FAMILY_STRIP = 15
 
 export const ROOM_ART: Record<HqRoomKind, Picture> = {
     dept: dept[0],
@@ -59,6 +66,7 @@ export const ROOM_ART: Record<HqRoomKind, Picture> = {
     breakroom: art(require('./art/corporate/breakroom.webp'), 280, 120),
     quarters: mansionQuarters,
     lobby: art(require('./art/corporate/lobby.webp'), 280, 120),
+    family,
     'chiefs-desk': penthouse,
     conference: penthouse,
     golf: penthouse,

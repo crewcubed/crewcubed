@@ -34,6 +34,8 @@ import {
     type HqTarget,
 } from './crew-cubed-hq-script.js'
 
+import { HQ_HOME_SCENES } from './crew-cubed-hq-home.js'
+
 export type { HqBubble } from './crew-cubed-hq-emoji.js'
 export type { HqChime, HqExtra, HqRole, HqScene, HqSceneId } from './crew-cubed-hq-script.js'
 export { HQ_EXTRAS, hqIsExtra } from './crew-cubed-hq-script.js'
@@ -172,7 +174,10 @@ const FIRST_CUT: Partial<Record<HqSceneId, HqScene>> = {
     },
 }
 
-export const HQ_SCENES = { ...FIRST_CUT, ...HQ_LIFE_SCENES, ...HQ_ACTS_SCENES, ...HQ_REACTION_SCENES } as Record<HqSceneId, HqScene>
+export const HQ_SCENES = { ...FIRST_CUT, ...HQ_LIFE_SCENES, ...HQ_ACTS_SCENES, ...HQ_REACTION_SCENES, ...HQ_HOME_SCENES } as Record<HqSceneId, HqScene>
+
+// The scenes of a home alone: they need the family's floor, so no other set plays them.
+export const HQ_HOME_ONLY_SCENES = Object.keys(HQ_HOME_SCENES) as readonly HqSceneId[]
 
 export const HQ_AMBIENT_SCENES: readonly HqSceneId[] = (Object.keys(HQ_SCENES) as HqSceneId[]).filter((id) => HQ_SCENES[id].ambient)
 
@@ -227,7 +232,7 @@ export function hqDeskOf(plane: HqPlane, memberId: string): { floor: number; roo
     return null
 }
 
-const floorOf = (plane: HqPlane, where: 'chiefs-office' | 'lobby') => plane.floors.findIndex((floor) => floor.kind === where)
+const floorOf = (plane: HqPlane, where: 'chiefs-office' | 'lobby' | 'family') => plane.floors.findIndex((floor) => floor.kind === where)
 
 function spotIn(plane: HqPlane, homeFloor: number, target: Extract<HqTarget, { at: 'spot' }>): HqPoint | null {
     const floorIndex =
@@ -237,7 +242,7 @@ function spotIn(plane: HqPlane, homeFloor: number, target: Extract<HqTarget, { a
     const floor = plane.floors[floorIndex]
     if (!floor) return null
     const spots = floor.rooms.flatMap((room) => room.spots)
-    const spot = spots.find((each) => each.kind === target.kind && each.index === (target.index ?? 0)) ?? spots.find((each) => each.kind === target.kind) ?? spots.find((each) => each.kind === 'coffee-machine')
+    const spot = spots.find((each) => each.kind === target.kind && each.index === (target.index ?? 0)) ?? spots.find((each) => each.kind === target.kind) ?? (target.where === 'family' ? undefined : spots.find((each) => each.kind === 'coffee-machine'))
     return spot ? { x: spot.x + (target.dx ?? 0), y: spot.y - (target.dy ?? 0), floor: floorIndex } : null
 }
 

@@ -48,6 +48,8 @@ export type HqSceneId =
     | 'lunch-pizza'
     | 'chief-disco'
     | 'fidget'
+    | 'upstairs-delivery'
+    | 'butler-upstairs'
 
 // Extras are characters and things that are not Crew Members: the courier and the delivery person, the
 // balls, the bin by a desk. Each is one element per app, so two plans never use the same extra at once.
@@ -58,13 +60,14 @@ export type HqRole = 'a' | 'b' | 'chief' | 'guest-1' | 'guest-2' | HqExtra
 export const hqIsExtra = (role: HqRole): role is HqExtra => (HQ_EXTRAS as readonly string[]).includes(role)
 
 // `dx` moves the point along the floor, `dy` lifts it above the floor (a ball in the air). `desk`: the
-// seat of that role's desk; `where`: the breakroom of the actor's own floor, Chief's Office or the lobby.
+// seat of that role's desk; `where`: the breakroom of the actor's own floor, Chief's Office, the lobby or
+// the family's floor of a home.
 type Offset = { dx?: number; dy?: number }
 export type HqTarget =
     | ({ at: 'home' } & Offset)
     | ({ at: 'visitor'; of: HqRole } & Offset)
     | ({ at: 'desk'; of: HqRole } & Offset)
-    | ({ at: 'spot'; kind: HqActivity | HqCoreSpot; where: 'breakroom' | 'chiefs-office' | 'lobby'; index?: number } & Offset)
+    | ({ at: 'spot'; kind: HqActivity | HqCoreSpot; where: 'breakroom' | 'chiefs-office' | 'lobby' | 'family'; index?: number } & Offset)
 
 // One bubble, or a few for the seeded pick to choose from.
 export type HqBubbles = HqBubble | readonly HqBubble[]
@@ -106,6 +109,7 @@ export const visitorOf = (of: HqRole, dx = 0): HqTarget => ({ at: 'visitor', of,
 export const deskOf = (of: HqRole, dx = 0, dy = 0): HqTarget => ({ at: 'desk', of, dx, dy })
 export const office = (kind: HqActivity, index = 0, dx = 0, dy = 0): HqTarget => ({ at: 'spot', kind, where: 'chiefs-office', index, dx, dy })
 export const breakroom = (kind: HqActivity, dx = 0): HqTarget => ({ at: 'spot', kind, where: 'breakroom', dx })
+export const upstairs = (index = 0, dx = 0): HqTarget => ({ at: 'spot', kind: 'family-door', where: 'family', index, dx })
 export const lobby = (kind: HqActivity | HqCoreSpot, dx = 0): HqTarget => ({ at: 'spot', kind, where: 'lobby', dx })
 export const walk = (to: HqTarget): HqSceneStep => ({ do: 'walk', to })
 export const fly = (to: HqTarget, ms: number, arc = 0): HqSceneStep => ({ do: 'fly', to, ms, arc })

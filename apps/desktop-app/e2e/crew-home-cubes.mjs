@@ -58,6 +58,26 @@ try {
     check('each wears its body art, whole and loaded', drawn.every((one) => one.whole && one.loaded), drawn.filter((one) => !one.whole || !one.loaded))
     check('each has its own two arms and two legs', drawn.every((one) => one.limbs === 4), drawn.filter((one) => one.limbs !== 4))
     await page.screenshot({ path: join(outDir, 'home-cubes.png') })
+
+    // The family's floor: its wall of doors covers all but the legs of whoever delivers there.
+    const cover = await page.$eval('.hq-family-cover', (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width } }).catch(() => null)
+    check("the family's floor is on top, under its wall of doors", !!cover && cover.width > 300, cover)
+    check("Butler has an ordinary desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
+    const upstairs = async (sceneId, shot) => {
+        await page.evaluate((id) => window.crewHqDebug?.play(id), sceneId)
+        const seen = await page.waitForFunction((bottom) => {
+            const up = [...document.querySelectorAll('.hq-character')].map((el) => el.getBoundingClientRect()).find((box) => box.top < bottom - 8 && box.left > 80)
+            return up ? { top: up.top, bottom: up.bottom } : null
+        }, cover.bottom, { timeout: 60000 }).then((handle) => handle.jsonValue()).catch(() => null)
+        check(`${sceneId}: a Crew Member walks the family's floor with only its legs under the doors`, !!seen && seen.bottom > cover.bottom && seen.bottom - cover.bottom < 20, seen)
+        await page.waitForTimeout(600)
+        await page.screenshot({ path: join(outDir, shot) })
+    }
+    if (cover) {
+        await upstairs('upstairs-delivery', 'upstairs-delivery.png')
+        await page.waitForTimeout(9000)
+        await upstairs('butler-upstairs', 'butler-upstairs.png')
+    }
     const plane = await page.$('.hq-plane')
     await plane?.screenshot({ path: join(outDir, 'home-cubes-plane.png') })
 } finally {

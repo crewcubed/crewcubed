@@ -17,7 +17,8 @@ export type HqDesk = { index: number; memberId: string | null; x: number; y: num
 // `beds`: in the living quarters, whose bed is where; a Crew Member switched off sleeps there.
 export type HqRoom = { kind: HqRoomKind; deptId: string | null; x: number; width: number; desks: HqDesk[]; spots: HqSpot[]; beds?: HqDesk[] }
 
-export type HqFloorKind = 'chiefs-office' | 'executive' | 'depts' | 'lobby'
+// `family`: the top floor of a home (the family's own, one `family` room).
+export type HqFloorKind = 'family' | 'chiefs-office' | 'executive' | 'depts' | 'lobby'
 
 // `top` and `floorLine` are plane y; the walkway runs along `floorLine`. The elevator stop's index
 // counts floors from the lobby (0).
@@ -95,7 +96,7 @@ function deskRoom(kind: 'dept' | 'executive', deptId: string, members: HqMember[
 }
 
 function columnsOf(plan: RoomPlan): number {
-    if (plan.kind === 'quarters') return plan.occupants.length
+    if (plan.kind === 'quarters' || plan.kind === 'family') return plan.occupants.length
     return plan.kind === 'dept' || plan.kind === 'executive' ? plan.occupants.length / 2 : 0
 }
 
@@ -114,11 +115,18 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
     const { chief, chiefDeptId, executive, otherDepts, undrawn } = arrange(input)
     const breakroom: RoomPlan = { kind: 'breakroom', deptId: null, occupants: [] }
     const stack: { kind: HqFloorKind; storeys: number; rooms: RoomPlan[] }[] = []
-    if (chief) {
-        const rooms = CHIEFS_OFFICE_ROOMS.map((kind): RoomPlan => ({ kind, deptId: kind === 'chiefs-desk' ? chiefDeptId : null, occupants: kind === 'chiefs-desk' ? [chief.id] : [] }))
+    const home = map.familyDoorGap !== undefined
+    const family: RoomPlan = { kind: 'family', deptId: null, occupants: [] }
+    if (home) stack.push({ kind: 'family', storeys: 1, rooms: [family] })
+    const ownOffice: RoomPlan[] = chief ? [{ kind: 'chiefs-desk', deptId: chiefDeptId, occupants: [chief.id] }] : []
+    if (chief && !home) {
+        const rooms = CHIEFS_OFFICE_ROOMS.map((kind): RoomPlan => (kind === 'chiefs-desk' ? ownOffice[0]! : { kind, deptId: null, occupants: [] }))
         stack.push({ kind: 'chiefs-office', storeys: 2, rooms })
     }
-    if (chiefDeptId && executive.length > 0) stack.push({ kind: 'executive', storeys: 1, rooms: [deskRoom('executive', chiefDeptId, executive, map), breakroom] })
+    const suite: RoomPlan[] = chiefDeptId && executive.length > 0 ? [deskRoom('executive', chiefDeptId, executive, map)] : []
+    // In a home the lead's small office shares the floor under the family with the rest of its Dept.
+    const underFamily = home ? [...ownOffice, ...suite] : suite
+    if (underFamily.length > 0) stack.push({ kind: 'executive', storeys: 1, rooms: [...underFamily, breakroom] })
     const deptFloors: RoomPlan[][] = []
     for (let i = 0; i < otherDepts.length; i += HQ_DEPTS_PER_FLOOR) {
         deptFloors.push([...otherDepts.slice(i, i + HQ_DEPTS_PER_FLOOR).map(({ dept, members }) => deskRoom('dept', dept.id, members, map)), breakroom])
@@ -130,6 +138,7 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
 
     const contentWidth = (rooms: RoomPlan[]) => map.elevatorWidth + rooms.reduce((sum, plan) => sum + hqRoomWidth(map, plan.kind, columnsOf(plan)), 0)
     const width = Math.max(...stack.map((floor) => contentWidth(floor.rooms)))
+    if (home) family.occupants = Array.from({ length: Math.max(1, Math.floor((width - map.elevatorWidth) / map.familyDoorGap!)) }, () => null)
 
     let top = map.roofHeight
     const floors: HqFloor[] = stack.map((floor, index) => {

@@ -14,7 +14,7 @@ type Props = { floor: HqFloor; index: number; label: string; width: number; elev
 export function Floor({ floor, index, label, width, elevatorWidth, rooms, padding, onDept }: Props) {
     const headingId = `hq-floor-${index}`
     const last = floor.rooms[floor.rooms.length - 1]
-    const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby'
+    const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby' || floor.kind === 'family'
     const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth
     return (
         <section className={`hq-floor hq-floor-${floor.kind}`} style={{ top: floor.top, width, height: floor.height }} aria-labelledby={headingId}>

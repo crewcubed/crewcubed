@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { HQ_AMBIENT_GAP_MS, HQ_CAP, HQ_MAX_PULSES, hqDirectorStart, hqStep, type HqDirectorInput, type HqDirectorState } from './crew-cubed-hq-director.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember, HqStatus } from './crew-cubed-hq-input.js'
-import { HQ_AMBIENT_SCENES, HQ_SCENES, type HqSceneId } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_HOME_ONLY_SCENES, HQ_SCENES, type HqSceneId } from './crew-cubed-hq-scenes.js'
 
 const dept = (i: number, name = `Dept ${i}`): HqDept => ({ id: `d${i}`, name, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })
 const member = (i: number, deptId: string): HqMember => ({ id: `m${i}`, name: `M ${i}`, deptId, status: 'idle', order: i, picture: null, look: null })
@@ -253,7 +253,7 @@ describe('hqStep', () => {
     const everyTime = (id: HqSceneId) => HQ_SCENES[id].rarity === undefined && !HQ_SCENES[id].hours
 
     it('plays every Chief scene in turn, chief-tv included, before any comes back', () => {
-        const chiefScenes = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief' && everyTime(id))
+        const chiefScenes = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'chief' && everyTime(id) && !HQ_HOME_ONLY_SCENES.includes(id))
         const played = rotate(200).filter((id) => HQ_SCENES[id].kind === 'chief' && everyTime(id))
         expect(played.length).toBeGreaterThanOrEqual(chiefScenes.length)
         expect(new Set(played.slice(0, chiefScenes.length))).toEqual(new Set(chiefScenes))
@@ -261,7 +261,7 @@ describe('hqStep', () => {
     })
 
     it('starts the one-person scenes on their own, not only when asked', () => {
-        const solo = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'solo')
+        const solo = HQ_AMBIENT_SCENES.filter((id) => HQ_SCENES[id].kind === 'solo' && !HQ_HOME_ONLY_SCENES.includes(id))
         const played = new Set(rotate(200))
         for (const id of solo) expect(played).toContain(id)
     })
