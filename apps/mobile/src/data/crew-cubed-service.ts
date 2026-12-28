@@ -2,7 +2,7 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, inviteDeptsViewSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, savedTemplateSchema, sentInvitationSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type InviteDepts, type SentInvitation, type MovedCrewMember, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, inviteDeptsViewSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, renamedWorkspaceSchema, savedTemplateSchema, sentInvitationSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type InviteDepts, type SentInvitation, type MovedCrewMember, type RenamedWorkspace, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -46,6 +46,8 @@ function origin(): string {
     if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
     return SERVICE_ORIGIN
 }
+
+export const renameWorkspace = (caller: ServiceCaller, name: string): Promise<RenamedWorkspace> => callService(origin(), caller, '/v1/workspace', renamedWorkspaceSchema, { method: 'PATCH', body: { name } })
 
 export const listDepts = async (caller: ServiceCaller): Promise<Dept[]> => (await callService(origin(), caller, '/v1/depts', deptListSchema)).depts
 
