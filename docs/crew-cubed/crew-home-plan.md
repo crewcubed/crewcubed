@@ -106,9 +106,8 @@ Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
   room for money, a dressing room for shopping, a screening room for entertainment, and so on.
 - **Every Crew Member looks different by the job they do**: a butler's look, a maid's, a chef's, a personal
   shopper's or stylist's, an accountant's.
-- **A Dept. gets a grander name in a Personal workspace**: Wing or Quarters, never Room (a kitchen is not
-  "the Kitchen Room"). Which of the two is Jason's to pick; "Quarters" is also the word for where the crew
-  sleeps, which is why Wing is proposed.
+- **A Dept. is a Wing in a Personal workspace** (Jason's pick, 2026-12-27): the Kitchen Wing, the Money Wing.
+  Never Room. Built in `packages/contracts/src/crew-cubed-home-words.ts`.
 
 Proposed layout, top to bottom (not yet approved):
 
