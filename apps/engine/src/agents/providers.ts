@@ -353,7 +353,7 @@ function openrouterCompatibleOptions(agent: LoadedAgent, provider: 'rerun' | 'op
     }
     return {
         apiKey: connectionEnv(agent).OPENROUTER_API_KEY,
-        baseURL: (agent.resolved.connection?.config.baseUrl || OPENROUTER_DEFAULT_BASE_URL).replace(/\/+$/, ''),
+        baseURL: (agent.resolved.connection?.config.baseUrl || OPENROUTER_DEFAULT_BASE_URL).replace(/(?<!\/)\/+$/, ''),
     }
 }
 
@@ -364,7 +364,7 @@ function customOptions(agent: LoadedAgent): NonNullable<Parameters<typeof create
     return {
         apiKey: connectionEnv(agent)[CONNECTION_TOKEN_KEY.custom] || 'none',
         headers: customHeadersOf(connectionEnv(agent)),
-        baseURL: (agent.resolved.connection?.config.baseUrl ?? '').trim().replace(/\/+$/, ''),
+        baseURL: trimBaseUrl(agent.resolved.connection?.config.baseUrl ?? ''),
         fetch: customEndpointFetch(undefined, undefined, customRetryPolicy(agent.resolved.connection?.config ?? {})),
     }
 }

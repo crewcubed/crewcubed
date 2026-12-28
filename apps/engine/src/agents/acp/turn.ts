@@ -10,10 +10,25 @@ export function jsonAnswerBlock(options: CallOptions): Array<{ type: 'text'; tex
     return [{ type: 'text', text: `Answer with one JSON value and nothing else: no prose, no code fence.${schema}` }]
 }
 
-// What a model wrapped in a code fence anyway.
+// What a model wrapped in a code fence anyway: the lines between a fence that opens the text and one
+// that closes it, each found from its own end of the text.
 export function withoutCodeFence(text: string): string {
-    const fenced = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/.exec(text)
-    return fenced ? fenced[1]! : text
+    const opening = text.length - text.trimStart().length
+    const closing = text.trimEnd().length - 3
+    if (!text.startsWith('```', opening)) return text
+    const from = opening + (text.startsWith('json', opening + 3) ? 7 : 3)
+    if (closing < from || !text.startsWith('```', closing)) return text
+    const inside = text.slice(from, closing)
+    const contentStart = closing - inside.trimStart().length
+    if (contentStart === closing) {
+        const lastBreak = text.lastIndexOf('\n', closing - 1)
+        const breakBefore = lastBreak > from ? text.lastIndexOf('\n', lastBreak - 1) : -1
+        return breakBefore >= from ? text.slice(breakBefore + 1, lastBreak) : text
+    }
+    const contentEnd = from + inside.trimEnd().length
+    const openingBreak = text.lastIndexOf('\n', contentStart - 1)
+    const closingBreak = text.indexOf('\n', contentEnd)
+    return openingBreak >= from && closingBreak >= 0 && closingBreak < closing ? text.slice(openingBreak + 1, closingBreak) : text
 }
 
 type Blocks = { text?: string; reasoning?: string }

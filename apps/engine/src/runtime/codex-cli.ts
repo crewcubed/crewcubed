@@ -54,7 +54,7 @@ export function codexOffPin(version: string | null): boolean {
 }
 
 export function parseCodexVersion(output: string): string | null {
-    return output.match(/(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1] ?? null
+    return output.match(/(?<!\d)(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1] ?? null
 }
 
 export function installedCodexVersion(): string | null {

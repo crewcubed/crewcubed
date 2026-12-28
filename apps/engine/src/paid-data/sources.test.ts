@@ -46,6 +46,13 @@ describe('normalizing a value into a key', () => {
         expect(webKeys('https://www.Acme.com/')).toEqual(['d:acme.com'])
         expect(webKeys('acme.com')).toEqual(['d:acme.com'])
         expect(webKeys('http://acme.com/about/?utm=1#team')).toEqual(['d:acme.com', 'u:acme.com/about'])
+        expect(webKeys('acme.com/a//b///')).toEqual(webKeys('acme.com/a//b'))
+    })
+
+    it('reads a long run of slashes in one pass', () => {
+        const started = performance.now()
+        webKeys(`acme.com/${'/'.repeat(100_000)}x`)
+        expect(performance.now() - started).toBeLessThan(250)
     })
 
     it('never keys a shared host alone, only the page on it', () => {

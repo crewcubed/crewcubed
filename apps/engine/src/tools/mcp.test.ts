@@ -112,6 +112,12 @@ describe('resolveTransport', () => {
     ] as const)('resolves %j to %s', (overrides, expected) => {
         expect(resolveTransport(server(overrides))).toBe(expected)
     })
+
+    it('reads a long run of slashes in one pass', () => {
+        const started = performance.now()
+        resolveTransport(server({ url: `https://x.io/${'/'.repeat(100_000)}x` }))
+        expect(performance.now() - started).toBeLessThan(250)
+    })
 })
 
 describe('pooled MCP tools', () => {

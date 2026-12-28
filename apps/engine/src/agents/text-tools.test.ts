@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { samplesOf } from '../../../../packages/contracts/test/samples.js'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '../../../../packages/contracts/test/time-budget.js'
 import { needsNudge, parseToolCalls, showable, toolResponse, toolsBlock } from './text-tools.js'
 
 const NAMES = ['fs_write', 'fs_read', 'tool_search']
@@ -32,6 +34,21 @@ describe('parseToolCalls', () => {
 
     it('marks as broken a block that echoes the template of the list', () => {
         expect(parseToolCalls('```fs_read\npath: <string>\n```', NAMES)).toMatchObject({ calls: [], broken: ['fs_read'] })
+    })
+
+    it('marks as broken the blocks the template pattern matched, and only those', () => {
+        const echo = /:\s*<(?:string|object|boolean|number|integer|list of|value)[^>]*>/
+        for (const note of samplesOf([':', ' ', '\n', '<', '>', 'string', 'list of', 'value', 'a'], 5_000, 12)) {
+            const body = `path: x\n${note}`
+            expect(parseToolCalls(`\`\`\`fs_read\n${body}\n\`\`\``, NAMES).broken, body).toEqual(echo.test(body) ? ['fs_read'] : [])
+        }
+    })
+
+    it('reads a long block once', () => {
+        for (const body of [': <string'.repeat(20_000), `path: x\n${':<value'.repeat(20_000)}`]) {
+            const text = `\`\`\`fs_read\n${body}\n\`\`\``
+            expect(elapsedWarmMs(() => parseToolCalls(text, NAMES), () => parseToolCalls('```fs_read\npath: a\n```', NAMES))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 
     it('reads a JSON value on a line when the YAML does not parse', () => {

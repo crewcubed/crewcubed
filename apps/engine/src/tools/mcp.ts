@@ -49,7 +49,7 @@ export function mcpToolNameFor(provider: Provider | undefined, serverName: strin
 export function resolveTransport(server: McpServer): McpTransport {
     if (server.transport) return server.transport
     if (server.command) return 'stdio'
-    if (server.url) return server.url.replace(/\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
+    if (server.url) return server.url.replace(/(?<!\/)\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
     return 'stdio'
 }
 

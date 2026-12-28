@@ -62,7 +62,7 @@ function isAllowed(path: string, isDirectory: boolean): boolean {
 }
 
 function normalizeEntryPath(path: string): string {
-    return path.replace(/^\.?\//, '').replace(/\/+$/, '')
+    return path.replace(/^\.?\//, '').replace(/(?<!\/)\/+$/, '')
 }
 
 type ExtractOutcome = { skipped: string[] }

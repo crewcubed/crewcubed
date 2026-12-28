@@ -20,7 +20,9 @@ const { Readable } = await import('node:stream')
 const { pipeline } = await import('node:stream/promises')
 const { createWriteStream } = await import('node:fs')
 const { agentDir, workspaceDir } = await import('../config/paths.js')
-const { create } = await import('tar')
+const { create, Header, Pax } = await import('tar')
+const { gzipSync } = await import('node:zlib')
+const { LINEAR_BUDGET_MS } = await import('../../../../packages/contracts/test/time-budget.js')
 
 const SOURCE_ID = 'importsource'
 const SOURCE_TRIGGER_TOKEN = 'tok-source-webhook-secret'
@@ -51,6 +53,16 @@ const config = agentConfigSchema.parse({
 // `importAgent` reads the body as a web stream, the shape Hono hands it.
 function bodyOf(path: string): ReadableStream<Uint8Array> {
     return Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>
+}
+
+// A tarball of one empty file whose path is written as it is, in a pax header: no file system
+// would hold that path for `create` to read.
+async function tarballNaming(path: string): Promise<string> {
+    const header = Buffer.alloc(512)
+    new Header({ path: 'entry', mode: 0o644, size: 0, type: 'File', mtime: new Date(0) }).encode(header)
+    const tarball = resolve(mkdtempSync(resolve(tmpdir(), 'rerun-imp-')), 'archive.tar.gz')
+    await writeFile(tarball, gzipSync(Buffer.concat([new Pax({ path }).encode(), header, Buffer.alloc(1024)])))
+    return tarball
 }
 
 // A tarball assembled from literal entries, for the cases that are about what the archive says
@@ -442,5 +454,14 @@ describe('importAgent', () => {
         await expect(stat(resolve(root, 'data/system.db'))).rejects.toThrow()
         await expect(stat(resolve(root, 'passwd-link'))).rejects.toThrow()
         await expect(stat(resolve(root, '..', 'escape.txt'))).rejects.toThrow()
+    })
+})
+
+describe('importAgent on an entry with a long path', () => {
+    it('reads the path in one pass', async () => {
+        const tarball = await tarballNaming(`notes/a${'/'.repeat(100_000)}b`)
+        const started = performance.now()
+        await importAgent({ body: bodyOf(tarball), name: 'long-path' }).catch(() => undefined)
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

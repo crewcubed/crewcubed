@@ -71,7 +71,17 @@ export const ARCHIVE_LIMITS = { maxFileBytes: MAX_FILE_BYTES, maxTotalBytes: MAX
 
 // Any `${...}` span, `${agent.id}` included, which the engine's own resolver would reject for its
 // dot. Removing them is how a value gets judged on what is left, not on what it references.
-const PLACEHOLDER = /\$\{[^}]*\}/g
+function withoutPlaceholders(value: string): string {
+    let kept = ''
+    let from = 0
+    for (;;) {
+        const open = value.indexOf('${', from)
+        const close = open < 0 ? -1 : value.indexOf('}', open + 2)
+        if (close < 0) return kept + value.slice(from)
+        kept += value.slice(from, open)
+        from = close + 1
+    }
+}
 const LONG_TOKEN = /[A-Za-z0-9_-]{24,}/
 
 const BINARY_EXTENSIONS = new Set([
@@ -136,7 +146,7 @@ export function scrubConfig(config: AgentConfig, agentId?: string): { config: Ag
         // calling. Not a secret, but not transferable either: hand back the `${agent.id}` token
         // the compiler substitutes at install time.
         const rewritten = agentId ? value.replaceAll(agentId, '${agent.id}') : value
-        const residue = rewritten.replace(PLACEHOLDER, '').trim()
+        const residue = withoutPlaceholders(rewritten).trim()
         if (!residue || (!LONG_TOKEN.test(residue) && scanTextForSecrets(residue).length === 0)) return rewritten
         strippedKeys.push(`${server.name}.${field}.${key}`)
         return `\${RERUN_SVC_${sanitizeVar(server.name)}_${sanitizeVar(key)}}`

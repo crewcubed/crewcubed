@@ -1,5 +1,7 @@
 import type { RemoteFacts } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
+import { samplesOf } from '../../../../packages/contracts/test/samples.js'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '../../../../packages/contracts/test/time-budget.js'
 import { refusedCommand as refusedOn } from './command-policy.js'
 
 const plain = { capabilities: ['shell' as const], online: true, facts: null, protocol: 3 }
@@ -50,5 +52,49 @@ describe('refusedCommand', () => {
 
     it.each(['ffmpeg -i rush.mov out.mp4', 'rm -rf ./build', 'rm -rf ~/Rerun/tmp', 'echo sudoku', 'grep -r shutdown src', 'git commit -m "fix reboot loop"', 'cat halt.log', 'ls reboot-notes', 'python3 train.py --epochs 3', 'Get-ChildItem C:\\Users', 'git status', 'ls "Vidéos été 2026"', 'Remove-Item -Recurse .\\cache'])('lets an ordinary command go to the card: %s', command => {
         expect(refusedCommand(command)).toBeNull()
+    })
+})
+
+describe('refusedCommand on any command', () => {
+    // The three patterns as they were written before, kept to check the reading did not move.
+    const atCommandBefore = String.raw`(?:^|[;&|(\n\`]|\$\()\s*(?:(?:nohup|exec|command|time|nice|env)\s+)*`
+    const wipesBefore = [
+        /\brm\s+(?:-[a-z]*r[a-z]*f[a-z]*|-[a-z]*f[a-z]*r[a-z]*)\s+(?:\/|~\/?|\$HOME\/?)(?:\s|$|\*)/i,
+        new RegExp(`${atCommandBefore}(?:shutdown|halt|poweroff|reboot|kexec)\\b`, 'i'),
+        /\bdd\s+[^|;&]*of=\/dev\//i,
+    ]
+
+    it.each(['ls\n\n  shutdown now', 'x;\n nohup\treboot', 'rm -Rf /', 'rm -xfR ~/', 'rm -r -f /', 'dd  bs=1M OF=/DEV/sda', 'dd if=x | tee of=/dev/sda', 'dd\nof=/dev/sda'])('refuses as before: %j', command => {
+        expect(refusedCommand(command) !== null).toBe(wipesBefore.some(pattern => pattern.test(command)))
+    })
+
+    it('refuses every short command made of these words as before', () => {
+        const parts = ['\n', ' ', ';', '|', '(', '$(', 'nohup ', 'shutdown', 'x', 'rm ', '-', 'r', 'f', '/', '~', 'dd ', 'of=/dev/', 'OF=/DEV/']
+        for (const a of parts) for (const b of parts) for (const c of parts) for (const d of parts) {
+            const command = `${a}${b}${c}${d}`
+            expect(refusedCommand(command) !== null, JSON.stringify(command)).toBe(wipesBefore.some(pattern => pattern.test(command)))
+        }
+    })
+
+    it('reads a long command in one pass', () => {
+        for (const command of [`${'\n'.repeat(100_000)}x`, `rm -${'r'.repeat(100_000)}x`, `${'dd '.repeat(33_000)}x`, `dd${' '.repeat(100_000)}x`]) {
+            const started = performance.now()
+            refusedCommand(command)
+            expect(performance.now() - started).toBeLessThan(250)
+        }
+    })
+})
+
+describe('refusedCommand on Remove-Item', () => {
+    it('refuses what the pattern refused, and only that', () => {
+        const pattern = /\bremove-item\b[^|;]*-recurse[^|;]*\s["']?[a-z]:\\?["']?(?:\s|$)/i
+        const alphabet = ['remove-item', 'Remove-Item', '-recurse', '-Recurse', ' ', '\t', 'c:', 'C:\\', '"', "'", '|', ';', 'a', '_']
+        for (const command of samplesOf(alphabet, 20_000, 10)) expect(refusedCommand(command) !== null, command).toBe(pattern.test(command))
+    })
+
+    it('reads a long command once', () => {
+        for (const command of [`${'remove-item -recurse '.repeat(5_000)}x`, `${'Remove-Item a'.repeat(8_000)}`, `${'remove-item -recurse a;'.repeat(5_000)}`]) {
+            expect(elapsedWarmMs(() => refusedCommand(command), () => refusedCommand('Remove-Item -Recurse .\\cache'))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })

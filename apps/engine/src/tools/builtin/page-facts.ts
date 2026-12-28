@@ -1,4 +1,4 @@
-import { decodeEntities, stripHtml } from '@rerun/contracts'
+import { decodeEntities, elementBodies, firstClosedTag, htmlTags, outerElements, stripHtml } from '@rerun/contracts'
 
 import { productText } from '../../brand/brand.js'
 
@@ -21,14 +21,16 @@ function textOf(html: string): string {
 
 function attributesOf(tag: string): Attributes {
     const attributes: Attributes = {}
-    for (const [, name, doubleQuoted, singleQuoted, bare] of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
+    for (const [, name, doubleQuoted, singleQuoted, bare] of tag.matchAll(/(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
         attributes[name.toLowerCase()] = decodeEntities(doubleQuoted ?? singleQuoted ?? bare ?? '').trim()
     }
     return attributes
 }
 
 function tagsNamed(html: string, name: string): Attributes[] {
-    return [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(([tag]) => attributesOf(tag))
+    const tags: Attributes[] = []
+    for (const tag of htmlTags(html, name, { wholeWord: true })) if (tag.closed) tags.push(attributesOf(html.slice(tag.start, tag.end)))
+    return tags
 }
 
 function relIncludes(attributes: Attributes, rel: string): boolean {
@@ -53,6 +55,8 @@ function shortUrl(url: URL, base: URL): string {
     return sameSite(url, base) ? `${url.pathname}${url.search}` : url.href
 }
 
+const JSON_LD_SCRIPT = /type\s*=\s*["']?application\/ld\+json/i
+
 function jsonLdTypes(html: string): string[] {
     const types = new Set<string>()
     const collect = (node: unknown): void => {
@@ -63,7 +67,7 @@ function jsonLdTypes(html: string): string[] {
         for (const value of Array.isArray(type) ? type : [type]) if (typeof value === 'string') types.add(value)
         collect(record['@graph'])
     }
-    for (const [, json] of html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const json of elementBodies(html, 'script', { wholeWord: true, opens: tag => JSON_LD_SCRIPT.test(tag.attributes) })) {
         try {
             collect(JSON.parse(json))
         } catch {
@@ -75,7 +79,7 @@ function jsonLdTypes(html: string): string[] {
 
 function chromeLinks(html: string, base: URL): string[] {
     const paths = new Set<string>()
-    for (const [region] of html.matchAll(/<(nav|header|footer)\b[\s\S]*?<\/\1>/gi)) {
+    for (const region of outerElements(html, ['nav', 'header', 'footer'])) {
         for (const { href } of tagsNamed(region, 'a')) {
             const url = resolveUrl(href ?? '', base)
             if (url && sameSite(url, base)) paths.add(`${url.pathname}${url.search}`)
@@ -103,8 +107,8 @@ export function pageFacts(html: string, { url, source, xRobotsTag, redirectedTo 
     const metaContent = (name: string) => meta.find(m => (m.name ?? m.property ?? '').toLowerCase() === name)?.content || null
     const links = tagsNamed(html, 'link')
 
-    const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
-    const title = titleMatch ? textOf(titleMatch[1]) : null
+    const titleText = elementBodies(html, 'title', { wholeWord: true }).next().value
+    const title = titleText === undefined ? null : textOf(titleText)
     const description = metaContent('description')
     const canonicalHref = links.find(l => relIncludes(l, 'canonical'))?.href
     const canonical = canonicalHref ? resolveUrl(canonicalHref, base)?.href ?? canonicalHref : null
@@ -113,8 +117,8 @@ export function pageFacts(html: string, { url, source, xRobotsTag, redirectedTo 
         ['meta googlebot', metaContent('googlebot')],
         ['X-Robots-Tag', xRobotsTag ?? null],
     ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []))
-    const htmlTag = html.match(/<html\b[^>]*>/i)?.[0]
-    const lang = htmlTag ? attributesOf(htmlTag).lang || null : null
+    const htmlTag = firstClosedTag(html, 'html', { wholeWord: true })
+    const lang = htmlTag ? attributesOf(html.slice(htmlTag.start, htmlTag.end)).lang || null : null
     const hreflang = links
         .filter(l => relIncludes(l, 'alternate') && l.hreflang && l.href)
         .map(l => {
@@ -122,7 +126,7 @@ export function pageFacts(html: string, { url, source, xRobotsTag, redirectedTo 
             return `${l.hreflang} → ${target ? shortUrl(target, base) : l.href}`
         })
     const types = jsonLdTypes(html)
-    const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(([, inner]) => textOf(inner).slice(0, MAX_H1_CHARS)).filter(Boolean)
+    const h1 = [...elementBodies(html, 'h1', { wholeWord: true })].map(inner => textOf(inner).slice(0, MAX_H1_CHARS)).filter(Boolean)
 
     const anchors = new Set<string>()
     const internalPaths = new Set<string>()

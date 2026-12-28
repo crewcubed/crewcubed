@@ -9,11 +9,37 @@ import { asksForSudo, type RemoteComputerView } from '@rerun/contracts'
 const ELEVATION: RegExp[] = [/(?:^|[\s;&|(`$])doas\b/i, /(?:^|[\s;&|(`$])pkexec\b/i, /(?:^|[\s;&|(`$])su(?:\s+-|\s+root\b|\s*$)/i, /\brunas(?:\.exe)?\s/i, /-verb\s+["']?runas\b/i, /\bgsudo\b/i]
 
 // Where a command starts: the beginning, after a separator, or behind a program that only passes it
-// on. `grep -r shutdown src` names the word, it does not run it.
-const AT_COMMAND = String.raw`(?:^|[;&|(\n\`]|\$\()\s*(?:(?:nohup|exec|command|time|nice|env)\s+)*`
+// on. `grep -r shutdown src` names the word, it does not run it. A line break is read from the last one
+// before the command, so a run of blank lines is crossed once.
+const AT_COMMAND = String.raw`(?:^\s*|[;&|(\`]\s*|\$\(\s*|\n[^\S\n]*)(?:(?:nohup|exec|command|time|nice|env)\s+)*`
 
-const DESTRUCTIVE: RegExp[] = [
-    /\brm\s+(?:-[a-z]*r[a-z]*f[a-z]*|-[a-z]*f[a-z]*r[a-z]*)\s+(?:\/|~\/?|\$HOME\/?)(?:\s|$|\*)/i,
+// `dd … of=/dev/…` within one command: the first `dd` of each is enough, the rest of it read once.
+function writesToDevice(command: string): boolean {
+    return command.split(/[|;&]/).some(part => {
+        const at = part.search(/\bdd\s/i)
+        return at >= 0 && /of=\/dev\//i.test(part.slice(at + 3))
+    })
+}
+
+// `Remove-Item … -Recurse … C:\` within one command: its first `Remove-Item` and the first `-Recurse`
+// after it leave the most room for the drive, and each command is read once, with the separator that
+// ends it so a drive just before it is not taken for the end of the line.
+function removesDriveRoot(command: string): boolean {
+    let start = 0
+    for (const part of command.split(/[|;]/)) {
+        const rest = command.slice(start, start + part.length + 1)
+        start += part.length + 1
+        const removeAt = rest.search(/\bremove-item\b/i)
+        if (removeAt < 0) continue
+        const afterRemove = rest.slice(removeAt + 'remove-item'.length)
+        const recurseAt = afterRemove.search(/-recurse/i)
+        if (recurseAt >= 0 && /\s["']?[a-z]:\\?["']?(?:\s|$)/i.test(afterRemove.slice(recurseAt + '-recurse'.length))) return true
+    }
+    return false
+}
+
+const DESTRUCTIVE: Array<{ test: (command: string) => boolean }> = [
+    /\brm\s+-(?=[a-z]*r)(?=[a-z]*f)[a-z]+\s+(?:\/|~\/?|\$HOME\/?)(?:\s|$|\*)/i,
     /\bmkfs(?:\.\w+)?\b/i,
     new RegExp(`${AT_COMMAND}(?:shutdown|halt|poweroff|reboot|kexec)\\b`, 'i'),
     // The program sudo starts, past its options and a relay, by its name or its path: `sudo -u root /sbin/reboot`,
@@ -22,7 +48,7 @@ const DESTRUCTIVE: RegExp[] = [
     /\bsystemctl\s+(?:poweroff|reboot|halt|kexec)\b/i,
     /\b(?:tel)?init\s+[06]\b/,
     /sysrq-trigger/,
-    /\bdd\s+[^|;&]*of=\/dev\//i,
+    { test: writesToDevice },
     /:\(\)\s*\{/,
     /\bchown\s+-R\s+\S+\s+\/(?:\s|$)/,
     /\bdiskutil\s+(?:erase|zero|secureErase|partitionDisk)/i,
@@ -31,7 +57,7 @@ const DESTRUCTIVE: RegExp[] = [
     /\bclear-disk\b/i,
     /\bdiskpart\b/i,
     /\bbcdedit\b/i,
-    /\bremove-item\b[^|;]*-recurse[^|;]*\s["']?[a-z]:\\?["']?(?:\s|$)/i,
+    { test: removesDriveRoot },
     /\breg(?:\.exe)?\s+delete\s+hklm\b/i,
     /\bstop-computer\b|\brestart-computer\b/i,
     /\bcipher\s+\/w\b/i,
