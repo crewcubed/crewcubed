@@ -3,7 +3,7 @@ import { BUTLER_DESCRIPTION } from './crew-cubed-chief.js'
 import { hqBeds, hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqInput, HqMember } from './crew-cubed-hq-input.js'
 import { hqSetMap, HQ_CORPORATE_MAP, HQ_MANSION_MAP } from './crew-cubed-hq-set.js'
-import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, hqSetIdFor, hqWingWalls } from './crew-cubed-hq-wings.js'
+import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, hqSetIdFor, hqWingStations, hqWingWalls } from './crew-cubed-hq-wings.js'
 
 const member = (id: string, name: string, deptId: string | null, description: string | null = null): HqMember => ({ id, name, deptId, status: 'idle', order: Number(id.slice(1)), picture: null, look: null, description })
 
@@ -112,5 +112,18 @@ describe('Wing walls', () => {
             const row = floor.rooms.filter((room) => room.kind === 'dept').map((room) => walls.get(room))
             row.forEach((wall, index) => index > 0 && expect(wall).not.toBe(row[index - 1]))
         }
+    })
+
+    it('gives every room its own furniture: the Wing\'s, Butler\'s writing desk, and plain desks in an office', () => {
+        const input = house(['Kitchen', 'Travel', 'Home Office', 'Garage'])
+        const plane = hqFloors({ ...input, members: [...input.members, member('m9', 'Holly', 'd0')] })
+        const stations = hqWingStations(plane, input.depts)
+        const of = (kind: string, deptId: string) => stations.get(plane.floors.flatMap((floor) => floor.rooms).find((room) => room.kind === kind && room.deptId === deptId)!)
+        expect(of('chiefs-desk', 'd0')).toBe('butler')
+        expect(of('executive', 'd0')).toBe('parlour')
+        expect(of('dept', 'd1')).toBe('kitchen')
+        expect(of('dept', 'd2')).toBe('travel')
+        expect(of('dept', 'd3')).toBeUndefined()
+        expect(HQ_PLAIN_WING_WALLS as readonly string[]).toContain(of('dept', 'd4'))
     })
 })

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CUBE_NAMES, HOME_CUBE_NAMES, HQ_CORPORATE_MAP, HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
+import { CUBE_NAMES, HOME_CUBE_NAMES, HQ_CORPORATE_MAP, HQ_MANSION_MAP, HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 import bodies from '../src/renderer/src/crew-blocks/hq/cube-bodies.json'
 import { ROOM_ART, ROOM_FURNITURE, WING_WALLS } from '../src/renderer/src/crew-blocks/hq/art'
@@ -25,8 +25,8 @@ describe('the corporate set art', () => {
     })
 
     it.each(Object.entries(ROOM_FURNITURE))('stands the %s furniture at spots the map has, inside its floor', (kind, items) => {
-        const spots = HQ_CORPORATE_MAP.spots(kind as HqRoomKind, 0)
-        const storeys = kind === 'breakroom' || kind === 'lobby' ? 1 : 2
+        const spots = kind === 'quarters' ? HQ_MANSION_MAP.spots('quarters', 1) : HQ_CORPORATE_MAP.spots(kind as HqRoomKind, 0)
+        const storeys = kind === 'breakroom' || kind === 'lobby' || kind === 'quarters' ? 1 : 2
         for (const item of items!) {
             expect(spots.some((spot) => spot.kind === item.spot), `${kind} ${item.spot}`).toBe(true)
             expect(item.height + (item.rise ?? 0)).toBeLessThanOrEqual(storeys * HQ_CORPORATE_MAP.storeyHeight)
@@ -45,9 +45,9 @@ describe('the corporate set art', () => {
 describe('the mansion set art', () => {
     const MANSION = join(__dirname, '../src/renderer/src/crew-blocks/hq/art/mansion')
 
-    it('stays under 200 KB in all', () => {
+    it('stays under 360 KB in all', () => {
         const total = readdirSync(MANSION).reduce((sum, name) => sum + statSync(join(MANSION, name)).size, 0)
-        expect(total).toBeLessThan(200 * 1024)
+        expect(total).toBeLessThan(360 * 1024)
     })
 
     it.each([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS])('has a wall for the %s Wing', (wall) => {

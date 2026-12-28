@@ -36,3 +36,24 @@ export function hqWingWalls(plane: Pick<HqPlane, 'floors'>, depts: readonly Pick
     }
     return walls
 }
+
+// What the crew of a room works at in the mansion (Jason, 2026-12-28): each Wing has its own furniture,
+// matching its wall (a cooking island in the Kitchen, a workbench in Upkeep); Butler has a writing desk,
+// and the rest of his Wing the parlour's sideboard. A Wing called an office keeps the ordinary desks.
+export const HQ_STATIONS = [...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS, 'butler'] as const
+export type HqStation = (typeof HQ_STATIONS)[number]
+
+export function hqWingStations(plane: Pick<HqPlane, 'floors'>, depts: readonly Pick<HqDept, 'id' | 'name'>[]): Map<HqRoom, HqStation> {
+    const walls = hqWingWalls(plane, depts)
+    const office = new Set(depts.filter((dept) => /\boffice\b/i.test(dept.name ?? '')).map((dept) => dept.id))
+    const stations = new Map<HqRoom, HqStation>()
+    for (const floor of plane.floors) {
+        for (const room of floor.rooms) {
+            if (room.kind === 'chiefs-desk') stations.set(room, 'butler')
+            else if (room.deptId && office.has(room.deptId)) continue
+            else if (room.kind === 'executive') stations.set(room, 'parlour')
+            else if (walls.has(room)) stations.set(room, walls.get(room)!)
+        }
+    }
+    return stations
+}

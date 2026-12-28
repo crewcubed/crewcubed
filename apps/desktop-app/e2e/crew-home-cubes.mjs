@@ -68,6 +68,8 @@ try {
     check("the family's floor is on top, a strip as tall as a pair of legs", !!cover && cover.width > 300 && cover.bottom - cover.top < 20, cover)
     check('each floor under it has a flight of stairs', (await page.$$('.hq-stairs')).length >= 3, null)
     check("Butler has an ordinary desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
+    const furniture = await page.$$eval('.hq-station', (items) => ({ count: items.length, kinds: new Set(items.map((item) => item.getAttribute('src'))).size, loaded: items.every((item) => item.complete && item.naturalWidth > 0) }))
+    check('each room works at its own furniture', furniture.count > 10 && furniture.kinds >= 4 && furniture.loaded, furniture)
     const upstairs = async (sceneId, shot) => {
         await page.evaluate((id) => window.crewHqDebug?.play(id), sceneId)
         const seen = await page.waitForFunction((bottom) => {
