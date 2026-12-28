@@ -105,9 +105,11 @@ describe('the Personal templates beside the Home Crew', () => {
     })
 
     it('send people to the professional when it matters, and never make up a past', () => {
-        expect(homeSoul(memberOf('Health & Fitness'))).toContain('this is one for their doctor')
+        expect(homeSoul(memberOf('Health & Fitness'))).toContain('help first: say what commonly causes it')
+        expect(homeSoul(memberOf('Health & Fitness'))).toContain('never tell anybody to start, stop or change a prescribed medicine')
         expect(homeSoul(memberOf('Pets'))).toContain('call their vet or an emergency vet')
-        expect(homeSoul(memberOf('Letters & Paperwork'))).toContain('speak to a lawyer or a legal aid office now')
+        expect(homeSoul(memberOf('Letters & Paperwork'))).toContain('a lawyer or a legal aid office should see it soon')
+        expect(homeSoul(memberOf('Letters & Paperwork'))).toContain('You never promise how their own matter will come out.')
         expect(homeSoul(memberOf('Scam Guard'))).toContain('you never call something safe')
         expect(homeSoul(memberOf('Job Hunt'))).toContain('never add a job, a title, a degree, a skill or a number that is not theirs')
         expect(homeSoul(memberOf('Tutor'))).toContain('you do not write the essay')
@@ -118,5 +120,19 @@ describe('the Personal templates beside the Home Crew', () => {
         expect(soul).toContain('a first name and an age are usually enough')
         expect(soul).toContain('call the emergency number now')
         expect(homeSoul(memberOf('Tutor'))).toContain('ask for nothing about them beyond what the lesson needs')
+    })
+
+    it('help first on health, money and the law, and only then name a professional', () => {
+        const rules = readFileSync(new URL('../chief/butler-parts.md', import.meta.url), 'utf8')
+        expect(rules).toContain('**Health, money and law: help first.**')
+        const helped = [...HOME_CREW, ...members].filter(member => member.advice?.length)
+        expect(helped.map(member => member.name)).toEqual(['Rosie', 'Penny', 'Finn', 'Jules'])
+        for (const member of helped) {
+            const soul = homeSoul(member)
+            expect(soul, member.name).toContain('Give the fullest useful general answer before you mention a professional')
+            expect(soul, member.name).toContain('never answer with only "see a doctor", "ask a lawyer" or "talk to an adviser"')
+            expect(soul, member.name).toContain('setting a dose or telling somebody to start, stop or change a prescribed medicine')
+        }
+        for (const title of ['Pets', 'Kids & School']) expect(homeSoul(memberOf(title)), title).toContain('help first')
     })
 })
