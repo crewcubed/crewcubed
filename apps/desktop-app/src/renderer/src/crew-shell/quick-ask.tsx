@@ -6,6 +6,8 @@
 import { Button } from '@rerun/ui/primitives'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { QuickAskChief, QuickAskSendResult } from '../../../shared/crew-shell/channels'
+import { leadLabel } from '@rerun/contracts'
+import { openLead } from '../../../shared/crew-words'
 import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
 import { crewShell } from './shell'
@@ -52,7 +54,7 @@ function QuickAsk() {
         }
     }, [refresh, shell])
 
-    const name = chief?.status === 'ready' ? chief.name : 'Chief'
+    const name = chief?.status === 'ready' ? chief.name : leadLabel(openLead())
     const ready = chief?.status === 'ready'
 
     const send = useCallback(async () => {

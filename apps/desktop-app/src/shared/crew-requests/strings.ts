@@ -3,6 +3,8 @@
 // The words of the window where an admin answers Chief, in English for every locale until the pack is translated.
 // The request itself (title, rows, note) is worded by the service.
 
+import { forLead } from '../crew-words'
+
 const REQUESTS_STRINGS = {
     title: 'Chief Needs Your OK',
     intro: 'Chief asks for this in {workspace}. Nothing changes until you approve it.',
@@ -29,5 +31,5 @@ const REQUESTS_STRINGS = {
 export type RequestsText = keyof typeof REQUESTS_STRINGS
 
 export function requestsText(key: RequestsText, values: Record<string, string | number> = {}): string {
-    return REQUESTS_STRINGS[key].replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))
+    return forLead(REQUESTS_STRINGS)[key].replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole))
 }

@@ -6,7 +6,8 @@ import type { CoreCrewTemplate, TemplateAgent } from '@rerun/contracts'
 
 import type { PhoneTemplate } from '@/data/crew-cubed-templates'
 
-const CORE_CREW_TITLE = /^core crew\s*(·|$)/i
+// A Home Crew of a Personal workspace keeps its own name too.
+const CORE_CREW_TITLE = /^(core|home) crew\s*(·|$)/i
 
 const agentKeyOf = (name: string, index: number) => `m${index}_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`.replace(/_+$/, '')
 

@@ -1,4 +1,4 @@
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { PAGE_STRINGS } from '../../shared/crew-blocks/strings'
 
 // Round pinned faces like the phone's: a muted disc, a thin ring around the cube, the name below. Drawn with
 // the theme's own variables, over RECENT_LIST_CSS (whose row the circle reuses for click and menus).
@@ -33,7 +33,7 @@ export const PINS_CSS = [
 // Runs inside hostedPageScript's function, after recentListScript: it reads wideList, propOf,
 // openRowMenu, recentRow's classes and cubePictures from there.
 export function pinsScript(): string {
-    const strings = blocksStrings('en')
+    const strings = PAGE_STRINGS.chief
     return `
     const PINS_ID = 'crew-cubed-pins'
     const PIN_ITEM = 'data-crew-cubed-pin-item'

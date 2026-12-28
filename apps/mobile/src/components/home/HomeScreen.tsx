@@ -30,6 +30,7 @@ import { useGroupMode } from '@/components/home/useGroupMode'
 import { usePinnedAgents } from '@/components/home/usePinnedAgents'
 import { useBoardWithPins, useServicePins } from '@/data/crew-cubed-pins' // [CREW-CUBED] pins saved to the person's account
 import { chiefIdOf, withChiefPinned } from '@/config/crew-cubed-chief' // [CREW-CUBED] Chief
+import { noteLead } from '@/config/crew-cubed-lead' // [CREW-CUBED] Butler's workspace
 import { useInTab } from '@/components/layout/InTab'
 import { usePaneInsets } from '@/components/layout/PaneSize'
 import { inboxCount } from '@/components/inbox/inbox'
@@ -104,6 +105,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const chiefOfStaff = useChiefOfStaff()
     const memberMenu = useCrewMemberMenu(board.reload, board.state === 'ready' ? board.boxes : []) // [CREW-CUBED] row menu
     const chiefId = chiefIdOf(crew.state === 'ready' ? crew.coworkers : []) // [CREW-CUBED] Chief
+    useEffect(() => { if (crew.state === 'ready') noteLead(me?.workspace.id, crew.coworkers) }, [crew, me?.workspace.id]) // [CREW-CUBED] Butler's workspace
     const pins = withChiefPinned(useServicePins(usePinnedAgents(), chiefId), chiefId) // [CREW-CUBED] Chief, pins saved to the person's account
     const cell = usePinnedCell()
     const [reordering, setReordering] = useState(false)

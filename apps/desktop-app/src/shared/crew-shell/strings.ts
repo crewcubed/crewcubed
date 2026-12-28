@@ -3,6 +3,8 @@
 // The words of Quick Ask, the notch island and the coworker dock, kept apart from Rerun's language
 // packs so a Rerun sync never touches them. English only for now, like Crew HQ's.
 
+import { live } from '../crew-words'
+
 const en = {
     quickAsk: {
         placeholder: 'Ask {name} anything…',
@@ -53,7 +55,7 @@ const en = {
 export type CrewShellStrings = typeof en
 
 export function crewShellStrings(): CrewShellStrings {
-    return en
+    return live(en)
 }
 
 export function fill(text: string, values: Record<string, string | number>): string {

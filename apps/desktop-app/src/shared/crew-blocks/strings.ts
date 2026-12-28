@@ -4,6 +4,9 @@
 // language packs so a Rerun sync never touches them. English only for now: every language falls back to English.
 // "The main window" is this desktop app's own window, never the web app in a browser (crew-hq.md answer 17).
 
+import { packFor } from '@rerun/contracts'
+import { live } from '../crew-words'
+
 const en = {
     menu: 'Crew HQ',
     title: 'Crew HQ',
@@ -78,8 +81,12 @@ const BY_LOCALE: Record<string, BlocksStrings> = { en }
 
 export function blocksStrings(locale: string | null | undefined): BlocksStrings {
     const language = (locale ?? 'en').toLowerCase().split(/[-_]/)[0]
-    return BY_LOCALE[language] ?? en
+    return live(BY_LOCALE[language] ?? en)
 }
+
+// For the scripts added to the hosted page (main/crew-cubed/*-script.ts): they are written once and stay in the page while
+// the person moves between workspaces, so they carry both sets of words and pick by `window.__crewCubedLeadKind`.
+export const PAGE_STRINGS: { readonly chief: BlocksStrings; readonly butler: BlocksStrings } = { chief: en, butler: packFor(en, 'butler') }
 
 export function fill(text: string, values: Record<string, string | number>): string {
     return text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match))

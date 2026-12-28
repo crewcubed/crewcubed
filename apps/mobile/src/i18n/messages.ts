@@ -1,6 +1,6 @@
 import { BRAND_NAME, BRAND_SITE } from '@/config/brand'
 import { withCrewCubedTexts } from '@/config/crew-cubed-messages'
-import { buildingPack, rewrittenPack } from '@rerun/contracts' // [CREW-CUBED] Building
+import { buildingPack, packFor, rewrittenPack, type LeadKind } from '@rerun/contracts' // [CREW-CUBED] Building, and the words of a Personal workspace
 import { BUILDING_REWRITES } from './crew-cubed-building-texts' // [CREW-CUBED] Building
 import { DEFAULT_LOCALE, fillBrand, mergeMessages, type Locale } from '@rerun/i18n'
 
@@ -385,11 +385,12 @@ const merged = new Map<string, MobileMessages>()
 
 // The English source under the pack, so a key the pack lacks still reads in English. `brandName` is what
 // the strings call the product (`{brand}`): the organization's, in a workspace it runs.
-export function messagesFor(locale: Locale, brandName: string = BRAND_NAME): MobileMessages {
-    const key = `${locale}\n${brandName}`
+// [CREW-CUBED] `lead`: who leads the open workspace; where Butler does, the texts say Butler, Home Base and Home Crew.
+export function messagesFor(locale: Locale, brandName: string = BRAND_NAME, lead: LeadKind = 'chief'): MobileMessages {
+    const key = `${locale}\n${brandName}\n${lead}`
     let messages = merged.get(key)
     if (!messages) {
-        messages = brandTree(fillBrand(locale === DEFAULT_LOCALE ? buildingPack(english) /* [CREW-CUBED] Building */ : mergeMessages(buildingPack(english), withCrewCubedTexts(locale, rewrittenPack(PACKS[locale], BUILDING_REWRITES[locale]) /* [CREW-CUBED] Building */) as unknown as Record<string, never>), brandName))
+        messages = packFor(brandTree(fillBrand(locale === DEFAULT_LOCALE ? buildingPack(english) /* [CREW-CUBED] Building */ : mergeMessages(buildingPack(english), withCrewCubedTexts(locale, rewrittenPack(PACKS[locale], BUILDING_REWRITES[locale]) /* [CREW-CUBED] Building */) as unknown as Record<string, never>), brandName)), lead)
         merged.set(key, messages)
     }
     return messages

@@ -1,5 +1,5 @@
 import { CHIEF_STAR, CHIEF_STAR_COLOUR } from '@rerun/contracts'
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { PAGE_STRINGS } from '../../shared/crew-blocks/strings'
 
 // Drawn with the theme's own variables: the page's stylesheet holds only the utility classes Rerun uses.
 export const RECENT_LIST_CSS = [
@@ -29,7 +29,7 @@ export const RECENT_LIST_CSS = [
 // Runs inside hostedPageScript's function: it reads cubePictures from templateCardsScript, chiefPicture
 // from portraitCubesScript and fiberOf from faceMenuScript.
 export function recentListScript(): string {
-    const strings = blocksStrings('en')
+    const strings = PAGE_STRINGS.chief
     return `
     const LIST_ORDER_KEY = 'crew-cubed:list-order:'
     const ORDER_ID = 'crew-cubed-list-order'
@@ -39,7 +39,9 @@ export function recentListScript(): string {
     const DEPT_LABEL = ${JSON.stringify(strings.listDept)}
     const WAITING_LABEL = ${JSON.stringify(strings.listWaiting)}
     const CHIEF_STAR = ${JSON.stringify(CHIEF_STAR)}
-    const CHIEF_STAR_LABEL = ${JSON.stringify(strings.chiefStar)}
+    // Chief, or Butler in a Personal workspace (chief-pin.ts says which).
+    const STAR_LABELS = ${JSON.stringify({ chief: PAGE_STRINGS.chief.chiefStar, butler: PAGE_STRINGS.butler.chiefStar })}
+    const starLabel = () => STAR_LABELS[window.__crewCubedLeadKind === 'butler' ? 'butler' : 'chief']
     let recent = null
     let drawnKey = ''
     let toldOrder = ''
@@ -131,8 +133,8 @@ export function recentListScript(): string {
             const star = document.createElement('span')
             star.className = 'crew-cubed-chief-star'
             star.setAttribute('role', 'img')
-            star.setAttribute('aria-label', CHIEF_STAR_LABEL)
-            star.title = CHIEF_STAR_LABEL
+            star.setAttribute('aria-label', starLabel())
+            star.title = starLabel()
             star.textContent = CHIEF_STAR
             name.prepend(star)
             button.append(wrap, name)

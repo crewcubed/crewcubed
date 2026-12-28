@@ -1,10 +1,10 @@
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { PAGE_STRINGS } from '../../shared/crew-blocks/strings'
 
 // [CREW-CUBED] Pinned-face menu (docs/crew-cubed/face-menu.md). The part of the hosted page script that
 // opens a menu (Open, Unpin except on Chief) on a right-click of a pinned face of the page's narrow Home.
 // Runs inside hostedPageScript's function, after keepChiefFirst: it reads `chief` and `PINS_KEY`.
 export function faceMenuScript(): string {
-    const strings = blocksStrings('en')
+    const strings = PAGE_STRINGS.chief
     return `
     const FACE_MENU_ID = 'crew-cubed-face-menu'
     const FACE_OPEN = ${JSON.stringify(strings.faceMenuOpen)}
