@@ -49,10 +49,15 @@ export const WING_WALLS: Record<HqWingWall, Picture> = {
     conservatory: art(require('./art/mansion/wing-conservatory.webp'), 280, 120),
 }
 
+const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
+// The mansion's bottom floor: the back hall where the corporate set has its lobby, and the living quarters.
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters }
+
 export const ROOM_ART: Record<HqRoomKind, Picture> = {
     dept: dept[0],
     executive: art(require('./art/corporate/executive.webp'), 280, 120),
     breakroom: art(require('./art/corporate/breakroom.webp'), 280, 120),
+    quarters: mansionQuarters,
     lobby: art(require('./art/corporate/lobby.webp'), 280, 120),
     'chiefs-desk': penthouse,
     conference: penthouse,
@@ -109,6 +114,9 @@ export const DESK_ART = {
     car: require('./art/corporate/car.webp') as number,
 }
 
+export const BED_ART = require('./art/mansion/bed.webp') as number
+export const BED_WIDTH = 62
+export const BED_HEIGHT = 27
 export const DESK_WIDTH = 58
 export const DESK_HEIGHT = 40
 export const DOOR_WIDTH = 24

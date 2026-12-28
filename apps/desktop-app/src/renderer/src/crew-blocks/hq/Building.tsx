@@ -11,7 +11,7 @@ import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
 import { useLibraryCubes } from './libraryCubes'
-import { DEPT_WALLS, ROOM_ART, WING_WALLS } from './art'
+import { DEPT_WALLS, MANSION_ROOM_ART, ROOM_ART, WING_WALLS } from './art'
 import { Floor, type RoomView } from './Floor'
 import type { HqList } from './list'
 import { NeedYouChip } from './NeedYouChip'
@@ -114,7 +114,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
         const statuses = memberIds.map((id) => statusOf.get(id) ?? 'idle')
         const lit = statuses.includes('working')
         const wing = wings?.get(room)
-        const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ROOM_ART[room.kind]
+        const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ((wings && MANSION_ROOM_ART[room.kind]) ?? ROOM_ART[room.kind])
         const named = (text: string) => ({ sign: { text, deptId: room.deptId }, groupLabel: counted(strings, text, statuses), memberIds, lit, art })
         if (room.kind === 'dept') return named(list.depts.get(room.deptId ?? '')?.label ?? strings.unnamedBox)
         if (room.kind === 'executive') return named(strings.executiveSuite)

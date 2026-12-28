@@ -20,7 +20,7 @@ import type { HomeCoworker } from '@/components/home/board'
 
 import { usePictureNames } from '@/data/crew-cubed-service' // [CREW-CUBED] library pictures that are cubes
 import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
-import { DEPT_WALLS, ROOM_ART, WING_WALLS } from './art'
+import { DEPT_WALLS, MANSION_ROOM_ART, ROOM_ART, WING_WALLS } from './art'
 import { HqCast, HqCastContext } from './cast'
 import { showDeptActions, type DeptActionTexts } from './deptActions'
 import { useDeptService } from './useDeptService'
@@ -139,7 +139,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
                 floor.rooms.map((room): RoomView => {
                     const lit = room.kind === 'dept' || room.kind === 'executive' || room.kind === 'chiefs-desk' ? room.desks.some(desk => desk.memberId && statuses.get(desk.memberId) === 'working') : room.kind !== 'lobby' && room.kind !== 'breakroom' && !!plane.chief && statuses.get(plane.chief.id) === 'working'
                     const wing = wings?.get(room)
-                    const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ROOM_ART[room.kind]
+                    const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ((wings && MANSION_ROOM_ART[room.kind]) ?? ROOM_ART[room.kind])
                     const text = signOf(room)
                     return { sign: text ? { text, deptId: room.deptId } : null, lit, art }
                 })

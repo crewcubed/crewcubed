@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BUTLER_DESCRIPTION } from './crew-cubed-chief.js'
-import { hqFloors } from './crew-cubed-hq-floors.js'
+import { hqBeds, hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqInput, HqMember } from './crew-cubed-hq-input.js'
 import { hqSetMap, HQ_CORPORATE_MAP, HQ_MANSION_MAP } from './crew-cubed-hq-set.js'
 import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, hqSetIdFor, hqWingWalls } from './crew-cubed-hq-wings.js'
@@ -19,10 +19,50 @@ describe('the set of a workspace', () => {
         expect(hqSetIdFor([])).toBe('corporate')
     })
 
-    it('has a map for the mansion with the rooms of the corporate set', () => {
+    it('has a map for the mansion with the desk rooms and the lobby spots of the corporate set', () => {
         expect(hqSetMap('mansion')).toBe(HQ_MANSION_MAP)
         expect(HQ_MANSION_MAP.spots('dept', 3)).toEqual(HQ_CORPORATE_MAP.spots('dept', 3))
+        expect(HQ_MANSION_MAP.spots('lobby', 0)).toEqual(HQ_CORPORATE_MAP.spots('lobby', 0))
         expect(HQ_MANSION_MAP.storeyHeight).toBe(HQ_CORPORATE_MAP.storeyHeight)
+    })
+})
+
+describe('the living quarters', () => {
+    const home = (setId: string): HqInput => ({
+        workspaceName: 'Home',
+        depts: [{ id: 'd0', name: 'Home Base', createdAt: '2026-01-01' }, { id: 'd1', name: 'Kitchen', createdAt: '2026-01-02' }],
+        members: [member('m0', 'Butler', 'd0', BUTLER_DESCRIPTION), member('m1', 'Rosie', 'd1'), member('m2', 'Basil', 'd1'), member('m3', 'Stray', 'gone')],
+        chiefOfStaff: null,
+        healthy: true,
+        setId,
+    })
+
+    it('are on the bottom floor of the mansion, beside the back hall, with a bed for Butler and each Crew Member drawn', () => {
+        const plane = hqFloors(home('mansion'))
+        const bottom = plane.floors[plane.floors.length - 1]!
+        expect(bottom.rooms.map((room) => room.kind)).toEqual(['lobby', 'quarters'])
+        const quarters = bottom.rooms[1]!
+        expect(quarters.beds!.map((bed) => bed.memberId)).toEqual(['m0', 'm1', 'm2'])
+        expect(quarters.desks).toEqual([])
+        expect(quarters.x).toBe(bottom.rooms[0]!.x + bottom.rooms[0]!.width)
+        expect(plane.width).toBeGreaterThanOrEqual(quarters.x + quarters.width)
+    })
+
+    it('stand every bed on the floor, inside the room, one after the other', () => {
+        const plane = hqFloors(home('mansion'))
+        const bottom = plane.floors[plane.floors.length - 1]!
+        const quarters = bottom.rooms[1]!
+        const xs = quarters.beds!.map((bed) => bed.x)
+        expect(quarters.beds!.every((bed) => bed.y === bottom.floorLine && bed.x > quarters.x && bed.x < quarters.x + quarters.width)).toBe(true)
+        expect(xs).toEqual([...xs].sort((a, b) => a - b))
+        expect(new Set(xs).size).toBe(3)
+        expect([...hqBeds(plane).keys()]).toEqual(['m0', 'm1', 'm2'])
+    })
+
+    it('are not in the corporate set, whose lobby stays as it was', () => {
+        const plane = hqFloors(home('corporate'))
+        expect(plane.floors[plane.floors.length - 1]!.rooms.map((room) => room.kind)).toEqual(['lobby'])
+        expect(hqBeds(plane).size).toBe(0)
     })
 })
 

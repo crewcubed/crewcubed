@@ -5,7 +5,7 @@
 // character and extra in building units, so a walk or a ride never changes a character's parent.
 // Characters sit behind their desks: back row, back desks, front row, front desks.
 
-import { hqFixtureKey, hqPoseFor, type HqPlane, type HqProp, type HqRect, type HqSkyPhase, type HqStatus } from '@rerun/contracts'
+import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqProp, type HqRect, type HqSkyPhase, type HqStatus } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { memo, use, useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -14,7 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { AppText } from '@/components/ui/AppText'
 
 import type { HqFace } from './adapt'
-import { CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, type HqFurniture } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, type HqFurniture } from './art'
 import { HqCastContext } from './cast'
 import { Character } from './Character'
 import { LampOn, ScreenLit } from './Decor'
@@ -66,6 +66,12 @@ function Furniture({ plane }: { plane: HqPlane }) {
     )
 }
 
+function Beds({ plane }: { plane: HqPlane }) {
+    return plane.floors.flatMap(floor =>
+        floor.rooms.flatMap(room => (room.beds ?? []).map(bed => <Image key={`bed-${bed.index}`} source={BED_ART} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: bed.x - BED_WIDTH / 2, top: bed.y - BED_HEIGHT, width: BED_WIDTH, height: BED_HEIGHT, zIndex: 4 }} />))
+    )
+}
+
 function Desks({ plane, seated }: { plane: HqPlane; seated: ReadonlyMap<string, Seated> }) {
     return plane.floors.flatMap(floor =>
         floor.rooms.flatMap(room =>
@@ -102,6 +108,7 @@ function Desks({ plane, seated }: { plane: HqPlane; seated: ReadonlyMap<string, 
 function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, folders, deskItems, onPick, onDept }: Props) {
     const seats = new Map<string, { x: number; y: number; back: boolean }>()
     for (const floor of plane.floors) for (const room of floor.rooms) for (const desk of room.desks) if (desk.memberId) seats.set(desk.memberId, { x: desk.x, y: desk.y, back: desk.y !== floor.floorLine })
+    const beds = hqBeds(plane)
     return (
         <View testID="hq-plane" style={{ width: plane.width, height: plane.height }}>
             <View style={[styles.roof, { height: plane.roofHeight, width: plane.width }]}>
@@ -121,10 +128,15 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
             <View style={[styles.overlay, { width: plane.width, height: plane.height }]} pointerEvents="box-none">
                 <Furniture plane={plane} />
                 <Desks plane={plane} seated={seated} />
+                <Beds plane={plane} />
                 {[...seats].map(([id, seat]) => {
                     const who = seated.get(id)
-                    if (!who || (!inside(mounted, seat.x, seat.y) && !acting(id))) return null
-                    return <Character key={id} id={id} label={who.label} face={who.face} status={who.status} x={seat.x} y={seat.y} back={seat.back} onPick={onPick} />
+                    if (!who) return null
+                    // [CREW-CUBED] Home Base: a Crew Member switched off sleeps in its bed downstairs.
+                    const bed = who.status === 'offline' ? beds.get(id) : undefined
+                    const at = bed ? { ...bed, back: false } : seat
+                    if (!inside(mounted, at.x, at.y) && !acting(id)) return null
+                    return <Character key={id} id={id} label={who.label} face={who.face} status={who.status} x={at.x} y={at.y} back={at.back} onPick={onPick} />
                 })}
                 <Extras />
                 {[...folders.keys()].map(memberId => {

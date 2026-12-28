@@ -12,7 +12,7 @@ const anchor = (text: string, kind: string, index: number) => {
     const found = new RegExp(`id="spot-${kind}-${index}" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(text)
     return found ? { x: Number(found[1]), y: Number(found[2]) } : null
 }
-const fileOf = (url: string) => join(ART, url.split('/').pop()!.split('?')[0]!)
+const fileOf = (url: string) => join(ART, '..', ...url.split('?')[0]!.split('/').slice(-2))
 
 describe('the corporate set art', () => {
     it('stays under 450 KB in all', () => {
@@ -51,7 +51,7 @@ describe('the mansion set art', () => {
     })
 
     it.each([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS])('has a wall for the %s Wing', (wall) => {
-        expect(statSync(join(MANSION, WING_WALLS[wall].split('/').pop()!.split('?')[0]!)).size).toBeGreaterThan(0)
+        expect(statSync(fileOf(WING_WALLS[wall])).size).toBeGreaterThan(0)
     })
 })
 
