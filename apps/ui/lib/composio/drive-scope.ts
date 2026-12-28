@@ -183,10 +183,13 @@ export async function driveScopeRefusal(call: DriveScopeCall, tool: string, args
 // Each file a search returns asks for what places it, so it is not looked up again.
 function withPlacingFields(fields: unknown): unknown {
     if (typeof fields !== 'string') return fields
-    return fields.replace(/files\(([^)]*)\)/, (_, inner: string) => {
-        const asked = inner.split(',').map(field => field.trim())
-        return `files(${[inner, ...PLACING_FIELDS.filter(field => !asked.includes(field))].filter(Boolean).join(',')})`
-    })
+    const open = fields.indexOf('files(')
+    const close = open < 0 ? -1 : fields.indexOf(')', open + 'files('.length)
+    if (close < 0) return fields
+    const inner = fields.slice(open + 'files('.length, close)
+    const asked = inner.split(',').map(field => field.trim())
+    const listed = [inner, ...PLACING_FIELDS.filter(field => !asked.includes(field))].filter(Boolean).join(',')
+    return `${fields.slice(0, open)}files(${listed})${fields.slice(close + 1)}`
 }
 
 // A search returns one bounded page, so the files it finds can each be placed.

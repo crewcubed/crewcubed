@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { fetchPublic } from '@/lib/net/public-fetch'
 import { checkShopifyCredentials } from './shopify-credentials'
@@ -89,5 +90,13 @@ describe('checkShopifyCredentials', () => {
         answer()
 
         await expect(check(VALUES)).resolves.toEqual(VALUES)
+    })
+})
+
+describe('a long store domain', () => {
+    it('reads it in one pass', () => {
+        let pending: Promise<unknown> = Promise.resolve()
+        expect(elapsedMs(() => (pending = check({ ...VALUES, MYSHOPIFY_DOMAIN: `${'/'.repeat(100_000)}\nx` }).catch(() => undefined)))).toBeLessThan(LINEAR_BUDGET_MS)
+        return pending
     })
 })

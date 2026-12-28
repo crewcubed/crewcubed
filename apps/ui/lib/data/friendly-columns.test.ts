@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { columnLabel, domainOf, externalHref, friendlyColumns, gridColumns, plainValue, relativeDate, rowCurrency } from '@/lib/data/friendly-columns'
 
 const column = (name: string, type = 'TEXT', pk = false) => ({ name, type, pk, notnull: pk })
@@ -171,5 +172,17 @@ describe('domainOf', () => {
     it('drops the scheme whatever its case', () => {
         expect(domainOf('HTTPS://www.Acme.com/path')).toBe('Acme.com')
         expect(domainOf('instagram.com/studio.example')).toBe('instagram.com')
+    })
+})
+
+describe('long values', () => {
+    it('reads a long address in one pass, and its domain on the last line', () => {
+        expect(elapsedMs(() => domainOf('/'.repeat(100_000) + '\nx'))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(domainOf('acme.com/a\nb.com/c')).toBe('acme.com/a\nb.com')
+    })
+
+    it('tells an email column from a long value in one pass', () => {
+        const rows = [{ contact: `a@${'.'.repeat(100_000)}@` }]
+        expect(elapsedMs(() => friendlyColumns([column('contact')], rows))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

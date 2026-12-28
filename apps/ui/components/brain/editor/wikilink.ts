@@ -1,4 +1,4 @@
-import { mergeAttributes, Node, nodeInputRule } from '@tiptap/core'
+import { mergeAttributes, Node, nodeInputRule, type InputRuleMatch } from '@tiptap/core'
 import type { MarkdownNodeSpec } from 'tiptap-markdown'
 
 import { escapeHtml } from '@/lib/escape-html'
@@ -23,12 +23,62 @@ const LINK_PIPE = '\uE000'
 const LINK_ESCAPED_PIPE = '\uE001'
 
 const WIKILINK_AT_START = /^\[\[([^\]|\uE000\uE001\n]+)(?:[|\uE000\uE001]([^\]\n]*))?\]\]/
-const WIKILINK_TYPED = /\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]$/
+const WIKILINK = /\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]/y
+const ANY_WIKILINK = /\[\[[^\]\n]*\]\]/y
+
+function nextIndexOf(text: string, char: string): (from: number) => number {
+    let found = -1
+    return from => {
+        if (found < from) {
+            const at = text.indexOf(char, from)
+            found = at === -1 ? Infinity : at
+        }
+        return found
+    }
+}
+
+// Every `[[` reads up to the first `]` or line break: when the one in front fails there, so does every
+// `[[` before that stop, and the search resumes after it rather than at the next `[`.
+function* linksIn(text: string, link: RegExp): Generator<RegExpExecArray> {
+    const nextBracket = nextIndexOf(text, ']')
+    const nextBreak = nextIndexOf(text, '\n')
+    let open = text.indexOf('[[')
+    while (open !== -1) {
+        link.lastIndex = open
+        const match = link.exec(text)
+        if (match) {
+            yield match
+            open = text.indexOf('[[', open + match[0].length)
+            continue
+        }
+        const stop = Math.min(nextBracket(open + 2), nextBreak(open + 2))
+        if (stop === Infinity) return
+        open = text.indexOf('[[', text.startsWith(']]', stop) ? open + 1 : stop + 1)
+    }
+}
+
+export const wikilinks = (text: string) => linksIn(text, WIKILINK)
+
+// The link the text before the cursor ends on, once its `]]` is typed.
+export function typedWikilink(text: string): InputRuleMatch | null {
+    if (!text.endsWith(']]')) return null
+    let last: RegExpExecArray | undefined
+    for (const match of wikilinks(text)) last = match
+    if (!last || last.index + last[0].length !== text.length) return null
+    return { index: last.index, text: last[0], replaceWith: last[1], data: { label: last[2] } }
+}
 
 // A table splits its rows on `|` before any link is read, so the `|` of a `[[slug|label]]` (and the
 // `\|` Obsidian writes in a table) is set aside, then given back to whatever did not read it as a link.
-export const hideLinkPipes = (markdown: string) =>
-    markdown.replace(/\[\[[^\]\n]*\]\]/g, link => link.replace(/\\?\|/g, pipe => (pipe === '|' ? LINK_PIPE : LINK_ESCAPED_PIPE)))
+export function hideLinkPipes(markdown: string): string {
+    let hidden = ''
+    let cursor = 0
+    for (const link of linksIn(markdown, ANY_WIKILINK)) {
+        hidden += markdown.slice(cursor, link.index) + link[0].replace(/\\?\|/g, pipe => (pipe === '|' ? LINK_PIPE : LINK_ESCAPED_PIPE))
+        cursor = link.index + link[0].length
+    }
+    return hidden + markdown.slice(cursor)
+}
 
 export const showLinkPipes = (text: string) => text.replace(/[\uE000\uE001]/g, pipe => (pipe === LINK_PIPE ? '|' : '\\|'))
 
@@ -122,7 +172,7 @@ export const Wikilink = Node.create<WikilinkOptions>({
     },
 
     addInputRules() {
-        return [nodeInputRule({ find: WIKILINK_TYPED, type: this.type, getAttributes: match => ({ target: match[1].trim(), label: match[2]?.trim() || null }) })]
+        return [nodeInputRule({ find: typedWikilink, type: this.type, getAttributes: match => ({ target: match[1].trim(), label: (match.data?.label as string | undefined)?.trim() || null }) })]
     },
 
     addStorage() {

@@ -6,7 +6,8 @@ import { Agent } from 'undici'
 import { discardBody } from './discard-body'
 
 const FETCH_TIMEOUT_MS = 10_000
-const MAX_RESPONSE_BYTES = 10 * 1024 * 1024
+// A public address answers whatever it likes, for as long as it likes: past this, reading its answer fails.
+export const PUBLIC_FETCH_MAX_BYTES = 10 * 1024 * 1024
 const MAX_REDIRECTS = 3
 
 const NON_PUBLIC = new BlockList()
@@ -123,7 +124,7 @@ type FetchPublicOptions = { timeoutMs?: number; maxRedirects?: number; maxBytes?
 
 // Only GET and HEAD follow a redirect, each hop re-checked. A POST gets its 3xx back as is: a token
 // or registration endpoint has no reason to redirect, and replaying the body elsewhere would leak it.
-export async function fetchPublic(url: string, init: RequestInit = {}, { timeoutMs = FETCH_TIMEOUT_MS, maxRedirects = MAX_REDIRECTS, maxBytes = MAX_RESPONSE_BYTES }: FetchPublicOptions = {}): Promise<Response> {
+export async function fetchPublic(url: string, init: RequestInit = {}, { timeoutMs = FETCH_TIMEOUT_MS, maxRedirects = MAX_REDIRECTS, maxBytes = PUBLIC_FETCH_MAX_BYTES }: FetchPublicOptions = {}): Promise<Response> {
     const method = (init.method ?? 'GET').toUpperCase()
     const followsRedirects = method === 'GET' || method === 'HEAD'
     let current = url

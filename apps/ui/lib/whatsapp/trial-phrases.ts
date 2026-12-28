@@ -39,7 +39,7 @@ async function phrase(task: string, source: string, language: WhatsAppLanguage):
             temperature: 0,
             abortSignal: AbortSignal.timeout(TIMEOUT_MS),
         })
-        const clean = object.phrase?.replace(/[*_~`"]/g, '').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim()
+        const clean = object.phrase?.replace(/[*_~`"]/g, '').replace(/\s+/g, ' ').replace(/(?<![.\s])[.\s]+$/, '').trim()
         return clean && clean.length <= PHRASE_LIMIT ? clean : null
     } catch (err) {
         console.error('[whatsapp] phrase failed', err instanceof Error ? err.message : err)

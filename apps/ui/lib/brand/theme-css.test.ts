@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { EMPTY_THEME, THEME_CSS_MAX_LENGTH, THEME_VARIABLES, isThemeValue, organizationThemeSchema, themeWarnings, type OrganizationTheme } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { sanitizeThemeCss, storageUrlCheck, themeCss } from './theme-css'
 
@@ -89,6 +90,24 @@ describe('sanitizeThemeCss', () => {
         const css = sanitizeThemeCss('.a{background:image-set("https://evil.test/x.png" 1x)}</style><script>')
         expect(css).not.toContain('image-set(')
         expect(css).not.toContain('<')
+    })
+
+    it('reads an unclosed url( followed by spaces in one pass', () => {
+        expect(elapsedMs(() => sanitizeThemeCss(`a{b:url(${' '.repeat(THEME_CSS_MAX_LENGTH)}`))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it('reads a sheet of repeated unclosed url( in one pass, at the largest size a theme takes', () => {
+        expect(elapsedMs(() => sanitizeThemeCss('url('.repeat(THEME_CSS_MAX_LENGTH / 4)))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it.each([
+        ['.a{background:url( "data:image/png;base64,AAAA" )}', '.a{background:url( "data:image/png;base64,AAAA" )}'],
+        [".a{background:URL('https://evil.test/x.png')}", '.a{background:none}'],
+        ['.a{background:url(https://evil.test/x.png}', '.a{background:invalid(https://evil.test/x.png}'],
+        ['.a{background:url("data:image/png;base64,AA)}', '.a{background:invalid("data:image/png;base64,AA)}'],
+        ['.a{background:url  (data:image/gif;base64,R0) no-repeat}', '.a{background:url  (data:image/gif;base64,R0) no-repeat}'],
+    ])('reads every form of url(): %s', (css, served) => {
+        expect(sanitizeThemeCss(css)).toBe(served)
     })
 
     it('refuses a storage path that climbs out of it', () => {

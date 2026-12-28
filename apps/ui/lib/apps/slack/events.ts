@@ -95,14 +95,15 @@ function attribute(value: string): string {
     return value.replace(/["<>&\n\r]/g, ' ').slice(0, 200)
 }
 
-// Slack writes a user as <@U123>, a channel as <#C1|name> and a link as <https://…|label>.
+// Slack writes a user as <@U123>, a channel as <#C1|name> and a link as <https://…|label>. It escapes
+// every `<` of the text itself as `&lt;`, so a token never holds one: each is read up to the next `<`.
 export function readableSlackText(text: string, names: { botUserId: string | null; coworkerName: string }): string {
     let out = text
     if (names.botUserId) out = out.replaceAll(`<@${names.botUserId}>`, `@${names.coworkerName}`)
     return out
-        .replace(/<#([A-Z0-9]+)\|([^>]*)>/g, (_whole, _id: string, name: string) => `#${name}`)
-        .replace(/<(https?:\/\/[^|>]+)\|([^>]+)>/g, (_whole, url: string, label: string) => `${label} (${url})`)
-        .replace(/<(https?:\/\/[^>]+)>/g, '$1')
+        .replace(/<#([A-Z0-9]+)\|([^<>]*)>/g, (_whole, _id: string, name: string) => `#${name}`)
+        .replace(/<(https?:\/\/[^|<>]+)\|([^<>]+)>/g, (_whole, url: string, label: string) => `${label} (${url})`)
+        .replace(/<(https?:\/\/[^<>]+)>/g, '$1')
         .replace(/<!(here|channel|everyone)>/g, '@$1')
         .replaceAll('&lt;', '<')
         .replaceAll('&gt;', '>')

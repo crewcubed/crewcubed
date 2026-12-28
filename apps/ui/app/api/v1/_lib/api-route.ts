@@ -111,11 +111,11 @@ function callerEmail(ctx: ContextFor<AuthLevel>): string | null {
 
 // These routes sit outside the proxy matcher, so Next does not cap their bodies. A signed-in member
 // gets the 10 MB a matched route has (a sticker picture fits); what is sent before sign-in is small.
-const MAX_BODY_BYTES = 10 * 1024 * 1024
+export const API_BODY_MAX_BYTES = 10 * 1024 * 1024
 const MAX_PUBLIC_BODY_BYTES = 64 * 1024
 
 async function readBody(req: Request, auth: AuthLevel): Promise<unknown> {
-    const text = await readTextCapped(req, auth === 'public' ? MAX_PUBLIC_BODY_BYTES : MAX_BODY_BYTES)
+    const text = await readTextCapped(req, auth === 'public' ? MAX_PUBLIC_BODY_BYTES : API_BODY_MAX_BYTES)
     if (text === null) throw new ApiError(413, 'Request body too large')
     if (!text) return {}
     try {

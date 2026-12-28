@@ -3,6 +3,7 @@ import { generateText } from 'ai'
 import cronstrue from 'cronstrue'
 
 import { openrouter } from '@/lib/ai/openrouter'
+import { jsonObjectInReply } from '@/lib/text-cuts'
 
 export type ParsedSchedule = {
     mode: 'cron' | 'runAt'
@@ -16,14 +17,8 @@ export type ParsedSchedule = {
 }
 
 function extractJson(text: string): Record<string, unknown> | null {
-    const match = text.match(/\{[\s\S]*\}/)
-    if (!match) return null
-    try {
-        const obj: unknown = JSON.parse(match[0])
-        return obj && typeof obj === 'object' ? (obj as Record<string, unknown>) : null
-    } catch {
-        return null
-    }
+    const obj = jsonObjectInReply(text)
+    return obj && typeof obj === 'object' ? (obj as Record<string, unknown>) : null
 }
 
 function isValidCron(cron: string): boolean {

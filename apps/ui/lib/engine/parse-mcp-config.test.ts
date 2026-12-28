@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseMcpConfig, type McpConfigParse } from './parse-mcp-config'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+import { packageOf, parseMcpConfig, type McpConfigParse } from './parse-mcp-config'
 
 const TICKET = `{
   "mcpServers": {
@@ -150,5 +151,41 @@ describe('parseMcpConfig', () => {
         expect(error(parseMcpConfig('{ "a": { "command": "npx", "args": "-y" } }')).code).toBe('argsNotList')
         expect(error(parseMcpConfig('{ "a": { "command": "npx", "env": ["A=1"] } }'))).toMatchObject({ code: 'notMap', field: 'env' })
         expect(error(parseMcpConfig('{ "mcpServers": { "my server": { "command": "npx" } } }'))).toMatchObject({ code: 'invalidName', server: 'my server' })
+    })
+})
+
+describe('packageOf', () => {
+    const CONTAINER_IMAGE = /^[a-z0-9][a-z0-9.-]*(:\d+)?(\/[a-z0-9._-]+)+(:[\w.-]+)?(@sha256:[a-f0-9]+)?$/i
+
+    it('drops the tag and the digest of an image as before', () => {
+        const images = ['mcp/postgres', 'mcp/postgres:latest', 'ghcr.io/github/github-mcp-server:v1.2', 'reg.local:5000/team/tool', 'reg.local:5000/team/tool:1.0@sha256:abc123', 'mcp/fetch@sha256:DEADBEEF', 'a/b:c.d-e_f']
+        for (const image of images) {
+            expect(CONTAINER_IMAGE.test(image), image).toBe(true)
+            expect(packageOf('docker', ['run', image]), image).toBe(image.replace(/(@sha256:[a-f0-9]+|:[\w.-]+)+$/i, ''))
+        }
+    })
+
+    it('reads a long image name in one pass', () => {
+        const image = `reg:5000/${'a'.repeat(100_000)}:${'b'.repeat(100_000)}`
+        expect(elapsedMs(() => packageOf('docker', ['run', image]))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+})
+
+describe('proposed names', () => {
+    const nameOf = (pkg: string) => {
+        const result = parseMcpConfig(JSON.stringify({ command: 'npx', args: ['-y', pkg] }))
+        return result.ok ? result.servers[0].name : null
+    }
+
+    it('drops the scope and the version of a package', () => {
+        expect(nameOf('@acme/weather-mcp@1.2.0')).toBe('weather')
+        expect(nameOf('weather@latest')).toBe('weather')
+        expect(nameOf('tools/a@1/b@2')).toBe('b')
+    })
+
+    it('reads a long package name in one pass', () => {
+        for (const pkg of ['@'.repeat(100_000) + '/', 'a' + '@'.repeat(100_000) + '/', '-'.repeat(100_000) + 'x', 'a' + '-'.repeat(100_000)]) {
+            expect(elapsedMs(() => nameOf(pkg))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })

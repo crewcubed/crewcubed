@@ -165,7 +165,7 @@ export async function buildCustomerEmail(supabase: Client, key: CustomerEmailKey
                 { appUrl, now, useModel: false },
             )
             const pick = recommended.ok ? recommended.picks[0] : undefined
-            const pitch = pick && (await templatePitchIn({ title: pick.title, line: pick.line.replace(/[.\s]+$/, '') }, to.locale ?? DEFAULT_LOCALE))
+            const pitch = pick && (await templatePitchIn({ title: pick.title, line: pick.line.replace(/(?<![.\s])[.\s]+$/, '') }, to.locale ?? DEFAULT_LOCALE))
             const shownRuns = runs ? runs : undefined
             if (!shownRuns && !pitch) return { skip: 'nothing to tell' }
             return { send: () => sendUsageDropEmail(to, { firstName: recipient.firstName, runs: shownRuns, idea: pick && pitch ? { ...pitch, url: pick.url } : undefined }) }

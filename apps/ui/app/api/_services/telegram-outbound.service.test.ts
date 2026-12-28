@@ -4,7 +4,8 @@ import { sealBotToken } from '@/lib/apps/telegram/connections'
 import { getRun } from '@/lib/engine/client'
 import type { StoredNotification } from '@/lib/notifications/inbound'
 import { fakeSupabase, tableResolver } from '@/test/supabase-fake'
-import { relayToTelegram } from './telegram-outbound.service'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+import { plainOf, relayToTelegram } from './telegram-outbound.service'
 
 vi.mock('@/app/api/_services/workspace-engine.service', () => ({ getWorkspaceConnection: vi.fn(async () => ({ baseUrl: 'http://engine', apiKey: 'k' })) }))
 vi.mock('@/lib/brand/workspace', () => ({ workspaceBrand: vi.fn(async () => ({ name: 'Rerun', appUrl: 'https://app.rerun.test' })) }))
@@ -80,5 +81,19 @@ describe('relayToTelegram', () => {
         const [, , , options] = vi.mocked(sendMessage).mock.calls[0]
         expect(options?.keyboard?.[0]).toEqual([{ text: 'Monday', callback_data: 'q:0' }])
         expect(db.writes('app_connection_chats')).toEqual([expect.objectContaining({ method: 'update', payload: { pending_question: expect.objectContaining({ messageId: 501, conversationId: 'row-1', toolCallId: 'toolu_1' }) } })])
+    })
+})
+
+describe('plainOf', () => {
+    const previous = (html: string) => html.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&')
+
+    it('drops the tags and reads the entities back, as before', () => {
+        const samples = ['<b>Done</b> &amp; ready', 'a <> b', '<<b>x', 'x < y > z', 'open <b', '<a href="x">link</a> &lt;3', '<>x<i>y</i>', '1 < 2 and 3 > 2 <', '<<<>>>', '']
+        for (const html of samples) expect(plainOf(html)).toBe(previous(html))
+    })
+
+    it('reads a long run of unclosed tags in one pass', () => {
+        expect(elapsedMs(() => plainOf('<'.repeat(100_000) + 'x'))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => plainOf('<a'.repeat(50_000)))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

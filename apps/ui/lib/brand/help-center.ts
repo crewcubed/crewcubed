@@ -95,7 +95,7 @@ const plainHeading = (heading: string): string =>
 function snippetOf(text: string): string {
     if (text.length <= SNIPPET_CHARS) return text
     const cut = text.slice(0, SNIPPET_CHARS)
-    return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : SNIPPET_CHARS).replace(/[\s.,;:]+$/, '')}…`
+    return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : SNIPPET_CHARS).replace(/(?<![\s.,;:])[\s.,;:]+$/, '')}…`
 }
 
 const plainText = (markdown: string): string =>

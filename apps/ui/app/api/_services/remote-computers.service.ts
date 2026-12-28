@@ -60,7 +60,7 @@ function cleanName(name: string): string {
 function handleCandidate(base: string, attempt: number): string {
     if (attempt === 0) return base
     const suffix = `-${attempt + 1}`
-    return `${base.slice(0, 32 - suffix.length).replace(/-+$/, '')}${suffix}`
+    return `${base.slice(0, 32 - suffix.length).replace(/(?<!-)-+$/, '')}${suffix}`
 }
 
 export type LinkComputerInput = { workspaceId: number; userId: string; name: string; os: RemoteOs; arch: string; hostname: string; appVersion: string }

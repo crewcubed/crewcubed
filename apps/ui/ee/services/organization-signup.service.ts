@@ -187,7 +187,7 @@ async function organizationOfSubscription(supabase: Client, subscriptionId: stri
 function slugCandidate(slug: string, attempt: number): string {
     if (attempt === 0) return slug
     const suffix = `-${attempt + 1}`
-    return `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/-+$/, '')}${suffix}`
+    return `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/(?<!-)-+$/, '')}${suffix}`
 }
 
 // While its trial runs, an organization holds one workspace whatever it chose: the rest opens when

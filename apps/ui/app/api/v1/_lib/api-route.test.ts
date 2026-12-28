@@ -30,7 +30,8 @@ vi.mock('@/app/api/_auth/ownership', async () => {
 
 vi.mock('@/app/api/_auth/permissions', () => ({ requirePermission: mocks.requirePermission }))
 
-const { apiRoute, ApiError } = await import('./api-route')
+const { apiRoute, ApiError, API_BODY_MAX_BYTES } = await import('./api-route')
+const { FIFTY_MB, OVERSIZED_CHUNK_BYTES, oversizedRequest } = await import('@/test/oversized-body')
 const { AuthorizationError, UnauthenticatedError } = await import('@/app/api/_auth/ownership')
 const { AppError } = await import('@/lib/i18n/action-error')
 const { AccessDeniedError } = await import('@/app/api/_auth/access')
@@ -177,6 +178,21 @@ describe('apiRoute', () => {
         const res = await route(post(''), segment)
         expect(res.status).toBe(500)
         expect(await res.json()).toEqual({ error: 'Internal error', code: 'generic' })
+    })
+
+    it('answers 413 to a body past the cap, and stops reading it there', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({}) }, async () => ({}))
+        const { request, pulled } = oversizedRequest('https://app.rerun.build/api/v1/test', FIFTY_MB)
+        const res = await route(request, segment)
+        expect(res.status).toBe(413)
+        expect(pulled()).toBeLessThanOrEqual(API_BODY_MAX_BYTES + 2 * OVERSIZED_CHUNK_BYTES)
+    })
+
+    it('answers 413 on an announced length past the cap without reading the body', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({}) }, async () => ({}))
+        const { request, pulled } = oversizedRequest('https://app.rerun.build/api/v1/test', FIFTY_MB, { 'content-length': String(FIFTY_MB) })
+        expect((await route(request, segment)).status).toBe(413)
+        expect(pulled()).toBeLessThanOrEqual(OVERSIZED_CHUNK_BYTES)
     })
 
     it('runs a public route without looking for a caller', async () => {

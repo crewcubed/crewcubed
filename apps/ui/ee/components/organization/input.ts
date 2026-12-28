@@ -2,6 +2,7 @@ import { MICROS_PER_CREDIT, normalizeHex } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { normalizeHostname } from '@/ee/lib/organizations/hostname'
+import { cutLastLineAt } from '@/lib/text-cuts'
 import { LOGO_MAX_BYTES } from '@/lib/workspace/logo-input'
 
 import type { BrandFields } from './types'
@@ -31,12 +32,7 @@ export type HostnameReading = { hostname: string; problem: 'invalid' | 'apex' | 
 
 // An address pasted from a browser is read as its domain. A CNAME cannot sit on a bare domain.
 export function readHostname(value: string): HostnameReading {
-    const hostname = value
-        .trim()
-        .toLowerCase()
-        .replace(/^https?:\/\//, '')
-        .replace(/[/?#:].*$/, '')
-        .replace(/\.$/, '')
+    const hostname = cutLastLineAt(value.trim().toLowerCase().replace(/^https?:\/\//, ''), /[/?#:]/).replace(/\.$/, '')
     const name = normalizeHostname(hostname)
     if (!name) return { hostname, problem: 'invalid' }
     return { hostname: name, problem: name.split('.').length < 3 ? 'apex' : null }

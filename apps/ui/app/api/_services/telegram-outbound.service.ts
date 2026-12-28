@@ -1,6 +1,6 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { reportBestEffortFailure, SESSION_LINK_PARAM } from '@rerun/contracts'
+import { replaceTags, reportBestEffortFailure, SESSION_LINK_PARAM } from '@rerun/contracts'
 import type { Database } from '@/app/api/database.types'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { stripBroadcasts } from '@/lib/apps/slack/mrkdwn'
@@ -40,9 +40,8 @@ async function telegramRelayOf(supabase: Client, workspaceId: number, agentId: s
 
 const placeOf = (relay: TelegramRelay): TelegramPlace => ({ chatId: relay.address.chatId, topicId: relay.address.topicId })
 
-const plainOf = (html: string) =>
-    html
-        .replace(/<[^>]+>/g, '')
+export const plainOf = (html: string) =>
+    replaceTags(html, '')
         .replaceAll('&lt;', '<')
         .replaceAll('&gt;', '>')
         .replaceAll('&quot;', '"')

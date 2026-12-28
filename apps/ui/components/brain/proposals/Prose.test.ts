@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+
 import { proseBlocks } from './Prose'
 
 describe('proposal prose', () => {
@@ -49,5 +51,28 @@ describe('proposal prose', () => {
 
     it('reads an unclosed fence to the end, and a bare fence as code', () => {
         expect(proseBlocks('```\nplain\n- not a bullet')).toEqual([{ kind: 'fence', language: '', text: 'plain\n- not a bullet' }])
+    })
+
+    it('reads headings, bullets and delimiter rows as before', () => {
+        const before = (line: string) => {
+            const heading = /^#{1,6}\s+(.*)$/.exec(line)
+            if (heading) return { kind: 'heading', text: heading[1] }
+            const bullet = /^\s*-\s+(.*)$/.exec(line)
+            if (bullet) return { kind: 'bullet', text: bullet[1] }
+            return { kind: 'text', text: line }
+        }
+        const lines = ['# A', '###### Six', '####### Seven', '#NoSpace', '#   ', '  - item', '-item', '- a\rb', '# a\u2028b', '#\u2028b', ' -\t x ', '-- not']
+        for (const line of lines) expect(proseBlocks(line)).toEqual([before(line)])
+
+        const isDelimiterBefore = (row: string) => /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(row)
+        const rows = ['---', '|---|', ' | :-: | --: |', '|---||', '| |---|', '- -', '|', '---|---', ':---:']
+        for (const row of rows) expect(proseBlocks(`| a |\n${row}`)[0].kind === 'table').toBe(isDelimiterBefore(row))
+    })
+
+    it('reads a long line of spaces in one pass', () => {
+        expect(elapsedMs(() => proseBlocks(`| a |\n|${' '.repeat(100_000)}x`))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => proseBlocks(`#${' '.repeat(100_000)}a\u2028b`))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => proseBlocks(`-${' '.repeat(100_000)}a\u2028b`))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => proseBlocks(`| ${'[['.repeat(50_000)} |\n|---|`))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

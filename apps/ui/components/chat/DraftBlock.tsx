@@ -16,7 +16,7 @@ export const DRAFT_LANGUAGE = 'draft'
 export function DraftBlock({ code, meta, isIncomplete }: CustomRendererProps) {
     const t = useTranslations('chat')
     const { copied, copy } = useCopy()
-    const text = code.replace(/\n+$/, '')
+    const text = code.replace(/(?<!\n)\n+$/, '')
 
     return (
         <div data-streamdown="code-block" data-language={DRAFT_LANGUAGE} data-incomplete={isIncomplete || undefined} className="my-4 flex w-full flex-col gap-2 rounded-xl border border-border bg-sidebar p-2">

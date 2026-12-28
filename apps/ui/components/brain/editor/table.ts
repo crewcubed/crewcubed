@@ -9,7 +9,7 @@ type CellAlign = 'left' | 'center' | 'right'
 const DELIMITERS: Record<CellAlign, string> = { left: ':---', center: ':---:', right: '---:' }
 
 // A pipe splits a cell unless it is escaped by an odd number of backslashes.
-const escapeCellPipes = (markdown: string) => markdown.replace(/(\\*)\|/g, (match, slashes: string) => (slashes.length % 2 ? match : `${slashes}\\|`))
+const escapeCellPipes = (markdown: string) => markdown.replace(/(?<!\\)(\\*)\|/g, (match, slashes: string) => (slashes.length % 2 ? match : `${slashes}\\|`))
 
 const withoutLineBreaks = (paragraph: ProseMirrorNode) => {
     const inline: ProseMirrorNode[] = []

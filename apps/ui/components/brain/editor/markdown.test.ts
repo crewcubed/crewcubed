@@ -2,6 +2,8 @@
 import { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
+
 import type { BusinessCard } from '@/lib/company/explore/synthesize'
 import { buildSeedPages } from '@/lib/brain/seed-pages'
 import { DIAGRAM_STARTER } from './diagram/extension'
@@ -171,6 +173,18 @@ describe('brain page markdown', () => {
         const out = editorMarkdown(editor)
         editor.destroy()
         expect(out).toBe(['| Steps |', '| --- |', '| Call Send |'].join('\n'))
+    })
+
+    it('writes a cell of backslashes in one pass', () => {
+        const tableOf = (text: string) => ({
+            type: 'doc',
+            content: [{ type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] }] }] }],
+        })
+        const editor = new Editor({ extensions: brainExtensions(), content: tableOf('\\'.repeat(50_000)) })
+        const small = new Editor({ extensions: brainExtensions(), content: tableOf('a \\| b') })
+        expect(elapsedWarmMs(() => editorMarkdown(editor), () => editorMarkdown(small))).toBeLessThan(LINEAR_BUDGET_MS)
+        editor.destroy()
+        small.destroy()
     })
 
     it('keeps a line break typed into a cell as a space', () => {

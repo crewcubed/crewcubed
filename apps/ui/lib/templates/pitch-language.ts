@@ -34,7 +34,7 @@ export async function templatePitchIn(pitch: TemplatePitch, locale: Locale): Pro
             abortSignal: AbortSignal.timeout(TIMEOUT_MS),
         })
         const title = object.title.trim()
-        const line = object.line.trim().replace(/[.\s]+$/, '')
+        const line = object.line.trim().replace(/(?<![.\s])[.\s]+$/, '')
         return title && line ? { title, line } : null
     } catch (err) {
         console.error('[templates] could not translate a pitch', locale, err instanceof Error ? err.message : err)

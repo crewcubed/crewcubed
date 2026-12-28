@@ -1,17 +1,16 @@
 'use client'
 
+import { isTableDelimiterRow } from '@rerun/contracts'
 import { BrainDiagramPicture } from '@/components/brain/editor/diagram/BrainDiagramPicture'
 import { DIAGRAM_LANGUAGE } from '@/components/brain/editor/diagram/extension'
-import { hideLinkPipes, showLinkPipes } from '@/components/brain/editor/wikilink'
+import { hideLinkPipes, showLinkPipes, wikilinks } from '@/components/brain/editor/wikilink'
 import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
-
-const WIKILINK = /\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]/g
 
 function Inline({ text }: { text: string }) {
     const parts: ReactNode[] = []
     let cursor = 0
-    for (const match of text.matchAll(WIKILINK)) {
+    for (const match of wikilinks(text)) {
         if (match.index > cursor) parts.push(text.slice(cursor, match.index))
         parts.push(
             <span key={match.index} className="font-medium underline decoration-current/30 underline-offset-2">
@@ -32,7 +31,6 @@ type ProseBlock = LineShape | { kind: 'fence'; language: string; text: string } 
 
 const FENCE = /^\s*(```+|~~~+)\s*([\w-]*)/
 const TABLE_ROW = /^\s*\|/
-const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
 
 const tableCells = (row: string) =>
     hideLinkPipes(row.trim())
@@ -56,7 +54,7 @@ export function proseBlocks(markdown: string): ProseBlock[] {
             blocks.push({ kind: 'fence', language: fence[2].toLowerCase(), text: body.join('\n') })
             continue
         }
-        if (TABLE_ROW.test(line) && TABLE_DELIMITER.test(lines[index + 1] ?? '')) {
+        if (TABLE_ROW.test(line) && isTableDelimiterRow(lines[index + 1] ?? '')) {
             const rows = [tableCells(line)]
             const aligns = tableCells(lines[++index]).map(columnAlign)
             while (index + 1 < lines.length && TABLE_ROW.test(lines[index + 1])) rows.push(tableCells(lines[++index]))
@@ -68,11 +66,21 @@ export function proseBlocks(markdown: string): ProseBlock[] {
     return blocks
 }
 
+const LINE_BREAK = /[\n\r\u2028\u2029]/
+
+// What follows a run of spaces opening `text`, unless it holds a line break or no space opens it.
+function afterSpaces(text: string): string | null {
+    const rest = text.trimStart()
+    return rest.length < text.length && !LINE_BREAK.test(rest) ? rest : null
+}
+
 function shapeOf(line: string): LineShape {
-    const heading = /^#{1,6}\s+(.*)$/.exec(line)
-    if (heading) return { kind: 'heading', text: heading[1] }
-    const bullet = /^\s*-\s+(.*)$/.exec(line)
-    if (bullet) return { kind: 'bullet', text: bullet[1] }
+    const hashes = /^#{1,6}/.exec(line)?.[0].length ?? 0
+    const heading = hashes ? afterSpaces(line.slice(hashes)) : null
+    if (heading !== null) return { kind: 'heading', text: heading }
+    const indented = line.trimStart()
+    const bullet = indented.startsWith('-') ? afterSpaces(indented.slice(1)) : null
+    if (bullet !== null) return { kind: 'bullet', text: bullet }
     return { kind: 'text', text: line }
 }
 

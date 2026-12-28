@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { samplesOf } from '@/test/samples'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
 
 import { htmlToText } from '@rerun/contracts'
 import { catalogCollector, MAX_CATALOG_PRODUCTS, rankProducts, readProductPage, readShopifyProduct, readWooProduct, type CatalogProduct } from './catalog-collector'
@@ -194,5 +196,36 @@ describe('catalogCollector', () => {
 
         expect(output.data).toMatchObject({ platform: 'WooCommerce', total: 5000, totalIsLowerBound: false, collections: ['Jouets'] })
         expect(output.data.products.map(entry => entry.name)).toEqual(['Hochet'])
+    })
+})
+
+describe('readProductPage on long pages', () => {
+    const page = '<script type="application/ld+json">{"@type":"Product","name":"Bag"}</script>'
+    const pages = [
+        `<meta property="og:site_name" content="Shop"><meta property="og:title" content="Bag${' '.repeat(100_000)}x">`,
+        '<script a type="application/ld+json" a'.repeat(3_000),
+        '<script type="application/ld+json">'.repeat(3_000),
+        '<meta a property="og:title" a'.repeat(4_000),
+    ]
+    for (const html of pages) {
+        it(`reads ${JSON.stringify(html.slice(0, 40))}… in one pass`, () => {
+            expect(elapsedWarmMs(() => readProductPage(html, 'https://shop.com/bag'), () => readProductPage(page, 'https://shop.com/bag'))).toBeLessThan(LINEAR_BUDGET_MS)
+        })
+    }
+
+    it('reads the product of the first JSON-LD script the pattern read', () => {
+        // The pattern it replaces, kept as the reference of the scripts it reads.
+        const before = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+        const product = '{"@type":"Product","name":"Bag"}'
+        for (const html of samplesOf(['<script', '</script>', '</SCRIPT>', '>', ' ', 'x', 'type="application/ld+json"', product, '<'], 20_000, 10)) {
+            const read = [...html.matchAll(before)].some(match => {
+                try {
+                    return (JSON.parse(match[1]!) as { name?: unknown }).name === 'Bag'
+                } catch {
+                    return false
+                }
+            })
+            expect(readProductPage(html, 'https://shop.com/bag')?.name === 'Bag', html).toBe(read)
+        }
     })
 })

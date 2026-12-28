@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Actor } from '@/app/api/_auth/access'
+import { LINEAR_BUDGET_MS } from '@/test/time-budget'
 
 import { NoEngineError } from './no-engine-error'
 
@@ -170,6 +171,15 @@ describe('files', () => {
         await dispatchKnowledgeTool(MEMBER, 'list_files', { shared: true })
         expect(mocks.listFiles).toHaveBeenLastCalledWith(conn, '/shared/files', '.')
         expect(mocks.getWorkspaceConnection).toHaveBeenCalledWith(7)
+    })
+
+    it('reads a long run of slashes in a path in one pass', async () => {
+        mocks.listFiles.mockResolvedValue([])
+        const started = performance.now()
+        await expect(dispatchKnowledgeTool(MEMBER, 'list_files', { shared: true, path: `a${'/'.repeat(100_000)}b` })).resolves.toMatchObject({ entries: [] })
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
+        await dispatchKnowledgeTool(MEMBER, 'list_files', { shared: true, path: '//reports//' })
+        expect(mocks.listFiles).toHaveBeenLastCalledWith(conn, '/shared/files', 'reports')
     })
 
     it('asks where to read, and never both', async () => {

@@ -1,8 +1,9 @@
 import { DEFAULT_LOCALE } from '@rerun/i18n'
 import { formatDate, formatNumber } from '@rerun/i18n/format'
 
-import { humanizeTableName } from '@rerun/contracts'
+import { EMAIL_SHAPE, humanizeTableName } from '@rerun/contracts'
 import type { EngineDbColumn } from '@/lib/engine/types'
+import { cutLastLineAt } from '@/lib/text-cuts'
 
 export type ColumnKind = 'title' | 'code' | 'text' | 'longtext' | 'number' | 'currency' | 'cents' | 'percent' | 'rating' | 'date' | 'status' | 'tags' | 'email' | 'url' | 'boolean' | 'person' | 'json'
 
@@ -53,7 +54,6 @@ export function parseJson(value: unknown): unknown {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const CURRENCY_CODE = /^[a-z]{3}$/i
 
 function inferKind(column: EngineDbColumn, values: unknown[]): ColumnKind {
@@ -67,7 +67,7 @@ function inferKind(column: EngineDbColumn, values: unknown[]): ColumnKind {
     if (parsed.some(value => typeof value === 'object' && value !== null)) return 'json'
     if (/BOOL/.test(declared) || /(^is_|^has_|_flag$)/.test(lower)) return 'boolean'
     if (/(_at|_on|date)$/.test(lower) || (strings.length > 0 && strings.every(value => ISO_DATE.test(value)))) return 'date'
-    if (lower.includes('email') || (strings.length > 0 && strings.every(value => EMAIL.test(value)))) return 'email'
+    if (lower.includes('email') || (strings.length > 0 && strings.every(value => EMAIL_SHAPE.test(value)))) return 'email'
     if (/(url|website|link)$/.test(lower) || (strings.length > 0 && strings.every(value => /^https?:\/\//.test(value)))) return 'url'
     if (/(owner|assignee|author|coworker|agent)$/.test(lower)) return 'person'
     if (lower.endsWith('_cents')) return 'cents'
@@ -156,10 +156,7 @@ export function absoluteDate(value: string, locale: string = DEFAULT_LOCALE): st
 }
 
 export function domainOf(url: string) {
-    return url
-        .replace(/^https?:\/\//i, '')
-        .replace(/^www\./, '')
-        .replace(/\/.*$/, '')
+    return cutLastLineAt(url.replace(/^https?:\/\//i, '').replace(/^www\./, ''), /\//)
 }
 
 const BARE_DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i

@@ -6,6 +6,7 @@ import { getWorkspaceBudgetByEngineKey, hasRemainingBudget, recordOrganizationKe
 import { markModelKey, workspaceKeySpentThisMonth, workspaceModelPlanOf } from '@/ee/services/organization-workspace-models.service'
 import type { WorkspaceModelPlan } from './workspace-model-route'
 import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
+import { FIFTY_MB, OVERSIZED_CHUNK_BYTES, oversizedRequest } from '@/test/oversized-body'
 import { POST } from './rerun-chat'
 import { endlessBody, streamedRequest } from '@/test/endless-body'
 
@@ -74,6 +75,13 @@ describe('POST /api/llm/chat/completions', () => {
 
         expect(response.status).toBe(200)
         expect(String(fetchMock.mock.calls[0]?.[1]?.body)).toContain(image)
+    })
+
+    it('reads no body before the engine key is known', async () => {
+        vi.mocked(getWorkspaceBudgetByEngineKey).mockResolvedValue(null)
+        const { request, pulled } = oversizedRequest('https://hub.test/api/llm/chat/completions', FIFTY_MB, { authorization: 'Bearer unknown' })
+        expect((await POST(request)).status).toBe(401)
+        expect(pulled()).toBeLessThanOrEqual(OVERSIZED_CHUNK_BYTES)
     })
 
     it('refuses with 402 and calls no model while the workspace credit is paused', async () => {

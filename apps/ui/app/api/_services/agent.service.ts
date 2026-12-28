@@ -174,7 +174,7 @@ async function assertCanCreateIn(actor: Actor, workspaceId: number, spaceId: str
 }
 
 function allocateHandle(displayName: string, taken: Set<string>): string {
-    const base = sanitizeIdentifier(displayName).replace(/^_+|_+$/g, '') || 'agent'
+    const base = sanitizeIdentifier(displayName).replace(/^_+|(?<!_)_+$/g, '') || 'agent'
     let candidate = base
     for (let i = 2; taken.has(candidate); i++) candidate = `${base}_${i}`
     return candidate
@@ -535,7 +535,7 @@ export async function changeAgentHandle(id: string, requestedHandle: string) {
     const { data: agent } = await selectSingle(supabase, 'agents', ['workspace_id', 'kind', 'engine_agent_id', 'name', 'handle'] as const, { id })
     if (!agent || !agentKindPolicy(agent.kind).soulEditable) throw new AppError(COWORKER_NOT_FOUND)
 
-    const handle = sanitizeIdentifier(requestedHandle).replace(/^_+|_+$/g, '')
+    const handle = sanitizeIdentifier(requestedHandle).replace(/^_+|(?<!_)_+$/g, '')
     if (!handle) throw new AppError('handleUnusable', { handle: requestedHandle })
 
     if (handle !== agent.handle) {

@@ -72,9 +72,9 @@ type UploadCopy = Awaited<ReturnType<typeof getTranslations<'files.uploadOutcome
 
 async function uploadThroughLegacyRoute(conn: EngineConnection, base: string, input: { dir: string; name: string; size: number; req: Request }, t: UploadCopy): Promise<Response> {
     const tooLarge = () => Response.json({ error: t('engineUpdateNeeded', { limit: LEGACY_UPLOAD_MAX_BYTES / MB }) }, { status: 409 })
-    if (input.size > LEGACY_UPLOAD_MAX_BYTES || !input.req.body) return tooLarge()
+    if (input.size > LEGACY_UPLOAD_MAX_BYTES) return tooLarge()
     // The size is the caller's word: the bytes are counted as they come.
-    const bytes = await readCapped(input.req.body, LEGACY_UPLOAD_MAX_BYTES)
+    const bytes = input.req.body ? await readCapped(input.req.body, LEGACY_UPLOAD_MAX_BYTES) : new Uint8Array()
     if (!bytes) return tooLarge()
     await engine.uploadFile(conn, base, new File([bytes], input.name), input.dir)
     return Response.json({ path: [input.dir, input.name].filter(Boolean).join('/'), bytes: bytes.byteLength }, { status: 201 })

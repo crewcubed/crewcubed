@@ -111,7 +111,7 @@ async function fileLocation(actor: Actor, args: Record<string, unknown>): Promis
     return { conn: await workspaceMachine(actor.workspaceId), base: SHARED_FILES_BASE, where: 'the shared folder' }
 }
 
-const relativePath = (value: unknown) => (asString(value) ?? '').replace(/^\/+/, '').replace(/\/+$/, '')
+const relativePath = (value: unknown) => (asString(value) ?? '').replace(/^\/+/, '').replace(/(?<!\/)\/+$/, '')
 
 async function listFolder(actor: Actor, args: Record<string, unknown>) {
     const { conn, base } = await fileLocation(actor, args)

@@ -1,19 +1,47 @@
 import { EMPTY_THEME, THEME_FONT_ROLES, THEME_VARIABLES, themeFontSchema, type OrganizationTheme, type ThemeSide } from '@rerun/contracts'
 
 const KNOWN = new Set(THEME_VARIABLES.map(({ name }) => name))
-const BLOCK = (selector: string) => new RegExp(`${selector}\\s*\\{([^}]*)\\}`)
+const OPENING_BRACE = /\s*\{/y
+const SPACE = /\s/
+const NAME_CHAR = /[\w-]/
+
+// The body of the first `selector {…}`, which ends at the first `}` after its `{`.
+function blockOf(css: string, selector: string): string | undefined {
+    for (let at = css.indexOf(selector); at !== -1; at = css.indexOf(selector, at + 1)) {
+        OPENING_BRACE.lastIndex = at + selector.length
+        if (!OPENING_BRACE.test(css)) continue
+        const close = css.indexOf('}', OPENING_BRACE.lastIndex)
+        return close === -1 ? undefined : css.slice(OPENING_BRACE.lastIndex, close)
+    }
+}
+
+// The `--name: value` of one declaration: the first `:` whose name holds a `--` with something after
+// it, the name read from that first `--`. Read back from each `:`, so every character is read once.
+function declarationOf(declaration: string): [string, string] | undefined {
+    for (let colon = declaration.indexOf(':'); colon !== -1; colon = declaration.indexOf(':', colon + 1)) {
+        let end = colon
+        while (end > 0 && SPACE.test(declaration[end - 1])) end--
+        let start = end
+        while (start > 0 && NAME_CHAR.test(declaration[start - 1])) start--
+        const dashes = declaration.slice(start, end).indexOf('--')
+        if (dashes !== -1 && start + dashes + 2 < end && colon + 1 < declaration.length) return [declaration.slice(start + dashes + 2, end), declaration.slice(colon + 1)]
+    }
+}
 
 function sideOf(block: string | undefined): ThemeSide {
     const side: ThemeSide = {}
-    for (const [, name, value] of block?.matchAll(/--([\w-]+)\s*:([^;]+);/g) ?? []) if (KNOWN.has(name)) side[name] = value.trim()
+    for (const declaration of block?.split(';').slice(0, -1) ?? []) {
+        const [name, value] = declarationOf(declaration) ?? []
+        if (name && value && KNOWN.has(name)) side[name] = value.trim()
+    }
     return side
 }
 
 // The `:root` and `.dark` blocks of a shadcn theme as ui.shadcn.com or tweakcn give them; a variable the
 // app does not know is left out.
 export function readShadcnTheme(css: string): Pick<OrganizationTheme, 'light' | 'dark'> | null {
-    const light = css.match(BLOCK(':root'))?.[1]
-    const dark = css.match(BLOCK('\\.dark'))?.[1]
+    const light = blockOf(css, ':root')
+    const dark = blockOf(css, '.dark')
     if (!light && !dark) return null
     return { light: sideOf(light), dark: sideOf(dark) }
 }

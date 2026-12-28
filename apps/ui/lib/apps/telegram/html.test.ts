@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
 import { markdownToTelegramHtml, telegramMessages } from './html'
 
 describe('markdownToTelegramHtml', () => {
@@ -43,5 +44,18 @@ describe('telegramMessages', () => {
 
     it('sends nothing for an empty answer', () => {
         expect(telegramMessages('  ')).toEqual([])
+    })
+})
+
+describe('markdownToTelegramHtml on long lines', () => {
+    it('reads a long line of links, headings and emphasis in one pass', () => {
+        for (const line of ['['.repeat(100_000) + 'x', '[a](https://'.repeat(9_000), '## a' + ' '.repeat(100_000) + '\u2028b', '#' + ' #'.repeat(50_000) + '\rb', '**a '.repeat(50_000), '__a '.repeat(50_000), '~~a '.repeat(50_000)]) {
+            expect(elapsedWarmMs(() => markdownToTelegramHtml(line), () => markdownToTelegramHtml('**Hi** ~~old~~'))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
+    })
+
+    it('keeps the words of a heading closed by hashes, and an image link', () => {
+        expect(markdownToTelegramHtml('### Next steps ###')).toBe('<b>Next steps</b>')
+        expect(markdownToTelegramHtml('![chart](https://acme.test/c.png)')).toBe('<a href="https://acme.test/c.png">chart</a>')
     })
 })
