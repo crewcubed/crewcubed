@@ -150,7 +150,9 @@ by a test-mode run made the first live checkout fail ("No such customer").
      your plan first"): after the plan's last event nothing would ever stop it again.
    - **No workspace found for a cancelled plan:** Jason is told once through Chief; until that works, the webhook
      answers an error and Stripe sends the event again.
-   - Not covered: closing the workspace itself when a plan ends (by hand today); a plan sold
+   - **The workspaces** close when the plan ends, with `PLAN_END_CLOSES=on` (`designs/plan-end.md`). Both workspaces of a plan
+     are followed, each with its own machine.
+   - Not covered: a plan sold
      any other way than by that payment link; and a customer who leaves and pays again, whose workspace must get the
      new Checkout id as its `externalId` (Chief stops at the existing workspace and asks Jason).
 9. **Test keys only**: a live key (`sk_live_`, `rk_live_`) is refused unless `UPGRADES_LIVE=on`. This is a

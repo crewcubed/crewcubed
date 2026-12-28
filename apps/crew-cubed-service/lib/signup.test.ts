@@ -203,6 +203,34 @@ describe('sign-ups made by the service', () => {
         expect(w.told).toHaveLength(1)
     })
 
+    const ended = (checkoutId: string, closed: number[]) => JSON.stringify({ sub_old: JSON.stringify({ checkoutId, workspaceIds: closed, since: 0, ends: '2026-12-01T00:00:00.000Z', ended: true, final: true, closed }) })
+
+    it('stops when the plan was refunded and cancelled meanwhile: nobody is let in and nothing is sent', async () => {
+        const w = world()
+        await w.bought()
+        w.kv.set('upgrades:v1:plan-ends', ended(ID, []))
+        w.setUp()
+        await w.ready()
+        await w.sweep()
+        await w.bought()
+        expect(w.workspaces).toMatchObject([{ members: [] }])
+        expect([w.mails, w.told, w.rows()]).toEqual([[], [], []])
+    })
+
+    it('tells Jason which closed workspace a returning customer has', async () => {
+        const w = world()
+        w.workspaces.length = 0
+        await w.bought()
+        w.setUp()
+        await w.ready()
+        w.kv.set('upgrades:v1:plan-ends', ended(ID, [40]))
+        await w.bought(w.second({ customer_details: { email: 'SAM@fade.test', name: 'Fade Bros' } }))
+        w.setUp()
+        await w.ready(41)
+        expect(w.told.at(-1)).toContain('The same customer has workspace 40 closed from a plan that ended.')
+        expect(w.workspaces.map(each => each.members)).toEqual([['sam@fade.test'], ['sam@fade.test']])
+    })
+
     const buyer = { email: 'sam@fade.test', name: 'Sam Lee' }
     it.each([
         ['business', reference('b', 'Café Büro', 'Coffee shop', ''), 'Café Büro', ['Crew HQ'], 'My business is called Café Büro and this is what we do: Coffee shop. Say hello'],

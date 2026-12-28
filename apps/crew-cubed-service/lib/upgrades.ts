@@ -18,13 +18,15 @@ import {
 
 import { creditsView, grantPaidCredits, settleOwed, takeBackRefundedCredits, type CheckoutSession, type RefundedCharge } from './credits.js'
 import { ServiceError } from './errors.js'
-import type { BillingOperation, OrgCall } from './hub.js'
+import type { BillingOperation, ClosingOperation, OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { KvCommand } from './kv.js'
 import { payLink } from './pay-page.js'
+import { followPlanEnd, sweepPlanEnds } from './plan-end.js'
 import { givePlanMonth, giveWaitingMonths } from './plan-credits.js'
 import type { StripeClient, StripeInvoice, StripeSubscription } from './stripe.js'
 import { alertIfOverdue, alertLowReserve, clearProblem, noteProblem, openProblems, tellJason } from './upgrade-care.js'
+import { pairOf, SECOND_ENDING } from './workspace-kind.js'
 
 type PaidSize = Exclude<UpgradeMachineSize, 'small'>
 export type UpgradePrices = Partial<Record<PaidSize, string>>
@@ -48,6 +50,8 @@ export type UpgradeDeps = {
     planCredits: number
     // A Checkout of the Crew Cubed plan is done: its workspace is made (lib/signup.ts). Null while that is switched off.
     signUp: ((checkoutId: string) => Promise<void>) | null
+    // Closes the workspaces of a plan that ended (lib/plan-end.ts). Null while that is switched off.
+    closingOrg: OrgCall<ClosingOperation> | null
 }
 
 export type UpgradeRecord = {
@@ -72,6 +76,9 @@ const checkoutKey = (workspaceId: number) => `upgrades:v1:checkout:${workspaceId
 // When the workspace's plan ends or ended: no bigger machine is sold or renewed past it (followPlan).
 const planEndKey = (workspaceId: number) => `upgrades:v1:plan-end:${workspaceId}`
 const lockKey = (workspaceId: number) => `upgrades:v1:lock:${workspaceId}`
+// Longer than closing two workspaces may take.
+const PLAN_LOCK_SECONDS = 300
+const planLockKey = (planId: string) => `upgrades:v1:plan-lock:${planId}`
 const EMPTY_RECORD: UpgradeRecord = { customerId: null, subscriptionId: null, status: 'none', paid: NO_UPGRADES, renewsAt: null, endsAtPeriodEnd: false, holdSize: null, holdUntil: null, endsWithPlan: false }
 
 const sizeRank = (size: UpgradeMachineSize) => UPGRADE_MACHINE_SIZES.indexOf(size)
@@ -133,13 +140,11 @@ export async function offerOf(deps: UpgradeDeps): Promise<UpgradeOffer> {
     }
 }
 
-type HubWorkspace = { machineSize?: UpgradeMachineSize; credit?: { leftMicros?: number } } | undefined
+type HubWorkspace = { status?: string; machineSize?: UpgradeMachineSize; credit?: { leftMicros?: number } } | undefined
 
 const readWorkspace = async (org: OrgCall, workspaceId: number) => (await org('getWorkspace', { params: { workspaceId } })) as HubWorkspace
 
 const sizeOf = (workspace: HubWorkspace): UpgradeMachineSize => (workspace?.machineSize && UPGRADE_MACHINE_SIZES.includes(workspace.machineSize) ? workspace.machineSize : 'small')
-
-const runningSize = async (org: OrgCall, workspaceId: number) => sizeOf(await readWorkspace(org, workspaceId))
 
 export async function upgradesView(deps: UpgradeDeps, caller: Caller): Promise<UpgradesView> {
     const [offer, record, workspace] = await Promise.all([offerOf(deps), loadRecord(deps.kv, caller.workspaceId), readWorkspace(deps.org, caller.workspaceId)])
@@ -187,12 +192,14 @@ function withQuery(url: string, name: string, value: string): string {
     return next.toString()
 }
 
-async function withLock<T>(kv: KvCommand, workspaceId: number, run: () => Promise<T>): Promise<T> {
-    if ((await kv(['SET', lockKey(workspaceId), '1', 'NX', 'EX', LOCK_SECONDS])) !== 'OK') throw new ServiceError('upgradeInProgress', 'Another change to your upgrades is on its way. Try again in a minute.')
+const withLock = <T>(kv: KvCommand, workspaceId: number, run: () => Promise<T>) => holding(kv, lockKey(workspaceId), LOCK_SECONDS, run)
+
+async function holding<T>(kv: KvCommand, key: string, seconds: number, run: () => Promise<T>): Promise<T> {
+    if ((await kv(['SET', key, '1', 'NX', 'EX', seconds])) !== 'OK') throw new ServiceError('upgradeInProgress', 'Another change to your upgrades is on its way. Try again in a minute.')
     try {
         return await run()
     } finally {
-        await kv(['DEL', lockKey(workspaceId)]).catch(() => undefined)
+        await kv(['DEL', key]).catch(() => undefined)
     }
 }
 
@@ -318,6 +325,8 @@ export async function applySubscription(deps: UpgradeDeps, subscription: StripeS
 }
 
 const PLAN_ENDED = ['canceled', 'unpaid', 'incomplete_expired']
+// Of those, the ones no payment brings back.
+const PLAN_OVER = ['canceled', 'incomplete_expired']
 
 // When the plan ends or ended, null while it goes on.
 function planEndOf(plan: StripeSubscription): string | null {
@@ -334,13 +343,38 @@ type PlanWorkspaces = { data?: { id: number; externalId: string | null }[] } | u
 export async function followPlan(deps: UpgradeDeps, planId: string): Promise<void> {
     const session = await deps.stripe.sessionOf(planId)
     if (session?.payment_link !== deps.planLink) return
-    const found = (await deps.org('listWorkspaces', { query: { externalId: session.id } })) as PlanWorkspaces
-    const workspaceId = found?.data?.find(workspace => workspace.externalId === session.id)?.id
-    if (workspaceId === undefined) {
+    const withId = async (externalId: string) => ((await deps.org('listWorkspaces', { query: { externalId } })) as PlanWorkspaces)?.data?.find(workspace => workspace.externalId === externalId)?.id
+    // Work and Personal are two workspaces on one plan (lib/workspace-kind.ts), the second named after the first's Checkout.
+    const [first, second, pair] = await Promise.all([withId(session.id), withId(`${session.id}${SECOND_ENDING}`), pairOf(deps.kv, session.id)])
+    const workspaceIds = first === undefined ? [] : [...new Set([first, second, pair.work, pair.personal])].filter(id => id !== undefined)
+
+    // Before the machines: a plan's end is kept even when one of those fails, and Stripe sends the event again.
+    const reopened = !deps.closingOrg
+        ? []
+        : await holding(deps.kv, planLockKey(planId), PLAN_LOCK_SECONDS, async () => {
+              const plan = await deps.stripe.subscription(planId)
+              return followPlanEnd(deps, { planId, checkoutId: session.id, workspaceIds, ends: planEndOf(plan), ended: PLAN_ENDED.includes(plan.status), final: PLAN_OVER.includes(plan.status) })
+          })
+    if (first === undefined) {
         if (planEndOf(await deps.stripe.subscription(planId))) await tellUnlinkedPlan(deps, planId)
         return
     }
+    for (const id of workspaceIds) await machineFollowsPlan(deps, planId, id)
+    // While closed, its machine kept the size it had, and its credits waited.
+    for (const id of reopened) {
+        await machineAsPaid(deps, id)
+        if (deps.billingOrg) await settleOwed(deps, id)
+    }
+}
 
+// The size its upgrade pays for now, Small once that ended. One that never had an upgrade is left alone.
+async function machineAsPaid(deps: UpgradeDeps, workspaceId: number): Promise<void> {
+    const record = await loadRecord(deps.kv, workspaceId)
+    if (record.subscriptionId) await bringToPaidSize(deps, workspaceId, keepsUpgrades(record) ? targetSize(record) : 'small')
+    else await clearProblem(deps, workspaceId, 'resize')
+}
+
+async function machineFollowsPlan(deps: UpgradeDeps, planId: string, workspaceId: number): Promise<void> {
     await withLock(deps.kv, workspaceId, async () => {
         // Read under the lock: an older event handled late must not act on what the plan was then.
         const plan = await deps.stripe.subscription(planId)
@@ -376,7 +410,9 @@ async function tellUnlinkedPlan(deps: UpgradeDeps, planId: string): Promise<void
 
 // A refusal is kept as a problem, tried again by the sweep, and told to Jason after a day.
 async function bringToPaidSize(deps: UpgradeDeps, workspaceId: number, size: UpgradeMachineSize): Promise<void> {
-    if ((await runningSize(deps.org, workspaceId)) === size) return void (await clearProblem(deps, workspaceId, 'resize'))
+    const workspace = await readWorkspace(deps.org, workspaceId)
+    // The hub resizes no archived workspace, and its machine costs nothing: it gets its size when it opens again.
+    if (workspace?.status === 'archived' || sizeOf(workspace) === size) return void (await clearProblem(deps, workspaceId, 'resize'))
     try {
         await resize(deps, workspaceId, size)
         await clearProblem(deps, workspaceId, 'resize')
@@ -393,11 +429,8 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
     const problems = await openProblems(deps)
     for (const { workspaceId, kind } of problems) {
         try {
-            if (kind === 'resize') {
-                const record = await loadRecord(deps.kv, workspaceId)
-                if (keepsUpgrades(record)) await bringToPaidSize(deps, workspaceId, targetSize(record))
-                else await clearProblem(deps, workspaceId, 'resize')
-            } else await settleOwed(deps, workspaceId)
+            if (kind === 'resize') await machineAsPaid(deps, workspaceId)
+            else await settleOwed(deps, workspaceId)
         } catch (err) {
             // One workspace that cannot be read must not hold up the others.
             console.error('[crew-cubed-service] upgrades: sweep could not look at', workspaceId, kind, err instanceof Error ? err.message : 'unknown')
@@ -405,6 +438,7 @@ export async function sweepUpgrades(deps: UpgradeDeps, now = Date.now()): Promis
         await alertIfOverdue(deps, workspaceId, kind, now)
     }
     await giveWaitingMonths(deps, now)
+    await sweepPlanEnds(deps, planId => followPlan(deps, planId), now)
     if (deps.billingOrg && (deps.creditPrices.length > 0 || deps.planCredits > 0)) {
         const credit = (await deps.billingOrg('getCredit', {}).catch(() => null)) as { balanceMicros?: number } | null
         if (typeof credit?.balanceMicros === 'number') await alertLowReserve(deps, Math.floor(credit.balanceMicros / MICROS_PER_CREDIT))

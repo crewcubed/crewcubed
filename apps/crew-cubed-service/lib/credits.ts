@@ -104,6 +104,8 @@ export async function settleOwed(deps: CreditDeps, workspaceId: number): Promise
         // One refused just before that had its problem cleared too: noted again below.
         credits = await left()
     }
+    // Its plan ended: they wait, and come when it opens again (lib/plan-end.ts).
+    if (credits > 0 && why.endsWith('workspaceArchived')) return void (await clearProblem(deps, workspaceId, 'credits')), credits
     if (credits > 0) {
         await noteProblem(deps, workspaceId, 'credits', `${credits} credits paid for, not moved`)
         await tellAtOnce(deps, workspaceId, 'credits', `Workspace ${workspaceId} is owed ${credits.toLocaleString('en-US')} AI credits that could not be moved yet${why ? ` (${why})` : ''}. When the reserve is too low, add credit in the Rerun console; the service moves them within 15 minutes.`)
