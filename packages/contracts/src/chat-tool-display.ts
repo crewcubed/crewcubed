@@ -1,5 +1,6 @@
 import { capabilityOfCall, PAID_DATA_TOOL, type PaidDataCapability } from './paid-data.js'
 import { MAC_APPS, type MacApp } from './mac-apps.js'
+import { trimEndMatching } from './slug.js'
 import { isUuid } from './uuid.js'
 
 // The tools the chat's steps name, the same on every client (`labels.*` of the `tools` catalog): each
@@ -124,7 +125,7 @@ export function ranToolName(toolName: string, input: unknown): string {
     const ran = argsOf(input)?.tool
     if (typeof ran !== 'string' || !ran) return toolName
     const head = toolName.slice(0, -APP_RUN_TOOL.length)
-    return head + bareToolName(ran, head.replace(/^mcp__/, '').replace(/_+$/, ''))
+    return head + bareToolName(ran, trimEndMatching(head.replace(/^mcp__/, ''), /_/))
 }
 
 export function agentIdOf(input: unknown): string | undefined {

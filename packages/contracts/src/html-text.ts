@@ -49,7 +49,7 @@ const asciiLowerCase = (text: string) => text.replace(/[A-Z]+/g, letters => lett
 const isWordCharacter = (code: number) => (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95
 
 // `text.replace(/<[^>]+>/g, by)`.
-function replaceTags(text: string, by: string): string {
+export function replaceTags(text: string, by: string): string {
     let out = ''
     let kept = 0
     let open = text.indexOf('<')

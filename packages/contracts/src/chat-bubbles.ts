@@ -8,23 +8,34 @@ type BlockKind = 'heading' | 'bare' | 'media' | 'rule' | 'text' | 'unsettled'
 
 const IMAGES_ONLY = /^(!\[[^\]\n]*\]\([^)\n]*\)\s*)+$/
 
-const TABLE_DELIMITER_ROW = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+const DELIMITER_CELL = /^:?-+:?$/
+
+// A table's delimiter row (`| --- | :-: |`): cells of dashes between pipes, the outer pipes optional,
+// blanks around each cell.
+export function isTableDelimiterRow(line: string): boolean {
+    let row = line.trim()
+    if (row.startsWith('|')) row = row.slice(1)
+    if (row.endsWith('|')) row = row.slice(0, -1)
+    return row.split('|').every(cell => DELIMITER_CELL.test(cell.trim()))
+}
 
 // The first characters of a heading, a fence, a rule, a math block or an image while they stream in:
-// read as text, they would join the bubble before them for a character or two, then leave it.
-const UNSETTLED_START = /^ {0,3}(#{1,6}|`{1,2}|~{1,2}|\$|[-*_]( *[-*_])?|!(\[[^\]\n]*(\](\([^)\n]*)?)?)?)\s*$/
+// read as text, they would join the bubble before them for a character or two, then leave it. Tested
+// on the block without its trailing blanks.
+const UNSETTLED_START = /^ {0,3}(#{1,6}|`{1,2}|~{1,2}|\$|[-*_]( *[-*_])?|!(\[[^\]\n]*(\](\([^)\n]*)?)?)?)$/
 
-const DELIMITER_ROW_START = /^\s*\|?\s*:?\s*$/
+// The first characters of a delimiter row: a pipe, a colon, or both, between blanks.
+const isDelimiterRowStart = (line: string) => ['', '|', ':', '|:'].includes(line.replace(/\s+/g, ''))
 
 function kindOf(block: string, streamedLast: boolean): BlockKind {
     const head = block.replace(/^\n+/, '')
-    if (streamedLast && UNSETTLED_START.test(head)) return 'unsettled'
+    if (streamedLast && UNSETTLED_START.test(head.trimEnd())) return 'unsettled'
     const firstLine = head.split('\n', 1)[0]
     if (/^ {0,3}#{1,6}\s/.test(firstLine)) return 'heading'
     if (/^ {0,3}(```|~~~|\$\$)/.test(firstLine) || /^( {4}|\t)/.test(firstLine)) return 'bare'
     const secondLine = head.split('\n')[1]
-    if (firstLine.includes('|') && secondLine !== undefined && TABLE_DELIMITER_ROW.test(secondLine)) return 'bare'
-    if (streamedLast && /^ {0,3}\|/.test(firstLine) && (secondLine === undefined || DELIMITER_ROW_START.test(secondLine))) return 'bare'
+    if (firstLine.includes('|') && secondLine !== undefined && isTableDelimiterRow(secondLine)) return 'bare'
+    if (streamedLast && /^ {0,3}\|/.test(firstLine) && (secondLine === undefined || isDelimiterRowStart(secondLine))) return 'bare'
     if (/^ {0,3}([-*_])( *\1){2,} *$/.test(head.trimEnd())) return 'rule'
     if (IMAGES_ONLY.test(head.trim())) return 'media'
     return 'text'

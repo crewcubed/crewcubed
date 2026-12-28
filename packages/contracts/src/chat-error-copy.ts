@@ -23,9 +23,9 @@ import {
     isOpenaiApiCredits,
     OPENCODE_CREDITS_USED_UP,
     OPENCODE_GO_LIMIT,
-    OPENCODE_PRIVACY_REFUSAL,
     classifyChatError,
     googleQuotaOf,
+    isOpencodePrivacyMessage,
     stripErrorPrefix,
     type ChatErrorKind,
 } from './chat-error.js'
@@ -306,7 +306,7 @@ export function isAnthropicKeyNotScoped(kind: ChatErrorKind, message: string): b
 // Another model may well run, so the notice still offers one, but it says which OpenCode setting
 // turned this one away: "switch to another model" alone sent people round the whole catalog.
 function isOpencodePrivacyRefusal(kind: ChatErrorKind, message: string): boolean {
-    return kind === 'provider_error' && OPENCODE_PRIVACY_REFUSAL.test(message)
+    return kind === 'provider_error' && isOpencodePrivacyMessage(message)
 }
 
 // What the provider said when it turned the request down, as the engine kept it: the only way to tell a

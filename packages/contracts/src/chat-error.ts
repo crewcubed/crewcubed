@@ -168,7 +168,23 @@ export const MODEL_NOT_IN_PLAN = /not supported when using codex with a chatgpt 
 // Europe and the United States, or by an endpoint that trains on what it is sent. Only the account
 // owner can change that, in the OpenCode console, so the chat names the setting. OpenCode rewords
 // the sentence (RER-699) but keeps the link to the setting, so the link to opencode.ai alone is enough.
-export const OPENCODE_PRIVACY_REFUSAL = /(?:this opencode go model|every provider serving this model) (?:is hosted outside|trains on request data)|opencode\.ai\/\S*\/settings\/privacy#(?:training|regions)\b/i
+const OPENCODE_PRIVACY_SENTENCE = /(?:this opencode go model|every provider serving this model) (?:is hosted outside|trains on request data)/i
+const OPENCODE_PRIVACY_SETTING = /\/settings\/privacy#(?:training|regions)\b/i
+
+// The link is `opencode.ai/`, then the setting's path further in the same unbroken run of text: each run
+// is read once, from its first `opencode.ai/`.
+export function isOpencodePrivacyMessage(message: string): boolean {
+    if (OPENCODE_PRIVACY_SENTENCE.test(message)) return true
+    const sites = /opencode\.ai\//gi
+    const blank = /\s/g
+    for (let site = sites.exec(message); site; site = sites.exec(message)) {
+        blank.lastIndex = site.index
+        const runEnd = blank.exec(message)?.index ?? message.length
+        if (OPENCODE_PRIVACY_SETTING.test(message.slice(sites.lastIndex, runEnd))) return true
+        sites.lastIndex = runEnd
+    }
+    return false
+}
 
 // Claude Code reports a dead OAuth token as "Failed to authenticate. API Error: 401 Invalid bearer
 // token", OpenRouter as "No auth credentials found", the Codex CLI a ChatGPT sign-in it cannot renew
