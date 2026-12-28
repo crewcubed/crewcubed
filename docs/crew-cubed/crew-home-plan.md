@@ -58,25 +58,60 @@ To check on the invoice: whether the lower rate applies to every workspace or on
 - **Templates.** The service knows which templates are Personal. The catalog, the install step and the lead's
   template tool answer by workspace type, and an install of the wrong type is refused. The phone's library is
   our code. The desktop's library page is Rerun's: our script hides the wrong cards there (display only).
-- **Home Base.** A second set for the Crew HQ view (`docs/crew-cubed/crew-hq.md`): house art and a map of
-  rooms. Art generation is a spend and waits for Jason's go.
+- **Home Base.** Its own view, never Crew HQ's office building with new words: see "The Home Base look" below.
 
-## The starter Home Crew (proposed, not yet approved)
+## The Home Crew (approved, Jason 2026-12-27)
+
+Source: `apps/crew-cubed-service/chief/home-crew.json`. Not in the Template Studio until Jason's go.
 
 | Crew Member | Job |
 |---|---|
-| Butler | Greets, sends the morning brief, sends work to the right Crew Member |
-| Calendar | Family schedule, reminders, clashes |
-| Meals & Groceries | Dinner ideas, recipes, the shopping list |
-| Bills & Money | Due dates, explains a confusing bill or letter, finds cheaper plans. Never pays. |
-| Shopping & Deals | Finds the thing, compares, watches for a better price |
+| Butler | Lead, in Home Base. Greets, sends work to the right Crew Member, builds new ones |
+| Holly · Calendar & Reminders | Stays on top of the calendar and reminders: adds, removes, reminds and reports |
+| Rosie · Meals, Groceries & Recipes | Meal ideas, grocery lists, recipes, and dishes from what is in the kitchen now |
+| Penny · Bills & Money | Bills, recurring charges, subscriptions, reminders, credit card payments, paydown and saving strategies |
+| Shay · Shopping & Deals | Shops and hunts for an item, deals and pricing, with the size right |
+| Roxy · Entertainment | Upcoming movies, shows, concerts and streaming; what is new, trending and hot |
 
-More Personal templates follow (ideas from the GrokBots and elsewhere): Health & Fitness, Entertainment,
-Travel, Home Upkeep, Wellness Coach, Parenting Tips, Job Hunt, Tutor, Scam Guard, Pets.
+More Personal templates follow (ideas from the GrokBots and elsewhere): Health & Fitness, Travel, Home Upkeep,
+Wellness Coach, Parenting Tips, Job Hunt, Tutor, Scam Guard, Pets.
 
+Rules Jason set the same day:
+
+- **Children** may have an account when a parent or guardian in the workspace invites them.
+- **Tips on health, money and law** are fine. Every answer holding one ends with the fixed not-advice line for
+  its subject (`lib/home-crew.ts` `ADVICE_LINES`). Not yet read by a lawyer.
+- **Buying.** A cube may buy, book or pay when the person says yes to that one purchase, through an account
+  they connected. Nobody types a card number.
+- "Wellness Coach" and "Parenting Tips", never "Therapy" or "Child Care".
 - Each ships with routines so the crew acts first (a morning brief, a dinner idea at 4 PM).
-- "Wellness Coach" and "Parenting Tips", never "Therapy" or "Child Care". Anything touching health, money or
-  law carries a "not medical, financial or legal advice" line, and gets a legal read before launch.
+
+## The Home Base look (Jason, 2026-12-27)
+
+Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
+
+- **The top floor is where the family lives.** The crew does not live there. Butler and the others only come
+  up to bring something: a message, a request, food, a delivery to the mansion.
+- **The crew lives and works below the top floor**, Butler included, as the staff of the house: butlers,
+  maids, chefs, personal shoppers and stylists, accountants and the rest.
+- **Living quarters are on the very bottom floor.**
+- **Every Dept. looks different**, by the work done there: a kitchen for meals, a study or counting room for
+  money, a dressing room for shopping, a screening room for entertainment, and so on.
+- **Every Crew Member looks different by the job they do**: a butler's look, a maid's, a chef's, a personal
+  shopper's or stylist's, an accountant's.
+
+Proposed floors, top to bottom (not yet approved):
+
+| Floor | What it is |
+|---|---|
+| Top | The family's floor. Empty of crew, except one bringing something up |
+| Butler's pantry | Butler's own room, where Chief's Office sits in Crew HQ |
+| One floor per Dept. | Each in its own look: Kitchen, Money, Calendar, Shopping, Entertainment, and any the person adds |
+| Bottom | The crew's living quarters: where a Crew Member is when idle or switched off |
+
+Open for the design: what a Dept. the person makes up looks like (a plain staff room?), how a visit to the top
+floor is shown (who is carrying what), and how many job looks ship first. All art is a spend: cost first, then
+Jason's go.
 
 ## Build order
 
@@ -88,7 +123,7 @@ with tests. Each screen is tested on desktop and phone with screenshots.
 3. Home Crew and Personal templates in the Template Studio
 4. Turning on the other workspace, from the apps
 5. Welcome email, start and welcome pages for Personal and Both (wording needs Jason's yes)
-6. Home Base view (art on Jason's go)
+6. Home Base view: the mansion ("The Home Base look"; art on Jason's go)
 
 ## Later
 
