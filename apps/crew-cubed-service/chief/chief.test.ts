@@ -58,7 +58,7 @@ describe("Butler's rules", () => {
 
     it('use the words of a home, and keep what must never be promised', () => {
         const plain = readable(BUTLER_RULES_BLOCK_TEXT)
-        for (const word of ['Butler', 'Home Base', 'Home Crew', 'Crew Member', 'Dept.', 'Chosen Crew', 'the Crew Cubed app on your phone', 'the Crew Cubed desktop app', 'not medical, financial or legal advice', 'no accounts for children']) expect(plain, word).toContain(word.toLowerCase())
+        for (const word of ['Butler', 'Home Base', 'Home Crew', 'Crew Member', 'Dept.', 'Chosen Crew', 'the Crew Cubed app on your phone', 'the Crew Cubed desktop app', 'not medical advice', 'not financial, investment or tax advice', 'not legal advice', 'a parent or guardian']) expect(plain, word).toContain(word.toLowerCase())
         expect(plain).not.toMatch(/\btherapy\b|\bchild care\b/)
     })
 
