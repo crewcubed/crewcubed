@@ -1,5 +1,5 @@
 // The phone's /v1 endpoints (packages/contracts/src/crew-cubed-service.ts), each through the organization API.
-import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, saveAsTemplateSchema, switchCrewMemberSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember } from '@rerun/contracts'
+import { installCoreTemplateSchema, moveCrewMemberSchema, newDeptSchema, organizationTemplateSchema, renameDeptSchema, renameWorkspaceSchema, saveAsTemplateSchema, switchCrewMemberSchema, teamMemberSchema, type CoreCrewCatalog, type Dept, type InstalledCoreTemplate, type MovedCrewMember, type PictureNames, type RenamedWorkspace, type SavedTemplate, type ServiceAbilities, type SwitchedCrewMember } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
@@ -53,6 +53,14 @@ export async function renameDept(org: OrgCall, caller: Caller, deptId: string, b
     requireAdmin(caller)
     const { name } = parse(renameDeptSchema, body)
     return renameDeptTo(org, caller.workspaceId, deptId, name)
+}
+
+// The caller's own workspace and only its name: the hub's call can also change what a workspace is found by.
+export async function renameWorkspace(org: OrgCall, caller: Caller, body: unknown): Promise<RenamedWorkspace> {
+    requireAdmin(caller)
+    const { name } = parse(renameWorkspaceSchema, body)
+    await org('updateWorkspace', { params: { workspaceId: caller.workspaceId }, body: { name } })
+    return { id: caller.workspaceId, name }
 }
 
 export async function deleteDept(org: OrgCall, caller: Caller, deptId: string): Promise<undefined> {

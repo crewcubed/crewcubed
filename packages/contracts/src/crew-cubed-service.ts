@@ -118,6 +118,11 @@ export const crewCubedOtherWorkspaceStartSchema = z.object({ name: z.string().ma
 export const coreCrewCatalogSchema = z.object({ kind: z.enum(['work', 'personal']).optional(), core: z.array(coreCrewTemplateSchema), library: z.array(libraryCopySchema).default([]) })
 export type CoreCrewCatalog = z.infer<typeof coreCrewCatalogSchema>
 
+// As long as the hub's own settings allow.
+export const renameWorkspaceSchema = z.object({ name: z.string().trim().min(1).max(60) })
+export const renamedWorkspaceSchema = z.object({ id: z.number(), name: z.string() })
+export type RenamedWorkspace = z.infer<typeof renamedWorkspaceSchema>
+
 export const deptNameSchema = z.string().trim().min(1).max(60)
 
 // No `deptId`: the template lands in the workspace's first Dept. (one is made when it has none).
@@ -347,6 +352,7 @@ export const crewCubedServiceApi = {
     catalog: endpoint({ method: 'GET', path: '/v1/catalog', response: coreCrewCatalogSchema, admin: false }),
     otherWorkspace: endpoint({ method: 'GET', path: '/v1/workspaces/other', response: crewCubedOtherWorkspaceSchema, admin: false }),
     startOtherWorkspace: endpoint({ method: 'POST', path: '/v1/workspaces/other', body: crewCubedOtherWorkspaceStartSchema, response: crewCubedOtherWorkspaceSchema, admin: true }),
+    renameWorkspace: endpoint({ method: 'PATCH', path: '/v1/workspace', body: renameWorkspaceSchema, response: renamedWorkspaceSchema, admin: true }),
     installTemplate: endpoint({ method: 'POST', path: '/v1/templates/install', body: installCoreTemplateSchema, response: installedCoreTemplateSchema, admin: true }),
     listDepts: endpoint({ method: 'GET', path: '/v1/depts', response: deptListSchema, admin: false }),
     createDept: endpoint({ method: 'POST', path: '/v1/depts', body: newDeptSchema, response: deptSchema, admin: true }),

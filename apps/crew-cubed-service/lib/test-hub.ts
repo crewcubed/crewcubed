@@ -135,6 +135,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         const path = url.pathname.slice(BASE.length)
         if (path === '/workspaces/7' && method === 'GET') return json({ id: 7, status: options.status ?? 'active', credit: { usedMicros: 10, leftMicros: options.leftMicros ?? 100_000_000, given: options.creditGiven ?? true } })
+        if (path === '/workspaces/7' && method === 'PATCH') return json({ id: 7, name: body.name })
         if (path.startsWith('/workspaces/') && !path.startsWith('/workspaces/7')) return json({ error: 'Not found' }, 404)
         if (path === '/workspaces' && method === 'GET') return json({ data: [{ id: 6, status: 'archived', machine: 'running' }, { id: 7, status: options.status ?? 'active', machine: options.machine ?? 'running' }], nextCursor: null })
         if (path === '/workspaces/7/coworkers' && method === 'POST') {

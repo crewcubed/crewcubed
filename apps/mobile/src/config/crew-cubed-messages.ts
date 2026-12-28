@@ -273,6 +273,8 @@ const CHIEF_REQUEST_TEXTS = {
 
 // The other workspace of the plan (docs/crew-cubed/crew-home-plan.md). The lead and his place come from the service, so these
 // read the same in a Work and in a Personal workspace. English in every language until they are translated.
+const WORKSPACE_NAME_TEXTS = { menu: 'Rename Workspace', title: 'Rename this workspace', body: 'Everyone in it sees the new name.', save: 'Save', cancel: 'Cancel', tooLong: 'That name is too long. Use up to {max} characters.', failed: "Couldn't rename it" }
+
 const OTHER_WORKSPACE_TEXTS = {
     kinds: { personal: 'Personal', work: 'Work' },
     menu: { turnOn: 'Turn On {kind}', included: 'Included in your plan', making: 'Setting Up {kind}…' },
@@ -288,7 +290,7 @@ const OTHER_WORKSPACE_TEXTS = {
     ready: { title: 'Your {kind} workspace is ready', body: '{lead} is waiting for you in {dept}.', open: 'Open It', later: 'Later' },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS }
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { licenses: 'Licenses', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -314,7 +316,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

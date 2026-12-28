@@ -197,6 +197,12 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
   one-field dialog. Desktop: a small window with a form and no scripts (`name-window.ts`), as Electron's dialogs have
   no text field.
 
+## Renaming a workspace
+
+An admin renames a workspace at any time, up to 60 characters: in its settings on the desktop, and on the phone with
+Rename Workspace in the workspace menu (`PATCH /v1/workspace`; Jason, 2026-12-28). Work and Personal alike, so this one is
+not behind the switch. The service goes out before the phone update. The lead is not told of a new name.
+
 ## Build order
 
 Small PRs to `dev`, behind a flag that is off by default. Work workspaces must look and work as they do now,

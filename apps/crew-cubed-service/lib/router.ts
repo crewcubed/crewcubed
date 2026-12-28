@@ -11,7 +11,7 @@ import { screenPage } from './chief-screens.js'
 import { sharePage } from './share-page.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
-import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, saveAsTemplate, switchCrewMember } from './handlers.js'
+import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, renameWorkspace, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
 import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
@@ -343,6 +343,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         // Work or Personal decides the library (lib/workspace-kind.ts). A store that cannot be asked shows the Work one and installs nothing.
         if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org, await workspaceKind(env, send, caller.workspaceId).catch((): WorkspaceKind => 'work')))
         if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body, await workspaceKind(env, send, caller.workspaceId)))
+        if (req.method === 'PATCH' && path === '/v1/workspace') return jsonResponse(await renameWorkspace(org, caller, body))
         if (req.method === 'GET' && path === '/v1/depts') return jsonResponse(await listDepts(org, caller))
         if (req.method === 'POST' && path === '/v1/depts') return jsonResponse(await createDept(org, caller, body), 201)
         const dept = path.match(/^\/v1\/depts\/([^/]+)$/)?.[1]

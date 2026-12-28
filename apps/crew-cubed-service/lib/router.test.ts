@@ -159,6 +159,20 @@ describe('the Crew Cubed service', () => {
         expect((await twice.json()).error.code).toBe('duplicateDeptName')
     })
 
+    it('renames the workspace of an admin, and sends the hub nothing but the name', async () => {
+        const hub = fakeHub()
+        const done = await handle(req('PATCH', '/v1/workspace', { name: ' The Lees ', externalId: 'someone-else', workspaceId: 9 }), ENV, hub.send)
+        expect(await done.json()).toEqual({ id: 7, name: 'The Lees' })
+        const sent = hub.calls.filter(c => c.method === 'PATCH')
+        expect(sent).toHaveLength(1)
+        expect(sent[0]!.path).toMatch(/\/workspaces\/7$/)
+        expect(sent[0]!.body).toEqual({ name: 'The Lees' })
+        for (const name of ['  ', 'x'.repeat(61)]) expect((await handle(req('PATCH', '/v1/workspace', { name }), ENV, hub.send)).status).toBe(400)
+        const member = fakeHub({ role: 'member' })
+        expect((await (await handle(req('PATCH', '/v1/workspace', { name: 'Mine' }), ENV, member.send)).json()).error.code).toBe('notAdmin')
+        expect(member.calls.some(c => c.method === 'PATCH')).toBe(false)
+    })
+
     it('deletes only an empty Dept.', async () => {
         const full = await handle(req('DELETE', '/v1/depts/b1'), ENV, fakeHub().send)
         expect((await full.json()).error.code).toBe('deptNotEmpty')
