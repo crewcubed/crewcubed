@@ -65,7 +65,7 @@ try {
     const homeSigns = await signsOf(home)
     const homeText = (await home.textContent('body')) ?? ''
     check('a Personal workspace shows Butler’s Office', homeSigns.includes('Butler’s Office'), homeSigns)
-    check('nothing in it says Chief, Crew HQ or Core Crew', !/\bChief\b|Crew HQ|Core Crew/.test(homeText), homeText.match(/[^.]{0,30}(\bChief\b|Crew HQ|Core Crew)[^.]{0,30}/)?.[0])
+    check('nothing in it says Chief, Crew HQ, Core Crew or Dept.', !/\bChief\b|Crew HQ|Core Crew|\bDepts?\./.test(homeText), homeText.match(/.{0,30}(\bChief\b|Crew HQ|Core Crew|\bDepts?\.).{0,30}/)?.[0])
     check('the window is titled Home Base', (await home.title()) === 'Home Base', await home.title())
     await home.screenshot({ path: join(outDir, 'home-base-personal.png') })
     await home.close()

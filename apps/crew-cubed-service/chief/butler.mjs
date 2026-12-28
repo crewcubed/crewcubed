@@ -24,6 +24,16 @@ function between(text, from, until, replacement) {
 }
 
 // `chiefBlock`: Chief's whole block with its markers. Answers Butler's body, without markers.
+// A Dept. is a Wing in a home (packages/contracts/src/crew-cubed-home-words.ts wingWords, the same rule, a line at a
+// time): "Dept." carries its own full stop, so the stop stays only where a sentence ends there.
+function wingLine(line) {
+    return line.replace(/\bDept(s?)\./g, (match, plural, at) => {
+        const after = line.slice(at + match.length)
+        const ends = /^[*_"”’)]*\s*$/.test(after) ? line.trim().split(/\s+/).length >= 4 : /^[*_"”’)]*\s+[A-Z]/.test(after)
+        return `Wing${plural}${ends ? '.' : ''}`
+    })
+}
+
 export function butlerBody(chiefBlock, parts) {
     let text = chiefBlock.replace(/^<!-- crew-cubed:rules v\d+ -->\n/, '').replace(/<!-- \/crew-cubed:rules -->$/, '')
     text = between(text, '# Chief\n', '## How the workspace is put together', part(parts, 'intro'))
@@ -45,6 +55,7 @@ export function butlerBody(chiefBlock, parts) {
         [/\bChief\b(?! of Staff)/g, 'Butler'],
     ]
     for (const [from, to] of swaps) text = swap(text, from, to)
+    text = text.split('\n').map(wingLine).join('\n')
     // What is left of Chief's own words, outside Butler's three parts and the lines that list words.
     let rest = text
     for (const name of ['intro', 'home-rules', 'setting-up']) rest = rest.replace(part(parts, name), '')

@@ -6,6 +6,7 @@
 import { matchLocale } from '@rerun/i18n'
 import { crewWords, rewrittenText, type BuildingRewrites } from '@rerun/contracts'
 import { ACTIONS, type Action, type ActionId } from '../../../shared/crew-blocks/actions'
+import { live } from '../../../shared/crew-words'
 
 type Messages = Record<string, unknown>
 
@@ -31,7 +32,12 @@ const REWRITES = Object.fromEntries(
     Object.entries(import.meta.glob<BuildingRewrites>('../../../../../../apps/mobile/crew-cubed/building-texts/*.json', { import: 'default' })).map(([file, load]) => [file.split('/').pop()!.slice(0, -'.json'.length), load]),
 )
 
+// In a Personal workspace these say Wing where the main app's say Dept. (shared/crew-words.ts): read through live().
 export function labelsFrom(files: Files, rewrites?: BuildingRewrites): Labels {
+    return live(rawLabels(files, rewrites))
+}
+
+function rawLabels(files: Files, rewrites?: BuildingRewrites): Labels {
     const all: [string, Action['label']][] = [...ACTIONS.map((action): [string, Action['label']] => [action.id, action.label]), ...Object.entries(OTHER_LABELS)]
     return Object.fromEntries(
         all.map(([id, label]) => {
@@ -46,10 +52,10 @@ const inEnglish = (labels: Labels): Labels => Object.fromEntries(Object.entries(
 
 export async function loadLabels(locale: string): Promise<Labels> {
     const pack = matchLocale(locale)
-    if (!pack) return inEnglish(labelsFrom({}))
+    if (!pack) return live(inEnglish(rawLabels({})))
     const load = (file: keyof Files) => PACKS[`../../../../../../packages/i18n/messages/${pack}/${file}.json`]?.().catch(() => undefined)
     const rewrites = REWRITES[pack]?.().catch(() => undefined)
     const [builder, workspaceView, own] = await Promise.all([load('builder'), load('workspaceView'), rewrites])
-    const labels = labelsFrom({ builder, workspaceView }, own)
-    return pack === 'en' ? inEnglish(labels) : labels
+    const labels = rawLabels({ builder, workspaceView }, own)
+    return live(pack === 'en' ? inEnglish(labels) : labels)
 }

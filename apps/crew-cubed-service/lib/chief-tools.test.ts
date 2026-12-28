@@ -124,7 +124,8 @@ describe('the other tools', () => {
 
     it('names the tools for Butler in the words of a home', () => {
         const home = JSON.stringify(toolList({ crew: true, next: true }, true))
-        expect(home).not.toMatch(/Core Crew|business|trade we have/)
+        expect(home).not.toMatch(/Core Crew|business|trade we have|\bDepts?\./)
+        expect(home).toContain('Wing')
         expect(home).toContain('Home Crew')
         expect(toolList({ crew: true, next: true }, true).map(tool => tool.name)).toEqual(toolList({ crew: true, next: true }).map(tool => tool.name))
         expect(JSON.stringify(toolList({ crew: true, next: true }))).toContain('Core Crew')
