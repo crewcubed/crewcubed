@@ -229,3 +229,13 @@ Personal-only price.
 - Stores: personal customers weaken the "sold to businesses" exception to Apple's and Google's in-app payment
   rules. Settle how the phone sells Upgrades before a public store submission.
 - Rerun's own Chief of Staff stays off, as before.
+
+## Butler has every power of Chief (Jason, 2026-12-28)
+
+"Butler should have all the same powers as Chief", and he is pinned first and starred like Chief. Both come from one code
+path: the same tools, link, rules sweep, first pin and star, found by `leadOf`/`chiefIdOf`. What differs is words:
+
+- Cards, outcomes and refusals are written once and said in the words of a home by `apps/crew-cubed-service/lib/home-says.ts`.
+  Names people typed stay letter for letter.
+- Butler's App Guide is written from Chief's by `chief/butler.mjs` (`butlerGuide`), under a version of its own, so a change to
+  it rewrites no Work workspace's guide. A new line that says "business" or "trade" stops the build until it has a home wording.

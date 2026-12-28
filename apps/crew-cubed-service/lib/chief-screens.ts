@@ -27,5 +27,5 @@ export function screenPage(asked: string): Response {
     const screen = SETTINGS_SCREENS.find(name => name === asked)
     if (!screen) return page('Settings', '', `<h1>This screen does not exist</h1><p class="lead">Open the Crew Cubed desktop app, click your workspace's name at the top left, then Settings.</p>`, 404)
     const { name, what } = SCREEN_NAMES[screen]
-    return page(name, '', `<h1>${name}</h1><p class="lead">Here you see ${what}.</p><div class="card"><h2>How to get there</h2><p>${stepsTo(screen)}</p><p>In an up-to-date desktop app, the link in Chief's chat opens it for you.</p></div><p class="note">Some screens need an admin.</p>`)
+    return page(name, '', `<h1>${name}</h1><p class="lead">Here you see ${what}.</p><div class="card"><h2>How to get there</h2><p>${stepsTo(screen)}</p><p>In an up-to-date desktop app, the link in your chat opens it for you.</p></div><p class="note">Some screens need an admin.</p>`)
 }

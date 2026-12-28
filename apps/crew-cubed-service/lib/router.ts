@@ -256,7 +256,7 @@ async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId,
     const view = await viewOf(store, cardId, userId)
     const id = view?.requestId ?? cardId
     // A no goes through while the changes are paused.
-    if ((env.CHIEF_MCP_PAUSED === 'on' && answer === 'approve') || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', "Chief's changes are paused right now. Try again later.")
+    if ((env.CHIEF_MCP_PAUSED === 'on' && answer === 'approve') || !env.HUB_ORIGIN || !env.ORG_KEY_CHIEF) throw new ServiceError('servicePaused', 'These changes are paused right now. Try again later.')
     const config: HubConfig = { origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_CHIEF, fetch: send }
     const person = personOf({ origin: env.HUB_ORIGIN, token, workspaceId, userId, send, ...(view ? { shown: view.shown } : {}) })
     const ctx = { org: chiefClient(config), workspaceId, crewTools: hasCrewTools(env, workspaceId), nextTools: hasNextTools(env, workspaceId), chiefId: await linkedChiefId(store.redis, workspaceId), reserve: approvalBudget(store.redis, () => new Date()), personal: (await kindOf(store.redis, workspaceId)) === 'personal' }

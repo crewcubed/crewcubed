@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { bringGuideUpToDate, GUIDE_NAME, GUIDE_NAME_PREFIX, GUIDE_VERSION, guideParts, needsVisit, sweepGuides } from './guide'
+import { BUTLER_DESCRIPTION } from '@rerun/contracts'
+
+import { BUTLER_GUIDE_VERSION } from '../chief/butler-guide.generated'
+import { bringGuideUpToDate, GUIDE_NAME, HOME_GUIDE_NAME, GUIDE_NAME_PREFIX, GUIDE_VERSION, guideParts, needsVisit, sweepGuides } from './guide'
 import { RULES_BLOCK_TEXT, RULES_VERSION } from '../chief/rules-block.generated'
 import { RULES_MARK } from './chief-rules'
 import type { OrgCall } from './hub'
@@ -25,8 +28,9 @@ function fakeKv(): KvCommand & { data: Map<string, string> } {
     return kv
 }
 
-function fakeHub(skills: Skill[], crew = [{ id: 'c1', name: 'Nora' }, { id: 'chief', name: 'Chief' }]) {
+function fakeHub(skills: Skill[], crew: { id: string; name: string; description?: string }[] = [{ id: 'c1', name: 'Nora' }, { id: 'chief', name: 'Chief' }]) {
     const calls: string[] = []
+    const written: Record<string, unknown>[] = []
     const org = (async (operation: string, input?: { params?: { workspaceId?: number; tool?: string }; body?: Record<string, unknown> }) => {
         if (operation === 'listWorkspaces') return { data: [1, 2].map(id => ({ id, name: null, externalId: null, locale: 'en', status: 'active', machine: id === 2 ? 'none' : 'running', createdAt: '2026-12-17T00:00:00Z' })), nextCursor: null }
         if (operation === 'listCoworkers') return { agents: crew }
@@ -35,7 +39,10 @@ function fakeHub(skills: Skill[], crew = [{ id: 'c1', name: 'Nora' }, { id: 'chi
         const body = input?.body ?? {}
         calls.push(`${tool}${body.slug ? ` ${body.slug}` : ''}${body.agentId ? ` on ${body.agentId}` : ''}`)
         if (tool === 'list_brain_skills') return { skills }
-        if (tool === 'upsert_skill') return { slug: 'crew-cubed-app-guide-new' }
+        if (tool === 'upsert_skill') {
+            written.push(body)
+            return { slug: 'crew-cubed-app-guide-new' }
+        }
         if (tool === 'share_skill_to_brain') {
             skills.push({ slug: String(body.slug), name: GUIDE_NAME, audience: { wholeWorkspace: true } })
             return { shared: true }
@@ -43,7 +50,7 @@ function fakeHub(skills: Skill[], crew = [{ id: 'c1', name: 'Nora' }, { id: 'chi
         if (tool === 'delete_brain_skill' || tool === 'set_brain_skill_audience') return {}
         throw new Error(`unexpected ${operation} ${tool}`)
     }) as unknown as OrgCall
-    return { org, calls }
+    return { org, calls, written }
 }
 
 describe('the guide in a workspace', () => {
@@ -60,6 +67,18 @@ describe('the guide in a workspace', () => {
         expect(calls).toEqual(['list_brain_skills', 'upsert_skill on chief', 'share_skill_to_brain crew-cubed-app-guide-new on chief', 'delete_brain_skill old'])
         expect(JSON.parse(kv.data.get('guide:v1:1') as string)).toEqual({ version: GUIDE_VERSION, checkedAt: 100 })
         expect(kv.data.has('guide:v1:lock:1')).toBe(false)
+    })
+
+    it("gives Butler's workspace the guide in the words of a home, in place of Chief's", async () => {
+        const { org, calls, written } = fakeHub([{ slug: 'work', name: GUIDE_NAME, audience: { wholeWorkspace: true } }], [{ id: 'h', name: 'Holly' }, { id: 'b', name: 'Jeeves', description: BUTLER_DESCRIPTION }])
+        const kv = fakeKv()
+        expect(await bringGuideUpToDate(org, kv, 1, 100)).toBe('shared')
+        expect(calls).toEqual(['list_brain_skills', 'upsert_skill on b', 'share_skill_to_brain crew-cubed-app-guide-new on b', 'delete_brain_skill work'])
+        expect(written[0]).toMatchObject({ name: HOME_GUIDE_NAME })
+        expect(written[0]?.body).toContain('## Crew Members and Butler')
+        expect(written[0]?.body).not.toMatch(/\bChief\b|Crew HQ|Core Crew|\bDepts?\./)
+        expect(JSON.parse(kv.data.get('guide:v1:1') as string)).toEqual({ version: GUIDE_VERSION, home: BUTLER_GUIDE_VERSION, checkedAt: 100 })
+        expect(needsVisit({ version: GUIDE_VERSION, home: BUTLER_GUIDE_VERSION - 1, checkedAt: 100, rules: RULES_MARK }, 160)).toBe(true)
     })
 
     it('gives an admin-narrowed guide back to everyone and writes nothing else', async () => {

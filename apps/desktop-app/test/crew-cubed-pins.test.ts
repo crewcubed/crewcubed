@@ -35,6 +35,14 @@ describe('pinnedRows', () => {
         ])
     })
 
+    it('puts Butler first in a Personal workspace, with the star Chief has', () => {
+        expect(pinnedRows([cube('h', 'Holly'), cube('b', 'Butler')], ['h', 'b'])).toEqual([
+            { id: 'b', name: 'Butler', chief: true },
+            { id: 'h', name: 'Holly', chief: false },
+        ])
+        expect(pinnedRows([cube('h', 'Holly'), cube('b', 'Jeeves')], ['h'], 'b')[0]).toEqual({ id: 'b', name: 'Jeeves', chief: true })
+    })
+
     it('keeps a renamed Chief first by the id the app learnt for him', () => {
         const coworkers = [cube('a', 'Ann'), cube('max', 'Max')]
         expect(pinnedRows(coworkers, ['a'], 'max')).toEqual([

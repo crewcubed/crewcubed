@@ -334,7 +334,7 @@ const deleteDept: Change<z.infer<typeof deleteDeptInput>> = {
         if (boxes.length === 1) throw refuse('It is the only Dept. of this workspace, so it stays.')
         return {
             input,
-            card: { title: `Delete the Dept. ${dept.name}`, rows: [row('Dept.', dept.name), row('Crew Members', 'None'), row('Lost for good', 'The Dept., with who was let in to it')], note: 'A second card asks once more.' },
+            card: { title: `Delete the Dept. ${dept.name}`, rows: [row('Dept.', dept.name), row('Crew Members', 'None'), row('Lost for good', `The ${ctx.personal ? 'Wing' : 'Dept.'}, with who was let in to it`)], note: 'A second card asks once more.' },
             again: { title: `Really delete the Dept. ${dept.name}?`, note: LAST_CARD },
             async run(org) {
                 await org('deleteBox', { params: { workspaceId: ctx.workspaceId, boxId: dept.id }, query: { confirm: 'true' }, timeoutMs: WRITE_TIMEOUT_MS })

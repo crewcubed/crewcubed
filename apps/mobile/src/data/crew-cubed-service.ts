@@ -2,11 +2,12 @@
 //
 // The phone's calls to the Crew Cubed service: the Core Crew catalog, Depts. and installing a Core Crew
 // template into one. The shapes are the service's contract (packages/contracts/src/crew-cubed-service.ts).
-import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, inviteDeptsViewSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, renamedWorkspaceSchema, savedTemplateSchema, sentInvitationSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type InviteDepts, type SentInvitation, type MovedCrewMember, type RenamedWorkspace, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { addedShareSchema, answeredChiefRequestSchema, billingPortalSchema, chiefRequestListSchema, coreCrewCatalogSchema, crewMemberShareSchema, creditCheckoutSchema, CREW_CUBED_SERVICE_HEADERS, crewCubedServiceErrorSchema, deptListSchema, deptSchema, homeWords, inviteDeptsViewSchema, installedCoreTemplateSchema, movedCrewMemberSchema, pictureNamesSchema, renamedWorkspaceSchema, savedTemplateSchema, sentInvitationSchema, serviceAbilitiesSchema, switchedCrewMemberSchema, upgradeCheckoutSchema, upgradesViewSchema, type CoreCrewTemplate, type Dept, type AddedShare, type AnsweredChiefRequest, type ChiefRequestList, type CrewMemberShare, type InstalledCoreTemplate, type InviteDepts, type SentInvitation, type MovedCrewMember, type RenamedWorkspace, type SavedTemplate, type ServiceAbilities, shareCardSchema, type ShareCard, type SwitchedCrewMember, type UpgradeCheckout, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useAuth } from '@/auth/AuthProvider'
+import { currentLeadKind } from '@/config/crew-cubed-lead'
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { deviceTimeZone } from '@/lib/time'
 
@@ -37,7 +38,8 @@ export async function callService<T>(origin: string, caller: ServiceCaller, path
     const payload: unknown = await res.json().catch(() => null)
     if (!res.ok) {
         const failure = crewCubedServiceErrorSchema.safeParse(payload)
-        throw new ServiceCallError(failure.success ? failure.data.error.message : `Crew Cubed answered ${res.status}.`, failure.success ? failure.data.error.code : null)
+        const said = failure.success ? failure.data.error.message : `Crew Cubed answered ${res.status}.`
+        throw new ServiceCallError(currentLeadKind() === 'butler' ? homeWords(said) : said, failure.success ? failure.data.error.code : null)
     }
     return schema ? schema.parse(payload) : (payload as T)
 }
