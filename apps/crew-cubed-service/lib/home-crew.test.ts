@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { forbiddenIn } from '../chief/words.js'
 import { CORE_CUBES } from './core-cubes.js'
-import { ADVICE_LINES, HOME_CREW, HOME_CREW_NAME, homeSoul } from './home-crew.js'
-import { isPersonalTemplate } from './workspace-kind.js'
+import { ADVICE_LINES, HOME_CREW, HOME_CREW_NAME, HOME_TEMPLATES, homeSoul } from './home-crew.js'
+import { isPersonalTemplate, templateIsFor } from './workspace-kind.js'
 
 describe('the Home Crew', () => {
     it('is the five Jason named, under a name only a Personal workspace is offered', () => {
@@ -46,5 +46,77 @@ describe('the Home Crew', () => {
         expect(homeSoul(HOME_CREW.find(member => member.name === 'Penny')!)).toContain('only when the person says yes to that one')
         expect(homeSoul(HOME_CREW.find(member => member.name === 'Shay')!)).toContain('One yes is one purchase.')
         for (const member of HOME_CREW) expect(homeSoul(member)).toContain('Never ask for, type or repeat a password, a card number')
+    })
+})
+
+describe('the Personal templates beside the Home Crew', () => {
+    const members = HOME_TEMPLATES.flatMap(template => template.crew)
+    const memberOf = (title: string) => HOME_TEMPLATES.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!
+
+    it('are ten, each under a name only a Personal workspace is offered', () => {
+        expect(HOME_TEMPLATES.map(template => template.name)).toEqual(
+            ['Health & Fitness', 'Travel', 'Home Upkeep', 'Pets', 'Tutor', 'Job Hunt', 'Scam Guard', 'Letters & Paperwork', 'Kids & School', 'Gifts & Occasions'].map(title => `Home Crew · ${title}`),
+        )
+        for (const template of HOME_TEMPLATES) {
+            expect(isPersonalTemplate(template), template.name).toBe(true)
+            expect(templateIsFor(template, 'work'), template.name).toBe(false)
+            expect(template.crew, template.name).toHaveLength(1)
+            expect(template.name).toBe(`Home Crew · ${template.crew[0]!.role}`)
+            expect(template.description.length, template.name).toBeLessThanOrEqual(120)
+        }
+    })
+
+    it('share no name and no Wing with the Home Crew or with each other, and wear the cube their name always wears', () => {
+        const all = [...HOME_CREW, ...members]
+        expect(new Set(all.map(member => member.name)).size).toBe(all.length)
+        expect(new Set(all.map(member => member.dept)).size).toBe(all.length)
+        for (const member of members) {
+            expect(CUBE_NAMES, member.name).toContain(member.cube)
+            expect(CORE_CUBES[member.name], member.name).toBe(member.cube)
+            expect(member.routine.time).toMatch(/^\d\d:\d\d$/)
+            expect(['daily', 'weekly', 'monthly']).toContain(member.routine.cadence)
+        }
+    })
+
+    it('report to Butler, in the words of a home and none we never say', () => {
+        for (const template of HOME_TEMPLATES) {
+            const [member] = template.crew as [(typeof members)[number]]
+            const soul = homeSoul(member)
+            expect(forbiddenIn(soul), member.name).toEqual([])
+            expect(forbiddenIn(`${template.description} ${member.description} ${member.routine.job}`), member.name).toEqual([])
+            expect(soul).toContain('call_agent with Butler')
+            expect(soul, member.name).not.toMatch(/\bChief\b|Core Crew|Crew HQ|Dept\.|\bowner\b|\bbusiness\b|\bcustomers?\b/)
+            expect(soul).toContain(`> ${member.description}`)
+            expect(soul).toContain('Never ask for, type or repeat a password, a card number')
+        }
+    })
+
+    it('end a tip on health or the law with its line, and nobody else gives such tips', () => {
+        expect(homeSoul(memberOf('Health & Fitness'))).toContain(ADVICE_LINES.health)
+        expect(homeSoul(memberOf('Letters & Paperwork'))).toContain(ADVICE_LINES.law)
+        expect(members.filter(member => member.advice?.length).map(member => member.name)).toEqual(['Finn', 'Jules'])
+    })
+
+    it('book, buy or apply only on a yes to that one', () => {
+        expect(homeSoul(memberOf('Travel'))).toContain('One yes is one booking.')
+        expect(homeSoul(memberOf('Gifts & Occasions'))).toContain('One yes is one purchase.')
+        expect(homeSoul(memberOf('Job Hunt'))).toContain('only when the person says yes to that one')
+        expect(homeSoul(memberOf('Home Upkeep'))).toContain('You never hire anybody or agree to a price')
+    })
+
+    it('send people to the professional when it matters, and never make up a past', () => {
+        expect(homeSoul(memberOf('Health & Fitness'))).toContain('this is one for their doctor')
+        expect(homeSoul(memberOf('Pets'))).toContain('call their vet or an emergency vet')
+        expect(homeSoul(memberOf('Letters & Paperwork'))).toContain('speak to a lawyer or a legal aid office now')
+        expect(homeSoul(memberOf('Scam Guard'))).toContain('you never call something safe')
+        expect(homeSoul(memberOf('Job Hunt'))).toContain('never add a job, a title, a degree, a skill or a number that is not theirs')
+        expect(homeSoul(memberOf('Tutor'))).toContain('you do not write the essay')
+    })
+
+    it('keep only what a job needs about a child', () => {
+        const soul = homeSoul(memberOf('Kids & School'))
+        expect(soul).toContain('a first name and an age are usually enough')
+        expect(soul).toContain('call the emergency number now')
+        expect(homeSoul(memberOf('Tutor'))).toContain('ask for nothing about them beyond what the lesson needs')
     })
 })

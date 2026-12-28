@@ -6,11 +6,13 @@ A live write to our Rerun organization: run only on Jason's go. Dry run unless -
 It reuses the Core Crew builder of the biz-in-a-box repo (its API client, its retry rules and its Keychain read of the
 organization key, which is never printed): pass that folder with --builder, default ~/Code/biz-in-a-box/core-crew.
 
-The crew comes from a JSON file with each member's instructions already written (lib/home-crew.ts homeSoul):
+The crew comes from a JSON file with each member's instructions already written (lib/home-crew.ts homeSoul), one file
+per template, written by chief/home-crews.dump.test.ts (HOME_CREW_OUT=<folder>):
 
     {"name": "Home Crew", "crew": [{"name", "cube", "role", "description", "connectors", "soul", "routine"}]}
+    {"name": "Home Crew · Travel", "summary": "...", "crew": [...]}
 
-The template is named exactly "Home Crew": that name keeps it out of Work workspaces (lib/workspace-kind.ts). It is made
+A template is named "Home Crew" or "Home Crew · ...": that name keeps it out of Work workspaces (lib/workspace-kind.ts). It is made
 with reach "internal" (our own team only) and stays so until the service that splits templates by type is live and
 Jason says to open it.
 
@@ -56,10 +58,12 @@ def main():
     with open(a.crew) as f:
         source = json.load(f)
     name = source['name']
-    line = {'name': name, 'kind': 'home', 'aliases': ['home crew'],
+    line = {'name': name, 'kind': 'home', 'aliases': [name.lower()],
             'crew': [dict(member, built_from=member['role']) for member in source['crew']]}
     bt.template_name = lambda _line: name
-    bt.template_desc = lambda l: '%s, the crew a home starts with: %s.' % (name, ', '.join('%s (%s)' % (w['name'], w['role']) for w in l['crew']))
+    # A template beside the Home Crew says what it is in its own words (chief/home-templates.json).
+    summary = source.get('summary')
+    bt.template_desc = lambda l: summary or '%s, the crew a home starts with: %s.' % (name, ', '.join('%s (%s)' % (w['name'], w['role']) for w in l['crew']))
 
     studio = bt.find_studio()
     if not studio:

@@ -1,6 +1,7 @@
 // [CREW-CUBED] The plain Home Crew of a Personal workspace (docs/crew-cubed/crew-home-plan.md): who is in it, and the
 // instructions each one is built with in the Template Studio. The source is chief/home-crew.json.
 import source from '../chief/home-crew.json' with { type: 'json' }
+import more from '../chief/home-templates.json' with { type: 'json' }
 
 export type AdviceSubject = 'health' | 'money' | 'law'
 export type HomeCrewMember = {
@@ -17,6 +18,10 @@ export type HomeCrewMember = {
 
 export const HOME_CREW_NAME: string = source.name
 export const HOME_CREW = source.crew as HomeCrewMember[]
+
+// The Personal templates beside it: one Crew Member each, named "Home Crew · …" (chief/home-templates.json).
+export type HomeTemplate = { name: string; description: string; crew: HomeCrewMember[] }
+export const HOME_TEMPLATES = more.templates as HomeTemplate[]
 
 // The line that ends every answer holding a tip on the subject. The same words are in Butler's rules (chief/butler-parts.md).
 export const ADVICE_LINES: Readonly<Record<AdviceSubject, string>> = {

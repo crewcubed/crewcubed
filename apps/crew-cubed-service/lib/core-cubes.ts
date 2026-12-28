@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import type { ApprovedOperation, ChiefOperation, OrgCall } from './hub.js'
 
-// Who wears what in the Template Studio, where one name is always the same cube. Checked there on 2026-12-27.
+// Who wears what in the Template Studio, where one name is always the same cube. Checked there on 2026-12-27. The ten of chief/home-templates.json are not built there yet: these are the cubes they will wear.
 export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> = {
     Addie: 'Blaze',
     Ally: 'Gem',
@@ -15,6 +15,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Belle: 'Belle',
     Bianca: 'Hue',
     Bill: 'Milo',
+    Bo: 'Buck',
     Brett: 'Rudy',
     Byron: 'Trek',
     Callie: 'Gem',
@@ -23,6 +24,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Clara: 'Judd',
     Constance: 'Bolt',
     Cyrus: 'Ellie',
+    Daisy: 'Sunny',
     Dash: 'Dash',
     Dean: 'Haven',
     Demi: 'Ellie',
@@ -31,6 +33,8 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Drew: 'Rudy',
     Edith: 'Quinn',
     Faye: 'Faye',
+    Finn: 'Tempo',
+    Gigi: 'Gem',
     Grace: 'Grace',
     Hank: 'Ellie',
     Holly: 'Holly',
@@ -38,19 +42,23 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Ines: 'Page',
     Iona: 'Hue',
     Joy: 'Goldie',
+    Jules: 'Judd',
     Juno: 'Blaze',
     Kay: 'Winston',
     Kira: 'Morgan',
+    Knox: 'Bolt',
     Lenny: 'Morgan',
     Leo: 'Leo',
     Ling: 'Atlas',
     Lucy: 'Hue',
     Lyle: 'Judd',
     Mack: 'Buck',
+    Marco: 'Trek',
     Margo: 'Penny',
     Marlo: 'Blaze',
     Mia: 'Milo',
     Miles: 'Roger',
+    Nell: 'Page',
     Nina: 'Shay',
     Olive: 'Shay',
     Opal: 'Roger',
@@ -62,6 +70,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Poppy: 'Poppy',
     Priya: 'Bolt',
     Quinn: 'Quinn',
+    Reid: 'Morgan',
     Rhea: 'Flick',
     Rhett: 'Haven',
     Rita: 'Faye',
@@ -79,6 +88,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Tessa: 'Page',
     Vera: 'Bishop',
     Victor: 'Goldie',
+    Wren: 'Stella',
     Xena: 'Ellie',
 }
 
