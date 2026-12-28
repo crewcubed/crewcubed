@@ -53,11 +53,15 @@ try {
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().includes('crew-blocks.html'))?.setContentSize(1400, 900))
     await page.waitForTimeout(1500)
 
-    const drawn = await page.$$eval('.hq-character', (items) => items.map((item) => ({ id: item.dataset.agent, whole: !!item.querySelector('.hq-body-whole'), loaded: [...item.querySelectorAll('img.hq-body')].every((img) => img.complete && img.naturalWidth > 0), limbs: item.querySelectorAll('.hq-limb.has-art').length })))
+    const drawn = await page.$$eval('.hq-character', (items) => items.map((item) => ({ id: item.dataset.agent, whole: !!item.querySelector('.hq-body-whole'), loaded: [...item.querySelectorAll('img.hq-body')].every((img) => img.complete && img.naturalWidth > 0), limbs: item.querySelectorAll('.hq-limb.has-art').length, scale: (item.querySelector('.hq-body-whole')?.getBoundingClientRect().width ?? 0) / item.getBoundingClientRect().width })))
     check(`all ${HOME.agents.length} Crew Members are on the stage`, drawn.length === HOME.agents.length, drawn.length)
     check('each wears its body art, whole and loaded', drawn.every((one) => one.whole && one.loaded), drawn.filter((one) => !one.whole || !one.loaded))
+    check('each body is drawn at its full size, so the arms and legs meet it', drawn.every((one) => Math.abs(one.scale - 1.5) < 0.02), drawn.filter((one) => Math.abs(one.scale - 1.5) >= 0.02).map((one) => [one.id, one.scale]))
     check('each has its own two arms and two legs', drawn.every((one) => one.limbs === 4), drawn.filter((one) => one.limbs !== 4))
     await page.screenshot({ path: join(outDir, 'home-cubes.png') })
+    await page.evaluate(() => window.crewHqDebug?.play('water-cooler'))
+    await page.waitForTimeout(4000)
+    await page.screenshot({ path: join(outDir, 'walking.png') })
 
     // The family's floor: the plane ends there, so only the legs of whoever delivers there show.
     const cover = await page.$eval('.hq-floor-family', (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width } }).catch(() => null)
