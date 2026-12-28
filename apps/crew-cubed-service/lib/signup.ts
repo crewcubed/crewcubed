@@ -125,8 +125,7 @@ export async function noteSignUp(deps: SignUpDeps, checkoutId: string, now = Dat
     const use = answers?.use ?? (business ? 'business' : undefined)
     const row: Row = {
         name: business || home || person || 'My Crew',
-        // On the old form the buyer's `name` could be the business.
-        greetingName: oneLine(buyer?.individual_name || (answers ? buyer?.name : '') || '', 60).split(' ')[0] || business || home || person || 'there',
+        greetingName: firstNameOf(checkout) || business || home || person || 'there',
         email: (buyer?.email ?? '').trim().toLowerCase(),
         line: oneLine(answers ? answers.line : (line?.dropdown?.value ?? line?.text?.value ?? ''), 80) || null,
         ...(use ? { use } : {}),
@@ -135,6 +134,12 @@ export async function noteSignUp(deps: SignUpDeps, checkoutId: string, now = Dat
     }
     await deps.kv(['HSETNX', ROWS, checkoutId, JSON.stringify(row)])
     return true
+}
+
+// The buyer's first name, '' when Stripe gives none. On the old form, before the start page, the buyer's `name` could be the business.
+export function firstNameOf(checkout: PlanCheckout): string {
+    const buyer = checkout.customer_details
+    return oneLine(buyer?.individual_name || (startAnswers(checkout.client_reference_id) ? buyer?.name : '') || '', 60).split(' ')[0] ?? ''
 }
 
 async function createWorkspace(deps: SignUpDeps, externalId: string, name: string, kind: WorkspaceKind): Promise<number> {

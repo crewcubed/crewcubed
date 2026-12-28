@@ -185,7 +185,8 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
   check-in, the lead's hello, and last the customer let in as admin. The 15-minute sweep picks up whatever was missed,
   and Jason is told when it is done or stuck.
 - **Not when.** The plan has ended, the sign-up is still setting up, or no plan pays for the workspace.
-- **No email.** The apps tell the person when it is ready. A welcome email for it waits for Jason's wording.
+- **A short email.** The apps tell the person when it is ready, and one short email does too. An email that cannot go out
+  never holds the workspace back; Jason is told.
 - **Where.** Phone: a line under the workspaces in the workspace menu ("Turn On Personal", then "Setting Up
   Personal…"), a confirmation first, and a notice with "Open It" when it is ready. Desktop: a line in the File menu
   that is hidden unless there is one to turn on.

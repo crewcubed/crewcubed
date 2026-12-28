@@ -9,11 +9,12 @@ import { z } from 'zod'
 import { ServiceError } from './errors.js'
 import { HubNotFound } from './hub.js'
 import { endedAlready } from './plan-end.js'
-import { failure, HOME_HELLO, machineNotUp, makeWorkspace, oneLine, refused, signUpOpen, startCredits, type Part, type SignUpDeps } from './signup.js'
+import { failure, firstNameOf, HOME_HELLO, machineNotUp, makeWorkspace, oneLine, refused, signUpOpen, startCredits, type Part, type SignUpDeps } from './signup.js'
+import { turnedOnEmail } from './signup-email.js'
 import { tellJason } from './upgrade-care.js'
 import { kindOf, noteWorkspace, otherKind, pairOf, SECOND_ENDING, type WorkspaceKind } from './workspace-kind.js'
 
-type Row = { from: number; kind: WorkspaceKind; name: string; email: string; since: number; part: Part; told?: number }
+type Row = { from: number; kind: WorkspaceKind; name: string; email: string; greetingName: string; since: number; part: Part; told?: number }
 
 // By the Checkout that pays for both.
 const ROWS = 'upgrades:v1:other-workspaces'
@@ -48,7 +49,7 @@ async function checkoutOf(deps: SignUpDeps, workspaceId: number): Promise<string
     return externalId
 }
 
-type Standing = { checkoutId: string; kind: WorkspaceKind; other: WorkspaceKind; otherId?: number; row: Row | null; payer: boolean; ended: boolean; signingUp: boolean }
+type Standing = { checkoutId: string; kind: WorkspaceKind; other: WorkspaceKind; otherId?: number; row: Row | null; payer: boolean; firstName: string; ended: boolean; signingUp: boolean }
 
 // Everything is read again each time: what Stripe says of the plan, and what we hold of its workspaces.
 async function standingOf(deps: SignUpDeps, caller: OtherCaller): Promise<Standing | null> {
@@ -65,7 +66,7 @@ async function standingOf(deps: SignUpDeps, caller: OtherCaller): Promise<Standi
     ])
     const other = otherKind(kind)
     const payer = !!caller.email && caller.email.trim().toLowerCase() === (checkout.customer_details?.email ?? '').trim().toLowerCase()
-    return { checkoutId, kind, other, ...(pair[other] === undefined ? {} : { otherId: pair[other] }), row, payer, ended, signingUp }
+    return { checkoutId, kind, other, ...(pair[other] === undefined ? {} : { otherId: pair[other] }), row, payer, firstName: firstNameOf(checkout) || 'there', ended, signingUp }
 }
 
 function view(standing: Standing): CrewCubedOtherWorkspace {
@@ -101,6 +102,7 @@ export async function startOtherWorkspace(deps: SignUpDeps | null, caller: Other
         kind: standing.other,
         name: oneLine(asked.data?.name ?? '', OTHER_WORKSPACE_NAME_MAX) || OTHER_WORKSPACE_NAMES[standing.other],
         email: (caller.email as string).trim().toLowerCase(),
+        greetingName: standing.firstName,
         since: now,
         part: {},
     }
@@ -141,9 +143,12 @@ export async function advanceOtherWorkspace(deps: SignUpDeps, checkoutId: string
                 row.kind,
             )
             if (outcome === 'waits') return 'waits'
+            // Only a courtesy: the app says it too, so an email that cannot go out never holds the workspace back.
+            const mail = turnedOnEmail(row.email, { greetingName: row.greetingName, name: row.name, kind: row.kind, credits: deps.planCredits })
+            const mailed = deps.sendMail ? await deps.sendMail(mail, `other-workspace-${checkoutId}`).then(() => true, () => false) : false
             // The customer's address leaves our store with the row.
             await deps.kv(['HDEL', ROWS, checkoutId])
-            await tellJason(deps, `A customer turned on their ${row.kind === 'personal' ? 'Personal' : 'Work'} workspace: ${row.part.workspaceId}, beside workspace ${row.from}, on the same plan.`)
+            await tellJason(deps, `A customer turned on their ${row.kind === 'personal' ? 'Personal' : 'Work'} workspace: ${row.part.workspaceId}, beside workspace ${row.from}, on the same plan.${mailed ? '' : ' The email about it did not go out; the app tells them.'}`)
             return 'done'
         } catch (err) {
             // Never the customer's own words: this text reaches Jason through an AI, and the logs.

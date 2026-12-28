@@ -272,8 +272,8 @@ describe('sign-ups made by the service', () => {
         expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 40: 'personal' })
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40 })
         expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], subject: 'Butler is ready for you' }])
-        expect(w.mails[0]!.html).toContain('Butler, who leads your Home Crew')
-        expect(w.mails[0]!.html).toContain('<b>3. Answer Butler</b>')
+        expect(w.mails[0]!.html).toContain('The Lees is ready. Butler runs it, and he has a few questions for you.')
+        expect(w.mails[0]!.html).toContain('<b>3. Say hi to Butler</b>')
         expect(w.mails[0]!.html).not.toMatch(/Chief|app\.crewcubed\.com|rerun/i)
         expect(JSON.stringify(w.workspaces[0]!.schedules)).not.toContain('Chief')
     })
@@ -299,8 +299,8 @@ describe('sign-ups made by the service', () => {
         expect(w.hellos[0]).not.toContain('Dept.')
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ work: 40, personal: 41 })
         expect(w.mails).toHaveLength(1)
-        expect(w.mails[0]).toMatchObject({ subject: 'Chief is ready for you' })
-        expect(w.mails[0]!.html).toContain('Your two Crew Cubed workspaces are ready: Fade Bros for work, led by Chief, and The Lees for home, led by Butler.')
+        expect(w.mails[0]).toMatchObject({ subject: 'Chief and Butler are ready for you' })
+        expect(w.mails[0]!.html).toContain('Fade Bros is for work, and Chief runs it. The Lees is for home, and Butler runs that one.')
         expect(w.mails[0]!.html).toContain('Each workspace comes with 500 AI credits every month')
         expect(w.told.at(-1)).toContain('Their Personal workspace is 41.')
         expect(w.rows()).toEqual([])
@@ -648,8 +648,10 @@ describe('the other workspace of a plan', () => {
         expect(w.hellos.at(-1)).toMatch(/^Hi Butler, I just turned on my Personal workspace\. It is for my home and personal life, and I call it The Lees\./)
         expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 41: 'personal' })
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ work: 40, personal: 41 })
-        // No welcome email for it, and nothing of the customer stays behind.
-        expect(w.mails).toHaveLength(1)
+        // One short email about it, and nothing of the customer stays behind.
+        expect(w.mails).toHaveLength(2)
+        expect(w.mails[1]).toMatchObject({ to: ['sam@fade.test'], subject: 'Butler is ready for you' })
+        expect(w.mails[1]!.html).toContain('You turned on your Personal workspace, and The Lees is ready.')
         expect(w.kv.get('upgrades:v1:other-workspaces')).toBe('{}')
         expect(w.told.at(-1)).toContain('turned on their Personal workspace: 41, beside workspace 40')
         // From either side it is there now, and asking again makes no third.
@@ -659,6 +661,17 @@ describe('the other workspace of a plan', () => {
         expect(await (await w.other(40, HOME, {})).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
         expect(w.workspaces).toHaveLength(2)
         expect(w.workspaces[1]!.credits).toBe(500)
+    })
+
+    it('is ready even when the email about it cannot go out', async () => {
+        const w = await customer()
+        await w.other(40, HOME, {})
+        w.faults.push({ path: /POST \/emails/, status: 500, times: 9 })
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.mails).toHaveLength(1)
+        expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
+        expect(w.told.at(-1)).toContain('The email about it did not go out')
     })
 
     it('gives a Personal customer a Work one, led by Chief', async () => {

@@ -1,6 +1,7 @@
 # [CREW-CUBED] Drafts: Welcome Emails and Pages for Personal and Both
 
-Drafts of 2026-12-28 for Jason to read. Nothing here is live. The Business wording stays as it is. The names in
+Jason approved this wording on 2026-12-28. The emails are in `lib/signup-email.ts`, behind `PERSONAL_WORKSPACES`. The pages
+wait in `~/Code/biz-in-a-box/draft-personal-pages` for the release. The Business wording stays as it is. The names in
 the examples (Sam, Fade Bros, The Lee House) come from the customer's own answers.
 
 ## 1. Welcome Email, Personal
@@ -59,7 +60,7 @@ The Crew Cubed Team
 
 ## 3. Email When Somebody Turns On Their Second Workspace Later
 
-No email goes out for this today; the app tells them. This one is optional.
+It goes out beside the app's own notice.
 
 **Subject:** Butler is ready for you (or: Chief is ready for you)
 
