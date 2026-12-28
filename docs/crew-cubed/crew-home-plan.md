@@ -96,7 +96,8 @@ Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
   and stylists, accountants and the rest.
 - **Butler lives on the floor just under the top one.** He is the one who goes up and down the most, between
   the family's floor and downstairs, running around.
-- **Everyone else lives on the bottom floor.**
+- **The very bottom floor is the living quarters for everyone else.** They can go down at any time to rest,
+  and that is where they are when idle or switched off.
 - **Several rooms to a floor**, not one room per floor.
 - **Every part of the house looks different**, by the work done there: a kitchen for meals, a study or counting
   room for money, a dressing room for shopping, a screening room for entertainment, and so on.
@@ -113,7 +114,7 @@ Proposed layout, top to bottom (not yet approved):
 | (Top, not drawn) | The family's floor. The stairs or lift lead up and out of view |
 | Upper floor | Butler's own rooms, beside the way up, and the first working rooms |
 | Middle floors | The working rooms, several to a floor, each in its own look: Kitchen, Money, Calendar, Shopping, Entertainment, and any the person adds |
-| Bottom floor | The crew's living quarters, several rooms: where a Crew Member is when idle or switched off |
+| Bottom floor | The crew's living quarters, several rooms: where a Crew Member rests at any time, and is when idle or switched off |
 
 Open for the design: what a part of the house the person makes up looks like, how a trip up is shown (who is
 carrying what, and that they leave the picture), and how many job looks ship first. All art is a spend: cost
