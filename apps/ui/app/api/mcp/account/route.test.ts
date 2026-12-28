@@ -53,8 +53,8 @@ const API_KEYS: Record<string, KeyRow> = {
     [hashApiKey(LOOPING_KEY)]: { id: 'key-7', workspace_id: LOOPING_WORKSPACE_ID, revoked_at: null, created_by_user_id: null, scope: 'account' },
 }
 
-const MEMBERS: Record<string, { role: 'admin' | 'member'; box_scope: 'all' | 'assigned' }> = {
-    [`${MEMBER_ID}:${WORKSPACE_ID}`]: { role: 'member', box_scope: 'assigned' },
+const MEMBERS: Record<string, { workspace_id: number; role: 'admin' | 'member'; box_scope: 'all' | 'assigned' }> = {
+    [`${MEMBER_ID}:${WORKSPACE_ID}`]: { workspace_id: WORKSPACE_ID, role: 'member', box_scope: 'assigned' },
 }
 
 const AGENTS: Record<string, { workspace_id: number }> = {

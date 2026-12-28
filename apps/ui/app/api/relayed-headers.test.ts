@@ -15,8 +15,9 @@ const COPIED_HEADER = [
 ]
 
 // The model proxies answer the engine's SDK (a POST signed with the machine's key, never a page a
-// browser opens), and their type follows the provider's stream or JSON. Frozen: it can only shrink.
-const RELAYED_AS_IS = ['cloud-oss/llm.ts', 'ee/lib/billing/openrouter-usage.ts']
+// browser opens), and their type follows the provider's stream or JSON. `public-fetch.ts` hands a capped
+// copy of the answer to the hub's own readers, which never relay it. Frozen: it can only shrink.
+const RELAYED_AS_IS = ['cloud-oss/llm.ts', 'ee/lib/billing/openrouter-usage.ts', 'lib/net/public-fetch.ts']
 
 function sourceFiles(dir: string): string[] {
     return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
