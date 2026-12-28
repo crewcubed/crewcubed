@@ -6,6 +6,7 @@ import { I18nManager } from 'react-native'
 import { IntlProvider, type IntlError } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
+import { useLeadKind } from '@/config/crew-cubed-lead' // [CREW-CUBED] Butler's workspace
 import { useBrandName } from '@/data/useBrand'
 import { accountLocale, appLocaleOf } from '@/i18n/locale'
 import { messagesFor } from '@/i18n/messages'
@@ -38,7 +39,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const locale = appLocaleOf(accountLocale(me), phoneTags.split(','))
     // The organization that runs the workspace names the product there; Rerun everywhere else.
     const brandName = useBrandName()
-    const messages = useMemo(() => messagesFor(locale, brandName), [locale, brandName])
+    const lead = useLeadKind(me?.workspace.id) // [CREW-CUBED] Butler's workspace
+    const messages = useMemo(() => messagesFor(locale, brandName, lead), [locale, brandName, lead])
     const timeZone = getCalendars()[0]?.timeZone ?? undefined
     setCurrentLocale(locale, brandName)
     useLayoutDirection(locale, ready && (!session || me !== null))

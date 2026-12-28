@@ -1,15 +1,16 @@
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { PAGE_STRINGS } from '../../shared/crew-blocks/strings'
 
 // [CREW-CUBED] A Core Crews tab in the template library's side menu, between Discover and Crew (Jason,
 // 2026-12-15). Rerun's library has no such view, so the tab searches the library for "Core Crew": every
 // Core Crew template is titled "Core Crew" or "Core Crew · <trade>", and nothing else is. Runs inside
 // hostedPageScript's function, which calls drawCoreCrewsNav() on every update.
 export function coreCrewsNavScript(): string {
-    const strings = blocksStrings('en')
+    const strings = PAGE_STRINGS.chief
     return `
-    const CORE_CREWS_TAB = ${JSON.stringify(strings.coreCrewsTab)}
-    const CORE_CREW_QUERY = ${JSON.stringify(strings.coreCrew)}
-    const CORE_CREW_RESULTS = 'Results for “' + CORE_CREW_QUERY + '”'
+    // In a Personal workspace the tab is Home Crews and searches "Home Crew" (chief-pin.ts says which is open).
+    const CREW_WORDS = ${JSON.stringify({ chief: { tab: strings.coreCrewsTab, query: strings.coreCrew }, butler: { tab: PAGE_STRINGS.butler.coreCrewsTab, query: PAGE_STRINGS.butler.coreCrew } })}
+    const crewWords = () => CREW_WORDS[window.__crewCubedLeadKind === 'butler' ? 'butler' : 'chief']
+    const coreCrewResults = () => 'Results for “' + crewWords().query + '”'
     const TAB_ON = ['bg-foreground/[0.07]', 'font-medium', 'text-foreground']
     const TAB_OFF = ['text-muted-foreground', 'hover:bg-foreground/[0.04]', 'hover:text-foreground']
     const CUBE_PATHS = ['M12 2.5 3.5 7v10L12 21.5 20.5 17V7z', 'M3.5 7 12 11.5 20.5 7', 'M12 11.5v10']
@@ -29,7 +30,7 @@ export function coreCrewsNavScript(): string {
             input.dispatchEvent(new Event('input', { bubbles: true }))
         }
     }
-    const showingCoreCrews = (nav) => librarySearches(nav).some((input) => input.value.trim() === CORE_CREW_QUERY)
+    const showingCoreCrews = (nav) => librarySearches(nav).some((input) => input.value.trim() === crewWords().query)
     function look(button, on) {
         button.classList.remove(...(on ? TAB_OFF : TAB_ON))
         button.classList.add(...(on ? TAB_ON : TAB_OFF))
@@ -51,10 +52,10 @@ export function coreCrewsNavScript(): string {
             icon.replaceWith(cube)
         }
         const label = tab.querySelector('span')
-        if (label) label.textContent = CORE_CREWS_TAB
+        if (label) label.textContent = crewWords().tab
         tab.addEventListener('click', () => {
             if (discover.getAttribute('aria-current') !== 'page') discover.click()
-            requestAnimationFrame(() => search(nav, CORE_CREW_QUERY))
+            requestAnimationFrame(() => search(nav, crewWords().query))
         })
         // Any other tab of the menu leaves the Core Crews view.
         nav.addEventListener('click', (event) => {
@@ -78,7 +79,7 @@ export function coreCrewsNavScript(): string {
             segment = first.cloneNode(true)
             segment.dataset.crewCubedCoreCrews = ''
             const [label, ...rest] = segment.querySelectorAll('span')
-            if (label) label.textContent = CORE_CREW_QUERY
+            if (label) label.textContent = crewWords().query
             for (const extra of rest) extra.remove()
             segment.addEventListener('click', () => tab.click())
             row.addEventListener('click', (event) => {
@@ -88,6 +89,8 @@ export function coreCrewsNavScript(): string {
             row.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'
             row.prepend(segment)
         }
+        const segmentLabel = segment.querySelector('span')
+        if (segmentLabel && segmentLabel.textContent !== crewWords().query) segmentLabel.textContent = crewWords().query
         segment.setAttribute('aria-pressed', String(on))
         segment.classList.remove(...(on ? SEGMENT_OFF : SEGMENT_ON))
         segment.classList.add(...(on ? SEGMENT_ON : SEGMENT_OFF))
@@ -128,6 +131,8 @@ export function coreCrewsNavScript(): string {
             tab = coreCrewsTab(nav, discover)
             discover.after(tab)
         }
+        const tabLabel = tab.querySelector('span')
+        if (tabLabel && tabLabel.textContent !== crewWords().tab) tabLabel.textContent = crewWords().tab
         const on = showingCoreCrews(nav)
         drawCompactCoreCrews(nav, tab, on)
         look(tab, on)
@@ -140,9 +145,9 @@ export function coreCrewsNavScript(): string {
         if (!on || !dialog) return
         // The text node itself changes, never the heading's children: React still holds them.
         for (const heading of dialog.querySelectorAll('h1, h2, h3')) {
-            if (heading.textContent.trim() !== CORE_CREW_RESULTS) continue
+            if (heading.textContent.trim() !== coreCrewResults()) continue
             const texts = [...heading.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim())
-            if (texts.length === 1) texts[0].nodeValue = CORE_CREWS_TAB
+            if (texts.length === 1) texts[0].nodeValue = crewWords().tab
         }
     }
 `

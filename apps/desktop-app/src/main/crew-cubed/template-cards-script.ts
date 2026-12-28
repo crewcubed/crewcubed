@@ -1,5 +1,5 @@
 import { CUBE_WORDS_BY_INDEX, cubesForNames, LIBRARY_COPIES, toolsSaying } from '@rerun/contracts'
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { PAGE_STRINGS } from '../../shared/crew-blocks/strings'
 
 // [CREW-CUBED] Template cards (docs/crew-cubed/template-cards.md). The part of the hosted page script
 // that draws the Crew badge over each template card of the library: the template's cubes, its name,
@@ -10,9 +10,10 @@ export function templateCardsScript(): string {
     const CUBE_WORDS = ${JSON.stringify(CUBE_WORDS_BY_INDEX)}
     const cubesForNames = ${cubesForNames.toString()}
     const toolsSaying = ${toolsSaying.toString()}
-    const EYEBROW = ${JSON.stringify(blocksStrings('en').templateEyebrow)}
-    const CORE_CREW = ${JSON.stringify(blocksStrings('en').coreCrew)}
-    const CORE_CREW_EYEBROW = ${JSON.stringify(blocksStrings('en').coreCrewEyebrow)}
+    const EYEBROW = ${JSON.stringify(PAGE_STRINGS.chief.templateEyebrow)}
+    // A Core Crew, or a Home Crew of a Personal workspace: each says its own name over the trade.
+    const CREW_TITLE = /^(Core|Home) Crew · /
+    const CREW_EYEBROW = { Core: ${JSON.stringify(PAGE_STRINGS.chief.coreCrewEyebrow)}, Home: ${JSON.stringify(PAGE_STRINGS.butler.coreCrewEyebrow)} }
     const COPIED_SLUGS = new Set(${JSON.stringify(Object.values(LIBRARY_COPIES))})
     const STAGE_W = 1200, STAGE_H = 630, COLUMN_MARGIN = 36
     const TILTS = [-6, 4, -3, 6]
@@ -114,7 +115,7 @@ export function templateCardsScript(): string {
         if (names.length > 4) stage.appendChild(part('div', 'left:530px;top:520px;color:#fff;font-size:28px;font-weight:800', '+' + (names.length - 4)))
         const one = names.length <= 1
         // A Core Crew is titled 'Core Crew · <trade>': the eyebrow says Core Crew, the heading the trade.
-        const core = template.title.startsWith(CORE_CREW + ' · ')
+        const core = template.title.match(CREW_TITLE)
         // The words stand in one column that wraps instead of cutting: a long trade or tagline takes more
         // lines, and fitWords shrinks the type only if the column still runs past the banner.
         const column = part('div', 'left:620px;top:' + COLUMN_MARGIN + 'px;width:540px;height:' + (STAGE_H - 2 * COLUMN_MARGIN) + 'px;display:flex;flex-direction:column;justify-content:center;gap:16px;overflow-wrap:anywhere')
@@ -124,8 +125,8 @@ export function templateCardsScript(): string {
             column.appendChild(node)
             return node
         }
-        flow('color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CORE_CREW_EYEBROW : EYEBROW)
-        const heading = names.length === 1 ? names[0] : core ? template.title.slice(CORE_CREW.length + 3) : template.title
+        flow('color:rgba(255,255,255,.7);font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase', core ? CREW_EYEBROW[core[1]] : EYEBROW)
+        const heading = names.length === 1 ? names[0] : core ? template.title.slice(core[0].length) : template.title
         flow('color:#fff;font-size:' + (heading.length > 24 ? 50 : heading.length > 12 ? 60 : 72) + 'px;font-weight:800;letter-spacing:-.02em;line-height:1.05', heading).dataset.crewCubedFit = ''
         const line = one ? (template.tagline || template.title) : several ? (template.tagline || names.join(', ')) : names.join(', ')
         flow('color:rgba(255,255,255,.82);font-size:26px;font-weight:500;line-height:1.3', line).dataset.crewCubedFit = ''

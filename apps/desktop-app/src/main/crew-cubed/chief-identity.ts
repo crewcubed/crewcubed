@@ -5,7 +5,7 @@
 // Chief would be lost; the hub's agent list does, and is read once per workspace and again whenever its
 // Crew Members change (crew-cubed-chief.ts). A failed read leaves the name rule in charge.
 
-import { chiefIdOf, type CoworkerDockState } from '@rerun/contracts'
+import { leadOf, type CoworkerDockState, type LeadKind } from '@rerun/contracts'
 import { hubGet, onDockState, readAgents, resolveWorkspace, type HubFetcher } from '../crew-blocks/data'
 import { serverOrigin } from '../server'
 import { hubSessionFetch } from './hub-session'
@@ -13,12 +13,25 @@ import { hubSessionFetch } from './hub-session'
 const SETTLE_MS = 1_500
 
 const known = new Map<string, string | null>()
+// Chief, or Butler in a Personal workspace (docs/crew-cubed/crew-home-plan.md).
+const kinds = new Map<string, LeadKind>()
+// The workspace whose crew was read last: the open one, where the dock has not said which is open.
+let lastRead: string | null = null
 const seen = new Map<string, string>()
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setTimeout> | null = null
 
 export function knownChiefId(workspaceKey: string | null | undefined): string | null {
     return workspaceKey ? (known.get(workspaceKey) ?? null) : null
+}
+
+// Null until the hub's list was read, or where it holds no lead.
+export function knownLeadKind(workspaceKey: string | null | undefined): LeadKind | null {
+    return workspaceKey ? (kinds.get(workspaceKey) ?? null) : null
+}
+
+export function lastReadLeadKind(): LeadKind | null {
+    return knownLeadKind(lastRead)
 }
 
 export function onChiefLearnt(listener: () => void): () => void {
@@ -28,9 +41,13 @@ export function onChiefLearnt(listener: () => void): () => void {
 
 // From any agent list that carries descriptions: Crew HQ's read calls this too.
 export function learnChief(workspaceKey: string, agents: readonly { id: string; name: string; description?: string | null }[]): void {
-    const chiefId = chiefIdOf(agents)
-    if (known.has(workspaceKey) && known.get(workspaceKey) === chiefId) return
+    lastRead = workspaceKey
+    const lead = leadOf(agents)
+    const chiefId = lead?.id ?? null
+    if (known.has(workspaceKey) && known.get(workspaceKey) === chiefId && (kinds.get(workspaceKey) ?? null) === (lead?.kind ?? null)) return
     known.set(workspaceKey, chiefId)
+    if (lead) kinds.set(workspaceKey, lead.kind)
+    else kinds.delete(workspaceKey)
     for (const listener of listeners) listener()
 }
 

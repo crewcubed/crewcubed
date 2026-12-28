@@ -6,15 +6,18 @@
 
 type CatalogueTemplate = { id: string; slug: string; title: string; category: string }
 
-export function ownLibraryTemplates<T extends CatalogueTemplate>(templates: T[], copies: Record<string, string>, unlistedCategories: Record<string, string>): T[] {
+// `home`: a Personal workspace, where the Home Crews take the Core Crews' place and no Core Crew is listed; a Work
+// workspace lists no Home Crew (docs/crew-cubed/crew-home-plan.md).
+export function ownLibraryTemplates<T extends CatalogueTemplate>(templates: T[], copies: Record<string, string>, unlistedCategories: Record<string, string>, home = false): T[] {
     const copied = new Set(Object.values(copies))
     const originalCategory = new Map(templates.filter((template) => copied.has(template.slug)).map((template) => [template.slug, template.category]))
+    const crewOf = (title: string) => (/^core crew(\s*·|$)/i.test(title) ? 'work' : /^home crew(\s*·|$)/i.test(title) ? 'home' : null)
     return templates
-        .filter((template) => !copied.has(template.slug))
+        .filter((template) => !copied.has(template.slug) && crewOf(template.title) !== (home ? 'work' : 'home'))
         .map((template) => {
             // The Core Crews have a tab of their own: a category the library does not know keeps them off every
             // shelf, "Other" included (Jason, 2026-12-16), and the tab's search still finds them.
-            if (template.title === 'Core Crew' || template.title.startsWith('Core Crew · ')) return { ...template, category: 'core-crew' }
+            if (crewOf(template.title)) return { ...template, category: 'core-crew' }
             const original = copies[template.id]
             const category = original ? (originalCategory.get(original) ?? unlistedCategories[original]) : undefined
             return category ? { ...template, category } : template
@@ -102,7 +105,7 @@ export function libraryCatalogueScript(copies: Record<string, string>, unlistedC
         if (!action || init.body !== '[]' || action !== (await findLibraryAction())) return answer
         try {
             const bytes = new Uint8Array(await answer.clone().arrayBuffer())
-            const rewritten = rewriteTemplateRows(bytes, (templates) => ownLibraryTemplates(templates, LIBRARY_COPY_SLUGS, UNLISTED_CATEGORIES))
+            const rewritten = rewriteTemplateRows(bytes, (templates) => ownLibraryTemplates(templates, LIBRARY_COPY_SLUGS, UNLISTED_CATEGORIES, window.__crewCubedLeadKind === 'butler'))
             return rewritten ? new Response(rewritten, { status: answer.status, statusText: answer.statusText, headers: answer.headers }) : answer
         } catch {
             return answer

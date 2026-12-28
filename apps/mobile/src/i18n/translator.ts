@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from '@rerun/i18n'
 import { createTranslator } from 'use-intl'
 
 import { BRAND_NAME } from '@/config/brand'
+import { currentLeadKind } from '@/config/crew-cubed-lead' // [CREW-CUBED] Butler's workspace
 import { messagesFor, type MobileMessages } from '@/i18n/messages'
 
 let current: Locale = DEFAULT_LOCALE
@@ -24,5 +25,5 @@ export function currentBrandName(): string {
 // For code that runs outside the React tree (an alert raised from a callback, a push handler): the
 // strings of the language and the brand the provider last rendered in. Inside a component, `useTranslations`.
 export function translatorFor<Namespace extends keyof MobileMessages>(namespace: Namespace) {
-    return createTranslator({ locale: current, messages: messagesFor(current, currentBrand), namespace })
+    return createTranslator({ locale: current, messages: messagesFor(current, currentBrand, currentLeadKind()), namespace })
 }

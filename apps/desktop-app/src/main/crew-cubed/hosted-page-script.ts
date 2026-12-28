@@ -1,4 +1,4 @@
-import { blocksStrings } from '../../shared/crew-blocks/strings'
+import { LEAD_DEPTS } from '@rerun/contracts'
 import { rerunTextPatterns } from './rerun-text'
 import { templateCardsScript } from './template-cards-script'
 import { portraitCubesScript } from './portrait-cubes-script'
@@ -35,7 +35,8 @@ export function hostedPageScript(): string {
     const CREW = ${JSON.stringify(crew)}
     const MIN_WIDTH = ${SIGN_IN_MIN_WIDTH}
     const BOARD_ID = 'crew-cubed-sign-in-board'
-    const HQ = ${JSON.stringify(blocksStrings('en').hq)}
+    // The lead's Dept.: Crew HQ, or Home Base in a Personal workspace.
+    const HQ = ${JSON.stringify(Object.values(LEAD_DEPTS))}
     const RERUN_TEXTS = ${JSON.stringify(rerunTextPatterns())}.map((source) => new RegExp(source))
     const BUILDING_TEXTS = ${JSON.stringify(buildingTexts())}
     const LABEL_TEXTS = new Map(Object.entries(${JSON.stringify(labelTexts())}))
@@ -161,7 +162,7 @@ ${barHoleScript()}
         for (const button of document.querySelectorAll('section > button[aria-expanded]')) {
             const section = button.parentElement
             section.parentElement.dataset.crewCubedBoxes = ''
-            if (button.textContent.trim() === HQ) section.dataset.crewCubedHq = ''
+            if (HQ.includes(button.textContent.trim())) section.dataset.crewCubedHq = ''
             else delete section.dataset.crewCubedHq
         }
     }

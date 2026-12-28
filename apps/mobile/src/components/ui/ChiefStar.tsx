@@ -3,15 +3,19 @@
 // picture, and a star before his name. He keeps it whatever a workspace renames him or however it
 // changes his picture. "Chief" is his role's name in every language, so it is not translated.
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
-import { CHIEF_STAR, CHIEF_STAR_COLOUR } from '@rerun/contracts'
+import { CHIEF_STAR, CHIEF_STAR_COLOUR, leadLabel } from '@rerun/contracts'
+
+import { currentLeadKind } from '@/config/crew-cubed-lead'
 
 import { useTheme } from '@/theme/theme'
 
 export const CHIEF_STAR_LABEL = 'Chief'
 
-// What a screen reader says for him: his name, and "Chief" after a name of a workspace's own.
+// What a screen reader says for the lead: the name, and "Chief" (or "Butler", in a Personal workspace) after a name
+// of a workspace's own.
 export function chiefLabel(name: string): string {
-    return name.trim().toLowerCase() === CHIEF_STAR_LABEL.toLowerCase() ? name : `${name} (${CHIEF_STAR_LABEL})`
+    const label = leadLabel(currentLeadKind())
+    return name.trim().toLowerCase() === label.toLowerCase() ? name : `${name} (${label})`
 }
 
 // Placed by the caller (absolute, on the picture's corner); `size` is the disc's width.
