@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CHIEF_DESCRIPTION, chiefFirst, chiefIdOf, isChiefDescription } from './crew-cubed-chief.js'
+import { BUTLER_DESCRIPTION, CHIEF_DESCRIPTION, chiefFirst, chiefIdOf, isButlerDescription, isChiefDescription, leadOf } from './crew-cubed-chief.js'
 
 const team = [
     { id: 'a1', name: 'Front Desk' },
@@ -43,5 +43,29 @@ describe('Chief pinned first', () => {
         expect(chiefFirst(['a2', 'c1', 'a1'], 'c1')).toEqual(['c1', 'a2', 'a1'])
         expect(chiefFirst([], 'c1')).toEqual(['c1'])
         expect(chiefFirst(['a2'], null)).toEqual(['a2'])
+    })
+})
+
+// docs/crew-cubed/crew-home-plan.md: a Personal workspace is led by Butler.
+describe('Butler, the lead of a Personal workspace', () => {
+    it('is found by his description, then by his name, and pinned like Chief', () => {
+        const home = [
+            { id: 'h1', name: 'Holly', description: 'Keeps the calendar.' },
+            { id: 'b1', name: 'Jeeves', description: BUTLER_DESCRIPTION },
+        ]
+        expect(leadOf(home)).toEqual({ id: 'b1', kind: 'butler' })
+        expect(chiefIdOf(home)).toBe('b1')
+        expect(leadOf([{ id: 'b2', name: ' butler ' }])).toEqual({ id: 'b2', kind: 'butler' })
+        expect(isButlerDescription(CHIEF_DESCRIPTION)).toBe(false)
+        expect(isChiefDescription(BUTLER_DESCRIPTION)).toBe(false)
+    })
+
+    it('never takes the place of Chief in a Work workspace', () => {
+        const work = [
+            { id: 'x', name: 'Butler', description: BUTLER_DESCRIPTION },
+            { id: 'c1', name: 'Chief', description: CHIEF_DESCRIPTION },
+        ]
+        expect(leadOf(work)).toEqual({ id: 'c1', kind: 'chief' })
+        expect(leadOf([{ id: 'a', name: 'Ann' }])).toBeNull()
     })
 })

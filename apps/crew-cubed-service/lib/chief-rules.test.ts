@@ -10,6 +10,7 @@ vi.mock('../chief/rules-versions.json', async original => {
 
 const { bringChiefRulesUpToDate, upgradeRules, RULES_VERSION } = await import('./chief-rules')
 const { RULES_BLOCK_TEXT } = await import('../chief/rules-block.generated')
+const { BUTLER_RULES_BLOCK_TEXT, BUTLER_RULES_VERSION } = await import('../chief/butler-rules.generated')
 type OrgCall = Parameters<typeof bringChiefRulesUpToDate>[0]
 
 function fakeOrg(soul: string | null, crew = [{ id: 'chief', name: 'Chief' }]) {
@@ -58,5 +59,17 @@ describe("Chief's rules in a live workspace", () => {
         expect(await bringChiefRulesUpToDate(current.org, 1)).toBe('current')
         expect(current.writes).toEqual([])
         expect(await bringChiefRulesUpToDate(fakeOrg(OLD, [{ id: 'n', name: 'Nora' }]).org, 1)).toBe('noChief')
+    })
+
+    // docs/crew-cubed/crew-home-plan.md: Butler's block has its own marker and versions.
+    it("keeps Butler's rules the same way, and never writes Chief's over them", async () => {
+        const OLD_BUTLER = '<!-- crew-cubed:butler-rules v0 -->\nold butler rules\n<!-- /crew-cubed:butler-rules -->'
+        expect(upgradeRules(BUTLER_RULES_BLOCK_TEXT)).toEqual({ soul: BUTLER_RULES_BLOCK_TEXT, outcome: 'current' })
+        expect(BUTLER_RULES_BLOCK_TEXT).toContain(`<!-- crew-cubed:butler-rules v${BUTLER_RULES_VERSION} -->`)
+        // One we never shipped reads as edited by its owner.
+        expect(upgradeRules(OLD_BUTLER)).toEqual({ soul: OLD_BUTLER, outcome: 'edited' })
+        const live = fakeOrg(BUTLER_RULES_BLOCK_TEXT, [{ id: 'butler', name: 'Butler' }])
+        expect(await bringChiefRulesUpToDate(live.org, 1)).toBe('current')
+        expect(live.writes).toEqual([])
     })
 })

@@ -21,6 +21,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, status = 'activ
             if (kvDown || new Headers(init?.headers).get('authorization') !== 'Bearer kv-token') return json({ error: 'down' }, 500)
             const [command, ...args] = body as (string | number)[]
             if (command === 'GET') return json({ result: kv.get(String(args[0])) ?? null })
+            if (command === 'HGET') return json({ result: (JSON.parse(kv.get(String(args[0])) ?? '{}') as Record<string, string>)[String(args[1])] ?? null })
             const [, , key, expected, next] = args
             const stored = kv.get(String(key))
             let version = 0
@@ -36,7 +37,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, status = 'activ
         const base = '/api/organization/v1'
         if (url.pathname === `${base}/workspaces/7`) return ours ? json({ id: 7, status, credit: { usedMicros: 0, leftMicros: 1, given: true } }) : json({ error: 'Not found' }, 404)
         if (url.pathname === `${base}/templates` && method === 'GET')
-            return json({ data: [{ id: 't-all', name: 'Sales Crew', description: 'd', coworkers: [{ name: 'Ann', role: 'Rep' }], sourceWorkspaceId: null, reach: { kind: 'all' }, installCount: 0, capturedAt: 'x' }, { id: 't-int', name: 'Internal', description: 'd', coworkers: [], sourceWorkspaceId: null, reach: { kind: 'internal' }, installCount: 0, capturedAt: 'x' }] })
+            return json({ data: [{ id: 't-all', name: 'Sales Crew', description: 'd', coworkers: [{ name: 'Ann', role: 'Rep' }], sourceWorkspaceId: null, reach: { kind: 'all' }, installCount: 0, capturedAt: 'x' }, { id: 't-home', name: 'Home Crew', description: 'h', coworkers: [{ name: 'Holly', role: 'Calendar' }], sourceWorkspaceId: null, reach: { kind: 'all' }, installCount: 0, capturedAt: 'x' }, { id: 't-int', name: 'Internal', description: 'd', coworkers: [], sourceWorkspaceId: null, reach: { kind: 'internal' }, installCount: 0, capturedAt: 'x' }] })
         if (url.pathname === `${base}/workspaces/7/boxes` && method === 'GET') return json({ boxes: state.boxes.map(b => ({ ...b, createdAt: null })) })
         if (url.pathname === `${base}/workspaces/7/boxes` && method === 'POST') {
             state.boxes.push({ id: `b${state.boxes.length + 1}`, name: body.names[0], coworkerCount: 0 })
@@ -78,9 +79,33 @@ describe('the Crew Cubed service', () => {
     it('lists only the templates every workspace may install', async () => {
         const hub = fakeHub()
         const res = await handle(req('GET', '/v1/catalog'), ENV, hub.send)
-        expect(await res.json()).toEqual({ core: [{ id: 't-all', name: 'Sales Crew', description: 'd', members: [{ name: 'Ann', role: 'Rep' }], art: null }], library: [] })
+        expect(await res.json()).toEqual({ kind: 'work', core: [{ id: 't-all', name: 'Sales Crew', description: 'd', members: [{ name: 'Ann', role: 'Rep' }], art: null }], library: [] })
         expect(hub.calls.find(c => c.path.endsWith('/templates'))?.auth).toBe('Bearer rko_test')
         expect(hub.calls.find(c => c.path === '/api/v1/me')?.auth).toBe('Bearer user-token')
+    })
+
+    // docs/crew-cubed/crew-home-plan.md: Work and Personal are two workspaces, each with its own templates.
+    it('shows a Personal workspace the Home Crews, and a Work one none of them', async () => {
+        const personal = new Map([['workspace-kinds:v1', JSON.stringify({ 7: 'personal' })]])
+        const home = await (await handle(req('GET', '/v1/catalog'), ENV, fakeHub({ kv: personal }).send)).json()
+        expect(home).toEqual({ kind: 'personal', core: [{ id: 't-home', name: 'Home Crew', description: 'h', members: [{ name: 'Holly', role: 'Calendar' }], art: null }], library: [] })
+        const work = await (await handle(req('GET', '/v1/catalog'), ENV, fakeHub().send)).json()
+        expect(work.core.map((template: { id: string }) => template.id)).toEqual(['t-all'])
+    })
+
+    it('installs only the templates of its own kind of workspace', async () => {
+        const personal = new Map([['workspace-kinds:v1', JSON.stringify({ 7: 'personal' })]])
+        const wrong = await handle(req('POST', '/v1/templates/install', { templateId: 't-all', deptId: 'b1' }), ENV, fakeHub({ kv: personal }).send)
+        expect([wrong.status, (await wrong.json()).error.code]).toEqual([404, 'notInCatalog'])
+        expect((await handle(req('POST', '/v1/templates/install', { templateId: 't-home', deptId: 'b1' }), ENV, fakeHub({ kv: personal }).send)).status).toBe(200)
+        const other = await handle(req('POST', '/v1/templates/install', { templateId: 't-home', deptId: 'b1' }), ENV, fakeHub().send)
+        expect([other.status, (await other.json()).error.code]).toEqual([404, 'notInCatalog'])
+    })
+
+    it('shows the Work library when the store cannot say which kind it is, and installs nothing', async () => {
+        const down = fakeHub({ kvDown: true })
+        expect((await (await handle(req('GET', '/v1/catalog'), ENV, down.send)).json()).kind).toBe('work')
+        expect((await handle(req('POST', '/v1/templates/install', { templateId: 't-all', deptId: 'b1' }), ENV, down.send)).status).toBe(503)
     })
 
     it('installs a Core Crew template into the Dept. named by id', async () => {

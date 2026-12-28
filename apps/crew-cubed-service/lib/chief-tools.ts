@@ -1,6 +1,6 @@
 // Chief's Crew Cubed tools (docs/crew-cubed/chief-powers.md, section 3), as functions of the workspace
 // and the input. The MCP door (lib/mcp.ts) checks the token, the pause, the workspace and the limits first.
-import { SETTINGS_SCREENS } from '@rerun/contracts'
+import { LEAD_DEPTS, LEAD_NAMES, SETTINGS_SCREENS, type LeadKind } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { matchTrades } from '../chief/trades.js'
@@ -27,6 +27,8 @@ export type ChiefContext = {
     ask(kind: ChangeKind, input: unknown): Promise<Outcome>
     outcomes(): Promise<Outcome[]>
     serviceOrigin: string
+    // A Personal workspace, led by Butler (lib/workspace-kind.ts): its templates are the Home Crews.
+    personal?: boolean
 }
 
 // Which of the newer tools a workspace has (CHIEF_CREW_ROLLOUT, CHIEF_NEXT_ROLLOUT).
@@ -51,6 +53,7 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
     writes: false,
     async run(ctx, { trade }) {
         await ctx.reserve(1)
+        if (ctx.personal) return homeCrews(ctx, trade)
         const templates = await coreTemplates(ctx.org)
         const names = trade ? matchTrades(trade).map(match => match.templateName) : []
         const matches = names.flatMap(name => templates.filter(template => template.name === name))
@@ -65,6 +68,26 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
         const list = trade ? [] : templates.map(({ id, name }) => ({ id, name }))
         return answer(`${trade ? 'No Core Crew for that trade. Offer the general Core Crew, or build from scratch and say so.' : `${templates.length} Core Crew templates.`}${jobs}`, { templates: list, ...(shown[0] ? { general: shown[0] } : {}) })
     },
+}
+
+// A Personal workspace: the Home Crews, and never a Core Crew by trade. A need is matched on the words of a template's own
+// name ("Home Crew · Travel" for "help me plan a trip to travel more"); with none named, the plain Home Crew.
+const HOME_PREFIX = /^home crew\s*·\s*/i
+async function homeCrews(ctx: ChiefContext, need: string | undefined): Promise<ToolAnswer> {
+    const templates = await coreTemplates(ctx.org, 'personal')
+    const general = plainCoreCrew(templates)
+    const said = (need ?? '').toLowerCase()
+    const words = (template: { name: string }) => template.name.replace(HOME_PREFIX, '').toLowerCase().split(/[^a-z]+/).filter(word => word.length > 3)
+    const named = said ? templates.filter(template => template !== general && words(template).some(word => new RegExp(`\\b${word}`).test(said))) : []
+    const wanted = named.length ? named : general ? [general] : []
+    const toRead = wanted.filter(lacksJobs).length
+    if (toRead) await ctx.reserve(toRead * JOB_READS)
+    const read = await Promise.all(wanted.map(template => withJobs(ctx.org, template).catch(() => template)))
+    const shown = read.map(({ id, name, description, coworkers }) => ({ id, name, description, crewMembers: coworkers }))
+    const jobs = shown.length ? ' Tell the person what each one does from its role here, in your own words and nothing more; one without a role you only name.' : ''
+    if (named.length) return answer(`${named.length} Home Crew for that, best first.${jobs}`, { templates: shown })
+    const list = templates.map(({ id, name, description }) => ({ id, name, description }))
+    return answer(`${templates.length} Home Crew templates.${need ? ' None is named for that: offer the plain Home Crew, or build from scratch and say so.' : ''}${jobs}`, { templates: list, ...(shown[0] ? { general: shown[0] } : {}) })
 }
 
 // --- the changes an admin answers ------------------------------------------------------------------------
@@ -169,7 +192,8 @@ const RUN_STATES = ['idle', 'working', 'error', 'waiting_human', 'offline'] as c
 const usageAnswer = z.object({ workspaces: z.array(z.object({ workspaceId: z.number(), leftMicros: z.number(), spentPerDayMicros: z.number() })) })
 const accessAnswer = z.object({ settings: z.object({ features: z.looseObject({ usage: z.boolean().optional() }) }) })
 
-const CHIEF = { name: 'Chief', dept: 'Crew HQ' }
+// The lead is never listed among the crew he reports on: Chief in Crew HQ, Butler in Home Base.
+const isLead = (member: { name: string; dept: string | null }) => (Object.keys(LEAD_NAMES) as LeadKind[]).some(kind => member.name === LEAD_NAMES[kind] && member.dept === LEAD_DEPTS[kind])
 
 const status: ToolDef<z.infer<typeof statusInput>> = {
     name: 'crew_status',
@@ -194,7 +218,7 @@ const status: ToolDef<z.infer<typeof statusInput>> = {
                     state: (RUN_STATES as readonly string[]).includes(agent.status ?? '') ? (agent.status as (typeof RUN_STATES)[number]) : 'offline',
                     description: (agent.description ?? '').slice(0, DESCRIPTION_MAX),
                 }))
-                .filter(member => !(member.name === CHIEF.name && member.dept === CHIEF.dept))
+                .filter(member => !isLead(member))
             return answer(`${crew.length} Crew Members. Whether one is switched on or off is not shown here.`, { crewMembers: crew })
         }
         await ctx.reserve(2)
@@ -263,11 +287,22 @@ export const WRITING_TOOLS: ReadonlySet<string> = new Set(CHIEF_TOOLS.filter(too
 // What tools/list shows: each input as JSON Schema, made from the same zod schema that checks it.
 const reaches = (tool: ToolDef<unknown>, { crew, next }: Reach) => (crew || !tool.crew) && (next || !tool.next)
 
-export function toolList(reach: Reach): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
-    return CHIEF_TOOLS.filter(tool => reaches(tool, reach)).map(tool => {
+// The words of a home, for Butler: the tools are the same, and what they are called in a Personal workspace is not.
+const HOME_WORDS: readonly [RegExp, string][] = [
+    [/Core Crew/g, 'Home Crew'],
+    [/when a business starts out/g, 'when a home starts out'],
+    [/only those the business needs/g, 'only those the home needs'],
+    [/their trade or the worker they want, e\.g\. \\"I run a barbershop\\"/g, 'what they want help with, e.g. \\"planning our trips\\"'],
+    [/With trade, only the Home Crews for that trade, with their Crew Members and what each one does\. `general` is the Home Crew for everybody else: a trade we have no crew for, or a personal life\./g, 'With trade, only the Home Crews named for that need, with their Crew Members and what each one does. `general` is the plain Home Crew.'],
+]
+
+export function toolList(reach: Reach, personal = false): { name: string; description: string; inputSchema: Record<string, unknown> }[] {
+    const list = CHIEF_TOOLS.filter(tool => reaches(tool, reach)).map(tool => {
         const { $schema: _, ...inputSchema } = z.toJSONSchema(tool.input, { io: 'input' }) as Record<string, unknown>
         return { name: tool.name, description: tool.description, inputSchema }
     })
+    if (!personal) return list
+    return JSON.parse(HOME_WORDS.reduce((text, [from, to]) => text.replace(from, to), JSON.stringify(list))) as typeof list
 }
 
 export async function runTool(ctx: ChiefContext, name: string, args: unknown, reach: Reach = { crew: true, next: true }): Promise<ToolAnswer> {

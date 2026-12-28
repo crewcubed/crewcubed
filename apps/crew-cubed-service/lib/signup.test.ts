@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { BUTLER_DESCRIPTION } from '@rerun/contracts'
+
+import { BUTLER_RULES_BLOCK_TEXT } from '../chief/butler-rules.generated.js'
 import { RULES_BLOCK_TEXT } from '../chief/rules-block.generated.js'
 import { handle, type ServiceEnv } from './router.js'
 import { startAnswers } from './signup-answers.js'
@@ -156,7 +159,7 @@ function world() {
     return {
         kv, checkouts, workspaces, mails, told, hellos, log, faults, state, setUp, run,
         bought: async (id = ID, env = ENV) => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'checkout.session.completed', data: { object: { object: 'checkout.session', id, mode: 'subscription', payment_link: 'plink_plan' } } }), env),
-        invoice: async () => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'invoice.paid', data: { object: { object: 'invoice', id: 'in_1', billing_reason: 'subscription_create', subscription: 'sub_plan' } } })),
+        invoice: async (id = 'in_1', reason = 'subscription_create') => run(await signed('/v1/stripe/webhook', 'stripe-signature', 'whsec_stripe', { type: 'invoice.paid', data: { object: { object: 'invoice', id, billing_reason: reason, subscription: 'sub_plan' } } })),
         ready: async (id = 40, secret = 'whsec_hub', type = 'workspace.ready') => run(await signed('/v1/hub/events', 'rerun-signature', secret, { type, workspace: { id: String(id) } })),
         sweep: (env = ENV) => run(new Request('https://service.test/v1/sign-ups/sweep', { headers: { authorization: 'Bearer cron' } }), env),
         rows: () => Object.values(JSON.parse(kv.get('upgrades:v1:signups') ?? '{}') as Record<string, string>).map(row => JSON.parse(row)),
@@ -221,6 +224,79 @@ describe('sign-ups made by the service', () => {
         // A hello that names a trade once made Chief add the whole Core Crew unasked.
         expect(w.hellos[0]).toMatch(/recommend (a crew|one) before you add anybody/)
         expect(w.mails).toHaveLength(1)
+    })
+
+    // docs/crew-cubed/crew-home-plan.md: Work and Personal are two workspaces, the Personal one led by Butler.
+    const HOME: ServiceEnv = { ...ENV, PERSONAL_WORKSPACES: 'on' }
+
+    it('gives a personal life a workspace of its own, led by Butler', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('p', '', '', 'The Lees') }))
+        await w.bought(ID, HOME)
+        await w.invoice()
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.workspaces).toMatchObject([{ name: 'The Lees', externalId: ID, credits: 500, members: ['sam@fade.test'], boxes: [{ name: 'Home Base' }], schedules: [{ name: 'Daily check-in' }], agents: [{ name: 'Butler', soul: BUTLER_RULES_BLOCK_TEXT, description: BUTLER_DESCRIPTION }] }])
+        expect(w.hellos).toHaveLength(1)
+        expect(w.hellos[0]).toMatch(/^Hi Butler, I just signed up\. This workspace is for my home and personal life\. I call it The Lees\./)
+        expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 40: 'personal' })
+        expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40 })
+        expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], subject: 'Butler is ready for you' }])
+        expect(w.mails[0]!.html).toContain('Butler, who leads your Home Crew')
+        expect(w.mails[0]!.html).toContain('<b>3. Answer Butler</b>')
+        expect(w.mails[0]!.html).not.toMatch(/Chief|app\.crewcubed\.com|rerun/i)
+        expect(JSON.stringify(w.workspaces[0]!.schedules)).not.toContain('Chief')
+    })
+
+    it('makes two workspaces for both, each with its lead and its credits, and one email', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'The Lees') }))
+        await w.bought(ID, HOME)
+        await w.invoice()
+        w.setUp()
+        await w.sweep(HOME)
+        // The Work one is ready and its owner let in; the Personal one is being set up, and the email waits for it.
+        expect(w.workspaces).toMatchObject([{ id: 40, name: 'Fade Bros', externalId: ID, members: ['sam@fade.test'] }, { id: 41, name: 'The Lees', externalId: `${ID}:personal`, members: [] }])
+        expect(JSON.parse(w.kv.get('workspace-kinds:v1')!)).toEqual({ 41: 'personal' })
+        expect(w.mails).toEqual([])
+        w.setUp()
+        await w.sweep(HOME)
+        const [work, home] = w.workspaces
+        expect(work).toMatchObject({ credits: 500, boxes: [{ name: 'Crew HQ' }], agents: [{ name: 'Chief', soul: RULES_BLOCK_TEXT }] })
+        expect(home).toMatchObject({ credits: 500, members: ['sam@fade.test'], boxes: [{ name: 'Home Base' }], agents: [{ name: 'Butler', soul: BUTLER_RULES_BLOCK_TEXT }] })
+        expect(w.hellos.map(hello => hello.slice(0, 9))).toEqual(['Hi Chief,', 'Hi Butler'])
+        expect(w.hellos[0]).toContain('My personal life has a workspace of its own')
+        expect(w.hellos[0]).not.toContain('Dept.')
+        expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ work: 40, personal: 41 })
+        expect(w.mails).toHaveLength(1)
+        expect(w.mails[0]).toMatchObject({ subject: 'Chief is ready for you' })
+        expect(w.mails[0]!.html).toContain('Your two Crew Cubed workspaces are ready: Fade Bros for work, led by Chief, and The Lees for home, led by Butler.')
+        expect(w.mails[0]!.html).toContain('Each workspace comes with 500 AI credits every month')
+        expect(w.told.at(-1)).toContain('Their Personal workspace is 41.')
+        expect(w.rows()).toEqual([])
+        // Every event again makes nothing twice.
+        await w.bought(ID, HOME)
+        await w.sweep(HOME)
+        expect(w.workspaces).toHaveLength(2)
+        expect(w.mails).toHaveLength(1)
+        expect(w.hellos).toHaveLength(2)
+        // A renewal brings the plan's credits to both.
+        await w.invoice('in_2', 'subscription_cycle')
+        expect(w.workspaces.map(each => each.credits)).toEqual([1000, 1000])
+        await w.invoice('in_2', 'subscription_cycle')
+        expect(w.workspaces.map(each => each.credits)).toEqual([1000, 1000])
+    })
+
+    it('keeps one workspace, Chief and a home Dept. while two workspaces are switched off', async () => {
+        const w = world()
+        w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'The Lees') }))
+        await w.bought()
+        w.setUp()
+        await w.sweep()
+        expect(w.workspaces).toHaveLength(1)
+        expect(w.workspaces[0]).toMatchObject({ boxes: [{ name: 'Crew HQ' }, { name: 'The Lees' }], agents: [{ name: 'Chief' }] })
+        expect(w.kv.has('workspace-kinds:v1')).toBe(false)
+        expect(w.kv.has('workspace-pairs:v1')).toBe(false)
     })
 
     it('lets the customer in when the home Dept. cannot be made', async () => {
