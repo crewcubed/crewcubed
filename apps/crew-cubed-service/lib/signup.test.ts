@@ -188,7 +188,7 @@ describe('sign-ups made by the service', () => {
         expect((await w.ready()).status).toBe(200)
         const [at] = w.workspaces
         expect(at).toMatchObject({ credits: 500, members: ['sam@fade.test'], schedules: [{ name: 'Daily check-in' }], agents: [{ name: 'Chief', soul: RULES_BLOCK_TEXT }] })
-        expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], from: 'Crew Cubed <chief@crewcubed.com>', subject: 'Your Crew Cubed crew is ready' }])
+        expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], from: 'Crew Cubed <chief@crewcubed.com>', subject: 'Chief is ready for you' }])
         expect(w.mails[0]!.html).toContain('Hi Sam,')
         expect(w.mails[0]!.html).not.toMatch(/app\.crewcubed\.com|secret\.invite|rerun/i)
         const order = ['POST /workspaces', 'POST /workspaces/40/credit', 'POST /workspaces/40/tools/send_message', 'POST /workspaces/40/members', 'POST /emails'].map(act => w.log.indexOf(act))
