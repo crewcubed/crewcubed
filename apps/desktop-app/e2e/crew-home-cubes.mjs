@@ -59,17 +59,18 @@ try {
     check('each has its own two arms and two legs', drawn.every((one) => one.limbs === 4), drawn.filter((one) => one.limbs !== 4))
     await page.screenshot({ path: join(outDir, 'home-cubes.png') })
 
-    // The family's floor: its wall of doors covers all but the legs of whoever delivers there.
-    const cover = await page.$eval('.hq-family-cover', (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width } }).catch(() => null)
-    check("the family's floor is on top, under its wall of doors", !!cover && cover.width > 300, cover)
+    // The family's floor: the plane ends there, so only the legs of whoever delivers there show.
+    const cover = await page.$eval('.hq-floor-family', (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width } }).catch(() => null)
+    check("the family's floor is on top, a strip as tall as a pair of legs", !!cover && cover.width > 300 && cover.bottom - cover.top < 20, cover)
+    check('each floor under it has a flight of stairs', (await page.$$('.hq-stairs')).length >= 3, null)
     check("Butler has an ordinary desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
     const upstairs = async (sceneId, shot) => {
         await page.evaluate((id) => window.crewHqDebug?.play(id), sceneId)
         const seen = await page.waitForFunction((bottom) => {
-            const up = [...document.querySelectorAll('.hq-character')].map((el) => el.getBoundingClientRect()).find((box) => box.top < bottom - 8 && box.left > 80)
+            const up = [...document.querySelectorAll('.hq-character')].map((el) => el.getBoundingClientRect()).find((box) => Math.abs(box.bottom - bottom) < 6 && box.left > 80)
             return up ? { top: up.top, bottom: up.bottom } : null
         }, cover.bottom, { timeout: 60000 }).then((handle) => handle.jsonValue()).catch(() => null)
-        check(`${sceneId}: a Crew Member walks the family's floor with only its legs under the doors`, !!seen && seen.bottom > cover.bottom && seen.bottom - cover.bottom < 20, seen)
+        check(`${sceneId}: a Crew Member walks the family's floor, cut off above the legs`, !!seen && seen.top < cover.top - 10, seen)
         await page.waitForTimeout(600)
         await page.screenshot({ path: join(outDir, shot) })
     }

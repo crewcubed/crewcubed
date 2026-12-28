@@ -214,6 +214,8 @@ const WALK_MS_PER_UNIT = 6
 const ROLL_MS_PER_UNIT = 5
 const DEPTH_STEP_MS = 300
 const RIDE_MS = 400
+const CLIMB_MS_PER_UNIT = 11
+export const HQ_STAIRS_INSET = 10
 const RIDE_MS_PER_UNIT = 2.5
 const STAND_UP_MS = 250
 const CHIME_DELAY_MS = 500
@@ -249,8 +251,8 @@ function spotIn(plane: HqPlane, homeFloor: number, target: Extract<HqTarget, { a
 const floorLine = (plane: HqPlane, floor: number) => plane.floors[floor].floorLine
 export const hqElevatorX = (plane: HqPlane) => plane.elevator.x + plane.elevator.width / 2
 
-// Walk to the walkway, along it to the elevator, ride, along the walkway, and step to the spot. No
-// path-finding: a side view with floors and one elevator needs none.
+// Walk to the walkway, along it to the elevator, ride, along the walkway, and step to the spot; one
+// floor up or down in a house with stairs is climbed. No path-finding: a side view with floors needs none.
 export function hqRoute(plane: HqPlane, from: HqPoint, to: HqPoint, msPerUnit = WALK_MS_PER_UNIT): (HqPlanStep & { kind: 'move' })[] {
     const moves: (HqPlanStep & { kind: 'move' })[] = []
     let at = from
@@ -261,7 +263,15 @@ export function hqRoute(plane: HqPlane, from: HqPoint, to: HqPoint, msPerUnit = 
     }
     const walkTo = (x: number) => go({ x, y: at.y, floor: at.floor }, Math.max(200, Math.abs(x - at.x) * msPerUnit))
     go({ x: at.x, y: floorLine(plane, at.floor), floor: at.floor }, DEPTH_STEP_MS)
-    if (to.floor !== from.floor) {
+    if (plane.stairs && Math.abs(to.floor - from.floor) === 1) {
+        // A flight runs from the left of the lower floor up to the right of the floor above.
+        const foot = plane.stairs.x + HQ_STAIRS_INSET
+        const head = plane.stairs.x + plane.stairs.width - HQ_STAIRS_INSET
+        const up = to.floor < from.floor
+        walkTo(up ? foot : head)
+        const y = floorLine(plane, to.floor)
+        go({ x: up ? head : foot, y, floor: to.floor }, Math.hypot(head - foot, y - at.y) * CLIMB_MS_PER_UNIT)
+    } else if (to.floor !== from.floor) {
         walkTo(hqElevatorX(plane))
         const y = floorLine(plane, to.floor)
         go({ x: at.x, y, floor: to.floor }, RIDE_MS + Math.abs(y - at.y) * RIDE_MS_PER_UNIT, true)
@@ -269,6 +279,16 @@ export function hqRoute(plane: HqPlane, from: HqPoint, to: HqPoint, msPerUnit = 
     walkTo(to.x)
     go(to, DEPTH_STEP_MS)
     return moves
+}
+
+// The drawing of one flight in a stairwell `width` wide and `height` tall: the steps as a filled shape,
+// their edge, and the handrail above them.
+export function hqStairsPaths(width: number, height: number, steps = 10): { fill: string; edge: string; rail: string } {
+    const run = (width - 2 * HQ_STAIRS_INSET) / steps
+    const rise = height / steps
+    const flight = Array.from({ length: steps }, (_, at) => `V${height - (at + 1) * rise} H${HQ_STAIRS_INSET + (at + 1) * run}`).join(' ')
+    const edge = `M${HQ_STAIRS_INSET} ${height} ${flight} H${width}`
+    return { fill: `${edge} V${height} Z`, edge, rail: `M${HQ_STAIRS_INSET} ${height - 24} L${width - HQ_STAIRS_INSET} -24` }
 }
 
 export type HqCast = Partial<Record<HqRole, string>>

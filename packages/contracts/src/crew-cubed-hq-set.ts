@@ -33,6 +33,10 @@ export type HqSetMap = {
     // The distance between two doors of the family's floor. A set with it is a home: the family lives on
     // top, and the lead has a small office of its own on the floor below instead of Chief's Office.
     familyDoorGap?: number
+    // How much of the family's floor shows: the plane ends there, so only legs are seen.
+    familyFloorHeight?: number
+    // A stairwell beside the elevator, climbed between two floors next to each other.
+    stairsWidth?: number
     spots(kind: HqRoomKind, deskColumns: number): HqSpot[]
 }
 
@@ -149,6 +153,9 @@ export const HQ_MANSION_MAP: HqSetMap = {
     fixedRoomWidths: { ...CORPORATE_WIDTHS, 'chiefs-desk': BUTLERS_OFFICE_WIDTH },
     bedWidth: MANSION_BED_WIDTH,
     familyDoorGap: MANSION_DOOR_GAP,
+    familyFloorHeight: 16,
+    stairsWidth: 72,
+    roofHeight: 0,
     spots: mansionSpots,
 }
 

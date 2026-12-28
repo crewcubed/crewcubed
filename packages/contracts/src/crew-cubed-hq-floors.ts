@@ -32,6 +32,7 @@ export type HqPlane = {
     roofSign: string | null
     roofHeight: number
     elevator: { x: number; width: number }
+    stairs?: { x: number; width: number }
     floors: HqFloor[]
     chief: HqChief | null
     chiefDeptId: string | null
@@ -114,10 +115,10 @@ function placeRoom(plan: RoomPlan, x: number, floorLine: number, map: HqSetMap):
 export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)): HqPlane {
     const { chief, chiefDeptId, executive, otherDepts, undrawn } = arrange(input)
     const breakroom: RoomPlan = { kind: 'breakroom', deptId: null, occupants: [] }
-    const stack: { kind: HqFloorKind; storeys: number; rooms: RoomPlan[] }[] = []
+    const stack: { kind: HqFloorKind; storeys: number; height?: number; rooms: RoomPlan[] }[] = []
     const home = map.familyDoorGap !== undefined
     const family: RoomPlan = { kind: 'family', deptId: null, occupants: [] }
-    if (home) stack.push({ kind: 'family', storeys: 1, rooms: [family] })
+    if (home) stack.push({ kind: 'family', storeys: 1, height: map.familyFloorHeight, rooms: [family] })
     const ownOffice: RoomPlan[] = chief ? [{ kind: 'chiefs-desk', deptId: chiefDeptId, occupants: [chief.id] }] : []
     if (chief && !home) {
         const rooms = CHIEFS_OFFICE_ROOMS.map((kind): RoomPlan => (kind === 'chiefs-desk' ? ownOffice[0]! : { kind, deptId: null, occupants: [] }))
@@ -136,15 +137,16 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
     const quarters: RoomPlan[] = sleepers.length > 0 ? [{ kind: 'quarters', deptId: null, occupants: sleepers }] : []
     stack.push({ kind: 'lobby', storeys: 1, rooms: [{ kind: 'lobby', deptId: null, occupants: [] }, ...quarters] })
 
-    const contentWidth = (rooms: RoomPlan[]) => map.elevatorWidth + rooms.reduce((sum, plan) => sum + hqRoomWidth(map, plan.kind, columnsOf(plan)), 0)
+    const roomsStart = map.elevatorWidth + (map.stairsWidth ?? 0)
+    const contentWidth = (rooms: RoomPlan[]) => roomsStart + rooms.reduce((sum, plan) => sum + hqRoomWidth(map, plan.kind, columnsOf(plan)), 0)
     const width = Math.max(...stack.map((floor) => contentWidth(floor.rooms)))
-    if (home) family.occupants = Array.from({ length: Math.max(1, Math.floor((width - map.elevatorWidth) / map.familyDoorGap!)) }, () => null)
+    if (home) family.occupants = Array.from({ length: Math.max(1, Math.floor((width - roomsStart) / map.familyDoorGap!)) }, () => null)
 
     let top = map.roofHeight
     const floors: HqFloor[] = stack.map((floor, index) => {
-        const height = floor.storeys * map.storeyHeight
+        const height = floor.height ?? floor.storeys * map.storeyHeight
         const floorLine = top + height
-        let x = map.elevatorWidth
+        let x = roomsStart
         const rooms = floor.rooms.map((plan) => {
             const room = placeRoom(plan, x, floorLine, map)
             x += room.width
@@ -161,6 +163,7 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
         roofSign: input.workspaceName?.trim() || null,
         roofHeight: map.roofHeight,
         elevator: { x: 0, width: map.elevatorWidth },
+        ...(map.stairsWidth ? { stairs: { x: map.elevatorWidth, width: map.stairsWidth } } : {}),
         floors,
         chief,
         chiefDeptId,

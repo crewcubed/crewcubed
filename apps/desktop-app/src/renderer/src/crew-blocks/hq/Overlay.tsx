@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, FAMILY_ART, FAMILY_STRIP, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
@@ -16,10 +16,11 @@ type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: s
 
 export function Overlay({ plane, seated, onPick, children }: Props) {
     const beds = hqBeds(plane)
-    // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office.
+    // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office, and
+    // the plane ends at the family's floor, so whoever walks it shows only its legs.
     const home = plane.floors.some((floor) => floor.kind === 'family')
     return (
-        <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
+        <div className={`hq-overlay ${home ? 'is-home' : ''}`} style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor, index) =>
                 floor.rooms.flatMap((room) =>
                     (ROOM_FURNITURE[room.kind] ?? []).flatMap((item) => {
@@ -72,9 +73,6 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
                 ),
             )}
             {children}
-            {plane.floors.map((floor) =>
-                floor.kind === 'family' ? <div key="family" className="hq-family-cover" style={{ top: floor.top, width: plane.width, height: floor.height - FAMILY_STRIP, backgroundImage: `url("${FAMILY_ART}")` }} aria-hidden="true" /> : null,
-            )}
         </div>
     )
 }

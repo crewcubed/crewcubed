@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUTLER_DESCRIPTION } from './crew-cubed-chief.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqInput, HqMember } from './crew-cubed-hq-input.js'
-import { HQ_HOME_ONLY_SCENES, HQ_SCENES, hqPlanOf, type HqPlan } from './crew-cubed-hq-scenes.js'
+import { HQ_HOME_ONLY_SCENES, HQ_SCENES, HQ_STAIRS_INSET, hqPlanOf, hqRoute, type HqPlan } from './crew-cubed-hq-scenes.js'
 import { HQ_MANSION_MAP } from './crew-cubed-hq-set.js'
 
 const member = (id: string, name: string, deptId: string | null, description: string | null = null): HqMember => ({ id, name, deptId, status: 'idle', order: Number(id.slice(1)), picture: null, look: null, description })
@@ -20,6 +20,8 @@ describe("a home's floors", () => {
         const doors = top!.rooms[0]!.spots
         expect(doors.length).toBeGreaterThanOrEqual(1)
         expect(doors.every((door) => door.kind === 'family-door' && door.y === top!.floorLine && door.x < home.width)).toBe(true)
+        expect(top).toMatchObject({ top: 0, height: HQ_MANSION_MAP.familyFloorHeight })
+        expect(home.roofHeight).toBe(0)
         expect(top!.rooms[0]!.x + top!.rooms[0]!.width).toBeLessThanOrEqual(home.width)
     })
 
@@ -62,8 +64,28 @@ describe('the trips upstairs', () => {
         const steps = plan.parts[0]!.steps
         const back = steps.findLastIndex((step) => step.kind === 'move')
         const sweat = steps.findIndex((step) => step.kind === 'emote' && (step.bubble === 'sweat' || step.bubble === 'steam'))
-        expect(rides(plan)).toBe(2)
+        expect(rides(plan)).toBe(0)
         expect(sweat).toBeGreaterThan(back)
+    })
+
+    it('take the stairs one floor up or down, and the elevator further', () => {
+        const stairs = home.stairs!
+        expect(stairs).toEqual({ x: HQ_MANSION_MAP.elevatorWidth, width: HQ_MANSION_MAP.stairsWidth })
+        expect(home.floors.every((floor) => floor.rooms[0]!.x === stairs.x + stairs.width)).toBe(true)
+        const desk = { x: 400, y: home.floors[1]!.floorLine, floor: 1 }
+        const up = hqRoute(home, desk, { x: 400, y: home.floors[0]!.floorLine, floor: 0 })
+        expect(up.some((move) => move.ride)).toBe(false)
+        const climb = up.find((move) => move.to.floor === 0)!
+        expect(climb.to).toEqual({ x: stairs.x + stairs.width - HQ_STAIRS_INSET, y: home.floors[0]!.floorLine, floor: 0 })
+        const down = hqRoute(home, { x: 400, y: home.floors[0]!.floorLine, floor: 0 }, desk)
+        expect(down.find((move) => move.to.floor === 1)!.to.x).toBe(stairs.x + HQ_STAIRS_INSET)
+        expect(hqRoute(home, desk, { x: 400, y: home.floors[3]!.floorLine, floor: 3 }).filter((move) => move.ride)).toHaveLength(1)
+    })
+
+    it('leave the office set without stairs', () => {
+        const office = hqFloors(house('corporate', [member('m1', 'Chief', 'home'), ...crew.slice(1)]))
+        expect(office.stairs).toBeUndefined()
+        expect(office.floors[1]!.rooms[0]!.x).toBe(office.elevator.width)
     })
 
     it('never play in a set without a family floor', () => {
