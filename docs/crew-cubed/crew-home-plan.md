@@ -99,6 +99,9 @@ Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
 - **The very bottom floor is the living quarters for everyone else.** They can go down at any time to rest,
   and that is where they are when idle or switched off.
 - **Several rooms to a floor**, not one room per floor.
+- **The house is alive, like Crew HQ.** The crew talks, plays pranks and does funny things downstairs.
+- **Butler is far, far overworked, and acts like it downstairs.** He never shows it upstairs: on his way up he
+  is composed, whatever he looked like a moment before.
 - **Every part of the house looks different**, by the work done there: a kitchen for meals, a study or counting
   room for money, a dressing room for shopping, a screening room for entertainment, and so on.
 - **Every Crew Member looks different by the job they do**: a butler's look, a maid's, a chef's, a personal
