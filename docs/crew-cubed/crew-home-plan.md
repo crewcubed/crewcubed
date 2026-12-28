@@ -90,28 +90,34 @@ Rules Jason set the same day:
 
 Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
 
-- **The top floor is where the family lives.** The crew does not live there. Butler and the others only come
-  up to bring something: a message, a request, food, a delivery to the mansion.
-- **The crew lives and works below the top floor**, Butler included, as the staff of the house: butlers,
-  maids, chefs, personal shoppers and stylists, accountants and the rest.
-- **Living quarters are on the very bottom floor.**
-- **Every Dept. looks different**, by the work done there: a kitchen for meals, a study or counting room for
-  money, a dressing room for shopping, a screening room for entertainment, and so on.
+- **The top floor is the family's, and it is never shown.** We only know the crew goes up there to bring
+  something: a message, a request, food, a delivery to the mansion.
+- **The crew lives and works below it**, as the staff of the house: butlers, maids, chefs, personal shoppers
+  and stylists, accountants and the rest.
+- **Butler lives on the floor just under the top one.** He is the one who goes up and down the most, between
+  the family's floor and downstairs, running around.
+- **Everyone else lives on the bottom floor.**
+- **Several rooms to a floor**, not one room per floor.
+- **Every part of the house looks different**, by the work done there: a kitchen for meals, a study or counting
+  room for money, a dressing room for shopping, a screening room for entertainment, and so on.
 - **Every Crew Member looks different by the job they do**: a butler's look, a maid's, a chef's, a personal
   shopper's or stylist's, an accountant's.
+- **A Dept. gets a grander name in a Personal workspace**: Wing or Quarters, never Room (a kitchen is not
+  "the Kitchen Room"). Which of the two is Jason's to pick; "Quarters" is also the word for where the crew
+  sleeps, which is why Wing is proposed.
 
-Proposed floors, top to bottom (not yet approved):
+Proposed layout, top to bottom (not yet approved):
 
 | Floor | What it is |
 |---|---|
-| Top | The family's floor. Empty of crew, except one bringing something up |
-| Butler's pantry | Butler's own room, where Chief's Office sits in Crew HQ |
-| One floor per Dept. | Each in its own look: Kitchen, Money, Calendar, Shopping, Entertainment, and any the person adds |
-| Bottom | The crew's living quarters: where a Crew Member is when idle or switched off |
+| (Top, not drawn) | The family's floor. The stairs or lift lead up and out of view |
+| Upper floor | Butler's own rooms, beside the way up, and the first working rooms |
+| Middle floors | The working rooms, several to a floor, each in its own look: Kitchen, Money, Calendar, Shopping, Entertainment, and any the person adds |
+| Bottom floor | The crew's living quarters, several rooms: where a Crew Member is when idle or switched off |
 
-Open for the design: what a Dept. the person makes up looks like (a plain staff room?), how a visit to the top
-floor is shown (who is carrying what), and how many job looks ship first. All art is a spend: cost first, then
-Jason's go.
+Open for the design: what a part of the house the person makes up looks like, how a trip up is shown (who is
+carrying what, and that they leave the picture), and how many job looks ship first. All art is a spend: cost
+first, then Jason's go.
 
 ## Build order
 
