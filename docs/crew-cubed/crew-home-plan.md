@@ -86,6 +86,33 @@ Rules Jason set the same day:
 - "Wellness Coach" and "Parenting Tips", never "Therapy" or "Child Care".
 - Each ships with routines so the crew acts first (a morning brief, a dinner idea at 4 PM).
 
+## More Personal templates (drafted, not approved)
+
+Ten templates beside the Home Crew, one Crew Member each, for a Personal workspace to add when wanted. Written in
+`apps/crew-cubed-service/chief/home-templates.json` with tests, **not built in the Template Studio and not offered to
+anybody**: Jason reads them first.
+
+| Template | Crew Member | Cube | Wing | Routine |
+|---|---|---|---|---|
+| Home Crew · Health & Fitness | Finn | Tempo | Wellness | Week's plan, Mondays |
+| Home Crew · Travel | Marco | Trek | Travel | Trip check, Fridays |
+| Home Crew · Home Upkeep | Bo | Buck | Upkeep | Upkeep this month |
+| Home Crew · Pets | Daisy | Sunny | Pets | Pet week, Mondays |
+| Home Crew · Tutor | Nell | Page | Study | Study week, Sundays |
+| Home Crew · Job Hunt | Reid | Morgan | Career | New openings, Mondays |
+| Home Crew · Scam Guard | Knox | Bolt | Safety | Scams going around, Mondays |
+| Home Crew · Letters & Paperwork | Jules | Judd | Paperwork | Dates and deadlines, monthly |
+| Home Crew · Kids & School | Wren | Stella | Family | School week ahead, Sundays |
+| Home Crew · Gifts & Occasions | Gigi | Gem | Occasions | Coming up, Mondays |
+
+Their rules follow Jason's for the Home Crew: Finn's health tips and Jules's tips on the law end with the not-advice line;
+Marco and Gigi book or buy only on a yes to that one; Reid applies only on a yes and never adds to a resume what is not
+true; Daisy sends a sick pet to the vet; Knox never calls something safe; Wren and Nell keep only what a job needs about
+a child. Each built template would also run its routine inside the Template Studio, on our credits.
+
+To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/home-crews.dump.test.ts`), then
+`chief/build_home_crew.py --crew <folder>/<file>.json --apply`, on Jason's go.
+
 ## The Home Base look (Jason, 2026-12-27)
 
 Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
