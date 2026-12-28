@@ -3,7 +3,8 @@
 // The plan's other workspace (docs/crew-cubed/crew-home-plan.md), as the File menu shows it: Personal beside Work, or Work
 // beside Personal. The service decides; this turns its answer into a menu line and the words of two small dialogs.
 // The lead and his place come from the service, so the words read the same in a Work and in a Personal workspace.
-import type { CrewCubedOtherWorkspace } from '@rerun/contracts'
+import { OTHER_WORKSPACE_NAME_MAX, OTHER_WORKSPACE_NAMES, type CrewCubedOtherWorkspace } from '@rerun/contracts'
+import type { NameQuestion } from './name-form'
 import { serviceRequest, type ServiceCall } from './upgrades-model'
 
 export const OTHER_WORKSPACE_PATH = '/v1/workspaces/other'
@@ -11,7 +12,11 @@ export const OTHER_WORKSPACE_MENU_ID = 'crew-other-workspace'
 export const OTHER_WORKSPACE_POLL_MS = 8_000
 
 export const readOtherCall = (service: string, token: string, workspace: string): ServiceCall => serviceRequest(service, token, workspace, OTHER_WORKSPACE_PATH, 'GET')
-export const startOtherCall = (service: string, token: string, workspace: string): ServiceCall => serviceRequest(service, token, workspace, OTHER_WORKSPACE_PATH, 'POST', {})
+// Without a name the service gives it its usual one.
+export const startOtherCall =
+    (name: string) =>
+    (service: string, token: string, workspace: string): ServiceCall =>
+        serviceRequest(service, token, workspace, OTHER_WORKSPACE_PATH, 'POST', name ? { name } : {})
 
 const KINDS = { personal: 'Personal', work: 'Work' } as const
 
@@ -27,11 +32,11 @@ export function otherWorkspaceLine(other: CrewCubedOtherWorkspace | null): Other
 
 export type OtherWorkspaceDialog = { message: string; detail: string; buttons: string[] }
 
-export function otherWorkspaceAsk(other: CrewCubedOtherWorkspace): OtherWorkspaceDialog {
+export function otherWorkspaceAsk(other: CrewCubedOtherWorkspace): NameQuestion {
     const personal = other.other === 'personal'
     const what = personal ? 'A second workspace for your home and personal life, kept apart from work.' : 'A second workspace for your work, kept apart from your personal life.'
     const lead = other.lead ? ` ${other.lead} leads your crew there.` : ''
-    return { message: `Turn on your ${KINDS[other.other ?? 'personal']} workspace?`, detail: `${what} It is included in your plan and gets its own monthly credits.${lead}`, buttons: ['Turn On', 'Cancel'] }
+    return { message: `Turn on your ${KINDS[other.other ?? 'personal']} workspace?`, detail: `${what} It is included in your plan and gets its own monthly credits.${lead}`, label: 'What should it be called?', placeholder: OTHER_WORKSPACE_NAMES[other.other ?? 'personal'], max: OTHER_WORKSPACE_NAME_MAX, submit: 'Turn On', cancel: 'Cancel' }
 }
 
 export function otherWorkspaceReady(other: CrewCubedOtherWorkspace): OtherWorkspaceDialog {

@@ -678,6 +678,15 @@ describe('the other workspace of a plan', () => {
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40, work: 41 })
     })
 
+    it('calls the new one what the person named it, on one line and cut to fit', async () => {
+        const w = await customer()
+        await w.other(40, HOME, { name: `  The\nLees ${'x'.repeat(80)}` })
+        w.setUp()
+        await w.sweep(HOME)
+        expect(w.workspaces[1]!.name).toMatch(/^The Lees x+$/)
+        expect(w.workspaces[1]!.name.length).toBeLessThanOrEqual(45)
+    })
+
     it('is only for the person who pays, and an admin at that', async () => {
         const w = await customer()
         w.state.me = { email: 'joe@fade.test', role: 'admin' }

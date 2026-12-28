@@ -110,6 +110,9 @@ export const crewCubedOtherWorkspaceSchema = z.object({
     dept: z.string().optional(),
 })
 export type CrewCubedOtherWorkspace = z.infer<typeof crewCubedOtherWorkspaceSchema>
+// What the new one is called when the person gives it no name, and how long a name may be.
+export const OTHER_WORKSPACE_NAMES: Readonly<Record<'work' | 'personal', string>> = { personal: 'My Home', work: 'My Business' }
+export const OTHER_WORKSPACE_NAME_MAX = 45
 export const crewCubedOtherWorkspaceStartSchema = z.object({ name: z.string().max(200).optional() })
 
 export const coreCrewCatalogSchema = z.object({ kind: z.enum(['work', 'personal']).optional(), core: z.array(coreCrewTemplateSchema), library: z.array(libraryCopySchema).default([]) })

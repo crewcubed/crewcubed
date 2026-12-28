@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-
 import { Alert } from 'react-native'
 
 import { OtherWorkspaceItem, otherWorkspaceLine } from '@/components/home/OtherWorkspaceItem'
+import { promptText } from '@/components/ui/system-dialogs'
 import { forgetOtherWorkspaces, POLL_MS } from '@/data/crew-cubed-other-workspace'
 import { messagesFor } from '@/i18n/messages'
 
@@ -10,6 +11,7 @@ jest.mock('@/auth/AuthProvider', () => ({
     useAuth: () => ({ session: { access_token: 'token' }, me: { workspace: { id: 7, role: mockAuth.role } }, switchWorkspace: mockAuth.switchWorkspace }),
 }))
 jest.mock('@/config/crew-cubed-service', () => ({ ...jest.requireActual('@/config/crew-cubed-service'), SERVICE_ORIGIN: 'https://s.test' }))
+jest.mock('@/components/ui/system-dialogs', () => ({ promptText: jest.fn() }))
 jest.mock('@/components/ui/NativeMenu', () => {
     const { Pressable, Text } = jest.requireActual('react-native')
     return {
@@ -44,19 +46,21 @@ const tick = (ms: number) => act(() => settle(ms))
 
 describe("the line that turns on the plan's other workspace", () => {
     let answersQueue: object[]
-    let calls: { url: string; method: string }[]
+    let calls: { url: string; method: string; body?: unknown }[]
+    const asked = () => jest.mocked(promptText).mock.calls.at(-1)![0]
     let alert: jest.SpyInstance
     beforeEach(() => {
         jest.useFakeTimers()
         forgetOtherWorkspaces()
         mockAuth.role = 'admin'
         mockAuth.switchWorkspace.mockClear()
+        jest.mocked(promptText).mockClear()
         mockLead = 'chief'
         answersQueue = []
         calls = []
         alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
         globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
-            calls.push({ url, method: init?.method ?? 'GET' })
+            calls.push({ url, method: init?.method ?? 'GET', ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) })
             const next = answersQueue.length > 1 ? answersQueue.shift()! : answersQueue[0]!
             return new Response(JSON.stringify(next), { status: 200 })
         }) as unknown as typeof fetch
@@ -109,17 +113,16 @@ describe("the line that turns on the plan's other workspace", () => {
 
         await fireEvent.press(screen.getByText('Turn On Personal'))
         expect(calls.filter(call => call.method === 'POST')).toEqual([])
-        const [title, body, buttons] = alert.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]]
-        expect(title).toBe('Turn on your Personal workspace?')
-        expect(body).toContain('home and personal life')
-        expect(body).toContain('Butler leads your crew there.')
-        expect(buttons.map(button => button.text)).toEqual(['Cancel', 'Turn On'])
+        expect(asked()).toMatchObject({ title: 'Turn on your Personal workspace?', cancelLabel: 'Cancel', submitLabel: 'Turn On' })
+        expect(asked().message).toContain('home and personal life')
+        expect(asked().message).toContain('Butler leads your crew there.')
+        expect(asked().message).toContain('What should it be called? Leave it empty for My Home.')
 
         await act(async () => {
-            buttons[1]!.onPress!()
+            asked().onSubmit('  The Lees ')
             await settle(10)
         })
-        expect(calls.at(-1)).toEqual({ url: 'https://s.test/v1/workspaces/other', method: 'POST' })
+        expect(calls.at(-1)).toEqual({ url: 'https://s.test/v1/workspaces/other', method: 'POST', body: { name: 'The Lees' } })
         expect(screen.getByText('Setting Up Personal…')).toBeTruthy()
 
         await tick(POLL_MS + 10)
@@ -134,10 +137,10 @@ describe("the line that turns on the plan's other workspace", () => {
         expect(mockAuth.switchWorkspace).toHaveBeenCalledWith(41)
 
         // Ready is the end: nothing more is asked, and the person is not told twice.
-        const asked = calls.length
+        const sent = calls.length
         const told = alert.mock.calls.length
         await tick(POLL_MS * 3)
-        expect(calls).toHaveLength(asked)
+        expect(calls).toHaveLength(sent)
         expect(alert.mock.calls).toHaveLength(told)
     })
 
@@ -147,13 +150,14 @@ describe("the line that turns on the plan's other workspace", () => {
         await render(<OtherWorkspaceItem />)
         await tick(10)
         await fireEvent.press(screen.getByText('Turn On Work'))
-        const [, body, buttons] = alert.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]]
-        expect(body).toContain('Chief leads your crew there.')
+        expect(asked().message).toContain('Chief leads your crew there.')
+        expect(asked().message).toContain('Leave it empty for My Business.')
         globalThis.fetch = jest.fn(async () => new Response(JSON.stringify({ error: { code: 'notAdmin', message: 'Only the person who pays for this plan can turn on its other workspace.' } }), { status: 403 })) as unknown as typeof fetch
         await act(async () => {
-            buttons[1]!.onPress!()
+            asked().onSubmit('')
             await settle(10)
         })
+        expect(jest.mocked(globalThis.fetch).mock.calls.at(-1)![1]).toMatchObject({ method: 'POST', body: '{}' })
         expect(alert.mock.calls.at(-1)).toEqual(["Couldn't turn it on", 'Only the person who pays for this plan can turn on its other workspace.'])
         expect(screen.getByText('Turn On Work')).toBeTruthy()
     })

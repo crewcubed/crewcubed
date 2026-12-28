@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { nameAnswer, namePage } from '../src/main/crew-cubed/name-form'
 import { otherWorkspaceAsk, otherWorkspaceLine, otherWorkspaceReady, readOtherCall, startOtherCall } from '../src/main/crew-cubed/other-workspace-model'
 
 describe("the File menu's line for the plan's other workspace", () => {
@@ -15,9 +16,10 @@ describe("the File menu's line for the plan's other workspace", () => {
         const personal = otherWorkspaceAsk({ kind: 'work', other: 'personal', state: 'none', lead: 'Butler', dept: 'Home Base' })
         expect(personal.message).toBe('Turn on your Personal workspace?')
         expect(personal.detail).toBe('A second workspace for your home and personal life, kept apart from work. It is included in your plan and gets its own monthly credits. Butler leads your crew there.')
-        expect(personal.buttons).toEqual(['Turn On', 'Cancel'])
+        expect(personal).toMatchObject({ label: 'What should it be called?', placeholder: 'My Home', max: 45, submit: 'Turn On', cancel: 'Cancel' })
         const work = otherWorkspaceAsk({ kind: 'personal', other: 'work', state: 'none', lead: 'Chief', dept: 'Crew HQ' })
         expect(work.message).toBe('Turn on your Work workspace?')
+        expect(work.placeholder).toBe('My Business')
         expect(work.detail).toContain('Chief leads your crew there.')
     })
 
@@ -36,7 +38,23 @@ describe("the File menu's line for the plan's other workspace", () => {
 
     it('calls the service as the person, in the open workspace', () => {
         expect(readOtherCall('https://s.test', 'token', '7')).toMatchObject({ url: 'https://s.test/v1/workspaces/other', init: { method: 'GET', headers: { authorization: 'Bearer token', 'x-workspace-id': '7' } } })
-        const start = startOtherCall('https://s.test', 'token', '7')
-        expect(start.init).toMatchObject({ method: 'POST', body: '{}' })
+        expect(startOtherCall('')('https://s.test', 'token', '7').init).toMatchObject({ method: 'POST', body: '{}' })
+        expect(startOtherCall('The Lees')('https://s.test', 'token', '7').init).toMatchObject({ method: 'POST', body: '{"name":"The Lees"}' })
+    })
+
+    it('asks for the name on a page without scripts, with every word made safe', () => {
+        const page = namePage({ message: 'Turn on <b>?', detail: 'a & b', label: 'Name', placeholder: '"><script>x</script>', max: 45, submit: 'Turn On', cancel: 'Cancel' })
+        expect(page).not.toMatch(/<script|<b>/)
+        expect(page).toContain("default-src 'none'")
+        expect(page).toContain('maxlength="45"')
+        // Return presses the first button of the form.
+        expect(page.indexOf('value="go"')).toBeLessThan(page.indexOf('value="cancel"'))
+    })
+
+    it('reads the name from the form, and nothing from anywhere else', () => {
+        expect(nameAnswer('https://name.invalid/?name=+The+Lees+%26+Co+&do=go')).toBe('The Lees & Co')
+        expect(nameAnswer('https://name.invalid/?name=&do=go')).toBe('')
+        expect(nameAnswer('https://name.invalid/?name=The+Lees&do=cancel')).toBeNull()
+        expect(nameAnswer('https://elsewhere.test/?name=x&do=go')).toBeNull()
     })
 })
