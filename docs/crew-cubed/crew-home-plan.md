@@ -113,6 +113,16 @@ a child. Each built template would also run its routine inside the Template Stud
 To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/home-crews.dump.test.ts`), then
 `chief/build_home_crew.py --crew <folder>/<file>.json --apply`, on Jason's go.
 
+## Help first (Jason, 2026-12-27)
+
+"I want them to help out a little more before saying see a doctor, get legal or financial advice." So on health, money
+and the law Butler and the crew answer the question well first: how it usually works, common causes or options, what
+people usually do, what to try or check, and what to ask a professional. A professional is named after the help, in the
+same answer, when it turns on the person's own facts or cannot wait. Never an answer that is only "see a doctor". Still
+off limits: stating a diagnosis as fact, setting a dose or changing a prescribed medicine, picking an investment, and
+saying how somebody's own legal matter will come out. The not-advice line still ends every such answer. An emergency is
+still said at once. Butler's rules are version 3 with this.
+
 ## The Home Base look (Jason, 2026-12-27)
 
 Not Crew HQ's look. Home Base is **a home: a large house or mansion**.

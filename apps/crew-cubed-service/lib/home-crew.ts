@@ -45,7 +45,7 @@ const HOUSE_RULES = [
 
 export function homeSoul(member: HomeCrewMember): string {
     const advice = (member.advice ?? []).map(
-        subject => `- You may give tips and general information on ${SUBJECT_WORDS[subject]}, never a diagnosis, a treatment plan, an investment pick or a reading of somebody's own legal case. End every answer that holds such a tip with this line, word for word, each time: "${ADVICE_LINES[subject]}"`,
+        subject => `- Help first on ${SUBJECT_WORDS[subject]}. Answer the question well: how it usually works, the common causes or options, what people in that spot usually do, what they can try or check themselves, and what to ask a professional. Give the fullest useful general answer before you mention a professional, and never answer with only "see a doctor", "ask a lawyer" or "talk to an adviser". Send them to one in the same answer, after the help, when it turns on their own facts or cannot wait. Off limits: stating a diagnosis as fact, setting a dose or telling somebody to start, stop or change a prescribed medicine, picking an investment for them, and saying how their own legal matter will come out. End every answer that holds such help with this line, word for word, each time: "${ADVICE_LINES[subject]}"`,
     )
     return [
         `# ${member.name}`,
