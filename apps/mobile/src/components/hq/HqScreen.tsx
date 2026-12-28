@@ -5,7 +5,7 @@
 // Crew Member opens its chat, on a Dept. sign its actions; the chip finds whoever needs you. No list view
 // (Jason, 2026-12-15: Home's Conversation view is the list).
 
-import { HQ_CHIEF_OF_STAFF_ID, HQ_CORPORATE_MAP, HQ_HANDOFF_MAX_AGE_MS, hqFloors, type HqFloor, type HqHandoff, type Box, type HqInput, type HqPlane, type HqRect, type HqRoom } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, HQ_CORPORATE_MAP, HQ_HANDOFF_MAX_AGE_MS, hqFloors, hqWingWalls, type HqFloor, type HqHandoff, type Box, type HqInput, type HqPlane, type HqRect, type HqRoom } from '@rerun/contracts'
 import { router } from 'expo-router'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
@@ -20,7 +20,7 @@ import type { HomeCoworker } from '@/components/home/board'
 
 import { usePictureNames } from '@/data/crew-cubed-service' // [CREW-CUBED] library pictures that are cubes
 import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
-import { DEPT_WALLS, ROOM_ART } from './art'
+import { DEPT_WALLS, ROOM_ART, WING_WALLS } from './art'
 import { HqCast, HqCastContext } from './cast'
 import { showDeptActions, type DeptActionTexts } from './deptActions'
 import { useDeptService } from './useDeptService'
@@ -114,6 +114,8 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const motion = useMotionAllowed(covered)
     const phase = useSkyPhase(motion.hidden)
     const walls = useMemo(() => deptWalls(plane, DEPT_WALLS.length), [plane])
+    // [CREW-CUBED] Home Base: in the mansion a Wing shows its own wall. The plane is rebuilt when a Wing is renamed.
+    const wings = useMemo(() => (input.setId === 'mansion' ? hqWingWalls(plane, input.depts) : null), [plane, input.setId, input.depts])
     const cast = useMemo(() => new HqCast(), [])
     const hat = useHqHat()
 
@@ -136,13 +138,14 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
             plane.floors.map((floor: HqFloor) =>
                 floor.rooms.map((room): RoomView => {
                     const lit = room.kind === 'dept' || room.kind === 'executive' || room.kind === 'chiefs-desk' ? room.desks.some(desk => desk.memberId && statuses.get(desk.memberId) === 'working') : room.kind !== 'lobby' && room.kind !== 'breakroom' && !!plane.chief && statuses.get(plane.chief.id) === 'working'
-                    const art = room.kind === 'dept' ? DEPT_WALLS[walls.get(room) ?? 0] : ROOM_ART[room.kind]
+                    const wing = wings?.get(room)
+                    const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ROOM_ART[room.kind]
                     const text = signOf(room)
                     return { sign: text ? { text, deptId: room.deptId } : null, lit, art }
                 })
             ),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- signOf reads the list and t, both covered
-        [plane, statuses, walls, list, t]
+        [plane, statuses, walls, wings, list, t]
     )
 
     const seated = useMemo(() => {

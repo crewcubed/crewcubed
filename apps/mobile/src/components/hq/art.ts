@@ -4,7 +4,7 @@
 // pictures, copied by scripts/crew-hq-art.mjs as `@2x` files so React Native sizes them in points. The
 // small SVG pieces (sky, city, door, lamp, screen) are drawn in Decor.tsx.
 
-import type { HqActivity, HqCoreSpot, HqRoomKind } from '@rerun/contracts'
+import type { HqActivity, HqCoreSpot, HqRoomKind, HqWingWall } from '@rerun/contracts'
 
 type Picture = { source: number; width: number; height: number }
 
@@ -25,6 +25,29 @@ const penthouse = art(require('./art/corporate/penthouse.webp'), 560, 240)
 // Creative studio, finance, tech lab, green, library, sales, marketing, research; deptWalls() picks one
 // per Dept. room.
 export const DEPT_WALLS: readonly Picture[] = dept
+
+// [CREW-CUBED] Home Base: the mansion's Wing walls, copied from the desktop's art/mansion; hqWingWalls()
+// picks one per Wing.
+export const WING_WALLS: Record<HqWingWall, Picture> = {
+    kitchen: art(require('./art/mansion/wing-kitchen.webp'), 280, 120),
+    money: art(require('./art/mansion/wing-money.webp'), 280, 120),
+    calendar: art(require('./art/mansion/wing-calendar.webp'), 280, 120),
+    shopping: art(require('./art/mansion/wing-shopping.webp'), 280, 120),
+    entertainment: art(require('./art/mansion/wing-entertainment.webp'), 280, 120),
+    wellness: art(require('./art/mansion/wing-wellness.webp'), 280, 120),
+    travel: art(require('./art/mansion/wing-travel.webp'), 280, 120),
+    upkeep: art(require('./art/mansion/wing-upkeep.webp'), 280, 120),
+    pets: art(require('./art/mansion/wing-pets.webp'), 280, 120),
+    study: art(require('./art/mansion/wing-study.webp'), 280, 120),
+    career: art(require('./art/mansion/wing-career.webp'), 280, 120),
+    safety: art(require('./art/mansion/wing-safety.webp'), 280, 120),
+    paperwork: art(require('./art/mansion/wing-paperwork.webp'), 280, 120),
+    family: art(require('./art/mansion/wing-family.webp'), 280, 120),
+    occasions: art(require('./art/mansion/wing-occasions.webp'), 280, 120),
+    parlour: art(require('./art/mansion/wing-parlour.webp'), 280, 120),
+    workroom: art(require('./art/mansion/wing-workroom.webp'), 280, 120),
+    conservatory: art(require('./art/mansion/wing-conservatory.webp'), 280, 120),
+}
 
 export const ROOM_ART: Record<HqRoomKind, Picture> = {
     dept: dept[0],

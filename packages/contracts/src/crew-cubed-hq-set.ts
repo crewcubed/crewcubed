@@ -114,7 +114,11 @@ export const HQ_CORPORATE_MAP: HqSetMap = {
     spots: corporateSpots,
 }
 
-const SET_MAPS: Record<string, HqSetMap> = { corporate: HQ_CORPORATE_MAP }
+// [CREW-CUBED] Home Base: the mansion's own art on the rooms and spots of the corporate set, until the
+// floors of the house are built (docs/crew-cubed/designs/home-base-mansion.md, step 1).
+export const HQ_MANSION_MAP: HqSetMap = { ...HQ_CORPORATE_MAP }
+
+const SET_MAPS: Record<string, HqSetMap> = { corporate: HQ_CORPORATE_MAP, mansion: HQ_MANSION_MAP }
 
 export function hqSetMap(setId: string): HqSetMap {
     return SET_MAPS[setId] ?? HQ_CORPORATE_MAP

@@ -3,7 +3,7 @@
 // The phone's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): the board Home already
 // holds as the model's HqInput, and how each character is drawn. Pure, so it is tested without a screen.
 
-import { HQ_CHIEF_OF_STAFF_ID, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type HqInput, type HqStatus } from '@rerun/contracts'
+import { HQ_CHIEF_OF_STAFF_ID, hqSetIdFor, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type HqInput, type HqStatus } from '@rerun/contracts'
 
 import { CUBES as CUBES_BUNDLED, cubeOf } from '@/components/buddy/cubes'
 import { pictureAddress } from '@/components/buddy/picture'
@@ -23,13 +23,15 @@ export type HqBoard = {
 }
 
 export function hqInputFrom(board: HqBoard): HqInput {
+    const members = board.coworkers.map((coworker, order) => ({ id: coworker.id, name: coworker.name, deptId: coworker.spaceId || null, status: hqStatusOf(coworker.status, null, coworker.paused), order, picture: null, look: coworker.look ?? null, description: coworker.description ?? null }))
     return {
         workspaceName: board.workspaceName,
         depts: board.boxes.map(box => ({ id: box.id, name: box.name, createdAt: box.createdAt })),
-        members: board.coworkers.map((coworker, order) => ({ id: coworker.id, name: coworker.name, deptId: coworker.spaceId || null, status: hqStatusOf(coworker.status, null, coworker.paused), order, picture: null, look: coworker.look ?? null, description: coworker.description ?? null })),
+        members,
         chiefOfStaff: board.chiefOfStaff ? { status: board.chiefOfStaff.running ? 'working' : 'idle' } : null,
         healthy: board.healthy,
-        setId: 'corporate',
+        // [CREW-CUBED] Home Base: the mansion where Butler leads.
+        setId: hqSetIdFor(members),
     }
 }
 

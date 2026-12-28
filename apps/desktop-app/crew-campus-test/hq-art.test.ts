@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CUBE_NAMES, HQ_CORPORATE_MAP, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
+import { CUBE_NAMES, HQ_CORPORATE_MAP, HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, HQ_DEPTS_PER_FLOOR, type HqFloor, type HqPlane, type HqRoom, type HqRoomKind } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 import bodies from '../src/renderer/src/crew-blocks/hq/cube-bodies.json'
-import { ROOM_ART, ROOM_FURNITURE } from '../src/renderer/src/crew-blocks/hq/art'
+import { ROOM_ART, ROOM_FURNITURE, WING_WALLS } from '../src/renderer/src/crew-blocks/hq/art'
 import { DEPT_WALL_COUNT, deptWalls } from '../src/renderer/src/crew-blocks/hq/walls'
 
 const ART = join(__dirname, '../src/renderer/src/crew-blocks/hq/art/corporate')
@@ -39,6 +39,19 @@ describe('the corporate set art', () => {
         const door = HQ_CORPORATE_MAP.spots('dept', columns).find((spot) => spot.kind === 'room-door')!
         const width = 2 * HQ_CORPORATE_MAP.roomPadding + columns * HQ_CORPORATE_MAP.deskColumnWidth
         expect(anchor(svg('door'), 'room-door', 0)?.x).toBe(24 - (width - door.x))
+    })
+})
+
+describe('the mansion set art', () => {
+    const MANSION = join(__dirname, '../src/renderer/src/crew-blocks/hq/art/mansion')
+
+    it('stays under 200 KB in all', () => {
+        const total = readdirSync(MANSION).reduce((sum, name) => sum + statSync(join(MANSION, name)).size, 0)
+        expect(total).toBeLessThan(200 * 1024)
+    })
+
+    it.each([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS])('has a wall for the %s Wing', (wall) => {
+        expect(statSync(join(MANSION, WING_WALLS[wall].split('/').pop()!.split('?')[0]!)).size).toBeGreaterThan(0)
     })
 })
 

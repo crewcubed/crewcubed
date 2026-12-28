@@ -2,7 +2,7 @@
 //
 // The corporate set's art as URLs, by room kind and by status layer.
 
-import type { HqActivity, HqCoreSpot, HqRoomKind } from '@rerun/contracts'
+import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, type HqActivity, type HqCoreSpot, type HqRoomKind, type HqWingWall } from '@rerun/contracts'
 import bagStand from './art/corporate/bag-stand.webp'
 import bag from './art/corporate/bag.webp'
 import balcony from './art/corporate/balcony.webp'
@@ -46,6 +46,11 @@ import weightSet from './art/corporate/weight-set.webp'
 // Creative studio, finance, tech lab, green, library, sales, marketing, research; deptWalls() picks one
 // per Dept. room. As many as DEPT_WALL_COUNT.
 export const DEPT_WALLS: readonly string[] = [dept0, dept1, dept2, dept3, dept4, dept5, dept6, dept7]
+
+// [CREW-CUBED] Home Base: the mansion's Wing walls (art/mansion/wing-<name>.webp), one for each Wing the
+// Home Crew and the Home templates make and three plain ones; hqWingWalls() picks one per Wing.
+const WING_FILES = import.meta.glob<string>('./art/mansion/wing-*.webp', { eager: true, query: '?url', import: 'default' })
+export const WING_WALLS = Object.fromEntries([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS].map((wall) => [wall, WING_FILES[`./art/mansion/wing-${wall}.webp`]])) as Record<HqWingWall, string>
 
 export const ROOM_ART: Record<HqRoomKind, string> = {
     dept: dept0,

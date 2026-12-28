@@ -3,7 +3,7 @@
 // The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
 // model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
 
-import { CUBE_NAMES, type HqInput } from '@rerun/contracts'
+import { CUBE_NAMES, hqSetIdFor, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
 import bodies from './cube-bodies.json'
@@ -14,13 +14,15 @@ const EMPTY: Omit<HqInput, 'healthy'> = { workspaceName: null, depts: [], member
 
 export function hqInputFrom(snapshot: Snapshot | null): HqInput {
     if (!snapshot || snapshot.note === 'signed-out' || snapshot.note === 'no-workspace') return { ...EMPTY, healthy: false }
+    const members = snapshot.agents.map((agent) => ({ id: agent.id, name: agent.name, deptId: agent.boxId, status: agent.status, order: agent.createdOrder, picture: agent.pictureUrl, look: agent.look, description: agent.description }))
     return {
         workspaceName: snapshot.workspaceName,
         depts: snapshot.boxes,
-        members: snapshot.agents.map((agent) => ({ id: agent.id, name: agent.name, deptId: agent.boxId, status: agent.status, order: agent.createdOrder, picture: agent.pictureUrl, look: agent.look, description: agent.description })),
+        members,
         chiefOfStaff: snapshot.chief?.agentId === CHIEF_ID ? { status: snapshot.chief.status } : null,
         healthy: snapshot.note === null,
-        setId: 'corporate',
+        // [CREW-CUBED] Home Base: the mansion where Butler leads.
+        setId: hqSetIdFor(members),
     }
 }
 
