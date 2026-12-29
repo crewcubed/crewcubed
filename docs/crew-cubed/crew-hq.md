@@ -663,11 +663,22 @@ Done when: `crew-cubed-messages.test.ts` passes and no Crew HQ key in a non-Engl
 
 ## The Family's Floor And The Stairs (Home Base)
 
-In a home (the mansion set) the top floor belongs to the family, and nobody ever sees them. `hqFloors` puts
-one `family` floor on top, as wide as the house, with a `family-door` spot every `familyDoorGap` px. The
-house has no roof (`roofHeight` 0) and that floor is only `familyFloorHeight` (16) px tall: the plane ends
-there, and both apps clip the characters at the plane's top, so only the legs of whoever walks the white
-marble show.
+In a home (the mansion set) the top floor belongs to the family, and nobody ever sees them (Jason,
+2026-12-28: no family is drawn, and nobody leaves the house). `hqFloors` puts one `family` floor on top, a
+full storey as wide as the house, under the roof: a landing of closed double doors with light behind the
+glass. The wall is one picture repeated every `MANSION_DOORS_TILE` (281) px, and each of its four doors is a
+`family-door` spot. A scene step `inside(ms)` takes a character through a door: it is out of sight for that
+long, then back where it stood.
+
+The home's own scenes (`crew-cubed-hq-home.ts`, `home: true`, never planned in a set without a family
+floor): `upstairs-delivery` and `butler-upstairs` (in at a door with a message, a package, food or a drink),
+`wrong-door`, `landing-gossip` (two listen at a door), `landing-race` (a slide down the marble), `tv-night`
+and `remote-fight` (the living room), `tea-thief` (the tea room), `pillow-fight` (the quarters),
+`white-glove` and `butler-tea` (Butler), `duster-duel` (at a desk).
+
+The bottom floor is the basement: where the office set has its lobby, a home has the crew's living room (a
+television on the wall, a sofa at the `mail-desk` spot, a popcorn cart), beside the quarters. It has no door
+out and no brand sign.
 
 A home has no Chief's Office floor. Butler sits alone in a small office (`chiefs-desk`, 168 px, an ordinary
 desk) at the start of the floor below, beside the rest of his Wing and the breakroom.

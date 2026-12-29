@@ -63,9 +63,10 @@ try {
     await page.waitForTimeout(4000)
     await page.screenshot({ path: join(outDir, 'walking.png') })
 
-    // The family's floor: the plane ends there, so only the legs of whoever delivers there show.
+    // The family's floor: a landing of closed doors under the roof, which the crew walks whole.
     const cover = await page.$eval('.hq-floor-family', (el) => { const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width } }).catch(() => null)
-    check("the family's floor is on top, a strip as tall as a pair of legs", !!cover && cover.width > 300 && cover.bottom - cover.top < 20, cover)
+    check("the family's landing is on top, a full floor with its doors", !!cover && cover.width > 300 && cover.bottom - cover.top > 60 && (await page.$eval('.hq-room-family', (el) => getComputedStyle(el).backgroundImage.includes('landing'))), cover)
+    check('the living room has its sofa and no lobby sign', (await page.$$eval('.hq-furniture, .hq-overlay img', (items) => items.some((item) => (item.getAttribute('src') ?? '').includes('sofa')))) && (await page.$eval('.hq-lobby-sign', (el) => getComputedStyle(el).display === 'none')), null)
     check('each floor under it has a flight of stairs', (await page.$$('.hq-stairs')).length >= 3, null)
     check("Butler has an ordinary desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
     const furniture = await page.$$eval('.hq-station', (items) => ({ count: items.length, kinds: new Set(items.map((item) => item.getAttribute('src'))).size, loaded: items.every((item) => item.complete && item.naturalWidth > 0) }))
@@ -76,7 +77,7 @@ try {
             const up = [...document.querySelectorAll('.hq-character')].map((el) => el.getBoundingClientRect()).find((box) => Math.abs(box.bottom - bottom) < 6 && box.left > 80)
             return up ? { top: up.top, bottom: up.bottom } : null
         }, cover.bottom, { timeout: 60000 }).then((handle) => handle.jsonValue()).catch(() => null)
-        check(`${sceneId}: a Crew Member walks the family's floor, cut off above the legs`, !!seen && seen.top < cover.top - 10, seen)
+        check(`${sceneId}: a Crew Member stands whole on the family's landing`, !!seen && seen.top > cover.top, seen)
         await page.waitForTimeout(600)
         await page.screenshot({ path: join(outDir, shot) })
     }
@@ -84,6 +85,12 @@ try {
         await upstairs('upstairs-delivery', 'upstairs-delivery.png')
         await page.waitForTimeout(9000)
         await upstairs('butler-upstairs', 'butler-upstairs.png')
+        await page.waitForTimeout(9000)
+        await upstairs('landing-gossip', 'landing-gossip.png')
+        await page.waitForTimeout(12000)
+        await page.evaluate(() => window.crewHqDebug?.play('tv-night'))
+        await page.waitForTimeout(9000)
+        await page.screenshot({ path: join(outDir, 'tv-night.png') })
     }
     const plane = await page.$('.hq-plane')
     await plane?.screenshot({ path: join(outDir, 'home-cubes-plane.png') })

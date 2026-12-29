@@ -50,6 +50,16 @@ export type HqSceneId =
     | 'fidget'
     | 'upstairs-delivery'
     | 'butler-upstairs'
+    | 'wrong-door'
+    | 'landing-gossip'
+    | 'landing-race'
+    | 'tv-night'
+    | 'remote-fight'
+    | 'tea-thief'
+    | 'pillow-fight'
+    | 'white-glove'
+    | 'butler-tea'
+    | 'duster-duel'
 
 // Extras are characters and things that are not Crew Members: the courier and the delivery person, the
 // balls, the bin by a desk. Each is one element per app, so two plans never use the same extra at once.
@@ -78,6 +88,8 @@ export type HqSceneStep =
     | { do: 'fly'; to: HqTarget; ms: number; arc: number }
     | { do: 'appear'; at: HqTarget }
     | { do: 'vanish' }
+    // Out of sight for `ms` (through a door), then back where it stood.
+    | { do: 'inside'; ms: number }
     | { do: 'pose'; pose: HqPose; ms: number; swings?: number; bubble?: HqBubbles }
     | { do: 'emote'; bubble: HqBubbles; ms: number }
     | { do: 'wait'; ms: number; jitter?: boolean }
@@ -101,8 +113,8 @@ export type HqChime = { near: HqRole; cue?: string; bubbles: readonly HqBubble[]
 // `kind`: who is cast. `floor`: a and b, idle, on one floor. `solo`: a, idle. `chief`: Chief, idle, with
 // guests from anywhere. `event`: cast by the event itself. `hours`: an ambient scene plays only from the
 // first local hour up to (not including) the second, wrapping past midnight ([22, 2]). `rarity`: when its
-// turn comes, it plays this share of the time (0.2: one time in five).
-export type HqScene = { id: HqSceneId; ambient: boolean; kind: 'floor' | 'solo' | 'chief' | 'event'; guests: { min: number; max: number }; chime?: HqChime; hours?: readonly [number, number]; rarity?: number; parts: Partial<Record<HqRole, readonly HqSceneStep[]>> }
+// turn comes, it plays this share of the time (0.2: one time in five). `home`: plays in a home only.
+export type HqScene = { id: HqSceneId; ambient: boolean; kind: 'floor' | 'solo' | 'chief' | 'event'; guests: { min: number; max: number }; chime?: HqChime; hours?: readonly [number, number]; rarity?: number; home?: boolean; parts: Partial<Record<HqRole, readonly HqSceneStep[]>> }
 
 export const home = (dx = 0): HqTarget => ({ at: 'home', dx })
 export const visitorOf = (of: HqRole, dx = 0): HqTarget => ({ at: 'visitor', of, dx })
@@ -110,6 +122,8 @@ export const deskOf = (of: HqRole, dx = 0, dy = 0): HqTarget => ({ at: 'desk', o
 export const office = (kind: HqActivity, index = 0, dx = 0, dy = 0): HqTarget => ({ at: 'spot', kind, where: 'chiefs-office', index, dx, dy })
 export const breakroom = (kind: HqActivity, dx = 0): HqTarget => ({ at: 'spot', kind, where: 'breakroom', dx })
 export const upstairs = (index = 0, dx = 0): HqTarget => ({ at: 'spot', kind: 'family-door', where: 'family', index, dx })
+export const bedAt = (index: number, dx = 0): HqTarget => ({ at: 'spot', kind: 'bed', where: 'lobby', index, dx })
+export const inside = (ms: number): HqSceneStep => ({ do: 'inside', ms })
 export const lobby = (kind: HqActivity | HqCoreSpot, dx = 0): HqTarget => ({ at: 'spot', kind, where: 'lobby', dx })
 export const walk = (to: HqTarget): HqSceneStep => ({ do: 'walk', to })
 export const fly = (to: HqTarget, ms: number, arc = 0): HqSceneStep => ({ do: 'fly', to, ms, arc })

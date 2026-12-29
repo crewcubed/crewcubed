@@ -190,6 +190,7 @@ export type HqPlanStep =
     | { kind: 'move'; to: HqPoint; ms: number; ride: boolean; arc?: number }
     | { kind: 'appear'; at: HqPoint }
     | { kind: 'vanish' }
+    | { kind: 'inside'; ms: number }
     | { kind: 'pose'; pose: HqPose; ms: number; swings: number; bubble: HqBubble | null }
     | { kind: 'emote'; bubble: HqBubble; ms: number }
     | { kind: 'wait'; ms: number }
@@ -314,6 +315,7 @@ export type HqCast = Partial<Record<HqRole, string>>
 // The plan for a scene and its cast, or null when a part has nowhere to go. `pick` is the seeded
 // choice in [0, 1): a bubble out of a few, a prop, an outcome.
 export function hqPlanOf(id: string, scene: HqScene, cast: HqCast, plane: HqPlane, pick: () => number): HqPlan | null {
+    if (scene.home && !plane.floors.some((floor) => floor.kind === 'family')) return null
     const choose = (bubble: HqBubbles): HqBubble => (typeof bubble === 'string' ? bubble : (bubble[Math.floor(pick() * bubble.length)] ?? bubble[0]!))
     const jittered = (ms: number) => Math.round(ms * (0.8 + 0.4 * pick()))
     const outcomes = new Map<string, number>()
@@ -370,6 +372,7 @@ export function hqPlanOf(id: string, scene: HqScene, cast: HqCast, plane: HqPlan
                 planned.push({ kind: 'appear', at: to })
                 at = to
             } else if (step.do === 'vanish') planned.push({ kind: 'vanish' })
+            else if (step.do === 'inside') planned.push({ kind: 'inside', ms: jittered(step.ms) })
             else if (step.do === 'pose') planned.push({ kind: 'pose', pose: step.pose, ms: step.ms, swings: step.swings ?? 0, bubble: step.bubble ? choose(step.bubble) : null })
             else if (step.do === 'emote') planned.push({ kind: 'emote', bubble: choose(step.bubble), ms: jittered(step.ms) })
             else if (step.do === 'wait') planned.push({ kind: 'wait', ms: step.jitter ? jittered(step.ms) : step.ms })

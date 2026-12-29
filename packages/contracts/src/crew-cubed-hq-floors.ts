@@ -115,10 +115,10 @@ function placeRoom(plan: RoomPlan, x: number, floorLine: number, map: HqSetMap):
 export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)): HqPlane {
     const { chief, chiefDeptId, executive, otherDepts, undrawn } = arrange(input)
     const breakroom: RoomPlan = { kind: 'breakroom', deptId: null, occupants: [] }
-    const stack: { kind: HqFloorKind; storeys: number; height?: number; rooms: RoomPlan[] }[] = []
+    const stack: { kind: HqFloorKind; storeys: number; rooms: RoomPlan[] }[] = []
     const home = map.familyDoorGap !== undefined
     const family: RoomPlan = { kind: 'family', deptId: null, occupants: [] }
-    if (home) stack.push({ kind: 'family', storeys: 1, height: map.familyFloorHeight, rooms: [family] })
+    if (home) stack.push({ kind: 'family', storeys: 1, rooms: [family] })
     const ownOffice: RoomPlan[] = chief ? [{ kind: 'chiefs-desk', deptId: chiefDeptId, occupants: [chief.id] }] : []
     if (chief && !home) {
         const rooms = CHIEFS_OFFICE_ROOMS.map((kind): RoomPlan => (kind === 'chiefs-desk' ? ownOffice[0]! : { kind, deptId: null, occupants: [] }))
@@ -144,7 +144,7 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
 
     let top = map.roofHeight
     const floors: HqFloor[] = stack.map((floor, index) => {
-        const height = floor.height ?? floor.storeys * map.storeyHeight
+        const height = floor.storeys * map.storeyHeight
         const floorLine = top + height
         let x = roomsStart
         const rooms = floor.rooms.map((plan) => {

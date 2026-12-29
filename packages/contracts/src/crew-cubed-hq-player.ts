@@ -29,6 +29,8 @@ export type HqDriver = {
 }
 
 export const HQ_WALK_BACK_MS = 4_000
+// Where an actor is placed while it is through a door: far above the building, never on screen.
+export const HQ_OUT_OF_SIGHT = -100_000
 
 type Cue = { promise: Promise<void>; resolve(): void }
 type Run = { plan: HqPlan; cancelled: boolean; snapped: boolean; finished: boolean; left: number; cues: Map<string, Cue> }
@@ -147,6 +149,11 @@ export class HqPlayer {
                     break
                 case 'prop':
                     this.driver.prop(step.actor, step.where, step.prop)
+                    break
+                case 'inside':
+                    this.driver.place(actor, { ...at, y: HQ_OUT_OF_SIGHT })
+                    await this.driver.wait(actor, step.ms)
+                    this.driver.place(actor, at)
                     break
                 case 'vanish':
                     this.driver.rest(actor)

@@ -3,25 +3,28 @@ import { BUTLER_DESCRIPTION } from './crew-cubed-chief.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqInput, HqMember } from './crew-cubed-hq-input.js'
 import { HQ_HOME_ONLY_SCENES, HQ_SCENES, HQ_STAIRS_INSET, hqPlanOf, hqRoute, hqStairsPaths, type HqPlan } from './crew-cubed-hq-scenes.js'
-import { HQ_MANSION_MAP } from './crew-cubed-hq-set.js'
+import { HQ_MANSION_MAP, MANSION_DOORS_TILE } from './crew-cubed-hq-set.js'
 
 const member = (id: string, name: string, deptId: string | null, description: string | null = null): HqMember => ({ id, name, deptId, status: 'idle', order: Number(id.slice(1)), picture: null, look: null, description })
 const depts = ['home', 'kitchen', 'money'].map((id, index) => ({ id, name: id, createdAt: `2026-01-0${index + 1}` }))
 const house = (setId: string, members: HqMember[]): HqInput => ({ workspaceName: 'The Smiths', depts, members, chiefOfStaff: null, healthy: true, setId })
 const crew = [member('m1', 'Butler', 'home', BUTLER_DESCRIPTION), member('m2', 'Holly', 'home'), member('m3', 'Basil', 'kitchen'), member('m4', 'Cash', 'money')]
 const home = hqFloors(house('mansion', crew))
+const big = hqFloors(house('mansion', [...crew, member('m5', 'Dottie', 'kitchen')]))
 const rides = (plan: HqPlan) => plan.parts.flatMap((part) => part.steps).filter((step) => step.kind === 'move' && step.ride).length
 
 describe("a home's floors", () => {
-    it("puts the family's floor on top, as wide as the house, with doors to deliver at", () => {
+    it("puts the family's landing on top, a full floor as wide as the house, with a door of the wall's picture every few steps", () => {
         const [top] = home.floors
         expect(top!.kind).toBe('family')
         expect(top!.rooms.map((room) => room.kind)).toEqual(['family'])
         const doors = top!.rooms[0]!.spots
         expect(doors.length).toBeGreaterThanOrEqual(1)
         expect(doors.every((door) => door.kind === 'family-door' && door.y === top!.floorLine && door.x < home.width)).toBe(true)
-        expect(top).toMatchObject({ top: 0, height: HQ_MANSION_MAP.familyFloorHeight })
-        expect(home.roofHeight).toBe(0)
+        expect(top).toMatchObject({ top: home.roofHeight, height: HQ_MANSION_MAP.storeyHeight })
+        expect(home.roofHeight).toBeGreaterThan(0)
+        expect(doors.length).toBeGreaterThanOrEqual(4)
+        expect(doors.slice(0, 5).map((door) => door.x - top!.rooms[0]!.x)).toEqual([28, 105.5, 178, 252.5, MANSION_DOORS_TILE + 28])
         expect(top!.rooms[0]!.x + top!.rooms[0]!.width).toBeLessThanOrEqual(home.width)
     })
 
@@ -68,6 +71,24 @@ describe('the trips upstairs', () => {
         expect(sweat).toBeGreaterThan(back)
     })
 
+    it.each(HQ_HOME_ONLY_SCENES)('plan %s in a home, everyone back where they started', (id) => {
+        const scene = HQ_SCENES[id]
+        const cast = scene.kind === 'chief' ? { chief: 'm1', 'guest-1': 'm3' } : { a: 'm3', b: 'm5' }
+        for (const pick of [0, 0.5, 0.99]) {
+            const plan = hqPlanOf('p', scene, cast, big, () => pick)!
+            expect(plan).not.toBeNull()
+            for (const part of plan.parts) {
+                const last = part.steps.findLast((step) => step.kind === 'move')
+                if (last?.kind === 'move') expect(last.to).toEqual(part.home)
+            }
+        }
+    })
+
+    it('go through a door: out of sight for a moment, then back on the landing', () => {
+        const steps = hqPlanOf('p', HQ_SCENES['wrong-door'], { a: 'm3' }, home, () => 0.5)!.parts[0]!.steps
+        expect(steps.filter((step) => step.kind === 'inside')).toHaveLength(2)
+    })
+
     it('take the stairs one floor up or down, and the elevator further', () => {
         const stairs = home.stairs!
         expect(stairs).toEqual({ x: HQ_MANSION_MAP.elevatorWidth, width: HQ_MANSION_MAP.stairsWidth })
@@ -98,7 +119,8 @@ describe('the trips upstairs', () => {
 
     it('never play in a set without a family floor', () => {
         const office = hqFloors(house('corporate', [member('m1', 'Chief', 'home'), ...crew.slice(1)]))
-        expect(HQ_HOME_ONLY_SCENES).toEqual(['upstairs-delivery', 'butler-upstairs'])
+        expect(HQ_HOME_ONLY_SCENES).toEqual(expect.arrayContaining(['upstairs-delivery', 'butler-upstairs', 'tv-night', 'pillow-fight']))
+        for (const id of HQ_HOME_ONLY_SCENES) expect(hqPlanOf('p', HQ_SCENES[id], { a: 'm3', b: 'm4', chief: 'm1', 'guest-1': 'm3' }, office, () => 0.5)).toBeNull()
         expect(hqPlanOf('p', HQ_SCENES['upstairs-delivery'], { a: 'm3' }, office, () => 0.5)).toBeNull()
         expect(hqPlanOf('p', HQ_SCENES['butler-upstairs'], { chief: 'm1' }, office, () => 0.5)).toBeNull()
     })
