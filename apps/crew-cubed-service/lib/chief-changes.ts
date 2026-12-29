@@ -146,7 +146,7 @@ const createMember: Change<MemberInput> = {
         refuseSecondChief(name, description)
         const twin = crewAnswer.parse(crew).agents.find(agent => agent.space_id === dept.id && agent.name.trim().toLowerCase() === name.toLowerCase())
         if (twin) throw new ChiefRefusal('refused', `${dept.name} already has a Crew Member called ${twin.name}. Nothing changed.`)
-        const cube = asked.cube === undefined ? cubePictureFor(name, library, crew) : asked.cube
+        const cube = asked.cube === undefined ? cubePictureFor(name, library, crew, ctx.personal === true) : asked.cube
         return {
             input: { deptId, name, description, instructions, cube },
             card: {

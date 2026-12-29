@@ -104,7 +104,7 @@ export const setUp: Change<SetupInput> = {
             if (taken.some(other => other.dept === dept.id && same(other.name, member.name))) throw refuse(`${dept.name} would have two Crew Members called ${member.name}. Take another name.`)
             if (members.slice(0, i).some(earlier => same(earlier.name, member.name))) throw refuse(`members names ${member.name} twice.`)
             taken.push({ name: member.name, dept: dept.id })
-            const cube = asked.cubes ? (asked.cubes[i] ?? null) : cubePictureFor(member.name, library, crewRead, cubes)
+            const cube = asked.cubes ? (asked.cubes[i] ?? null) : cubePictureFor(member.name, library, crewRead, ctx.personal === true, cubes)
             cubes.push(cube)
             return { ...member, dept, cube }
         })
