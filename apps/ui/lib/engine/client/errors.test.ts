@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { samplesOf } from '@/test/samples'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
+
 import { EngineRequestError, engineErrorBody, engineRefusal, jsonObjectOf } from './errors'
 import { refusedRequest, request } from './http'
 
@@ -37,5 +40,26 @@ describe('a refused request', () => {
         const err = await refusedRequest(new Response('{"error":"x"} trailing', { status: 400 }), 'POST', '/x')
         expect(err.body).toBeNull()
         expect(engineErrorBody(err)).toBeNull()
+    })
+})
+
+describe('engineErrorBody from a message', () => {
+    const parsed = (text: string | undefined) => {
+        try {
+            return text ? (JSON.parse(text) as unknown) : null
+        } catch {
+            return null
+        }
+    }
+
+    it('reads the body the pattern read', () => {
+        for (const message of samplesOf(['failed: ', '1', '2', ' ', '{', '}', '"a"', ':', '\n', 'failed: 1 {'], 20_000, 10)) {
+            expect(engineErrorBody(new Error(message)), message).toEqual(parsed(/failed: \d+ (\{[\s\S]*\})$/.exec(message)?.[1]))
+        }
+    })
+
+    it('reads a long message once', () => {
+        const message = 'failed: 1 {'.repeat(9_000)
+        expect(elapsedWarmMs(() => engineErrorBody(new Error(message)), () => engineErrorBody(new Error('rerun-engine GET /x failed: 500 {"error":"x"}')))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

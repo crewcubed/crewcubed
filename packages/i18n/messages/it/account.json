@@ -27,6 +27,8 @@
         "enterKeyNewLine": "A capo",
         "enterKeySendHint": "Maiusc + Invio per andare a capo",
         "enterKeyNewLineHint": "{mod} + Invio invia",
+        "contextGauge": "Indicatore del contesto",
+        "contextGaugeHint": "Mostra quanto è piena la conversazione, nella casella del messaggio.",
         "linksHint": "Dove si apre un link pubblicato in una chat.",
         "animations": "Animazioni",
         "reduceMotion": "Riduci le animazioni",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Il tuo sistema riduce già le animazioni",
         "holidayTheme": "Tema delle feste",
         "holidayThemeHint": "Cappelli di Babbo Natale e neve, fino al 6 gennaio"
+    },
+    "microphone": {
+        "title": "Microfono",
+        "input": "Ingresso",
+        "systemDefault": "Predefinito",
+        "numbered": "Microfono {index}"
     },
     "profile": {
         "photo": "Foto",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Codici di backup",
             "left": "{left, number} su {total, number} rimasti · per accedere senza telefono",
-            "few": "{left, plural, one {Solo # codice} other {Solo # codici}} su {total, number}: generane di nuovi",
+            "few": "{left, plural, =0 {Nessun codice rimasto} one {Resta solo # codice su {total, number}} other {Restano solo # codici su {total, number}}}: generane di nuovi",
             "newCodes": "Nuovi codici",
             "newTitle": "Creare nuovi codici di backup?",
             "newDescription": "I codici salvati non funzioneranno più."

@@ -17,6 +17,7 @@
         "web_fetch": "Preluare pagină",
         "web_search": "Căutare web",
         "WebSearch": "Căutare web",
+        "x_search": "Căutare pe X",
         "leads_people_search": "Găsire persoane",
         "leads_email_find": "Găsire e-mail",
         "leads_email_verify": "Verificare e-mail",
@@ -85,6 +86,7 @@
         "card_table": "Afișare tabel",
         "card_file": "Afișare fișier",
         "image_generation": "Generare imagine",
+        "sound_generation": "Generați un sunet",
         "table_view_save": "Salvare vizualizare tabel",
         "table_view_delete": "Ștergere vizualizare tabel",
         "rerun_hub_service_search": "Căutare aplicații",
@@ -121,6 +123,8 @@
         "upsert_skill": "Scriere skill",
         "delete_skill": "Ștergere skill",
         "list_brain_skills": "Listare skill-uri din Brain",
+        "get_brain_skill": "Citire skill din Brain",
+        "update_brain_skill": "Editare skill din Brain",
         "share_skill_to_brain": "Partajare skill în Brain",
         "set_brain_skill_audience": "Alegere utilizatori skill",
         "delete_brain_skill": "Ștergere skill din Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Citește o pagină",
         "web_search": "Caută pe web",
         "WebSearch": "Caută pe web",
+        "x_search": "Caută pe X",
         "leads_people_search": "Caută persoane",
         "leads_email_find": "Caută un e-mail",
         "leads_email_verify": "Verifică un e-mail",
@@ -245,6 +250,7 @@
         "brain_write": "Scrie în Brain",
         "vision_analyze": "Analizează o imagine",
         "image_generation": "Generează o imagine",
+        "sound_generation": "Se generează un sunet",
         "delegate_tasks": "Delegă sarcini",
         "call_agent": "Apelează un coworker",
         "team_status": "Verifică echipa",
@@ -436,7 +442,10 @@
             "generate": "Creează muzică"
         },
         "image": {
-            "generate": "Creează o imagine"
+            "generate": "Creează o imagine",
+            "gpt": {
+                "generate": "Creează o imagine GPT"
+            }
         }
     },
     "errors": {

@@ -67,7 +67,6 @@
   --color-charcoal-900: #202020;
   --color-brand-ink: var(--brand-ink);
   --color-brand-chart: var(--brand-chart);
-  --color-deep-band: var(--deep-band);
   --text-color-brand: var(--brand-mark);
   --color-bubble: var(--bubble);
   --color-bubble-ink: var(--bubble-ink);
@@ -164,22 +163,6 @@ html:not(.dark) .credits-bar-glow {
   filter: drop-shadow(0 0 2px color-mix(in oklab, var(--credits-accent) 25%, transparent));
 }
 
-/* Dose of white at the head of the progress bars' gradient. The gradient itself is set inline by the
-   Progress primitive: a color-mix with a variable in percentage position does not survive the CSS
-   compiler, it gets dropped at compile time (same reason as the credits bar). The light theme gets
-   less white, otherwise the start of the bar blends into the track. `--progress-stripe-ink` inks the
-   stripes laid on top: the Stripes' default ink is tuned for a panel background, it would vanish on
-   a 2px bar filled with colour. */
-.progress-fill {
-  --progress-highlight: 55%;
-  --progress-stripe-ink: rgb(0 0 0 / 0.18);
-}
-
-html:not(.dark) .progress-fill {
-  --progress-highlight: 25%;
-  --progress-stripe-ink: rgb(0 0 0 / 0.14);
-}
-
 /* Indeterminate progress bar: the phase where the bytes have left but the server is still writing.
    A fill frozen at 100% reads as a bug, a back-and-forth reads as waiting. */
 .progress-indeterminate {
@@ -204,10 +187,6 @@ html:not(.dark) .progress-fill {
   --brand-ink: #fff;
   --brand-chart: var(--brand);
   --brand-glow: #6850fc;
-  /* The deep indigo bands (the invite band of Members, the plan band of Billing) are dark in both
-     themes: the ink of what sits on them in white, and the glow under them. */
-  --deep-band: #14104a;
-  --deep-band-glow: #3220c8;
   /* The user's bubble, and what is written on it. */
   --bubble: var(--brand);
   --bubble-ink: #fff;
@@ -249,8 +228,6 @@ html:not(.dark) .progress-fill {
   --brand-ink: #fff;
   --brand-chart: #7a66ff;
   --brand-glow: #6850fc;
-  --deep-band: #14104a;
-  --deep-band-glow: #3220c8;
   --bubble: var(--brand);
   --bubble-ink: #fff;
   --frame: oklch(0 0 0);

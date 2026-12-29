@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { brandLabel, mcpIconDomain, mcpServerHost, resolveMcpTransport, toCustomMcpServer, unclaimedMcpServers } from './custom-mcp'
 import type { EngineMcpServer } from '@/lib/engine/types'
 import type { RegistryEntry } from '@/lib/services/registry'
@@ -86,5 +87,12 @@ describe('toCustomMcpServer', () => {
 
     it('takes the name and icon of the catalog app it matched', () => {
         expect(toCustomMcpServer(server({ name: 'lin', url: 'https://mcp.linear.app/mcp' }), { displayName: 'Linear', icon: 'https://cdn/linear.png' })).toMatchObject({ displayName: 'Linear', icon: 'https://cdn/linear.png' })
+    })
+})
+
+describe('resolveMcpTransport on a long address', () => {
+    it('reads it in one pass', () => {
+        expect(elapsedMs(() => resolveMcpTransport(server({ url: `https://x.io${'/'.repeat(100_000)}x` })))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(resolveMcpTransport(server({ url: 'https://x.io/sse///' }))).toBe('sse')
     })
 })

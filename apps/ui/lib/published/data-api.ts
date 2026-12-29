@@ -3,13 +3,12 @@ import { getWorkspaceConnection, NoEngineError } from '@/app/api/_services/works
 import { callerIp } from '@/lib/auth/caller-ip'
 import { agentDataBase, EngineRequestError, EngineUnreachableError, engineRefusal, insertDbTableRow, listDbTables, readDbTableRows, SPACE_DATA_BASE, updateDbTableRow } from '@/lib/engine/client'
 import type { EngineConnection } from '@/lib/engine/types'
-import { discardReader } from '@/lib/net/discard-body'
 import { claimDataRead, claimDataWrite } from '@/lib/published/codes'
 import { findDataGrant, parseDataGrants, SHARED_DATABASE, type DataGrant } from '@/lib/published/data-grants'
 import type { PublishedEntry } from '@/lib/published/gate'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMany, selectMaybeSingle } from '@/supabase/supabase-helpers'
-import { isUuid, rowFilterSchema, type RowFilter } from '@rerun/contracts'
+import { isUuid, readTextCapped, rowFilterSchema, type RowFilter } from '@rerun/contracts'
 import { z } from 'zod'
 
 // `/__rerun/data/*` on a published host: the page's own way into the tables it was granted, and to
@@ -126,27 +125,8 @@ function writeRefusal(request: Request, origin: string): Response | null {
 
 const TOO_LARGE = 'The row is too large.'
 
-// Stops reading as soon as the body passes the cap, whether or not it announced its length.
-async function readCappedText(request: Request): Promise<string | null> {
-    if (!request.body) return ''
-    const reader = request.body.getReader()
-    const chunks: Uint8Array[] = []
-    let size = 0
-    for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        size += value.byteLength
-        if (size > MAX_BODY_BYTES) {
-            discardReader(reader)
-            return null
-        }
-        chunks.push(value)
-    }
-    return new TextDecoder().decode(Buffer.concat(chunks))
-}
-
 async function readValues(request: Request): Promise<RowValues | string> {
-    const text = await readCappedText(request)
+    const text = await readTextCapped(request, MAX_BODY_BYTES)
     if (text === null) return TOO_LARGE
     let body: unknown
     try {

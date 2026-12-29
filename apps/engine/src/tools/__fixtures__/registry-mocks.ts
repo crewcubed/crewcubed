@@ -16,29 +16,36 @@ export const registryState = {
     connected: [] as string[],
     mcpTools: {} as Record<string, unknown>,
     mcpServer: 'linear',
+    unreachable: [] as string[],
     schemaOnError: [] as boolean[],
     dbClosed: [] as string[],
     desktop: true,
     capture: true,
     hubAnswer: undefined as string | undefined,
+    routines: true,
+    triggers: true,
 }
 
 export function resetRegistryState() {
     registryState.connected.length = 0
     registryState.mcpTools = {}
     registryState.mcpServer = 'linear'
+    registryState.unreachable.length = 0
     registryState.schemaOnError.length = 0
     registryState.dbClosed.length = 0
     registryState.desktop = true
     registryState.capture = true
     registryState.hubAnswer = undefined
+    registryState.routines = true
+    registryState.triggers = true
 }
 
 // The fake pool hands back one server, `registryState.mcpServer`, holding the tools of
 // `registryState.mcpTools` under the names the loop gives them.
 vi.mock('../mcp-pool.js', () => ({
-    pooledMcpServers: async (agent: { id: string }) => {
+    pooledMcpServers: async (agent: { id: string }, onUnreachable?: (name: string) => void) => {
         registryState.connected.push(agent.id)
+        for (const name of registryState.unreachable) onUnreachable?.(name)
         const prefix = `${registryState.mcpServer}_`
         return [{ agentId: agent.id, name: registryState.mcpServer, tools: Object.entries(registryState.mcpTools).map(([name, t]) => ({ name: name.slice(prefix.length), description: (t as { description?: string }).description, inputSchema: { type: 'object' } })), call: async () => ({ content: [] }) }]
     },
@@ -65,3 +72,10 @@ vi.mock('../../runtime/hub.js', async importOriginal => {
     const actual = await importOriginal<typeof import('../../runtime/hub.js')>()
     return { ...actual, callHub: (...args: Parameters<typeof actual.callHub>) => (registryState.hubAnswer === undefined ? actual.callHub(...args) : Promise.resolve(registryState.hubAnswer)) }
 })
+
+// What the organization of the machine left its client, as the hub told it.
+vi.mock('../../brand/brand.js', async importOriginal => ({
+    ...(await importOriginal<typeof import('../../brand/brand.js')>()),
+    boxHasRoutines: () => registryState.routines,
+    boxHasTriggers: () => registryState.triggers,
+}))

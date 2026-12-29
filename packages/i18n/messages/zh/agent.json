@@ -52,6 +52,7 @@
         "moreFor": "{title} 的更多操作",
         "loadOlderFailed": "无法加载更早的对话。请重试",
         "fromSlack": "从 Slack 发起",
+        "fromTelegram": "在 Telegram 中发起",
         "archive": "归档",
         "stopAndArchive": "停止并归档",
         "archiveFor": "归档 {title}",
@@ -297,6 +298,7 @@
         "unreachable": "无法连接此同事的引擎。",
         "updateFailed": "更新失败",
         "lockedByKind": "Chief of Staff 始终保留此项。",
+        "soundNeedsChatgpt": "订阅 ChatGPT 后可用",
         "unavailableTitle": "能力不可用",
         "intro": "选择此同事可以做什么。更改将在下次运行时生效。",
         "about": "关于{capability}",
@@ -430,6 +432,11 @@
                 "label": "使用已关联的电脑",
                 "blurb": "在成员关联的电脑上工作",
                 "help": "允许同事在成员通过 {brand} 桌面应用关联到工作区的电脑上运行命令、读写文件和启动长时间任务，这些电脑以 # 命名。每条命令以及允许范围之外的每个文件夹，都需要聊天中的相关人员同意，除非电脑的所有者另有设置。"
+            },
+            "sound": {
+                "label": "Sound",
+                "blurb": "音乐、音效和语音",
+                "help": "让同事使用 OpenAI Sound 制作音效、环境音、器乐和语音，保存在其文件中并在聊天中播放。仅限 ChatGPT 付费套餐，每次生成都会计入套餐用量，不支持歌曲和演唱。"
             },
             "meetings": {
                 "label": "加入通话",
@@ -879,10 +886,16 @@
         "removedFromBrain": "{name} 不再使用 {skill}"
     },
     "shareAgentDialog": {
-        "titleLink": "您的分享链接",
-        "titleShare": "分享 {name}",
-        "descriptionLink": "将它发给需要副本的人，对方暂时不需要账号。",
-        "descriptionShare": "选择随副本一起带走的内容。让它成为同事的一切都已包含在内。",
+        "title": "分享 {name}",
+        "description": "它做过的事，或者这位同事本身。",
+        "choice": {
+            "copy": {
+                "title": "发送同事"
+            },
+            "stats": {
+                "title": "展示它的数据"
+            }
+        },
         "done": "完成",
         "cancel": "取消",
         "packing": "正在打包同事…",
@@ -901,7 +914,15 @@
         "fresh": "持有此链接的任何人都能将此同事的副本添加到自己的看板。您可随时撤销。",
         "copy": "复制分享链接"
     },
-    "shareAgentOptions": {
+    "shareAgentSend": {
+        "alwaysTitle": "始终随行",
+        "always": {
+            "personality": "个性",
+            "skills": "技能",
+            "routines": "例行任务",
+            "webhooks": "Webhook"
+        },
+        "dataTitle": "它的数据（可选）",
         "memories": "记忆",
         "memoriesCount": "{count, plural, other {# 条记忆}} · {size}",
         "memoriesEmpty": "还没有任何记忆",
@@ -910,11 +931,42 @@
         "databaseEmpty": "还没有表格",
         "files": "工作区文件",
         "filesCount": "{count, plural, other {# 个文件}} · {size}",
-        "filesEmpty": "还没有文件"
+        "filesEmpty": "还没有文件",
+        "neverTitle": "永不发送",
+        "never": {
+            "keys": "{count, plural, =0 {你的 API 密钥} other {你的 # 个 API 密钥}}",
+            "accounts": "{count, plural, =0 {你的已连接账号} other {你的 # 个已连接账号}}",
+            "conversations": "你的对话"
+        }
     },
-    "shareAgentSafety": {
-        "title": "敏感数据会被移除",
-        "description": "无论您在上方选择什么，API 密钥、已连接账号和聊天记录都不会离开您的工作区。看起来包含凭据的文件会被丢弃，应用到达时处于未连接状态，由打开链接的人自行授权。"
+    "shareAgentStats": {
+        "card": {
+            "portrait": "它的岗位",
+            "start": "刚刚入职",
+            "work": "它的工作",
+            "apps": "它的应用",
+            "hour": "它的时段",
+            "invite": "领取你的同事"
+        },
+        "cardLabel": "{label}，第 {index} 张，共 {count} 张",
+        "format": "格式",
+        "story": "故事",
+        "square": "方形",
+        "download": "下载",
+        "copyLink": "复制链接",
+        "shareOn": "分享到 {network}",
+        "shareText": "认识一下 {name}，我在 {brand} 上的同事。",
+        "failed": "未能完成，请重试。",
+        "downloadFailed": "无法下载卡片，请重试。",
+        "loadFailed": "无法绘制卡片：机器没有响应。请稍后重试。",
+        "retry": "重试",
+        "publishTitle": "公开 {name} 的页面？",
+        "publishBody": "任何拿到链接的人都能看到它的卡片：名字、头像和数据。绝不包含对话。",
+        "publish": "设为公开",
+        "stopSharing": "停止分享",
+        "stopTitle": "停止分享 {name} 的页面？",
+        "stopBody": "链接会立即失效：从帖子或消息中打开的人将看不到任何内容。重新分享会生成新链接。",
+        "stopped": "该页面已恢复为私密"
     },
     "sharedLinksSection": {
         "revokeFailed": "无法撤销此链接",
@@ -1498,5 +1550,8 @@
             "failed": "未能检查，正在重试"
         },
         "pick": "使用 {address}"
+    },
+    "coworkerRequests": {
+        "askedBy": "{name} 请求 · {title}"
     }
 }

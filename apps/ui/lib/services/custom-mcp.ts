@@ -35,7 +35,7 @@ const SHARED_HOST_DOMAINS = new Set([
 export function resolveMcpTransport(server: EngineMcpServer): McpTransport {
     if (server.transport) return server.transport
     if (server.command) return 'stdio'
-    if (server.url) return server.url.replace(/\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
+    if (server.url) return server.url.replace(/(?<!\/)\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
     return 'stdio'
 }
 

@@ -17,7 +17,7 @@ import { parseTags } from './pages.js'
 
 // A path that climbs out of the shared folder, or names the folder itself, is no path of it: ''.
 function sharedRelativePath(path: string): string {
-    const rel = posix.normalize(path.replaceAll('\\', '/')).replace(/^(\.\/|\/)+/, '').replace(/\/+$/, '')
+    const rel = posix.normalize(path.replaceAll('\\', '/')).replace(/^(\.\/|\/)+/, '').replace(/(?<!\/)\/+$/, '')
     return rel === '.' || rel === '..' || rel.startsWith('../') ? '' : rel
 }
 

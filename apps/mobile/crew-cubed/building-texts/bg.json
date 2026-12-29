@@ -39,6 +39,18 @@
   "from": "f41a5baa",
   "to": "Сграда без име"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Сгради"
+ },
+ "brain.access.search": {
+  "from": "9384a49f",
+  "to": "Търсене на хора, Сгради, колеги"
+ },
+ "brain.access.viaBox": {
+  "from": "12aabedf",
+  "to": "чрез Сграда"
+ },
  "brain.box.empty": {
   "from": "fd616d58",
   "to": "Още нищо не е архивирано в тази Сграда"
@@ -582,6 +594,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Сгради"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "12aabedf",
+  "to": "чрез Сграда"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

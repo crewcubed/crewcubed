@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Нов ред",
         "enterKeySendHint": "Shift + Enter за нов ред",
         "enterKeyNewLineHint": "{mod} + Enter изпраща",
+        "contextGauge": "Индикатор за контекста",
+        "contextGaugeHint": "Показва колко е запълнен разговорът в полето за съобщения.",
         "linksHint": "Къде се отваря линк от чат.",
         "animations": "Анимации",
         "reduceMotion": "По-малко анимации",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Системата ти вече намалява анимациите",
         "holidayTheme": "Празнична тема",
         "holidayThemeHint": "Дядоколедовски шапки и сняг до 6 януари"
+    },
+    "microphone": {
+        "title": "Микрофон",
+        "input": "Вход",
+        "systemDefault": "Системен",
+        "numbered": "Микрофон {index}"
     },
     "profile": {
         "photo": "Снимка",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Резервни кодове",
             "left": "Остават {left, number} от {total, number} · за влизане без телефона",
-            "few": "{left, plural, one {Остава само # код} other {Остават само # кода}} от {total, number}: създай нови",
+            "few": "{left, plural, =0 {Не остават кодове} one {Остава само # код от {total, number}} other {Остават само # кода от {total, number}}}: създай нови",
             "newCodes": "Нови кодове",
             "newTitle": "Нови резервни кодове?",
             "newDescription": "Запазените от теб кодове спират да работят."

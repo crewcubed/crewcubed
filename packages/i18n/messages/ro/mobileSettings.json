@@ -27,6 +27,8 @@
         "deleteAccount": "Ștergeți contul",
         "server": "Server",
         "voice": "Vocea apelului",
+        "microphone": "Microfon",
+        "microphoneSystem": "Automat",
         "appLock": "Blocarea aplicației",
         "openLinks": "Deschiderea linkurilor",
         "coworkerList": "Lista de coworkeri"
@@ -283,6 +285,7 @@
         "textSmall": "Mic",
         "textDefault": "Implicit",
         "textLarge": "Mare",
+        "contextGauge": "Indicator de context",
         "mode": "Mod",
         "previewMine1": "Puteți reveni către Clara în legătură cu oferta?",
         "previewTheirs1": "Gata. I-am scris azi-dimineață, va răspunde până diseară.",
@@ -338,6 +341,7 @@
             "linkedin": "Prospectare pe LinkedIn",
             "whatsapp": "Răspunsuri pe WhatsApp",
             "slack": "Intrare în Slack-ul dvs.",
+            "telegram": "Un bot Telegram per coworker",
             "x": "Postări pe X, plătite per post"
         }
     }

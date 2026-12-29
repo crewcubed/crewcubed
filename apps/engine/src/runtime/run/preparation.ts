@@ -45,7 +45,7 @@ import { agentMcpServers } from '../../vault/runtime.js'
 import { compactIdleConversation, prepareRunHistory, summarizesFromCache } from '../compaction/compact.js'
 import { repairToolPairs, withToolResultsInToolMessages } from '../compaction/repair.js'
 import type { LastCall } from '../compaction/summary-from-cache.js'
-import { cachesBriefly, offersTeamRequests, routineInConversation, routineOf, runsUnattended, runsWithoutBackups, type PartialResult, type RunContext, type RunTrigger, type SkillProposalNotice } from '../context.js'
+import { cachesBriefly, keepsSetupPrivate, offersTeamRequests, personOf, routineInConversation, routineOf, runsUnattended, runsWithoutBackups, type PartialResult, type RunContext, type RunTrigger, type SkillProposalNotice } from '../context.js'
 import { isSharedConversation } from '../message-authors.js'
 import { createScreenBudget } from '../screen-budget.js'
 import type { AttemptState } from './state.js'
@@ -150,7 +150,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     const cachedForAnHour = cachesForAnHour(provider, model, answering, resolved.connection)
     // Only where the engine chooses the lifetime of a Claude cache: a CLI and an OpenAI model keep their own.
     const promptCacheTtl = cachesBriefly(trigger) ? '5m' : trigger.source === 'chat' && cachedForAnHour ? await chatTurnCacheTtl(baseAgent.id, sessionId) : undefined
-    const person = trigger.source === 'chat' || trigger.source === 'call_end' ? trigger : undefined
+    const person = personOf(trigger)
     const agent: LoadedAgent = { ...baseAgent, resolved, runClass: runsUnattended(trigger) ? 'background' : 'interactive', runSessionId: sessionId, ...(promptCacheTtl ? { promptCacheTtl } : {}), ...(trigger.source === 'chat' && trigger.hubToken ? { hubToken: trigger.hubToken } : {}) }
     state.agent = agent
     const order = turnOrder(provider, answering)
@@ -158,10 +158,11 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     const permissions = person?.permissions ? new Set(person.permissions) : undefined
     // A call answers fast on the coworker's own model: at the lowest effort it takes, whatever its own.
     const effort = (trigger.source === 'chat' && trigger.call ? effortFor(provider, model, CALL_EFFORT) : null) ?? runEffort(baseAgent, state.runOverride, provider, model)
-    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, privateSetup: trigger.source === 'chat' ? trigger.privateSetup : undefined, hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, withoutBackups: runsWithoutBackups(trigger), callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
+    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, brainPerson: person?.brainReader, privateSetup: keepsSetupPrivate(trigger), hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, withoutBackups: runsWithoutBackups(trigger), callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, inGeneral: (trigger.source === 'chat' || trigger.source === 'call_end') && trigger.general === true, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
 
     ctx.runId = runId
-    const triggerSlug = 'slug' in trigger ? trigger.slug : null
+    // A wake of a call names the end of the call it reports: it is delivered once (`call-end-wake.ts`).
+    const triggerSlug = 'slug' in trigger ? trigger.slug : trigger.source === 'call_end' ? (trigger.endKey ?? null) : null
     bestEffort(setRunContext(agent.id, runId, { provider, model, triggerSource: trigger.source, triggerSlug, routeJson: state.route ? JSON.stringify(state.route) : null }), 'storing the run context failed', { agent: agent.id, run: runId })
 
     const instructing = setup.handedTo ? undefined : instructingMember(ctx)
@@ -187,7 +188,17 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     // On a call, the CLI keeps the relays its first turn handed it: a turn stopped there (the caller
     // cutting in) must not end the tool calls of the turns after it.
     const relaySignal = runtime.cli && trigger.source === 'chat' && trigger.call ? undefined : attemptSignal
-    const pooledRelaysP = runtime.mcpRelay !== 'none' ? preparedP.then(servers => withPooledRelays(agent, servers, guardText({ caller: agent, signal: relaySignal }), declaredMcp)) : preparedP
+    const pooledRelaysP =
+        runtime.mcpRelay !== 'none'
+            ? preparedP
+                  .then(servers => withPooledRelays(agent, servers, guardText({ caller: agent, signal: relaySignal }), declaredMcp))
+                  .then(pooled => {
+                      ctx.unreachableMcp = pooled.leftOut
+                      return pooled.servers
+                  })
+            : preparedP
+    // A pool that failed fails the run through `mcpServersP`: the prompt does not fail for it too.
+    const poolSettledP = pooledRelaysP.catch(() => undefined)
     const readingP = agent.config.readOnly ? pooledRelaysP.then(readingRunServers) : pooledRelaysP
     const relayedP = readingP.then(servers => askingRunServers(servers, askingServers(declaredMcp), ctx))
     const httpRelaysP = runtime.mcpRelay === 'loopback-http' ? relayedP.then(servers => serveRelaysOverHttp(servers, { ...MCP_TOOL_CALL_OPTIONS, signal: relaySignal })) : undefined
@@ -203,11 +214,12 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
         trigger,
         provider,
         order,
-        toolsP.then(built => ({ mcp: built.heldBackMcp, tools: built.heldBackTools, callAgent: Object.hasOwn(built.tools, 'call_agent') })),
+        // Set by the relays of a CLI, or by `buildTools` for a provider the engine drives itself.
+        Promise.all([toolsP, poolSettledP]).then(([built]) => ({ mcp: built.heldBackMcp, tools: built.heldBackTools, callAgent: Object.hasOwn(built.tools, 'call_agent'), unreachableMcp: ctx.unreachableMcp }))
     )
     // In a conversation the state of the workspace rides in the turn, so a change to it never moves
     // the start of the requests. A run nobody waits on opens a session of its own and is its only
-    // run: its state stays in the system prompt, where the next run of the coworker reads it back
+    // run (a call that carries on a thread is a turn of it, see `cachesBriefly`): its state stays in the system prompt, where the next run of the coworker reads it back
     // from the cache (a routine run cost 9 % more with it in the turn, 06/12/2026).
     const stateInSystem = cachesBriefly(trigger)
     const sentSystem = stateInSystem ? system : { stable: system.stable, volatile: '' }

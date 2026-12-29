@@ -81,10 +81,20 @@
         "delete": "Supprimer",
         "cancel": "Annuler",
         "deleteTitle": "Supprimer « {title} » ?",
-        "deleteBody": "Les coworkers ne la liront plus.",
+        "deleteBody": "Elle est supprimée définitivement avec son historique des versions.",
         "conflict": "Cette page a changé ailleurs. Touchez pour la recharger.",
         "proposalBanner": "{name} propose une modification",
-        "backlinks": "{count, plural, one {# page liée} other {# pages liées}}"
+        "backlinks": "{count, plural, one {# page liée} other {# pages liées}}",
+        "access": {
+            "label": "Accès",
+            "everyone": "Tout le workspace",
+            "members": "Membres",
+            "coworkers": "Coworkers",
+            "viaBox": "via Box",
+            "readsAll": "Toutes les pages",
+            "nobody": "Personne",
+            "restricted": "Restreinte"
+        }
     },
     "editor": {
         "placeholder": "Écrivez, ou touchez + pour un bloc",

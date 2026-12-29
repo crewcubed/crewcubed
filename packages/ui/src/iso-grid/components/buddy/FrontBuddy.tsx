@@ -1,33 +1,22 @@
 'use client'
 
-import { useId, type CSSProperties } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { BUDDY_STICKER_MIN_SIZE, BUDDY_STICKER_SHARE, hashUnit } from '../../iso'
+import { useBuddyBlinks } from '../../hooks/useBuddyBlinks'
 import { SantaHat } from '../../../festive/SantaHat'
 import { useFestive } from '../../../festive/festive'
-import type { BuddyLook } from '../../types'
+import type { BuddyEyes, BuddyLook, BuddyMouth } from '../../types'
 import { BUDDY_GEOMETRY } from './BuddyArt'
 import { BUDDY_FACE_CENTER, BuddyFace } from './BuddyFace'
 import { BUDDY_STATE_COLOR, hashedBuddyLook, shade, type BuddyMood } from './buddy-look'
 import { useBuddyLookOf } from './buddy-looks'
 import { ChromeDefs, ChromeWall, KnitDefs, MATERIAL_RADIUS, MATERIAL_SIDE, MaterialFilter } from './BuddyMaterial'
 import { StickerInk } from './BuddySticker'
+import { BACK_W, BLOCK_VIEW, CX, frontBlockShapes, LEFT, RIGHT, SCALE, TOP_DEPTH, TOP_Y, WALL_H, WALL_W, WALL_Y } from './front-block'
+import { faceOfAct, useFaceBehindBlink, usePlayedAct, type BuddyAct, type BuddyCheers } from './buddy-acting'
+import { BuddyStage } from './BuddyStage'
 
-// The front wall is the iso wall the face is painted on, drawn square to the viewer and 1.75 times
-// larger, so the face keeps its proportions.
-const SCALE = 1.75
-const WALL_W = BUDDY_GEOMETRY.halfW * SCALE
-const WALL_H = BUDDY_GEOMETRY.depth * SCALE
-// The top, seen from a little above: its back edge narrower than its front one.
-const TOP_DEPTH = 34
-const BACK_W = WALL_W * 0.8
-const CX = 50
-const TOP_Y = 38
-const WALL_Y = TOP_Y + TOP_DEPTH
 const VIEW = { x: 4, y: 26, w: 92, h: 92 }
-const LEFT = CX - WALL_W / 2
-const RIGHT = CX + WALL_W / 2
-// The square of the block alone, as wide as it and centred on its height.
-const BLOCK_VIEW = { x: LEFT, y: TOP_Y - (WALL_W - (WALL_Y + WALL_H - TOP_Y)) / 2, w: WALL_W, h: WALL_W }
 // The pixels a unit of the drawing needs for a material's fibres to be lit: a smaller buddy is drawn
 // this large and scaled down, or its fur turns to mush.
 const FIBRE_DETAIL = 1.25
@@ -40,22 +29,6 @@ const STICKER_FORESHORTENING = TOP_DEPTH / TOP_W
 // Under this size the board draws a buddy without its lights, and a sticker's icon with a thicker line.
 const BOLD_STICKER_BELOW = 40
 
-function roundedPolygon(points: { x: number; y: number }[], radius: number) {
-    const fmt = (p: { x: number; y: number }) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`
-    const toward = (from: { x: number; y: number }, to: { x: number; y: number }) => {
-        const length = Math.hypot(to.x - from.x, to.y - from.y)
-        const t = Math.min(0.5, radius / length)
-        return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }
-    }
-    let d = ''
-    points.forEach((corner, i) => {
-        const before = toward(corner, points[(i + points.length - 1) % points.length])
-        const after = toward(corner, points[(i + 1) % points.length])
-        d += `${i ? ' L' : 'M'}${fmt(before)} Q${fmt(corner)} ${fmt(after)}`
-    })
-    return `${d} Z`
-}
-
 type FrontBuddyProps = {
     agentId: string
     // Drawn instead of the look its coworker wears, as AgentBuddy's.
@@ -66,16 +39,22 @@ type FrontBuddyProps = {
     // block, as a face in a row.
     framing?: 'view' | 'block'
     alive?: boolean
+    // What it is doing, played with its gaze, its body and what it holds. Its mood is then left aside.
+    act?: BuddyAct
+    cheers?: BuddyCheers
 }
 
 // The buddy turned to face you: the same block, colour, material and face as on the board, its
 // face wall square to the viewer and its top seen from a little above. A 2D transform of the iso
 // drawing cannot give this view, so it is drawn on its own.
-export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, framing = 'view', alive = true }: FrontBuddyProps) {
+export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, framing = 'view', alive = true, act, cheers }: FrontBuddyProps) {
     const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
     const wornLook = useBuddyLookOf(agentId)
     const santaHat = useFestive()
+    useBuddyBlinks()
     const worn = { ...hashedBuddyLook(agentId), ...(shownLook ?? wornLook) }
+    const played = usePlayedAct(act ?? 'rest', cheers)
+    const { face: acted, shut } = useFaceBehindBlink(faceOfAct(played, worn.eyes, worn.mouth))
     const material = worn.material ?? 'classic'
     const classic = material === 'classic'
     const glass = material === 'glass'
@@ -92,32 +71,13 @@ export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, fram
     const drawn = classic ? size : Math.max(size, FIBRE_DETAIL * view.w)
     const detail = drawn / view.w
 
-    const topShape = roundedPolygon(
-        [
-            { x: CX - BACK_W / 2, y: TOP_Y },
-            { x: CX + BACK_W / 2, y: TOP_Y },
-            { x: RIGHT, y: WALL_Y },
-            { x: LEFT, y: WALL_Y },
-        ],
-        radius,
-    )
-    const silhouette = roundedPolygon(
-        [
-            { x: CX - BACK_W / 2, y: TOP_Y },
-            { x: CX + BACK_W / 2, y: TOP_Y },
-            { x: RIGHT, y: WALL_Y },
-            { x: RIGHT, y: WALL_Y + WALL_H },
-            { x: LEFT, y: WALL_Y + WALL_H },
-            { x: LEFT, y: WALL_Y },
-        ],
-        radius,
-    )
+    const { top: topShape, silhouette } = frontBlockShapes(radius)
     const [lit, fold] = MATERIAL_SIDE[material]
     const wallLight = fur ? 0.08 : lit[1]
     const wallShade = fur ? -0.28 : fold[1] - 0.1
     const scaledDown: CSSProperties | undefined = drawn > size ? { position: 'absolute', left: 0, top: 0, transformOrigin: 'top left', transform: `scale(${size / drawn})` } : undefined
 
-    const svg = (
+    const drawing = (children: ReactNode) => (
         <svg
             viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
             width={drawn}
@@ -125,8 +85,13 @@ export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, fram
             aria-hidden
             data-buddy-alive={alive ? '' : undefined}
             data-buddy-still={alive ? undefined : ''}
-            style={{ overflow: 'visible', ['--iso-buddy-body' as string]: 'var(--iso-buddy-mascot-body)', ['--buddy-delay' as string]: `${(-hashUnit(agentId, 7) * 7.3).toFixed(2)}s`, ...scaledDown }}
+            style={{ overflow: 'visible', ['--iso-buddy-body' as string]: 'var(--iso-buddy-mascot-body)', ['--buddy-delay' as string]: `${(-hashUnit(agentId, 7) * 7.3).toFixed(2)}s`, ['--buddy-blink-delay' as string]: `${(-hashUnit(agentId, 9) * 4.6).toFixed(2)}s`, ...scaledDown }}
         >
+            {children}
+        </svg>
+    )
+    const block = (
+        <>
             <defs>
                 <linearGradient id={`${uid}-wall`} x1="0" y1={WALL_Y} x2="0" y2={WALL_Y + WALL_H} gradientUnits="userSpaceOnUse">
                     <stop offset="0%" style={{ stopColor: shade(body, wallLight) }} />
@@ -162,8 +127,6 @@ export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, fram
                 {knit && <KnitDefs uid={uid} color={body} />}
             </defs>
 
-            <ellipse cx={CX} cy={WALL_Y + WALL_H + 3} rx={WALL_W * 0.46} ry={4} fill="#000" opacity={fur ? 0.16 : 0.22} filter="blur(2px)" />
-
             <g filter={classic ? undefined : `url(#${uid}-material)`}>
                 <g clipPath={`url(#${uid}-body)`}>
                     {chrome ? (
@@ -186,12 +149,6 @@ export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, fram
                 {fur && <path d={silhouette} fill={`url(#${uid}-light)`} />}
             </g>
 
-            <g clipPath={`url(#${uid}-body)`}>
-                <g transform={`translate(${CX - BUDDY_FACE_CENTER * SCALE} ${WALL_Y}) scale(${SCALE})`}>
-                    <BuddyFace uid={uid} eyes={worn.eyes} mouth={worn.mouth} mood={mood} depth={BUDDY_GEOMETRY.depth} light={shade(identity, 0.35)} lit tint={identity} />
-                </g>
-            </g>
-
             {worn.sticker && size >= BUDDY_STICKER_MIN_SIZE && (
                 <g clipPath={`url(#${uid}-top-clip)`}>
                     <g transform={`translate(${STICKER_CENTRE.x} ${STICKER_CENTRE.y}) scale(1 ${STICKER_FORESHORTENING.toFixed(3)})`}>
@@ -201,7 +158,26 @@ export function FrontBuddy({ agentId, look: shownLook, mood = 'idle', size, fram
             )}
 
             {santaHat && !worn.sticker && <SantaHat uid={uid} fit={{ cx: CX, cy: TOP_Y + TOP_DEPTH * 0.55, rx: BACK_W * 0.48, ry: TOP_DEPTH * 0.32, height: 36 }} lit />}
-        </svg>
+        </>
+    )
+    const face = (shown: { eyes: BuddyEyes; mouth: BuddyMouth; mood: BuddyMood }) => (
+        <g transform={`translate(${CX - BUDDY_FACE_CENTER * SCALE} ${WALL_Y}) scale(${SCALE})`}>
+            <BuddyFace uid={uid} eyes={shown.eyes} mouth={shown.mouth} mood={shown.mood} depth={BUDDY_GEOMETRY.depth} light={shade(identity, 0.35)} lit tint={identity} />
+        </g>
+    )
+
+    if (act) {
+        const ground = { y: (WALL_Y + WALL_H - view.y) / view.h, width: WALL_W / view.w }
+        return <BuddyStage agentId={agentId} size={size} act={played} shut={shut} ground={ground} block={drawing(block)} face={drawing(face(acted))} />
+    }
+
+    const svg = drawing(
+        <>
+            <ellipse cx={CX} cy={WALL_Y + WALL_H + 3} rx={WALL_W * 0.46} ry={4} fill="#000" opacity={fur ? 0.16 : 0.22} filter="blur(2px)" />
+
+            {block}
+            <g clipPath={`url(#${uid}-body)`}>{face({ eyes: worn.eyes, mouth: worn.mouth, mood })}</g>
+        </>,
     )
     if (!scaledDown) return svg
     return (

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { slugify } from './slug.js'
+import { slugify, trimEndMatching } from './slug.js'
 
 export const COWORKER_LOCAL_PART_MAX = 63
 const NAME_BASE_MAX = 40
@@ -30,7 +30,7 @@ export function typedLocalPart(text: string): string {
 }
 
 export function settledLocalPart(localPart: string): string {
-    return localPart.replace(/[.-]+$/, '')
+    return trimEndMatching(localPart, /[.-]/)
 }
 
 // Whether a coworker may be given this address: the stored format, not a reserved name, not ending

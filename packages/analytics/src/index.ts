@@ -44,7 +44,7 @@ export type TrialType = 'card_required_5d' | 'no_card_5d' | 'no_card_3d' | 'card
 export type BillingProviderProp = 'stripe' | 'apple' | 'google'
 export type StoreProviderProp = 'apple' | 'google'
 // What a product of the stores grants, as the hub's catalogue names it.
-export type StoreProductKindProp = 'plan' | 'linkedin_slot' | 'whatsapp_slot' | 'slack_slot' | 'machine' | 'storage' | 'credit'
+export type StoreProductKindProp = 'plan' | 'linkedin_slot' | 'whatsapp_slot' | 'slack_slot' | 'telegram_slot' | 'machine' | 'storage' | 'credit'
 // `surface`: where the app offered it (a paywall, the plan-less Home, a sheet opened by a need, the
 // Subscription page); `trial`: the plan's free days were part of the offer.
 export type StorePurchaseProps = { provider: StoreProviderProp; product_id: string; kind: StoreProductKindProp; surface?: string; trial?: boolean }
@@ -237,6 +237,10 @@ export interface AnalyticsEventMap {
     // A Checkout of the white label that expired unpaid. `organization_id` is an ended organization
     // renewing; without it, an agency that never opened one.
     white_label_checkout_abandoned: { checkout_session_id: string; workspaces: number; organization_id?: string }
+    // The earnings simulator of rerun.build/affiliates (RER-1729), sent when a slider is let go or a tab
+    // or period changes, not at every step: what a would-be affiliate pictures bringing. `earned_cents`
+    // is the commission shown, per month or per year as `interval` says.
+    affiliate_simulator_changed: { offer: 'pro' | 'white_label'; interval: 'monthly' | 'yearly'; customers: number; agencies: number; workspaces: number; earned_cents: number }
     // A subscription that opens directly on `active`, without a trial. The trial path emits
     // `trial_started` then `trial_converted` instead.
     subscription_started: SubscriptionLifecycleProps

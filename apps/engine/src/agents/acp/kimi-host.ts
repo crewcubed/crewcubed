@@ -40,15 +40,29 @@ const kimiWorkDir = (home: string) => resolve(home, 'work')
 // - every tool of an MCP server loaded at once, never behind Kimi's `select_tools`;
 // - a tool call may last as long as Rerun lets a bridged tool run (the bridge answers well before);
 // - Moonshot's own search and fetch removed: Rerun keeps its web_search, billed where the run is.
+// The name a `[table]` or `[[array]]` header line opens, a comment after it allowed.
+function tableOrArrayHeaderName(line: string): string | undefined {
+    const text = line.trimStart()
+    if (!text.startsWith('[')) return undefined
+    const close = text.indexOf(']')
+    const open = text[1] === '[' && close > 2 ? 2 : 1
+    if (close <= open) return undefined
+    const after = text.slice(close + 1)
+    const comment = (after.startsWith(']') ? after.slice(1) : after).trimStart()
+    if (comment && (!comment.startsWith('#') || /[\n\r\u2028\u2029]/.test(comment))) return undefined
+    const name = text.slice(open, close)
+    return name.trim() || name.at(-1)
+}
+
 export function withRerunSettings(config: string, toolTimeoutMs = BRIDGE_TOOL_TIMEOUT_SEC * 1000): string {
     const kept: string[] = []
     let dropping = false
     for (const line of config.split('\n')) {
-        const table = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$/.exec(line)?.[1]
+        const table = tableOrArrayHeaderName(line)
         if (table !== undefined) dropping = table === 'mcp' || table.startsWith('mcp.') || table === 'services' || table.startsWith('services.')
         if (!dropping) kept.push(line)
     }
-    const body = kept.join('\n').replace(/\n+$/, '')
+    const body = kept.join('\n').replace(/(?<!\n)\n+$/, '')
     return `${body ? `${body}\n\n` : ''}[mcp]\ndefault_deferred = false\ntool_timeout_ms = ${toolTimeoutMs}\n`
 }
 

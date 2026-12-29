@@ -263,6 +263,16 @@ describe('engine client errors', () => {
         await expect(engine.importAgentArchive(conn, new Blob(['x']), 'n', 'N')).rejects.toThrow('rerun-engine POST /agents/import failed: 500 boom')
     })
 
+    it('turns what an import keeps off and leaves out into the query the engine reads', async () => {
+        const sent = stubFetch(() => Response.json({ id: 'a', name: 'n' }, { status: 201 }))
+        await engine.importAgentArchive(conn, new Blob(['x']), 'n', 'N', { keepRoutinesOff: true, keepWebhooksOff: true, dropCommandServers: true })
+        await engine.importAgentArchive(conn, new Blob(['x']), 'n', 'N', { keepRoutinesOff: false, keepWebhooksOff: false, dropCommandServers: false })
+
+        const [kept, plain] = sent.map(call => new URL(call.url).searchParams)
+        expect(Object.fromEntries(kept)).toMatchObject({ keepSchedulesOff: '1', keepTriggersOff: '1', dropCommandServers: '1' })
+        expect([...plain.keys()].sort()).toEqual(['displayName', 'name'])
+    })
+
     it('keeps the status of a binary read the engine refuses', async () => {
         stubFetch(() => new Response('boom', { status: 500 }))
         const err = await engine.fetchEngineBytes(conn, '/captures/x.png').catch((e: unknown) => e)
@@ -370,6 +380,8 @@ describe('engine capabilities', () => {
         ['supportsModelCatalog', contracts.ENGINE_CAPABILITY_MODEL_CATALOG],
         ['supportsMessageReactions', contracts.ENGINE_CAPABILITY_MESSAGE_REACTIONS],
         ['supportsHeldTrigger', contracts.ENGINE_CAPABILITY_HELD_TRIGGER],
+        ['supportsImportKeepOff', contracts.ENGINE_CAPABILITY_IMPORT_KEEP_OFF],
+        ['supportsImportDropCommands', contracts.ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS],
         ['supportsCustomProvider', contracts.ENGINE_CAPABILITY_CUSTOM],
         ['supportsCustomHeaders', contracts.ENGINE_CAPABILITY_CUSTOM_HEADERS],
         ['supportsOpenaiBaseUrl', contracts.ENGINE_CAPABILITY_OPENAI_BASE_URL],
@@ -380,6 +392,7 @@ describe('engine capabilities', () => {
         ['supportsBrainSkillAudience', contracts.ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE],
         ['supportsBrainSkillEditors', contracts.ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS],
         ['supportsBrainSkillHistory', contracts.ENGINE_CAPABILITY_BRAIN_SKILL_HISTORY],
+        ['supportsBrainPageAccess', contracts.ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS],
         ['supportsScriptRoutines', contracts.ENGINE_CAPABILITY_SCRIPT_ROUTINES],
         ['supportsScheduleWeeks', contracts.ENGINE_CAPABILITY_SCHEDULE_WEEKS],
         ['supportsAutomationEffort', contracts.ENGINE_CAPABILITY_AUTOMATION_EFFORT],
@@ -388,6 +401,7 @@ describe('engine capabilities', () => {
         ['supportsVaultRename', contracts.ENGINE_CAPABILITY_VAULT_RENAME],
         ['supportsVaultInstance', contracts.ENGINE_CAPABILITY_VAULT_INSTANCE],
         ['supportsVaultOAuthClient', contracts.ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT],
+        ['supportsVaultKeepScheme', contracts.ENGINE_CAPABILITY_VAULT_KEEP_SCHEME],
         ['supportsForemanVault', contracts.ENGINE_CAPABILITY_FOREMAN_VAULT],
         ['supportsServiceTarget', contracts.ENGINE_CAPABILITY_SERVICE_TARGET],
         ['supportsForemanToolRules', contracts.ENGINE_CAPABILITY_FOREMAN_TOOL_RULES],
@@ -425,6 +439,7 @@ describe('engine capabilities', () => {
                 'supportsBrainSkillAudience',
                 'supportsBrainSkillEditors',
                 'supportsBrainSkillHistory',
+                'supportsBrainPageAccess',
                 'supportsCustomHeaders',
                 'supportsCustomProvider',
                 'supportsDesktop',
@@ -438,6 +453,8 @@ describe('engine capabilities', () => {
                 'supportsForemanVault',
                 'supportsGrok',
                 'supportsHeldTrigger',
+                'supportsImportDropCommands',
+                'supportsImportKeepOff',
                 'supportsKimi',
                 'supportsMcpFileSecrets',
                 'supportsMemberInstructions',
@@ -459,6 +476,7 @@ describe('engine capabilities', () => {
                 'supportsStreamedUploads',
                 'supportsVault',
                 'supportsVaultInstance',
+                'supportsVaultKeepScheme',
                 'supportsVaultOAuthClient',
                 'supportsVaultRename',
             ].sort()

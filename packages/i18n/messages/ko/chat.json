@@ -13,6 +13,7 @@
         "regenerate": "다시 생성",
         "copy": "복사",
         "copyLink": "링크 복사",
+        "copyAppLink": "앱 링크 복사",
         "link": "링크",
         "fork": "포크",
         "delete": "삭제",
@@ -46,7 +47,8 @@
         "customWithHost": "사용자 지정 MCP 서버 · {host}"
     },
     "mcpSignIn": {
-        "title": "{name} 로그인"
+        "title": "{name} 로그인",
+        "signInAgain": "다시 로그인"
     },
     "mentions": {
         "coworkers": "동료",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "저장했어요. 모든 동료가 다음 실행부터 읽어요.",
-            "deleted": "이제 아무 동료도 읽지 않아요. 기록은 보관돼요.",
+            "deleted": "버전 기록과 함께 영구적으로 삭제됐어요.",
             "accepted": "저장했어요. 모든 동료가 다음 실행부터 읽어요.",
             "dismissed": "페이지는 바뀌지 않았어요."
         },

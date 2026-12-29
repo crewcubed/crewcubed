@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Rând nou",
         "enterKeySendHint": "Shift + Enter pentru un rând nou",
         "enterKeyNewLineHint": "{mod} + Enter trimite",
+        "contextGauge": "Indicator de context",
+        "contextGaugeHint": "Arată cât de plină este conversația, în caseta de mesaje.",
         "linksHint": "Unde se deschide un link postat într-un chat.",
         "animations": "Animații",
         "reduceMotion": "Reduceți animațiile",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Sistemul dumneavoastră reduce deja animațiile",
         "holidayTheme": "Temă de sărbători",
         "holidayThemeHint": "Căciuli de Moș Crăciun și zăpadă, până pe 6 ianuarie"
+    },
+    "microphone": {
+        "title": "Microfon",
+        "input": "Intrare",
+        "systemDefault": "Implicit sistem",
+        "numbered": "Microfon {index}"
     },
     "profile": {
         "photo": "Fotografie",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Coduri de rezervă",
             "left": "{left, number} din {total, number} rămase · pentru a intra fără telefon",
-            "few": "{left, plural, one {Doar # cod} few {Doar # coduri} other {Doar # de coduri}} din {total, number}: generați altele noi",
+            "few": "{left, plural, =0 {Nu a mai rămas niciun cod} one {Doar # cod din {total, number}} few {Doar # coduri din {total, number}} other {Doar # de coduri din {total, number}}}: generați altele noi",
             "newCodes": "Coduri noi",
             "newTitle": "Generați coduri de rezervă noi?",
             "newDescription": "Codurile salvate nu vor mai funcționa."

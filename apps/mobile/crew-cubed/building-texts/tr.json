@@ -39,6 +39,18 @@
   "from": "0860aa97",
   "to": "Adsız Bina"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Binalar"
+ },
+ "brain.access.search": {
+  "from": "837d9c80",
+  "to": "Kişi, Bina, coworker arayın"
+ },
+ "brain.access.viaBox": {
+  "from": "72847122",
+  "to": "Bina ile"
+ },
  "brain.box.empty": {
   "from": "2c28a570",
   "to": "Bu Binaya henüz hiçbir şey eklenmedi"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Binalar"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "72847122",
+  "to": "Bina ile"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

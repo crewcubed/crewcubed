@@ -52,6 +52,7 @@
         "moreFor": "{title}のその他の操作",
         "loadOlderFailed": "以前の会話を読み込めませんでした。もう一度お試しください",
         "fromSlack": "Slackで開始",
+        "fromTelegram": "Telegramで開始",
         "archive": "アーカイブ",
         "stopAndArchive": "停止してアーカイブ",
         "archiveFor": "{title}をアーカイブ",
@@ -297,6 +298,7 @@
         "unreachable": "このコワーカーのエンジンに接続できませんでした。",
         "updateFailed": "更新できませんでした",
         "lockedByKind": "Chief of Staffでは常に有効です。",
+        "soundNeedsChatgpt": "ChatGPT のサブスクリプションで利用できます",
         "unavailableTitle": "機能を利用できません",
         "intro": "このコワーカーができることを選びます。変更は次回の実行から反映されます。",
         "about": "{capability}について",
@@ -430,6 +432,11 @@
                 "label": "リンクしたコンピューターの使用",
                 "blurb": "メンバーがリンクしたPCで作業する",
                 "help": "メンバーが{brand}デスクトップアプリからワークスペースにリンクしたコンピューター（#で名前を指定）で、コワーカーがコマンドを実行し、ファイルを読み書きし、長時間のジョブを開始できるようにします。すべてのコマンドと、許可されたフォルダ以外へのアクセスは、コンピューターの所有者が別の設定をしていない限り、チャットでその人の許可を待ちます。"
+            },
+            "sound": {
+                "label": "Sound",
+                "blurb": "音楽、効果音、音声",
+                "help": "OpenAI Sound で効果音、環境音、インストゥルメンタル音楽、音声をコワーカーが作成できます。ファイルに保存され、チャットで再生されます。ChatGPT の有料プランのみで、生成ごとにプランの利用枠を消費します。歌や歌声は作れません。"
             },
             "meetings": {
                 "label": "通話に参加",
@@ -879,10 +886,16 @@
         "removedFromBrain": "{name}は{skill}を使わなくなりました"
     },
     "shareAgentDialog": {
-        "titleLink": "共有リンク",
-        "titleShare": "{name}を共有",
-        "descriptionLink": "コピーを渡したい人に送ってください。相手はまだアカウントがなくてもかまいません。",
-        "descriptionShare": "コピーに含めるものを選んでください。コワーカーとして必要なものはすべて最初から含まれています。",
+        "title": "{name}を共有",
+        "description": "これまでの仕事、またはコワーカーそのもの。",
+        "choice": {
+            "copy": {
+                "title": "コワーカーを送る"
+            },
+            "stats": {
+                "title": "スタッツを見せる"
+            }
+        },
         "done": "完了",
         "cancel": "キャンセル",
         "packing": "コワーカーをまとめています…",
@@ -901,7 +914,15 @@
         "fresh": "このリンクを持っている人は誰でも、このコワーカーのコピーを自分のボードに追加できます。いつでも取り消せます。",
         "copy": "共有リンクをコピー"
     },
-    "shareAgentOptions": {
+    "shareAgentSend": {
+        "alwaysTitle": "いつも一緒に",
+        "always": {
+            "personality": "パーソナリティ",
+            "skills": "スキル",
+            "routines": "ルーティン",
+            "webhooks": "Webhook"
+        },
+        "dataTitle": "データ（必要なら）",
         "memories": "メモリ",
         "memoriesCount": "{count, plural, other {#件のメモリ}} · {size}",
         "memoriesEmpty": "まだ何も記憶していません",
@@ -910,11 +931,42 @@
         "databaseEmpty": "テーブルはまだありません",
         "files": "ワークスペースのファイル",
         "filesCount": "{count, plural, other {#件のファイル}} · {size}",
-        "filesEmpty": "ファイルはまだありません"
+        "filesEmpty": "ファイルはまだありません",
+        "neverTitle": "共有されないもの",
+        "never": {
+            "keys": "{count, plural, =0 {API キー} other {API キー # 件}}",
+            "accounts": "{count, plural, =0 {接続済みアカウント} other {接続済みアカウント # 件}}",
+            "conversations": "会話"
+        }
     },
-    "shareAgentSafety": {
-        "title": "機密データは除外されます",
-        "description": "上で何を選んでも、APIキー、接続済みのアカウント、チャット履歴がワークスペースの外に出ることはありません。認証情報を含んでいそうなファイルは除外され、アプリは未接続の状態で届くため、リンクを開いた人が自分で認可します。"
+    "shareAgentStats": {
+        "card": {
+            "portrait": "仕事",
+            "start": "着任したばかり",
+            "work": "働きぶり",
+            "apps": "アプリ",
+            "hour": "時間帯",
+            "invite": "あなたも始める"
+        },
+        "cardLabel": "{label}、カード {index}/{count}",
+        "format": "形式",
+        "story": "ストーリー",
+        "square": "正方形",
+        "download": "ダウンロード",
+        "copyLink": "リンクをコピー",
+        "shareOn": "{network} でシェア",
+        "shareText": "{brand} のコワーカー、{name} を紹介します。",
+        "failed": "うまくいきませんでした。もう一度お試しください。",
+        "downloadFailed": "カードをダウンロードできませんでした。もう一度お試しください。",
+        "loadFailed": "カードを描けませんでした。マシンが応答しません。少し待ってからお試しください。",
+        "retry": "再試行",
+        "publishTitle": "{name}のページを公開しますか？",
+        "publishBody": "リンクを知っている人は、名前、顔、数字のカードを見られます。会話は見られません。",
+        "publish": "公開する",
+        "stopSharing": "共有を停止",
+        "stopTitle": "{name}のページの共有を停止しますか？",
+        "stopBody": "リンクはすぐに使えなくなります。投稿やメッセージから開いても何も表示されません。もう一度共有すると新しいリンクになります。",
+        "stopped": "ページは非公開に戻りました"
     },
     "sharedLinksSection": {
         "revokeFailed": "このリンクを取り消せませんでした",
@@ -1498,5 +1550,8 @@
             "failed": "確認できませんでした。再試行中"
         },
         "pick": "{address}を使う"
+    },
+    "coworkerRequests": {
+        "askedBy": "{name} の依頼 · {title}"
     }
 }

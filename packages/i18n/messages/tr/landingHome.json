@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "Tanışın: <keep>AI <chip>Coworker'lar</chip></keep>",
-            "tail": "İnsanlardan daha iyi."
+            "lead": "<chip>AI Coworker'lar</chip> <nowrap>işletmeniz için.</nowrap>",
+            "tail": "Her AI ile çalışırlar."
         },
         "subtitle": "Sohbet botları ne yapacağınızı söyler. AI Coworker'lar işi bitirir. Zaten ödediğiniz LLM'i Rerun'a bağlayın, onlara iş verin.",
         "cta": "5 günlük denemeyi {price} ile başlatın",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "Zaten ödediğiniz abonelikle çalışır",
-            "router": "ya da başka bir model, şununla:<router></router>"
+            "router": "ya da başka bir model, şununla:<router></router>",
+            "also": "Şunlarla da çalışır",
+            "openSource": "Açık kaynak modeller"
         },
         "tools": {
             "title": "<chip>Coworker'lar</chip> araçlarınızla çalışır.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "<chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude> veya <opencode>OpenCode</opencode> bağlayın, Coworker'lar her işi bitirsin.",
-            "team": "Ekibinizi ücretsiz davet edin ve birlikte çalışmaya başlayın."
-        }
+            "plans": "<keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> veya</keep> <copilot>Microsoft 365 Copilot</copilot> aboneliğinizi Rerun'a bağlayın.",
+            "work": "Coworker'larınız gün boyu müşteri adayı bulur, içerik üretir, idari işleri ve çok daha fazlasını halleder, dizüstünüz kapalıyken bile."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "10.000 $",
+                "label": "120 $'lık Claude planının değeri"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "otomasyon aracının yerini aldı"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "daha verimli"
+            }
+        },
+        "demoTitle": "Rerun uygulaması"
     },
     "cases": {
         "title": "<keep>AI <chip>Coworker'lar</chip></keep> işe alın",
@@ -599,27 +616,6 @@
                 "view": "İletiyi görüntüle"
             }
         },
-        "always": {
-            "box": "Operasyon",
-            "desks": {
-                "invoices": "Muhasebeci",
-                "inbox": "Yönetici asistanı",
-                "nova": "Destek uzmanı"
-            },
-            "lines": {
-                "prep": "Sabah 9 brifingi hazırlanıyor",
-                "tickets": "12 talep yanıtlandı",
-                "ready": "Brifinginiz hazır"
-            },
-            "place": "box-4417 · Falkenstein, Almanya",
-            "clock": "Yerel saat {time}",
-            "theme": "Tema",
-            "themes": {
-                "system": "Sistem",
-                "light": "Açık",
-                "dark": "Koyu"
-            }
-        },
         "asks": {
             "box": "Finans",
             "desk": "Muhasebeci",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>Coworker'lar</chip> araçlarınızla çalışır, <even>şirket içi olanlarla bile.</even>",
         "count": "{count, number}+ entegrasyon, <own>MCP veya API ile kendi araçlarınız da dahil.</own>"
+    },
+    "useCases": {
+        "title": "Her <chip>Coworker'a</chip> bir iş verin.",
+        "line": "Yeni bir çalışana vereceğiniz işle başlayın. Her biri hazır gelir ve bir şey gönderilmeden önce size sorar.",
+        "previous": "Önceki kullanım örneği",
+        "next": "Sonraki kullanım örneği",
+        "use": "Bu Coworker'ı kullanın",
+        "worksWith": "{apps} ve {count, number}+ diğer uygulamayla çalışır",
+        "cases": {
+            "leads": {
+                "title": "Teklifinize uygun müşteri adayları bulun",
+                "badge": "SDR",
+                "bubble": "Her pazartesi size uygun müşteri adayları getiririm, her biri için ilk e-posta incelemeye hazır."
+            },
+            "linkedin": {
+                "title": "LinkedIn'de müşteri arayın",
+                "badge": "LinkedIn Satış Uzmanı",
+                "bubble": "İdeal müşterilerinizi LinkedIn'de bulur, siz kontrol ettikten sonra her birine kişisel bir mesaj gönderirim."
+            },
+            "social": {
+                "title": "Sosyal medyada paylaşın",
+                "badge": "Sosyal Medya Uzmanı",
+                "bubble": "Gelecek haftanın gönderilerini her ağ için yazar, onay verdiğinizde yayınlarım."
+            },
+            "blog": {
+                "title": "Blog yazılarınızı hazırlayın",
+                "badge": "İçerik Editörü",
+                "bubble": "Bana bir anahtar kelime verin. Makaleyi yazar, her bilgiyi doğrular ve onayınızı beklerim."
+            },
+            "assistant": {
+                "title": "Sabah özetinizi alın",
+                "badge": "Yönetici Asistanı",
+                "bubble": "Her sabah gelen kutunuzu düzenler, sizi bekleyen üç işi söylerim."
+            }
+        },
+        "own": {
+            "title": "İşiniz için bir tane oluşturun",
+            "badge": "Sizin işiniz",
+            "bubble": "Listede yok mu? İşi kendi sözlerinizle anlatın. Uygulamalarımı ve AI'ımı siz seçin.",
+            "button": "Coworker'ınızı oluşturun",
+            "apps": "Uygulamalarınız",
+            "appsLabel": "Uygulamalarınız, {count, number}+ arasından"
+        }
+    },
+    "ai": {
+        "title": "Zaten ödediğiniz AI'ı kullanın.",
+        "tail": "Dilediğiniz modeli seçin.",
+        "line": "Planınızla giriş yapın, ek AI faturası yok. İstediğiniz an değiştirin, bağlı kalmayın.",
+        "plans": {
+            "label": "Planlarınızla giriş yapın",
+            "sub": "Aynı sağlayıcıdan birden fazla hesap."
+        },
+        "others": {
+            "label": "Ya da modeli başka yoldan getirin",
+            "sub": "Anahtar, OpenRouter, açık kaynak, Rerun kredisi"
+        },
+        "caption": "Yerleşik yedekler: Coworker başına 5 modele kadar.",
+        "hint": {
+            "click": "Değiştirmek için AI'a tıklayın",
+            "tap": "Değiştirmek için AI'a dokunun"
+        },
+        "limitReached": "{plan} limitine ulaşıldı",
+        "crew": {
+            "leadScout": "Müşteri Avcısı",
+            "copywriter": "Metin Yazarı",
+            "executiveAssistant": "Yönetici Asistanı"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "API anahtarı",
+            "openSource": "Açık kaynak",
+            "credits": "Rerun kredisi"
+        }
+    },
+    "team": {
+        "title": "Gerçek bir ekip gibi hissettiren <nowrap>bir <chip>AI ekibi</chip>.</nowrap>",
+        "line": "Tekrarlayan işleri devredin. Gerçekten size ihtiyaç duyan işlere zaman ayırın.",
+        "chief": "Chief of Staff",
+        "you": "Siz",
+        "tiles": {
+            "chief": {
+                "title": "İsterseniz bir Chief of Staff.",
+                "sub": "Ekibinizi kurar ve doğru Coworker'a sorar. Ya da onlarla kendiniz konuşun."
+            },
+            "own": {
+                "title": "Her birinin kendi işi ve hafızası var."
+            },
+            "pass": {
+                "title": "İşi birbirlerine devrederler."
+            },
+            "yes": {
+                "title": "Hassas hiçbir şey onayınız olmadan gitmez."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "Bana müşteri bulacak bir ekip kur.",
+                "answer": "Tamam. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "Bu hafta e-postalarımıza kim yanıt verdi?",
+                "answer": "{coworker} ile kontrol ettim: 4 yanıt, 2 görüşme isteği."
+            }
+        },
+        "own": {
+            "memory": "Hafıza",
+            "skills": "Skill'ler",
+            "apps": "Uygulamalar",
+            "computer": "Bilgisayar"
+        },
+        "status": {
+            "waiting": "Bekliyor",
+            "working": "Çalışıyor",
+            "done": "Bitti"
+        },
+        "approval": "Yeni adaylara 20 e-posta gönderilsin mi?",
+        "approved": "Onaylandı. Gönderiliyor.",
+        "mates": {
+            "leadScout": {
+                "job": "Adayları bulur",
+                "memory": "Hedef: 10 ila 50 kişilik ajanslar",
+                "skill": "Adayı nitelendir",
+                "handoff": "{count, plural, one {# aday} other {# aday}}",
+                "says": "Google Maps'te aranıyor…"
+            },
+            "copywriter": {
+                "job": "Her birine yazar",
+                "memory": "Ton: kısa, samimi, jargonsuz",
+                "skill": "Soğuk e-posta yaz",
+                "handoff": "{count, plural, one {# görüşme ayarlanacak} other {# görüşme ayarlanacak}}",
+                "says": "E-posta 3 / 20 yazılıyor…"
+            },
+            "executiveAssistant": {
+                "job": "Görüşmeleri ayarlar",
+                "memory": "Görüşmeler: salıdan perşembeye, 30 dk",
+                "skill": "Toplantı ayarla",
+                "handoff": "{count, plural, one {# görüşme ayarlandı} other {# görüşme ayarlandı}}",
+                "says": "2 görüşme ayarlanıyor…"
+            }
+        }
     }
 }

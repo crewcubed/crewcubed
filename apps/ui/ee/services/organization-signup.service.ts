@@ -12,7 +12,7 @@ import { WHITE_LABEL_TERMS_VERSION } from '@/ee/lib/billing/consent'
 import { stopBilling } from '@/ee/lib/billing/stop-billing'
 import { idOf, stripe } from '@/ee/lib/billing/stripe'
 import { subscriptionCancelAtIso, subscriptionPeriodEndIso } from '@/ee/lib/billing/marketplace'
-import { isHeldByRerun, isUnpaidTrial, organizationCheckoutMetadata, readOrganizationCheckoutMetadata, seatsOfSubscription, whiteLabelPriceId, type OrganizationCheckoutMetadata } from '@/ee/lib/billing/white-label'
+import { ENDED_SUBSCRIPTION_STATUSES, isHeldByRerun, isUnpaidTrial, organizationCheckoutMetadata, readOrganizationCheckoutMetadata, seatsOfSubscription, whiteLabelPriceId, type OrganizationCheckoutMetadata } from '@/ee/lib/billing/white-label'
 import { START_DONE_PATH } from '@/ee/lib/organizations/console-routes'
 import { isOrganizationName, ORGANIZATION_NAME_MAX } from '@/ee/lib/organizations/names'
 import { slugProblem, suggestSlug } from '@/ee/lib/organizations/slugs'
@@ -30,7 +30,7 @@ import { requestLocale } from '@/lib/i18n/request-locale'
 import { randomUuid } from '@/lib/random-uuid'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { getSessionIdentity } from '@/supabase/session/getServerSession'
-import { selectMany, selectMaybeSingle } from '@/supabase/supabase-helpers'
+import { selectCount, selectMany, selectMaybeSingle } from '@/supabase/supabase-helpers'
 import { ORGANIZATIONS_ENABLED } from '@rerun/cloud/organizations'
 import { announceNewOrganization } from '@rerun/cloud/organizations.server'
 
@@ -187,7 +187,7 @@ async function organizationOfSubscription(supabase: Client, subscriptionId: stri
 function slugCandidate(slug: string, attempt: number): string {
     if (attempt === 0) return slug
     const suffix = `-${attempt + 1}`
-    return `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/-+$/, '')}${suffix}`
+    return `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/(?<!-)-+$/, '')}${suffix}`
 }
 
 // While its trial runs, an organization holds one workspace whatever it chose: the rest opens when
@@ -282,9 +282,15 @@ async function openOrganization(supabase: Client, meta: OrganizationCheckoutMeta
 async function addOwner(supabase: Client, organizationId: string, userId: string): Promise<boolean> {
     const { data: account } = await selectMaybeSingle(supabase, 'users', ['id'] as const, { id: userId, deleted_at: { isNull: true } })
     if (!account) return false
-    const { error } = await supabase.from('organization_members').upsert<MemberInsert>({ organization_id: organizationId, user_id: userId, role: 'owner' }, { onConflict: 'organization_id,user_id' })
+    const { error } = await supabase.from('organization_members').upsert<MemberInsert>({ organization_id: organizationId, user_id: userId, role: 'owner' }, { onConflict: 'organization_id,user_id', ignoreDuplicates: true })
     if (error) throw new Error(error.message)
     return true
+}
+
+async function hasNoTeam(supabase: Client, organizationId: string): Promise<boolean> {
+    const { data, error } = await selectCount(supabase, 'organization_members', { organization_id: organizationId })
+    if (error || data === null) throw new Error(error?.message ?? 'Could not count the team')
+    return data === 0
 }
 
 // A subscription opened again for an organization whose last one ended: it takes the new one and its
@@ -295,26 +301,47 @@ async function renewOrganization(supabase: Client, meta: OrganizationCheckoutMet
     const { data: organization, error } = await selectMaybeSingle(
         supabase,
         'organizations',
-        ['id', 'status', 'suspended_by', 'stripe_customer_id', 'stripe_subscription_id', 'trial_ends_at', 'trial_converted_at'] as const,
+        ['id', 'status', 'suspended_by', 'stripe_customer_id', 'stripe_subscription_id', 'trial_ends_at', 'trial_converted_at', 'ended_at'] as const,
         { id: meta.organizationId },
     )
     if (error) throw new Error(error.message)
     if (!organization) throw new Error(`The organization ${meta.organizationId} renewed by ${subscription.id} is gone`)
-    if (organization.stripe_subscription_id === subscription.id) return { organizationId: organization.id, created: false }
+    const done = { organizationId: organization.id, created: false }
+    if (organization.stripe_subscription_id === subscription.id) return done
+    if (!organization.ended_at) return discardRenewal(subscription, done)
 
-    // A renewal is paid at Checkout: a trial that ended unpaid is paid now.
+    // A renewal is paid at Checkout: a trial that ended unpaid is paid now. Taken only while it is still
+    // ended: of two renewals paid at once, one wins.
     const converted = isUnpaidTrial(organization) ? { trial_converted_at: new Date().toISOString() } : {}
-    const { error: writeError } = await supabase
+    const { data: claimed, error: writeError } = await supabase
         .from('organizations')
         .update<OrganizationUpdate>({ ...subscriptionColumns(subscription), billing: 'stripe', terms_version: meta.termsVersion, terms_accepted_at: acceptedAt, ended_at: null, deletion_notice_at: null, ...converted })
         .eq('id', organization.id)
+        .not('ended_at', 'is', null)
+        .select('id')
     if (writeError) throw new Error(writeError.message)
+    if (!claimed?.length) {
+        const { data: now, error: readError } = await selectMaybeSingle(supabase, 'organizations', ['stripe_subscription_id'] as const, { id: organization.id })
+        if (readError) throw new Error(readError.message)
+        // The webhook and the browser delivered this same renewal together.
+        if (now?.stripe_subscription_id === subscription.id) return done
+        return discardRenewal(subscription, done)
+    }
     const billingError = await stopBilling(organization.stripe_customer_id, { keep: kept => kept.id === subscription.id || isAppsPackSubscription(kept) })
     if (billingError) console.error('[organizations] the subscription a renewal replaces is still open at Stripe', { organizationId: organization.id, replacedBy: subscription.id, billingError })
     if (organization.status !== 'active' && !isHeldByRerun(organization)) await resumeOrganization(supabase, organization.id)
     // The Checkout carried the accounts it gave its workspaces: this only catches up what it missed.
     await resyncOrganizationItems(supabase, organization.id)
     return { organizationId: organization.id, created: false }
+}
+
+// A renewal paid for an organization that runs again (another renewal, or its last invoice paid after
+// all) would bill it twice: its subscription is cancelled, and the time left comes back as credit on the
+// organization's customer, which its next invoice takes.
+async function discardRenewal(subscription: Stripe.Subscription, done: Opened): Promise<Opened> {
+    console.error('[organizations] a renewal paid for an organization already running is cancelled', { organizationId: done.organizationId, subscription: subscription.id })
+    await stripe.subscriptions.cancel(subscription.id, { invoice_now: true, prorate: true }, { idempotencyKey: `org-renewal-discarded:${subscription.id}` })
+    return done
 }
 
 export type DeliveredOrganization = { organizationId: string; ownerUserId: string }
@@ -327,7 +354,8 @@ function isSettled(session: Stripe.Checkout.Session): boolean {
 // `checkout.session.completed`, and the agency's browser back from Checkout. Only a paid session, or
 // one that opened a trial, opens anything; a failure throws, so Stripe delivers the event again.
 // `trialUsed`: the card already had a trial, the subscription was cancelled and nothing opened.
-export async function deliverOrganizationCheckout(session: Stripe.Checkout.Session): Promise<DeliveredOrganization | 'trialUsed' | null> {
+// `ended`: the subscription is over, the session opens nothing anymore.
+export async function deliverOrganizationCheckout(session: Stripe.Checkout.Session): Promise<DeliveredOrganization | 'trialUsed' | 'ended' | null> {
     const meta = readOrganizationCheckoutMetadata(session.metadata)
     const subscriptionId = idOf(session.subscription)
     if (!meta || !subscriptionId || !isSettled(session)) return null
@@ -335,14 +363,19 @@ export async function deliverOrganizationCheckout(session: Stripe.Checkout.Sessi
     const supabase = createServiceRoleClient()
     const subscription = await stripe.subscriptions.retrieve(subscriptionId)
     if (isRefusedTrial(subscription)) return refusedTrial(supabase, meta.userId)
+    // A session stays complete once its subscription is over.
+    if (ENDED_SUBSCRIPTION_STATUSES.includes(subscription.status)) return 'ended'
     if (session.payment_status === 'no_payment_required' && !subscription.trial_end) return null
     // Ticked on the page; a hosted Checkout (the renewal) took it with the session itself.
     const acceptedAt = session.metadata?.[TERMS_ACCEPTED_METADATA_KEY] ?? new Date((session.created ?? Date.now() / 1000) * 1000).toISOString()
     const opened = meta.organizationId ? await renewOrganization(supabase, { ...meta, organizationId: meta.organizationId }, subscription, acceptedAt) : await openOrganization(supabase, meta, subscription, session, acceptedAt)
     if (opened === 'trialUsed') return refusedTrial(supabase, meta.userId)
 
-    // Written again on a replay: an owner row lost to a failure halfway is put back.
-    const owned = await addOwner(supabase, opened.organizationId, meta.userId)
+    // The account that paid owns what it opened. Delivered again, it only puts back an owner lost to a
+    // failure halfway, while nobody is on the team yet: after that, the team is its owners' to run. A
+    // renewal is bought by an owner already, and leaves the team as it is.
+    const takesOwner = !meta.organizationId && (opened.created || (await hasNoTeam(supabase, opened.organizationId)))
+    const owned = takesOwner ? await addOwner(supabase, opened.organizationId, meta.userId) : false
     if (opened.created) {
         if (!owned) console.error('[organizations] a paid organization has no owner: the account that paid is gone', { organizationId: opened.organizationId, session: session.id })
         const trialEndsAt = subscription.status === 'trialing' && subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null
@@ -389,5 +422,13 @@ export async function readOrganizationCheckout(sessionId: string): Promise<Check
         return null
     })
     if (delivered === 'trialUsed') return { state: 'trialUsed', workspaces: meta.workspaces }
+    // A page opened again long after: the console, for an account still on a team; nothing else waits.
+    if (delivered === 'ended') return (await isOnATeam(account.userId)) ? { state: 'ready' } : { state: 'canceled', workspaces: meta.workspaces }
     return delivered ? { state: 'ready' } : { state: 'pending' }
+}
+
+async function isOnATeam(userId: string): Promise<boolean> {
+    const { data, error } = await selectCount(createServiceRoleClient(), 'organization_members', { user_id: userId })
+    if (error || data === null) throw new Error(error?.message ?? 'Could not count the teams')
+    return data > 0
 }

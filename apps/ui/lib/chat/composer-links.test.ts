@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { samplesOf } from '@/test/samples'
+import { LINEAR_BUDGET_MS, elapsedMs, elapsedWarmMs } from '@/test/time-budget'
 import { collapseLinks, expandLinks, mentionedMemberNames, remarkMentions, remarkShortLinks, shortenUrl, tokenizeComposer, tokenRanges, trimUrl, urlBeforeCaret, type ComposerLinks, type ComposerMention } from './composer-links'
 
 const PR = 'https://github.com/rerun-build/rerun/pull/839/files?diff=split'
@@ -180,5 +182,27 @@ describe('mentionedMemberNames', () => {
     it('names each teammate a message mentions once, in order, and no coworker', () => {
         expect(mentionedMemberNames('@chloe and @bruno, @scout found it. @chloe?', mentions)).toEqual(['Chloé Durand', 'Bruno Lefèvre'])
         expect(mentionedMemberNames('mail@bruno.co', mentions)).toEqual([])
+    })
+})
+
+describe('trimUrl on a long address', () => {
+    it('reads a long run of punctuation in one pass', () => {
+        for (const url of [`https://acme.test/${'.'.repeat(100_000)}x`, `https://acme.test/${'.'.repeat(100_000)}`]) {
+            expect(elapsedMs(() => trimUrl(url))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
+    })
+
+    it('reads a long run of closing parentheses in one pass', () => {
+        expect(elapsedWarmMs(() => trimUrl(`https://acme.test/${').'.repeat(30_000)}`), () => trimUrl('https://acme.test/a_(b)).'))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it('keeps what the pattern kept', () => {
+        const punctuation = /(?<![.,;:!?'"\]}])[.,;:!?'"\]}]+$/
+        const reference = (candidate: string) => {
+            let url = candidate.replace(punctuation, '')
+            while (url.endsWith(')') && url.split('(').length < url.split(')').length) url = url.slice(0, -1).replace(punctuation, '')
+            return url
+        }
+        for (const candidate of samplesOf(['(', ')', '.', ',', ']', '}', '"', "'", '!', 'a', '/'], 20_000, 12)) expect(trimUrl(candidate), candidate).toBe(reference(candidate))
     })
 })

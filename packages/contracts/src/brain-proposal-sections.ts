@@ -11,11 +11,14 @@ export type BrainSectionChange = {
     after: string
 }
 
-const HEADING = /^(#{1,6})\s+(.*)$/
+const HEADING = /^(#{1,6})\s+(?!\s)(.*)$/
 
 // A lone "-" or blank bullet is what the seed leaves behind when a fact was missing: noise for the
 // reviewer, never a change worth reading.
-const isNoiseLine = (line: string) => /^\s*-?\s*$/.test(line)
+const isNoiseLine = (line: string) => {
+    const kept = line.trim()
+    return kept === '' || kept === '-'
+}
 
 const normalizeBody = (body: string) =>
     body

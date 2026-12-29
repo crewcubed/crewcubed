@@ -68,7 +68,7 @@ const DURATION_UNITS: Record<string, number> = { ns: 1e-6, us: 1e-3, µs: 1e-3, 
 
 // "Resets in 4m42s", Go's way of writing a duration.
 function goDurationMs(text: string): number | null {
-    const parts = [...text.matchAll(/(\d+(?:\.\d+)?)(ns|us|µs|μs|ms|h|m|s)/gu)]
+    const parts = [...text.matchAll(/(?<!\d)(\d+(?:\.\d+)?)(ns|us|µs|μs|ms|h|m|s)/gu)]
     if (!parts.length) return null
     return Math.round(parts.reduce((total, [, value, unit]) => total + Number(value) * (DURATION_UNITS[unit!] ?? 0), 0))
 }

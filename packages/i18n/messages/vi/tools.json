@@ -17,6 +17,7 @@
         "web_fetch": "Lấy trang",
         "web_search": "Tìm kiếm web",
         "WebSearch": "Tìm kiếm web",
+        "x_search": "Tìm kiếm trên X",
         "leads_people_search": "Tìm người",
         "leads_email_find": "Tìm email",
         "leads_email_verify": "Xác minh email",
@@ -85,6 +86,7 @@
         "card_table": "Hiện một bảng",
         "card_file": "Hiện một tệp",
         "image_generation": "Tạo một hình ảnh",
+        "sound_generation": "Tạo âm thanh",
         "table_view_save": "Lưu một chế độ xem bảng",
         "table_view_delete": "Xóa một chế độ xem bảng",
         "rerun_hub_service_search": "Tìm ứng dụng",
@@ -121,6 +123,8 @@
         "upsert_skill": "Ghi skill",
         "delete_skill": "Xóa skill",
         "list_brain_skills": "Liệt kê skill của Brain",
+        "get_brain_skill": "Đọc skill của Brain",
+        "update_brain_skill": "Sửa skill của Brain",
         "share_skill_to_brain": "Chia sẻ skill lên Brain",
         "set_brain_skill_audience": "Chọn ai dùng một skill",
         "delete_brain_skill": "Xóa skill của Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Đang đọc một trang",
         "web_search": "Đang tìm kiếm trên web",
         "WebSearch": "Đang tìm kiếm trên web",
+        "x_search": "Đang tìm kiếm trên X",
         "leads_people_search": "Đang tìm người",
         "leads_email_find": "Đang tìm một email",
         "leads_email_verify": "Đang xác minh một email",
@@ -245,6 +250,7 @@
         "brain_write": "Đang ghi vào Brain",
         "vision_analyze": "Đang xem một hình ảnh",
         "image_generation": "Đang tạo một hình ảnh",
+        "sound_generation": "Đang tạo âm thanh",
         "delegate_tasks": "Đang giao tác vụ",
         "call_agent": "Đang gọi một coworker",
         "team_status": "Đang kiểm tra nhóm",
@@ -436,7 +442,10 @@
             "generate": "Đang tạo nhạc"
         },
         "image": {
-            "generate": "Đang tạo hình ảnh"
+            "generate": "Đang tạo hình ảnh",
+            "gpt": {
+                "generate": "Đang tạo hình ảnh GPT"
+            }
         }
     },
     "errors": {

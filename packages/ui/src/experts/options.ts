@@ -4,7 +4,7 @@
 // and both edit forms all agree. No React here on purpose: server code and Trigger.dev tasks
 // import this module, so it must stay free of component imports.
 
-import { slugify } from '@rerun/contracts'
+import { markdownImagesAsAlt, markdownLinksAsLabels, slugify } from '@rerun/contracts'
 
 import type { BadgeTone } from '../primitives/badge'
 
@@ -172,11 +172,8 @@ export function availabilityDot(availability: ExpertAvailability): string {
 }
 
 export function markdownToPlainText(markdown: string): string {
-    return markdown
-        .replace(/```[\s\S]*?```/g, ' ')
-        .replace(/`([^`]*)`/g, '$1')
-        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    const withoutCode = markdown.replace(/```[\s\S]*?```/g, ' ').replace(/`([^`]*)`/g, '$1')
+    return markdownLinksAsLabels(markdownImagesAsAlt(withoutCode), { emptyLabels: true })
         .replace(/^\s{0,3}(?:[-*_]\s?){3,}$/gm, ' ')
         .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
         .replace(/[*_~]/g, '')

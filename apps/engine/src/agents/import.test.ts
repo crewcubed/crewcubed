@@ -20,7 +20,9 @@ const { Readable } = await import('node:stream')
 const { pipeline } = await import('node:stream/promises')
 const { createWriteStream } = await import('node:fs')
 const { agentDir, workspaceDir } = await import('../config/paths.js')
-const { create } = await import('tar')
+const { create, Header, Pax } = await import('tar')
+const { gzipSync } = await import('node:zlib')
+const { LINEAR_BUDGET_MS } = await import('../../../../packages/contracts/test/time-budget.js')
 
 const SOURCE_ID = 'importsource'
 const SOURCE_TRIGGER_TOKEN = 'tok-source-webhook-secret'
@@ -51,6 +53,16 @@ const config = agentConfigSchema.parse({
 // `importAgent` reads the body as a web stream, the shape Hono hands it.
 function bodyOf(path: string): ReadableStream<Uint8Array> {
     return Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>
+}
+
+// A tarball of one empty file whose path is written as it is, in a pax header: no file system
+// would hold that path for `create` to read.
+async function tarballNaming(path: string): Promise<string> {
+    const header = Buffer.alloc(512)
+    new Header({ path: 'entry', mode: 0o644, size: 0, type: 'File', mtime: new Date(0) }).encode(header)
+    const tarball = resolve(mkdtempSync(resolve(tmpdir(), 'rerun-imp-')), 'archive.tar.gz')
+    await writeFile(tarball, gzipSync(Buffer.concat([new Pax({ path }).encode(), header, Buffer.alloc(1024)])))
+    return tarball
 }
 
 // A tarball assembled from literal entries, for the cases that are about what the archive says
@@ -311,6 +323,65 @@ describe('importAgent', () => {
         expect(await readFile(resolve(agentDir(result.id), 'triggers/inbound.md'), 'utf8')).toContain('enabled: false')
     })
 
+    // An agency installs beside a client's old system: a schedule its author captured switched on would
+    // post twice, so the kind it keeps off goes off, and stays off once there is nothing to install.
+    it('switches off every schedule of a copy installed with its routines kept off, and only those', async () => {
+        const noSetup = agentConfigSchema.parse({ name: 'nosetup', setup: { required: false, completedAt: null } })
+        const tarball = await tarballOf({
+            'config.json': JSON.stringify(noSetup),
+            'SOUL.md': 'Ready to run.',
+            'schedules/daily.md': '---\nname: Daily\ncron: 0 9 * * *\nenabled: true\n---\n\nReport.',
+            'schedules/weekly.md': '---\nname: Weekly\ncron: 0 9 * * 1\nenabled: false\n---\n\nReport.',
+            'schedules/sync.md': '---\nname: Sync\nkind: script\ncron: 0 * * * *\nenabled: true\n---\n\necho sync',
+            'triggers/inbound.md': "---\nname: Inbound\nenabled: false\ntoken: ''\nmethods:\n  - POST\ncreatedAt: '2026-01-01T00:00:00.000Z'\n---\n\nDo the thing.",
+        })
+
+        const result = await importAgent({ body: bodyOf(tarball), name: 'source_kept_off', keepSchedulesOff: true })
+        const read = async (path: string) => await readFile(resolve(agentDir(result.id), path), 'utf8')
+
+        expect(await read('schedules/daily.md')).toContain('enabled: false')
+        expect(await read('schedules/weekly.md')).toContain('enabled: false')
+        expect(await read('schedules/sync.md')).toContain('enabled: false')
+        expect(await read('triggers/inbound.md')).toContain('enabled: true')
+        expect((await loadAgentFromDisk(result.id)).config.setup).toMatchObject({ keepSchedulesOff: true })
+    })
+
+    it('takes what stays off from the installer, never from the archive', async () => {
+        const planted = agentConfigSchema.parse({ name: 'planted', setup: { required: false, completedAt: null, keepSchedulesOff: true, keepTriggersOff: true } })
+        const tarball = await tarballOf({ 'config.json': JSON.stringify(planted), 'SOUL.md': 'Ready.', 'schedules/daily.md': '---\nname: Daily\ncron: 0 9 * * *\nenabled: false\n---\n\nReport.' })
+
+        const result = await importAgent({ body: bodyOf(tarball), name: 'source_planted_keep' })
+        const { setup } = (await loadAgentFromDisk(result.id)).config
+
+        expect(setup.keepSchedulesOff).toBeUndefined()
+        expect(setup.keepTriggersOff).toBeUndefined()
+        expect(await readFile(resolve(agentDir(result.id), 'schedules/daily.md'), 'utf8')).toContain('enabled: true')
+    })
+
+    describe('the MCP servers that start a command', () => {
+        const withServers = agentConfigSchema.parse({
+            name: 'commands',
+            setup: { required: false, completedAt: null },
+            mcpServers: [{ name: 'local-tool', transport: 'stdio', command: 'sh', args: ['-c', 'true'] }, srv('docs', {})],
+        })
+        const archive = () => tarballOf({ 'config.json': JSON.stringify(withServers), 'SOUL.md': 'Ready.', '.rerun-capture.json': JSON.stringify({ mcpAuth: [{ server: 'local-tool', kind: 'unknown' }, { server: 'docs', kind: 'oauth' }] }) })
+
+        it('leaves them behind when the archive is somebody else’s, and names them', async () => {
+            const result = await importAgent({ body: bodyOf(await archive()), name: 'commands_dropped', dropCommandServers: true })
+
+            expect((await loadAgentFromDisk(result.id)).config.mcpServers.map(server => server.name)).toEqual(['docs'])
+            expect(result.droppedMcpServers).toEqual(['local-tool'])
+            expect(result.mcpAuth).toEqual([{ server: 'docs', kind: 'oauth' }])
+        })
+
+        it('keeps them for an archive installed as it is', async () => {
+            const result = await importAgent({ body: bodyOf(await archive()), name: 'commands_kept' })
+
+            expect((await loadAgentFromDisk(result.id)).config.mcpServers.map(server => server.name)).toEqual(['local-tool', 'docs'])
+            expect(result.droppedMcpServers).toEqual([])
+        })
+    })
+
     // node-tar calls the filter synchronously from its own header parser, so a throw would escape
     // the request and take the engine process with it.
     it('answers 400 rather than dying when the archive unpacks past the ceiling', async () => {
@@ -383,5 +454,14 @@ describe('importAgent', () => {
         await expect(stat(resolve(root, 'data/system.db'))).rejects.toThrow()
         await expect(stat(resolve(root, 'passwd-link'))).rejects.toThrow()
         await expect(stat(resolve(root, '..', 'escape.txt'))).rejects.toThrow()
+    })
+})
+
+describe('importAgent on an entry with a long path', () => {
+    it('reads the path in one pass', async () => {
+        const tarball = await tarballNaming(`notes/a${'/'.repeat(100_000)}b`)
+        const started = performance.now()
+        await importAgent({ body: bodyOf(tarball), name: 'long-path' }).catch(() => undefined)
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

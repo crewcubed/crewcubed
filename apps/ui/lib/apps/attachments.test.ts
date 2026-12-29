@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { transcribeAudio } from '@/lib/ai/transcribe'
 import { LinkupError, downloadAttachment } from '@/lib/apps/linkup/client'
-import { ATTACHMENT_URL_TTL_MS, WORKSPACE_FILE_URL_TTL_MS, attachmentUrl, audioFormatOf, mintAttachmentTicket, parseAttachmentRef, readAttachmentTicket, readCapped, safeFileName, summarizeAttachments, workspaceFileUrl } from './attachments'
+import { ATTACHMENT_URL_TTL_MS, WORKSPACE_FILE_URL_TTL_MS, attachmentUrl, audioFormatOf, mintAttachmentTicket, parseAttachmentRef, readAttachmentTicket, safeFileName, summarizeAttachments, workspaceFileUrl } from './attachments'
 
 vi.mock('@/lib/apps/linkup/client', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/apps/linkup/client')>()), downloadAttachment: vi.fn() }))
 vi.mock('@/lib/ai/transcribe', () => ({ transcribeAudio: vi.fn() }))
@@ -115,11 +115,6 @@ describe('formats and names', () => {
         expect(safeFileName(null, 'audio-3EB0C1A2', 'ogg')).toBe('audio-3EB0C1A2.ogg')
         expect(safeFileName(undefined, 'file-urn:li:digitalmediaAsset:D4E', 'pdf')).toBe('file-urnlidigitalmediaAssetD4E.pdf')
     })
-
-    it('stops reading past its cap', async () => {
-        await expect(readCapped(streamOf('abc', 'def'), 10)).resolves.toEqual(Buffer.from('abcdef'))
-        await expect(readCapped(streamOf('abc', 'def'), 5)).resolves.toBeNull()
-    })
 })
 
 describe('summarizeAttachments', () => {
@@ -140,7 +135,7 @@ describe('summarizeAttachments', () => {
         vi.mocked(transcribeAudio).mockResolvedValue('On se voit demain à 10h')
         const [summary] = await summarizeAttachments({ accountId: 'acc', connectionId: 'conn-1', attachments: [voice], base: {}, budgetMs: 1_000 })
         expect(downloadAttachment).toHaveBeenCalledWith('acc', { message_id: '3EB0' }, expect.any(AbortSignal))
-        expect(transcribeAudio).toHaveBeenCalledWith(Buffer.from('opus'), 'ogg', expect.any(AbortSignal), undefined)
+        expect(transcribeAudio).toHaveBeenCalledWith(new TextEncoder().encode('opus'), 'ogg', expect.any(AbortSignal), undefined)
         expect(summary).toMatchObject({
             type: 'audio',
             name: 'audio-3EB0.ogg',

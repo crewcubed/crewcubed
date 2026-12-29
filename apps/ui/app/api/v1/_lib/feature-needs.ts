@@ -12,6 +12,8 @@ const brain: FeatureNeed = { feature: 'brain' }
 // its client. The app shows what the hub answers: a closed feature is a 403 it already handles.
 const CALL_NEEDS: Partial<Record<MobileCall, FeatureNeed>> = {
     createAgent: { feature: 'createCoworkers' },
+    planCoworkerCopy: { feature: 'shareLinks' },
+    createCoworkerCopyLink: { feature: 'shareLinks' },
     checkCoworkerAddress: { feature: 'createCoworkers' },
     createBox: { feature: 'createCoworkers' },
     deleteAgent: { feature: 'createCoworkers' },
@@ -25,13 +27,13 @@ const CALL_NEEDS: Partial<Record<MobileCall, FeatureNeed>> = {
     connectService: connectApps,
     claimServiceSignIn: connectApps,
     resolveServices: connectApps,
+    listAgentMcpServers: connectApps,
     getMcpServer: connectApps,
+    removeMcpServer: connectApps,
     connectMcpServer: connectApps,
     claimMcpSignIn: connectApps,
-    listAgentRoutines: { feature: 'routines' },
-    getAgentRoutine: { feature: 'routines' },
-    setAgentRoutineEnabled: { feature: 'routines' },
-    deleteAgentRoutine: { feature: 'routines' },
+    // The other calls on a coworker's routines hold scheduled tasks and triggers, each closed on its own
+    // (Routines, Incoming webhooks): their service decides by kind. Running one now runs a scheduled task.
     runAgentRoutine: { feature: 'routines' },
     listAgentSkills: { coworkerConfig: 'view' },
     getAgentKeys: { coworkerConfig: 'view' },
@@ -75,6 +77,8 @@ const CALL_NEEDS: Partial<Record<MobileCall, FeatureNeed>> = {
     saveBrainPage: brain,
     deleteBrainPage: brain,
     setBrainPageMeta: brain,
+    setBrainPageAccess: brain,
+    getBrainAccessDirectory: brain,
     confirmBrainSections: brain,
     getBrainRevision: brain,
     listBrainProposals: brain,

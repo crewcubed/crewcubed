@@ -1,19 +1,16 @@
-import { CALL_PICK_UP_MARKER } from '@rerun/contracts'
+import { CALL_PICK_UP_MARKER, speakablePieces, spokenText, takeSentences, spokenWordsOf } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
 import { setAudioModeAsync } from 'expo-audio'
 
 import * as Haptics from '@/lib/haptics'
 
 import { cutsIn } from './barge-in'
+import type { CallPhase } from './call-phase'
 import { Listener } from './listener'
 import { liveToolOf, replyText, replyTo, type LiveTool } from './reply'
 import { Speaker, type Line, type SpeakerSource } from './speaker'
-import { speakablePieces, spokenText, takeSentences } from './speech-chunks'
 import { medianReplyMs, type TurnWait } from './timing'
-import { EARLY_SILENCE_MS, lastActivityAt, lettersOf, MIN_TURN_WORDS, sendsEarly, silenceAfter, VOICE_LEVEL, wordsOf } from './turn-end'
-
-// `ringing` lasts from the tap on the call button to the first word of the coworker picking up.
-export type CallPhase = 'ringing' | 'listening' | 'thinking' | 'speaking' | 'blocked'
+import { EARLY_SILENCE_MS, lastActivityAt, lettersOf, MIN_TURN_WORDS, sendsEarly, silenceAfter, VOICE_LEVEL } from './turn-end'
 
 // Why the call could not go on, for the screen to say in the app's language.
 type CallProblem = 'microphoneBlocked' | 'recognitionFailed' | 'stillAnswering' | 'sendFailed'
@@ -353,7 +350,7 @@ export class CallSession {
         this.clearTimers()
         const heard = this.state.heard.trim()
         if (this.state.phase !== 'listening' || !heard) return
-        if (wordsOf(heard).length < MIN_TURN_WORDS && !this.heldTurn()) return this.listen()
+        if (spokenWordsOf(heard).length < MIN_TURN_WORDS && !this.heldTurn()) return this.listen()
         this.heardLetters = ''
         this.levelListener?.(0)
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})

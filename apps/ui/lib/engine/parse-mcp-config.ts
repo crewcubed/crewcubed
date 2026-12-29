@@ -94,7 +94,20 @@ const IP_ADDRESS = /^(\[|[\d.]+$)/
 // What a command starts: the container's image, else the package or the script it runs.
 export function packageOf(command: string | undefined, args: string[]): string | undefined {
     const image = /(^|\/)(docker|podman)$/.test(command ?? '') ? args.find(arg => CONTAINER_IMAGE.test(arg)) : undefined
-    return image?.replace(/(@sha256:[a-f0-9]+|:[\w.-]+)+$/i, '') ?? args.find(arg => !arg.startsWith('-') && !RUNNER_SUBCOMMANDS.has(arg)) ?? command
+    return (image && withoutTag(image)) ?? args.find(arg => !arg.startsWith('-') && !RUNNER_SUBCOMMANDS.has(arg)) ?? command
+}
+
+// The image CONTAINER_IMAGE took keeps its tag and digest after its last `/`: from the first `:` or `@` there.
+function withoutTag(image: string): string {
+    const nameStart = image.lastIndexOf('/') + 1
+    const tag = image.slice(nameStart).search(/[:@]/)
+    return tag === -1 ? image : image.slice(0, nameStart + tag)
+}
+
+// `pkg@1.2.0` → `pkg`: the version follows the first `@` after the last `/`.
+function withoutVersion(name: string): string {
+    const at = name.indexOf('@', name.lastIndexOf('/') + 1)
+    return at === -1 ? name : name.slice(0, at)
 }
 
 function proposeName(source: string | undefined, url: string | undefined, index: number): string {
@@ -107,15 +120,13 @@ function proposeName(source: string | undefined, url: string | undefined, index:
             origin = undefined
         }
     }
-    const slug = (origin ?? '')
-        .replace(/^@[^/]+\//, '')
-        .replace(/@[^/]*$/, '')
+    const slug = withoutVersion((origin ?? '').replace(/^@[^/]+\//, ''))
         .replace(/^.*\//, '')
         .replace(/\.(m?js|ts|py)$/, '')
         .replace(/^(mcp-)?server-|-mcp(-server)?$/g, '')
         .replace(/[^a-zA-Z0-9_-]+/g, '-')
         .slice(0, 64)
-        .replace(/^-+|-+$/g, '')
+        .replace(/^-+|(?<!-)-+$/g, '')
     return slug || `server-${index + 1}`
 }
 

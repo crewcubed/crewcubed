@@ -52,6 +52,7 @@
         "moreFor": "Meer voor {title}",
         "loadOlderFailed": "Oudere gesprekken laden mislukt. Opnieuw proberen",
         "fromSlack": "Gestart in Slack",
+        "fromTelegram": "Gestart in Telegram",
         "archive": "Archiveren",
         "stopAndArchive": "Stoppen en archiveren",
         "archiveFor": "{title} archiveren",
@@ -297,6 +298,7 @@
         "unreachable": "Kon de engine van deze coworker niet bereiken.",
         "updateFailed": "Bijwerken mislukt",
         "lockedByKind": "De Chief of Staff houdt deze altijd.",
+        "soundNeedsChatgpt": "Beschikbaar met een ChatGPT-abonnement",
         "unavailableTitle": "Mogelijkheden niet beschikbaar",
         "intro": "Kies wat deze coworker kan doen. Wijzigingen gelden vanaf de volgende run.",
         "about": "Over {capability}",
@@ -430,6 +432,11 @@
                 "label": "Gekoppelde computers gebruiken",
                 "blurb": "Werken op de pc's die mensen koppelden",
                 "help": "Laat de coworker commando's uitvoeren, bestanden lezen en schrijven en lange taken starten op de computers die mensen vanuit de {brand}-desktop-app aan de workspace koppelden, genoemd met #. Elk commando en elke map buiten de toegestane wacht op een ja van de persoon in de chat, tenzij de eigenaar van de computer anders heeft ingesteld."
+            },
+            "sound": {
+                "label": "Sound",
+                "blurb": "Muziek, effecten en stemmen",
+                "help": "Laat de coworker met OpenAI Sound geluidseffecten, sferen, instrumentale muziek en stemmen maken, opgeslagen in zijn bestanden en afgespeeld in de chat. Alleen betaalde ChatGPT-abonnementen, elke generatie telt mee in het abonnement, en geen liedjes of zang."
             },
             "meetings": {
                 "label": "Gesprekken joinen",
@@ -879,10 +886,16 @@
         "removedFromBrain": "{name} gebruikt {skill} niet meer"
     },
     "shareAgentDialog": {
-        "titleLink": "Je deellink",
-        "titleShare": "{name} delen",
-        "descriptionLink": "Stuur hem naar wie een kopie moet krijgen. Die heeft nog geen account nodig.",
-        "descriptionShare": "Kies wat met de kopie meegaat. Alles wat er een coworker van maakt, gaat al mee.",
+        "title": "{name} delen",
+        "description": "Wat hij deed, of de coworker zelf.",
+        "choice": {
+            "copy": {
+                "title": "De coworker sturen"
+            },
+            "stats": {
+                "title": "Zijn stats laten zien"
+            }
+        },
         "done": "Klaar",
         "cancel": "Annuleren",
         "packing": "Coworker inpakken…",
@@ -901,7 +914,15 @@
         "fresh": "Iedereen met deze link kan een kopie van deze coworker aan zijn eigen bord toevoegen. Trek hem in wanneer je wilt.",
         "copy": "Deellink kopiëren"
     },
-    "shareAgentOptions": {
+    "shareAgentSend": {
+        "alwaysTitle": "Altijd mee",
+        "always": {
+            "personality": "Zijn persoonlijkheid",
+            "skills": "Zijn skills",
+            "routines": "Zijn routines",
+            "webhooks": "Zijn webhooks"
+        },
+        "dataTitle": "Zijn data, als je wilt",
         "memories": "Herinneringen",
         "memoriesCount": "{count, plural, one {# herinnering} other {# herinneringen}} · {size}",
         "memoriesEmpty": "Nog niets onthouden",
@@ -910,11 +931,42 @@
         "databaseEmpty": "Nog geen tabellen",
         "files": "Bestanden uit de workspace",
         "filesCount": "{count, plural, one {# bestand} other {# bestanden}} · {size}",
-        "filesEmpty": "Nog geen bestanden"
+        "filesEmpty": "Nog geen bestanden",
+        "neverTitle": "Gaan nooit mee",
+        "never": {
+            "keys": "{count, plural, =0 {Je API-sleutels} one {Je API-sleutel} other {Je # API-sleutels}}",
+            "accounts": "{count, plural, =0 {Je gekoppelde accounts} one {Je gekoppelde account} other {Je # gekoppelde accounts}}",
+            "conversations": "Je gesprekken"
+        }
     },
-    "shareAgentSafety": {
-        "title": "Gevoelige data wordt verwijderd",
-        "description": "API-sleutels, gekoppelde accounts en chatgeschiedenis verlaten je workspace nooit, wat je hierboven ook kiest. Bestanden die inloggegevens lijken te bevatten worden weggelaten, en apps komen ontkoppeld aan, zodat wie de link opent ze zelf autoriseert."
+    "shareAgentStats": {
+        "card": {
+            "portrait": "Zijn vak",
+            "start": "Net binnen",
+            "work": "Zijn werk",
+            "apps": "Zijn apps",
+            "hour": "Zijn uur",
+            "invite": "Neem de jouwe"
+        },
+        "cardLabel": "{label}, kaart {index} van {count}",
+        "format": "Formaat",
+        "story": "Story",
+        "square": "Vierkant",
+        "download": "Downloaden",
+        "copyLink": "Link kopiëren",
+        "shareOn": "Delen op {network}",
+        "shareText": "Dit is {name}, mijn coworker op {brand}.",
+        "failed": "Dat lukte niet. Probeer het opnieuw.",
+        "downloadFailed": "De kaart kon niet worden gedownload. Probeer het opnieuw.",
+        "loadFailed": "Zijn kaarten konden niet worden getekend: de machine reageerde niet. Probeer het zo opnieuw.",
+        "retry": "Opnieuw proberen",
+        "publishTitle": "De pagina van {name} openbaar maken?",
+        "publishBody": "Iedereen met de link ziet de kaarten: naam, gezicht en cijfers. Nooit de gesprekken.",
+        "publish": "Openbaar maken",
+        "stopSharing": "Niet meer delen",
+        "stopTitle": "Pagina van {name} niet meer delen?",
+        "stopBody": "De link werkt meteen niet meer: wie hem opent, vanuit een post of een bericht, vindt niets. Opnieuw delen maakt een nieuwe link.",
+        "stopped": "De pagina is weer privé"
     },
     "sharedLinksSection": {
         "revokeFailed": "Kon deze link niet intrekken",
@@ -1498,5 +1550,8 @@
             "failed": "Niet gecontroleerd. Opnieuw proberen"
         },
         "pick": "{address} gebruiken"
+    },
+    "coworkerRequests": {
+        "askedBy": "{name} vroeg · {title}"
     }
 }

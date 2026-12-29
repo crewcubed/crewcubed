@@ -838,7 +838,10 @@
                 "generate": "音樂曲目"
             },
             "image": {
-                "generate": "圖片"
+                "generate": "圖片",
+                "gpt": {
+                    "generate": "GPT 圖片"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "{date} 結束",
         "pastDue": "付款遭拒",
         "manage": "請在您的手機上管理。"
+    },
+    "referralPreview": {
+        "title": "一位朋友邀請你加入 {brand}",
+        "titleNamed": "{name} 邀請你加入 {brand}",
+        "description": "為你工作的 AI 同事。透過這個連結訂閱，你們各得一個月免費的 {brand}。"
     },
     "invite": {
         "title": "好友訂閱，你們各得一個月",

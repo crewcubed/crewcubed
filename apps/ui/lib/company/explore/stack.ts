@@ -1,3 +1,5 @@
+import { firstTagWith, htmlTags, metaTagContent } from '@rerun/contracts'
+
 import { fetchPublic } from './public-fetch'
 import { socialProfiles, type SocialProfiles } from './social'
 import type { Collector } from './types'
@@ -17,7 +19,24 @@ export type StackFindings = {
     social: SocialProfiles
 }
 
-type Fingerprint = { name: string; category: string; html?: RegExp; header?: [string, RegExp] }
+type Fingerprint = { name: string; category: string; html?: { test: (html: string) => boolean }; header?: [string, RegExp] }
+
+const META_PIXEL_HOST = 'connect.facebook.net/'
+
+// A call to `fbq(`, or `connect.facebook.net/…fbevents` before the next quote: each run up to a quote is
+// read once, from its first `connect.facebook.net/`.
+function loadsMetaPixel(html: string): boolean {
+    if (html.includes('fbq(')) return true
+    const quote = /["']/g
+    for (let at = html.indexOf(META_PIXEL_HOST); at >= 0; ) {
+        const from = at + META_PIXEL_HOST.length
+        quote.lastIndex = from
+        const runEnd = quote.exec(html)?.index ?? html.length
+        if (html.slice(from, runEnd).includes('fbevents')) return true
+        at = html.indexOf(META_PIXEL_HOST, runEnd)
+    }
+    return false
+}
 
 const FINGERPRINTS: Fingerprint[] = [
     { name: 'Shopify', category: 'E-commerce', html: /cdn\.shopify\.com|Shopify\.theme/, header: ['x-shopid', /./] },
@@ -63,7 +82,7 @@ const FINGERPRINTS: Fingerprint[] = [
     { name: 'Segment', category: 'Analytics', html: /cdn\.segment\.com/ },
     { name: 'Mixpanel', category: 'Analytics', html: /cdn\.mxpnl\.com|mixpanel\.init/ },
     { name: 'Hotjar', category: 'Analytics', html: /static\.hotjar\.com/ },
-    { name: 'Meta Pixel', category: 'Publicité', html: /connect\.facebook\.net\/[^"']*fbevents|fbq\(/ },
+    { name: 'Meta Pixel', category: 'Publicité', html: { test: loadsMetaPixel } },
     { name: 'LinkedIn Insight', category: 'Publicité', html: /snap\.licdn\.com|_linkedin_partner_id/ },
     { name: 'TikTok Pixel', category: 'Publicité', html: /analytics\.tiktok\.com/ },
     { name: 'Google Ads', category: 'Publicité', html: /googleadservices\.com|AW-\d{6,}/ },
@@ -83,9 +102,38 @@ export function detectTechnologies(html: string, headers: Headers): StackFinding
     )
 }
 
-function metaContent(html: string, key: string): string | null {
-    const tag = html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${key}["'][^>]*>`, 'i'))?.[0]
-    return tag?.match(/content=["']([^"']*)["']/i)?.[1]?.trim() || null
+const TITLE_CLOSING = /<\/title>/iy
+
+// `/<title[^>]*>([^<]*)<\/title>/i`: the text of a title tag, up to a `<` that closes it.
+function pageTitle(html: string): string | null {
+    for (const tag of htmlTags(html, 'title')) {
+        const textEnd = tag.closed ? html.indexOf('<', tag.end) : -1
+        if (textEnd === -1) return null
+        TITLE_CLOSING.lastIndex = textEnd
+        if (TITLE_CLOSING.test(html)) return html.slice(tag.end, textEnd)
+    }
+    return null
+}
+
+// `/<html[^>]+lang=["']([^"']+)["']/i`: in the first html tag that has one, the last `lang` the tag
+// opens, its value free to run past the tag. The next `lang` of the page is looked up once.
+function pageLang(html: string): string | null {
+    const lang = /lang=["']([^"']+)["']/gi
+    let next: RegExpExecArray | null | undefined
+    const langFrom = (from: number) => {
+        if (next === undefined || (next !== null && next.index < from)) {
+            lang.lastIndex = from
+            next = lang.exec(html)
+        }
+        return next
+    }
+    for (const tag of htmlTags(html, 'html')) {
+        const until = tag.closed ? tag.end - 1 : html.length
+        let found: string | null = null
+        for (let match = langFrom(tag.start + 6); match && match.index < until; match = langFrom(match.index + 1)) found = match[1]
+        if (found !== null) return found
+    }
+    return null
 }
 
 function absolute(href: string | null | undefined, base: string): string | null {
@@ -98,15 +146,16 @@ function absolute(href: string | null | undefined, base: string): string | null 
 }
 
 export function readPageMeta(html: string, baseUrl: string): StackFindings['meta'] {
-    const iconHref = html.match(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]*>/i)?.[0]?.match(/href=["']([^"']+)["']/i)?.[1]
+    const icon = firstTagWith(html, 'link', /rel=["'](?:shortcut )?icon["']/i)
+    const iconHref = icon && /href=["']([^"']+)["']/i.exec(html.slice(icon.start, icon.end))?.[1]
     return {
-        title: html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim() || null,
-        description: metaContent(html, 'description') ?? metaContent(html, 'og:description'),
-        siteName: metaContent(html, 'og:site_name') ?? metaContent(html, 'application-name'),
-        ogImage: absolute(metaContent(html, 'og:image'), baseUrl),
-        themeColor: metaContent(html, 'theme-color'),
+        title: pageTitle(html)?.trim() || null,
+        description: metaTagContent(html, 'description') ?? metaTagContent(html, 'og:description'),
+        siteName: metaTagContent(html, 'og:site_name') ?? metaTagContent(html, 'application-name'),
+        ogImage: absolute(metaTagContent(html, 'og:image'), baseUrl),
+        themeColor: metaTagContent(html, 'theme-color'),
         favicon: absolute(iconHref ?? '/favicon.ico', baseUrl),
-        lang: html.match(/<html[^>]+lang=["']([^"']+)["']/i)?.[1] ?? null,
+        lang: pageLang(html),
     }
 }
 

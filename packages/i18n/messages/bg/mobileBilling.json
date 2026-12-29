@@ -100,7 +100,8 @@
             "storage": "Хранилище",
             "linkedin": "LinkedIn Pro",
             "whatsapp": "WhatsApp Pro",
-            "slack": "Slack Pro"
+            "slack": "Slack Pro",
+            "telegram": "Telegram Pro"
         },
         "storageValue": "+{gb} GB",
         "accounts": "{count, plural, one {# профил} other {# профила}}",
@@ -137,6 +138,7 @@
         "subscribe": "Абонирай се · {price}/мес.",
         "choose": "Купуване",
         "web": "Купи в уеб",
+        "notSold": "Добави го от {host}",
         "held": {
             "storage": "+{gb} GB в уеб",
             "slot": "{count, plural, one {+# профил} other {+# профила}} в уеб",

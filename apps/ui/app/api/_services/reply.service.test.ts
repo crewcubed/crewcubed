@@ -67,6 +67,7 @@ describe('replyToConversation', () => {
         expect(agentId).toBe('engine-agent')
         expect(params).toMatchObject({ sessionId: 'engine-session', author: { id: 'me' } })
         expect(params.message).toContain('1. **APPROVED** — Send 12 emails')
+        expect(engineChat.mock.calls[0][4]).toEqual({ answering: 'call-1' })
         expect(recordMessageSent).toHaveBeenCalledWith('conv-1', expect.objectContaining({ userId: 'me' }), params.message)
     })
 
@@ -105,6 +106,7 @@ describe('replyToConversation', () => {
         status = 'idle'
         await replyToConversation(ctx, 'conv-1', { action: 'reply', text: 'Now the Spanish one' })
         expect(engineChat.mock.calls[0][2].message).toBe('Now the Spanish one')
+        expect(engineChat.mock.calls[0][4]).toEqual({ answering: undefined })
     })
 
     it('says the coworker is still busy once the queue gave up, without recording anything', async () => {
@@ -130,6 +132,15 @@ describe('replyToConversation', () => {
         expect(readSessionLastTurns).toHaveBeenCalledWith('conv-1', 2, member)
         expect(engineChat.mock.calls[0][2]).toMatchObject({ author: { id: 'u-2', name: 'Ada', via: 'foreman' } })
         expect(recordMessageSent).toHaveBeenCalledWith('conv-1', member, expect.stringContaining('**APPROVED**'))
+    })
+
+    it('runs with the rights it is given instead of the actor’s, for someone the actor only stands in for', async () => {
+        const admin = { kind: 'user', userId: 'u-1', workspaceId: 7, role: 'admin', boxScope: 'all' } as const
+        await replyAs(admin, { id: 'u-1', name: 'Paul (Telegram)' }, 'conv-1', { action: 'approve', toolCallId: 'call-1' }, { person: { callableAgentIds: ['box-mate'] }, privateSetup: true })
+        const body = engineChat.mock.calls[0][2]
+        expect(body).toMatchObject({ callableAgentIds: ['box-mate'], privateSetup: true })
+        expect(body).not.toHaveProperty('permissions')
+        expect(body).not.toHaveProperty('hubToken')
     })
 
     it('answers a card with conversations.answer and sends a message of its own with coworkers.use', async () => {

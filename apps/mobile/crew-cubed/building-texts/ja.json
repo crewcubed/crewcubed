@@ -39,6 +39,18 @@
   "from": "e5a87b97",
   "to": "無題のビル"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "ビル"
+ },
+ "brain.access.search": {
+  "from": "b0141e3f",
+  "to": "メンバー、ビル、コワーカーを検索"
+ },
+ "brain.access.viaBox": {
+  "from": "bc5766d1",
+  "to": "ビル経由"
+ },
  "brain.box.empty": {
   "from": "7bec0bb0",
   "to": "このビルにはまだ何も登録されていません"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "ビル"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "bc5766d1",
+  "to": "ビル経由"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

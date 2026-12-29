@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "認識 <keep>AI <chip>同事</chip></keep>",
-            "tail": "比人類做得更好。"
+            "lead": "<chip>AI 同事</chip> <nowrap>為您的企業而生。</nowrap>",
+            "tail": "任何 AI 都能執行。"
         },
         "subtitle": "聊天機器人只會告訴您怎麼做，AI 同事直接把事做完。把您已付費的 LLM 接上 Rerun，交辦工作。",
         "cta": "以 {price} 開始 5 天試用",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "可搭配您已付費的訂閱方案使用",
-            "router": "或透過<router></router>使用任何其他模型"
+            "router": "或透過<router></router>使用任何其他模型",
+            "also": "也支援",
+            "openSource": "開源模型"
         },
         "tools": {
             "title": "<chip>同事</chip>能使用您的工具。",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "連接 <chatgpt>ChatGPT</chatgpt>、<claude>Claude</claude> 或 <opencode>OpenCode</opencode>，讓同事包辦任務。",
-            "team": "免費邀請團隊，一起上手。"
-        }
+            "plans": "將您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok>、</keep><keep><gemini>Gemini</gemini> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 訂閱接上 Rerun。",
+            "work": "同事整天幫您找潛在客戶、做內容、處理行政等等，闔上筆電也不停。"
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "$10,000",
+                "label": "120 美元 Claude 方案的價值"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "套自動化工具被取代"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "效率提升"
+            }
+        },
+        "demoTitle": "Rerun 應用程式"
     },
     "cases": {
         "title": "聘請 <keep>AI <chip>同事</chip></keep>",
@@ -599,27 +616,6 @@
                 "view": "查看郵件"
             }
         },
-        "always": {
-            "box": "營運",
-            "desks": {
-                "invoices": "記帳員",
-                "inbox": "行政助理",
-                "nova": "客服專員"
-            },
-            "lines": {
-                "prep": "正在擬您上午 9 點的簡報",
-                "tickets": "已回覆 12 張工單",
-                "ready": "您的簡報已備妥"
-            },
-            "place": "box-4417 · 德國法爾肯施泰因",
-            "clock": "當地時間 {time}",
-            "theme": "主題",
-            "themes": {
-                "system": "系統",
-                "light": "淺色",
-                "dark": "深色"
-            }
-        },
         "asks": {
             "box": "財務",
             "desk": "記帳員",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>同事</chip>能使用您的工具，<even>連內部工具也行。</even>",
         "count": "{count, number}+ 種整合，<own>還能用 MCP 或 API 接上自家工具。</own>"
+    },
+    "useCases": {
+        "title": "給每位<chip>同事</chip>一份工作。",
+        "line": "從您會交給新進員工的工作開始。每位同事都已準備就緒，送出任何內容前都會先問您。",
+        "previous": "上一個使用案例",
+        "next": "下一個使用案例",
+        "use": "使用這位同事",
+        "worksWith": "支援 {apps} 及其他 {count, number}+ 款應用程式",
+        "cases": {
+            "leads": {
+                "title": "尋找符合您產品的潛在客戶",
+                "badge": "SDR",
+                "bubble": "每週一為您帶來合適的潛在客戶，每位都附上待審的第一封郵件。"
+            },
+            "linkedin": {
+                "title": "在 LinkedIn 上開發客戶",
+                "badge": "LinkedIn 業務開發",
+                "bubble": "我在 LinkedIn 上找到您的理想客戶，經您確認後逐一傳送個人訊息。"
+            },
+            "social": {
+                "title": "發布社群貼文",
+                "badge": "社群經理",
+                "bubble": "我為每個平台寫好下週的貼文，您一聲令下就發布。"
+            },
+            "blog": {
+                "title": "撰寫部落格文章",
+                "badge": "內容編輯",
+                "bubble": "給我一個關鍵字。我來寫文章、查證每個事實，再等您核准。"
+            },
+            "assistant": {
+                "title": "接收每日晨間簡報",
+                "badge": "行政助理",
+                "bubble": "每天早上我整理您的收件匣，告訴您三件需要您處理的事。"
+            }
+        },
+        "own": {
+            "title": "為您的職務量身打造",
+            "badge": "您的職務",
+            "bubble": "清單裡沒有？用您自己的話描述工作，我的應用程式和 AI 由您來選。",
+            "button": "打造您的同事",
+            "apps": "您的應用程式",
+            "appsLabel": "您的應用程式，共 {count, number}+"
+        }
+    },
+    "ai": {
+        "title": "直接用您已付費的 AI。",
+        "tail": "模型由您自由選擇。",
+        "line": "用您的方案登入，不必額外支付 AI 費用。隨時切換，絕不被綁定。",
+        "plans": {
+            "label": "用您的方案登入",
+            "sub": "同一服務供應商可加入多個帳號。"
+        },
+        "others": {
+            "label": "或透過其他方式接入模型",
+            "sub": "金鑰、OpenRouter、開源、Rerun 點數"
+        },
+        "caption": "內建備援：每位同事最多 5 個模型。",
+        "hint": {
+            "click": "點選一個 AI 即可切換",
+            "tap": "輕觸一個 AI 即可切換"
+        },
+        "limitReached": "{plan} 額度已用完",
+        "crew": {
+            "leadScout": "客戶開發",
+            "copywriter": "文案寫手",
+            "executiveAssistant": "行政助理"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "API 金鑰",
+            "openSource": "開源",
+            "credits": "Rerun 點數"
+        }
+    },
+    "team": {
+        "title": "<nowrap><chip>AI 團隊</chip></nowrap>，用起來像真正的團隊。",
+        "line": "把重複的工作交出去，把時間留給真正需要您的事。",
+        "chief": "Chief of Staff",
+        "you": "您",
+        "tiles": {
+            "chief": {
+                "title": "需要時，還有 Chief of Staff。",
+                "sub": "它幫您組建團隊，找對合適的同事。您也可以直接和他們溝通。"
+            },
+            "own": {
+                "title": "各有分工，各有記憶。"
+            },
+            "pass": {
+                "title": "他們彼此傳遞工作。"
+            },
+            "yes": {
+                "title": "敏感內容未經您同意絕不送出。"
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "幫我組一個找客戶的團隊。",
+                "answer": "好了。{first}、{second}、{third}。"
+            },
+            "route": {
+                "ask": "這週誰回覆了我們的郵件？",
+                "answer": "已向 {coworker} 確認：4 則回覆，2 位想通話。"
+            }
+        },
+        "own": {
+            "memory": "記憶",
+            "skills": "技能",
+            "apps": "應用程式",
+            "computer": "電腦"
+        },
+        "status": {
+            "waiting": "等待中",
+            "working": "工作中",
+            "done": "已完成"
+        },
+        "approval": "寄 20 封郵件給新的潛在客戶？",
+        "approved": "已核准，正在寄送。",
+        "mates": {
+            "leadScout": {
+                "job": "尋找潛在客戶",
+                "memory": "目標：10 到 50 人的代理商",
+                "skill": "篩選潛在客戶",
+                "handoff": "{count, plural, other {# 位潛在客戶}}",
+                "says": "正在搜尋 Google 地圖…"
+            },
+            "copywriter": {
+                "job": "逐一撰寫郵件",
+                "memory": "語氣：簡短、友善、不用術語",
+                "skill": "撰寫陌生開發信",
+                "handoff": "{count, plural, other {# 通待預約的通話}}",
+                "says": "正在寫第 3/20 封郵件…"
+            },
+            "executiveAssistant": {
+                "job": "預約通話",
+                "memory": "通話：週二到週四，30 分鐘",
+                "skill": "預約會議",
+                "handoff": "{count, plural, other {已預約 # 通通話}}",
+                "says": "正在預約 2 通通話…"
+            }
+        }
     }
 }

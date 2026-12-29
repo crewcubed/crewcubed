@@ -4,12 +4,13 @@ import { requirePermission } from '@/app/api/_auth/permissions'
 import type { PermissionKey } from '@rerun/contracts'
 import type { Database } from '@/app/api/database.types'
 import { createClient, getRequestAccessToken } from '@/supabase/server'
-import { CLIENT_HEADER, hubErrorSchema, type HubEndpoint, type HubPathParams } from '@rerun/contracts'
+import { CLIENT_HEADER, hubErrorSchema, readTextCapped, type HubEndpoint, type HubPathParams } from '@rerun/contracts'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { recordBuildDay } from '@/app/api/v1/_lib/build-days'
 import { readAccount, readSettledUser } from '@/lib/auth/two-step/gate'
 import { ApiError } from '@/lib/api-error'
+import { sessionOriginRefusal } from '@/lib/auth/session-origin'
 import { AppError, refusal, type ErrorCode, type ErrorParams } from '@/lib/i18n/action-error'
 import { assertContextNeeds } from '@/lib/workspace/features.server'
 import { serverTiming, withServerTiming } from '@/lib/perf/server-timing'
@@ -108,8 +109,14 @@ function callerEmail(ctx: ContextFor<AuthLevel>): string | null {
     return 'user' in ctx ? (ctx.user.email ?? null) : ctx.userEmail
 }
 
-async function readBody(req: Request): Promise<unknown> {
-    const text = await req.text()
+// These routes sit outside the proxy matcher, so Next does not cap their bodies. A signed-in member
+// gets the 10 MB a matched route has (a sticker picture fits); what is sent before sign-in is small.
+export const API_BODY_MAX_BYTES = 10 * 1024 * 1024
+const MAX_PUBLIC_BODY_BYTES = 64 * 1024
+
+async function readBody(req: Request, auth: AuthLevel): Promise<unknown> {
+    const text = await readTextCapped(req, auth === 'public' ? MAX_PUBLIC_BODY_BYTES : API_BODY_MAX_BYTES)
+    if (text === null) throw new ApiError(413, 'Request body too large')
     if (!text) return {}
     try {
         return JSON.parse(text)
@@ -156,7 +163,7 @@ type Route = { auth: AuthLevel; body?: z.ZodType; query?: z.ZodType; endpoint?: 
 
 async function readValidBody(req: Request, options: Route): Promise<unknown> {
     if (!options.body) return undefined
-    const parsed = options.body.safeParse(await readBody(req))
+    const parsed = options.body.safeParse(await readBody(req, options.auth))
     if (parsed.success) return parsed.data
     if (options.invalidBody) return options.invalidBody(parsed.error.issues)
     throw parsed.error
@@ -165,6 +172,8 @@ async function readValidBody(req: Request, options: Route): Promise<unknown> {
 function route(options: Route, handler: (args: HandlerArgs<AuthLevel, z.ZodType | undefined, z.ZodType | undefined>) => Promise<unknown>): ContractRoute {
     const { endpoint } = options
     const respond = async (req: Request, segment: RouteSegment): Promise<Response> => {
+        const refused = sessionOriginRefusal(req)
+        if (refused) return refused
         const client = req.headers.get(CLIENT_HEADER)
         const path = `${new URL(req.url).pathname}${client ? ` [${client}]` : ''}`
         const timing = serverTiming()

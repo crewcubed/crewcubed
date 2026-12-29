@@ -166,9 +166,11 @@ export async function listProposals(status?: BrainProposalStatus, limit = 100): 
     return rows.map(r => toBrainProposal(r, current.get(r.slug) ?? null))
 }
 
-export async function countOpenProposals(): Promise<number> {
+// `hidden`: the pages the reader may not open (hiddenSlugs), whose proposals they never see.
+export async function countOpenProposals(hidden: ReadonlySet<string> = new Set()): Promise<number> {
     const client = await getBrainDb()
-    const rs = await client.execute("SELECT COUNT(*) AS n FROM brain_proposals WHERE status = 'proposed'")
+    const left = [...hidden]
+    const rs = await client.execute({ sql: `SELECT COUNT(*) AS n FROM brain_proposals WHERE status = 'proposed'${left.length ? ` AND slug NOT IN (${left.map(() => '?').join(', ')})` : ''}`, args: left })
     return Number(rs.rows[0]?.n ?? 0)
 }
 
@@ -213,7 +215,14 @@ export async function acceptProposal(id: string, decidedBy: string, edits: Omit<
     return decided(id)
 }
 
+// A change to a page deleted meanwhile carries the whole deleted page: once dismissed it would outlive
+// the page's history, so it goes instead of being kept to block the same change coming back.
 export async function dismissProposal(id: string, decidedBy: string): Promise<BrainProposal> {
-    await transition(id, ['proposed'], 'dismissed', decidedBy)
-    return decided(id)
+    const dismissed = await transition(id, ['proposed'], 'dismissed', decidedBy)
+    const proposal = await decided(id)
+    if (dismissed && proposal.mode === 'edit' && proposal.currentContent === null) {
+        const client = await getBrainDb()
+        await client.execute({ sql: 'DELETE FROM brain_proposals WHERE id = ?', args: [id] })
+    }
+    return proposal
 }

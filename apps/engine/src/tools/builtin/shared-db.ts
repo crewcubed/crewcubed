@@ -9,12 +9,38 @@ import type { RunContext } from '../../runtime/context.js'
 const MAX_OUTPUT = 50_000
 const paramSchema = z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([])
 
-const TABLE_IN_ERROR = /\b(?:table|column)\b[^:]*:?\s*"?([A-Za-z_][\w$]*)"?/i
+const TABLE_WORD = /\b(?:table|column)\b/gi
+const IDENTIFIER = /[A-Za-z_][\w$]*/y
+const startsIdentifier = (char: string | undefined) => char !== undefined && /[A-Za-z_]/.test(char)
+
+function identifierAt(text: string, at: number): string | undefined {
+    IDENTIFIER.lastIndex = at
+    return IDENTIFIER.exec(text)?.[0]
+}
+
+// The name after `table` or `column`: past the colon SQLite puts before it, else the last identifier
+// before the next colon. Read once from each end rather than tried at every offset.
+export function tableInError(message: string): string | undefined {
+    for (const word of message.matchAll(TABLE_WORD)) {
+        const from = word.index + word[0].length
+        const colon = message.indexOf(':', from)
+        if (colon >= 0) {
+            let at = colon + 1
+            while (message[at]?.trim() === '') at++
+            if (message[at] === '"' && startsIdentifier(message[at + 1])) at++
+            if (startsIdentifier(message[at])) return identifierAt(message, at)
+        }
+        for (let at = (colon < 0 ? message.length : colon) - 1; at >= from; at--) {
+            if (startsIdentifier(message[at])) return identifierAt(message, at)
+        }
+    }
+    return undefined
+}
 
 // A failed statement is where an agent finds out the other agents already shaped this table
 // differently, so the error carries the current shape back instead of leaving a dead end.
 async function withCurrentShape(message: string): Promise<string> {
-    const name = TABLE_IN_ERROR.exec(message)?.[1]
+    const name = tableInError(message)
     if (!name) return message
     try {
         const tables = await listTables(await getSharedDb(), SHARED_HIDDEN_TABLES)

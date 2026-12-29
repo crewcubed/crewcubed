@@ -1,5 +1,5 @@
 import { attachmentDisplayName, parseAttachments } from './chat-attachments.js'
-import { parseQuote } from './chat-quote.js'
+import { markdownLinksAsLabels, parseQuote } from './chat-quote.js'
 import { stripVoiceMarker } from './voice.js'
 
 export const MESSAGE_PREVIEW_MAX = 200
@@ -14,13 +14,13 @@ const ELLIPSIS = '…'
 // on a line matches blanks as `[ \t]`, never `\s`: that one runs across the line breaks, and a run of
 // empty lines is then read again from each of them.
 function plainText(markdown: string): string {
+    const withoutImages = markdown
+        // Fenced code keeps its content, without the fences and the language.
+        .replace(/```[^\n]*\n?/g, '')
+        .replace(/<[^>\n]+>/g, ' ')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     return (
-        markdown
-            // Fenced code keeps its content, without the fences and the language.
-            .replace(/```[^\n]*\n?/g, '')
-            .replace(/<[^>\n]+>/g, ' ')
-            .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-            .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        markdownLinksAsLabels(withoutImages)
             .replace(/^\s{0,3}#{1,6}\s+/gm, '')
             .replace(/^\s{0,3}>\s?/gm, '')
             .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, '')

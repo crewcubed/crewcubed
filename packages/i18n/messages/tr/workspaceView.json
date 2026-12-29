@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "Diğer: {name}",
+        "mute": "{name} sessize al",
+        "muted": "{name} sessize alındı.",
+        "unfollow": "Zamanlanmış görevlerini takip etmeyi bırak",
+        "unfollowed": "Artık {name} zamanlanmış görevlerini takip etmiyorsunuz.",
+        "undo": "Geri al",
         "newConversation": "Yeni konuşma",
         "card": "Coworker kartı",
         "pin": "Başa sabitle",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "Tüm konuşmalar",
         "pick": "Soldan bir coworker seçin.",
-        "card": "Coworker kartı"
+        "cardToggle": "{open, select, yes {{name} kartını kapat} other {{name} kartını aç}}"
     },
     "line": {
         "paused": "Duraklatıldı",

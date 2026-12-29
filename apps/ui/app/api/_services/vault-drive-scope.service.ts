@@ -1,23 +1,23 @@
 import 'server-only'
 
-import { DRIVE_TOOLKIT, driveFolderScopeSchema, type DriveFolderScope, type VaultDriveFolders } from '@rerun/contracts'
+import { driveFolderScopeSchema, type DriveFolderScope, type VaultDriveFolders } from '@rerun/contracts'
 
 import type { Database } from '@/app/api/database.types'
 import type { Actor } from '@/app/api/_auth/access'
 import { executeTool } from '@/lib/composio/client'
-import { listDriveFolders, searchDriveFolders } from '@/lib/composio/drive-folders'
-import { connectionProject } from '@/lib/composio/project'
+import { driveProviderOf } from '@/lib/composio/drive-providers'
+import { actingAccount } from '@/lib/composio/project'
 import { composioVaultUserId } from '@/lib/vault/composio'
 import { forgetVaultDriveScope, isDriveEntry } from '@/lib/vault/drive-scope'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { assertCanChangeItem, readItem, vaultContext } from './vault.service'
 
-// Whoever may change a Google Drive entry chooses its folders, and only they browse its Drive to do so.
+// Whoever may change a drive entry chooses its folders, and only they browse its drive to do so.
 async function changeableDriveEntry(itemId: string, actor?: Actor) {
     const ctx = await vaultContext(actor)
     const item = await readItem(ctx, itemId)
     await assertCanChangeItem(ctx.actor, item, ctx)
-    if (!isDriveEntry(item)) throw new Error('Only a Google Drive account is held to folders')
+    if (!isDriveEntry(item)) throw new Error('Only a Google Drive or OneDrive account is held to folders')
     return { ctx, item }
 }
 
@@ -41,13 +41,16 @@ export async function setVaultDriveScope(itemId: string, folders: DriveFolderSco
     return scope
 }
 
-// The Drive of the entry's own account, read to choose its folders: one level of the tree, or a search.
+// The drive of the entry's own account, read to choose its folders: one level of the tree, or a search.
 export async function browseVaultDriveFolders(itemId: string, ask: { parent?: string; q?: string }, actor?: Actor): Promise<VaultDriveFolders> {
     const { ctx, item } = await changeableDriveEntry(itemId, actor)
+    const provider = driveProviderOf(item.composio?.toolkit)
+    if (!provider) throw new Error('Only a Google Drive or OneDrive account is held to folders')
     const workspaceId = ctx.actor.workspaceId
     const userId = await composioVaultUserId(workspaceId, item)
-    const project = await connectionProject(workspaceId, userId, DRIVE_TOOLKIT)
-    const execute = (tool: string, args: Record<string, unknown>) => executeTool(project, tool, userId, args)
-    if (ask.q) return { hits: await searchDriveFolders(execute, ask.q) }
-    return { folders: await listDriveFolders(execute, ask.parent ?? null) }
+    const acting = await actingAccount(workspaceId, userId, item.composio?.connectedAccountId)
+    if (!acting) throw new Error(`Connect this ${provider.scope.name} account first`)
+    const execute = (tool: string, args: Record<string, unknown>) => executeTool(acting.project, tool, acting.account, args)
+    if (ask.q) return { hits: await provider.search(execute, ask.q) }
+    return { folders: await provider.list(execute, ask.parent ?? null) }
 }

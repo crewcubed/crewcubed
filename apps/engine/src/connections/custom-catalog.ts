@@ -133,7 +133,7 @@ export function candidateBaseUrls(baseUrl: string): string[] {
         : protocol === 'http:'
           ? [trimmed, withUrl(trimmed, url => (url.protocol = 'https:'))]
           : [trimmed]
-    if (pathname.replace(/\/+$/, '').endsWith('/v1')) return hosts
+    if (pathname.replace(/(?<!\/)\/+$/, '').endsWith('/v1')) return hosts
     return [...hosts, ...hosts.map(candidate => `${candidate}/v1`)]
 }
 

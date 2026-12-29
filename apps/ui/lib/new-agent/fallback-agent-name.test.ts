@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { AGENT_NAME_MAX, fallbackAgentName } from '@rerun/ui/new-agent'
 
 describe('fallbackAgentName', () => {
@@ -20,6 +21,11 @@ describe('fallbackAgentName', () => {
 
     it('never comes back empty for text made of punctuation', () => {
         expect(fallbackAgentName('?!')).toBe('?!')
+    })
+
+    it('reads a long word of punctuation in one pass', () => {
+        expect(elapsedMs(() => fallbackAgentName('.'.repeat(100_000) + 'a'))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(fallbackAgentName('Track prices -—')).toBe('Track prices')
     })
 
     it('stays within the name bound', () => {

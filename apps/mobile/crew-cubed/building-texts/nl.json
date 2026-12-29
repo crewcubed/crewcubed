@@ -39,6 +39,18 @@
   "from": "89483e6f",
   "to": "Naamloos Gebouw"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Gebouwen"
+ },
+ "brain.access.search": {
+  "from": "e9a5465a",
+  "to": "Zoek personen, Gebouwen, coworkers"
+ },
+ "brain.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via Gebouw"
+ },
  "brain.box.empty": {
   "from": "172270b0",
   "to": "Nog niets opgeslagen onder dit Gebouw"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Gebouwen"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via Gebouw"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

@@ -27,6 +27,8 @@
         "deleteAccount": "حذف الحساب",
         "server": "الخادم",
         "voice": "صوت المكالمة",
+        "microphone": "الميكروفون",
+        "microphoneSystem": "تلقائي",
         "appLock": "قفل التطبيق",
         "openLinks": "فتح الروابط",
         "coworkerList": "قائمة الزملاء"
@@ -283,6 +285,7 @@
         "textSmall": "صغير",
         "textDefault": "افتراضي",
         "textLarge": "كبير",
+        "contextGauge": "مؤشر السياق",
         "mode": "الوضع",
         "previewMine1": "هل يمكنك متابعة الأمر مع كلارا بخصوص عرض السعر؟",
         "previewTheirs1": "تم. راسلتها هذا الصباح وستردّ قبل المساء.",
@@ -338,6 +341,7 @@
             "linkedin": "البحث عن عملاء على LinkedIn",
             "whatsapp": "الرد على WhatsApp",
             "slack": "الانضمام إلى Slack",
+            "telegram": "بوت Telegram لكل زميل",
             "x": "انشر على X، بسعر لكل منشور"
         }
     }

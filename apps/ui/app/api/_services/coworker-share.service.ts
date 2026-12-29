@@ -8,8 +8,9 @@ import { usableCoworkerRow } from '@/app/api/_services/board-agents.service'
 import { resolveWorkspaceIdentities } from '@/app/api/_services/members.service'
 import { readWorkspaceEngineRewind, type WorkspaceRewindRead } from '@/app/api/_services/engine-rewind.service'
 import { workspaceAppUrl } from '@/lib/brand/workspace'
+import { keptReads } from '@/lib/cache/kept-reads'
 import { buildCoworkerShareStats } from '@/lib/coworker-share/build'
-import { cardsOf, coworkerShareStatsSchema, type CoworkerShareStats } from '@/lib/coworker-share/stats'
+import { cardsOf, coworkerShareStatsSchema, type CoworkerShareDraft, type CoworkerShareStats } from '@/lib/coworker-share/stats'
 import { loadServiceCatalog } from '@/lib/templates/catalog'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
@@ -31,25 +32,10 @@ const ENGINE_KEPT_MAX = 500
 
 type ShareRow = { slug: string; workspace_id: number; agent_id: string; created_by: string | null; published_at: string | null; stats: unknown; referral_code: string | null }
 
-const engineReads = new Map<string, { until: number; read: Promise<WorkspaceRewindRead> }>()
+const engineReads = keptReads<WorkspaceRewindRead>({ ttlMs: ENGINE_TTL_MS, failedTtlMs: ENGINE_FAILED_TTL_MS, max: ENGINE_KEPT_MAX })
 
-// `retryFailed`: a failed read kept from earlier is read again instead of answered as it is.
-async function engineNumbers(workspaceId: number, engineAgentId: string, from: string, { retryFailed = false } = {}): Promise<WorkspaceRewindRead> {
-    const key = `${workspaceId}:${engineAgentId}`
-    const kept = engineReads.get(key)
-    if (kept && Date.now() < kept.until) {
-        const read = await kept.read
-        if (!(retryFailed && read.failed)) return read
-    }
-    engineReads.delete(key)
-    if (engineReads.size >= ENGINE_KEPT_MAX) engineReads.delete(engineReads.keys().next().value!)
-    const entry = { until: Number.POSITIVE_INFINITY, read: Promise.resolve<WorkspaceRewindRead>({ rewind: null, failed: false }) }
-    entry.read = readWorkspaceEngineRewind(workspaceId, { from, to: new Date().toISOString(), agentId: engineAgentId }, 'coworker-share').then(read => {
-        entry.until = Date.now() + (read.failed ? ENGINE_FAILED_TTL_MS : ENGINE_TTL_MS)
-        return read
-    })
-    engineReads.set(key, entry)
-    return entry.read
+async function engineNumbers(workspaceId: number, engineAgentId: string, from: string, options: { retryFailed?: boolean } = {}): Promise<WorkspaceRewindRead> {
+    return engineReads(`${workspaceId}:${engineAgentId}`, () => readWorkspaceEngineRewind(workspaceId, { from, to: new Date().toISOString(), agentId: engineAgentId }, 'coworker-share'), options)
 }
 
 const pageUrl = async (workspaceId: number, slug: string) => `${await workspaceAppUrl(workspaceId)}/c/${slug}`
@@ -124,12 +110,18 @@ export class CoworkerShareUnavailableError extends Error {
     }
 }
 
-// What the share sheet shows: the cards, the page's address and whether it is public.
-export async function readCoworkerShare(ctx: WorkspaceContext, agentId: string): Promise<CoworkerShareView> {
+// The numbers the web draws its cards from, the page's address and whether it is public.
+export async function readCoworkerShareDraft(ctx: WorkspaceContext, agentId: string): Promise<CoworkerShareDraft> {
     const share = await shareRowOf(ctx, agentId)
     const stats = await liveStats({ ...share, created_by: ctx.userId })
     if (!stats) throw new CoworkerShareUnavailableError()
-    return { name: stats.name, link: await pageUrl(share.workspace_id, share.slug), shared: share.published_at !== null, cards: cardsOf(stats) }
+    return { stats, link: await pageUrl(share.workspace_id, share.slug), shared: share.published_at !== null }
+}
+
+// What the phone's share sheet shows: the cards, the page's address and whether it is public.
+export async function readCoworkerShare(ctx: WorkspaceContext, agentId: string): Promise<CoworkerShareView> {
+    const { stats, link, shared } = await readCoworkerShareDraft(ctx, agentId)
+    return { name: stats.name, link, shared, cards: cardsOf(stats) }
 }
 
 // Checks the caller reaches the coworker and fixes its address, before a card of it is drawn.
