@@ -81,10 +81,20 @@
         "delete": "Excluir",
         "cancel": "Cancelar",
         "deleteTitle": "Excluir “{title}”?",
-        "deleteBody": "Os coworkers não vão mais lê-la.",
+        "deleteBody": "É excluída de vez com o histórico de versões.",
         "conflict": "Esta página mudou em outro lugar. Toque para recarregar.",
         "proposalBanner": "{name} propõe uma alteração",
-        "backlinks": "{count, plural, one {# página} many {# de páginas} other {# páginas}} aqui"
+        "backlinks": "{count, plural, one {# página} many {# de páginas} other {# páginas}} aqui",
+        "access": {
+            "label": "Acesso",
+            "everyone": "Todo o workspace",
+            "members": "Membros",
+            "coworkers": "Coworkers",
+            "viaBox": "via Box",
+            "readsAll": "Todas as páginas",
+            "nobody": "Ninguém ainda",
+            "restricted": "Restrita"
+        }
     },
     "editor": {
         "placeholder": "Escreva ou toque em + para um bloco",

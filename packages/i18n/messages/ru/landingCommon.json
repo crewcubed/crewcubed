@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: ИИ-коллеги на вашей подписке ChatGPT или Claude",
-        "description": "ИИ-коллеги для продаж, поддержки, маркетинга и админки. Работают на вашей подписке ChatGPT или Claude, на кредитах или API-ключе. {trialDays} дней бесплатно."
+        "title": "Rerun: ИИ-агенты для вашего бизнеса на любой модели ИИ",
+        "description": "ИИ-коллеги для продаж, поддержки, маркетинга и рутины. Работают весь день, даже с закрытым ноутбуком, на подписке ChatGPT или Claude. {trialDays} дней за {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Шаблоны",
             "whiteLabel": "White label",
             "pricing": "Цены",
-            "community": "Сообщество",
-            "resources": "Ресурсы"
+            "affiliates": "Партнёрам",
+            "community": "Сообщество"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Присоединяйтесь к сообществу и получайте помощь сразу."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Документация",
-                "description": "Создавайте, подключайте и запускайте коллег."
-            },
-            "blog": {
-                "label": "Блог",
-                "description": "Новости продукта, руководства и сценарии для коллег."
-            }
-        },
         "faq": "Вопросы",
         "solution": "Решение",
-        "trialCta": "Начать за $0",
+        "trialCta": "Попробуйте {trialDays} дней за {free}",
         "openMenu": "Открыть меню",
         "closeMenu": "Закрыть меню",
         "menu": "Меню",
         "main": "Главное",
-        "starOnGithub": "Звезда на GitHub",
         "login": "Войти",
         "download": "Скачать",
         "openWebApp": "Открыть веб-приложение",
@@ -176,10 +165,10 @@
             "download": "Скачать логотип"
         },
         "featureGroups": {
-            "coworkers": "Ваши коллеги",
-            "how": "Как они работают",
-            "everywhere": "Везде",
-            "control": "Контроль за вами"
+            "team": "Ваша команда",
+            "work": "Что они делают",
+            "control": "Ваш ИИ и контроль",
+            "everywhere": "Везде"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Начать бесплатно",
     "finalCta": {
-        "proof": "Более {count} компаний работают на Rerun",
-        "titleLead": "Наймите коллег на подписке <switch></switch>,",
-        "titleTail": "<mark>за которую вы уже платите.</mark>",
-        "steps": {
-            "plug": "Подключите подписку",
-            "hire": "Настройте коллег",
-            "run": "Ведите бизнес вместе с коллегами"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun теперь с открытым кодом<wide> под AGPL-3.0</wide>",
-        "cta": "Поставьте звезду на GitHub"
+        "proof": "Rerun доверяют {count, number}+ пользователей",
+        "title": "Готовы нанять первого <chip>коллегу</chip>?",
+        "line": "{trialDays} дней, чтобы {agents} коллег поработали на ИИ, за который вы уже платите. Карту сохраняем сегодня, а до дня {chargeDay} ничего не списываем.",
+        "note": "{free} сегодня · отмена в один клик"
     },
     "footer": {
-        "ctaTitle": "Ваш первый коллега<br></br>в трёх минутах",
-        "ctaButton": "Начать бесплатно",
-        "tagline": "Доверьте работу коллегам. Создавайте их, смотрите, как они работают, и держите всё под контролем.",
+        "tagline": "ИИ-коллеги, которые работают на ИИ, за который вы уже платите. Весь день, даже с закрытым ноутбуком.",
         "productHuntAlt": "Rerun: ИИ-коллеги с открытым кодом, которые правда выполняют работу | Product Hunt",
+        "social": "Rerun в {network}",
         "columns": {
-            "features": "Возможности",
+            "product": "Продукт",
+            "useCases": "Сценарии",
             "industries": "Отрасли",
-            "solutions": "Решения",
             "compare": "Сравнение",
-            "guides": "Руководства",
             "resources": "Ресурсы",
-            "legal": "Документы"
+            "company": "Компания"
         },
-        "resources": {
-            "about": "О нас",
-            "docs": "Документация",
-            "github": "GitHub",
-            "pricing": "Цены",
-            "support": "Поддержка",
-            "templates": "Шаблоны",
-            "compare": "Сравнение",
+        "links": {
+            "download": "Скачать",
+            "allFeatures": "Все возможности",
+            "allUseCases": "Все сценарии",
+            "agencies": "Агентства",
+            "allIndustries": "Все отрасли",
+            "allComparisons": "Все сравнения",
             "blog": "Блог",
+            "docs": "Документация",
             "academy": "Академия",
+            "templates": "Шаблоны",
+            "whatsNew": "Что нового",
+            "support": "Поддержка",
+            "personalAgents": "Личные ИИ-агенты",
+            "openSourceAgents": "ИИ-агенты с открытым кодом",
+            "about": "О нас",
             "findExpert": "Найти эксперта",
             "becomeExpert": "Стать экспертом",
-            "whatsNew": "Что нового",
             "brandKit": "Бренд-кит",
+            "partnerBadge": "Значок партнёра",
             "community": "Сообщество",
-            "affiliate": "Партнёрская программа",
-            "partnerBadge": "Значок партнёра"
+            "contact": "Контакты"
         },
         "compareLink": "Rerun и {name}",
-        "guides": {
-            "aiEmployees": "ИИ-сотрудники",
-            "smallBusiness": "ИИ-агенты для малого бизнеса",
-            "cost": "Стоимость ИИ-сотрудника",
-            "noCode": "No-code конструкторы ИИ-агентов",
-            "n8n": "Альтернативы n8n",
-            "personal": "Личные ИИ-агенты",
-            "hermes": "Альтернативы Hermes"
-        },
         "legal": {
-            "terms": "Условия использования",
-            "refunds": "Политика возврата",
-            "acceptableUse": "Допустимое использование",
+            "terms": "Условия",
             "privacy": "Конфиденциальность",
-            "cookies": "Политика cookie",
+            "cookies": "Cookie",
+            "refunds": "Возврат средств",
             "dpa": "DPA",
+            "acceptableUse": "Допустимое использование",
             "partnerTerms": "Условия White label"
         },
         "copyright": "© {year} Rerun, {legalName}. Все права защищены.",
         "language": "Язык",
-        "categories": {
-            "agencies": "Агентства",
-            "ecommerce": "E-commerce",
-            "saas": "SaaS",
-            "sales": "Продажи",
-            "recruiting": "Подбор персонала",
-            "real-estate": "Недвижимость",
-            "legal": "Право и комплаенс",
-            "creators": "Авторы",
-            "productivity": "Продуктивность",
-            "other": "Другое"
-        },
         "cookieSettings": "Настройки cookie"
     },
     "discord": "Присоединяйтесь к Discord",

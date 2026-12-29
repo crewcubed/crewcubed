@@ -153,11 +153,23 @@ function workspaceRelativePath(path: string): string {
     return path.replace(ENGINE_WORKSPACE_PREFIX, '').replace(/^(?:\.\/)+/, '') || '.'
 }
 
+const LINE_BREAK = /[\n\r\u2028\u2029]/
+
+// `folder//` → `folder`, `///` → `/`: the slashes that close a path go, one kept when nothing but a line
+// break or nothing at all stands before them, as `/(.)\/+$/` replaced them.
+function withoutClosingSlashes(path: string): string {
+    let end = path.length
+    while (end > 0 && path[end - 1] === '/') end--
+    if (end === path.length) return path
+    if (end > 0 && !LINE_BREAK.test(path[end - 1])) return path.slice(0, end)
+    return path.length - end >= 2 ? path.slice(0, end + 1) : path
+}
+
 // Publish a workspace file, or a folder with an index.html served as a site. Re-publishing the same
 // path upserts in place and keeps the existing slug/URL, whatever slug is given, and the access
 // it had, password and invites included, whatever access the coworker passes.
 export async function publishFile(agentId: string, path: string, customSlug?: string, options: PublishOptions = {}): Promise<PublishResult> {
-    const trimmed = path.trim().replace(/(.)\/+$/, '$1')
+    const trimmed = withoutClosingSlashes(path.trim())
     if (!trimmed) throw new Error('Missing required argument: path')
     const cleanPath = workspaceRelativePath(trimmed)
 

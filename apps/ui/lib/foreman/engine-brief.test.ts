@@ -109,11 +109,24 @@ describe('foremanEngineBrief', () => {
     it('hands the tools of the Brain skills only to a box whose skills have an audience', () => {
         expect(brief.tools.map(tool => tool.name)).not.toContain('share_skill_to_brain')
         const names = foremanEngineBrief(state, { vault: true, brainSkills: true }).tools.map(tool => tool.name)
-        expect(names).toEqual(expect.arrayContaining(['list_brain_skills', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill']))
+        expect(names).toEqual(expect.arrayContaining(['list_brain_skills', 'get_brain_skill', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill']))
         expect(brief.tools.map(tool => tool.name)).not.toContain('delete_brain_skill')
-        expect(foremanCheckinBrief(state, 'pulse', { brainSkills: true }).tools.map(tool => tool.name)).toEqual(expect.arrayContaining(['list_brain_skills']))
+        expect(brief.tools.map(tool => tool.name)).not.toContain('get_brain_skill')
+        expect(foremanCheckinBrief(state, 'pulse', { brainSkills: true }).tools.map(tool => tool.name)).toEqual(expect.arrayContaining(['list_brain_skills', 'get_brain_skill']))
         expect(foremanCheckinBrief(state, 'pulse', { brainSkills: true }).tools.map(tool => tool.name)).not.toContain('set_brain_skill_audience')
         expect(foremanCheckinBrief(state, 'pulse', { brainSkills: true }).tools.map(tool => tool.name)).not.toContain('delete_brain_skill')
+    })
+
+    // RER-1765: it could delete a skill of the Brain but not change what it says.
+    it('changes a skill of the Brain only once the user approved it, among the Brain skill tools on demand', () => {
+        const updated = foremanEngineBrief(state, { vault: true, brainSkills: true })
+        const update = updated.tools.find(tool => tool.name === 'update_brain_skill')
+        expect(update?.kind).toBe('hub')
+        expect(update?.description).toContain('request_approval')
+        expect(updated.toolsOnDemand?.find(group => group.name === 'brain_skills')?.tools).toContain('update_brain_skill')
+        expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('update_brain_skill')).toBe(true)
+        expect(brief.tools.map(tool => tool.name)).not.toContain('update_brain_skill')
+        expect(foremanCheckinBrief(state, 'pulse', { brainSkills: true }).tools.map(tool => tool.name)).not.toContain('update_brain_skill')
     })
 
     it('hands the Vault tools and their rules only to a box that takes them', () => {

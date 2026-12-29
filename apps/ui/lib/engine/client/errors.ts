@@ -64,8 +64,8 @@ export class EngineUploadError extends Error {
 export function engineErrorBody(err: unknown): unknown {
     if (err instanceof EngineRequestError && err.body !== undefined) return err.body
     const message = err instanceof Error ? err.message : ''
-    const body = /failed: \d+ (\{[\s\S]*\})$/.exec(message)?.[1]
-    return body ? parseJson(body) : null
+    const status = message.endsWith('}') ? /failed: \d+ \{/.exec(message) : null
+    return status ? parseJson(message.slice(status.index + status[0].length - 1)) : null
 }
 
 // The `{ error }` an engine answers a refusal it can explain with.

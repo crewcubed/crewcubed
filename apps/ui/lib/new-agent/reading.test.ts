@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { EMPTY_READING, parseJobReading } from '@rerun/ui/new-agent/reading'
 
 const CATALOG = ['gmail', 'slack', 'hubspot', 'google-calendar', 'notion', 'stripe', 'linear']
@@ -42,6 +43,16 @@ describe('parseJobReading', () => {
 
     it('reads a timing without a label as no timing', () => {
         expect(parseJobReading('{"name": null, "apps": [], "schedule": {"source": "Every morning"}}', TEXT, CATALOG).schedule).toBeNull()
+    })
+
+    it('reads from the first { to the last } of a reply wrapped in prose', () => {
+        const reply = 'Sure! {"name": "Inbox Triage", "apps": ["gmail"], "schedule": null} Hope it helps }'
+        expect(parseJobReading(reply, TEXT, CATALOG)).toEqual(EMPTY_READING)
+        expect(parseJobReading('Sure! {"name": "Inbox Triage", "apps": ["gmail"], "schedule": null} Done.', TEXT, CATALOG).name).toBe('Inbox Triage')
+    })
+
+    it('reads a reply of open braces in one pass', () => {
+        expect(elapsedMs(() => parseJobReading('{'.repeat(100_000), TEXT, CATALOG))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 
     it.each(['', 'I cannot help with that.', '{"name": ', '{"name": 4, "apps": "gmail"}', '[]'])('reads %j as nothing', reply => {

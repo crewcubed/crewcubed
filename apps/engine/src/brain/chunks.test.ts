@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { chunkPage, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS } from './chunks.js'
+import { BRAIN_SLUG_RE } from '@rerun/contracts'
+import { samplesOf } from '../../../../packages/contracts/test/samples.js'
+import { LINEAR_BUDGET_MS, elapsedMs, elapsedWarmMs } from '../../../../packages/contracts/test/time-budget.js'
+import { chunkPage, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS, pageSections } from './chunks.js'
 import { parseLinks } from './links.js'
 
 const para = (word: string, chars: number) => `${word} `.repeat(Math.ceil(chars / (word.length + 1))).trim()
@@ -78,5 +81,78 @@ describe('parseLinks', () => {
 
     it('treats an unclosed fence as code to the end of the page', () => {
         expect(parseLinks('[[before]]\n~~~\n[[inside]]')).toEqual(['before'])
+    })
+})
+
+// Every short line made of hashes, spaces, line breaks and words.
+function* shortLines(parts: string[]): Generator<string> {
+    for (const a of parts) for (const b of parts) for (const c of parts) for (const d of parts) for (const e of parts) yield `${a}${b}${c}${d}${e}`
+}
+
+describe('pageSections', () => {
+    // The headings as they were read before, kept to check the reading did not move.
+    function pageSectionsBefore(content: string) {
+        const out: { heading: string; body: string }[] = []
+        let current = { heading: 'Overview', body: '' }
+        for (const line of content.split('\n')) {
+            const match = /^#{2,3}\s+(.+?)\s*#*\s*$/.exec(line)
+            if (match) {
+                out.push(current)
+                current = { heading: match[1], body: '' }
+            } else {
+                current.body += `${line}\n`
+            }
+        }
+        out.push(current)
+        return out.map(s => ({ heading: s.heading, body: s.body.trim() })).filter(s => s.body.length > 0)
+    }
+
+    it('names a section by its heading, closing hashes left out', () => {
+        expect(pageSections('## Pricing ##\nOne price.\n### Discounts\nNone.')).toEqual([
+            { heading: 'Pricing', body: 'One price.' },
+            { heading: 'Discounts', body: 'None.' },
+        ])
+    })
+
+    it('reads every short line as before', () => {
+        for (const line of shortLines(['#', ' ', '\t', '\r', 'a', '\u2028', '##'])) {
+            const content = `${line}\nbody`
+            expect(pageSections(content), JSON.stringify(line)).toEqual(pageSectionsBefore(content))
+        }
+    })
+
+    it('reads a long heading line in one pass', () => {
+        expect(elapsedMs(() => pageSections(`## a${' '.repeat(100_000)}\rb`))).toBeLessThan(250)
+        expect(elapsedMs(() => pageSections(`## a${'#'.repeat(100_000)}\rb`))).toBeLessThan(250)
+    })
+})
+
+describe('parseLinks on any text', () => {
+    // The links as they were read before, kept to check the reading did not move.
+    function parseLinksBefore(content: string, self?: string): string[] {
+        const found = new Set<string>()
+        const code = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))|`[^`\n]+`/gm
+        for (const match of content.replace(code, '').matchAll(/\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\]/g)) {
+            const target = match[1].trim().toLowerCase()
+            if (target !== self && BRAIN_SLUG_RE.test(target)) found.add(target)
+        }
+        return [...found]
+    }
+
+    it('reads every short mix of brackets and fences as before', () => {
+        for (const text of shortLines(['[[', ']]', 'ab', '|', '#', '\n', '```', '`', '~~~', ' '])) expect(parseLinks(text), JSON.stringify(text)).toEqual(parseLinksBefore(text))
+    })
+
+    it('finds the links the pattern found in any mix of brackets', () => {
+        const before = (text: string) => [...text.matchAll(/(?<!\[)\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\]/g)].map(match => match[1].trim().toLowerCase()).filter(target => BRAIN_SLUG_RE.test(target))
+        for (const text of samplesOf(['[', '[', ']', ']', '|', '#', '\n', 'a', 'b', ' '], 20_000, 16)) {
+            expect(parseLinks(text), JSON.stringify(text)).toEqual([...new Set(before(text))])
+        }
+    })
+
+    it('reads a long run of brackets, backticks or unclosed links in one pass', () => {
+        for (const text of [`${'['.repeat(100_000)}x`, '`'.repeat(100_000), '~'.repeat(100_000), '[[a'.repeat(35_000), '[[a#'.repeat(25_000), '[[a|b'.repeat(20_000), '[[a#b|c'.repeat(15_000)]) {
+            expect(elapsedWarmMs(() => parseLinks(text), () => parseLinks('See [[pricing]] and [[team|the team]].'))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })

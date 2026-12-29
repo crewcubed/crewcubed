@@ -13,6 +13,7 @@
         "regenerate": "Regenerați",
         "copy": "Copiați",
         "copyLink": "Copiați linkul",
+        "copyAppLink": "Copiați linkul aplicației",
         "link": "Link",
         "fork": "Ramifică",
         "delete": "Ștergeți",
@@ -46,7 +47,8 @@
         "customWithHost": "Server MCP personalizat · {host}"
     },
     "mcpSignIn": {
-        "title": "Conectați-vă la {name}"
+        "title": "Conectați-vă la {name}",
+        "signInAgain": "Conectați-vă din nou"
     },
     "mentions": {
         "coworkers": "Coworkeri",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "Salvat. Toți coworkerii o citesc de la următoarea rulare.",
-            "deleted": "Niciun coworker nu o mai citește. Istoricul ei este păstrat.",
+            "deleted": "Ștearsă definitiv, împreună cu istoricul versiunilor.",
             "accepted": "Salvat. Toți coworkerii o citesc de la următoarea rulare.",
             "dismissed": "Pagina rămâne neschimbată."
         },

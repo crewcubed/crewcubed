@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun：用您的 ChatGPT 或 Claude 方案執行的 AI 員工",
-        "description": "為業務、客服、行銷與行政聘用 AI 員工。使用您的 ChatGPT 或 Claude 方案、內含點數或 API 金鑰。免費試用 {trialDays} 天。"
+        "title": "Rerun：為企業打造的 AI 代理，支援任何 AI 模型",
+        "description": "組一支 AI 同事團隊，負責業務、客服、行銷和行政。闔上筆電也能整天工作，用的是您的 ChatGPT 或 Claude 方案。{free} 試用 {trialDays} 天。"
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "範本",
             "whiteLabel": "白牌方案",
             "pricing": "價格",
-            "community": "社群",
-            "resources": "資源"
+            "affiliates": "聯盟計畫",
+            "community": "社群"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "加入社群，即時獲得協助。"
             }
         },
-        "resources": {
-            "docs": {
-                "label": "說明文件",
-                "description": "建置、連結、推出您的同事。"
-            },
-            "blog": {
-                "label": "部落格",
-                "description": "產品消息、指南與同事操作手冊。"
-            }
-        },
         "faq": "常見問題",
         "solution": "解決方案",
-        "trialCta": "$0 開始試用",
+        "trialCta": "以 {free} 試用 {trialDays} 天",
         "openMenu": "開啟選單",
         "closeMenu": "關閉選單",
         "menu": "選單",
         "main": "主選單",
-        "starOnGithub": "在 GitHub 上加星號",
         "login": "登入",
         "download": "下載",
         "openWebApp": "開啟網頁版",
@@ -176,10 +165,10 @@
             "download": "下載標誌"
         },
         "featureGroups": {
-            "coworkers": "您的同事",
-            "how": "運作方式",
-            "everywhere": "隨處可用",
-            "control": "主導權在您手上"
+            "team": "您的團隊",
+            "work": "他們做什麼",
+            "control": "您的 AI 與掌控",
+            "everywhere": "隨處可用"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "立即免費開始",
     "finalCta": {
-        "proof": "已有 {count}+ 家企業使用 Rerun",
-        "titleLead": "用您已付費的 <switch></switch>",
-        "titleTail": "方案<mark>聘用同事。</mark>",
-        "steps": {
-            "plug": "接上您的訂閱",
-            "hire": "設定您的同事",
-            "run": "讓同事經營您的事業"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun 現已開源<wide>，採用 AGPL-3.0 授權</wide>",
-        "cta": "在 GitHub 為我們加星"
+        "proof": "{count, number}+ 位使用者信賴 Rerun",
+        "title": "準備好聘用您的第一位<chip>同事</chip>了嗎？",
+        "line": "{trialDays} 天，讓 {agents} 位同事用您已付費的 AI 開工。今天綁定信用卡，第 {chargeDay} 天之前不收任何費用。",
+        "note": "今天 {free} · 一鍵取消"
     },
     "footer": {
-        "ctaTitle": "只要三分鐘，<br></br>就能擁有第一位同事",
-        "ctaButton": "免費開始",
-        "tagline": "讓同事做事。建立他們、看他們工作，一切盡在掌握。",
+        "tagline": "用您已付費的 AI 工作的 AI 同事。整天運作，闔上筆電也照常工作。",
         "productHuntAlt": "Rerun：真正會做事的開源 AI 同事 | Product Hunt",
+        "social": "Rerun 的 {network}",
         "columns": {
-            "features": "功能",
+            "product": "產品",
+            "useCases": "使用案例",
             "industries": "產業",
-            "solutions": "解決方案",
             "compare": "比較",
-            "guides": "指南",
             "resources": "資源",
-            "legal": "法律"
+            "company": "公司"
         },
-        "resources": {
-            "about": "關於我們",
-            "docs": "說明文件",
-            "github": "GitHub",
-            "pricing": "價格",
-            "support": "支援",
-            "templates": "範本",
-            "compare": "比較",
+        "links": {
+            "download": "下載",
+            "allFeatures": "所有功能",
+            "allUseCases": "所有使用情境",
+            "agencies": "代理商",
+            "allIndustries": "所有產業",
+            "allComparisons": "所有比較",
             "blog": "部落格",
+            "docs": "說明文件",
             "academy": "Academy",
+            "templates": "範本",
+            "whatsNew": "最新消息",
+            "support": "支援",
+            "personalAgents": "個人 AI 代理",
+            "openSourceAgents": "開源 AI 代理",
+            "about": "關於我們",
             "findExpert": "尋找專家",
             "becomeExpert": "成為專家",
-            "whatsNew": "最新消息",
             "brandKit": "品牌素材",
+            "partnerBadge": "合作夥伴徽章",
             "community": "社群",
-            "affiliate": "聯盟行銷計畫",
-            "partnerBadge": "合作夥伴徽章"
+            "contact": "聯絡我們"
         },
         "compareLink": "Rerun 與 {name} 比較",
-        "guides": {
-            "aiEmployees": "AI 員工",
-            "smallBusiness": "小型企業的 AI 代理",
-            "cost": "AI 員工的成本",
-            "noCode": "無程式碼 AI 代理建置工具",
-            "n8n": "n8n 替代方案",
-            "personal": "個人 AI 代理",
-            "hermes": "Hermes 替代方案"
-        },
         "legal": {
-            "terms": "服務條款",
-            "refunds": "退款政策",
-            "acceptableUse": "可接受使用政策",
-            "privacy": "隱私權政策",
+            "terms": "條款",
+            "privacy": "隱私權",
             "cookies": "Cookie 政策",
+            "refunds": "退款",
             "dpa": "資料處理協議",
+            "acceptableUse": "可接受使用政策",
             "partnerTerms": "White Label 條款"
         },
         "copyright": "© {year} Rerun by {legalName}。保留所有權利。",
         "language": "語言",
-        "categories": {
-            "agencies": "代理商",
-            "ecommerce": "電子商務",
-            "saas": "SaaS",
-            "sales": "業務",
-            "recruiting": "招募",
-            "real-estate": "房地產",
-            "legal": "法務與合規",
-            "creators": "創作者",
-            "productivity": "生產力",
-            "other": "其他"
-        },
         "cookieSettings": "Cookie 設定"
     },
     "discord": "加入我們的 Discord",

@@ -464,7 +464,7 @@
             "secretCopied": "تم نسخ السر",
             "rotate": "تدوير",
             "deliveriesSection": "عمليات التسليم الأخيرة",
-            "deliveriesDescription": "يعيد {brand} محاولة أي عملية تسليم تفشل، لمدة {hours} ساعات.",
+            "deliveriesDescription": "يعيد {brand} محاولة أي عملية تسليم تفشل، لمدة {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.",
             "sendTest": "إرسال اختبار",
             "testSent": "تم إرسال حدث الاختبار",
             "noDeliveries": "لم يُرسَل شيء بعد. أرسل حدث اختبار لتراه هنا.",
@@ -926,6 +926,47 @@
             "hint": "يطلب Slack ممن يضيف تطبيقًا أن يسمح به. انقر على Allow في الصفحة التي تُفتح.",
             "open": "فتح Slack",
             "waiting": "تتابع هذه الصفحة تلقائيًا بمجرد السماح لـ {name}. إذا كان Slack الخاص بك يطلب موافقة مسؤول على التطبيقات، فستنتظرها."
+        }
+    },
+    "telegram": {
+        "description": "تحدث مع زملائك من Telegram.",
+        "intro": {
+            "pitch": "اكتب أو تحدث إلى زميل من Telegram. يرد حيث كتبت.",
+            "voice": {
+                "title": "الرسائل الصوتية",
+                "text": "تُحوَّل إلى نص قبل أن يقرأها الزميل."
+            },
+            "where": {
+                "title": "المحادثات الخاصة والمجموعات والمواضيع",
+                "text": "يصل كل رد إلى المحادثة التي جاء منها."
+            },
+            "files": {
+                "title": "الصور والملفات",
+                "text": "تصل إلى الزميل كمرفقات."
+            },
+            "start": "إعداد"
+        },
+        "pick": {
+            "title": "اختر زميلًا",
+            "description": "يرد من بوت خاص به.",
+            "empty": "كل الزملاء على Telegram بالفعل."
+        },
+        "token": {
+            "title": "أنشئ بوت {name}",
+            "description": "مرة واحدة، في Telegram.",
+            "stepOpen": "افتح @BotFather في Telegram.",
+            "stepCreate": "أرسل /newbot وسمّه {name}.",
+            "stepPaste": "الصق الرمز الذي يرسله.",
+            "label": "رمز البوت",
+            "helper": "محفوظ بشكل مشفّر.",
+            "save": "ربط"
+        },
+        "ready": {
+            "title": "{name} على Telegram",
+            "body": "راسل @{username} أو أضفه إلى مجموعة.",
+            "open": "فتح في Telegram",
+            "addToGroup": "إضافة إلى مجموعة",
+            "done": "تم"
         }
     },
     "deleteWorkspace": {

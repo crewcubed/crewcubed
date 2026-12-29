@@ -1,4 +1,5 @@
-import { decodeEntities, htmlToText, mapWithConcurrency } from '@rerun/contracts'
+import { decodeEntities, elementBodies, htmlToText, mapWithConcurrency, metaTagContent } from '@rerun/contracts'
+
 import { firecrawl } from '../firecrawl'
 import { fetchPublic } from './public-fetch'
 import { productUrlsOf } from './site'
@@ -246,24 +247,25 @@ function firstImage(image: unknown): string | null {
 }
 
 function metaProperty(html: string, key: string): string | null {
-    const tag = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${key}["'][^>]*>`, 'i'))?.[0]
-    const content = tag?.match(/content=["']([^"']*)["']/i)?.[1]?.trim()
+    const content = metaTagContent(html, key)
     return content ? decodeEntities(content) : null
 }
+
+const JSON_LD_TYPE = /type=["']application\/ld\+json["']/i
 
 // "Sac à dos dragon — OriGiNe-CI": the page title carries the shop's name after the product's.
 function withoutSiteName(title: string, siteName: string | null): string {
     if (!siteName) return title
-    const parts = title.split(/\s+[—–|-]\s+/)
+    const parts = title.split(/(?<!\s)\s+[—–|-]\s+/)
     return parts.length > 1 && parts[parts.length - 1].trim().toLowerCase() === siteName.toLowerCase() ? parts.slice(0, -1).join(' — ') : title
 }
 
 // The schema.org Product most shops publish for search engines, else the page's sharing tags.
 export function readProductPage(html: string, url: string): CatalogProduct | null {
     let product: ProductLd | null = null
-    for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const body of elementBodies(html, 'script', { opens: tag => JSON_LD_TYPE.test(tag.attributes.slice(1)) })) {
         try {
-            product = findProductLd(JSON.parse(match[1]))
+            product = findProductLd(JSON.parse(body))
         } catch {
             continue
         }

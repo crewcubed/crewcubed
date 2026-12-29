@@ -2,7 +2,7 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { tool, type ToolSet } from 'ai'
 import { z } from 'zod'
-import { stripHtml } from '@rerun/contracts'
+import { announcesMoreThan, bestEffort, readCapped, readHead, stripHtml } from '@rerun/contracts'
 import { resolveInWorkspace } from '../sandbox.js'
 import { deadlineSignal } from '../../lib/abort.js'
 import { NonPublicHostError, fetchPublic } from '../../lib/public-fetch.js'
@@ -36,6 +36,17 @@ function statusLine(status: number, url: string): string {
     if (status === 404 || status === 410) return `[${status}] ${url} (no page here: if you guessed this URL instead of following a link, that is not proof of a broken page)`
     return `[${status}] ${url}`
 }
+
+const MAX_PAGE_BYTES = 10 * 1024 * 1024
+const MAX_DOWNLOAD_BYTES = 50_000_000
+
+async function readPage(res: Response): Promise<{ body: string; truncated: boolean }> {
+    if (!res.body) return { body: '', truncated: false }
+    const { bytes, truncated } = await readHead(res.body, MAX_PAGE_BYTES)
+    return { body: new TextDecoder().decode(bytes), truncated }
+}
+
+const truncatedLine = (truncated: boolean) => (truncated ? `\n(truncated at ${MAX_PAGE_BYTES / 1024 / 1024} MB: only the start of this page was read)` : '')
 
 function isHtml(res: Response): boolean {
     return (res.headers.get('content-type') ?? '').toLowerCase().includes('html')
@@ -118,7 +129,7 @@ export function webTools(ctx: RunContext, fetchTimeoutMs = FETCH_TIMEOUT_MS): To
                     let direct: HostAttempt
                     try {
                         const res = await fetchPublic(url, { headers: USER_AGENT, signal }, { maxRedirects: MAX_REDIRECTS })
-                        const body = await res.text()
+                        const { body, truncated } = await readPage(res)
                         directStatus = res.status
                         const finalUrl = res.url || url
                         const xRobotsTag = res.headers.get('x-robots-tag')
@@ -130,7 +141,7 @@ export function webTools(ctx: RunContext, fetchTimeoutMs = FETCH_TIMEOUT_MS): To
                         const ext = textExtension(contentType)
                         const saved = ext ? await savePage(id, { url, view: 'served', body, ext, status: res.status, finalUrl, contentType, xRobotsTag }) : null
                         const text = raw ? body : stripHtml(body)
-                        direct = { text: `${statusLine(res.status, url)}${savedLine(saved)}\n\n${facts ? `${facts}\n\n` : ''}${await pageExcerpt(id, 'web_fetch', text)}`, failed: isFailureStatus(res.status) }
+                        direct = { text: `${statusLine(res.status, url)}${truncatedLine(truncated)}${savedLine(saved)}\n\n${facts ? `${facts}\n\n` : ''}${await pageExcerpt(id, 'web_fetch', text)}`, failed: isFailureStatus(res.status) }
                     } catch (e) {
                         if (runSignal?.aborted) throw e
                         if (e instanceof NonPublicHostError) return refusal('Fetch', e, url)
@@ -177,8 +188,13 @@ export function webTools(ctx: RunContext, fetchTimeoutMs = FETCH_TIMEOUT_MS): To
                         return { text: `Download failed: ${failureReason(e, signal, fetchTimeoutMs)} (${url})`, failed: true }
                     }
                     if (!res.ok) return { text: `Download failed: [${res.status}] ${url}`, failed: isFailureStatus(res.status) }
-                    const buffer = Buffer.from(await res.arrayBuffer())
-                    if (buffer.byteLength > 50_000_000) return { text: `Download too large (${buffer.byteLength} bytes, limit 50MB)`, failed: false }
+                    const tooLarge = { text: 'Download too large (limit 50MB)', failed: false }
+                    if (announcesMoreThan(res, MAX_DOWNLOAD_BYTES)) {
+                        if (res.body) bestEffort(res.body.cancel(), 'discard a download past its limit')
+                        return tooLarge
+                    }
+                    const buffer = res.body ? await readCapped(res.body, MAX_DOWNLOAD_BYTES) : new Uint8Array()
+                    if (!buffer) return tooLarge
                     const target = await resolveInWorkspace(id, path)
                     await mkdir(dirname(target), { recursive: true })
                     await writeFile(target, buffer)

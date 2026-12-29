@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+import { THEME_VARIABLES } from '@rerun/contracts'
+
 import { readShadcnTheme, readThemeJson } from './theme-transfer'
 
 const SHADCN = `:root {
@@ -21,8 +24,46 @@ describe('readShadcnTheme', () => {
         })
     })
 
+    it('reads a value whatever the spaces around its colon, in linear time', () => {
+        expect(readShadcnTheme(':root { --radius :   0.5rem ; --background:#fff; }')).toEqual({ light: { radius: '0.5rem', background: '#fff' }, dark: {} })
+        const started = performance.now()
+        readShadcnTheme(`:root { --radius:${' '.repeat(60_000)}x }`)
+        expect(performance.now() - started).toBeLessThan(250)
+    })
+
     it('finds nothing in text that has neither block', () => {
         expect(readShadcnTheme('body { color: red }')).toBeNull()
+    })
+
+    it('reads a sheet as the patterns before it did', () => {
+        const known = new Set(THEME_VARIABLES.map(({ name }) => name))
+        const sideBefore = (block: string | undefined) => {
+            const side: Record<string, string> = {}
+            for (const [, name, value] of block?.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g) ?? []) if (known.has(name)) side[name] = value.trim()
+            return side
+        }
+        const before = (css: string) => {
+            const light = css.match(/:root\s*\{([^}]*)\}/)?.[1]
+            const dark = css.match(/\.dark\s*\{([^}]*)\}/)?.[1]
+            return !light && !dark ? null : { light: sideBefore(light), dark: sideBefore(dark) }
+        }
+        const sheets = [
+            SHADCN,
+            ':root{--radius:1rem;--background :  red ;--primary:;--border: ;}',
+            ':root { a --background: red; ---primary: blue; x--border: green; -- : x; --: y; --ring }',
+            ':root :root { --radius: 2px; } .dark{--background:a:b;--background:c}',
+            '.darker { --radius: 1px; } .dark\n{ --radius : 3px ; }',
+            ':root { --radius 1px: 2px; --a b: c; --background: x }',
+            ':root {',
+            '',
+        ]
+        for (const css of sheets) expect(readShadcnTheme(css)).toEqual(before(css))
+    })
+
+    it('reads a long pasted sheet in one pass', () => {
+        expect(elapsedMs(() => readShadcnTheme(`:root { ${'-'.repeat(100_000)}x }`))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => readShadcnTheme(`:root { --a:${' '.repeat(100_000)}}`))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => readShadcnTheme(`${':root{'.repeat(20_000)}`))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })
 

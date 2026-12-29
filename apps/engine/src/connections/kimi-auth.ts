@@ -26,6 +26,15 @@ export const kimiConfigPath = (home: string) => resolve(home, 'config.toml')
 
 const isKimiHost = (url: string) => /^https:\/\/(?:[a-z0-9-]+\.)*kimi\.(?:ai|com)(?:\/|$)/i.test(url)
 
+// The name of a `[table]` header line, alone on its line.
+function tableHeaderName(line: string): string | undefined {
+    const text = line.trim()
+    if (!text.startsWith('[') || !text.endsWith(']')) return undefined
+    const name = text.slice(1, -1)
+    if (!name || name.includes(']')) return undefined
+    return name.trim() || name.at(-1)
+}
+
 // The address the CLI's managed provider is served at, as its settings say (`base_url` of
 // `[providers."managed:kimi-code"]`), kimi.ai's when they say nothing or name a host that is not
 // Kimi's: the account's token goes there.
@@ -33,10 +42,10 @@ export async function readKimiBaseUrl(home: string): Promise<string> {
     const config = await readFile(kimiConfigPath(home), 'utf8').catch(() => '')
     let inProvider = false
     for (const line of config.split('\n')) {
-        const table = /^\s*\[\s*([^\]]+?)\s*\]\s*$/.exec(line)?.[1]
+        const table = tableHeaderName(line)
         if (table !== undefined) inProvider = table === 'providers."managed:kimi-code"'
         const baseUrl = inProvider ? /^\s*base_url\s*=\s*"(https:\/\/[^"]+)"/.exec(line)?.[1] : undefined
-        if (baseUrl) return isKimiHost(baseUrl) ? baseUrl.replace(/\/+$/, '') : GLOBAL_BASE_URL
+        if (baseUrl) return isKimiHost(baseUrl) ? baseUrl.replace(/(?<!\/)\/+$/, '') : GLOBAL_BASE_URL
     }
     return GLOBAL_BASE_URL
 }

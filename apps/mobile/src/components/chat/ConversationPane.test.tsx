@@ -14,7 +14,7 @@ import type { VoiceSender } from '@/components/chat/useVoiceMessage'
 // conversation, and the queue it leaves behind. The chat hook and the queue are stood in for; the
 // composer is the real one.
 
-type ChatOptions = { onRefused?: (text: string, behindRunId: string | null) => void; onSessionCreated?: (id: string) => void; initialSessionId: string | null }
+type ChatOptions = { onRefused?: (text: string, behindRunId: string | null) => void; onRunStarted?: (runId: string) => void; onSessionCreated?: (id: string) => void; initialSessionId: string | null }
 type ChatState = { messages: UIMessage[]; busy: boolean; status: string; history: 'loading' | 'ready' | 'error'; fresh: boolean; error: Error | undefined; replayedError: string | null; sessionId: string | null }
 
 const mockChat = {
@@ -30,10 +30,11 @@ const mockChat = {
     loadOlder: jest.fn(async () => {}),
     activeRunId: jest.fn((): string | null => null),
 }
-const mockQueue = { queue: [] as QueuedMessage[], restoredIds: [] as string[], enqueue: jest.fn(), remove: jest.fn(), promote: jest.fn(), move: jest.fn(), rebind: jest.fn(), clear: jest.fn() }
+const mockQueue = { queue: [] as QueuedMessage[], restoredIds: [] as string[], leavingId: null as string | null, enqueue: jest.fn(), remove: jest.fn(), leave: jest.fn(), accepted: jest.fn(), stayed: jest.fn(), promote: jest.fn(), move: jest.fn(), rebind: jest.fn(), clear: jest.fn() }
 const mockDrafts = new Map<string, string>()
 const mockUploadChatFile = jest.fn((..._args: unknown[]) => Promise.resolve(''))
 const mockReturnKey = { press: () => {} }
+const mockTakeover: { answer: ((text: string) => void) | null } = { answer: null }
 
 jest.mock('@/chat/useCoworkerChat', () => {
     const { useState } = jest.requireActual<typeof import('react')>('react')
@@ -73,7 +74,7 @@ jest.mock('@/components/chat/hitl/HitlBlock', () => {
         UnknownCallBlock: ({ call }: { call: { toolName: string } }) => createElement(Text, { testID: 'unknown-call' }, call.toolName),
     }
 })
-jest.mock('@/components/chat/hitl/widgets', () => ({ HITL_WIDGETS: { question: { maxVersion: 2, render: () => null } } }))
+jest.mock('@/components/chat/hitl/widgets', () => ({ HITL_WIDGETS: { question: { maxVersion: 2, render: () => null }, takeover: { maxVersion: 1, render: () => null } } }))
 jest.mock('@/components/chat/RunStatus', () => {
     const { createElement } = jest.requireActual<typeof import('react')>('react')
     const { Text } = jest.requireActual<typeof import('react-native')>('react-native')
@@ -128,7 +129,12 @@ jest.mock('@/components/chat/screen/useAgentScreen', () => {
     const screen = { status: 'idle', uri: null, attachWebView: () => {}, onMessage: () => {}, frames: null, mirror: () => {} }
     return { useAgentScreen: () => screen }
 })
-jest.mock('@/components/chat/screen/useTakeoverRequest', () => ({ useTakeoverRequest: () => undefined }))
+jest.mock('@/components/chat/screen/useTakeoverRequest', () => ({
+    useTakeoverRequest: (_agentId: string, _name: string, _pending: unknown, onAnswer: (text: string) => void) => {
+        mockTakeover.answer = onAnswer
+        return undefined
+    },
+}))
 jest.mock('@/notifications/push', () => ({ askForPushOnce: async () => {}, setConversationOnScreen: () => {} }))
 jest.mock('@/api/uploads', () => ({ uploadChatFile: (...args: unknown[]) => mockUploadChatFile(...args), uploadVoiceRecording: jest.fn(async () => 'chat/voice.m4a'), transcribeRecording: jest.fn(async () => 'How far along are you?') }))
 // The real composer, its props kept: a recording cannot run in Jest, so the test drives its sender.
@@ -226,6 +232,7 @@ beforeEach(() => {
     mockChat.activeRunId.mockReturnValue(null)
     mockQueue.queue = []
     mockQueue.restoredIds = []
+    mockQueue.leavingId = null
     mockDrafts.clear()
     chatIs({})
 })
@@ -366,6 +373,15 @@ describeOnIos('a block that waits on an answer', () => {
         expect(mockChat.send).toHaveBeenCalledWith('Yes, the Pro plan', undefined, { answering: 'call-1' })
     })
 
+    // RER-1775: its takeover.ended webhook carries the card's request_id.
+    it('answers a takeover naming its card', async () => {
+        const takingOver: UIMessage = { id: 'a4', role: 'assistant', parts: [{ type: 'tool-request_takeover', toolCallId: 'call-3', state: 'input-available', input: { url: 'https://shop.test/login', reason: 'Sign in' } } as never] }
+        chatIs({ messages: [...conversation, takingOver] })
+        await openPane({ status: 'awaiting_approval' })
+        await act(async () => mockTakeover.answer?.('Handed back'))
+        expect(mockChat.send).toHaveBeenCalledWith('Handed back', undefined, { answering: 'call-3' })
+    })
+
     it('closes and stops the run when dismissed', async () => {
         chatIs({ messages: [...conversation, asking] })
         await openPane({ status: 'awaiting_question' })
@@ -487,7 +503,7 @@ describeOnIos('sending', () => {
     it('queues a message the engine refused behind the run that held the conversation', async () => {
         await openPane()
         await act(async () => mockChat.options!.onRefused!('Hi again', 'run-1'))
-        expect(mockQueue.enqueue).toHaveBeenCalledWith('Hi again', 'run-1', { front: false })
+        expect(mockQueue.enqueue).toHaveBeenCalledWith('Hi again', 'run-1')
     })
 
     it('stops the run, and says so when the hub could not', async () => {
@@ -531,13 +547,30 @@ describeOnIos('a question on the side', () => {
 describeOnIos('the queue', () => {
     const waiting: QueuedMessage = { id: 'q1', text: 'Queued hello', createdAt: 0, behindRunId: 'run-1' }
 
-    it('sends what waits once the run is over, first in line when the engine refuses it again', async () => {
+    // RER-1768: on its way it leaves the strip but not the line; refused, it stays behind the run that refused it.
+    it('sends what waits once the run is over, keeping it first in line until the hub names its run', async () => {
         mockQueue.queue = [waiting]
         await openPane()
         expect(mockChat.send).toHaveBeenCalledWith('Queued hello', undefined, { queued: true })
-        expect(mockQueue.remove).toHaveBeenCalledWith('q1')
+        expect(mockQueue.leave).toHaveBeenCalledWith('q1')
+        expect(screen.getByText('Queued hello')).toBeTruthy()
+        mockQueue.leavingId = 'q1'
+        await act(async () => mockChat.set({ ...mockChat.state }))
+        expect(screen.queryByText('Queued hello')).toBeNull()
         await act(async () => mockChat.options!.onRefused!('Queued hello', 'run-2'))
-        expect(mockQueue.enqueue).toHaveBeenCalledWith('Queued hello', 'run-2', { front: true })
+        expect(mockQueue.enqueue).not.toHaveBeenCalled()
+        expect(mockQueue.remove).not.toHaveBeenCalled()
+        expect(mockQueue.rebind).toHaveBeenCalledWith('run-2')
+        await act(async () => mockChat.options!.onRunStarted!('run-3'))
+        expect(mockQueue.accepted).toHaveBeenCalledTimes(1)
+    })
+
+    it('leaves the queued message in line when the run that starts is a typed message', async () => {
+        await openPane()
+        await type('Hello')
+        await fireEvent.press(screen.getByLabelText('Send'))
+        await act(async () => mockChat.options!.onRunStarted!('run-4'))
+        expect(mockQueue.accepted).not.toHaveBeenCalled()
     })
 
     it('holds what waits while a run is under way', async () => {

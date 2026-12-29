@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "Gặp <keep>coworker <chip>AI</chip></keep>",
-            "tail": "Giỏi hơn con người."
+            "lead": "<chip>Coworker AI</chip> <nowrap>cho doanh nghiệp của bạn.</nowrap>",
+            "tail": "Chạy trên mọi AI."
         },
         "subtitle": "Chatbot chỉ bảo bạn làm gì. Coworker AI làm xong việc. Cắm LLM bạn đang trả tiền vào Rerun rồi giao việc.",
         "cta": "Dùng thử 5 ngày chỉ {price}",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "Dùng chung gói bạn đang trả tiền",
-            "router": "hoặc model nào khác, qua<router></router>"
+            "router": "hoặc model nào khác, qua<router></router>",
+            "also": "Cũng chạy trên",
+            "openSource": "Model mã nguồn mở"
         },
         "tools": {
             "title": "<chip>Coworker</chip> làm việc với công cụ của bạn.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "Kết nối <chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude> hoặc <opencode>OpenCode</opencode> để các Coworker xong mọi việc.",
-            "team": "Mời cả đội miễn phí và cùng làm việc."
-        }
+            "plans": "Kết nối gói <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> hoặc</keep> <copilot>Microsoft 365 Copilot</copilot> của bạn với Rerun.",
+            "work": "Coworker của bạn tìm khách hàng tiềm năng, tạo nội dung, lo việc hành chính và nhiều hơn nữa, cả ngày, kể cả khi bạn gập laptop."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "10.000 USD",
+                "label": "giá trị của gói Claude 120 USD"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "công cụ tự động hóa được thay thế"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "năng suất hơn"
+            }
+        },
+        "demoTitle": "Ứng dụng Rerun"
     },
     "cases": {
         "title": "Thuê <keep>AI <chip>Coworker</chip></keep>",
@@ -599,27 +616,6 @@
                 "view": "Xem thư"
             }
         },
-        "always": {
-            "box": "Vận hành",
-            "desks": {
-                "invoices": "Kế toán",
-                "inbox": "Trợ lý điều hành",
-                "nova": "Nhân viên hỗ trợ"
-            },
-            "lines": {
-                "prep": "Đang soạn bản tóm tắt 9 giờ cho bạn",
-                "tickets": "Đã trả lời 12 ticket",
-                "ready": "Bản tóm tắt của bạn đã sẵn sàng"
-            },
-            "place": "box-4417 · Falkenstein, Đức",
-            "clock": "Giờ địa phương {time}",
-            "theme": "Giao diện",
-            "themes": {
-                "system": "Hệ thống",
-                "light": "Sáng",
-                "dark": "Tối"
-            }
-        },
         "asks": {
             "box": "Tài chính",
             "desk": "Kế toán",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>Coworker</chip> làm việc với công cụ của bạn, <even>kể cả công cụ nội bộ.</even>",
         "count": "Hơn {count, number} tích hợp, <own>cùng công cụ của riêng bạn qua MCP hoặc API.</own>"
+    },
+    "useCases": {
+        "title": "Giao cho mỗi <chip>Coworker</chip> một việc.",
+        "line": "Bắt đầu với việc bạn sẽ giao cho nhân viên mới. Mỗi coworker đều có sẵn và hỏi bạn trước khi gửi bất cứ thứ gì.",
+        "previous": "Trường hợp sử dụng trước",
+        "next": "Trường hợp tiếp theo",
+        "use": "Dùng Coworker này",
+        "worksWith": "Dùng được với {apps} và hơn {count, number} ứng dụng khác",
+        "cases": {
+            "leads": {
+                "title": "Tìm khách hàng hợp với sản phẩm của bạn",
+                "badge": "SDR",
+                "bubble": "Mỗi thứ Hai tôi mang đến khách hàng tiềm năng phù hợp, kèm sẵn email đầu tiên để bạn duyệt."
+            },
+            "linkedin": {
+                "title": "Tìm khách trên LinkedIn",
+                "badge": "Tiếp cận LinkedIn",
+                "bubble": "Tôi tìm khách hàng lý tưởng trên LinkedIn và gửi mỗi người một tin nhắn riêng, sau khi bạn duyệt."
+            },
+            "social": {
+                "title": "Đăng bài mạng xã hội",
+                "badge": "Quản lý mạng xã hội",
+                "bubble": "Tôi viết bài cho tuần sau trên từng mạng và đăng khi bạn bảo đăng."
+            },
+            "blog": {
+                "title": "Viết bài cho blog của bạn",
+                "badge": "Biên tập viên",
+                "bubble": "Cho tôi một từ khóa. Tôi viết bài, kiểm tra từng dữ kiện và chờ bạn duyệt."
+            },
+            "assistant": {
+                "title": "Nhận bản tin buổi sáng",
+                "badge": "Trợ lý điều hành",
+                "bubble": "Mỗi sáng tôi dọn hộp thư và báo bạn ba việc cần bạn xử lý."
+            }
+        },
+        "own": {
+            "title": "Tạo coworker cho công việc của bạn",
+            "badge": "Công việc của bạn",
+            "bubble": "Không có trong danh sách? Hãy kể công việc bằng lời của bạn. Bạn chọn ứng dụng và AI cho tôi.",
+            "button": "Tạo Coworker của bạn",
+            "apps": "Ứng dụng của bạn",
+            "appsLabel": "Ứng dụng của bạn, trong hơn {count, number}"
+        }
+    },
+    "ai": {
+        "title": "Dùng AI bạn đang trả tiền.",
+        "tail": "Chọn model bạn muốn.",
+        "line": "Đăng nhập bằng gói của bạn, không tốn thêm tiền AI. Đổi bất cứ lúc nào, không bị ràng buộc.",
+        "plans": {
+            "label": "Đăng nhập bằng các gói của bạn",
+            "sub": "Nhiều tài khoản của cùng nhà cung cấp."
+        },
+        "others": {
+            "label": "Hoặc thêm model theo cách khác",
+            "sub": "Khóa, OpenRouter, mã nguồn mở, credit Rerun"
+        },
+        "caption": "Dự phòng sẵn có: tối đa 5 model cho mỗi Coworker.",
+        "hint": {
+            "click": "Nhấp vào một AI để đổi",
+            "tap": "Chạm vào một AI để đổi"
+        },
+        "limitReached": "Đã hết hạn mức {plan}",
+        "crew": {
+            "leadScout": "Săn khách hàng",
+            "copywriter": "Copywriter",
+            "executiveAssistant": "Trợ lý điều hành"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "Khóa API",
+            "openSource": "Mã nguồn mở",
+            "credits": "Credit Rerun"
+        }
+    },
+    "team": {
+        "title": "<nowrap>Một <chip>đội AI</chip></nowrap> như một đội thật.",
+        "line": "Giao đi việc lặp lại. Dành thời gian cho việc thật sự cần đến bạn.",
+        "chief": "Chief of Staff",
+        "you": "Bạn",
+        "tiles": {
+            "chief": {
+                "title": "Một Chief of Staff, khi bạn cần.",
+                "sub": "Chief of Staff lập đội cho bạn và hỏi đúng coworker. Hoặc bạn tự nói chuyện với họ."
+            },
+            "own": {
+                "title": "Mỗi người một việc, một bộ nhớ riêng."
+            },
+            "pass": {
+                "title": "Họ chuyển việc cho nhau."
+            },
+            "yes": {
+                "title": "Không gì nhạy cảm được gửi đi nếu bạn chưa đồng ý."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "Lập cho tôi một đội tìm khách hàng.",
+                "answer": "Xong. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "Tuần này ai đã trả lời email của chúng ta?",
+                "answer": "Đã hỏi {coworker}: 4 phản hồi, 2 người muốn gọi."
+            }
+        },
+        "own": {
+            "memory": "Bộ nhớ",
+            "skills": "Skill",
+            "apps": "Ứng dụng",
+            "computer": "Máy tính"
+        },
+        "status": {
+            "waiting": "Đang chờ",
+            "working": "Đang làm",
+            "done": "Xong"
+        },
+        "approval": "Gửi 20 email cho khách tiềm năng mới?",
+        "approved": "Đã duyệt. Đang gửi.",
+        "mates": {
+            "leadScout": {
+                "job": "Tìm khách tiềm năng",
+                "memory": "Mục tiêu: công ty 10 đến 50 người",
+                "skill": "Đánh giá khách tiềm năng",
+                "handoff": "{count, plural, other {# khách tiềm năng}}",
+                "says": "Đang tìm trên Google Maps…"
+            },
+            "copywriter": {
+                "job": "Viết cho từng người",
+                "memory": "Giọng: ngắn, thân thiện, không thuật ngữ",
+                "skill": "Viết email chào hàng",
+                "handoff": "{count, plural, other {# cuộc gọi cần đặt}}",
+                "says": "Đang viết email 3/20…"
+            },
+            "executiveAssistant": {
+                "job": "Đặt lịch cuộc gọi",
+                "memory": "Gọi: thứ Ba đến thứ Năm, 30 phút",
+                "skill": "Đặt lịch họp",
+                "handoff": "{count, plural, other {# cuộc gọi đã đặt}}",
+                "says": "Đang đặt 2 cuộc gọi…"
+            }
+        }
     }
 }

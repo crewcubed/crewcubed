@@ -88,6 +88,11 @@ version Crew Cubed has not released, it runs this sync, the brand check and the 
 pushes `dev`, tags `desktop-v<version>` and starts the release. Installed apps update from it. Jason gave
 a standing GO for this on 2026-12-07: only for the desktop app, and only when every check passes.
 
+`scripts/crew-cubed-follow-plan.mjs` decides. `apps/desktop-app/package.json` keeps Rerun's version and the release
+stamps ours from the tag, so it compares the Rerun version our latest release carries, never our own number. When
+our number is already past Rerun's (0.19.6 carried 0.19.0), the release takes our next one (0.19.7). Until
+2026-12-29 it compared the numbers, and stopped following without a word.
+
 It publishes nothing and opens the issue "Desktop sync with Rerun needs a person" when:
 
 - a file clashes with the rebrand, or a brand check fails

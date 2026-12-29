@@ -15,7 +15,9 @@
         "details": "Detalhes do coworker",
         "edit": "Editar fixados",
         "unreadLabel": "{name}, não lido",
-        "waitingLabel": "{name}, esperando por você"
+        "waitingLabel": "{name}, esperando por você",
+        "mute": "Silenciar {name}",
+        "unfollow": "Parar de seguir as tarefas agendadas"
     },
     "row": {
         "label": "{name}, {line}",
@@ -90,6 +92,14 @@
         "title": "Precisa de você",
         "close": "Fechar",
         "settings": "Configurações de notificação",
+        "markLabel": "Marcar notificações como lidas",
+        "markRead": "{count, plural, one {Marcar # notificação como lida} other {Marcar # notificações como lidas}}",
+        "nothingToMark": "Nenhuma notificação para marcar",
+        "clearAll": "{count, plural, one {Limpar tudo, incluindo # pedido} other {Limpar tudo, incluindo # pedidos}}",
+        "clearAllTitle": "Limpar todas as notificações?",
+        "clearAllMessage": "{count, plural, one {# pedido pendente sai da caixa de entrada sem resposta, e seu coworker continua esperando.} other {# pedidos pendentes saem da caixa de entrada sem resposta, e seus coworkers continuam esperando.}}",
+        "clearAllConfirm": "Limpar tudo",
+        "cancel": "Cancelar",
         "loadFailed": "Não conseguimos carregar suas notificações.",
         "retry": "Tentar de novo",
         "settled": "Tudo resolvido",
@@ -105,6 +115,8 @@
         "row": {
             "detail": "{agent} · {title}",
             "label": "{headline}, {detail}",
+            "read": "Lido",
+            "markRead": "Marcar como lido",
             "opensConversation": "Abre a conversa"
         },
         "mention": {
@@ -142,6 +154,15 @@
         "minutes": "{count} min",
         "asks": "{name} pergunta",
         "othersAtWork": "+{count} trabalhando"
+    },
+    "watch": {
+        "askChief": "{named, select, yes {Perguntar a {name}} other {Perguntar ao Chief of Staff}}",
+        "atWork": "Trabalhando",
+        "reply": "Responder",
+        "thinking": "Pensando…",
+        "openOnPhone": "Conecte no seu iPhone",
+        "others": "{count, plural, one {+# outro precisa de você} other {+# outros precisam de você}}",
+        "failed": "Sua mensagem não foi enviada. Tente de novo."
     },
     "boxes": {
         "newBox": "Nova Box",

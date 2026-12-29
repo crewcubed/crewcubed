@@ -1,5 +1,7 @@
 import { stripAttachmentsRef } from '@rerun/contracts'
 
+import { atxHeading, replaceEmphasis, replaceMarkdownLinks } from '@/lib/markdown-line'
+
 // A coworker writes Markdown; Slack reads its own mrkdwn (https://docs.slack.dev/messaging/formatting-message-text):
 // *bold*, _italic_, ~strike~, <url|label>, no headings, no tables, and &, <, > escaped.
 
@@ -9,8 +11,28 @@ export const SLACK_CHUNK_MAX = 3500
 const FENCE = /^```/
 
 // Nobody asked the coworker to call out a whole channel: the broadcast mentions go out as plain words.
+// `<!here>` and `<!here|label>` as `@here`, as `/<!(channel|here|everyone)(\|[^>]*)?>/g` reads them: a
+// label runs to the first `>` after it, found once for every token that shares it.
+function withoutBroadcastTokens(markdown: string): string {
+    const token = /<!(channel|here|everyone)/g
+    let out = ''
+    let copied = 0
+    let close = -1
+    for (let match = token.exec(markdown); match; match = token.exec(markdown)) {
+        const after = match.index + match[0].length
+        if (markdown[after] === '|' && close < after) close = markdown.indexOf('>', after)
+        const end = markdown[after] === '>' ? after : markdown[after] === '|' ? close : -1
+        if (markdown[after] === '|' && close === -1) break
+        if (end === -1) continue
+        out += `${markdown.slice(copied, match.index)}@${match[1]}`
+        copied = end + 1
+        token.lastIndex = copied
+    }
+    return out + markdown.slice(copied)
+}
+
 export function stripBroadcasts(markdown: string): string {
-    return markdown.replace(/<!(channel|here|everyone)(\|[^>]*)?>/g, '@$1').replace(/(^|\s)@(channel|here|everyone)\b/g, '$1$2')
+    return withoutBroadcastTokens(markdown).replace(/(^|\s)@(channel|here|everyone)\b/g, '$1$2')
 }
 
 function escapeText(text: string): string {
@@ -28,7 +50,7 @@ function convertProse(line: string): string {
         return `\u0000${codeSpans.length - 1}\u0000`
     })
     const links: string[] = []
-    out = out.replace(/!?\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_whole, label: string, url: string) => {
+    out = replaceMarkdownLinks(out, (label, url) => {
         links.push(`<${url.replaceAll('&', '&amp;')}|${escapeText(label || url)}>`)
         return `\u0001${links.length - 1}\u0001`
     })
@@ -38,11 +60,12 @@ function convertProse(line: string): string {
         return `\u0003${mentions.length - 1}\u0003`
     })
     out = escapeText(out)
-    out = out.replace(/^#{1,6}\s+(.+?)\s*#*$/, '\u0002$1\u0002')
+    const heading = atxHeading(out)
+    if (heading) out = `\u0002${heading.text}\u0002`
     out = out.replace(/^(\s*)[-*+]\s+/, '$1• ')
-    out = out.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '\u0002$2\u0002')
+    out = replaceEmphasis(out, ['**', '__'], text => `\u0002${text}\u0002`)
     out = out.replace(/(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '_$1_')
-    out = out.replace(/~~(?=\S)(.+?)(?<=\S)~~/g, '~$1~')
+    out = replaceEmphasis(out, ['~~'], text => `~${text}~`)
     out = out.replaceAll('\u0002', '*')
     out = out.replace(/\u0001(\d+)\u0001/g, (_whole, index: string) => links[Number(index)])
     out = out.replace(/\u0003(\d+)\u0003/g, (_whole, index: string) => mentions[Number(index)])

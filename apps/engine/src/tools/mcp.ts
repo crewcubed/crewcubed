@@ -6,7 +6,8 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { extractWWWAuthenticateParams } from '@modelcontextprotocol/sdk/client/auth.js'
 import type { RequestOptions } from '@modelcontextprotocol/sdk/shared/protocol.js'
 import type { FetchLike, Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
-import { CallToolResultSchema, ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js'
+import { CallToolResultSchema, ErrorCode, ListToolsResultSchema, McpError, ToolSchema } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 import { bestEffort, type McpLaunch, type McpTransport, type Provider } from '@rerun/contracts'
 import { CLI_PROVIDERS, type McpServer } from '../agents/types.js'
 import { agentMcpCredentialsDir, vaultMcpCredentialsDir, workspaceDir } from '../config/paths.js'
@@ -21,12 +22,16 @@ import { findVaultItem } from '../vault/store.js'
 import type { AgentMcpServer } from '../vault/runtime.js'
 import { toToolInputSchema } from './mcp-schema.js'
 import { logger } from '../lib/logger.js'
+import { isInheritedEnvVar } from '../lib/child-env.js'
 
 // What a stdio server started for an agent runs in: the bare essentials of the engine's own
 // environment, the agent's keys, and its workspace as the working directory. Never the engine's
 // `process.env`, which holds its API key: a probe asked for by the agent itself spawns the command too.
 export type McpSpawn = { cwd: string; env: Record<string, string> }
-export type McpTool = Awaited<ReturnType<Client['listTools']>>['tools'][number]
+// The SDK's own schema drops a tool's `securitySchemes`, which says which tools need a sign-in (RER-1739).
+// Kept as it comes: a malformed value of one server never fails its whole list.
+const LISTED_TOOLS = ListToolsResultSchema.extend({ tools: z.array(ToolSchema.extend({ securitySchemes: z.unknown().optional() })) })
+export type McpTool = z.infer<typeof LISTED_TOOLS>['tools'][number]
 export type McpCallResult = Awaited<ReturnType<Client['callTool']>>
 export type McpCall = (name: string, args: Record<string, unknown>) => Promise<McpCallResult>
 // `launch`: for a server on a linked computer, how it was declared before its secrets were resolved.
@@ -44,7 +49,7 @@ export function mcpToolNameFor(provider: Provider | undefined, serverName: strin
 export function resolveTransport(server: McpServer): McpTransport {
     if (server.transport) return server.transport
     if (server.command) return 'stdio'
-    if (server.url) return server.url.replace(/\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
+    if (server.url) return server.url.replace(/(?<!\/)\/+$/, '').endsWith('/sse') ? 'sse' : 'http'
     return 'stdio'
 }
 
@@ -82,6 +87,26 @@ export function clearRefusedCall(server: McpServer): void {
     if (dialedBare(server)) refusedWithoutCredential.delete(server.url)
 }
 
+// The OpenAI Apps SDK convention (CapCut's server, RER-1739): a server answers every request with a
+// 200, declares the sign-in each tool needs in `securitySchemes`, and asks for it inside a tool's
+// result, in `_meta["mcp/www_authenticate"]`, never with a 401.
+type SecurityScheme = { type?: unknown }
+
+function declaredSchemes(tool: McpTool): SecurityScheme[] | null {
+    const schemes = tool.securitySchemes ?? tool._meta?.securitySchemes
+    return Array.isArray(schemes) && schemes.length > 0 ? (schemes as SecurityScheme[]) : null
+}
+
+function toolsAwaitSignIn(tools: McpTool[]): boolean {
+    return tools.some(tool => declaredSchemes(tool)?.every(scheme => scheme.type === 'oauth2') === true)
+}
+
+export function challengedInResult(result: McpCallResult): boolean {
+    const { isError, _meta } = result as { isError?: boolean; _meta?: Record<string, unknown> }
+    const challenge = _meta?.['mcp/www_authenticate']
+    return isError === true && (Array.isArray(challenge) ? challenge.length > 0 : typeof challenge === 'string')
+}
+
 function buildTransport(server: PreparedMcpServer, spawn: McpSpawn, hooks?: McpDialHooks): Transport | null {
     const kind = resolveTransport(server)
     if (kind === 'stdio') {
@@ -108,7 +133,7 @@ export async function listAllTools(client: Client, options?: RequestOptions): Pr
     const seenCursors = new Set<string>()
     let cursor: string | undefined
     do {
-        const page = await client.listTools(cursor ? { cursor } : undefined, options)
+        const page = await client.request({ method: 'tools/list', params: cursor ? { cursor } : undefined }, LISTED_TOOLS, options)
         tools.push(...page.tools)
         cursor = page.nextCursor && !seenCursors.has(page.nextCursor) ? page.nextCursor : undefined
         if (cursor) seenCursors.add(cursor)
@@ -210,9 +235,13 @@ export async function prepareMcpServer(agentId: string, server: AgentMcpServer, 
         // A command the item starts reads its secrets from its environment, as a package installed
         // with an API key expects to: the item's own, which the spawn of the coworker no longer carries.
         // A variable the server reads as a file reaches it as a path only, never as its value.
+        // On this machine the coworker's own variables are emptied over the spawn, which still carries
+        // them: a stale copy under the same name would win over the Vault in silence (RER-1191). The
+        // system ones (PATH, HOME, the locale) stay. A linked computer gets the item's variables only.
         const asFiles = fileVariables(authed)
         const itemEnv = Object.fromEntries(Object.entries(item?.env ?? {}).filter(([key]) => !asFiles.has(key)))
-        const withItemEnv = authed.command ? { ...authed, env: { ...itemEnv, ...authed.env } } : authed
+        const coworkerOnly = onComputer ? {} : Object.fromEntries(Object.keys(env).filter(key => !isInheritedEnvVar(key)).map(key => [key, '']))
+        const withItemEnv = authed.command ? { ...authed, env: { ...coworkerOnly, ...itemEnv, ...authed.env } } : authed
         const withFiles = await asFileSecrets(withItemEnv, resolvable, vaultMcpCredentialsDir(vaultItemId))
         return installed(withHubHeaders(resolveServerSecrets(withFiles, resolvable), hubAgentId, vaultItemId))
     }
@@ -261,14 +290,18 @@ function probeErrorMessage(e: unknown): string {
 export async function probeMcp(agentId: string, server: AgentMcpServer, env: Record<string, string>, opts: { spawn: McpSpawn; timeoutMs?: number }): Promise<McpProbe> {
     const transport = resolveTransport(server)
     try {
-        const opening = prepareMcpServer(agentId, server, env).then(async prepared => ({
-            ...(await openMcpClient(prepared, opts.spawn)),
-            refused: dialedBare(prepared) && !serverCarriesCredential(server) && refusedWithoutCredential.has(prepared.url),
-        }))
-        const { client, tools, refused } = await withDeadline(opening, opts.timeoutMs)
+        const opening = prepareMcpServer(agentId, server, env).then(async prepared => {
+            const opened = await openMcpClient(prepared, opts.spawn)
+            const bare = dialedBare(prepared) && !serverCarriesCredential(server)
+            return { ...opened, refused: bare && refusedWithoutCredential.has(prepared.url), declaresSignIn: bare && toolsAwaitSignIn(opened.tools) }
+        })
+        const { client, tools, refused, declaresSignIn } = await withDeadline(opening, opts.timeoutMs)
         await client.close().catch(() => {})
         if (refused) {
             return { ok: false, transport, toolNames: [], tools: [], error: 'HTTP 401: the server refused a tool call made without credentials' }
+        }
+        if (declaresSignIn) {
+            return { ok: false, transport, toolNames: [], tools: [], error: 'HTTP 401: the server declares tools that need a sign-in' }
         }
         return { ok: true, transport, toolNames: tools.map(t => t.name), tools: tools.map(({ name, title, annotations }) => ({ name, title, annotations })) }
     } catch (e) {

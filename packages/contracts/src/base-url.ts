@@ -1,3 +1,5 @@
+import { trimEndMatching } from './slug.js'
+
 export function trimBaseUrl(baseUrl: string): string {
-    return baseUrl.trim().replace(/\/+$/, '')
+    return trimEndMatching(baseUrl.trim(), /\//)
 }

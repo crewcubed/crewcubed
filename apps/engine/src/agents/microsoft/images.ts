@@ -39,7 +39,7 @@ export async function uploadCopilotImage(accessToken: string, conversationId: st
         docId = undefined
     }
     if (!response.ok || !docId) throw new Error(`Microsoft 365 Copilot refused the image (${response.status}): ${body.slice(0, 200)}`)
-    const fileType = image.mediaType.split('/')[1]?.replace('jpeg', 'jpg').replace(/\+.*$/, '') || 'png'
+    const fileType = image.mediaType.split('/')[1]?.replace('jpeg', 'jpg').replace(/(?<!\+)\+.*$/, '') || 'png'
     return { id: docId, messageAnnotationMetadata: { '@type': 'File', annotationType: 'File', fileType, fileName: `image-${randomUUID().slice(0, 8)}.${fileType}` }, messageAnnotationType: 'ImageFile' }
 }
 

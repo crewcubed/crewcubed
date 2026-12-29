@@ -27,15 +27,20 @@ export function repairNullToolInput(inputText: string): string | null {
     return repaired === JSON.stringify(parsed) ? null : repaired
 }
 
-const CLI_MCP_TOOL_NAME = /^mcp__(.+?)__(.+)$/
+// `mcp__<server>__<tool>` as `<server>_<tool>`, the server ending at the first `__` after it.
+function connectorToolName(toolName: string): string | null {
+    if (!toolName.startsWith('mcp__') || /[\n\r\u2028\u2029]/.test(toolName)) return null
+    const split = toolName.indexOf('__', 6)
+    if (split < 0 || split + 2 >= toolName.length) return null
+    return `${toolName.slice(5, split)}_${toolName.slice(split + 2)}`
+}
 
 // A conversation that ran on Claude or Codex holds their names for the same tools
 // (`mcp__rerun__schedule_list`, `mcp__github__pull_request_read`), and a model taking over the
 // conversation in Rerun's own loop sometimes copies them.
 export function loopToolNameFor(toolName: string, tools: Record<string, unknown>): string | null {
     const bridged = canonicalBridgeName(toolName)
-    const connector = CLI_MCP_TOOL_NAME.exec(toolName)
-    const candidates = [bridged, connector ? `${connector[1]}_${connector[2]}` : null]
+    const candidates = [bridged, connectorToolName(toolName)]
     return candidates.find(name => name && name !== toolName && name in tools) ?? null
 }
 

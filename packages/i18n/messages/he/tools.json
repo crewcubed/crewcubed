@@ -17,6 +17,7 @@
         "web_fetch": "טעינת דף",
         "web_search": "חיפוש באינטרנט",
         "WebSearch": "חיפוש באינטרנט",
+        "x_search": "חיפוש ב-X",
         "leads_people_search": "חיפוש אנשים",
         "leads_email_find": "חיפוש אימייל",
         "leads_email_verify": "אימות אימייל",
@@ -85,6 +86,7 @@
         "card_table": "הצגת טבלה",
         "card_file": "הצגת קובץ",
         "image_generation": "יצירת תמונה",
+        "sound_generation": "ליצור צליל",
         "table_view_save": "שמירת תצוגת טבלה",
         "table_view_delete": "מחיקת תצוגת טבלה",
         "rerun_hub_service_search": "חיפוש אפליקציות",
@@ -121,6 +123,8 @@
         "upsert_skill": "כתיבת מיומנות",
         "delete_skill": "מחיקת מיומנות",
         "list_brain_skills": "רשימת מיומנויות ה-Brain",
+        "get_brain_skill": "קריאת מיומנות מה-Brain",
+        "update_brain_skill": "עריכת מיומנות מה-Brain",
         "share_skill_to_brain": "שיתוף מיומנות ב-Brain",
         "set_brain_skill_audience": "בחירת מי משתמש במיומנות",
         "delete_brain_skill": "מחיקת מיומנות מה-Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "קורא דף",
         "web_search": "מחפש באינטרנט",
         "WebSearch": "מחפש באינטרנט",
+        "x_search": "מחפש ב-X",
         "leads_people_search": "מחפש אנשים",
         "leads_email_find": "מחפש אימייל",
         "leads_email_verify": "מאמת אימייל",
@@ -245,6 +250,7 @@
         "brain_write": "כותב ב-Brain",
         "vision_analyze": "מסתכל על תמונה",
         "image_generation": "יוצר תמונה",
+        "sound_generation": "יוצר צליל",
         "delegate_tasks": "מאציל משימות",
         "call_agent": "פונה לעמית",
         "team_status": "בודק את הצוות",
@@ -436,7 +442,10 @@
             "generate": "יוצר מוזיקה"
         },
         "image": {
-            "generate": "יוצר תמונה"
+            "generate": "יוצר תמונה",
+            "gpt": {
+                "generate": "יוצר תמונת GPT"
+            }
         }
     },
     "errors": {

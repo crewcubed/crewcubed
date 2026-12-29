@@ -45,7 +45,22 @@
         "connectFailed": "{name}を接続できませんでした",
         "add": "アプリを追加",
         "inYourVault": "Vault内",
-        "addFromVault": "追加"
+        "addFromVault": "追加",
+        "server": {
+            "label": "カスタムMCPサーバー",
+            "at": "カスタムMCPサーバー · {host}",
+            "more": "{name}のその他の操作",
+            "signInAgain": "再ログイン",
+            "remove": "削除",
+            "removeConfirm": "{name}を削除しますか？",
+            "removeConfirmBody": "coworkerはツールを使えなくなり、ログイン情報も削除されます。あとでサーバーを再登録できます。",
+            "removeFailed": "{name}を削除できませんでした"
+        },
+        "remove": "削除",
+        "removeTitle": "{name}を削除しますか?",
+        "removeRevoked": "接続は取り消されます。",
+        "removeLent": "Vaultには残ります。",
+        "removeFailed": "{name}を削除できませんでした"
     },
     "files": {
         "title": "ファイル",
@@ -215,7 +230,51 @@
         "shareMessage": "AIコワーカーの{name}を紹介します：{link}",
         "loadFailed": "カードを準備できませんでした。",
         "retry": "再試行",
-        "failed": "共有できませんでした。もう一度お試しください。"
+        "failed": "共有できませんでした。もう一度お試しください。",
+        "choice": {
+            "copy": "コワーカーを送る",
+            "stats": "スタッツを見せる"
+        },
+        "copy": {
+            "alwaysTitle": "いつも一緒に",
+            "always": {
+                "personality": "パーソナリティ",
+                "skills": "スキル",
+                "routines": "ルーティン",
+                "webhooks": "Webhook"
+            },
+            "dataTitle": "データ（必要なら）",
+            "memories": "メモリ",
+            "memoriesCount": "{count, plural, other {#件のメモリ}} · {size}",
+            "memoriesEmpty": "まだ何も記憶していません",
+            "database": "コワーカーのデータベース",
+            "databaseSize": "{size} · シークレットのスキャンなし",
+            "databaseEmpty": "テーブルはまだありません",
+            "files": "ワークスペースのファイル",
+            "filesCount": "{count, plural, other {#件のファイル}} · {size}",
+            "filesEmpty": "ファイルはまだありません",
+            "neverTitle": "共有されないもの",
+            "never": {
+                "keys": "{count, plural, =0 {API キー} other {API キー # 件}}",
+                "accounts": "{count, plural, =0 {接続済みアカウント} other {接続済みアカウント # 件}}",
+                "conversations": "会話"
+            },
+            "packing": "コワーカーをまとめています…",
+            "createLink": "リンクを作成",
+            "carried": {
+                "memories": "{count, plural, other {#件のメモリ}}",
+                "database": "データベース（{size}、シークレットのスキャンなし）",
+                "files": "{count, plural, other {#件のワークスペースファイル}}"
+            },
+            "confirmTitle": "{name}をデータと一緒に送りますか？",
+            "confirmDescription": "コピーには{items}が含まれます。取り消すまで、リンクを持っている人は誰でもそのすべてを読めます。",
+            "cancel": "キャンセル",
+            "linkTitle": "リンク",
+            "failed": "リンクを作成できませんでした。もう一度お試しください。",
+            "loadFailed": "コワーカーを読み込めませんでした。",
+            "retry": "再試行",
+            "shareMessage": "AIコワーカーの{name}を紹介します：{link}"
+        }
     },
     "profile": {
         "tabs": {

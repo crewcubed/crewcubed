@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: ChatGPT나 Claude 요금제로 일하는 AI 직원",
-        "description": "영업, 고객 지원, 마케팅, 행정을 맡길 AI 직원을 채용하세요. ChatGPT나 Claude 요금제, 포함된 크레딧 또는 API 키로 작동해요. {trialDays}일 무료 체험."
+        "title": "Rerun: 어떤 AI 모델로도 일하는 비즈니스 AI 에이전트",
+        "description": "영업, 지원, 마케팅, 관리를 맡을 AI 동료 팀. 노트북을 닫아도 ChatGPT나 Claude 요금제로 하루 종일 일해요. {trialDays}일 체험은 {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "템플릿",
             "whiteLabel": "화이트 라벨",
             "pricing": "요금",
-            "community": "커뮤니티",
-            "resources": "리소스"
+            "affiliates": "제휴",
+            "community": "커뮤니티"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "커뮤니티에 참여하고 실시간으로 도움을 받으세요."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "문서",
-                "description": "동료를 만들고, 연결하고, 배포하세요."
-            },
-            "blog": {
-                "label": "블로그",
-                "description": "제품 소식, 가이드, 동료 활용법."
-            }
-        },
         "faq": "FAQ",
         "solution": "솔루션",
-        "trialCta": "$0로 체험 시작",
+        "trialCta": "{free}로 {trialDays}일 체험 시작",
         "openMenu": "메뉴 열기",
         "closeMenu": "메뉴 닫기",
         "menu": "메뉴",
         "main": "메인",
-        "starOnGithub": "GitHub에서 Star",
         "login": "로그인",
         "download": "다운로드",
         "openWebApp": "웹 앱 열기",
@@ -176,10 +165,10 @@
             "download": "로고 다운로드"
         },
         "featureGroups": {
-            "coworkers": "내 동료",
-            "how": "일하는 방식",
-            "everywhere": "어디서나",
-            "control": "통제는 내가"
+            "team": "내 팀",
+            "work": "하는 일",
+            "control": "내 AI와 관리",
+            "everywhere": "어디서나"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "지금 무료로 시작",
     "finalCta": {
-        "proof": "{count}개 이상의 비즈니스가 Rerun 사용",
-        "titleLead": "<switch></switch> 요금제로 동료를 채용하세요",
-        "titleTail": "<mark>이미 결제하고 있는 그 요금제로.</mark>",
-        "steps": {
-            "plug": "구독 연결하기",
-            "hire": "동료 설정하기",
-            "run": "동료와 함께 비즈니스 운영하기"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun이 이제 오픈 소스예요<wide> (AGPL-3.0)</wide>",
-        "cta": "GitHub에서 Star 주기"
+        "proof": "{count, number}명 이상이 Rerun을 믿어요",
+        "title": "첫 <chip>동료</chip>를 채용할 준비됐나요?",
+        "line": "이미 결제 중인 AI로 {trialDays}일 동안 동료 {agents}명에게 일을 맡겨 보세요. 카드는 오늘 등록하지만, {chargeDay}일째 전에는 아무것도 결제되지 않아요.",
+        "note": "오늘 {free} · 클릭 한 번으로 해지"
     },
     "footer": {
-        "ctaTitle": "첫 동료까지<br></br>단 3분",
-        "ctaButton": "무료로 시작",
-        "tagline": "동료에게 일을 맡기세요. 만들고, 일하는 모습을 지켜보고, 모든 것을 한눈에 확인하세요.",
+        "tagline": "이미 결제한 AI로 일하는 AI 동료. 노트북을 닫아도 하루 종일 일해요.",
         "productHuntAlt": "Rerun - 실제로 일하는 오픈 소스 AI 동료 | Product Hunt",
+        "social": "{network}의 Rerun",
         "columns": {
-            "features": "기능",
+            "product": "제품",
+            "useCases": "활용 사례",
             "industries": "업종",
-            "solutions": "솔루션",
             "compare": "비교",
-            "guides": "가이드",
             "resources": "리소스",
-            "legal": "법적 고지"
+            "company": "회사"
         },
-        "resources": {
-            "about": "회사 소개",
-            "docs": "문서",
-            "github": "GitHub",
-            "pricing": "요금",
-            "support": "지원",
-            "templates": "템플릿",
-            "compare": "비교",
+        "links": {
+            "download": "다운로드",
+            "allFeatures": "모든 기능",
+            "allUseCases": "모든 활용 사례",
+            "agencies": "에이전시",
+            "allIndustries": "모든 업종",
+            "allComparisons": "모든 비교",
             "blog": "블로그",
+            "docs": "문서",
             "academy": "Academy",
+            "templates": "템플릿",
+            "whatsNew": "새로운 기능",
+            "support": "지원",
+            "personalAgents": "개인 AI 에이전트",
+            "openSourceAgents": "오픈 소스 AI 에이전트",
+            "about": "회사 소개",
             "findExpert": "전문가 찾기",
             "becomeExpert": "전문가 되기",
-            "whatsNew": "새로운 기능",
             "brandKit": "브랜드 키트",
+            "partnerBadge": "파트너 배지",
             "community": "커뮤니티",
-            "affiliate": "제휴 프로그램",
-            "partnerBadge": "파트너 배지"
+            "contact": "문의"
         },
         "compareLink": "Rerun vs {name}",
-        "guides": {
-            "aiEmployees": "AI 직원",
-            "smallBusiness": "소규모 비즈니스용 AI 에이전트",
-            "cost": "AI 직원 비용",
-            "noCode": "노코드 AI 에이전트 빌더",
-            "n8n": "n8n 대안",
-            "personal": "개인 AI 에이전트",
-            "hermes": "Hermes 대안"
-        },
         "legal": {
-            "terms": "서비스 약관",
-            "refunds": "환불 정책",
-            "acceptableUse": "허용 가능한 사용",
-            "privacy": "개인정보 처리방침",
-            "cookies": "쿠키 정책",
+            "terms": "약관",
+            "privacy": "개인정보",
+            "cookies": "쿠키",
+            "refunds": "환불",
             "dpa": "DPA",
+            "acceptableUse": "허용 가능한 사용",
             "partnerTerms": "화이트 라벨 약관"
         },
         "copyright": "© {year} Rerun by {legalName}. 모든 권리 보유.",
         "language": "언어",
-        "categories": {
-            "agencies": "에이전시",
-            "ecommerce": "이커머스",
-            "saas": "SaaS",
-            "sales": "영업",
-            "recruiting": "채용",
-            "real-estate": "부동산",
-            "legal": "법무 및 컴플라이언스",
-            "creators": "크리에이터",
-            "productivity": "생산성",
-            "other": "기타"
-        },
         "cookieSettings": "쿠키 설정"
     },
     "discord": "Discord 참여하기",

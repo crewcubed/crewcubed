@@ -19,6 +19,19 @@ const { webTools } = await import('./web.js')
 const { workspaceDir } = await import('../../config/paths.js')
 
 const originalFetch = globalThis.fetch
+const MB = 1024 * 1024
+
+// A body that never ends, counting what its reader pulled: the proof a read stopped at its cap.
+function endlessBody(chunkBytes = 64 * 1024, fill = 0x20) {
+    let pulled = 0
+    const stream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+            pulled += chunkBytes
+            controller.enqueue(new Uint8Array(chunkBytes).fill(fill))
+        },
+    }, { highWaterMark: 0 })
+    return { stream, pulled: () => pulled }
+}
 
 function ctxWith() {
     return { agent: { id: 'surfer', env: {}, config: { tools: { paidData: false } } }, sessionId: 's', logger: { warn: () => {} }, hostBreaker: new HostBreaker() } as any
@@ -146,5 +159,38 @@ describe('download', () => {
 
     it('refuses file URLs in its schema', () => {
         expect(inputSchema('download').safeParse({ url: 'file:///etc/shadow', path: 'x' }).success).toBe(false)
+    })
+
+    it('stops a file that never ends at its limit, and writes nothing', async () => {
+        const body = endlessBody()
+        globalThis.fetch = vi.fn(async () => new Response(body.stream)) as unknown as typeof fetch
+        const out = await runTool(webTools(ctxWith()).download, { url: 'https://cdn.example.com/endless.bin', path: 'endless.bin' }, { toolCallId: 'call-1', messages: [] })
+        expect(out).toMatch(/^Download too large/)
+        expect(body.pulled()).toBeLessThanOrEqual(51 * MB)
+        expect(existsSync(resolve(workspaceDir('surfer'), 'endless.bin'))).toBe(false)
+    })
+
+    it('downloads a file within its limit whole', async () => {
+        globalThis.fetch = vi.fn(async () => new Response(new Uint8Array(2 * MB))) as unknown as typeof fetch
+        const out = await runTool(webTools(ctxWith()).download, { url: 'https://cdn.example.com/a.bin', path: 'a.bin' }, { toolCallId: 'call-1', messages: [] })
+        expect(out).toBe(`Downloaded ${2 * MB} bytes to a.bin`)
+    })
+})
+
+describe('web_fetch of a page that never ends', () => {
+    it('reads its first 10 MB and says the rest was cut', async () => {
+        const body = endlessBody(MB, 0x61)
+        globalThis.fetch = vi.fn(async () => new Response(body.stream, { headers: { 'content-type': 'text/plain' } })) as unknown as typeof fetch
+        const out = await fetchPage(ctxWith(), 'https://example.com/endless.txt')
+        expect(out).toContain('[200] https://example.com/endless.txt')
+        expect(out).toContain('truncated at 10 MB')
+        expect(body.pulled()).toBeLessThanOrEqual(11 * MB)
+    })
+
+    it('reads a normal page whole, without a truncation line', async () => {
+        globalThis.fetch = vi.fn(async () => responseAt('https://example.com/a', '<html><head><title>A</title></head><body><h1>Hello</h1></body></html>', { headers: { 'content-type': 'text/html' } })) as unknown as typeof fetch
+        const out = await fetchPage(ctxWith(), 'https://example.com/a')
+        expect(out).toContain('Hello')
+        expect(out).not.toContain('truncated at')
     })
 })

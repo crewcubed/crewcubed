@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { EngineConnection } from '@/lib/engine/types'
-import { MAX_SKILL_FILE_CHARS, describeSkillFiles, planSkillFileRemovals, readSkillReferenceFile, removeSkillFiles } from './reference-files'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+import { MAX_SKILL_FILE_CHARS, describeSkillFiles, normalizeSkillFilePath, planSkillFileRemovals, readSkillReferenceFile, removeSkillFiles } from './reference-files'
 
 const conn: EngineConnection = { baseUrl: 'http://engine.test', apiKey: 'key' }
 
@@ -140,5 +141,12 @@ describe('removeSkillFiles', () => {
         }
         expect(calls).toHaveLength(0)
         expect(planSkillFileRemovals(['references/old.md', './references/b.md', 'references/../references/c.md'])).toEqual(['references/old.md', 'references/b.md', 'references/c.md'])
+    })
+})
+
+describe('normalizeSkillFilePath on a long path', () => {
+    it('reads it in one pass', () => {
+        expect(elapsedMs(() => normalizeSkillFilePath('/'.repeat(100_000) + 'x'))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(normalizeSkillFilePath('./references/guide.md//')).toBe('references/guide.md')
     })
 })

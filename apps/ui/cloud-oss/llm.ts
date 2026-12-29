@@ -1,7 +1,7 @@
 import { openRouterApiBase, RERUN_MODELS, RERUN_TIERS, rerunTierOf, withAnthropicCacheBreakpoints, type RerunUpstreamModels } from '@rerun/contracts'
 
 import { authenticateEngineToken } from '@/app/api/_services/workspace-engine.service'
-import { notInRegionAnswer } from '@/lib/ai/openrouter'
+import { notInRegionAnswer, readChatRequest } from '@/lib/ai/openrouter'
 import { forwardMeetingTranscription, readMeetingTranscriptionRequest } from '@/lib/meetings/transcription'
 import { RERUN_TIER_REASONING, RERUN_UPSTREAM_MODELS } from '@/lib/engine/constants'
 import { workspaceAiRegion } from '@/lib/workspace/ai-data.server'
@@ -26,12 +26,8 @@ export async function rerunChatCompletions(req: Request): Promise<Response> {
     // retried nor taken for an overloaded provider: the chat shows the sentence itself.
     if (!key) return Response.json({ error: { message: 'Set OPENROUTER_API_KEY to run the Rerun models, or connect another AI provider in the app.', code: 'rerun_models_not_configured' } }, { status: 403 })
 
-    let body: Record<string, unknown>
-    try {
-        body = (await req.json()) as Record<string, unknown>
-    } catch {
-        return Response.json({ error: 'Invalid JSON' }, { status: 400 })
-    }
+    const body = await readChatRequest(req)
+    if (body instanceof Response) return body
 
     const tier = rerunTierOf(body.model)
     const model = RERUN_UPSTREAM_MODELS[tier]

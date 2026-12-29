@@ -17,6 +17,7 @@
         "web_fetch": "Seite abrufen",
         "web_search": "Websuche",
         "WebSearch": "Websuche",
+        "x_search": "X-Suche",
         "leads_people_search": "Personen finden",
         "leads_email_find": "E-Mail finden",
         "leads_email_verify": "E-Mail prüfen",
@@ -85,6 +86,7 @@
         "card_table": "Tabelle anzeigen",
         "card_file": "Datei anzeigen",
         "image_generation": "Bild generieren",
+        "sound_generation": "Sound erzeugen",
         "table_view_save": "Tabellenansicht speichern",
         "table_view_delete": "Tabellenansicht löschen",
         "rerun_hub_service_search": "Apps suchen",
@@ -121,6 +123,8 @@
         "upsert_skill": "Skill schreiben",
         "delete_skill": "Skill löschen",
         "list_brain_skills": "Skills des Brain auflisten",
+        "get_brain_skill": "Skill des Brain lesen",
+        "update_brain_skill": "Skill des Brain bearbeiten",
         "share_skill_to_brain": "Skill im Brain teilen",
         "set_brain_skill_audience": "Wählen, wer einen Skill nutzt",
         "delete_brain_skill": "Skill des Brain löschen",
@@ -228,6 +232,7 @@
         "web_fetch": "Liest eine Seite",
         "web_search": "Sucht im Web",
         "WebSearch": "Sucht im Web",
+        "x_search": "Sucht auf X",
         "leads_people_search": "Findet Personen",
         "leads_email_find": "Findet eine E-Mail",
         "leads_email_verify": "Prüft eine E-Mail",
@@ -245,6 +250,7 @@
         "brain_write": "Schreibt ins Brain",
         "vision_analyze": "Sieht sich ein Bild an",
         "image_generation": "Generiert ein Bild",
+        "sound_generation": "Sound wird erzeugt",
         "delegate_tasks": "Delegiert Aufgaben",
         "call_agent": "Ruft einen Coworker auf",
         "team_status": "Prüft das Team",
@@ -436,7 +442,10 @@
             "generate": "Erstellt Musik"
         },
         "image": {
-            "generate": "Erstellt ein Bild"
+            "generate": "Erstellt ein Bild",
+            "gpt": {
+                "generate": "Erstellt ein GPT-Bild"
+            }
         }
     },
     "errors": {

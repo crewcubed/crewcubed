@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Pensando",
         "waking": "Acordando",
-        "working": "Trabalhando"
+        "working": "Trabalhando",
+        "writing": "Escrevendo"
     },
     "resume": {
         "continue": "<verb>Continuar</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Certo, vou verificar.",
         "hangingWords": "e, mas, então, ou, porque, que, o, a, um, de, com, é, hã"
     },
+    "car": {
+        "coworkers": "Coworkers",
+        "recent": "Recentes",
+        "others": "Todos",
+        "signedOut": "Entre no {brand} pelo seu celular",
+        "offline": "Sem conexão",
+        "microphone": "Permita o microfone no seu celular",
+        "waitingOnPhone": "{name} precisa do seu OK no celular",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} está pausado",
         "body": "Seu plano não tem vaga livre para coworker. Altere em rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, repassada por {from}",
         "runs": "{count, plural, one {# execução} other {# execuções}}",
         "showOlder": "Mostrar conversas mais antigas",
-        "close": "Fechar conversas"
+        "close": "Fechar conversas",
+        "markAllRead": {
+            "action": "Marcar tudo como lido",
+            "waiting": "{count, plural, one {# aguardando} many {# aguardando} other {# aguardando}}",
+            "title": "Marcar tudo como lido?",
+            "description": "As perguntas e aprovações que aguardam você serão limpas sem resposta.",
+            "confirm": "Marcar tudo como lido",
+            "failed": "Não foi possível marcar como lidas"
+        }
     },
     "reactions": {
         "close": "Fechar",

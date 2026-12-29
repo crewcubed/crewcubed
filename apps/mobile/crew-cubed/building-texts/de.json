@@ -39,6 +39,18 @@
   "from": "dedbbd08",
   "to": "Unbenanntes Gebäude"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Gebäude"
+ },
+ "brain.access.search": {
+  "from": "06fe7ed4",
+  "to": "Personen, Gebäude, Coworker suchen"
+ },
+ "brain.access.viaBox": {
+  "from": "70195de1",
+  "to": "über Gebäude"
+ },
  "brain.box.empty": {
   "from": "702a7a1b",
   "to": "In diesem Gebäude ist noch nichts abgelegt"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Gebäude"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "70195de1",
+  "to": "über Gebäude"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

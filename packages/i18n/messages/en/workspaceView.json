@@ -53,6 +53,11 @@
     },
     "tile": {
         "more": "More for {name}",
+        "mute": "Mute {name}",
+        "muted": "{name} is muted.",
+        "unfollow": "Stop following its scheduled tasks",
+        "unfollowed": "You no longer follow {name}'s scheduled tasks.",
+        "undo": "Undo",
         "newConversation": "New conversation",
         "card": "Coworker card",
         "pin": "Pin to top",
@@ -62,7 +67,7 @@
     "chat": {
         "allConversations": "All conversations",
         "pick": "Pick a coworker on the left.",
-        "card": "Coworker card"
+        "cardToggle": "{open, select, yes {Close {name}'s card} other {Open {name}'s card}}"
     },
     "line": {
         "paused": "Paused",

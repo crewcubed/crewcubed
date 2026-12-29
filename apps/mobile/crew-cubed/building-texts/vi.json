@@ -39,6 +39,18 @@
   "from": "9b25080a",
   "to": "Tòa nhà chưa đặt tên"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Tòa nhà"
+ },
+ "brain.access.search": {
+  "from": "961ce2ec",
+  "to": "Tìm người, Tòa nhà, coworker"
+ },
+ "brain.access.viaBox": {
+  "from": "5f2dfa27",
+  "to": "qua Tòa nhà"
+ },
  "brain.box.empty": {
   "from": "3ddbf59c",
   "to": "Chưa có gì được lưu trong Tòa nhà này"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Tòa nhà"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "5f2dfa27",
+  "to": "qua Tòa nhà"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

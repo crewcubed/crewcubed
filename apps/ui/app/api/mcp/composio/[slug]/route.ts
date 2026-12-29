@@ -1,13 +1,14 @@
 import { after } from 'next/server'
 
-import { DRIVE_TOOLKIT, FOREMAN_AGENT_ID, isRecord, SERVICE_INSTANCE_ID_RE, serviceRegistryKey } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, isRecord, readCapped, SERVICE_INSTANCE_ID_RE, serviceRegistryKey } from '@rerun/contracts'
 import { loadManifest } from '@/app/api/_services/services.service'
 import { alertLostVaultEntry } from '@/app/api/_services/vault-alert.service'
 import { authenticateEngineToken, getWorkspaceConnection, type AuthenticatedWorkspace } from '@/app/api/_services/workspace-engine.service'
 import { ComposioApiError, type ComposioProject, authConfigIdFor, composioUserId, deleteConnectedAccount, executeTool, getConnectedAccount, listToolkitTools, uploadComposioFile, type ComposioExecuteResult } from '@/lib/composio/client'
-import { composioProjectOf, connectionProject, forgetConnectionProject } from '@/lib/composio/project'
+import { actingAccount, composioProjectOf, forgetPinnedAccount } from '@/lib/composio/project'
 import { missingRequestedScopes } from '@/lib/composio/connected-account'
-import { driveScopeArgs, driveScopeNote, driveScopeRefusal, keepInDriveScope, type DriveScopeCall } from '@/lib/composio/drive-scope'
+import { driveProviderOf } from '@/lib/composio/drive-providers'
+import { driveScopeNote, driveScopeVerdict, keepInDriveScope, type DriveScopeCall } from '@/lib/composio/drive-scope'
 import { resolveFileArgs, withFilePaths, type ComposioFile } from '@/lib/composio/files'
 import { GMAIL_LIST_SEND_AS, requestedGmailSender, unverifiedSenderMessage } from '@/lib/composio/gmail-sender'
 import { BoxFileRefusal, findBoxFile } from '@/lib/files/box-file'
@@ -47,11 +48,16 @@ function toolError(id: unknown, message: string): Response {
     return rpcResult(id, { content: [{ type: 'text', text: JSON.stringify({ error: message }) }], isError: true })
 }
 
+// The HTTP status the provider answered a call with, which Composio leaves in `data`.
+function providerStatusOf(failedData: unknown): number | undefined {
+    return isRecord(failedData) && typeof failedData.status_code === 'number' ? failedData.status_code : undefined
+}
+
 // Composio can answer a failed call with an empty `error`, the provider's status left in `data`:
 // Reddit's 429s come back that way (RER-959).
 function toolFailureMessage(name: string, failedData: unknown): string {
     const data = isRecord(failedData) ? failedData : {}
-    const status = typeof data.status_code === 'number' ? data.status_code : undefined
+    const status = providerStatusOf(failedData)
     if (status === 429) return `${name} is rate limiting requests (HTTP 429). Wait a few minutes, then retry with fewer calls at once.`
     const detail = [data.message, data.http_error]
         .find((value): value is string => typeof value === 'string' && value.length > 0)
@@ -205,6 +211,13 @@ async function settleMissingPermission(ctx: MissingPermissionContext): Promise<P
     }
 }
 
+// The account the finished sign-in of the coworker's app, or of the Vault entry, pinned.
+async function pinnedAccountOf(workspaceId: number, engineAgentId: string, key: string, vaultItem: VaultItemSummary | null): Promise<string | undefined> {
+    if (vaultItem) return vaultItem.composio?.connectedAccountId
+    const entry = (await readRegistry(await getWorkspaceConnection(workspaceId), engineAgentId)).services[key]
+    return entry?.composio?.connectedAccountId
+}
+
 // The entry behind a server of the Vault, read off the box of the authenticated workspace: the right
 // app, and held by the coworker calling.
 async function vaultEntryFor(workspaceId: number, itemId: string, engineAgentId: string, toolkit: string): Promise<VaultItemSummary | null> {
@@ -251,8 +264,8 @@ async function uploadBoxFile(ctx: BoxFileRequest, requested: string): Promise<Co
         discardBody(res)
         throw tooLarge
     }
-    const bytes = new Uint8Array(await res.arrayBuffer())
-    if (bytes.byteLength > MAX_ATTACHMENT_BYTES) throw tooLarge
+    const bytes = res.body ? await readCapped(res.body, MAX_ATTACHMENT_BYTES) : new Uint8Array()
+    if (!bytes) throw tooLarge
 
     const contentType = res.headers.get('Content-Type')?.split(';')[0].trim() ?? ''
     const mimetype = contentType.includes('/') ? contentType : 'application/octet-stream'
@@ -268,11 +281,12 @@ async function originalToolSchema(project: ComposioProject, toolkit: string, too
     }
 }
 
-// What the coworker is told with every tool of a Google Drive account held to some folders. The calls
+// What the coworker is told with every tool of a drive account held to some folders. The calls
 // themselves are checked whatever the list said.
 async function driveScopeNoteFor(req: Request, workspaceId: number, toolkit: string): Promise<string | null> {
     const itemId = req.headers.get('x-rerun-vault-item')
-    if (toolkit !== DRIVE_TOOLKIT || !itemId) return null
+    const provider = driveProviderOf(toolkit)
+    if (!provider || !itemId) return null
     const item = await vaultEntryFor(workspaceId, itemId, req.headers.get('x-rerun-agent') ?? '', toolkit)
     const picks = item
         ? await readVaultDriveScope(workspaceId, item.id).catch(err => {
@@ -280,7 +294,7 @@ async function driveScopeNoteFor(req: Request, workspaceId: number, toolkit: str
               return null
           })
         : null
-    return picks && picks.length > 0 ? driveScopeNote(picks) : null
+    return picks && picks.length > 0 ? driveScopeNote(provider.scope, picks) : null
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
@@ -365,36 +379,47 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         else if (agent) userId = composioUserId(agent.id, instanceId)
         else return rpcError(id, -32603, 'This coworker does not hold that Vault entry')
 
-        const project = await connectionProject(engine.workspaceId, userId, toolkit)
-        const authConfigId = authConfigIdFor(method.composio, project)
-        const missingPermission = { workspaceId: engine.workspaceId, engineAgentId, key: serviceRegistryKey(slug, instanceId), userId, toolkit, project, authConfigId, vaultItem }
-        // Another process may still hold the project an account was in before it was signed in again:
-        // asked afresh, an account now in the other project is no lost connection.
-        const notConnected = async (message: string): Promise<Response> => {
-            forgetConnectionProject(userId, toolkit)
-            const now = await connectionProject(engine.workspaceId, userId, toolkit).catch(() => project)
-            if (now !== project) return toolError(id, `${manifest.name} was just reconnected. Call the tool again.`)
-            if (vaultItem) return vaultNotConnected(id, engine, vaultItem, slug, manifest.name)
-            return notConnectedResponse(id, { workspaceId: engine.workspaceId, engineAgentId, slug, instanceId, name: manifest.name, tool: name, rawMessage: message })
+        const key = serviceRegistryKey(slug, instanceId)
+        const settle = (message: string): Promise<Response> =>
+            vaultItem ? vaultNotConnected(id, engine, vaultItem, slug, manifest.name) : notConnectedResponse(id, { workspaceId: engine.workspaceId, engineAgentId, slug, instanceId, name: manifest.name, tool: name, rawMessage: message })
+        // An account Composio holds for this user acts only once a finished sign-in pinned it.
+        let acting: Awaited<ReturnType<typeof actingAccount>>
+        try {
+            acting = await actingAccount(engine.workspaceId, userId, await pinnedAccountOf(engine.workspaceId, engineAgentId, key, vaultItem))
+        } catch (err) {
+            console.error(`[composio:${slug}] tools/call ${name}: account unreadable:`, err instanceof Error ? err.message : err)
+            return toolError(id, `${manifest.name} is temporarily unavailable. Try again later.`)
         }
-        const failure = async (message: string): Promise<Response> => {
+        if (!acting) return settle('no account pinned by a finished sign-in')
+        const { project, account } = acting
+        const authConfigId = authConfigIdFor(method.composio, project)
+        const missingPermission = { workspaceId: engine.workspaceId, engineAgentId, key, userId, toolkit, project, authConfigId, vaultItem }
+        const notConnected = (message: string): Promise<Response> => {
+            forgetPinnedAccount(account.connectedAccountId)
+            return settle(message)
+        }
+        const failure = async (message: string, providerStatus?: number): Promise<Response> => {
             if (isMissingPermissionError(message)) return missingPermissionResponse(id, missingPermission, manifest.name, slug, name, message)
-            if (isNotConnectedError(message)) return notConnected(message)
+            // A provider that answered (any status but a 401) is taken to have accepted the token: its words can say
+            // "connected account" or "expired" about a document not shared or a stale page (RER-1679). A dead token
+            // reported under another status (Meta's 400 OAuthException, Slack's token_expired) is not caught here.
+            if ((providerStatus === undefined || providerStatus === 401) && isNotConnectedError(message)) return notConnected(message)
             if (isGoogleAdsManagerRefusal(toolkit, message)) return toolError(id, googleAdsManagerRefusalMessage(args.customer_id))
             return toolError(id, message)
         }
         // Only Composio's own error is classified: the provider's text can say "expired" about anything.
         const failed = (out: ComposioExecuteResult): Promise<Response> | Response =>
-            out.error ? failure(out.error) : toolError(id, toolFailureMessage(manifest.name, out.data))
+            out.error ? failure(out.error, providerStatusOf(out.data)) : toolError(id, toolFailureMessage(manifest.name, out.data))
 
-        // A Google Drive account of the Vault held to some folders (RER-1616), reached through its entry
+        // A drive account of the Vault held to some folders (RER-1616, RER-1800), reached through its entry
         // or, for an entry migrated from a coworker, through that coworker's own account. A scope the hub
-        // cannot read refuses the call: it never falls back on the whole Drive.
+        // cannot read refuses the call: it never falls back on the whole drive.
         let drive: DriveScopeCall | null = null
-        if (toolkit === DRIVE_TOOLKIT) {
+        const driveProvider = driveProviderOf(toolkit)
+        if (driveProvider) {
             try {
-                const picks = vaultItem ? await readVaultDriveScope(engine.workspaceId, vaultItem.id) : await driveScopeOfAccount(await getWorkspaceConnection(engine.workspaceId), engine.workspaceId, userId)
-                if (picks) drive = { picks, userId, execute: (tool, toolArgs) => executeTool(project, tool, userId, toolArgs) }
+                const picks = vaultItem ? await readVaultDriveScope(engine.workspaceId, vaultItem.id) : await driveScopeOfAccount(await getWorkspaceConnection(engine.workspaceId), engine.workspaceId, userId, toolkit)
+                if (picks) drive = { provider: driveProvider.scope, picks, userId, execute: (tool, toolArgs) => executeTool(project, tool, account, toolArgs) }
             } catch (err) {
                 console.error(`[composio:${slug}] tools/call ${name}: Drive scope unreadable:`, err instanceof Error ? err.message : err)
                 return toolError(id, `${manifest.name} is temporarily unavailable. Try again later.`)
@@ -403,14 +428,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
         try {
             if (createsConversionAction(toolkit, name, args)) return toolError(id, 'Nothing was created: change an existing conversion action instead, by its resource_name.')
+            let callArgs = args
             if (drive) {
-                const refusal = await driveScopeRefusal(drive, name, args)
-                if (refusal) return toolError(id, refusal)
+                const verdict = await driveScopeVerdict(drive, name, args)
+                if ('refusal' in verdict) return toolError(id, verdict.refusal)
+                callArgs = verdict.args
             }
             // Checked before any attachment is uploaded, since a refused sender sends nothing.
             const sender = requestedGmailSender(name, args)
             if (sender) {
-                const listing = await executeTool(project, GMAIL_LIST_SEND_AS, userId, { user_id: args.user_id ?? 'me' })
+                const listing = await executeTool(project, GMAIL_LIST_SEND_AS, account, { user_id: args.user_id ?? 'me' })
                 if (!listing.successful) return failed(listing)
                 const refusal = unverifiedSenderMessage(listing.data, sender)
                 if (refusal) return toolError(id, refusal)
@@ -419,14 +446,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
             let toolArgs: Record<string, unknown>
             try {
                 const fileRequest = { workspaceId: engine.workspaceId, engineAgentId, project, toolkit, tool: name }
-                toolArgs = await resolveFileArgs(await originalToolSchema(project, toolkit, name), args, path => uploadBoxFile(fileRequest, path))
+                toolArgs = await resolveFileArgs(await originalToolSchema(project, toolkit, name), callArgs, path => uploadBoxFile(fileRequest, path))
             } catch (err) {
                 if (err instanceof BoxFileRefusal) return toolError(id, err.message)
                 console.error(`[composio:${slug}] tools/call ${name}: file upload failed:`, err instanceof Error ? err.message : err)
                 return toolError(id, `${manifest.name} is temporarily unavailable. Try again later.`)
             }
 
-            const out = await executeTool(project, name, userId, drive ? driveScopeArgs(name, toolArgs) : toolArgs)
+            const out = await executeTool(project, name, account, drive ? drive.provider.scopeArgs(name, toolArgs) : toolArgs)
             if (!out.successful) return failed(out)
             const data = drive ? await keepInDriveScope(drive, name, out.data) : out.data
             return rpcResult(id, { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data })

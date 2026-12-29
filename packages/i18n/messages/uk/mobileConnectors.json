@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, one {# папка} few {# папки} many {# папок} other {# папки}}",
         "search": "Пошук папок",
         "myDrive": "Мій Drive",
+        "myFiles": "Мої файли",
         "empty": "Немає папок",
         "noResults": "Папку не знайдено",
         "pickOne": "Виберіть папку",
@@ -138,6 +139,7 @@
         "connect": "Підключити обліковий запис",
         "reconnect": "Увійти знову",
         "addSlot": "Додати обліковий запис",
+        "addSlotOnWeb": "Додайте обліковий запис на {host}",
         "subscribe": "Обрати тариф",
         "askAdmin": "Облікові записи підключає адміністратор",
         "paused": "На паузі разом із робочим простором",
@@ -202,6 +204,19 @@
             "add": "Додати {coworker} до Slack",
             "inSlack": "У Slack",
             "setUp": "Налаштувати Slack"
+        },
+        "telegram": {
+            "stepOpen": "Відкрийте @BotFather у Telegram.",
+            "stepCreate": "Надішліть /newbot і назвіть бота {name}.",
+            "stepPaste": "Вставте токен, який він надішле.",
+            "step": "{number}. {text}",
+            "openBotFather": "Відкрити @BotFather",
+            "token": "Токен бота",
+            "connect": "Підключити",
+            "give": "Дайте колезі бота",
+            "add": "Дати бота: {coworker}",
+            "newToken": "Вставити новий токен",
+            "open": "Відкрити в Telegram"
         }
     },
     "own": {

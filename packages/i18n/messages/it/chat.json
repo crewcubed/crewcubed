@@ -13,6 +13,7 @@
         "regenerate": "Rigenera",
         "copy": "Copia",
         "copyLink": "Copia link",
+        "copyAppLink": "Copia link dell’app",
         "link": "Link",
         "fork": "Dirama",
         "delete": "Elimina",
@@ -46,7 +47,8 @@
         "customWithHost": "Server MCP personalizzato · {host}"
     },
     "mcpSignIn": {
-        "title": "Accedi a {name}"
+        "title": "Accedi a {name}",
+        "signInAgain": "Accedi di nuovo"
     },
     "mentions": {
         "coworkers": "Coworker",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "Salvata. Ogni coworker la legge dalla prossima esecuzione.",
-            "deleted": "Nessun coworker la legge più. La cronologia è conservata.",
+            "deleted": "Eliminata per sempre con la cronologia.",
             "accepted": "Salvata. Ogni coworker la legge dalla prossima esecuzione.",
             "dismissed": "La pagina non è cambiata."
         },

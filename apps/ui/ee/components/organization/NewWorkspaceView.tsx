@@ -1,7 +1,7 @@
 'use client'
 
 import type { WorkspaceRegion } from '@rerun/cloud/engines'
-import { DEFAULT_AI_DATA, formatAmount, PLAN_CURRENCY, whiteLabelMonthlyCents, type AiDataSettings, type AiRegion, type Brand } from '@rerun/contracts'
+import { DEFAULT_AI_DATA, formatAmount, PLAN_CURRENCY, whiteLabelMonthlyCents, type AiDataSettings, type AiRegion, type Brand, type TemplateKeepOff } from '@rerun/contracts'
 import { formatNumber } from '@rerun/i18n/format'
 import { useTimeZone } from '@rerun/ui/new-agent'
 import { ScrollFade } from '@rerun/ui/primitives'
@@ -34,11 +34,12 @@ import { isEmail, wholeCredits } from './input'
 import { closestRegion, RegionField } from './RegionField'
 import { AiRegionChoice } from '@/components/settings/ai-data/AiDataPanel'
 import { SquareLogo } from './SquareLogo'
+import { TemplateActivationChoice } from '@/components/templates/TemplateActivationChoice'
 import { TemplateChecklist, type PickableTemplate } from './TemplatePicker'
 import type { ConsoleResult, WriteBlock } from './types'
 import { useBlockReason } from './useBlockReason'
 
-export type NewWorkspace = { name: string; adminEmail: string; logo: File | null; starting: StartingCredit | null; templateIds: string[]; region: string | null; aiRegion: AiRegion }
+export type NewWorkspace = { name: string; adminEmail: string; logo: File | null; starting: StartingCredit | null; templateIds: string[]; keepOff: TemplateKeepOff; region: string | null; aiRegion: AiRegion }
 
 export type AddPlace = { seats: number; floor: number; onQuote: (seats: number) => Promise<ConsoleResult<{ quote: SeatsQuote }>>; onChange: (seats: number) => Promise<ConsoleResult> }
 
@@ -63,10 +64,12 @@ type NewWorkspaceViewProps = {
     regions?: WorkspaceRegion[]
     // The organization's default route and features, which the new workspace starts from.
     aiData?: AiDataSettings
+    // Off where the view is framed by another site: Chromium refuses autofocus in a cross-origin frame and says so in its console.
+    autoFocus?: boolean
     onCreate: (workspace: NewWorkspace) => Promise<ConsoleResult<CreatedWorkspace>>
 }
 
-export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limitReached, trialing = false, addPlace = null, block, templates = [], regions = [], aiData = DEFAULT_AI_DATA, onCreate }: NewWorkspaceViewProps) {
+export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limitReached, trialing = false, addPlace = null, block, templates = [], regions = [], aiData = DEFAULT_AI_DATA, autoFocus = true, onCreate }: NewWorkspaceViewProps) {
     const t = useTranslations('organization.create')
     const tWorkspaces = useTranslations('organization.workspaces')
     const errorText = useErrorText()
@@ -79,6 +82,7 @@ export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limi
     const [logoTooLarge, setLogoTooLarge] = useState(false)
     const [picked, setPicked] = useState<number | null>(null)
     const [templateIds, setTemplateIds] = useState<string[]>([])
+    const [keepOff, setKeepOff] = useState<TemplateKeepOff>({})
     const [pickedRegion, setRegion] = useState<string | null>(null)
     const [aiRegion, setAiRegion] = useState<AiRegion>(aiData.region)
     const timeZone = useTimeZone()
@@ -112,7 +116,7 @@ export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limi
         creatingNow.current = true
         setCreating(true)
         setError(null)
-        const result = await onCreate({ name: name.trim(), adminEmail, logo: logo?.file ?? null, starting: credits > 0 ? { credits, requestId } : null, templateIds, region, aiRegion })
+        const result = await onCreate({ name: name.trim(), adminEmail, logo: logo?.file ?? null, starting: credits > 0 ? { credits, requestId } : null, templateIds, keepOff, region, aiRegion })
         creatingNow.current = false
         setCreating(false)
         if (result.ok) setCreated(result)
@@ -168,7 +172,7 @@ export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limi
                                     </FileDropzone>
                                     <div className="min-w-0 flex-1">
                                         <Field label={t('name')} htmlFor="new-workspace-name" error={nameTooLong ? t('nameTooLong', { max: WORKSPACE_NAME_MAX }) : undefined}>
-                                            <Input id="new-workspace-name" autoFocus required placeholder={t('namePlaceholder')} value={name} onChange={event => setName(event.target.value)} />
+                                            <Input id="new-workspace-name" autoFocus={autoFocus} required placeholder={t('namePlaceholder')} value={name} onChange={event => setName(event.target.value)} />
                                         </Field>
                                     </div>
                                 </div>
@@ -183,6 +187,7 @@ export function NewWorkspaceView({ brand, email: invitation, reserveMicros, limi
                                 {templates.length > 0 && (
                                     <Field label={t('templates')} optional helperText={t('templatesHint')}>
                                         <TemplateChecklist templates={templates} picked={templateIds} onChange={setTemplateIds} />
+                                        {templateIds.length > 0 && <TemplateActivationChoice className="mt-1" value={keepOff} onChange={setKeepOff} />}
                                     </Field>
                                 )}
                                 <StartingCreditField credits={credits} reserve={reserve} onPick={setPicked} />

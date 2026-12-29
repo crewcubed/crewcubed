@@ -49,7 +49,7 @@ import { MCP_CALL_TOOL, MCP_SEARCH_TOOL, mcpSearchTool, mcpToolCatalog, mcpTools
 import { mcpCallTool } from './mcp-wire.js'
 import { MAX_SENT_TOOLS, NO_MCP, TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, bridgedToolCallTool, checkingItsArguments, heldGroup, heldToolOf, heldToolsOf, toolCallTool, toolSearchTool, type HeldGroup, type McpReach } from './tool-search.js'
 import { onDemandFamilyNote, switchedOffFamilies, type CapabilityKey } from './catalog.js'
-import { productText } from '../brand/brand.js'
+import { boxHasRoutines, boxHasTriggers, productText } from '../brand/brand.js'
 import { CLI_PROVIDERS } from '../agents/providers.js'
 import { providerRuntime } from '../agents/provider-registry.js'
 import { closeAgentDb } from '../db/agentDb.js'
@@ -107,6 +107,19 @@ export const CHECKIN_TOOL_NAMES: ReadonlySet<string> = new Set([
     'report_to_member',
 ])
 
+// A subscription searches with its own tool (a CLI's, see CLAUDE_RUN_TOOLS; Grok's, see grokSearchFetch), unless
+// the account was refused it.
+function ownsWebSearch(ctx: RunContext): boolean {
+    const runtime = providerRuntime(ctx.provider)
+    return runtime.ownWebSearch && !runtime.ownWebSearchRefused?.(ctx.agent.resolved.connection)
+}
+
+// With routines off, no coworker keeps any; the Chief of Staff still keeps its promises to come back.
+function routineTools(ctx: RunContext): ToolSet {
+    if (boxHasRoutines()) return scheduleTools(ctx)
+    return ctx.agent.config.kind === 'foreman' ? scheduleTools(ctx, { checkInsOnly: true }) : {}
+}
+
 // The hub tools of a check-in's brief are its own read-only ones, and the token it came with opens
 // nothing else on the hub. No board gesture: nobody is watching.
 function checkinTools(ctx: RunContext): ToolSet {
@@ -120,14 +133,14 @@ function checkinTools(ctx: RunContext): ToolSet {
         ...(cfg.web ? webTools(ctx) : {}),
         ...(cfg.memory ? memoryTools(ctx) : {}),
         ...(cfg.skills ? skillTools(ctx) : {}),
-        ...(cfg.brain ? foremanBrainTools() : {}),
-        ...(cfg.schedule ? scheduleTools(ctx) : {}),
-        ...(cfg.trigger ? triggerTools(ctx) : {}),
+        ...(cfg.brain ? foremanBrainTools(ctx) : {}),
+        ...(cfg.schedule ? routineTools(ctx) : {}),
+        ...(cfg.trigger && boxHasTriggers() ? triggerTools(ctx) : {}),
         ...(cfg.db ? dbTools(ctx) : {}),
         ...(cfg.sharedDb ? sharedDbTools(ctx) : {}),
         ...reportToMemberTool(ctx),
     }
-    if (providerRuntime(ctx.provider).ownWebSearch) delete offered.web_search
+    if (ownsWebSearch(ctx)) delete offered.web_search
     const tools = Object.fromEntries(Object.entries(offered).filter(([name]) => CHECKIN_TOOL_NAMES.has(name)))
     const hubSpecs = new Set((ctx.agent.brief?.tools ?? []).filter(spec => spec.kind === 'hub').map(spec => spec.name))
     for (const [name, hubTool] of Object.entries(foremanTools(ctx))) if (hubSpecs.has(name)) tools[name] = hubTool
@@ -178,14 +191,13 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     if (cfg.shared) add('shared', sharedTools(ctx))
     if (cfg.shell) add('shell', shellTools(ctx))
     if (cfg.web) add('web', webTools(ctx))
-    // A CLI searches with its own tool, on the subscription; see CLAUDE_RUN_TOOLS.
-    if (providerRuntime(ctx.provider).ownWebSearch) delete tools.web_search
+    if (ownsWebSearch(ctx)) delete tools.web_search
     if (cfg.memory) add('memory', memoryTools(ctx))
     if (cfg.db) add('db', dbTools(ctx))
     if (cfg.sharedDb) add('sharedDb', sharedDbTools(ctx))
     // Called by a coworker, nobody of the workspace is behind the Chief of Staff: it proposes to the
     // brain as a coworker does, rather than writing it.
-    if (cfg.brain) add('brain', ctx.agent.config.kind === 'foreman' && !ctx.called ? foremanBrainTools() : brainTools(ctx))
+    if (cfg.brain) add('brain', ctx.agent.config.kind === 'foreman' && !ctx.called ? foremanBrainTools(ctx) : brainTools(ctx))
     if (cfg.skills) {
         const skills = skillTools(ctx)
         add('skills', skills)
@@ -193,8 +205,8 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     }
     if (cfg.skills && config.selfImprovement.enabled) add('skills', skillProposeTool(ctx))
     if (config.selfImprovement.enabled) add('self', selfTools(ctx))
-    if (cfg.schedule) add('schedule', scheduleTools(ctx))
-    if (cfg.trigger) add('trigger', triggerTools(ctx))
+    if (cfg.schedule) add('schedule', routineTools(ctx))
+    if (cfg.trigger && boxHasTriggers()) add('trigger', triggerTools(ctx))
     if (cfg.delegate) add('delegate', delegateTools(ctx, await delegationRoutes(ctx.agent)))
     if (cfg.callAgent && ctx.callTargets?.length) add('callAgent', callAgentTools(ctx))
     // The Chief of Staff's brief reads the team on the hub under other names (get_team_status, list_runs,
@@ -254,7 +266,9 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     let heldBackMcp: McpCatalogEntry[] | undefined
     let mcpReach: McpReach = NO_MCP
     if (!CLI_PROVIDERS.has(ctx.provider) && agentMcpServers(ctx.agent).length > 0) {
-        const pooled = await pooledMcpServers(ctx.agent)
+        const unreachable: string[] = []
+        const pooled = await pooledMcpServers(ctx.agent, name => unreachable.push(name))
+        ctx.unreachableMcp = unreachable
         const servers = askingWhereAsked(config.readOnly ? pooled.map(readingMcp) : pooled, askingServers(agentMcpServers(ctx.agent)), ctx)
         const mcpTools = pooledMcpToolSet(servers)
         const listed: McpReach['tools'] = []

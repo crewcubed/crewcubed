@@ -1,5 +1,5 @@
 import { escapeRegExp } from '@rerun/contracts'
-import matter from 'gray-matter'
+import { parseFrontmatter } from '../lib/frontmatter.js'
 
 // Rerun's tools for a model that takes none of its own (Microsoft 365 Copilot): each tool is described
 // as a Markdown code block whose language is the tool's name and whose body is its arguments in YAML,
@@ -83,7 +83,7 @@ export function needsNudge(text: string, broken: string[], { afterTools = false 
 
 function parseArguments(body: string): Record<string, unknown> | null {
     try {
-        const data = matter(`---\n${body}\n---\n`).data as unknown
+        const data = parseFrontmatter(`---\n${body}\n---\n`).data as unknown
         if (data && typeof data === 'object' && !Array.isArray(data)) return data as Record<string, unknown>
         if (data == null && !body.trim()) return {}
     } catch {
@@ -111,7 +111,12 @@ function fencePattern(names: string[]): RegExp {
 }
 
 // A block still holding the template of the list (`path: <string>`) is the model echoing the list.
-const TEMPLATE_ECHO = /:\s*<(?:string|object|boolean|number|integer|list of|value)[^>]*>/
+const TEMPLATE_SLOT = /:\s*<(?:string|object|boolean|number|integer|list of|value)/
+
+function echoesTemplate(body: string): boolean {
+    const slot = TEMPLATE_SLOT.exec(body)
+    return slot !== null && body.includes('>', slot.index + slot[0].length)
+}
 
 export function parseToolCalls(text: string, names: string[]): { calls: TextToolCall[]; before: string; broken: string[] } {
     if (!names.length) return { calls: [], before: text, broken: [] }
@@ -121,7 +126,7 @@ export function parseToolCalls(text: string, names: string[]): { calls: TextTool
     for (const match of text.matchAll(fencePattern(names))) {
         before ??= text.slice(0, match.index)
         const body = match[2] ?? ''
-        const input = TEMPLATE_ECHO.test(body) ? null : parseArguments(body)
+        const input = echoesTemplate(body) ? null : parseArguments(body)
         const toolName = match[1]!
         if (!input) {
             broken.push(toolName)

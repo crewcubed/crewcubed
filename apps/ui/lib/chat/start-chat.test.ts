@@ -1,11 +1,13 @@
 import { serializeApprovalDecisions } from '@rerun/contracts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mocks = vi.hoisted(() => ({ chat: vi.fn(), recordAudit: vi.fn(async () => {}) }))
+const mocks = vi.hoisted(() => ({ chat: vi.fn(), recordAudit: vi.fn(async () => {}), emitReplyWebhook: vi.fn(async () => {}), auditSourceOfRequest: vi.fn(async () => 'mobile'), selectMaybeSingle: vi.fn<(...query: unknown[]) => Promise<{ data: { kind: string } | null; error: null }>>(async () => ({ data: null, error: null })) }))
+vi.mock('@/supabase/serviceRole', () => ({ createServiceRoleClient: () => ({}) }))
+vi.mock('@/supabase/supabase-helpers', () => ({ selectMaybeSingle: mocks.selectMaybeSingle }))
 vi.mock('@/lib/engine/client', () => ({ chat: mocks.chat }))
 vi.mock('@/lib/brand/connection', () => ({ offersTeamRequests: vi.fn(async () => false) }))
-vi.mock('@/lib/webhooks/hub-events', () => ({ emitReplyWebhook: vi.fn(async () => {}) }))
-vi.mock('@/app/api/_services/audit.service', () => ({ recordAudit: mocks.recordAudit }))
+vi.mock('@/lib/webhooks/hub-events', () => ({ emitReplyWebhook: mocks.emitReplyWebhook }))
+vi.mock('@/app/api/_services/audit.service', () => ({ recordAudit: mocks.recordAudit, auditSourceOfRequest: mocks.auditSourceOfRequest }))
 
 const { startChat } = await import('./start-chat')
 
@@ -30,7 +32,7 @@ describe('an answer to a card', () => {
 
     it('signs one sent through the API, with no author, by whoever the key acts for', async () => {
         const by = { kind: 'apiKey', keyId: 'k1', name: 'Zapier' } as const
-        await startChat(conn, 'eng-nova', { message: decisions, source: 'api' }, null, by)
+        await startChat(conn, 'eng-nova', { message: decisions, source: 'api' }, null, { auditBy: by })
         expect(mocks.recordAudit).toHaveBeenCalledWith(7, by, expect.objectContaining({ action: 'actionApproved' }))
     })
 
@@ -39,5 +41,52 @@ describe('an answer to a card', () => {
         mocks.chat.mockResolvedValue(new Response('busy', { status: 500 }))
         await startChat(conn, 'eng-nova', { message: decisions, author: { id: 'u1' } }, null)
         expect(mocks.recordAudit).not.toHaveBeenCalled()
+    })
+})
+
+describe('the webhook of an answer (RER-1775)', () => {
+    it("names the card whose button sent it, and where it was pressed", async () => {
+        await startChat(conn, 'eng-nova', { message: decisions, sessionId: 'eng-session', author: { id: 'u1' } }, null, { answering: 'call-1' })
+        expect(mocks.emitReplyWebhook).toHaveBeenCalledWith(expect.objectContaining({ engineSessionId: 'eng-session', requestId: 'call-1', source: 'mobile' }))
+    })
+
+    it('reads a text no card named as typed in the chat', async () => {
+        await startChat(conn, 'eng-nova', { message: decisions, sessionId: 'eng-session', author: { id: 'u1' } }, null)
+        expect(mocks.emitReplyWebhook).toHaveBeenCalledWith(expect.objectContaining({ requestId: null, source: 'chat' }))
+        expect(mocks.auditSourceOfRequest).not.toHaveBeenCalled()
+    })
+})
+
+describe('a queued message', () => {
+    it('stops retrying once the client that sent it is gone (RER-1768)', async () => {
+        const client = new AbortController()
+        mocks.chat.mockImplementation(async () => {
+            client.abort()
+            return Response.json({ code: 'run_in_flight' }, { status: 409 })
+        })
+        const res = await startChat(conn, 'eng-nova', { message: 'Also fix the thumbnails', author: { id: 'u1' } }, [0, 0, 0], { signal: client.signal })
+        expect(res.status).toBe(409)
+        expect(mocks.chat).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps retrying while that client still waits', async () => {
+        mocks.chat.mockResolvedValueOnce(Response.json({ code: 'run_in_flight' }, { status: 409 })).mockResolvedValueOnce(new Response('ok'))
+        const res = await startChat(conn, 'eng-nova', { message: 'Also fix the thumbnails', author: { id: 'u1' } }, [0, 0, 0], { signal: new AbortController().signal })
+        expect(res.ok).toBe(true)
+        expect(mocks.chat).toHaveBeenCalledTimes(2)
+    })
+})
+
+// RER-1645: a coworker called from a General opens a thread of its own each time.
+describe('a message in a General', () => {
+    it('tells the engine it is one, and only there', async () => {
+        mocks.selectMaybeSingle.mockResolvedValueOnce({ data: { kind: 'general' }, error: null })
+        await startChat(conn, 'eng-nova', { sessionId: 'engine-general', message: 'Ask Sam for the quotes', author: { id: 'u1' } }, null)
+        expect(mocks.chat.mock.calls[0][2]).toMatchObject({ general: true })
+        expect(mocks.selectMaybeSingle.mock.calls[0][3]).toEqual({ engine_session_id: 'engine-general' })
+
+        mocks.selectMaybeSingle.mockResolvedValueOnce({ data: { kind: 'thread' }, error: null })
+        await startChat(conn, 'eng-nova', { sessionId: 'engine-thread', message: 'Ask Sam for the quotes', author: { id: 'u1' } }, null)
+        expect(mocks.chat.mock.calls[1][2]).not.toHaveProperty('general')
     })
 })

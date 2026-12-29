@@ -15,7 +15,9 @@
         "details": "Coworker ayrıntıları",
         "edit": "Sabitlenenleri düzenle",
         "unreadLabel": "{name}, okunmadı",
-        "waitingLabel": "{name}, sizi bekliyor"
+        "waitingLabel": "{name}, sizi bekliyor",
+        "mute": "{name} sessize al",
+        "unfollow": "Zamanlanmış görevlerini takip etmeyi bırak"
     },
     "row": {
         "label": "{name}, {line}",
@@ -90,6 +92,14 @@
         "title": "Sizi bekliyor",
         "close": "Kapat",
         "settings": "Bildirim ayarları",
+        "markLabel": "Bildirimleri okundu işaretle",
+        "markRead": "{count, plural, one {# bildirimi okundu işaretle} other {# bildirimi okundu işaretle}}",
+        "nothingToMark": "İşaretlenecek bildirim yok",
+        "clearAll": "{count, plural, one {# istek dahil tümünü temizle} other {# istek dahil tümünü temizle}}",
+        "clearAllTitle": "Tüm bildirimler temizlensin mi?",
+        "clearAllMessage": "{count, plural, one {Bekleyen # istek yanıtlanmadan gelen kutusundan kalkar ve coworker'ınız yanıtı beklemeye devam eder.} other {Bekleyen # istek yanıtlanmadan gelen kutusundan kalkar ve coworker'larınız yanıtı beklemeye devam eder.}}",
+        "clearAllConfirm": "Tümünü temizle",
+        "cancel": "İptal",
         "loadFailed": "Bildirimlerinizi yükleyemedik.",
         "retry": "Tekrar dene",
         "settled": "Her şey tamam",
@@ -105,6 +115,8 @@
         "row": {
             "detail": "{agent} · {title}",
             "label": "{headline}, {detail}",
+            "read": "Okundu",
+            "markRead": "Okundu olarak işaretle",
             "opensConversation": "Sohbeti açar"
         },
         "mention": {
@@ -142,6 +154,15 @@
         "minutes": "{count} dk",
         "asks": "{name} soruyor",
         "othersAtWork": "+{count} çalışıyor"
+    },
+    "watch": {
+        "askChief": "{named, select, yes {{name} adlı kişiye sor} other {Chief of Staff’a sor}}",
+        "atWork": "Çalışıyor",
+        "reply": "Yanıtla",
+        "thinking": "Düşünüyor…",
+        "openOnPhone": "iPhone’unuzdan bağlayın",
+        "others": "{count, plural, one {+# kişi daha sizi bekliyor} other {+# kişi daha sizi bekliyor}}",
+        "failed": "Mesajınız gönderilmedi. Tekrar deneyin."
     },
     "boxes": {
         "newBox": "Yeni Box",

@@ -838,7 +838,10 @@
                 "generate": "Piese muzicale"
             },
             "image": {
-                "generate": "Imagini"
+                "generate": "Imagini",
+                "gpt": {
+                    "generate": "Imagini GPT"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "Se încheie la {date}",
         "pastDue": "Plată respinsă",
         "manage": "Gestionați-l de pe telefon."
+    },
+    "referralPreview": {
+        "title": "Un prieten vă invită pe {brand}",
+        "titleNamed": "{name} vă invită pe {brand}",
+        "description": "Coworkeri AI care lucrează pentru dumneavoastră. Abonați-vă prin acest link și primiți fiecare o lună gratuită de {brand}."
     },
     "invite": {
         "title": "Un prieten se abonează, primiți fiecare câte o lună",

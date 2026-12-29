@@ -838,7 +838,10 @@
                 "generate": "Müzik parçaları"
             },
             "image": {
-                "generate": "Görseller"
+                "generate": "Görseller",
+                "gpt": {
+                    "generate": "GPT görselleri"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "Bitiş: {date}",
         "pastDue": "Ödeme reddedildi",
         "manage": "Telefonunuzdan yönetin."
+    },
+    "referralPreview": {
+        "title": "Arkadaşınızdan {brand} daveti",
+        "titleNamed": "{name} sizi davet ediyor: {brand}",
+        "description": "Sizin için çalışan yapay zekâ coworker'ları. Bu bağlantıyla abone olun, ikiniz de bir ay ücretsiz {brand} kazanın."
     },
     "invite": {
         "title": "Bir arkadaşınız abone olur, ikiniz de bir ay kazanırsınız",

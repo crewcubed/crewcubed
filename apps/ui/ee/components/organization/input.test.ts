@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { normalizeHostname } from '@/ee/lib/organizations/hostname'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
+
 import { brandProblems, iconProblem, isHttpsUrl, readCredits, readHostname, wholeCredits } from './input'
 import type { BrandFields } from './types'
 
@@ -41,6 +44,22 @@ describe('readHostname', () => {
 
     it.each(['', 'acme', 'app..acme.com', '-app.acme.com', 'app_1.acme.com', '203.0.113.7', 'app.acme.c', 'a b.acme.com', '*.acme.com'])('refuses %j', value => {
         expect(readHostname(value).problem).toBe('invalid')
+    })
+
+    it('reads a long paste of separators in one pass', () => {
+        expect(elapsedMs(() => readHostname(':'.repeat(100_000) + '\nx'))).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(elapsedMs(() => readHostname('a/'.repeat(50_000) + '\u2028x'))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it('cuts a pasted address where it did before', () => {
+        const previous = (value: string) => {
+            const hostname = value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#:].*$/, '').replace(/\.$/, '')
+            const name = normalizeHostname(hostname)
+            if (!name) return { hostname, problem: 'invalid' }
+            return { hostname: name, problem: name.split('.').length < 3 ? 'apex' : null }
+        }
+        const samples = ['app.acme.com\nwww.acme.com/x', 'app.acme.com/x\nwww.acme.com', 'https://app.acme.com:443/a?b#c', 'app.acme.com?x\r\n', 'a:b\u2028c.acme.com', 'app.acme.com.', '']
+        for (const value of samples) expect(readHostname(value)).toEqual(previous(value))
     })
 })
 

@@ -15,7 +15,7 @@ export function nameFromTitle(title: string, domain: string): string | null {
     const label = squash(domainLabel(domain))
     const parts = title
         .split(/\s[|–—\-:·•]\s|\s{2,}/)
-        .map(part => part.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim())
+        .map(part => part.replace(/^[^\p{L}\p{N}]+|(?<![^\p{L}\p{N}])[^\p{L}\p{N}]+$/gu, '').trim())
         .filter(part => squash(part).length > 1 && !GENERIC_TITLE_PARTS.test(part))
     if (!parts.length) return null
     return parts.find(part => label.includes(squash(part)) || squash(part).includes(label)) ?? parts[0]

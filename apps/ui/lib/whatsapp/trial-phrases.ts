@@ -1,13 +1,13 @@
 import { generateObject } from 'ai'
 import { z } from 'zod'
 
-import { hasOpenRouterKey, openrouter } from '@/lib/ai/openrouter'
+import { COPY_MODEL, hasOpenRouterKey, openrouter } from '@/lib/ai/openrouter'
 import type { WhatsAppLanguage } from './templates'
 
 // The phrase W2 slots into its template, read off what the company told us it needs. A null means
 // the source does not hold one worth sending, and the message falls back to its generic words.
 
-const PHRASE_MODEL = process.env.RERUN_WHATSAPP_PHRASE_MODEL ?? 'anthropic/claude-haiku-4.5'
+const PHRASE_MODEL = process.env.RERUN_WHATSAPP_PHRASE_MODEL ?? COPY_MODEL
 const TIMEOUT_MS = 20_000
 const SOURCE_LIMIT = 6000
 const PHRASE_LIMIT = 90
@@ -39,7 +39,7 @@ async function phrase(task: string, source: string, language: WhatsAppLanguage):
             temperature: 0,
             abortSignal: AbortSignal.timeout(TIMEOUT_MS),
         })
-        const clean = object.phrase?.replace(/[*_~`"]/g, '').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim()
+        const clean = object.phrase?.replace(/[*_~`"]/g, '').replace(/\s+/g, ' ').replace(/(?<![.\s])[.\s]+$/, '').trim()
         return clean && clean.length <= PHRASE_LIMIT ? clean : null
     } catch (err) {
         console.error('[whatsapp] phrase failed', err instanceof Error ? err.message : err)

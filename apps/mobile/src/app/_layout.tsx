@@ -7,6 +7,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { FirstOpenUpdate } from '@/lib/crew-cubed-first-open' // [CREW-CUBED] first: it reads the push that opened the app before background-pushes clears it
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
+import { CallHost } from '@/call/CallHost'
+import { CarHost, CarSignedOut } from '@/car/CarHost'
 import { BuddyClock } from '@/components/buddy/motion'
 import { WhatsNewWatch } from '@/components/changelog/WhatsNewWatch'
 import { LAST_CONVERSATION } from '@/components/chat/conversation-pages'
@@ -48,6 +50,7 @@ import { useAppearanceLoaded } from '@/theme/appearance'
 import { ReducedMotionOverride } from '@/theme/ReducedMotionOverride'
 import { useColorSchemeName } from '@/theme/theme'
 import { brand, palette } from '@/theme/tokens'
+import '@/watch/requests'
 
 SplashScreen.preventAutoHideAsync()
 SplashScreen.setOptions({ fade: true, duration: 250 })
@@ -108,33 +111,37 @@ function App() {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme
     const navigationTheme = { ...base, colors: { ...base.colors, primary: brand.base, background: palette[scheme].background, card: palette[scheme].card, text: palette[scheme].foreground, border: palette[scheme].border } }
 
+    // What stands before the app itself, which alone runs calls.
+    const gate = updateRequired ? (
+        <UpdateRequired />
+    ) : secondStep ? (
+        <SecondFactor onSignOut={() => void signOut()} />
+    ) : signedIn && aiConsent.state === 'needed' ? (
+        <OnboardingShell>
+            <AiConsent onAgree={aiConsent.grant} onDecline={() => void signOut()} />
+        </OnboardingShell>
+    ) : settled && route.kind === 'onboarding' ? (
+        <OnboardingShell>
+            <Onboarding key={me.workspace.id} state={route.state} onDone={() => void onOnboarded()} onRefused={reload} />
+        </OnboardingShell>
+    ) : settled && route.kind === 'waitlist' ? (
+        <OnboardingShell>
+            <WaitlistNotice />
+        </OnboardingShell>
+    ) : inactiveWorkspace && route.kind === 'loading' ? (
+        <OnboardingShell>{null}</OnboardingShell>
+    ) : inactiveWorkspace ? (
+        <NoPlan />
+    ) : null
+
     return (
         <ThemeProvider value={navigationTheme}>
             {/* iOS picks the bar's ink from the appearance on its own; Android keeps light icons unless told. */}
             <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
             {settled && !updateRequired && aiConsent.state !== 'needed' && <AcceptHeldInvite />}
+            <CarSignedOut blocked={!signedIn || gate !== null} />
             <BuddyClock>
-                {updateRequired ? (
-                    <UpdateRequired />
-                ) : secondStep ? (
-                    <SecondFactor onSignOut={() => void signOut()} />
-                ) : signedIn && aiConsent.state === 'needed' ? (
-                    <OnboardingShell>
-                        <AiConsent onAgree={aiConsent.grant} onDecline={() => void signOut()} />
-                    </OnboardingShell>
-                ) : settled && route.kind === 'onboarding' ? (
-                    <OnboardingShell>
-                        <Onboarding key={me.workspace.id} state={route.state} onDone={() => void onOnboarded()} onRefused={reload} />
-                    </OnboardingShell>
-                ) : settled && route.kind === 'waitlist' ? (
-                    <OnboardingShell>
-                        <WaitlistNotice />
-                    </OnboardingShell>
-                ) : inactiveWorkspace && route.kind === 'loading' ? (
-                    <OnboardingShell>{null}</OnboardingShell>
-                ) : inactiveWorkspace ? (
-                    <NoPlan />
-                ) : (
+                {gate ?? (
                     <CoworkerLooks>
                         <HolidayTheme>
                             <InboxProvider>
@@ -215,6 +222,8 @@ function App() {
                                 {signedIn && <PlanNudgeWatch />}
                                 {signedIn && <WhatsNewWatch />}
                                 {/* [CREW-CUBED] Chief asks an admin */}{signedIn && <ChiefRequestsWatch />}
+                                {signedIn && <CallHost />}
+                                {signedIn && <CarHost />}
                                 {PERF_LOG && <FrameMonitor top={4} />}
                                 <OpenStartRoute />
                             </InboxProvider>

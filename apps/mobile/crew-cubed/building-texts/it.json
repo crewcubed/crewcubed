@@ -39,6 +39,18 @@
   "from": "f95f7350",
   "to": "Edificio senza titolo"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Edifici"
+ },
+ "brain.access.search": {
+  "from": "183ed14e",
+  "to": "Cerca persone, Edifici, coworker"
+ },
+ "brain.access.viaBox": {
+  "from": "6b1ae7d6",
+  "to": "tramite Edificio"
+ },
  "brain.box.empty": {
   "from": "41f542c4",
   "to": "Ancora nulla archiviato in questo Edificio"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Edifici"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "6b1ae7d6",
+  "to": "tramite Edificio"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",
