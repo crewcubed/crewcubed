@@ -24,7 +24,8 @@
             "maxDuration": 60
         },
         "api/v1.ts": {
-            "maxDuration": 300
+            "maxDuration": 300,
+            "includeFiles": "cube-parts/**"
         }
     },
     "crons": [

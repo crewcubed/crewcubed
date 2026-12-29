@@ -8,7 +8,9 @@ Member to another Dept. (`PATCH /v1/crew-members/{id}/dept`, admins), saving a C
 (`POST /v1/crew-members/{id}/template`, only people on the organization's own team, as on the desktop) and
 `GET /v1/abilities` (whether the caller is on that team), `GET /v1/picture-names` (the name of each picture of the organization's library by its id, so the apps draw a copy of a cube as that cube), and each person's pinned Crew Members for a
 workspace (`GET` and `PUT /v1/pins`, any member, their own list only; design in
-`docs/crew-cubed/conversation-order.md`), and Upgrades (`GET` and `POST /v1/upgrades`,
+`docs/crew-cubed/conversation-order.md`), the cubes customers make
+(`PUT` and `DELETE /v1/crew-members/{id}/custom-cube`, `POST /v1/custom-cubes`: drawn here from `cube-parts/` and given to the hub as the
+Crew Member's own picture; design in `docs/crew-cubed/designs/custom-cubes.md`), and Upgrades (`GET` and `POST /v1/upgrades`,
 `POST /v1/upgrades/billing`, AI credit packs `POST /v1/upgrades/credits`, Stripe's `POST /v1/stripe/webhook`; design in `docs/crew-cubed/upgrades.md`). It holds the
 organization key and does all of this through the hub's organization API. The design is
 `docs/crew-cubed/our-chief.md`.

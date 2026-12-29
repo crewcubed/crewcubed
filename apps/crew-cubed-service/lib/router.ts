@@ -9,6 +9,7 @@ import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
 import { screenPage } from './chief-screens.js'
 import { sharePage } from './share-page.js'
+import { readCustomCubes, saveCustomCube, takeOffCustomCube } from './custom-cubes.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, renameWorkspace, saveAsTemplate, switchCrewMember } from './handlers.js'
@@ -252,6 +253,11 @@ function shareStore(env: ServiceEnv, send: typeof fetch) {
     return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not reach this link. Try again in a moment.')
 }
 
+function cubeStore(env: ServiceEnv, send: typeof fetch) {
+    if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
+    return upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'Crew Cubed could not save this cube. Try again in a moment.')
+}
+
 function requestStore(env: ServiceEnv, send: typeof fetch, workspaceId: number): RequestStore {
     if (!env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) throw new ServiceError('servicePaused', NOT_SET_UP)
     return { redis: upstash({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }), workspaceId, nowSeconds: () => Math.floor(Date.now() / 1000), voidBefore: voidBefore(env) }
@@ -405,6 +411,10 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (signIn && req.method === 'POST') return jsonResponse(await markSignedIn(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
         const vaultSignedIn = path.match(/^\/v1\/vault\/([^/]+)\/signed-in$/)?.[1]
         if (vaultSignedIn && req.method === 'POST') return jsonResponse(await markVaultSignedIn(caller, session, decodeURIComponent(vaultSignedIn)))
+        if (path === '/v1/custom-cubes' && req.method === 'POST') return jsonResponse(await readCustomCubes(cubeStore(env, send), caller, body))
+        const cubed = path.match(/^\/v1\/crew-members\/([^/]+)\/custom-cube$/)?.[1]
+        if (cubed && req.method === 'PUT') return jsonResponse(await saveCustomCube(cubeStore(env, send), caller, session, decodeURIComponent(cubed), body))
+        if (cubed && req.method === 'DELETE') return jsonResponse(await takeOffCustomCube(caller, session, decodeURIComponent(cubed)))
         const share = path.match(/^\/v1\/crew-members\/([^/]+)\/share$/)?.[1]
         if (path === '/v1/shares' && req.method === 'POST') return jsonResponse(await wrapShare(org, shareStore(env, send), caller, session, body, env.SHARE_ORIGIN ?? DEFAULT_SHARE_ORIGIN))
         const added = path.match(/^\/v1\/shares\/([^/]+)\/add$/)?.[1]

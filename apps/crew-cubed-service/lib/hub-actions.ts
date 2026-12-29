@@ -20,6 +20,8 @@ export const HUB_ACTIONS = {
     getSharedAgent: { name: 'getSharedAgentAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
     installSharedAgent: { name: 'installSharedAgentAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
     listAgentShares: { name: 'listAgentSharesAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
+    uploadCoworkerImage: { name: 'uploadCoworkerImageAction', source: 'apps/ui/app/api/_actions/coworker-image.actions.ts' },
+    wearCoworkerImage: { name: 'wearCoworkerImageAction', source: 'apps/ui/app/api/_actions/coworker-image.actions.ts' },
     revokeAgentShare: { name: 'revokeAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
@@ -40,8 +42,10 @@ export function hubChanged(detail: string): ServiceError {
 }
 
 type ActionArg = string | number | boolean | null | readonly ActionArg[] | { readonly [key: string]: ActionArg }
+// A form is only ever an argument of its own, never inside another one.
+type ActionArgs = readonly (ActionArg | FormData)[]
 
-export async function callHubAction(session: HubActionSession, action: HubActionName, args: readonly ActionArg[], { timeoutMs = TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<unknown> {
+export async function callHubAction(session: HubActionSession, action: HubActionName, args: ActionArgs, { timeoutMs = TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<unknown> {
     const { name } = HUB_ACTIONS[action]
     const first = await post(session, await actionId(session, name), args, timeoutMs)
     if (first !== NOT_FOUND) return first
@@ -87,18 +91,19 @@ export function actionIdIn(script: string, name: string): string | null {
     return script.match(pattern)?.[1] ?? null
 }
 
-async function post(session: HubActionSession, id: string, args: readonly ActionArg[], timeoutMs: number): Promise<unknown> {
+async function post(session: HubActionSession, id: string, args: ActionArgs, timeoutMs: number): Promise<unknown> {
+    const body = encodeArgs(args)
     const res = await session.send(new URL(DISCOVERY_PAGE, session.origin), {
         method: 'POST',
         headers: {
             'next-action': id,
             accept: 'text/x-component',
-            'content-type': 'text/plain;charset=UTF-8',
+            ...(typeof body === 'string' && { 'content-type': 'text/plain;charset=UTF-8' }),
             origin: new URL(session.origin).origin,
             ...(session.token && { authorization: `Bearer ${session.token}` }),
             ...(session.workspaceId !== undefined && { [CREW_CUBED_SERVICE_HEADERS.workspace]: String(session.workspaceId) }),
         },
-        body: encodeArgs(args),
+        body,
         redirect: 'manual',
         signal: AbortSignal.timeout(timeoutMs),
     })
@@ -109,9 +114,20 @@ async function post(session: HubActionSession, id: string, args: readonly Action
     return actionResultOf(await res.text())
 }
 
-// React's encodeReply for plain JSON values: a JSON array, every string's leading `$` escaped as `$$`.
-export function encodeArgs(args: readonly ActionArg[]): string {
-    return JSON.stringify(args.map(escapeArg))
+// React's encodeReply. Plain values: a JSON array, every string's leading `$` escaped as `$$`. With a form among them
+// it is multipart: the array in the field `0`, where a form is `$K<n>`, and the form's own fields as `<n>_<name>`.
+export function encodeArgs(args: ActionArgs): string | FormData {
+    if (!args.some(arg => arg instanceof FormData)) return JSON.stringify((args as readonly ActionArg[]).map(escapeArg))
+    const body = new FormData()
+    let forms = 0
+    const values = args.map(arg => {
+        if (!(arg instanceof FormData)) return escapeArg(arg as ActionArg)
+        const id = (++forms).toString(16)
+        arg.forEach((value, name) => body.append(`${id}_${name}`, value))
+        return `$K${id}`
+    })
+    body.append('0', JSON.stringify(values))
+    return body
 }
 
 function escapeArg(arg: ActionArg): ActionArg {
