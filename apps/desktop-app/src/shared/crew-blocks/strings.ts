@@ -67,6 +67,7 @@ const en = {
     executiveSuite: 'Executive Suite',
     noDept: 'No Dept.',
     lobby: 'Lobby',
+    familyFloor: 'The Family’s Floor',
     hqFloor: 'Floor {n}',
     crewCount: '{n} Crew Members',
     crewCountOne: '1 Crew Member',

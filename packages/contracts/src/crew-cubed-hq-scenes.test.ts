@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { HQ_BUBBLE_GLYPHS, HQ_CHEER_BUBBLES } from './crew-cubed-hq-emoji.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember } from './crew-cubed-hq-input.js'
-import { HQ_AMBIENT_SCENES, HQ_SCENES, hqDeskOf, hqElevatorX, hqExtraActor, hqNeighbours, hqPlanOf, hqRoute, hqWithChimers, type HqPlan, type HqPoint } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_HOME_ONLY_SCENES, HQ_SCENES, hqDeskOf, hqElevatorX, hqExtraActor, hqNeighbours, hqPlanOf, hqRoute, hqWithChimers, type HqPlan, type HqPoint } from './crew-cubed-hq-scenes.js'
 
 const dept = (i: number): HqDept => ({ id: `d${i}`, name: `Dept ${i}`, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })
 const member = (i: number, deptId: string): HqMember => ({ id: `m${i}`, name: `M ${i}`, deptId, status: 'idle', order: i, picture: null, look: null })
@@ -45,7 +45,7 @@ describe('hqPlanOf', () => {
             return { chief: plane.chief!.id, 'guest-1': 'm1', 'guest-2': 'm2' }
         }
         expect(HQ_AMBIENT_SCENES.length).toBeGreaterThan(20)
-        for (const id of HQ_AMBIENT_SCENES) {
+        for (const id of HQ_AMBIENT_SCENES.filter((each) => !HQ_HOME_ONLY_SCENES.includes(each))) {
             for (const pick of [0, 0.4, 0.99]) {
                 const plan = hqPlanOf('p', HQ_SCENES[id], castOf(id), plane, () => pick)
                 expect(plan, id).not.toBeNull()

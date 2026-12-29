@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, FAMILY_ART, FAMILY_STRIP, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
@@ -16,6 +16,8 @@ type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: s
 
 export function Overlay({ plane, seated, onPick, children }: Props) {
     const beds = hqBeds(plane)
+    // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office.
+    const home = plane.floors.some((floor) => floor.kind === 'family')
     return (
         <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor, index) =>
@@ -31,7 +33,7 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
             {plane.floors.flatMap((floor) =>
                 floor.rooms.flatMap((room) =>
                     room.desks.map((desk) => {
-                        if (room.kind === 'chiefs-desk') {
+                        if (room.kind === 'chiefs-desk' && !home) {
                             const at = { left: desk.x - CHIEF_DESK_WIDTH / 2, top: desk.y - CHIEF_DESK_HEIGHT + 2, zIndex: 4 }
                             const chair = { left: desk.x - CHIEF_CHAIR_WIDTH / 2, top: desk.y - CHIEF_CHAIR_HEIGHT - 4, width: CHIEF_CHAIR_WIDTH, height: CHIEF_CHAIR_HEIGHT, zIndex: 2 }
                             return [
@@ -70,6 +72,9 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
                 ),
             )}
             {children}
+            {plane.floors.map((floor) =>
+                floor.kind === 'family' ? <div key="family" className="hq-family-cover" style={{ top: floor.top, width: plane.width, height: floor.height - FAMILY_STRIP, backgroundImage: `url("${FAMILY_ART}")` }} aria-hidden="true" /> : null,
+            )}
         </div>
     )
 }

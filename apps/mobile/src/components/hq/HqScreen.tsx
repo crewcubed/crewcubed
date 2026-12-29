@@ -131,7 +131,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const list = useMemo(() => hqPhoneListFrom(input, { chiefsOffice: t('chiefsOffice'), executiveSuite: t('executiveSuite'), noDept: t('noDept'), untitledDept: t('untitledDept'), chiefOfStaff: t('chiefOfStaff') }), [input, t])
     // What Crew HQ calls a Dept.: Chief's own reads "Chief's Office" (answer 3).
     const deptName = (deptId: string | null) => (deptId && list.depts.get(deptId)?.label) || t('untitledDept')
-    const signOf = (room: HqRoom): string | null => (room.kind === 'dept' ? deptName(room.deptId) : room.kind === 'executive' ? t('executiveSuite') : room.kind === 'chiefs-desk' ? t('chiefsOffice') : null)
+    const signOf = (room: HqRoom): string | null => (room.kind === 'dept' ? deptName(room.deptId) : room.kind === 'executive' ? (wings ? deptName(room.deptId) : t('executiveSuite')) : room.kind === 'chiefs-desk' ? t('chiefsOffice') : null)
 
     const rooms = useMemo(
         () =>

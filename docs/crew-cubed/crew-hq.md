@@ -660,3 +660,18 @@ Done when: `crew-cubed-messages.test.ts` passes and no Crew HQ key in a non-Engl
 - The exact drawings. Step 2's captures are where the look is approved.
 - How step 0's scratch screen reaches Jason's phone. `apps/mobile/eas.json` has the channels `development`, `preview` and `production`; his iOS build listens to `production` and his Android build to `preview`, so a trial sent there reaches every installed build. Settled with Jason at the start of step 0.
 - The items under "Assumed, to confirm".
+
+## The Family's Floor (Home Base)
+
+In a home (the mansion set) the top floor belongs to the family, and nobody ever sees them. `hqFloors` puts
+one `family` floor on top, one storey tall and as wide as the house, with a `family-door` spot every
+`familyDoorGap` px. Both apps draw the floor's wall of closed doors over the characters (`FAMILY_ART`,
+z-index 8), leaving `FAMILY_STRIP` (15) px above the floor line: only the legs of whoever walks there show.
+
+A home has no Chief's Office floor. Butler sits alone in a small office (`chiefs-desk`, 168 px, an ordinary
+desk) at the start of the floor below, beside the rest of his Wing and the breakroom.
+
+Two scenes need that floor and play in no other set (`HQ_HOME_ONLY_SCENES`, `crew-cubed-hq-home.ts`):
+`upstairs-delivery` (one Crew Member carries a message, a package, food or a drink up to a door, hands it
+over and comes back to its desk) and `butler-upstairs` (Butler does the same, and is worn out once back).
+In the corporate set their plan is null, so the director skips them.

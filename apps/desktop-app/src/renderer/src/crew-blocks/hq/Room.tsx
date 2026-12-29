@@ -27,7 +27,8 @@ type Props = {
 export function Room({ room, height, sign, groupLabel, memberIds, lit, art, padding, floorStart, drawnWidth, onDept }: Props) {
     const desks = room.kind === 'dept' || room.kind === 'executive'
     const background =
-        room.kind === 'balcony'
+        room.kind === 'family' ? {}
+        : room.kind === 'balcony'
             ? { backgroundImage: `url("${art}"), url("${TERRACE_ART}")`, backgroundRepeat: 'no-repeat, repeat-x', backgroundPosition: '0 0, 0 0', backgroundSize: 'auto 100%, auto 100%' }
             : { backgroundImage: `url("${art}")`, backgroundRepeat: 'repeat-x', backgroundPosition: `${desks ? padding : PENTHOUSE_WALL_KINDS.has(room.kind) ? floorStart - room.x : 0}px 0`, backgroundSize: 'auto 100%' }
     return (

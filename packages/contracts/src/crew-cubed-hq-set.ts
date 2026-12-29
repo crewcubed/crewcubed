@@ -5,11 +5,12 @@
 
 export type HqDeskRoomKind = 'dept' | 'executive'
 export type HqChiefsOfficeRoomKind = 'chiefs-desk' | 'conference' | 'golf' | 'hoop' | 'punching-bag' | 'gym' | 'tv' | 'balcony'
-// `quarters`: where the crew of a home sleeps, on the bottom floor of a set that has beds.
-export type HqFixedRoomKind = 'breakroom' | 'lobby' | 'quarters' | HqChiefsOfficeRoomKind
+// `quarters`: where the crew of a home sleeps, on the bottom floor of a set that has beds. `family`: the
+// family's floor on top of a home, where the crew delivers and only its legs show.
+export type HqFixedRoomKind = 'breakroom' | 'lobby' | 'quarters' | 'family' | HqChiefsOfficeRoomKind
 export type HqRoomKind = HqDeskRoomKind | HqFixedRoomKind
 
-export const HQ_CORE_SPOTS = ['desk-seat', 'desk-visitor', 'room-door', 'elevator-stop', 'lobby-door', 'mail-desk', 'bed'] as const
+export const HQ_CORE_SPOTS = ['desk-seat', 'desk-visitor', 'room-door', 'elevator-stop', 'lobby-door', 'mail-desk', 'bed', 'family-door'] as const
 export const HQ_ACTIVITIES = ['coffee-machine', 'water-cooler', 'snack-table', 'couch', 'conference-chair', 'putting-green', 'hoop', 'punching-bag', 'weight-bench', 'tv-couch', 'balcony-rail'] as const
 
 export type HqCoreSpot = (typeof HQ_CORE_SPOTS)[number]
@@ -29,12 +30,16 @@ export type HqSetMap = {
     activities: readonly HqActivity[]
     // The width of one bed's place in the living quarters; a set without it has no living quarters.
     bedWidth?: number
+    // The distance between two doors of the family's floor. A set with it is a home: the family lives on
+    // top, and the lead has a small office of its own on the floor below instead of Chief's Office.
+    familyDoorGap?: number
     spots(kind: HqRoomKind, deskColumns: number): HqSpot[]
 }
 
 export function hqRoomWidth(map: HqSetMap, kind: HqRoomKind, deskColumns: number): number {
     if (kind === 'dept' || kind === 'executive') return 2 * map.roomPadding + deskColumns * map.deskColumnWidth
     if (kind === 'quarters') return 2 * map.roomPadding + deskColumns * (map.bedWidth ?? 0)
+    if (kind === 'family') return deskColumns * (map.familyDoorGap ?? 0)
     return map.fixedRoomWidths[kind]
 }
 
@@ -51,6 +56,7 @@ const CORPORATE = {
 const CORPORATE_WIDTHS: Record<HqFixedRoomKind, number> = {
     breakroom: 168,
     quarters: 0,
+    family: 0,
     lobby: 336,
     'chiefs-desk': 216,
     conference: 216,
@@ -87,6 +93,7 @@ function corporateSpots(kind: HqRoomKind, deskColumns: number): HqSpot[] {
         case 'breakroom':
             return [door(CORPORATE_WIDTHS.breakroom), at('coffee-machine', 24), at('water-cooler', 64), at('snack-table', 104), at('couch', 140)]
         case 'quarters':
+        case 'family':
             return []
         case 'lobby':
             return [at('lobby-door', 40), at('mail-desk', 160), at('coffee-machine', 296)]
@@ -125,14 +132,25 @@ export const HQ_CORPORATE_MAP: HqSetMap = {
 // crew's living quarters beside the back hall on the bottom floor
 // (docs/crew-cubed/designs/home-base-mansion.md).
 const MANSION_BED_WIDTH = 68
+const MANSION_DOOR_GAP = 208
+const BUTLERS_OFFICE_WIDTH = 168
 
-// For the living quarters, `beds` is the number of beds: one for each Crew Member the house draws.
-function mansionSpots(kind: HqRoomKind, beds: number): HqSpot[] {
-    if (kind !== 'quarters') return corporateSpots(kind, beds)
-    return Array.from({ length: beds }, (_, index) => at('bed', CORPORATE.roomPadding + index * MANSION_BED_WIDTH + MANSION_BED_WIDTH / 2, index))
+// For the living quarters, `count` is the number of beds: one for each Crew Member the house draws. For
+// the family's floor, the number of doors. Butler's office is one desk and two chairs for visitors.
+function mansionSpots(kind: HqRoomKind, count: number): HqSpot[] {
+    if (kind === 'quarters') return Array.from({ length: count }, (_, index) => at('bed', CORPORATE.roomPadding + index * MANSION_BED_WIDTH + MANSION_BED_WIDTH / 2, index))
+    if (kind === 'family') return Array.from({ length: count }, (_, index) => at('family-door', index * MANSION_DOOR_GAP + MANSION_DOOR_GAP / 2, index))
+    if (kind === 'chiefs-desk') return [at('room-door', BUTLERS_OFFICE_WIDTH - 12), at('desk-seat', 64), at('desk-visitor', 104, 0), at('desk-visitor', 128, 1)]
+    return corporateSpots(kind, count)
 }
 
-export const HQ_MANSION_MAP: HqSetMap = { ...HQ_CORPORATE_MAP, bedWidth: MANSION_BED_WIDTH, spots: mansionSpots }
+export const HQ_MANSION_MAP: HqSetMap = {
+    ...HQ_CORPORATE_MAP,
+    fixedRoomWidths: { ...CORPORATE_WIDTHS, 'chiefs-desk': BUTLERS_OFFICE_WIDTH },
+    bedWidth: MANSION_BED_WIDTH,
+    familyDoorGap: MANSION_DOOR_GAP,
+    spots: mansionSpots,
+}
 
 const SET_MAPS: Record<string, HqSetMap> = { corporate: HQ_CORPORATE_MAP, mansion: HQ_MANSION_MAP }
 

@@ -4,7 +4,7 @@ import { HQ_BUBBLE_GLYPHS } from './crew-cubed-hq-emoji.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqDept, HqInput, HqMember } from './crew-cubed-hq-input.js'
 import { HQ_POSES } from './crew-cubed-hq-poses.js'
-import { HQ_AMBIENT_SCENES, HQ_SCENES, hqDeskOf, hqPlanOf, type HqPlan } from './crew-cubed-hq-scenes.js'
+import { HQ_AMBIENT_SCENES, HQ_HOME_ONLY_SCENES, HQ_SCENES, hqDeskOf, hqPlanOf, type HqPlan } from './crew-cubed-hq-scenes.js'
 
 const dept = (i: number): HqDept => ({ id: `d${i}`, name: `Dept ${i}`, createdAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` })
 const member = (i: number, deptId: string): HqMember => ({ id: `m${i}`, name: `M ${i}`, deptId, status: 'idle', order: i, picture: null, look: null })
@@ -62,7 +62,7 @@ describe('Crew HQ acts (2026-12-15)', () => {
     })
 
     it('never shows the off "Zzz" in an ambient scene, but for a doze on a couch', () => {
-        for (const id of HQ_AMBIENT_SCENES) {
+        for (const id of HQ_AMBIENT_SCENES.filter((each) => !HQ_HOME_ONLY_SCENES.includes(each))) {
             for (const pick of [0, 0.5, 0.99]) {
                 const plan = hqPlanOf('p', HQ_SCENES[id], id.startsWith('chief') ? { chief, 'guest-1': 'm1', 'guest-2': 'm2' } : { a: 'm0', b: 'm6' }, plane, () => pick)!
                 for (const part of plan.parts) {

@@ -14,7 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { AppText } from '@/components/ui/AppText'
 
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, type HqFurniture } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, FAMILY_ART, FAMILY_STRIP, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, type HqFurniture } from './art'
 import { HqCastContext } from './cast'
 import { Character } from './Character'
 import { LampOn, ScreenLit } from './Decor'
@@ -66,6 +66,17 @@ function Furniture({ plane }: { plane: HqPlane }) {
     )
 }
 
+function FamilyCover({ top, width, height }: { top: number; width: number; height: number }) {
+    const tile = (FAMILY_ART.width * height) / FAMILY_ART.height
+    return (
+        <View testID="hq-family-cover" pointerEvents="none" style={{ position: 'absolute', top, left: 0, width, height, zIndex: 8, overflow: 'hidden', borderBottomWidth: 2, borderBottomColor: '#b8893a' }}>
+            {Array.from({ length: Math.ceil(width / tile) }, (_, index) => (
+                <Image key={index} source={FAMILY_ART.source} contentFit="fill" style={{ position: 'absolute', top: 0, left: index * tile, width: tile, height }} />
+            ))}
+        </View>
+    )
+}
+
 function Beds({ plane }: { plane: HqPlane }) {
     return plane.floors.flatMap(floor =>
         floor.rooms.flatMap(room => (room.beds ?? []).map(bed => <Image key={`bed-${bed.index}`} source={BED_ART} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: bed.x - BED_WIDTH / 2, top: bed.y - BED_HEIGHT, width: BED_WIDTH, height: BED_HEIGHT, zIndex: 4 }} />))
@@ -73,11 +84,12 @@ function Beds({ plane }: { plane: HqPlane }) {
 }
 
 function Desks({ plane, seated }: { plane: HqPlane; seated: ReadonlyMap<string, Seated> }) {
+    const home = plane.floors.some(floor => floor.kind === 'family')
     return plane.floors.flatMap(floor =>
         floor.rooms.flatMap(room =>
             room.desks.flatMap(desk => {
                 const key = `${room.x}-${desk.index}-${desk.y}`
-                if (room.kind === 'chiefs-desk')
+                if (room.kind === 'chiefs-desk' && !home)
                     return [
                         <Image key={`${key}-chair`} source={DESK_ART.chiefChair} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: desk.x - CHIEF_CHAIR_WIDTH / 2, top: desk.y - CHIEF_CHAIR_HEIGHT - 4, width: CHIEF_CHAIR_WIDTH, height: CHIEF_CHAIR_HEIGHT, zIndex: 2 }} />,
                         <Image key={key} source={DESK_ART.chiefDesk} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: desk.x - CHIEF_DESK_WIDTH / 2, top: desk.y - CHIEF_DESK_HEIGHT + 2, width: CHIEF_DESK_WIDTH, height: CHIEF_DESK_HEIGHT, zIndex: 4 }} />,
@@ -147,6 +159,7 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
                     const seat = seats.get(memberId)
                     return seat ? <DeskItem key={`item-${memberId}`} prop={prop} x={seat.x} y={seat.y} /> : null
                 })}
+                {plane.floors.map(floor => (floor.kind === 'family' ? <FamilyCover key="family" top={floor.top} width={plane.width} height={floor.height - FAMILY_STRIP} /> : null))}
             </View>
             <View pointerEvents="none" style={[styles.ground, { top: plane.height, width: plane.width }]} />
         </View>

@@ -4,6 +4,8 @@
 
 import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, type HqActivity, type HqCoreSpot, type HqRoomKind, type HqWingWall } from '@rerun/contracts'
 import bed from './art/mansion/bed.webp'
+import butlersOffice from './art/mansion/butler-office.webp'
+import family from './art/mansion/family.webp'
 import mansionHall from './art/mansion/hall.webp'
 import mansionQuarters from './art/mansion/quarters.webp'
 import bagStand from './art/corporate/bag-stand.webp'
@@ -55,14 +57,21 @@ export const DEPT_WALLS: readonly string[] = [dept0, dept1, dept2, dept3, dept4,
 const WING_FILES = import.meta.glob<string>('./art/mansion/wing-*.webp', { eager: true, query: '?url', import: 'default' })
 export const WING_WALLS = Object.fromEntries([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS].map((wall) => [wall, WING_FILES[`./art/mansion/wing-${wall}.webp`]])) as Record<HqWingWall, string>
 
-// The mansion's bottom floor: the back hall where the corporate set has its lobby, and the living quarters.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters }
+// The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
+// Butler's small office and the rest of his Wing beside it.
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
+
+// The family's floor is drawn over the crew that walks it: a wall of closed doors that hides all but
+// FAMILY_STRIP px above the floor line, so only legs show (Jason, 2026-12-28).
+export const FAMILY_ART = family
+export const FAMILY_STRIP = 15
 
 export const ROOM_ART: Record<HqRoomKind, string> = {
     dept: dept0,
     executive,
     breakroom,
     quarters: mansionQuarters,
+    family,
     lobby,
     'chiefs-desk': penthouse,
     conference: penthouse,

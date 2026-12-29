@@ -44,7 +44,9 @@ function Room({ room, height, sign, lit, art, padding, floorStart, drawnWidth, p
     const offset = desks ? padding : PENTHOUSE_WALL_KINDS.has(room.kind) ? floorStart - room.x : 0
     return (
         <View style={[styles.room, { left: room.x, width: drawnWidth, height }, room.kind === 'chiefs-desk' || PENTHOUSE_WALL_KINDS.has(room.kind) || room.kind === 'balcony' ? null : styles.edge]}>
-            {room.kind === 'balcony' ? (
+            {room.kind === 'family' ? (
+                <View pointerEvents="none" style={styles.landing} />
+            ) : room.kind === 'balcony' ? (
                 <>
                     <Tiled art={TERRACE_ART} width={drawnWidth} height={height} offset={0} />
                     <Tile source={art.source} resizeMode="stretch" style={{ position: 'absolute', top: 0, left: 0, width: (art.width * height) / art.height, height }} />
@@ -91,7 +93,7 @@ type FloorProps = { floor: HqFloor; width: number; elevatorWidth: number; rooms:
 
 export function Floor({ floor, width, elevatorWidth, rooms, padding, phase, onDept }: FloorProps) {
     const last = floor.rooms[floor.rooms.length - 1]
-    const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby'
+    const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby' || floor.kind === 'family'
     const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth
     return (
         <View style={[styles.floor, { top: floor.top, width, height: floor.height }]}>
@@ -111,6 +113,7 @@ export function Floor({ floor, width, elevatorWidth, rooms, padding, phase, onDe
 }
 
 const styles = StyleSheet.create({
+    landing: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#5a2330', borderBottomWidth: 15, borderBottomColor: '#8e2a3e' },
     floor: { position: 'absolute', left: 0 },
     floorLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: '#39404d' },
     room: { position: 'absolute', top: 0, overflow: 'hidden' },
