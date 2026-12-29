@@ -26,7 +26,7 @@ export type SkillFileContent = {
 }
 
 export function normalizeSkillFilePath(path: string): string {
-    return path.replace(/^\.?\//, '').replace(/\/+$/, '')
+    return path.replace(/^\.?\//, '').replace(/(?<!\/)\/+$/, '')
 }
 
 function directoryOf(path: string): string {

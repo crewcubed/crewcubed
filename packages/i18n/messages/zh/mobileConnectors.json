@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, other {# 个文件夹}}",
         "search": "搜索文件夹",
         "myDrive": "我的云端硬盘",
+        "myFiles": "我的文件",
         "empty": "没有文件夹",
         "noResults": "未找到文件夹",
         "pickOne": "请选择一个文件夹",
@@ -138,6 +139,7 @@
         "connect": "连接账号",
         "reconnect": "重新登录",
         "addSlot": "添加账号",
+        "addSlotOnWeb": "请从 {host} 添加账号",
         "subscribe": "选择方案",
         "askAdmin": "由管理员连接账号",
         "paused": "随工作区一起暂停",
@@ -202,6 +204,19 @@
             "add": "将 {coworker} 添加到 Slack",
             "inSlack": "在 Slack 中",
             "setUp": "设置 Slack"
+        },
+        "telegram": {
+            "stepOpen": "在 Telegram 中打开 @BotFather。",
+            "stepCreate": "发送 /newbot，并将其命名为 {name}。",
+            "stepPaste": "粘贴它返回的令牌。",
+            "step": "{number}. {text}",
+            "openBotFather": "打开 @BotFather",
+            "token": "机器人令牌",
+            "connect": "连接",
+            "give": "为同事配置机器人",
+            "add": "为 {coworker} 添加机器人",
+            "newToken": "粘贴新令牌",
+            "open": "在 Telegram 中打开"
         }
     },
     "own": {

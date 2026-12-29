@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Nueva línea",
         "enterKeySendHint": "Mayús + Intro para una nueva línea",
         "enterKeyNewLineHint": "{mod} + Intro envía",
+        "contextGauge": "Indicador de contexto",
+        "contextGaugeHint": "Muestra cuán llena está la conversación, en el cuadro de mensaje.",
         "linksHint": "Dónde se abre un enlace publicado en un chat.",
         "animations": "Animaciones",
         "reduceMotion": "Reducir movimiento",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Tu sistema ya reduce el movimiento",
         "holidayTheme": "Tema navideño",
         "holidayThemeHint": "Gorros de Papá Noel y nieve, hasta el 6 de enero"
+    },
+    "microphone": {
+        "title": "Micrófono",
+        "input": "Entrada",
+        "systemDefault": "Predeterminado",
+        "numbered": "Micrófono {index}"
     },
     "profile": {
         "photo": "Foto",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Códigos de respaldo",
             "left": "Quedan {left, number} de {total, number} · para entrar sin tu teléfono",
-            "few": "{left, plural, one {Solo queda # código} other {Solo quedan # códigos}} de {total, number}: genera nuevos",
+            "few": "{left, plural, =0 {No quedan códigos} one {Solo queda # código de {total, number}} other {Solo quedan # códigos de {total, number}}}: genera otros nuevos",
             "newCodes": "Nuevos códigos",
             "newTitle": "¿Generar nuevos códigos de respaldo?",
             "newDescription": "Los códigos que guardaste dejan de funcionar."

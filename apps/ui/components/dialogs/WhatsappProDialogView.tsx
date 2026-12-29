@@ -84,7 +84,7 @@ function numberInLabel(label: string | null | undefined): string {
 
 // The name a number goes by, without the number its label ends with: "Jane (+33612345678)" reads "Jane".
 function nameInLabel(label: string | null): string {
-    return label?.replace(/\s*\(\+\d{7,15}\)$/, '') || label || 'WhatsApp'
+    return label?.replace(/(?<!\s)\s*\(\+\d{7,15}\)$/, '') || label || 'WhatsApp'
 }
 
 function coworkerName(view: SenderRoutingView | null | undefined, agentId: string): string {

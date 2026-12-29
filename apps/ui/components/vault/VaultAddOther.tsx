@@ -26,7 +26,7 @@ export function toVariableName(text: string): string {
         .trim()
         .toUpperCase()
         .replace(/[^A-Z0-9_]+/g, '_')
-        .replace(/^_+|_+$/g, '')
+        .replace(/^_+|(?<!_)_+$/g, '')
 }
 
 // A free secret: a name for people, a variable for the coworkers, a value never shown again.

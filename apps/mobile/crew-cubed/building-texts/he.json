@@ -39,6 +39,18 @@
   "from": "cf5721a0",
   "to": "בניין ללא שם"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "בניינים"
+ },
+ "brain.access.search": {
+  "from": "73246c5e",
+  "to": "לחפש אנשים, בניינים, עמיתים"
+ },
+ "brain.access.viaBox": {
+  "from": "505af8ed",
+  "to": "דרך בניין"
+ },
  "brain.box.empty": {
   "from": "dcc2e5a0",
   "to": "עדיין לא תויק כלום תחת הבניין הזה"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "בניינים"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "505af8ed",
+  "to": "דרך בניין"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

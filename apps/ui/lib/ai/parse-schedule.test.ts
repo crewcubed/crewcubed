@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('ai', () => ({ generateText: vi.fn() }))
-vi.mock('@/lib/ai/openrouter', () => ({ openrouter: (model: string) => ({ model }) }))
+vi.mock('@/lib/ai/openrouter', () => ({ lightModel: () => ({}) }))
 
 import { generateText } from 'ai'
+import { LINEAR_BUDGET_MS } from '@/test/time-budget'
 import { parseSchedule } from './parse-schedule'
 
 const CTX = { nowIso: '2026-09-30T10:00:00Z', timezone: 'Europe/Paris' }
@@ -68,5 +69,12 @@ describe('parseSchedule', () => {
         expect(await parseSchedule('x', CTX)).toBeNull()
         vi.mocked(generateText).mockRejectedValue(new Error('overloaded'))
         expect(await parseSchedule('x', CTX)).toBeNull()
+    })
+
+    it('reads a long answer of open braces in one pass', async () => {
+        modelAnswers('{'.repeat(100_000))
+        const started = performance.now()
+        expect(await parseSchedule('x', CTX)).toBeNull()
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

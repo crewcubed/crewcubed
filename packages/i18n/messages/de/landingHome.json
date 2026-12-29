@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "Das sind <keep>KI-<chip>Coworker</chip></keep>",
-            "tail": "Besser als Menschen."
+            "lead": "<chip>KI-Coworker</chip> <nowrap>für dein Unternehmen.</nowrap>",
+            "tail": "Sie laufen auf jeder KI."
         },
         "subtitle": "Chatbots sagen dir, was zu tun ist. KI-Coworker erledigen die Arbeit. Verbinde das LLM, für das du schon zahlst, mit Rerun und gib ihnen Aufgaben.",
         "cta": "5 Tage testen für {price}",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "Funktioniert mit dem Abo, für das du schon zahlst",
-            "router": "oder mit jedem anderen Modell, über<router></router>"
+            "router": "oder mit jedem anderen Modell, über<router></router>",
+            "also": "Läuft auch mit",
+            "openSource": "Open-Source-Modelle"
         },
         "tools": {
             "title": "<chip>Coworker</chip> arbeiten mit deinen Tools.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "Verbinde <chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude> oder <opencode>OpenCode</opencode> und lass Coworker jede Aufgabe erledigen.",
-            "team": "Lade dein Team kostenlos ein, dann legt ihr gemeinsam los."
-        }
+            "plans": "Verbinde dein Abo von <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> oder</keep> <copilot>Microsoft 365 Copilot</copilot> mit Rerun.",
+            "work": "Deine Coworker finden Interessenten, erstellen Inhalte, erledigen die Verwaltung und vieles mehr, den ganzen Tag, auch bei zugeklapptem Laptop."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "10.000 $",
+                "label": "was aus einem Claude-Abo für 120 $ wird"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "ersetzte Automatisierungstools"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "produktiver"
+            }
+        },
+        "demoTitle": "Rerun, die App"
     },
     "cases": {
         "title": "Stell <keep>KI-<chip>Coworker</chip></keep> ein",
@@ -599,27 +616,6 @@
                 "view": "Nachricht ansehen"
             }
         },
-        "always": {
-            "box": "Betrieb",
-            "desks": {
-                "invoices": "Buchhalter",
-                "inbox": "Assistenz der Geschäftsführung",
-                "nova": "Support-Agent"
-            },
-            "lines": {
-                "prep": "Entwerfe dein Briefing für 9 Uhr",
-                "tickets": "12 Tickets beantwortet",
-                "ready": "Dein Briefing ist fertig"
-            },
-            "place": "box-4417 · Falkenstein, Deutschland",
-            "clock": "Ortszeit {time}",
-            "theme": "Design",
-            "themes": {
-                "system": "System",
-                "light": "Hell",
-                "dark": "Dunkel"
-            }
-        },
         "asks": {
             "box": "Finanzen",
             "desk": "Buchhalter",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>Coworker</chip> arbeiten mit deinen Tools, <even>sogar mit den internen.</even>",
         "count": "{count, number}+ Integrationen, <own>plus deine eigenen Tools per MCP oder API.</own>"
+    },
+    "useCases": {
+        "title": "Gib jedem <chip>Coworker</chip> einen Job.",
+        "line": "Fang mit der Arbeit an, die du einem neuen Teammitglied geben würdest. Jeder ist startklar und fragt dich, bevor etwas rausgeht.",
+        "previous": "Vorheriger Anwendungsfall",
+        "next": "Nächster Anwendungsfall",
+        "use": "Diesen Coworker nutzen",
+        "worksWith": "Funktioniert mit {apps} und {count, number}+ weiteren Apps",
+        "cases": {
+            "leads": {
+                "title": "Leads finden, die zu deinem Angebot passen",
+                "badge": "SDR",
+                "bubble": "Jeden Montag bringe ich dir passende Leads, jeweils mit einer ersten E-Mail zum Prüfen."
+            },
+            "linkedin": {
+                "title": "Auf LinkedIn akquirieren",
+                "badge": "LinkedIn-Akquise",
+                "bubble": "Ich finde deine idealen Kunden auf LinkedIn und schicke jedem eine persönliche Nachricht, sobald du sie geprüft hast."
+            },
+            "social": {
+                "title": "Auf Social Media posten",
+                "badge": "Social-Media-Manager",
+                "bubble": "Ich schreibe die Posts der nächsten Woche für jedes Netzwerk und veröffentliche sie auf dein Go."
+            },
+            "blog": {
+                "title": "Deine Blogartikel schreiben",
+                "badge": "Redakteur",
+                "bubble": "Gib mir ein Keyword. Ich schreibe den Artikel, prüfe jeden Fakt und warte auf deine Freigabe."
+            },
+            "assistant": {
+                "title": "Dein Briefing am Morgen",
+                "badge": "Assistenz der Geschäftsführung",
+                "bubble": "Jeden Morgen sortiere ich dein Postfach und sage dir die drei Dinge, die dich brauchen."
+            }
+        },
+        "own": {
+            "title": "Bau einen für deinen Job",
+            "badge": "Dein Job",
+            "bubble": "Nicht dabei? Beschreib mir die Arbeit in deinen Worten. Du wählst meine Apps und meine KI.",
+            "button": "Bau deinen Coworker",
+            "apps": "Deine Apps",
+            "appsLabel": "Deine Apps, aus über {count, number}"
+        }
+    },
+    "ai": {
+        "title": "Nutze die KI, für die du schon zahlst.",
+        "tail": "Nimm das Modell, das du willst.",
+        "line": "Melde dich mit deinem Abo an, ohne extra KI-Rechnung. Wechsle jederzeit, ganz ohne Bindung.",
+        "plans": {
+            "label": "Mit deinen Abos anmelden",
+            "sub": "Mehrere Konten beim selben Anbieter."
+        },
+        "others": {
+            "label": "Oder bring ein Modell anders mit",
+            "sub": "Schlüssel, OpenRouter, Open Source, Rerun-Credits"
+        },
+        "caption": "Eingebaute Backups: bis zu 5 Modelle pro KI-Coworker.",
+        "hint": {
+            "click": "Klick auf eine KI zum Wechseln",
+            "tap": "Tippe auf eine KI zum Wechseln"
+        },
+        "limitReached": "{plan}-Limit erreicht",
+        "crew": {
+            "leadScout": "Kundenscout",
+            "copywriter": "Texter",
+            "executiveAssistant": "Assistenz der GF"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "API-Schlüssel",
+            "openSource": "Open Source",
+            "credits": "Rerun-Credits"
+        }
+    },
+    "team": {
+        "title": "<nowrap>Ein <chip>KI-Team</chip></nowrap>, das sich wie ein echtes Team anfühlt.",
+        "line": "Gib die Routinearbeit ab. Schaff Zeit für die Arbeit, die wirklich dich braucht.",
+        "chief": "Chief of Staff",
+        "you": "Du",
+        "tiles": {
+            "chief": {
+                "title": "Ein Chief of Staff, wenn du einen willst.",
+                "sub": "Er stellt dein Team zusammen und fragt den richtigen Coworker. Oder sprich selbst mit ihnen."
+            },
+            "own": {
+                "title": "Jeder mit eigenem Job und Gedächtnis."
+            },
+            "pass": {
+                "title": "Sie geben sich die Arbeit weiter."
+            },
+            "yes": {
+                "title": "Nichts Heikles geht raus ohne dein Okay."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "Stell mir ein Team zusammen, das Kunden findet.",
+                "answer": "Erledigt. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "Wer hat diese Woche auf unsere E-Mails geantwortet?",
+                "answer": "Bei {coworker} nachgefragt: 4 Antworten, 2 wollen ein Gespräch."
+            }
+        },
+        "own": {
+            "memory": "Gedächtnis",
+            "skills": "Skills",
+            "apps": "Apps",
+            "computer": "Computer"
+        },
+        "status": {
+            "waiting": "Wartet",
+            "working": "Arbeitet",
+            "done": "Fertig"
+        },
+        "approval": "20 E-Mails an neue Leads senden?",
+        "approved": "Freigegeben. Wird gesendet.",
+        "mates": {
+            "leadScout": {
+                "job": "Findet die Leads",
+                "memory": "Ziel: Agenturen mit 10 bis 50 Leuten",
+                "skill": "Lead qualifizieren",
+                "handoff": "{count, plural, one {# Lead} other {# Leads}}",
+                "says": "Suche in Google Maps…"
+            },
+            "copywriter": {
+                "job": "Schreibt jedem einzeln",
+                "memory": "Ton: kurz, freundlich, ohne Jargon",
+                "skill": "Akquise-Mail schreiben",
+                "handoff": "{count, plural, one {# Termin zu buchen} other {# Termine zu buchen}}",
+                "says": "Schreibe E-Mail 3 von 20…"
+            },
+            "executiveAssistant": {
+                "job": "Bucht die Termine",
+                "memory": "Termine: Dienstag bis Donnerstag, 30 Min",
+                "skill": "Termin buchen",
+                "handoff": "{count, plural, one {# Termin gebucht} other {# Termine gebucht}}",
+                "says": "Buche 2 Termine…"
+            }
+        }
     }
 }

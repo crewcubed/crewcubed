@@ -19,7 +19,7 @@ export function quickRepliesCall(capture: QuickRepliesCapture): { toolCallId: st
 }
 
 const BULLET = /^(?:[-*•]|\d+[.)])\s+/
-const QUOTES = /^["'“”‘’«»\s]+|["'“”‘’«»\s]+$/g
+const QUOTES = /^["'“”‘’«»\s]+|(?<!["'“”‘’«»\s])["'“”‘’«»\s]+$/g
 
 // The model is told the limits, but a reply over them must not sink the whole block as
 // `parseQuickReplies` would: the list is trimmed to what fits first.
@@ -93,7 +93,7 @@ export class QuickRepliesSplitter {
                     state.pending = state.pending.slice(state.pending.length - hold)
                     break
                 }
-                const before = state.pending.slice(0, open).replace(FENCE_OPENER_TAIL, '').replace(/\s+$/, '')
+                const before = state.pending.slice(0, open).replace(FENCE_OPENER_TAIL, '').trimEnd()
                 if (before) out.push(before)
                 state.pending = state.pending.slice(open + QUICK_REPLIES_OPEN.length)
                 state.mode = 'block'

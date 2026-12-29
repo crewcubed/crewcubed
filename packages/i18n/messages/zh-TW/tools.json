@@ -17,6 +17,7 @@
         "web_fetch": "擷取網頁",
         "web_search": "網路搜尋",
         "WebSearch": "網路搜尋",
+        "x_search": "X 搜尋",
         "leads_people_search": "尋找人員",
         "leads_email_find": "尋找電子郵件",
         "leads_email_verify": "驗證電子郵件",
@@ -85,6 +86,7 @@
         "card_table": "顯示表格",
         "card_file": "顯示檔案",
         "image_generation": "產生圖片",
+        "sound_generation": "產生聲音",
         "table_view_save": "儲存表格檢視",
         "table_view_delete": "刪除表格檢視",
         "rerun_hub_service_search": "搜尋應用程式",
@@ -121,6 +123,8 @@
         "upsert_skill": "寫入技能",
         "delete_skill": "刪除技能",
         "list_brain_skills": "列出 Brain 技能",
+        "get_brain_skill": "讀取 Brain 技能",
+        "update_brain_skill": "編輯 Brain 技能",
         "share_skill_to_brain": "將技能分享到 Brain",
         "set_brain_skill_audience": "選擇技能使用者",
         "delete_brain_skill": "刪除 Brain 技能",
@@ -228,6 +232,7 @@
         "web_fetch": "正在讀取網頁",
         "web_search": "正在搜尋網路",
         "WebSearch": "正在搜尋網路",
+        "x_search": "正在搜尋 X",
         "leads_people_search": "正在尋找人員",
         "leads_email_find": "正在尋找電子郵件",
         "leads_email_verify": "正在驗證電子郵件",
@@ -245,6 +250,7 @@
         "brain_write": "正在寫入 Brain",
         "vision_analyze": "正在查看圖片",
         "image_generation": "正在產生圖片",
+        "sound_generation": "正在產生聲音",
         "delegate_tasks": "正在委派任務",
         "call_agent": "正在呼叫同事",
         "team_status": "正在查看團隊",
@@ -436,7 +442,10 @@
             "generate": "正在產生音樂"
         },
         "image": {
-            "generate": "正在產生圖片"
+            "generate": "正在產生圖片",
+            "gpt": {
+                "generate": "正在產生 GPT 圖片"
+            }
         }
     },
     "errors": {

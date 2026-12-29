@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Xuống dòng",
         "enterKeySendHint": "Shift + Enter để xuống dòng",
         "enterKeyNewLineHint": "{mod} + Enter để gửi",
+        "contextGauge": "Thanh ngữ cảnh",
+        "contextGaugeHint": "Mức đầy của cuộc trò chuyện, trong ô nhập.",
         "linksHint": "Nơi mở liên kết được đăng trong chat.",
         "animations": "Hiệu ứng chuyển động",
         "reduceMotion": "Giảm chuyển động",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Hệ thống của bạn đã giảm chuyển động",
         "holidayTheme": "Chủ đề mùa lễ",
         "holidayThemeHint": "Mũ ông già Noel và tuyết, đến ngày 6 tháng 1"
+    },
+    "microphone": {
+        "title": "Micrô",
+        "input": "Đầu vào",
+        "systemDefault": "Mặc định hệ thống",
+        "numbered": "Micrô {index}"
     },
     "profile": {
         "photo": "Ảnh",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Mã dự phòng",
             "left": "Còn {left, number}/{total, number} · để đăng nhập khi không có điện thoại",
-            "few": "{left, plural, other {Chỉ còn # mã}}/{total, number}: hãy tạo mã mới",
+            "few": "{left, plural, =0 {Không còn mã nào} other {Chỉ còn # trên {total, number} mã}}: hãy tạo mã mới",
             "newCodes": "Mã mới",
             "newTitle": "Tạo mã dự phòng mới?",
             "newDescription": "Các mã bạn đã lưu sẽ ngừng hoạt động."

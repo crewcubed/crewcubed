@@ -70,7 +70,7 @@ export function webKeys(value: string): string[] {
     const location = queryAt >= 0 ? text.slice(0, queryAt) : text
     const slashAt = location.indexOf('/')
     const host = (slashAt >= 0 ? location.slice(0, slashAt) : location).replace(/:\d+$/, '').replace(/^www\./, '')
-    const path = (slashAt >= 0 ? location.slice(slashAt) : '').replace(/\/+$/, '')
+    const path = (slashAt >= 0 ? location.slice(slashAt) : '').replace(/(?<!\/)\/+$/, '')
     if (!HOST.test(host)) return []
 
     if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) {

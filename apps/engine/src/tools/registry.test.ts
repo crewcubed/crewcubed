@@ -11,6 +11,7 @@ const { MAX_SENT_TOOLS, TOOL_CALL_TOOL, TOOL_SEARCH_TOOL, heldToolsOf } = await 
 const { asSchema, dynamicTool, jsonSchema } = await import('ai')
 const { toolCatalog } = await import('./catalog.js')
 const { agentConfigSchema } = await import('../agents/types.js')
+const { grokSearchFetch, resetGrokSearchRefusalsForTests } = await import('../agents/grok-search.js')
 const { TOOL_RESULT_CHAR_LIMIT, TOOL_RESULT_READ_TOOL } = await import('./builtin/tool-result-file.js')
 
 const quiet = { warn() {}, info() {}, error() {}, debug() {} }
@@ -72,6 +73,22 @@ describe('buildTools', () => {
         expect(await namesOf(ctxWith({ tools: Object.fromEntries(TOOL_KEYS.map(key => [key, false])) }))).toEqual(expect.arrayContaining(conversation))
         expect(await namesOf(ctxWith({ kind: 'foreman' }))).toEqual(expect.arrayContaining(conversation))
         expect(await namesOf(ctxWith({ kind: 'foreman' }, { readOnly: true }))).toEqual(expect.arrayContaining(conversation))
+    })
+
+    // RER-1706: an organization that switched routines off for its client left the coworkers their tools.
+    it('gives no routine tool while routines are off, and no trigger tool while incoming webhooks are off', async () => {
+        const sent = () => namesOf(ctxWith()).then(names => [familyTools.schedule, familyTools.trigger].map(tools => tools.filter(name => names.includes(name))))
+        state.routines = false
+        expect(await sent()).toEqual([[], familyTools.trigger])
+        Object.assign(state, { routines: true, triggers: false })
+        expect(await sent()).toEqual([familyTools.schedule, []])
+    })
+
+    it('leaves the Chief of Staff its check-ins alone while routines are off', async () => {
+        state.routines = false
+        const names = await namesOf(ctxWith({ kind: 'foreman' }, { permissions: new Set(['coworkers.edit', 'coworkers.create', 'chiefOfStaff.configure']) }))
+        expect(names).toEqual(expect.arrayContaining(['schedule_create', 'schedule_list', 'schedule_get']))
+        for (const name of ['schedule_update', 'schedule_edit', 'schedule_delete']) expect(names, name).not.toContain(name)
     })
 
     it('drops a family when its switch is off, and nothing else', async () => {
@@ -142,11 +159,25 @@ describe('buildTools', () => {
 
     it('leaves the web search to the CLI on a subscription, and keeps web_fetch everywhere', async () => {
         expect(await namesOf(ctxWith())).toEqual(expect.arrayContaining(['web_search', 'web_fetch']))
-        for (const provider of ['claude', 'codex']) {
+        for (const provider of ['claude', 'codex', 'grok']) {
             const names = await namesOf(ctxWith({}, { provider }))
             expect(names).toContain('web_fetch')
             expect(names).not.toContain('web_search')
         }
+    })
+
+    it('gives back the web search to a Grok account that xAI refused any search', async () => {
+        resetGrokSearchRefusalsForTests()
+        const refusing = async () => new Response(JSON.stringify({ error: 'web_search is not available for this account' }), { status: 400 })
+        await grokSearchFetch('refused', refusing)('https://cli-chat-proxy.grok.com/v1/responses', { method: 'POST', body: '{}' })
+        const onGrok = (connectionId: string) => {
+            const ctx = ctxWith({}, { provider: 'grok' })
+            ctx.agent.resolved = { provider: 'grok', model: 'grok-4.7', connection: { id: connectionId } }
+            return ctx
+        }
+        expect(await namesOf(onGrok('refused'))).toContain('web_search')
+        expect(await namesOf(onGrok('offered'))).not.toContain('web_search')
+        resetGrokSearchRefusalsForTests()
     })
 
     it('offers skill_propose only with skills and self-improvement both on', async () => {
@@ -207,6 +238,20 @@ describe('buildTools', () => {
         for (const provider of ['claude', 'codex']) expect(await namesOf(ctxWith({ mcpServers: servers }, { provider }))).not.toContain('linear_search')
         await namesOf(ctxWith())
         expect(state.connected).toEqual(['reg-agent'])
+    })
+
+    // RER-1689: the prompt and mcp_status read it, for a provider the engine drives as for a CLI.
+    it('notes the MCP servers an AI SDK provider started without', async () => {
+        state.unreachable.push('cms')
+        const ctx = ctxWith({
+            mcpServers: [
+                { name: 'linear', url: 'https://l.example/mcp' },
+                { name: 'cms', url: 'https://cms.example/mcp' },
+            ],
+        })
+        const { close } = await buildTools(ctx)
+        await close()
+        expect(ctx.unreachableMcp).toEqual(['cms'])
     })
 
     // Looks wrong: a server named "fs" with a "read" tool silently replaces the builtin fs_read.

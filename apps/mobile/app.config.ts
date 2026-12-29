@@ -152,8 +152,14 @@ const SPLASH = {
     dark: { backgroundColor: SPLASH_BACKGROUND, image: SPLASH_IMAGE },
 }
 
+// The Apple Watch app and CarPlay carry Rerun's name and app group, and Apple has granted neither to our team
+// (docs/crew-cubed/patch-surface.md).
+const NOT_OURS_YET: ReadonlySet<string | undefined> = new Set(['./plugins/with-watch', './plugins/with-carplay'])
+
 function withBrand(config: ConfigContext['config']): ConfigContext['config'] {
-    const plugins = (config.plugins ?? []).map(plugin => (Array.isArray(plugin) && plugin[0] === 'expo-splash-screen' ? ['expo-splash-screen', SPLASH] : plugin))
+    const plugins = (config.plugins ?? [])
+        .filter(plugin => !NOT_OURS_YET.has(Array.isArray(plugin) ? plugin[0] : plugin))
+        .map(plugin => (Array.isArray(plugin) && plugin[0] === 'expo-splash-screen' ? ['expo-splash-screen', SPLASH] : plugin))
     return {
         ...config,
         name: BRAND_NAME,
@@ -190,7 +196,9 @@ function withBrand(config: ConfigContext['config']): ConfigContext['config'] {
     }
 }
 
-const PERSONAL_TEAM_DROPS: ReadonlySet<string | undefined> = new Set(['expo-notifications', 'expo-widgets', './plugins/with-notification-service'])
+const PERSONAL_TEAM_DROPS: ReadonlySet<string | undefined> = new Set(['expo-notifications', 'expo-widgets', './plugins/with-notification-service', './plugins/with-watch'])
+// Apple grants CarPlay to the app's own team only: no personal profile carries it, a paid one neither.
+const CAR_PLAY = './plugins/with-carplay'
 
 export default ({ config: base }: ConfigContext): ExpoConfig => {
     applyHubDefaults()
@@ -203,9 +211,12 @@ export default ({ config: base }: ConfigContext): ExpoConfig => {
         name: config.name!,
         slug: config.slug!,
         // A free Apple ID gets neither push, nor the communication notifications that carry a portrait, nor
-        // an app group, which the widgets share their data through.
+        // an app group, which the widgets and the watch app share their data through.
         // A paid one (RERUN_PAID_TEAM=1) keeps both, to try them on a phone.
-        plugins: paidTeam ? config.plugins : config.plugins?.filter(plugin => !PERSONAL_TEAM_DROPS.has(Array.isArray(plugin) ? plugin[0] : plugin)),
+        plugins: config.plugins?.filter(plugin => {
+            const name = Array.isArray(plugin) ? plugin[0] : plugin
+            return name !== CAR_PLAY && (paidTeam || !PERSONAL_TEAM_DROPS.has(name))
+        }),
         ios: {
             ...config.ios,
             // Associated domains need a paid team too: a free one signs no passkey either.

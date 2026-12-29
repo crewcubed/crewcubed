@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { endlessBody } from '@/test/endless-body'
 import { buildManagedAuthorizeUrl } from '../oauth'
 import { getTool } from '../types'
 import { xProvider } from './x'
 import { X_PRICES, xPricing } from './x-pricing'
+
+// The image is fetched from the hub's network: every host is resolved first, and a private one refused.
+vi.mock('node:dns/promises', () => ({
+    lookup: async (host: string) => [{ address: host === 'metadata.test' ? '169.254.169.254' : '93.184.216.34', family: 4 }],
+}))
 
 type Call = { url: URL; method: string; auth: string | null; body: BodyInit | null | undefined }
 
@@ -82,6 +88,42 @@ describe('x tools', () => {
         const calls = stubX(() => ({ body: { ok: true }, type: 'text/html' }))
         await expect(tool('x_create_post').execute({ text: 'Look', imageUrls: ['https://example.com/page'] }, 't')).rejects.toThrow('not an image')
         expect(calls.some(call => call.url.pathname === '/2/tweets')).toBe(false)
+    })
+
+    it('stops reading an image that never ends at the 5 MB X takes, and posts nothing', async () => {
+        const image = endlessBody()
+        const fetchMock = vi.fn(async (input: string) => (new URL(input).hostname === 'files.rerun.build' ? new Response(image.stream, { headers: { 'content-type': 'image/png' } }) : Response.json({ data: { id: '9' } })))
+        vi.stubGlobal('fetch', fetchMock)
+        await expect(tool('x_create_post').execute({ text: 'Look', imageUrls: ['https://files.rerun.build/a.png'] }, 't')).rejects.toThrow('5 MB')
+        expect(image.pulled()).toBeLessThanOrEqual(5 * 1024 * 1024 + 64 * 1024)
+        expect(fetchMock).toHaveBeenCalledOnce()
+    })
+
+    it('refuses an image announced past 5 MB without reading it', async () => {
+        const image = endlessBody()
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(image.stream, { headers: { 'content-type': 'image/png', 'content-length': String(50 * 1024 * 1024) } })))
+        await expect(tool('x_create_post').execute({ text: 'Look', imageUrls: ['https://files.rerun.build/a.png'] }, 't')).rejects.toThrow('5 MB')
+        expect(image.pulled()).toBeLessThanOrEqual(64 * 1024)
+    })
+
+    it('never fetches an image on a private address', async () => {
+        const fetchMock = vi.fn()
+        vi.stubGlobal('fetch', fetchMock)
+        await expect(tool('x_create_post').execute({ text: 'Look', imageUrls: ['https://metadata.test/latest/meta-data'] }, 't')).rejects.toThrow('not a public host')
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('fetches an image with a deadline, through the public-only connection', async () => {
+        const calls = stubX(call => {
+            if (call.url.hostname === 'files.rerun.build') return { body: new ArrayBuffer(1024 * 1024), type: 'image/png' }
+            if (call.url.pathname === '/2/media/upload') return { body: { data: { id: 'm1' } } }
+            return { body: { data: { id: '9', text: 'Look' } } }
+        })
+        await tool('x_create_post').execute({ text: 'Look', imageUrls: ['https://files.rerun.build/a.png'] }, 't')
+        const init = vi.mocked(fetch).mock.calls[0]?.[1] as (RequestInit & { dispatcher?: unknown }) | undefined
+        expect(init?.signal).toBeInstanceOf(AbortSignal)
+        expect(init?.dispatcher).toBeDefined()
+        expect(calls.some(call => call.url.pathname === '/2/tweets')).toBe(true)
     })
 
     it('reads the mentions of the connected account from the newest one seen', async () => {

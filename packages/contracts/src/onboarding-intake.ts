@@ -17,7 +17,8 @@ export function looksLikeSite(input: string): boolean {
 
 // The shape of an address: something, an @, a domain with a dot. Nothing trimmed, no case folded, no
 // length cap: each reader adds what its field needs. Same reasoning for a form: the hub checks it again.
-export const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// The domain is read up to its first dot past its first character, so a long one is read once.
+export const EMAIL_SHAPE = /^[^\s@]+@[^\s@][^\s@.]*\.[^\s@]+$/
 
 export function looksLikeEmail(input: string): boolean {
     return EMAIL_SHAPE.test(input.trim())

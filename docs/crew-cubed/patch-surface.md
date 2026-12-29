@@ -50,6 +50,7 @@ git diff --name-only --diff-filter=M $(git merge-base origin/dev upstream/master
 | After our own pages on GitHub | **+11** (Rerun's root pages, the issue forms and the two app READMEs are replaced whole and listed in `CREW_CUBED_OWN`, so a sync keeps ours; the sync guide moved to `docs/crew-cubed/sync.md`) |
 | After Chief speaks our words | **+4** (`ChiefOfStaffCard.tsx`, `ConversationPane.tsx`, `Messages.tsx` and `QuestionWidget.tsx` on the phone: an import and a marked line or two each, using `crew-cubed-chief-words.ts`; the desktop's part is our own page script) |
 | After the tests delete their temporary folders | **+1** (newly hooked: `apps/desktop-app/vitest.config.ts`, a `globalSetup` entry; the clean-up is our own file, `test/crew-cubed-temp-folder.ts`, so Rerun's tests stay as they are) |
+| After Rerun desktop 0.19.2 (2026-12-29) | **+5** newly hooked on the phone: `chat/ChatFace.tsx` (the cube, not Rerun's box acting out a tool), `watch/WatchSync.tsx` and `widgets/FacePicture.tsx` (cube faces, through our `widgets/crew-cubed-face-picture.tsx`), and two tests (`billing.test.tsx`, `PaidAppScreen.test.tsx`: our address). `app.config.ts`, already hooked, leaves out Rerun's Apple Watch app and CarPlay (`NOT_OURS_YET`): they carry Rerun's name and app group, and Apple has not granted them to our team |
 
 New Crew Cubed-only files (`git diff --diff-filter=A`) never clash: Rerun has no file of that name.
 
@@ -185,6 +186,10 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/components/auth/steps/ServerStep.tsx` | c | The example address does not name Rerun. |
 | `apps/mobile/src/components/computers/ComputerScreens.tsx` | c | Link a Computer shares crewcubed.com's download page (`DESKTOP_DOWNLOAD_URL` in `config/brand.ts`), not rerun.build's. |
 | `apps/mobile/src/components/ui/CoworkerFace.tsx` | c | Draws the cube agent (`AgentBuddy`) where Rerun draws its box from the front (`FrontBuddy`, 0.18.0): Home, chat, details, inbox. |
+| `apps/mobile/src/components/chat/ChatFace.tsx` | c | The cube agent beside the line that says what a coworker is doing, in place of Rerun's `FrontBuddy` holding a tool. |
+| `apps/mobile/src/watch/WatchSync.tsx` | c | Watch faces drawn as cubes (`CubeFacePicture`), for when the watch app comes in. |
+| `apps/mobile/src/widgets/FacePicture.tsx` | c | Exports `FACE_SETTLE_MS` and `exportSizeOf` for `crew-cubed-face-picture.tsx`. |
+| `apps/mobile/src/components/billing/billing.test.tsx`, `apps/mobile/src/components/paid-apps/PaidAppScreen.test.tsx` | c | Test expectations of our address. |
 | `apps/mobile/src/components/ui/NativeMenu.tsx` | c | Every `Host` has `ignoreSafeArea="all"`, as Rerun gave `SegmentedControl` (#3025): without it a menu scrolled under the status bar could stay drawn over the next row. Drop it once Rerun does the same. |
 | `apps/mobile/src/components/ui/GroupedList.tsx` | c | `SwitchRow` centres its switch, which React Native puts at the top of the row on iOS. |
 | `apps/mobile/src/components/buddy/look.ts` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |

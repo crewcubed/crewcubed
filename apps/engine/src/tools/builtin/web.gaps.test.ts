@@ -137,8 +137,8 @@ describe('download', () => {
     })
 
     it('refuses a body over 50 MB without writing it', async () => {
-        globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => new ArrayBuffer(50_000_001) })) as unknown as typeof fetch
-        expect(await call(ctxWith(), 'download', { url: 'https://cdn.test/huge.bin', path: 'huge.bin' })).toBe('Download too large (50000001 bytes, limit 50MB)')
+        globalThis.fetch = vi.fn(async () => new Response(new Uint8Array(50_000_001))) as unknown as typeof fetch
+        expect(await call(ctxWith(), 'download', { url: 'https://cdn.test/huge.bin', path: 'huge.bin' })).toBe('Download too large (limit 50MB)')
         await expect(readFile(resolve(workspaceDir('surfer'), 'huge.bin'))).rejects.toThrow()
     })
 

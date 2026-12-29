@@ -93,6 +93,8 @@ When an app of the Vault is signed out because its sign-in can no longer be refr
 
 Signing in again, or a test that passes, closes the alert: the next time the connection stops, they hear about it again in the app. The email comes back at most once a day per app, so a connection that keeps falling and coming back, or two entries of the same app, send one.
 
+A refusal from the app itself, like a document not shared with the account, leaves the account signed in and alerts nobody: the coworker says what the app refused.
+
 ## Add to the Vault
 
 <Steps>
@@ -122,7 +124,7 @@ Any app with an account can be added several times, one entry per account, and a
 
 Click **Add secret**.
 
-A coworker the secret is lent to is told the variable's name and the entry it comes from, not its value. It uses that variable in its commands and scripts before it asks you for a key. An MCP server the coworker registers itself cannot read it: to give a server the key, add that server to the Vault with the key in its **API key** field.
+A coworker the secret is lent to is told the variable's name and the entry it comes from, not its value. It uses that variable in its commands and scripts before it asks you for a key. An MCP server the coworker registers itself cannot read it: to give a server the key, add that server to the Vault with the key in its **API key** field. An MCP server of the Vault cannot read it either: a server the machine starts by command reads only the variables of its own entry, never a secret's nor the coworker's own, so give it the key as an environment variable of its entry.
 
 ### Add an MCP server
 
@@ -160,7 +162,11 @@ The API key, the headers and the key in the address of an MCP server you added a
 
 A value the server's command also reads, or reads as a file, stays a variable of the coworkers, as does every **Secret** and the key of an app of the library.
 
+Since only Rerun dials the server, a remote server that does not answer when a coworker starts a task is called up to three times, a few seconds apart. If it still does not answer, the coworker does that task without it and knows it is out of reach: it tells you when the task needs it, and the server is called again on its next task.
+
 To check it before going live, ask the coworker to run `env` in its shell: the key is not there. Then ask it to use one of the server's tools: the call goes through.
+
+A script of a coworker that calls the service itself, outside the server's tools, does not get the key either. Add the key as a **Secret** and lend it to that coworker: the Secret may keep the very variable name the script reads, and the server keeps sending its own key. The coworker knows which servers' keys stay out of its shell, and says so when a script finds one missing.
 
 This keeps a key out of what a coworker does in its normal work, not out of reach of a coworker set on finding it: coworkers run as the same user as Rerun on the workspace's machine. The Vault's keys and sign-ins are written sealed when your workspace has a seal key (see [Engine credentials](/self-host/configuration#engine-credentials)), which protects a copy of the machine's disk, not the machine itself. To keep a key from the people who use a coworker, put that coworker in a workspace of its own.
 
@@ -176,7 +182,7 @@ Open an entry and click **Coworkers that can use** the app, under its accounts:
 
 While **Every coworker** is on, every switch below shows on and is locked. A workspace whose coworkers all sit in one Box shows them without its header.
 
-A coworker cannot get the same variable or the same server name from two entries: the Vault refuses with **already gets {name} from another Vault entry**. An account added while its app took a single account shares its names with the first one: delete it and add it again to give it names of its own.
+A coworker cannot get the same variable or the same server name from two entries: the Vault refuses with **already gets {name} from another Vault entry**. One exception: a key that an MCP server you added only sends to its address is not a variable of the coworker, so a **Secret** may carry the same name (see [Where a server's keys go](#where-a-servers-keys-go)). Two such servers still cannot share the name of a key. An account added while its app took a single account shares its names with the first one: delete it and add it again to give it names of its own.
 
 The entry also lists the names of its **Variables**, never their values.
 
@@ -194,13 +200,20 @@ Open the secret and click the pencil next to its name, at the top. Type the new 
 
 Only the name changes. The values, the variable coworkers read them under, and the coworkers that use it stay as they are, so nothing has to be typed again and the coworkers keep working. The new name shows in the Vault, in a coworker's **Apps** tab and in what coworkers read about their Vault.
 
-### Limit Google Drive to some folders
+### Limit Google Drive or OneDrive to some folders
 
-A Google Drive account reaches the whole Drive by default. To keep its coworkers in a few folders, choose **Some folders** under **Access**: right after you sign in, under the account's name, or later in the account's entry. Tick the folders in the tree of My Drive, or find one by name with **Search folders**, which also finds folders shared with the account. Each folder brings everything under it, and you can tick up to 50. The card shows how many are ticked, and the account cannot be saved with none.
+<a id="limit-google-drive-to-some-folders" />
 
-From then on, every coworker and the Chief of Staff using that account read, write, move, share and search only in those folders and under them. Rerun refuses anything else before Google is called, a search included: what it finds outside the folders never reaches the coworker. A new file needs a destination among those folders, and the account no longer lists shared drives. Choose **Whole Drive** to lift the limit.
+A Google Drive or OneDrive account reaches the whole drive by default. To keep its coworkers in a few folders, choose **Some folders** under **Access**: right after you sign in, under the account's name, or later in the account's entry. Tick the folders in the tree of the drive (My Drive on Google Drive, My files on OneDrive), or find one by name with **Search folders**; on Google Drive it also finds folders shared with the account. Each folder brings everything under it, and you can tick up to 50. The card shows how many are ticked, and the account cannot be saved with none.
 
-The limit holds the Google Drive app only. Google Docs, Sheets or Slides connected with the same Google account still reach every file of their kind. To keep two coworkers in different folders, add a second Google Drive account to the Vault and give each coworker its own. In the [mobile app](/iphone-app), the same choice is under **Access** in the account's sheet.
+From then on, every coworker and the Chief of Staff using that account read, write, move, share and search only in those folders and under them. Rerun refuses anything else before Google or Microsoft is called, a search included: what it finds outside the folders never reaches the coworker. A new file needs a destination among those folders. Choose **Whole Drive** to lift the limit.
+
+What reaches past the folders by nature is refused as well:
+
+- on Google Drive, the list of shared drives;
+- on OneDrive, the account's own drive only: no SharePoint site, group or other person's drive, no sharing link opened, no list of what others shared with the account, and no restore from the recycle bin (restore a file in OneDrive itself). A file or a folder is named by its id; a destination folder by its id or its path, and it must already exist.
+
+The limit holds the Google Drive or OneDrive app only. Google Docs, Sheets or Slides connected with the same Google account, and Excel connected with the same Microsoft account, still reach every file of their kind. To keep two coworkers in different folders, add a second account of the app to the Vault and give each coworker its own. In the [mobile app](/iphone-app), the same choice is under **Access** in the account's sheet.
 
 ### Delete an entry
 
@@ -208,7 +221,7 @@ Click **Delete** in the footer of an entry. The confirmation names the coworkers
 
 ## Ask the Chief of Staff
 
-The [Chief of Staff](/chief-of-staff) manages the Vault for you. Ask it "what is in the Vault?", "give the Gmail account to Lea" or "take Notion back from the Support coworker": it reads the entries, lends them, takes them back and renames an account or a secret, with your rights. When two accounts of an app read alike, it names them on its own, from the email or the organization they signed in with, and tells you. Ask it to "add Notion to the Vault" or "add our docs server": it adds the entry, then opens the Vault on it so you sign in or type the key yourself. It does the same for an entry whose sign-in expired, and for an app whose key or password changed, which you type again with **Change credentials**. Ask it to "add our OpenAI key to the Vault and give it to Lea": it shows a masked form, and the key you type goes straight to the Vault, lent to Lea, without ever entering the chat. The [iPhone app](/iphone-app) does not show that form yet: it links to the conversation on the web. It asks you before it deletes an entry, naming the coworkers that lose it.
+The [Chief of Staff](/chief-of-staff) manages the Vault for you. Ask it "what is in the Vault?", "give the Gmail account to Lea" or "take Notion back from the Support coworker": it reads the entries, lends them, takes them back and renames an account or a secret, with your rights. When two accounts of an app read alike, it names them on its own, from the email or the organization they signed in with, and tells you. Ask it to "add Notion to the Vault" or "add our docs server": it adds the entry, then opens the Vault on it so you sign in or type the key yourself. It does the same for an entry whose sign-in expired, and for an app whose key or password changed, which you type again with **Change credentials**. Ask it to "add our OpenAI key to the Vault and give it to Lea": it shows a masked form, and the key you type goes straight to the Vault, lent to Lea, without ever entering the chat. The same form replaces the key of a secret or of an MCP server already in the Vault, for every coworker holding it: a server's `Authorization` header keeps the scheme it had (`Bearer`, `Token`… or none), whether you paste the key with it or without it. The [iPhone app](/iphone-app) does not show that form yet: it links to the conversation on the web. It asks you before it deletes an entry, naming the coworkers that lose it.
 
 ## From a coworker
 
@@ -247,7 +260,7 @@ An AI assistant connected to your workspace through the [Rerun API](/api/introdu
 
 The accounts of paid apps, like LinkedIn Pro and WhatsApp Pro, show in the Vault next to the other apps, with **Connected** once they are ready, or **Paused** or **Connecting** while they are not. They are attached coworker by coworker: **Every coworker** stays off (**A paid app is attached coworker by coworker**). A coworker can have several accounts of the same paid app: switching one on adds it to those it has, and switching one off leaves the others and their wake-ups as they are. An admin signs a signed-out account in again with **Reconnect** in its entry, which opens the app's window on that account, and removes an account with **Disconnect** at the bottom of the entry: its coworkers lose its tools at once, and its slot stays on your plan for another account. Slots and billing stay in the app's own window. See [Plans and billing](/billing).
 
-A coworker put in Slack with [Slack Pro](/agents/slack) shows there too, under its own name. Its Slack app belongs to it alone: it is never attached to another coworker, and **Reconnect** opens Slack Pro to allow it again.
+A coworker put in Slack with [Slack Pro](/agents/slack) shows there too, under its own name. Its Slack app belongs to it alone: it is never attached to another coworker, and **Reconnect** opens Slack Pro to allow it again. A coworker's bot of [Telegram Pro](/agents/telegram) shows the same way, and **Reconnect** opens Telegram Pro to paste its new token.
 
 ## Apps paid as you go
 

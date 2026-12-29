@@ -89,6 +89,59 @@ describe('rerun/no-next-in-kit', () => {
     })
 })
 
+describe('rerun/no-leading-quantifier-regex', () => {
+    const file = 'packages/contracts/src/new-file.mjs'
+
+    it.each([
+        'const block = /\\n*\\[Files: ([^\\]\\n]+)\\]\\s*$/',
+        'const mark = /\\s*(?:…|\\.{3}|:)$/',
+        "const label = /([\\w.\\- ]+?) requires credits/i",
+        "text.replace(/\\s+$/, '')",
+        "text.replace(/[ \\t]*\\|[ \\t]*/g, ' ')",
+        'const either = /^a|\\s+b/',
+        'const optional = /-?\\s*x/',
+        'const lineStart = /^\\s*x/m',
+        'const lineEnd = /$\\n+x/m',
+    ])('refuses a pattern that opens on an unbounded quantifier: %s', code => {
+        expect(problems(file, code)).toEqual(['rerun/no-leading-quantifier-regex'])
+    })
+
+    it.each([
+        "text.replace(/\\s+/g, ' ')",
+        'const words = /\\S+\\s*/g',
+        'const anchored = /^\\s*-\\s*$/',
+        'const sticky = /\\s*:/y',
+        'const literal = / requires credits/gi',
+        'const bounded = /\\s{0,3}#/',
+        'const version = /\\d+([.-]\\d+)*/g',
+        'const word = /\\b\\s+x/',
+        'const behind = /(?<![\\w-])([\\w-]+)="([^"]*)"/g',
+        'const heading = /^#{4,}\\s+/gm',
+        'const indented = /^[ \\t]*x/gm',
+    ])('lets through a pattern that cannot run back over its text: %s', code => {
+        expect(problems(file, code)).toEqual([])
+    })
+
+    it('leaves the tests alone', () => {
+        expect(problems('packages/contracts/src/new-file.test.mjs', 'const block = /\\n*\\[x\\]$/')).toEqual([])
+    })
+})
+
+describe('rerun/no-super-linear-regex', () => {
+    it.each([
+        String.raw`const url = /url\s*\(\s*(['"]?)([^'")]*)\1\s*\)/gi`,
+        String.raw`const name = /^\s*"?([^"<]*?)"?\s*</`,
+        String.raw`const value = /--([\w-]+)\s*:\s*([^;]+);/g`,
+    ])('refuses quantifiers that trade the same characters: %s', code => {
+        expect(new Set(problems('apps/ui/lib/new-file.mjs', code))).toEqual(new Set(['rerun/no-super-linear-regex']))
+        expect(new Set(problems('apps/engine/src/new-file.mjs', code))).toEqual(new Set(['rerun/no-super-linear-regex']))
+    })
+
+    it.each([String.raw`const url = /url\s*\(([^)]*)\)/gi`, String.raw`const value = /--([\w-]+)\s*:([^;]+);/g`])('lets a linear regex through: %s', code => {
+        expect(problems('packages/contracts/src/new-file.mjs', code)).toEqual([])
+    })
+})
+
 describe('the frozen lists', () => {
     it('let a frozen file through until RERUN_LINT_UNFREEZE=1', () => {
         const [file] = FROZEN['rerun/no-cross-app-import']

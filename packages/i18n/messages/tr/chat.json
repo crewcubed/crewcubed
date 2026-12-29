@@ -13,6 +13,7 @@
         "regenerate": "Yeniden oluştur",
         "copy": "Kopyala",
         "copyLink": "Bağlantıyı kopyala",
+        "copyAppLink": "Uygulama linkini kopyala",
         "link": "Bağlantı",
         "fork": "Dallandır",
         "delete": "Sil",
@@ -46,7 +47,8 @@
         "customWithHost": "Özel MCP sunucusu · {host}"
     },
     "mcpSignIn": {
-        "title": "{name} için giriş yapın"
+        "title": "{name} için giriş yapın",
+        "signInAgain": "Yeniden giriş yapın"
     },
     "mentions": {
         "coworkers": "Coworker'lar",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "Kaydedildi. Her coworker bir sonraki çalıştırmasından itibaren okur.",
-            "deleted": "Artık hiçbir coworker okumuyor. Geçmişi saklanır.",
+            "deleted": "Sürüm geçmişiyle birlikte kalıcı olarak silindi.",
             "accepted": "Kaydedildi. Her coworker bir sonraki çalıştırmasından itibaren okur.",
             "dismissed": "Sayfa değişmedi."
         },

@@ -7,7 +7,7 @@ process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-kimi-auth-'))
 const { beforeEach, describe, expect, it } = await import('vitest')
 const { mkdir, readFile, rm, stat, writeFile } = await import('node:fs/promises')
 const { connectionConfigSchema } = await import('@rerun/contracts')
-const { ensureKimiAuth, kimiConfigPath, kimiCredentialsPath, parseKimiTokenFile, restoredKimiConfig, syncKimiAuth } = await import('./kimi-auth.js')
+const { ensureKimiAuth, kimiConfigPath, kimiCredentialsPath, parseKimiTokenFile, readKimiBaseUrl, restoredKimiConfig, syncKimiAuth } = await import('./kimi-auth.js')
 const { kimiAccountIdOf, readKimiAccount } = await import('./kimi-account.js')
 const { readEnvFile } = await import('../lib/env-file.js')
 const { connectionDir, connectionEnvPath, kimiHomeDir } = await import('../config/paths.js')
@@ -109,5 +109,47 @@ describe('syncKimiAuth', () => {
         await cliWrote({ access_token: 'a', refresh_token: 'refresh-1' })
         await syncKimiAuth(held)
         expect(await readEnvFile(connectionEnvPath(ID))).toEqual({})
+    })
+})
+
+describe('readKimiBaseUrl', () => {
+    // The settings as they were read before, kept to check the reading did not move.
+    function baseUrlBefore(config: string): string {
+        let inProvider = false
+        for (const line of config.split('\n')) {
+            const table = /^\s*\[\s*([^\]]+?)\s*\]\s*$/.exec(line)?.[1]
+            if (table !== undefined) inProvider = table === 'providers."managed:kimi-code"'
+            const baseUrl = inProvider ? /^\s*base_url\s*=\s*"(https:\/\/[^"]+)"/.exec(line)?.[1] : undefined
+            if (baseUrl) return /^https:\/\/(?:[a-z0-9-]+\.)*kimi\.(?:ai|com)(?:\/|$)/i.test(baseUrl) ? baseUrl.replace(/\/+$/, '') : 'https://api.kimi.ai/coding/v1'
+        }
+        return 'https://api.kimi.ai/coding/v1'
+    }
+
+    async function readFrom(config: string): Promise<string> {
+        await mkdir(home(), { recursive: true })
+        await writeFile(kimiConfigPath(home()), config, 'utf8')
+        return readKimiBaseUrl(home())
+    }
+
+    it.each([
+        '[providers."managed:kimi-code"]\nbase_url = "https://api.kimi.com/coding/v1///"',
+        '  [ providers."managed:kimi-code" ]  \r\nbase_url = "https://api.kimi.com/v2"',
+        '[providers."managed:kimi-code"] # note\nbase_url = "https://api.kimi.com/v2"',
+        '[providers."managed:kimi-code"]\n[  ]\nbase_url = "https://api.kimi.com/v2"',
+        '[providers."managed:kimi-code"]\n[[x]]\nbase_url = "https://api.kimi.com/v2"',
+        '[providers."managed:kimi-code"]\nbase_url = "https://example.com/v1"',
+        'base_url = "https://api.kimi.com/v2"',
+    ])('reads the same address as before: %j', async config => {
+        expect(await readFrom(config)).toBe(baseUrlBefore(config))
+    })
+
+    it('reads a long header line and a long run of slashes in one pass', async () => {
+        for (const config of [`[${' '.repeat(100_000)}x`, `[providers."managed:kimi-code"]\nbase_url = "https://api.kimi.com/${'/'.repeat(100_000)}x"`]) {
+            await mkdir(home(), { recursive: true })
+            await writeFile(kimiConfigPath(home()), config, 'utf8')
+            const started = performance.now()
+            await readKimiBaseUrl(home())
+            expect(performance.now() - started).toBeLessThan(250)
+        }
     })
 })

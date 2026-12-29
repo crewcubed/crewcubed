@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, one {# folder} other {# folders}}",
         "search": "Search folders",
         "myDrive": "My Drive",
+        "myFiles": "My files",
         "empty": "No folders",
         "noResults": "No folder found",
         "pickOne": "Choose a folder",
@@ -138,6 +139,7 @@
         "connect": "Connect an account",
         "reconnect": "Sign in again",
         "addSlot": "Add an account",
+        "addSlotOnWeb": "Add an account on {host}",
         "subscribe": "Choose a plan",
         "askAdmin": "An admin connects the accounts",
         "paused": "Paused with the workspace",
@@ -202,6 +204,19 @@
             "add": "Add {coworker} to Slack",
             "inSlack": "In Slack",
             "setUp": "Set up Slack"
+        },
+        "telegram": {
+            "stepOpen": "Open @BotFather in Telegram.",
+            "stepCreate": "Send /newbot and name it {name}.",
+            "stepPaste": "Paste the token it sends back.",
+            "step": "{number}. {text}",
+            "openBotFather": "Open @BotFather",
+            "token": "Bot token",
+            "connect": "Connect",
+            "give": "Give a coworker a bot",
+            "add": "Give {coworker} a bot",
+            "newToken": "Paste a new token",
+            "open": "Open in Telegram"
         }
     },
     "own": {
@@ -221,5 +236,8 @@
     },
     "usagePrice": {
         "post": "{count, plural, one {# credit} other {# credits}} per post"
+    },
+    "_context": {
+        "paidApp.addSlotOnWeb": "{host} is the web address of the Rerun server the app is connected to (rerun.build, or a self-hosted one). Shown instead of the Add an account button when the phone store does not sell accounts."
     }
 }

@@ -23,6 +23,10 @@ export type Turn = {
     sender: Pick<UserActor, 'userId' | 'organizationStaff'>
     author: MessageAuthor
     queued: boolean
+    // The request of the client sending it: a queued message stops being retried once that client is gone.
+    signal?: AbortSignal
+    // The card whose button sent it, by its tool call id.
+    answering?: string | null
     // Read as the turn starts: a part that cannot be read (what the author reaches) fails the send
     // rather than letting it through.
     engine: () => Promise<Omit<ChatParams, 'sessionId' | 'message' | 'author'>>
@@ -44,10 +48,14 @@ export type Turn = {
     log: string
 }
 
-function stream(engineRes: Response, conversationId: string | undefined, runId: string | null): Response {
-    const headers = new Headers()
-    headers.set('Content-Type', engineRes.headers.get('content-type') ?? 'text/event-stream')
+export function uiStreamHeaders(engineRes: Response): Headers {
+    const headers = new Headers({ 'Content-Type': 'text/event-stream', 'X-Content-Type-Options': 'nosniff' })
     headers.set('x-vercel-ai-ui-message-stream', engineRes.headers.get('x-vercel-ai-ui-message-stream') ?? 'v1')
+    return headers
+}
+
+function stream(engineRes: Response, conversationId: string | undefined, runId: string | null): Response {
+    const headers = uiStreamHeaders(engineRes)
     if (conversationId) headers.set('X-Session-Id', conversationId)
     if (runId) headers.set('X-Run-Id', runId)
     return new Response(engineRes.body, { headers })
@@ -71,7 +79,7 @@ export async function sendTurn(turn: Turn): Promise<Response> {
         try {
             console.log(`[CHAT START] ${turn.log} session=${conversationId ?? '(new)'} inputLength=${text.length}${queued ? ' queued' : ''}`)
             const sessionId = engineSessionId
-            engineRes = await startPastDepartedApprover(target.conn, target.engineAgentId, () => startChat(target.conn, target.engineAgentId, { ...engineParams, sessionId, message: text, author }, queued ? QUEUED_RETRY_DELAYS_MS : null))
+            engineRes = await startPastDepartedApprover(target.conn, target.engineAgentId, () => startChat(target.conn, target.engineAgentId, { ...engineParams, sessionId, message: text, author }, queued ? QUEUED_RETRY_DELAYS_MS : null, { signal: turn.signal, answering: turn.answering }))
         } catch (err) {
             return Response.json({ error: `Engine error: ${err instanceof Error ? err.message : 'Failed to start chat'}` }, { status: 502 })
         }

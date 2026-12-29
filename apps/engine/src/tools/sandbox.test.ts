@@ -198,4 +198,20 @@ describe('assertCommandAllowed', () => {
     ])('still blocks text a shell runs %j', command => {
         expect(() => assertCommandAllowed(command)).toThrow('Command blocked by policy')
     })
+
+    it.each(['echo "halt now" | x|/bin/sh', 'sh x sh -c "halt now"', 'bash x\n-c "halt now"', 'env x env -S "halt now"', 'sudo x | sudo y|/usr/bin/bash "halt now"'])('blocks text handed on past another word or pipe %j', command => {
+        expect(() => assertCommandAllowed(command)).toThrow('Command blocked by policy')
+    })
+
+    it.each(['echo "halt now" | x', 'echo "halt now" | shx', 'shx -c "halt now"', 'env x; -S "halt now"'])('still reads a quoted sentence as data %j', command => {
+        expect(() => assertCommandAllowed(command)).not.toThrow()
+    })
+
+    it('reads a long command in one pass', () => {
+        for (const command of [`${'|'.repeat(100_000)}\n`, 'sh '.repeat(33_000), 'env '.repeat(25_000), 'sh -'.repeat(25_000)]) {
+            const started = performance.now()
+            assertCommandAllowed(command)
+            expect(performance.now() - started).toBeLessThan(250)
+        }
+    })
 })

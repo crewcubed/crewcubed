@@ -1,11 +1,13 @@
 import type { Provider } from '@rerun/contracts'
 import { buildBrainSection, buildForemanBrainSection } from '../../brain/prompt.js'
+import { runBrainReader } from '../../brain/reader.js'
+import { boxHasRoutines, boxHasTriggers } from '../../brand/brand.js'
 import { readAgentDbSchema } from '../../db/agentDb.js'
 import { listMembers, type Member } from '../../db/repos/members.js'
 import { readSharedDbSchema } from '../../db/sharedDb.js'
 import { buildMemoryIndex } from '../../memory/index.js'
 import { paidDataOffered } from '../../paid-data/price.js'
-import { offersTeamRequests, runsUnattended, type RunTrigger } from '../../runtime/context.js'
+import { offersTeamRequests, personOf, runsUnattended, type RunTrigger } from '../../runtime/context.js'
 import { buildScheduleIndex } from '../../schedules/index.js'
 import { buildSkillIndex } from '../../skills/index.js'
 import { runOffersComputer } from '../../tools/builtin/computer.js'
@@ -27,7 +29,7 @@ export type PromptKind = 'coworker' | 'foreman' | 'checkin'
 // The tools a run does not send to the model: the MCP tools of a heavy set, and its own tools of the
 // families reached on demand. `callAgent`: whether the run holds call_agent, which only a coworker it may
 // call brings.
-export type HeldBack = { mcp?: McpCatalogEntry[]; tools?: HeldGroup[]; callAgent?: boolean }
+export type HeldBack = { mcp?: McpCatalogEntry[]; tools?: HeldGroup[]; callAgent?: boolean; unreachableMcp?: string[] }
 
 export type PromptRun = { agent: LoadedAgent; trigger: RunTrigger; provider: Provider; order: TurnOrder; heldBack: Promise<HeldBack> }
 
@@ -60,10 +62,12 @@ export type PromptContext = Omit<PromptRun, 'heldBack'> & {
 
 export type PromptSection = (ctx: PromptContext) => string
 
-// The Chief of Staff called by a coworker reads the brain as that coworker would.
-function readBrain(kind: PromptKind, agentId: string, calledByCoworker: boolean): Promise<string> {
-    if (kind === 'coworker') return buildBrainSection(calledByCoworker, agentId)
-    return calledByCoworker ? buildBrainSection(true) : buildForemanBrainSection()
+// The Chief of Staff called by a coworker reads the brain as that coworker would. Only the pages both the
+// coworker and the person behind the run may read are listed (brain/reader.ts).
+async function readBrain(kind: PromptKind, agent: LoadedAgent, trigger: RunTrigger, calledByCoworker: boolean): Promise<string> {
+    const reader = await runBrainReader(agent, personOf(trigger)?.brainReader)
+    if (kind === 'coworker') return buildBrainSection(calledByCoworker, agent.id, reader)
+    return calledByCoworker ? buildBrainSection(true, null, reader) : buildForemanBrainSection(reader)
 }
 
 export async function readPromptContext(kind: PromptKind, { agent, trigger, provider, order, heldBack }: PromptRun): Promise<PromptContext> {
@@ -73,17 +77,19 @@ export async function readPromptContext(kind: PromptKind, { agent, trigger, prov
     const checkin = kind === 'checkin'
     const calledByCoworker = trigger.source === 'chat' && trigger.calledBy !== undefined
     const conversational = kind !== 'coworker' || !agent.config.ephemeral
+    // A person whose role, or whose organization, keeps the Brain from them gets nothing of it, not even its index.
+    const brainRead = tools.brain && (personOf(trigger)?.permissions?.includes('brain.read') ?? true)
     const read = <T>(sectionName: string, wanted: boolean, work: () => Promise<T>, fallback: T): Promise<T> => (wanted ? readOrLeaveOut(sectionName, agent.id, work(), fallback) : Promise.resolve(fallback))
 
     const [skillIndex, scheduleIndex, triggerIndex, memoryIndex, mcpIndex, dbSchema, sharedDbSchema, brain, held, paidDataShown, computers, computerLink, members] = await Promise.all([
         read('skills', tools.skills, () => buildSkillIndex(agent.id), ''),
-        read('scheduled_tasks', tools.schedule, () => buildScheduleIndex(agent.id), ''),
-        read('webhook_triggers', !checkin && tools.trigger, () => buildTriggerIndex(agent.id), ''),
+        read('scheduled_tasks', tools.schedule && boxHasRoutines(), () => buildScheduleIndex(agent.id), ''),
+        read('webhook_triggers', !checkin && tools.trigger && boxHasTriggers(), () => buildTriggerIndex(agent.id), ''),
         read('memory_index', tools.memory, () => buildMemoryIndex(agent.id), ''),
-        read('connected_services', !checkin, () => heldBack.then(held => buildMcpIndex(agent, provider, held.mcp)), ''),
+        read('connected_services', !checkin, () => heldBack.then(held => buildMcpIndex(agent, provider, held.mcp, held.unreachableMcp)), ''),
         read('database', !checkin && tools.db, () => readAgentDbSchema(agent.id), ''),
         read('shared_database', tools.sharedDb, () => readSharedDbSchema(SHARED_SCHEMA_BUDGET), ''),
-        read('company_brain', tools.brain, () => readBrain(kind, agent.id, calledByCoworker), ''),
+        read('company_brain', brainRead, () => readBrain(kind, agent, trigger, calledByCoworker), ''),
         read<HeldBack>('tools_on_demand', !checkin, () => heldBack, {}),
         read('paid_data', !checkin && tools.paidData, paidDataOffered, false),
         checkin ? null : remoteComputersNote(tools.remoteComputers),

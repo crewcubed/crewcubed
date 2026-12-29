@@ -1,11 +1,12 @@
 import { escapeHtml } from '@/lib/escape-html'
+import { firstClosedTag, firstTagWith } from '@rerun/contracts'
 
 export type PreviewMeta = { title: string; description: string; image: string; url: string }
 
 // A page the coworker wrote rarely says how it should unfurl. When it names no image of its own, it
 // gets the Rerun card; a page that sets its own og:image keeps every tag it wrote.
 export function injectPreviewMeta(html: string, meta: PreviewMeta): string {
-    if (/<meta[^>]+property=["']og:image["']/i.test(html)) return html
+    if (firstTagWith(html, 'meta', /property=["']og:image["']/i, { closed: false })) return html
     const tags = [
         ['og:type', 'website'],
         ['og:title', meta.title],
@@ -19,7 +20,7 @@ export function injectPreviewMeta(html: string, meta: PreviewMeta): string {
 
     const headEnd = html.toLowerCase().indexOf('</head>')
     if (headEnd !== -1) return html.slice(0, headEnd) + tags + html.slice(headEnd)
-    const headStart = /<head[^>]*>/i.exec(html)
-    if (headStart) return html.slice(0, headStart.index + headStart[0].length) + tags + html.slice(headStart.index + headStart[0].length)
+    const headStart = firstClosedTag(html, 'head')
+    if (headStart) return html.slice(0, headStart.end) + tags + html.slice(headStart.end)
     return tags + html
 }

@@ -52,7 +52,7 @@ describe('download_attachment', () => {
         const result = await run({ download_url: '/v2/messages/attachment?account_id=someone-else&message_id=3EB0', transcribe: true })
         expect(downloadAttachment).toHaveBeenCalledWith('acc', { message_id: '3EB0' })
         expect(engine.uploadFileStream).toHaveBeenCalledWith(conn, '/agents/agent-1/files', expect.objectContaining({ dir: 'attachments/whatsapp', size: 10 }))
-        expect(transcribeAudio).toHaveBeenCalledWith(Buffer.from('opus-bytes'), 'ogg', expect.any(AbortSignal), undefined)
+        expect(transcribeAudio).toHaveBeenCalledWith(new TextEncoder().encode('opus-bytes'), 'ogg', expect.any(AbortSignal), undefined)
         expect(result).toMatchObject({ name: 'attachment-3EB0.ogg', mimeType: 'audio/ogg', size: 10, transcript: 'Rappelle-moi demain' })
         expect(result.path).toMatch(/^attachments\/whatsapp\/\d{8}-\d{6}-attachment-3EB0\.ogg$/)
         expect(result.url).toMatch(/^https:\/\/.+\/api\/public\/attachments\/.+\/attachment-3EB0\.ogg$/)

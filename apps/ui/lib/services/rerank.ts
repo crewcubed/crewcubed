@@ -26,10 +26,11 @@ function rerankModel(region: AiRegion) {
 
 // Pull the first JSON array out of the model's reply (tolerates code fences / stray prose).
 function parseSlugs(text: string): string[] {
-    const match = text.match(/\[[\s\S]*?\]/)
-    if (!match) return []
+    const start = text.indexOf('[')
+    const end = start === -1 ? -1 : text.indexOf(']', start + 1)
+    if (end === -1) return []
     try {
-        const arr: unknown = JSON.parse(match[0])
+        const arr: unknown = JSON.parse(text.slice(start, end + 1))
         return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []
     } catch {
         return []

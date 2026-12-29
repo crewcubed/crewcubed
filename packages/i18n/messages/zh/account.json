@@ -27,6 +27,8 @@
         "enterKeyNewLine": "换行",
         "enterKeySendHint": "Shift + Enter 换行",
         "enterKeyNewLineHint": "{mod} + Enter 发送",
+        "contextGauge": "上下文用量表",
+        "contextGaugeHint": "在消息框中显示当前对话的已用容量。",
         "linksHint": "聊天中发布的链接在哪里打开。",
         "animations": "动画",
         "reduceMotion": "减弱动态效果",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "您的系统已开启减弱动态效果",
         "holidayTheme": "节日主题",
         "holidayThemeHint": "圣诞帽和雪花，持续到 1 月 6 日"
+    },
+    "microphone": {
+        "title": "麦克风",
+        "input": "输入",
+        "systemDefault": "系统默认",
+        "numbered": "麦克风 {index}"
     },
     "profile": {
         "photo": "照片",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "备用码",
             "left": "剩余 {left, number}/{total, number} 个 · 用于在没有手机时登录",
-            "few": "{left, plural, other {仅剩 # 个}}/{total, number}：请生成新的验证码",
+            "few": "{left, plural, =0 {没有剩余代码} other {仅剩 # 个，共 {total, number} 个}}：请生成新代码",
             "newCodes": "生成新备用码",
             "newTitle": "生成新的备用码？",
             "newDescription": "您已保存的备用码将失效。"

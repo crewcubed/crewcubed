@@ -126,7 +126,7 @@ export function ScriptOutcomeFooter({ outcome }: { outcome: TaskOutcome | undefi
 
 function OutputBlock({ output, tail }: { output: string; tail?: number }) {
     const t = useTranslations('agent.agentPanelScheduled.script')
-    const lines = output.replace(/\n+$/, '').split('\n')
+    const lines = output.replace(/(?<!\n)\n+$/, '').split('\n')
     const shown = tail ? lines.slice(-tail) : lines
     const cut = Boolean(tail) && lines.length > (tail ?? 0)
     return (

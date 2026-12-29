@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { HITL_CANCELLED } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
 import { act, createElement as h, type ComponentProps, type ReactElement, type ReactNode, type Ref } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -117,7 +118,14 @@ vi.mock('@/components/chat/ActionApprovalBlock', () => ({ ActionApprovalBlock: (
 vi.mock('@/components/chat/AlertBlock', () => ({ AlertBlock: () => h('div', { 'data-alert': '' }) }))
 vi.mock('@/components/chat/McpSignInBlock', () => ({ McpSignInBlock: () => h('div', { 'data-hitl': 'mcp' }) }))
 vi.mock('@/components/chat/SecretRequestBlock', () => ({ SecretRequestBlock: () => h('div', { 'data-hitl': 'secret' }) }))
-vi.mock('@/components/chat/ChatScreen', () => ({ ChatScreen: () => h('div', { 'data-screen': '' }) }))
+vi.mock('@/components/chat/ChatScreen', async () => {
+    const { runUsesScreen } = await import('@rerun/contracts')
+    return {
+        ChatScreen: ({ onTakeoverDone, onTakeoverSkip }: { onTakeoverDone: (summary: string) => void; onTakeoverSkip: () => void }) =>
+            h('div', { 'data-screen': '' }, h('button', { 'data-action': 'takeover-done', onClick: () => onTakeoverDone('Handed back') }), h('button', { 'data-action': 'takeover-skip', onClick: onTakeoverSkip })),
+        useChatScreenSlot: (messages: Parameters<typeof runUsesScreen>[0], running: boolean, takeoverAsked: boolean) => ({ shown: (running && runUsesScreen(messages)) || takeoverAsked, onThread: false, setOnThread: () => {} }),
+    }
+})
 vi.mock('@/components/chat/ComposerSubscriptionCta', () => ({ ComposerSubscriptionCta: () => null }))
 vi.mock('@/components/chat/InstallGate', () => ({ InstallGate: () => h('div', { 'data-install-gate': '' }) }))
 vi.mock('@/components/chat/SkillProposalDock', () => ({ SkillProposalDock: () => null }))
@@ -200,6 +208,8 @@ const ASK = { type: 'tool-ask_user', toolCallId: 'call-ask', state: 'input-avail
 const ASKED = [said('engine-u1', 'user', 'Make the pack'), { id: 'engine-a1', role: 'assistant', parts: [ASK] } as UIMessage]
 const SPEND = { type: 'tool-request_spend', toolCallId: 'call-spend', state: 'output-available', input: { purpose: 'Enrich 40 leads' }, output: { quote: { totalMicros: 1200000, lines: [] } } }
 const SPEND_ASKED = [said('engine-u1', 'user', 'Enrich my leads'), { id: 'engine-a1', role: 'assistant', parts: [SPEND] } as UIMessage]
+const TAKEOVER = { type: 'tool-request_takeover', toolCallId: 'call-takeover', state: 'input-available', input: { url: 'https://shop.test/login', reason: 'Sign in' } }
+const TAKEOVER_ASKED = [said('engine-u1', 'user', 'Order the parts'), { id: 'engine-a1', role: 'assistant', parts: [TAKEOVER] } as UIMessage]
 const REFUSED = new Error('{"error":"run_in_flight"}')
 
 let root: Root | null = null
@@ -347,9 +357,18 @@ describe('AgentChat', () => {
         expect(composer().queue.items).toEqual([])
         expect(onMessageSent).toHaveBeenCalled()
 
+        // Another device started a run meanwhile: the board reads the conversation as working again.
+        await chat.rerender({ sessionWorking: true })
         await act(async () => fakeChat.update({ status: 'error', error: REFUSED }))
         expect(composer().queue.items.map(item => item.text)).toEqual(['Later'])
         expect(ui.composerHandle.restore).not.toHaveBeenCalled()
+        expect(fakeChat.clearError).toHaveBeenCalled()
+        expect(fakeChat.sendMessage).toHaveBeenCalledTimes(1)
+
+        // RER-1768: the refusal does not hold the queue for good, the message leaves again once that run ends.
+        await chat.rerender({ sessionWorking: false })
+        expect(fakeChat.sendMessage).toHaveBeenCalledTimes(2)
+        expect(fakeChat.sendMessage).toHaveBeenLastCalledWith({ text: 'Later', metadata: { authorId: 'user-1' } }, { body: { queued: true } })
     })
 
     it('stops the run on the engine, the conversation with it', async () => {
@@ -477,6 +496,18 @@ describe('AgentChat', () => {
         await click('[data-action="approve-spend"]')
         await settle()
         expect(fakeChat.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('Enrich 40 leads') }), { body: { answering: 'call-spend' } })
+    })
+
+    // RER-1775: its takeover.ended webhook carries the card's request_id.
+    it.each([
+        ['handed back', 'takeover-done', 'Handed back'],
+        ['left to the coworker', 'takeover-skip', HITL_CANCELLED.takeover],
+    ])('answers a takeover naming its card, %s', async (_, action, text) => {
+        history.fetchSessionSnapshot.mockResolvedValue({ ...EMPTY_SNAPSHOT, messages: TAKEOVER_ASKED })
+        await mount()
+
+        await click(`[data-action="${action}"]`)
+        expect(fakeChat.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text }), { body: { answering: 'call-takeover' } })
     })
 
     it('closing the question ends the run instead of answering it', async () => {

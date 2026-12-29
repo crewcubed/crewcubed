@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Se gândește",
         "waking": "Se trezește",
-        "working": "Lucrează"
+        "working": "Lucrează",
+        "writing": "Scrie"
     },
     "resume": {
         "continue": "<verb>Continuați</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Bine, verific.",
         "hangingWords": "și, dar, deci, sau, pentru că, că, un, o, de, cu, ăă, mm, adică"
     },
+    "car": {
+        "coworkers": "Coworkeri",
+        "recent": "Recente",
+        "others": "Toți",
+        "signedOut": "Conectați-vă la {brand} pe telefon",
+        "offline": "Fără conexiune",
+        "microphone": "Permiteți microfonul pe telefon",
+        "waitingOnPhone": "{name} așteaptă OK-ul pe telefon",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} este în pauză",
         "body": "Planul dumneavoastră nu are un loc liber pentru coworker. Schimbați-l pe rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, predată de {from}",
         "runs": "{count, plural, one{# rulare} few{# rulări} other{# rulări}}",
         "showOlder": "Afișați conversațiile mai vechi",
-        "close": "Închideți conversațiile"
+        "close": "Închideți conversațiile",
+        "markAllRead": {
+            "action": "Marcați tot ca citit",
+            "waiting": "{count, plural, one {# în așteptare} few {# în așteptare} other {# de în așteptare}}",
+            "title": "Marcați totul ca citit?",
+            "description": "Întrebările și aprobările care așteaptă răspunsul dumneavoastră sunt șterse fără un răspuns.",
+            "confirm": "Marcați tot ca citit",
+            "failed": "Nu s-au putut marca drept citite"
+        }
     },
     "reactions": {
         "close": "Închideți",

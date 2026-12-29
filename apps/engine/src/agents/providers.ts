@@ -19,6 +19,7 @@ import type { CallSession } from '../runtime/call/call-session.js'
 import { claudeScreenshotMiddleware } from './claude-stream.js'
 import { codexContextCapture, codexMcpCompatibilityMiddleware } from './codex-stream.js'
 import { createCodexImageMiddleware } from './codex-images.js'
+import { CODEX_APPS_NAMESPACE, CODEX_SOUND_OVERRIDES, codexRunsSound, createCodexSoundMiddleware } from './codex-sound.js'
 import { googleToolSchemaMiddleware } from './google-tool-schema.js'
 import { createQuickRepliesCapture, type QuickRepliesCapture } from './quick-replies-stream.js'
 import { createFakeToolCallGuard } from './fake-tool-call-stream.js'
@@ -303,6 +304,7 @@ function codexReadOnlyApprovals(servers: readonly string[]): Pick<CodexAppServer
 // The chat/run transport. Only the app-server emits real text deltas — exec returns the whole turn
 // as a single chunk, which would leave the chat blank for the length of an agentic loop.
 function codexAppServerProvider(agent: LoadedAgent, tools?: ToolSet, mcpServers: RunMcpServer[] = [], options: CliModelOptions = {}) {
+    const sound = codexRunsSound(agent, options.readOnly)
     return createCodexAppServer({
         defaultSettings: {
             ...codexShared(agent),
@@ -326,7 +328,8 @@ function codexAppServerProvider(agent: LoadedAgent, tools?: ToolSet, mcpServers:
                 ...codexRelayOverrides(mcpServers),
                 model_reasoning_summary: 'auto',
                 ...codexHarnessOverrides(),
-                ...codexDirectNamespaces(mcpServers),
+                ...(sound ? CODEX_SOUND_OVERRIDES : {}),
+                ...codexDirectNamespaces(mcpServers, sound ? [CODEX_APPS_NAMESPACE] : []),
                 ...(agent.config.tools.web ? { web_search: 'live' } : {}),
             },
             mcpServers: codexMcpConfig(tools, mcpServers),
@@ -350,7 +353,7 @@ function openrouterCompatibleOptions(agent: LoadedAgent, provider: 'rerun' | 'op
     }
     return {
         apiKey: connectionEnv(agent).OPENROUTER_API_KEY,
-        baseURL: (agent.resolved.connection?.config.baseUrl || OPENROUTER_DEFAULT_BASE_URL).replace(/\/+$/, ''),
+        baseURL: (agent.resolved.connection?.config.baseUrl || OPENROUTER_DEFAULT_BASE_URL).replace(/(?<!\/)\/+$/, ''),
     }
 }
 
@@ -361,7 +364,7 @@ function customOptions(agent: LoadedAgent): NonNullable<Parameters<typeof create
     return {
         apiKey: connectionEnv(agent)[CONNECTION_TOKEN_KEY.custom] || 'none',
         headers: customHeadersOf(connectionEnv(agent)),
-        baseURL: (agent.resolved.connection?.config.baseUrl ?? '').trim().replace(/\/+$/, ''),
+        baseURL: trimBaseUrl(agent.resolved.connection?.config.baseUrl ?? ''),
         fetch: customEndpointFetch(undefined, undefined, customRetryPolicy(agent.resolved.connection?.config ?? {})),
     }
 }
@@ -493,7 +496,7 @@ export function resolveModel(agent: LoadedAgent, override?: ModelOverride, tools
         const open = () => codexAppServerProvider(agent, call && tools ? call.routedTools(tools) : tools, mcpServers, { system, readOnly })
         const codex = call ? call.keepCodex(open) : open()
         const context = codexContextCapture(model)
-        return { model: wrapLanguageModel({ model: codex(model), middleware: [codexMcpCompatibilityMiddleware, createCodexImageMiddleware(agent.id), replies.middleware, cardTags, guard, context.middleware] }), close: call ? noClose : () => codex.close(), contextUsage: context.read, quickReplies: replies.read }
+        return { model: wrapLanguageModel({ model: codex(model), middleware: [codexMcpCompatibilityMiddleware, createCodexImageMiddleware(agent.id), createCodexSoundMiddleware(agent.id), replies.middleware, cardTags, guard, context.middleware] }), close: call ? noClose : () => codex.close(), contextUsage: context.read, quickReplies: replies.read }
     }
     // Antigravity runs the whole turn in its CLI, Rerun's tools bridged to it over MCP, the thread
     // resumed from one message to the next (`cliThreadToResume`).
@@ -539,7 +542,7 @@ export function resolveModel(agent: LoadedAgent, override?: ModelOverride, tools
     }
     // Grok runs in Rerun's own loop too, on the Responses API of its subscription's proxy.
     if (provider === 'grok') {
-        const grok = grokLanguageModel(agent.resolved.connection, model, sessionId ?? oneShotSessionId(agent))
+        const grok = grokLanguageModel(agent.resolved.connection, model, sessionId ?? oneShotSessionId(agent), { search: agent.config.tools.web })
         return { model: wrapLanguageModel({ model: grok.model, middleware: [...grok.middleware, replies.middleware, cardTags, guard] }), close: noClose, quickReplies: replies.read }
     }
     const toolSchemaMiddleware = provider === 'google' ? [googleToolSchemaMiddleware] : provider === 'openai' ? [nonStrictToolsMiddleware] : []

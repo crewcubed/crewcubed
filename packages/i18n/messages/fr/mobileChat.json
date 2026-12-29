@@ -341,7 +341,8 @@
         "label": "{name} : {phase}",
         "thinking": "Réflexion",
         "waking": "Réveil",
-        "working": "Au travail"
+        "working": "Au travail",
+        "writing": "Rédaction"
     },
     "resume": {
         "continue": "<verb>Continuer</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "D’accord, je vérifie.",
         "hangingWords": "et, mais, donc, ou, car, parce, que, qui, le, la, les, un, une, de, du, des, pour, avec, alors, enfin, euh, heu, bah, ben"
     },
+    "car": {
+        "coworkers": "Coworkers",
+        "recent": "Récents",
+        "others": "Tous",
+        "signedOut": "Connectez-vous à {brand} sur votre téléphone",
+        "offline": "Pas de connexion",
+        "microphone": "Autorisez le micro sur votre téléphone",
+        "waitingOnPhone": "{name} attend votre accord sur votre téléphone",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} est en pause",
         "body": "Votre offre n’a plus de place libre pour un coworker. Changez-la sur rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, transmise par {from}",
         "runs": "{count, plural, one {# exécution} other {# exécutions}}",
         "showOlder": "Voir les plus anciennes",
-        "close": "Fermer les conversations"
+        "close": "Fermer les conversations",
+        "markAllRead": {
+            "action": "Tout marquer comme lu",
+            "waiting": "{count, plural, one {# en attente} many {# en attente} other {# en attente}}",
+            "title": "Tout marquer comme lu ?",
+            "description": "Les questions et approbations qui attendent votre réponse seront effacées sans réponse.",
+            "confirm": "Tout marquer comme lu",
+            "failed": "Impossible de les marquer comme lues"
+        }
     },
     "reactions": {
         "close": "Fermer",

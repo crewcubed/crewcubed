@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "يفكّر",
         "waking": "يستيقظ",
-        "working": "يعمل"
+        "working": "يعمل",
+        "writing": "جارٍ الكتابة"
     },
     "resume": {
         "continue": "<verb>متابعة</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "حسنًا، سأتحقق.",
         "hangingWords": "و, لكن, لذلك, أو, لأن, أن, إن, في, من, إلى, على, مع, يعني, إيه"
     },
+    "car": {
+        "coworkers": "الزملاء",
+        "recent": "الأخيرة",
+        "others": "الجميع",
+        "signedOut": "سجّل الدخول إلى {brand} على هاتفك",
+        "offline": "لا يوجد اتصال",
+        "microphone": "اسمح باستخدام الميكروفون على هاتفك",
+        "waitingOnPhone": "{name} ينتظر موافقتك على هاتفك",
+        "ok": "حسنًا"
+    },
     "paused": {
         "title": "{name} متوقف مؤقتًا",
         "body": "ليس في باقتك مكان شاغر لزميل. غيّرها على rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}، أحالها {from}",
         "runs": "{count, plural, zero {#} one {1} two {2} few {#} other {#}}",
         "showOlder": "عرض المحادثات الأقدم",
-        "close": "إغلاق المحادثات"
+        "close": "إغلاق المحادثات",
+        "markAllRead": {
+            "action": "تحديد الكل كمقروء",
+            "waiting": "{count, plural, zero {# بانتظارك} one {# بانتظارك} two {# بانتظارك} few {# بانتظارك} many {# بانتظارك} other {# بانتظارك}}",
+            "title": "تحديد كل شيء كمقروء؟",
+            "description": "سيتم مسح الأسئلة وطلبات الموافقة التي تنتظر ردك دون إجابة.",
+            "confirm": "تحديد الكل كمقروء",
+            "failed": "تعذر تحديدها كمقروءة"
+        }
     },
     "reactions": {
         "close": "إغلاق",

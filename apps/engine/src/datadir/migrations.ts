@@ -16,6 +16,9 @@ import { gpt63Models } from './steps/13-gpt-6-3-models.js'
 import { gemini4Models } from './steps/14-gemini-4-models.js'
 import { geminiHeliumModel } from './steps/15-gemini-helium.js'
 import { claude56Models } from './steps/16-claude-5-6-models.js'
+import { geminiHeliumApiModel } from './steps/17-gemini-helium-api.js'
+import { soundChatOnly } from './steps/18-sound-chat-only.js'
+import { remoteComputersSigned } from './steps/19-remote-computers-signed.js'
 
 // One change to the layout of the data-dir: a file or folder moved, renamed, rewritten, or a schema
 // change of `rerun.db`. A shipped step is never edited nor removed, because an archived data-dir may
@@ -167,6 +170,37 @@ export const DATA_DIR_MIGRATIONS: DataDirMigration[] = [
             await claude56Models(stepIo())
             forgetStoreCaches()
         },
+    },
+    {
+        // Gemini Helium (18/12/2026), switched on for the Google API key and OpenRouter connections that
+        // already exist, as a new connection has it: step 15 gave it to the Google AI plan only, and the
+        // hub's sweep never offers a model that was out before its first run (RER-1695). The ids are
+        // written out rather than read from today's defaults, so a data-dir restored later gets exactly these.
+        version: 17,
+        id: 'gemini-helium-api',
+        up: async () => {
+            await geminiHeliumApiModel(stepIo())
+            forgetStoreCaches()
+        },
+    },
+    {
+        // Sound (26/12/2026), on by default, written off for the coworkers already on the Chat only
+        // preset, as the preset writes it now. An engine from before this step reads the key as unknown
+        // and leaves it be.
+        version: 18,
+        id: 'sound-chat-only',
+        up: async () => {
+            await soundChatOnly(stepIo())
+            forgetStoreCaches()
+        },
+    },
+    {
+        // The linked computers written before the engine signed them (RER-1785), signed once as they are:
+        // otherwise every one would be read with its settings locked and lose them on its next write. An
+        // engine from before this step drops the signature as an unknown field.
+        version: 19,
+        id: 'remote-computers-signed',
+        up: () => remoteComputersSigned(stepIo()),
     },
 ]
 

@@ -4,6 +4,8 @@ import type { CatalogFindings, CatalogProduct } from '@/lib/company/explore/cata
 import type { BusinessCard } from '@/lib/company/explore/synthesize'
 import { describeNeed } from '@/lib/foreman/needs'
 import { foremanUseCases, type ForemanProfile } from '@/lib/foreman/phase'
+import { atxHeading } from '@/lib/markdown-line'
+import { replaceSpacedSeparator } from '@/lib/text-cuts'
 
 export type SeedPagesInput = {
     card: BusinessCard
@@ -51,7 +53,7 @@ function cleanList(values: readonly string[] | null | undefined): string[] {
 }
 
 function withoutEmDashes(text: string): string {
-    return text.replace(/\s*\u2014\s*/g, ', ').replace(/ \u2013 /g, ', ')
+    return replaceSpacedSeparator(text, '\u2014', ', ').replace(/ \u2013 /g, ', ')
 }
 
 function fields(pairs: [label: string, value: string | null | undefined][]): string {
@@ -88,11 +90,11 @@ export function sourceTags(text: string): string[] {
 export function briefSections(brief: string): Partial<Record<BriefSection, string>> {
     const lines = brief.split('\n')
     const headings = lines.flatMap((line, index) => {
-        const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line)
-        if (!match) return []
-        const title = match[2].replace(/[*_`]/g, '').trim().toLowerCase()
+        const heading = atxHeading(line, { spacesAfterHashes: true })
+        if (!heading) return []
+        const title = heading.text.replace(/[*_`]/g, '').trim().toLowerCase()
         const id = BRIEF_SECTION_MATCHERS.find(([, pattern]) => pattern.test(title))?.[0] ?? null
-        return [{ index, level: match[1].length, id }]
+        return [{ index, level: heading.level, id }]
     })
     const known = headings.filter(heading => heading.id)
     if (!known.length) return {}

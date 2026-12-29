@@ -32,6 +32,14 @@ describe('QuickRepliesSplitter', () => {
         expect(blocks).toEqual([['Find 100 more']])
     })
 
+    it('reads a long run of spaces before the block in one pass', () => {
+        const started = performance.now()
+        const { text, blocks } = split([`${' '.repeat(100_000)}x  ${BLOCK}`])
+        expect(performance.now() - started).toBeLessThan(250)
+        expect(text.join('').trim()).toBe('x')
+        expect(blocks).toEqual([['Find 100 more', 'Export them as CSV']])
+    })
+
     it('takes a block the text ends on without its closing tag', () => {
         const { text, blocks } = split(['Done.\n<quick_replies>\nFind 100 more\nStop here'])
         expect(text.join('')).toBe('Done.')
@@ -86,6 +94,16 @@ describe('parseQuickRepliesBlock', () => {
 
     it('reads nothing out of an empty block', () => {
         expect(parseQuickRepliesBlock('\n  \n')).toEqual([])
+    })
+
+    it('takes the quotes off both ends of a reply only', () => {
+        expect(parseQuickRepliesBlock('« Export »\n  ‘a’ b ’ \na"b" c')).toEqual(['Export', 'a’ b', 'a"b" c'])
+    })
+
+    it('reads a long run of quotes in one pass', () => {
+        const started = performance.now()
+        parseQuickRepliesBlock(`a${'"'.repeat(100_000)}b`)
+        expect(performance.now() - started).toBeLessThan(250)
     })
 })
 

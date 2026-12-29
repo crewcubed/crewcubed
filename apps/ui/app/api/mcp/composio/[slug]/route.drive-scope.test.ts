@@ -1,12 +1,12 @@
 // Must stay the first import: it registers the mocks the modules imported below are bound to.
-import { context, request, resetComposioRoute, WORKSPACE_ID } from './route.harness'
+import { actingAs, context, pinnedAccountOf, request, resetComposioRoute, WORKSPACE_ID } from './route.harness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DriveFolderScope } from '@rerun/contracts'
 import { loadManifest } from '@/app/api/_services/services.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { composioUserId, composioVaultOwnUserId, executeTool, listToolkitTools } from '@/lib/composio/client'
-import { DRIVE_TOOL_RULES } from '@/lib/composio/drive-scope'
+import { DRIVE_TOOL_RULES } from '@/lib/composio/drive-scope.googledrive'
 import DRIVE_TOOL_PARAMETERS from '@/lib/composio/drive-scope.tools.json'
 import type { EngineConnection } from '@/lib/engine/types'
 import { getVaultItem } from '@/lib/engine/vault-client'
@@ -24,7 +24,7 @@ const drive = serviceManifestSchema.parse({
     authMethods: [{ id: 'composio', kind: 'composio', composio: { toolkit: 'googledrive', authConfigId: 'ac_1', allowedTools: ALLOWED_TOOLS } }],
 })
 
-const entry = { id: 'item-1', kind: 'service', slug: 'google-drive', name: 'Google Drive', status: 'active', agentIds: ['engine-own'], sharedWithAll: false, composio: { toolkit: 'googledrive', serverName: 'google-drive' }, config: {}, mcpServers: [], skills: [], envKeys: [], tokens: [], createdBy: null, createdAt: '', updatedAt: '' }
+const entry = { id: 'item-1', kind: 'service', slug: 'google-drive', name: 'Google Drive', status: 'active', agentIds: ['engine-own'], sharedWithAll: false, composio: { toolkit: 'googledrive', serverName: 'google-drive', connectedAccountId: pinnedAccountOf(composioVaultOwnUserId(WORKSPACE_ID, 'item-1')) }, config: {}, mcpServers: [], skills: [], envKeys: [], tokens: [], createdBy: null, createdAt: '', updatedAt: '' }
 
 // My Drive: X (chosen) holds Sub, which holds the report; Y holds the payroll; a shortcut in X points at the payroll.
 const FILES: Record<string, { parents: string[]; mimeType?: string; shortcutDetails?: { targetId: string } }> = {
@@ -67,7 +67,7 @@ describe('POST /api/mcp/composio/[slug]: a Google Drive account held to some fol
         expect(errorOf(await send('GOOGLEDRIVE_EDIT_FILE', { file_id: 'report', content: 'v2' }))).toBeNull()
         expect(errorOf(await send('GOOGLEDRIVE_CREATE_FOLDER', { name: 'Q1', parent_id: 'Sub' }))).toBeNull()
         expect(errorOf(await send('GOOGLEDRIVE_MOVE_FILE', { file_id: 'report', add_parents: 'X', remove_parents: 'Sub' }))).toBeNull()
-        expect(executeTool).toHaveBeenCalledWith('rerun', 'GOOGLEDRIVE_EDIT_FILE', composioVaultOwnUserId(WORKSPACE_ID, 'item-1'), { file_id: 'report', content: 'v2' })
+        expect(executeTool).toHaveBeenCalledWith('rerun', 'GOOGLEDRIVE_EDIT_FILE', actingAs(composioVaultOwnUserId(WORKSPACE_ID, 'item-1')), { file_id: 'report', content: 'v2' })
     })
 
     it.each([
@@ -107,7 +107,7 @@ describe('POST /api/mcp/composio/[slug]: a Google Drive account held to some fol
         vi.mocked(driveScopeOfAccount).mockResolvedValue(SCOPE)
         const result = (await (await POST(request(call('GOOGLEDRIVE_DOWNLOAD_FILE', { fileId: 'payroll' })), context('google-drive'))).json()).result
         expect(errorOf(result)).toContain('outside the folders')
-        expect(driveScopeOfAccount).toHaveBeenCalledWith(expect.anything(), WORKSPACE_ID, composioUserId('agent-own'))
+        expect(driveScopeOfAccount).toHaveBeenCalledWith(expect.anything(), WORKSPACE_ID, composioUserId('agent-own'), 'googledrive')
         expect(calledTools()).not.toContain('GOOGLEDRIVE_DOWNLOAD_FILE')
 
         vi.mocked(driveScopeOfAccount).mockRejectedValue(new Error('engine down'))

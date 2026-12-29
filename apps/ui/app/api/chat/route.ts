@@ -215,6 +215,9 @@ async function send(request: Request) {
         sender: actor,
         author,
         queued: queued === true,
+        signal: request.signal,
+        // Only a card checked above is named to the webhook: an edit and a reset General skip the check.
+        answering: isNew || replaceFrom || general ? null : answering,
         engine: async () => ({ ...choice, ...privateSetup, ...(call && { call }), source, ...personRunIn(await personPromise, target.access), ...(replaceFrom && { replaceFrom }), install: !!install && isNew, userLanguage: install && isNew ? (preferredLanguage(request.headers.get('accept-language')) ?? undefined) : undefined }),
         conversationId: sessionId,
         engineSessionId,

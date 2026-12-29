@@ -14,9 +14,9 @@ import { deleteAgentIndex, insertAgentIndex } from '../db/repos/agents.js'
 import { indexMemory } from '../db/repos/memories.js'
 import { embedText } from '../memory/embed.js'
 import { listMemoryFiles } from '../memory/files.js'
-import { clearScheduleModel, listSchedules, markFired } from '../schedules/loader.js'
-import { clearTriggerModel, deleteTrigger, listTriggers, rotateTriggerToken } from '../triggers/loader.js'
-import { agentConfigSchema, type AgentConfig } from './types.js'
+import { clearScheduleModel, listSchedules, markFired, switchOffSchedulesIn } from '../schedules/loader.js'
+import { clearTriggerModel, deleteTrigger, listTriggers, rotateTriggerToken, setTriggerEnabled } from '../triggers/loader.js'
+import { agentConfigSchema, type AgentConfig, type AgentKeepOff } from './types.js'
 import { activateAutomations } from './automations.js'
 import { hasPendingSetup } from './setup.js'
 import { ARCHIVE_LIMITS, ARCHIVE_ROOTS, MANIFEST_PATH, mcpAuthServers, registryConnectorSlugs, requiredEnvKeys } from './archive.js'
@@ -24,7 +24,7 @@ import { VAULT_SKILLS_MARKER } from '../vault/skills.js'
 import { readRegistry } from '../services/registry.js'
 import { parseEnvFile, writeAgentEnv } from './env.js'
 import { readSecretFile } from '../secrets/files.js'
-import { writeAgentConfig } from './config-write.js'
+import { writeConfigFile } from './config-write.js'
 import { loadAgentFromDisk } from './loader.js'
 import { defaultSoul } from './soul.js'
 import { boxBrand, productText, refreshBrand } from '../brand/brand.js'
@@ -62,7 +62,7 @@ function isAllowed(path: string, isDirectory: boolean): boolean {
 }
 
 function normalizeEntryPath(path: string): string {
-    return path.replace(/^\.?\//, '').replace(/\/+$/, '')
+    return path.replace(/^\.?\//, '').replace(/(?<!\/)\/+$/, '')
 }
 
 type ExtractOutcome = { skipped: string[] }
@@ -138,7 +138,9 @@ function rebindAgentId(config: AgentConfig, id: string): AgentConfig {
     return { ...config, mcpServers }
 }
 
-async function readConfig(staging: string, id: string, name: string, displayName: string): Promise<AgentConfig> {
+type ReadConfig = { config: AgentConfig; droppedMcpServers: string[] }
+
+async function readConfig(staging: string, id: string, name: string, displayName: string, keepOff: AgentKeepOff, dropCommandServers: boolean): Promise<ReadConfig> {
     const path = resolve(staging, 'config.json')
     if (!existsSync(path)) throw badRequest('This archive has no config.json and is not an agent folder')
     let parsed: AgentConfig
@@ -148,8 +150,13 @@ async function readConfig(staging: string, id: string, name: string, displayName
         throw badRequest(`This archive carries a config.json the engine cannot read: ${err instanceof Error ? err.message : 'unknown error'}`)
     }
     // The source agent was marked set up by its author, who never had to install it. A copy has
-    // not been through its own INSTALL.md yet, so it starts pending again, in no conversation.
-    const setup = { ...parsed.setup, completedAt: null, sessionId: null }
+    // not been through its own INSTALL.md yet, so it starts pending again, in no conversation. What
+    // stays off is the installer's choice, never one an archive carries.
+    const setup = { ...parsed.setup, completedAt: null, sessionId: null, keepSchedulesOff: keepOff.keepSchedulesOff || undefined, keepTriggersOff: keepOff.keepTriggersOff || undefined }
+    // A server with a command starts a process on this machine as soon as anything reads its status,
+    // before anybody has run the copy: from an archive somebody else wrote, none of them travel.
+    const droppedMcpServers = dropCommandServers ? parsed.mcpServers.filter(server => server.command !== undefined).map(server => server.name) : []
+    const mcpServers = parsed.mcpServers.filter(server => !droppedMcpServers.includes(server.name))
     // The pair the author ran on belongs to their box, not to this one: their pinned model may cost
     // ten times what this owner picked, or not be offered here at all. All three fields go, with the effort picked for that model, which is
     // what `followBoxDefault` writes when someone asks for the box default by hand, and it leaves a
@@ -158,10 +165,11 @@ async function readConfig(staging: string, id: string, name: string, displayName
     // own workspace: the copy waits for its new owner, whatever an archive made before the scrub
     // says. A pinned display names a screen of the author's machine, and its own backups connections
     // of the author's box. Its approver is a member of the author's workspace.
-    return rebindAgentId(
-        { ...parsed, kind: 'user', name, displayName: displayName || parsed.displayName, setup, connectionId: null, provider: null, model: null, effort: null, paidDataAlwaysAllow: false, approver: null, pinnedDisplay: null, backups: null, tools: { ...parsed.tools, createAgent: false } },
+    const config = rebindAgentId(
+        { ...parsed, kind: 'user', name, displayName: displayName || parsed.displayName, setup, mcpServers, connectionId: null, provider: null, model: null, effort: null, paidDataAlwaysAllow: false, approver: null, pinnedDisplay: null, backups: null, tools: { ...parsed.tools, createAgent: false } },
         id,
     )
+    return { config, droppedMcpServers }
 }
 
 async function readManifestMcpAuth(id: string): Promise<AgentArchiveMcpAuth[] | null> {
@@ -252,13 +260,26 @@ export async function rotateTriggers(id: string, clearModel: boolean): Promise<s
     return slugs
 }
 
-export type ImportAgentInput = {
+// Every schedule or webhook of the kind the installer keeps off goes off, the ones its author captured
+// switched on included: an agency installing beside a client's old system switches each on itself.
+// Schedules go off in staging, before the scheduler can see them; webhooks only answer to the token
+// reissued here. A read that fails rolls the import back rather than leave on what the installer asked to keep off.
+async function switchOffKeptTriggers(id: string, keepOff: AgentKeepOff): Promise<void> {
+    if (!keepOff.keepTriggersOff) return
+    for (const trigger of await listTriggers(id)) {
+        if (trigger.enabled) await setTriggerEnabled(id, trigger.slug, false)
+    }
+}
+
+export type ImportAgentInput = AgentKeepOff & {
     body: ReadableStream<Uint8Array>
     name: string
     displayName?: string
     // The archive is one of Rerun's own templates: what it says of Rerun is said under the machine's
     // brand. Never for an archive somebody else wrote (a shared coworker, an organization's template).
     rerunTexts?: boolean
+    // The archive is somebody else's (a share link): its MCP servers that start a command stay behind.
+    dropCommandServers?: boolean
 }
 
 export async function importAgent(input: ImportAgentInput): Promise<AgentImportResult> {
@@ -273,8 +294,12 @@ export async function importAgent(input: ImportAgentInput): Promise<AgentImportR
         await pipeline(Readable.fromWeb(input.body as Parameters<typeof Readable.fromWeb>[0]), capAt(ARCHIVE_LIMITS.maxTotalBytes, max => `An agent archive cannot exceed ${max / 1024 / 1024} MB.`), createWriteStream(tarball))
         const { skipped } = await extractArchive(tarball, staging)
 
-        const config = await readConfig(staging, id, input.name, input.displayName ?? '')
+        const { config, droppedMcpServers } = await readConfig(staging, id, input.name, input.displayName ?? '', input, input.dropCommandServers === true)
         const env = await readStagedEnv(staging)
+        // Both written before the folder lands among the agents: from then on the scheduler and every
+        // read of the coworker see it, and must never see what the archive said instead.
+        await writeConfigFile(resolve(staging, 'config.json'), config)
+        if (input.keepSchedulesOff) await switchOffSchedulesIn(staging)
 
         await mkdir(agentsDir(), { recursive: true })
         await rename(staging, agentDir(id))
@@ -282,7 +307,6 @@ export async function importAgent(input: ImportAgentInput): Promise<AgentImportR
         await mkdir(workspaceDir(id), { recursive: true })
         await mkdir(skillsDir(id), { recursive: true })
         await mkdir(resolve(agentDir(id), 'memory'), { recursive: true })
-        await writeAgentConfig(id, config)
         if (!existsSync(soulPath(id))) await writeFile(soulPath(id), defaultSoul(config), 'utf8')
         if (input.rerunTexts) await brandImportedTexts(id)
         // Rewritten rather than left as extracted: tar restores the archived mode, and the copy's
@@ -290,6 +314,7 @@ export async function importAgent(input: ImportAgentInput): Promise<AgentImportR
         await writeAgentEnv(id, env)
         await rebaselineSchedules(id, true)
         const triggers = await rotateTriggers(id, true)
+        await switchOffKeptTriggers(id, input)
 
         const agent = await loadAgentFromDisk(id)
         // An agent with nothing to install is already as configured as it will ever be, so its
@@ -304,11 +329,12 @@ export async function importAgent(input: ImportAgentInput): Promise<AgentImportR
             description: config.description,
             soul: agent.soul,
             envKeys: requiredEnvKeys(agent),
-            mcpAuth: (await readManifestMcpAuth(id)) ?? (await mcpAuthServers(id, registry)),
+            mcpAuth: ((await readManifestMcpAuth(id)) ?? (await mcpAuthServers(id, registry))).filter(auth => !droppedMcpServers.includes(auth.server)),
             connectorSlugs: registryConnectorSlugs(registry),
             triggers,
             memoriesIndexed: await reindexMemories(id),
             skippedPaths: skipped,
+            droppedMcpServers,
         })
 
         // Last, as in `createAgent`: nothing may fail after the index row exists, or the engine

@@ -838,7 +838,10 @@
                 "generate": "Bản nhạc"
             },
             "image": {
-                "generate": "Hình ảnh"
+                "generate": "Hình ảnh",
+                "gpt": {
+                    "generate": "Hình ảnh GPT"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "Kết thúc {date}",
         "pastDue": "Thanh toán bị từ chối",
         "manage": "Quản lý trên điện thoại của bạn."
+    },
+    "referralPreview": {
+        "title": "Một người bạn mời bạn dùng {brand}",
+        "titleNamed": "{name} mời bạn dùng {brand}",
+        "description": "Các coworker AI làm việc cho bạn. Đăng ký qua liên kết này và mỗi người được tặng một tháng {brand} miễn phí."
     },
     "invite": {
         "title": "Bạn bè đăng ký, cả hai được tặng một tháng",

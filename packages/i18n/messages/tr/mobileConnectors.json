@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, one {# klasör} other {# klasör}}",
         "search": "Klasör ara",
         "myDrive": "Drive'ım",
+        "myFiles": "Dosyalarım",
         "empty": "Klasör yok",
         "noResults": "Klasör bulunamadı",
         "pickOne": "Bir klasör seçin",
@@ -138,6 +139,7 @@
         "connect": "Hesap bağlayın",
         "reconnect": "Yeniden giriş yapın",
         "addSlot": "Hesap ekleyin",
+        "addSlotOnWeb": "{host} üzerinden hesap ekleyin",
         "subscribe": "Plan seçin",
         "askAdmin": "Hesapları bir yönetici bağlar",
         "paused": "Alanla birlikte duraklatıldı",
@@ -202,6 +204,19 @@
             "add": "Slack'e ekle: {coworker}",
             "inSlack": "Slack'te",
             "setUp": "Slack'i kurun"
+        },
+        "telegram": {
+            "stepOpen": "Telegram'da @BotFather'ı açın.",
+            "stepCreate": "/newbot gönderin ve adını {name} koyun.",
+            "stepPaste": "Gönderdiği token'ı yapıştırın.",
+            "step": "{number}. {text}",
+            "openBotFather": "@BotFather'ı aç",
+            "token": "Bot token'ı",
+            "connect": "Bağla",
+            "give": "Bir coworker'a bot verin",
+            "add": "Bot ver: {coworker}",
+            "newToken": "Yeni token yapıştır",
+            "open": "Telegram'da aç"
         }
     },
     "own": {

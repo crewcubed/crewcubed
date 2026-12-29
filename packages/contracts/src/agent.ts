@@ -70,6 +70,8 @@ export const toolsSchema = z.object({
     paidData: z.boolean().default(true),
     // Video calls it joins as a participant: Google Meet, later Teams.
     meetings: z.boolean().default(true),
+    // OpenAI's Sound app (sound effects, ambiences, instrumental music, voices), only reached through a ChatGPT subscription.
+    sound: z.boolean().default(true),
 })
 export type Tools = z.infer<typeof toolsSchema>
 
@@ -92,7 +94,7 @@ export const SELF_IMPROVEMENT_KEYS = Object.keys(selfImprovementSchema.shape) as
 
 // The capabilities an agent in `readOnly` never has, whatever its switches say: what runs commands,
 // acts outside or writes beyond its own notes. `self` is `selfImprovement.enabled`.
-export const READ_ONLY_OFF_TOOLS: readonly (ToolKey | 'self')[] = ['shell', 'computer', 'remoteComputers', 'sharedDb', 'schedule', 'trigger', 'callAgent', 'createAgent', 'delegate', 'paidData', 'hub', 'meetings', 'self']
+export const READ_ONLY_OFF_TOOLS: readonly (ToolKey | 'self')[] = ['shell', 'computer', 'remoteComputers', 'sharedDb', 'schedule', 'trigger', 'callAgent', 'createAgent', 'delegate', 'paidData', 'hub', 'meetings', 'sound', 'self']
 
 export const providerSchema = z.enum(['rerun', 'anthropic', 'claude', 'codex', 'openai', 'google', 'openrouter', 'opencode', 'custom', 'grok', 'antigravity', 'kimi', 'azure', 'microsoft'])
 export type Provider = z.infer<typeof providerSchema>
@@ -166,6 +168,11 @@ export const agentSetupSchema = z.object({
     // The engine session the guided setup was started in. Pending setup with a live session here is
     // an install under way: a second one would ask the user everything twice, beside the first.
     sessionId: z.string().nullable().default(null),
+    // Chosen by whoever installed the copy (an agency installing beside a client's old system): that
+    // kind arrived switched off and stays off when the setup ends, until somebody switches it on.
+    // Absent on every copy installed without the choice, which is the same as false.
+    keepSchedulesOff: z.boolean().optional(),
+    keepTriggersOff: z.boolean().optional(),
 })
 export type AgentSetup = z.infer<typeof agentSetupSchema>
 

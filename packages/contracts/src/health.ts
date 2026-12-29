@@ -178,6 +178,9 @@ export const ENGINE_CAPABILITY_VAULT_INSTANCE = 'vault.instance'
 // (`tokenAuthMethod`). An older engine drops the client from `item.json` without a word.
 export const ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT = 'vault.oauthClient'
 
+// `PATCH /vault/:id/env` reads `keepScheme`: a key pasted without a scheme over `Token old` keeps `Token`.
+export const ENGINE_CAPABILITY_VAULT_KEEP_SCHEME = 'vault.keepScheme'
+
 // The Chief of Staff manages the Vault: its brief may carry up to 128 tools, and its request_secret
 // may hand the values to the Vault rather than to its own variables.
 export const ENGINE_CAPABILITY_FOREMAN_VAULT = 'foreman.vault'
@@ -273,6 +276,11 @@ export const ENGINE_CAPABILITY_AUTOMATION_EFFORT = 'automations.effort'
 // takes one, and a coworker only uses the skills of the Brain it is in the audience of.
 export const ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE = 'brain.skills.audience'
 
+// A page of the Brain has an access (brain-access.ts): `PUT /brain/pages/:slug/access` answers, and the
+// reads of the Brain follow the `x-rerun-brain-reader` header the hub sends.
+export const ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS = 'brain.pages.access'
+export const BRAIN_READER_HEADER = 'x-rerun-brain-reader'
+
 // A skill of the Brain has editors: `PUT /brain/skills/:slug/editors` answers, and the coworkers named
 // change its content with their own skill tools.
 export const ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS = 'brain.skills.editors'
@@ -293,6 +301,15 @@ export const ENGINE_CAPABILITY_FOREMAN_TOOL_RULES = 'foreman.tool-rules'
 // `PUT /agents/:id/sessions/:sid/messages/:mid/reactions` sets or takes back a member's emoji on a
 // message, and a read of the conversation names who reacted with what.
 export const ENGINE_CAPABILITY_MESSAGE_REACTIONS = 'messages.reactions'
+
+// `POST /agents/import` takes `keepSchedulesOff=1` and `keepTriggersOff=1`: the copy arrives with that
+// kind switched off and nothing of it switches on when its setup ends. An older box ignores both and
+// switches everything on.
+export const ENGINE_CAPABILITY_IMPORT_KEEP_OFF = 'agents.import.keep-off'
+
+// `POST /agents/import` takes `dropCommandServers=1`: the copy keeps none of the archive's MCP servers that
+// start a command on the machine, and the answer names them in `droppedMcpServers`. An older box ignores it.
+export const ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS = 'agents.import.drop-commands'
 
 // What the mobile app shows about the machine of the workspace: the hub picks the one alert that stops
 // the coworkers soonest. A shipped build parses `kind` strictly: a new kind goes only to the builds

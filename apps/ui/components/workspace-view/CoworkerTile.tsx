@@ -1,17 +1,17 @@
 'use client'
 
-import { formatNumber, shortRelativeTime } from '@rerun/i18n/format'
+import { shortRelativeTime } from '@rerun/i18n/format'
 import { coworkerDetail, coworkerLine, coworkerNeedsYou, coworkerState, type CoworkerState, type MachineTransition } from '@rerun/contracts'
 import { CoworkerFace, useCoworkerPortraits } from '@rerun/ui/inbox'
-import type { BuddyMood } from '@rerun/ui/iso-grid'
+import type { BuddyAct } from '@rerun/ui/iso-grid'
 import { MOTION, TRANSITION } from '@rerun/ui/motion'
-import { StatusDot } from '@rerun/ui/primitives'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { CoworkerGlanceHover, glanceActivityState, useCoworkerGlance } from '@/components/coworker-glance/CoworkerGlance'
 import { CONTEXT_KIT, CoworkerMenuItems, DROPDOWN_KIT, type CoworkerMenuActions } from '@/components/agent/CoworkerMenuItems'
+import { CoworkerStateChip } from '@/components/workspace-view/CoworkerStateChip'
 import { Button } from '@/components/ui/button'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -40,8 +40,9 @@ type CoworkerTileProps = {
     machine?: MachineTransition | null
 }
 
-// In a white label workspace the ring of a coworker's picture says what it is doing, as its card does.
-const RING_OF: Partial<Record<CoworkerState, BuddyMood>> = { working: 'working', waiting: 'waiting', error: 'error', asleep: 'asleep', paused: 'asleep' }
+// What its face plays, and in a white label workspace the ring of its picture, as its card does. A result
+// not opened yet is no longer something it does; a paused coworker sleeps, a result waiting or not.
+const ACT_OF: Record<CoworkerState, BuddyAct> = { working: 'working', waiting: 'waiting', error: 'error', done: 'rest', rest: 'rest', asleep: 'asleep', paused: 'asleep' }
 
 const ARRIVAL_MS = 1600
 
@@ -88,13 +89,13 @@ export function CoworkerTile({ agent, preview, viewerId, selected, unseen, unsee
 
     const tile = (
         <TileMenu agent={agent} actions={actions} onOpenChange={setMenuOpen}>
-            <div className={cn('group relative isolate flex items-center rounded-lg transition-colors', selected ? 'text-accent-foreground' : 'hover:bg-accent')}>
+            <div data-glide-row={selected || large ? undefined : ''} className={cn('group relative isolate flex items-center rounded-lg transition-colors', selected ? 'text-accent-foreground' : large && 'hover:bg-accent')}>
                 {/* One chip for the whole list: it glides from the coworker left to the one opened. */}
                 {selected && <motion.span aria-hidden layoutId="coworker-selection" transition={TRANSITION.base} className="absolute inset-0 -z-10 rounded-lg bg-shell-selected shadow-shell-selected" />}
                 <AnimatePresence>{arrived && <motion.span key="arrival" aria-hidden {...MOTION.fade} className="absolute inset-0 -z-10 rounded-lg bg-attention/12" />}</AnimatePresence>
                 <button type="button" onClick={onOpen} aria-current={selected ? 'true' : undefined} className={cn('flex min-w-0 flex-1 items-center text-start', large ? 'gap-4 py-[17px] pe-12 ps-5' : 'gap-3 py-2.5 pe-1 ps-2')}>
                     <span className="relative flex shrink-0 items-center justify-center" style={{ width: avatarSize, height: avatarSize }}>
-                        {avatar ? avatar(avatarSize) : <CoworkerFace agentId={agent.id} mood={whiteLabel ? (RING_OF[state] ?? 'idle') : paused || state === 'asleep' ? 'asleep' : 'idle'} size={whiteLabel ? avatarSize : faceSize} alive={!whiteLabel} />}
+                        {avatar ? avatar(avatarSize) : <CoworkerFace agentId={agent.id} size={whiteLabel ? avatarSize : faceSize} alive={!whiteLabel} act={paused ? 'asleep' : ACT_OF[state]} />}
                     </span>
                     <span className={cn('min-w-0 flex-1', large && 'space-y-1')}>
                         <span className="flex items-baseline gap-2">
@@ -102,7 +103,7 @@ export function CoworkerTile({ agent, preview, viewerId, selected, unseen, unsee
                             {preview && <span className={cn('shrink-0 tabular-nums group-hover:invisible group-focus-within:invisible', large ? 'text-[15px] text-muted-foreground/60' : 'text-[11px] text-muted-foreground [@media(hover:none)]:invisible', bold && 'font-medium text-foreground')}>{shortRelativeTime(preview.updatedAt, locale)}</span>}
                         </span>
                         <span className={cn('flex items-center', large ? 'gap-2' : 'mt-0.5 gap-1.5')}>
-                            <StateChip state={state} count={unseenCount} locale={locale} large={large} />
+                            <CoworkerStateChip state={state} count={unseenCount} locale={locale} large={large} />
                             <span className={cn('min-w-0 flex-1 truncate text-muted-foreground', large ? 'text-[15px] leading-5' : 'text-[13px] leading-[18px]')}>{lineText || '\u00a0'}</span>
                         </span>
                     </span>
@@ -118,48 +119,6 @@ export function CoworkerTile({ agent, preview, viewerId, selected, unseen, unsee
             <div>{tile}</div>
         </CoworkerGlanceHover>
     )
-}
-
-const MAX_COUNT = 99
-
-// Where it stands, at the start of its line, popping in as that state begins. Asleep, paused or at rest
-// it says nothing: the line is enough.
-function StateChip({ state, count, locale, large }: { state: CoworkerState; count: number; locale: string; large: boolean }) {
-    const t = useTranslations('workspaceView')
-    const chip = chipOf(state, count, locale, t)
-    return (
-        <AnimatePresence initial={false} mode="popLayout">
-            {chip && (
-                <motion.span key={state} {...MOTION.pop} className={cn('inline-flex shrink-0 items-center gap-1 rounded-md leading-none font-medium', large ? 'h-6 px-2 text-[13px]' : 'h-[18px] px-1.5 text-[11px]', chip.className)}>
-                    {chip.content}
-                </motion.span>
-            )}
-        </AnimatePresence>
-    )
-}
-
-function chipOf(state: CoworkerState, count: number, locale: string, t: ReturnType<typeof useTranslations<'workspaceView'>>): { className: string; content: ReactNode } | null {
-    if (state === 'waiting') return { className: 'bg-attention/12 text-attention', content: t('state.waiting') }
-    if (state === 'error') return { className: 'bg-destructive/10 text-destructive', content: t('state.error') }
-    if (state === 'working')
-        return {
-            className: 'bg-success/10 text-success',
-            content: (
-                <>
-                    <StatusDot tone="success" pulse className="size-1.5 [&>span]:size-1.5" />
-                    {t('line.working')}
-                </>
-            ),
-        }
-    if (state === 'done')
-        return {
-            className: 'bg-foreground/[0.07] text-foreground',
-            content: t.rich('state.doneCount', {
-                count: count > MAX_COUNT ? `${formatNumber(MAX_COUNT, locale)}+` : formatNumber(count, locale),
-                number: chunks => <span className="text-muted-foreground tabular-nums">{chunks}</span>,
-            }),
-        }
-    return null
 }
 
 function TileMenu({ agent, actions, onOpenChange, children }: { agent: IsoAgent; actions: CoworkerMenuActions; onOpenChange?: (open: boolean) => void; children: ReactNode }) {

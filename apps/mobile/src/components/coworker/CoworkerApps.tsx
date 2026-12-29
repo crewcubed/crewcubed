@@ -1,7 +1,8 @@
-import type { InstalledServiceView, VaultAccount } from '@rerun/contracts'
+import type { InstalledServiceView, McpServerView, VaultAccount } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { Fragment } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Alert, StyleSheet, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslations } from 'use-intl'
 
 import { OPEN_LOCK, type ManageLock } from '@/auth/access'
@@ -10,10 +11,13 @@ import { Badge } from '@/components/ui/Badge'
 import { AppMenuButton } from '@/components/coworker/crew-cubed-app-menu' // [CREW-CUBED] disconnect or remove an app
 import { Button } from '@/components/ui/Button'
 import { Card, GROUPED_ROW_HEIGHT, Section, Separator, SettingsRow } from '@/components/ui/GroupedList'
+import { CircleTrigger, MenuItem, NativeMenu } from '@/components/ui/NativeMenu'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { SwipeAction } from '@/components/ui/SwipeAction'
 import { FromVault } from '@/components/vault/FromVault'
 import type { VaultLending } from '@/data/useVaultAccounts'
 import { hubAssetUrl } from '@/lib/hub-asset'
+import { FADE_IN, FADE_OUT, layoutTransition } from '@/theme/motion'
 import { useTheme } from '@/theme/theme'
 import { radius, spacing } from '@/theme/tokens'
 import { webHost } from '@/config/environment'
@@ -46,9 +50,9 @@ function AppIcon({ app, size = ICON_SIZE }: { app: { name: string; icon: string 
     )
 }
 
-type AppRowProps = { app: InstalledServiceView; connecting: boolean; readOnly: boolean; onConnect: () => void; vault?: VaultLending; onLent: () => void; onManage?: () => void } // [CREW-CUBED] onManage
+type AppRowProps = { app: InstalledServiceView; connecting: boolean; readOnly: boolean; onConnect: () => void; vault?: VaultLending; onLent: () => void; onRemove?: () => void; onManage?: () => void } // [CREW-CUBED] onManage
 
-function AppRow({ app, connecting, readOnly, onConnect, vault, onLent, onManage }: AppRowProps) {
+function AppRow({ app, connecting, readOnly, onConnect, vault, onLent, onRemove, onManage }: AppRowProps) {
     const t = useTranslations('mobileCoworker.apps')
     const attention = ATTENTION[app.status]
     const fromVault = app.status === 'needs_auth' && vault !== undefined && vault.accountsFor(app.slug).length > 0
@@ -56,7 +60,12 @@ function AppRow({ app, connecting, readOnly, onConnect, vault, onLent, onManage 
         <View style={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: GROUPED_ROW_HEIGHT - 8 }}>
                 <AppIcon app={app} />
-                <View style={{ flex: 1, minWidth: 0, gap: 2, alignItems: 'flex-start' }}>
+                <View
+                    accessible={Boolean(onRemove)}
+                    accessibilityActions={onRemove ? [{ name: 'remove', label: t('remove') }] : undefined}
+                    onAccessibilityAction={event => event.nativeEvent.actionName === 'remove' && onRemove?.()}
+                    style={{ flex: 1, minWidth: 0, gap: 2, alignItems: 'flex-start' }}
+                >
                     <AppText variant="body" medium numberOfLines={1}>
                         {app.name}
                     </AppText>
@@ -76,6 +85,40 @@ function AppRow({ app, connecting, readOnly, onConnect, vault, onLent, onManage 
                 <View style={{ paddingLeft: ICON_SIZE + spacing.md }}>
                     <FromVault slug={app.slug} vault={vault} disabled={connecting} onLent={onLent} />
                 </View>
+            )}
+        </View>
+    )
+}
+
+type ServerRowProps = { server: McpServerView; signingIn: boolean; readOnly: boolean; onSignIn: () => void; onRemove: () => void }
+
+// A server the coworker registered itself, outside the catalog: signed in again or removed from here,
+// its token going with it.
+function ServerRow({ server, signingIn, readOnly, onSignIn, onRemove }: ServerRowProps) {
+    const t = useTranslations('mobileCoworker.apps')
+    const attention = server.status === 'needs_auth' || server.status === 'error' ? ATTENTION[server.status] : undefined
+    const needsSignIn = server.status === 'needs_auth' && server.canSignIn
+    return (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: GROUPED_ROW_HEIGHT - 8, paddingLeft: spacing.lg, paddingRight: spacing.sm, paddingVertical: spacing.sm }}>
+            <AppIcon app={{ name: server.displayName, icon: server.icon }} />
+            <View style={{ flex: 1, minWidth: 0, gap: 2, alignItems: 'flex-start' }}>
+                <AppText variant="body" medium numberOfLines={1}>
+                    {server.displayName}
+                </AppText>
+                {attention ? (
+                    <Badge label={t(`status.${attention.label}`)} tone={attention.tone} size="xs" />
+                ) : (
+                    <AppText variant="footnote" tone="muted" numberOfLines={1}>
+                        {server.host ? t('server.at', { host: server.host }) : t('server.label')}
+                    </AppText>
+                )}
+            </View>
+            {needsSignIn && <Button label={t('connect')} variant="outline" size="sm" loading={signingIn} disabled={readOnly} onPress={onSignIn} />}
+            {!readOnly && (
+                <NativeMenu label={t('server.more', { name: server.displayName })} trigger={<CircleTrigger symbol="ellipsis" />}>
+                    {server.canSignIn && server.status === 'connected' ?<MenuItem label={t('server.signInAgain')} icon="refresh-cw" disabled={signingIn} onPress={onSignIn} /> : null}
+                    <MenuItem label={t('server.remove')} icon="trash" destructive disabled={signingIn} onPress={onRemove} />
+                </NativeMenu>
             )}
         </View>
     )
@@ -152,6 +195,11 @@ function AppsSkeleton() {
 type CoworkerAppsProps = {
     // Null while on its way.
     apps: InstalledServiceView[] | null
+    // The MCP servers it registered itself; null while on their way.
+    servers?: McpServerView[] | null
+    signingInServer?: string | null
+    onServerSignIn?: (server: McpServerView) => void
+    onServerRemove?: (server: McpServerView) => void
     connectingKey: string | null
     onConnect: (app: InstalledServiceView) => void
     // The Vault's accounts an app waiting on a sign-in can be lent instead.
@@ -160,14 +208,32 @@ type CoworkerAppsProps = {
     failed?: boolean
     // Whether the caller can change the coworker's apps, and why not when they cannot.
     lock?: ManageLock
+    // Takes the app from the coworker, once the person confirmed.
+    onRemove?: (app: InstalledServiceView) => void
     onAdd: () => void
     onBack: () => void
     onManage?: (app: InstalledServiceView) => void // [CREW-CUBED] disconnect or remove an app
 }
 
-// What the coworker is connected to, and the way to the catalog to add one more.
-export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = () => {}, failed, lock = OPEN_LOCK, onAdd, onBack, onManage }: CoworkerAppsProps) {
+// A swipe or VoiceOver asks first: an account lent by the Vault goes back there, any other loses its sign-in.
+function useConfirmRemove(onRemove: (app: InstalledServiceView) => void) {
     const t = useTranslations('mobileCoworker.apps')
+    const tCommon = useTranslations('mobileCommon.actions')
+    return (app: InstalledServiceView) =>
+        Alert.alert(t('removeTitle', { name: app.label ? `${app.name} · ${app.label}` : app.name }), app.vault ? t('removeLent') : t('removeRevoked'), [
+            { text: tCommon('cancel'), style: 'cancel' },
+            { text: t('remove'), style: 'destructive', onPress: () => onRemove(app) },
+        ])
+}
+
+// An app shared with every coworker of the Vault is changed there, never taken from one of them.
+const removable = (app: InstalledServiceView) => !app.vault?.sharedWithAll
+
+// What the coworker is connected to, and the way to the catalog to add one more.
+export function CoworkerApps({ apps, servers = [], signingInServer = null, onServerSignIn = () => {}, onServerRemove = () => {}, connectingKey, onConnect, vault, onLent = () => {}, failed, lock = OPEN_LOCK, onRemove, onAdd, onBack, onManage }: CoworkerAppsProps) {
+    const theme = useTheme()
+    const t = useTranslations('mobileCoworker.apps')
+    const confirmRemove = useConfirmRemove(onRemove ?? (() => {}))
     const tAccess = useTranslations('mobileCoworker.access')
     return (
         <CoworkerPage title={t('title')} onBack={onBack}>
@@ -177,7 +243,9 @@ export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = (
             <View style={{ gap: spacing.sm }}>
                 {!apps ? (
                     failed ? <LoadFailed /> : <AppsSkeleton />
-                ) : apps.length === 0 ? (
+                ) : apps.length === 0 && servers === null ? (
+                    <AppsSkeleton />
+                ) : apps.length === 0 && servers?.length === 0 ? (
                     <Card>
                         <View style={{ padding: spacing.lg }}>
                             <AppText variant="body" tone="muted">
@@ -189,13 +257,28 @@ export function CoworkerApps({ apps, connectingKey, onConnect, vault, onLent = (
                     <Card>
                         {apps.map((app, index) => {
                             const key = app.key ?? app.slug
+                            const remove = onRemove && !lock.locked && removable(app) ? () => confirmRemove(app) : undefined
+                            const row = <AppRow app={app} connecting={connectingKey === key} readOnly={lock.locked} onConnect={() => onConnect(app)} vault={vault} onLent={onLent} onRemove={remove} onManage={onManage && (() => onManage(app))} />
                             return (
                                 <Fragment key={key}>
                                     {index > 0 && <Separator inset={ROW_INSET} />}
-                                    <AppRow app={app} connecting={connectingKey === key} readOnly={lock.locked} onConnect={() => onConnect(app)} vault={vault} onLent={onLent} onManage={onManage && (() => onManage(app))} />
+                                    {remove ? (
+                                        <SwipeAction label={t('remove')} icon="trash" color={theme.destructive} onAction={remove}>
+                                            {/* Opaque: the action waits behind the row. */}
+                                            <View style={{ backgroundColor: theme.card }}>{row}</View>
+                                        </SwipeAction>
+                                    ) : (
+                                        row
+                                    )}
                                 </Fragment>
                             )
                         })}
+                        {servers?.map((server, index) => (
+                            <Animated.View key={`mcp:${server.name}`} entering={FADE_IN} exiting={FADE_OUT} layout={layoutTransition}>
+                                {apps.length + index > 0 && <Separator inset={ROW_INSET} />}
+                                <ServerRow server={server} signingIn={signingInServer === server.name} readOnly={lock.locked} onSignIn={() => onServerSignIn(server)} onRemove={() => onServerRemove(server)} />
+                            </Animated.View>
+                        ))}
                     </Card>
                 )}
                 {apps && vault && !lock.locked && <VaultSection apps={apps} vault={vault} onLent={onLent} />}

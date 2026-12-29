@@ -70,7 +70,7 @@ function videoLinkIn(texts: readonly (string | undefined)[]): string | null {
     for (const text of texts) {
         for (const candidate of text?.match(URL_PATTERN) ?? []) {
             try {
-                const url = new URL(candidate.replace(/[),.;]+$/, ''))
+                const url = new URL(candidate.replace(/(?<![),.;])[),.;]+$/, ''))
                 if (VIDEO_HOSTS.test(url.hostname)) return url.toString()
             } catch {
                 continue

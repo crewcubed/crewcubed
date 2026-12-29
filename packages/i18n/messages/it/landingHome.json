@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "Conosci i <keep><chip>Coworker</chip> AI</keep>",
-            "tail": "Meglio degli umani."
+            "lead": "<chip>Coworker AI</chip> <nowrap>per la tua azienda.</nowrap>",
+            "tail": "Funzionano con qualsiasi AI."
         },
         "subtitle": "I chatbot ti dicono cosa fare. I coworker AI portano a termine il lavoro. Collega a Rerun l'LLM che già paghi e dai loro da fare.",
         "cta": "Inizia la prova di 5 giorni a {price}",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "Funziona con l'abbonamento che già paghi",
-            "router": "o con qualsiasi altro modello, tramite<router></router>"
+            "router": "o con qualsiasi altro modello, tramite<router></router>",
+            "also": "Funziona anche con",
+            "openSource": "Modelli open source"
         },
         "tools": {
             "title": "I <chip>Coworker</chip> lavorano con i tuoi strumenti.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "Collega <chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude> o <opencode>OpenCode</opencode> e lascia che i Coworker facciano il resto.",
-            "team": "Invita gratis il tuo team e inizia a lavorare insieme."
-        }
+            "plans": "Collega a Rerun il tuo abbonamento <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> o</keep> <copilot>Microsoft 365 Copilot</copilot>.",
+            "work": "I tuoi coworker trovano clienti, creano contenuti, gestiscono l’amministrazione e molto altro, tutto il giorno, anche a portatile chiuso."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "10.000 $",
+                "label": "ciò che diventa un piano Claude da 120 $"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "strumenti di automazione sostituiti"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "più produttivo"
+            }
+        },
+        "demoTitle": "Rerun, l’app"
     },
     "cases": {
         "title": "Assumi <keep>AI <chip>Coworker</chip></keep>",
@@ -599,27 +616,6 @@
                 "view": "Visualizza messaggio"
             }
         },
-        "always": {
-            "box": "Operazioni",
-            "desks": {
-                "invoices": "Contabile",
-                "inbox": "Assistente di direzione",
-                "nova": "Agente di supporto"
-            },
-            "lines": {
-                "prep": "Preparo il tuo briefing delle 9",
-                "tickets": "Risposto a 12 ticket",
-                "ready": "Il tuo briefing è pronto"
-            },
-            "place": "box-4417 · Falkenstein, Germania",
-            "clock": "Ora locale {time}",
-            "theme": "Tema",
-            "themes": {
-                "system": "Sistema",
-                "light": "Chiaro",
-                "dark": "Scuro"
-            }
-        },
         "asks": {
             "box": "Finanza",
             "desk": "Contabile",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "I <chip>Coworker</chip> lavorano con i tuoi strumenti, <even>anche quelli interni.</even>",
         "count": "{count, number}+ integrazioni, <own>e i tuoi strumenti tramite MCP o API.</own>"
+    },
+    "useCases": {
+        "title": "Dai un lavoro a ogni <chip>Coworker</chip>.",
+        "line": "Parti dal lavoro che affideresti a un nuovo assunto. Ognuno è già pronto e ti chiede conferma prima di inviare qualsiasi cosa.",
+        "previous": "Caso d’uso precedente",
+        "next": "Caso d’uso successivo",
+        "use": "Usa questo Coworker",
+        "worksWith": "Funziona con {apps} e oltre {count, number} altre app",
+        "cases": {
+            "leads": {
+                "title": "Trova lead in linea con la tua offerta",
+                "badge": "SDR",
+                "bubble": "Ogni lunedì ti porto prospect in target, ognuno con una prima email pronta da rivedere."
+            },
+            "linkedin": {
+                "title": "Fai prospecting su LinkedIn",
+                "badge": "Prospecting LinkedIn",
+                "bubble": "Trovo i tuoi clienti ideali su LinkedIn e mando a ognuno un messaggio personale, dopo il tuo controllo."
+            },
+            "social": {
+                "title": "Pubblica sui social",
+                "badge": "Social media manager",
+                "bubble": "Scrivo i post della prossima settimana per ogni social e li pubblico al tuo via."
+            },
+            "blog": {
+                "title": "Scrivi gli articoli del tuo blog",
+                "badge": "Redattore web",
+                "bubble": "Dammi una parola chiave. Scrivo l’articolo, verifico ogni fatto e aspetto il tuo ok."
+            },
+            "assistant": {
+                "title": "Ricevi il briefing del mattino",
+                "badge": "Assistente di direzione",
+                "bubble": "Ogni mattina sistemo la tua casella e ti dico le tre cose che richiedono te."
+            }
+        },
+        "own": {
+            "title": "Creane uno per il tuo lavoro",
+            "badge": "Il tuo lavoro",
+            "bubble": "Non è in lista? Descrivimi il lavoro con parole tue. Scegli tu le mie app e la mia AI.",
+            "button": "Crea il tuo Coworker",
+            "apps": "Le tue app",
+            "appsLabel": "Le tue app, tra oltre {count, number}"
+        }
+    },
+    "ai": {
+        "title": "Usa l’AI che paghi già.",
+        "tail": "Scegli il modello che preferisci.",
+        "line": "Accedi con il tuo piano, senza costi AI in più. Cambia quando vuoi, senza vincoli.",
+        "plans": {
+            "label": "Accedi con i tuoi piani",
+            "sub": "Più account dello stesso provider."
+        },
+        "others": {
+            "label": "Oppure porta un modello in altro modo",
+            "sub": "Chiave, OpenRouter, open source, crediti Rerun"
+        },
+        "caption": "Backup integrati: fino a 5 modelli per Coworker.",
+        "hint": {
+            "click": "Clicca un’AI per cambiare",
+            "tap": "Tocca un’AI per cambiare"
+        },
+        "limitReached": "Limite di {plan} raggiunto",
+        "crew": {
+            "leadScout": "Cacciatore di lead",
+            "copywriter": "Copywriter",
+            "executiveAssistant": "Assistente esecutivo"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "Chiave API",
+            "openSource": "Open source",
+            "credits": "Crediti Rerun"
+        }
+    },
+    "team": {
+        "title": "<nowrap>Un <chip>team AI</chip></nowrap> che sembra un vero team.",
+        "line": "Delega il lavoro ripetitivo. Libera tempo per ciò che ha davvero bisogno di te.",
+        "chief": "Chief of Staff",
+        "you": "Tu",
+        "tiles": {
+            "chief": {
+                "title": "Un Chief of Staff, quando ti serve.",
+                "sub": "Crea il tuo team e chiede al coworker giusto. Oppure parla tu con loro."
+            },
+            "own": {
+                "title": "Ognuno con il suo lavoro e la sua memoria."
+            },
+            "pass": {
+                "title": "Si passano il lavoro tra loro."
+            },
+            "yes": {
+                "title": "Nulla di sensibile esce senza il tuo ok."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "Creami un team per trovare clienti.",
+                "answer": "Fatto. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "Chi ha risposto alle email questa settimana?",
+                "answer": "Sentito {coworker}: 4 risposte, 2 vogliono una call."
+            }
+        },
+        "own": {
+            "memory": "Memoria",
+            "skills": "Skill",
+            "apps": "App",
+            "computer": "Computer"
+        },
+        "status": {
+            "waiting": "In attesa",
+            "working": "Al lavoro",
+            "done": "Fatto"
+        },
+        "approval": "Inviare 20 email ai nuovi lead?",
+        "approved": "Approvato. Invio in corso.",
+        "mates": {
+            "leadScout": {
+                "job": "Trova i lead",
+                "memory": "Target: agenzie da 10 a 50 persone",
+                "skill": "Qualificare un lead",
+                "handoff": "{count, plural, one {# lead} many {# lead} other {# lead}}",
+                "says": "Cerco su Google Maps…"
+            },
+            "copywriter": {
+                "job": "Scrive a ognuno",
+                "memory": "Tono: breve, cordiale, niente gergo",
+                "skill": "Scrivere una cold email",
+                "handoff": "{count, plural, one {# call da fissare} many {# call da fissare} other {# call da fissare}}",
+                "says": "Scrivo l’email 3 di 20…"
+            },
+            "executiveAssistant": {
+                "job": "Fissa le call",
+                "memory": "Call: da martedì a giovedì, 30 min",
+                "skill": "Fissare un meeting",
+                "handoff": "{count, plural, one {# call fissata} many {# call fissate} other {# call fissate}}",
+                "says": "Fisso 2 call…"
+            }
+        }
     }
 }

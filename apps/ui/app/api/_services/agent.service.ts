@@ -11,10 +11,10 @@ import {
     patchAgent as enginePatchAgent,
     updateSchedule,
 } from '@/lib/engine/client'
-import { removeCoworkerSlackApps } from '@/lib/apps/slack/connections'
+import { removeCoworkerApps } from '@/lib/apps/coworker-apps'
 import { followCoworkerInSlack } from '@/lib/apps/slack/profile'
 import type { EngineAgentConfigPatch } from '@/lib/engine/types'
-import { agentKindPolicy, canInBox, FOREMAN_AGENT_ID, parseCoworkerLook, type CoworkerImageRef, type CoworkerLook, reportBestEffortFailure } from '@rerun/contracts'
+import { agentKindPolicy, canInBox, FOREMAN_AGENT_ID, parseCoworkerLook, type CoworkerImageRef, type CoworkerLook, reportBestEffortFailure, type TemplateKeepOff } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { UNPLACED_COL, agentsOverlap, isPlaced } from '@/lib/board/iso'
 import { agentAnchorRange, grownSpaceRect, spaceBounds, type NewSpaceRect } from '@/lib/board/space-layout'
@@ -174,7 +174,7 @@ async function assertCanCreateIn(actor: Actor, workspaceId: number, spaceId: str
 }
 
 function allocateHandle(displayName: string, taken: Set<string>): string {
-    const base = sanitizeIdentifier(displayName).replace(/^_+|_+$/g, '') || 'agent'
+    const base = sanitizeIdentifier(displayName).replace(/^_+|(?<!_)_+$/g, '') || 'agent'
     let candidate = base
     for (let i = 2; taken.has(candidate); i++) candidate = `${base}_${i}`
     return candidate
@@ -279,13 +279,15 @@ type ImportAgentParams = {
     templateId?: string
     // Written by Rerun (one of its own templates): said under the workspace's brand once imported.
     rerunTexts?: boolean
-}
+    // An archive somebody else wrote: none of its MCP servers that start a command on this machine travel.
+    dropCommandServers: boolean
+} & Required<TemplateKeepOff>
 
 // The mirror of createAgent for a captured folder: the engine unpacks the archive instead of
 // scaffolding a new agent, and everything it needs to describe itself (soul, description) comes
 // back from the tarball rather than from the caller.
 export async function importAgent(params: ImportAgentParams) {
-    const { archive, name, handle, workspaceId, spaceId, position, templateId, rerunTexts } = params
+    const { archive, name, handle, workspaceId, spaceId, position, templateId, rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers } = params
     await assertCanCreateIn(params.actor, workspaceId, spaceId)
 
     const enabled = await hasFreeAgentSlot(workspaceId)
@@ -293,7 +295,7 @@ export async function importAgent(params: ImportAgentParams) {
     const conn = await getSpaceConnection(spaceId)
     const supabase = createServiceRoleClient()
 
-    const imported = await importAgentArchive(conn, archive, handle, name, { rerunTexts })
+    const imported = await importAgentArchive(conn, archive, handle, name, { rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers })
     // The archive carries its own config, so unlike createAgent the flag has to be applied after
     // the unpack rather than passed into it.
     // The archive may carry the language and the time zone of the workspace it was captured in: this one's replace them.
@@ -533,7 +535,7 @@ export async function changeAgentHandle(id: string, requestedHandle: string) {
     const { data: agent } = await selectSingle(supabase, 'agents', ['workspace_id', 'kind', 'engine_agent_id', 'name', 'handle'] as const, { id })
     if (!agent || !agentKindPolicy(agent.kind).soulEditable) throw new AppError(COWORKER_NOT_FOUND)
 
-    const handle = sanitizeIdentifier(requestedHandle).replace(/^_+|_+$/g, '')
+    const handle = sanitizeIdentifier(requestedHandle).replace(/^_+|(?<!_)_+$/g, '')
     if (!handle) throw new AppError('handleUnusable', { handle: requestedHandle })
 
     if (handle !== agent.handle) {
@@ -564,7 +566,7 @@ export async function deleteAgent(id: string) {
         throw new AppError(COWORKER_NOT_FOUND)
     }
 
-    await removeCoworkerSlackApps(supabase, agent.workspace_id, id).catch(err => console.warn('[apps:slack] could not take the coworker out of Slack', err))
+    await removeCoworkerApps(supabase, agent.workspace_id, id).catch(err => console.warn('[apps] could not take the coworker out of Slack and Telegram', err))
 
     if (agent.engine_agent_id) {
         const conn = await getWorkspaceConnection(agent.workspace_id)

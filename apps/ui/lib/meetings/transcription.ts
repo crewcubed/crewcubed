@@ -1,4 +1,4 @@
-import type { AiRegion } from '@rerun/contracts'
+import { readTextCapped, type AiRegion } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { fetchTranscription, type TranscriptionRequest } from '@/lib/ai/transcribe'
@@ -6,6 +6,7 @@ import { fetchTranscription, type TranscriptionRequest } from '@/lib/ai/transcri
 // What the bot of a coworker in a call sends the hub: one window of a speaker's audio, at most 30 s of
 // 16 kHz WAV (about 1.3 MB in base64), in OpenRouter's JSON shape. The hub adds the model and the key.
 const MAX_AUDIO_BASE64 = 4_000_000
+const MAX_REQUEST_BYTES = MAX_AUDIO_BASE64 + 64 * 1024
 
 const meetingTranscriptionRequestSchema = z.object({
     input_audio: z.object({ data: z.string().min(1).max(MAX_AUDIO_BASE64), format: z.enum(['wav', 'flac']) }),
@@ -15,7 +16,15 @@ const meetingTranscriptionRequestSchema = z.object({
 })
 
 export async function readMeetingTranscriptionRequest(req: Request): Promise<TranscriptionRequest | null> {
-    const parsed = meetingTranscriptionRequestSchema.safeParse(await req.json().catch(() => null))
+    const text = await readTextCapped(req, MAX_REQUEST_BYTES).catch(() => null)
+    if (text === null) return null
+    let body: unknown
+    try {
+        body = JSON.parse(text)
+    } catch {
+        return null
+    }
+    const parsed = meetingTranscriptionRequestSchema.safeParse(body)
     return parsed.success ? parsed.data : null
 }
 

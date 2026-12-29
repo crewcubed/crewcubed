@@ -1,5 +1,5 @@
 import 'server-only'
-import { matchOrganizationRoute, ORGANIZATION_API_BASE, organizationApi } from '@rerun/contracts'
+import { matchOrganizationRoute, ORGANIZATION_API_BASE, organizationApi, readTextCapped } from '@rerun/contracts'
 
 import { apiFailureOf, OrganizationApiFailure } from './errors'
 import { authenticateCall, runOrganizationOperation } from './dispatch'
@@ -11,8 +11,13 @@ function failureResponse(err: unknown, where: string, headers: HeadersInit = {})
     return Response.json(body, { status, headers: { ...NO_STORE, ...headers } })
 }
 
+// A path ending in an image extension skips the proxy and its 10 MB cap on a body: the largest body
+// this API takes, a picture in base64, fits in the same 10 MB.
+const MAX_BODY_BYTES = 10 * 1024 * 1024
+
 async function readJson(req: Request): Promise<unknown> {
-    const text = await req.text()
+    const text = await readTextCapped(req, MAX_BODY_BYTES)
+    if (text === null) throw new OrganizationApiFailure(413, 'invalid_request', `The body is larger than ${MAX_BODY_BYTES / 1024 / 1024} MB.`)
     if (!text.trim()) return {}
     try {
         return JSON.parse(text)

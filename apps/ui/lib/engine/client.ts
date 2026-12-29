@@ -9,6 +9,7 @@ export {
     forgetEngineCapabilities,
     supportsAutomationEffort,
     supportsBrainSearch,
+    supportsBrainPageAccess,
     supportsBrainSkillAudience,
     supportsBrainSkillEditors,
     supportsBrainSkillHistory,
@@ -38,6 +39,8 @@ export {
     supportsAzure,
     supportsMicrosoft,
     supportsHeldTrigger,
+    supportsImportKeepOff,
+    supportsImportDropCommands,
     supportsMcpFileSecrets,
     supportsMemberInstructions,
     supportsMemoryUpdate,
@@ -58,6 +61,7 @@ export {
     supportsVault,
     supportsVaultInstance,
     supportsVaultOAuthClient,
+    supportsVaultKeepScheme,
     supportsVaultRename,
 } from './client/capabilities'
 
@@ -186,6 +190,7 @@ export {
     seedBrain,
     setBrainAgentBoxes,
     setBrainFileMeta,
+    setBrainPageAccess,
     setBrainPageMeta,
     setBrainSkillAudience,
     setBrainSkillEditors,

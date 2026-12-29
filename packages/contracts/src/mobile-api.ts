@@ -26,12 +26,14 @@ import {
     sharedTableQuerySchema,
     sharedTablesSchema,
 } from './brain-app.js'
+import { brainAccessDirectorySchema, brainPageAccessRequestSchema } from './brain-access.js'
 import { brainSkillJoinLockUpdateSchema, brainSkillRevisionContentSchema, brainSkillRevisionsListSchema, brainSkillUpdateSchema } from './skill.js'
 import { clientConfigSchema } from './client.js'
 import { machineHealthViewSchema, machineSaturationViewSchema } from './health.js'
 import { planNudgeRecordSchema, planNudgeStateSchema } from './plan-nudge.js'
 import { markWhatsNewSeenSchema, whatsNewFeedSchema, whatsNewQuerySchema } from './whats-new.js'
 import { referralViewSchema } from './referral.js'
+import { agentShareLinkRequestSchema, agentShareLinkSchema, agentSharePlanSchema } from './agent-share.js'
 import { coworkerShareCardQuerySchema, coworkerSharedSchema, coworkerShareViewSchema } from './coworker-share.js'
 import { rewindCardQuerySchema, rewindSharedSchema, rewindViewSchema } from './rewind.js'
 import { freeMachineStorageRequestSchema, machineStorageQuerySchema, machineStorageViewSchema } from './storage.js'
@@ -100,6 +102,8 @@ import {
     slackCoworkerAddedSchema,
     slackWorkspaceRequestSchema,
     slackWorkspaceSchema,
+    telegramBotAddedSchema,
+    telegramBotRequestSchema,
     whatsappRoutingSchema,
     whatsappSenderAgentRequestSchema,
     whatsappSenderRouteRequestSchema,
@@ -324,6 +328,10 @@ export const mobileApi = {
     getCoworkerShareCard: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/share/card', query: coworkerShareCardQuerySchema, response: 'bytes', errors: { 404: hubErrorSchema } }),
     shareCoworker: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/share', response: coworkerSharedSchema, errors: { 404: hubErrorSchema } }),
     unshareCoworker: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/share', response: 'none', errors: { 404: hubErrorSchema } }),
+    // « Send the coworker »: what a copy of it would carry, then the link that hands that copy to one person.
+    // 403 for a member who may not share it, who keeps its stats.
+    planCoworkerCopy: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/copy', response: agentSharePlanSchema, errors: { 403: hubErrorSchema, 404: hubErrorSchema } }),
+    createCoworkerCopyLink: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/copy', body: agentShareLinkRequestSchema, response: agentShareLinkSchema, errors: { 403: hubErrorSchema, 404: hubErrorSchema } }),
     // The coworker's own email address, the Chief of Staff's under `foreman`: null when the install sends no mail.
     getAgentEmail: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/email', response: coworkerEmailViewSchema }),
     listAgentFiles: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/files', response: coworkerFilesSchema }),
@@ -362,7 +370,11 @@ export const mobileApi = {
     startTakeover: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/desktop/takeover', body: takeoverRequestSchema, response: 'none' }),
     finishTakeover: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/desktop/takeover', query: takeoverFinishQuerySchema, response: takeoverResultSchema }),
 
+    // The servers the coworker holds outside the catalog and the Vault, one it registered itself included.
+    listAgentMcpServers: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/mcp', response: z.array(mcpServerViewSchema) }),
     getMcpServer: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/mcp/{name}', response: mcpServerViewSchema }),
+    // Removes the server and the token it signed in with. 404 for a server of an app, or one it does not have.
+    removeMcpServer: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/mcp/{name}', response: 'none', errors: { 404: hubErrorSchema } }),
     connectMcpServer: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/mcp/{name}/connect', response: connectTargetSchema }),
     claimMcpSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/mcp/{name}/authorized', body: signInClaimSchema, response: 'none' }),
     // The catalog an app is added from, each app marked when the coworker already has it.
@@ -371,6 +383,8 @@ export const mobileApi = {
     getService: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/services/{slug}', response: resolvedServiceSchema }),
     installService: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/services/{slug}/install', body: installServiceInputSchema, response: installResultSchema }),
     connectService: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/services/{slug}/connect', response: connectTargetSchema }),
+    // Takes the app from the coworker: its connection is revoked, or, lent by the Vault, it goes back there.
+    uninstallService: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/services/{slug}', response: 'none' }),
     claimServiceSignIn: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/services/{slug}/authorized', body: signInClaimSchema, response: 'none' }),
     listVaultAccounts: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/vault', response: coworkerVaultAccountsSchema }),
     lendVaultAccount: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/vault', body: attachVaultAccountInputSchema, response: 'none' }),
@@ -392,9 +406,9 @@ export const mobileApi = {
     // A server of one's own and a key of a service outside the catalog, as the web's "Other" adds them.
     addVaultMcpServer: hubEndpoint({ method: 'POST', path: '/api/v1/vault/mcp', body: addVaultMcpInputSchema, response: vaultAddResultSchema }),
     addVaultSecret: hubEndpoint({ method: 'POST', path: '/api/v1/vault/secrets', body: addVaultSecretInputSchema, response: vaultAddResultSchema }),
-    // The paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro): the workspace's accounts and what it may
-    // connect next, a sign-in and its steps, who answers on a WhatsApp number, the customer's Slack, and
-    // the coworkers an account is lent to. A slot to buy goes through the store (postStorePurchase).
+    // The paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro, Telegram Pro): the workspace's accounts and
+    // what it may connect next, a sign-in and its steps, who answers on a WhatsApp number, the customer's
+    // Slack, a coworker's Telegram bot, and the coworkers an account is lent to. A slot to buy goes through the store (postStorePurchase).
     getPaidApp: hubEndpoint({ method: 'GET', path: '/api/v1/apps/{app}', response: paidAppViewSchema, errors: { 422: paidAppRefusalSchema } }),
     connectPaidAppAccount: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/connections', body: paidAppConnectRequestSchema, response: paidAppConnectOutcomeSchema, errors: { 422: paidAppRefusalSchema } }),
     disconnectPaidAppAccount: hubEndpoint({ method: 'DELETE', path: '/api/v1/apps/{app}/connections/{id}', response: 'none', errors: { 422: paidAppRefusalSchema } }),
@@ -408,6 +422,7 @@ export const mobileApi = {
     removeWhatsappSender: hubEndpoint({ method: 'DELETE', path: '/api/v1/apps/{app}/connections/{id}/routing/senders/{routeId}', response: whatsappRoutingSchema }),
     connectSlackWorkspace: hubEndpoint({ method: 'POST', path: '/api/v1/apps/{app}/workspace', body: slackWorkspaceRequestSchema, response: slackWorkspaceSchema, errors: { 422: paidAppRefusalSchema } }),
     addCoworkerToSlack: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/apps/{app}', response: slackCoworkerAddedSchema, errors: { 422: paidAppRefusalSchema } }),
+    addTelegramBot: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/apps/{app}/bot', body: telegramBotRequestSchema, response: telegramBotAddedSchema, errors: { 422: paidAppRefusalSchema } }),
     lendPaidAppAccount: hubEndpoint({ method: 'PUT', path: '/api/v1/agents/{id}/apps/{app}/connections/{connectionId}', response: 'none', errors: { 422: paidAppRefusalSchema } }),
     takeBackPaidAppAccount: hubEndpoint({ method: 'DELETE', path: '/api/v1/agents/{id}/apps/{app}/connections/{connectionId}', response: 'none' }),
 
@@ -470,6 +485,8 @@ export const mobileApi = {
     saveBrainPage: hubEndpoint({ method: 'PUT', path: '/api/v1/brain/pages/{slug}', body: brainPageSaveSchema, response: brainPageResponseSchema, errors: { 409: hubErrorSchema } }),
     deleteBrainPage: hubEndpoint({ method: 'DELETE', path: '/api/v1/brain/pages/{slug}', response: 'none' }),
     setBrainPageMeta: hubEndpoint({ method: 'PATCH', path: '/api/v1/brain/pages/{slug}/meta', body: brainItemMetaPatchSchema, response: brainPageResponseSchema }),
+    setBrainPageAccess: hubEndpoint({ method: 'PUT', path: '/api/v1/brain/pages/{slug}/access', body: brainPageAccessRequestSchema, response: brainPageResponseSchema, errors: { 400: hubErrorSchema } }),
+    getBrainAccessDirectory: hubEndpoint({ method: 'GET', path: '/api/v1/brain/access-directory', response: brainAccessDirectorySchema }),
     confirmBrainSections: hubEndpoint({ method: 'POST', path: '/api/v1/brain/pages/{slug}/confirm', body: brainConfirmSectionsSchema, response: brainPageResponseSchema }),
     getBrainRevision: hubEndpoint({ method: 'GET', path: '/api/v1/brain/pages/{slug}/revisions/{revisionId}', response: brainRevisionContentSchema, errors: { 404: hubErrorSchema } }),
     listBrainProposals: hubEndpoint({ method: 'GET', path: '/api/v1/brain/proposals', response: brainProposalsListSchema }),

@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "{name}のその他の操作",
+        "mute": "{name}をミュート",
+        "muted": "{name}をミュートしました。",
+        "unfollow": "予定タスクのフォローをやめる",
+        "unfollowed": "{name}の予定タスクのフォローをやめました。",
+        "undo": "元に戻す",
         "newConversation": "新しい会話",
         "card": "コワーカーのカード",
         "pin": "上部に固定",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "すべての会話",
         "pick": "左側でコワーカーを選んでください。",
-        "card": "コワーカーのカード"
+        "cardToggle": "{open, select, yes {{name}のカードを閉じる} other {{name}のカードを開く}}"
     },
     "line": {
         "paused": "一時停止中",

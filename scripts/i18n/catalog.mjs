@@ -32,6 +32,20 @@ export function namespaces(locale = SOURCE_LOCALE) {
         .sort()
 }
 
+function readEnglishOnlyNamespaces() {
+    const source = readFileSync(path.join(PACKAGE_DIR, 'src/english-only.ts'), 'utf8')
+    const list = source.match(/ENGLISH_ONLY_NAMESPACES = \[([^\]]*)\]/)?.[1]
+    if (list === undefined) throw new Error('ENGLISH_ONLY_NAMESPACES not found in packages/i18n/src/english-only.ts')
+    return [...list.matchAll(/'([^']+)'/g)].map(([, ns]) => ns)
+}
+
+export const ENGLISH_ONLY_NAMESPACES = readEnglishOnlyNamespaces()
+
+export const isEnglishOnly = ns => ENGLISH_ONLY_NAMESPACES.includes(ns)
+
+/** The namespaces of the English source every other pack translates. */
+export const translatedNamespaces = () => namespaces(SOURCE_LOCALE).filter(ns => !isEnglishOnly(ns))
+
 export function readNamespace(locale, ns) {
     const file = path.join(MESSAGES_DIR, locale, `${ns}.json`)
     return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
@@ -162,7 +176,8 @@ export function problemsOf({ key, source, translation, locale, glossary }) {
 const PAGE_TITLE_KEYS = [
     /^landing[A-Za-z]+\.(.+\.)?metaTitle$/,
     /^landing(Industries|Compare)\.hub\.title$/,
-    /^landingPricing\.(lifetime\.)?seo\.title$/,
+    /^landingPricing\.lifetime\.seo\.title$/,
+    /^landingPricing\.seo\.pageTitle$/,
     /^landingDownload\.title$/,
     /^landing(Community|Resources)\.metadata\.(.+\.)?title$/,
     /^landingCommon\.site\.title$/,
@@ -175,7 +190,8 @@ export function isPageTitleKey(id) {
 const META_DESCRIPTION_KEYS = [
     /^landing[A-Za-z]+\.(.+\.)?metaDescription$/,
     /^landing(Features|Industries|Compare)\.hub\.description$/,
-    /^landingPricing\.(lifetime\.)?seo\.description$/,
+    /^landingPricing\.lifetime\.seo\.description$/,
+    /^landingPricing\.seo\.summary$/,
     /^landingDownload\.description$/,
     /^landing(Community|Resources)\.metadata\.(.+\.)?description$/,
     /^landingCommon\.site\.description$/,
@@ -255,10 +271,16 @@ const PLURAL_OR_SELECT = /\{[^{}]*,\s*(plural|select|selectordinal)\s*,/
 // The copy of rerun.build keeps the length of its English: the room the language naturally takes
 // (`expansion` of the glossary), a fifth more, and a dozen characters for a short string. A plural or
 // a select is left out, in the English or in the translation (a language may need one on a bare
-// argument): its branches are not the same in number from one language to the next.
+// argument): its branches are not the same in number from one language to the next. A rich text tag
+// comes back as written in every language: a language that takes less room than English (Chinese)
+// does not shrink it, so its tags are counted at their own length there.
+const RICH_TAG = /<\/?[A-Za-z][\w-]*>/g
+
 export function maxLengthOf(source, locale, glossary) {
     if (PLURAL_OR_SELECT.test(source)) return null
-    const room = source.length * (glossary.expansion?.[locale] ?? 1)
+    const expansion = glossary.expansion?.[locale] ?? 1
+    const tags = (source.match(RICH_TAG) ?? []).join('').length
+    const room = Math.max(source.length * expansion, (source.length - tags) * expansion + tags)
     return Math.floor(Math.max(room * 1.2, room + 12))
 }
 

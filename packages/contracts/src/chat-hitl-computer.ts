@@ -85,13 +85,18 @@ export function pendingComputerAccess(input: Record<string, unknown>): ComputerA
     }
 }
 
+// Each blank run that holds a line break as one space, the others as they are.
+export function joinLines(text: string): string {
+    return text.replace(/\s+/g, blank => (blank.includes('\n') ? ' ' : blank))
+}
+
 const COMPUTER_APPROVED_NEXT = 'Go on: run exactly what you asked for, nothing else, and ask again for anything new.'
 const COMPUTER_DECLINED_NEXT = 'Do not run it, nor a variant of it, on this computer. Tell me what you would do instead, or ask what to change.'
 
 export function serializeComputerAccessDecision({ computer, decision, always }: ComputerAccessDecision): string {
     const head = `Computer access: **${decision === 'approved' ? 'APPROVED' : 'DECLINED'}** — #${computerHandleOf(computer)}`
     if (decision === 'declined') return `${head}\n\n${COMPUTER_DECLINED_NEXT}`
-    return `${head}${always ? `\nAlways allowed: ${always.replace(/\s*\n\s*/g, ' ')}` : ''}\n\n${COMPUTER_APPROVED_NEXT}`
+    return `${head}${always ? `\nAlways allowed: ${joinLines(always)}` : ''}\n\n${COMPUTER_APPROVED_NEXT}`
 }
 
 const COMPUTER_RESULT = /^Computer access: \*\*(APPROVED|DECLINED)\*\* — #([a-z0-9-]+)(?:\nAlways allowed: ([^\n]+))?\n\n(?:Go on: run exactly|Do not run it)/

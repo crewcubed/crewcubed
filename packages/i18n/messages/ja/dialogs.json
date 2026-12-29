@@ -464,7 +464,7 @@
             "secretCopied": "シークレットをコピーしました",
             "rotate": "再生成",
             "deliveriesSection": "最近の配信",
-            "deliveriesDescription": "失敗した配信は、{brand}が{hours}時間再試行します。",
+            "deliveriesDescription": "失敗した配信は、{brand}が{hours, plural, other {#時間}}再試行します。",
             "sendTest": "テストを送信",
             "testSent": "テストイベントを送信しました",
             "noDeliveries": "まだ何も送信されていません。テストイベントを送信すると、ここに表示されます。",
@@ -926,6 +926,47 @@
             "hint": "Slackでは、アプリを追加する人が許可する必要があります。開いたページで「許可する」をクリックしてください。",
             "open": "Slackを開く",
             "waiting": "{name}が許可されると、このページは自動で進みます。Slackでアプリの承認に管理者が必要な場合は、管理者の承認を待ちます。"
+        }
+    },
+    "telegram": {
+        "description": "Telegramからコワーカーと会話できます。",
+        "intro": {
+            "pitch": "Telegramからコワーカーに文字や音声で話しかけると、同じ場所に返信が届きます。",
+            "voice": {
+                "title": "ボイスメッセージ",
+                "text": "文字起こししてからコワーカーが読みます。"
+            },
+            "where": {
+                "title": "個別チャット、グループ、トピック",
+                "text": "返信は元のチャットに届きます。"
+            },
+            "files": {
+                "title": "写真とファイル",
+                "text": "添付ファイルとしてコワーカーに届きます。"
+            },
+            "start": "設定"
+        },
+        "pick": {
+            "title": "コワーカーを選択",
+            "description": "専用のボットで返信します。",
+            "empty": "すべてのコワーカーがTelegramを利用中です。"
+        },
+        "token": {
+            "title": "{name}のボットを作成",
+            "description": "Telegramで一度だけ行います。",
+            "stepOpen": "Telegramで@BotFatherを開きます。",
+            "stepCreate": "/newbotを送信し、名前を{name}にします。",
+            "stepPaste": "返信されたトークンを貼り付けます。",
+            "label": "ボットトークン",
+            "helper": "暗号化して保存します。",
+            "save": "接続"
+        },
+        "ready": {
+            "title": "{name}がTelegramに参加しました",
+            "body": "@{username}にメッセージを送るか、グループに追加してください。",
+            "open": "Telegramで開く",
+            "addToGroup": "グループに追加",
+            "done": "完了"
         }
     },
     "deleteWorkspace": {

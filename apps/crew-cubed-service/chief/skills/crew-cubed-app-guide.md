@@ -149,7 +149,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 - A Crew Member that needs an app (mail, calendar and others) shows **Connect**: the person signs in
   themselves. Nobody asks for a password in a chat, and a key goes into the card shown for it.
-- **Google Drive, only some folders:** right after you connect it, or later in its entry under **Vault & Apps**, choose
+- **Google Drive or OneDrive, only some folders:** right after you connect it, or later in its entry under **Vault & Apps**, choose
   **Some Folders** under **Access** and tick up to 50. Each brings everything under it.
 - **Saved keys and logins:** they are in **Vault & Apps**. Tell Chief the exact name of one and he can rename it, lend a key to a Crew Member, take
   it back or delete it, after your OK. He never sees or asks for its value.
@@ -171,6 +171,9 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Look and motion (desktop):** in Preferences, **Font** (Default, System or Serif) and **Reduce motion**. In the
   desktop app's own settings, **Reduce motion on battery**, and **Animate in the background**, which keeps the Crew
   moving while you work in another app.
+- **Link to a message (desktop):** right-click it, then **Copy app link**. The link opens the desktop app on that message.
+- **Microphone (desktop):** click your name at the bottom left, then **Preferences**, then **Microphone**, to pick the one your voice
+  is recorded from.
 - **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Billing, Invite Members, Appearance,
   Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
 

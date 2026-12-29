@@ -12,7 +12,7 @@ const PROVIDERS_VERSION = '2021-04-01'
 const COGNITIVE_SERVICES = 'Microsoft.CognitiveServices'
 
 function azureArmUrl(): string {
-    return (process.env.RERUN_AZURE_ARM_URL || 'https://management.azure.com').replace(/\/+$/, '')
+    return (process.env.RERUN_AZURE_ARM_URL || 'https://management.azure.com').replace(/(?<!\/)\/+$/, '')
 }
 
 export class ArmError extends Error {
@@ -65,7 +65,7 @@ const resourceGroupOf = (id: string) => /\/resourceGroups\/([^/]+)/i.exec(id)?.[
 
 function accountOf(account: ArmAccount): AzureAccount {
     const subdomain = account.properties?.customSubDomainName ?? account.name
-    return { name: account.name, resourceGroup: resourceGroupOf(account.id), region: account.location, endpoint: account.properties?.endpoints?.['AI Foundry API']?.replace(/\/+$/, '') ?? `https://${subdomain}.services.ai.azure.com`, provisioningState: account.properties?.provisioningState ?? 'Unknown' }
+    return { name: account.name, resourceGroup: resourceGroupOf(account.id), region: account.location, endpoint: account.properties?.endpoints?.['AI Foundry API']?.replace(/(?<!\/)\/+$/, '') ?? `https://${subdomain}.services.ai.azure.com`, provisioningState: account.properties?.provisioningState ?? 'Unknown' }
 }
 
 // The subscription's Foundry resources (`AIServices`), the only kind that serves OpenAI and Anthropic models alike.

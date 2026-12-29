@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "Cunoașteți <keep><chip>coworkerii</chip> AI</keep>",
-            "tail": "Mai buni decât oamenii."
+            "lead": "<chip>Coworkeri AI</chip> <nowrap>pentru afacerea dvs.</nowrap>",
+            "tail": "Funcționează cu orice AI."
         },
         "subtitle": "Chatboții vă spun ce să faceți. Coworkerii AI fac treaba. Conectați la Rerun LLM-ul pe care îl plătiți deja și dați-le de lucru.",
         "cta": "Încercați 5 zile cu {price}",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "Merge cu abonamentul pe care îl plătiți deja",
-            "router": "sau cu orice alt model, prin<router></router>"
+            "router": "sau cu orice alt model, prin<router></router>",
+            "also": "Funcționează și cu",
+            "openSource": "Modele open source"
         },
         "tools": {
             "title": "<chip>Coworkerii</chip> lucrează cu uneltele dumneavoastră.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "Conectați <chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude> sau <opencode>OpenCode</opencode> și lăsați coworkerii să ducă la capăt fiecare sarcină.",
-            "team": "Invitați-vă echipa gratuit și începeți să lucrați împreună."
-        }
+            "plans": "Conectați la Rerun abonamentul <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> sau</keep> <copilot>Microsoft 365 Copilot</copilot>.",
+            "work": "Coworkerii găsesc clienți potențiali, creează conținut, se ocupă de administrativ și multe altele, toată ziua, chiar și cu laptopul închis."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "10.000 $",
+                "label": "ce devine un abonament Claude de 120 $"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "instrumente de automatizare înlocuite"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "mai productivi"
+            }
+        },
+        "demoTitle": "Rerun, aplicația"
     },
     "cases": {
         "title": "Angajați <keep><chip>coworkeri</chip> AI</keep>",
@@ -599,27 +616,6 @@
                 "view": "Vedeți mesajul"
             }
         },
-        "always": {
-            "box": "Operațiuni",
-            "desks": {
-                "invoices": "Contabil",
-                "inbox": "Asistent executiv",
-                "nova": "Agent de suport"
-            },
-            "lines": {
-                "prep": "Pregătesc briefingul de la ora 9",
-                "tickets": "Am răspuns la 12 tichete",
-                "ready": "Briefingul este gata"
-            },
-            "place": "box-4417 · Falkenstein, Germania",
-            "clock": "Ora locală {time}",
-            "theme": "Temă",
-            "themes": {
-                "system": "Sistem",
-                "light": "Luminoasă",
-                "dark": "Întunecată"
-            }
-        },
         "asks": {
             "box": "Finanțe",
             "desk": "Contabil",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>Coworkerii</chip> lucrează cu instrumentele dumneavoastră, <even>chiar și cu cele interne.</even>",
         "count": "Peste {count, number} de integrări, <own>plus propriile instrumente prin MCP sau API.</own>"
+    },
+    "useCases": {
+        "title": "Dați fiecărui <chip>coworker</chip> un rol.",
+        "line": "Începeți cu munca pe care ați da-o unui nou angajat. Fiecare vine gata făcut și vă întreabă înainte să trimită ceva.",
+        "previous": "Caz de utilizare anterior",
+        "next": "Următorul caz de utilizare",
+        "use": "Folosiți acest coworker",
+        "worksWith": "Funcționează cu {apps} și peste {count, number} de alte aplicații",
+        "cases": {
+            "leads": {
+                "title": "Găsiți lead-uri potrivite ofertei",
+                "badge": "SDR",
+                "bubble": "În fiecare luni vă aduc prospecți potriviți, fiecare cu un prim e-mail gata de verificat."
+            },
+            "linkedin": {
+                "title": "Prospectare pe LinkedIn",
+                "badge": "Prospectare LinkedIn",
+                "bubble": "Găsesc clienții ideali pe LinkedIn și le trimit fiecăruia un mesaj personal, după ce ați verificat."
+            },
+            "social": {
+                "title": "Postați pe rețelele sociale",
+                "badge": "Social media manager",
+                "bubble": "Scriu postările săptămânii viitoare pentru fiecare rețea și le public când îmi dați startul."
+            },
+            "blog": {
+                "title": "Scrieți articolele de blog",
+                "badge": "Redactor de conținut",
+                "bubble": "Dați-mi un cuvânt-cheie. Scriu articolul, verific fiecare fapt și aștept aprobarea dumneavoastră."
+            },
+            "assistant": {
+                "title": "Primiți briefingul de dimineață",
+                "badge": "Asistent executiv",
+                "bubble": "În fiecare dimineață vă sortez inboxul și vă spun cele trei lucruri care vă așteaptă."
+            }
+        },
+        "own": {
+            "title": "Creați unul pentru meseria dvs.",
+            "badge": "Meseria dvs.",
+            "bubble": "Nu e pe listă? Descrieți-mi munca în cuvintele dvs. Alegeți aplicațiile mele și AI-ul meu.",
+            "button": "Creați-vă coworkerul",
+            "apps": "Aplicațiile dvs.",
+            "appsLabel": "Aplicațiile dvs., din {count, number}+"
+        }
+    },
+    "ai": {
+        "title": "Folosiți AI-ul pe care îl plătiți deja.",
+        "tail": "Alegeți modelul care vă place.",
+        "line": "Conectați-vă cu abonamentul, fără factură AI în plus. Schimbați oricând, fără blocaje.",
+        "plans": {
+            "label": "Conectați-vă cu planurile",
+            "sub": "Mai multe conturi la același furnizor."
+        },
+        "others": {
+            "label": "Sau aduceți un model altfel",
+            "sub": "Cheie, OpenRouter, open source, credite Rerun"
+        },
+        "caption": "Rezerve integrate: până la 5 modele per coworker.",
+        "hint": {
+            "click": "Clic pe un AI pentru schimbare",
+            "tap": "Atingeți un AI pentru schimbare"
+        },
+        "limitReached": "Limita {plan} atinsă",
+        "crew": {
+            "leadScout": "Căutător de clienți",
+            "copywriter": "Copywriter",
+            "executiveAssistant": "Asistent executiv"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "Cheie API",
+            "openSource": "Open source",
+            "credits": "Credite Rerun"
+        }
+    },
+    "team": {
+        "title": "<nowrap>O <chip>echipă AI</chip></nowrap> care se simte ca o echipă reală.",
+        "line": "Delegați munca repetitivă. Faceți loc pentru munca ce are cu adevărat nevoie de dumneavoastră.",
+        "chief": "Chief of Staff",
+        "you": "Dumneavoastră",
+        "tiles": {
+            "chief": {
+                "title": "Un Chief of Staff, când vă trebuie.",
+                "sub": "Vă formează echipa și întreabă coworkerul potrivit. Sau vorbiți direct cu ei."
+            },
+            "own": {
+                "title": "Fiecare cu rolul și memoria sa."
+            },
+            "pass": {
+                "title": "Își pasează munca unul altuia."
+            },
+            "yes": {
+                "title": "Nimic sensibil nu pleacă fără acordul dvs."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "Fă-mi o echipă care să găsească clienți.",
+                "answer": "Gata. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "Cine ne-a răspuns la e-mailuri săptămâna asta?",
+                "answer": "Am verificat cu {coworker}: 4 răspunsuri, 2 vor un apel."
+            }
+        },
+        "own": {
+            "memory": "Memorie",
+            "skills": "Skill-uri",
+            "apps": "Aplicații",
+            "computer": "Computer"
+        },
+        "status": {
+            "waiting": "În așteptare",
+            "working": "Lucrează",
+            "done": "Gata"
+        },
+        "approval": "Trimit 20 de e-mailuri noilor lead-uri?",
+        "approved": "Aprobat. Se trimite acum.",
+        "mates": {
+            "leadScout": {
+                "job": "Găsește lead-urile",
+                "memory": "Țintă: agenții de 10 la 50 de oameni",
+                "skill": "Calificarea unui lead",
+                "handoff": "{count, plural, one {# lead} few {# lead-uri} other {# de lead-uri}}",
+                "says": "Caut pe Google Maps…"
+            },
+            "copywriter": {
+                "job": "Scrie fiecăruia",
+                "memory": "Ton: scurt, prietenos, fără jargon",
+                "skill": "E-mail de prospectare",
+                "handoff": "{count, plural, one {# apel de programat} few {# apeluri de programat} other {# de apeluri de programat}}",
+                "says": "Scriu e-mailul 3 din 20…"
+            },
+            "executiveAssistant": {
+                "job": "Programează apelurile",
+                "memory": "Apeluri: marți până joi, 30 min",
+                "skill": "Programare întâlnire",
+                "handoff": "{count, plural, one {# apel programat} few {# apeluri programate} other {# de apeluri programate}}",
+                "says": "Programez 2 apeluri…"
+            }
+        }
     }
 }

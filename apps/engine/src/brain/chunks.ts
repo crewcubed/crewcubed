@@ -7,16 +7,35 @@ export const MIN_CHUNK_CHARS = 200
 
 export type Section = { heading: string; body: string }
 
-const HEADING = /^#{2,3}\s+(.+?)\s*#*\s*$/
+const LINE_BREAK = /[\n\r\u2028\u2029]/
+
+// The title of a `##` or `###` line, without the closing hashes Markdown allows: read from both ends
+// of the line rather than tried at every split of it.
+function headingOf(line: string): string | undefined {
+    let level = 0
+    while (line[level] === '#') level++
+    const title = line.slice(level).trimStart()
+    if (level < 2 || level > 3 || title.length === line.length - level) return undefined
+    const start = line.length - title.length
+    if (!title) {
+        for (let at = line.length - 1; at > level; at--) if (!LINE_BREAK.test(line[at]!)) return line[at]
+        return undefined
+    }
+    let end = start + title.trimEnd().length
+    while (line[end - 1] === '#') end--
+    end = start + line.slice(start, end).trimEnd().length
+    const heading = line.slice(start, Math.max(start + 1, end))
+    return LINE_BREAK.test(heading) ? undefined : heading
+}
 
 export function pageSections(content: string): Section[] {
     const out: Section[] = []
     let current: Section = { heading: 'Overview', body: '' }
     for (const line of content.split('\n')) {
-        const match = HEADING.exec(line)
-        if (match) {
+        const heading = headingOf(line)
+        if (heading !== undefined) {
             out.push(current)
-            current = { heading: match[1], body: '' }
+            current = { heading, body: '' }
         } else {
             current.body += `${line}\n`
         }

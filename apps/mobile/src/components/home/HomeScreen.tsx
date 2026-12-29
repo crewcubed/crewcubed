@@ -22,6 +22,7 @@ import { HomeHeader } from '@/components/home/HomeHeader'
 import { HomeSkeleton } from '@/components/home/HomeSkeleton'
 import { MachineBanner } from '@/components/home/MachineBanner'
 import { useMachineAway } from '@/data/machine-transition'
+import { useNotificationPrefs } from '@/data/useNotificationPrefs'
 import { PinnedAvatar, PinnedGrid, usePinnedCell } from '@/components/home/PinnedGrid'
 import { CrewMemberRowMenu, useCrewMemberMenu } from '@/components/home/crew-cubed-member-menu' // [CREW-CUBED] row menu
 import { SortableGrid } from '@/components/home/SortableGrid'
@@ -46,6 +47,7 @@ import { startTiming } from '@/perf/timing'
 import { layoutTransition as layout } from '@/theme/motion'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
+import { WatchSync } from '@/watch/WatchSync'
 import { WidgetSync } from '@/widgets/WidgetSync'
 import { HqScreen } from '@/components/hq/HqScreen' // [CREW-CUBED] Crew HQ
 import { withChiefsOffice } from '@/components/hq/list' // [CREW-CUBED] Chief's Office
@@ -64,8 +66,10 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     const insets = useSafeAreaInsets()
     const pane = usePaneInsets()
     const topBar = usePaneInsets({ clearWindowControls: true })
-    // Under the tab bar, the bottom inset is the bar itself: the search sits just above it.
-    const searchBottom = useInTab() ? insets.bottom + spacing.sm : bottomBarInset(insets.bottom)
+    // In a tab the search is the bar's own, and the bottom inset is the bar itself; the sidebar of a wide
+    // window has no bar and keeps its search at the bottom of the list.
+    const inTab = useInTab()
+    const bottomRoom = inTab ? spacing.xl : 120
     const { session, me } = useAuth()
     const crew = useBoard()
     const board = useBoardWithPins(crew) // [CREW-CUBED] the first open waits for the saved pins
@@ -139,6 +143,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     }
 
     const machineAway = useMachineAway()
+    const notifications = useNotificationPrefs()
     const togglePin = (coworker: HomeCoworker) => (pins.pinned.includes(coworker.id) ? pins.unpin(coworker.id) : pins.pin(coworker.id))
 
     // The machine is away: every coworker sleeps, and its line says why.
@@ -157,8 +162,9 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
         <BuddyClock resting={covered}>
             <View style={{ flex: 1, backgroundColor: theme.background }}>
                 {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} />}
-                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + 90} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} onBoardChanged={board.reload} /> : ( // [CREW-CUBED] Crew HQ
-                <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + 120, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
+                {board.state === 'ready' && <WatchSync coworkers={board.coworkers} />}
+                {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + (inTab ? spacing.xl : 90)} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} onBoardChanged={board.reload} /> : ( // [CREW-CUBED] Crew HQ
+                <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + bottomRoom, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
                     {board.state === 'ready' && <TrialNotice />}
                     {board.state === 'ready' && <MachineBanner />}
                     {board.state === 'loading' && <HomeSkeleton />}
@@ -192,7 +198,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                                         <SortableGrid items={pinned} columns={cell.columns} cellWidth={cell.width} renderCell={coworker => <PinnedAvatar coworker={coworker} cell={cell} animated={false} chief={coworker.id === chiefId} />} onReorder={pins.reorder} />
                                     </View>
                                 ) : (
-                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} chiefId={chiefId} /* [CREW-CUBED] Chief */ items={coworker => memberMenu.items({ coworker, chief: coworker.id === chiefId, pin: coworker.id === chiefId ? null : { pinned: true, label: t('pinned.unpin'), run: () => pins.unpin(coworker.id) }, editPins: pinned.length > 1 ? { label: t('pinned.edit'), run: () => setReordering(true) } : null }) /* [CREW-CUBED] Crew Member menu */} />
+                                    <PinnedGrid coworkers={pinned} onOpen={open} onUnpin={coworker => pins.unpin(coworker.id)} onDetails={coworker => router.push({ pathname: '/coworker/[id]', params: { id: coworker.id, name: coworker.name } })} onEdit={pinned.length > 1 ? () => setReordering(true) : undefined} notify={{ ruleOf: notifications.ruleOf, setRule: notifications.setCoworkerRule }} chiefId={chiefId} /* [CREW-CUBED] Chief */ items={coworker => memberMenu.items({ coworker, chief: coworker.id === chiefId, pin: coworker.id === chiefId ? null : { pinned: true, label: t('pinned.unpin'), run: () => pins.unpin(coworker.id) }, editPins: pinned.length > 1 ? { label: t('pinned.edit'), run: () => setReordering(true) } : null }) /* [CREW-CUBED] Crew Member menu */} />
                                 )}
                             </Animated.View>
                         )}
@@ -224,14 +230,16 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
                 )}{/* [CREW-CUBED] Crew HQ */}
 
                 <EdgeFade edge="top" height={headerHeight + spacing.xl} />
-                <EdgeFade edge="bottom" height={insets.bottom + 90} />
+                <EdgeFade edge="bottom" height={insets.bottom + (inTab ? spacing.xl : 90)} />
                 <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + spacing.sm, left: topBar.left, right: topBar.right }}>
                     <HomeHeader sidebar={sidebar} inboxCount={inbox.state === 'ready' ? inboxCount(inbox.items) : 0} onInbox={() => router.push('/inbox')} onNewCoworker={() => router.push('/new-coworker')} onFromTemplate={() => router.push('/templates')} onNewBox={() => router.push('/new-box')} />
                     {!sidebar && <View style={{ marginTop: spacing.sm, paddingHorizontal: HOME_GUTTER }}><SegmentedControl options={[{ value: 'conversation', label: tHq('home.conversation') }, { value: 'crew-hq', label: tHq('home.crewHq') }]} value={homeView} onChange={setHomeView} /></View>}{/* [CREW-CUBED] Crew HQ */}
                 </Animated.View>
-                <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', left: pane.left, right: pane.right, bottom: searchBottom }}>
-                    <HomeBottomBar onSearch={() => router.push('/search')} />
-                </Animated.View>
+                {!inTab && (
+                    <Animated.View entering={fill.chromeEntering} pointerEvents="box-none" style={{ position: 'absolute', left: pane.left, right: pane.right, bottom: bottomBarInset(insets.bottom) }}>
+                        <HomeBottomBar onSearch={() => router.push('/search')} />
+                    </Animated.View>
+                )}
             </View>
         </BuddyClock>
     )

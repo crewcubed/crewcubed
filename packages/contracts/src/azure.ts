@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { trimEndMatching } from './slug.js'
+
 // Microsoft Azure AI Foundry: a resource of the customer's own, paid on their Azure bill. A connection
 // holds the resource's key and its address. The resource serves OpenAI's API at `/openai/v1` and, on its
 // Foundry host, Anthropic's at `/anthropic/v1`. Its models are its deployments, named by whoever created
@@ -75,7 +77,7 @@ export function azureEndpointOf(input: string): string | null {
 // keeps. Any other address (a sovereign cloud, a test server) is taken as it is.
 export function azureFoundryHost(endpoint: string): string {
     const resource = AZURE_RESOURCE_HOST.exec(new URL(endpoint).hostname.toLowerCase())?.[1]
-    return resource ? `https://${resource}.services.ai.azure.com` : endpoint.replace(/\/+$/, '')
+    return resource ? `https://${resource}.services.ai.azure.com` : trimEndMatching(endpoint, /\//)
 }
 
 export function isSameAzureResource(a: string, b: string): boolean {

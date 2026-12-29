@@ -27,6 +27,8 @@
         "deleteAccount": "למחוק את החשבון",
         "server": "שרת",
         "voice": "קול השיחה",
+        "microphone": "מיקרופון",
+        "microphoneSystem": "אוטומטי",
         "appLock": "נעילת אפליקציה",
         "openLinks": "פתיחת קישורים",
         "coworkerList": "רשימת עמיתים"
@@ -283,6 +285,7 @@
         "textSmall": "קטן",
         "textDefault": "ברירת מחדל",
         "textLarge": "גדול",
+        "contextGauge": "מד הקשר",
         "mode": "מצב",
         "previewMine1": "אפשר לעקוב עם קלרה לגבי הצעת המחיר?",
         "previewTheirs1": "בוצע. כתבתי לה הבוקר, היא תענה עד הערב.",
@@ -338,6 +341,7 @@
             "linkedin": "איתור לקוחות ב-LinkedIn",
             "whatsapp": "מענה ב-WhatsApp",
             "slack": "הצטרפות ל-Slack שלך",
+            "telegram": "בוט Telegram לכל עמית",
             "x": "פרסום ב-X, תשלום לפי פוסט"
         }
     }

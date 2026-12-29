@@ -135,9 +135,9 @@ You invite and remove the members of a workspace under **People**, on its page i
 
 ### Pro apps
 
-**Pro apps**, on the page of a workspace, gives your client slots of [WhatsApp Pro, LinkedIn Pro](/agents/apps#paid-apps) and [Slack Pro](/agents/slack): its coworkers answer from a WhatsApp number, prospect from a LinkedIn profile, or join your client's Slack under their own name. It is for owners.
+**Pro apps**, on the page of a workspace, gives your client slots of [WhatsApp Pro, LinkedIn Pro](/agents/apps#paid-apps), [Slack Pro](/agents/slack) and [Telegram Pro](/agents/telegram): its coworkers answer from a WhatsApp number, prospect from a LinkedIn profile, join your client's Slack under their own name, or answer from a Telegram bot of their own. It is for owners.
 
-Set how many slots of each app the workspace may use with **−** and **+**, then click **Save**. A WhatsApp Pro or LinkedIn Pro slot holds one connected account and costs $9 a month; a Slack Pro slot holds one coworker in your client's Slack and costs $3 a month. A slot is paid whether your client uses it or not, and is added to your white label bill, one line per app: a raise is charged today for the rest of the month, prorated, a cut starts from your next invoice. You cannot give fewer slots than the workspace already uses: your client disconnects an account, or takes a coworker out of Slack, first. An archived or deleted workspace stops counting from your next invoice. If your organization is billed by our team, the slots are added to the invoice of your contract instead.
+Set how many slots of each app the workspace may use with **−** and **+**, then click **Save**. A WhatsApp Pro or LinkedIn Pro slot holds one connected account and costs $9 a month; a Slack Pro slot holds one coworker in your client's Slack, and a Telegram Pro slot one coworker with its Telegram bot, each $3 a month. A slot is paid whether your client uses it or not, and is added to your white label bill, one line per app: a raise is charged today for the rest of the month, prorated, a cut starts from your next invoice. You cannot give fewer slots than the workspace already uses: your client disconnects an account, or takes a coworker out of Slack or Telegram, first. An archived or deleted workspace stops counting from your next invoice. If your organization is billed by our team, the slots are added to the invoice of your contract instead.
 
 Your client sees an app once you give it at least one slot: under **Add-ons** in the workspace menu, under your brand and without a price, where it connects its accounts or adds its coworkers to its Slack, and in the apps of its coworkers like any other. A coworker's Slack app carries your brand too. Once every slot you gave is in use, the app tells it to ask you, by your name, for another one.
 
@@ -173,6 +173,7 @@ Your team installs any of your templates in any of your workspaces, whatever thi
 
 - In the page of a workspace, click **Install template**, tick the templates and click **Install**. Their coworkers land in the first Box of the workspace, made if there is none.
 - In **New workspace**, tick **Templates**: they are installed once the workspace is set up.
+- **Activate routines** and **Activate webhooks**, under the templates you tick, are on by default. Turn one off to install their coworkers with that kind switched off, and keep it off once their setup ends: install while your client's old system still runs, then switch each one on from the coworker's [Routines](/agents/automations) on the day you switch over.
 - Your clients install the templates you offer them from their own library, next to Rerun's free templates unless you turn off **Rerun templates** on [Access](#access).
 
 The [API](/api/organization/overview#templates) does all of this too.
@@ -237,6 +238,8 @@ Until you upload an icon, the app draws the first letter of your name on a tile,
 A full logo takes the place of the icon and the name at the top of the app, of the sign-in page and of the mobile app; the icon stays in the browser tab, on a home screen and in emails. Going back to **Icon and name** takes the full logo away.
 
 Under **Sign-in page**, pick what fills the half of the sign-in page beside the form: **Form only**, **Your color** (your color, moving), or **Your image** (a PNG, JPEG or WebP image, 8 MB at most, cropped to fill the half). The half is hidden on a screen narrower than 1024 px, where the form is alone. The preview above the fields shows the app or the sign-in page: pick one with **App** and **Sign-in**.
+
+A settings button at the top of the sign-in form lets your clients pick the theme (light, dark or as their device is set) and the language of the page before they sign in. Both choices stay once they are signed in, unless they already picked a language in their account.
 
 The screen of your clients' coworkers, where their browser opens, wears your brand too: your icon and your name above the line of its wallpaper, your color in the glow behind them and on the tiles of its dock. Without a color, or with pure black or white, the tiles are gray and there is no glow; on a light color, what is drawn on the tiles turns dark so it stays readable. A change you save shows there the next time a coworker of the workspace starts working or its screen opens, even on a screen already open.
 
@@ -422,16 +425,18 @@ The **Docs** entry of the app's help menu leads there, and so does the link your
 Three shortcuts at the top fill the switches at once: **Full access**, **Standard** (no billing, AI providers, API keys or webhooks) and **Use only** (your clients talk to their coworkers and nothing else). The shortcuts leave **Chief of Staff** as it is. Then turn each feature on or off:
 
 - **Workspace**: Billing, AI providers, Model choice, Invite people, Brain, Vault, Usage, Audit log.
-- **Building**: Chief of Staff, Create coworkers, Rerun templates (Rerun's free templates in their library, next to [yours](#templates)), Computer (the screen, files and terminal of a coworker), Apps, Routines.
+- **Building**: Chief of Staff, Create coworkers, Rerun templates (Rerun's free templates in their library, next to [yours](#templates)), Computer (the screen, files and terminal of a coworker), Apps, Routines, Incoming webhooks (the [webhook triggers](/api/webhooks) that wake a coworker from another app).
 - **Sharing and developers**: Share links, Published pages, API keys, Webhooks.
 
 **Chief of Staff** is the one feature that starts off: turn it on to give a workspace the [Chief of Staff](/chief-of-staff), the assistant that creates and runs its coworkers, under your name. Your own team sees it only in the workspaces where it is on, and its routines and check-ins run there only.
 
 What you turn off is off for the coworkers of the workspace too, not only for the people who talk to them: with **Published pages** off a coworker cannot publish a file, and with **Apps** off it cannot find or install an app, even in a routine your team set up. Otherwise a client would only have to ask a coworker to do it for them.
 
+With **Routines** off, no coworker can create a routine, whatever woke it, and the routines already there, your team's included, no longer run. The Chief of Staff can still promise to come back to something: it sets a check-in, which only reads and writes to your client when there is something to say. Turn Routines back on and each routine runs again at its next time, without catching up on the ones it missed. With **Incoming webhooks** off, the address of every trigger answers 404 and no coworker can create one. Until you set Incoming webhooks yourself, it follows Routines, which held the triggers before it had a switch of its own. An email or a WhatsApp message still reaches a coworker: neither depends on these switches.
+
 With Computer off, your clients no longer browse, download or edit a coworker's files, but a file a coworker delivers in a conversation still opens, and they can still attach files to a message. The same goes for the shared files with Brain off.
 
-**Coworker setup** decides how much of a coworker your clients reach, its instructions, skills, memory and tools: **Edit**, **View**, or **Hidden**. Hidden also turns off Computer, Share links and API keys, which would read them anyway, and asks each coworker never to reveal how it is set up, whether your client writes to it, the Chief of Staff does for them, or another coworker calls it. That last part is an instruction the coworker follows, not a lock: a determined user may still get some of it out of a conversation, and a routine or a trigger runs without it, so leave Routines off where the setup must stay private.
+**Coworker setup** decides how much of a coworker your clients reach, its instructions, skills, memory and tools: **Edit**, **View**, or **Hidden**. Hidden also turns off Computer, Share links and API keys, which would read them anyway, and asks each coworker never to reveal how it is set up, whatever reaches it: your client in the app or on Slack, the Chief of Staff for them, another coworker, a routine, a trigger (a webhook, Telegram, WhatsApp, an email) or a meeting. That last part is an instruction the coworker follows, not a lock: a determined user may still get some of it out of a conversation. Your own team is never held back in what it writes itself; a routine, a trigger or the end of a job follows the setting of the workspace, in whichever conversation it runs.
 
 What you set on **Access** is the default of every workspace. To give one workspace settings of its own, open it and turn off **Use your defaults** in its **Access** section; turn it back on to follow your defaults again. Members keep their roles inside what you leave open: a person still needs a role that holds a permission to use it. In the workspace's **Roles** page, a permission you turned off shows greyed, with your name.
 
@@ -490,7 +495,7 @@ To give one workspace a route of its own, open it and turn off **Use your defaul
 
 You pay every month, in US dollars and before tax, for the number of client workspaces you choose. Every workspace costs the price your total reaches: $20 a workspace at 5, $1 less for each one more up to $15 at 10, then 10 cents less for each one more, down to $10 from 60. For example, 10 workspaces cost $150 a month and 20 cost $280. Archived workspaces do not count.
 
-Model credit is not included: see [Credit](#credit). The [Pro apps](#pro-apps) slots you give your clients are added to the same bill: $9 a month for each WhatsApp Pro or LinkedIn Pro account, $3 for each coworker in Slack Pro. Their larger [machines](#machine-size) are added too: $20 a month for Medium and $70 for Large.
+Model credit is not included: see [Credit](#credit). The [Pro apps](#pro-apps) slots you give your clients are added to the same bill: $9 a month for each WhatsApp Pro or LinkedIn Pro account, $3 for each coworker in Slack Pro or Telegram Pro. Their larger [machines](#machine-size) are added too: $20 a month for Medium and $70 for Large.
 
 ### Free trial
 

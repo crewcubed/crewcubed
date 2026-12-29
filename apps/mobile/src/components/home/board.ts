@@ -20,6 +20,8 @@ export type HomeCoworker = {
     needsYou?: number
     // Its conversations that stopped on an error; undefined from an older hub.
     stopped?: number
+    // The conversation it waits on you in, which a newer one may hide from `latest`; undefined from an older hub.
+    waiting?: AgentConversationsOverview[number]['waiting']
     // Its General, the conversation a tap opens; null before its first message, or from an older hub.
     generalSessionId: string | null
     // The look it was given, for the face the widgets keep of it. Left out or null: the one hashed from its id.
@@ -32,7 +34,7 @@ export function toHomeCoworkers(agents: BoardAgent[], overview: AgentConversatio
     const byAgent = new Map(overview.map(entry => [entry.agentId, entry]))
     return agents.map(agent => {
         const entry = byAgent.get(agent.id)
-        return { id: agent.id, name: agent.name, handle: agent.handle, description: agent.description, status: agent.status, paused: Boolean(agent.disabledAt), spaceId: agent.spaceId, latest: entry?.latest ?? null, pending: entry?.pending ?? 0, needsYou: entry?.needsYou, stopped: entry?.stopped, generalSessionId: entry?.generalSessionId ?? null, look: agent.look ?? null }
+        return { id: agent.id, name: agent.name, handle: agent.handle, description: agent.description, status: agent.status, paused: Boolean(agent.disabledAt), spaceId: agent.spaceId, latest: entry?.latest ?? null, pending: entry?.pending ?? 0, needsYou: entry?.needsYou, stopped: entry?.stopped, waiting: entry?.waiting, generalSessionId: entry?.generalSessionId ?? null, look: agent.look ?? null }
     })
 }
 
@@ -77,12 +79,14 @@ export type HomeBoxSection = CoworkerSection<HomeCoworker, Box> & { held: number
 
 // The Home's Boxes, listing the coworkers left once the pinned ones are drawn above, while `held` counts
 // every coworker of the Box and `waiting` those of them waiting for you. A Box listed without a row is
-// one with no coworker at all: one whose coworkers are all pinned is left out.
+// one with no coworker at all: one whose coworkers are all pinned is left out. A coworker waiting for you
+// goes up to the top of its Box while it waits, as on the web: only what is shown moves.
 export function homeBoxSections(coworkers: readonly HomeCoworker[], unpinned: readonly HomeCoworker[], boxes: readonly Box[], unnamedLabel: string): HomeBoxSection[] {
     return sectionsByBox(unpinned, boxes, unnamedLabel, { keepEmpty: true })
         .map(section => {
             const inBox = coworkers.filter(coworker => coworker.spaceId === section.box.id)
-            return { ...section, held: inBox.length, waiting: inBox.filter(waitsForYou).length }
+            const members = [...section.members.filter(waitsForYou), ...section.members.filter(coworker => !waitsForYou(coworker))]
+            return { ...section, members, held: inBox.length, waiting: inBox.filter(waitsForYou).length }
         })
         .filter(section => section.members.length > 0 || section.held === 0)
 }

@@ -2,10 +2,18 @@ import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from
 import type { z } from 'zod'
 import { raceAbort } from '../lib/abort.js'
 
-const FENCE = /^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/
+// What sits between a fence that opens the text and one that closes it.
+export function fencedBody(text: string): string | undefined {
+    const opening = text.length - text.trimStart().length
+    const closing = text.trimEnd().length - 3
+    if (!text.startsWith('```', opening)) return undefined
+    const from = opening + (text.startsWith('json', opening + 3) ? 7 : 3)
+    if (closing < from || !text.startsWith('```', closing)) return undefined
+    return text.slice(from, closing).trim()
+}
 
 function parseJsonLoose(text: string): unknown {
-    const unfenced = text.match(FENCE)?.[1] ?? text
+    const unfenced = fencedBody(text) ?? text
     try {
         return JSON.parse(unfenced)
     } catch {

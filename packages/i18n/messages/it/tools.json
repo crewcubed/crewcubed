@@ -17,6 +17,7 @@
         "web_fetch": "Recupera pagina",
         "web_search": "Ricerca web",
         "WebSearch": "Ricerca web",
+        "x_search": "Ricerca su X",
         "leads_people_search": "Trova persone",
         "leads_email_find": "Trova email",
         "leads_email_verify": "Verifica email",
@@ -85,6 +86,7 @@
         "card_table": "Mostra una tabella",
         "card_file": "Mostra un file",
         "image_generation": "Genera un'immagine",
+        "sound_generation": "Genera un suono",
         "table_view_save": "Salva una vista della tabella",
         "table_view_delete": "Elimina una vista della tabella",
         "rerun_hub_service_search": "Cerca app",
@@ -121,6 +123,8 @@
         "upsert_skill": "Scrivi skill",
         "delete_skill": "Elimina skill",
         "list_brain_skills": "Elenca le skill del Brain",
+        "get_brain_skill": "Leggi skill del Brain",
+        "update_brain_skill": "Modifica skill del Brain",
         "share_skill_to_brain": "Condividi skill nel Brain",
         "set_brain_skill_audience": "Scegli chi usa una skill",
         "delete_brain_skill": "Elimina skill del Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Legge una pagina",
         "web_search": "Cerca sul web",
         "WebSearch": "Cerca sul web",
+        "x_search": "Cerca su X",
         "leads_people_search": "Trova persone",
         "leads_email_find": "Trova un'email",
         "leads_email_verify": "Verifica un'email",
@@ -245,6 +250,7 @@
         "brain_write": "Scrive nel Brain",
         "vision_analyze": "Guarda un'immagine",
         "image_generation": "Genera un'immagine",
+        "sound_generation": "Generazione di un suono",
         "delegate_tasks": "Delega attività",
         "call_agent": "Chiama un coworker",
         "team_status": "Controlla il team",
@@ -436,7 +442,10 @@
             "generate": "Crea musica"
         },
         "image": {
-            "generate": "Crea un'immagine"
+            "generate": "Crea un'immagine",
+            "gpt": {
+                "generate": "Crea un'immagine GPT"
+            }
         }
     },
     "errors": {
