@@ -10,6 +10,7 @@ import { pictureAddress } from '@/components/buddy/picture'
 import type { HomeCoworker } from '@/components/home/board'
 
 import bodies from './art/cube-bodies.json'
+import { HQ_BODY_ART } from './art/bodies'
 import { HQ_LIMB_ART, type HqLimbArt } from './art/limbs'
 
 export type HqBoard = {
@@ -39,7 +40,8 @@ export function hqInputFrom(board: HqBoard): HqInput {
 // props are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame.
 export type HqBody = { l: number; r: number; t: number }
 // `limbs`: the cube's own arm and leg pictures; null where the app has none (uploads, unbundled cubes).
-export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string; limbs: HqLimbArt | null }
+// `whole`: the source is the cube's body art (the desktop's art/bodies), drawn unclipped.
+export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
 
 const CUBE_BODIES = bodies.cubes as Record<string, HqBody & { colour: string }>
 const FALLBACK_COLOUR = '#64748b'
@@ -67,7 +69,10 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
     const bundled = servedCube ?? namedCube ?? picked ?? (picture ? undefined : cubeOf(coworker.id, look))
     if (bundled) {
         const shape = CUBE_BODIES[bundled.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
-        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour, limbs: CUBE_BODIES[bundled.name] ? (HQ_LIMB_ART[bundled.name.toLowerCase()] ?? null) : null }
+        const limbs = CUBE_BODIES[bundled.name] ? (HQ_LIMB_ART[bundled.name.toLowerCase()] ?? null) : null
+        const whole = HQ_BODY_ART[bundled.name.toLowerCase()]
+        if (whole !== undefined) return { source: whole, kind: 'cube', body: shape, colour: shape.colour, limbs, whole: true }
+        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour, limbs }
     }
     return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
 }

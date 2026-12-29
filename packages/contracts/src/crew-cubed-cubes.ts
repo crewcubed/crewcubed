@@ -6,6 +6,12 @@
 
 import { COWORKER_EYES, COWORKER_MOUTHS, type CoworkerLook } from './coworker-look.js'
 
+// The Home Crew's cubes (Jason, 2026-12-28): picked only, like Chief's, and offered where Butler leads.
+export const HOME_CUBE_NAMES = [
+    'Butler', 'Rosie', 'Basil', 'Dottie', 'Fern', 'Cash', 'Velvet', 'Scout', 'Sage', 'Skye', 'Rex',
+    'Pip', 'Marlowe', 'Ace', 'Sarge', 'Quill', 'Nana', 'Fizz', 'Chip', 'Tux', 'Suds', 'Melody',
+] as const
+
 export const CUBE_NAMES = [
     'Chase', 'Grace', 'Leo', 'Quinn', 'Faye', 'Holly', 'Dash', 'Blaze', 'Milo', 'Bolt',
     'Judd', 'Belle', 'Sparky', 'Hue', 'Winston', 'Gizmo', 'Sprocket', 'Stanley', 'Atlas', 'Stella',
@@ -13,7 +19,11 @@ export const CUBE_NAMES = [
     'Roger', 'Buck', 'Page', 'Bobbi', 'Rudy', 'Shay', 'Sunny', 'Gem', 'Biscuit', 'Ivy',
     // Chief's own cube (Jason, 2026-12-16): any Crew Member may pick it, nobody is hashed to it.
     'Chief',
+    ...HOME_CUBE_NAMES,
 ] as const
+
+const HOME_CUBES: ReadonlySet<string> = new Set(HOME_CUBE_NAMES)
+export const isHomeCube = (index: number): boolean => HOME_CUBES.has(CUBE_NAMES[index] ?? '')
 
 // The cubes a coworker nobody dressed is hashed to: the first 40, as before Chief's cube was added, so
 // no undressed coworker changes face.

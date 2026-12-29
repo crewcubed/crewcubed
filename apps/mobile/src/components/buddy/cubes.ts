@@ -45,6 +45,28 @@ const CUBE_IMAGES: Record<(typeof CUBE_NAMES)[number], number> = {
     Biscuit: require('../../../assets/images/cubes/biscuit.png'),
     Ivy: require('../../../assets/images/cubes/ivy.png'),
     Chief: require('../../../assets/images/cubes/chief.png'), // Chief's own cube, pick-only
+    Butler: require('../../../assets/images/cubes/butler.png'),
+    Rosie: require('../../../assets/images/cubes/rosie.png'),
+    Basil: require('../../../assets/images/cubes/basil.png'),
+    Dottie: require('../../../assets/images/cubes/dottie.png'),
+    Fern: require('../../../assets/images/cubes/fern.png'),
+    Cash: require('../../../assets/images/cubes/cash.png'),
+    Velvet: require('../../../assets/images/cubes/velvet.png'),
+    Scout: require('../../../assets/images/cubes/scout.png'),
+    Sage: require('../../../assets/images/cubes/sage.png'),
+    Skye: require('../../../assets/images/cubes/skye.png'),
+    Rex: require('../../../assets/images/cubes/rex.png'),
+    Pip: require('../../../assets/images/cubes/pip.png'),
+    Marlowe: require('../../../assets/images/cubes/marlowe.png'),
+    Ace: require('../../../assets/images/cubes/ace.png'),
+    Sarge: require('../../../assets/images/cubes/sarge.png'),
+    Quill: require('../../../assets/images/cubes/quill.png'),
+    Nana: require('../../../assets/images/cubes/nana.png'),
+    Fizz: require('../../../assets/images/cubes/fizz.png'),
+    Chip: require('../../../assets/images/cubes/chip.png'),
+    Tux: require('../../../assets/images/cubes/tux.png'),
+    Suds: require('../../../assets/images/cubes/suds.png'),
+    Melody: require('../../../assets/images/cubes/melody.png'),
 }
 
 export const CUBES: readonly { name: string; image: number }[] = CUBE_NAMES.map(name => ({ name, image: CUBE_IMAGES[name] }))

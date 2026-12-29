@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUBE_NAMES, cubeIndexOf, lookWearingCube, pickedCubeIndex, pickHidesPicture, HASHED_CUBES } from './crew-cubed-cubes.js'
+import { CUBE_NAMES, cubeIndexOf, HOME_CUBE_NAMES, isHomeCube, lookWearingCube, pickedCubeIndex, pickHidesPicture, HASHED_CUBES } from './crew-cubed-cubes.js'
 
 const base = { eyes: 'pill', mouth: 'smile', color: '#0f52ff' } as const
 
@@ -44,5 +44,14 @@ describe('pickHidesPicture', () => {
     it('keeps the picture of a coworker with no pick', () => {
         expect(pickHidesPicture({ eyes: 'pill', mouth: 'none', image })).toBe(false)
         expect(pickHidesPicture(null)).toBe(false)
+    })
+
+    it("offers the Home Crew's cubes to pick, hashes nobody to one, and keeps every older cube where it was", () => {
+        expect(CUBE_NAMES.indexOf('Chief')).toBe(40)
+        expect(CUBE_NAMES.slice(41)).toEqual([...HOME_CUBE_NAMES])
+        expect(new Set(CUBE_NAMES.map(name => name.toLowerCase())).size).toBe(CUBE_NAMES.length)
+        expect(CUBE_NAMES.map((_, index) => isHomeCube(index)).filter(Boolean)).toHaveLength(HOME_CUBE_NAMES.length)
+        expect(isHomeCube(CUBE_NAMES.indexOf('Belle'))).toBe(false)
+        expect(isHomeCube(CUBE_NAMES.indexOf('Butler'))).toBe(true)
     })
 })

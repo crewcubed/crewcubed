@@ -48,6 +48,7 @@ function Mark({ mark }: { mark: HqStatusMark }) {
 
 function Body({ face }: { face: HqFace }) {
     if (face.kind === 'plain') return <span className="hq-body hq-body-plain" />
+    if (face.whole) return <img className="hq-body hq-body-whole" src={face.picture ?? undefined} alt="" draggable={false} />
     const { l, r, t } = face.body
     const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% 23% ${l + 1}% round 12%)` } : undefined
     return <img className={`hq-body hq-body-${face.kind}`} src={face.picture ?? undefined} alt="" draggable={false} style={clip} />
@@ -72,7 +73,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
                 <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face.limbs?.armL)} />
                 <Body face={face} />
-                <Hat body={face.body} plain={face.kind !== 'cube'} />
+                {!face.whole && <Hat body={face.body} plain={face.kind !== 'cube'} />}
                 <Slot name="back" />
                 <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face.limbs?.armR)} />
                 <Slot name="hand" />

@@ -33,7 +33,9 @@ export type HqBody = { l: number; r: number; t: number }
 // Each shipped cube's own arm and leg pictures (art/limbs/<name>/), drawn in place of the plain shapes.
 // Null for uploads, plain boxes and library pictures the app has no limbs for.
 export type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
-export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null }
+// `whole`: the picture is the cube's body art (art/bodies/<name>.webp: body and headwear, no arms, legs or
+// props, 1.5 boxes wide and tall with the box at its bottom centre), drawn unclipped.
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
 
 const LIMB_FILES = import.meta.glob<string>('./art/limbs/*/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -42,6 +44,9 @@ export function hqLimbArt(name: string): HqLimbArt | null {
     const [armL, armR, legL, legR] = ['arm-l', 'arm-r', 'leg-l', 'leg-r'].map(file)
     return armL && armR && legL && legR ? { armL, armR, legL, legR } : null
 }
+
+const BODY_FILES = import.meta.glob<string>('./art/bodies/*.webp', { eager: true, query: '?url', import: 'default' })
+const bodyArt = (name: string): string | undefined => BODY_FILES[`./art/bodies/${name.toLowerCase()}.webp`]
 
 const CUBES = bodies.cubes as Record<string, HqBody & { colour: string }>
 
@@ -58,6 +63,8 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     const name = agent.cube === null ? undefined : CUBE_NAMES[agent.cube]
     const cube = name ? CUBES[name] : undefined
+    const whole = cube && name ? bodyArt(name) : undefined
+    if (cube && name && whole) return { picture: whole, kind: 'cube', body: cube, colour: cube.colour, limbs: hqLimbArt(name), whole: true }
     return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
 }
 

@@ -1,8 +1,11 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
+import { HOME_CUBE_NAMES, lookWearingCube } from '@rerun/contracts'
+
 import { CUBES, cubeOf } from '@/components/buddy/cubes'
 
 import { hqFaceOf } from './adapt'
 import bodies from './art/cube-bodies.json'
+import { HQ_BODY_ART } from './art/bodies'
 import { HQ_LIMB_ART } from './art/limbs'
 
 const API = 'https://app.example.com'
@@ -32,6 +35,17 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         const chief = hqFaceOf({ id: 'a1', look: { ...look, image } }, API, { 'lib-9': 'Chief of Staff' })
         expect(chief.limbs).toBe(HQ_LIMB_ART.chief)
         expect(chief.body).toEqual(bodies.chiefOfStaff)
+    })
+
+    it("draws a picked Home Crew cube from its own body art, whole, with its own arms and legs", () => {
+        for (const name of HOME_CUBE_NAMES) {
+            const index = CUBES.findIndex(cube => cube.name === name)
+            const face = hqFaceOf({ id: 'a1', look: lookWearingCube({ ...look }, index) }, API)
+            expect(face.whole).toBe(true)
+            expect(face.source).toBe(HQ_BODY_ART[name.toLowerCase()])
+            expect(face.limbs).toBe(HQ_LIMB_ART[name.toLowerCase()])
+        }
+        expect(Object.keys(HQ_BODY_ART)).toHaveLength(HOME_CUBE_NAMES.length)
     })
 
     it('has limb art for every bundled cube', () => {
