@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CUBE_PART_BOXES, CUBE_PART_SIDE } from './crew-cubed-cube-part-boxes.js'
-import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_LIMBS, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
+import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_LIMBS, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, randomCustomCube, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
 const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
@@ -69,6 +69,22 @@ describe('the frame of a custom cube', () => {
             }
         }
         expect(customCubeFrame(plain).side).toBeLessThan(customCubeFrame({ ...plain, hat: 'chef' }).side)
+    })
+})
+
+describe('picking a cube', () => {
+    it('offers colors that are drawn as they are shown, all around the wheel', () => {
+        for (const color of CUSTOM_CUBE_COLORS) expect(drawableCubeColor(color)).toBe(color)
+        expect(cubeColorAt(0)).toMatch(/^#ea/)
+        for (let hue = 0; hue <= 1; hue += 0.05) expect(cubeColorAt(hue)).toMatch(/^#[0-9a-f]{6}$/)
+        expect(cubeColorAt(1)).toBe(cubeColorAt(0))
+    })
+
+    it('throws the dice for a cube that can be saved', () => {
+        for (const roll of [0, 0.5, 0.999]) {
+            const cube = randomCustomCube(() => roll)
+            expect(customCubeOf(customCubeCode(cube))).toEqual(cube)
+        }
     })
 })
 

@@ -2,15 +2,19 @@
 //
 // Crew HQ from fixture data, for development builds only (the `/crew-hq-demo` route): seen without
 // signing in. `hour` sets the sky; `crew` and `depts` the size of the building; `set=home` shows Home Base;
+// `show=maker` opens the maker of a customer's own cube, `show=wall` fifty of them in a list;
 // `cubes=custom` dresses everybody but the lead in a cube of a customer's own.
 
-import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD } from '@rerun/contracts'
+import { customCubeOf, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD } from '@rerun/contracts'
 import { useLocalSearchParams } from 'expo-router'
-import { useEffect, useMemo } from 'react'
-import { View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { FlatList, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IntlProvider, useLocale, useTimeZone } from 'use-intl'
 
+import { CustomCube } from '@/components/buddy/CustomCube'
+import { CubeMaker } from '@/components/coworker/CubeMaker'
+import { AppText } from '@/components/ui/AppText'
 import type { HomeCoworker } from '@/components/home/board'
 import { rememberCustomCubes } from '@/data/custom-cubes'
 import { messagesFor } from '@/i18n/messages'
@@ -36,7 +40,7 @@ function inCustomCubes(coworkers: HomeCoworker[]): HomeCoworker[] {
 
 export function HqDemo() {
     const insets = useSafeAreaInsets()
-    const { hour, crew, depts, season, set, cubes } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string; season?: string; set?: string; cubes?: string }>()
+    const { hour, crew, depts, season, set, cubes, show } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string; season?: string; set?: string; cubes?: string; show?: string }>()
     setDevHour(hour === undefined ? null : Number(hour))
     setDevSeason(season)
     // The demo's hat stays in the demo: Crew HQ itself goes back to the date.
@@ -46,9 +50,29 @@ export function HqDemo() {
         if (cubes === 'custom') rememberCustomCubes(DEMO_CODES)
     }, [cubes])
     const coworkers = useMemo(() => (cubes === 'custom' ? inCustomCubes(fixture.coworkers) : fixture.coworkers), [fixture, cubes])
+    const [made, setMade] = useState(() => customCubeOf(codeAt(1))!)
     const locale = useLocale() as Locale
     const timeZone = useTimeZone()
     const screen = <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={coworkers} boxes={fixture.boxes} chiefOfStaff={set !== 'home'} chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
+    if (show === 'maker')
+        return (
+            <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}>
+                <CubeMaker cube={made} onChange={setMade} onSave={() => {}} saveLabel="Save Cube" />
+            </ScrollView>
+        )
+    if (show === 'wall')
+        return (
+            <FlatList
+                contentContainerStyle={{ paddingTop: insets.top }}
+                data={Array.from({ length: 50 }, (_, at) => at)}
+                renderItem={({ item }) => (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 }}>
+                        <CustomCube cube={customCubeOf(codeAt(item))!} size={48} />
+                        <AppText>{codeAt(item)}</AppText>
+                    </View>
+                )}
+            />
+        )
     return (
         <View style={{ flex: 1 }}>
             {set === 'home' ? (

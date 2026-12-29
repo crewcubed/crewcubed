@@ -20,6 +20,25 @@ const customCubeSchema = z.object({
 })
 export type CustomCube = z.infer<typeof customCubeSchema>
 
+// The colors offered first, picked by eye; any other is a hue away.
+export const CUSTOM_CUBE_COLORS = ['#2b8cf0', '#17a673', '#f2c21b', '#f26a1b', '#d92b2b', '#e83a7a', '#7a3df0', '#0f1b4c', '#f2f2f2', '#2c2c2c'] as const
+
+// A bright color at `hue`, from 0 to 1 around the wheel.
+export function cubeColorAt(hue: number): string {
+    const [saturation, lightness] = [0.82, 0.54]
+    const channel = (shift: number) => {
+        const k = (shift + hue * 12) % 12
+        const value = lightness - saturation * Math.min(lightness, 1 - lightness) * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+        return Math.round(value * 255).toString(16).padStart(2, '0')
+    }
+    return `#${channel(0)}${channel(8)}${channel(4)}`
+}
+
+export function randomCustomCube(random: () => number = Math.random): CustomCube {
+    const one = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T
+    return { color: one(CUSTOM_CUBE_COLORS), face: one(CUSTOM_CUBE_FACES), hat: one([null, ...CUSTOM_CUBE_HATS]), clothes: one([null, ...CUSTOM_CUBE_CLOTHES]), held: one([null, ...CUSTOM_CUBE_HELD]) }
+}
+
 const VERSION = '1'
 const NONE = '-'
 
