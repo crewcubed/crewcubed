@@ -127,8 +127,18 @@ One pull request each, on top of one another:
 6. The desktop's editor.
 7. After the proof, the rest of the art.
 
-Before 3: one upload with a real sign-in, on the test workspace. Until then the hub has only been seen to read the call and
+Before anything ships: one upload with a real sign-in, on the test workspace. Until then the hub has only been seen to read the call and
 refuse it unsigned.
+
+## Where it stands (2026-12-29)
+
+Steps 1 to 6 are built, with the sample's parts. In Crew HQ and Home Base the arms and legs are cut from the cube's own
+picture and hang from its joints (`CUSTOM_CUBE_LIMBS`), as the other cubes' do (Jason, 2026-12-29).
+
+Seen working: 20 of them in both buildings in the desktop app, once with the service gone; the desktop's maker against
+stand-ins of the hub and the service; both buildings, the maker and a list of 50 in the iPhone simulator.
+
+Not seen yet: a real save by somebody signed in, Android, and the button in Rerun's real picker.
 
 ## Risks
 
