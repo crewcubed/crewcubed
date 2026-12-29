@@ -2,7 +2,7 @@
 // Jason's: any change needs his yes. It never names the web app and carries no sign-in link: they sign in to an app
 // with this address and a code. Sent through Resend, as HTML: plain text came out with broken lines.
 
-const ANDROID = 'https://expo.dev/artifacts/eas/w_wcFwX8JF5Nw2risT2c0_1zhMDfVgnwFDHyhPuAVGw.apk'
+const ANDROID = 'https://expo.dev/artifacts/eas/AaCNQfvU_sM9XxqZAl9HlgDQe4B-hMjY4pxTQYBxWD4.apk'
 export const WELCOME_SUBJECT = 'Chief is ready for you'
 // A Personal workspace of its own is led by Butler (docs/crew-cubed/crew-home-plan.md).
 export const BUTLER_SUBJECT = 'Butler is ready for you'
