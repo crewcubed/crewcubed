@@ -3,7 +3,7 @@
 // The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
 // model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
 
-import { CUBE_NAMES, customCubeOf, hqSetIdFor, type HqInput } from '@rerun/contracts'
+import { CUBE_NAMES, CUSTOM_CUBE_SIDES, customCubeOf, hqSetIdFor, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
 import type { HqCubeArt } from '../../crew-cube/art'
@@ -30,14 +30,13 @@ export function hqInputFrom(snapshot: Snapshot | null): HqInput {
 // Insets of the body box in % of the picture: what is left once the picture's own arms and held props
 // are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame. `plain`: no
 // picture at all, a box in the cube's colour.
-export type HqBody = { l: number; r: number; t: number }
+export type HqBody = { l: number; r: number; t: number; b?: number }
 // Each shipped cube's own arm and leg pictures (art/limbs/<name>/), drawn in place of the plain shapes.
 // Null for uploads, plain boxes and library pictures the app has no limbs for.
 export type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
-// `custom`: a cube a customer made, whose limbs hang where its own body has its joints (CUSTOM_CUBE_LIMBS).
 // `whole`: the picture is the cube's body art (art/bodies/<name>.webp: body and headwear, no arms, legs or
 // props, 1.5 boxes wide and tall with the box at its bottom centre), drawn unclipped.
-export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true; custom?: true }
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
 
 const LIMB_FILES = import.meta.glob<string>('./art/limbs/*/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -70,16 +69,13 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
 }
 
-// How far in from the right the right hand holds things, in % like the insets above.
-const CUSTOM_HAND_INSET = 11
-
 // The colour alone until its pictures are drawn, a few frames later: never the flat photo frame of an upload.
 function customFaceOf(code: string, art: HqCubeArt | undefined): HqFace | null {
     const cube = customCubeOf(code)
     if (!cube) return null
     if (!art) return { picture: null, kind: 'plain', body: bodies.fallback, colour: cube.color, limbs: null }
     const { body, ...limbs } = art
-    return { picture: body, kind: 'cube', body: { ...bodies.fallback, r: CUSTOM_HAND_INSET }, colour: cube.color, limbs, whole: true, custom: true }
+    return { picture: body, kind: 'cube', body: { ...bodies.fallback, ...CUSTOM_CUBE_SIDES }, colour: cube.color, limbs, whole: true }
 }
 
 // `libraryCubes`: the cube a Crew Member's library picture is a copy of (libraryCubes.ts).

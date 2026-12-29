@@ -109,6 +109,7 @@ export function customCubeInHq(box: number): { x: number; y: number; scale: numb
     return { x: HQ_BODY.centre * box - (left + width / 2) * scale, y: HQ_BODY.bottom * box - (top + height) * scale, scale }
 }
 
+export type CubeLimb = 'armL' | 'armR' | 'legL' | 'legR'
 export type CubeLimbBox = { left: number; top: number; width: number; height: number; pivotX: number; pivotY: number }
 
 // The left arm and the left leg of the cube, cut out of it (`limb-arm`, `limb-leg`): their corner and size in the parts'
@@ -120,7 +121,7 @@ const RIGHT_LEG_X = 263
 
 // Where the limbs hang in Crew HQ, in shares of the character's box: the arms as in the cube's own picture, the right one
 // that arm mirrored behind the body; the legs a little lower, for their feet to reach the floor.
-export const CUSTOM_CUBE_LIMBS: Readonly<Record<'armL' | 'armR' | 'legL' | 'legR', CubeLimbBox>> = (() => {
+const CUBE_LIMBS: Readonly<Record<CubeLimb, CubeLimbBox>> = (() => {
     const body = customCubeInHq(1)
     const boxed = (limb: typeof ARM, x: number, top: number, mirrored = false): CubeLimbBox => ({
         left: body.x - 0.25 + x * body.scale,
@@ -134,6 +135,30 @@ export const CUSTOM_CUBE_LIMBS: Readonly<Record<'armL' | 'armR' | 'legL' | 'legR
     const legTop = 1 - LEG.height * body.scale
     return { armL: boxed(ARM, ARM.x, armTop(ARM.y)), armR: boxed(ARM, RIGHT_ARM.x, armTop(RIGHT_ARM.y), true), legL: boxed(LEG, LEG.x, legTop), legR: boxed(LEG, RIGHT_LEG_X, legTop) }
 })()
+
+// The sides of a body in that box, in % from the left and from the right.
+// `b`: the bottom of a body drawn from the cube's own picture, whose arms and legs are painted on it.
+export type CubeSides = { l: number; r: number; b?: number }
+export const CUSTOM_CUBE_SIDES: CubeSides = { l: 100 * (HQ_BODY.centre - 0.25 - HQ_BODY.width / 2), r: 100 * (1.25 - HQ_BODY.centre - HQ_BODY.width / 2) }
+
+// How far outside its body a cube's right hand holds things, in % of the box.
+export const CUBE_HAND_REACH = 8
+
+// How far down such a body is moved for every cube to show the same length of leg, in % of the box.
+export const cubeBodyDrop = ({ b }: Pick<CubeSides, 'b'>): number => (b === undefined ? 0 : 100 * (HQ_BODY.bottom - 0.5) - b)
+
+// A cube drawn from its own picture has a shoulder painted on it, this far inside its left side: the arm covers it.
+const PAINTED_SHOULDER = 0.032
+
+// Where a limb hangs on a cube with these sides: the arms from its shoulders, the legs from its middle.
+export function cubeLimbBox(limb: CubeLimb, sides: CubeSides): CubeLimbBox {
+    const { l, r, b } = sides
+    const left = (l - CUSTOM_CUBE_SIDES.l) / 100
+    const right = (CUSTOM_CUBE_SIDES.r - r) / 100
+    const box = CUBE_LIMBS[limb]
+    const top = box.top + (limb === 'armL' || limb === 'armR' ? cubeBodyDrop(sides) / 100 : 0)
+    return { ...box, top, left: box.left + (limb === 'armL' ? left + (b !== undefined ? PAINTED_SHOULDER : 0) : limb === 'armR' ? right : (left + right) / 2) }
+}
 
 // The codes a workspace keeps, by the id of the picture each one made.
 export type CustomCubeCodes = Readonly<Record<string, string>>
