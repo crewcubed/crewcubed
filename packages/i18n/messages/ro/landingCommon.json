@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Spuneți ce vă trebuie, el dă sarcina coworkerului potrivit."
             },
-            "coworkers-work-together": {
-                "label": "Coworkerii colaborează",
-                "description": "Unul găsește lead-urile, următorul le scrie."
-            },
             "second-brain": {
                 "label": "Al doilea creier",
-                "description": "Oferta, piața și tonul dumneavoastră, într-un singur loc."
+                "description": "Compania dvs., scrisă o dată, citită de fiecare coworker."
             },
             "computer-use": {
                 "label": "Folosirea computerului",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ unelte",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp și orice server MCP."
+            },
+            "routines": {
+                "label": "Rutine",
+                "description": "După program sau când apelează un webhook."
             },
             "lead-data": {
                 "label": "Date despre lead-uri și SEO",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Spații de lucru și echipă",
                 "description": "Un spațiu de lucru pentru fiecare afacere, toată echipa gratuit."
+            },
+            "team": {
+                "label": "Echipă",
+                "description": "Invită pe toată lumea gratuit. Decide cine ce poate face."
             }
         },
         "industryPages": {

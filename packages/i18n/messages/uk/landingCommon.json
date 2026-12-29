@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Скажіть, що треба, і він поставить задачу потрібному колезі."
             },
-            "coworkers-work-together": {
-                "label": "Колеги працюють разом",
-                "description": "Один знаходить ліди, інший їм пише."
-            },
             "second-brain": {
                 "label": "Другий мозок",
-                "description": "Ваша пропозиція, ринок і тон в одному місці."
+                "description": "Ваша компанія, описана один раз, для кожного колеги."
             },
             "computer-use": {
                 "label": "Робота з комп'ютером",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ інструментів",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp і будь-який MCP-сервер."
+            },
+            "routines": {
+                "label": "Рутини",
+                "description": "За розкладом або коли викликає вебхук."
             },
             "lead-data": {
                 "label": "Дані про ліди й SEO",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Простори й команда",
                 "description": "Простір для кожного бізнесу, уся команда безкоштовно."
+            },
+            "team": {
+                "label": "Команда",
+                "description": "Запрошуйте всіх безплатно. Вирішуйте, хто що може."
             }
         },
         "industryPages": {

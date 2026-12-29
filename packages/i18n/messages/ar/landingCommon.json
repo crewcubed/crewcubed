@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "قل ما تحتاجه، فيبلّغ الزميل المناسب."
             },
-            "coworkers-work-together": {
-                "label": "الزملاء يعملون معًا",
-                "description": "أحدهم يجد العملاء المحتملين، والتالي يراسلهم."
-            },
             "second-brain": {
                 "label": "عقل ثانٍ",
-                "description": "عرضك وسوقك وأسلوبك في مكان واحد."
+                "description": "شركتك، تُكتب مرة واحدة ويقرؤها كل زميل."
             },
             "computer-use": {
                 "label": "استخدام الكمبيوتر",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "أكثر من {connectors} أداة",
                 "description": "Gmail وStripe وLinkedIn وWhatsApp وأي خادم MCP."
+            },
+            "routines": {
+                "label": "الروتينات",
+                "description": "حسب جدول، أو عند استدعاء webhook."
             },
             "lead-data": {
                 "label": "بيانات العملاء وSEO",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "مساحات العمل والفريق",
                 "description": "مساحة عمل لكل نشاط، وفريقك كله مجانًا."
+            },
+            "team": {
+                "label": "الفريق",
+                "description": "ادعُ الجميع مجانًا. وقرّر من يفعل ماذا."
             }
         },
         "industryPages": {

@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Say what you need, it briefs the right Coworker."
             },
-            "coworkers-work-together": {
-                "label": "Coworkers work together",
-                "description": "One finds the leads, the next writes to them."
-            },
             "second-brain": {
                 "label": "Second brain",
-                "description": "Your offer, your market and your tone, in one place."
+                "description": "Your company, written once, read by every Coworker."
             },
             "computer-use": {
                 "label": "Computer use",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ tools",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp and any MCP server."
+            },
+            "routines": {
+                "label": "Routines",
+                "description": "On a schedule or when a webhook calls."
             },
             "lead-data": {
                 "label": "Lead & SEO data",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Workspaces & team",
                 "description": "A workspace per business, your whole team for free."
+            },
+            "team": {
+                "label": "Team",
+                "description": "Invite everyone for free. Decide who can do what."
             }
         },
         "industryPages": {

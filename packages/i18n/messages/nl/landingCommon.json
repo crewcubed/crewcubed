@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Zeg wat je nodig hebt, hij briefet de juiste coworker."
             },
-            "coworkers-work-together": {
-                "label": "Coworkers werken samen",
-                "description": "De een vindt leads, de ander schrijft ze aan."
-            },
             "second-brain": {
                 "label": "Tweede brein",
-                "description": "Je aanbod, je markt en je toon op één plek."
+                "description": "Je bedrijf, één keer opgeschreven, gelezen door elke coworker."
             },
             "computer-use": {
                 "label": "Computergebruik",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ tools",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp en elke MCP-server."
+            },
+            "routines": {
+                "label": "Routines",
+                "description": "Op schema of als een webhook belt."
             },
             "lead-data": {
                 "label": "Lead- en SEO-data",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Workspaces en team",
                 "description": "Een workspace per bedrijf, je hele team gratis."
+            },
+            "team": {
+                "label": "Team",
+                "description": "Nodig iedereen gratis uit. Bepaal wie wat mag."
             }
         },
         "industryPages": {

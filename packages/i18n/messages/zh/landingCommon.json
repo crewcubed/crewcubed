@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "说出需求，它给合适的同事布置任务。"
             },
-            "coworkers-work-together": {
-                "label": "同事协同工作",
-                "description": "一个寻找潜在客户，下一个给他们写信。"
-            },
             "second-brain": {
                 "label": "第二大脑",
-                "description": "您的产品、市场和语气，集中一处。"
+                "description": "公司信息写一次，每位同事都会读。"
             },
             "computer-use": {
                 "label": "电脑操作",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ 种工具",
                 "description": "Gmail、Stripe、LinkedIn、WhatsApp 和任何 MCP。"
+            },
+            "routines": {
+                "label": "定时任务",
+                "description": "按计划运行，或在 Webhook 调用时启动。"
             },
             "lead-data": {
                 "label": "潜在客户与 SEO 数据",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "工作区与团队",
                 "description": "每项业务一个工作区，全团队免费。"
+            },
+            "team": {
+                "label": "团队",
+                "description": "免费邀请所有人，决定谁能做什么。"
             }
         },
         "industryPages": {

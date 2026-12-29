@@ -3,27 +3,13 @@
         "crew.scout": "The names of three Coworkers of a demo team, the same on every page of the site.",
         "hub.all.lead": "{count} is the number of features listed on the page.",
         "hub.included.extras": "{packPrice} and {packMaxPrice} are the prices of the smallest and the largest pack of Rerun credits.",
-        "items.bring-your-own-ai.abilities.backups.line": "{maxBackups} is how many backup models a workspace can list.",
-        "items.bring-your-own-ai.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.bring-your-own-ai.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.bring-your-own-ai.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.1.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.1.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.1.ui.4": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.2.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.2.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.2.ui.3": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.3.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.bring-your-own-ai.steps.3.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.chief-of-staff.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.chief-of-staff.steps.1.ui.1": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.steps.1.ui.2": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.steps.2.ui.3": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.steps.3.ui.1": "The app's own UI label: a switch, shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.steps.3.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.chief-of-staff.steps.3.ui.3": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
+        "items.bring-your-own-ai.backups.line": "{maxBackups} is how many backup models a workspace can list.",
+        "items.chief-of-staff.build.stat": "A measured share of trials: read it again before the page ships.",
+        "items.chief-of-staff.scenes.ask.docs.topic": "The page of the docs the Chief of Staff searched, shown next to its tool.",
+        "items.chief-of-staff.scenes.build.coworker": "The name of a demo Coworker the Chief of Staff builds in the scene.",
+        "items.chief-of-staff.scenes.proactive.middle": "A small pill under the Chief of Staff's orb, between what it noticed and the conversation it opens.",
+        "items.chief-of-staff.top.title.2": "Second half of the H1. <keep> holds \"Your\" on one line with the chip, <chip> draws the Chief of Staff's orb in a pill around its name.",
+        "items.chief-of-staff.top.ways.shortcut": "The keyboard shortcut that opens the Chief of Staff on a computer. Keep the symbols as they are.",
         "items.computer-use.plate.job": "Job of that example Coworker, under its name on the plate.",
         "items.computer-use.plate.name": "Name of the example Coworker on the name plate of the demo.",
         "items.computer-use.steps.2.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
@@ -31,21 +17,11 @@
         "items.computer-use.steps.2.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
         "items.computer-use.steps.3.ui.1": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
         "items.computer-use.steps.3.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers-work-together.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.coworkers-work-together.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.coworkers-work-together.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers-work-together.steps.1.ui.2": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers-work-together.steps.2.ui.2": "The app's own UI label: a @handle or #computer name typed in the chat (keep the @ or #, the handle may stay as is), shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers-work-together.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers-work-together.steps.3.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.coworkers.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.coworkers.steps.1.ui.2": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.steps.1.ui.3": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.steps.2.ui.2": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.steps.3.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.coworkers.steps.3.ui.3": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
+        "items.coworkers.scenes.files.sent.head": "The first lines of a CSV file shown in a file thumbnail: keep the commas and the line breaks.",
+        "items.coworkers.scenes.hero.2": "@copywriter is the handle of a demo Coworker: keep it as it is.",
+        "items.coworkers.scenes.hero.4": "@executive_assistant is the handle of a demo Coworker: keep it as it is.",
+        "items.coworkers.scenes.soul": "The instructions of a demo Coworker, written in Markdown in its settings. Keep the line breaks, the # title and the @handle.",
+        "items.coworkers.top.title.2": "<chip> holds the words in a pill with a Coworker’s face; <stop> keeps the full stop tight against it. Keep both tags.",
         "items.desktop-app.plate.job": "Job of that example Coworker, under its name on the plate.",
         "items.desktop-app.plate.name": "Name of the example Coworker on the name plate of the demo.",
         "items.desktop-app.steps.1.ui.1": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
@@ -54,60 +30,42 @@
         "items.desktop-app.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
         "items.desktop-app.steps.3.ui.2": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
         "items.desktop-app.steps.3.ui.3": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.human-in-the-loop.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.human-in-the-loop.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.1.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.2.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.2.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.3.ui.1": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.3.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.human-in-the-loop.steps.3.ui.3": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.faq.1.answer": "{monthlyCredits} is the credits Pro includes each month; {packPrice} and {packMaxPrice} are the prices of the smallest and the largest credit pack.",
-        "items.lead-data.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.lead-data.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.lead-data.steps.1.ui.1": "The app's own UI label: a @handle or #computer name typed in the chat (keep the @ or #, the handle may stay as is), shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.steps.1.ui.2": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.steps.2.ui.1": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.steps.2.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.steps.2.ui.3": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.lead-data.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
+        "items.human-in-the-loop.answer.chief.answered.1": "Shown after the name of a Coworker, as in \"Invoice Chaser · Approved\".",
+        "items.human-in-the-loop.answer.chief.answered.2": "Shown after the name of a Coworker, as in \"Content Writer · Keep it casual\".",
+        "items.human-in-the-loop.ask.sides.with.chips.2.meta": "${APOLLO_API_KEY} is the name of a variable in code: never translated.",
         "items.mobile-app.glance.tiles.widget.title": "\"Your crew\" is the name of the iOS home-screen widget, as shown in the widget gallery.",
         "items.mobile-app.top.title.1": "First half of the H1. <chip> wraps the word drawn as a chip of the app's coworkers: keep the tag around the noun.",
         "items.mobile-app.work.tiles.call.line": "A voice call with one Coworker in the mobile app. \"Call\" is the name of the conversation type in the app.",
+        "items.routines.runs.tiles.notify.line": "\"Notify me\" is the app’s switch on a routine.",
+        "items.routines.scheduled.items.model.line": "{haiku} and {opus} are names of Claude models, e.g. \"Haiku 4.5\".",
+        "items.routines.scheduled.items.test.line": "\"Test Run\" is the app’s button that starts a routine right away.",
+        "items.routines.scheduled.items.words.line": "\"Update schedule\" is the app’s button that turns the words into a schedule.",
+        "items.routines.scheduled.scenes.computer": "Name of a laptop, the computer a script runs on.",
+        "items.routines.scheduled.scenes.route": "Name of a model route of the app’s smart routing, a short noun.",
+        "items.routines.scheduled.scenes.typed": "What a person types in the app’s \"Describe the schedule\" field, in plain words.",
+        "items.routines.top.clock": "The day of the week under the Routines list, next to the clock that plays a Monday morning.",
+        "items.routines.top.routines": "Names of example routines, as a workspace would name them in the app.",
+        "items.routines.top.title.2": "Second half of the H1. <life> wraps the promise drawn with a hand-written stroke under it: keep the tag around it.",
+        "items.routines.triggers.calls": "What starts a Coworker: the name of a webhook trigger, or of the trigger Rerun manages for a paid app. \"placeholder\" is the end of a webhook address, lowercase with hyphens.",
         "items.runs-24-7.care.items.disk.line": "{diskWarn} is how full the disk is when the app warns, e.g. \"80%\".",
         "items.runs-24-7.care.limit.plan": "The name of an AI subscription, a brand.",
         "items.runs-24-7.top.time": "The hour of the night the machine is seen running, written as in the US.",
-        "items.second-brain.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.second-brain.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.second-brain.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.1.ui.2": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.1.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.2.ui.1": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.2.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.2.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.3.ui.1": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.3.ui.2": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.second-brain.steps.3.ui.3": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
+        "items.second-brain.scenes.pages.company": "The demo company of the site, a design studio; the name stays as it is.",
         "items.security.abilities.secrets.line": "'{NAME}' is literal code, the way a secret is named in a command: keep it as is.",
         "items.security.plate.job": "Job of that example Coworker, under its name on the plate.",
         "items.security.plate.name": "Name of the example Coworker on the name plate of the demo.",
         "items.security.steps.2.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
         "items.security.steps.2.ui.2": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
         "items.security.steps.2.ui.3": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.abilities.linkedin-whatsapp.line": "{linkedinPrice} is the monthly price of one LinkedIn Pro account, with its currency.",
-        "items.tools.faq.6.answer": "'{VARIABLE_NAME}' is literal code, the way a key is named in a command: keep it as is.",
-        "items.tools.metaTitle": "{connectors} is the number of apps, already written as a number (3,000).",
-        "items.tools.plate.job": "Job of that example Coworker, under its name on the plate.",
-        "items.tools.plate.name": "Name of the example Coworker on the name plate of the demo.",
-        "items.tools.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.1.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.1.ui.3": "The app's own UI label: what a field holds (placeholder or example value), shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.2.ui.2": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.2.ui.3": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.3.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.steps.3.ui.2": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
-        "items.tools.title": "{connectors} is the number of apps a Coworker reaches, already written as a number (3,000).",
+        "items.team.scenes.frontDesk": "The name of a role a customer made for the people at the front desk, shown as a column of the roles matrix.",
+        "items.team.scenes.ownBox": "The name of a second Box in the demo, the one Tom created and manages, next to Sales.",
+        "items.team.scenes.supportMate": "The name of the Coworker in that second Box, whose soul Tom edits in the audit log.",
+        "items.tools.seo.title": "{connectors} is the number of apps, already written as a number (3,000).",
+        "items.tools.top.title.1": "{connectors} is the number of apps, already written as a number (3,000).",
+        "items.tools.top.title.2": "Second half of the H1. <chip> wraps the word drawn as a chip of the app's coworkers: keep the tag around the noun.",
+        "items.tools.vault.scenes.search": "What a person types in the Vault’s search to find an app by what it does: one lowercase word.",
+        "items.tools.vault.scenes.summaries": "The one-line summary of an app in the app’s library.",
+        "items.tools.vault.steps.name.card.label": "The name given to an account in the app, as its own \"Work\" suggestion reads.",
         "items.workspaces.plate.job": "Job of that example Coworker, under its name on the plate.",
         "items.workspaces.plate.name": "Name of the example Coworker on the name plate of the demo.",
         "items.workspaces.steps.1.ui.1": "The app's own UI label: a menu entry, tab or section name, shown in the strip under the step. Use the label the translated app shows.",
@@ -132,8 +90,6 @@
         "items.your-computer.steps.3.ui.1": "The app's own UI label: the main button, shown in the strip under the step. Use the label the translated app shows.",
         "items.your-computer.steps.3.ui.2": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
         "items.your-computer.steps.3.ui.3": "The app's own UI label: a button, shown in the strip under the step. Use the label the translated app shows.",
-        "mocks.bringYourOwnAi.backupMeta": "The rank of the backup in the list, then the subscription it runs through.",
-        "mocks.bringYourOwnAi.switch": "The line shown in the thread when the conversation moves to the backup model; GPT-6 Sol is the model name, 4:40 PM the time the Claude plan resets.",
         "mocks.desktopApp.bubble.status": "Shown after the name of a Coworker that waits for an approval, as in \"Inbox Assistant needs your go\".",
         "mocks.desktopApp.menubarApp": "Name of Apple's spreadsheet app, in the macOS menu bar of the picture. Usually left as is.",
         "mocks.desktopApp.menubarClock": "The day and time in the macOS menu bar of the picture.",
@@ -141,9 +97,6 @@
         "mocks.desktopApp.quickAsk.hint": "Hint under the Quick ask field of the desktop app: Enter and Esc are keys.",
         "mocks.desktopApp.quickAsk.holdToTalk": "<key> wraps the name of the key drawn as a keycap (Space).",
         "mocks.desktopApp.sheetTitle": "Title of a spreadsheet open in the background of the picture.",
-        "mocks.leadData.credits": "After the total number of credits, as in \"~3.12 credits\".",
-        "mocks.leadData.intro": "{people} is a number of people.",
-        "mocks.leadData.title": "{people} is a number of people.",
         "mocks.security.form.helper": "Where to find the key in the payroll tool, then the variable it is stored as. {key} is a variable name (PAYROLL_API_KEY).",
         "mocks.yourComputer.alwaysAllow": "{program} is the name of a program (ffmpeg).",
         "mocks.yourComputer.ask": "<computer> is replaced by the name of a linked computer (#studio-pc).",
@@ -212,329 +165,416 @@
     "items": {
         "coworkers": {
             "crumb": "Coworkers",
-            "title": "Hire an AI Coworker, not a workflow.",
-            "lede": "Give it a job in one sentence. It gets its own memory, skills, apps and computer, runs on its own schedule and tells you what it did.",
-            "metaTitle": "AI Coworkers: AI Agents That Hold a Job",
-            "metaDescription": "A Rerun Coworker is an AI agent hired for one job, with its own memory, skills, apps and cloud computer. It runs on a schedule and reports back every time.",
-            "caption": "A Coworker at work on its own screen, then saying what it just did.",
-            "plate": {
-                "name": "Sales Rep",
-                "job": "Finds new leads every morning"
+            "seo": {
+                "title": "AI Coworkers: A Team of AI Agents, One per Job",
+                "description": "Rerun Coworkers are AI agents, each with one job, its own memory and skills. They message each other and pass the work along. Try {trialDays} days for {free}."
             },
-            "steps": {
-                "1": {
-                    "title": "Describe the job",
-                    "body": "Tell your Chief of Staff what you need in one sentence, or install a ready-made Coworker from the template library.",
-                    "ui": {
-                        "2": "Build me a new coworker",
-                        "3": "Templates"
-                    }
+            "top": {
+                "label": "AI agents, one per job",
+                "title": {
+                    "1": "Not one bot.",
+                    "2": "A team of <chip>AI Coworkers</chip><stop>.</stop>"
                 },
-                "2": {
-                    "title": "It sets itself up",
-                    "body": "It writes its soul, its skills and its schedule, then shows a card for each app it needs you to sign in to.",
-                    "ui": {
-                        "2": "Sign in"
-                    }
+                "line": "Each Coworker gets one job, its own memory and its own skills. They message each other and hand the work down the line."
+            },
+            "oneJob": {
+                "title": {
+                    "1": "One Coworker, one job.",
+                    "2": "It learns how you do it."
                 },
-                "3": {
-                    "title": "It works and reports back",
-                    "body": "Each run leaves a conversation with what it did. It stops to ask when it needs you, and remembers each correction.",
-                    "ui": {
-                        "1": "Conversations",
-                        "2": "Automatic",
-                        "3": "Needs you"
+                "line": "Instructions, memory, skills, files and a database of its own, kept apart from the others' work.",
+                "items": {
+                    "soul": {
+                        "title": "A job in plain words.",
+                        "line": "Its soul says who it is, what it owns and how it works."
+                    },
+                    "memory": {
+                        "title": "It remembers.",
+                        "line": "Correct it once and it remembers the correction."
+                    },
+                    "skills": {
+                        "title": "It writes its own skills.",
+                        "line": "Teach it a procedure and it offers to keep it. You click Remember."
+                    },
+                    "data": {
+                        "title": "Its own files and tables.",
+                        "line": "Its work stays in its own folder and database, apart from the others'."
                     }
                 }
             },
-            "abilitiesTitle": "What every Coworker comes with.",
-            "abilities": {
+            "together": {
+                "title": {
+                    "1": "They hand the work down the line.",
+                    "2": "You ask once."
+                },
+                "line": "They message each other by name, check each other's runs and pass on what they found, without you in the middle.",
+                "tiles": {
+                    "call": {
+                        "title": "They call each other by name.",
+                        "line": "One messages the next by its @handle and passes on what it found."
+                    },
+                    "see": {
+                        "title": "They see each other's work.",
+                        "line": "A Coworker reads the others' status and recent runs, without changing them."
+                    },
+                    "hire": {
+                        "title": "One can hire the next.",
+                        "line": "Switch it on and a Coworker can create a new one, with your yes."
+                    }
+                }
+            },
+            "boxes": {
+                "title": {
+                    "1": "Your whole team on one board.",
+                    "2": "Grouped the way you work."
+                },
+                "line": "Put Coworkers in Boxes by team, client or project, and see at a glance who is working and who needs you.",
+                "items": {
+                    "boxes": {
+                        "title": "A Box for each project.",
+                        "line": "Group them by team, client or project. Make as many Boxes as you need."
+                    },
+                    "states": {
+                        "title": "See who works and who waits.",
+                        "line": "Amber while it works, cyan when it needs you, red when something broke."
+                    },
+                    "look": {
+                        "title": "Give each one its own look.",
+                        "line": "Pick its colour, material, face and sticker, so you spot it anywhere."
+                    }
+                }
+            },
+            "scenes": {
+                "mates": {
+                    "social": "Social Writer",
+                    "seo": "SEO Consultant",
+                    "books": "Bookkeeper"
+                },
+                "boxes": {
+                    "sales": "Sales",
+                    "marketing": "Marketing",
+                    "admin": "Admin"
+                },
+                "hero": {
+                    "1": "Found 20 new leads.",
+                    "2": "@copywriter Here are the 20 leads.",
+                    "3": "Writing email 3 of 20…",
+                    "4": "@executive_assistant 2 of them want a call.",
+                    "5": "Two calls to confirm with you."
+                },
+                "soul": "# Copywriter\nYou write the first email to every new lead.\n\n- Three short lines, one question.\n- No jargon. Sign as Sam.\n- Replies that want a call go to @executive_assistant.",
                 "memory": {
-                    "title": "Its own memory",
-                    "line": "It writes down durable facts and recalls them later. Correct it once and it remembers the correction."
+                    "you": "No, sign as Sam, not as the team.",
+                    "answer": "Got it. I’ll remember that.",
+                    "known": {
+                        "1": {
+                            "content": "Targets: agencies, 10 to 50 people",
+                            "tag": "leads"
+                        },
+                        "2": {
+                            "content": "Calls: Tuesday to Thursday, 30 min",
+                            "tag": "calls"
+                        }
+                    },
+                    "learned": {
+                        "content": "Sign every email as Sam, never as the team.",
+                        "tag": "emails"
+                    }
                 },
-                "skills": {
-                    "title": "Its own skills",
-                    "line": "Written procedures it opens only when a task matches, so its prompt stays short as it learns more."
+                "skill": {
+                    "you": "Always: three lines, one question, a link to book a call.",
+                    "answer": "Done for these 20 emails. Want me to keep this as a skill?",
+                    "title": "Write a cold email",
+                    "summary": "Three lines, one question, a link to book a call."
                 },
-                "computer": {
-                    "title": "Its own computer",
-                    "line": "A screen in the cloud with a browser, files and a terminal. Watch it live, or take control."
+                "files": {
+                    "folder": "drafts",
+                    "tone": {
+                        "name": "tone-of-voice.md",
+                        "head": "# Tone of voice\nShort. Warm. Plain.\nOne question per email.\nSign as Sam."
+                    },
+                    "sent": {
+                        "name": "sent-this-week.csv",
+                        "head": "lead,sent_at,status\nNorthwind,Mon,replied\nAtlas & Co,Mon,sent\nBright Fox,Tue,call"
+                    }
                 },
-                "routines": {
-                    "title": "Its own routines",
-                    "line": "A schedule in plain words, like every weekday at 8am, or a webhook another service calls."
+                "leads": {
+                    "1": {
+                        "lead": "Northwind Studio",
+                        "status": "Replied"
+                    },
+                    "2": {
+                        "lead": "Atlas & Co",
+                        "status": "Sent"
+                    },
+                    "3": {
+                        "lead": "Bright Fox Agency",
+                        "status": "Call booked"
+                    }
+                },
+                "call": {
+                    "ask": "Here are 20 new leads. Write to each one.",
+                    "reply": "Copywriter: 20 drafts ready for your review."
+                },
+                "hire": {
+                    "ask": "Create Social Writer in the Marketing Box?",
+                    "arrived": "New in Marketing"
                 }
-            },
-            "templatesTitle": "Coworkers you can hire today.",
-            "faq": {
-                "1": {
-                    "question": "What is an AI Coworker?",
-                    "answer": "An agent you hire for one job instead of a workflow you draw. It has a name, a soul that says what it owns, its own memory, skills, files and database, the apps it needs and its routines. It does that job run after run and records every step."
-                },
-                "2": {
-                    "question": "Do I need to write prompts or code?",
-                    "answer": "No. Describe the job in plain words and the Coworker writes its own soul, skills and schedule. Everything it set up stays readable and editable on its card: Settings, Skills, Routines and Apps."
-                },
-                "3": {
-                    "question": "How many Coworkers can I have?",
-                    "answer": "As many as you need: Pro has no limit. The {trialDays}-day trial runs {trialAgents} at once, and the others are built and wait, switched off, until Pro starts."
-                },
-                "4": {
-                    "question": "Can I change a Coworker once it is set up?",
-                    "answer": "Yes. Edit its soul in Settings, switch off a capability it has no business using, change its model per conversation, or ask it to rewrite its own instructions. Changes apply on its next run."
-                },
-                "5": {
-                    "question": "Can I copy a Coworker that works well?",
-                    "answer": "Yes. Duplicate copies it into the same workspace with its skills, memories, files, apps and routines. Share creates a link for someone outside the workspace: keys, connected accounts and chat history never travel with it."
-                }
-            },
-            "docsLabel": "Read what a Coworker is"
+            }
         },
         "chief-of-staff": {
             "crumb": "Chief of Staff",
-            "title": "A Chief of Staff that runs your AI team.",
-            "lede": "Say what you need and it briefs the right Coworker, or builds one. It checks in on its own, answers your inbox once you say how, and takes the name you give it.",
-            "metaTitle": "Chief of Staff: The Manager of Your AI Team",
-            "metaDescription": "The Rerun Chief of Staff builds your team of AI Coworkers, briefs the right one, checks in daily, answers their questions in your name, by text or voice.",
-            "caption": "Hold Space, say what you need: the Chief of Staff briefs the Coworker that handles it.",
-            "plate": {
-                "name": "Content Writer",
-                "job": "Drafts the posts for Monday"
+            "seo": {
+                "title": "AI Chief of Staff for Your AI Agents",
+                "description": "Rerun's AI Chief of Staff builds your AI agents from one sentence, briefs the right one and tells you when something needs you. {trialDays}-day trial for {free}."
             },
-            "steps": {
-                "1": {
-                    "title": "Tell it about your business",
-                    "body": "During onboarding it reads your website, fills the Brain and proposes a starter team for your kind of business.",
-                    "ui": {
-                        "1": "acme.com",
-                        "2": "Continue"
-                    }
+            "top": {
+                "label": "AI Chief of Staff",
+                "title": {
+                    "1": "Say what you need done.",
+                    "2": "<keep>Your <chip>Chief of Staff</chip></keep> builds it."
                 },
-                "2": {
-                    "title": "Ask in plain words",
-                    "body": "Click its orb, press ⌘K or hold Space. It builds a Coworker, sends a task to the right one and follows the run.",
-                    "ui": {
-                        "3": "What ran last night?"
-                    }
-                },
-                "3": {
-                    "title": "Let it check in",
-                    "body": "It looks at your workspace on its own. When something deserves your time, it opens a conversation with one next step.",
-                    "ui": {
-                        "1": "Check in on its own",
-                        "2": "General",
-                        "3": "Needs you"
-                    }
+                "line": "Your Chief of Staff builds your Coworkers, Rerun's AI agents, briefs the right one and tells you when something needs you.",
+                "ways": {
+                    "shortcut": "⌘K",
+                    "space": "Hold Space",
+                    "quickAsk": "Quick ask",
+                    "phones": "iPhone and Android",
+                    "assistant": "Your own AI assistant"
                 }
             },
-            "abilitiesTitle": "What it does for you.",
-            "abilities": {
-                "team": {
-                    "title": "It builds your team",
-                    "line": "It writes each Coworker’s soul, skills and schedule, places it in a Box, and installs templates from the library."
+            "build": {
+                "title": {
+                    "1": "You describe the job.",
+                    "2": "It builds the Coworker."
                 },
-                "voice": {
-                    "title": "Hold Space and talk",
-                    "line": "On the board, hold Space, say what you need and let go. In the desktop app, Quick ask reaches it from any app."
-                },
-                "inbox": {
-                    "title": "It answers your inbox",
-                    "line": "Tell it what to say and it answers your Coworkers’ questions, approvals and skill proposals in your name."
-                },
-                "check-ins": {
-                    "title": "Daily check-ins",
-                    "line": "It reads the runs, the Brain and the shared data, changes nothing, and writes only when something is worth it."
-                }
-            },
-            "templatesTitle": "Give it a team to run.",
-            "faq": {
-                "1": {
-                    "question": "What is the Chief of Staff?",
-                    "answer": "The assistant every workspace comes with. It knows every Coworker, what each one does and what it is working on. It builds new ones, briefs them, explains a failed run, keeps the Brain with you and answers questions about Rerun from the docs."
-                },
-                "2": {
-                    "question": "Is it the same as the Coworker manager?",
-                    "answer": "Yes. The Coworker manager is now called the Chief of Staff, and it does more: it builds your first team, checks in on its own and answers your inbox. Same page, same place in a corner of the board."
-                },
-                "3": {
-                    "question": "Can I give it a name?",
-                    "answer": "Yes. It offers to take one early in a conversation, and an admin can change it on its card. The name belongs to the workspace: every member sees it in the list, the chat and the shortcuts. Empty the field to go back to Chief of Staff."
-                },
-                "4": {
-                    "question": "What happens during a check-in?",
-                    "answer": "Once a day, during your working hours, it reads your Coworkers, their runs, the Brain and the shared data. It changes nothing. If something needs you, it opens a conversation with what it saw and one suggested step, and sends it to your phone."
-                },
-                "5": {
-                    "question": "Will it approve things without me?",
-                    "answer": "Only what you told it to answer. It asks for your yes in its chat before approving a spend, and it never types a key, signs in to an app or takes over a browser in your name: those stay with you."
-                }
-            },
-            "docsLabel": "Read the Chief of Staff docs"
-        },
-        "coworkers-work-together": {
-            "crumb": "Working together",
-            "title": "Your Coworkers hand work to each other.",
-            "lede": "One finds the leads, the next writes to them, a third files them in your CRM. They call each other by handle and work from the same tables, files and Brain.",
-            "metaTitle": "AI Coworkers That Hand Work to Each Other",
-            "metaDescription": "Rerun Coworkers call each other by @handle, pass on what they found and share one database, one folder and one Brain. You read the chain in one place.",
-            "caption": "Three Coworkers passing the same job down the line, on one board.",
-            "plate": {
-                "name": "Lead Scout",
-                "job": "Finds leads for the Sales Rep"
-            },
-            "steps": {
-                "1": {
-                    "title": "Give each one its part",
-                    "body": "Hire a Coworker per step, or install a team template. Each soul says what it owns and who it hands work to.",
-                    "ui": {
-                        "1": "Templates",
-                        "2": "Use for free"
+                "line": "It writes the Coworker, adds its apps and sets when it runs. You sign in, and it gets to work.",
+                "items": {
+                    "say": {
+                        "title": "Say the job in your words",
+                        "line": "Tell the Chief of Staff what you need, like briefing a colleague."
+                    },
+                    "setup": {
+                        "title": "It sets up the Coworker",
+                        "line": "It writes its instructions, skills and schedule, and adds its apps."
+                    },
+                    "signIn": {
+                        "title": "You sign in to its apps",
+                        "line": "A sign-in row per app. It never asks for your password."
                     }
                 },
-                "2": {
-                    "title": "They call each other",
-                    "body": "A Coworker messages the next one by its @handle with what it found. The one it calls is told who is calling.",
-                    "ui": {
-                        "2": "@sales_rep"
-                    }
+                "stat": "In more than half of trials, the first Coworker is built this way."
+            },
+            "ask": {
+                "title": {
+                    "1": "Not sure what's going on?",
+                    "2": "Ask your Chief of Staff."
                 },
-                "3": {
-                    "title": "Read the chain",
-                    "body": "Each handoff opens a conversation on the Coworker it reaches, listed under All, with what was asked and what came back.",
-                    "ui": {
-                        "1": "Conversations",
-                        "2": "All"
+                "line": "It asks the right Coworker, reads why a run failed, and answers questions about Rerun with the link.",
+                "tiles": {
+                    "task": {
+                        "title": "Hand a Coworker a task"
+                    },
+                    "failed": {
+                        "title": "Find out why a run failed"
+                    },
+                    "docs": {
+                        "title": "Ask how Rerun works"
                     }
                 }
             },
-            "abilitiesTitle": "One team, one set of tables.",
-            "abilities": {
-                "handles": {
-                    "title": "Calls by @handle",
-                    "line": "Type @ to mention a Coworker. Rename one and every @handle in the others’ souls, skills and routines follows."
+            "proactive": {
+                "title": {
+                    "1": "Your Chief of Staff",
+                    "2": "is proactive."
                 },
-                "shared-db": {
-                    "title": "One shared database",
-                    "line": "Every Coworker of the workspace reads and writes the same tables and folder, whichever Box it sits in."
-                },
-                "brain": {
-                    "title": "One Brain",
-                    "line": "They read the same pages about your company, so nothing has to be explained twice."
-                },
-                "team": {
-                    "title": "They see each other",
-                    "line": "A Coworker can read the others’ status, routines and recent runs, without changing any of them."
+                "line": "It looks over the workspace, spots what slipped and writes to you first, with one next step. You decide.",
+                "cells": {
+                    "promise": {
+                        "title": "Comes back when it promised.",
+                        "line": "When it says it will check later, it sets itself a reminder and returns on time."
+                    },
+                    "next": {
+                        "title": "One click for the next step.",
+                        "line": "Its answers end with up to three suggested replies, so the obvious move is one click."
+                    },
+                    "quiet": {
+                        "title": "Quiet when nothing needs you.",
+                        "line": "It stays silent when nothing deserves your time, never repeats itself, and acts only once you decide."
+                    }
                 }
             },
-            "templatesTitle": "Teams where several Coworkers share the job.",
-            "faq": {
-                "1": {
-                    "question": "How does one Coworker hand work to another?",
-                    "answer": "It messages the other by its @handle, the way you would, and passes on what it found. The other works in a conversation of its own and answers back. A Coworker woken by the end of a job picks up from there."
+            "scenes": {
+                "build": {
+                    "ask": "Watch our 3 competitors' websites and tell me in Slack every Monday what changed.",
+                    "coworker": "Competitor Watch",
+                    "schedule": "Every Monday",
+                    "summary": "Checks your 3 competitors' websites every Monday and posts what changed in Slack.",
+                    "reply": "Slack is connected. Competitor Watch reports there every Monday."
                 },
-                "2": {
-                    "question": "Do I have to wire the chain myself?",
-                    "answer": "No. Write in each soul what it owns and who comes next, or ask the Chief of Staff to set the team up. It knows who handles what and briefs the right one."
+                "ask": {
+                    "task": {
+                        "ask": "Ask Lead Scout to add the 3 leads from today's call.",
+                        "reply": "Lead Scout added the 3 leads.",
+                        "job": "Finds the leads"
+                    },
+                    "failed": {
+                        "ask": "Why did that run fail?",
+                        "reply": "Its Gmail sign-in expired on Tuesday. Sign in again from its Apps tab and I'll run it."
+                    },
+                    "docs": {
+                        "ask": "How do I add a teammate?",
+                        "topic": "Teams",
+                        "reply": "Click the workspace pill, then Members, and type their email under Invite by email."
+                    }
                 },
-                "3": {
-                    "question": "Where do they keep what they share?",
-                    "answer": "In the shared database and the shared folder, both under Brain, common to every Coworker of the workspace. Each one also keeps a database and a folder of its own, to keep its work apart from the others'."
-                },
-                "4": {
-                    "question": "Can one Coworker split a big task?",
-                    "answer": "Yes. With Delegate on, it hands self-contained subtasks to throwaway sub-coworkers that work in its own folder, on its own files, and it gathers what they bring back."
-                },
-                "5": {
-                    "question": "Is this a multi-agent workflow builder?",
-                    "answer": "It solves the same problem without a canvas. There are no nodes to maintain: you hire Coworkers for jobs, and the work moves between them the way it moves in a team."
+                "proactive": {
+                    "noticed": "What it noticed",
+                    "rows": {
+                        "failed": {
+                            "title": "Lead Scout failed 3 times",
+                            "meta": "Today · LinkedIn signed out"
+                        },
+                        "waiting": {
+                            "title": "Copywriter waiting on your answer",
+                            "meta": "Since yesterday · 1 question"
+                        },
+                        "idle": {
+                            "title": "Executive Assistant idle for two weeks",
+                            "meta": "Last run 14 days ago"
+                        },
+                        "skill": {
+                            "title": "A skill waiting for your decision",
+                            "meta": "Copywriter · Tone of voice"
+                        }
+                    },
+                    "middle": "Writes to you first",
+                    "conversation": {
+                        "title": "Lead Scout failing on LinkedIn",
+                        "message": "Lead Scout failed 3 times today: LinkedIn needs signing in again. Want to reconnect it now?",
+                        "reconnect": "Reconnect LinkedIn",
+                        "later": "Not now"
+                    }
                 }
-            },
-            "docsLabel": "Read how Coworkers share data"
+            }
         },
         "second-brain": {
             "crumb": "Second brain",
-            "title": "A second brain for your business.",
-            "lede": "What you sell, to whom, at what price and in what voice, written once in pages every Coworker reads before it works. Filled from your website, kept current with you.",
-            "metaTitle": "A Second Brain Your AI Coworkers Read",
-            "metaDescription": "The Rerun Brain holds your offer, market and voice in pages every Coworker reads. Import files and .zip archives, review proposals, restore any version.",
-            "caption": "The Brain open on your company page, with a Coworker’s proposal waiting.",
-            "plate": {
-                "name": "Copywriter",
-                "job": "Writes in your voice"
+            "seo": {
+                "title": "Company Second Brain for AI Agents",
+                "description": "Rerun’s Brain is your company second brain: offer, prices, customers and voice, written once and read by every AI Coworker before it works."
             },
-            "steps": {
-                "1": {
-                    "title": "Fill it from your website",
-                    "body": "Enter your site and click Fill from my website. Company, offering, market and voice pages appear in minutes, with sources.",
-                    "ui": {
-                        "1": "Brain",
-                        "2": "acme.com",
-                        "3": "Fill from my website"
-                    }
+            "top": {
+                "label": "Company second brain",
+                "title": {
+                    "1": "A shared brain",
+                    "2": "for your <chip>Coworkers</chip>"
                 },
-                "2": {
-                    "title": "Import what you have",
-                    "body": "Drop files, a .zip or a whole folder. A .zip is unpacked with its folders, filed under the Box and tags you pick.",
-                    "ui": {
-                        "1": "Import",
-                        "2": "Choose a folder",
-                        "3": "Import 12 files"
-                    }
+                "line": "Your offer, prices, customers and voice, in pages every Coworker reads before it works. Filled from your website, kept current with you."
+            },
+            "explain": {
+                "title": {
+                    "1": "Stop explaining your business",
+                    "2": "in every chat."
                 },
-                "3": {
-                    "title": "Review what they propose",
-                    "body": "When a Coworker finds a new fact, it proposes it. Click Review, read the before and after, then Accept or Dismiss.",
-                    "ui": {
-                        "1": "Review",
-                        "2": "Accept",
-                        "3": "Dismiss"
+                "line": "Write a fact once in the Brain. Every Coworker reads it from its next run.",
+                "hint": {
+                    "click": "Click a Coworker to see what it reads",
+                    "tap": "Tap the Coworker to see the next one"
+                },
+                "brain": {
+                    "label": "Your Brain",
+                    "sub": "Filled from your website, kept current with you"
+                },
+                "caption": "Change a page once: every Coworker reads it on its next run."
+            },
+            "fill": {
+                "title": {
+                    "1": "Filled from your site.",
+                    "2": "Kept true with you."
+                },
+                "line": "Start from your website, bring what you already wrote, then approve what your Coworkers find.",
+                "steps": {
+                    "site": {
+                        "title": "Fill it from your website",
+                        "line": "The Chief of Staff turns your site into pages, with sources."
+                    },
+                    "import": {
+                        "title": "Import what you already wrote",
+                        "line": "Drop files, a .zip or a folder: a Notion export, an Obsidian vault."
+                    },
+                    "approve": {
+                        "title": "Approve what they find",
+                        "line": "A Coworker proposes a new fact. You Accept or Dismiss."
                     }
                 }
             },
-            "abilitiesTitle": "Written once, read by every Coworker.",
-            "abilities": {
+            "share": {
+                "title": {
+                    "1": "One place for what",
+                    "2": "your Coworkers share."
+                },
+                "line": "Each Coworker keeps <memory>its own memory</memory>. The Brain is what they all read, and <member>every member</member> can edit.",
+                "tiles": {
+                    "doc": {
+                        "title": "Write it like a doc",
+                        "line": "Type / for headings, to-dos or a diagram. Type [[ to link pages."
+                    },
+                    "skill": {
+                        "title": "Share a skill once",
+                        "line": "One procedure, used by the whole workspace or the Coworkers you pick."
+                    },
+                    "versions": {
+                        "title": "Every version kept",
+                        "line": "See who changed what. Restore any version."
+                    },
+                    "boxes": {
+                        "title": "Filed by Box, hidden from no one",
+                        "line": "Each Box’s pages come first. Every Coworker can still read everything."
+                    }
+                }
+            },
+            "scenes": {
                 "pages": {
-                    "title": "Pages you edit in place",
-                    "line": "Type / for blocks and [[ to link another page. It saves as you type, and every member can edit."
-                },
-                "import": {
-                    "title": ".zip files and folders",
-                    "line": "An import keeps the tree of a folder or a .zip, and leaves out the files a Mac adds."
-                },
-                "history": {
-                    "title": "Every version kept",
-                    "line": "Version history shows who changed what: a person, a Coworker or the website import. Restore any version."
+                    "company": "Acme Studio",
+                    "offering": "Offering",
+                    "market": "Market",
+                    "team": "Team",
+                    "voice": "Voice",
+                    "stack": "Stack",
+                    "priorities": "Priorities",
+                    "pricing": "Pricing",
+                    "salesProcess": "Sales process"
                 },
                 "boxes": {
-                    "title": "Filed by Box",
-                    "line": "Each team’s pages come first for its Coworkers. Filing hides nothing: everyone can still read everything."
+                    "sales": "Sales",
+                    "content": "Content"
+                },
+                "company": {
+                    "sellHeading": "What we sell",
+                    "sell": {
+                        "sprints": "Brand identity sprints, 4 weeks",
+                        "sites": "Marketing websites on Framer and Webflow",
+                        "retainer": "A monthly design retainer"
+                    },
+                    "buyersHeading": "Who we sell to",
+                    "buyers": "Founders and heads of marketing of B2B software companies, 10 to 200 people, in Europe and North America."
+                },
+                "proposal": {
+                    "before": "4 people",
+                    "after": "5 people"
+                },
+                "diagram": {
+                    "lead": "Lead",
+                    "call": "Call",
+                    "proposal": "Proposal"
+                },
+                "skill": "Write in our voice",
+                "people": {
+                    "you": "You",
+                    "chief": "Chief of Staff"
                 }
-            },
-            "templatesTitle": "Coworkers that need to sound like you.",
-            "faq": {
-                "1": {
-                    "question": "What goes into the Brain?",
-                    "answer": "What you would tell a new hire: what you sell and at what price, who buys it, your team, your voice, your tools and your priorities, plus pages for customers, competitors, products and decisions. It also holds the shared folder and the shared database."
-                },
-                "2": {
-                    "question": "Can I import the documents I already have?",
-                    "answer": "Yes. Drop files, a .zip archive or a folder in the Files section or in a Box. A .zip is unpacked into a folder named after it, its own folders kept. You see the list, and can remove a file, before you click Import."
-                },
-                "3": {
-                    "question": "Can a Coworker change a page on its own?",
-                    "answer": "No. A fact it finds itself becomes a proposal you Accept or Dismiss, and a dismissed change is never proposed again. A fact you tell it in the chat is written at once, with Undo."
-                },
-                "4": {
-                    "question": "What if a page gets overwritten?",
-                    "answer": "Every change is kept. Open Version history from the More menu of the page, pick a version and click Restore this version. The current version stays in the history."
-                },
-                "5": {
-                    "question": "How is the Brain different from a Coworker’s memory?",
-                    "answer": "The Brain is what the whole workspace knows about the company. A Coworker’s memory holds facts about its own work, and fades when nothing uses it. What a person wrote or confirmed in the Brain wins over memory."
-                }
-            },
-            "docsLabel": "Read the Brain docs"
+            }
         },
         "computer-use": {
             "crumb": "Computer use",
@@ -699,174 +739,209 @@
         },
         "tools": {
             "crumb": "Tools",
-            "title": "Connected to {connectors}+ tools.",
-            "lede": "Gmail, Slack, Stripe, HubSpot, Notion, Shopify, your LinkedIn and your WhatsApp, and any MCP server you point it at. Sign in once, and every Coworker you pick can use it.",
-            "metaTitle": "{connectors}+ Tools and Integrations, Included",
-            "metaDescription": "Your Coworkers reach Gmail, Slack, Stripe, HubSpot, Shopify and {connectors}+ other tools, plus any MCP server or API. Sign in once, no fee per app.",
-            "caption": "The apps a Coworker can open, and the {connectors}+ it reaches beyond them.",
-            "plate": {
-                "name": "Support Agent",
-                "job": "Answers from Gmail and Shopify"
+            "seo": {
+                "title": "AI Agent Integrations: {connectors}+ Apps, MCP, Lead Data",
+                "description": "Connect Gmail, Slack, HubSpot, Stripe and {connectors}+ apps, or your own MCP server, once. Lead and SEO data too, priced before your Coworker buys."
             },
-            "steps": {
-                "1": {
-                    "title": "Pick the app",
-                    "body": "Open the Coworker’s Apps screen and search the library, or just name the service in the chat.",
-                    "ui": {
-                        "1": "Apps",
-                        "2": "Library",
-                        "3": "Search apps…"
+            "top": {
+                "label": "Tools and integrations",
+                "title": {
+                    "1": "{connectors}+ apps, connected once.",
+                    "2": "Ready for every <chip>Coworker</chip> you pick."
+                },
+                "line": "Gmail, Slack, HubSpot, Stripe, Notion, your own MCP server, even lead and SEO data. Connect it in the Vault, then pick who uses it."
+            },
+            "vault": {
+                "title": {
+                    "1": "Sign in once.",
+                    "2": "Pick who uses it."
+                },
+                "line": "Every app you connect lands in the Vault, ready for one Coworker, a whole Box or all of them.",
+                "steps": {
+                    "find": {
+                        "title": "Find the app",
+                        "line": "By its name or by what it does.",
+                        "card": {
+                            "label": "Gmail",
+                            "line": "Connected in one click."
+                        }
+                    },
+                    "name": {
+                        "title": "Name the account",
+                        "line": "Two Gmail accounts? Each gets its own name.",
+                        "card": {
+                            "label": "Work",
+                            "line": "Next to Personal, never mixed up."
+                        }
+                    },
+                    "share": {
+                        "title": "Pick its Coworkers",
+                        "line": "One, a whole Box, or every one of them.",
+                        "card": {
+                            "label": "Per Coworker",
+                            "line": "Only the ones you switch on can use it."
+                        }
                     }
                 },
-                "2": {
-                    "title": "Sign in once",
-                    "body": "Sign in, or paste a key in a masked form. The account goes to the Vault, ready for your other Coworkers.",
-                    "ui": {
-                        "2": "Connect",
-                        "3": "Vault"
-                    }
-                },
-                "3": {
-                    "title": "It uses it on its next run",
-                    "body": "The app brings its tools and a skill on how to use them. A large set of tools loads only when a task needs it.",
-                    "ui": {
-                        "1": "Installed",
-                        "2": "Skills"
+                "scenes": {
+                    "search": "email",
+                    "summaries": {
+                        "gmail": "Read, search, send and organize email in the user’s Gmail account.",
+                        "outlook": "Read, search, send and organize email, calendar and contacts in Outlook.",
+                        "google-calendar": "Read the user’s calendars, find free slots and manage events.",
+                        "notion": "Search, read and update your Notion pages and databases, comment on them and manage database views.",
+                        "hubspot": "Manage HubSpot CRM contacts, companies, deals and engagements."
                     }
                 }
             },
-            "abilitiesTitle": "Your tools, connected once.",
-            "abilities": {
-                "library": {
-                    "title": "A library of apps",
-                    "line": "Ready-made apps for email, calendars, CRMs, payments, stores, drives and ads, each with its own skill."
+            "own": {
+                "title": {
+                    "1": "Your own tool plugs in too.",
+                    "2": "Tested before it goes to work."
                 },
-                "mcp": {
-                    "title": "Any MCP server",
-                    "line": "Register a server by HTTP, SSE or a local command, with its headers and variables. Its tools merge in."
-                },
-                "linkedin-whatsapp": {
-                    "title": "LinkedIn & WhatsApp Pro",
-                    "line": "Prospect from your LinkedIn, answer from your WhatsApp number. A reply wakes the Coworker. {linkedinPrice} a month per account."
-                },
-                "included": {
-                    "title": "Included in the plan",
-                    "line": "Every other app of the library, several accounts per app, with no fee per app and no fee per run."
+                "line": "No app in the library? Add its MCP server or its API key in the Vault, and see its tools before a Coworker uses them.",
+                "tiles": {
+                    "mcp": {
+                        "title": "Any MCP server",
+                        "line": "By its address or a command, with its own key."
+                    },
+                    "test": {
+                        "title": "A test you can read",
+                        "line": "It stops at the step that fails, and says why."
+                    },
+                    "broken": {
+                        "title": "A heads-up when it breaks",
+                        "line": "Sign in again once, for every Coworker."
+                    }
                 }
-            },
-            "templatesTitle": "Coworkers that live in your apps.",
-            "faq": {
-                "1": {
-                    "question": "Which tools are in the {connectors}+?",
-                    "answer": "The library holds the apps a business runs on: Gmail and Outlook, the calendars, Slack, CRMs like HubSpot, Stripe, Shopify, Notion, the drives and the ad platforms. Hosted MCP servers reach the rest."
-                },
-                "2": {
-                    "question": "What if my tool is not in the library?",
-                    "answer": "Register its MCP server yourself from the MCP tab, or click Request an app under the library. If it has no API at all, the Coworker opens it on its own screen and clicks through it."
-                },
-                "3": {
-                    "question": "Do connected apps cost extra?",
-                    "answer": "No. Every app of the library is in the plan, and so is any MCP server or API you wire yourself. Only LinkedIn Pro, WhatsApp Pro, Slack Pro and Telegram Pro are sold apart, per connected account or per Coworker put in Slack or given a Telegram bot."
-                },
-                "4": {
-                    "question": "How much do LinkedIn Pro and WhatsApp Pro cost?",
-                    "answer": "Each connected account takes one slot: {linkedinPrice} a month for LinkedIn Pro, {whatsappPrice} a month for WhatsApp Pro, on the same invoice as your plan, whatever the number of Coworkers that use it. During the trial, one slot per app costs nothing until Pro starts."
-                },
-                "5": {
-                    "question": "Is my LinkedIn account at risk?",
-                    "answer": "Each account has a recommended daily pace of invitations and profile views. Past it, the Coworker still does what you ask and warns you once. If LinkedIn itself asks the account to slow down, Coworkers stop using it for a day."
-                },
-                "6": {
-                    "question": "Can a Coworker call an API that has no app?",
-                    "answer": "Yes. It asks for the key through a masked form, then calls the API from its machine, naming the key as $'{VARIABLE_NAME}'. The value resolves at run time and never reaches the model."
-                },
-                "7": {
-                    "question": "Does every Coworker get every app?",
-                    "answer": "Only the ones you pick. An app lives in the Vault: switch it on for the Coworkers that need it, or for Every coworker. An app installed from one Coworker is switched on for that Coworker only."
-                }
-            },
-            "docsLabel": "Read the Apps docs"
+            }
         },
-        "lead-data": {
-            "crumb": "Lead & SEO data",
-            "title": "Emails, phone numbers and rankings on demand.",
-            "lede": "Your Coworker finds prospects with their work emails and phone numbers, checks search volumes and backlinks, and pays from your Rerun credits once you approve the cost.",
-            "metaTitle": "Lead Enrichment and SEO Data for AI Agents",
-            "metaDescription": "Rerun Coworkers buy work emails, phone numbers, search volumes and backlinks on your Rerun credits, after you approve the cost. Or bring Apollo or Prospeo.",
-            "caption": "The Estimated total in credits, then Approve once, Always allow or Not now.",
-            "plate": {
-                "name": "Lead Researcher",
-                "job": "Finds decision-makers to call"
+        "routines": {
+            "crumb": "Routines",
+            "seo": {
+                "title": "Scheduled AI Agents: Routines and Webhooks",
+                "description": "Set AI agents to run every Monday at 9, every weekday at 8am, or when Stripe or GitHub calls a webhook. Plain words, no cron. {trialDays}-day trial for {free}."
             },
-            "steps": {
-                "1": {
-                    "title": "Ask for the data",
-                    "body": "Tell the Coworker who you want to reach: a role, an industry, a town. Or ask for the keywords a competitor ranks for.",
-                    "ui": {
-                        "1": "@lead_researcher",
-                        "2": "Dentists in Lyon"
-                    }
+            "top": {
+                "label": "Scheduled AI agents",
+                "title": {
+                    "1": "Set it once.",
+                    "2": "It runs <life>every Monday at 9</life>."
                 },
-                "2": {
-                    "title": "Approve the cost",
-                    "body": "Before it buys, it shows the Estimated total in credits and what you have left. Approve once, or Always allow.",
-                    "ui": {
-                        "1": "Approve once",
-                        "2": "Always allow",
-                        "3": "Not now"
-                    }
-                },
-                "3": {
-                    "title": "Get the rows",
-                    "body": "It keeps what it bought in its database and shows it as a table in the chat, ready for the next Coworker.",
-                    "ui": {
-                        "1": "Database"
-                    }
+                "line": "Tell a Coworker when to work in plain words, or let Stripe, GitHub or your own app start it.",
+                "clock": "Monday",
+                "routines": {
+                    "enrich-new-leads": "Enrich new leads",
+                    "monday-prospects": "Monday prospects",
+                    "inbox-triage": "Inbox triage",
+                    "sync-prices": "Sync prices",
+                    "team-check-in": "Team check-in",
+                    "newsletter-draft": "Newsletter draft",
+                    "morning-brief": "Morning brief",
+                    "pipeline-report": "Weekly pipeline report",
+                    "competitor-digest": "Competitor digest"
                 }
             },
-            "abilitiesTitle": "Live data, paid by the call.",
-            "abilities": {
-                "leads": {
-                    "title": "Leads with contacts",
-                    "line": "Prospects with their work emails, phone numbers and company data."
+            "scheduled": {
+                "title": {
+                    "1": "Say when in plain words.",
+                    "2": "No cron to write."
                 },
-                "seo": {
-                    "title": "SEO data",
-                    "line": "Search volumes, keyword ideas, backlinks, Google results and local businesses."
+                "line": "Set it in the Routines tab, or just ask your Coworker in chat.",
+                "items": {
+                    "words": {
+                        "title": "Every weekday at 8am. Done.",
+                        "line": "Type it, hit Update schedule, and it runs in your time zone."
+                    },
+                    "model": {
+                        "title": "Small jobs on a cheaper model.",
+                        "line": "A daily digest can run on {haiku}, your Coworker on {opus}."
+                    },
+                    "test": {
+                        "title": "Try it now, not Monday.",
+                        "line": "Test Run starts it right away. The schedule stays as it was."
+                    },
+                    "script": {
+                        "title": "Run a script, spend no credit.",
+                        "line": "No AI model involved. Get pinged only when it fails."
+                    }
                 },
-                "social": {
-                    "title": "Public social data",
-                    "line": "Public profiles and posts on LinkedIn, TikTok, Instagram, X, YouTube, Facebook and Reddit."
-                },
-                "own-accounts": {
-                    "title": "Or your own accounts",
-                    "line": "Connect Apollo, Prospeo or Clay from the library, and the Coworker works on your own plan there."
+                "scenes": {
+                    "typed": {
+                        "otherMonday": "every other Monday at 9am",
+                        "tomorrow": "tomorrow at 3pm"
+                    },
+                    "route": "Digests",
+                    "testReply": "Looking for companies that fit…",
+                    "backup": "Nightly backup",
+                    "computer": "MacBook Pro"
                 }
             },
-            "templatesTitle": "Coworkers that run on fresh data.",
-            "faq": {
-                "1": {
-                    "question": "How is paid data billed?",
-                    "answer": "Each call is paid from your Rerun credits. Pro includes {monthlyCredits} credits every month, and a credit pack, from {packPrice} to {packMaxPrice}, never expires and is drawn on once the month’s credits are spent."
+            "triggers": {
+                "title": {
+                    "1": "Something happens.",
+                    "2": "Your Coworker starts."
                 },
-                "2": {
-                    "question": "Will a Coworker spend credits without asking?",
-                    "answer": "Not by default. It shows the estimated cost and waits for your yes. Always allow, or Spend without asking in its Capabilities, lets scheduled runs buy data while you are away. Turn it back off at any time."
+                "line": "Each trigger gets a webhook URL. Whatever calls it hands the Coworker what happened.",
+                "cells": {
+                    "reply": {
+                        "title": "A reply wakes it up.",
+                        "line": "With the LinkedIn Pro or WhatsApp Pro add-on, a message starts it."
+                    },
+                    "sender": {
+                        "title": "Only your sender gets in.",
+                        "line": "Verify each call with a signature or a token. Rotate it anytime."
+                    },
+                    "thread": {
+                        "title": "Follow-ups stay in one thread.",
+                        "line": "Events about the same order or lead land in one conversation."
+                    }
                 },
-                "3": {
-                    "question": "Can I use my own Apollo, Clay or Prospeo account?",
-                    "answer": "Yes. Apollo, Prospeo and Clay are apps of the library: connect your account once and the Coworker works through it, on your plan with that provider, without spending Rerun credits."
+                "sources": {
+                    "script": "Your script"
                 },
-                "4": {
-                    "question": "Does reading LinkedIn profiles cost credits?",
-                    "answer": "Not with LinkedIn Pro: the Coworker reads LinkedIn with your account first, at no credit. It buys LinkedIn data only for what your account cannot read, or once the account is past its daily pace, and tells you why."
-                },
-                "5": {
-                    "question": "Is paid data on a self-hosted install?",
-                    "answer": "No. A self-hosted Rerun sells no data. Add providers like Apollo or Semrush there as apps or MCP servers, with your own API keys."
+                "calls": {
+                    "stripe": "Stripe payment",
+                    "github": "GitHub issue",
+                    "message": "A message arrives",
+                    "notify": "Notify me",
+                    "linkedin": "LinkedIn events",
+                    "whatsapp": "WhatsApp messages",
+                    "placeholder": "your-trigger"
                 }
             },
-            "docsLabel": "Read the paid data docs"
+            "runs": {
+                "title": {
+                    "1": "See every run.",
+                    "2": "Hear only what’s new."
+                },
+                "line": "Each run opens its own conversation, never in the middle of yours.",
+                "tiles": {
+                    "thread": {
+                        "title": "Empty runs fold into one line.",
+                        "line": "Checked six times, nothing new? The answers stand out, not the noise."
+                    },
+                    "notify": {
+                        "title": "A ping when it’s done.",
+                        "line": "Switch on Notify me and the result lands on your phone."
+                    }
+                },
+                "thread": {
+                    "answered": "Found 20 companies that fit. Each one has a first email ready for you to review.",
+                    "webhook": "Prospect replied",
+                    "replied": "Acme wants a call on Thursday. I drafted the answer and it waits for your yes."
+                },
+                "links": {
+                    "laptop": {
+                        "label": "Runs with your laptop closed",
+                        "text": "Routines run on your workspace’s cloud machine, day and night."
+                    },
+                    "approval": {
+                        "label": "It still asks before it acts",
+                        "text": "A 3am run waits for your yes on the actions you choose."
+                    }
+                }
+            }
         },
         "desktop-app": {
             "crumb": "Desktop app",
@@ -1165,170 +1240,244 @@
         },
         "human-in-the-loop": {
             "crumb": "Human in the loop",
-            "title": "Autonomous, until it needs a yes.",
-            "lede": "Your Coworker works alone and stops before anything consequential: a send, a spend, a command. It asks in one card, waits, and anyone on the team can answer.",
-            "metaTitle": "Human in the Loop: Your AI Agent Asks First",
-            "metaDescription": "A Rerun Coworker stops before consequential actions, asks in a single card and waits. Answer from the inbox, the desktop dock or a push on your phone.",
-            "caption": "Approval required: three reminders to send, Approve or Not now on each one.",
-            "plate": {
-                "name": "Invoice Chaser",
-                "job": "Sends payment reminders"
+            "seo": {
+                "title": "Human in the Loop AI Agents That Ask First",
+                "description": "Rerun Coworkers are AI agents that stop before a send, a spend or a command, ask in one card and pick up from your answer. Try {trialDays} days for {free}."
             },
-            "steps": {
-                "1": {
-                    "title": "It stops and asks",
-                    "body": "Before a consequential step, it shows a card: a question, an approval, a spend or a sign-in. The conversation reads Needs you.",
-                    "ui": {
-                        "1": "Approval required",
-                        "2": "Needs you"
-                    }
+            "top": {
+                "label": "Human in the loop",
+                "title": {
+                    "1": "Your AI agents do the work.",
+                    "2": "Say yes before sensitive actions."
                 },
-                "2": {
-                    "title": "You answer from anywhere",
-                    "body": "From the chat, the inbox, the desktop dock or a push on your phone. Anyone who can use its Box can answer.",
-                    "ui": {
-                        "1": "Needs you",
-                        "2": "Open conversation"
-                    }
+                "line": "Rerun’s AI Coworkers work on their own all day. Before they send an email, spend money or run a command that matters, they ask in one card and carry on from your answer."
+            },
+            "mates": {
+                "invoice": {
+                    "name": "Invoice Chaser",
+                    "job": "Sends payment reminders"
                 },
-                "3": {
-                    "title": "It picks up where it stopped",
-                    "body": "Approve and the run carries on from your answer. Explain declines with a reason the Coworker reads.",
-                    "ui": {
-                        "1": "Approve",
-                        "2": "Explain",
-                        "3": "Why not? (optional)"
+                "scout": {
+                    "name": "Lead Scout",
+                    "job": "Finds the leads"
+                },
+                "social": {
+                    "name": "Social Manager",
+                    "job": "Posts on LinkedIn"
+                },
+                "writer": {
+                    "name": "Content Writer",
+                    "job": "Writes the newsletter"
+                },
+                "support": {
+                    "name": "Support Agent",
+                    "job": "Answers customers"
+                }
+            },
+            "approval": {
+                "ask": "Chase this month’s overdue invoices.",
+                "read": "Read 3 overdue invoices",
+                "drafted": "Drafted 3 reminders",
+                "action": "Send 3 payment reminders",
+                "detail": "Fernway (€6,400), Quillmate (€4,800) and Orbitly (€3,000), from billing@acmestudio.example",
+                "sending": "Sending 3 reminders",
+                "sent": "Sent 3 reminders",
+                "reply": "Done: Fernway, Quillmate and Orbitly have their reminder."
+            },
+            "ask": {
+                "title": {
+                    "1": "Your yes, an API key, a sign-in.",
+                    "2": "It asks in one card, then waits."
+                },
+                "line": "Approve, Not now or Explain: one click on the card and it carries on from your answer. Skipping a card is not a yes.",
+                "sides": {
+                    "without": {
+                        "label": "If it never asks",
+                        "line": "It acts first. You find out later.",
+                        "chips": {
+                            "1": {
+                                "title": "Sent before you checked",
+                                "meta": "3 payment reminders"
+                            },
+                            "2": {
+                                "title": "API key pasted in chat",
+                                "meta": "Sent to the model"
+                            },
+                            "3": {
+                                "title": "Spent without asking",
+                                "meta": "~140 credits"
+                            },
+                            "4": {
+                                "title": "Stuck at LinkedIn sign-in",
+                                "meta": "Run failed"
+                            }
+                        }
+                    },
+                    "with": {
+                        "label": "With Rerun",
+                        "line": "It asks first. Then it carries on with your answer.",
+                        "chips": {
+                            "1": {
+                                "title": "Approval required",
+                                "meta": "Send 3 payment reminders"
+                            },
+                            "2": {
+                                "title": "Credential needed",
+                                "meta": "Stored as $'{APOLLO_API_KEY}'"
+                            },
+                            "3": {
+                                "title": "Spend to approve",
+                                "meta": "Estimated total ~140 credits"
+                            },
+                            "4": {
+                                "title": "Your turn on the screen",
+                                "meta": "Sign in to LinkedIn"
+                            }
+                        }
                     }
                 }
             },
-            "abilitiesTitle": "The ways it hands a decision back.",
-            "abilities": {
-                "approvals": {
-                    "title": "Approvals per item",
-                    "line": "Each action with the detail behind it: the target, the command or the diff. Approve or Not now on each."
+            "answer": {
+                "title": {
+                    "1": "Say yes from your phone or Slack.",
+                    "2": "Or let a teammate decide."
                 },
-                "questions": {
-                    "title": "Questions with answers",
-                    "line": "Suggested answers as buttons, Something else to type your own, a voice answer or files attached."
+                "line": "Or from the chat and the inbox. Answered once, the request leaves everywhere else.",
+                "steps": {
+                    "quick": {
+                        "title": "Answer every request in a row",
+                        "line": "Quick reply shows each waiting request, one after the other, until you’re all caught up."
+                    },
+                    "approver": {
+                        "title": "Pick who approves",
+                        "line": "Name a member: only their yes lets the Coworker carry on."
+                    },
+                    "chief": {
+                        "title": "Answer them all in one message",
+                        "line": "Tell the Chief of Staff what to say. It answers the cards, and still asks you before a spend."
+                    }
                 },
-                "inbox": {
-                    "title": "One inbox",
-                    "line": "Everything waiting on you, from every Coworker, answered without opening the conversation."
+                "quick": {
+                    "1": {
+                        "box": "Content",
+                        "action": "Publish the March newsletter"
+                    },
+                    "2": {
+                        "box": "Marketing",
+                        "action": "Post the launch on LinkedIn"
+                    }
                 },
-                "spend": {
-                    "title": "Spend waits for you",
-                    "line": "Paid data waits for your yes on the estimated cost, and Allow spending in Billing stops all credit spend."
+                "approver": {
+                    "name": "Claire",
+                    "action": "Refund order #1043 · $89",
+                    "approvedBy": "Approved by {name}",
+                    "reply": "Refund sent. I told the customer."
+                },
+                "chief": {
+                    "ask": "Say yes to the reminders, tell the writer to keep it casual.",
+                    "answered": {
+                        "1": "Approved",
+                        "2": "Keep it casual"
+                    },
+                    "reply": "Answered 2 cards: Invoice Chaser approved, Content Writer told to keep it casual."
                 }
             },
-            "templatesTitle": "Coworkers you want to keep on a leash.",
-            "faq": {
-                "1": {
-                    "question": "What does a Coworker stop for?",
-                    "answer": "Spending credits waits for an approval unless you allow it. For the rest, its soul says what counts as consequential, like sending to a customer, deleting records or publishing, so you decide how much rope it has."
+            "control": {
+                "title": {
+                    "1": "Decide what needs your yes.",
+                    "2": "Set it for each AI Coworker."
                 },
-                "2": {
-                    "question": "Who can answer a request?",
-                    "answer": "Anyone who can use the Coworker’s Box. Seats cost nothing, so the person who should decide can be the one who decides."
+                "line": "Every kind of request is a switch you can turn off. What counts as important, you write in its instructions.",
+                "tiles": {
+                    "pause": {
+                        "title": "Turn approvals off for one",
+                        "line": "No approvals for this one? Switch off Request approval."
+                    },
+                    "spend": {
+                        "title": "Let it spend without asking",
+                        "line": "Click Always allow on a spend, and Spend without asking turns on."
+                    },
+                    "wait": {
+                        "title": "Scheduled work waits for you",
+                        "line": "A routine that needs you pauses, then picks up from your answer."
+                    }
                 },
-                "3": {
-                    "question": "What happens if nobody answers?",
-                    "answer": "The run waits, and the conversation keeps its Needs you badge. A run started at 3am pauses the same way and resumes from your answer whenever you give it. Nothing is skipped because nobody was watching."
-                },
-                "4": {
-                    "question": "Can the Chief of Staff answer for me?",
-                    "answer": "Yes, once you tell it what to say. It answers questions, approvals and skill proposals in your name, the way the inbox does, and asks you first before approving a spend."
-                },
-                "5": {
-                    "question": "Can I turn a kind of pause off?",
-                    "answer": "Yes. Each pause comes from a capability, like Ask you questions or Request approval. Switch it off in the Coworker’s Capabilities and it can no longer pause that way."
+                "wait": {
+                    "routine": "Weekly report"
                 }
-            },
-            "docsLabel": "Read the Human in the loop docs"
+            }
         },
         "bring-your-own-ai": {
             "crumb": "Bring your own AI",
-            "title": "Run your Coworkers on the AI you pay for.",
-            "lede": "Plug in your Claude or ChatGPT plan, an API key or your own model. Or run on the Rerun model, paid from the credits of your plan. Switch without rewriting a Coworker.",
-            "metaTitle": "Bring Your Own AI: Claude, ChatGPT or a Key",
-            "metaDescription": "Run Rerun Coworkers on your Claude or ChatGPT plan, an Anthropic, OpenAI, Google or OpenRouter key, or your own model, with backups when a plan runs out.",
-            "caption": "Claude limit reached: the Coworker carries on with its backup, same conversation.",
-            "plate": {
-                "name": "Developer",
-                "job": "Turns tickets into pull requests"
+            "seo": {
+                "title": "Bring Your Own AI Subscription to AI Agents",
+                "description": "Run Rerun’s AI agents on the Claude, ChatGPT, Grok or Copilot plan you already pay for. Several accounts, one model each, backups at the limit."
             },
-            "steps": {
-                "1": {
-                    "title": "Open AI providers",
-                    "body": "From the workspace pill, click AI providers. Add subscription signs in to Claude or ChatGPT once; Add API key takes a key.",
-                    "ui": {
-                        "1": "Acme",
-                        "2": "AI providers",
-                        "3": "Add subscription",
-                        "4": "Add API key"
-                    }
+            "top": {
+                "label": "Bring your own AI subscription",
+                "title": {
+                    "1": "Your Coworkers run on the",
+                    "chip": "AI plan",
+                    "2": "you already pay for."
                 },
-                "2": {
-                    "title": "Pick the model",
-                    "body": "Set the workspace default, or click the model pill in any chat. The star saves it as that Coworker’s default.",
-                    "ui": {
-                        "1": "Default model",
-                        "2": "Change",
-                        "3": "Opus 5.5"
-                    }
+                "line": "Sign in once with Claude, ChatGPT, Grok or Copilot. Your Coworkers work on it all day, laptop closed, with no second AI bill."
+            },
+            "accounts": {
+                "claude1": "Claude · Account 1",
+                "claude2": "Claude · Account 2",
+                "chatgpt": "ChatGPT",
+                "anthropic": "Anthropic"
+            },
+            "plans": {
+                "title": {
+                    "1": "Bring the AI subscriptions",
+                    "2": "you already pay for."
                 },
-                "3": {
-                    "title": "Add a backup",
-                    "body": "Under Backups, add the models to fall back on when a plan hits its limit or a model fails. The Coworker carries on in the same chat.",
-                    "ui": {
-                        "1": "AI providers",
-                        "2": "Backups",
-                        "3": "Add backup"
+                "line": "Coworkers are Rerun’s AI agents. Connect your plans and keys once, and every Coworker in the workspace can run on them.",
+                "caption": "Several accounts of the same provider? Connect each one. Every Coworker runs on the one you pick.",
+                "quote": {
+                    "text": "I don’t pay for a separate AI layer on top of what I already have.",
+                    "author": "hawk8d",
+                    "source": "AppSumo"
+                }
+            },
+            "models": {
+                "title": {
+                    "1": "Give each Coworker",
+                    "2": "the model its job needs."
+                },
+                "line": "A light model for the daily report, the strongest one for the hard thinking. Change it from the chat in one click.",
+                "caption": "Or turn on Smart routing: each conversation goes to the model its first message needs.",
+                "crew": {
+                    "assistant": {
+                        "name": "Executive Assistant",
+                        "job": "Morning brief, every day at 8"
+                    },
+                    "developer": {
+                        "name": "Developer",
+                        "job": "Turns tickets into pull requests"
+                    },
+                    "writer": {
+                        "name": "Content Writer",
+                        "job": "Writes the weekly newsletter"
                     }
                 }
             },
-            "abilitiesTitle": "Your models, your bill.",
-            "abilities": {
-                "subscriptions": {
-                    "title": "Your subscription",
-                    "line": "Claude Pro or Max, ChatGPT Plus or Pro. The model then costs nothing on the Rerun side."
+            "backups": {
+                "title": {
+                    "1": "Your plan hits its limit.",
+                    "2": "The work carries on."
                 },
-                "keys": {
-                    "title": "Your API keys",
-                    "line": "Anthropic, OpenAI, Google or OpenRouter, or a custom endpoint that speaks the OpenAI chat format."
-                },
-                "backups": {
-                    "title": "Backup models",
-                    "line": "Up to {maxBackups} backups, tried in order when a plan hits its limit or a model fails."
-                },
-                "reasoning": {
-                    "title": "Reasoning effort",
-                    "line": "Default, Low, Medium or High for each model, saved with it as a Coworker’s default."
+                "line": "Add up to {maxBackups} backups. The Coworker moves to the next one in the same conversation, and comes back when your plan resets.",
+                "caption": "No backup free? The run pauses and picks up by itself at the reset. Rerun credit is used only if you switch it on.",
+                "plan": "Claude",
+                "reset": "4:40 PM",
+                "chat": {
+                    "ask": "Fix the login bug from ticket #482.",
+                    "start": "On it. Reading the session code first.",
+                    "fix": "Found it: the cookie expired before the refresh. Pull request opened."
                 }
-            },
-            "templatesTitle": "Coworkers that do the heavy thinking.",
-            "faq": {
-                "1": {
-                    "question": "Can I use my Claude or ChatGPT subscription?",
-                    "answer": "Yes. Under AI providers, click Add subscription and sign in to Claude Pro or Max, or ChatGPT Plus or Pro. Coworkers on it spend no Rerun credits. Connecting one needs an active plan or a running trial."
-                },
-                "2": {
-                    "question": "Can I run an open-source or self-hosted model?",
-                    "answer": "Yes, through a Custom endpoint: any server that speaks the OpenAI chat format, at an address your workspace’s machine can reach. OpenRouter also carries open models on your own key."
-                },
-                "3": {
-                    "question": "What happens when my plan hits its limit?",
-                    "answer": "The Coworker carries on with the first backup in your list, in the same conversation, and a line says which model took over. Once the plan resets, it goes back. Rerun credit as last resort stays off unless you turn it on."
-                },
-                "4": {
-                    "question": "What is reasoning effort?",
-                    "answer": "How long a model thinks before it answers: Default, Low, Medium or High, from the settings icon on its row in the picker. It is there for Claude, OpenAI and Google models; the Rerun model runs at the level its provider picks."
-                },
-                "5": {
-                    "question": "What do Rerun credits pay for?",
-                    "answer": "The Rerun model and paid data. Pro includes {monthlyCredits} credits every month. A Coworker on your own key or subscription costs nothing on the Rerun side."
-                }
-            },
-            "docsLabel": "Read the model docs"
+            }
         },
         "security": {
             "crumb": "Security",
@@ -1480,8 +1629,8 @@
                     "answer": "Yes. A workspace is one plan, one machine and one set of members, which is what keeps it apart from the others. Switch between them from the pill in the top left corner."
                 },
                 "4": {
-                    "question": "Can I keep a Box private?",
-                    "answer": "Yes. Right-click it, pick Manage access, then Only selected people. Can use chats with its Coworkers and sees their work; Can manage also edits, moves and deletes them. Admins always reach every Box."
+                    "question": "Can I choose who uses a Box?",
+                    "answer": "Yes. Right-click it, pick Manage access, then Only selected people. Can use chats with its Coworkers and sees their work; Can manage also edits, moves and deletes them. Admins always reach every Box. Access decides who reaches its Coworkers, not what they can read: data some members must never see belongs in a workspace of its own."
                 },
                 "5": {
                     "question": "Can a colleague talk to a Coworker I hired?",
@@ -1489,30 +1638,87 @@
                 }
             },
             "docsLabel": "Read the Teams and workspaces docs"
+        },
+        "team": {
+            "crumb": "Team",
+            "seo": {
+                "title": "Invite Your Team for Free, With Roles and Access",
+                "description": "Invite your whole team to Rerun for free. Give each person a role, choose the AI Coworkers they can use, and see every change in the audit log."
+            },
+            "top": {
+                "label": "AI agents for teams",
+                "title": {
+                    "1": "Invite your whole team for free.",
+                    "2": "Decide who can do what."
+                },
+                "line": "One Pro plan covers everyone you invite. Give each person a role, and pick the Coworkers they can use."
+            },
+            "access": {
+                "title": {
+                    "1": "Give each person a role.",
+                    "2": "Choose the Coworkers they can use."
+                },
+                "line": "Admin, Manager, Member, Viewer, or a role you make yourself. Group your Coworkers in Boxes and say who can use each one.",
+                "tiles": {
+                    "roles": {
+                        "title": "Make a role for any job.",
+                        "line": "Front desk talks to the Coworkers but can’t change them."
+                    },
+                    "boxes": {
+                        "title": "Give Sarah the Sales Coworkers.",
+                        "line": "She can use them, or also edit and delete them."
+                    },
+                    "rights": {
+                        "title": "Nobody goes past their role.",
+                        "line": "Not in the app, and not through the Coworkers they talk to."
+                    }
+                }
+            },
+            "hands": {
+                "title": {
+                    "1": "Pull a teammate into the chat.",
+                    "2": "Let the right person say yes."
+                },
+                "line": "Mention a teammate and they see it at once. When a Coworker needs a yes, it waits for the person you named.",
+                "cards": {
+                    "mention": {
+                        "title": "Mention a teammate in the chat.",
+                        "line": "Only people who can use those Coworkers can be mentioned."
+                    },
+                    "approver": {
+                        "title": "Sarah approves before it goes out.",
+                        "line": "The Coworker waits for her yes before it acts."
+                    },
+                    "once": {
+                        "title": "See what’s waiting on you.",
+                        "line": "Every question and approval for you, in one list."
+                    }
+                }
+            },
+            "audit": {
+                "title": {
+                    "1": "See who changed what, and when.",
+                    "2": "Export it in one click."
+                },
+                "line": "The audit log keeps every change of role, access and approval, made from the app, the phone or by a Coworker."
+            },
+            "scenes": {
+                "box": "Sales",
+                "ownBox": "Support",
+                "supportMate": "Support Agent",
+                "frontDesk": "Front desk",
+                "mention": "can you check these 18 leads?",
+                "reminders": "Send 3 payment reminders",
+                "question": "Start with France or Germany?",
+                "options": {
+                    "france": "France",
+                    "germany": "Germany"
+                },
+                "leadList": "Q1 lead list"
+            }
         }
     },
     "mocks": {
-        "bringYourOwnAi": {
-            "ask": "Turn ticket 214 into a pull request",
-            "readIssue": "GitHub · Read issue #214",
-            "createBranch": "GitHub · Create branch",
-            "switch": "Claude limit reached · GPT-6 Sol until 4:40 PM",
-            "openPullRequest": "GitHub · Open pull request",
-            "pullRequest": "#215 Fix the rounding of VAT on credit notes",
-            "reply": "Picked up where I was: pull request #215 is open, and the tests are green.",
-            "providers": {
-                "title": "AI providers",
-                "description": "The plans and API keys your coworkers run on."
-            },
-            "defaultModel": "Default model",
-            "defaultModelDescription": "Via Claude. Coworkers with no model of their own run on it.",
-            "change": "Change",
-            "backups": "Backups",
-            "addBackup": "Add backup",
-            "backupMeta": "1st · via ChatGPT",
-            "lastResort": "Rerun credit as last resort",
-            "lastResortDescription": "Only when every plan is out"
-        },
         "desktopApp": {
             "menubarApp": "Numbers",
             "menubarItems": "File Edit Insert Table Format",
@@ -1528,19 +1734,6 @@
                 "status": "needs your go",
                 "message": "Marc asks for slots next week. Send him the three I picked?"
             }
-        },
-        "leadData": {
-            "intro": "I found {people, plural, one {# decision-maker} other {# decision-makers}} at the companies on your list. Their work emails and phone numbers are paid data, so I need your go first.",
-            "title": "Work emails and phone numbers of {people, plural, one {# decision-maker} other {# decision-makers}}",
-            "lines": {
-                "1": "Finding emails",
-                "2": "Finding phone numbers"
-            },
-            "total": "Estimated total",
-            "credits": "{count, plural, one {credit} other {credits}}",
-            "notNow": "Not now",
-            "alwaysAllow": "Always allow",
-            "approveOnce": "Approve once"
         },
         "security": {
             "ask": "To check the March payroll before the cut-off, I need to read the export in your payroll tool.",

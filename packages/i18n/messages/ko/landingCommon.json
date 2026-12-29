@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "필요한 걸 말하면 알맞은 동료에게 전달해요."
             },
-            "coworkers-work-together": {
-                "label": "동료끼리 협업",
-                "description": "한 동료가 리드를 찾고, 다음 동료가 연락해요."
-            },
             "second-brain": {
                 "label": "세컨드 브레인",
-                "description": "내 상품, 시장, 말투를 한곳에."
+                "description": "회사 정보를 한 번 쓰면 모든 동료가 읽습니다."
             },
             "computer-use": {
                 "label": "컴퓨터 사용",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}개 이상의 도구",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp, 그리고 모든 MCP 서버."
+            },
+            "routines": {
+                "label": "루틴",
+                "description": "정해진 시간에, 또는 웹훅이 부를 때."
             },
             "lead-data": {
                 "label": "리드 및 SEO 데이터",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "워크스페이스와 팀",
                 "description": "비즈니스마다 워크스페이스 하나, 팀 전체 무료."
+            },
+            "team": {
+                "label": "팀",
+                "description": "모두를 무료로 초대하세요. 누가 무엇을 할지 정하세요."
             }
         },
         "industryPages": {

@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Sag, was du brauchst, er instruiert den richtigen Coworker."
             },
-            "coworkers-work-together": {
-                "label": "Coworker arbeiten zusammen",
-                "description": "Einer findet die Leads, der nächste schreibt sie an."
-            },
             "second-brain": {
                 "label": "Second Brain",
-                "description": "Dein Angebot, dein Markt und dein Ton an einem Ort."
+                "description": "Deine Firma, einmal aufgeschrieben, von jedem Coworker gelesen."
             },
             "computer-use": {
                 "label": "Computernutzung",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ Tools",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp und jeder MCP-Server."
+            },
+            "routines": {
+                "label": "Routinen",
+                "description": "Nach Zeitplan oder wenn ein Webhook ruft."
             },
             "lead-data": {
                 "label": "Lead- & SEO-Daten",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Workspaces & Team",
                 "description": "Ein Workspace pro Unternehmen, dein ganzes Team gratis."
+            },
+            "team": {
+                "label": "Team",
+                "description": "Lade alle kostenlos ein. Leg fest, wer was darf."
             }
         },
         "industryPages": {

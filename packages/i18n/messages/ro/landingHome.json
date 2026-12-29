@@ -617,32 +617,6 @@
                 "view": "Vedeți mesajul"
             }
         },
-        "asks": {
-            "box": "Finanțe",
-            "desk": "Contabil",
-            "requests": {
-                "figma": {
-                    "action": "Reînnoiți planul Figma, 144 $ pe an",
-                    "resumes": "Reînnoit. Mă întorc la facturi"
-                },
-                "aws": {
-                    "action": "Plătiți factura AWS, 312 $",
-                    "resumes": "Plătit. Mai sunt 11 facturi"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Căutător de lead-uri",
-                "quill": "Copywriter",
-                "ledger": "Manager CRM"
-            },
-            "says": {
-                "scout": "50 de lead-uri noi, gata de preluat.",
-                "quill": "50 de e-mailuri redactate. Predau mai departe.",
-                "ledger": "Gata. Toate 50 sunt în HubSpot."
-            }
-        },
         "apps": {
             "caption": "Peste {count, number} de aplicații și orice server MCP",
             "beyond": "+{count, number}"

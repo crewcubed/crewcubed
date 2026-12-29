@@ -179,13 +179,9 @@
                 "label": "ה-Chief of Staff",
                 "description": "אומרים מה צריך, והוא מתדרך את העמית המתאים."
             },
-            "coworkers-work-together": {
-                "label": "עמיתים עובדים יחד",
-                "description": "אחד מוצא לידים, השני כותב להם."
-            },
             "second-brain": {
                 "label": "מוח שני",
-                "description": "ההצעה שלך, השוק שלך והטון שלך, במקום אחד."
+                "description": "החברה שלך, נכתבת פעם אחת, וכל עמית קורא."
             },
             "computer-use": {
                 "label": "שימוש במחשב",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "יותר מ-{connectors} כלים",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp וכל שרת MCP."
+            },
+            "routines": {
+                "label": "שגרות",
+                "description": "לפי לוח זמנים או כש-webhook קורא."
             },
             "lead-data": {
                 "label": "נתוני לידים ו-SEO",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "סביבות עבודה וצוות",
                 "description": "סביבת עבודה לכל עסק, כל הצוות שלך בחינם."
+            },
+            "team": {
+                "label": "צוות",
+                "description": "הזמינו את כולם בחינם. החליטו מי יכול לעשות מה."
             }
         },
         "industryPages": {

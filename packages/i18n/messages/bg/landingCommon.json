@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "Кажи какво ти трябва, той инструктира правилния колега."
             },
-            "coworkers-work-together": {
-                "label": "Колегите работят заедно",
-                "description": "Единият намира клиентите, другият им пише."
-            },
             "second-brain": {
                 "label": "Втори мозък",
-                "description": "Офертата, пазарът и тонът ти на едно място."
+                "description": "Компанията ви, описана веднъж, за всеки колега."
             },
             "computer-use": {
                 "label": "Работа с компютър",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}+ инструмента",
                 "description": "Gmail, Stripe, LinkedIn, WhatsApp и всеки MCP сървър."
+            },
+            "routines": {
+                "label": "Рутини",
+                "description": "По график или когато уебхук извика."
             },
             "lead-data": {
                 "label": "Данни за клиенти и SEO",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "Пространства и екип",
                 "description": "Пространство за всеки бизнес, целият екип безплатно."
+            },
+            "team": {
+                "label": "Екип",
+                "description": "Поканете всички безплатно. Решете кой какво може."
             }
         },
         "industryPages": {

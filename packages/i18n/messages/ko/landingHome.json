@@ -617,32 +617,6 @@
                 "view": "메일 보기"
             }
         },
-        "asks": {
-            "box": "재무",
-            "desk": "경리 담당",
-            "requests": {
-                "figma": {
-                    "action": "Figma 요금제 갱신, 연 $144",
-                    "resumes": "갱신 완료. 청구서 작업으로 돌아가요"
-                },
-                "aws": {
-                    "action": "AWS 요금 결제, $312",
-                    "resumes": "결제 완료. 남은 청구서 11건"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "리드 발굴 담당",
-                "quill": "카피라이터",
-                "ledger": "CRM 관리자"
-            },
-            "says": {
-                "scout": "새 리드 50개, 넘겨드려요.",
-                "quill": "이메일 50개 초안 완료. 넘겨드려요.",
-                "ledger": "완료. 50개 모두 HubSpot에."
-            }
-        },
         "apps": {
             "caption": "{count, number}개 이상의 앱과 모든 MCP 서버",
             "beyond": "+{count, number}"

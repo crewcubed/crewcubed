@@ -179,13 +179,9 @@
                 "label": "Chief of Staff",
                 "description": "必要なことを伝えれば、適切なコワーカーに指示を出します。"
             },
-            "coworkers-work-together": {
-                "label": "コワーカー同士の連携",
-                "description": "1人がリードを見つけ、次の1人が連絡します。"
-            },
             "second-brain": {
                 "label": "セカンドブレイン",
-                "description": "あなたのサービス、市場、トーンを1か所に。"
+                "description": "会社のことを一度書けば、すべてのコワーカーが読む。"
             },
             "computer-use": {
                 "label": "コンピューター操作",
@@ -198,6 +194,10 @@
             "tools": {
                 "label": "{connectors}以上のツール",
                 "description": "Gmail、Stripe、LinkedIn、WhatsApp、そしてあらゆるMCPサーバー。"
+            },
+            "routines": {
+                "label": "ルーティン",
+                "description": "決まった時間か、Webhookの呼び出しで。"
             },
             "lead-data": {
                 "label": "リード・SEOデータ",
@@ -230,6 +230,10 @@
             "workspaces": {
                 "label": "ワークスペースとチーム",
                 "description": "事業ごとにワークスペース、チーム全員が無料。"
+            },
+            "team": {
+                "label": "チーム",
+                "description": "全員を無料で招待。誰が何をできるかを決めます。"
             }
         },
         "industryPages": {
