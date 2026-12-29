@@ -98,9 +98,13 @@ function Stairs({ left, width, height }: { left: number; width: number; height: 
         <View testID="hq-stairs" pointerEvents="none" style={[styles.stairs, { left, width, height }]}>
             <Tiled art={STAIRWELL_ART} width={width} height={height} offset={0} />
             <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-                <Path d={paths.fill} fill="#6b4226" />
-                <Path d={paths.edge} fill="none" stroke="#c9a15a" strokeWidth={2} />
-                <Path d={paths.rail} stroke="#3b2413" strokeWidth={3} strokeLinecap="round" />
+                <Path d={paths.fill} fill="#5a3a22" />
+                <Path d={paths.panel} fill="#6d4729" stroke="#3f2816" strokeWidth={1} strokeLinejoin="round" />
+                <Path d={paths.runner} fill="none" stroke="#a81f2b" strokeWidth={4} strokeLinejoin="round" />
+                <Path d={paths.runner} fill="none" stroke="#e2b653" strokeWidth={1} strokeDasharray="3 2" />
+                <Path d={paths.balusters} fill="none" stroke="#f1e6cf" strokeWidth={1.5} />
+                <Path d={paths.rail} fill="none" stroke="#3b2413" strokeWidth={3.5} strokeLinecap="round" />
+                <Path d={paths.newel} fill="none" stroke="#3b2413" strokeWidth={5} strokeLinecap="round" />
             </Svg>
         </View>
     )
