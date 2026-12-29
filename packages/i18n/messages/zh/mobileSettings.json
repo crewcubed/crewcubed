@@ -27,6 +27,8 @@
         "deleteAccount": "删除账号",
         "server": "服务器",
         "voice": "通话语音",
+        "microphone": "麦克风",
+        "microphoneSystem": "自动",
         "appLock": "应用锁",
         "openLinks": "打开链接",
         "coworkerList": "同事列表"
@@ -283,6 +285,7 @@
         "textSmall": "小",
         "textDefault": "默认",
         "textLarge": "大",
+        "contextGauge": "上下文用量表",
         "mode": "模式",
         "previewMine1": "你能跟进一下 Clara 的报价吗？",
         "previewTheirs1": "好了。我今早已写信给她，她今晚前会回复。",
@@ -338,6 +341,7 @@
             "linkedin": "在 LinkedIn 上开发客户",
             "whatsapp": "在 WhatsApp 上回复",
             "slack": "加入你的 Slack",
+            "telegram": "每位同事一个 Telegram 机器人",
             "x": "在 X 发帖，按帖计费"
         }
     }

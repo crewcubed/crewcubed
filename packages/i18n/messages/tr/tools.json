@@ -17,6 +17,7 @@
         "web_fetch": "Sayfayı getir",
         "web_search": "Web araması",
         "WebSearch": "Web araması",
+        "x_search": "X araması",
         "leads_people_search": "Kişi bul",
         "leads_email_find": "E-posta bul",
         "leads_email_verify": "E-posta doğrula",
@@ -85,6 +86,7 @@
         "card_table": "Tablo göster",
         "card_file": "Dosya göster",
         "image_generation": "Görsel oluştur",
+        "sound_generation": "Ses oluştur",
         "table_view_save": "Tablo görünümünü kaydet",
         "table_view_delete": "Tablo görünümünü sil",
         "rerun_hub_service_search": "Uygulama ara",
@@ -121,6 +123,8 @@
         "upsert_skill": "Skill yaz",
         "delete_skill": "Skill sil",
         "list_brain_skills": "Brain Skill'lerini Listele",
+        "get_brain_skill": "Brain Skill'ini Oku",
+        "update_brain_skill": "Brain Skill'ini Düzenle",
         "share_skill_to_brain": "Skill'i Brain'e Aktar",
         "set_brain_skill_audience": "Skill'i Kimin Kullanacağını Seç",
         "delete_brain_skill": "Brain Skill'ini Sil",
@@ -228,6 +232,7 @@
         "web_fetch": "Sayfa okunuyor",
         "web_search": "Web'de aranıyor",
         "WebSearch": "Web'de aranıyor",
+        "x_search": "X’te aranıyor",
         "leads_people_search": "Kişiler bulunuyor",
         "leads_email_find": "E-posta bulunuyor",
         "leads_email_verify": "E-posta doğrulanıyor",
@@ -245,6 +250,7 @@
         "brain_write": "Brain'e yazılıyor",
         "vision_analyze": "Bir görsele bakıyor",
         "image_generation": "Görsel oluşturuluyor",
+        "sound_generation": "Ses oluşturuluyor",
         "delegate_tasks": "Görevler devrediliyor",
         "call_agent": "Bir coworker çağrılıyor",
         "team_status": "Ekip kontrol ediliyor",
@@ -436,7 +442,10 @@
             "generate": "Müzik oluşturuluyor"
         },
         "image": {
-            "generate": "Görsel oluşturuluyor"
+            "generate": "Görsel oluşturuluyor",
+            "gpt": {
+                "generate": "GPT görseli oluşturuluyor"
+            }
         }
     },
     "errors": {

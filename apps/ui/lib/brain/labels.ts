@@ -106,7 +106,7 @@ export function brainSlugify(input: string): string {
         .normalize('NFKD')
         .replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
+        .replace(/^-+|(?<!-)-+$/g, '')
         .slice(0, 64)
-        .replace(/-+$/, '')
+        .replace(/(?<!-)-+$/, '')
 }

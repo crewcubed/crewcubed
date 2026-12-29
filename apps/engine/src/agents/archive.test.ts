@@ -1,7 +1,9 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import type { McpServer } from '@rerun/contracts'
+import { scanTextForSecrets, type McpServer } from '@rerun/contracts'
+import { samplesOf } from '../../../../packages/contracts/test/samples.js'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '../../../../packages/contracts/test/time-budget.js'
 
 process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-ar-'))
 
@@ -347,5 +349,23 @@ describe('scrubConfig on an agent that picked no model', () => {
         expect(config.model).toBeNull()
         expect(config.provider).toBeNull()
         expect(config.connectionId).toBeNull()
+    })
+})
+
+describe('scrubConfig on long values', () => {
+    const strips = (value: string) => scrubConfig(agentConfigSchema.parse({ name: 'archived', mcpServers: [srv('notes', {}, { 'x-note': value })] }), AGENT_ID).strippedKeys.length > 0
+
+    it('judges a value on what is left once its references are taken out, as the pattern did', () => {
+        for (const value of samplesOf(['${', '}', '$', '{', 'abcdefghijkl', ' ', 'a'], 5_000, 10)) {
+            const residue = value.replace(/\$\{[^}]*\}/g, '').trim()
+            const expected = residue !== '' && (/[A-Za-z0-9_-]{24,}/.test(residue) || scanTextForSecrets(residue).length > 0)
+            expect(strips(value), value).toBe(expected)
+        }
+    })
+
+    it('reads a long value once', () => {
+        for (const value of ['${'.repeat(50_000), '${a '.repeat(25_000)]) {
+            expect(elapsedWarmMs(() => strips(value), () => strips('Bearer ${RERUN_SVC_FAL_FAL_KEY}'))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })

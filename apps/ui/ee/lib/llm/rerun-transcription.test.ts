@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ensureCurrentPeriod, getWorkspaceBudgetByEngineKey, hasRemainingBudget, recordRerunUsage } from '@/ee/services/rerunBudget.service'
 import { POST } from './rerun-transcription'
+import { endlessBody, streamedRequest } from '@/test/endless-body'
 
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }))
 vi.mock('@/ee/services/budgetNotification.service', () => ({ notifyBudgetExhausted: vi.fn() }))
@@ -37,6 +38,14 @@ describe('POST /api/llm/audio/transcriptions on Rerun Cloud', () => {
         expect(res.status).toBe(200)
         expect(await res.json()).toMatchObject({ text: 'Hello' })
         expect(recordRerunUsage).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: 7, engineAgentId: 'scout', costMicros: 1200, tier: null }))
+    })
+
+    it('refuses a window that never ends without reading past the largest one it takes', async () => {
+        const body = endlessBody()
+        const res = await POST(streamedRequest('https://hub.test/api/llm/audio/transcriptions?agent=scout', body.stream, { authorization: 'Bearer box-7' }))
+        expect(res.status).toBe(400)
+        expect(body.pulled()).toBeLessThan(5 * 1024 * 1024)
+        expect(fetch).not.toHaveBeenCalled()
     })
 
     it('refuses an unknown box, a workspace out of credit and a malformed window', async () => {

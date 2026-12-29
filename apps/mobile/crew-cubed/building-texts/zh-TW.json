@@ -39,6 +39,18 @@
   "from": "19b49a9c",
   "to": "未命名的大樓"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "大樓"
+ },
+ "brain.access.search": {
+  "from": "489f1edf",
+  "to": "搜尋成員、大樓、同事"
+ },
+ "brain.access.viaBox": {
+  "from": "ea4a7739",
+  "to": "透過大樓"
+ },
  "brain.box.empty": {
   "from": "d2f126de",
   "to": "這棟大樓下還沒有任何歸檔內容"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "大樓"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "ea4a7739",
+  "to": "透過大樓"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

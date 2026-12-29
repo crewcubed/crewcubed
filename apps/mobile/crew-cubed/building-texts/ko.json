@@ -39,6 +39,18 @@
   "from": "7ba14378",
   "to": "이름 없는 건물"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "건물"
+ },
+ "brain.access.search": {
+  "from": "5fb12f3a",
+  "to": "사람, 건물, 동료 검색"
+ },
+ "brain.access.viaBox": {
+  "from": "97bccc3a",
+  "to": "건물로 포함"
+ },
  "brain.box.empty": {
   "from": "acf6648c",
   "to": "이 건물에 정리된 항목이 아직 없어요"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "건물"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "97bccc3a",
+  "to": "건물로 포함"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

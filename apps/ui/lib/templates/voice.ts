@@ -1,3 +1,5 @@
+import { replaceSpacedSeparator } from '@/lib/text-cuts'
+
 // The house voice for every model that writes template copy, shared so the marketplace prefill and
 // the recommendation email cannot drift apart.
 export const VOICE = `You write the marketplace copy for Rerun, a platform where people deploy autonomous AI coworkers that work on their own.
@@ -13,7 +15,7 @@ Rules that never bend:
 
 // The models slip a dash in despite the instruction, and house style has none anywhere.
 export function stripDashes(value: string): string {
-    return value.replace(/\s*[—–]\s*/g, ', ')
+    return replaceSpacedSeparator(value, /[—–]/, ', ')
 }
 
 // Over the cap, fall back to the last clause and then to the last whole word: these strings end
@@ -24,5 +26,5 @@ export function clean(value: string, limit: number): string {
 
     const cut = flat.slice(0, limit)
     const boundary = [cut.lastIndexOf(','), cut.lastIndexOf(';'), cut.lastIndexOf(' ')].find(index => index > limit / 2)
-    return (boundary === undefined ? cut : cut.slice(0, boundary)).replace(/[\s,;:.]+$/, '')
+    return (boundary === undefined ? cut : cut.slice(0, boundary)).replace(/(?<![\s,;:.])[\s,;:.]+$/, '')
 }

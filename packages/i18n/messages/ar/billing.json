@@ -838,7 +838,10 @@
                 "generate": "مقطوعات موسيقية"
             },
             "image": {
-                "generate": "صور"
+                "generate": "صور",
+                "gpt": {
+                    "generate": "صور GPT"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "ينتهي في {date}",
         "pastDue": "تم رفض الدفع",
         "manage": "أدِره من هاتفك."
+    },
+    "referralPreview": {
+        "title": "صديق يدعوك إلى {brand}",
+        "titleNamed": "{name} يدعوك إلى {brand}",
+        "description": "زملاء بالذكاء الاصطناعي يعملون لحسابك. اشترك عبر هذا الرابط ويحصل كل منكما على شهر مجاني من {brand}."
     },
     "invite": {
         "title": "صديق يشترك، وتحصلان على شهر لكل منكما",

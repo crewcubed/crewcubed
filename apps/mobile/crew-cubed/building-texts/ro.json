@@ -39,6 +39,18 @@
   "from": "bfa488ed",
   "to": "Clădire fără nume"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Clădiri"
+ },
+ "brain.access.search": {
+  "from": "a6b1cffa",
+  "to": "Căutați persoane, Clădiri, coworkeri"
+ },
+ "brain.access.viaBox": {
+  "from": "0f1d3aed",
+  "to": "prin Clădire"
+ },
  "brain.box.empty": {
   "from": "75b7d9e0",
   "to": "Nimic nu este clasat încă în această Clădire"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Clădiri"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "0f1d3aed",
+  "to": "prin Clădire"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

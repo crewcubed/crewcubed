@@ -62,13 +62,17 @@ const BLOCKED = [/\brm\s+-rf\s+\/(?:\s|$)/, /\bmkfs\b/, /\b(shutdown|halt|powero
 // Text a command reads as data (a heredoc body, a quoted sentence) is not run by this shell: a reply
 // that mentions a trading halt is not `halt` (RER-1586). Handed to another shell, to an interpreter's
 // inline code or to a command that runs its arguments, it is, so the whole command is read then.
+// A shell or `env` reads on to the next one at most: that one reads the rest. A path piped into a shell
+// is read from the last pipe before it.
+const SHELL_WORD = String.raw`(?<![\w.-])(?:ba|z|da|k)?sh(?![\w.-])`
+const ENV_WORD = String.raw`(?<![\w.-])env\b`
 const RUNS_ITS_TEXT = new RegExp(
     [
-        String.raw`(?<![\w.-])(?:ba|z|da|k)?sh(?![\w.-])[^\n|;&]*(?:<<|\s-\w*c\b)`,
-        String.raw`\|\s*(?:sudo\s+)?(?:\S*\/)?(?:ba|z|da|k)?sh(?![\w.-])`,
+        String.raw`${SHELL_WORD}(?:(?!${SHELL_WORD})[^\n|;&])*(?:<<|\s-\w*c\b)`,
+        String.raw`\|\s*(?:sudo\s+)?(?:[^\s|]*\/)?(?:ba|z|da|k)?sh(?![\w.-])`,
         String.raw`(?<![\w.-])(?:sudo|doas|su|ssh|eval|exec|xargs|nohup|trap|watch)(?![\w.-])`,
         String.raw`\s-exec(?:dir)?\b`,
-        String.raw`(?<![\w.-])env\b[^\n|;&]*\s(?:-\w*S\b|--split-string\b)`,
+        String.raw`${ENV_WORD}(?:(?!${ENV_WORD})[^\n|;&])*\s(?:-\w*S\b|--split-string\b)`,
         String.raw`(?<![\w.-])(?:python[\d.]*|node|perl|ruby|php)(?:\s+-[A-Za-z]+)*?(?:\s+-(?:-eval|[A-Za-z]*[ceE])\b|\s+-(?=\s|$)|\s*<<)`,
     ].join('|'),
 )

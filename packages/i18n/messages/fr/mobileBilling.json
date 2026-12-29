@@ -100,7 +100,8 @@
             "storage": "Stockage",
             "linkedin": "LinkedIn Pro",
             "whatsapp": "WhatsApp Pro",
-            "slack": "Slack Pro"
+            "slack": "Slack Pro",
+            "telegram": "Telegram Pro"
         },
         "storageValue": "+{gb} Go",
         "accounts": "{count, plural, one {# compte} other {# comptes}}",
@@ -137,6 +138,7 @@
         "subscribe": "S'abonner · {price}/mois",
         "choose": "Acheter",
         "web": "Acheter sur le web",
+        "notSold": "Ajoutez-le depuis {host}",
         "held": {
             "storage": "+{gb} Go sur le web",
             "slot": "{count, plural, one {+# compte} other {+# comptes}} sur le web",

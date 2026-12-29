@@ -27,6 +27,8 @@
         "deleteAccount": "Supprimer le compte",
         "server": "Serveur",
         "voice": "Voix d’appel",
+        "microphone": "Micro",
+        "microphoneSystem": "Automatique",
         "appLock": "Verrouillage",
         "openLinks": "Ouvrir les liens",
         "coworkerList": "Liste des coworkers"
@@ -283,6 +285,7 @@
         "textSmall": "Petite",
         "textDefault": "Normale",
         "textLarge": "Grande",
+        "contextGauge": "Jauge de contexte",
         "mode": "Mode",
         "previewMine1": "Tu peux relancer Clara pour le devis ?",
         "previewTheirs1": "C’est fait. Je lui ai écrit ce matin, elle répond avant ce soir.",
@@ -338,6 +341,7 @@
             "linkedin": "Prospecter sur LinkedIn",
             "whatsapp": "Répondre sur WhatsApp",
             "slack": "Rejoindre votre Slack",
+            "telegram": "Un bot Telegram par coworker",
             "x": "Publier sur X, payé au post"
         }
     }

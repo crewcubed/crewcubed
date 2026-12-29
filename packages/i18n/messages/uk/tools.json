@@ -17,6 +17,7 @@
         "web_fetch": "Отримати сторінку",
         "web_search": "Пошук в інтернеті",
         "WebSearch": "Пошук в інтернеті",
+        "x_search": "Пошук в X",
         "leads_people_search": "Знайти людей",
         "leads_email_find": "Знайти email",
         "leads_email_verify": "Перевірити email",
@@ -85,6 +86,7 @@
         "card_table": "Показати таблицю",
         "card_file": "Показати файл",
         "image_generation": "Створити зображення",
+        "sound_generation": "Створити звук",
         "table_view_save": "Зберегти вигляд таблиці",
         "table_view_delete": "Видалити вигляд таблиці",
         "rerun_hub_service_search": "Пошук застосунків",
@@ -121,6 +123,8 @@
         "upsert_skill": "Записати навичку",
         "delete_skill": "Видалити навичку",
         "list_brain_skills": "Список навичок Brain",
+        "get_brain_skill": "Прочитати навичку Brain",
+        "update_brain_skill": "Змінити навичку Brain",
         "share_skill_to_brain": "Поділитися навичкою в Brain",
         "set_brain_skill_audience": "Обрати, хто користується навичкою",
         "delete_brain_skill": "Видалити навичку Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Читає сторінку",
         "web_search": "Шукає в інтернеті",
         "WebSearch": "Шукає в інтернеті",
+        "x_search": "Шукає в X",
         "leads_people_search": "Шукає людей",
         "leads_email_find": "Шукає email",
         "leads_email_verify": "Перевіряє email",
@@ -245,6 +250,7 @@
         "brain_write": "Записує в Brain",
         "vision_analyze": "Розглядає зображення",
         "image_generation": "Створює зображення",
+        "sound_generation": "Створення звуку",
         "delegate_tasks": "Делегує завдання",
         "call_agent": "Викликає колегу",
         "team_status": "Перевіряє команду",
@@ -436,7 +442,10 @@
             "generate": "Створює музику"
         },
         "image": {
-            "generate": "Створює зображення"
+            "generate": "Створює зображення",
+            "gpt": {
+                "generate": "Створює GPT-зображення"
+            }
         }
     },
     "errors": {

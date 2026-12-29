@@ -27,6 +27,8 @@
         "deleteAccount": "Видалити акаунт",
         "server": "Сервер",
         "voice": "Голос дзвінка",
+        "microphone": "Мікрофон",
+        "microphoneSystem": "Автоматично",
         "appLock": "Блокування",
         "openLinks": "Відкриття посилань",
         "coworkerList": "Список колег"
@@ -283,6 +285,7 @@
         "textSmall": "Малий",
         "textDefault": "Типовий",
         "textLarge": "Великий",
+        "contextGauge": "Індикатор контексту",
         "mode": "Режим",
         "previewMine1": "Можеш нагадати Клері про кошторис?",
         "previewTheirs1": "Готово. Я написав їй зранку, вона відповість до вечора.",
@@ -338,6 +341,7 @@
             "linkedin": "Пошук клієнтів у LinkedIn",
             "whatsapp": "Відповіді у WhatsApp",
             "slack": "Робота у вашому Slack",
+            "telegram": "Бот Telegram у кожного колеги",
             "x": "Пости в X, оплата за пост"
         }
     }

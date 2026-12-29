@@ -39,6 +39,18 @@
   "from": "820cdffd",
   "to": "Здание без названия"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Здания"
+ },
+ "brain.access.search": {
+  "from": "05e8c093",
+  "to": "Найти людей, Здания, коллег"
+ },
+ "brain.access.viaBox": {
+  "from": "f50b9862",
+  "to": "через Здание"
+ },
  "brain.box.empty": {
   "from": "431e3dda",
   "to": "В этом Здании пока ничего нет"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Здания"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "f50b9862",
+  "to": "через Здание"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

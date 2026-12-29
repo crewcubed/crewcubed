@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Yeni satır",
         "enterKeySendHint": "Yeni satır için Shift + Enter",
         "enterKeyNewLineHint": "{mod} + Enter gönderir",
+        "contextGauge": "Bağlam göstergesi",
+        "contextGaugeHint": "Mesaj kutusunda, konuşmanın ne kadar dolu olduğunu gösterir.",
         "linksHint": "Bir sohbette paylaşılan bağlantının açıldığı yer.",
         "animations": "Animasyonlar",
         "reduceMotion": "Hareketi azalt",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Sisteminiz hareketi zaten azaltıyor",
         "holidayTheme": "Yılbaşı teması",
         "holidayThemeHint": "Noel Baba şapkaları ve kar, 6 Ocak’a kadar"
+    },
+    "microphone": {
+        "title": "Mikrofon",
+        "input": "Giriş",
+        "systemDefault": "Sistem varsayılanı",
+        "numbered": "Mikrofon {index}"
     },
     "profile": {
         "photo": "Fotoğraf",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Yedek kodlar",
             "left": "{total, number} kodun {left, number} tanesi kaldı · telefonunuz olmadan giriş için",
-            "few": "{left, plural, other {Yalnızca # kod kaldı}} ({total, number} kodun): yenilerini oluşturun",
+            "few": "{left, plural, =0 {Hiç kod kalmadı} one {{total, number} koddan yalnızca # tane kaldı} other {{total, number} koddan yalnızca # tane kaldı}}: yenilerini oluşturun",
             "newCodes": "Yeni kodlar",
             "newTitle": "Yeni yedek kodlar oluşturulsun mu?",
             "newDescription": "Kaydettiğiniz kodlar artık çalışmaz."

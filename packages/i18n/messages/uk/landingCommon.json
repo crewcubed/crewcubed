@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: AI-працівники на вашому плані ChatGPT або Claude",
-        "description": "AI-працівники для продажів, підтримки, маркетингу й адмінки. На вашому плані ChatGPT чи Claude, кредитах або ключі API. {trialDays} днів безкоштовно."
+        "title": "Rerun: AI-агенти для вашого бізнесу на будь-якій моделі",
+        "description": "AI-колеги для продажів, підтримки, маркетингу й рутини. Працюють весь день, навіть із закритим ноутбуком, на підписці ChatGPT чи Claude. {trialDays} днів за {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Шаблони",
             "whiteLabel": "White label",
             "pricing": "Ціни",
-            "community": "Спільнота",
-            "resources": "Ресурси"
+            "affiliates": "Партнерам",
+            "community": "Спільнота"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Долучайтеся до спільноти й отримуйте допомогу наживо."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Документація",
-                "description": "Створюйте, підключайте й запускайте колег."
-            },
-            "blog": {
-                "label": "Блог",
-                "description": "Новини продукту, посібники й сценарії для колег."
-            }
-        },
         "faq": "FAQ",
         "solution": "Рішення",
-        "trialCta": "Спробувати за $0",
+        "trialCta": "Спробуйте {trialDays} днів за {free}",
         "openMenu": "Відкрити меню",
         "closeMenu": "Закрити меню",
         "menu": "Меню",
         "main": "Головна",
-        "starOnGithub": "Зірка на GitHub",
         "login": "Увійти",
         "download": "Завантажити",
         "openWebApp": "Відкрити вебзастосунок",
@@ -176,10 +165,10 @@
             "download": "Завантажити логотип"
         },
         "featureGroups": {
-            "coworkers": "Ваші колеги",
-            "how": "Як вони працюють",
-            "everywhere": "Усюди",
-            "control": "Контроль за вами"
+            "team": "Ваша команда",
+            "work": "Що вони роблять",
+            "control": "Ваш ШІ і контроль",
+            "everywhere": "Усюди"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Почати безкоштовно",
     "finalCta": {
-        "proof": "{count}+ компаній працюють на Rerun",
-        "titleLead": "Наймайте колег на плані <switch></switch>,",
-        "titleTail": "<mark>за який ви вже платите.</mark>",
-        "steps": {
-            "plug": "Підключіть свою підписку",
-            "hire": "Налаштуйте колег",
-            "run": "Ведіть бізнес разом з колегами"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun тепер з відкритим кодом<wide> за AGPL-3.0</wide>",
-        "cta": "Зірка на GitHub"
+        "proof": "Rerun довіряють {count, number}+ користувачів",
+        "title": "Готові найняти першого <chip>колегу</chip>?",
+        "line": "{trialDays} днів, щоб {agents} колег попрацювали на ШІ, за який ви вже платите. Картку збережемо сьогодні, а до дня {chargeDay} нічого не спишемо.",
+        "note": "{free} сьогодні · скасування в один клік"
     },
     "footer": {
-        "ctaTitle": "Ваш перший колега<br></br>за три хвилини",
-        "ctaButton": "Почати безкоштовно",
-        "tagline": "Доручіть роботу колегам. Створюйте їх, дивіться, як вони працюють, і тримайте все під контролем.",
+        "tagline": "ШІ-колеги, що працюють на ШІ, за який ви вже платите. Увесь день, навіть із закритим ноутбуком.",
         "productHuntAlt": "Rerun - AI-колеги з відкритим кодом, які справді виконують роботу | Product Hunt",
+        "social": "Rerun у {network}",
         "columns": {
-            "features": "Можливості",
+            "product": "Продукт",
+            "useCases": "Сценарії",
             "industries": "Галузі",
-            "solutions": "Рішення",
             "compare": "Порівняння",
-            "guides": "Посібники",
             "resources": "Ресурси",
-            "legal": "Право"
+            "company": "Компанія"
         },
-        "resources": {
-            "about": "Про нас",
-            "docs": "Документація",
-            "github": "GitHub",
-            "pricing": "Ціни",
-            "support": "Підтримка",
-            "templates": "Шаблони",
-            "compare": "Порівняння",
+        "links": {
+            "download": "Завантажити",
+            "allFeatures": "Усі можливості",
+            "allUseCases": "Усі сценарії",
+            "agencies": "Агенції",
+            "allIndustries": "Усі галузі",
+            "allComparisons": "Усі порівняння",
             "blog": "Блог",
+            "docs": "Документація",
             "academy": "Academy",
+            "templates": "Шаблони",
+            "whatsNew": "Що нового",
+            "support": "Підтримка",
+            "personalAgents": "Персональні AI-агенти",
+            "openSourceAgents": "ШІ-агенти з відкритим кодом",
+            "about": "Про нас",
             "findExpert": "Знайти експерта",
             "becomeExpert": "Стати експертом",
-            "whatsNew": "Що нового",
             "brandKit": "Брендбук",
+            "partnerBadge": "Партнерський бейдж",
             "community": "Спільнота",
-            "affiliate": "Партнерська програма",
-            "partnerBadge": "Партнерський бейдж"
+            "contact": "Контакти"
         },
         "compareLink": "Rerun чи {name}",
-        "guides": {
-            "aiEmployees": "AI-працівники",
-            "smallBusiness": "AI-агенти для малого бізнесу",
-            "cost": "Вартість AI-працівника",
-            "noCode": "No-code конструктори AI-агентів",
-            "n8n": "Альтернативи n8n",
-            "personal": "Персональні AI-агенти",
-            "hermes": "Альтернативи Hermes"
-        },
         "legal": {
-            "terms": "Умови використання",
+            "terms": "Умови",
+            "privacy": "Конфіденційність",
+            "cookies": "Cookie",
             "refunds": "Повернення коштів",
-            "acceptableUse": "Допустиме використання",
-            "privacy": "Політика конфіденційності",
-            "cookies": "Політика щодо cookie",
             "dpa": "DPA",
+            "acceptableUse": "Допустиме використання",
             "partnerTerms": "Умови White Label"
         },
         "copyright": "© {year} Rerun від {legalName}. Усі права захищено.",
         "language": "Мова",
-        "categories": {
-            "agencies": "Агенції",
-            "ecommerce": "E-commerce",
-            "saas": "SaaS",
-            "sales": "Продажі",
-            "recruiting": "Рекрутинг",
-            "real-estate": "Нерухомість",
-            "legal": "Право і комплаєнс",
-            "creators": "Автори",
-            "productivity": "Продуктивність",
-            "other": "Інше"
-        },
         "cookieSettings": "Налаштування cookie"
     },
     "discord": "Приєднатися до Discord",

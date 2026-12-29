@@ -2,6 +2,7 @@ import { englishTranslator } from '@/lib/i18n/english-translator'
 import { loadMessages } from '@rerun/i18n/messages'
 import { createTranslator } from 'use-intl'
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { brainAuthorLabel as authorIn, brainSlugify, brainSourceLabel as sourceIn, brainSourceLabels as sourcesIn } from './labels'
 
 const english = englishTranslator('brain')
@@ -67,5 +68,11 @@ describe('labels', () => {
 
     it('turns a title into a page slug', () => {
         expect(brainSlugify('  Équipe & Fondateurs!! ')).toBe('equipe-fondateurs')
+    })
+})
+
+describe('brainSlugify on a long title', () => {
+    it('reads it in one pass', () => {
+        for (const title of ['-'.repeat(100_000) + 'a', 'a' + ' -'.repeat(50_000) + '!']) expect(elapsedMs(() => brainSlugify(title))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

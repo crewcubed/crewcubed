@@ -210,7 +210,7 @@ const SAFE_VALUE = /^[^;{}<>\\@"'`]*$/;
 const NO_ADDRESS = (value: string) => !/url\s*\(|image\s*\(|expression\s*\(/i.test(value);
 const COLOR =
   /^(#[0-9a-f]{3,8}|transparent|currentcolor|(oklch|oklab|rgba?|hsla?|lab|lch|hwb|color|color-mix|var)\(.*\))$/i;
-const LENGTH = /^(0|\d*\.?\d+(rem|px|em))$/;
+const LENGTH = /^(0|(?:\d*\.)?\d+(rem|px|em))$/;
 const SHADOW = /^[\w\s#().,%/-]+$/;
 
 const VALUE_RULE: Record<ThemeValueKind, { pattern: RegExp; max: number }> = {

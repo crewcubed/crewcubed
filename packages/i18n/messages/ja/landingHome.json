@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "<keep>AI <chip>コワーカー</chip></keep>に出会おう",
-            "tail": "人より頼れる存在に。"
+            "lead": "<chip>AIコワーカー</chip><nowrap>をあなたのビジネスに。</nowrap>",
+            "tail": "どんなAIでも動きます。"
         },
         "subtitle": "チャットボットは、やることを教えるだけ。AIコワーカーは、仕事をやり遂げます。いま契約中のLLMをRerunにつないで、仕事を任せましょう。",
         "cta": "{price}で5日間のトライアルを開始",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "すでに契約しているサブスクリプションで使えます",
-            "router": "ほかのモデルも利用可能：<router></router>"
+            "router": "ほかのモデルも利用可能：<router></router>",
+            "also": "ほかにも対応：",
+            "openSource": "オープンソースモデル"
         },
         "tools": {
             "title": "<chip>コワーカー</chip>はあなたのツールで働きます。",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "<chatgpt>ChatGPT</chatgpt>、<claude>Claude</claude>、<opencode>OpenCode</opencode>をつないで、あらゆるタスクをコワーカーに任せましょう。",
-            "team": "チームを無料で招待して、一緒に始めましょう。"
-        }
+            "plans": "<keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok>、</keep><keep><gemini>Gemini</gemini>、</keep><copilot>Microsoft 365 Copilot</copilot>のサブスクリプションをRerunにつなぎましょう。",
+            "work": "コワーカーが見込み客探し、コンテンツ制作、事務作業などを一日中こなします。ノートPCを閉じていても。"
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "$10,000",
+                "label": "120ドルのClaudeプランが生む価値"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "置き換えた自動化ツール"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "生産性アップ"
+            }
+        },
+        "demoTitle": "Rerunアプリ"
     },
     "cases": {
         "title": "<keep>AI <chip>コワーカー</chip></keep>を迎えよう",
@@ -599,27 +616,6 @@
                 "view": "メッセージを表示"
             }
         },
-        "always": {
-            "box": "オペレーション",
-            "desks": {
-                "invoices": "経理担当",
-                "inbox": "エグゼクティブアシスタント",
-                "nova": "サポート担当"
-            },
-            "lines": {
-                "prep": "午前9時のブリーフィングを作成中",
-                "tickets": "12件の問い合わせに回答",
-                "ready": "ブリーフィングの準備ができました"
-            },
-            "place": "box-4417 · ドイツ、ファルケンシュタイン",
-            "clock": "現地時間 {time}",
-            "theme": "テーマ",
-            "themes": {
-                "system": "システム",
-                "light": "ライト",
-                "dark": "ダーク"
-            }
-        },
         "asks": {
             "box": "財務",
             "desk": "経理担当",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>コワーカー</chip>はあなたのツールで働きます。<even>社内ツールでも。</even>",
         "count": "{count, number}以上の連携。<own>MCPやAPIで自社ツールもつなげます。</own>"
+    },
+    "useCases": {
+        "title": "<chip>コワーカー</chip>に、それぞれの仕事を。",
+        "line": "新しく入った人に任せる仕事から始めましょう。どれもすぐに使えて、送信の前に必ず確認します。",
+        "previous": "前の活用例",
+        "next": "次の活用例",
+        "use": "このコワーカーを使う",
+        "worksWith": "{apps}ほか{count, number}以上のアプリに対応",
+        "cases": {
+            "leads": {
+                "title": "オファーに合う見込み客を探す",
+                "badge": "SDR",
+                "bubble": "毎週月曜、条件に合う見込み客を、確認用の最初のメール付きでお届けします。"
+            },
+            "linkedin": {
+                "title": "LinkedInで営業する",
+                "badge": "LinkedIn営業",
+                "bubble": "LinkedInで理想の顧客を見つけ、確認後にひとりずつ個別メッセージを送ります。"
+            },
+            "social": {
+                "title": "SNSに投稿する",
+                "badge": "SNS担当",
+                "bubble": "来週の投稿を各SNS向けに書き、ゴーサインが出たら公開します。"
+            },
+            "blog": {
+                "title": "ブログ記事を書く",
+                "badge": "コンテンツライター",
+                "bubble": "キーワードをください。記事を書き、事実をすべて確認して、承認をお待ちします。"
+            },
+            "assistant": {
+                "title": "朝のブリーフィングを受け取る",
+                "badge": "エグゼクティブアシスタント",
+                "bubble": "毎朝受信トレイを整理して、あなたが対応すべき3つのことをお伝えします。"
+            }
+        },
+        "own": {
+            "title": "あなたの仕事用に作る",
+            "badge": "あなたの仕事",
+            "bubble": "リストにありませんか？仕事の内容を自由に伝えてください。使うアプリとAIはあなたが選べます。",
+            "button": "コワーカーを作る",
+            "apps": "あなたのアプリ",
+            "appsLabel": "あなたのアプリ（{count, number}以上から）"
+        }
+    },
+    "ai": {
+        "title": "いま契約中のAIを、そのまま使う。",
+        "tail": "モデルは自由に選べます。",
+        "line": "プランでログインするだけ。AIの追加料金はなし。いつでも乗り換えられ、縛りもありません。",
+        "plans": {
+            "label": "プランでログイン",
+            "sub": "同じプロバイダーの複数アカウントに対応。"
+        },
+        "others": {
+            "label": "ほかの方法でモデルを追加",
+            "sub": "APIキー、OpenRouter、オープンソース、Rerunクレジット"
+        },
+        "caption": "バックアップ内蔵：コワーカー1人につき最大5モデル。",
+        "hint": {
+            "click": "AIをクリックして切り替え",
+            "tap": "AIをタップして切り替え"
+        },
+        "limitReached": "{plan}の上限に到達",
+        "crew": {
+            "leadScout": "リード発掘",
+            "copywriter": "コピーライター",
+            "executiveAssistant": "役員アシスタント"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "APIキー",
+            "openSource": "OSS",
+            "credits": "Rerun残高"
+        }
+    },
+    "team": {
+        "title": "<nowrap><chip>AIチーム</chip></nowrap>なのに、本物のチームのよう。",
+        "line": "繰り返しの作業は任せて、本当にあなたが必要な仕事に時間を使いましょう。",
+        "chief": "Chief of Staff",
+        "you": "あなた",
+        "tiles": {
+            "chief": {
+                "title": "必要なときは、Chief of Staffも。",
+                "sub": "チームを編成し、適したコワーカーに依頼します。直接話しかけることもできます。"
+            },
+            "own": {
+                "title": "それぞれに仕事とメモリ。"
+            },
+            "pass": {
+                "title": "仕事をお互いに引き継ぎます。"
+            },
+            "yes": {
+                "title": "大事なものは、あなたの承認なしに送られません。"
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "顧客を見つけるチームを作って。",
+                "answer": "完了。{first}、{second}、{third}。"
+            },
+            "route": {
+                "ask": "今週メールに返信したのは誰？",
+                "answer": "{coworker}に確認：返信4件、うち2件が通話希望。"
+            }
+        },
+        "own": {
+            "memory": "メモリ",
+            "skills": "スキル",
+            "apps": "アプリ",
+            "computer": "コンピューター"
+        },
+        "status": {
+            "waiting": "待機中",
+            "working": "作業中",
+            "done": "完了"
+        },
+        "approval": "新規の見込み客に20通メールを送信？",
+        "approved": "承認済み。送信中です。",
+        "mates": {
+            "leadScout": {
+                "job": "見込み客を探す",
+                "memory": "対象：10人から50人規模の代理店",
+                "skill": "見込み客を選別",
+                "handoff": "{count, plural, other {#件の見込み客}}",
+                "says": "Googleマップで検索中…"
+            },
+            "copywriter": {
+                "job": "一人ずつに書く",
+                "memory": "トーン：簡潔、親しみやすく、専門用語なし",
+                "skill": "営業メールを書く",
+                "handoff": "{count, plural, other {予約待ちの通話#件}}",
+                "says": "20通中3通目を作成中…"
+            },
+            "executiveAssistant": {
+                "job": "通話を予約",
+                "memory": "通話：火曜から木曜、30分",
+                "skill": "会議を予約",
+                "handoff": "{count, plural, other {予約済みの通話#件}}",
+                "says": "2件の通話を予約中…"
+            }
+        }
     }
 }

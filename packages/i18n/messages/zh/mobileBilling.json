@@ -100,7 +100,8 @@
             "storage": "存储空间",
             "linkedin": "LinkedIn Pro",
             "whatsapp": "WhatsApp Pro",
-            "slack": "Slack Pro"
+            "slack": "Slack Pro",
+            "telegram": "Telegram Pro"
         },
         "storageValue": "+{gb} GB",
         "accounts": "{count, plural, other {# 个账号}}",
@@ -137,6 +138,7 @@
         "subscribe": "订阅 · {price}/月",
         "choose": "购买",
         "web": "在网页上购买",
+        "notSold": "请从 {host} 添加",
         "held": {
             "storage": "网页版 +{gb} GB",
             "slot": "{count, plural, other {网页版 +# 个账号}}",

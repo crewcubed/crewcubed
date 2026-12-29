@@ -15,7 +15,7 @@ export const UNKNOWN_SENDER_POLICIES: readonly UnknownSenderPolicy[] = ['ask', '
 
 const MAX_ALLOWED_SENDERS = 50
 
-const DOMAIN = /^@[^\s@]+\.[^\s@]+$/
+const DOMAIN = /^@[^\s@][^\s@.]*\.[^\s@]+$/
 const MAX_SENDER_LENGTH = 254
 
 export type SenderCheck = { ok: true; sender: string } | { ok: false; reason: 'invalid' | 'duplicate' }

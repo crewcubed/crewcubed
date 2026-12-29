@@ -27,6 +27,8 @@
         "deleteAccount": "Account verwijderen",
         "server": "Server",
         "voice": "Gespreksstem",
+        "microphone": "Microfoon",
+        "microphoneSystem": "Automatisch",
         "appLock": "App-vergrendeling",
         "openLinks": "Links openen",
         "coworkerList": "Coworker-lijst"
@@ -283,6 +285,7 @@
         "textSmall": "Klein",
         "textDefault": "Standaard",
         "textLarge": "Groot",
+        "contextGauge": "Contextmeter",
         "mode": "Modus",
         "previewMine1": "Kun je Clara nog opvolgen over de offerte?",
         "previewTheirs1": "Gedaan. Ik heb haar vanochtend geschreven, ze antwoordt vóór vanavond.",
@@ -338,6 +341,7 @@
             "linkedin": "Prospecteren op LinkedIn",
             "whatsapp": "Antwoorden op WhatsApp",
             "slack": "Je Slack in",
+            "telegram": "Een Telegram-bot per coworker",
             "x": "Posten op X, per post betaald"
         }
     }

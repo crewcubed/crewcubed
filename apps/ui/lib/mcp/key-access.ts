@@ -59,6 +59,7 @@ export const TOOL_ACCESS: Readonly<Record<string, ToolClass>> = {
     install_template: write('coworkers'),
 
     send_message: destroy('conversations'),
+    start_call: destroy('conversations'),
     list_runs: read('conversations'),
     get_run: read('conversations'),
     list_conversations: read('conversations'),
@@ -90,6 +91,8 @@ export const TOOL_ACCESS: Readonly<Record<string, ToolClass>> = {
     file_in_box: write('memory'),
     delete_brain_page: destroy('memory'),
     list_brain_skills: read('memory'),
+    get_brain_skill: read('memory'),
+    update_brain_skill: destroy('memory'),
     share_skill_to_brain: write('coworkers'),
     set_brain_skill_audience: write('memory'),
     delete_brain_skill: destroy('memory'),

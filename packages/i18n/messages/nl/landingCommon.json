@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: AI-medewerkers op je ChatGPT- of Claude-abonnement",
-        "description": "Huur AI-medewerkers in voor sales, support, marketing en admin. Ze draaien op je ChatGPT- of Claude-abonnement of API-sleutel. {trialDays} dagen gratis."
+        "title": "Rerun: AI-agents voor je bedrijf, op elk AI-model",
+        "description": "AI-coworkers voor sales, support, marketing en admin. Ze werken de hele dag, laptop dicht, op je ChatGPT- of Claude-abonnement. {trialDays} dagen voor {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Templates",
             "whiteLabel": "White label",
             "pricing": "Prijzen",
-            "community": "Community",
-            "resources": "Bronnen"
+            "affiliates": "Affiliates",
+            "community": "Community"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Word lid van de community en krijg direct hulp."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Documentatie",
-                "description": "Bouw, koppel en lanceer je coworkers."
-            },
-            "blog": {
-                "label": "Blog",
-                "description": "Productnieuws, gidsen en coworker-playbooks."
-            }
-        },
         "faq": "FAQ",
         "solution": "Oplossing",
-        "trialCta": "Gratis proberen",
+        "trialCta": "Probeer {trialDays} dagen voor {free}",
         "openMenu": "Menu openen",
         "closeMenu": "Menu sluiten",
         "menu": "Menu",
         "main": "Hoofdmenu",
-        "starOnGithub": "Geef een ster op GitHub",
         "login": "Inloggen",
         "download": "Downloaden",
         "openWebApp": "Web-app openen",
@@ -176,10 +165,10 @@
             "download": "Logo downloaden"
         },
         "featureGroups": {
-            "coworkers": "Je Coworkers",
-            "how": "Hoe ze werken",
-            "everywhere": "Overal",
-            "control": "Jij houdt de controle"
+            "team": "Je team",
+            "work": "Wat ze doen",
+            "control": "Je AI en de controle",
+            "everywhere": "Overal"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Begin gratis",
     "finalCta": {
-        "proof": "{count}+ bedrijven draaien op Rerun",
-        "titleLead": "Huur coworkers in op het <switch></switch>",
-        "titleTail": "abonnement <mark>waar je al voor betaalt.</mark>",
-        "steps": {
-            "plug": "Koppel je abonnement",
-            "hire": "Stel je Coworkers in",
-            "run": "Run je bedrijf met coworkers"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun is nu open source<wide> onder AGPL-3.0</wide>",
-        "cta": "Geef ons een ster op GitHub"
+        "proof": "{count, number}+ gebruikers vertrouwen op Rerun",
+        "title": "Klaar om je eerste <chip>Coworker</chip> aan te nemen?",
+        "line": "{trialDays} dagen om {agents} Coworkers aan het werk te zetten op de AI waar je al voor betaalt. Je kaart wordt vandaag opgeslagen, en vóór dag {chargeDay} wordt er niets afgeschreven.",
+        "note": "{free} vandaag · opzeggen met één klik"
     },
     "footer": {
-        "ctaTitle": "Je eerste coworker is<br></br>drie minuten weg",
-        "ctaButton": "Gratis beginnen",
-        "tagline": "Laat coworkers je werk doen. Bouw ze, zie ze werken en houd alles in het oog.",
+        "tagline": "AI-coworkers die draaien op de AI waar je al voor betaalt. De hele dag, ook met je laptop dicht.",
         "productHuntAlt": "Rerun - Open-source AI-coworkers die echt het werk doen | Product Hunt",
+        "social": "Rerun op {network}",
         "columns": {
-            "features": "Functies",
+            "product": "Product",
+            "useCases": "Toepassingen",
             "industries": "Branches",
-            "solutions": "Oplossingen",
             "compare": "Vergelijken",
-            "guides": "Gidsen",
             "resources": "Bronnen",
-            "legal": "Juridisch"
+            "company": "Bedrijf"
         },
-        "resources": {
-            "about": "Over ons",
-            "docs": "Docs",
-            "github": "GitHub",
-            "pricing": "Prijzen",
-            "support": "Support",
-            "templates": "Templates",
-            "compare": "Vergelijken",
+        "links": {
+            "download": "Downloaden",
+            "allFeatures": "Alle functies",
+            "allUseCases": "Alle use cases",
+            "agencies": "Bureaus",
+            "allIndustries": "Alle sectoren",
+            "allComparisons": "Alle vergelijkingen",
             "blog": "Blog",
+            "docs": "Docs",
             "academy": "Academy",
+            "templates": "Templates",
+            "whatsNew": "Wat is er nieuw",
+            "support": "Support",
+            "personalAgents": "Persoonlijke AI-agents",
+            "openSourceAgents": "Open-source AI-agents",
+            "about": "Over ons",
             "findExpert": "Vind een expert",
             "becomeExpert": "Word expert",
-            "whatsNew": "Wat is er nieuw",
             "brandKit": "Brand kit",
+            "partnerBadge": "Partnerbadge",
             "community": "Community",
-            "affiliate": "Affiliateprogramma",
-            "partnerBadge": "Partnerbadge"
+            "contact": "Contact"
         },
         "compareLink": "Rerun vs {name}",
-        "guides": {
-            "aiEmployees": "AI-medewerkers",
-            "smallBusiness": "AI-agents voor kleine bedrijven",
-            "cost": "Kosten van een AI-medewerker",
-            "noCode": "No-code AI-agentbouwers",
-            "n8n": "Alternatieven voor n8n",
-            "personal": "Persoonlijke AI-agents",
-            "hermes": "Alternatieven voor Hermes"
-        },
         "legal": {
-            "terms": "Algemene voorwaarden",
-            "refunds": "Terugbetalingsbeleid",
-            "acceptableUse": "Aanvaardbaar gebruik",
-            "privacy": "Privacybeleid",
-            "cookies": "Cookiebeleid",
+            "terms": "Voorwaarden",
+            "privacy": "Privacy",
+            "cookies": "Cookies",
+            "refunds": "Terugbetalingen",
             "dpa": "Verwerkersovk.",
+            "acceptableUse": "Aanvaardbaar gebruik",
             "partnerTerms": "White label-voorwaarden"
         },
         "copyright": "© {year} Rerun door {legalName}. Alle rechten voorbehouden.",
         "language": "Taal",
-        "categories": {
-            "agencies": "Bureaus",
-            "ecommerce": "E-commerce",
-            "saas": "SaaS",
-            "sales": "Sales",
-            "recruiting": "Recruitment",
-            "real-estate": "Vastgoed",
-            "legal": "Juridisch en compliance",
-            "creators": "Creators",
-            "productivity": "Productiviteit",
-            "other": "Overig"
-        },
         "cookieSettings": "Cookie-instellingen"
     },
     "discord": "Word lid van onze Discord",

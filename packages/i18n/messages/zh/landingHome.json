@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "遇见 <keep>AI <chip>同事</chip></keep>",
-            "tail": "比真人更出色。"
+            "lead": "<chip>AI 同事</chip> <nowrap>为您的企业而生。</nowrap>",
+            "tail": "可在任意 AI 上运行。"
         },
         "subtitle": "聊天机器人只会告诉您怎么做，AI 同事直接把事做完。把您已付费的大模型接入 Rerun，然后派活。",
         "cta": "{price} 开启 5 天试用",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "沿用您已付费的订阅",
-            "router": "或经<router></router>使用任何其他模型"
+            "router": "或经<router></router>使用任何其他模型",
+            "also": "也支持",
+            "openSource": "开源模型"
         },
         "tools": {
             "title": "<chip>同事</chip>用您的工具干活。",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "连接 <chatgpt>ChatGPT</chatgpt>、<claude>Claude</claude> 或 <opencode>OpenCode</opencode>，让同事搞定任务。",
-            "team": "免费邀请团队，一起开干。"
-        }
+            "plans": "将您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok>、</keep><keep><gemini>Gemini</gemini> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 订阅接入 Rerun。",
+            "work": "同事全天帮您找线索、做内容、处理行政等等，合上电脑也不停。"
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "$10,000",
+                "label": "120 美元 Claude 套餐的价值"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "款自动化工具被取代"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "效率提升"
+            }
+        },
+        "demoTitle": "Rerun 应用"
     },
     "cases": {
         "title": "聘用 <keep>AI <chip>同事</chip></keep>",
@@ -599,27 +616,6 @@
                 "view": "查看邮件"
             }
         },
-        "always": {
-            "box": "运营",
-            "desks": {
-                "invoices": "簿记员",
-                "inbox": "行政助理",
-                "nova": "客服专员"
-            },
-            "lines": {
-                "prep": "正在起草您 9 点的简报",
-                "tickets": "已回复 12 个工单",
-                "ready": "您的简报已准备好"
-            },
-            "place": "box-4417 · 德国法尔肯施泰因",
-            "clock": "当地时间 {time}",
-            "theme": "主题",
-            "themes": {
-                "system": "跟随系统",
-                "light": "浅色",
-                "dark": "深色"
-            }
-        },
         "asks": {
             "box": "财务",
             "desk": "簿记员",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>同事</chip>使用您的工具工作，<even>内部工具也不例外。</even>",
         "count": "{count, number}+ 项集成，<own>也可用 MCP 或 API 接入自有工具。</own>"
+    },
+    "useCases": {
+        "title": "给每位<chip>同事</chip>一份工作。",
+        "line": "从您会交给新员工的工作开始。每位同事都已就绪，发出任何内容前都会先问您。",
+        "previous": "上一个用例",
+        "next": "下一个用例",
+        "use": "使用这位同事",
+        "worksWith": "支持 {apps} 及其他 {count, number}+ 款应用",
+        "cases": {
+            "leads": {
+                "title": "寻找契合您产品的潜在客户",
+                "badge": "SDR",
+                "bubble": "每周一为您带来合适的潜在客户，每位都附上待审的首封邮件。"
+            },
+            "linkedin": {
+                "title": "在 LinkedIn 上开发客户",
+                "badge": "LinkedIn 拓客",
+                "bubble": "我在 LinkedIn 上找到您的理想客户，经您确认后逐一发送私信。"
+            },
+            "social": {
+                "title": "发布社交媒体内容",
+                "badge": "社媒运营",
+                "bubble": "我为每个平台写好下周的帖子，您一声令下就发布。"
+            },
+            "blog": {
+                "title": "撰写博客文章",
+                "badge": "内容编辑",
+                "bubble": "给我一个关键词。我来写文章、核实每个事实，再等您审批。"
+            },
+            "assistant": {
+                "title": "接收每日晨报",
+                "badge": "行政助理",
+                "bubble": "每天早上我整理您的收件箱，告诉您三件需要您处理的事。"
+            }
+        },
+        "own": {
+            "title": "为您的岗位定制一位",
+            "badge": "您的岗位",
+            "bubble": "列表里没有？用您自己的话描述工作，我的应用和 AI 由您来选。",
+            "button": "打造您的同事",
+            "apps": "您的应用",
+            "appsLabel": "您的应用，来自 {count, number}+ 款"
+        }
+    },
+    "ai": {
+        "title": "直接用您已付费的 AI。",
+        "tail": "模型由您自由选择。",
+        "line": "用您的套餐登录，无需额外支付 AI 费用。随时切换，绝不被绑定。",
+        "plans": {
+            "label": "用您的套餐登录",
+            "sub": "同一服务商可添加多个账号。"
+        },
+        "others": {
+            "label": "或通过其他方式接入模型",
+            "sub": "密钥、OpenRouter、开源、Rerun 积分"
+        },
+        "caption": "内置备用：每位同事最多 5 个模型。",
+        "hint": {
+            "click": "点击一个 AI 即可切换",
+            "tap": "轻触一个 AI 即可切换"
+        },
+        "limitReached": "{plan} 额度已用完",
+        "crew": {
+            "leadScout": "线索猎手",
+            "copywriter": "文案写手",
+            "executiveAssistant": "行政助理"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "API 密钥",
+            "openSource": "开源",
+            "credits": "Rerun 积分"
+        }
+    },
+    "team": {
+        "title": "<nowrap><chip>AI 团队</chip></nowrap>，用起来像真正的团队。",
+        "line": "把重复的工作交出去，把时间留给真正需要您的事。",
+        "chief": "Chief of Staff",
+        "you": "您",
+        "tiles": {
+            "chief": {
+                "title": "需要时，还有 Chief of Staff。",
+                "sub": "它帮您组建团队，找对合适的同事。您也可以直接和他们沟通。"
+            },
+            "own": {
+                "title": "各有分工，各有记忆。"
+            },
+            "pass": {
+                "title": "他们彼此传递工作。"
+            },
+            "yes": {
+                "title": "敏感内容未经您同意绝不发出。"
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "帮我组建一个找客户的团队。",
+                "answer": "好了。{first}、{second}、{third}。"
+            },
+            "route": {
+                "ask": "这周谁回复了我们的邮件？",
+                "answer": "已向 {coworker} 确认：4 条回复，2 位想通话。"
+            }
+        },
+        "own": {
+            "memory": "记忆",
+            "skills": "技能",
+            "apps": "应用",
+            "computer": "电脑"
+        },
+        "status": {
+            "waiting": "等待中",
+            "working": "工作中",
+            "done": "已完成"
+        },
+        "approval": "给新线索发送 20 封邮件？",
+        "approved": "已批准，正在发送。",
+        "mates": {
+            "leadScout": {
+                "job": "寻找潜在客户",
+                "memory": "目标：10 到 50 人的代理机构",
+                "skill": "筛选线索",
+                "handoff": "{count, plural, other {# 条线索}}",
+                "says": "正在搜索 Google 地图…"
+            },
+            "copywriter": {
+                "job": "逐一撰写邮件",
+                "memory": "语气：简短、友好、不用术语",
+                "skill": "撰写陌生开发邮件",
+                "handoff": "{count, plural, other {# 个通话待预约}}",
+                "says": "正在写第 3/20 封邮件…"
+            },
+            "executiveAssistant": {
+                "job": "预约通话",
+                "memory": "通话：周二到周四，30 分钟",
+                "skill": "预约会议",
+                "handoff": "{count, plural, other {已预约 # 个通话}}",
+                "says": "正在预约 2 个通话…"
+            }
+        }
     }
 }

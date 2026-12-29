@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, other {# thư mục}}",
         "search": "Tìm thư mục",
         "myDrive": "My Drive",
+        "myFiles": "Tệp của tôi",
         "empty": "Không có thư mục",
         "noResults": "Không tìm thấy thư mục",
         "pickOne": "Chọn một thư mục",
@@ -138,6 +139,7 @@
         "connect": "Kết nối tài khoản",
         "reconnect": "Đăng nhập lại",
         "addSlot": "Thêm tài khoản",
+        "addSlotOnWeb": "Hãy thêm tài khoản từ {host}",
         "subscribe": "Chọn gói",
         "askAdmin": "Quản trị viên sẽ kết nối các tài khoản",
         "paused": "Tạm dừng cùng workspace",
@@ -202,6 +204,19 @@
             "add": "Thêm {coworker} vào Slack",
             "inSlack": "Trong Slack",
             "setUp": "Thiết lập Slack"
+        },
+        "telegram": {
+            "stepOpen": "Mở @BotFather trong Telegram.",
+            "stepCreate": "Gửi /newbot và đặt tên là {name}.",
+            "stepPaste": "Dán token nhận được.",
+            "step": "{number}. {text}",
+            "openBotFather": "Mở @BotFather",
+            "token": "Token của bot",
+            "connect": "Kết nối",
+            "give": "Tạo bot cho coworker",
+            "add": "Cấp bot cho {coworker}",
+            "newToken": "Dán token mới",
+            "open": "Mở trong Telegram"
         }
     },
     "own": {

@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import type { AiRegion } from '@rerun/contracts'
+import { readCapped, type AiRegion } from '@rerun/contracts'
 import { transcribeAudio } from '@/lib/ai/transcribe'
 import { appUrl } from '@/lib/app-url'
 import { ATTACHMENT_PATH, ATTACHMENT_REF_KEYS, downloadAttachment, type AttachmentRef } from './linkup/client'
 import type { LinkupAttachment } from './linkup/envelope'
-import { discardBody, discardReader } from '@/lib/net/discard-body'
+import { discardBody } from '@/lib/net/discard-body'
 
 // A file somebody sent to a connected account. Linkup hands an attachment as a `download_url` on its
 // own API, behind the Rerun key, so a coworker can do nothing with it as is. This turns it into what
@@ -117,6 +117,7 @@ const EXTENSION_BY_MIME: Record<string, string> = {
     'audio/wave': 'wav',
     'audio/webm': 'webm',
     'audio/flac': 'flac',
+    'audio/x-flac': 'flac',
     'image/jpeg': 'jpg',
     'image/png': 'png',
     'image/webp': 'webp',
@@ -183,23 +184,6 @@ export function safeFileName(name: string | null | undefined, fallbackStem: stri
 }
 
 // --- Reading the bytes ---
-
-export async function readCapped(stream: ReadableStream<Uint8Array>, maxBytes: number): Promise<Uint8Array | null> {
-    const reader = stream.getReader()
-    const chunks: Uint8Array[] = []
-    let total = 0
-    for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        total += value.byteLength
-        if (total > maxBytes) {
-            discardReader(reader)
-            return null
-        }
-        chunks.push(value)
-    }
-    return Buffer.concat(chunks)
-}
 
 export type Transcription = { transcript: string } | { transcriptError: string }
 

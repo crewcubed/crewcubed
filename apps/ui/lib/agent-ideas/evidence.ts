@@ -17,9 +17,50 @@ const SKIPPED_HEADINGS = new Set(['related'])
 // into "they have no pricing written down", and an agent gets built on our ignorance.
 const SKIPPED_PAGES = new Set(['open-questions'])
 
+const SLUG_STOP = /[\]|]/g
+
+// `[[slug]]` and `[[slug|label]]` as their words. Every `[[` before the same `]` or `|` ends its slug
+// there, so the text after each is read once.
+function wikiLinksAsWords(text: string): string {
+    let out = ''
+    let copied = 0
+    let labelClose = -1
+    let open = text.indexOf('[[')
+    while (open !== -1) {
+        const slugStart = open + 2
+        SLUG_STOP.lastIndex = slugStart
+        const slugEnd = SLUG_STOP.exec(text)?.index
+        if (slugEnd === undefined) break
+        let end = -1
+        let words = ''
+        if (slugEnd > slugStart && text[slugEnd] === ']') {
+            if (text[slugEnd + 1] === ']') {
+                end = slugEnd + 2
+                words = text.slice(slugStart, slugEnd)
+            }
+        } else if (slugEnd > slugStart) {
+            if (labelClose <= slugEnd) {
+                const close = text.indexOf(']', slugEnd + 1)
+                labelClose = close === -1 ? text.length : close
+            }
+            if (labelClose > slugEnd + 1 && text[labelClose + 1] === ']') {
+                end = labelClose + 2
+                words = text.slice(slugEnd + 1, labelClose)
+            }
+        }
+        if (end === -1) {
+            open = text.indexOf('[[', slugEnd + 1)
+            continue
+        }
+        out += text.slice(copied, open) + words
+        copied = end
+        open = text.indexOf('[[', end)
+    }
+    return out + text.slice(copied)
+}
+
 function flatten(text: string): string {
-    return text
-        .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, slug: string, label?: string) => label ?? slug)
+    return wikiLinksAsWords(text)
         .replace(/\*\*/g, '')
         .replace(/\s+/g, ' ')
         .trim()

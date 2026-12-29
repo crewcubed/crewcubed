@@ -49,7 +49,7 @@ vi.mock('node:module', async importOriginal => {
     return { ...mocked, default: mocked }
 })
 
-const { CODEX_VERSION, codexCommand, codexHasAgentsSwitch, codexOffPin, codexPath, parseCodexVersion } = await import('./codex-cli.js')
+const { CODEX_VERSION, codexCommand, codexHasAgentsSwitch, codexHasAppDefaults, codexOffPin, codexPath, parseCodexVersion } = await import('./codex-cli.js')
 
 const ENGINE_DIR = resolve(import.meta.dirname, '../..')
 const REPO_DIR = resolve(ENGINE_DIR, '../..')
@@ -118,11 +118,31 @@ describe('codexHasAgentsSwitch', () => {
     })
 })
 
+describe('codexHasAppDefaults', () => {
+    it('is true from the Codex the app settings were read back against, the pinned one included', () => {
+        expect(codexHasAppDefaults('0.171.0')).toBe(true)
+        expect(codexHasAppDefaults(CODEX_VERSION)).toBe(true)
+    })
+
+    it('is false for an older Codex, the one the provider carries included, and for one it could not read', () => {
+        expect(codexHasAppDefaults('0.170.2')).toBe(false)
+        expect(codexHasAppDefaults('0.144.6')).toBe(false)
+        expect(codexHasAppDefaults(null)).toBe(false)
+    })
+})
+
 describe('parseCodexVersion', () => {
     it('reads the version from `codex --version` and from the app-server user agent', () => {
         expect(parseCodexVersion('codex-cli 0.166.0\n')).toBe('0.166.0')
         expect(parseCodexVersion('rerun-engine/0.159.3 (Ubuntu 24.4.0; x86_64) unknown (rerun-engine; 1)')).toBe('0.159.3')
         expect(parseCodexVersion('codex-cli 0.167.0-alpha.4')).toBe('0.167.0-alpha.4')
+        expect(parseCodexVersion('codex-cli 12.0.1 (build 3.4.5)')).toBe('12.0.1')
+    })
+
+    it('reads a long run of digits in one pass', () => {
+        const started = performance.now()
+        parseCodexVersion(`${'1'.repeat(100_000)}x`)
+        expect(performance.now() - started).toBeLessThan(250)
     })
 
     it('answers null for anything else', () => {

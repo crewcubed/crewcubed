@@ -4,6 +4,7 @@ import {
     ENGINE_CAPABILITY_MODEL_ROUTES,
     ENGINE_CAPABILITY_AUTOMATION_EFFORT,
     ENGINE_CAPABILITY_BRAIN_SEARCH,
+    ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS,
     ENGINE_CAPABILITY_BROWSER_ALLOWED_SITES,
     ENGINE_CAPABILITY_BROWSER_FRESH_SESSION,
     ENGINE_CAPABILITY_APPROVER,
@@ -34,6 +35,8 @@ import {
     ENGINE_CAPABILITY_AZURE,
     ENGINE_CAPABILITY_MICROSOFT,
     ENGINE_CAPABILITY_HELD_TRIGGER,
+    ENGINE_CAPABILITY_IMPORT_KEEP_OFF,
+    ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS,
     ENGINE_CAPABILITY_MCP_FILE_SECRETS,
     ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
     ENGINE_CAPABILITY_MEMORY_UPDATE,
@@ -51,6 +54,7 @@ import {
     ENGINE_CAPABILITY_SIDE_QUESTION,
     ENGINE_CAPABILITY_VAULT,
     ENGINE_CAPABILITY_VAULT_INSTANCE,
+    ENGINE_CAPABILITY_VAULT_KEEP_SCHEME,
     ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
     ENGINE_CAPABILITY_VAULT_RENAME,
     type ReasoningEffort,
@@ -117,6 +121,7 @@ const CAPABILITY_CHECKS = {
     supportsBrainSkillAudience: ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
     supportsBrainSkillEditors: ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
     supportsBrainSkillHistory: ENGINE_CAPABILITY_BRAIN_SKILL_HISTORY,
+    supportsBrainPageAccess: ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS,
     supportsScriptRoutines: ENGINE_CAPABILITY_SCRIPT_ROUTINES,
     supportsScheduleWeeks: ENGINE_CAPABILITY_SCHEDULE_WEEKS,
     supportsAutomationEffort: ENGINE_CAPABILITY_AUTOMATION_EFFORT,
@@ -130,6 +135,8 @@ const CAPABILITY_CHECKS = {
     supportsVaultInstance: ENGINE_CAPABILITY_VAULT_INSTANCE,
     // A Vault item keeps the OAuth app a person registered at the provider, and hands it back to the hub.
     supportsVaultOAuthClient: ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
+    // A key replaced in a Vault item takes the scheme of the value it replaces (`keepScheme`).
+    supportsVaultKeepScheme: ENGINE_CAPABILITY_VAULT_KEEP_SCHEME,
     // The Chief of Staff manages the Vault, and its brief may carry more than 64 tools.
     supportsForemanVault: ENGINE_CAPABILITY_FOREMAN_VAULT,
     // The Chief of Staff's suggest_service keeps the coworker its card connects the apps to.
@@ -158,6 +165,10 @@ const CAPABILITY_CHECKS = {
     supportsCoworkerIntro: ENGINE_CAPABILITY_COWORKER_INTRO,
     // A trigger call may ask to wait for a person: an older box would run it at once.
     supportsHeldTrigger: ENGINE_CAPABILITY_HELD_TRIGGER,
+    // An imported copy may keep its routines or its webhooks off: an older box switches them all on.
+    supportsImportKeepOff: ENGINE_CAPABILITY_IMPORT_KEEP_OFF,
+    // A copy from a share link may leave out the MCP servers that start a command: an older box keeps them.
+    supportsImportDropCommands: ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS,
 } as const
 
 type CapabilityCheck = (conn: EngineConnection) => Promise<boolean>
@@ -196,6 +207,7 @@ export const {
     supportsBrainSkillAudience,
     supportsBrainSkillEditors,
     supportsBrainSkillHistory,
+    supportsBrainPageAccess,
     supportsScriptRoutines,
     supportsScheduleWeeks,
     supportsAutomationEffort,
@@ -204,6 +216,7 @@ export const {
     supportsVaultRename,
     supportsVaultInstance,
     supportsVaultOAuthClient,
+    supportsVaultKeepScheme,
     supportsForemanVault,
     supportsServiceTarget,
     supportsForemanToolRules,
@@ -219,6 +232,8 @@ export const {
     supportsReadOnly,
     supportsCoworkerIntro,
     supportsHeldTrigger,
+    supportsImportKeepOff,
+    supportsImportDropCommands,
 } = capabilityChecks(CAPABILITY_CHECKS)
 
 // A box older than ENGINE_CAPABILITY_DEEP_EFFORT refuses an effort past `high`, in an agent's config as

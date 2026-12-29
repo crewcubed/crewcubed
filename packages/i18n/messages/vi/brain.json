@@ -94,7 +94,7 @@
         "lastEdited": "Sửa lần cuối",
         "lastEditedValue": "{time} bởi {author}",
         "deleteTitle": "Xóa \"{title}\"?",
-        "deleteDescription": "Các coworker sẽ không đọc trang này nữa và các trang khác liên kết đến nó sẽ mất liên kết."
+        "deleteDescription": "Trang này sẽ bị xóa vĩnh viễn cùng lịch sử phiên bản. Các trang liên kết đến nó sẽ mất liên kết."
     },
     "newPage": {
         "slugInvalid": "Tiêu đề cần có ít nhất một chữ cái hoặc chữ số.",
@@ -371,5 +371,20 @@
             "restoreDescription": "Skill sẽ trở lại nội dung lúc đó. Phiên bản hiện tại vẫn nằm trong lịch sử.",
             "empty": "Skill này chưa có phiên bản nào được ghi lại."
         }
+    },
+    "access": {
+        "label": "Quyền truy cập",
+        "everyone": "Toàn bộ workspace",
+        "search": "Tìm người, Boxes, coworker",
+        "empty": "Không tìm thấy",
+        "members": "Thành viên",
+        "boxes": "Boxes",
+        "coworkers": "Coworker",
+        "viaBox": "qua Box",
+        "readsAll": "Mọi trang",
+        "nobody": "Chưa có ai",
+        "remove": "Gỡ {name}",
+        "edit": "Chỉnh sửa",
+        "restricted": "Bị giới hạn"
     }
 }

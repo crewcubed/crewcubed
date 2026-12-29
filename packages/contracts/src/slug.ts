@@ -14,12 +14,20 @@ export function escapeRegExp(text: string): string {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+// The text without the run at its end of the characters `char` matches, a pattern of one character
+// without the `g` flag: read back from the end, one character at a time.
+export function trimEndMatching(text: string, char: RegExp): string {
+    let end = text.length
+    while (end > 0 && char.test(text[end - 1])) end--
+    return text.slice(0, end)
+}
+
 export function slugify(input: string, options: { maxLength?: number } = {}): string {
     const slug = foldText(input)
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-    return options.maxLength === undefined ? slug : slug.slice(0, options.maxLength).replace(/-+$/, '')
+        .replace(/^-|-$/g, '')
+    return options.maxLength === undefined ? slug : slug.slice(0, options.maxLength).replace(/-$/, '')
 }
 
 // The folder the engine files a skill, a schedule or a trigger under, and the slug the hub predicts
@@ -32,6 +40,6 @@ export function engineSlug(name: string): string {
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
+        .replace(/^-|-$/g, '')
         .slice(0, ENGINE_SLUG_MAX)
 }

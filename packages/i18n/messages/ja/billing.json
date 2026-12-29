@@ -838,7 +838,10 @@
                 "generate": "楽曲"
             },
             "image": {
-                "generate": "画像"
+                "generate": "画像",
+                "gpt": {
+                    "generate": "GPT 画像"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "{date}に終了",
         "pastDue": "お支払いが拒否されました",
         "manage": "お使いのスマートフォンで管理してください。"
+    },
+    "referralPreview": {
+        "title": "友だちが{brand}に招待しています",
+        "titleNamed": "{name}さんが{brand}に招待しています",
+        "description": "あなたのために働くAIコワーカー。このリンクから登録すると、お二人とも{brand}が1か月無料になります。"
     },
     "invite": {
         "title": "友達が登録すると、お互いに1か月分がもらえます",

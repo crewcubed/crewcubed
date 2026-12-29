@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '../../../../../packages/contracts/test/time-budget.js'
 import { pageFacts } from './page-facts.js'
 
 const FULL_PAGE = `<!doctype html>
@@ -23,6 +24,17 @@ const FULL_PAGE = `<!doctype html>
 </html>`
 
 describe('pageFacts', () => {
+    it('reads a tag with a long attribute name in one pass', () => {
+        const started = performance.now()
+        pageFacts(`<html><head><meta ${'a'.repeat(100_000)}></head></html>`, { url: 'https://altarflow.com/', source: 'served' })
+        expect(performance.now() - started).toBeLessThan(250)
+    })
+
+    it.each(['<title>', '<h1>', '<nav ', '<meta ', '<html ', '<script type="application/ld+json">'])('reads a page of unclosed %s once', opening => {
+        const html = opening.repeat(Math.ceil(100_000 / opening.length))
+        expect(elapsedWarmMs(() => pageFacts(html, { url: 'https://altarflow.com/', source: 'served' }), () => pageFacts(FULL_PAGE, { url: 'https://altarflow.com/', source: 'served' }))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
     it('reads the head, the JSON-LD and the links a crawler sees', () => {
         expect(pageFacts(FULL_PAGE, { url: 'https://altarflow.com/', source: 'served' })).toBe(
             [

@@ -52,6 +52,7 @@
         "moreFor": "{title} 더 보기",
         "loadOlderFailed": "이전 대화를 불러오지 못했어요. 다시 시도하세요",
         "fromSlack": "Slack에서 시작됨",
+        "fromTelegram": "Telegram에서 시작",
         "archive": "보관",
         "stopAndArchive": "중지하고 보관",
         "archiveFor": "{title} 보관",
@@ -297,6 +298,7 @@
         "unreachable": "이 동료의 엔진에 연결할 수 없어요.",
         "updateFailed": "업데이트하지 못했어요",
         "lockedByKind": "Chief of Staff는 이 기능을 항상 유지해요.",
+        "soundNeedsChatgpt": "ChatGPT 구독으로 사용할 수 있어요",
         "unavailableTitle": "기능을 사용할 수 없음",
         "intro": "이 동료가 할 수 있는 일을 고르세요. 다음 실행부터 적용돼요.",
         "about": "{capability} 정보",
@@ -430,6 +432,11 @@
                 "label": "연결된 컴퓨터 사용",
                 "blurb": "사람들이 연결한 PC에서 작업",
                 "help": "동료가 {brand} 데스크톱 앱으로 워크스페이스에 연결된 컴퓨터(# 이름)에서 명령을 실행하고, 파일을 읽고 쓰고, 긴 작업을 시작할 수 있어요. 허용된 폴더 밖의 모든 명령과 폴더는 컴퓨터 소유자가 따로 정하지 않았다면 대화에서 승인을 기다려요."
+            },
+            "sound": {
+                "label": "Sound",
+                "blurb": "음악, 효과음, 목소리",
+                "help": "동료가 OpenAI Sound로 효과음, 배경음, 연주곡, 목소리를 만들 수 있어요. 파일에 저장되고 채팅에서 재생돼요. ChatGPT 유료 요금제에서만 가능하고, 생성할 때마다 요금제 사용량이 차감되며, 노래나 보컬은 만들 수 없어요."
             },
             "meetings": {
                 "label": "통화 참여",
@@ -879,10 +886,16 @@
         "removedFromBrain": "{name}이(가) 더 이상 {skill}을(를) 사용하지 않아요"
     },
     "shareAgentDialog": {
-        "titleLink": "공유 링크",
-        "titleShare": "{name} 공유",
-        "descriptionLink": "복사본이 필요한 사람에게 보내세요. 아직 계정이 없어도 돼요.",
-        "descriptionShare": "복사본에 함께 보낼 항목을 고르세요. 동료를 이루는 모든 것은 이미 포함돼요.",
+        "title": "{name} 공유",
+        "description": "한 일, 또는 동료 그 자체.",
+        "choice": {
+            "copy": {
+                "title": "동료 보내기"
+            },
+            "stats": {
+                "title": "통계 보여주기"
+            }
+        },
         "done": "완료",
         "cancel": "취소",
         "packing": "동료 준비 중…",
@@ -901,7 +914,15 @@
         "fresh": "이 링크를 가진 누구나 자기 보드에 이 동료의 복사본을 추가할 수 있어요. 언제든 취소할 수 있어요.",
         "copy": "공유 링크 복사"
     },
-    "shareAgentOptions": {
+    "shareAgentSend": {
+        "alwaysTitle": "항상 함께",
+        "always": {
+            "personality": "성격",
+            "skills": "스킬",
+            "routines": "루틴",
+            "webhooks": "웹훅"
+        },
+        "dataTitle": "데이터, 원하면",
         "memories": "기억",
         "memoriesCount": "{count, plural, other {기억 #개}} · {size}",
         "memoriesEmpty": "아직 기억한 내용이 없어요",
@@ -910,11 +931,42 @@
         "databaseEmpty": "아직 표가 없어요",
         "files": "작업 공간 파일",
         "filesCount": "{count, plural, other {파일 #개}} · {size}",
-        "filesEmpty": "아직 파일이 없어요"
+        "filesEmpty": "아직 파일이 없어요",
+        "neverTitle": "절대 전달되지 않아요",
+        "never": {
+            "keys": "{count, plural, =0 {API 키} other {API 키 #개}}",
+            "accounts": "{count, plural, =0 {연결된 계정} other {연결된 계정 #개}}",
+            "conversations": "대화"
+        }
     },
-    "shareAgentSafety": {
-        "title": "민감한 데이터는 제거돼요",
-        "description": "위에서 무엇을 고르든 API 키, 연결된 계정, 대화 기록은 워크스페이스 밖으로 나가지 않아요. 인증 정보가 담긴 것 같은 파일은 빠지고, 앱은 연결이 해제된 상태로 전달돼 링크를 연 사람이 직접 인증해요."
+    "shareAgentStats": {
+        "card": {
+            "portrait": "직무",
+            "start": "막 합류",
+            "work": "업무",
+            "apps": "앱",
+            "hour": "시간대",
+            "invite": "나도 만들기"
+        },
+        "cardLabel": "{label}, 카드 {index}/{count}",
+        "format": "형식",
+        "story": "스토리",
+        "square": "정사각형",
+        "download": "다운로드",
+        "copyLink": "링크 복사",
+        "shareOn": "{network}에 공유",
+        "shareText": "{brand}의 제 동료 {name}을(를) 소개해요.",
+        "failed": "완료하지 못했어요. 다시 시도해 주세요.",
+        "downloadFailed": "카드를 다운로드하지 못했어요. 다시 시도해 주세요.",
+        "loadFailed": "카드를 그리지 못했어요. 머신이 응답하지 않아요. 잠시 후 다시 시도해 주세요.",
+        "retry": "다시 시도",
+        "publishTitle": "{name} 페이지를 공개할까요?",
+        "publishBody": "링크가 있는 누구나 카드를 볼 수 있어요: 이름, 얼굴, 숫자. 대화는 절대 보이지 않아요.",
+        "publish": "공개하기",
+        "stopSharing": "공유 중지",
+        "stopTitle": "{name}의 페이지 공유를 중지할까요?",
+        "stopBody": "링크가 바로 작동하지 않아요. 게시물이나 메시지에서 열어도 아무것도 보이지 않아요. 다시 공유하면 새 링크가 만들어져요.",
+        "stopped": "페이지가 다시 비공개가 됐어요"
     },
     "sharedLinksSection": {
         "revokeFailed": "이 링크를 취소할 수 없어요",
@@ -1498,5 +1550,8 @@
             "failed": "확인하지 못했어요. 다시 시도하는 중"
         },
         "pick": "{address} 사용"
+    },
+    "coworkerRequests": {
+        "askedBy": "{name} 요청 · {title}"
     }
 }

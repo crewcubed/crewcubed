@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: ИИ служители с твоя план за ChatGPT или Claude",
-        "description": "Наеми ИИ служители за продажби, поддръжка, маркетинг и администрация. Работят с плана ти за ChatGPT или Claude или с API ключ. {trialDays} дни безплатно."
+        "title": "Rerun: ИИ агенти за твоя бизнес, с всеки ИИ модел",
+        "description": "ИИ колеги за продажби, поддръжка, маркетинг и администрация. Работят цял ден, дори при затворен лаптоп, с плана ти за ChatGPT или Claude. {trialDays} дни за {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Шаблони",
             "whiteLabel": "White label",
             "pricing": "Цени",
-            "community": "Общност",
-            "resources": "Ресурси"
+            "affiliates": "Партньори",
+            "community": "Общност"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Присъедини се към общността и получи помощ веднага."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Документация",
-                "description": "Създавай, свързвай и пускай колегите си."
-            },
-            "blog": {
-                "label": "Блог",
-                "description": "Новини, ръководства и сценарии за колеги."
-            }
-        },
         "faq": "Въпроси",
         "solution": "Решение",
-        "trialCta": "Опитай за 0 $",
+        "trialCta": "Пробвай {trialDays} дни за {free}",
         "openMenu": "Отваряне на менюто",
         "closeMenu": "Затваряне на менюто",
         "menu": "Меню",
         "main": "Основно",
-        "starOnGithub": "Звезда в GitHub",
         "login": "Вход",
         "download": "Изтегляне",
         "openWebApp": "Уеб приложение",
@@ -176,10 +165,10 @@
             "download": "Изтегляне на лого"
         },
         "featureGroups": {
-            "coworkers": "Твоите колеги",
-            "how": "Как работят",
-            "everywhere": "Навсякъде",
-            "control": "Ти контролираш"
+            "team": "Твоят екип",
+            "work": "Какво правят",
+            "control": "Твоят AI и контролът",
+            "everywhere": "Навсякъде"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Започни безплатно сега",
     "finalCta": {
-        "proof": "{count}+ бизнеса работят с Rerun",
-        "titleLead": "Наеми колеги с плана, <switch></switch>",
-        "titleTail": "който <mark>вече плащаш.</mark>",
-        "steps": {
-            "plug": "Свържи абонамента си",
-            "hire": "Настрой колегите си",
-            "run": "Води бизнеса си с колеги"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun вече е с отворен код<wide> под AGPL-3.0</wide>",
-        "cta": "Дай ни звезда в GitHub"
+        "proof": "{count, number}+ потребители вярват на Rerun",
+        "title": "Ще наемеш ли първия си <chip>колега</chip>?",
+        "line": "{trialDays} дни, за да пуснеш {agents} колеги да работят с ИИ, за който вече плащаш. Картата ти се запазва днес и нищо не се таксува преди ден {chargeDay}.",
+        "note": "{free} днес · отказ с един клик"
     },
     "footer": {
-        "ctaTitle": "Първият ти колега е на<br></br>три минути от теб",
-        "ctaButton": "Започни безплатно",
-        "tagline": "Повери работата на колеги. Създай ги, гледай как работят и следи всичко.",
+        "tagline": "AI колеги, които работят с AI, за който вече плащаш. Цял ден, дори със затворен лаптоп.",
         "productHuntAlt": "Rerun - ИИ колеги с отворен код, които наистина вършат работата | Product Hunt",
+        "social": "Rerun в {network}",
         "columns": {
-            "features": "Функции",
+            "product": "Продукт",
+            "useCases": "Приложения",
             "industries": "Сектори",
-            "solutions": "Решения",
             "compare": "Сравнения",
-            "guides": "Ръководства",
             "resources": "Ресурси",
-            "legal": "Правна информация"
+            "company": "Компания"
         },
-        "resources": {
-            "about": "За нас",
-            "docs": "Документация",
-            "github": "GitHub",
-            "pricing": "Цени",
-            "support": "Поддръжка",
-            "templates": "Шаблони",
-            "compare": "Сравнения",
+        "links": {
+            "download": "Изтегляне",
+            "allFeatures": "Всички функции",
+            "allUseCases": "Всички приложения",
+            "agencies": "Агенции",
+            "allIndustries": "Всички сектори",
+            "allComparisons": "Всички сравнения",
             "blog": "Блог",
+            "docs": "Документация",
             "academy": "Академия",
+            "templates": "Шаблони",
+            "whatsNew": "Какво ново",
+            "support": "Поддръжка",
+            "personalAgents": "Лични ИИ агенти",
+            "openSourceAgents": "AI агенти с отворен код",
+            "about": "За нас",
             "findExpert": "Намери експерт",
             "becomeExpert": "Стани експерт",
-            "whatsNew": "Какво ново",
             "brandKit": "Брандкит",
+            "partnerBadge": "Партньорски знак",
             "community": "Общност",
-            "affiliate": "Партньорска програма",
-            "partnerBadge": "Партньорски знак"
+            "contact": "Контакт"
         },
         "compareLink": "Rerun срещу {name}",
-        "guides": {
-            "aiEmployees": "ИИ служители",
-            "smallBusiness": "ИИ агенти за малък бизнес",
-            "cost": "Цена на ИИ служител",
-            "noCode": "No-code конструктори на ИИ агенти",
-            "n8n": "Алтернативи на n8n",
-            "personal": "Лични ИИ агенти",
-            "hermes": "Алтернативи на Hermes"
-        },
         "legal": {
-            "terms": "Условия за ползване",
-            "refunds": "Политика за възстановяване",
-            "acceptableUse": "Допустимо ползване",
-            "privacy": "Политика за поверителност",
-            "cookies": "Политика за бисквитките",
+            "terms": "Условия",
+            "privacy": "Поверителност",
+            "cookies": "Бисквитки",
+            "refunds": "Възстановяване",
             "dpa": "DPA",
+            "acceptableUse": "Допустимо ползване",
             "partnerTerms": "Условия за White Label"
         },
         "copyright": "© {year} Rerun от {legalName}. Всички права запазени.",
         "language": "Език",
-        "categories": {
-            "agencies": "Агенции",
-            "ecommerce": "Е-търговия",
-            "saas": "SaaS",
-            "sales": "Продажби",
-            "recruiting": "Подбор",
-            "real-estate": "Недвижими имоти",
-            "legal": "Право и съответствие",
-            "creators": "Създатели",
-            "productivity": "Продуктивност",
-            "other": "Други"
-        },
         "cookieSettings": "Настройки за бисквитки"
     },
     "discord": "Влез в Discord",

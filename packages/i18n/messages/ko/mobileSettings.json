@@ -27,6 +27,8 @@
         "deleteAccount": "계정 삭제",
         "server": "서버",
         "voice": "통화 음성",
+        "microphone": "마이크",
+        "microphoneSystem": "자동",
         "appLock": "앱 잠금",
         "openLinks": "링크 열기",
         "coworkerList": "동료 목록"
@@ -283,6 +285,7 @@
         "textSmall": "작게",
         "textDefault": "기본",
         "textLarge": "크게",
+        "contextGauge": "컨텍스트 게이지",
         "mode": "모드",
         "previewMine1": "견적 건으로 클라라에게 다시 연락해 줄래요?",
         "previewTheirs1": "완료했어요. 오늘 아침에 메시지를 보냈고, 오늘 밤 전에 답장이 올 거예요.",
@@ -338,6 +341,7 @@
             "linkedin": "LinkedIn에서 잠재 고객 찾기",
             "whatsapp": "WhatsApp에서 답장",
             "slack": "Slack에 참여",
+            "telegram": "동료마다 Telegram 봇",
             "x": "X에 게시, 게시물당 결제"
         }
     }

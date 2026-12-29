@@ -1,4 +1,5 @@
 import type { RemoteOs } from './remote-computer.js'
+import { trimEndMatching } from './slug.js'
 
 // Paths on a linked computer, read the same way by the engine (to know when to ask) and by the
 // computer's worker (which checks the real path, links followed, before touching anything).
@@ -66,7 +67,7 @@ export function resolveRemotePath(path: string, workDir: string, os: RemoteOs, h
 // The folder a path sits in, written the way the path is.
 export function remoteParentOf(path: string): string {
     const separator = path.includes('\\') && !path.includes('/') ? '\\' : '/'
-    const at = path.replace(/[\\/]+$/, '').lastIndexOf(separator)
+    const at = trimEndMatching(path, /[\\/]/).lastIndexOf(separator)
     if (at <= 0) return path.slice(0, at + 1) || path
     return /^[a-z]:$/i.test(path.slice(0, at)) ? path.slice(0, at + 1) : path.slice(0, at)
 }

@@ -154,7 +154,7 @@ export const KNOWLEDGE_TOOL_DEFS = [
     },
     {
         name: 'delete_brain_page',
-        description: 'Delete a page of the Brain: no coworker reads it any more, and the links to it from other pages break. Requires confirm: true.',
+        description: 'Delete a page of the Brain for good, with its version history: no coworker reads it any more, and the links to it from other pages break. Requires confirm: true.',
         inputSchema: {
             type: 'object',
             properties: { slug: { type: 'string' }, confirm: { type: 'boolean' } },
@@ -166,6 +166,25 @@ export const KNOWLEDGE_TOOL_DEFS = [
         description:
             'List the skills of the Brain: one shared copy each, kept in one place. `audience` says who uses it: `wholeWorkspace` true for every coworker, otherwise the Boxes (every coworker in them, the ones added later included) and the coworkers named, with their ids and names. `editors` lists the coworkers an admin let change its content (an admin chooses them in the Brain); they never change who uses it nor delete it.',
         inputSchema: { type: 'object', properties: {} },
+    },
+    {
+        name: 'get_brain_skill',
+        description: 'Read one skill of the Brain (list_brain_skills) in full: its `body`, the paths of the `files` it bundles, who uses it and who may edit it. get_skill reads only the skills of one coworker.',
+        inputSchema: { type: 'object', properties: { slug: { type: 'string' } }, required: ['slug'] },
+    },
+    {
+        name: 'update_brain_skill',
+        description:
+            'Change what a skill of the Brain says, for every coworker that uses it: the new `body` and/or `description` replace the old ones, its files stay. The version before is kept in its history in the Brain, signed by the member behind the key. Same right as Edit in the Brain.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                slug: { type: 'string' },
+                body: { type: 'string', description: 'The whole new text of the skill, in markdown.' },
+                description: { type: 'string', description: 'When coworkers should use it.' },
+            },
+            required: ['slug'],
+        },
     },
     {
         name: 'share_skill_to_brain',

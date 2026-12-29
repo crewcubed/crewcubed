@@ -17,6 +17,7 @@
         "web_fetch": "Загрузка страницы",
         "web_search": "Поиск в интернете",
         "WebSearch": "Поиск в интернете",
+        "x_search": "Поиск в X",
         "leads_people_search": "Поиск людей",
         "leads_email_find": "Поиск почты",
         "leads_email_verify": "Проверка почты",
@@ -85,6 +86,7 @@
         "card_table": "Показал таблицу",
         "card_file": "Показал файл",
         "image_generation": "Создал изображение",
+        "sound_generation": "Создать звук",
         "table_view_save": "Сохранил вид таблицы",
         "table_view_delete": "Удалил вид таблицы",
         "rerun_hub_service_search": "Поиск приложений",
@@ -121,6 +123,8 @@
         "upsert_skill": "Запись навыка",
         "delete_skill": "Удаление навыка",
         "list_brain_skills": "Навыки Brain",
+        "get_brain_skill": "Чтение навыка Brain",
+        "update_brain_skill": "Изменение навыка Brain",
         "share_skill_to_brain": "Навык в Brain",
         "set_brain_skill_audience": "Кому доступен навык",
         "delete_brain_skill": "Удаление навыка Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Читает страницу",
         "web_search": "Ищет в интернете",
         "WebSearch": "Ищет в интернете",
+        "x_search": "Ищет в X",
         "leads_people_search": "Ищет людей",
         "leads_email_find": "Ищет почту",
         "leads_email_verify": "Проверяет почту",
@@ -245,6 +250,7 @@
         "brain_write": "Пишет в Brain",
         "vision_analyze": "Смотрит на изображение",
         "image_generation": "Создаёт изображение",
+        "sound_generation": "Создание звука",
         "delegate_tasks": "Передаёт задачи",
         "call_agent": "Вызывает коллегу",
         "team_status": "Проверяет команду",
@@ -436,7 +442,10 @@
             "generate": "Создаёт музыку"
         },
         "image": {
-            "generate": "Создаёт изображение"
+            "generate": "Создаёт изображение",
+            "gpt": {
+                "generate": "Создаёт GPT-изображение"
+            }
         }
     },
     "errors": {

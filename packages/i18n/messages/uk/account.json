@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Новий рядок",
         "enterKeySendHint": "Shift + Enter для нового рядка",
         "enterKeyNewLineHint": "{mod} + Enter надсилає",
+        "contextGauge": "Індикатор контексту",
+        "contextGaugeHint": "Показує в полі повідомлення, наскільки заповнена розмова.",
         "linksHint": "Де відкривається посилання з чату.",
         "animations": "Анімації",
         "reduceMotion": "Менше анімації",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Ваша система вже зменшує анімацію",
         "holidayTheme": "Святкова тема",
         "holidayThemeHint": "Шапки Санти й сніг, до 6 січня"
+    },
+    "microphone": {
+        "title": "Мікрофон",
+        "input": "Вхід",
+        "systemDefault": "Системний",
+        "numbered": "Мікрофон {index}"
     },
     "profile": {
         "photo": "Фото",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Резервні коди",
             "left": "Залишилося {left, number} з {total, number} · для входу без телефона",
-            "few": "{left, plural, one {Залишився лише # код} few {Залишилося лише # коди} many {Залишилося лише # кодів} other {Залишилося лише # коду}} з {total, number}: створіть нові",
+            "few": "{left, plural, =0 {Кодів не залишилося} one {Залишився лише # код із {total, number}} few {Залишилося лише # коди з {total, number}} many {Залишилося лише # кодів із {total, number}} other {Залишилося лише # коду з {total, number}}}: створіть нові",
             "newCodes": "Нові коди",
             "newTitle": "Створити нові резервні коди?",
             "newDescription": "Збережені коди перестануть працювати."
