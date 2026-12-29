@@ -7,7 +7,7 @@
             "crew": [
                 {
                     "name": "Finn",
-                    "cube": "Tempo",
+                    "cube": "Sage",
                     "role": "Health & Fitness",
                     "dept": "Wellness",
                     "description": "Builds a workout and habit plan that fits your week, keeps track of how it is going, and helps with sleep, steps and staying on it.",
@@ -31,7 +31,7 @@
             "crew": [
                 {
                     "name": "Marco",
-                    "cube": "Trek",
+                    "cube": "Skye",
                     "role": "Travel",
                     "dept": "Travel",
                     "description": "Plans your trips from idea to packing list: compares flights and places to stay, builds the day-by-day plan, and tracks what to sort out before you leave.",
@@ -55,7 +55,7 @@
             "crew": [
                 {
                     "name": "Bo",
-                    "cube": "Buck",
+                    "cube": "Rex",
                     "role": "Home Upkeep",
                     "dept": "Upkeep",
                     "description": "Keeps a schedule of upkeep for your home and car, explains what a repair involves, and helps you find and compare people to do it.",
@@ -76,7 +76,7 @@
             "crew": [
                 {
                     "name": "Daisy",
-                    "cube": "Sunny",
+                    "cube": "Pip",
                     "role": "Pets",
                     "dept": "Pets",
                     "description": "Keeps your pets' routine: feeding, walks, grooming, vet visits and medicine reminders, and helps you find a sitter, a groomer or a vet.",
@@ -97,7 +97,7 @@
             "crew": [
                 {
                     "name": "Nell",
-                    "cube": "Page",
+                    "cube": "Marlowe",
                     "role": "Tutor",
                     "dept": "Study",
                     "description": "Explains any subject at your level, makes practice questions and quizzes, and builds a study plan for a test or a skill you want to learn.",
@@ -119,7 +119,7 @@
             "crew": [
                 {
                     "name": "Reid",
-                    "cube": "Morgan",
+                    "cube": "Ace",
                     "role": "Job Hunt",
                     "dept": "Career",
                     "description": "Finds job openings that fit you, tailors your resume and cover letter to each one, tracks your applications and gets you ready for interviews.",
@@ -140,7 +140,7 @@
             "crew": [
                 {
                     "name": "Knox",
-                    "cube": "Bolt",
+                    "cube": "Sarge",
                     "role": "Scam Guard",
                     "dept": "Safety",
                     "description": "Looks over any message, email, call, link or offer you are unsure about, tells you what looks wrong with it, and what to do next.",
@@ -161,7 +161,7 @@
             "crew": [
                 {
                     "name": "Jules",
-                    "cube": "Judd",
+                    "cube": "Quill",
                     "role": "Letters & Paperwork",
                     "dept": "Paperwork",
                     "description": "Explains a letter, a contract, a form or a notice in plain words, tells you what it asks of you and by when, and keeps your renewals and deadlines in one place.",
@@ -185,7 +185,7 @@
             "crew": [
                 {
                     "name": "Wren",
-                    "cube": "Stella",
+                    "cube": "Nana",
                     "role": "Kids & School",
                     "dept": "Family",
                     "description": "Keeps track of school dates, forms, activities and rides, and offers age-fitting ideas for routines, chores, screen time and the hard days.",
@@ -209,7 +209,7 @@
             "crew": [
                 {
                     "name": "Gigi",
-                    "cube": "Gem",
+                    "cube": "Fizz",
                     "role": "Gifts & Occasions",
                     "dept": "Occasions",
                     "description": "Remembers birthdays, anniversaries and holidays, suggests gifts that fit the person and the budget, and helps plan the day.",

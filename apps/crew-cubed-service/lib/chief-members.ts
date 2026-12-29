@@ -1,5 +1,5 @@
 // What every change that makes a Crew Member shares (lib/chief-changes.ts, lib/chief-setup.ts).
-import { chiefIdOf, CUBE_NAMES, type OrganizationTemplate } from '@rerun/contracts'
+import { chiefIdOf, CUBE_NAMES, HOME_CUBE_NAMES, type OrganizationTemplate } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { ChiefRefusal } from './chief-errors.js'
@@ -25,13 +25,15 @@ const cubePictures = z.object({ images: z.array(z.object({ id: z.string(), name:
 const wearers = z.object({ agents: z.array(z.looseObject({ look: z.unknown() })) })
 const wornPicture = z.looseObject({ image: z.looseObject({ id: z.string() }) })
 
-// The cube picture a new Crew Member wears: its namesake's, else one nobody here wears yet, never Chief's. Our apps
-// draw a cube for one without a picture; the hub's web page shows initials.
-export function cubePictureFor(name: string, library: unknown, crew: unknown, given: readonly (Cube | null)[] = []): Cube | null {
+// The cube picture a new Crew Member wears: its namesake's, else one nobody here wears yet, never a lead's. The Home Crew's
+// cubes are for a Personal workspace only, and the library's product agents (Zee, Otto, …) are no cubes: they are kept
+// for paid templates (Jason, 2026-12-29). Our apps draw a cube for one without a picture; the hub's web page shows initials.
+export function cubePictureFor(name: string, library: unknown, crew: unknown, personal: boolean, given: readonly (Cube | null)[] = []): Cube | null {
     const pictures = cubePictures.safeParse(library)
     if (!pictures.success) return null
     const plain = (text: string) => text.trim().toLowerCase()
-    const cubes = pictures.data.images.filter(image => plain(image.name) !== 'chief' && CUBE_NAMES.some(cube => plain(cube) === plain(image.name)))
+    const offered = new Set(CUBE_NAMES.filter(cube => cube !== 'Chief' && cube !== 'Butler' && (personal || !HOME_CUBE_NAMES.some(home => home === cube))).map(plain))
+    const cubes = pictures.data.images.filter(image => offered.has(plain(image.name)))
     const namesake = cubes.find(image => plain(image.name) === plain(name))
     if (namesake) return namesake
     const worn = new Set(

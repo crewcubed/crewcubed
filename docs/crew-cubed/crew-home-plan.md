@@ -86,24 +86,24 @@ Rules Jason set the same day:
 - "Wellness Coach" and "Parenting Tips", never "Therapy" or "Child Care".
 - Each ships with routines so the crew acts first (a morning brief, a dinner idea at 4 PM).
 
-## More Personal templates (drafted, not approved)
+## More Personal templates
 
 Ten templates beside the Home Crew, one Crew Member each, for a Personal workspace to add when wanted. Written in
-`apps/crew-cubed-service/chief/home-templates.json` with tests, **not built in the Template Studio and not offered to
-anybody**: Jason reads them first.
+`apps/crew-cubed-service/chief/home-templates.json` with tests, and built in the Template Studio for our own team only
+until the release.
 
 | Template | Crew Member | Cube | Wing | Routine |
 |---|---|---|---|---|
-| Home Crew · Health & Fitness | Finn | Tempo | Wellness | Week's plan, Mondays |
-| Home Crew · Travel | Marco | Trek | Travel | Trip check, Fridays |
-| Home Crew · Home Upkeep | Bo | Buck | Upkeep | Upkeep this month |
-| Home Crew · Pets | Daisy | Sunny | Pets | Pet week, Mondays |
-| Home Crew · Tutor | Nell | Page | Study | Study week, Sundays |
-| Home Crew · Job Hunt | Reid | Morgan | Career | New openings, Mondays |
-| Home Crew · Scam Guard | Knox | Bolt | Safety | Scams going around, Mondays |
-| Home Crew · Letters & Paperwork | Jules | Judd | Paperwork | Dates and deadlines, monthly |
-| Home Crew · Kids & School | Wren | Stella | Family | School week ahead, Sundays |
-| Home Crew · Gifts & Occasions | Gigi | Gem | Occasions | Coming up, Mondays |
+| Home Crew · Health & Fitness | Finn | Sage | Wellness | Week's plan, Mondays |
+| Home Crew · Travel | Marco | Skye | Travel | Trip check, Fridays |
+| Home Crew · Home Upkeep | Bo | Rex | Upkeep | Upkeep this month |
+| Home Crew · Pets | Daisy | Pip | Pets | Pet week, Mondays |
+| Home Crew · Tutor | Nell | Marlowe | Study | Study week, Sundays |
+| Home Crew · Job Hunt | Reid | Ace | Career | New openings, Mondays |
+| Home Crew · Scam Guard | Knox | Sarge | Safety | Scams going around, Mondays |
+| Home Crew · Letters & Paperwork | Jules | Quill | Paperwork | Dates and deadlines, monthly |
+| Home Crew · Kids & School | Wren | Nana | Family | School week ahead, Sundays |
+| Home Crew · Gifts & Occasions | Gigi | Fizz | Occasions | Coming up, Mondays |
 
 Their rules follow Jason's for the Home Crew: Finn's health tips and Jules's tips on the law end with the not-advice line;
 Marco and Gigi book or buy only on a yes to that one; Reid applies only on a yes and never adds to a resume what is not
@@ -178,7 +178,10 @@ office building with new words.
 **The Home Crew's cubes** (Jason, 2026-12-28): 22 named cubes of their own (`HOME_CUBE_NAMES` in
 `packages/contracts/src/crew-cubed-cubes.ts`: Butler, Rosie, Basil, Dottie, Fern, Cash, Velvet, Scout, Sage, Skye,
 Rex, Pip, Marlowe, Ace, Sarge, Quill, Nana, Fizz, Chip, Tux, Suds, Melody), offered only where Butler leads, and
-none wears an ID badge. Holly, Belle and Flick keep theirs.
+none wears an ID badge. Holly, Belle and Flick keep theirs. Butler, Rosie and the ten templates' Crew Members wear
+twelve of them; Holly, Penny, Shay and Roxy (Flick) keep their Work cubes. A Crew Member gets its cube from the
+organization's picture library, by the cube's name (`lib/core-cubes.ts`), so the twelve have to be there. The library
+holds 60 pictures in all, so the other ten are only in the apps' own picker.
 
 **Scenes of the house** (`packages/contracts/src/crew-cubed-hq-home.ts`): twelve that play in a home only, on
 the landing, in the living room, the tea room and the quarters.
