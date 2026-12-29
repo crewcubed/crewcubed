@@ -91,5 +91,4 @@ workspace. The drift check is `docs/egm/2026-12-28_DRIFT_REPORT.md`.
 ## Open for Jason
 
 - Whether idle Crew Members should rest downstairs, as the first brief said.
-- Whether the starter Home Crew should wear the Home cubes. It still wears Work cubes.
 - What a screen reader calls the floors of a home. The basement is still "Lobby" and Butler's floor "Executive Suite".
