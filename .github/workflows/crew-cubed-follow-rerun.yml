@@ -1,6 +1,7 @@
 # Keeps the Crew Cubed desktop app on Rerun's latest desktop version, without a person.
 #
-# Every hour: when Rerun's master carries a desktop version Crew Cubed has not released, merge Rerun
+# Every hour: when Rerun's master carries a desktop version no Crew Cubed release carries (compared by
+# scripts/crew-cubed-follow-plan.mjs, whatever number our own release has), merge Rerun
 # into dev with scripts/crew-cubed-sync.mjs, check the brand and run the desktop tests, push dev, tag
 # desktop-v<version> and start the release workflow. Installed apps then update from that release.
 #
@@ -66,28 +67,7 @@ jobs:
           git remote set-url --push upstream no-push://crew-cubed-never-pushes-to-rerun
           git fetch --quiet upstream master
           git fetch --quiet --tags origin
-          theirs="$(git show upstream/master:apps/desktop-app/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')"
-          # Read before the published releases: a build that finishes in between then shows as released.
-          building="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow crew-cubed-desktop-release.yml --branch "desktop-v$theirs" --limit 20 --json status -q '[.[] | select(.status != "completed")] | length')"
-          released="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json tagName -q '.[].tagName' | sed -n 's/^desktop-v//p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
-          echo "Rerun desktop: $theirs. Crew Cubed released: ${released:-none}."
-          if [ -n "$released" ] && [ "$(printf '%s\n%s\n' "$released" "$theirs" | sort -V | tail -1)" = "$released" ]; then
-            echo "Nothing to do."
-            echo "action=none" >> "$GITHUB_OUTPUT"
-          elif git rev-parse -q --verify "refs/tags/desktop-v$theirs" >/dev/null; then
-            if [ "$building" -gt 0 ]; then
-              # A second build would wait its turn, then overwrite the files of the version just published.
-              echo "desktop-v$theirs is still being released: nothing to do."
-              echo "action=none" >> "$GITHUB_OUTPUT"
-            else
-              # Tagged by an earlier run whose release failed (a notarization timeout, a busy Mac runner): build it again.
-              echo "desktop-v$theirs is tagged but not released: releasing it again."
-              echo "action=release" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "action=sync" >> "$GITHUB_OUTPUT"
-          fi
-          echo "version=$theirs" >> "$GITHUB_OUTPUT"
+          node scripts/crew-cubed-follow-plan.mjs >> "$GITHUB_OUTPUT"
 
       - name: Merge Rerun
         if: steps.plan.outputs.action == 'sync'
@@ -109,19 +89,6 @@ jobs:
             grep -q "rerun-build/rerun" "$f" || { echo "::error::$f could run in this repository (no rerun-build/rerun guard)"; bad=1; }
           done
           exit $bad
-
-      - name: Version
-        if: steps.plan.outputs.action == 'sync'
-        id: version
-        shell: bash
-        run: |
-          set -euo pipefail
-          v="$(node -p "require('./apps/desktop-app/package.json').version")"
-          if git rev-parse -q --verify "refs/tags/desktop-v$v" >/dev/null; then
-            echo "::error::desktop-v$v is already tagged, but the merged code carries $v."
-            exit 1
-          fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v4
         if: steps.plan.outputs.action == 'sync'
@@ -163,7 +130,7 @@ jobs:
         if: steps.plan.outputs.action == 'sync' && !inputs.dry_run
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.plan.outputs.version }}
         run: |
           set -euo pipefail
           git push origin HEAD:refs/heads/dev
@@ -176,7 +143,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version || steps.plan.outputs.version }}
+          VERSION: ${{ steps.plan.outputs.version }}
         run: |
           set -euo pipefail
           gh workflow run crew-cubed-desktop-release.yml --repo "$GITHUB_REPOSITORY" --ref "desktop-v$VERSION"
@@ -187,7 +154,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.plan.outputs.version }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title='Crew Campus was left out of a release'
@@ -204,7 +171,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.plan.outputs.version }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title='Dept. texts wait to be written in other languages'
@@ -220,7 +187,7 @@ jobs:
       - name: Dry run result
         if: inputs.dry_run
         run: |
-          echo "Dry run: action=${{ steps.plan.outputs.action }} version=${{ steps.version.outputs.version || steps.plan.outputs.version }}. Nothing pushed."
+          echo "Dry run: action=${{ steps.plan.outputs.action }} version=${{ steps.plan.outputs.version }}. Nothing pushed."
           git log --oneline -3
 
       - name: Ask a person
