@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CUBE_PART_BOXES, CUBE_PART_SIDE } from './crew-cubed-cube-part-boxes.js'
+import { CUBE_PART_BOXES, CUBE_PART_SIDE, type CubePart } from './crew-cubed-cube-part-boxes.js'
 import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_LIMBS, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, randomCustomCube, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
@@ -34,7 +34,7 @@ describe('the code of a custom cube', () => {
 describe('the layers of a custom cube', () => {
     it('stacks them from back to front', () => {
         expect(customCubeLayers({ ...plain, hat: 'cap', clothes: 'suit', held: 'wrench' }).map(layer => layer.part)).toEqual([
-            'legs-tint', 'legs-over', 'body-tint', 'body-over', 'face-happy', 'wear-suit', 'hat-cap', 'hold-wrench', 'arms-hold-tint', 'arms-hold-over',
+            'legs-tint', 'legs-over', 'body-tint', 'body-over', 'face-happy', 'wear-suit', 'hat-cap', 'arms-left-tint', 'arms-left-over', 'grip-wrench-tint', 'grip-wrench-over',
         ])
         expect(customCubeLayers(plain).at(-1)?.part).toBe('arms-rest-over')
     })
@@ -44,7 +44,7 @@ describe('the layers of a custom cube', () => {
     })
 
     it('has a picture for every part, inside the square, and no picture nobody draws', () => {
-        const drawn = new Set(every.flatMap(cube => customCubeLayers(cube).map(layer => layer.part)))
+        const drawn = new Set<CubePart>([...every.flatMap(cube => customCubeLayers(cube).map(layer => layer.part)), ...CUSTOM_CUBE_HELD.map(held => `hold-${held}` as const)])
         for (const part of drawn) expect(existsSync(resolve(PARTS, `${part}.webp`)), part).toBe(true)
         const files = readdirSync(PARTS).filter(file => !file.startsWith('limb-')).map(file => file.replace('.webp', ''))
         expect(files.sort()).toEqual([...drawn].sort())

@@ -67,9 +67,9 @@ export function customCubeOf(code: string | null | undefined): CustomCube | null
 
 export type CubeLayer = { part: CubePart; tint?: string }
 
-const tinted = (part: 'legs' | 'body' | 'arms-hold' | 'arms-rest', tint: string): CubeLayer[] => [{ part: `${part}-tint`, tint }, { part: `${part}-over` }]
+const tinted = (part: 'legs' | 'body' | 'arms-left' | 'arms-rest' | `grip-${(typeof CUSTOM_CUBE_HELD)[number]}`, tint: string): CubeLayer[] => [{ part: `${part}-tint`, tint }, { part: `${part}-over` }]
 
-// From back to front. Crew HQ draws the limbs itself and needs the hands free.
+// From back to front. A hand is drawn with the thing it holds (`grip-*`); `hold-*` is the thing alone, for the pickers. Crew HQ draws the limbs itself and needs the hands free.
 export function customCubeLayers({ color, face, hat, clothes, held }: CustomCube, { limbs = true }: { limbs?: boolean } = {}): CubeLayer[] {
     return [
         ...(limbs ? tinted('legs', color) : []),
@@ -77,8 +77,7 @@ export function customCubeLayers({ color, face, hat, clothes, held }: CustomCube
         { part: `face-${face}` },
         ...(clothes ? [{ part: `wear-${clothes}` } as const] : []),
         ...(hat ? [{ part: `hat-${hat}` } as const] : []),
-        ...(limbs && held ? [{ part: `hold-${held}` } as const] : []),
-        ...(limbs ? tinted(held ? 'arms-hold' : 'arms-rest', color) : []),
+        ...(limbs ? (held ? [...tinted('arms-left', color), ...tinted(`grip-${held}`, color)] : tinted('arms-rest', color)) : []),
     ]
 }
 
