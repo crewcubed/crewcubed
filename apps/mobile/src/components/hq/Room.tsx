@@ -12,7 +12,7 @@ import Svg, { Path } from 'react-native-svg'
 import { AppText } from '@/components/ui/AppText'
 import { BRAND_NAME } from '@/config/brand'
 
-import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, MANSION_HALLWAY_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART, TERRACE_ART } from './art'
+import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, MANSION_HALLWAY_ART, MANSION_ROOM_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART, TERRACE_ART } from './art'
 import { Door } from './Decor'
 
 export type RoomSign = { text: string; deptId: string | null }
@@ -45,7 +45,7 @@ function Room({ room, height, sign, lit, art, padding, floorStart, drawnWidth, h
     const tint = phase === 'night' && lit ? LIT_AT_NIGHT : TINT[phase]
     const offset = desks ? padding : PENTHOUSE_WALL_KINDS.has(room.kind) ? floorStart - room.x : 0
     return (
-        <View style={[styles.room, { left: room.x, width: drawnWidth, height }, room.kind === 'chiefs-desk' || PENTHOUSE_WALL_KINDS.has(room.kind) || room.kind === 'balcony' ? null : styles.edge]}>
+        <View style={[styles.room, { left: room.x, width: drawnWidth, height }, room.kind === 'chiefs-desk' || room.kind === 'family' || PENTHOUSE_WALL_KINDS.has(room.kind) || room.kind === 'balcony' ? null : styles.edge]}>
             {room.kind === 'balcony' ? (
                 <>
                     <Tiled art={TERRACE_ART} width={drawnWidth} height={height} offset={0} />
@@ -114,13 +114,15 @@ export function Floor({ floor, width, elevatorWidth, stairsWidth, rooms, padding
     const last = floor.rooms[floor.rooms.length - 1]
     const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby' || floor.kind === 'family'
     const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth + stairsWidth
+    const landingTint = phase === 'night' && rooms[0]?.lit ? LIT_AT_NIGHT : TINT[phase]
     return (
         <View style={[styles.floor, { top: floor.top, width, height: floor.height }]}>
             <Tile source={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} resizeMode="stretch" style={{ position: 'absolute', bottom: 0, left: 0, width: elevatorWidth, height: floor.height }} />
             {stairsWidth > 0 &&
                 (floor.kind === 'family' ? (
                     <View style={{ position: 'absolute', left: elevatorWidth, width: stairsWidth, height: floor.height }}>
-                        <Tiled art={MANSION_HALLWAY_ART} width={stairsWidth} height={floor.height} offset={0} />
+                        <Tiled art={MANSION_ROOM_ART.family ?? MANSION_HALLWAY_ART} width={stairsWidth} height={floor.height} offset={stairsWidth} />
+                        {landingTint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: landingTint }]} />}
                     </View>
                 ) : (
                     <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />

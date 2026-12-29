@@ -7,6 +7,10 @@ import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { IntlProvider, useLocale, useTimeZone } from 'use-intl'
+
+import { messagesFor } from '@/i18n/messages'
+import type { Locale } from '@rerun/i18n'
 
 import { setDevHour } from './clock'
 import { setDevSeason } from './season'
@@ -21,9 +25,18 @@ export function HqDemo() {
     // The demo's hat stays in the demo: Crew HQ itself goes back to the date.
     useEffect(() => () => setDevSeason(undefined), [])
     const fixture = useMemo(() => (set === 'home' ? hqHomeFixture() : hqFixture(Number(depts ?? 8), Number(crew ?? 30))), [crew, depts, set])
+    const locale = useLocale() as Locale
+    const timeZone = useTimeZone()
+    const screen = <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff={set !== 'home'} chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
     return (
         <View style={{ flex: 1 }}>
-            <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff={set !== 'home'} chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
+            {set === 'home' ? (
+                <IntlProvider locale={locale} timeZone={timeZone} messages={messagesFor(locale, undefined, 'butler')}>
+                    {screen}
+                </IntlProvider>
+            ) : (
+                screen
+            )}
         </View>
     )
 }

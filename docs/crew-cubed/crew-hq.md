@@ -686,8 +686,9 @@ desk) at the start of the floor below, beside the rest of his Wing and the break
 A home also has a stairwell beside the elevator (`plane.stairs`, `stairsWidth` 72): every floor under the
 family's draws one flight, from its left up to the right of the floor above (`hqStairsPaths`: walnut steps with a
 panel under them, a red carpet runner, white balusters, a handrail and a newel post). `hqRoute`
-climbs it for a trip one floor up or down and rides the elevator for anything further. The office set has
-no stairs.
+climbs it for a trip one floor up or down and rides the elevator for anything further. The family's floor
+has no flight: its landing wall runs on behind the stairwell, in step with the room's own tiles and under the
+same tint, so the floor reads as one hall from the elevator. The office set has no stairs.
 
 Two scenes need the family's floor and play in no other set (`HQ_HOME_ONLY_SCENES`, `crew-cubed-hq-home.ts`):
 `upstairs-delivery` (one Crew Member carries a message, a package, food or a drink up to a door, hands it

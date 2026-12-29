@@ -39,7 +39,7 @@ export function Floor({ floor, index, label, width, elevatorWidth, stairsWidth, 
                 {label}
             </h2>
             <img className="hq-elevator" src={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} alt="" draggable={false} style={{ width: elevatorWidth, height: floor.height }} />
-            {stairsWidth > 0 && (family ? <div className="hq-corridor" style={{ left: elevatorWidth, width: stairsWidth }} /> : <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />)}
+            {stairsWidth > 0 && (family ? <div className={`hq-room hq-landing-strip ${rooms[0]?.lit ? 'is-lit' : ''}`} style={{ left: elevatorWidth, width: stairsWidth, height: floor.height }} /> : <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />)}
             {floor.rooms.map((room, at) => (
                 <Room key={`${room.kind}-${room.x}`} room={room} height={floor.height} padding={padding} floorStart={floor.rooms[0].x} drawnWidth={runsOn && room === last ? width - room.x : room.width} onDept={onDept} {...rooms[at]} />
             ))}

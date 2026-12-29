@@ -33,6 +33,8 @@
 .hq-roof[hidden] { display: none; }
 .hq.is-home .hq-lobby-sign { display: none; }
 .hq.is-home .hq-corridor { background-image: url('./art/mansion/corridor.webp'); box-shadow: inset 2px 0 0 #c9a15a; }
+.hq-landing-strip { background: url('./art/mansion/landing.webp') right 0 / auto 100% repeat-x; }
+.hq-landing-strip, .hq.is-home .hq-room-family { box-shadow: none; }
 .hq-stairs { position: absolute; bottom: 0; background: url('./art/mansion/corridor.webp') 0 0 / auto 100% repeat-x; }
 .dark .hq-stairs, .dark .hq-night .hq-stairs { filter: brightness(0.75); }
 .hq-corridor { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #b3bcc9; background: url('./art/corporate/hallway.webp') 0 0 / auto 100% repeat-x; }
