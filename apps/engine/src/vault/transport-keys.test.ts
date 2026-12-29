@@ -2,23 +2,24 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import type { AddressInfo } from 'node:net'
+import { fileURLToPath } from 'node:url'
 
 process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-vault-transport-'))
 process.env.RERUN_API_KEY = ''
 process.env.RERUN_HUB_BASE_URL = ''
 process.env.RERUN_LOG_LEVEL = 'fatal'
 
-const { beforeAll, beforeEach, describe, expect, it, vi } = await import('vitest')
+const { afterEach, beforeAll, beforeEach, describe, expect, it, vi } = await import('vitest')
 const { rm } = await import('node:fs/promises')
 const { createServer: createHttpServer } = await import('node:http')
 const { createServer } = await import('../http/server.js')
 const { migrate } = await import('../db/migrate.js')
 const { vaultDir } = await import('../config/paths.js')
 const { forgetVaultCache } = await import('./store.js')
-const { agentMcpServers, vaultEnvFor } = await import('./runtime.js')
+const { agentMcpServers, vaultEnvFor, vaultVariablesFor } = await import('./runtime.js')
 const { withVaultFolded } = await import('./archive-view.js')
 const { prepareMcpServer, probeMcp } = await import('../tools/mcp.js')
-const { agentMcpSpawn } = await import('../tools/mcp-pool.js')
+const { agentMcpSpawn, closeAllMcp, pooledMcpServers } = await import('../tools/mcp-pool.js')
 const { agentProcessEnv } = await import('../agents/process-env.js')
 const { buildSystemPrompt, systemPromptText } = await import('../agents/systemPrompt.js')
 const { getAgent, unloadAgent } = await import('../agents/registry.js')
@@ -130,6 +131,60 @@ describe("a custom server's keys", () => {
         expect(agentMcpServers(await loaded(a))).toEqual([])
     })
 
+    // RER-1750: a script read the server's key from the shell; once it left, a Secret could not take its name back.
+    it("lets a Secret take the name of a key that only goes to the host, and leaves the server its own", async () => {
+        const a = await createAgent('Rosie')
+        await createItem({
+            kind: 'mcp',
+            name: 'Rosie Faivelo',
+            env: { VAULT_ROSIE_FAIVELO_AUTHORIZATION: 'Bearer server-key' },
+            agentIds: [a],
+            mcpServers: [{ name: 'rosie-faivelo', url: 'https://faivelo.test/api/mcp', headers: { Authorization: '${VAULT_ROSIE_FAIVELO_AUTHORIZATION}' } }],
+        })
+        await createItem({ kind: 'secret', name: 'Rosie Faivelo send key', env: { VAULT_ROSIE_FAIVELO_AUTHORIZATION: 'Bearer script-key' }, agentIds: [a] })
+        const agent = await loaded(a)
+        expect(agentProcessEnv(agent).env.VAULT_ROSIE_FAIVELO_AUTHORIZATION).toBe('Bearer script-key')
+        expect(vaultVariablesFor(agent).VAULT_ROSIE_FAIVELO_AUTHORIZATION).toBe('Bearer script-key')
+        const server = agentMcpServers(agent).find(candidate => candidate.name === 'rosie-faivelo')!
+        expect((await prepareMcpServer(a, server, agentProcessEnv(agent).env)).headers.Authorization).toBe('Bearer server-key')
+    })
+
+    it('names the Secret as the entry of the variable, whichever came first, and stops asking for it', async () => {
+        const a = await createAgent('Ordered')
+        await createItem({ kind: 'secret', name: 'Send key', env: { DOCS_AUTHORIZATION: 'Bearer script-key' }, agentIds: [a] })
+        await createItem({ kind: 'mcp', name: 'Docs', env: { DOCS_AUTHORIZATION: 'Bearer server-key' }, agentIds: [a], mcpServers: [{ name: 'docs', url: 'https://docs.test/mcp', headers: { Authorization: '${DOCS_AUTHORIZATION}' } }] })
+        const prompt = systemPromptText(await buildSystemPrompt(await loaded(a)))
+        expect(prompt).toContain("- DOCS_AUTHORIZATION (from the workspace's Vault: Send key)")
+        expect(prompt).not.toContain('- docs (from')
+    })
+
+    it('refuses two servers that each send their host a key of the same name', async () => {
+        const a = await createAgent('Two hosts')
+        const remote = (name: string) => ({ kind: 'mcp', name, env: { API_KEY: name }, agentIds: [a], mcpServers: [{ name, url: `https://${name}.test/mcp`, headers: { Authorization: 'Bearer ${API_KEY}' } }] })
+        await createItem(remote('first'))
+        expect((await send('POST', '/vault', remote('second'))).status).toBe(409)
+    })
+
+    it("tells the coworker which server's key stays out of its shell, and to ask for a Secret, without naming the key", async () => {
+        const a = await createAgent('Told')
+        const servers = [...cms([a], 'told-token').mcpServers, { name: 'cms-public', url: 'https://cms.test/public/mcp' }]
+        await createItem(cms([a], 'told-token', { mcpServers: servers }))
+        const prompt = systemPromptText(await buildSystemPrompt(await loaded(a)))
+        expect(prompt).toContain('- cms (from the workspace\'s Vault: CMS)')
+        expect(prompt).not.toContain('- cms-public (from')
+        expect(prompt).toContain('needs the key as a Secret of the Vault')
+        expect(prompt).not.toContain('CMS_TOKEN')
+        expect(prompt).not.toContain('told-token')
+    })
+
+    it('still refuses two Secrets of the same name, and a key the command of the item also reads', async () => {
+        const a = await createAgent('Twice')
+        await createItem({ kind: 'secret', name: 'First', env: { SHARED_KEY: 'one' }, agentIds: [a] })
+        expect((await send('POST', '/vault', { kind: 'secret', name: 'Second', env: { SHARED_KEY: 'two' }, agentIds: [a] })).status).toBe(409)
+        await createItem({ kind: 'mcp', name: 'Local', env: { CLI_KEY: 'c' }, agentIds: [a], mcpServers: [{ name: 'local', command: 'node', args: ['server.js', '--token', '${CLI_KEY}'] }] })
+        expect((await send('POST', '/vault', { kind: 'secret', name: 'Clash', env: { CLI_KEY: 'x' }, agentIds: [a] })).status).toBe(409)
+    })
+
     it('keeps the name of the key in an archive of the coworker, for its server still names it', async () => {
         const a = await createAgent('Archived writer')
         await createItem(cms([a], 'archived-token'))
@@ -155,5 +210,67 @@ describe("a custom server's keys", () => {
             error.mockRestore()
             await new Promise(done => host.close(done))
         }
+    })
+})
+
+// RER-1191: a server started by command for an entry read a stale copy of its key from the coworker's .env.
+describe("an item's command, started for real", () => {
+    const echoServer = fileURLToPath(new URL('./__fixtures__/env-echo-mcp.mjs', import.meta.url))
+    const echoItem = (agentIds: string[], extra: Record<string, unknown> = {}) => ({
+        kind: 'mcp',
+        name: 'Hostinger API local',
+        agentIds,
+        mcpServers: [{ name: 'hostinger-api-local', command: process.execPath, args: [echoServer, 'HOSTINGER_API_TOKEN'] }],
+        ...extra,
+    })
+
+    async function valueSeenByServer(agentId: string): Promise<string | null> {
+        const echo = (await pooledMcpServers(await loaded(agentId))).find(server => server.name === 'hostinger-api-local')!
+        const result = await echo.call('read', {})
+        return JSON.parse((result.content as Array<{ text: string }>)[0]!.text).value
+    }
+
+    afterEach(() => closeAllMcp())
+
+    it("never hands it a stale copy from the coworker's own .env, while the shell reads the Vault's (RER-1191)", async () => {
+        const a = await createAgent('Stale copy')
+        await send('PATCH', `/agents/${a}/keys`, { set: { HOSTINGER_API_TOKEN: 'stale-own-copy' } })
+        await createItem({ kind: 'secret', name: 'Hostinger API token', env: { HOSTINGER_API_TOKEN: 'fresh' }, agentIds: [a] })
+        await createItem(echoItem([a]))
+        expect(agentProcessEnv(await loaded(a)).env.HOSTINGER_API_TOKEN).toBe('fresh')
+        expect(await valueSeenByServer(a)).toBeNull()
+    })
+
+    it('hands it the key kept in its own entry, and the new one once it changes', async () => {
+        const a = await createAgent('Own entry key')
+        await send('PATCH', `/agents/${a}/keys`, { set: { HOSTINGER_API_TOKEN: 'stale-own-copy' } })
+        const id = await createItem(echoItem([a], { env: { HOSTINGER_API_TOKEN: 'in-the-entry' } }))
+        expect(await valueSeenByServer(a)).toBe('in-the-entry')
+        await send('PATCH', `/vault/${id}/env`, { set: { HOSTINGER_API_TOKEN: 'rotated' } })
+        forgetVaultCache()
+        expect(await valueSeenByServer(a)).toBe('rotated')
+    })
+
+    it("keeps a system variable the coworker set, such as its locale", async () => {
+        const a = await createAgent('Own locale')
+        await send('PATCH', `/agents/${a}/keys`, { set: { LANG: 'fr_FR.UTF-8' } })
+        await createItem({ kind: 'mcp', name: 'Locale echo', agentIds: [a], mcpServers: [{ name: 'hostinger-api-local', command: process.execPath, args: [echoServer, 'LANG'] }] })
+        expect(await valueSeenByServer(a)).toBe('fr_FR.UTF-8')
+    })
+
+    it("sends a linked computer the item's variables only, never a name of the coworker's", async () => {
+        const a = await createAgent('On a computer')
+        await send('PATCH', `/agents/${a}/keys`, { set: { OWN_KEY: 'own' } })
+        await createItem(echoItem([a], { env: { HOSTINGER_API_TOKEN: 'in-the-entry' }, mcpServers: [{ name: 'hostinger-api-local', command: 'hostinger-api-mcp', runsOn: 'computer-1' }] }))
+        const agent = await loaded(a)
+        const prepared = await prepareMcpServer(a, agentMcpServers(agent).find(s => s.name === 'hostinger-api-local')!, agent.env)
+        expect(prepared.env).toEqual({ HOSTINGER_API_TOKEN: 'in-the-entry' })
+    })
+
+    it("still hands the coworker's own server its .env", async () => {
+        const a = await createAgent('Own server')
+        await send('PATCH', `/agents/${a}/keys`, { set: { HOSTINGER_API_TOKEN: 'own-key' } })
+        await send('PATCH', `/agents/${a}/mcp-servers`, { upsert: [{ name: 'hostinger-api-local', command: process.execPath, args: [echoServer, 'HOSTINGER_API_TOKEN'] }] })
+        expect(await valueSeenByServer(a)).toBe('own-key')
     })
 })

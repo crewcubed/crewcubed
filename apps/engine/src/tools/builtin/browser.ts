@@ -394,7 +394,7 @@ async function readPage(ctx: RunContext, page: Page, { url, screenshotPath, link
         const status = documentStatus ?? response?.status() ?? (reload ? 0 : undefined)
         const body = wall
             ? `Blocked by ${wall.provider} bot protection, so this page cannot be read from here. ${offersTakeover(ctx.agent.config) ? 'If the user can get past it by hand, call request_takeover with this URL; otherwise use another source.' : 'Use another source.'}`
-            : (await page.innerText('body')).replace(/\s+\n/g, '\n').trim()
+            : (await page.innerText('body')).replace(/(?<!\s)\s+\n/g, '\n').trim()
         const linkList = links && !wall ? await readLinks(page) : ''
         const html = wall ? null : await page.content().catch(() => null)
         const saved = html === null ? null : await savePage(ctx.agent.id, { url, view: 'browser', body: html, ext: 'html', status, finalUrl: page.url() })

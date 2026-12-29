@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "Altro per {name}",
+        "mute": "Silenzia {name}",
+        "muted": "{name} è silenziato.",
+        "unfollow": "Non seguire più le sue attività pianificate",
+        "unfollowed": "Non segui più le attività pianificate di {name}.",
+        "undo": "Annulla",
         "newConversation": "Nuova conversazione",
         "card": "Scheda del coworker",
         "pin": "Fissa in alto",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "Tutte le conversazioni",
         "pick": "Scegli un coworker a sinistra.",
-        "card": "Scheda del coworker"
+        "cardToggle": "{open, select, yes {Chiudi la scheda di {name}} other {Apri la scheda di {name}}}"
     },
     "line": {
         "paused": "In pausa",

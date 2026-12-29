@@ -26,7 +26,7 @@ function hostnameReached(req: Request): string {
 // phone reaches that Supabase on the machine it reached the hub on, at the same port.
 function supabaseUrlSeenFrom(req: Request, supabaseUrl: string): string {
     const url = new URL(supabaseUrl)
-    if (!LOOPBACK_HOSTS.has(url.hostname)) return supabaseUrl.replace(/\/+$/, '')
+    if (!LOOPBACK_HOSTS.has(url.hostname)) return supabaseUrl.replace(/(?<!\/)\/+$/, '')
     url.hostname = hostnameReached(req)
     return url.origin
 }

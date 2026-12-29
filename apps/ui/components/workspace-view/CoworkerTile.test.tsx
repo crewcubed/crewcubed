@@ -11,8 +11,9 @@ import type { CoworkerPreview } from '@/stores/coworker-previews.store'
 // The menu reads the Boxes from the board; the tile itself does not.
 vi.mock('@/stores/board.store', () => ({ useBoardStore: (select: (state: { spaces: never[] }) => unknown) => select({ spaces: [] }) }))
 const access = vi.hoisted(() => ({ canManage: true }))
+vi.mock('@/hooks/useNotificationPrefs', () => ({ useNotificationPrefs: () => ({ ruleOf: () => ({ mode: 'default', follow: true }), setCoworkerRule: vi.fn() }) }))
 vi.mock('@/hooks/useBoxAccess', () => ({ useCanOnAgent: () => access.canManage, useRefusalOnAgent: () => (access.canManage ? null : 'box'), useSpaceIdsWhereCan: () => new Set() }))
-vi.mock('@rerun/ui/inbox', async importOriginal => ({ ...(await importOriginal<typeof import('@rerun/ui/inbox')>()), CoworkerFace: ({ mood }: { mood: string }) => createElement('span', { 'data-mood': mood }) }))
+vi.mock('@rerun/ui/inbox', async importOriginal => ({ ...(await importOriginal<typeof import('@rerun/ui/inbox')>()), CoworkerFace: ({ act }: { act: string }) => createElement('span', { 'data-act': act }) }))
 
 const { CoworkerTile } = await import('@/components/workspace-view/CoworkerTile')
 const { CoworkerGlanceProvider } = await import('@/components/coworker-glance/CoworkerGlance')
@@ -90,9 +91,14 @@ describe('CoworkerTile', () => {
     it('gives a paused coworker no chip, draws it asleep and says it is paused, whatever it was doing', async () => {
         await render({ agent: agent({ disabledAt: '2026-11-01T00:00:00Z', status: 'waiting_human' }), preview: preview() })
         expect(chip()).toBeNull()
-        expect(container.querySelector('[data-mood="asleep"]')).not.toBeNull()
+        expect(container.querySelector('[data-act="asleep"]')).not.toBeNull()
         expect(lineOf('Paused')?.className).toContain('text-muted-foreground')
         expect(nameOf('Scout')?.className).toContain('font-medium')
+    })
+
+    it('keeps a paused coworker asleep while a result of its waits to be opened', async () => {
+        await render({ agent: agent({ disabledAt: '2026-11-01T00:00:00Z' }), preview: preview(), unseen: true, unseenCount: 1 })
+        expect(container.querySelector('[data-act="asleep"]')).not.toBeNull()
     })
 
     it('starts the line of a coworker waiting for an answer with an orange "Your turn" chip, the detail muted, its name in bold', async () => {
@@ -173,7 +179,7 @@ describe('CoworkerTile', () => {
     it('offers the same entries as the board, in its order', async () => {
         await render({ preview: preview() })
         await openMoreMenu()
-        expect(menuItems()).toEqual(['New conversation', 'Coworker card', 'Rename', 'Share', 'Duplicate', 'Move to Box', 'Delete'])
+        expect(menuItems()).toEqual(['New conversation', 'Coworker card', 'Mute Scout', 'Stop following its scheduled tasks', 'Rename', 'Share', 'Duplicate', 'Move to Box', 'Delete'])
     })
 
     it('renames the coworker from its menu', async () => {

@@ -94,7 +94,7 @@
         "lastEdited": "最后编辑",
         "lastEditedValue": "{time}前，由 {author}",
         "deleteTitle": "删除“{title}”？",
-        "deleteDescription": "同事将不再阅读此页面，链接到它的其他页面也将失去链接。"
+        "deleteDescription": "此页面将连同其版本历史被永久删除。链接到它的页面将失去链接。"
     },
     "newPage": {
         "slugInvalid": "标题中请至少使用一个字母或数字。",
@@ -371,5 +371,20 @@
             "restoreDescription": "技能将恢复到当时的内容。当前版本会保留在历史记录中。",
             "empty": "此技能还没有记录任何版本。"
         }
+    },
+    "access": {
+        "label": "访问权限",
+        "everyone": "整个工作区",
+        "search": "搜索成员、Boxes、同事",
+        "empty": "未找到结果",
+        "members": "成员",
+        "boxes": "Boxes",
+        "coworkers": "同事",
+        "viaBox": "通过 Box",
+        "readsAll": "所有页面",
+        "nobody": "暂无",
+        "remove": "移除 {name}",
+        "edit": "编辑",
+        "restricted": "受限"
     }
 }

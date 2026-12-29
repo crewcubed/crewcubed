@@ -554,7 +554,7 @@
             "secretCopied": "Secret copied",
             "rotate": "Rotate",
             "deliveriesSection": "Recent deliveries",
-            "deliveriesDescription": "{brand} retries a delivery that fails, for {hours} hours.",
+            "deliveriesDescription": "{brand} retries a delivery that fails, for {hours, plural, one {# hour} other {# hours}}.",
             "sendTest": "Send a test",
             "testSent": "Test event sent",
             "noDeliveries": "Nothing sent yet. Send a test event to see it here.",
@@ -1016,6 +1016,47 @@
             "hint": "Slack asks whoever adds an app to allow it. Click Allow on the page that opens.",
             "open": "Open Slack",
             "waiting": "This page follows on its own once {name} is allowed. If your Slack asks an admin to approve apps, it waits for them."
+        }
+    },
+    "telegram": {
+        "description": "Talk to your coworkers from Telegram.",
+        "intro": {
+            "pitch": "Write or speak to a coworker from Telegram. It answers where you wrote.",
+            "voice": {
+                "title": "Voice notes",
+                "text": "Transcribed before the coworker reads them."
+            },
+            "where": {
+                "title": "Private chats, groups and topics",
+                "text": "Each answer lands in the chat it came from."
+            },
+            "files": {
+                "title": "Photos and files",
+                "text": "They reach the coworker as attachments."
+            },
+            "start": "Set up"
+        },
+        "pick": {
+            "title": "Pick a coworker",
+            "description": "It answers under its own bot.",
+            "empty": "Every coworker is already on Telegram."
+        },
+        "token": {
+            "title": "Create {name}'s bot",
+            "description": "Once, in Telegram.",
+            "stepOpen": "Open @BotFather in Telegram.",
+            "stepCreate": "Send /newbot and name it {name}.",
+            "stepPaste": "Paste the token it sends back.",
+            "label": "Bot token",
+            "helper": "Kept encrypted.",
+            "save": "Connect"
+        },
+        "ready": {
+            "title": "{name} is on Telegram",
+            "body": "Write to @{username}, or add it to a group.",
+            "open": "Open in Telegram",
+            "addToGroup": "Add to a group",
+            "done": "Done"
         }
     },
     "deleteWorkspace": {

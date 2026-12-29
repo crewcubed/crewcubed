@@ -89,6 +89,17 @@ the admin.
 - A component of the kit is shown in the gallery (`/render/kit` of the admin, `/brand/ui` of the
   landing), and two components never do the same job under two names.
 
+# One highlight per menu
+
+In a menu and in a navigation column (the sidebar, the settings, the rail of a dialog), one highlight
+glides from row to row: the kit's `Glide` (`packages/ui/src/primitives/glide.tsx`), never a `hover:bg-*`
+per row.
+
+- `DropdownMenu`, `ContextMenu` and `MenuSheet` already carry it: a row only sets its layout. A row with
+  a surface of its own (a button, a raised chip) opts out with `data-glide="off"`.
+- A column puts `<Glide className="bg-accent" />` first in its list, which is `relative`; each row is
+  `relative` and carries `data-glide-row`, left out while it is selected or disabled.
+
 # Lists share one look
 
 Every list of the app, with or without switches (settings, panels, dialogs, the admin), is built
@@ -171,7 +182,8 @@ Whatever the size, it runs on the local stack only, never on production. For a r
   `@rerun/ui`, `@rerun/db`) changed shape
 - look at every capture, fix what the change broke, run the targeted check again
 - three failures of the machine in a row (port taken, `EMFILE`, a lock, the database down): stop and
-  say so with the output, instead of a fourth run
+  say so with the output, instead of a fourth run. A mistake in the command or the scenario (a missing
+  `.env` profile, a wrong selector) is fixed and does not count; a database that did not start gets one more try first
 - the final message shows the captures, what was clicked, the errors found, and says plainly what
   could not be tested
 
@@ -353,6 +365,13 @@ reviewable and trackable.
 - One branch per step, each branched off the previous one. Step 1 targets the base
   (`gh pr create --base dev`), step N targets the branch of step N-1 (`gh pr create --base <branch N-1>`),
   so a diff only ever shows its own step.
+- To split work already written into steps, go back to where the branch left the base:
+  `git reset --mixed "$(git merge-base origin/dev HEAD)"`, never `git reset origin/dev`. Another workspace
+  fetches `dev` in the same checkout at any time: reset on a `dev` that moved, the older files of the folder
+  are committed as deletions of what was just merged, tests included, without a conflict (#2329 and #2330
+  wiped RER-1191 that way, 15/12/2026). Rebase on `origin/dev` once the steps are committed. The `pre-push`
+  hook refuses a push that puts merged files back (`scripts/git-hooks/undone-commits.mjs`); a return that
+  is meant says `This reverts commit <sha>` in a commit message, never `--no-verify`.
 - Every description opens with the stack, the current pull request in bold
   (`1/3 #101 ← 2/3 #102 ← **3/3 #103**`), and every description is updated as soon as one is added.
 - The stack stays open until it has been gone through as a whole. The fixes and corrections found

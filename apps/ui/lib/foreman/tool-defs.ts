@@ -63,7 +63,7 @@ export const FOREMAN_MCP_TOOL_NAMES = [
 // The account MCP tools of the skills of the Brain, handed over only to a box whose Brain skills have an
 // audience (supportsBrainSkillAudience): an older box could not run them, and refuses a brief of more
 // than 64 tools.
-export const FOREMAN_BRAIN_SKILL_TOOL_NAMES = ['list_brain_skills', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill'] as const
+export const FOREMAN_BRAIN_SKILL_TOOL_NAMES = ['list_brain_skills', 'get_brain_skill', 'update_brain_skill', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill'] as const
 
 // The account MCP tools of the Vault, handed over only to a box that can take a brief of more than 64
 // tools (supportsForemanVault).
@@ -88,7 +88,7 @@ export const FOREMAN_VAULT_TOOL_DEFS = [
     {
         name: 'add_vault_entry',
         description:
-            'Add an entry to the Vault, lent at once to the coworkers you name, or to every coworker. kind "app" adds an app of the Rerun library by its slug (from search_connectors); kind "mcp" adds a custom MCP server, by its https address or by the command the machine starts. No credential ever goes through here. The answer is the entry as list_vault shows it: one whose status is needs_auth (a sign-in) or needs_config (a key) waits on the user, so call open_vault on it and they finish it there; never ask them for the credential yourself. A secret, an API key, or a custom MCP server that needs a key in a header is not added here: request_secret with its vault option adds it, from a form whose values never reach you. A paid app (LinkedIn Pro, WhatsApp Pro) is not added here: open_vault without an entry, and they add it from there.',
+            'Add an entry to the Vault, lent at once to the coworkers you name, or to every coworker. kind "app" adds an app of the Rerun library by its slug (from search_connectors); kind "mcp" adds a custom MCP server, by its https address or by the command the machine starts. No credential ever goes through here. The answer is the entry as list_vault shows it: one whose status is needs_auth (a sign-in) or needs_config (a key) waits on the user, so call open_vault on it and they finish it there; never ask them for the credential yourself. A secret, an API key, or a custom MCP server that needs a key in a header is not added here: request_secret with its vault option adds it, from a form whose values never reach you. A server started by command that reads a key from a variable is added here, then given its key with request_secret and vault.entryId of this entry: a separate secret never reaches it. A paid app (LinkedIn Pro, WhatsApp Pro) is not added here: open_vault without an entry, and they add it from there.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -331,7 +331,7 @@ export const FOREMAN_ONBOARDING_TOOL_DEFS = [
     {
         name: 'install_shared_agent',
         description:
-            'Install the coworker behind a share link into a Box, with the SOUL, skills and schedules its sender froze into it. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: a coworker beyond the plan limit arrives switched off.',
+            'Install the coworker behind a share link into a Box, with the SOUL, skills and schedules its sender froze into it. Its schedules arrive switched off: the user switches on the ones they want. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: a coworker beyond the plan limit arrives switched off, and its warnings say what is left to do.',
         inputSchema: {
             type: 'object',
             properties: { token: { type: 'string' }, boxId: { type: 'string' } },

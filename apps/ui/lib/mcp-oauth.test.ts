@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type OAuthContext, asksForSignIn, buildAuthorizeUrl, callbackUrl, clientMetadataDocument, decodeContext, discoverAuthServer, encodeContext, engineClientSecret, exchangeCode, registerClient, resolveClient } from './mcp-oauth'
+import { LINEAR_BUDGET_MS } from '@/test/time-budget'
 
 const PUBLIC_ADDRESS = [{ address: '93.184.216.34', family: 4 }]
 const dnsMocks = vi.hoisted(() => ({ lookup: vi.fn() }))
@@ -292,6 +293,13 @@ describe('discoverAuthServer', () => {
             await expect(discoverAuthServer('https://mcp.example/mcp')).resolves.toMatchObject({ tokenEndpoint: AUTH_META.token_endpoint })
             expect(calls.filter(call => call.method === 'POST')).toEqual([])
         })
+    })
+
+    it('reads an issuer with a long run of slashes in one pass', async () => {
+        stubFetch({ 'https://mcp.example/.well-known/oauth-protected-resource': { authorization_servers: [`https://auth.example/a${'/'.repeat(100_000)}b`] } })
+        const started = performance.now()
+        await expect(discoverAuthServer('https://mcp.example')).rejects.toThrow('does not advertise')
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })
 

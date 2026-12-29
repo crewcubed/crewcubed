@@ -5,6 +5,7 @@ import { whiteLabelMonthlyCents } from '@rerun/contracts'
 import { CLIENT, NORDLYS, organizationRow, organizationWorld, OWNER, STRANGER, type OrganizationWorld } from '@/ee/test/organization-world'
 import type { FakeStripe } from '@/ee/test/stripe-fake'
 import { withServiceRole } from '@/test/service-role'
+import type { SupabaseCall, SupabaseResult } from '@/test/supabase-fake'
 
 const mocks = vi.hoisted(() => ({
     stripe: null as unknown as FakeStripe,
@@ -176,6 +177,44 @@ describe('opening a paid organization', () => {
         mocks.stripe.subscriptions.list.mockRejectedValue(new Error('Stripe is down'))
         await renewal()
         expect(world.rows('organizations')[0]).toMatchObject({ status: 'active', stripe_subscription_id: 'sub_new' })
+    })
+
+    const secondRenewal = () => signup.deliverOrganizationCheckout(session({ id: 'cs_second', subscription: 'sub_second', meta: { organization_id: NORDLYS, user_id: OWNER } }))
+    const discarded = (subscriptionId: string) => [subscriptionId, { invoice_now: true, prorate: true }, { idempotencyKey: `org-renewal-discarded:${subscriptionId}` }]
+
+    it('cancels a second renewal paid once the first one brought the organization back, its time left as credit', async () => {
+        ended()
+        await renewal()
+        await secondRenewal()
+        expect(world.rows('organizations')[0]).toMatchObject({ status: 'active', stripe_subscription_id: 'sub_new', ended_at: null })
+        expect(mocks.stripe.subscriptions.cancel).toHaveBeenCalledExactlyOnceWith(...discarded('sub_second'))
+    })
+
+    // The other delivery lands between the read and the write of this one.
+    function landsFirst(subscriptionId: string) {
+        world = organizationWorld({ organizations: [organizationRow()] }, (table, calls) => {
+            const update = calls.find(call => call.method === 'update')
+            if (table !== 'organizations' || (update?.args[0] as { stripe_subscription_id?: string } | undefined)?.stripe_subscription_id !== subscriptionId) return undefined
+            Object.assign(world.rows('organizations')[0]!, { stripe_subscription_id: 'sub_new', ended_at: null })
+            return undefined
+        })
+        for (const row of world.rows('users')) row.deleted_at ??= null
+        withServiceRole(world)
+        ended()
+    }
+
+    it('keeps one of two renewals paid at the same time and cancels the other', async () => {
+        landsFirst('sub_second')
+        await secondRenewal()
+        expect(world.rows('organizations')[0]).toMatchObject({ stripe_subscription_id: 'sub_new', ended_at: null })
+        expect(mocks.stripe.subscriptions.cancel).toHaveBeenCalledExactlyOnceWith(...discarded('sub_second'))
+    })
+
+    it('cancels nothing when the webhook and the browser deliver the same renewal together', async () => {
+        landsFirst('sub_new')
+        await renewal()
+        expect(world.rows('organizations')[0]).toMatchObject({ stripe_subscription_id: 'sub_new', ended_at: null })
+        expect(mocks.stripe.subscriptions.cancel).not.toHaveBeenCalled()
     })
 })
 
@@ -366,6 +405,113 @@ describe('the return from Checkout', () => {
         mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(session({ meta: { user_id: OWNER } }))
         await expect(signup.readOrganizationCheckout('cs_new')).rejects.toMatchObject({ code: 'organizationCheckoutNotFound' })
         expect(opened()).toBeUndefined()
+    })
+
+    it('settles a page opened again once its subscription is over: the console for a team member, the start for anyone else', async () => {
+        mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(session())
+        mocks.stripe.subscriptions.retrieve.mockImplementation(async (id: string) => ({ ...subscription(id), status: 'canceled' }))
+        expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'canceled', workspaces: 12 })
+
+        world.rows('organization_members').push({ organization_id: NORDLYS, user_id: STRANGER, role: 'admin', created_at: new Date().toISOString() })
+        expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'ready' })
+        expect(opened()).toBeUndefined()
+    })
+})
+
+describe('a session delivered again, long after', () => {
+    // As Postgres does: an upsert without `ignoreDuplicates` writes over the row already there.
+    let failOwnerWrites = 0
+    const postgresUpserts = (table: string, calls: readonly SupabaseCall[]): SupabaseResult | undefined => {
+        const upsert = calls.find(call => call.method === 'upsert')
+        if (table !== 'organization_members' || !upsert) return undefined
+        if (failOwnerWrites > 0) {
+            failOwnerWrites -= 1
+            return { data: null, error: { message: 'connection reset' } }
+        }
+        if ((upsert.args[1] as { ignoreDuplicates?: boolean } | undefined)?.ignoreDuplicates) return undefined
+        const values = upsert.args[0] as Record<string, unknown>
+        const existing = world.rows('organization_members').find(row => row.organization_id === values.organization_id && row.user_id === values.user_id)
+        if (!existing) return undefined
+        Object.assign(existing, values)
+        return { data: null }
+    }
+    const membership = (organizationId: string, userId: string) => world.rows('organization_members').find(row => row.organization_id === organizationId && row.user_id === userId)
+    const renewalOf = (subscriptionId: string) => session({ subscription: subscriptionId, meta: { organization_id: NORDLYS, user_id: STRANGER } })
+
+    beforeEach(() => {
+        failOwnerWrites = 0
+        world = organizationWorld({ organizations: [organizationRow()] }, postgresUpserts)
+        for (const row of world.rows('users')) row.deleted_at ??= null
+        withServiceRole(world)
+        mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(session())
+    })
+
+    async function openedWithPartner() {
+        await signup.deliverOrganizationCheckout(session())
+        world.rows('organization_members').push({ organization_id: opened()!.id, user_id: OWNER, role: 'owner', created_at: new Date().toISOString() })
+        return opened()!.id as string
+    }
+
+    it('leaves the team as its owners left it for an account they took off it', async () => {
+        const organizationId = await openedWithPartner()
+        world.tables.organization_members = world.rows('organization_members').filter(row => row.user_id !== STRANGER)
+
+        expect(await signup.readOrganizationCheckout('cs_new')).toEqual({ state: 'ready' })
+        expect(membership(organizationId, STRANGER)).toBeUndefined()
+        expect(membership(organizationId, OWNER)?.role).toBe('owner')
+    })
+
+    it('leaves an owner made admin an admin', async () => {
+        const organizationId = await openedWithPartner()
+        membership(organizationId, STRANGER)!.role = 'admin'
+
+        await signup.readOrganizationCheckout('cs_new')
+        expect(membership(organizationId, STRANGER)?.role).toBe('admin')
+    })
+
+    it('puts back the owner of an organization whose first delivery stopped before it', async () => {
+        failOwnerWrites = 1
+        await expect(signup.deliverOrganizationCheckout(session())).rejects.toThrow('connection reset')
+        expect(world.rows('organization_members').filter(row => row.organization_id === opened()!.id)).toEqual([])
+
+        await signup.deliverOrganizationCheckout(session())
+        expect(membership(opened()!.id as string, STRANGER)?.role).toBe('owner')
+    })
+
+    it('gives no role through the renewal an account paid before it left the team', async () => {
+        Object.assign(world.rows('organizations')[0]!, { billing: 'stripe', stripe_subscription_id: 'sub_new' })
+        mocks.stripe.checkout.sessions.retrieve.mockResolvedValue(renewalOf('sub_new'))
+
+        await signup.readOrganizationCheckout('cs_new')
+        expect(membership(NORDLYS, STRANGER)).toBeUndefined()
+    })
+
+    it('opens no second organization on a subscription the first one left', async () => {
+        await signup.deliverOrganizationCheckout(session())
+        opened()!.stripe_subscription_id = 'sub_next'
+        mocks.stripe.subscriptions.retrieve.mockImplementation(async (id: string) => ({ ...subscription(id), status: id === 'sub_new' ? 'canceled' : 'active' }))
+
+        expect(await signup.deliverOrganizationCheckout(session())).toBe('ended')
+        expect(world.rows('organizations').filter(row => row.name === 'Studio Nova')).toHaveLength(1)
+        expect(world.rows('organizations').some(row => row.stripe_subscription_id === 'sub_new')).toBe(false)
+    })
+
+    it('keeps the subscription a running organization pays with when an older renewal comes back', async () => {
+        Object.assign(world.rows('organizations')[0]!, { billing: 'stripe', stripe_customer_id: 'cus_old', stripe_subscription_id: 'sub_current', subscription_status: 'active', ended_at: null })
+        mocks.stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_current', status: 'active' }, { id: 'sub_new', status: 'canceled' }] })
+        mocks.stripe.invoices.list.mockResolvedValue({ data: [] })
+
+        const replayedWhile = async (status: 'canceled' | 'active') => {
+            mocks.stripe.subscriptions.retrieve.mockImplementation(async (id: string) => ({ ...subscription(id), status }))
+            await signup.deliverOrganizationCheckout(renewalOf('sub_new'))
+            expect(world.rows('organizations')[0]).toMatchObject({ stripe_subscription_id: 'sub_current', subscription_status: 'active', ended_at: null })
+        }
+
+        await replayedWhile('canceled')
+        expect(mocks.stripe.subscriptions.cancel).not.toHaveBeenCalled()
+        // Still billing: only that older subscription is cancelled, never the one the organization pays with.
+        await replayedWhile('active')
+        expect(mocks.stripe.subscriptions.cancel).toHaveBeenCalledExactlyOnceWith('sub_new', { invoice_now: true, prorate: true }, { idempotencyKey: 'org-renewal-discarded:sub_new' })
     })
 })
 

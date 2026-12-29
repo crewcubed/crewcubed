@@ -13,6 +13,7 @@
         "regenerate": "再生成",
         "copy": "コピー",
         "copyLink": "リンクをコピー",
+        "copyAppLink": "アプリのリンクをコピー",
         "link": "リンク",
         "fork": "フォーク",
         "delete": "削除",
@@ -46,7 +47,8 @@
         "customWithHost": "カスタムMCPサーバー・{host}"
     },
     "mcpSignIn": {
-        "title": "{name}にログイン"
+        "title": "{name}にログイン",
+        "signInAgain": "再ログイン"
     },
     "mentions": {
         "coworkers": "コワーカー",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "保存しました。すべてのコワーカーが次の実行から参照します。",
-            "deleted": "どのコワーカーも参照しなくなります。履歴は保持されます。",
+            "deleted": "バージョン履歴とともに完全に削除しました。",
             "accepted": "保存しました。すべてのコワーカーが次の実行から参照します。",
             "dismissed": "ページは変更されていません。"
         },

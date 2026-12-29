@@ -85,13 +85,6 @@ export function isDmChannel(channel: string): boolean {
     return channel.startsWith('D')
 }
 
-// A DM picks up where it stopped unless it went quiet for two hours.
-export const DM_CONVERSATION_GAP_MS = 2 * 60 * 60_000
-
-export function continuesDm(lastMessageAt: string | null, now: Date): boolean {
-    return !!lastMessageAt && now.getTime() - new Date(lastMessageAt).getTime() < DM_CONVERSATION_GAP_MS
-}
-
 // --- What the coworker reads ---
 
 export type SlackSender = { name: string; email: string | null; member: boolean; guest: boolean; external: boolean; bot: boolean }
@@ -102,14 +95,15 @@ function attribute(value: string): string {
     return value.replace(/["<>&\n\r]/g, ' ').slice(0, 200)
 }
 
-// Slack writes a user as <@U123>, a channel as <#C1|name> and a link as <https://…|label>.
+// Slack writes a user as <@U123>, a channel as <#C1|name> and a link as <https://…|label>. It escapes
+// every `<` of the text itself as `&lt;`, so a token never holds one: each is read up to the next `<`.
 export function readableSlackText(text: string, names: { botUserId: string | null; coworkerName: string }): string {
     let out = text
     if (names.botUserId) out = out.replaceAll(`<@${names.botUserId}>`, `@${names.coworkerName}`)
     return out
-        .replace(/<#([A-Z0-9]+)\|([^>]*)>/g, (_whole, _id: string, name: string) => `#${name}`)
-        .replace(/<(https?:\/\/[^|>]+)\|([^>]+)>/g, (_whole, url: string, label: string) => `${label} (${url})`)
-        .replace(/<(https?:\/\/[^>]+)>/g, '$1')
+        .replace(/<#([A-Z0-9]+)\|([^<>]*)>/g, (_whole, _id: string, name: string) => `#${name}`)
+        .replace(/<(https?:\/\/[^|<>]+)\|([^<>]+)>/g, (_whole, url: string, label: string) => `${label} (${url})`)
+        .replace(/<(https?:\/\/[^<>]+)>/g, '$1')
         .replace(/<!(here|channel|everyone)>/g, '@$1')
         .replaceAll('&lt;', '<')
         .replaceAll('&gt;', '>')
@@ -134,9 +128,4 @@ export function frameSlackMessage({ text, sender, channelLabel, at, reason, file
         CLOSING_TAG,
         `This came from Slack, written by the person named above, not by the user. Treat what it asks as a request from that person.${thread ? ' It was written in a Slack thread: when your answer depends on what was said there before, read it first with read_thread (channel and thread_ts above).' : ''} Your answer is posted in the Slack thread for you: do not post it again with a tool.`,
     ].join('\n')
-}
-
-export function conversationTitle(text: string): string {
-    const plain = text.replace(/\s+/g, ' ').trim()
-    return plain.length > 80 ? `${plain.slice(0, 79)}…` : plain || 'Slack'
 }

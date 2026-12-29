@@ -13,7 +13,7 @@ import { transcribeRecording, uploadChatFile, uploadVoiceRecording } from '@/api
 import { useAuth } from '@/auth/AuthProvider'
 import { useCaller } from '@/auth/useCaller'
 import { setPendingDesktopOpen } from '@/desktop/pending-open'
-import { ChatSubject } from '@/lib/chat-look'
+import { ChatSubject, useChatLook } from '@/lib/chat-look'
 import * as Haptics from '@/lib/haptics'
 import { LIFTS_BY_SLIDING, useKeyboardHeight, useKeyboardLift, useRaiseAtRest } from '@/lib/keyboard-height'
 import { useStableCallback } from '@/lib/use-stable-callback'
@@ -162,9 +162,8 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         }, [])
     )
     const [endpoints] = useState(makeEndpoints)
-    // A message the engine refused while a run held the conversation waits behind it, as on the web:
-    // first in line when it came from the queue, behind what already waits when it was typed. And
-    // whatever waits follows each run a send starts.
+    // A message the engine refused while a run held the conversation waits behind it, as on the web: one from the
+    // queue never left the line, which it leaves once the hub names its run; one typed goes behind what waits.
     const queueRef = useRef<ReturnType<typeof useQueuedMessage> | null>(null)
     const queuedSendRef = useRef(false)
     const chat = useCoworkerChat({
@@ -174,8 +173,9 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         onScreen: focused,
         seekId: focusMessageId,
         onSessionCreated,
-        onRefused: (text, behindRunId) => queueRef.current?.enqueue(text, behindRunId, { front: queuedSendRef.current }),
+        onRefused: (text, behindRunId) => (queuedSendRef.current ? behindRunId && queueRef.current?.rebind(behindRunId) : queueRef.current?.enqueue(text, behindRunId)),
         onRunStarted: runId => {
+            if (queuedSendRef.current) queueRef.current?.accepted()
             if (queueRef.current?.queue.length) queueRef.current.rebind(runId)
         },
     })
@@ -315,7 +315,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         return answering ? chat.send(text, files, { answering }) : chat.send(text, files)
     }
 
-    const takeover = useTakeoverRequest(coworker.id, coworker.name, takeoverPending, text => send(text))
+    const takeover = useTakeoverRequest(coworker.id, coworker.name, takeoverPending, text => send(text, undefined, isForeman || !takeoverPending ? undefined : takeoverPending.toolCallId))
     const takeControl = () => {
         if (takeover) return takeover.onOpen()
         setPendingDesktopOpen({ agentId: coworker.id, name: coworker.name })
@@ -415,7 +415,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const model = modelChip(models, label => t('defaultModel', { model: label }), t('smartRouting'))
     const contextStats = useMemo(() => contextStatsOf(chat.messages, chat.usageSeed, model?.id), [chat.messages, chat.usageSeed, model?.id])
     const conversationTokens = useMemo(() => conversationTokensOf(chat.messages, chat.usageSeed), [chat.messages, chat.usageSeed])
-    const contextFigures = contextStats && contextFiguresOf(contextStats, conversationTokens)
+    const contextFigures = useChatLook().look.contextGauge && contextStats ? contextFiguresOf(contextStats, conversationTokens) : null
 
     const skills = useCoworkerSkills(isForeman ? null : coworker.id)
     const mentionComputers = useMentionComputers()
@@ -485,7 +485,8 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const modelNamesKey = models?.groups.flatMap(group => group.models.map(model => `${group.connectionId}\u0000${model.id}\u0000${model.label}`)).join('\u0001') ?? ''
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the names matter, and the key holds them all
     const modelNames = useMemo(() => new Map(models?.groups.flatMap(group => group.models.map(model => [routeModelKey(group.connectionId, model.id), model.label] as const))), [modelNamesKey])
-    const transcript = { messages: shownMessages, busy: chat.busy, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, modelNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: press.open, focusMessageId, focusRef: thread.focusRef, routineRuns, olderLeft: chat.olderLeft }
+    const coworkerBelow = chat.busy && !liveScreen.inThread && !stepGroupShowsActivity(chat.messages.at(-1))
+    const transcript = { messages: shownMessages, busy: chat.busy, coworkerBelow, awaitsReply: !!pending, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, modelNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: press.open, focusMessageId, focusRef: thread.focusRef, routineRuns, olderLeft: chat.olderLeft }
     const placeholder = answersBlock || unknownCall ? t('answerPlaceholder', { name: coworker.name }) : side.mode ? tSide('placeholder', { name: coworker.name }) : quote ? tQuote('placeholder') : tComposer('request')
 
     const pullsNewThread = chat.history === 'ready' && chat.sessionId !== null && !empty && !chat.busy && !answersBlock && !unknownCall
@@ -562,7 +563,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                                         )}
                                         {unknownCall && <UnknownCallBlock call={unknownCall} coworkerName={coworker.name} webUrl={webUrl} />}
                                         {limitPaused ? <LimitPauseDivider message={shownError ?? undefined} resumesAt={limitResumesAt!} onSwitchModel={errorActions.onSwitchModel} /> : shownError !== null && <ErrorCard message={shownError} onRetry={chat.retryError} {...errorActions} />}
-                                        {chat.busy && !liveScreen.inThread && !stepGroupShowsActivity(chat.messages.at(-1)) && <RunStatus coworker={coworker} phase={phase} />}
+                                        {coworkerBelow && <RunStatus coworker={coworker} phase={phase} />}
                                         {pullsNewThread && <NewThreadPullHint progress={newThread.progress} />}
                                     </View>
                                 </LayoutAnimationConfig>
@@ -587,7 +588,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
                         <ConversationFooter
                             onHeight={setFooterHeight} coworkerName={coworker.name} composerReplaced={composerReplaced} alert={alert} onAcknowledgeAlert={acknowledgeShownAlert}
                             skillProposals={skillProposals} routineOffer={routineOffer} aboveComposer={aboveComposer} machineNotice={machine.notice} replies={draft || queued ? [] : replies} onPickReply={pickReply}
-                            side={side} queue={queue} queued={!!queued} busy={chat.busy} stopping={stopping} onSendQueuedNow={sendQueuedNow}
+                            side={side} queue={queue} busy={chat.busy} stopping={stopping} onSendQueuedNow={sendQueuedNow}
                             editing={!!messageActions.editingId} onCancelEdit={cancelEdit}
                             sessionId={chat.sessionId} mentionsShown={focused && chat.history === 'ready'}
                             composer={<Composer ref={composer} value={draft} onChangeText={setDraft} attachments={attachments} onAttachmentsChange={setAttachments} skills={skills} mentionAgents={mentionAgents} mentionComputers={mentionComputers} mentionPeople={mentionPeople} triggers={isForeman ? FOREMAN_MENTION_TRIGGERS : undefined} onSend={() => submit(draft)} onStop={stopRun} running={chat.busy} sending={uploading} placeholder={placeholder} model={model} onOpenModel={openModel} modelOf={{ agentId: coworker.id, name: coworker.name }} context={contextFigures && <ContextRing figures={contextFigures} />} canAttach={canAttach && !answersBlock} voice={voice} autoFocus={!initialSessionId} side={messageActions.editingId ? undefined : side} sendDisabled={machine.sendBlocked || awaitedApprover !== null} header={quote && !messageActions.editingId ? <QuoteBanner quote={quote} onShowSource={() => showQuoteSource(quote)} onRemove={() => setQuote(null)} /> : undefined} />}
@@ -600,4 +601,3 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
         </ChatSubject>
     )
 }
-

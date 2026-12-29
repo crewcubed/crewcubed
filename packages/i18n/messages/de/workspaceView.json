@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "Mehr zu {name}",
+        "mute": "{name} stummschalten",
+        "muted": "{name} ist stummgeschaltet.",
+        "unfollow": "Geplanten Aufgaben nicht mehr folgen",
+        "unfollowed": "Du folgst den geplanten Aufgaben von {name} nicht mehr.",
+        "undo": "Rückgängig",
         "newConversation": "Neue Unterhaltung",
         "card": "Coworker-Karte",
         "pin": "Oben anheften",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "Alle Unterhaltungen",
         "pick": "Wähle links einen Coworker aus.",
-        "card": "Coworker-Karte"
+        "cardToggle": "{open, select, yes {Karte von {name} schließen} other {Karte von {name} öffnen}}"
     },
     "line": {
         "paused": "Pausiert",

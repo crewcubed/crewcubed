@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "생각 중",
         "waking": "깨어나는 중",
-        "working": "일하는 중"
+        "working": "일하는 중",
+        "writing": "작성 중"
     },
     "resume": {
         "continue": "<name>{title}</name> <verb>이어 하기</verb>",
@@ -468,6 +469,16 @@
         "ack4": "네, 확인해 볼게요.",
         "hangingWords": "그리고, 근데, 그래서, 또는, 왜냐하면, 그, 이, 저, 음, 어, 그러니까, 그런데"
     },
+    "car": {
+        "coworkers": "동료",
+        "recent": "최근",
+        "others": "전체",
+        "signedOut": "휴대폰에서 {brand}에 로그인하세요",
+        "offline": "연결 없음",
+        "microphone": "휴대폰에서 마이크를 허용하세요",
+        "waitingOnPhone": "{name}님이 휴대폰에서 확인을 기다려요",
+        "ok": "확인"
+    },
     "paused": {
         "title": "{name} 일시 중지됨",
         "body": "현재 플랜에는 빈 동료 슬롯이 없어요. rerun.build에서 변경하세요."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, 전달: {from}",
         "runs": "실행 {count, plural, other {#회}}",
         "showOlder": "이전 대화 더 보기",
-        "close": "대화 닫기"
+        "close": "대화 닫기",
+        "markAllRead": {
+            "action": "모두 읽음으로 표시",
+            "waiting": "{count, plural, other {#개 대기 중}}",
+            "title": "모두 읽음으로 표시할까요?",
+            "description": "답변을 기다리는 질문과 승인 요청이 답변 없이 지워져요.",
+            "confirm": "모두 읽음으로 표시",
+            "failed": "읽음으로 표시하지 못했어요"
+        }
     },
     "reactions": {
         "close": "닫기",

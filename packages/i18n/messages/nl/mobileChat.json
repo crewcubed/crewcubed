@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Denkt na",
         "waking": "Wordt wakker",
-        "working": "Aan het werk"
+        "working": "Aan het werk",
+        "writing": "Schrijft"
     },
     "resume": {
         "continue": "<verb>Verdergaan met</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Oké, ik check het.",
         "hangingWords": "en, maar, dus, of, omdat, dat, de, het, een, te, van, met, eh, uh, ehm"
     },
+    "car": {
+        "coworkers": "Coworkers",
+        "recent": "Recent",
+        "others": "Iedereen",
+        "signedOut": "Log in bij {brand} op je telefoon",
+        "offline": "Geen verbinding",
+        "microphone": "Sta de microfoon toe op je telefoon",
+        "waitingOnPhone": "{name} wacht op je OK op je telefoon",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} is gepauzeerd",
         "body": "Je abonnement heeft geen vrije coworker-plek. Wijzig het op rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, overgedragen door {from}",
         "runs": "{count, plural, one {# run} other {# runs}}",
         "showOlder": "Oudere gesprekken tonen",
-        "close": "Gesprekken sluiten"
+        "close": "Gesprekken sluiten",
+        "markAllRead": {
+            "action": "Alles als gelezen markeren",
+            "waiting": "{count, plural, one {# wachtend} other {# wachtend}}",
+            "title": "Alles als gelezen markeren?",
+            "description": "Vragen en goedkeuringen die op jou wachten, worden gewist zonder antwoord.",
+            "confirm": "Alles als gelezen markeren",
+            "failed": "Markeren als gelezen is niet gelukt"
+        }
     },
     "reactions": {
         "close": "Sluiten",

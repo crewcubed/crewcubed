@@ -17,6 +17,7 @@
         "web_fetch": "Lire une page",
         "web_search": "Recherche web",
         "WebSearch": "Recherche web",
+        "x_search": "Recherche X",
         "leads_people_search": "Trouver des personnes",
         "leads_email_find": "Trouver un e-mail",
         "leads_email_verify": "Vérifier un e-mail",
@@ -85,6 +86,7 @@
         "card_table": "Afficher un tableau",
         "card_file": "Afficher un fichier",
         "image_generation": "Générer une image",
+        "sound_generation": "Générer un son",
         "table_view_save": "Enregistrer une vue de tableau",
         "table_view_delete": "Supprimer une vue de tableau",
         "rerun_hub_service_search": "Chercher des apps",
@@ -121,6 +123,8 @@
         "upsert_skill": "Écrire un skill",
         "delete_skill": "Supprimer un skill",
         "list_brain_skills": "Lister les skills du Brain",
+        "get_brain_skill": "Lire un skill du Brain",
+        "update_brain_skill": "Modifier un skill du Brain",
         "share_skill_to_brain": "Partager un skill dans le Brain",
         "set_brain_skill_audience": "Choisir qui utilise un skill",
         "delete_brain_skill": "Supprimer un skill du Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Lecture d'une page",
         "web_search": "Recherche sur le web",
         "WebSearch": "Recherche sur le web",
+        "x_search": "Recherche sur X",
         "leads_people_search": "Recherche de personnes",
         "leads_email_find": "Recherche d'un e-mail",
         "leads_email_verify": "Vérification d'un e-mail",
@@ -245,6 +250,7 @@
         "brain_write": "Écriture dans le Brain",
         "vision_analyze": "Analyse d'une image",
         "image_generation": "Génération d'une image",
+        "sound_generation": "Génération d'un son",
         "delegate_tasks": "Délégation de tâches",
         "call_agent": "Appel d'un coworker",
         "team_status": "Point sur l'équipe",
@@ -436,7 +442,10 @@
             "generate": "Création d'une musique"
         },
         "image": {
-            "generate": "Création d'une image"
+            "generate": "Création d'une image",
+            "gpt": {
+                "generate": "Création d'une image GPT"
+            }
         }
     },
     "errors": {

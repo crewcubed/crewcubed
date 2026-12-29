@@ -1,4 +1,6 @@
 import { isRecord } from '@rerun/contracts'
+import { discardBody } from '@/lib/net/discard-body'
+import { fetchPublic, ResponseTooLargeError } from '@/lib/net/public-fetch'
 import type { ManagedProvider, ManagedTool } from '../types'
 import { requireStr, str, strList } from './args'
 import { pageSize, xPricing } from './x-pricing'
@@ -12,6 +14,7 @@ const X_AUTHORIZE = process.env.RERUN_X_API_URL ? `${process.env.RERUN_X_API_URL
 
 const X_MAX_IMAGES = 4
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const IMAGE_FETCH_TIMEOUT_MS = 15_000
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
 const POST_FIELDS = 'created_at,public_metrics,conversation_id,in_reply_to_user_id,author_id,referenced_tweets'
@@ -61,12 +64,19 @@ async function myId(accessToken: string): Promise<string> {
 // or any public image works. X takes it as a one-shot upload, then the post names its id.
 async function uploadImage(accessToken: string, url: string): Promise<string> {
     if (!/^https:\/\//i.test(url)) throw new Error(`imageUrls takes https addresses only: ${url}`)
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Could not download the image ${url} (${res.status})`)
+    const res = await fetchPublic(url, {}, { timeoutMs: IMAGE_FETCH_TIMEOUT_MS, maxBytes: MAX_IMAGE_BYTES })
+    if (!res.ok) {
+        discardBody(res)
+        throw new Error(`Could not download the image ${url} (${res.status})`)
+    }
     const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase()
-    if (!IMAGE_TYPES.includes(type)) throw new Error(`${url} is not an image X takes (${type || 'unknown type'}): use JPEG, PNG, WEBP or GIF`)
-    const bytes = await res.arrayBuffer()
-    if (bytes.byteLength > MAX_IMAGE_BYTES) throw new Error(`${url} weighs more than the 5 MB X takes for an image`)
+    if (!IMAGE_TYPES.includes(type)) {
+        discardBody(res)
+        throw new Error(`${url} is not an image X takes (${type || 'unknown type'}): use JPEG, PNG, WEBP or GIF`)
+    }
+    const bytes = await res.arrayBuffer().catch((err: unknown) => {
+        throw err instanceof ResponseTooLargeError ? new Error(`${url} weighs more than the 5 MB X takes for an image`) : err
+    })
     const form = new FormData()
     form.set('media', new Blob([bytes], { type }))
     form.set('media_category', 'tweet_image')

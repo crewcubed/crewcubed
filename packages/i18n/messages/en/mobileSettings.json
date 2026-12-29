@@ -27,6 +27,8 @@
         "deleteAccount": "Delete account",
         "server": "Server",
         "voice": "Call voice",
+        "microphone": "Microphone",
+        "microphoneSystem": "Automatic",
         "appLock": "App lock",
         "openLinks": "Open links",
         "coworkerList": "Coworker list"
@@ -177,7 +179,8 @@
         "addOns.title": "Settings row and screen listing the workspace add-ons: paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro) and X, paid per post",
         "addOns.connected": "Under a paid app: how many of its accounts are connected",
         "addOns.hint.x": "Under X: posts are charged one by one on the Rerun credit",
-        "addOns.signedOut": "Under a paid app: how many of its accounts the provider signed out, to reconnect"
+        "addOns.signedOut": "Under a paid app: how many of its accounts the provider signed out, to reconnect",
+        "preferences.microphoneSystem": "Option of the Microphone menu: the phone picks the microphone itself (AirPods, a headset, the built-in one)."
     },
     "storage": {
         "title": "Storage",
@@ -318,6 +321,7 @@
         "textSmall": "Small",
         "textDefault": "Default",
         "textLarge": "Large",
+        "contextGauge": "Context gauge",
         "mode": "Mode",
         "previewMine1": "Can you follow up with Clara about the quote?",
         "previewTheirs1": "Done. I wrote to her this morning, she will answer before tonight.",
@@ -373,6 +377,7 @@
             "linkedin": "Prospect from LinkedIn",
             "whatsapp": "Answer on WhatsApp",
             "slack": "Join your Slack",
+            "telegram": "A Telegram bot per coworker",
             "x": "Post on X, paid per post"
         }
     }

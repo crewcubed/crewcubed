@@ -27,6 +27,8 @@
         "enterKeyNewLine": "換行",
         "enterKeySendHint": "按 Shift + Enter 換行",
         "enterKeyNewLineHint": "按 {mod} + Enter 傳送",
+        "contextGauge": "上下文用量表",
+        "contextGaugeHint": "在訊息輸入框中顯示對話已使用的容量。",
         "linksHint": "聊天中張貼的連結要在哪裡開啟。",
         "animations": "動畫",
         "reduceMotion": "減少動態效果",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "您的系統已開啟減少動態效果",
         "holidayTheme": "節慶主題",
         "holidayThemeHint": "聖誕帽與雪花，持續到 1 月 6 日"
+    },
+    "microphone": {
+        "title": "麥克風",
+        "input": "輸入",
+        "systemDefault": "系統預設",
+        "numbered": "麥克風 {index}"
     },
     "profile": {
         "photo": "照片",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "備用碼",
             "left": "剩下 {left, number}/{total, number} 組 · 用於沒有手機時登入",
-            "few": "{left, plural, other {只剩 # 組}}/{total, number}：請產生新的備用碼",
+            "few": "{left, plural, =0 {沒有剩餘的代碼} other {僅剩 # 個，共 {total, number} 個}}：請產生新代碼",
             "newCodes": "產生新備用碼",
             "newTitle": "要產生新的備用碼嗎？",
             "newDescription": "您已儲存的備用碼將會失效。"

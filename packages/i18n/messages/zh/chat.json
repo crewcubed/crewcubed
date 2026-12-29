@@ -13,6 +13,7 @@
         "regenerate": "重新生成",
         "copy": "复制",
         "copyLink": "复制链接",
+        "copyAppLink": "复制应用链接",
         "link": "链接",
         "fork": "分叉",
         "delete": "删除",
@@ -46,7 +47,8 @@
         "customWithHost": "自定义 MCP 服务器 · {host}"
     },
     "mcpSignIn": {
-        "title": "登录 {name}"
+        "title": "登录 {name}",
+        "signInAgain": "重新登录"
     },
     "mentions": {
         "coworkers": "同事",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "已保存。每位同事从下次运行起都会读取它。",
-            "deleted": "不再有同事读取它。其历史记录会保留。",
+            "deleted": "已连同版本历史永久删除。",
             "accepted": "已保存。每位同事从下次运行起都会读取它。",
             "dismissed": "页面未更改。"
         },

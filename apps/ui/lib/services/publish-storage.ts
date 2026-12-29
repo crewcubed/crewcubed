@@ -1,3 +1,4 @@
+import { readCapped } from '@rerun/contracts'
 import { fetchRawFile, listFiles } from '@/lib/engine/client'
 import type { EngineConnection } from '@/lib/engine/types'
 import { siteContentType, withUtf8Charset } from '@/lib/files/content-type'
@@ -96,8 +97,16 @@ function decodedTitle(bytes: Uint8Array, contentType: string, fallback: string):
     return htmlTitle(new TextDecoder().decode(bytes.subarray(0, 64 * 1024))) ?? fallback
 }
 
-function tooLarge(bytes: number, max: number): Error {
-    return new Error(`File too large to publish (${toMB(bytes).toFixed(1)} MB; max ${toMB(max)} MB). ${DOWNLOAD_INSTEAD}`)
+function tooLarge(bytes: number | null, max: number): Error {
+    const size = bytes === null ? '' : `${toMB(bytes).toFixed(1)} MB; `
+    return new Error(`File too large to publish (${size}max ${toMB(max)} MB). ${DOWNLOAD_INSTEAD}`)
+}
+
+// The engine's listing gave each size, but the file may have grown since.
+async function readPublishedBytes(res: Response, max: number): Promise<Uint8Array> {
+    const bytes = res.body ? await readCapped(res.body, max) : new Uint8Array()
+    if (!bytes) throw tooLarge(null, max)
+    return bytes
 }
 
 export async function uploadPublishedFile(supabase: ServiceClient, conn: EngineConnection, base: string, path: string, storageKey: string): Promise<UploadedObjects> {
@@ -116,9 +125,8 @@ export async function uploadPublishedFile(supabase: ServiceClient, conn: EngineC
         return { kind: 'file', storageKey, files: null, contentType, size: announced, title: publishedFileName(path) }
     }
 
-    const bytes = new Uint8Array(await res.arrayBuffer())
+    const bytes = await readPublishedBytes(res, max)
     if (bytes.byteLength === 0) throw new Error(`File is empty: ${path}`)
-    if (bytes.byteLength > max) throw tooLarge(bytes.byteLength, max)
     await uploadObject(supabase, storageKey, bytes, contentType, bytes.byteLength)
     const title = decodedTitle(bytes, contentType, publishedFileName(path))
     return { kind: 'file', storageKey, files: null, contentType, size: bytes.byteLength, title }
@@ -137,7 +145,7 @@ export async function uploadSite(supabase: ServiceClient, conn: EngineConnection
         while (next < files.length) {
             const index = next++
             const res = await readWorkspaceFile(conn, base, joinPath(root, files[index]))
-            const bytes = new Uint8Array(await res.arrayBuffer())
+            const bytes = await readPublishedBytes(res, MAX_PUBLISH_BYTES)
             size += bytes.byteLength
             if (index === entryIndex) title = decodedTitle(bytes, siteContentType(SITE_ENTRY), title)
             await uploadObject(supabase, siteObjectKey(prefix, index), bytes, siteContentType(files[index]), bytes.byteLength)

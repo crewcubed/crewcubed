@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: angajați AI pe planul ChatGPT sau Claude",
-        "description": "Angajați AI de vânzări, asistență, marketing și administrativ, pe planul ChatGPT sau Claude, credite incluse sau cheia API. Probă gratuită de {trialDays} zile."
+        "title": "Rerun: agenți AI pentru afaceri, pe orice model AI",
+        "description": "Coworkeri AI pentru vânzări, suport, marketing și administrativ. Lucrează non-stop, cu laptopul închis, pe planul ChatGPT sau Claude. {trialDays} zile la {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Șabloane",
             "whiteLabel": "White label",
             "pricing": "Prețuri",
-            "community": "Comunitate",
-            "resources": "Resurse"
+            "affiliates": "Afiliați",
+            "community": "Comunitate"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Intrați în comunitate și primiți ajutor în timp real."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Documentație",
-                "description": "Creați, conectați și lansați coworkerii."
-            },
-            "blog": {
-                "label": "Blog",
-                "description": "Noutăți despre produs, ghiduri și rețete pentru coworkeri."
-            }
-        },
         "faq": "Întrebări",
         "solution": "Soluție",
-        "trialCta": "Începeți proba la $0",
+        "trialCta": "Încercați {trialDays} zile pentru {free}",
         "openMenu": "Deschideți meniul",
         "closeMenu": "Închideți meniul",
         "menu": "Meniu",
         "main": "Principal",
-        "starOnGithub": "Dați o stea pe GitHub",
         "login": "Conectare",
         "download": "Descărcați",
         "openWebApp": "Deschideți aplicația web",
@@ -176,10 +165,10 @@
             "download": "Descărcați logoul"
         },
         "featureGroups": {
-            "coworkers": "Coworkerii dumneavoastră",
-            "how": "Cum lucrează",
-            "everywhere": "Peste tot",
-            "control": "Păstrați controlul"
+            "team": "Echipa dumneavoastră",
+            "work": "Ce fac",
+            "control": "AI-ul dumneavoastră și controlul",
+            "everywhere": "Peste tot"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Începeți acum gratuit",
     "finalCta": {
-        "proof": "{count}+ afaceri folosesc Rerun",
-        "titleLead": "Angajați coworkeri pe planul <switch></switch>",
-        "titleTail": "<mark>pe care îl plătiți deja.</mark>",
-        "steps": {
-            "plug": "Conectați abonamentul",
-            "hire": "Configurați coworkerii",
-            "run": "Conduceți afacerea cu coworkeri"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun este acum open source<wide> sub AGPL-3.0</wide>",
-        "cta": "Dați-ne o stea pe GitHub"
+        "proof": "{count, number}+ de utilizatori cred în Rerun",
+        "title": "Gata să angajați primul <chip>Coworker</chip>?",
+        "line": "{trialDays} zile ca {agents} Coworkeri să lucreze pe AI-ul pe care îl plătiți deja. Cardul se salvează azi și nu se încasează nimic înainte de ziua {chargeDay}.",
+        "note": "{free} azi · anulați dintr-un clic"
     },
     "footer": {
-        "ctaTitle": "Primul coworker este<br></br>la trei minute distanță",
-        "ctaButton": "Începeți gratuit",
-        "tagline": "Lăsați coworkerii să muncească. Creați-i, priviți-i lucrând și păstrați controlul.",
+        "tagline": "Coworkeri AI care lucrează pe AI-ul pe care îl plătiți deja. Toată ziua, chiar și cu laptopul închis.",
         "productHuntAlt": "Rerun - Coworkeri AI open source care chiar fac treaba | Product Hunt",
+        "social": "Rerun pe {network}",
         "columns": {
-            "features": "Funcționalități",
+            "product": "Produs",
+            "useCases": "Cazuri de utilizare",
             "industries": "Domenii",
-            "solutions": "Soluții",
             "compare": "Comparații",
-            "guides": "Ghiduri",
             "resources": "Resurse",
-            "legal": "Legal"
+            "company": "Companie"
         },
-        "resources": {
-            "about": "Despre",
-            "docs": "Documentație",
-            "github": "GitHub",
-            "pricing": "Prețuri",
-            "support": "Asistență",
-            "templates": "Șabloane",
-            "compare": "Comparații",
+        "links": {
+            "download": "Descărcați",
+            "allFeatures": "Toate funcțiile",
+            "allUseCases": "Toate utilizările",
+            "agencies": "Agenții",
+            "allIndustries": "Toate industriile",
+            "allComparisons": "Toate comparațiile",
             "blog": "Blog",
+            "docs": "Documentație",
             "academy": "Academy",
+            "templates": "Șabloane",
+            "whatsNew": "Noutăți",
+            "support": "Asistență",
+            "personalAgents": "Agenți AI personali",
+            "openSourceAgents": "Agenți AI open source",
+            "about": "Despre",
             "findExpert": "Găsiți un expert",
             "becomeExpert": "Deveniți expert",
-            "whatsNew": "Noutăți",
             "brandKit": "Kit de brand",
+            "partnerBadge": "Insignă de partener",
             "community": "Comunitate",
-            "affiliate": "Program de afiliere",
-            "partnerBadge": "Insignă de partener"
+            "contact": "Contact"
         },
         "compareLink": "Rerun vs {name}",
-        "guides": {
-            "aiEmployees": "Angajați AI",
-            "smallBusiness": "Agenți AI pentru firme mici",
-            "cost": "Costul unui angajat AI",
-            "noCode": "Platforme no-code de agenți AI",
-            "n8n": "Alternative la n8n",
-            "personal": "Agenți AI personali",
-            "hermes": "Alternative la Hermes"
-        },
         "legal": {
-            "terms": "Termeni și condiții",
-            "refunds": "Politica de rambursare",
-            "acceptableUse": "Utilizare acceptabilă",
+            "terms": "Termeni",
             "privacy": "Confidențialitate",
-            "cookies": "Politica de cookie-uri",
+            "cookies": "Cookie-uri",
+            "refunds": "Rambursări",
             "dpa": "DPA",
+            "acceptableUse": "Utilizare acceptabilă",
             "partnerTerms": "Termeni white label"
         },
         "copyright": "© {year} Rerun de {legalName}. Toate drepturile rezervate.",
         "language": "Limbă",
-        "categories": {
-            "agencies": "Agenții",
-            "ecommerce": "E-commerce",
-            "saas": "SaaS",
-            "sales": "Vânzări",
-            "recruiting": "Recrutare",
-            "real-estate": "Imobiliare",
-            "legal": "Juridic și conformitate",
-            "creators": "Creatori",
-            "productivity": "Productivitate",
-            "other": "Altele"
-        },
         "cookieSettings": "Setări cookie-uri"
     },
     "discord": "Intrați pe Discordul nostru",

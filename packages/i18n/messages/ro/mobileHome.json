@@ -15,7 +15,9 @@
         "details": "Detaliile coworkerului",
         "edit": "Editați fixările",
         "unreadLabel": "{name}, necitit",
-        "waitingLabel": "{name}, vă așteaptă"
+        "waitingLabel": "{name}, vă așteaptă",
+        "mute": "Amuțiți {name}",
+        "unfollow": "Nu mai urmăriți sarcinile programate"
     },
     "row": {
         "label": "{name}, {line}",
@@ -90,6 +92,14 @@
         "title": "Vă așteaptă",
         "close": "Închideți",
         "settings": "Setări de notificare",
+        "markLabel": "Marcați notificările drept citite",
+        "markRead": "{count, plural, one {Marcați # notificare drept citită} few {Marcați # notificări drept citite} other {Marcați # de notificări drept citite}}",
+        "nothingToMark": "Nicio notificare de marcat",
+        "clearAll": "{count, plural, one {Ștergeți tot, inclusiv # cerere} few {Ștergeți tot, inclusiv # cereri} other {Ștergeți tot, inclusiv # de cereri}}",
+        "clearAllTitle": "Ștergeți toate notificările?",
+        "clearAllMessage": "{count, plural, one {# cerere în așteptare iese din inbox fără răspuns, iar coworkerul continuă să o aștepte.} few {# cereri în așteptare ies din inbox fără răspuns, iar coworkerii continuă să le aștepte.} other {# de cereri în așteptare ies din inbox fără răspuns, iar coworkerii continuă să le aștepte.}}",
+        "clearAllConfirm": "Ștergeți tot",
+        "cancel": "Anulați",
         "loadFailed": "Nu am putut încărca notificările.",
         "retry": "Reîncercați",
         "settled": "Totul e rezolvat",
@@ -105,6 +115,8 @@
         "row": {
             "detail": "{agent} · {title}",
             "label": "{headline}, {detail}",
+            "read": "Citit",
+            "markRead": "Marcați drept citit",
             "opensConversation": "Deschide conversația"
         },
         "mention": {
@@ -142,6 +154,15 @@
         "minutes": "{count} min",
         "asks": "{name} întreabă",
         "othersAtWork": "+{count} lucrează"
+    },
+    "watch": {
+        "askChief": "{named, select, yes {Întreabă-l pe {name}} other {Întreabă Chief of Staff}}",
+        "atWork": "La lucru",
+        "reply": "Răspunde",
+        "thinking": "Se gândește…",
+        "openOnPhone": "Conectează-l pe iPhone",
+        "others": "{count, plural, one {+# altul te așteaptă} few {+# alții te așteaptă} other {+# de alții te așteaptă}}",
+        "failed": "Mesajul nu a plecat. Încearcă din nou."
     },
     "boxes": {
         "newBox": "Box nou",

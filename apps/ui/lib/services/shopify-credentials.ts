@@ -1,14 +1,17 @@
 import { AppError } from '@/lib/i18n/action-error'
 import { fetchPublic } from '@/lib/net/public-fetch'
+import { cutLastLineAt } from '@/lib/text-cuts'
 
 const MYSHOPIFY_HOST = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/
 
 function storeHost(domain: string): string {
-    return domain
-        .trim()
-        .toLowerCase()
-        .replace(/^[a-z]+:\/\//, '')
-        .replace(/[/?#].*$/, '')
+    return cutLastLineAt(
+        domain
+            .trim()
+            .toLowerCase()
+            .replace(/^[a-z]+:\/\//, ''),
+        /[/?#]/,
+    )
 }
 
 // The engine only exchanges the Client ID and secret for a token at the coworker's first Shopify call, so

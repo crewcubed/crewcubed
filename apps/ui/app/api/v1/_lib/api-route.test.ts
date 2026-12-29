@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hubEndpoint, hubErrorSchema } from '@rerun/contracts'
 import { z } from 'zod'
+
+import { endlessBody, streamedRequest } from '@/test/endless-body'
 
 const mocks = vi.hoisted(() => ({ requireWorkspaceContext: vi.fn(), requirePermission: vi.fn(), recordBuildDay: vi.fn(), user: null as Record<string, unknown> | null }))
 
@@ -28,7 +30,8 @@ vi.mock('@/app/api/_auth/ownership', async () => {
 
 vi.mock('@/app/api/_auth/permissions', () => ({ requirePermission: mocks.requirePermission }))
 
-const { apiRoute, ApiError } = await import('./api-route')
+const { apiRoute, ApiError, API_BODY_MAX_BYTES } = await import('./api-route')
+const { FIFTY_MB, OVERSIZED_CHUNK_BYTES, oversizedRequest } = await import('@/test/oversized-body')
 const { AuthorizationError, UnauthenticatedError } = await import('@/app/api/_auth/ownership')
 const { AppError } = await import('@/lib/i18n/action-error')
 const { AccessDeniedError } = await import('@/app/api/_auth/access')
@@ -55,6 +58,43 @@ describe('apiRoute', () => {
         expect(mocks.requirePermission).toHaveBeenCalledWith('ai.providers')
         expect(res.status).toBe(403)
         expect(handler).not.toHaveBeenCalled()
+    })
+
+    describe('a browser session', () => {
+        beforeEach(() => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {})
+        })
+        afterEach(() => {
+            vi.mocked(console.warn).mockRestore()
+        })
+
+        const SESSION_COOKIE = 'sb-x-auth-token=base64-session'
+        const browserPost = (headers: Record<string, string>) =>
+            new Request('https://app.rerun.build/api/v1/members/invites', { method: 'POST', headers: { cookie: SESSION_COOKIE, 'content-type': 'text/plain', ...headers }, body: JSON.stringify({ email: 'someone@example.com' }) })
+        const inviteRoute = (handler: () => Promise<unknown>) => apiRoute({ auth: { permission: 'members.invite' }, body: z.object({ email: z.string() }) }, handler)
+
+        it('refuses a write sent from another origin without reading the session nor running the route', async () => {
+            const handler = vi.fn(async () => ({ inviteUrl: null }))
+            const res = await inviteRoute(handler)(browserPost({ 'sec-fetch-site': 'same-site', origin: 'https://other.rerun.build' }), segment)
+            expect(res.status).toBe(403)
+            expect(mocks.requirePermission).not.toHaveBeenCalled()
+            expect(mocks.requireWorkspaceContext).not.toHaveBeenCalled()
+            expect(handler).not.toHaveBeenCalled()
+        })
+
+        it('runs the write the app itself sends', async () => {
+            const handler = vi.fn(async () => ({ inviteUrl: null }))
+            const res = await inviteRoute(handler)(browserPost({ 'sec-fetch-site': 'same-origin', origin: 'https://app.rerun.build' }), segment)
+            expect(res.status).toBe(200)
+            expect(handler).toHaveBeenCalledTimes(1)
+        })
+
+        it('runs the write of the mobile app, which signs it with its token', async () => {
+            const handler = vi.fn(async () => ({ inviteUrl: null }))
+            const res = await inviteRoute(handler)(new Request('https://app.rerun.build/api/v1/members/invites', { method: 'POST', headers: { authorization: 'Bearer token', 'content-type': 'application/json' }, body: JSON.stringify({ email: 'someone@example.com' }) }), segment)
+            expect(res.status).toBe(200)
+            expect(handler).toHaveBeenCalledTimes(1)
+        })
     })
 
     it('runs a route for a role that holds its permission', async () => {
@@ -138,6 +178,21 @@ describe('apiRoute', () => {
         const res = await route(post(''), segment)
         expect(res.status).toBe(500)
         expect(await res.json()).toEqual({ error: 'Internal error', code: 'generic' })
+    })
+
+    it('answers 413 to a body past the cap, and stops reading it there', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({}) }, async () => ({}))
+        const { request, pulled } = oversizedRequest('https://app.rerun.build/api/v1/test', FIFTY_MB)
+        const res = await route(request, segment)
+        expect(res.status).toBe(413)
+        expect(pulled()).toBeLessThanOrEqual(API_BODY_MAX_BYTES + 2 * OVERSIZED_CHUNK_BYTES)
+    })
+
+    it('answers 413 on an announced length past the cap without reading the body', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({}) }, async () => ({}))
+        const { request, pulled } = oversizedRequest('https://app.rerun.build/api/v1/test', FIFTY_MB, { 'content-length': String(FIFTY_MB) })
+        expect((await route(request, segment)).status).toBe(413)
+        expect(pulled()).toBeLessThanOrEqual(OVERSIZED_CHUNK_BYTES)
     })
 
     it('runs a public route without looking for a caller', async () => {
@@ -240,5 +295,51 @@ describe('apiRoute on a mobile endpoint', () => {
     it('names the endpoint it answers for, for the coverage test', () => {
         expect(apiRoute(named, { auth: 'member' }, async () => ({ name: '' })).endpoint).toBe(named)
         expect(hubErrorSchema.safeParse({ error: 'x', extra: 1 }).success).toBe(true)
+    })
+})
+
+describe('apiRoute body size', () => {
+    const MB = 1024 * 1024
+    const url = 'https://app.rerun.build/api/v1/test'
+
+    beforeEach(() => {
+        mocks.requireWorkspaceContext.mockReset()
+        mocks.requireWorkspaceContext.mockResolvedValue({ userId: 'user-1' })
+    })
+
+    it('answers 413 to a public route sent a body that never ends, and stops reading it', async () => {
+        const body = endlessBody()
+        const handler = vi.fn(async () => ({}))
+        const res = await apiRoute({ auth: 'public', body: z.object({ email: z.string() }) }, handler)(streamedRequest(url, body.stream), segment)
+        expect(res.status).toBe(413)
+        expect(handler).not.toHaveBeenCalled()
+        expect(body.pulled()).toBeLessThan(MB)
+    })
+
+    it('answers 413 to a body whose announced length is past the cap, before reading it', async () => {
+        const body = endlessBody()
+        const res = await apiRoute({ auth: 'member', body: z.object({}) }, async () => ({}))(streamedRequest(url, body.stream, { 'content-length': String(50 * MB) }), segment)
+        expect(res.status).toBe(413)
+        expect(body.pulled()).toBeLessThan(MB)
+    })
+
+    it('stops a signed-in route at its own cap', async () => {
+        const body = endlessBody()
+        const res = await apiRoute({ auth: 'member', body: z.object({}) }, async () => ({}))(streamedRequest(url, body.stream), segment)
+        expect(res.status).toBe(413)
+        expect(body.pulled()).toBeLessThan(11 * MB)
+    })
+
+    it('still reads the largest body a route takes: a sticker picture of 8 MB', async () => {
+        const data = 'a'.repeat(8_000_000)
+        const route = apiRoute({ auth: 'member', body: z.object({ data: z.string() }) }, async ({ body }) => ({ length: body.data.length }))
+        const res = await route(new Request(url, { method: 'POST', body: JSON.stringify({ data }) }), segment)
+        expect(await res.json()).toEqual({ length: 8_000_000 })
+    })
+
+    it('still reads a sign-in request on a public route', async () => {
+        const route = apiRoute({ auth: 'public', body: z.object({ email: z.string() }) }, async ({ body }) => body)
+        const res = await route(new Request(url, { method: 'POST', body: JSON.stringify({ email: 'ana@example.com' }) }), segment)
+        expect(await res.json()).toEqual({ email: 'ana@example.com' })
     })
 })

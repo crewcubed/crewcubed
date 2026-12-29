@@ -27,6 +27,8 @@
         "deleteAccount": "アカウントを削除",
         "server": "サーバー",
         "voice": "通話の音声",
+        "microphone": "マイク",
+        "microphoneSystem": "自動",
         "appLock": "アプリロック",
         "openLinks": "リンクを開く",
         "coworkerList": "コワーカー一覧"
@@ -283,6 +285,7 @@
         "textSmall": "小",
         "textDefault": "標準",
         "textLarge": "大",
+        "contextGauge": "コンテキストゲージ",
         "mode": "モード",
         "previewMine1": "見積もりの件、クララにフォローしてもらえますか？",
         "previewTheirs1": "完了しました。今朝連絡したので、今夜までに返事が来ます。",
@@ -338,6 +341,7 @@
             "linkedin": "LinkedInで見込み客探し",
             "whatsapp": "WhatsAppで返信",
             "slack": "Slackに参加",
+            "telegram": "コワーカーごとのTelegramボット",
             "x": "Xに投稿、1件ごとに課金"
         }
     }

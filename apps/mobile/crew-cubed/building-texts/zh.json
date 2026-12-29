@@ -39,6 +39,18 @@
   "from": "5e72c982",
   "to": "未命名大楼"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "大楼"
+ },
+ "brain.access.search": {
+  "from": "97a06a27",
+  "to": "搜索成员、大楼、同事"
+ },
+ "brain.access.viaBox": {
+  "from": "95771587",
+  "to": "通过大楼"
+ },
  "brain.box.empty": {
   "from": "1b0c1aa2",
   "to": "此大楼下还没有归档内容"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "大楼"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "95771587",
+  "to": "通过大楼"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

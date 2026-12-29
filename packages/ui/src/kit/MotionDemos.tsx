@@ -1,13 +1,14 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useState, type ComponentType, type ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 
 import { cn } from '../cn'
 import { Bell, Pencil, RefreshCw, Server, Share2, Wrench } from '../icons'
 import { useUiDirection } from '../locale'
-import { AnimatedList, AnimatedListItem, Appear, cssBezier, FILL, GLIDE, HOP, ICON_MOVE, ICON_POSES, ICON_REST, LAND, Marquee, SLIDE, type IconPose, type MotionPresetName } from '../motion'
+import { AnimatedList, AnimatedListItem, Appear, cssBezier, FILL, HOP, ICON_MOVE, ICON_POSES, ICON_REST, LAND, Marquee, SLIDE, type IconPose, type MotionPresetName } from '../motion'
 import { Button } from '../primitives/button'
+import { Glide } from '../primitives/glide'
 import { AnimatedSize, StepTransition, useStepDirection } from '../steps'
 
 function SampleCard({ className }: { className?: string }) {
@@ -92,17 +93,14 @@ export function SlideDemo() {
 
 const GLIDE_ROWS = ['Profile', 'Members', 'Billing', 'Usage']
 
-// The rows answer the pointer and the keyboard alike, so the highlight is seen without a mouse.
 export function GlideDemo() {
-    const highlightId = useId()
-    const [lit, setLit] = useState<string | null>(null)
     return (
-        <DemoFrame toolbar={<span className="font-mono text-[11px] text-foreground/40">GLIDE · layoutId</span>}>
-            <div className="flex w-48 flex-col rounded-lg bg-popover p-1 ring-1 ring-foreground/10" onPointerLeave={() => setLit(null)}>
+        <DemoFrame toolbar={<span className="font-mono text-[11px] text-foreground/40">Glide</span>}>
+            <div className="relative flex w-48 flex-col rounded-lg bg-popover p-1 ring-1 ring-foreground/10">
+                <Glide />
                 {GLIDE_ROWS.map(name => (
-                    <button key={name} type="button" onPointerEnter={() => setLit(name)} onFocus={() => setLit(name)} onBlur={() => setLit(null)} className="relative rounded-md px-2.5 py-1.5 text-start text-sm text-foreground outline-none">
-                        {lit === name && <motion.span layoutId={highlightId} transition={GLIDE} className="absolute inset-0 rounded-md bg-foreground/[0.07]" />}
-                        <span className="relative">{name}</span>
+                    <button key={name} type="button" data-glide-row="" className="relative rounded-md px-2.5 py-1.5 text-start text-sm text-foreground outline-none">
+                        {name}
                     </button>
                 ))}
             </div>
@@ -166,6 +164,38 @@ export function HopDemo() {
                 </motion.span>
                 Nova
             </button>
+        </DemoFrame>
+    )
+}
+
+export function OrbitDemo() {
+    return (
+        <DemoFrame toolbar={<span className="font-mono text-[11px] text-foreground/40">.motion-orbit · --motion-orbit-angle</span>}>
+            <span className="motion-orbit relative flex h-11 items-center rounded-full p-0.5" style={{ background: 'conic-gradient(from var(--motion-orbit-angle), var(--brand) 0deg 200deg, var(--background) 270deg, var(--brand) 330deg)' }}>
+                <span className="flex h-full items-center rounded-full bg-brand px-5 text-sm font-semibold text-white">Start</span>
+            </span>
+        </DemoFrame>
+    )
+}
+
+export function FamilyHopDemo() {
+    const [run, setRun] = useState(0)
+    return (
+        <DemoFrame
+            toolbar={
+                <>
+                    <Button size="xs" variant="outline" onClick={() => setRun(value => value + 1)}>
+                        Hop
+                    </Button>
+                    <span className="font-mono text-[11px] text-foreground/40">.motion-hop</span>
+                </>
+            }
+        >
+            <div className="flex items-end gap-3">
+                {[0, 0.14].map(delay => (
+                    <span key={`${run}-${delay}`} className={cn('size-10 rounded-xl bg-brand', run > 0 && 'motion-hop')} style={{ animationDelay: `${delay}s` }} />
+                ))}
+            </div>
         </DemoFrame>
     )
 }

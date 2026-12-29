@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { trimEndMatching } from './slug.js'
+
 // OpenCode sells one API key that reaches two catalogs: Go, a subscription whose models are paid by
 // the plan, and Console, paid per token from the account's credits. A model listed on both sides is
 // two distinct picks, so the plan is part of the Rerun id: `go/<id>` and `console/<id>`.
@@ -111,7 +113,7 @@ function entryToModel(entry: z.infer<typeof catalogEntrySchema>, plan: OpencodeP
         plan,
         label: entry.name,
         wire: WIRE_OF_STYLE[style]!,
-        baseUrl: baseUrl.replace(/\/+$/, ''),
+        baseUrl: trimEndMatching(baseUrl, /\//),
         contextWindow: entry.limit.input ?? entry.limit.context,
         outputLimit: entry.limit.output,
         images: (entry.modalities?.input ?? []).some(kind => kind === 'image' || kind.startsWith('image/')),

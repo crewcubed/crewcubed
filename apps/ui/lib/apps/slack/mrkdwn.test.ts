@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { markdownToMrkdwn, splitForSlack } from './mrkdwn'
+import { markdownToMrkdwn, splitForSlack, stripBroadcasts } from './mrkdwn'
+import { samplesOf } from '@/test/samples'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
 
 describe('markdownToMrkdwn', () => {
     it('turns Markdown emphasis, links and headings into Slack mrkdwn', () => {
@@ -62,5 +64,30 @@ describe('splitForSlack', () => {
         const chunks = splitForSlack('y'.repeat(500), 100)
         for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(100)
         expect(chunks.join('')).toBe('y'.repeat(500))
+    })
+})
+
+describe('markdownToMrkdwn on long lines', () => {
+    it('reads a long line of links, headings, emphasis and broadcasts in one pass', () => {
+        for (const line of ['['.repeat(100_000) + 'x', '[a](https://'.repeat(9_000), '## a' + ' '.repeat(100_000) + '\u2028b', '#' + ' #'.repeat(50_000) + '\rb', '**a '.repeat(50_000), '__a '.repeat(50_000), '~~a '.repeat(50_000), '<!here|a'.repeat(25_000)]) {
+            expect(elapsedWarmMs(() => markdownToMrkdwn(stripBroadcasts(line)), () => markdownToMrkdwn(stripBroadcasts('**Hi** <!here> ~~old~~')))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
+    })
+
+    it('keeps the words of a heading closed by hashes, and an image link', () => {
+        expect(markdownToMrkdwn('### Next steps ###')).toBe('*Next steps*')
+        expect(markdownToMrkdwn('![chart](https://acme.test/c.png) [a [b](https://acme.test)')).toBe('<https://acme.test/c.png|chart> <https://acme.test|a [b>')
+    })
+})
+
+describe('stripBroadcasts', () => {
+    // The pattern it replaces, kept as the reference of what it returns.
+    const before = (text: string) => text.replace(/<!(channel|here|everyone)(\|[^>]*)?>/g, '@$1').replace(/(^|\s)@(channel|here|everyone)\b/g, '$1$2')
+
+    it('turns every broadcast token into a plain word, as the pattern did', () => {
+        for (const text of samplesOf(['<!here', '<!channel', '<!everyone', '|', '>', '<', 'a', ' ', '@here', '\n'], 20_000, 10)) {
+            expect(stripBroadcasts(text), text).toBe(before(text))
+        }
+        expect(stripBroadcasts('Hi <!here|team<b> and <!channel>')).toBe('Hi here and channel')
     })
 })

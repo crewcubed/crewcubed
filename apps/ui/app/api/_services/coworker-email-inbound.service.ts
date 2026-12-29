@@ -1,13 +1,13 @@
 import 'server-only'
 
 import { organizationsOfCoworkerDomains } from '@rerun/cloud/organizations.server'
-import { htmlToText, reportBestEffortFailure } from '@rerun/contracts'
+import { htmlToText, readCapped, reportBestEffortFailure } from '@rerun/contracts'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/app/api/database.types'
 import { memberIdsByEmail } from '@/app/api/_services/member-emails.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import { copyToFiles } from '@/lib/apps/attachment-tool'
-import { readCapped, safeFileName } from '@/lib/apps/attachments'
+import { safeFileName } from '@/lib/apps/attachments'
 import { claimQuota } from '@/lib/apps/connections'
 import { claimDeliveryOnce, markDeliveryProcessed, releaseDelivery } from '@/lib/apps/webhook-deliveries'
 import { dayKey } from '@/lib/apps/quotas'
@@ -94,8 +94,11 @@ async function organizationsOfWorkspaces(supabase: Client, workspaceIds: number[
 
 function senderName(email: ReceivedEmail): string | null {
     const from = email.headers.from ?? email.from
-    const name = from.match(/^\s*"?([^"<]*?)"?\s*</)?.[1]?.trim()
-    return name || null
+    const angle = from.indexOf('<')
+    if (angle < 0) return null
+    const display = from.slice(0, angle).trim()
+    const name = display.slice(display.startsWith('"') ? 1 : 0, display.length > 1 && display.endsWith('"') ? -1 : undefined)
+    return (!name.includes('"') && name.trim()) || null
 }
 
 async function ensureTrigger(supabase: Client, conn: EngineConnection, agent: Recipient, stale: boolean): Promise<{ slug: string; token: string }> {

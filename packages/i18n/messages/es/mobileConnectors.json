@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, one {# carpeta} many {# carpetas} other {# carpetas}}",
         "search": "Buscar carpetas",
         "myDrive": "Mi unidad",
+        "myFiles": "Mis archivos",
         "empty": "Sin carpetas",
         "noResults": "Sin resultados",
         "pickOne": "Elige una carpeta",
@@ -138,6 +139,7 @@
         "connect": "Conectar una cuenta",
         "reconnect": "Iniciar sesión de nuevo",
         "addSlot": "Añadir una cuenta",
+        "addSlotOnWeb": "Añade una cuenta desde {host}",
         "subscribe": "Elegir un plan",
         "askAdmin": "Un admin conecta las cuentas",
         "paused": "En pausa con el workspace",
@@ -202,6 +204,19 @@
             "add": "Añadir a {coworker} a Slack",
             "inSlack": "En Slack",
             "setUp": "Configurar Slack"
+        },
+        "telegram": {
+            "stepOpen": "Abre @BotFather en Telegram.",
+            "stepCreate": "Envía /newbot y ponle de nombre {name}.",
+            "stepPaste": "Pega el token que te devuelve.",
+            "step": "{number}. {text}",
+            "openBotFather": "Abrir @BotFather",
+            "token": "Token del bot",
+            "connect": "Conectar",
+            "give": "Dale un bot a un coworker",
+            "add": "Dar un bot a {coworker}",
+            "newToken": "Pegar un token nuevo",
+            "open": "Abrir en Telegram"
         }
     },
     "own": {

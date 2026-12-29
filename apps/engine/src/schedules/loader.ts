@@ -1,7 +1,9 @@
 import { readFile, readdir, mkdir, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import matter from 'gray-matter'
 import { engineSlug, asAutomationRoute, asReasoningEffort, keptAutomationRoute, everyWeeksOf, isValidWeeksFrom, providerSchema, scheduleScriptSchema, type AutomationRoute, type MessageAuthor, type Provider, type ReasoningEffort, type ScheduleKind, type ScheduleScript } from '@rerun/contracts'
+import { parseFrontmatter } from '../lib/frontmatter.js'
 import { firstWeekOf } from './cron.js'
 import { scheduleFile, schedulesDir } from '../config/paths.js'
 import { writeFileAtomic } from '../lib/atomic-write.js'
@@ -127,9 +129,19 @@ function anchored(schedule: Schedule, previous: Schedule | null, givenWeeksFrom:
     return { ...schedule, weeksFrom }
 }
 
+const TIMING = ['cron', 'timezone', 'everyWeeks', 'weeksFrom'] as const
+
+// A recurring routine switched back on, or given a new time, counts from now: from its last run under
+// the old timing, a slot of the new one already passed would fire within a tick (RER-1819), and from the
+// run before it was switched off, a missed day of the old system included.
+function countedFromNow(previous: Schedule | null, next: Schedule): Schedule {
+    if (!previous || !next.enabled || !next.cron || next.runAt) return next
+    const timingChanged = TIMING.some(key => previous[key] !== next[key])
+    return !previous.enabled || timingChanged ? { ...next, lastRunAt: nowIso() } : next
+}
+
 function toSchedule(slug: string, raw: string): Schedule {
-    const parsed = matter(raw)
-    const data = parsed.data as Record<string, unknown>
+    const { data, body } = parseFrontmatter(raw)
     const kind: ScheduleKind = data.kind === 'script' ? 'script' : 'instruction'
     // A cadence with no first week to count from runs every week, and is read as such.
     const weeksFrom = weeksFromOf(data.weeksFrom)
@@ -153,7 +165,7 @@ function toSchedule(slug: string, raw: string): Schedule {
         kind,
         script: kind === 'script' ? toScript(data) : null,
         conversationId: str(data.conversation),
-        body: parsed.content.trim(),
+        body: body.trim(),
         createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
     })
 }
@@ -206,6 +218,20 @@ export async function listSchedules(agentId: string): Promise<Schedule[]> {
     return schedules
 }
 
+// For a folder the scheduler cannot see yet (an import still in staging): once it lands among the agents,
+// a routine already on would be due at the next tick, before anything else could switch it off. Read as
+// the scheduler reads it: a routine with no clock never fires and is left as it is.
+export async function switchOffSchedulesIn(agentFolder: string): Promise<void> {
+    const root = resolve(agentFolder, 'schedules')
+    if (!existsSync(root)) return
+    for (const entry of await readdir(root, { withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+        const path = resolve(root, entry.name)
+        const schedule = toSchedule(entry.name.slice(0, -3), await readFile(path, 'utf8'))
+        if (schedule.enabled && (schedule.cron || schedule.runAt)) await writeFileAtomic(path, serialize({ ...schedule, enabled: false }))
+    }
+}
+
 export async function readSchedule(agentId: string, slug: string): Promise<Schedule> {
     return toSchedule(slug, await readFile(scheduleFile(agentId, slug), 'utf8'))
 }
@@ -255,7 +281,7 @@ export async function writeSchedule(agentId: string, input: ScheduleInput, autho
             body: input.body,
             createdAt: existing?.createdAt || nowIso(),
         }, input))
-        const next = anchored(draft, existing, input.weeksFrom)
+        const next = countedFromNow(existing, anchored(draft, existing, input.weeksFrom))
         await mkdir(schedulesDir(agentId), { recursive: true })
         await writeFileAtomic(scheduleFile(agentId, slug), serialize(next))
         return { schedule: next, created: !existing }
@@ -275,7 +301,7 @@ export async function updateScheduleAt(agentId: string, slug: string, patch: Sch
     return withScheduleLock(agentId, slug, async () => {
         const current = await readScheduleForUpdate(agentId, slug)
         const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)) as SchedulePatch
-        const next = anchored(normalized(retimed({ ...current, ...defined, smartRoute: keptAutomationRoute(patch, current) }, patch)), current, patch.weeksFrom)
+        const next = countedFromNow(current, anchored(normalized(retimed({ ...current, ...defined, smartRoute: keptAutomationRoute(patch, current) }, patch)), current, patch.weeksFrom))
         await writeFileAtomic(scheduleFile(agentId, slug), serialize(next))
         return next
     })

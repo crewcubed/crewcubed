@@ -46,17 +46,17 @@ export const EMPTY_CREW_WIDGET: CrewWidgetProps = { brandName: '', headline: '',
 // the 104 pt face of the small widget is a little soft rather than missing.
 export const FACE_SIZE = 64
 
-type FaceLook = CoworkerLook | null | undefined
+export type FaceLook = CoworkerLook | null | undefined
 
 // Everything of a look that shows in the drawing, in a few characters. [CREW-CUBED] The face is the picture
 // the coworker wears, else its cube agent (CubeFace): only the picture shows. `CUBE_FACES` renames every face
 // saved before, Rerun's buddies included, so a phone draws them again as cubes.
 const CUBE_FACES = 'c1'
-function faceMarkOf(look: FaceLook): string {
+export function faceMarkOf(look: FaceLook): string {
     return `${CUBE_FACES}${digestOf(look?.image?.url ?? '')}`
 }
 
-const faceIdOf = (agentId: string) => agentId.replace(/[^\w-]/g, '')
+export const faceIdOf = (agentId: string) => agentId.replace(/[^\w-]/g, '')
 
 // What every face of a coworker in one state starts with, whatever look it was drawn in.
 export const faceFilePrefix = (agentId: string, state: CrewWidgetState) => `buddy-${faceIdOf(agentId)}-${state}-`
@@ -101,8 +101,12 @@ function badgeOf(member: CrewMember, now: number, t: HomeTranslator): string {
 
 export function crewWidgetPropsOf(coworkers: readonly HomeCoworker[], t: HomeTranslator, facesDirectory: string | null, brandName: string, now = Date.now()): CrewWidgetProps {
     const snapshot = crewSnapshotOf(coworkers, t)
-    const conversationOf = new Map(coworkers.map(coworker => [coworker.id, coworker.latest?.id ?? coworker.generalSessionId ?? 'new']))
-    const lookOf = new Map(coworkers.map(coworker => [coworker.id, coworker.look]))
+    const byId = new Map(coworkers.map(coworker => [coworker.id, coworker]))
+    const conversationOf = (member: CrewMember) => {
+        const coworker = byId.get(member.id)
+        const waitingIn = member.state === 'waiting' ? coworker?.waiting?.id : undefined
+        return waitingIn ?? coworker?.latest?.id ?? coworker?.generalSessionId ?? 'new'
+    }
     const members = snapshot.members.map(
         (member): CrewWidgetMember => ({
             id: member.id,
@@ -110,8 +114,8 @@ export function crewWidgetPropsOf(coworkers: readonly HomeCoworker[], t: HomeTra
             state: member.state,
             line: member.line,
             badge: badgeOf(member, now, t),
-            face: facePathOf(facesDirectory, member.id, member.state, lookOf.get(member.id)),
-            url: `crewcubed://chat/${conversationOf.get(member.id)}?to=${encodeURIComponent(member.id)}`,
+            face: facePathOf(facesDirectory, member.id, member.state, byId.get(member.id)?.look),
+            url: `crewcubed://chat/${conversationOf(member)}?to=${encodeURIComponent(member.id)}`,
             since: member.since,
         })
     )

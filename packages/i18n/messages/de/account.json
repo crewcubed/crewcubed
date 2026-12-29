@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Neue Zeile",
         "enterKeySendHint": "Umschalt + Enter für eine neue Zeile",
         "enterKeyNewLineHint": "{mod} + Enter sendet",
+        "contextGauge": "Kontextanzeige",
+        "contextGaugeHint": "Zeigt im Nachrichtenfeld, wie voll die Unterhaltung ist.",
         "linksHint": "Wo sich ein Link aus einem Chat öffnet.",
         "animations": "Animationen",
         "reduceMotion": "Bewegung reduzieren",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Dein System reduziert Bewegungen bereits",
         "holidayTheme": "Festtags-Design",
         "holidayThemeHint": "Weihnachtsmützen und Schnee, bis zum 6. Januar"
+    },
+    "microphone": {
+        "title": "Mikrofon",
+        "input": "Eingang",
+        "systemDefault": "Systemstandard",
+        "numbered": "Mikrofon {index}"
     },
     "profile": {
         "photo": "Foto",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Backup-Codes",
             "left": "{left, number} von {total, number} übrig · zum Anmelden ohne dein Handy",
-            "few": "{left, plural, one {Nur noch # Code} other {Nur noch # Codes}} von {total, number}: Erstelle neue",
+            "few": "{left, plural, =0 {Keine Codes mehr übrig} one {Nur noch # Code von {total, number} übrig} other {Nur noch # Codes von {total, number} übrig}}: erstelle neue",
             "newCodes": "Neue Codes",
             "newTitle": "Neue Backup-Codes erstellen?",
             "newDescription": "Die Codes, die du gespeichert hast, funktionieren nicht mehr."

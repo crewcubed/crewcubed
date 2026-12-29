@@ -36,7 +36,7 @@ export type DeviceStart = { deviceCode: string; verificationUri: string; interva
 
 export type PendingDevice = { auth: DeviceAuth; start: DeviceStart; startedAt: number }
 
-const trimSlash = (s: string) => s.replace(/\/+$/, '')
+const trimSlash = (s: string) => s.replace(/(?<!\/)\/+$/, '')
 
 export function isAuthError(message?: string): boolean {
     return /\b401\b|unauthor/i.test(message ?? '')

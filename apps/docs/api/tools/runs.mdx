@@ -1,6 +1,6 @@
 ---
 title: "Messages and runs"
-description: "Talk to a coworker or the Chief of Staff, read what it actually did, and stop a run."
+description: "Talk to a coworker or the Chief of Staff, by text or on a call, read what it actually did, and stop a run."
 ---
 
 A run is one execution of a coworker. These tools are how you test a coworker without first inventing a routine for it, how you find out why the answer was not what you expected, and how you stop a run that went the wrong way. To read the whole conversation a run happened in, see [Conversations and cards](/api/tools/conversations).
@@ -87,6 +87,28 @@ When the run stops on a card, the answer adds `waitingOn` and a `note`. `waiting
 }
 ```
 
+## start_call
+
+Opens a live voice call with a coworker or the Chief of Staff, for an app of your own to talk through: you send what the caller says, the answer streams back in text and voice, and the caller can cut in. See [Voice calls](/api/voice-calls) for the whole call.
+
+<ParamField body="agentId" type="string" required>
+  A coworker's id, or `foreman` for the Chief of Staff.
+</ParamField>
+
+<ParamField body="sessionId" type="string">
+  Continue this conversation, as `send_message` takes it. Omit to open a new one, titled **Call**.
+</ParamField>
+
+<ParamField body="language" type="string">
+  The language the call is held in, like `de` or `fr-CA`. Default: the language of the member who created the key.
+</ParamField>
+
+<ParamField body="voice" type="string">
+  One of the `voices` the answer lists for its language. Default: the first one.
+</ParamField>
+
+The answer holds a `token` that lasts 2 hours and the three URLs the call goes on with: `turn`, `interrupt` and `end`. `speech: false` means the server holds no voice for the call's language and the answer comes as text only. Two calls at most are open at once in a workspace.
+
 ## list_runs
 
 Recent executions of a coworker, newest first.
@@ -168,7 +190,7 @@ A run another coworker called also names the caller and the conversation it call
 }
 ```
 
-The caller's own tool call says which run it started: read it with `includeToolCalls` on the caller's run, under `call_agent`. Its `result` starts with `Called run: runId …, sessionId …, agentId …`, the run to read with `get_run` and the coworker that runs it.
+The caller's own tool call says which run it started: read it with `includeToolCalls` on the caller's run, under `call_agent`. Its `result` starts with `Called run: runId …, sessionId …, agentId …`, the run to read with `get_run` and the coworker that runs it. A call queued behind an earlier one in the same conversation gives the `runId` its run takes once that one ends; if that one stops on a question for a person, the run starts in a conversation of its own, under another `sessionId`.
 
 Run statuses are `running`, `done`, `error` and `cancelled`. `costUsd` is the model cost of that run, and is `null` while it is still running.
 

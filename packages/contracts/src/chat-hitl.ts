@@ -9,7 +9,7 @@ import type { TakeoverResult } from './desktop.js'
 import { readSpendQuote } from './paid-data.js'
 import { pendingSecretVault } from './chat-hitl-vault.js'
 import { coerceJsonArray } from './json-input.js'
-import { parseComputerAccessDecision, parseComputerLinked, pendingComputerAccess, type ComputerAccessDecision, type ComputerLinked } from './chat-hitl-computer.js'
+import { joinLines, parseComputerAccessDecision, parseComputerLinked, pendingComputerAccess, type ComputerAccessDecision, type ComputerLinked } from './chat-hitl-computer.js'
 
 export type QuestionOption = { label: string; description?: string }
 
@@ -449,7 +449,14 @@ const SERVICE_SUFFIXES: [string, ServiceSetupOutcome][] = [
     [': not found in the catalog', 'not-found'],
     [': skipped', 'skipped'],
 ]
-const INSTEAD_OF = /^(.*) \(instead of (.*)\)$/
+const INSTEAD_OF = ' (instead of '
+
+// `Name (instead of Other)` on one line, read from its last ` (instead of `.
+function readReplaced(label: string): { name: string; replaces: string } | null {
+    const at = label.lastIndexOf(INSTEAD_OF)
+    if (at < 0 || !label.endsWith(')') || /[\n\r\u2028\u2029]/.test(label)) return null
+    return { name: label.slice(0, at), replaces: label.slice(at + INSTEAD_OF.length, -1) }
+}
 
 export type ServiceSetupEntry = { name: string; outcome: ServiceSetupOutcome; replaces?: string; site?: string }
 
@@ -459,15 +466,15 @@ function parseServiceLine(line: string): ServiceSetupEntry | null {
     const computerAt = body.lastIndexOf(ON_THE_COMPUTER)
     if (computerAt > 0) {
         const site = body.slice(computerAt + ON_THE_COMPUTER.length)
-        const replaced = INSTEAD_OF.exec(body.slice(0, computerAt))
-        if (site) return replaced ? { name: replaced[1], outcome: 'computer', replaces: replaced[2], site } : { name: body.slice(0, computerAt), outcome: 'computer', site }
+        const replaced = readReplaced(body.slice(0, computerAt))
+        if (site) return replaced ? { ...replaced, outcome: 'computer', site } : { name: body.slice(0, computerAt), outcome: 'computer', site }
     }
     const match = SERVICE_SUFFIXES.find(([suffix]) => body.endsWith(suffix))
     if (!match) return null
     const [suffix, outcome] = match
     const label = body.slice(0, -suffix.length)
-    const replaced = outcome === 'not-found' ? null : INSTEAD_OF.exec(label)
-    return replaced ? { name: replaced[1], outcome, replaces: replaced[2] } : { name: label, outcome }
+    const replaced = outcome === 'not-found' ? null : readReplaced(label)
+    return replaced ? { ...replaced, outcome } : { name: label, outcome }
 }
 
 // A `not-found` entry carries the slug the agent asked for, since the catalog had no name for it.
@@ -517,7 +524,7 @@ export function pendingSpend(input: Record<string, unknown>): SpendRequest {
 
 const isFeatureRequestKind = (value: unknown): value is FeatureRequestKind => FEATURE_REQUEST_KINDS.includes(value as FeatureRequestKind)
 
-const oneLine = (value: string): string => value.replace(/\s*\n\s*/g, ' ').trim()
+const oneLine = (value: string): string => joinLines(value).trim()
 
 export function pendingFeatureRequest(input: Record<string, unknown>): FeatureRequestDraft {
     const workaround = typeof input.workaround === 'string' ? input.workaround.trim() : ''
@@ -553,7 +560,7 @@ const SPEND_APPROVED_NEXT = 'Go on with the paid calls you planned, and stay clo
 const SPEND_DECLINED_NEXT = 'Do not call any paid data tool for this. Go on with the free tools if they can do part of it, or ask me what to change.'
 
 export function serializeSpendDecision({ purpose, decision, always }: SpendDecision): string {
-    const head = `Spend decision: **${decision === 'approved' ? 'APPROVED' : 'DECLINED'}** — ${purpose.replace(/\s*\n\s*/g, ' ')}`
+    const head = `Spend decision: **${decision === 'approved' ? 'APPROVED' : 'DECLINED'}** — ${joinLines(purpose)}`
     if (decision === 'declined') return `${head}\n\n${SPEND_DECLINED_NEXT}`
     return `${head}${always ? `\n${SPEND_ALWAYS_LINE}` : ''}\n\n${SPEND_APPROVED_NEXT}`
 }

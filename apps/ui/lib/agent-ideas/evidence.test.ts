@@ -2,10 +2,11 @@ import type { BrainPage } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 
 import type { CompanyFindingsRow } from '@/lib/company/explore/findings'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { answersEvidence, brainEvidence, buildEvidence, evidenceForPrompt, findingsEvidence } from './evidence'
 
 function page(slug: string, title: string, content: string): BrainPage {
-    return { slug, title, type: 'market', hash: 'h', updatedAt: '2026-10-01T00:00:00Z', updatedBy: 'seed', tags: [], createdBy: null, spaceId: null, content, sources: [], unconfirmed: [], links: [], backlinks: [] }
+    return { slug, title, type: 'market', hash: 'h', updatedAt: '2026-10-01T00:00:00Z', updatedBy: 'seed', tags: [], createdBy: null, spaceId: null, access: null, content, sources: [], unconfirmed: [], links: [], backlinks: [] }
 }
 
 describe('brainEvidence', () => {
@@ -23,6 +24,24 @@ describe('brainEvidence', () => {
         const drafts = brainEvidence([page('company', 'Company', '## Summary\n\nSells to [[home-baristas|home baristas]] and competes with [[lomi]].\n\n## Related\n\n- [[offering]]\n')])
 
         expect(drafts.map(draft => draft.text)).toEqual(['Sells to home baristas and competes with lomi.'])
+    })
+
+    it('reads every shape of wikilink as the pattern it replaces did', () => {
+        const before = (text: string) =>
+            text
+                .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, slug: string, label?: string) => label ?? slug)
+                .replace(/\*\*/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 420)
+        const lines = ['[[a]]', '[[a|b]]', '[[[a]]', '[[a]]]', '[[a|]]', '[[|b]]', '[[]]', '[[a|b|c]]', '[[a]b]]', 'x [[a [[b|c]] y', '[[a|b]', '[[a|[[b]]', '[[a|b]]]]', '[[a', '[[a|b', 'a]] [[b]] [[c|d]]', '[[a]] [[', '[[x]]y[[z|w]]', '[[a|b]c]]', '[[[[a]]]]', '[[a|b]]c]]', 'see [[a|one]] and [[b|two]]', '[[a|b [[c]]', '[[a]x[[b|c]] d']
+        for (const line of lines) expect(brainEvidence([page('company', 'Company', line)]).map(draft => draft.text), line).toEqual([before(line)])
+    })
+
+    it('reads a page of unclosed wikilinks in one pass', () => {
+        for (const content of ['['.repeat(100_000) + 'x', '[[a|'.repeat(25_000), '[[a'.repeat(33_000), '[[a]'.repeat(25_000)]) {
+            expect(elapsedMs(() => brainEvidence([page('company', 'Company', content)]))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 
     it('leaves out what our own research could not find', () => {

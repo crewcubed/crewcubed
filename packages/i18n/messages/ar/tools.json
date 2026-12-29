@@ -17,6 +17,7 @@
         "web_fetch": "جلب صفحة",
         "web_search": "بحث في الويب",
         "WebSearch": "بحث في الويب",
+        "x_search": "بحث في X",
         "leads_people_search": "البحث عن أشخاص",
         "leads_email_find": "البحث عن بريد إلكتروني",
         "leads_email_verify": "التحقق من بريد إلكتروني",
@@ -85,6 +86,7 @@
         "card_table": "عرض جدول",
         "card_file": "عرض ملف",
         "image_generation": "إنشاء صورة",
+        "sound_generation": "إنشاء صوت",
         "table_view_save": "حفظ عرض جدول",
         "table_view_delete": "حذف عرض جدول",
         "rerun_hub_service_search": "البحث عن تطبيقات",
@@ -121,6 +123,8 @@
         "upsert_skill": "كتابة مهارة",
         "delete_skill": "حذف مهارة",
         "list_brain_skills": "عرض مهارات Brain",
+        "get_brain_skill": "قراءة مهارة من Brain",
+        "update_brain_skill": "تعديل مهارة من Brain",
         "share_skill_to_brain": "مشاركة مهارة مع Brain",
         "set_brain_skill_audience": "اختيار من يستخدم مهارة",
         "delete_brain_skill": "حذف مهارة من Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "يقرأ صفحة",
         "web_search": "يبحث في الويب",
         "WebSearch": "يبحث في الويب",
+        "x_search": "يبحث في X",
         "leads_people_search": "يبحث عن أشخاص",
         "leads_email_find": "يبحث عن بريد إلكتروني",
         "leads_email_verify": "يتحقق من بريد إلكتروني",
@@ -245,6 +250,7 @@
         "brain_write": "يكتب في Brain",
         "vision_analyze": "ينظر إلى صورة",
         "image_generation": "يُنشئ صورة",
+        "sound_generation": "جارٍ إنشاء صوت",
         "delegate_tasks": "يفوّض المهام",
         "call_agent": "يستدعي زميلًا",
         "team_status": "يتفقد الفريق",
@@ -436,7 +442,10 @@
             "generate": "ينشئ موسيقى"
         },
         "image": {
-            "generate": "ينشئ صورة"
+            "generate": "ينشئ صورة",
+            "gpt": {
+                "generate": "ينشئ صورة GPT"
+            }
         }
     },
     "errors": {

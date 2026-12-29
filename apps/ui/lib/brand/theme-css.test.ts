@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { EMPTY_THEME, THEME_VARIABLES, isThemeValue, organizationThemeSchema, themeWarnings, type OrganizationTheme } from '@rerun/contracts'
+import { EMPTY_THEME, THEME_CSS_MAX_LENGTH, THEME_VARIABLES, isThemeValue, organizationThemeSchema, themeWarnings, type OrganizationTheme } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { sanitizeThemeCss, storageUrlCheck, themeCss } from './theme-css'
 
@@ -10,6 +11,9 @@ const SHEETS = ['packages/ui/src/theme.css', 'apps/ui/app/globals.css'].map(file
 const STORAGE = 'https://db.example.test'
 const allowedUrl = storageUrlCheck(STORAGE)
 const theme = (patch: Partial<OrganizationTheme>): OrganizationTheme => ({ ...EMPTY_THEME, ...patch })
+// Stricter than a browser: a comment joins its two sides, and every escape is a letter.
+const readByBrowser = (css: string) =>
+    css.replace(/\/\*[\s\S]*?(\*\/|$)/g, '').replace(/\\([0-9a-fA-F]{1,6})\s?|\\([^\r\n\f])/g, (_escape, hex: string | undefined, plain: string | undefined) => (hex ? String.fromCodePoint(Math.min(Number.parseInt(hex, 16), 0x10ffff) || 0xfffd) : plain!))
 
 describe('the theme registry', () => {
     it.each(THEME_VARIABLES.map(({ name }) => name))('--%s is still declared by the app', name => {
@@ -88,8 +92,72 @@ describe('sanitizeThemeCss', () => {
         expect(css).not.toContain('<')
     })
 
+    it('reads an unclosed url( followed by spaces in one pass', () => {
+        expect(elapsedMs(() => sanitizeThemeCss(`a{b:url(${' '.repeat(THEME_CSS_MAX_LENGTH)}`))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it('reads a sheet of repeated unclosed url( in one pass, at the largest size a theme takes', () => {
+        expect(elapsedMs(() => sanitizeThemeCss('url('.repeat(THEME_CSS_MAX_LENGTH / 4)))).toBeLessThan(LINEAR_BUDGET_MS)
+    })
+
+    it.each([
+        ['.a{background:url( "data:image/png;base64,AAAA" )}', '.a{background:url( "data:image/png;base64,AAAA" )}'],
+        [".a{background:URL('https://evil.test/x.png')}", '.a{background:none}'],
+        ['.a{background:url(https://evil.test/x.png}', '.a{background:invalid(https://evil.test/x.png}'],
+        ['.a{background:url("data:image/png;base64,AA)}', '.a{background:invalid("data:image/png;base64,AA)}'],
+        ['.a{background:url  (data:image/gif;base64,R0) no-repeat}', '.a{background:url  (data:image/gif;base64,R0) no-repeat}'],
+    ])('reads every form of url(): %s', (css, served) => {
+        expect(sanitizeThemeCss(css)).toBe(served)
+    })
+
     it('refuses a storage path that climbs out of it', () => {
         expect(sanitizeThemeCss(`.a{background:url(${STORAGE}/storage/v1/object/public/../../x)}`, allowedUrl)).toBe('.a{background:none}')
+    })
+
+    it('keeps a url() written with spaces and either quote', () => {
+        const css = `.a{background:url( "data:image/png;base64,AAAA" )}.b{src:url('${STORAGE}/storage/v1/object/public/organization-fonts/o/x.woff2')}`
+        expect(sanitizeThemeCss(css, allowedUrl)).toBe(css)
+    })
+
+    it.each([
+        [`.a{background:url("https://evil.test/x'.png")}`, `.a{background:invalid("https://evil.test/x'.png")}`],
+        ['.a{background:url(https://evil.test/x.png', '.a{background:invalid(https://evil.test/x.png'],
+        ['.a{background:url(data:image/png;base64,url(x))}', '.a{background:url(data:image/png;base64,url(x))}'],
+        ['.a{background:u\u0000rl(https://evil.test/x.png)}', '.a{background:none}'],
+    ])('reads an odd url() the same way: %s', (css, served) => {
+        expect(sanitizeThemeCss(css, allowedUrl)).toBe(served)
+    })
+
+    it.each([
+        '.a{background:u<rl(https://evil.test/x.png)}',
+        '@im<port "https://evil.test/a.css";.a{}',
+        '@im\u0000port "https://evil.test/a.css";.a{}',
+        '.a{background:image-se<t("https://evil.test/x.png" 1x)}',
+        '.a{background:\\<75 rl(https://evil.test/x.png)}',
+        '.a{background:\\\u000075 rl(https://evil.test/x.png)}',
+        '.a{background:\\//**/**/75 rl(https://evil.test/x.png)}',
+        '.a{background:\\@im@import;port;75 rl(https://evil.test/x.png)}',
+        '.a{background:image-s\\//**/**/65 t("https://evil.test/x.png" 1x)}',
+    ])('gives a sheet it would leave as it is: %s', css => {
+        const stored = sanitizeThemeCss(css, allowedUrl)
+        expect(readByBrowser(stored)).not.toMatch(/url\(\s*['"]?\s*(https:|\/\/)|@import|image-set\(/i)
+        expect(sanitizeThemeCss(stored, allowedUrl)).toBe(stored)
+    })
+
+    // 3,000 characters take seconds to a reading that is not linear, yet still let it end.
+    const RUN = ' '.repeat(3000)
+    it.each([
+        ['url(', `.a{background:url(${RUN}x}`],
+        ['url( and line breaks', `.a{background:url(${'\t\n'.repeat(1500)}x}`],
+        ['an escaped url(', `.a{background:\\75 rl(${RUN}x}`],
+        ['a url( around a comment', `.a{background:u/**/rl(${RUN}x}`],
+        ['a url( around a <', `.a{background:u<rl(${RUN}x}`],
+        ['url( many times, up to the limit', 'url('.repeat(THEME_CSS_MAX_LENGTH / 4)],
+    ])('reads %s in linear time, saved then served', (_name, css) => {
+        const started = performance.now()
+        const stored = sanitizeThemeCss(css, allowedUrl)
+        themeCss(theme({ css: stored }), { allowedUrl })
+        expect(performance.now() - started).toBeLessThan(250)
     })
 })
 

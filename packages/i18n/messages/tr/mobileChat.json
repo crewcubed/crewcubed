@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Düşünüyor",
         "waking": "Uyanıyor",
-        "working": "Çalışıyor"
+        "working": "Çalışıyor",
+        "writing": "Yazıyor"
     },
     "resume": {
         "continue": "<verb>Devam et</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Tamam, kontrol edeyim.",
         "hangingWords": "ve, ama, yani, veya, çünkü, ki, bir, şu, bu, ile, işte, şey, ee, hani"
     },
+    "car": {
+        "coworkers": "Coworker'lar",
+        "recent": "Son aramalar",
+        "others": "Herkes",
+        "signedOut": "Telefonunuzda {brand} hesabınıza giriş yapın",
+        "offline": "Bağlantı yok",
+        "microphone": "Telefonunuzda mikrofona izin verin",
+        "waitingOnPhone": "{name} telefonunuzda onayınızı bekliyor",
+        "ok": "Tamam"
+    },
     "paused": {
         "title": "{name} duraklatıldı",
         "body": "Planınızda boş coworker yeri yok. rerun.build üzerinden değiştirin."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, devreden: {from}",
         "runs": "{count, plural, one {# çalıştırma} other {# çalıştırma}}",
         "showOlder": "Eski konuşmaları göster",
-        "close": "Konuşmaları kapat"
+        "close": "Konuşmaları kapat",
+        "markAllRead": {
+            "action": "Hepsini oku",
+            "waiting": "{count, plural, one {# bekliyor} other {# bekliyor}}",
+            "title": "Hepsi okundu olsun mu?",
+            "description": "Yanıtınızı bekleyen sorular ve onaylar yanıtsız kapatılır.",
+            "confirm": "Hepsini oku",
+            "failed": "Okundu olarak işaretlenemedi"
+        }
     },
     "reactions": {
         "close": "Kapat",

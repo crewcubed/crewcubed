@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun：运行在您的 ChatGPT 或 Claude 套餐上的 AI 员工",
-        "description": "雇用负责销售、客服、营销和行政的 AI 员工。他们使用您的 ChatGPT 或 Claude 套餐、内含积分或 API 密钥。免费试用 {trialDays} 天。"
+        "title": "Rerun：面向企业的 AI 智能体，兼容任意 AI 模型",
+        "description": "组建一支 AI 同事团队，负责销售、客服、营销和行政。合上电脑也能全天工作，用的是您的 ChatGPT 或 Claude 套餐。{free} 试用 {trialDays} 天。"
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "模板",
             "whiteLabel": "白标",
             "pricing": "价格",
-            "community": "社区",
-            "resources": "资源"
+            "affiliates": "联盟计划",
+            "community": "社区"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "加入社区，实时获得帮助。"
             }
         },
-        "resources": {
-            "docs": {
-                "label": "文档",
-                "description": "构建、连接并上线您的同事。"
-            },
-            "blog": {
-                "label": "博客",
-                "description": "产品动态、指南和同事实战手册。"
-            }
-        },
         "faq": "常见问题",
         "solution": "解决方案",
-        "trialCta": "$0 开始试用",
+        "trialCta": "以 {free} 试用 {trialDays} 天",
         "openMenu": "打开菜单",
         "closeMenu": "关闭菜单",
         "menu": "菜单",
         "main": "主导航",
-        "starOnGithub": "在 GitHub 上加星",
         "login": "登录",
         "download": "下载",
         "openWebApp": "打开网页版",
@@ -176,10 +165,10 @@
             "download": "下载标志"
         },
         "featureGroups": {
-            "coworkers": "您的同事",
-            "how": "工作方式",
-            "everywhere": "随处可用",
-            "control": "一切由您掌控"
+            "team": "您的团队",
+            "work": "他们做什么",
+            "control": "您的 AI 与掌控",
+            "everywhere": "随处可用"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "立即免费开始",
     "finalCta": {
-        "proof": "{count}+ 家企业在使用 Rerun",
-        "titleLead": "雇佣同事，就用 <switch></switch>",
-        "titleTail": "套餐，<mark>您已经在付费了。</mark>",
-        "steps": {
-            "plug": "接入您的订阅",
-            "hire": "设置您的同事",
-            "run": "让同事帮您经营业务"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun 现已开源<wide>，采用 AGPL-3.0 许可</wide>",
-        "cta": "在 GitHub 上为我们加星"
+        "proof": "{count, number}+ 位用户信赖 Rerun",
+        "title": "准备好雇用您的第一位<chip>同事</chip>了吗？",
+        "line": "{trialDays} 天，让 {agents} 位同事用您已付费的 AI 开工。今天绑定银行卡，第 {chargeDay} 天之前不收取任何费用。",
+        "note": "今天 {free} · 一键取消"
     },
     "footer": {
-        "ctaTitle": "您的第一位同事<br></br>只需三分钟",
-        "ctaButton": "免费开始",
-        "tagline": "把工作交给同事。构建它们，看它们干活，一切尽在掌握。",
+        "tagline": "用您已付费的 AI 工作的 AI 同事。全天候运行，合上笔记本也照常工作。",
         "productHuntAlt": "Rerun - 真正动手干活的开源 AI 同事 | Product Hunt",
+        "social": "Rerun 的 {network}",
         "columns": {
-            "features": "功能",
+            "product": "产品",
+            "useCases": "使用场景",
             "industries": "行业",
-            "solutions": "解决方案",
             "compare": "对比",
-            "guides": "指南",
             "resources": "资源",
-            "legal": "法律"
+            "company": "公司"
         },
-        "resources": {
-            "about": "关于",
-            "docs": "文档",
-            "github": "GitHub",
-            "pricing": "价格",
-            "support": "支持",
-            "templates": "模板",
-            "compare": "对比",
+        "links": {
+            "download": "下载",
+            "allFeatures": "全部功能",
+            "allUseCases": "全部使用场景",
+            "agencies": "代理机构",
+            "allIndustries": "全部行业",
+            "allComparisons": "全部对比",
             "blog": "博客",
+            "docs": "文档",
             "academy": "Academy",
+            "templates": "模板",
+            "whatsNew": "最新动态",
+            "support": "支持",
+            "personalAgents": "个人 AI 智能体",
+            "openSourceAgents": "开源 AI 智能体",
+            "about": "关于",
             "findExpert": "寻找专家",
             "becomeExpert": "成为专家",
-            "whatsNew": "最新动态",
             "brandKit": "品牌素材",
+            "partnerBadge": "合作伙伴徽章",
             "community": "社区",
-            "affiliate": "联盟计划",
-            "partnerBadge": "合作伙伴徽章"
+            "contact": "联系我们"
         },
         "compareLink": "Rerun 对比 {name}",
-        "guides": {
-            "aiEmployees": "AI 员工",
-            "smallBusiness": "面向小企业的 AI 智能体",
-            "cost": "AI 员工的成本",
-            "noCode": "无代码 AI 智能体构建工具",
-            "n8n": "n8n 替代方案",
-            "personal": "个人 AI 智能体",
-            "hermes": "Hermes 替代方案"
-        },
         "legal": {
-            "terms": "服务条款",
-            "refunds": "退款政策",
-            "acceptableUse": "可接受使用政策",
-            "privacy": "隐私政策",
+            "terms": "条款",
+            "privacy": "隐私",
             "cookies": "Cookie 政策",
+            "refunds": "退款",
             "dpa": "数据处理协议",
+            "acceptableUse": "可接受使用政策",
             "partnerTerms": "白标条款"
         },
         "copyright": "© {year} Rerun，{legalName}。保留所有权利。",
         "language": "语言",
-        "categories": {
-            "agencies": "代理机构",
-            "ecommerce": "电商",
-            "saas": "SaaS",
-            "sales": "销售",
-            "recruiting": "招聘",
-            "real-estate": "房地产",
-            "legal": "法务与合规",
-            "creators": "创作者",
-            "productivity": "效率",
-            "other": "其他"
-        },
         "cookieSettings": "Cookie 设置"
     },
     "discord": "加入我们的 Discord",

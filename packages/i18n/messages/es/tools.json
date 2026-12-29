@@ -17,6 +17,7 @@
         "web_fetch": "Leer página",
         "web_search": "Búsqueda web",
         "WebSearch": "Búsqueda web",
+        "x_search": "Búsqueda en X",
         "leads_people_search": "Buscar personas",
         "leads_email_find": "Buscar correo",
         "leads_email_verify": "Verificar correo",
@@ -85,6 +86,7 @@
         "card_table": "Mostrar una tabla",
         "card_file": "Mostrar un archivo",
         "image_generation": "Generar una imagen",
+        "sound_generation": "Generar un sonido",
         "table_view_save": "Guardar una vista de tabla",
         "table_view_delete": "Eliminar una vista de tabla",
         "rerun_hub_service_search": "Buscar apps",
@@ -121,6 +123,8 @@
         "upsert_skill": "Escribir skill",
         "delete_skill": "Eliminar skill",
         "list_brain_skills": "Listar skills del Brain",
+        "get_brain_skill": "Leer skill del Brain",
+        "update_brain_skill": "Editar skill del Brain",
         "share_skill_to_brain": "Compartir skill en el Brain",
         "set_brain_skill_audience": "Elegir quién usa una skill",
         "delete_brain_skill": "Eliminar skill del Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Leyendo una página",
         "web_search": "Buscando en la web",
         "WebSearch": "Buscando en la web",
+        "x_search": "Buscando en X",
         "leads_people_search": "Buscando personas",
         "leads_email_find": "Buscando un correo",
         "leads_email_verify": "Verificando un correo",
@@ -245,6 +250,7 @@
         "brain_write": "Escribiendo en el Brain",
         "vision_analyze": "Mirando una imagen",
         "image_generation": "Generando una imagen",
+        "sound_generation": "Generando un sonido",
         "delegate_tasks": "Delegando tareas",
         "call_agent": "Llamando a un coworker",
         "team_status": "Revisando el equipo",
@@ -436,7 +442,10 @@
             "generate": "Creando música"
         },
         "image": {
-            "generate": "Creando una imagen"
+            "generate": "Creando una imagen",
+            "gpt": {
+                "generate": "Creando una imagen GPT"
+            }
         }
     },
     "errors": {

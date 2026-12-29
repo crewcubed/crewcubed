@@ -24,7 +24,7 @@ const MENTION_END = '(?=$|[\\s.,;:!?)\\]}\'"])'
 // mistaken for text the user wrote.
 const CHIP_LEAD = '\u2007\u2007'
 const CHIP_TAIL = '\u202f'
-const TRAILING_PUNCTUATION = /[.,;:!?'"\]}]+$/
+const TRAILING_PUNCTUATION = new Set('.,;:!?\'"]}')
 const ELLIPSIS = '…'
 const NON_BREAKING_HYPHEN = '\u2011'
 const WORD_JOINER = '\u2060'
@@ -32,11 +32,23 @@ const LAST_SEGMENT_MAX = 24
 
 /** A closing parenthesis belongs to the URL only when it closes one the URL opened (Wikipedia-style). */
 export function trimUrl(candidate: string): string {
-    let url = candidate.replace(TRAILING_PUNCTUATION, '')
-    while (url.endsWith(')') && url.split('(').length < url.split(')').length) {
-        url = url.slice(0, -1).replace(TRAILING_PUNCTUATION, '')
+    let opens = 0
+    let closes = 0
+    for (const char of candidate) {
+        if (char === '(') opens++
+        else if (char === ')') closes++
     }
-    return url
+    let end = candidate.length
+    const dropPunctuation = () => {
+        while (end > 0 && TRAILING_PUNCTUATION.has(candidate[end - 1]!)) end--
+    }
+    dropPunctuation()
+    while (end > 0 && candidate[end - 1] === ')' && opens < closes) {
+        end--
+        closes--
+        dropPunctuation()
+    }
+    return candidate.slice(0, end)
 }
 
 /** `github.com/…/pull/839`: the host, then the tail of the path, which is what tells two links apart. */

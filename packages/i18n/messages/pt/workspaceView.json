@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "Mais para {name}",
+        "mute": "Silenciar {name}",
+        "muted": "{name} está silenciado.",
+        "unfollow": "Parar de seguir as tarefas agendadas",
+        "unfollowed": "Você não segue mais as tarefas agendadas de {name}.",
+        "undo": "Desfazer",
         "newConversation": "Nova conversa",
         "card": "Ficha do coworker",
         "pin": "Fixar no topo",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "Todas as conversas",
         "pick": "Escolha um coworker à esquerda.",
-        "card": "Ficha do coworker"
+        "cardToggle": "{open, select, yes {Fechar a ficha de {name}} other {Abrir a ficha de {name}}}"
     },
     "line": {
         "paused": "Pausado",

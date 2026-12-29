@@ -18,7 +18,7 @@ const TOKEN_COOKIE = 'azure_arm'
 const TOKEN_TTL_MS = 50 * 60_000
 
 function azureAuthority(): string {
-    return (process.env.RERUN_AZURE_AUTHORITY || 'https://login.microsoftonline.com').replace(/\/+$/, '')
+    return (process.env.RERUN_AZURE_AUTHORITY || 'https://login.microsoftonline.com').replace(/(?<!\/)\/+$/, '')
 }
 
 export function azureClient(): { clientId: string; clientSecret: string } | null {

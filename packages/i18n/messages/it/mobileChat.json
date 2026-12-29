@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Sta pensando",
         "waking": "Si sta svegliando",
-        "working": "Al lavoro"
+        "working": "Al lavoro",
+        "writing": "Sta scrivendo"
     },
     "resume": {
         "continue": "<verb>Continua</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Ok, verifico.",
         "hangingWords": "e, ma, quindi, o, perché, che, il, la, un, di, con, ehm, eh, cioè"
     },
+    "car": {
+        "coworkers": "Coworker",
+        "recent": "Recenti",
+        "others": "Tutti",
+        "signedOut": "Accedi a {brand} dal telefono",
+        "offline": "Nessuna connessione",
+        "microphone": "Consenti il microfono sul telefono",
+        "waitingOnPhone": "{name} aspetta il tuo OK sul telefono",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} è in pausa",
         "body": "Il tuo piano non ha uno slot coworker libero. Cambialo su rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, passata da {from}",
         "runs": "{count, plural, one {# esecuzione} other {# esecuzioni}}",
         "showOlder": "Mostra conversazioni precedenti",
-        "close": "Chiudi conversazioni"
+        "close": "Chiudi conversazioni",
+        "markAllRead": {
+            "action": "Segna tutto come letto",
+            "waiting": "{count, plural, one {# in attesa} many {# in attesa} other {# in attesa}}",
+            "title": "Segnare tutto come letto?",
+            "description": "Le domande e le approvazioni in attesa di te vengono eliminate senza risposta.",
+            "confirm": "Segna tutto come letto",
+            "failed": "Impossibile segnarle come lette"
+        }
     },
     "reactions": {
         "close": "Chiudi",

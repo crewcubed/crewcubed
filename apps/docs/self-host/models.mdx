@@ -59,6 +59,7 @@ Under **API keys**, pick **Microsoft Azure** to run coworkers on an Azure AI Fou
 **Use an endpoint and a key** adds a resource you already run: paste its endpoint (any of the three the portal shows), one of its keys, and the names of its deployments, separated by commas. The engine asks each deployment which model it serves before it saves the connection: a deployment that does not exist, or a key Azure refuses, is said there. One connection per resource: the same resource a second time is refused.
 
 - OpenAI's models are spoken to over the Responses API, Claude over Anthropic's Messages API, the others (Grok, DeepSeek, Mistral, Kimi, MAI) over chat completions.
+- A `model-router` deployment connects too. Without Claude behind it, it is spoken to over the Responses API.
 - OpenAI's models, Claude and Grok read images. A deployment that cannot sends its images to the first deployment of the connection that can.
 - The connection shows what each deployment may send a minute, and a deployment made in Azure since can be added by its name.
 - A key Azure refuses asks you to connect again; a deployment removed in Azure reads **Azure resource has no deployment**; Azure's content filter shows its own reason.
@@ -134,6 +135,7 @@ Click **SuperGrok**, then **Get code**: xAI's page opens with the code filled in
 - Coworkers use up to 256k tokens of context on Grok, the window the subscription serves, and Rerun compacts a conversation once it reaches 150k.
 - The connection shows the plan's **weekly** usage and when the week resets. When the week runs out, the chat says **Grok weekly limit reached** with its reset, and coworkers move to your backup models, if you set any.
 - An xAI account whose plan does not include Grok Build reads **No Grok subscription**.
+- A coworker that can browse the web searches the web and X with Grok's own search, on your plan: posts by topic or by account, people, and the replies of a thread, each search shown as a step of the chat. xAI decides which accounts get X search: without it, the coworker says so and reads X with the X app or paid data. An account xAI gives no web search either searches the web with Rerun's own.
 - Grok 4.5 does not read images: a coworker on it sends its images to the first model of the connection that does.
 - Grok runs inside the engine itself, with no command-line tool. The engine keeps the sign-in alive on its own; if xAI turns it away, the connection asks you to **Sign in again**.
 - Removing the connection signs it out at xAI too.

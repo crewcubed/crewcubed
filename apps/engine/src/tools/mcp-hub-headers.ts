@@ -15,7 +15,7 @@ export function isHubMcpUrl(url: string | undefined, hubBaseUrl: string | undefi
     try {
         const target = new URL(url)
         const hub = new URL(hubBaseUrl)
-        return target.origin === hub.origin && target.pathname.startsWith(`${hub.pathname.replace(/\/+$/, '')}${HUB_MCP_PREFIX}`)
+        return target.origin === hub.origin && target.pathname.startsWith(`${hub.pathname.replace(/(?<!\/)\/+$/, '')}${HUB_MCP_PREFIX}`)
     } catch {
         return false
     }
