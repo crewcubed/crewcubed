@@ -4,7 +4,7 @@
 // Crew Members in 8 Depts., cubes worn as the hub serves them): for the phone's tests and its
 // development-only `/crew-hq-demo` route, which shows Crew HQ without signing in.
 
-import { CUBE_NAMES, lookWearingCube, type AgentStatus, type Box } from '@rerun/contracts'
+import { BUTLER_DESCRIPTION, CUBE_NAMES, HOME_CUBE_NAMES, lookWearingCube, type AgentStatus, type Box } from '@rerun/contracts'
 
 import type { HomeCoworker } from '@/components/home/board'
 
@@ -31,4 +31,26 @@ export function hqFixture(boxCount = 8, agentCount = 30): { boxes: Box[]; cowork
         }
     })
     return { boxes, coworkers }
+}
+
+const WINGS = ['Kitchen', 'Money', 'Upkeep', 'Family', 'Travel']
+
+// A home: Butler and the Home Crew in five Wings, as the desktop's e2e/crew-home-cubes.mjs.
+export function hqHomeFixture(): { boxes: Box[]; coworkers: HomeCoworker[] } {
+    const boxes: Box[] = [{ id: 'box-home', name: 'Home Base', createdAt: '2026-01-02T00:00:00Z', managed: false }, ...WINGS.map((name, i) => ({ id: `box-${i}`, name, createdAt: `2026-01-0${i + 3}T00:00:00Z`, managed: false }))]
+    const member = (name: (typeof HOME_CUBE_NAMES)[number], spaceId: string, at: number, description: string | null): HomeCoworker => ({
+        id: `agent-${name.toLowerCase()}`,
+        name,
+        handle: null,
+        description,
+        status: STATUSES[at % STATUSES.length],
+        paused: false,
+        spaceId,
+        latest: null,
+        pending: 0,
+        generalSessionId: null,
+        look: lookWearingCube({ eyes: 'dot', mouth: 'smile', color: '#3fa7ff' }, CUBE_NAMES.indexOf(name)),
+    })
+    const crew = HOME_CUBE_NAMES.filter(name => name !== 'Butler')
+    return { boxes, coworkers: [member('Butler', 'box-home', 1, BUTLER_DESCRIPTION), ...crew.map((name, i) => member(name, `box-${i % WINGS.length}`, i, null))] }
 }
