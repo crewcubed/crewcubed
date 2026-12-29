@@ -5,7 +5,7 @@
 // pictures (shapes in its colour where it has none) turned by plain transforms, in the still pose of its status, with the status mark. A tap opens
 // its chat. The rig's values are registered in the cast, where the driver moves them.
 
-import { CUBE_HAND_REACH, cubeBodyDrop, cubeLimbBox, customCubeInHq, customCubeLayers, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type CubeLimb, type CubeSides, type HqPose, type HqStatus } from '@rerun/contracts'
+import { CUBE_HAND_REACH, cubeArmRoom, cubeBodyDrop, cubeLimbBox, customCubeArm, customCubeInHq, customCubeTorso, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type CubeLimb, type CubeSides, type CustomCube, type HqPose, type HqStatus } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { memo, use, useEffect, useMemo } from 'react'
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
@@ -24,6 +24,7 @@ import { Hat } from './season'
 export const CHARACTER_SIZE = 50
 const S = CHARACTER_SIZE
 const BACK_ROW_SCALE = 0.92
+const PART_SCALE = customCubeInHq(S).scale
 const GREYED_OPACITY = 0.6
 
 // Where the right hand shows, in % of the character from the top (HQ/Character.tsx `handTop`).
@@ -73,21 +74,25 @@ export function useRig(id: string, base: { x: number; y: number }, pose: HqPose,
     return rig
 }
 
-// A cube's own limb picture where it has one, hung from its body (`sides`); a custom cube's is tinted in its colour, its
-// right arm the left one mirrored. Else a shape in its colour.
-function Limb({ limb, angle, swing, style, colour, art, sides }: { limb: CubeLimb; angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number; sides?: CubeSides }) {
+// A cube's own limb picture where it has one, hung from its body (`sides`); a custom cube's is drawn from its parts, its
+// right arm the left one mirrored, sleeve and all. Else a shape in its colour.
+function Limb({ limb, angle, swing, style, colour, art, sides, custom }: { limb: CubeLimb; angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number; sides?: CubeSides; custom?: CustomCube }) {
     const turned = useAnimatedStyle(() => ({ transform: limbTransform(swing.get(), angle.get()) }))
     if (!sides) return <Animated.View pointerEvents="none" style={[styles.limb, style, { backgroundColor: colour }, turned]} />
     const { left, top, width, height, pivotX, pivotY } = cubeLimbBox(limb, sides)
-    const kind = limb === 'armL' || limb === 'armR' ? 'arm' : 'leg'
+    const isArm = limb === 'armL' || limb === 'armR'
     return (
         <Animated.View pointerEvents="none" style={[styles.limbArt, style, { left: left * S, right: undefined, top: top * S, width: width * S, height: height * S, transformOrigin: `${pivotX * 100}% ${pivotY * 100}%` }, turned]}>
             {art !== undefined ? (
                 <Image source={art} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-            ) : (
+            ) : isArm && custom ? (
                 <View style={[StyleSheet.absoluteFill, limb === 'armR' && styles.mirrored]}>
-                    <Image source={CUBE_PARTS[`limb-${kind}-tint`]} tintColor={colour} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-                    <Image source={CUBE_PARTS[`limb-${kind}-over`]} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                    <CubeLayers layers={customCubeArm(custom)} {...cubeArmRoom(PART_SCALE)} scale={PART_SCALE} />
+                </View>
+            ) : (
+                <View style={StyleSheet.absoluteFill}>
+                    <Image source={CUBE_PARTS['limb-leg-tint']} tintColor={colour} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                    <Image source={CUBE_PARTS['limb-leg-over']} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
                 </View>
             )}
         </Animated.View>
@@ -100,7 +105,7 @@ function Body({ face }: { face: HqFace | null }) {
     if (face.custom)
         return (
             <View pointerEvents="none" style={styles.whole}>
-                <CubeLayers layers={customCubeLayers(face.custom, { limbs: false })} {...customCubeInHq(S)} />
+                <CubeLayers layers={customCubeTorso(face.custom)} {...customCubeInHq(S)} />
             </View>
         )
     if (face.whole) return <Image pointerEvents="none" source={face.source} contentFit="contain" style={styles.whole} accessibilityIgnoresInvertColors />
@@ -140,8 +145,8 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
     const art = face?.limbs
     const sides = face && (art || face.custom) ? face.body : undefined
     const handInset = armInset.r - 14 - (sides ? CUBE_HAND_REACH : 0)
-    const leftArm = <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} limb="armL" art={art?.armL} sides={sides} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
-    const rightArm = <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} limb="armR" art={art?.armR} sides={sides} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
+    const leftArm = <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} limb="armL" art={art?.armL} sides={sides} custom={face?.custom} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
+    const rightArm = <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} limb="armR" art={art?.armR} sides={sides} custom={face?.custom} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
     return (
         <>
             <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} limb="legL" art={art?.legL} sides={sides} style={[styles.leg, { left: 0.26 * S }, faded]} />

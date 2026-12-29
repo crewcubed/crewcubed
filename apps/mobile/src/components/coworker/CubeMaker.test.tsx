@@ -50,7 +50,7 @@ describe('making a cube', () => {
         await fireEvent.press(screen.getByLabelText('Red'))
         await act(async () => fireEvent.press(screen.getByLabelText('Save Cube')))
 
-        expect(mockSave).toHaveBeenCalledWith({ accessToken: 't', workspaceId: 7 }, 'gigi', { color: '#d92b2b', face: 'star', hat: 'chef', clothes: 'suit', held: 'mug' })
+        expect(mockSave).toHaveBeenCalledWith({ accessToken: 't', workspaceId: 7 }, 'gigi', { color: '#d92b2b', face: 'star', hat: 'chef', clothes: 'suit', held: 'mug', texture: null })
         expect(screen.getByTestId('cube-make')).toBeTruthy()
     })
 

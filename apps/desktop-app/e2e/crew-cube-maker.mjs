@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { CUSTOM_CUBE_PART_NAMES } from '@rerun/contracts'
 import { DESKTOP_DIR, startFakeHub } from './crew-hub-fixture.mjs'
 import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
 
@@ -69,8 +70,9 @@ try {
     const code = () => page.locator('canvas').getAttribute('data-code')
     await page.waitForSelector('canvas')
     check('it opens on the cube worn', (await code()) === '1.calm.cap.-.-.17a673' && (await page.locator('h1').textContent()) === 'Gigi', await code())
-    const loaded = await page.$$eval('.maker-choice img', (images) => images.map((image) => image.complete && image.naturalWidth > 0))
-    check('every part shows its picture', loaded.length === 21 && loaded.every(Boolean), loaded)
+    const parts = Object.keys(CUSTOM_CUBE_PART_NAMES).length
+    const pictured = (count) => [...document.querySelectorAll('.maker-choice img')].filter((image) => image.complete && image.naturalWidth > 0).length === count
+    check('every part shows its picture', await page.waitForFunction(pictured, parts, { timeout: 10000 }).then(() => true, () => false), parts)
 
     for (const name of ['Starry', 'Chef hat', 'Suit', 'Mug', 'Pink']) await page.getByRole('radio', { name, exact: true }).click()
     check('each choice dresses the cube', (await code()) === '1.star.chef.suit.mug.e83a7a', await code())

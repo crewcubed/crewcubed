@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { CUBE_NAMES, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeOf, lookWearingCube } from '@rerun/contracts'
+import { CUBE_NAMES, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES, customCubeOf, lookWearingCube } from '@rerun/contracts'
 import { cubePicture } from '../../crew-cubed-service/lib/cube-picture.ts'
 import { DESKTOP_DIR, startFakeHub } from './crew-hub-fixture.mjs'
 import { temporaryFolder } from './crew-cubed-temp-folder.mjs'
@@ -22,7 +22,10 @@ mkdirSync(outDir, { recursive: true })
 
 const COLORS = ['2b8cf0', 'f26a1b', '7a3df0', 'e83a7a', '17a673', 'f2c21b', 'd92b2b', '0f1b4c', 'f4f4f2', '1a1a1a']
 const pick = (list, at) => [null, ...list][at % (list.length + 1)] ?? '-'
-const codes = Array.from({ length: 20 }, (_, i) => `1.${CUSTOM_CUBE_FACES[i % CUSTOM_CUBE_FACES.length]}.${pick(CUSTOM_CUBE_HATS, i)}.${pick(CUSTOM_CUBE_CLOTHES, i + Math.floor(i / 4))}.${pick(CUSTOM_CUBE_HELD, i + 1)}.${COLORS[i % COLORS.length]}`)
+const codes = Array.from({ length: 20 }, (_, i) => {
+    const [face, hat, clothes, held, color] = [CUSTOM_CUBE_FACES[i], pick(CUSTOM_CUBE_HATS, i), pick(CUSTOM_CUBE_CLOTHES, 2 * i + 1), pick(CUSTOM_CUBE_HELD, i + 1), COLORS[i % COLORS.length]]
+    return i % 3 ? `1.${face}.${hat}.${clothes}.${held}.${color}` : `2.${face}.${hat}.${clothes}.${held}.${CUSTOM_CUBE_TEXTURES[(i / 3) % CUSTOM_CUBE_TEXTURES.length]}.${color}`
+})
 const pictureId = (i) => `upload-agent-${i}`
 const worn = (i) => ({ id: pictureId(i), url: `/coworker-images/${pictureId(i)}.png` })
 const stock = (name) => ({ id: `agent-${name}`, name, status: 'idle', disabledAt: null, templateId: null, look: lookWearingCube({ eyes: 'dot', mouth: 'smile', color: '#3fa7ff' }, CUBE_NAMES.indexOf(name)) })
