@@ -88,8 +88,8 @@ PKCE): the app opens `/auth/desktop` with a challenge, the person confirms in th
 hands a one-time code back through the app's URL scheme (or shows it to paste), and the app spends it
 with its verifier at `/api/desktop/auth/exchange` for a session of its own. Email and phone codes work
 in the window as they do on the web. A service's sign-in (Gmail, an MCP server) does not take the iOS app's chain:
-the shell leaves out the `oauth` capability, because that chain starts on `/api/oauth/mobile/start`,
-closed on app.crewcubed.com. The web app's own sign-in popup runs instead, kept in the app
+the shell leaves out the `oauth` capability. That chain starts on `/api/oauth/mobile/start`, which was closed on
+app.crewcubed.com until 2026-12-22 and now works there, signed out included. The web app's own sign-in popup runs instead, kept in the app
 (`crew-cubed/sign-in-window.ts`); see `connect-apps.md`.
 
 ## Self-hosted
