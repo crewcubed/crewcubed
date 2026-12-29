@@ -6,12 +6,12 @@
 // characters it touches.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { hqFloors, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
+import { hqFloors, hqWingWalls, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
 import { useLibraryCubes } from './libraryCubes'
-import { DEPT_WALLS, ROOM_ART } from './art'
+import { DEPT_WALLS, MANSION_ROOM_ART, ROOM_ART, WING_WALLS } from './art'
 import { Floor, type RoomView } from './Floor'
 import type { HqList } from './list'
 import { NeedYouChip } from './NeedYouChip'
@@ -77,6 +77,8 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes), [snapshot, chiefPicture, libraryCubes])
     const phase = useSkyPhase(hidden)
     const walls = useMemo(() => deptWalls(plane), [plane])
+    // [CREW-CUBED] Home Base: in the mansion a Wing shows its own wall. The plane is rebuilt when a Wing is renamed.
+    const wings = useMemo(() => (input.setId === 'mansion' ? hqWingWalls(plane, input.depts) : null), [plane, input.setId, input.depts])
     // The day changes the hat only at a season's edge: read again at midnight (one timer, none while hidden)
     // and whenever Crew HQ is shown.
     const [day, setDay] = useState(() => new Date().toDateString())
@@ -111,7 +113,8 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
         const memberIds = room.desks.flatMap((desk) => (desk.memberId ? [desk.memberId] : []))
         const statuses = memberIds.map((id) => statusOf.get(id) ?? 'idle')
         const lit = statuses.includes('working')
-        const art = room.kind === 'dept' ? DEPT_WALLS[walls.get(room) ?? 0] : ROOM_ART[room.kind]
+        const wing = wings?.get(room)
+        const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ((wings && MANSION_ROOM_ART[room.kind]) ?? ROOM_ART[room.kind])
         const named = (text: string) => ({ sign: { text, deptId: room.deptId }, groupLabel: counted(strings, text, statuses), memberIds, lit, art })
         if (room.kind === 'dept') return named(list.depts.get(room.deptId ?? '')?.label ?? strings.unnamedBox)
         if (room.kind === 'executive') return named(strings.executiveSuite)

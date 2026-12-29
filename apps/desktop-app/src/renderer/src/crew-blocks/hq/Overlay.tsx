@@ -5,9 +5,9 @@
 // front desks, all in one stacking context. Desks show the status layers (lamp on, screen lit).
 
 import type { ReactNode } from 'react'
-import { hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
+import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
-import { CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
@@ -15,6 +15,7 @@ export type Seated = { id: string; label: string; face: HqFace; status: HqStatus
 type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void; children?: ReactNode }
 
 export function Overlay({ plane, seated, onPick, children }: Props) {
+    const beds = hqBeds(plane)
     return (
         <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor, index) =>
@@ -56,8 +57,16 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
                 floor.rooms.flatMap((room) =>
                     room.desks.map((desk) => {
                         const who = desk.memberId ? seated.get(desk.memberId) : undefined
-                        return who ? <Character key={who.id} id={who.id} label={who.label} face={who.face} status={who.status} x={desk.x} y={desk.y} back={desk.y !== floor.floorLine} onPick={onPick} /> : null
+                        if (!who) return null
+                        // [CREW-CUBED] Home Base: a Crew Member switched off sleeps in its bed downstairs.
+                        const bed = who.status === 'offline' ? beds.get(who.id) : undefined
+                        return <Character key={who.id} id={who.id} label={who.label} face={who.face} status={who.status} x={bed?.x ?? desk.x} y={bed?.y ?? desk.y} back={!bed && desk.y !== floor.floorLine} onPick={onPick} />
                     }),
+                ),
+            )}
+            {plane.floors.flatMap((floor) =>
+                floor.rooms.flatMap((room) =>
+                    (room.beds ?? []).map((bed) => <img key={`bed-${bed.index}`} className="hq-furniture" src={BED_ART} alt="" draggable={false} style={{ left: bed.x - BED_WIDTH / 2, top: bed.y - BED_HEIGHT, width: BED_WIDTH, height: BED_HEIGHT, zIndex: 4 }} aria-hidden="true" />),
                 ),
             )}
             {children}

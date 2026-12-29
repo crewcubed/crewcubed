@@ -14,7 +14,8 @@ const CHIEFS_OFFICE_ROOMS: readonly HqChiefsOfficeRoomKind[] = ['chiefs-desk', '
 export type HqDesk = { index: number; memberId: string | null; x: number; y: number }
 
 // `spots` are in plane coordinates: x from the building's left, y the point on the floor they stand on.
-export type HqRoom = { kind: HqRoomKind; deptId: string | null; x: number; width: number; desks: HqDesk[]; spots: HqSpot[] }
+// `beds`: in the living quarters, whose bed is where; a Crew Member switched off sleeps there.
+export type HqRoom = { kind: HqRoomKind; deptId: string | null; x: number; width: number; desks: HqDesk[]; spots: HqSpot[]; beds?: HqDesk[] }
 
 export type HqFloorKind = 'chiefs-office' | 'executive' | 'depts' | 'lobby'
 
@@ -94,6 +95,7 @@ function deskRoom(kind: 'dept' | 'executive', deptId: string, members: HqMember[
 }
 
 function columnsOf(plan: RoomPlan): number {
+    if (plan.kind === 'quarters') return plan.occupants.length
     return plan.kind === 'dept' || plan.kind === 'executive' ? plan.occupants.length / 2 : 0
 }
 
@@ -103,7 +105,9 @@ function placeRoom(plan: RoomPlan, x: number, floorLine: number, map: HqSetMap):
     const desks = spots
         .filter((spot) => spot.kind === 'desk-seat' && spot.index < plan.occupants.length)
         .map((spot) => ({ index: spot.index, memberId: plan.occupants[spot.index] ?? null, x: spot.x, y: spot.y }))
-    return { kind: plan.kind, deptId: plan.deptId, x, width: hqRoomWidth(map, plan.kind, columns), desks, spots }
+    const room: HqRoom = { kind: plan.kind, deptId: plan.deptId, x, width: hqRoomWidth(map, plan.kind, columns), desks: plan.kind === 'quarters' ? [] : desks, spots }
+    if (plan.kind === 'quarters') room.beds = spots.filter((spot) => spot.kind === 'bed').map((spot) => ({ index: spot.index, memberId: plan.occupants[spot.index] ?? null, x: spot.x, y: spot.y }))
+    return room
 }
 
 export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)): HqPlane {
@@ -120,7 +124,9 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
         deptFloors.push([...otherDepts.slice(i, i + HQ_DEPTS_PER_FLOOR).map(({ dept, members }) => deskRoom('dept', dept.id, members, map)), breakroom])
     }
     for (const rooms of deptFloors.reverse()) stack.push({ kind: 'depts', storeys: 1, rooms })
-    stack.push({ kind: 'lobby', storeys: 1, rooms: [{ kind: 'lobby', deptId: null, occupants: [] }] })
+    const sleepers = map.bedWidth ? [...(chief && !chief.isChiefOfStaff ? [chief.id] : []), ...executive.map((member) => member.id), ...otherDepts.flatMap(({ members }) => members.map((member) => member.id))] : []
+    const quarters: RoomPlan[] = sleepers.length > 0 ? [{ kind: 'quarters', deptId: null, occupants: sleepers }] : []
+    stack.push({ kind: 'lobby', storeys: 1, rooms: [{ kind: 'lobby', deptId: null, occupants: [] }, ...quarters] })
 
     const contentWidth = (rooms: RoomPlan[]) => map.elevatorWidth + rooms.reduce((sum, plan) => sum + hqRoomWidth(map, plan.kind, columnsOf(plan)), 0)
     const width = Math.max(...stack.map((floor) => contentWidth(floor.rooms)))
@@ -151,4 +157,11 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
         chiefDeptId,
         undrawn: undrawn.map((member) => member.id),
     }
+}
+
+// [CREW-CUBED] Home Base: each Crew Member's bed in the living quarters, by id. Empty in a set without beds.
+export function hqBeds(plane: Pick<HqPlane, 'floors'>): Map<string, { x: number; y: number }> {
+    const beds = new Map<string, { x: number; y: number }>()
+    for (const floor of plane.floors) for (const room of floor.rooms) for (const bed of room.beds ?? []) if (bed.memberId) beds.set(bed.memberId, { x: bed.x, y: bed.y })
+    return beds
 }

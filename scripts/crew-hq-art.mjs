@@ -16,11 +16,14 @@ const DESKTOP = join(ROOT, 'apps/desktop-app/src/renderer/src/crew-blocks/hq')
 const PHONE = join(ROOT, 'apps/mobile/src/components/hq/art')
 const LIMB_PARTS = [['armL', 'arm-l'], ['armR', 'arm-r'], ['legL', 'leg-l'], ['legR', 'leg-r']]
 
-const pictures = readdirSync(join(DESKTOP, 'art/corporate')).filter((name) => name.endsWith('.webp'))
+// [CREW-CUBED] Home Base: the mansion's pictures come along the same way.
+const SETS = ['corporate', 'mansion']
+const picturesOf = (set) => readdirSync(join(DESKTOP, 'art', set)).filter((name) => name.endsWith('.webp'))
+const pictures = SETS.flatMap((set) => picturesOf(set).map((name) => `${set}/${name}`))
 const limbCubes = readdirSync(join(DESKTOP, 'art/limbs')).filter((name) => LIMB_PARTS.every(([, part]) => existsSync(join(DESKTOP, 'art/limbs', name, `${part}.webp`)))).sort()
 const limbFiles = limbCubes.flatMap((cube) => LIMB_PARTS.map(([, part]) => `${cube}/${part}.webp`))
 const pairs = [
-    ...pictures.map((name) => [join(DESKTOP, 'art/corporate', name), join(PHONE, 'corporate', name.replace(/\.webp$/, '@2x.webp'))]),
+    ...pictures.map((name) => [join(DESKTOP, 'art', name), join(PHONE, name.replace(/\.webp$/, '@2x.webp'))]),
     ...limbFiles.map((file) => [join(DESKTOP, 'art/limbs', file), join(PHONE, 'limbs', file)]),
     [join(DESKTOP, 'cube-bodies.json'), join(PHONE, 'cube-bodies.json')],
 ]
@@ -43,7 +46,7 @@ const phoneLimbFiles = () => (existsSync(join(PHONE, 'limbs')) ? readdirSync(joi
 if (process.argv.includes('--check')) {
     const stale = pairs.filter(([from, to]) => !existsSync(to) || !readFileSync(from).equals(readFileSync(to)))
     const extra = [
-        ...readdirSync(join(PHONE, 'corporate')).filter((name) => !pictures.includes(name.replace('@2x.webp', '.webp'))),
+        ...SETS.flatMap((set) => (existsSync(join(PHONE, set)) ? readdirSync(join(PHONE, set)).map((name) => `${set}/${name}`) : [])).filter((name) => !pictures.includes(name.replace('@2x.webp', '.webp'))),
         ...phoneLimbFiles().filter((file) => !limbFiles.includes(file)).map((file) => `limbs/${file}`),
     ]
     const mapStale = !existsSync(LIMB_MAP_FILE) || readFileSync(LIMB_MAP_FILE, 'utf8') !== limbMap
@@ -53,7 +56,7 @@ if (process.argv.includes('--check')) {
     }
     console.log(`Crew HQ phone art matches the desktop (${pictures.length} pictures, limbs for ${limbCubes.length} cubes)`)
 } else {
-    for (const dir of ['corporate', 'limbs']) rmSync(join(PHONE, dir), { recursive: true, force: true })
+    for (const dir of [...SETS, 'limbs']) rmSync(join(PHONE, dir), { recursive: true, force: true })
     for (const [, to] of pairs) mkdirSync(dirname(to), { recursive: true })
     for (const [from, to] of pairs) copyFileSync(from, to)
     writeFileSync(LIMB_MAP_FILE, limbMap)

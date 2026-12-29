@@ -62,7 +62,7 @@ describe('the corporate map', () => {
     })
 
     it('is the map for an unknown set id', () => {
-        expect(hqSetMap('mansion')).toBe(HQ_CORPORATE_MAP)
+        expect(hqSetMap('castle')).toBe(HQ_CORPORATE_MAP)
     })
 })
 
