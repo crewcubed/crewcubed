@@ -66,16 +66,17 @@ export type CubeFrame = { x: number; y: number; side: number }
 
 const FRAME_MARGIN = 6
 
-// The smallest square around a cube: without a tall hat or a mug it is drawn larger, as our own cubes fill their pictures.
-// It may reach outside the parts' own square.
+// The smallest square around a cube with its body in the middle, as our own cubes stand in their pictures: a mug on one
+// side never pushes the cube to the other. It may reach outside the parts' own square.
 export function customCubeFrame(cube: CustomCube): CubeFrame {
     const boxes = customCubeLayers(cube).map(({ part }) => CUBE_PART_BOXES[part])
-    const left = Math.min(...boxes.map(([x]) => x))
+    const [bodyLeft, , bodyWidth] = CUBE_PART_BOXES['body-tint']
+    const centre = bodyLeft + bodyWidth / 2
+    const reach = Math.max(...boxes.map(([x, , width]) => Math.max(centre - x, x + width - centre)))
     const top = Math.min(...boxes.map(([, y]) => y))
-    const width = Math.max(...boxes.map(([x, , w]) => x + w)) - left
     const height = Math.max(...boxes.map(([, y, , h]) => y + h)) - top
-    const side = Math.max(width, height) + 2 * FRAME_MARGIN
-    return { x: Math.round(left - (side - width) / 2), y: Math.round(top - (side - height) / 2), side }
+    const side = Math.ceil(Math.max(2 * reach, height)) + 2 * FRAME_MARGIN
+    return { x: Math.round(centre - side / 2), y: Math.round(top - (side - height) / 2), side }
 }
 
 // The codes a workspace keeps, by the id of the picture each one made.
