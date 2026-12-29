@@ -1,3 +1,5 @@
+import type { CustomCube } from '@rerun/contracts'
+
 import { mix } from '@/theme/tokens'
 
 // Ported from packages/ui/src/iso-grid (buddy-look.ts, iso.ts, types.ts): the same id has to give
@@ -12,7 +14,8 @@ export type BuddyMaterial = 'classic' | 'fluffy' | 'plush' | 'felt' | 'knit' | '
 export type BuddySticker = { kind: 'icon'; svg: string } | { kind: 'emoji'; emoji: string } | { kind: 'image'; src: string }
 // `picture` is the full address of the picture its coworker wears in a white label workspace, one of
 // its organization's library or one uploaded for it: shown in place of the buddy, as on the web.
-export type BuddyLook = { eyes?: BuddyEyes; mouth?: BuddyMouth; color?: string; material?: BuddyMaterial; sticker?: BuddySticker; picture?: string }
+// [CREW-CUBED] `customCube`: the cube a customer made, which that picture was drawn from.
+export type BuddyLook = { eyes?: BuddyEyes; mouth?: BuddyMouth; color?: string; material?: BuddyMaterial; sticker?: BuddySticker; picture?: string; customCube?: CustomCube }
 
 export const BUDDY_EYES: BuddyEyes[] = ['pill', 'round', 'happy', 'googly', 'visor', 'sleepy', 'wink', 'pixel', 'star', 'heart', 'dot', 'brows', 'cyclops', 'shades', 'glasses', 'sparkle', 'line']
 

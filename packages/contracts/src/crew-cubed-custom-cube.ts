@@ -79,13 +79,24 @@ export function customCubeFrame(cube: CustomCube): CubeFrame {
     return { x: Math.round(left - (side - width) / 2), y: Math.round(top - (side - height) / 2), side }
 }
 
+// Where the body stands in a Crew HQ picture, in shares of the box a character fills. The picture is 1.5 boxes wide and
+// tall, the box at its bottom centre, as every body art there.
+const HQ_BODY = { width: 0.66, centre: 0.73, bottom: 1.27 }
+
+// Where the parts' square lands in that picture for a box of `box` points: its corner and its scale.
+export function customCubeInHq(box: number): { x: number; y: number; scale: number } {
+    const [left, top, width, height] = CUBE_PART_BOXES['body-tint']
+    const scale = (HQ_BODY.width * box) / width
+    return { x: HQ_BODY.centre * box - (left + width / 2) * scale, y: HQ_BODY.bottom * box - (top + height) * scale, scale }
+}
+
 // The codes a workspace keeps, by the id of the picture each one made.
 export type CustomCubeCodes = Readonly<Record<string, string>>
 
 // The picture worn decides: a photo or a library picture put on later ends the custom cube by itself.
-export function customCubeWorn(look: Partial<Pick<CoworkerLook, 'image'>> | null | undefined, codes: CustomCubeCodes): CustomCube | null {
+export function customCubeCodeWorn(look: Partial<Pick<CoworkerLook, 'image'>> | null | undefined, codes: CustomCubeCodes): string | null {
     const id = look?.image?.id
-    return id && Object.hasOwn(codes, id) ? customCubeOf(codes[id]) : null
+    return (id && Object.hasOwn(codes, id) && codes[id]) || null
 }
 
 export const CUSTOM_CUBE_CODE_MAX = 80

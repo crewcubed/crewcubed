@@ -1,0 +1,40 @@
+// [CREW-CUBED] Written by scripts/crew-cubed-cube-parts.mjs: do not edit.
+import type { CubePart } from '@rerun/contracts'
+
+type LimbPart = `limb-${'arm' | 'leg'}-${'tint' | 'over'}`
+
+export const CUBE_PARTS: Record<CubePart | LimbPart, number> = {
+    'arms-hold-over': require('./arms-hold-over.webp'),
+    'arms-hold-tint': require('./arms-hold-tint.webp'),
+    'arms-rest-over': require('./arms-rest-over.webp'),
+    'arms-rest-tint': require('./arms-rest-tint.webp'),
+    'body-over': require('./body-over.webp'),
+    'body-tint': require('./body-tint.webp'),
+    'face-bold': require('./face-bold.webp'),
+    'face-calm': require('./face-calm.webp'),
+    'face-cheeky': require('./face-cheeky.webp'),
+    'face-dreamy': require('./face-dreamy.webp'),
+    'face-grin': require('./face-grin.webp'),
+    'face-happy': require('./face-happy.webp'),
+    'face-laugh': require('./face-laugh.webp'),
+    'face-open': require('./face-open.webp'),
+    'face-pixel': require('./face-pixel.webp'),
+    'face-sly': require('./face-sly.webp'),
+    'face-star': require('./face-star.webp'),
+    'face-wink': require('./face-wink.webp'),
+    'hat-cap': require('./hat-cap.webp'),
+    'hat-chef': require('./hat-chef.webp'),
+    'hat-cowboy': require('./hat-cowboy.webp'),
+    'hold-clipboard': require('./hold-clipboard.webp'),
+    'hold-mug': require('./hold-mug.webp'),
+    'hold-wrench': require('./hold-wrench.webp'),
+    'legs-over': require('./legs-over.webp'),
+    'legs-tint': require('./legs-tint.webp'),
+    'limb-arm-over': require('./limb-arm-over.webp'),
+    'limb-arm-tint': require('./limb-arm-tint.webp'),
+    'limb-leg-over': require('./limb-leg-over.webp'),
+    'limb-leg-tint': require('./limb-leg-tint.webp'),
+    'wear-apron': require('./wear-apron.webp'),
+    'wear-overalls': require('./wear-overalls.webp'),
+    'wear-suit': require('./wear-suit.webp'),
+}

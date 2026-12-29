@@ -3,7 +3,7 @@
 // The phone's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): the board Home already
 // holds as the model's HqInput, and how each character is drawn. Pure, so it is tested without a screen.
 
-import { HQ_CHIEF_OF_STAFF_ID, hqSetIdFor, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type HqInput, type HqStatus } from '@rerun/contracts'
+import { customCubeCodeWorn, customCubeOf, HQ_CHIEF_OF_STAFF_ID, hqSetIdFor, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type CustomCube, type CustomCubeCodes, type HqInput, type HqStatus } from '@rerun/contracts'
 
 import { CUBES as CUBES_BUNDLED, cubeOf } from '@/components/buddy/cubes'
 import { pictureAddress } from '@/components/buddy/picture'
@@ -40,8 +40,9 @@ export function hqInputFrom(board: HqBoard): HqInput {
 // props are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame.
 export type HqBody = { l: number; r: number; t: number }
 // `limbs`: the cube's own arm and leg pictures; null where the app has none (uploads, unbundled cubes).
+// `custom`: a cube the customer made, drawn from its parts instead of the source.
 // `whole`: the source is the cube's body art (the desktop's art/bodies), drawn unclipped.
-export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
+export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true; custom?: CustomCube }
 
 const CUBE_BODIES = bodies.cubes as Record<string, HqBody & { colour: string }>
 const FALLBACK_COLOUR = '#64748b'
@@ -54,9 +55,11 @@ const CHIEF_PICTURE: number = require('../../../assets/images/chief.png')
 const CHIEF_FACE: HqFace = { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null }
 
 // `names`: the library's picture names by id; a library picture named after a cube (or Chief, the 41st) is that cube.
-export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}): HqFace {
+export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}, codes: CustomCubeCodes = {}): HqFace {
     const look = coworker.look ?? null
     const picture = pickHidesPicture(look) ? undefined : pictureAddress(look?.image?.url, apiUrl)
+    const custom = picture ? customCubeOf(customCubeCodeWorn(look, codes)) : null
+    if (custom && picture) return { source: picture, kind: 'cube', body: bodies.fallback, colour: custom.color, limbs: null, whole: true, custom }
     const named = picture?.toLowerCase().match(/(?:^|\/)(?:cube-)?([a-z]+)(?:@\dx)?\.(?:png|webp|jpe?g)(?:[?#].*)?$/)?.[1]
     const servedCube = named ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === named) : undefined
     const libraryName = picture && look?.image?.id ? names[look.image.id]?.trim().toLowerCase() : undefined
@@ -77,10 +80,10 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
     return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
 }
 
-export function hqFacesFrom(board: HqBoard, apiUrl: string, names: Record<string, string> = {}): Map<string, HqFace> {
+export function hqFacesFrom(board: HqBoard, apiUrl: string, names: Record<string, string> = {}, codes: CustomCubeCodes = {}): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (board.chiefOfStaff) faces.set(HQ_CHIEF_OF_STAFF_ID, CHIEF_FACE)
-    for (const coworker of board.coworkers) faces.set(coworker.id, hqFaceOf(coworker, apiUrl, names))
+    for (const coworker of board.coworkers) faces.set(coworker.id, hqFaceOf(coworker, apiUrl, names, codes))
     return faces
 }
 

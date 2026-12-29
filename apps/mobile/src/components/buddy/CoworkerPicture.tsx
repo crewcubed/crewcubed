@@ -30,7 +30,7 @@ export function CoworkerPicture({ source, mood = 'idle', size, style, bare, onEr
     if (bare) {
         return (
             <View pointerEvents="none" testID="coworker-picture" style={[{ width: size, height: size, opacity: mood === 'asleep' ? 0.6 : 1 }, style]}>
-                <Image testID="coworker-picture-image" source={source} contentFit="contain" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+                <Image testID="coworker-picture-image" source={typeof source === 'string' ? { uri: source } : source} contentFit="contain" cachePolicy={typeof source === 'string' ? 'memory-disk' : undefined} recyclingKey={String(source)} onError={onError} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
             </View>
         )
     }

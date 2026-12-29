@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CUBE_PART_BOXES, CUBE_PART_SIDE } from './crew-cubed-cube-part-boxes.js'
-import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeFrame, customCubeLayers, customCubeOf, customCubeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeFrame, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
 const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
@@ -75,9 +75,9 @@ describe('the frame of a custom cube', () => {
 describe('the cube somebody wears', () => {
     const codes = { 'upload-a-1': '1.happy.-.-.-.2b8cf0' }
     it('is the one its picture was made from', () => {
-        expect(customCubeWorn({ image: { id: 'upload-a-1', url: 'https://x.test/a.webp' } }, codes)).toEqual(plain)
-        expect(customCubeWorn({ image: { id: 'upload-a-2', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
-        expect(customCubeWorn({ image: { id: 'toString', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
-        expect(customCubeWorn(null, codes)).toBeNull()
+        expect(customCubeCodeWorn({ image: { id: 'upload-a-1', url: 'https://x.test/a.webp' } }, codes)).toBe(customCubeCode(plain))
+        expect(customCubeCodeWorn({ image: { id: 'upload-a-2', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
+        expect(customCubeCodeWorn({ image: { id: 'toString', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
+        expect(customCubeCodeWorn(null, codes)).toBeNull()
     })
 })

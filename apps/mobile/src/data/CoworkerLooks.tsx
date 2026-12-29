@@ -1,4 +1,4 @@
-import { pickHidesPicture, type BoardAgent } from '@rerun/contracts'
+import { customCubeCodeWorn, customCubeOf, pickHidesPicture, type BoardAgent, type CustomCubeCodes } from '@rerun/contracts'
 import { useMemo, type ReactNode } from 'react'
 
 import { fetchBoard } from '@/api/board'
@@ -7,17 +7,19 @@ import { environment } from '@/config/environment'
 import { BuddyLooksProvider } from '@/components/buddy/looks'
 import { pictureAddress } from '@/components/buddy/picture'
 import type { BuddyLook } from '@/components/buddy/look'
+import { useCustomCubeCodes, useLearnCustomCubes } from '@/data/custom-cubes' // [CREW-CUBED] custom cubes
 import { useHub } from '@/data/hub-store'
 import { cachedBoard } from '@/data/local-cache'
 import { useStickerIcons } from '@/data/sticker-icons'
 import { boardKey } from '@/data/useBoard'
 import { useTemplateCubes } from '@/data/useTemplateCubes' // [CREW-CUBED] template cubes
 
-function lookOf({ look }: BoardAgent, icons: ReadonlyMap<string, string | null>): BuddyLook | null {
+function lookOf({ look }: BoardAgent, icons: ReadonlyMap<string, string | null>, codes: CustomCubeCodes): BuddyLook | null {
     if (!look) return null
     const { sticker, image, upload: _upload, ...worn } = look
     const picture = pickHidesPicture(look) ? undefined : pictureAddress(image?.url, environment.apiUrl) // [CREW-CUBED] a picked cube over a library picture
-    const rest: BuddyLook = picture ? { ...worn, picture } : worn
+    const customCube = picture ? customCubeOf(customCubeCodeWorn(look, codes)) : null
+    const rest: BuddyLook = picture ? { ...worn, picture, ...(customCube && { customCube }) } : worn
     if (!sticker) return rest
     if (sticker.kind !== 'icon') return { ...rest, sticker }
     const svg = icons.get(sticker.icon)
@@ -35,17 +37,19 @@ export function CoworkerLooks({ children }: { children: ReactNode }) {
     const board = useHub(caller ? boardKey(caller.workspaceId) : null, () => fetchBoard(caller!), { persisted, freshFor: Infinity, foreground: false })
     const agents = board.value?.agents
     useTemplateCubes(caller, agents, board.fresh) // [CREW-CUBED] template cubes
+    const codes = useCustomCubeCodes()
+    useLearnCustomCubes(caller, agents)
     const iconNames = useMemo(() => [...new Set(agents?.flatMap(agent => (agent.look?.sticker?.kind === 'icon' ? [agent.look.sticker.icon] : [])) ?? [])].sort(), [agents])
     const icons = useStickerIcons(iconNames, caller, board.fresh && !board.failed)
     const looks = useMemo(
         () =>
             new Map(
                 agents?.flatMap(agent => {
-                    const look = lookOf(agent, icons)
+                    const look = lookOf(agent, icons, codes)
                     return look ? [[agent.id, look] as const] : []
                 }) ?? []
             ),
-        [agents, icons]
+        [agents, icons, codes]
     )
     return <BuddyLooksProvider looks={looks}>{children}</BuddyLooksProvider>
 }

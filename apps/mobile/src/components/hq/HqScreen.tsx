@@ -19,6 +19,8 @@ import { environment } from '@/config/environment'
 import type { HomeCoworker } from '@/components/home/board'
 
 import { usePictureNames } from '@/data/crew-cubed-service' // [CREW-CUBED] library pictures that are cubes
+import { useCustomCubeCodes } from '@/data/custom-cubes'
+
 import { hqFacesFrom, hqInputFrom, hqStatusesFrom, type HqBoard } from './adapt'
 import { DEPT_WALLS, MANSION_ROOM_ART, ROOM_ART, STATION_ART, WING_WALLS } from './art'
 import { HqCast, HqCastContext } from './cast'
@@ -108,8 +110,9 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     const window = useWindowDimensions()
     const input = useMemo(() => hqInputFrom(board), [board])
     const { key: planeKey, plane } = usePlane(input)
+    const customCubes = useCustomCubeCodes()
     const pictureNames = usePictureNames() // [CREW-CUBED] library pictures that are cubes
-    const faces = useMemo(() => hqFacesFrom(board, environment.apiUrl, pictureNames), [board, pictureNames])
+    const faces = useMemo(() => hqFacesFrom(board, environment.apiUrl, pictureNames, customCubes), [board, pictureNames, customCubes])
     const statuses = useMemo(() => hqStatusesFrom(input, plane.chief?.id ?? null), [input, plane.chief])
     const motion = useMotionAllowed(covered)
     const phase = useSkyPhase(motion.hidden)
