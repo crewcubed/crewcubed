@@ -1,20 +1,20 @@
 // [CREW-CUBED] Where each picture of apps/crew-cubed-service/cube-parts sits in the square a custom cube is drawn
 // in: [x, y, width, height]. Written with the art; not part of Rerun.
-export const CUBE_PART_SIDE = 640
+export const CUBE_PART_SIDE = 660
 
 export const CUBE_PART_BOXES = {
-    'legs-tint': [123, 457, 258, 179],
-    'legs-over': [123, 457, 257, 178],
+    'legs-tint': [140, 465, 242, 192],
+    'legs-over': [140, 467, 240, 189],
     'body-tint': [87, 221, 335, 331],
     'body-over': [87, 221, 335, 331],
     'arms-left-tint': [31, 349, 110, 189],
     'arms-left-over': [33, 349, 107, 188],
-    'grip-mug-tint': [416, 353, 171, 156],
-    'grip-mug-over': [416, 353, 172, 178],
-    'grip-clipboard-tint': [416, 353, 165, 139],
-    'grip-clipboard-over': [410, 323, 172, 211],
-    'grip-wrench-tint': [416, 366, 103, 128],
-    'grip-wrench-over': [416, 266, 128, 250],
+    'grip-mug-tint': [410, 374, 143, 135],
+    'grip-mug-over': [409, 374, 145, 157],
+    'grip-clipboard-tint': [406, 353, 163, 139],
+    'grip-clipboard-over': [398, 323, 172, 211],
+    'grip-wrench-tint': [416, 381, 79, 113],
+    'grip-wrench-over': [397, 266, 124, 250],
     'arms-rest-tint': [31, 349, 450, 189],
     'arms-rest-over': [33, 349, 448, 188],
     'face-happy': [211, 311, 189, 130],
