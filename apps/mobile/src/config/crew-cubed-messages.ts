@@ -273,7 +273,7 @@ const CHIEF_REQUEST_TEXTS = {
 
 // The other workspace of the plan (docs/crew-cubed/crew-home-plan.md). The lead and his place come from the service, so these
 // read the same in a Work and in a Personal workspace. English in every language until they are translated.
-const WORKSPACE_NAME_TEXTS = { menu: 'Rename Workspace', title: 'Rename this workspace', body: 'Everyone in it sees the new name.', save: 'Save', cancel: 'Cancel', tooLong: 'That name is too long. Use up to {max} characters.', failed: "Couldn't rename it" }
+const WORKSPACE_NAME_TEXTS = { menu: 'Rename', title: 'Rename this workspace', body: 'Everyone in it sees the new name.', save: 'Save', cancel: 'Cancel', tooLong: 'That name is too long. Use up to {max} characters.', failed: "Couldn't rename it" }
 
 const OTHER_WORKSPACE_TEXTS = {
     kinds: { personal: 'Personal', work: 'Work' },
