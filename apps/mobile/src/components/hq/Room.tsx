@@ -4,13 +4,15 @@
 // door, each room's back wall tiled from the set's art with its door and sign, the corridor that pads
 // the floor to the building's width, and the tint of the hour. Characters live in the plane's overlay.
 
-import type { HqFloor, HqRoom, HqSkyPhase } from '@rerun/contracts'
+import { hqStairsPaths, type HqFloor, type HqRoom, type HqSkyPhase } from '@rerun/contracts'
 import { Image as Tile, Pressable, StyleSheet, View } from 'react-native'
+
+import Svg, { Path } from 'react-native-svg'
 
 import { AppText } from '@/components/ui/AppText'
 import { BRAND_NAME } from '@/config/brand'
 
-import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, PENTHOUSE_WALL_KINDS, TERRACE_ART } from './art'
+import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART, TERRACE_ART } from './art'
 import { Door } from './Decor'
 
 export type RoomSign = { text: string; deptId: string | null }
@@ -89,15 +91,36 @@ function Room({ room, height, sign, lit, art, padding, floorStart, drawnWidth, p
     )
 }
 
-type FloorProps = { floor: HqFloor; width: number; elevatorWidth: number; rooms: readonly RoomView[]; padding: number; phase: HqSkyPhase; onDept(deptId: string): void }
+// One flight, from the left of this floor up to the right of the floor above.
+function Stairs({ left, width, height }: { left: number; width: number; height: number }) {
+    const paths = hqStairsPaths(width, height)
+    return (
+        <View testID="hq-stairs" pointerEvents="none" style={[styles.stairs, { left, width, height }]}>
+            <Tiled art={STAIRWELL_ART} width={width} height={height} offset={0} />
+            <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+                <Path d={paths.fill} fill="#6b4226" />
+                <Path d={paths.edge} fill="none" stroke="#c9a15a" strokeWidth={2} />
+                <Path d={paths.rail} stroke="#3b2413" strokeWidth={3} strokeLinecap="round" />
+            </Svg>
+        </View>
+    )
+}
 
-export function Floor({ floor, width, elevatorWidth, rooms, padding, phase, onDept }: FloorProps) {
+type FloorProps = { floor: HqFloor; width: number; elevatorWidth: number; stairsWidth: number; rooms: readonly RoomView[]; padding: number; phase: HqSkyPhase; onDept(deptId: string): void }
+
+export function Floor({ floor, width, elevatorWidth, stairsWidth, rooms, padding, phase, onDept }: FloorProps) {
     const last = floor.rooms[floor.rooms.length - 1]
     const runsOn = floor.kind === 'chiefs-office' || floor.kind === 'lobby' || floor.kind === 'family'
-    const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth
+    const end = last ? (runsOn ? width : last.x + last.width) : elevatorWidth + stairsWidth
+    const family = floor.kind === 'family'
     return (
         <View style={[styles.floor, { top: floor.top, width, height: floor.height }]}>
-            <Tile source={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} resizeMode="stretch" style={{ position: 'absolute', bottom: 0, left: 0, width: elevatorWidth, height: floor.height }} />
+            {family ? (
+                <View pointerEvents="none" style={[styles.landing, { right: undefined, width: elevatorWidth + stairsWidth }]} />
+            ) : (
+                <Tile source={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} resizeMode="stretch" style={{ position: 'absolute', bottom: 0, left: 0, width: elevatorWidth, height: floor.height }} />
+            )}
+            {!family && stairsWidth > 0 && <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />}
             {floor.rooms.map((room, at) => (
                 <Room key={`${room.kind}-${room.x}`} room={room} height={floor.height} padding={padding} floorStart={floor.rooms[0].x} drawnWidth={runsOn && room === last ? width - room.x : room.width} phase={phase} onDept={onDept} {...rooms[at]} />
             ))}
@@ -107,13 +130,15 @@ export function Floor({ floor, width, elevatorWidth, rooms, padding, phase, onDe
                     {TINT[phase] && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: TINT[phase] }]} />}
                 </View>
             )}
-            <View pointerEvents="none" style={styles.floorLine} />
+            <View pointerEvents="none" style={[styles.floorLine, family && styles.marbleEdge]} />
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    landing: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#5a2330', borderBottomWidth: 15, borderBottomColor: '#8e2a3e' },
+    landing: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#f6f7fa' },
+    marbleEdge: { height: 3, backgroundColor: '#c9a15a' },
+    stairs: { position: 'absolute', bottom: 0, overflow: 'hidden' },
     floor: { position: 'absolute', left: 0 },
     floorLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: '#39404d' },
     room: { position: 'absolute', top: 0, overflow: 'hidden' },

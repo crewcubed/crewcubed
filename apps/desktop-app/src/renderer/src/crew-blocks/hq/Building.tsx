@@ -135,12 +135,12 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
             <Sky phase={phase} />
             <div className="hq-scroll" ref={scroller}>
                 <div className="hq-plane" ref={planeElement} style={{ width: plane.width, height: plane.height }} data-phase={phase}>
-                    <div className="hq-roof" style={{ height: plane.roofHeight, width: plane.width }}>
+                    <div className="hq-roof" hidden={plane.roofHeight === 0} style={{ height: plane.roofHeight, width: plane.width }}>
                         {plane.roofSign && <p className="hq-roof-sign">{plane.roofSign}</p>}
                     </div>
                     <div className="hq-shaft" style={{ width: plane.elevator.width, top: plane.roofHeight, height: plane.height - plane.roofHeight }} />
                     {plane.floors.map((floor, index) => (
-                        <Floor key={`${floor.kind}-${floor.top}`} floor={floor} index={index} label={floor.kind === 'lobby' ? labels[index] : counted(strings, labels[index], floor.rooms.flatMap((room) => room.desks.flatMap((desk) => (desk.memberId ? [statusOf.get(desk.memberId) ?? 'idle'] : []))))} width={plane.width} elevatorWidth={plane.elevator.width} padding={HQ_CORPORATE_MAP.roomPadding} rooms={floor.rooms.map(roomView)} onDept={onDept} />
+                        <Floor key={`${floor.kind}-${floor.top}`} floor={floor} index={index} label={floor.kind === 'lobby' ? labels[index] : counted(strings, labels[index], floor.rooms.flatMap((room) => room.desks.flatMap((desk) => (desk.memberId ? [statusOf.get(desk.memberId) ?? 'idle'] : []))))} width={plane.width} elevatorWidth={plane.elevator.width} stairsWidth={plane.stairs?.width ?? 0} padding={HQ_CORPORATE_MAP.roomPadding} rooms={floor.rooms.map(roomView)} onDept={onDept} />
                     ))}
                     <Overlay plane={plane} seated={seated} onPick={onAgent}>
                         <Stage plane={plane} planeKey={planeKey} statuses={statusOf} healthy={input.healthy} handoffs={handoffs} read={snapshot ? { workspaceId: snapshot.workspaceId, fetchedAt: snapshot.fetchedAt } : null} hidden={hidden} behind={behind} onBattery={onBattery} reducedMotion={reducedMotion} scroller={scroller} planeElement={planeElement} />
