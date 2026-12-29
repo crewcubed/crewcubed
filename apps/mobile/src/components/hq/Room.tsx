@@ -12,7 +12,7 @@ import Svg, { Path } from 'react-native-svg'
 import { AppText } from '@/components/ui/AppText'
 import { BRAND_NAME } from '@/config/brand'
 
-import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART, TERRACE_ART } from './art'
+import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, MANSION_HALLWAY_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART, TERRACE_ART } from './art'
 import { Door } from './Decor'
 
 export type RoomSign = { text: string; deptId: string | null }
@@ -126,7 +126,7 @@ export function Floor({ floor, width, elevatorWidth, stairsWidth, rooms, padding
             ))}
             {end < width && (
                 <View style={[styles.room, styles.edge, { left: end, width: width - end, height: floor.height }]}>
-                    <Tiled art={HALLWAY_ART} width={width - end} height={floor.height} offset={0} />
+                    <Tiled art={stairsWidth > 0 ? MANSION_HALLWAY_ART : HALLWAY_ART} width={width - end} height={floor.height} offset={0} />
                     {TINT[phase] && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: TINT[phase] }]} />}
                 </View>
             )}

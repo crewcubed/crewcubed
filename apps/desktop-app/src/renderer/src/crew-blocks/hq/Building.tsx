@@ -136,7 +136,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
 
     return (
         <HatContext.Provider value={hat}>
-        <div className={`hq hq-${phase} ${reducedMotion ? 'is-reduced' : ''}`}>
+        <div className={`hq hq-${phase} ${reducedMotion ? 'is-reduced' : ''} ${input.setId === 'mansion' ? 'is-home' : ''}`}>
             <Sky phase={phase} />
             <div className="hq-scroll" ref={scroller}>
                 <div className="hq-plane" ref={planeElement} style={{ width: plane.width, height: plane.height }} data-phase={phase}>

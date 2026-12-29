@@ -691,3 +691,7 @@ desks of their own kind (a steamer trunk, a banker's desk), Butler a writing des
 the parlour's sideboard. A Wing whose name has the word "office" keeps the ordinary desks, with their lamp
 and screen. At a piece of furniture, a warm glow shows that its Crew Member is working. The living quarters
 have a wardrobe before the first bed.
+
+The breakroom of a home is the crew's tea room (`MANSION_ROOM_FURNITURE`: a tea urn, an icebox, a tea table
+and a settee at the breakroom's spots, on its own wall), and the walkway past the rooms is a mansion
+corridor (`art/mansion/corridor.webp`).
