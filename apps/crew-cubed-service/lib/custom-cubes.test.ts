@@ -36,7 +36,7 @@ function world({ refuse = null as null | { ok: false; error: string; code?: stri
         if (url.pathname === '/') {
             const headers = new Headers(init?.headers)
             const uploading = headers.get('next-action') === UPLOAD_ID
-            if (uploading && init?.body instanceof FormData) uploads.push({ args: JSON.parse(String(init.body.get('0'))), file: init.body.get('1_image') as File, auth: headers.get('authorization'), type: headers.get('content-type') })
+            if (uploading && init?.body instanceof FormData) uploads.push({ args: JSON.parse(String(init.body.get('0'))), file: init.body.get('_1_image') as File, auth: headers.get('authorization'), type: headers.get('content-type') })
             if (!uploading) worn.push(JSON.parse(String(init?.body)))
             const image = uploading ? { id: `upload-${GIGI}-${uploads.length}`, url: 'https://pictures.test/cube.webp' } : undefined
             return new Response(`0:{"a":"$@1","f":"","b":"build"}\n1:${JSON.stringify(refuse ?? { ok: true, look: { eyes: 'pill', mouth: 'smile', color: '#0f52ff', ...(image && { image, upload: image }) } })}\n`, { headers: { 'content-type': 'text/x-component' } })
@@ -100,6 +100,8 @@ describe('saving a custom cube', () => {
         expect((await denied.call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: CODE })).body?.error.code).toBe('noBoxAccess')
         expect((await denied.call('POST', '/v1/custom-cubes', { imageIds: [`upload-${GIGI}-1`] })).body).toEqual({ cubes: {} })
         expect((await world({ refuse: { ok: false, error: 'x', code: 'notAuthenticated' } }).call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: CODE })).status).toBe(401)
+        expect((await world({ refuse: { ok: false, error: 'x', code: 'missingPermission' } }).call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: CODE })).body?.error.code).toBe('noBoxAccess')
+        expect((await world({ refuse: { ok: false, error: 'Choose an image.', code: 'chooseImage' } }).call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: CODE })).body?.error.code).toBe('hubUnavailable')
         expect((await world({ refuse: { ok: false, error: 'storage exploded' } }).call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: CODE })).body?.error.code).toBe('hubUnavailable')
     })
 

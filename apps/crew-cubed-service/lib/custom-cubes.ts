@@ -20,6 +20,9 @@ const SAVES_MAX = 20
 const SAVES_WINDOW_SECONDS = 600
 const CREW_MEMBER_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
+// What the hub answers a person who may not edit this Crew Member (apps/ui/app/api/_auth). Anything else is no fault of theirs.
+const ACCESS_REFUSALS = new Set(['notAuthorized', 'notMember', 'boxManagerOnly', 'missingPermission', 'featureUnavailable', 'coworkerNotFound'])
+
 const refusedSchema = z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
 const wornSchema = z.object({ ok: z.literal(true), look: z.looseObject({ image: z.object({ id: z.string(), url: z.string() }).optional() }).nullable() })
 
@@ -61,9 +64,9 @@ async function dress(caller: Caller, hub: HubSession, action: 'uploadCoworkerIma
     const { code, error } = refused.data
     console.error('[crew-cubed-service] a cube was refused', code ?? 'no code')
     if (code === 'notAuthenticated') throw new ServiceError('unauthenticated', 'Sign in again to continue.')
-    const broken = code ? code === 'generic' || code.startsWith('coworkerImage') : !/access|denied|permission|forbidden/i.test(error)
-    if (broken) throw new ServiceError('hubUnavailable', 'Crew Cubed could not save this cube. Try again in a moment.')
-    throw new ServiceError('noBoxAccess', 'You can’t change how this Crew Member looks. Ask an admin of your workspace.')
+    const denied = code ? ACCESS_REFUSALS.has(code) : /access|denied|permission|forbidden/i.test(error)
+    if (denied) throw new ServiceError('noBoxAccess', 'You can’t change how this Crew Member looks. Ask an admin of your workspace.')
+    throw new ServiceError('hubUnavailable', 'Crew Cubed could not save this cube. Try again in a moment.')
 }
 
 async function countSave(kv: KvCommand, { userId }: Caller): Promise<void> {
