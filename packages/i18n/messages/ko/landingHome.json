@@ -1,8 +1,8 @@
 {
     "hero": {
         "title": {
-            "lead": "<keep>AI <chip>동료</chip></keep>를 만나 보세요",
-            "tail": "사람보다 뛰어나요."
+            "lead": "<chip>AI 동료</chip>가 <nowrap>비즈니스를 맡아요.</nowrap>",
+            "tail": "어떤 AI로도 돌아가요."
         },
         "subtitle": "챗봇은 할 일을 알려 줄 뿐이에요. AI 동료는 일을 끝내요. 이미 결제 중인 LLM을 Rerun에 연결하고 일을 맡기세요.",
         "cta": "5일 체험 시작 ({price})",
@@ -57,7 +57,9 @@
         },
         "sources": {
             "lead": "이미 결제 중인 구독으로 작동해요",
-            "router": "그 외 모델도 가능, 연결:<router></router>"
+            "router": "그 외 모델도 가능, 연결:<router></router>",
+            "also": "여기서도 작동해요",
+            "openSource": "오픈소스 모델"
         },
         "tools": {
             "title": "<chip>동료</chip>는 내가 쓰는 도구로 일해요.",
@@ -420,9 +422,24 @@
             }
         },
         "lines": {
-            "plans": "<chatgpt>ChatGPT</chatgpt>, <claude>Claude</claude>, <opencode>OpenCode</opencode>를 연결하고 모든 일을 동료에게 맡기세요.",
-            "team": "팀을 무료로 초대하고 함께 일하세요."
-        }
+            "plans": "<keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> 또는</keep> <copilot>Microsoft 365 Copilot</copilot> 구독을 Rerun에 연결하세요.",
+            "work": "동료가 하루 종일 리드 발굴, 콘텐츠 제작, 관리 업무 등을 해요. 노트북을 닫아도요."
+        },
+        "reviews": {
+            "worthTenThousand": {
+                "value": "$10,000",
+                "label": "120달러 Claude 요금제의 가치"
+            },
+            "notTechnical": {
+                "value": "2",
+                "label": "대체한 자동화 도구"
+            },
+            "threeTimes": {
+                "value": "3×",
+                "label": "더 높은 생산성"
+            }
+        },
+        "demoTitle": "Rerun 앱"
     },
     "cases": {
         "title": "<keep>AI <chip>동료</chip></keep>를 채용하세요",
@@ -599,27 +616,6 @@
                 "view": "메일 보기"
             }
         },
-        "always": {
-            "box": "운영",
-            "desks": {
-                "invoices": "경리 담당",
-                "inbox": "임원 비서",
-                "nova": "지원 담당"
-            },
-            "lines": {
-                "prep": "오전 9시 브리핑 작성 중",
-                "tickets": "티켓 12개 답변",
-                "ready": "브리핑이 준비됐어요"
-            },
-            "place": "box-4417 · 독일 팔켄슈타인",
-            "clock": "현지 시간 {time}",
-            "theme": "테마",
-            "themes": {
-                "system": "시스템",
-                "light": "라이트",
-                "dark": "다크"
-            }
-        },
         "asks": {
             "box": "재무",
             "desk": "경리 담당",
@@ -729,5 +725,145 @@
     "tools": {
         "title": "<chip>동료</chip>는 내 도구로 일해요, <even>사내 도구까지도요.</even>",
         "count": "{count, number}개 이상의 연동, <own>MCP나 API로 내 도구도 연결할 수 있어요.</own>"
+    },
+    "useCases": {
+        "title": "<chip>동료</chip>마다 일을 맡기세요.",
+        "line": "신입에게 맡길 일부터 시작하세요. 모두 바로 쓸 수 있고, 무엇이든 보내기 전에 먼저 물어봐요.",
+        "previous": "이전 사례",
+        "next": "다음 사례",
+        "use": "이 동료 사용하기",
+        "worksWith": "{apps} 외 {count, number}개 이상의 앱과 연동",
+        "cases": {
+            "leads": {
+                "title": "오퍼에 맞는 리드 찾기",
+                "badge": "SDR",
+                "bubble": "매주 월요일, 검토할 첫 이메일까지 준비된 잠재 고객을 데려와요."
+            },
+            "linkedin": {
+                "title": "LinkedIn 영업",
+                "badge": "LinkedIn 아웃리치",
+                "bubble": "LinkedIn에서 이상적인 고객을 찾고, 확인을 받은 뒤 한 명씩 맞춤 메시지를 보내요."
+            },
+            "social": {
+                "title": "소셜 미디어 게시",
+                "badge": "소셜 미디어 매니저",
+                "bubble": "다음 주 게시물을 채널별로 쓰고, 승인하면 바로 올려요."
+            },
+            "blog": {
+                "title": "블로그 글 쓰기",
+                "badge": "콘텐츠 에디터",
+                "bubble": "키워드만 주세요. 글을 쓰고, 사실을 모두 확인한 뒤 승인을 기다려요."
+            },
+            "assistant": {
+                "title": "아침 브리핑 받기",
+                "badge": "임원 비서",
+                "bubble": "매일 아침 받은편지함을 정리하고, 직접 챙길 세 가지를 알려 드려요."
+            }
+        },
+        "own": {
+            "title": "내 일에 맞게 만들기",
+            "badge": "내 직무",
+            "bubble": "목록에 없나요? 하는 일을 편하게 설명해 주세요. 앱과 AI는 직접 고르세요.",
+            "button": "동료 만들기",
+            "apps": "내 앱",
+            "appsLabel": "내 앱 ({count, number}개 이상 중)"
+        }
+    },
+    "ai": {
+        "title": "이미 결제 중인 AI를 쓰세요.",
+        "tail": "원하는 모델을 고르세요.",
+        "line": "요금제로 로그인하면 AI 추가 비용이 없어요. 언제든 바꾸고, 묶이지 않아요.",
+        "plans": {
+            "label": "요금제로 로그인",
+            "sub": "같은 제공업체의 여러 계정."
+        },
+        "others": {
+            "label": "다른 방법으로 모델 추가",
+            "sub": "키, OpenRouter, 오픈소스, Rerun 크레딧"
+        },
+        "caption": "기본 백업: 동료마다 모델 최대 5개.",
+        "hint": {
+            "click": "AI를 클릭해 전환",
+            "tap": "AI를 탭해 전환"
+        },
+        "limitReached": "{plan} 한도 도달",
+        "crew": {
+            "leadScout": "리드 발굴",
+            "copywriter": "카피라이터",
+            "executiveAssistant": "임원 비서"
+        },
+        "sources": {
+            "claude": "Claude {number, number}",
+            "apiKey": "API 키",
+            "openSource": "오픈소스",
+            "credits": "Rerun 크레딧"
+        }
+    },
+    "team": {
+        "title": "<nowrap><chip>AI 팀</chip></nowrap>인데 진짜 팀 같아요.",
+        "line": "반복 작업은 맡기고, 정말 내가 필요한 일에 시간을 쓰세요.",
+        "chief": "Chief of Staff",
+        "you": "나",
+        "tiles": {
+            "chief": {
+                "title": "원할 때는 Chief of Staff도.",
+                "sub": "팀을 꾸리고 알맞은 동료에게 물어봐요. 직접 대화할 수도 있어요."
+            },
+            "own": {
+                "title": "각자 맡은 일과 기억이 있어요."
+            },
+            "pass": {
+                "title": "서로 일을 넘겨줘요."
+            },
+            "yes": {
+                "title": "민감한 건 승인 없이 나가지 않아요."
+            }
+        },
+        "exchanges": {
+            "build": {
+                "ask": "고객을 찾을 팀을 만들어 줘.",
+                "answer": "완료. {first}, {second}, {third}."
+            },
+            "route": {
+                "ask": "이번 주에 우리 메일에 답한 사람은?",
+                "answer": "{coworker} 확인 결과: 답장 4건, 2건은 통화 희망."
+            }
+        },
+        "own": {
+            "memory": "기억",
+            "skills": "스킬",
+            "apps": "앱",
+            "computer": "컴퓨터"
+        },
+        "status": {
+            "waiting": "대기 중",
+            "working": "작업 중",
+            "done": "완료"
+        },
+        "approval": "새 리드에게 이메일 20통을 보낼까요?",
+        "approved": "승인됨. 지금 보내는 중이에요.",
+        "mates": {
+            "leadScout": {
+                "job": "리드 발굴",
+                "memory": "대상: 10명에서 50명 규모 에이전시",
+                "skill": "리드 검증",
+                "handoff": "{count, plural, other {리드 #건}}",
+                "says": "Google 지도에서 검색 중…"
+            },
+            "copywriter": {
+                "job": "한 명씩 메일 작성",
+                "memory": "톤: 짧고 친근하게, 전문 용어 없이",
+                "skill": "콜드 메일 쓰기",
+                "handoff": "{count, plural, other {잡을 통화 #건}}",
+                "says": "메일 20통 중 3통째 작성 중…"
+            },
+            "executiveAssistant": {
+                "job": "통화 일정 잡기",
+                "memory": "통화: 화요일부터 목요일, 30분",
+                "skill": "미팅 잡기",
+                "handoff": "{count, plural, other {잡힌 통화 #건}}",
+                "says": "통화 2건 잡는 중…"
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLOUDFLARE_ACCESS_DETAIL, CUSTOM_DEFAULT_CONTEXT_WINDOW, connectionConfigSchema } from '@rerun/contracts'
 import { candidateBaseUrls, customContextWindow, customDiscoveredModels, parseModelList, probeCustomEndpoint, refreshCustomCatalog, resetCustomCatalogForTests } from './custom-catalog.js'
 import { isConnected, toSummary } from './loader.js'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '../../../../packages/contracts/test/time-budget.js'
 import { runContextWindow } from '../runtime/compaction/compact.js'
 
 type Handler = (req: IncomingMessage, body: string, res: ServerResponse) => void
@@ -93,6 +94,11 @@ describe('candidateBaseUrls', () => {
         expect(candidateBaseUrls('http://llm.example.com/v1')).toEqual(['http://llm.example.com/v1', 'https://llm.example.com/v1'])
         expect(candidateBaseUrls('https://llm.example.com/')).toEqual(['https://llm.example.com', 'https://llm.example.com/v1'])
         expect(candidateBaseUrls('http://localhost:11434')).toEqual(['http://localhost:11434', 'http://host.docker.internal:11434', 'http://localhost:11434/v1', 'http://host.docker.internal:11434/v1'])
+    })
+
+    it('reads an address with a long run of slashes in one pass', () => {
+        const address = `https://llm.example.com/a${'/'.repeat(100_000)}b`
+        expect(elapsedWarmMs(() => candidateBaseUrls(address), () => candidateBaseUrls('https://llm.example.com//v1//'))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })
 

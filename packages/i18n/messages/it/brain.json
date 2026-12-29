@@ -94,7 +94,7 @@
         "lastEdited": "Ultima modifica",
         "lastEditedValue": "{time} da {author}",
         "deleteTitle": "Eliminare \"{title}\"?",
-        "deleteDescription": "I coworker smettono di leggerla e le altre pagine che rimandano a questa perdono il link."
+        "deleteDescription": "Viene eliminata per sempre insieme alla cronologia delle versioni. Le pagine che rimandano a questa perdono il link."
     },
     "newPage": {
         "slugInvalid": "Usa almeno una lettera o una cifra nel titolo.",
@@ -371,5 +371,20 @@
             "restoreDescription": "La skill torna a quello che diceva allora. La versione attuale resta nella cronologia.",
             "empty": "Nessuna versione registrata per questa skill."
         }
+    },
+    "access": {
+        "label": "Accesso",
+        "everyone": "Tutto il workspace",
+        "search": "Cerca persone, Boxes, coworker",
+        "empty": "Nessun risultato",
+        "members": "Membri",
+        "boxes": "Boxes",
+        "coworkers": "Coworker",
+        "viaBox": "tramite Box",
+        "readsAll": "Tutte le pagine",
+        "nobody": "Ancora nessuno",
+        "remove": "Rimuovi {name}",
+        "edit": "Modifica",
+        "restricted": "Riservata"
     }
 }

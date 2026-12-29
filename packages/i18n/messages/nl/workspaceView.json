@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "Meer voor {name}",
+        "mute": "{name} dempen",
+        "muted": "{name} is gedempt.",
+        "unfollow": "Geplande taken niet meer volgen",
+        "unfollowed": "Je volgt de geplande taken van {name} niet meer.",
+        "undo": "Ongedaan maken",
         "newConversation": "Nieuw gesprek",
         "card": "Coworker-kaart",
         "pin": "Bovenaan vastzetten",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "Alle gesprekken",
         "pick": "Kies links een coworker.",
-        "card": "Coworker-kaart"
+        "cardToggle": "{open, select, yes {Kaart van {name} sluiten} other {Kaart van {name} openen}}"
     },
     "line": {
         "paused": "Gepauzeerd",

@@ -1,5 +1,6 @@
 import { type AgentArchivePlan, type TemplateAgent, agentArchivePlanSchema } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 import { agentKeyFromName, archiveAgentNames, archivePath, archivesFromRow, projectAgent } from './archives'
 
 describe('agentKeyFromName', () => {
@@ -98,5 +99,11 @@ describe('projectAgent', () => {
         expect(agent.schedules).toEqual([{ name: 'Daily', cron: '0 9 * * *' }])
         expect(agent.triggers).toEqual([{ name: 'Inbound', description: 'd', methods: ['POST'] }])
         expect(agent.setupRequired).toBe(true)
+    })
+})
+
+describe('agentKeyFromName on a long name', () => {
+    it('reads it in one pass', () => {
+        expect(elapsedMs(() => agentKeyFromName('a' + ' _'.repeat(50_000) + '!', []))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

@@ -2,7 +2,7 @@
 
 import { PACK_PLATFORMS, WHITE_LABEL_APPS_PACKS, WHITE_LABEL_APPS_SETUP_CENTS, WHITE_LABEL_APPS_YEARLY_CENTS, type Brand } from '@rerun/contracts'
 import { BorderBeam } from '@rerun/ui'
-import { Badge, GlassStatus, useClientValue, useResolvedIsMobile } from '@rerun/ui/primitives'
+import { Badge, GlassStatus, RadioDot, useClientValue, useResolvedIsMobile } from '@rerun/ui/primitives'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
@@ -15,13 +15,12 @@ import { TooltipDisabledReason } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 import { Page } from '../parts'
-import { DesktopWindow, Phone, StoreListing, type PreviewPath } from './AppsDevices'
+import { DesktopWindow, Phone, StoreListing } from './AppsDevices'
 import { PlatformLogos, useMoney } from './AppsParts'
 import type { AppsPack } from './types'
 
 export type AppsOfferProps = {
     brand: Brand
-    previewPath?: PreviewPath
     // Billed by hand: the agency asks, Rerun's team turns the pack on.
     manual: boolean
     blockReason?: string
@@ -40,7 +39,7 @@ const SAVED_CENTS =WHITE_LABEL_APPS_YEARLY_CENTS.mobile + WHITE_LABEL_APPS_YEARL
 export function AppsOffer(props: AppsOfferProps) {
     return (
         <Page flush>
-            <Stage brand={props.brand} previewPath={props.previewPath} />
+            <Stage brand={props.brand} />
             <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
                 <Offers {...props} />
             </div>
@@ -84,15 +83,15 @@ function Ground() {
 // Their product on a stage, as their clients will hold it: the desktop app, the phone in front of it. It
 // runs edge to edge of the panel, above the offers. Below `md` the desktop window is hidden, so its
 // preview is never loaded there.
-function Stage({ brand, previewPath }: { brand: Brand; previewPath?: PreviewPath }) {
+function Stage({ brand }: { brand: Brand }) {
     const narrow = useResolvedIsMobile(BELOW_MD)
     return (
         <section className="relative isolate overflow-hidden bg-neutral-950 px-6 pt-10 text-white sm:px-10 sm:pt-16">
             <Ground />
             <Headline brand={brand} className="relative z-10 mx-auto max-w-2xl text-center" />
             <div className="relative mx-auto mt-10 h-[500px] max-w-5xl sm:mt-14 sm:h-[560px]">
-                <div className="absolute top-8 left-0 hidden w-[80%] md:block">{narrow === false && <DesktopWindow brand={brand} previewPath={previewPath} />}</div>
-                <Phone brand={brand} previewPath={previewPath} className="absolute top-0 right-[2%] w-64 max-md:right-auto max-md:left-1/2 max-md:-translate-x-1/2 sm:w-72" />
+                <div className="absolute top-8 left-0 hidden w-[80%] md:block">{narrow === false && <DesktopWindow brand={brand} />}</div>
+                <Phone brand={brand} className="absolute top-0 right-[2%] w-64 max-md:right-auto max-md:left-1/2 max-md:-translate-x-1/2 sm:w-72" />
                 <StoreListing brand={brand} className="absolute bottom-12 -left-8 z-10 max-md:hidden" />
             </div>
         </section>
@@ -114,9 +113,7 @@ function Offers({ manual, blockReason, pending, onBuy }: AppsOfferProps) {
                         return (
                             <button key={pack} type="button" role="radio" aria-checked={selected} onClick={() => setChosen(pack)} className="relative flex w-full items-center gap-4 rounded-2xl p-4 text-start ring-1 ring-border transition-colors hover:bg-accent/40">
                                 {selected && <BorderBeam animated pattern="arcs" tone="white" glow width={1} duration={8} />}
-                                <span aria-hidden className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border', selected ? 'border-foreground' : 'border-muted-foreground/50')}>
-                                    {selected && <span className="size-2.5 rounded-full bg-foreground" />}
-                                </span>
+                                <RadioDot on={selected} />
                                 <span className="min-w-0 flex-1 space-y-1.5">
                                     <span className={cn('flex flex-wrap items-center gap-2 font-medium', selected ? 'text-foreground' : 'text-muted-foreground')}>
                                         {t(`packs.${pack}`)}

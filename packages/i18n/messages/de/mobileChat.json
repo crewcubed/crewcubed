@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Denkt nach",
         "waking": "Wacht auf",
-        "working": "Arbeitet"
+        "working": "Arbeitet",
+        "writing": "Schreibt"
     },
     "resume": {
         "continue": "<verb>Fortsetzen</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Okay, ich prüfe das.",
         "hangingWords": "und, aber, also, oder, weil, dass, der, die, das, ein, zu, mit, äh, ähm"
     },
+    "car": {
+        "coworkers": "Coworker",
+        "recent": "Zuletzt",
+        "others": "Alle",
+        "signedOut": "Melde dich auf deinem Handy bei {brand} an",
+        "offline": "Keine Verbindung",
+        "microphone": "Erlaube das Mikrofon auf deinem Handy",
+        "waitingOnPhone": "{name} braucht dein OK auf dem Handy",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} ist pausiert",
         "body": "Dein Tarif hat keinen freien Coworker-Platz. Ändere ihn auf rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, übergeben von {from}",
         "runs": "{count, plural, one {# Ausführung} other {# Ausführungen}}",
         "showOlder": "Ältere Unterhaltungen anzeigen",
-        "close": "Unterhaltungen schließen"
+        "close": "Unterhaltungen schließen",
+        "markAllRead": {
+            "action": "Alle als gelesen markieren",
+            "waiting": "{count, plural, one {# wartet} other {# warten}}",
+            "title": "Alles als gelesen markieren?",
+            "description": "Fragen und Freigaben, die auf dich warten, werden ohne Antwort entfernt.",
+            "confirm": "Alle als gelesen markieren",
+            "failed": "Markieren fehlgeschlagen"
+        }
     },
     "reactions": {
         "close": "Schließen",

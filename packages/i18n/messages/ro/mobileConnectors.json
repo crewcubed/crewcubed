@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, one {# folder} few {# foldere} other {# de foldere}}",
         "search": "Căutați foldere",
         "myDrive": "My Drive",
+        "myFiles": "Fișierele mele",
         "empty": "Niciun folder",
         "noResults": "Niciun folder găsit",
         "pickOne": "Alegeți un folder",
@@ -138,6 +139,7 @@
         "connect": "Conectați un cont",
         "reconnect": "Conectați-vă din nou",
         "addSlot": "Adăugați un cont",
+        "addSlotOnWeb": "Adăugați un cont de pe {host}",
         "subscribe": "Alegeți un plan",
         "askAdmin": "Un administrator conectează conturile",
         "paused": "În pauză odată cu spațiul de lucru",
@@ -202,6 +204,19 @@
             "add": "Adăugați {coworker} în Slack",
             "inSlack": "În Slack",
             "setUp": "Configurați Slack"
+        },
+        "telegram": {
+            "stepOpen": "Deschideți @BotFather în Telegram.",
+            "stepCreate": "Trimiteți /newbot și numiți-l {name}.",
+            "stepPaste": "Lipiți tokenul primit.",
+            "step": "{number}. {text}",
+            "openBotFather": "Deschideți @BotFather",
+            "token": "Token bot",
+            "connect": "Conectați",
+            "give": "Oferiți unui coworker un bot",
+            "add": "Dați un bot pentru {coworker}",
+            "newToken": "Lipiți un token nou",
+            "open": "Deschideți în Telegram"
         }
     },
     "own": {

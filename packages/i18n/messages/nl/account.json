@@ -27,6 +27,8 @@
         "enterKeyNewLine": "Nieuwe regel",
         "enterKeySendHint": "Shift + Enter voor een nieuwe regel",
         "enterKeyNewLineHint": "{mod} + Enter verstuurt",
+        "contextGauge": "Contextmeter",
+        "contextGaugeHint": "Hoe vol het gesprek is, in het berichtenveld.",
         "linksHint": "Waar een link uit een chat opent.",
         "animations": "Animaties",
         "reduceMotion": "Minder beweging",
@@ -34,6 +36,12 @@
         "reduceMotionSystem": "Je systeem beperkt beweging al",
         "holidayTheme": "Feestdagenthema",
         "holidayThemeHint": "Kerstmutsen en sneeuw, tot 6 januari"
+    },
+    "microphone": {
+        "title": "Microfoon",
+        "input": "Invoer",
+        "systemDefault": "Systeemstandaard",
+        "numbered": "Microfoon {index}"
     },
     "profile": {
         "photo": "Foto",
@@ -131,7 +139,7 @@
         "backup": {
             "title": "Back-upcodes",
             "left": "{left, number} van {total, number} over · om in te loggen zonder je telefoon",
-            "few": "{left, plural, one {Nog maar # code} other {Nog maar # codes}} van {total, number}: maak nieuwe aan",
+            "few": "{left, plural, =0 {Geen codes meer over} one {Nog maar # code van {total, number} over} other {Nog maar # codes van {total, number} over}}: maak nieuwe aan",
             "newCodes": "Nieuwe codes",
             "newTitle": "Nieuwe back-upcodes maken?",
             "newDescription": "Je bewaarde codes werken niet meer."

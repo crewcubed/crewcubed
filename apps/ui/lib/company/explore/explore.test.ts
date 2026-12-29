@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { nameFromTitle } from './company-name'
 import { readDnsRecords } from './dns'
@@ -149,5 +150,13 @@ describe('findPersonProfile', () => {
 
     it('finds nobody without a name to match', () => {
         expect(findPersonProfile({ ...input, personName: null }, site, search)).toBeNull()
+    })
+})
+
+describe('nameFromTitle on a long title', () => {
+    it('reads it in one pass', () => {
+        for (const title of ['a' + '!'.repeat(100_000) + 'a', 'Acme' + ' '.repeat(100_000) + 'x', 'Acme ' + '— '.repeat(50_000)]) {
+            expect(elapsedMs(() => nameFromTitle(title, 'acme.com'))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })

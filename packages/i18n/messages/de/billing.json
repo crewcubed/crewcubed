@@ -838,7 +838,10 @@
                 "generate": "Musikstücke"
             },
             "image": {
-                "generate": "Bilder"
+                "generate": "Bilder",
+                "gpt": {
+                    "generate": "GPT-Bilder"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "Endet am {date}",
         "pastDue": "Zahlung abgelehnt",
         "manage": "Verwalte es auf deinem Handy."
+    },
+    "referralPreview": {
+        "title": "Ein Freund lädt dich zu {brand} ein",
+        "titleNamed": "{name} lädt dich zu {brand} ein",
+        "description": "KI-Coworker, die für dich arbeiten. Abonniere über diesen Link und ihr bekommt beide einen Gratismonat {brand}."
     },
     "invite": {
         "title": "Ein Freund abonniert, ihr bekommt je einen Monat",

@@ -1,6 +1,6 @@
 'use server'
 
-import { ADDON_MAX_QUANTITIES, ORGANIZATION_API_ACCESS, ORGANIZATION_CREDIT_MAX_USD, ORGANIZATION_CREDIT_MIN_USD, THEME_FONT_ROLES, updateOrganizationModelsSchema, updateWorkspaceModelsSchema, type OrganizationTheme, workspaceSettingsSchema, type OrganizationModels, type RerunTier, type UpdateOrganizationModels, type UpdateWorkspaceModels, type WorkspaceSettings } from '@rerun/contracts'
+import { ADDON_MAX_QUANTITIES, linkTokenSchema, ORGANIZATION_API_ACCESS, ORGANIZATION_CREDIT_MAX_USD, ORGANIZATION_CREDIT_MIN_USD, THEME_FONT_ROLES, updateOrganizationModelsSchema, updateWorkspaceModelsSchema, templateKeepOffSchema, type OrganizationTheme, workspaceSettingsSchema, type OrganizationModels, type RerunTier, type TemplateKeepOff, type UpdateOrganizationModels, type UpdateWorkspaceModels, type WorkspaceSettings } from '@rerun/contracts'
 import { getLocale } from 'next-intl/server'
 import { z } from 'zod'
 
@@ -55,7 +55,6 @@ const emailSchema = z.string().max(320)
 const workspaceRoleSchema = z.union([z.enum(['admin', 'member']), z.guid()])
 const boxScopeSchema = z.enum(['all', 'assigned'])
 const teamRoleSchema = z.enum(['owner', 'admin'])
-const tokenSchema = z.string().min(1).max(100)
 const creditChangeSchema = z.object({ workspaceId: workspaceIdSchema, credits: z.number().int().min(1).max(MAX_CREDITS_PER_MOVEMENT), requestId: uuidSchema })
 const startingCreditSchema = creditChangeSchema.omit({ workspaceId: true }).optional()
 const hostnameSchema = z.string().max(300)
@@ -63,7 +62,7 @@ const creditPurchaseSchema = z.object({ dollars: z.number().int().min(ORGANIZATI
 const stripeIdSchema = z.string().trim().min(1).max(200)
 const seqSchema = z.number().int().positive().optional()
 const proAppSlotSchema = z.number().int().min(0).max(ADDON_MAX_QUANTITIES.whatsapp_slot)
-const proAppSlotsSchema = z.object({ whatsapp: proAppSlotSchema, linkedin: proAppSlotSchema, slack: proAppSlotSchema })
+const proAppSlotsSchema = z.object({ whatsapp: proAppSlotSchema, linkedin: proAppSlotSchema, slack: proAppSlotSchema, telegram: proAppSlotSchema })
 const newApiKeySchema = z.object({ name: z.string().max(1_000), access: z.enum(ORGANIZATION_API_ACCESS), expiresInDays: z.number().int().positive().nullable() })
 
 function answered(result: { ok: true; inviteUrl?: string } | ActionFailure | { ok: false; code: ErrorCode }): Result<{ inviteUrl?: string }> {
@@ -102,12 +101,14 @@ export async function loadOrganizationWorkspaceAction(workspaceId: number): Prom
 
 // name, adminEmail, locale, region and the logo of a workspace form (iconFile, logoFile or logoLink). The
 // templates are installed by the setup, in the background, once the workspace exists.
-export async function createOrganizationWorkspaceAction(formData: FormData, starting?: { credits: number; requestId: string }, templateIds: string[] = []): Promise<Result<CreatedWorkspace>> {
+// `keepOff` applies to every template picked.
+export async function createOrganizationWorkspaceAction(formData: FormData, starting?: { credits: number; requestId: string }, templateIds: string[] = [], keepOff: TemplateKeepOff = {}): Promise<Result<CreatedWorkspace>> {
     try {
         const ctx = await requireActiveOrganization()
         const templates = z.array(uuidSchema).max(20).parse(templateIds)
+        const kept = templateKeepOffSchema.parse(keepOff)
         const created = await createOrganizationWorkspace(ctx, z.instanceof(FormData).parse(formData), startingCreditSchema.parse(starting) ?? null)
-        if (templates.length > 0) await startWorkspaceSetup(ctx, created.workspaceId, { boxes: [], coworkers: [], templates: templates.map(id => ({ id })) })
+        if (templates.length > 0) await startWorkspaceSetup(ctx, created.workspaceId, { boxes: [], coworkers: [], templates: templates.map(id => ({ id, ...kept })) })
         return { ok: true, ...created }
     } catch (err) {
         return refused(err, 'createWorkspaceFailed')
@@ -330,7 +331,7 @@ export async function removeOrganizationTeamMemberAction(userId: string): Promis
 
 // Whoever holds the link reads the name and the address it was sent to, like a workspace's invitation.
 export async function loadOrganizationInvitationAction(token: string): Promise<TeamInvitationView> {
-    const parsed = tokenSchema.safeParse(token)
+    const parsed = linkTokenSchema.safeParse(token)
     return parsed.success ? viewTeamInvitation(parsed.data) : { status: 'not_found' }
 }
 
@@ -338,7 +339,7 @@ export async function acceptOrganizationInvitationAction(token: string): Promise
     try {
         const account = await getAuthUser()
         if (!account?.email) throw new AuthorizationError('signInToAcceptInvitation')
-        return { ok: true, ...(await acceptTeamInvitation(account, tokenSchema.parse(token))) }
+        return { ok: true, ...(await acceptTeamInvitation(account, linkTokenSchema.parse(token))) }
     } catch (err) {
         return refused(err)
     }

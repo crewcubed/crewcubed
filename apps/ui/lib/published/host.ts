@@ -64,7 +64,7 @@ function slugPrefix(customSlug: string): string {
     const dash = name.lastIndexOf('-')
     const tail = dash === -1 ? '' : name.slice(dash + 1)
     const bare = isOpaqueToken(tail, PUBLISHED_SLUG_TOKEN_LENGTH) ? name.slice(0, dash) : name
-    return bare.slice(0, MAX_SLUG_PREFIX).replace(/-+$/, '')
+    return bare.slice(0, MAX_SLUG_PREFIX).replace(/(?<!-)-+$/, '')
 }
 
 export function suffixedSlug(customSlug: string, suffix: string): string {

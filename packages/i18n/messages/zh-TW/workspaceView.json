@@ -17,6 +17,11 @@
     },
     "tile": {
         "more": "{name} 的更多選項",
+        "mute": "將 {name} 設為靜音",
+        "muted": "已將 {name} 設為靜音。",
+        "unfollow": "不再追蹤它的排程任務",
+        "unfollowed": "你不再追蹤 {name} 的排程任務。",
+        "undo": "復原",
         "newConversation": "新對話",
         "card": "同事卡片",
         "pin": "置頂",
@@ -26,7 +31,7 @@
     "chat": {
         "allConversations": "所有對話",
         "pick": "請從左側選擇一位同事。",
-        "card": "同事卡片"
+        "cardToggle": "{open, select, yes {關閉 {name} 的卡片} other {開啟 {name} 的卡片}}"
     },
     "line": {
         "paused": "已暫停",

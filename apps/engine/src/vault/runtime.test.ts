@@ -31,7 +31,7 @@ const { buildSystemPrompt, systemPromptText } = await import('../agents/systemPr
 const { agentMcpSpawn } = await import('../tools/mcp-pool.js')
 const { getAgent, unloadAgent } = await import('../agents/registry.js')
 const { saveVaultToken } = await import('./tokens.js')
-const { buildMcpIndex } = await import('../tools/mcp-index.js')
+const { MCP_LEFT_OUT_NOTE, buildMcpIndex } = await import('../tools/mcp-index.js')
 const { registryWithVault } = await import('./archive-view.js')
 const { connectorSkillOwners } = await import('../services/registry.js')
 const { reconcileVault } = await import('./apply.js')
@@ -216,7 +216,7 @@ describe('preparing a Vault server', () => {
         expect(await readFile(path, 'utf8')).toBe(credential)
         expect((await stat(path)).mode & 0o777).toBe(0o600)
         expect(await readFile(vaultItemPath(id), 'utf8')).not.toContain('service_account')
-        expect(prepared.env).not.toHaveProperty('FIREBASE_SA')
+        expect(prepared.env.FIREBASE_SA).toBe('')
         expect(JSON.stringify(prepared)).not.toContain('service_account')
         expect((await send('PATCH', `/vault/${id}/env`, { remove: ['FIREBASE_SA'] })).status).toBe(200)
         expect(existsSync(path)).toBe(false)
@@ -450,6 +450,16 @@ describe('preparing a Vault server', () => {
 })
 
 describe('what the model is told', () => {
+    // RER-1689: told "authenticated", the coworker hunted for tools the run never had.
+    it('tells a server the run started without that it did not answer, never that it is signed in', async () => {
+        const a = await createAgent('Left out')
+        const keyed = { name: 'cms', url: 'https://cms.example/mcp', headers: { Authorization: 'Bearer ${CMS_KEY}' } }
+        await createItem({ kind: 'mcp', name: 'CMS', agentIds: [a], env: { CMS_KEY: 'k' }, mcpServers: [keyed, { ...keyed, name: 'shop', url: 'https://shop.example/mcp' }] })
+        const index = await buildMcpIndex(await loaded(a), undefined, undefined, ['cms'])
+        expect(index).toContain(`- cms (http): ${MCP_LEFT_OUT_NOTE}`)
+        expect(index).toContain('- shop (http): authenticated via request headers')
+    })
+
     it('lists a Vault server with where its app stands', async () => {
         const a = await createAgent('Indexed')
         await createItem(linearItem([a], { status: 'needs_auth', label: 'ops@acme.test' }))

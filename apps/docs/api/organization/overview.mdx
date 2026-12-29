@@ -142,7 +142,7 @@ The API gives and takes back credit already in your reserve. To buy credit, use 
 
 ## Access of your clients
 
-`GET /access` and `PUT /access` read and replace what the clients of your workspaces may do by default: each feature on or off, and `coworkerConfig` (`edit`, `view` or `hidden`). `GET /workspaces/{workspaceId}/access` and `PUT /workspaces/{workspaceId}/access` do the same for one workspace; `settings: null` puts it back on your defaults. Your API key and your team are never held back. See [Access](/organizations#access) for what each feature covers.
+`GET /access` and `PUT /access` read and replace what the clients of your workspaces may do by default: each feature on or off, and `coworkerConfig` (`edit`, `view` or `hidden`). `GET /workspaces/{workspaceId}/access` and `PUT /workspaces/{workspaceId}/access` do the same for one workspace; `settings: null` puts it back on your defaults. Your API key and your team are never held back. With `hidden`, every coworker of the workspace is also asked never to reveal how it is set up, in every conversation, routine and trigger: an instruction it follows, not a lock. See [Access](/organizations#access) for what each feature covers.
 
 ## Region and features of your clients
 
@@ -155,6 +155,8 @@ A template copies coworkers of one of your workspaces, to install them in others
 1. Create the coworkers in a workspace of yours, with [Create coworker](/api/organization/reference/coworkers/create-coworker), and set them up.
 2. `POST /templates` with a `name`, the `workspaceId` and the `coworkerIds` captures them as they are now. `POST /templates/{templateId}/capture` captures them again: the template becomes what they are now, and what was installed from it before does not change.
 3. Install it: `POST /workspaces/{workspaceId}/templates` in a workspace that exists, or `templates` in [Create workspace](/api/organization/reference/workspaces/create-workspace), installed by its [setup](/api/organization/provision).
+
+Each template to install may carry `keepRoutinesOff` and `keepWebhooksOff`: its coworkers arrive with every scheduled task, or every webhook, switched off, the ones captured on included, and nothing of that kind turns on when their setup ends. Both default to `false`, where they turn on as captured. A workspace whose machine is too old to keep them off refuses the install with an error rather than switching them on.
 
 `reach` decides who else finds it in their library: `{ "kind": "internal" }` (your team only, the default), `{ "kind": "all" }` (every workspace of your organization), or `{ "kind": "chosen", "workspaceIds": [...] }`. Change it with `PATCH /templates/{templateId}`. Your API key installs any of your templates in any of your workspaces, whatever its reach.
 

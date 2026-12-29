@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { displayWidth, headlineCaseProblems, isPageTitleKey, lengthProblem, maxLengthOf, metaLengthProblem, renderedLength, targetLocales } from './catalog.mjs'
+import { displayWidth, ENGLISH_ONLY_NAMESPACES, headlineCaseProblems, isPageTitleKey, lengthProblem, maxLengthOf, metaLengthProblem, namespaces, renderedLength, targetLocales, translatedNamespaces } from './catalog.mjs'
 
 describe('headlineCaseProblems', () => {
     it('accepts a headline-case title', () => {
@@ -35,7 +35,7 @@ describe('headlineCaseProblems', () => {
 describe('metaLengthProblem', () => {
     it('lets a title and a description that fit in a search result through', () => {
         expect(metaLengthProblem('landingCompare.pages.n8n.metaTitle', 'Rerun vs n8n: AI Agents or Workflows? (2026)')).toBeNull()
-        expect(metaLengthProblem('landingPricing.seo.description', 'x'.repeat(155))).toBeNull()
+        expect(metaLengthProblem('landingPricing.seo.summary', 'x'.repeat(155))).toBeNull()
     })
 
     it('refuses a title over 60 characters and a description over 155', () => {
@@ -83,7 +83,7 @@ describe('targetLocales', () => {
 })
 
 describe('the length of the copy of rerun.build', () => {
-    const glossary = { expansion: { fr: 1.15, ja: 1 } }
+    const glossary = { expansion: { fr: 1.15, ja: 1, zh: 0.7 } }
     const sentence = 'Your AI coworkers do the work while you sleep, every night, in every app you use.'
 
     it('counts a CJK, kana or Hangul character as two', () => {
@@ -103,6 +103,14 @@ describe('the length of the copy of rerun.build', () => {
 
     it('leaves out a plural or a select', () => {
         expect(maxLengthOf('{count, plural, one {# coworker} other {# coworkers}}', 'fr', glossary)).toBeNull()
+    })
+
+    it('counts the tags of a string at their own length where a language takes less room than English', () => {
+        const tagged = 'Plug your <keep><chatgpt>ChatGPT</chatgpt>,</keep> plan into Rerun.'
+        const tags = '<keep><chatgpt></chatgpt></keep>'.length
+        const room = (tagged.length - tags) * 0.7 + tags
+        expect(maxLengthOf(tagged, 'zh', glossary)).toBe(Math.floor(Math.max(room * 1.2, room + 12)))
+        expect(maxLengthOf(tagged, 'fr', glossary)).toBe(Math.floor(tagged.length * 1.15 * 1.2))
     })
 
     it('leaves out a plural the translation adds on a bare argument', () => {
@@ -127,5 +135,18 @@ describe('the length of the copy of rerun.build', () => {
         const translation = '{count, plural, one {# приложение} few {# приложения} many {# приложений} other {# приложения}}'
         expect(lengthProblem({ key: 'vault.apps.appCount', source, translation, locale: 'ru', glossary })).toBeNull()
         expect(lengthProblem({ key: 'vault.apps.search', source: 'Search apps', translation: 'Rechercher parmi toutes les applications disponibles', locale: 'fr', glossary })).toMatch(/too long/)
+    })
+})
+
+describe('translatedNamespaces', () => {
+    it('leaves out the namespaces read only by the English pages of rerun.build', () => {
+        const translated = translatedNamespaces()
+        expect(translated).toContain('landingHome')
+        expect(translated).toContain('landingBlog')
+        for (const ns of ENGLISH_ONLY_NAMESPACES) expect(translated).not.toContain(ns)
+    })
+
+    it('names only namespaces of the English source', () => {
+        for (const ns of ENGLISH_ONLY_NAMESPACES) expect(namespaces()).toContain(ns)
     })
 })

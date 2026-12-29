@@ -341,7 +341,8 @@
         "label": "{name}: {phase}",
         "thinking": "Đang suy nghĩ",
         "waking": "Đang thức dậy",
-        "working": "Đang làm việc"
+        "working": "Đang làm việc",
+        "writing": "Đang viết"
     },
     "resume": {
         "continue": "<verb>Tiếp tục</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "Ok, để mình kiểm tra.",
         "hangingWords": "và, nhưng, nên, hoặc, vì, mà, là, của, với, thì, ờ, ừm, à"
     },
+    "car": {
+        "coworkers": "Coworker",
+        "recent": "Gần đây",
+        "others": "Tất cả",
+        "signedOut": "Đăng nhập {brand} trên điện thoại",
+        "offline": "Không có kết nối",
+        "microphone": "Cho phép micrô trên điện thoại",
+        "waitingOnPhone": "{name} cần bạn đồng ý trên điện thoại",
+        "ok": "OK"
+    },
     "paused": {
         "title": "{name} đang tạm dừng",
         "body": "Gói của bạn không còn chỗ trống cho coworker. Hãy đổi gói trên rerun.build."
@@ -499,7 +510,15 @@
         "handedBy": "{title}, được {from} chuyển giao",
         "runs": "{count, plural, other {# lượt chạy}}",
         "showOlder": "Xem các cuộc trò chuyện cũ hơn",
-        "close": "Đóng danh sách cuộc trò chuyện"
+        "close": "Đóng danh sách cuộc trò chuyện",
+        "markAllRead": {
+            "action": "Đánh dấu tất cả là đã đọc",
+            "waiting": "{count, plural, other {# đang chờ}}",
+            "title": "Đánh dấu tất cả là đã đọc?",
+            "description": "Các câu hỏi và yêu cầu phê duyệt đang chờ bạn sẽ bị xóa mà không cần trả lời.",
+            "confirm": "Đánh dấu tất cả là đã đọc",
+            "failed": "Không thể đánh dấu là đã đọc"
+        }
     },
     "reactions": {
         "close": "Đóng",

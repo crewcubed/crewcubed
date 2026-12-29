@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { FIFTY_MB, OVERSIZED_CHUNK_BYTES, oversizedRequest } from '@/test/oversized-body'
 import { forwardMeetingTranscription, readMeetingTranscriptionRequest } from './transcription'
+
+// Twice the base64 of the longest window of audio the schema takes.
+const REQUEST_CAP_BYTES = 8_000_000
 
 const REQUEST = { input_audio: { data: 'UklGRg==', format: 'wav' as const }, language: 'fr' }
 
@@ -34,5 +38,11 @@ describe('readMeetingTranscriptionRequest', () => {
         expect(await posted(REQUEST)).toEqual(REQUEST)
         expect(await posted({ input_audio: { data: '', format: 'wav' } })).toBeNull()
         expect(await posted({ ...REQUEST, model: 'openai/gpt-5' })).not.toHaveProperty('model')
+    })
+
+    it('stops reading a body past the largest window of audio', async () => {
+        const { request, pulled } = oversizedRequest('http://hub/api/llm/audio/transcriptions', FIFTY_MB)
+        expect(await readMeetingTranscriptionRequest(request)).toBeNull()
+        expect(pulled()).toBeLessThanOrEqual(REQUEST_CAP_BYTES + 2 * OVERSIZED_CHUNK_BYTES)
     })
 })

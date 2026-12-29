@@ -52,7 +52,7 @@ export function agentKeyFromName(name: string, taken: string[]): string {
     const base = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '')
+        .replace(/^_+|(?<!_)_+$/g, '')
         .replace(/^([^a-z])/, 'a$1')
     const candidate = base || 'agent'
     if (!taken.includes(candidate)) return candidate

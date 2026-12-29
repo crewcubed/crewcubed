@@ -45,7 +45,22 @@
         "connectFailed": "Impossibile collegare {name}",
         "add": "Aggiungi un'app",
         "inYourVault": "Nel tuo Vault",
-        "addFromVault": "Aggiungi"
+        "addFromVault": "Aggiungi",
+        "server": {
+            "label": "Server MCP personalizzato",
+            "at": "Server MCP personalizzato · {host}",
+            "more": "Altro per {name}",
+            "signInAgain": "Accedi di nuovo",
+            "remove": "Rimuovi",
+            "removeConfirm": "Rimuovere {name}?",
+            "removeConfirmBody": "Il coworker perde i suoi strumenti e l’accesso viene eliminato. Potrà registrare di nuovo il server più tardi.",
+            "removeFailed": "Impossibile rimuovere {name}"
+        },
+        "remove": "Rimuovi",
+        "removeTitle": "Rimuovere {name}?",
+        "removeRevoked": "La sua connessione viene revocata.",
+        "removeLent": "Resta nel Vault.",
+        "removeFailed": "Impossibile rimuovere {name}"
     },
     "files": {
         "title": "File",
@@ -215,7 +230,51 @@
         "shareMessage": "Ti presento {name}, il mio coworker AI: {link}",
         "loadFailed": "Impossibile preparare le card.",
         "retry": "Riprova",
-        "failed": "Impossibile condividere. Riprova."
+        "failed": "Impossibile condividere. Riprova.",
+        "choice": {
+            "copy": "Invia il coworker",
+            "stats": "Mostra le sue stats"
+        },
+        "copy": {
+            "alwaysTitle": "Sempre con lui",
+            "always": {
+                "personality": "La sua personalità",
+                "skills": "Le sue skill",
+                "routines": "Le sue routine",
+                "webhooks": "I suoi webhook"
+            },
+            "dataTitle": "I suoi dati, se vuoi",
+            "memories": "Ricordi",
+            "memoriesCount": "{count, plural, one {# ricordo} other {# ricordi}} · {size}",
+            "memoriesEmpty": "Ancora nulla di ricordato",
+            "database": "Database del coworker",
+            "databaseSize": "{size} · non analizzato per i segreti",
+            "databaseEmpty": "Ancora nessuna tabella",
+            "files": "File del workspace",
+            "filesCount": "{count, plural, one {# file} other {# file}} · {size}",
+            "filesEmpty": "Ancora nessun file",
+            "neverTitle": "Non partono mai",
+            "never": {
+                "keys": "{count, plural, =0 {Le tue chiavi API} one {La tua chiave API} other {Le tue # chiavi API}}",
+                "accounts": "{count, plural, =0 {I tuoi account collegati} one {Il tuo account collegato} other {I tuoi # account collegati}}",
+                "conversations": "Le tue conversazioni"
+            },
+            "packing": "Preparo il coworker…",
+            "createLink": "Crea link",
+            "carried": {
+                "memories": "{count, plural, one {# ricordo} other {# ricordi}}",
+                "database": "il suo database ({size}, non analizzato per i segreti)",
+                "files": "{count, plural, one {# file del workspace} other {# file del workspace}}"
+            },
+            "confirmTitle": "Inviare {name} con i suoi dati?",
+            "confirmDescription": "La copia conterrà {items}. Chiunque abbia il link può leggere tutto finché non lo revochi.",
+            "cancel": "Annulla",
+            "linkTitle": "Il suo link",
+            "failed": "Impossibile creare il link. Riprova.",
+            "loadFailed": "Impossibile leggere il coworker.",
+            "retry": "Riprova",
+            "shareMessage": "Ti presento {name}, il mio coworker AI: {link}"
+        }
     },
     "profile": {
         "tabs": {

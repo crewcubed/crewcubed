@@ -31,7 +31,7 @@ vi.mock('@/supabase/supabase-helpers', () => ({ selectMaybeSingle: vi.fn(), sele
 vi.mock('@/lib/brand/workspace', async () => ({ workspaceBrand: vi.fn(async () => (await import('@rerun/contracts')).RERUN_BRAND) }))
 
 const WORKSPACE_ID = 7
-const MEMBERSHIP = { role: 'member', role_id: null, box_scope: 'assigned', roleRow: null }
+const MEMBERSHIP = { workspace_id: WORKSPACE_ID, role: 'member', role_id: null, box_scope: 'assigned', roleRow: null }
 const MEMBER_PERMISSIONS = new Set(DEFAULT_ROLE_PERMISSIONS.member)
 
 function hubRequest({ token = 'engine-key', agent, foremanToken, body = { tool: 'list_agents', args: {} } }: { token?: string | null; agent?: string; foremanToken?: string | null; body?: unknown } = {}) {

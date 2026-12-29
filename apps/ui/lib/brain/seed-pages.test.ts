@@ -1,5 +1,6 @@
 import { brainSeedPageSchema } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import type { CatalogFindings } from '@/lib/company/explore/catalog-collector'
 import type { BusinessCard } from '@/lib/company/explore/synthesize'
@@ -224,5 +225,17 @@ describe('buildSeedPages', () => {
         })
         expect(pages).toHaveLength(100)
         expect(pages.filter(page => page.type === 'product')).toHaveLength(25)
+    })
+})
+
+describe('briefSections on long lines', () => {
+    it('reads a long heading line in one pass', () => {
+        for (const line of ['# a' + ' '.repeat(100_000) + '\rb', '#' + ' '.repeat(100_000) + '\r', '## Offer' + ' #'.repeat(50_000) + ' \rx']) {
+            expect(elapsedMs(() => briefSections(`${line}\n## Offering\nSells coffee.`))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
+    })
+
+    it('reads a heading closed by hashes and spaces', () => {
+        expect(briefSections('## Offering ##  \nSells coffee.').offering).toContain('Sells coffee.')
     })
 })

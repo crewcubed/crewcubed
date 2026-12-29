@@ -5,6 +5,7 @@ import { AuthorizationError } from '@/app/api/_auth/errors'
 import { fetchRawFile, listFiles } from '@/lib/engine/client'
 import { fakeSupabase, type SupabaseCall } from '@/test/supabase-fake'
 import { withServiceRole } from '@/test/service-role'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { publishFile, showPublished } from './publish'
 
@@ -135,6 +136,32 @@ describe('publishFile', () => {
         }
         expect(db.writes('published_files').map(write => (write.payload as { slug: string }).slug)).toEqual([AGREED, AGREED, AGREED, AGREED])
         expect(messages.map(message => message.includes('kept its address'))).toEqual([true, true, false, false])
+    })
+
+    it('reads a path closed by slashes the way it always did', async () => {
+        const asked: unknown[] = []
+        let current = 0
+        withServiceRole(
+            fakeSupabase((table, calls) => {
+                if (table === 'agents') return { data: { engine_agent_id: 'engine-agent', space_id: 'space-1', workspace_id: 7 } }
+                const sourcePath = calls.find(call => call.method === 'eq' && call.args[0] === 'source_path')
+                if (table === 'published_files' && sourcePath) asked[current] ??= sourcePath.args[1]
+                return table === 'published_files' ? { data: null } : undefined
+            }),
+        )
+        const paths = ['sites/brief/', 'sites/brief///', 'brief', '//', '/', 'a\n//', 'a\n/', 'a/b//c/']
+        for (const [index, path] of paths.entries()) {
+            current = index
+            await publishFile('agent-ops', path).catch(() => undefined)
+        }
+        expect(asked).toEqual(paths.map(path => path.trim().replace(/(.)\/+$/, '$1')))
+    })
+
+    it('reads a long run of slashes in one pass', async () => {
+        withPublished(null)
+        let pending: Promise<unknown> = Promise.resolve()
+        expect(elapsedMs(() => (pending = publishFile('agent-ops', `${'/'.repeat(100_000)}x`).catch(() => undefined)))).toBeLessThan(LINEAR_BUDGET_MS)
+        await pending
     })
 
     it('names a first publish after the slug it is given, with a random suffix', async () => {

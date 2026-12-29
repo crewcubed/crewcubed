@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Actor } from '@/app/api/_auth/access'
+import { LINEAR_BUDGET_MS } from '@/test/time-budget'
 
 import { NoEngineError } from './no-engine-error'
 
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
     setBrainPageMeta: vi.fn(),
     setBrainFileMeta: vi.fn(),
     deleteBrainPage: vi.fn(),
+    brainReaderOf: vi.fn(),
 }))
 
 class EngineRequestError extends Error {
@@ -42,6 +44,7 @@ vi.mock('./chat.service', () => ({ resolveAgentTarget: mocks.resolveAgentTarget 
 vi.mock('./workspace-engine.service', async () => ({ getWorkspaceConnection: mocks.getWorkspaceConnection, ...(await import('./no-engine-error')) }))
 vi.mock('./mcp-conversations.service', () => ({ dispatchConversationTool: mocks.dispatchConversationTool }))
 vi.mock('@/app/api/_auth/access', () => ({ visibleSpaceIds: mocks.visibleSpaceIds, assertSpaceAccess: mocks.assertSpaceAccess }))
+vi.mock('@/app/api/_auth/brain-reader', () => ({ brainReaderOf: mocks.brainReaderOf }))
 vi.mock('@/lib/mcp/member', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/mcp/member')>()), memberEmailOf: mocks.memberEmailOf }))
 vi.mock('@/lib/brand/workspace', () => ({ workspaceBrand: vi.fn(async () => ({ name: 'Nordlys' })) }))
 vi.mock('@/lib/engine/client', () => ({
@@ -170,6 +173,15 @@ describe('files', () => {
         expect(mocks.getWorkspaceConnection).toHaveBeenCalledWith(7)
     })
 
+    it('reads a long run of slashes in a path in one pass', async () => {
+        mocks.listFiles.mockResolvedValue([])
+        const started = performance.now()
+        await expect(dispatchKnowledgeTool(MEMBER, 'list_files', { shared: true, path: `a${'/'.repeat(100_000)}b` })).resolves.toMatchObject({ entries: [] })
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
+        await dispatchKnowledgeTool(MEMBER, 'list_files', { shared: true, path: '//reports//' })
+        expect(mocks.listFiles).toHaveBeenLastCalledWith(conn, '/shared/files', 'reports')
+    })
+
     it('asks where to read, and never both', async () => {
         await expect(dispatchKnowledgeTool(MEMBER, 'list_files', {})).rejects.toThrow('shared: true')
         await expect(dispatchKnowledgeTool(MEMBER, 'list_files', { agentId: 'agent-lea', shared: true })).rejects.toThrow('not both')
@@ -201,6 +213,17 @@ describe('the Brain', () => {
 
         await expect(dispatchKnowledgeTool(MEMBER, 'list_brain_pages', { spaceId: 'box-hr' })).resolves.toEqual({ pages: [] })
         await expect(dispatchKnowledgeTool(MEMBER, 'list_brain_pages', { type: 'offering' })).resolves.toMatchObject({ pages: [{ slug: 'pricing' }] })
+    })
+
+    it('reads the Brain as the member behind the key, and every page for a key of the workspace', async () => {
+        const reader = { id: 'u-ada', all: false, boxes: ['box-sales'] }
+        mocks.brainReaderOf.mockResolvedValueOnce(reader)
+        mocks.listBrainPages.mockResolvedValue([])
+        await dispatchKnowledgeTool(MEMBER, 'list_brain_pages', {})
+        expect(mocks.listBrainPages).toHaveBeenLastCalledWith({ ...conn, brainReader: reader })
+        await dispatchKnowledgeTool(WORKSPACE, 'list_brain_pages', {})
+        expect(mocks.listBrainPages).toHaveBeenLastCalledWith(conn)
+        expect(mocks.brainReaderOf).toHaveBeenCalledTimes(1)
     })
 
     it('searches the Brain, a page filed under a Box the caller cannot open reading as filed for everyone', async () => {

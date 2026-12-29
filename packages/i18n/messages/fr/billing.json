@@ -838,7 +838,10 @@
                 "generate": "Morceaux de musique"
             },
             "image": {
-                "generate": "Images"
+                "generate": "Images",
+                "gpt": {
+                    "generate": "Images GPT"
+                }
             },
             "managed": {
                 "x": {
@@ -1388,6 +1391,11 @@
         "ending": "Se termine le {date}",
         "pastDue": "Paiement refusé",
         "manage": "Gérez-le sur votre téléphone."
+    },
+    "referralPreview": {
+        "title": "Un ami vous invite sur {brand}",
+        "titleNamed": "{name} vous invite sur {brand}",
+        "description": "Des coworkers IA qui travaillent pour vous. Abonnez-vous avec ce lien et vous gagnez chacun un mois offert de {brand}."
     },
     "invite": {
         "title": "Un ami s'abonne, vous gagnez un mois chacun",

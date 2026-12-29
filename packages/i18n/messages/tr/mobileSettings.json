@@ -27,6 +27,8 @@
         "deleteAccount": "Hesabı sil",
         "server": "Sunucu",
         "voice": "Arama sesi",
+        "microphone": "Mikrofon",
+        "microphoneSystem": "Otomatik",
         "appLock": "Uygulama kilidi",
         "openLinks": "Bağlantıları aç",
         "coworkerList": "Coworker listesi"
@@ -283,6 +285,7 @@
         "textSmall": "Küçük",
         "textDefault": "Varsayılan",
         "textLarge": "Büyük",
+        "contextGauge": "Bağlam göstergesi",
         "mode": "Mod",
         "previewMine1": "Clara ile teklif konusunu takip eder misiniz?",
         "previewTheirs1": "Tamam. Sabah ona yazdım, akşama kadar yanıtlayacak.",
@@ -338,6 +341,7 @@
             "linkedin": "LinkedIn'de müşteri bulun",
             "whatsapp": "WhatsApp'ta yanıtlayın",
             "slack": "Slack'inize katılın",
+            "telegram": "Her coworker'a bir Telegram botu",
             "x": "X'te paylaş, gönderi başına"
         }
     }

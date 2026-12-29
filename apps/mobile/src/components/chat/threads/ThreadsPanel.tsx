@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl'
 
 import { AgentBuddy } from '@/components/buddy/AgentBuddy'
 import { minutesSince } from '@/components/home/board'
+import { StateChip } from '@/components/home/StateChip'
 import { AppText } from '@/components/ui/AppText'
 import { BOTTOM_SEARCH_HEIGHT, BottomSearchBar } from '@/components/ui/BottomSearchBar'
 import { EdgeFade } from '@/components/ui/EdgeFade'
@@ -19,6 +20,7 @@ import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { ConversationLongPress, type ConversationActions } from './ConversationLongPress'
+import { MarkAllReadLine, type MarkAllReadProps } from './MarkAllRead'
 import { byDate, handedByCoworker, matching, startedByPerson, type DateSection, type PanelFilter } from './conversation-panel'
 import { threadStateOf, type ThreadItem } from './general-threads'
 import { isAutomated } from './ThreadBranch'
@@ -41,6 +43,8 @@ export type ThreadsPanelProps = {
     onLoadOlder: () => void
     // The conversations the hub finds by name, past those the list holds.
     search?: (query: string) => Promise<ThreadItem[]>
+    // What waits on the person, automatic conversations included, and setting it aside.
+    markAllRead?: MarkAllReadProps
     now?: Date
 }
 
@@ -70,7 +74,7 @@ function useFoundElsewhere(query: string, held: readonly ThreadItem[], search: T
     return found.threads.filter(thread => !known.has(thread.id))
 }
 
-export function ThreadsPanel({ title, caption, threads, routines, currentId, onOpen, onNew, onOpenRoutine, actions, olderLeft, loadingOlder, onLoadOlder, search, now = new Date() }: ThreadsPanelProps) {
+export function ThreadsPanel({ title, caption, threads, routines, currentId, onOpen, onNew, onOpenRoutine, actions, olderLeft, loadingOlder, onLoadOlder, search, markAllRead, now = new Date() }: ThreadsPanelProps) {
     const theme = useTheme()
     const insets = useSafeAreaInsets()
     const t = useTranslations('mobileChat.panel')
@@ -143,6 +147,7 @@ export function ThreadsPanel({ title, caption, threads, routines, currentId, onO
                                 onChange={setFilter}
                             />
                         </View>
+                        {markAllRead && <MarkAllReadLine {...markAllRead} />}
                         {filter !== 'automatic' &&
                             byDate(shown, now).map(({ section, threads: inSection }) => (
                                 <View key={section}>
@@ -194,7 +199,6 @@ function PanelRow({ thread, current, withTime, query, onOpen, actions }: PanelRo
     const from = handedByCoworker(thread) ? thread.originAgentName : null
     const fromId = handedByCoworker(thread) ? thread.originAgentId : null
     const label = from ? t('handedBy', { title: thread.title, from }) : thread.title
-    const accent = theme.brandText
     const time = timeAgo(minutesSince(thread.createdAt) ?? 0)
 
     const trailing = (
@@ -205,7 +209,8 @@ function PanelRow({ thread, current, withTime, query, onOpen, actions }: PanelRo
                 </AppText>
             )}
             {state === 'live' && <ActivityIndicator size="small" color={theme.mutedForeground} accessibilityLabel={t('running')} style={{ transform: [{ scale: 0.8 }] }} />}
-            {waiting && <View accessibilityLabel={t('waiting')} style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: state === 'error' ? theme.destructive : accent }} />}
+            {state === 'needs' && <StateChip state="waiting" count={0} agentId={thread.id} />}
+            {state === 'error' && <View accessibilityLabel={t('waiting')} style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: theme.destructive }} />}
             {fromId && <AgentBuddy agentId={fromId} size={28} animated={false} />}
         </View>
     )

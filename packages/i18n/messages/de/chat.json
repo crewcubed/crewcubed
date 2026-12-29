@@ -13,6 +13,7 @@
         "regenerate": "Neu generieren",
         "copy": "Kopieren",
         "copyLink": "Link kopieren",
+        "copyAppLink": "App-Link kopieren",
         "link": "Link",
         "fork": "Abzweigen",
         "delete": "Löschen",
@@ -46,7 +47,8 @@
         "customWithHost": "Eigener MCP-Server · {host}"
     },
     "mcpSignIn": {
-        "title": "Bei {name} anmelden"
+        "title": "Bei {name} anmelden",
+        "signInAgain": "Erneut anmelden"
     },
     "mentions": {
         "coworkers": "Coworker",
@@ -214,7 +216,7 @@
         },
         "notes": {
             "saved": "Gespeichert. Jeder Coworker liest es ab seiner nächsten Ausführung.",
-            "deleted": "Kein Coworker liest es mehr. Der Verlauf bleibt erhalten.",
+            "deleted": "Endgültig mit dem Versionsverlauf gelöscht.",
             "accepted": "Gespeichert. Jeder Coworker liest es ab seiner nächsten Ausführung.",
             "dismissed": "Die Seite bleibt unverändert."
         },

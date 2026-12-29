@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LINEAR_BUDGET_MS, elapsedMs } from '@/test/time-budget'
 
 import { isCalendarFile, readInvitation } from './ics'
 
@@ -95,5 +96,12 @@ describe('isCalendarFile', () => {
         expect(isCalendarFile('invite.ics', 'application/octet-stream')).toBe(true)
         expect(isCalendarFile('invite', 'text/calendar; method=REQUEST')).toBe(true)
         expect(isCalendarFile('notes.txt', 'text/plain')).toBe(false)
+    })
+})
+
+describe('readInvitation on a long address', () => {
+    it('reads a conference address closed by a long run of punctuation in one pass', () => {
+        const invite = GOOGLE_INVITE.replace('X-GOOGLE-CONFERENCE:https://meet.google.com/abc-defg-hij', `X-GOOGLE-CONFERENCE:https://meet.google.com/abc${'),.;'.repeat(25_000)}x`)
+        expect(elapsedMs(() => readInvitation(invite))).toBeLessThan(LINEAR_BUDGET_MS)
     })
 })

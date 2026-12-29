@@ -1,7 +1,7 @@
 {
     "site": {
-        "title": "Rerun: KI-Mitarbeiter mit deinem ChatGPT- oder Claude-Abo",
-        "description": "KI-Mitarbeiter für Vertrieb, Support, Marketing und Verwaltung, mit deinem ChatGPT- oder Claude-Abo, Guthaben oder API-Schlüssel. {trialDays} Tage gratis."
+        "title": "Rerun: KI-Agenten für dein Unternehmen, mit jedem KI-Modell",
+        "description": "KI-Coworker für Vertrieb, Support, Marketing und Verwaltung. Sie arbeiten ganztags, Laptop zu, mit deinem ChatGPT- oder Claude-Abo. {trialDays} Tage für {free}."
     },
     "nav": {
         "items": {
@@ -11,8 +11,8 @@
             "templates": "Vorlagen",
             "whiteLabel": "White Label",
             "pricing": "Preise",
-            "community": "Community",
-            "resources": "Ressourcen"
+            "affiliates": "Affiliates",
+            "community": "Community"
         },
         "features": {
             "coworkers": {
@@ -142,24 +142,13 @@
                 "description": "Tritt der Community bei und bekomm Hilfe in Echtzeit."
             }
         },
-        "resources": {
-            "docs": {
-                "label": "Dokumentation",
-                "description": "Baue, verbinde und starte deine Coworker."
-            },
-            "blog": {
-                "label": "Blog",
-                "description": "Produktnews, Anleitungen und Coworker-Playbooks."
-            }
-        },
         "faq": "FAQ",
         "solution": "Lösung",
-        "trialCta": "Für 0 $ testen",
+        "trialCta": "{trialDays} Tage für {free} testen",
         "openMenu": "Menü öffnen",
         "closeMenu": "Menü schließen",
         "menu": "Menü",
         "main": "Hauptmenü",
-        "starOnGithub": "Star auf GitHub",
         "login": "Anmelden",
         "download": "Herunterladen",
         "openWebApp": "Web-App öffnen",
@@ -176,10 +165,10 @@
             "download": "Logo herunterladen"
         },
         "featureGroups": {
-            "coworkers": "Deine Coworker",
-            "how": "So arbeiten sie",
-            "everywhere": "Überall",
-            "control": "Du behältst die Kontrolle"
+            "team": "Dein Team",
+            "work": "Was sie tun",
+            "control": "Deine KI, deine Kontrolle",
+            "everywhere": "Überall"
         },
         "featurePages": {
             "coworkers": {
@@ -364,85 +353,58 @@
     },
     "heroCta": "Jetzt kostenlos starten",
     "finalCta": {
-        "proof": "{count}+ Unternehmen laufen mit Rerun",
-        "titleLead": "Coworker mit dem <switch></switch>-Abo,",
-        "titleTail": "<mark>das du schon bezahlst.</mark>",
-        "steps": {
-            "plug": "Verbinde dein Abo",
-            "hire": "Richte deine Coworker ein",
-            "run": "Lass Coworker dein Business führen"
-        },
-        "step": "{rank}. {label}"
-    },
-    "openSource": {
-        "announce": "Rerun ist jetzt Open Source<wide> unter AGPL-3.0</wide>",
-        "cta": "Gib uns einen Stern auf GitHub"
+        "proof": "{count, number}+ Nutzer vertrauen Rerun",
+        "title": "Bereit für deinen ersten <chip>Coworker</chip>?",
+        "line": "{trialDays} Tage, um {agents} Coworker mit der KI arbeiten zu lassen, die du schon bezahlst. Deine Karte wird heute hinterlegt, und vor Tag {chargeDay} wird nichts abgebucht.",
+        "note": "{free} heute · mit einem Klick kündbar"
     },
     "footer": {
-        "ctaTitle": "Dein erster Coworker ist<br></br>nur drei Minuten entfernt",
-        "ctaButton": "Kostenlos starten",
-        "tagline": "Lass Coworker deine Arbeit erledigen. Bau sie, sieh ihnen zu und behalte alles im Blick.",
+        "tagline": "KI-Coworker, die mit der KI arbeiten, die du schon bezahlst. Den ganzen Tag, auch bei zugeklapptem Laptop.",
         "productHuntAlt": "Rerun - Open-Source-KI-Coworker, die die Arbeit wirklich erledigen | Product Hunt",
+        "social": "Rerun auf {network}",
         "columns": {
-            "features": "Funktionen",
+            "product": "Produkt",
+            "useCases": "Anwendungsfälle",
             "industries": "Branchen",
-            "solutions": "Lösungen",
             "compare": "Vergleich",
-            "guides": "Ratgeber",
             "resources": "Ressourcen",
-            "legal": "Rechtliches"
+            "company": "Unternehmen"
         },
-        "resources": {
-            "about": "Über uns",
-            "docs": "Doku",
-            "github": "GitHub",
-            "pricing": "Preise",
-            "support": "Support",
-            "templates": "Vorlagen",
-            "compare": "Vergleich",
+        "links": {
+            "download": "Herunterladen",
+            "allFeatures": "Alle Funktionen",
+            "allUseCases": "Alle Anwendungsfälle",
+            "agencies": "Agenturen",
+            "allIndustries": "Alle Branchen",
+            "allComparisons": "Alle Vergleiche",
             "blog": "Blog",
+            "docs": "Doku",
             "academy": "Academy",
+            "templates": "Vorlagen",
+            "whatsNew": "Neuigkeiten",
+            "support": "Support",
+            "personalAgents": "Persönliche KI-Agenten",
+            "openSourceAgents": "Open-Source-KI-Agenten",
+            "about": "Über uns",
             "findExpert": "Experten finden",
             "becomeExpert": "Experte werden",
-            "whatsNew": "Neuigkeiten",
             "brandKit": "Brand Kit",
+            "partnerBadge": "Partner-Badge",
             "community": "Community",
-            "affiliate": "Partnerprogramm",
-            "partnerBadge": "Partner-Badge"
+            "contact": "Kontakt"
         },
         "compareLink": "Rerun vs. {name}",
-        "guides": {
-            "aiEmployees": "KI-Mitarbeiter",
-            "smallBusiness": "KI-Agenten für kleine Unternehmen",
-            "cost": "Kosten von KI-Mitarbeitern",
-            "noCode": "No-Code-KI-Agenten-Builder",
-            "n8n": "n8n-Alternativen",
-            "personal": "Persönliche KI-Agenten",
-            "hermes": "Hermes-Alternativen"
-        },
         "legal": {
-            "terms": "Nutzungsbedingungen",
-            "refunds": "Erstattungsrichtlinie",
-            "acceptableUse": "Nutzungsrichtlinie",
-            "privacy": "Datenschutzerklärung",
-            "cookies": "Cookie-Richtlinie",
+            "terms": "AGB",
+            "privacy": "Datenschutz",
+            "cookies": "Cookies",
+            "refunds": "Erstattungen",
             "dpa": "AVV",
+            "acceptableUse": "Nutzungsrichtlinie",
             "partnerTerms": "White-Label-Bedingungen"
         },
         "copyright": "© {year} Rerun von {legalName}. Alle Rechte vorbehalten.",
         "language": "Sprache",
-        "categories": {
-            "agencies": "Agenturen",
-            "ecommerce": "E-Commerce",
-            "saas": "SaaS",
-            "sales": "Vertrieb",
-            "recruiting": "Recruiting",
-            "real-estate": "Immobilien",
-            "legal": "Recht & Compliance",
-            "creators": "Creator",
-            "productivity": "Produktivität",
-            "other": "Sonstiges"
-        },
         "cookieSettings": "Cookie-Einstellungen"
     },
     "discord": "Tritt unserem Discord bei",

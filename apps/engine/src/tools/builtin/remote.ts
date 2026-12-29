@@ -1,12 +1,12 @@
 import { tool, type ToolSet } from 'ai'
 import { z } from 'zod'
-import { activeScreenGrants, alwaysAllowFor, bestEffort, DESKTOP_SHELL_APP_NAMES, findScreenWindow, foldText, isSensitiveRemotePath, remoteParentOf, resolveRemotePath, sameScreenApp, screenAppName, shellOfComputer, type ComputerAlways, type McpLaunch, type RemoteComputerView, type RemoteScreenGrant, type RemoteScreenWindow } from '@rerun/contracts'
+import { alwaysAllowFor, bestEffort, DESKTOP_SHELL_APP_NAMES, findScreenWindow, foldText, isSensitiveRemotePath, remoteParentOf, resolveRemotePath, screenAppName, shellOfComputer, type ComputerAlways, type McpLaunch, type RemoteComputerView, type RemoteScreenGrant } from '@rerun/contracts'
 import { newId } from '../../lib/ids.js'
 import { commandGranted, takeUpKeptScreen } from '../../remote/access.js'
 import { codexMcpApprovalNote, codexMcpRefusals } from '../../remote/codex-mcp-approval.js'
 import { refusedCommand } from '../../remote/command-policy.js'
 import { fileDecision, inAskAlwaysFolder } from '../../remote/file-access.js'
-import { commandVerdict, coworkerView } from '../../remote/policy.js'
+import { askAlwaysHolding, askAlwaysReason, commandVerdict, coworkerView } from '../../remote/policy.js'
 import { listComputerViews, liveConnection } from '../../remote/registry.js'
 import { callFailure, displayOff, findComputer, unavailable, unknownComputer } from './remote-common.js'
 import { remoteFileTools } from './remote-files.js'
@@ -14,7 +14,7 @@ import { offersRemoteScreen, remoteScreenTools } from './remote-screen.js'
 import { RemoteCallError } from '../../remote/connection.js'
 import { jobContext } from '../../remote/job-wake.js'
 import { recordRemoteJob } from '../../db/repos/remote-jobs.js'
-import { screenTakenBackInRun } from '../../remote/screen-sessions.js'
+import { keptCovers, keptScreenApps, screenTakenBackInRun } from '../../remote/screen-sessions.js'
 import type { RemoteConnection } from '../../remote/connection.js'
 import type { RunContext } from '../../runtime/context.js'
 import { cardCallTiming } from '../../agents/turn-order.js'
@@ -126,13 +126,6 @@ function mcpLaunchCard(ctx: RunContext, view: RemoteComputerView, name: string):
     return { computerId: view.id, always: null, mcpLaunch: launch }
 }
 
-// A kept app covers every window of it, whatever its title now, and no app whose name holds it. A yes
-// kept before RER-1540 holds a title: it still covers only the window that title names.
-function keptCovers(grant: RemoteScreenGrant, window: RemoteScreenWindow, windows: RemoteScreenWindow[]): boolean {
-    if (!sameScreenApp(grant.app, window.app)) return false
-    return !grant.title || findScreenWindow(windows, grant.app, grant.title)?.id === window.id
-}
-
 export function remoteComputerTools(ctx: RunContext): ToolSet {
     const author = ctx.author?.name
 
@@ -158,7 +151,7 @@ export function remoteComputerTools(ctx: RunContext): ToolSet {
     // anyone in the chat.
     async function screenCard(view: RemoteComputerView, wanted: { app: string; window?: string }): Promise<{ window: { id: string; app: string; title: string }; kept: RemoteScreenGrant | null } | string> {
         const name = `#${view.handle}`
-        const kept = activeScreenGrants(view.settings.screenGrants, new Date()).filter(grant => grant.agentId === ctx.agent.id)
+        const kept = keptScreenApps(view, ctx.agent.id)
         const nobodyThere = `Not asked: nobody is in the chat to watch the screen of ${name}, and the user kept no such app of it for you. A person keeps one for your routines with "Allow for longer" on a screen card in a chat. Tell the user in your report.`
         if (ctx.unattended && kept.length === 0) return nobodyThere
         if (ctx.unattended && !view.settings.unattended) return `Not asked: ${name} only takes work while someone is in the chat (its owner switched off work without anyone there). Tell the user in your report.`
@@ -248,10 +241,14 @@ export function remoteComputerTools(ctx: RunContext): ToolSet {
                 if (ctx.unattended && !view.settings.unattended) return `Not run: #${view.handle} only takes work while someone is in the chat (its owner switched off work without anyone there). Tell the user in your report.`
                 const verdict = commandVerdict(view, command)
                 if ((!verdict.allowed || heldCwd(view, cwd)) && !(await commandGranted(ctx, view.handle, command, cwd, view.facts))) {
-                    const why = verdict.analysis.opaque ? ' It hides what it runs from the approval (a substitution, a shell or a program that starts others, a variable assigned before the program, a program named by its path), so it asks every time: prefer a plain command, the program by its name, when you can.' : ''
+                    const askAlways = askAlwaysReason(view, verdict)
+                    const holding = askAlwaysHolding(view, verdict)
+                    const why = askAlways ? ` ${askAlways}` : verdict.analysis.opaque ? ' It hides what it runs from the approval (a substitution, a shell or a program that starts others, a variable assigned before the program, a program named by its path, a heredoc), so it asks every time: prefer a plain command, the program by its name, when you can.' : ''
+                    // The card shows the coworker's reason: without this, the person never learns that their own list holds it back.
+                    const reason = holding ? `a short reason that tells the user it waits for their yes because ${holding.join(', ')} ${holding.length > 1 ? 'are' : 'is'} under Always asks in the settings of #${view.handle}` : 'a short reason'
                     return {
                         status: 'needs_approval',
-                        instruction: `Not run: this command on #${view.handle} needs the user's yes first.${why} Call request_computer_access with computer "#${view.handle}", commands [this exact command]${cwd ? `, cwd "${cwd}"` : ''} and a short reason, then end your turn. Once approved, run the same command again${cwd ? ' in the same cwd' : ''}.`,
+                        instruction: `Not run: this command on #${view.handle} needs the user's yes first.${why} Call request_computer_access with computer "#${view.handle}", commands [this exact command]${cwd ? `, cwd "${cwd}"` : ''} and ${reason}, then end your turn. Once approved, run the same command again${cwd ? ' in the same cwd' : ''}.`,
                     }
                 }
                 const connection = liveConnection(view.id)

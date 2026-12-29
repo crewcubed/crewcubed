@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiCall, mockedHandlers, ORGANIZATION_VIEW } from '@/ee/test/organization-api-call'
+import { endlessBody } from '@/test/endless-body'
 
 const mocks = vi.hoisted(() => ({ authenticate: vi.fn() }))
 vi.mock('@/ee/services/organization-api-keys.service', () => ({ authenticateOrganizationApiKey: mocks.authenticate }))
@@ -81,6 +82,16 @@ describe('handleOrganizationRest', () => {
         const wrong = await call('PATCH', '/organization/brand', { body: JSON.stringify({ color: 'green' }) })
         expect(wrong.status).toBe(400)
         expect((await wrong.json()).error.issues).toHaveLength(1)
+        expect(handlers.updateOrganizationBrand).not.toHaveBeenCalled()
+    })
+
+    it('answers 413 to a body that never ends, and stops reading it', async () => {
+        const body = endlessBody(1024 * 1024)
+        const request = new Request('https://app.test/api/organization/v1/organization/brand', { method: 'PATCH', body: body.stream, headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }, duplex: 'half' } as RequestInit)
+        const res = await handleOrganizationRest(request)
+        expect(res.status).toBe(413)
+        expect(await res.json()).toMatchObject({ error: { code: 'invalid_request' } })
+        expect(body.pulled()).toBeLessThanOrEqual(11 * 1024 * 1024)
         expect(handlers.updateOrganizationBrand).not.toHaveBeenCalled()
     })
 

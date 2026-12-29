@@ -6,7 +6,8 @@ process.env.RERUN_DATA_DIR = mkdtempSync(resolve(tmpdir(), 'rerun-shared-db-tool
 process.env.RERUN_API_KEY = ''
 
 const { describe, expect, it } = await import('vitest')
-const { sharedDbTools } = await import('./shared-db.js')
+const { sharedDbTools, tableInError } = await import('./shared-db.js')
+const { LINEAR_BUDGET_MS } = await import('../../../../../packages/contracts/test/time-budget.js')
 
 function toolsOf(name: string) {
     return sharedDbTools({ agent: { id: name, config: { name } } } as any)
@@ -74,10 +75,49 @@ describe('shared database tools', () => {
         expect(await run(bob, 'shared_db_execute', {})).toBe('Execution failed: Provide either sql or statements.')
     })
 
+    it('reads an error that ends on a long column name in one pass', async () => {
+        await run(bob, 'shared_db_execute', { sql: 'CREATE TABLE IF NOT EXISTS notes (body TEXT)' })
+        const started = performance.now()
+        const out = await run(bob, 'shared_db_execute', { sql: `INSERT INTO notes ("body${' '.repeat(100_000)}") VALUES (1)` })
+        const elapsed = performance.now() - started
+        await run(bob, 'shared_db_execute', { sql: 'DROP TABLE notes' })
+        expect(elapsed).toBeLessThan(LINEAR_BUDGET_MS)
+        expect(out).toMatch(/^Execution failed: .*table notes has no column named body/)
+    })
+
     it('forgets the owner of a dropped table and hides its own bookkeeping', async () => {
         await run(alice, 'shared_db_execute', { sql: 'DROP TABLE deals' })
         const schema = await run(alice, 'shared_db_schema', {})
         expect(schema).toBe('leads(email TEXT, score INTEGER) created by alice')
         expect(schema).not.toContain('_rerun_shared_tables')
+    })
+})
+
+describe('tableInError', () => {
+    // The name as it was read before, kept to check the reading did not move.
+    const tableInErrorBefore = (message: string) => /\b(?:table|column)\b[^:]*:?\s*"?([A-Za-z_][\w$]*)"?/i.exec(message)?.[1]
+
+    it('reads the table SQLite names after its colon', () => {
+        expect(tableInError('no such table: deals')).toBe('deals')
+        expect(tableInError('no such column: "amount"')).toBe('amount')
+        expect(tableInError('syntax error')).toBeUndefined()
+    })
+
+    // Without a colon the last identifier is read, a single letter of `named bar`: kept as it was.
+    it('reads every short message as before', () => {
+        const parts = ['table', 'column', 'TABLE', ':', ' ', '"', 'a', '1', '$', '_', 'tablex']
+        for (const a of parts) for (const b of parts) for (const c of parts) for (const d of parts) for (const e of parts) {
+            const message = `${a}${b}${c}${d}${e}`
+            expect(tableInError(message), JSON.stringify(message)).toBe(tableInErrorBefore(message))
+        }
+        expect(tableInError('table deals has no column named bar')).toBe(tableInErrorBefore('table deals has no column named bar'))
+    })
+
+    it('reads a long message in one pass', () => {
+        for (const message of [`table${' '.repeat(100_000)}!`, `table ${'a '.repeat(50_000)}`, 'table '.repeat(20_000)]) {
+            const started = performance.now()
+            tableInError(message)
+            expect(performance.now() - started).toBeLessThan(250)
+        }
     })
 })

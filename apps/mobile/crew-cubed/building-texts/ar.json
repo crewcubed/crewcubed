@@ -39,6 +39,18 @@
   "from": "4263f333",
   "to": "مبنى بلا عنوان"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "المباني"
+ },
+ "brain.access.search": {
+  "from": "471a56f0",
+  "to": "ابحث عن أشخاص أو مبانٍ أو زملاء"
+ },
+ "brain.access.viaBox": {
+  "from": "40a0338a",
+  "to": "عبر المبنى"
+ },
  "brain.box.empty": {
   "from": "e299fd4a",
   "to": "لم يُصنَّف شيء تحت هذا المبنى بعد"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "المباني"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "40a0338a",
+  "to": "عبر المبنى"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

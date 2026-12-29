@@ -3,6 +3,8 @@ import { TEMPLATE_CATEGORIES, openRouterApiBase, type TemplateCategory } from '@
 import { generateText } from 'ai'
 import { z } from 'zod'
 
+import { jsonObjectInReply } from '@/lib/text-cuts'
+
 import { INDUSTRY_GUIDE } from './industry'
 
 // Reads a scraped home page and tells us who the company is. The one thing the onboarding needs
@@ -41,16 +43,6 @@ function analysisModel() {
     return createOpenAICompatible({ name: 'openrouter', apiKey, baseURL: openRouterApiBase() })(ANALYSIS_MODEL)
 }
 
-function extractJson(text: string): unknown {
-    const match = text.match(/\{[\s\S]*\}/)
-    if (!match) return null
-    try {
-        return JSON.parse(match[0])
-    } catch {
-        return null
-    }
-}
-
 export async function analyzeCompany(markdown: string, domain: string): Promise<CompanyProfile | null> {
     const model = analysisModel()
     if (!model) return null
@@ -77,7 +69,7 @@ Write in English. Respond with ONLY a JSON object, no prose, no code fences:
 
     try {
         const { text } = await generateText({ model, prompt })
-        const parsed = profileSchema.safeParse(extractJson(text))
+        const parsed = profileSchema.safeParse(jsonObjectInReply(text))
         return parsed.success ? parsed.data : null
     } catch {
         return null

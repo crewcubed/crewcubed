@@ -120,6 +120,7 @@
         "folderCount": "{count, plural, zero {لا مجلدات} one {مجلد واحد} two {مجلدان} few {# مجلدات} many {# مجلدًا} other {# مجلد}}",
         "search": "ابحث في المجلدات",
         "myDrive": "My Drive",
+        "myFiles": "ملفاتي",
         "empty": "لا توجد مجلدات",
         "noResults": "لم يتم العثور على مجلد",
         "pickOne": "اختر مجلدًا",
@@ -138,6 +139,7 @@
         "connect": "ربط حساب",
         "reconnect": "تسجيل الدخول مجددًا",
         "addSlot": "إضافة حساب",
+        "addSlotOnWeb": "أضف حسابًا من {host}",
         "subscribe": "اختيار خطة",
         "askAdmin": "يربط المسؤول الحسابات",
         "paused": "متوقف مع مساحة العمل",
@@ -202,6 +204,19 @@
             "add": "إضافة {coworker} إلى Slack",
             "inSlack": "في Slack",
             "setUp": "إعداد Slack"
+        },
+        "telegram": {
+            "stepOpen": "افتح @BotFather في Telegram.",
+            "stepCreate": "أرسل /newbot وسمّه {name}.",
+            "stepPaste": "الصق الرمز الذي يرسله.",
+            "step": "{number}. {text}",
+            "openBotFather": "فتح @BotFather",
+            "token": "رمز البوت",
+            "connect": "ربط",
+            "give": "امنح زميلًا بوتًا",
+            "add": "منح {coworker} بوتًا",
+            "newToken": "لصق رمز جديد",
+            "open": "فتح في Telegram"
         }
     },
     "own": {

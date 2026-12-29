@@ -39,6 +39,18 @@
   "from": "fc04e173",
   "to": "Bâtiment sans nom"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Bâtiments"
+ },
+ "brain.access.search": {
+  "from": "5db7276a",
+  "to": "Chercher personnes, Bâtiments, coworkers"
+ },
+ "brain.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via un Bâtiment"
+ },
  "brain.box.empty": {
   "from": "08e12841",
   "to": "Rien n’est encore rangé dans ce Bâtiment"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Bâtiments"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via un Bâtiment"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

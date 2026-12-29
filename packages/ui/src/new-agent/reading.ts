@@ -31,8 +31,10 @@ const replySchema = z.object({
 // does not have, or spell a slug its own way. Whatever cannot be trusted is dropped, and a reply
 // that is not JSON at all reads as nothing rather than as an error.
 export function parseJobReading(reply: string, text: string, catalogSlugs: string[]): JobReading {
-    const json = reply.match(/\{[\s\S]*\}/)?.[0]
-    if (!json) return EMPTY_READING
+    const open = reply.indexOf('{')
+    const close = reply.lastIndexOf('}')
+    if (open === -1 || close < open) return EMPTY_READING
+    const json = reply.slice(open, close + 1)
 
     let raw: unknown
     try {

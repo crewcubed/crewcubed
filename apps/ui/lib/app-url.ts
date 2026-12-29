@@ -4,7 +4,7 @@ import { site } from '@/lib/site'
 // dropped, so an email link, a webhook and a Slack manifest all start with the same origin. Read at call
 // time for the callers that run outside a request (jobs, webhooks), which tests point elsewhere.
 export function appUrl(): string {
-    return (process.env.NEXT_PUBLIC_APP_URL || site.url).replace(/\/+$/, '')
+    return (process.env.NEXT_PUBLIC_APP_URL || site.url).replace(/(?<!\/)\/+$/, '')
 }
 
 export const APP_URL = appUrl()

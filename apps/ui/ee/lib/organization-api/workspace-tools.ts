@@ -6,7 +6,8 @@ import { withAuditCall, type AuditBy } from '@/app/api/_services/audit.service'
 import { dispatchAccountTool } from '@/app/api/_services/mcp-account.service'
 import { joinOrganizationWorkspaceAsStaff } from '@/ee/services/organization-staff.service'
 import type { OrganizationContext } from '@/ee/services/organization-context.service'
-import { ACCOUNT_TOOL_DEFS } from '@/lib/mcp/account-tools'
+import { EngineRequestError, engineRefusal } from '@/lib/engine/client/errors'
+import { ACCOUNT_TOOL_DEFS, API_KEY_ONLY_TOOLS } from '@/lib/mcp/account-tools'
 import { scopeRefusal, TOOL_ACCESS, withoutCredentialUrls } from '@/lib/mcp/key-access'
 import { LIBRARY_TOOL_DEFS } from '@/lib/mcp/library-tools'
 import { OrganizationApiFailure } from './errors'
@@ -22,7 +23,7 @@ type AccountToolDef = (typeof ACCOUNT_TOOL_DEFS)[number]
 // done through the API.
 export const ORGANIZATION_AUDIT_CALL = { source: 'api', by: { kind: 'organization' } satisfies AuditBy } as const
 
-export const WORKSPACE_TOOL_DEFS: readonly AccountToolDef[] = ACCOUNT_TOOL_DEFS.filter(def => !TEMPLATE_TOOLS.has(def.name) && TOOL_ACCESS[def.name])
+export const WORKSPACE_TOOL_DEFS: readonly AccountToolDef[] = ACCOUNT_TOOL_DEFS.filter(def => !TEMPLATE_TOOLS.has(def.name) && !API_KEY_ONLY_TOOLS.has(def.name) && TOOL_ACCESS[def.name])
 
 const WORKSPACE_TOOLS = new Set<string>(WORKSPACE_TOOL_DEFS.map(def => def.name))
 
@@ -66,6 +67,12 @@ export async function runAccountTool(ctx: OrganizationContext, access: Organizat
     } catch (err) {
         // The tool's own words for what is wrong with the arguments, as the workspace's MCP server says them.
         if (err instanceof Error && err.constructor === Error) throw new OrganizationApiFailure(422, 'refused', err.message)
+        // What the machine refused is answered in the tool's terms, never with its own route: its
+        // reason when it gave one. A 401 is the hub's key to the machine, an outage of Rerun's.
+        if (err instanceof EngineRequestError && err.status === 404) throw new OrganizationApiFailure(404, 'not_found', `What "${name}" points at does not exist in this workspace. Check its ids and slugs with the matching list_ tool.`)
+        if (err instanceof EngineRequestError && err.status >= 400 && err.status < 500 && err.status !== 401) {
+            throw new OrganizationApiFailure(422, 'refused', engineRefusal(err) ?? `The workspace's machine refused "${name}" (${err.status}). Check its arguments.`)
+        }
         throw err
     }
     return withoutCredentialUrls(reach, name, out)

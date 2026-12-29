@@ -17,6 +17,7 @@
         "web_fetch": "페이지 가져오기",
         "web_search": "웹 검색",
         "WebSearch": "웹 검색",
+        "x_search": "X 검색",
         "leads_people_search": "사람 찾기",
         "leads_email_find": "이메일 찾기",
         "leads_email_verify": "이메일 확인",
@@ -85,6 +86,7 @@
         "card_table": "표 보여 주기",
         "card_file": "파일 보여 주기",
         "image_generation": "이미지 생성",
+        "sound_generation": "사운드 생성",
         "table_view_save": "표 보기 저장",
         "table_view_delete": "표 보기 삭제",
         "rerun_hub_service_search": "앱 검색",
@@ -121,6 +123,8 @@
         "upsert_skill": "스킬 쓰기",
         "delete_skill": "스킬 삭제",
         "list_brain_skills": "브레인 스킬 목록",
+        "get_brain_skill": "브레인 스킬 읽기",
+        "update_brain_skill": "브레인 스킬 편집",
         "share_skill_to_brain": "브레인에 스킬 공유",
         "set_brain_skill_audience": "스킬 사용 대상 선택",
         "delete_brain_skill": "브레인 스킬 삭제",
@@ -228,6 +232,7 @@
         "web_fetch": "페이지 읽는 중",
         "web_search": "웹 검색 중",
         "WebSearch": "웹 검색 중",
+        "x_search": "X 검색 중",
         "leads_people_search": "사람 찾는 중",
         "leads_email_find": "이메일 찾는 중",
         "leads_email_verify": "이메일 확인 중",
@@ -245,6 +250,7 @@
         "brain_write": "브레인에 쓰는 중",
         "vision_analyze": "이미지 보는 중",
         "image_generation": "이미지 생성 중",
+        "sound_generation": "사운드 생성 중",
         "delegate_tasks": "작업 위임 중",
         "call_agent": "동료 호출 중",
         "team_status": "팀 확인 중",
@@ -436,7 +442,10 @@
             "generate": "음악 만드는 중"
         },
         "image": {
-            "generate": "이미지 만드는 중"
+            "generate": "이미지 만드는 중",
+            "gpt": {
+                "generate": "GPT 이미지 만드는 중"
+            }
         }
     },
     "errors": {

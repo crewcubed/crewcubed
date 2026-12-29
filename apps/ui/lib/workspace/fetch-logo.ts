@@ -1,4 +1,4 @@
-import { discardReader } from '@/lib/net/discard-body'
+import { readCapped } from '@rerun/contracts'
 import { fetchPublic } from '@/lib/net/public-fetch'
 
 import { failure, type ActionFailure } from '@/lib/i18n/action-error'
@@ -17,30 +17,15 @@ type FetchedLogo = { ok: true; bytes: Uint8Array } | ActionFailure
 export async function fetchLogoBytes(url: string): Promise<FetchedLogo> {
     if (!URL.canParse(url)) return failure('noLogoFound')
 
-    const res = await fetchPublic(url, {}, { timeoutMs: FETCH_TIMEOUT_MS, maxRedirects: MAX_REDIRECTS }).catch(() => null)
+    const res = await fetchPublic(url, {}, { timeoutMs: FETCH_TIMEOUT_MS, maxRedirects: MAX_REDIRECTS, maxBytes: LOGO_MAX_BYTES }).catch(() => null)
     if (!res) return failure('noLogoFound')
 
     if (!res.ok || !res.body || !(res.headers.get('content-type') ?? '').startsWith('image/')) return failure('noLogoFound')
     if (Number(res.headers.get('content-length') ?? 0) > LOGO_MAX_BYTES) return failure('imageTooLarge', { max: LOGO_MAX_BYTES / (1024 * 1024) })
 
-    const chunks: Uint8Array[] = []
-    let total = 0
-    const reader = res.body.getReader()
-    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-        total += chunk.value.byteLength
-        if (total > LOGO_MAX_BYTES) {
-            discardReader(reader)
-            return failure('imageTooLarge', { max: LOGO_MAX_BYTES / (1024 * 1024) })
-        }
-        chunks.push(chunk.value)
-    }
-
-    const bytes = new Uint8Array(total)
-    let offset = 0
-    for (const chunk of chunks) {
-        bytes.set(chunk, offset)
-        offset += chunk.byteLength
-    }
+    const bytes = await readCapped(res.body, LOGO_MAX_BYTES).catch(() => undefined)
+    if (bytes === undefined) return failure('noLogoFound')
+    if (!bytes) return failure('imageTooLarge', { max: LOGO_MAX_BYTES / (1024 * 1024) })
     return { ok: true, bytes }
 }
 

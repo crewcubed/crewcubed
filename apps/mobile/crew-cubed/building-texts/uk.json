@@ -39,6 +39,18 @@
   "from": "f4190f4d",
   "to": "Будівля без назви"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Будівлі"
+ },
+ "brain.access.search": {
+  "from": "ac88c40b",
+  "to": "Шукати людей, Будівлі, колег"
+ },
+ "brain.access.viaBox": {
+  "from": "f50b9862",
+  "to": "через Будівлю"
+ },
  "brain.box.empty": {
   "from": "9c37e5d1",
   "to": "У цій Будівлі ще нічого немає"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Будівлі"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "f50b9862",
+  "to": "через Будівлю"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

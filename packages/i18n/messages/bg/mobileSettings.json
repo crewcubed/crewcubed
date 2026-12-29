@@ -27,6 +27,8 @@
         "deleteAccount": "Изтриване на акаунта",
         "server": "Сървър",
         "voice": "Глас при обаждане",
+        "microphone": "Микрофон",
+        "microphoneSystem": "Автоматично",
         "appLock": "Заключване",
         "openLinks": "Отваряне на връзки",
         "coworkerList": "Списък с колеги"
@@ -283,6 +285,7 @@
         "textSmall": "Малък",
         "textDefault": "По подразбиране",
         "textLarge": "Голям",
+        "contextGauge": "Индикатор за контекста",
         "mode": "Режим",
         "previewMine1": "Можеш ли да се чуеш с Клара за офертата?",
         "previewTheirs1": "Готово. Писах ѝ тази сутрин, ще отговори до довечера.",
@@ -338,6 +341,7 @@
             "linkedin": "Търсене на клиенти в LinkedIn",
             "whatsapp": "Отговори в WhatsApp",
             "slack": "Включване в Slack",
+            "telegram": "Бот в Telegram за всеки колега",
             "x": "Публикации в X, платени поотделно"
         }
     }

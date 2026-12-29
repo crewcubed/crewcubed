@@ -71,6 +71,13 @@ describe('discoverDeviceAuth', () => {
         expect(await auth.discoverDeviceAuth('https://mcp.example.com/mcp')).toEqual({ deviceEndpoint: 'https://auth.example.com/device/authorize', tokenEndpoint: 'https://auth.example.com/device/token' })
     })
 
+    it('reads an advertised server with a long run of slashes in one pass', async () => {
+        mockFetch(json({ authorization_servers: [`https://auth.example.com/device${'/'.repeat(100_000)}x`] }))
+        const started = performance.now()
+        await auth.discoverDeviceAuth('https://mcp.example.com/mcp')
+        expect(performance.now() - started).toBeLessThan(250)
+    })
+
     it('throws on a non-OK metadata response', async () => {
         mockFetch(new Response('nope', { status: 404 }))
         await expect(auth.discoverDeviceAuth('https://mcp.example.com/mcp')).rejects.toThrow('no OAuth metadata at https://mcp.example.com (404)')

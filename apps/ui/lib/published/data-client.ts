@@ -1,3 +1,5 @@
+import { firstClosedTag } from '@rerun/contracts'
+
 // `window.rerun.data`, put in the head of a published page that was granted tables, so the
 // coworker's own scripts find it whatever their place in the page. Every call goes through the
 // page's own host (`/__rerun/data`), with the visitor's access cookie.
@@ -37,11 +39,8 @@ const DATA_CLIENT_SCRIPT =
     `})()</script>`
 
 export function injectDataClient(html: string): string {
-    const opening = /<head\b[^>]*>/i.exec(html) ?? /<html\b[^>]*>/i.exec(html)
-    if (opening) {
-        const at = opening.index + opening[0].length
-        return html.slice(0, at) + DATA_CLIENT_SCRIPT + html.slice(at)
-    }
+    const opening = firstClosedTag(html, 'head', { wholeWord: true }) ?? firstClosedTag(html, 'html', { wholeWord: true })
+    if (opening) return html.slice(0, opening.end) + DATA_CLIENT_SCRIPT + html.slice(opening.end)
     const doctype = /^\s*<!doctype[^>]*>/i.exec(html)
     const at = doctype ? doctype[0].length : 0
     return html.slice(0, at) + DATA_CLIENT_SCRIPT + html.slice(at)

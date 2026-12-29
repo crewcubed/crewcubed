@@ -1,34 +1,17 @@
+import { readTextCapped } from '@rerun/contracts'
 import { getAppOrigin } from '@/lib/app-origin'
 import { workspaceStableUrl } from '@/lib/brand/workspace'
-import { discardReader } from '@/lib/net/discard-body'
 import { triggerPath } from './trigger-path'
 
 export const MAX_TRIGGER_BODY_BYTES = 1_048_576
 
-// Content-Length is only the sender's word, so the stream is counted too and dropped as soon as it
-// goes past the cap. Null means too large; an unreadable body reads as empty, like req.text() did.
+// Null means too large; a body that breaks off while it is read counts as empty.
 export async function readBodyCapped(req: Request, maxBytes: number): Promise<string | null> {
-    if (Number(req.headers.get('content-length') ?? 0) > maxBytes) return null
-    if (!req.body) return ''
-
-    const reader = req.body.getReader()
-    const decoder = new TextDecoder()
-    let total = 0
-    let text = ''
     try {
-        for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-            total += chunk.value.byteLength
-            if (total > maxBytes) break
-            text += decoder.decode(chunk.value, { stream: true })
-        }
+        return await readTextCapped(req, maxBytes)
     } catch {
         return ''
     }
-    if (total > maxBytes) {
-        discardReader(reader)
-        return null
-    }
-    return text + decoder.decode()
 }
 
 const MAX_FORWARDED_HEADERS = 64

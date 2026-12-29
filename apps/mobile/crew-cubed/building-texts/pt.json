@@ -39,6 +39,18 @@
   "from": "f9bd1e0e",
   "to": "Prédio sem título"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Prédios"
+ },
+ "brain.access.search": {
+  "from": "955e2389",
+  "to": "Buscar pessoas, Prédios, coworkers"
+ },
+ "brain.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via Prédio"
+ },
  "brain.box.empty": {
   "from": "5746739b",
   "to": "Ainda não há nada neste Prédio"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Prédios"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "35cb6bc6",
+  "to": "via Prédio"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

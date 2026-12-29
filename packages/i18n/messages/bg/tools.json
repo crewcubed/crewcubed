@@ -17,6 +17,7 @@
         "web_fetch": "Изтегляне на страница",
         "web_search": "Търсене в мрежата",
         "WebSearch": "Търсене в мрежата",
+        "x_search": "Търсене в X",
         "leads_people_search": "Търсене на хора",
         "leads_email_find": "Търсене на имейл",
         "leads_email_verify": "Проверка на имейл",
@@ -85,6 +86,7 @@
         "card_table": "Показване на таблица",
         "card_file": "Показване на файл",
         "image_generation": "Генериране на изображение",
+        "sound_generation": "Създай звук",
         "table_view_save": "Запис на изглед на таблица",
         "table_view_delete": "Изтриване на изглед на таблица",
         "rerun_hub_service_search": "Търсене на приложения",
@@ -121,6 +123,8 @@
         "upsert_skill": "Запис на умение",
         "delete_skill": "Изтриване на умение",
         "list_brain_skills": "Умения в Brain",
+        "get_brain_skill": "Четене на умение от Brain",
+        "update_brain_skill": "Промяна на умение в Brain",
         "share_skill_to_brain": "Споделяне на умение в Brain",
         "set_brain_skill_audience": "Кой ползва умение",
         "delete_brain_skill": "Изтриване на умение от Brain",
@@ -228,6 +232,7 @@
         "web_fetch": "Чете страница",
         "web_search": "Търси в мрежата",
         "WebSearch": "Търси в мрежата",
+        "x_search": "Търси в X",
         "leads_people_search": "Търси хора",
         "leads_email_find": "Търси имейл",
         "leads_email_verify": "Проверява имейл",
@@ -245,6 +250,7 @@
         "brain_write": "Записва в Brain",
         "vision_analyze": "Гледа изображение",
         "image_generation": "Генерира изображение",
+        "sound_generation": "Създаване на звук",
         "delegate_tasks": "Делегира задачи",
         "call_agent": "Вика колега",
         "team_status": "Проверява екипа",
@@ -436,7 +442,10 @@
             "generate": "Прави музика"
         },
         "image": {
-            "generate": "Прави изображение"
+            "generate": "Прави изображение",
+            "gpt": {
+                "generate": "Прави GPT изображение"
+            }
         }
     },
     "errors": {

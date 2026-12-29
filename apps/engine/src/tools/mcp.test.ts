@@ -59,7 +59,8 @@ vi.mock('@modelcontextprotocol/sdk/client/index.js', () => ({
             if (behaviour?.pages) return behaviour.pages[params?.cursor ?? '']!
             return { tools: behaviour?.tools ?? [] }
         }
-        async request({ params }: { params: { name: string; arguments: unknown } }) {
+        async request({ method, params }: { method: string; params: { name: string; arguments: unknown; cursor?: string } }) {
+            if (method === 'tools/list') return this.listTools(params)
             mcp.calls.push({ target: this.target, ...params })
             return { content: [{ type: 'text', text: `${params.name} ran` }] }
         }
@@ -110,6 +111,12 @@ describe('resolveTransport', () => {
         [{}, 'stdio'],
     ] as const)('resolves %j to %s', (overrides, expected) => {
         expect(resolveTransport(server(overrides))).toBe(expected)
+    })
+
+    it('reads a long run of slashes in one pass', () => {
+        const started = performance.now()
+        resolveTransport(server({ url: `https://x.io/${'/'.repeat(100_000)}x` }))
+        expect(performance.now() - started).toBeLessThan(250)
     })
 })
 

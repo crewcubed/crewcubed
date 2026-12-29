@@ -39,6 +39,18 @@
   "from": "807c1af9",
   "to": "Edificio sin nombre"
  },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Edificios"
+ },
+ "brain.access.search": {
+  "from": "660d6fcc",
+  "to": "Buscar personas, Edificios, coworkers"
+ },
+ "brain.access.viaBox": {
+  "from": "1241b6ff",
+  "to": "por Edificio"
+ },
  "brain.box.empty": {
   "from": "bbbe8871",
   "to": "Aún no hay nada guardado en este Edificio"
@@ -594,6 +606,10 @@
  "mobileBrain.boxes": {
   "from": "2348ae92",
   "to": "Edificios"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "1241b6ff",
+  "to": "por Edificio"
  },
  "mobileBrain.page.box": {
   "from": "d5cb7ed2",

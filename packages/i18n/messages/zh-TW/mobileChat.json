@@ -341,7 +341,8 @@
         "label": "{name}：{phase}",
         "thinking": "思考中",
         "waking": "喚醒中",
-        "working": "工作中"
+        "working": "工作中",
+        "writing": "撰寫中"
     },
     "resume": {
         "continue": "<verb>繼續</verb> <name>{title}</name>",
@@ -468,6 +469,16 @@
         "ack4": "好，我查一下。",
         "hangingWords": "和, 但是, 所以, 或者, 因為, 那, 這, 一個, 的, 跟, 呃, 嗯, 就是, 然後"
     },
+    "car": {
+        "coworkers": "同事",
+        "recent": "最近",
+        "others": "所有人",
+        "signedOut": "請在手機上登入 {brand}",
+        "offline": "沒有網路連線",
+        "microphone": "請在手機上允許使用麥克風",
+        "waitingOnPhone": "{name} 需要你在手機上確認",
+        "ok": "好"
+    },
     "paused": {
         "title": "{name} 已暫停",
         "body": "您的方案沒有空閒的同事名額。請在 rerun.build 上變更方案。"
@@ -499,7 +510,15 @@
         "handedBy": "{title}，由 {from} 轉交",
         "runs": "{count, plural, other {# 次執行}}",
         "showOlder": "顯示較早的對話",
-        "close": "關閉對話清單"
+        "close": "關閉對話清單",
+        "markAllRead": {
+            "action": "全部標示為已讀",
+            "waiting": "{count, plural, other {# 項待處理}}",
+            "title": "要將所有項目標示為已讀嗎？",
+            "description": "等待您回覆的問題和核准事項將被清除，且不會送出任何回覆。",
+            "confirm": "全部標示為已讀",
+            "failed": "無法標示為已讀"
+        }
     },
     "reactions": {
         "close": "關閉",

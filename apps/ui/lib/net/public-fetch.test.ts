@@ -2,6 +2,8 @@ import dns, { type LookupAddress } from 'node:dns'
 import { createServer, type Server } from 'node:http'
 import { isIP, type AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { endlessBody } from '@/test/endless-body'
+import { discardBody } from './discard-body'
 import { assertPublicUrl, fetchPublic, hostReach, publicOnlyLookup, resolvesToPublicAddresses } from './public-fetch'
 
 const mocks = vi.hoisted(() => ({ lookup: vi.fn() }))
@@ -148,6 +150,57 @@ describe('fetchPublic', () => {
 
         expect(res.status).toBe(302)
         expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('stops reading an answer that never ends at its cap', async () => {
+        const body = endlessBody()
+        stubFetch({ 'https://public.test/metadata': new Response(body.stream, { headers: { 'content-type': 'application/json' } }) })
+
+        const res = await fetchPublic('https://public.test/metadata', {}, { maxBytes: 1024 * 1024 })
+
+        await expect(res.json()).rejects.toMatchObject({ name: 'ResponseTooLargeError' })
+        expect(body.pulled()).toBeLessThanOrEqual(1024 * 1024 + 64 * 1024)
+    })
+
+    it('lets go at once of an answer announced past its cap', async () => {
+        const body = endlessBody()
+        stubFetch({ 'https://public.test/huge': new Response(body.stream, { headers: { 'content-length': String(50 * 1024 * 1024) } }) })
+
+        const res = await fetchPublic('https://public.test/huge', {}, { maxBytes: 1024 * 1024 })
+
+        await Promise.resolve()
+        expect(body.cancelled()).toBe(true)
+        await expect(res.arrayBuffer()).rejects.toMatchObject({ name: 'ResponseTooLargeError' })
+        expect(body.pulled()).toBeLessThanOrEqual(64 * 1024)
+    })
+
+    it('caps every answer by default', async () => {
+        const body = endlessBody(1024 * 1024)
+        stubFetch({ 'https://public.test/page': new Response(body.stream) })
+
+        await expect((await fetchPublic('https://public.test/page')).text()).rejects.toMatchObject({ name: 'ResponseTooLargeError' })
+        expect(body.pulled()).toBeLessThanOrEqual(12 * 1024 * 1024)
+    })
+
+    it('reads an answer within its cap, and keeps the address it landed on and its headers', async () => {
+        const landed = Response.json({ ok: true }, { headers: { 'x-frame-options': 'DENY' } })
+        Object.defineProperty(landed, 'url', { value: 'https://cdn.public.test/b' })
+        stubFetch({ 'https://public.test/b': landed })
+
+        const res = await fetchPublic('https://public.test/b')
+
+        expect(res.url).toBe('https://cdn.public.test/b')
+        expect(res.headers.get('x-frame-options')).toBe('DENY')
+        expect(await res.json()).toEqual({ ok: true })
+    })
+
+    it('lets go of an unread answer without pulling it', async () => {
+        const body = endlessBody()
+        stubFetch({ 'https://public.test/page': new Response(body.stream) })
+
+        discardBody(await fetchPublic('https://public.test/page'))
+
+        expect(body.pulled()).toBeLessThanOrEqual(2 * 64 * 1024)
     })
 })
 

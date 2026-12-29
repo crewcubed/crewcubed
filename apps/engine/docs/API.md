@@ -120,6 +120,8 @@ version the folder is at against the one this build takes it to.
   (`POST /agents/:id/side-question`), `sessions.archive` (`PATCH` and `DELETE /agents/:id/sessions/:sid`), `members.instructions` (`GET`/`PUT /members/:id/instructions`
   and the Chief of Staff's `save_instructions`, see [Member instructions](#member-instructions)),
   `agents.deep-effort` (an agent's `effort` and a chat turn's take `xhigh`, `max` and `ultra`),
+  `agents.import.keep-off` (`POST /agents/import` takes `keepSchedulesOff` and `keepTriggersOff`, see [`POST /agents/import`](#post-agentsimport)),
+  `agents.import.drop-commands` (`POST /agents/import` takes `dropCommandServers`, see [`POST /agents/import`](#post-agentsimport)),
   `automations.effort` (a schedule and a trigger keep an `effort` of their own, see
   [`POST /agents/:id/schedules`](#post-agentsidschedules)), `brain.skills.audience` (a skill of the Brain has an
   audience), `brain.skills.editors` (a skill of the Brain has editors, see
@@ -382,7 +384,7 @@ and path it names already goes through by the rules below (`commandVerdict`, `fi
 `Not asked: …` and the coworker runs them directly. A command runs without a card when the
 computer's settings let it through (`full`, or `remember` and every program it starts is always
 allowed and it hides nothing it runs: no substitution, no shell or relay like `bash -c`, `xargs`,
-`env`, no variable set in front of the program, no program named by its path, read by
+`env`, no variable set in front of the program, no program named by its path, no heredoc, read by
 `analyzeCommand` of `@rerun/contracts` in the computer's own shell), and otherwise
 only once a yes in the conversation covers it, exactly as written and in the folder the card named
 (`cwd` of `request_computer_access`, the working folder without one): the yes of the latest card, for the run it starts and
@@ -1140,10 +1142,12 @@ for the ones you need. The Vault's servers count, the bridge does not.
 ```
 
 `status` is `connected`, `needs_auth` or `error`. An `http` server dialed with no credential (no token,
-header or key in its address) whose address answered `401` to a tool call reads `needs_auth` even when
-its handshake answers, whichever coworker or Vault entry made the call, until a call to that address
-goes through or a sign-in gives it a token. The engine keeps that refusal in memory: after a restart the
-server reads `connected` again until a call is refused. An `sse` server is never read this way.
+header or key in its address) whose address answered `401` to a tool call, or an error result carrying
+`_meta["mcp/www_authenticate"]`, reads `needs_auth` even when its handshake answers, whichever coworker
+or Vault entry made the call, until a call to that address goes through or a sign-in gives it a token.
+The engine keeps that refusal in memory: after a restart the server reads `connected` again until a call
+is refused. Such a server also reads `needs_auth` from the start when one of its tools declares
+`securitySchemes` (top level or `_meta`) that are all `oauth2`. An `sse` server is never read this way.
 
 ### `PUT /agents/:id/mcp/:name/token` · `DELETE /agents/:id/mcp/:name/token`
 
@@ -1230,6 +1234,17 @@ copy's `name`, `?displayName=` its display name. `?rerunTexts=1` says the archiv
 templates: on a machine running under an organization's brand, its SOUL and its skills then name the
 organization where they named Rerun. Without it, nothing the archive says is rewritten.
 
+`?keepSchedulesOff=1` and `?keepTriggersOff=1` keep that kind off: every schedule, or every webhook, of the copy
+arrives switched off, the ones its author left on included, and none of it switches on when its setup ends,
+nor on `POST /agents/:id/automations/activate`. The choice is kept in `config.setup` and is the importer's
+alone: a `config.json` that carries it is ignored. Somebody switches each one on later. A machine without
+the `agents.import.keep-off` capability ignores both.
+
+`?dropCommandServers=1` leaves out every MCP server of the archive's `config.json` that starts a command on the
+machine (a `command`, whatever its transport): the copy keeps its servers reached by URL, and the answer names
+the ones left out in `droppedMcpServers`. Meant for an archive somebody else wrote, such as a share link. A machine
+without the `agents.import.drop-commands` capability ignores it and keeps them all.
+
 ```bash
 curl -X POST "$B/agents/import?name=scout-copy&displayName=Scout" --data-binary @scout.tar.gz
 ```
@@ -1242,7 +1257,7 @@ Response `201`:
 
 `envKeys` are the variables the copy must be given again, `mcpAuth` the servers to re-authorize,
 `triggers` the webhooks it now owns behind new URLs, `skippedPaths` the entries refused on the way
-in (a path outside the agent folder). `400` for a body that is not an agent archive, has no
+in (a path outside the agent folder), `droppedMcpServers` the servers `dropCommandServers` left out. `400` for a body that is not an agent archive, has no
 readable `config.json`, or holds more than 100,000 entries.
 
 ---
@@ -1298,6 +1313,9 @@ Only `message` is required.
   gets `request_feature`, the card that drafts a feature request, an improvement or a bug report for
   that team, which the person sends, edits or skips. Absent (a self-hosted app), the tool and its
   prompt section are not there, nor for a coworker another one called.
+- `general: true` says the conversation is the coworker's General, which every member shares: each
+  `call_agent` sent from it opens a session of its own on the coworker it calls, rather than carrying on
+  the one this conversation already has there.
 - `foreman` is read only on `/agents/foreman/chat`: the instructions and the tools the app hands the
   Chief of Staff for this turn.
 - `replaceFrom` names a message of the conversation (`sessionId` required): that message and every
@@ -1363,7 +1381,8 @@ List the agent's sessions, most recently updated first.
 ```
 
 `originAgentId` and `originSessionId` name the coworker and conversation that opened it through
-`call_agent`. When that call was not waited for, its failure, or the end of a run a person starts in it to
+`call_agent`. Every later call from that conversation carries on in it, unless it asks for `new_thread`, the
+session was archived, it waits on a card for the person, or the conversation it comes from is a General. When that call was not waited for, its failure, or the end of a run a person starts in it to
 answer a card it stopped on, wakes the caller in that conversation with a run whose `triggerSource` is `call_end`.
 
 ### `GET /agents/:id/sessions/:sid`
@@ -2051,6 +2070,8 @@ table. Each source stops at 20 hits, and the whole search at about 1.5 s, with `
 
 Scheduled tasks are markdown files (`agents/<id>/schedules/<slug>.md`) scanned from disk by the in-process scheduler every 30 seconds. A task is either **recurring** (`cron`) or **one-shot** (`runAt`). When due, the engine starts a fresh session and runs the task `body` as the agent's instruction, no user message needed. A **script** (`kind: "script"`) runs its `body` as a shell command instead, with no model and no session (see [Script tasks](#script-tasks)). Each fire is recorded in the `runs` table like any other run, and its completion is pushed to the app (see [Notifications](#notifications)).
 
+On a machine whose organization switched routines off for the workspace (`routines: false` from `/api/engines/brand`), the scheduler runs no routine: one due meanwhile is let go, a recurring one with its `lastRunAt` moved to that tick, a one-off switched off (`enabled: false`). Check-ins of the Chief of Staff still run, those outside the conversation they were promised in.
+
 ### `GET /agents/:id/schedules`
 
 ```json
@@ -2073,7 +2094,7 @@ One-shot:
 
 `effort` (`low` … `ultra`, or `null`) is how long the model thinks on this schedule's runs. A run brings it down to the deepest level the model it lands on takes, after a fallback or on a backup too. Without one (`null`, the default) the run takes the agent's own `effort` when it runs the agent's model, and the provider's default otherwise. A `PATCH` that leaves it out keeps it, a model change included; it is written in the file only when set. A script takes none (`400`).
 
-Without `timezone`, a new schedule takes the agent's `config.timezone` (the workspace's time zone), or none (UTC) when it has none; a schedule written again under the same name keeps its own. Returns the created schedule `201`. `400` for an invalid cron, `runAt`, time zone, `everyWeeks` or `weeksFrom`.
+Without `timezone`, a new schedule takes the agent's `config.timezone` (the workspace's time zone), or none (UTC) when it has none; a schedule written again under the same name keeps its own, and counts from now when its timing changes, as with a `PATCH`. Returns the created schedule `201`. `400` for an invalid cron, `runAt`, time zone, `everyWeeks` or `weeksFrom`.
 
 #### Every N weeks
 
@@ -2115,6 +2136,8 @@ Return one schedule. `404` if unknown.
 ### `PATCH /agents/:id/schedules/:slug`
 
 Update a schedule. Body: any subset of `{ "name"?, "description"?, "body"?, "cron"?, "runAt"?, "timezone"?, "everyWeeks"?, "weeksFrom"?, "enabled"?, "connectionId"?, "provider"?, "model"?, "effort"?, "kind"?, "script"? }`. Set `"enabled": false` to pause it without deleting. A new `name` (max 120 characters) is written into the file; the slug does not change.
+
+A recurring schedule that is on counts from the call when it is switched back on, or given a `cron`, `timezone`, `everyWeeks` or `weeksFrom` other than the one it has: `lastRunAt` is set to now, so it waits for its next time instead of firing a slot of the new timing already passed, and a run it was still waiting to catch up on is dropped. Sending the values it already has changes nothing.
 
 `model: null` means "whatever the agent runs", which is itself the engine default when the agent picked nothing: the routine follows instead of freezing today's pair. It is what a schedule created without a model gets.
 
@@ -2225,7 +2248,7 @@ on a linked computer (see [Script tasks](#script-tasks)).
 ### `GET /agents/:id/runs`
 
 List runs for an agent, newest first. `?limit=` (default `50`, max `200`), `?session=<sid>`,
-`?status=<status>`, `?triggerSlug=<slug>` (the runs of one schedule or trigger). A script's run also
+`?status=<status>`, `?triggerSlug=<slug>` (the runs of one schedule or trigger; a `call_end` run's slug names the end of the call it reports, the message that call's run answered and its outcome). A script's run also
 carries its `exitCode`; the list never carries what it printed. The runs of the sub-agents its
 `delegate_tasks` started are kept under the agent, with `triggerSource: "delegate"`, but this list leaves
 them out: it only holds the agent's own turns.
@@ -2489,7 +2512,7 @@ Events (`src/runtime/notify.ts`):
 - `agent.message.completed`: an interactive run finished, failed or was stopped, or a coworker called through `call_agent` answered.
 - `agent.schedule.completed`: a scheduled run finished, failed or was stopped.
 - `agent.trigger.completed`: a webhook-triggered run finished, failed or was stopped.
-- `agent.session.created`: a session was opened by a schedule, a trigger or another coworker.
+- `agent.session.created`: a session was opened by a schedule, a trigger or another coworker. One opened by `call_agent` also carries `originSessionId`, the caller's conversation, except a session opened by `new_thread`, which keeps its own title; a later call that carries on that session sends no new one.
 - `agent.notification`: the agent needs the user: it called `notify_user`, a human-in-the-loop tool paused the run, or it proposed a skill.
 - `agent.schedule.created` · `agent.trigger.created`: an automation now exists, whoever made it.
 - `box.connection.connected`: a connection got its credential. `message` is its provider (`claude`, `openai`…): the app takes the conversations a refusal of that provider stopped out of **To handle**.
@@ -2631,8 +2654,13 @@ Change anything but the kind, the attachments and the secrets: `slug`, `name`, `
 
 ### `PATCH /vault/:id/env`
 
-`{ "set": { "KEY": "value" }, "remove": ["OTHER"] }`. Answers the names the item now holds:
-`{ "keys": ["KEY"] }`.
+`{ "set": { "KEY": "value" }, "remove": ["OTHER"], "keepScheme": ["KEY"] }`. Answers the names the
+item now holds: `{ "keys": ["KEY"] }`.
+
+`keepScheme` (optional, only when `GET /health` lists `vault.keepScheme`) names variables of `set`
+that take the scheme of the value they replace, for a header read whole: `new` over `Bearer old` is
+written `Bearer new`, over `Token old` `Token new`, over a bare `old` `new`. A value that carries its
+own scheme (`Basic xyz`) is written as it is.
 
 ### `POST /vault/:id/instance`
 
@@ -2699,6 +2727,11 @@ everyone, which clash on every coworker, present and future):
   "conflicts": [{ "agentId": "abc...", "itemId": "v2y...", "kind": "env", "name": "LINEAR_API_KEY" }]
 }
 ```
+
+Two variables clash when they go to the same place. A variable that a server of an `mcp` item names
+only in its `url` or its `headers` is sent to that server's host and never reaches the shell: it
+clashes with the same key of another `mcp` item, not with a variable of the shell, so a `secret` item
+may carry its name. The server keeps resolving its own item's value, the shell gets the other one.
 
 ### Archives and duplicates
 

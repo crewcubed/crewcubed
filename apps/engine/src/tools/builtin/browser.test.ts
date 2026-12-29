@@ -25,6 +25,7 @@ const { agentId, ctxWith, navigate } = await import('./__fixtures__/browser-call
 const { BLOCKED_SOURCE_PREFIX } = await import('../host-breaker.js')
 const { browserProfileDir } = await import('../../config/paths.js')
 const { browserTools, launchContext, MEMORY_FULL_BROWSER, publicRequestsOnly } = await import('./browser.js')
+const { LINEAR_BUDGET_MS } = await import('../../../../../packages/contracts/test/time-budget.js')
 
 const verdict = (url: string, resourceType: string): Promise<string> => decide(pw.routeHandler!, url, resourceType)
 
@@ -36,6 +37,13 @@ describe('browser_navigate', () => {
         expect(await navigate(ctxWith(), { url: 'https://example.com/page' })).toBe('[200] https://example.com/page\n\nTitle\n  Body line')
         expect(pw.gotos).toEqual([{ url: 'https://example.com/page', options: { waitUntil: 'domcontentloaded', timeout: 30_000 } }])
         expect(pw.closes).toBe(1)
+    })
+
+    it('reads a page of long blank runs in one pass', async () => {
+        pw.page.views = showing(`a${' '.repeat(100_000)}b`)
+        const started = performance.now()
+        expect(await navigate(ctxWith(), { url: 'https://example.com/page' })).toMatch(/^\[200\] https:\/\/example\.com\/page\n\na /)
+        expect(performance.now() - started).toBeLessThan(LINEAR_BUDGET_MS)
     })
 
     it('opens the agent profile so cookies outlive the call, and drops its caches afterwards', async () => {

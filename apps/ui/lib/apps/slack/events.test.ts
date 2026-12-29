@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_COWORKER_HOPS, RERUN_METADATA_TYPE, channelKey, continuesDm, frameSlackMessage, parseChannelKey, readableSlackText, wakeDecision, type SlackMessageEvent } from './events'
+import { continuesConversation } from '@/lib/apps/channel-conversation'
+import { LINEAR_BUDGET_MS, elapsedWarmMs } from '@/test/time-budget'
+import { MAX_COWORKER_HOPS, RERUN_METADATA_TYPE, channelKey, frameSlackMessage, parseChannelKey, readableSlackText, wakeDecision, type SlackMessageEvent } from './events'
 
 const self = { botUserId: 'U_LEA', appId: 'A_LEA' }
 const member = { name: 'Paul Martin', email: 'paul@acme.test', member: true, guest: false, external: false, bot: false }
@@ -63,9 +65,9 @@ describe('where a conversation lives', () => {
 
     it('picks a DM up again within two hours, a new conversation after', () => {
         const now = new Date('2026-12-02T12:00:00Z')
-        expect(continuesDm('2026-12-02T10:30:00Z', now)).toBe(true)
-        expect(continuesDm('2026-12-02T09:59:00Z', now)).toBe(false)
-        expect(continuesDm(null, now)).toBe(false)
+        expect(continuesConversation('2026-12-02T10:30:00Z', now)).toBe(true)
+        expect(continuesConversation('2026-12-02T09:59:00Z', now)).toBe(false)
+        expect(continuesConversation(null, now)).toBe(false)
     })
 })
 
@@ -105,5 +107,15 @@ describe('frameSlackMessage', () => {
 describe('readableSlackText', () => {
     it('writes mentions, channels and links the way a person reads them', () => {
         expect(readableSlackText('<@U_LEA> see <#C9|sales> and <https://acme.test|the deck> or <https://x.test> <!here> a &lt; b', { botUserId: 'U_LEA', coworkerName: 'Léa' })).toBe('@Léa see #sales and the deck (https://acme.test) or https://x.test @here a < b')
+    })
+})
+
+describe('readableSlackText on long text', () => {
+    const names = { botUserId: 'U1', coworkerName: 'Ana' }
+
+    it('reads tokens that never close in one pass', () => {
+        for (const text of ['<#C1|a'.repeat(25_000), '<https://a.test|b'.repeat(15_000), '<https://a.test/'.repeat(15_000)]) {
+            expect(elapsedWarmMs(() => readableSlackText(text, names), () => readableSlackText('See <#C1|sales> and <https://a.test|the doc>', names))).toBeLessThan(LINEAR_BUDGET_MS)
+        }
     })
 })
