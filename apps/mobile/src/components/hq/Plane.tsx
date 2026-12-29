@@ -14,7 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { AppText } from '@/components/ui/AppText'
 
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, type HqFurniture } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, STATION_HEIGHT, STATION_WIDTH, type HqFurniture } from './art'
 import { HqCastContext } from './cast'
 import { Character } from './Character'
 import { LampOn, ScreenLit } from './Decor'
@@ -72,11 +72,12 @@ function Beds({ plane }: { plane: HqPlane }) {
     )
 }
 
-function Desks({ plane, seated }: { plane: HqPlane; seated: ReadonlyMap<string, Seated> }) {
+function Desks({ plane, seated, rooms }: { plane: HqPlane; seated: ReadonlyMap<string, Seated>; rooms: Props['rooms'] }) {
     const home = plane.floors.some(floor => floor.kind === 'family')
-    return plane.floors.flatMap(floor =>
-        floor.rooms.flatMap(room =>
+    return plane.floors.flatMap((floor, floorAt) =>
+        floor.rooms.flatMap((room, roomAt) =>
             room.desks.flatMap(desk => {
+                const station = rooms[floorAt]?.[roomAt]?.station
                 const key = `${room.x}-${desk.index}-${desk.y}`
                 if (room.kind === 'chiefs-desk' && !home)
                     return [
@@ -88,13 +89,15 @@ function Desks({ plane, seated }: { plane: HqPlane; seated: ReadonlyMap<string, 
                 const look = who ? hqPoseFor(who.status) : null
                 return [
                     <View key={key} pointerEvents="none" style={[styles.desk, { left: desk.x - DESK_WIDTH / 2, top: desk.y - DESK_HEIGHT + 2, zIndex: back ? 2 : 4 }, back && styles.backDesk]}>
-                        <Image source={DESK_ART.desk} contentFit="fill" style={styles.deskBase} />
-                        {look?.lampOn && (
+                        {station !== undefined && <Image source={station} contentFit="fill" style={styles.station} />}
+                        {station !== undefined && look?.lampOn && <View style={styles.stationGlow} />}
+                        {station === undefined && <Image source={DESK_ART.desk} contentFit="fill" style={styles.deskBase} />}
+                        {station === undefined && look?.lampOn && (
                             <View style={StyleSheet.absoluteFill}>
                                 <LampOn width={DESK_WIDTH} height={DESK_HEIGHT} />
                             </View>
                         )}
-                        {look?.screenLit && (
+                        {station === undefined && look?.screenLit && (
                             <View style={StyleSheet.absoluteFill}>
                                 <ScreenLit width={DESK_WIDTH} height={DESK_HEIGHT} />
                             </View>
@@ -130,7 +133,7 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
             ))}
             <View testID="hq-overlay" style={[styles.overlay, { width: plane.width, height: plane.height }, home && styles.clipped]} pointerEvents="box-none">
                 <Furniture plane={plane} />
-                <Desks plane={plane} seated={seated} />
+                <Desks plane={plane} seated={seated} rooms={rooms} />
                 <Beds plane={plane} />
                 {[...seats].map(([id, seat]) => {
                     const who = seated.get(id)
@@ -166,6 +169,8 @@ const styles = StyleSheet.create({
     shaft: { position: 'absolute', left: 0, backgroundColor: '#3d434f' },
     overlay: { position: 'absolute', top: 0, left: 0 },
     clipped: { overflow: 'hidden' },
+    station: { position: 'absolute', bottom: -2, left: -5, width: STATION_WIDTH, height: STATION_HEIGHT },
+    stationGlow: { position: 'absolute', bottom: 14, left: 4, width: 50, height: 18, borderRadius: 9, backgroundColor: 'rgba(255,214,120,0.45)' },
     gone: { display: 'none' },
     desk: { position: 'absolute', width: DESK_WIDTH, height: DESK_HEIGHT, transformOrigin: '50% 100%' },
     backDesk: { transform: [{ scale: 0.92 }] },

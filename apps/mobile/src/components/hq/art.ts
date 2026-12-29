@@ -4,7 +4,7 @@
 // pictures, copied by scripts/crew-hq-art.mjs as `@2x` files so React Native sizes them in points. The
 // small SVG pieces (sky, city, door, lamp, screen) are drawn in Decor.tsx.
 
-import type { HqActivity, HqCoreSpot, HqRoomKind, HqWingWall } from '@rerun/contracts'
+import type { HqActivity, HqCoreSpot, HqRoomKind, HqStation, HqWingWall } from '@rerun/contracts'
 
 type Picture = { source: number; width: number; height: number }
 
@@ -49,6 +49,31 @@ export const WING_WALLS: Record<HqWingWall, Picture> = {
     conservatory: art(require('./art/mansion/wing-conservatory.webp'), 280, 120),
 }
 
+// What each room of the mansion works at, in the 68 x 44 px slot of a desk.
+export const STATION_ART: Record<HqStation, number> = {
+    kitchen: require('./art/mansion/station-kitchen.webp'),
+    money: require('./art/mansion/station-money.webp'),
+    calendar: require('./art/mansion/station-calendar.webp'),
+    shopping: require('./art/mansion/station-shopping.webp'),
+    entertainment: require('./art/mansion/station-entertainment.webp'),
+    wellness: require('./art/mansion/station-wellness.webp'),
+    travel: require('./art/mansion/station-travel.webp'),
+    upkeep: require('./art/mansion/station-upkeep.webp'),
+    pets: require('./art/mansion/station-pets.webp'),
+    study: require('./art/mansion/station-study.webp'),
+    career: require('./art/mansion/station-career.webp'),
+    safety: require('./art/mansion/station-safety.webp'),
+    paperwork: require('./art/mansion/station-paperwork.webp'),
+    family: require('./art/mansion/station-family.webp'),
+    occasions: require('./art/mansion/station-occasions.webp'),
+    parlour: require('./art/mansion/station-parlour.webp'),
+    workroom: require('./art/mansion/station-workroom.webp'),
+    conservatory: require('./art/mansion/station-conservatory.webp'),
+    butler: require('./art/mansion/station-butler.webp'),
+}
+export const STATION_WIDTH = 68
+export const STATION_HEIGHT = 44
+
 const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
 // The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
 // Butler's small office and the rest of his Wing beside it.
@@ -84,6 +109,7 @@ export const HALLWAY_ART = art(require('./art/corporate/hallway.webp'), 272.5, 1
 export type HqFurniture = { source: number; spot: HqActivity | HqCoreSpot; dx: number; width: number; height: number; rise?: number; front: boolean; hangs?: boolean }
 
 export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    quarters: [{ source: require('./art/mansion/wardrobe.webp'), spot: 'bed', dx: -46, width: 22, height: 44, front: false }],
     breakroom: [
         { source: require('./art/corporate/break-espresso.webp'), spot: 'coffee-machine', dx: 0, width: 28, height: 34, front: false },
         { source: require('./art/corporate/break-fridge.webp'), spot: 'water-cooler', dx: 0, width: 14, height: 48, front: false },

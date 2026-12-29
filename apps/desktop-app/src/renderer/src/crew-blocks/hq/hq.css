@@ -62,6 +62,11 @@ button.hq-sign-button:focus-visible { outline: 2px solid var(--brand); outline-o
 .hq-furniture { position: absolute; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3)); }
 .hq-furniture.is-hanging { transform-origin: 50% 0; }
 .hq-chief-desk { position: absolute; width: 176px; height: 46px; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); }
+/* Home Base: the furniture a Wing works at, in the slot of a desk; a warm glow on it while its Crew Member works. */
+.hq-station { position: absolute; bottom: -2px; left: -5px; width: 68px; max-width: none; height: 44px; user-select: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
+.hq-station-glow { position: absolute; bottom: 14px; left: 4px; width: 50px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 214 120 / 0.75), transparent); mix-blend-mode: screen; }
+.dark .hq-station { filter: brightness(0.82) saturate(0.92); }
+.hq-night .hq-station { filter: brightness(0.75) drop-shadow(0 2px 2px rgb(0 0 0 / 0.3)); }
 .hq-desk-base { inset: auto -5px -2px; width: 68px; height: 26px; object-fit: fill; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
 
 .hq-chip { position: absolute; top: 10px; left: 50%; z-index: 5; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); border-radius: 999px; padding: 4px 12px; font: 600 13px/1.4 system-ui, sans-serif; white-space: nowrap; background: var(--attention); color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); cursor: pointer; }

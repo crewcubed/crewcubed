@@ -681,3 +681,13 @@ Two scenes need the family's floor and play in no other set (`HQ_HOME_ONLY_SCENE
 `upstairs-delivery` (one Crew Member carries a message, a package, food or a drink up to a door, hands it
 over and comes back to its desk) and `butler-upstairs` (Butler does the same, by the stairs, and is worn out
 once back). In the corporate set their plan is null, so the director skips them.
+
+## Furniture Of The Mansion (Home Base)
+
+No two rooms of a home work at the same thing. `hqWingStations` gives every room its furniture, drawn in the
+slot of a desk (68 x 44 px, `art/mansion/station-<name>.webp`): a Wing has the piece that matches its wall
+(a cooking island in the Kitchen, a workbench in Upkeep, a shop counter in Shopping), Travel and Money have
+desks of their own kind (a steamer trunk, a banker's desk), Butler a writing desk, and the rest of his Wing
+the parlour's sideboard. A Wing whose name has the word "office" keeps the ordinary desks, with their lamp
+and screen. At a piece of furniture, a warm glow shows that its Crew Member is working. The living quarters
+have a wardrobe before the first bed.

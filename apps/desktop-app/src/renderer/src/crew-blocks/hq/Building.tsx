@@ -6,12 +6,12 @@
 // characters it touches.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { hqFloors, hqWingWalls, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
+import { hqFloors, hqWingStations, hqWingWalls, HQ_CORPORATE_MAP, type HqFloor, type HqHandoff, type HqInput, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
 import { useLibraryCubes } from './libraryCubes'
-import { DEPT_WALLS, MANSION_ROOM_ART, ROOM_ART, WING_WALLS } from './art'
+import { DEPT_WALLS, MANSION_ROOM_ART, STATION_ART, ROOM_ART, WING_WALLS } from './art'
 import { Floor, type RoomView } from './Floor'
 import type { HqList } from './list'
 import { NeedYouChip } from './NeedYouChip'
@@ -110,6 +110,11 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
         return byId
     }, [statusOf, list, faces, strings])
 
+    const stations = useMemo(() => {
+        if (input.setId !== 'mansion') return null
+        return new Map([...hqWingStations(plane, input.depts)].map(([room, station]) => [room, STATION_ART[station]]))
+    }, [plane, input.setId, input.depts])
+
     const roomView = (room: HqRoom): RoomView => {
         const memberIds = room.desks.flatMap((desk) => (desk.memberId ? [desk.memberId] : []))
         const statuses = memberIds.map((id) => statusOf.get(id) ?? 'idle')
@@ -142,7 +147,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
                     {plane.floors.map((floor, index) => (
                         <Floor key={`${floor.kind}-${floor.top}`} floor={floor} index={index} label={floor.kind === 'lobby' ? labels[index] : counted(strings, labels[index], floor.rooms.flatMap((room) => room.desks.flatMap((desk) => (desk.memberId ? [statusOf.get(desk.memberId) ?? 'idle'] : []))))} width={plane.width} elevatorWidth={plane.elevator.width} stairsWidth={plane.stairs?.width ?? 0} padding={HQ_CORPORATE_MAP.roomPadding} rooms={floor.rooms.map(roomView)} onDept={onDept} />
                     ))}
-                    <Overlay plane={plane} seated={seated} onPick={onAgent}>
+                    <Overlay plane={plane} seated={seated} stations={stations} onPick={onAgent}>
                         <Stage plane={plane} planeKey={planeKey} statuses={statusOf} healthy={input.healthy} handoffs={handoffs} read={snapshot ? { workspaceId: snapshot.workspaceId, fetchedAt: snapshot.fetchedAt } : null} hidden={hidden} behind={behind} onBattery={onBattery} reducedMotion={reducedMotion} scroller={scroller} planeElement={planeElement} />
                     </Overlay>
                 </div>

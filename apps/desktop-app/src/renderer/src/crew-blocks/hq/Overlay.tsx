@@ -5,16 +5,16 @@
 // front desks, all in one stacking context. Desks show the status layers (lamp on, screen lit).
 
 import type { ReactNode } from 'react'
-import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqStatus } from '@rerun/contracts'
+import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
 
-type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; onPick(id: string): void; children?: ReactNode }
+type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; stations: ReadonlyMap<HqRoom, string> | null; onPick(id: string): void; children?: ReactNode }
 
-export function Overlay({ plane, seated, onPick, children }: Props) {
+export function Overlay({ plane, seated, stations, onPick, children }: Props) {
     const beds = hqBeds(plane)
     // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office, and
     // the plane ends at the family's floor, so whoever walks it shows only its legs.
@@ -34,6 +34,7 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
             {plane.floors.flatMap((floor) =>
                 floor.rooms.flatMap((room) =>
                     room.desks.map((desk) => {
+                        const station = stations?.get(room)
                         if (room.kind === 'chiefs-desk' && !home) {
                             const at = { left: desk.x - CHIEF_DESK_WIDTH / 2, top: desk.y - CHIEF_DESK_HEIGHT + 2, zIndex: 4 }
                             const chair = { left: desk.x - CHIEF_CHAIR_WIDTH / 2, top: desk.y - CHIEF_CHAIR_HEIGHT - 4, width: CHIEF_CHAIR_WIDTH, height: CHIEF_CHAIR_HEIGHT, zIndex: 2 }
@@ -48,9 +49,18 @@ export function Overlay({ plane, seated, onPick, children }: Props) {
                         const at = { left: desk.x - DESK_WIDTH / 2, top: desk.y - DESK_HEIGHT + 2, zIndex: back ? 2 : 4 }
                         return (
                             <div key={`${room.x}-${desk.index}-${desk.y}`} className={`hq-desk-spot ${back ? 'is-back' : ''}`} style={at} aria-hidden="true">
-                                <img className="hq-desk hq-desk-base" src={DESK_ART.desk} alt="" draggable={false} />
-                                {look?.lampOn && <img className="hq-desk" src={DESK_ART.lampOn} alt="" draggable={false} />}
-                                {look?.screenLit && <img className="hq-desk" src={DESK_ART.screenLit} alt="" draggable={false} />}
+                                {station ? (
+                                    <>
+                                        <img className="hq-station" src={station} alt="" draggable={false} />
+                                        {look?.lampOn && <span className="hq-station-glow" />}
+                                    </>
+                                ) : (
+                                    <>
+                                        <img className="hq-desk hq-desk-base" src={DESK_ART.desk} alt="" draggable={false} />
+                                        {look?.lampOn && <img className="hq-desk" src={DESK_ART.lampOn} alt="" draggable={false} />}
+                                        {look?.screenLit && <img className="hq-desk" src={DESK_ART.screenLit} alt="" draggable={false} />}
+                                    </>
+                                )}
                             </div>
                         )
                     }),

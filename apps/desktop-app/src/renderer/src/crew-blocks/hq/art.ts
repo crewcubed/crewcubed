@@ -2,11 +2,12 @@
 //
 // The corporate set's art as URLs, by room kind and by status layer.
 
-import { HQ_PLAIN_WING_WALLS, HQ_WING_WALLS, type HqActivity, type HqCoreSpot, type HqRoomKind, type HqWingWall } from '@rerun/contracts'
+import { HQ_PLAIN_WING_WALLS, HQ_STATIONS, HQ_WING_WALLS, type HqStation, type HqActivity, type HqCoreSpot, type HqRoomKind, type HqWingWall } from '@rerun/contracts'
 import bed from './art/mansion/bed.webp'
 import butlersOffice from './art/mansion/butler-office.webp'
 import mansionHall from './art/mansion/hall.webp'
 import mansionQuarters from './art/mansion/quarters.webp'
+import wardrobe from './art/mansion/wardrobe.webp'
 import bagStand from './art/corporate/bag-stand.webp'
 import bag from './art/corporate/bag.webp'
 import balcony from './art/corporate/balcony.webp'
@@ -56,6 +57,10 @@ export const DEPT_WALLS: readonly string[] = [dept0, dept1, dept2, dept3, dept4,
 const WING_FILES = import.meta.glob<string>('./art/mansion/wing-*.webp', { eager: true, query: '?url', import: 'default' })
 export const WING_WALLS = Object.fromEntries([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS].map((wall) => [wall, WING_FILES[`./art/mansion/wing-${wall}.webp`]])) as Record<HqWingWall, string>
 
+// What each room of the mansion works at, in the 68 x 44 px slot of a desk (art/mansion/station-<name>.webp).
+const STATION_FILES = import.meta.glob<string>('./art/mansion/station-*.webp', { eager: true, query: '?url', import: 'default' })
+export const STATION_ART = Object.fromEntries(HQ_STATIONS.map((station) => [station, STATION_FILES[`./art/mansion/station-${station}.webp`]])) as Record<HqStation, string>
+
 // The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
 // Butler's small office and the rest of his Wing beside it.
 export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
@@ -91,6 +96,7 @@ export type HqFurniture = { src: string; spot: HqActivity | HqCoreSpot; dx: numb
 export const TERRACE_ART = terrace
 
 export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    quarters: [{ src: wardrobe, spot: 'bed', dx: -46, width: 22, height: 44, front: false }],
     breakroom: [
         { src: breakEspresso, spot: 'coffee-machine', dx: 0, width: 28, height: 34, front: false },
         { src: breakFridge, spot: 'water-cooler', dx: 0, width: 14, height: 48, front: false },

@@ -16,7 +16,7 @@ import { DESK_ART, DOOR_WIDTH, HALLWAY_ART, PENTHOUSE_WALL_KINDS, STAIRWELL_ART,
 import { Door } from './Decor'
 
 export type RoomSign = { text: string; deptId: string | null }
-export type RoomView = { sign: RoomSign | null; lit: boolean; art: { source: number; width: number; height: number } }
+export type RoomView = { sign: RoomSign | null; lit: boolean; art: { source: number; width: number; height: number }; station?: number }
 
 // The desktop's `.hq-<phase> .hq-room::after` tints (HQ/hq.css).
 const TINT: Record<HqSkyPhase, string | null> = { dawn: 'rgba(255,190,160,0.06)', day: null, sunset: 'rgba(255,140,80,0.08)', night: 'rgba(8,12,32,0.55)' }
