@@ -44,6 +44,22 @@ If it does not, our service keeps the choice instead.
 
 An app from before custom cubes shows one of the 40 cubes. A code with a part the app does not know draws the rest without it.
 
+## Loading (Jason, 2026-12-29: "make sure the colors, faces, hats and accessories load well", on desktop and mobile)
+
+- **The parts ship inside both apps**, as the 63 cubes do. Nothing is fetched to draw a cube, so it works on a slow line
+  and with none, and no part can arrive late or be missing.
+- **A cube is never seen half dressed.** The parts are decoded first, then drawn together. Until then the place is empty,
+  never a body without its face.
+- **A finished cube is kept as one picture** per size, by its code and color, so a long list, the chats and Crew HQ draw one
+  picture each and not six. A changed cube has another code, so an old picture is never shown for it.
+- **The editor has every part ready before it opens.** A tap shows in the same moment; the color follows the finger.
+- **Desktop and phone draw from the same files and the same order of layers**, copied by the script that already keeps
+  Crew HQ's art the same in both, with a check that fails when they differ.
+
+It is done when, in the built apps and not a demo: every part and the short row of colors is seen on desktop, iPhone and
+Android; a list of 50 custom cubes scrolls without a gap; Crew HQ and Home Base hold their speed with a full house of them;
+and all of it again with the network off.
+
 ## Notifications and the web
 
 Those draw a picture and know nothing of parts. The hub lets a Crew Member wear a picture uploaded for it alone, outside
@@ -59,7 +75,7 @@ An uploaded picture is drawn today as a photo in a frame. Our apps have to look 
 
 A "Make your own" tile at the end of the cube picker: the big cube on top, then a row for each part, and a dice for a
 random one. On the phone in the cube sheet and in New Crew Member; on the desktop in the picture picker. Admins and
-whoever may edit that Crew Member, as today. Free for everybody.
+whoever may edit that Crew Member, as today.
 
 ## The art
 
