@@ -1,85 +1,95 @@
-<!-- [CREW-CUBED] Plan, draft 1, 2026-12-28, Claude Code/MBP. Not approved. No art made, nothing spent. -->
+<!-- [CREW-CUBED] Design record, 2026-12-28. Built and merged to dev in pull requests 280 to 288. -->
 
 # Home Base: the mansion
 
-What Jason asked for is in `docs/crew-cubed/crew-home-plan.md`, "The Home Base look". This is how to build it and what
-the art costs. Nothing here is built.
+What Jason asked for is in `docs/crew-cubed/crew-home-plan.md`, "The Home Base look". How it works in detail is in
+`docs/crew-cubed/crew-hq.md`, from "The Family's Floor And The Stairs" on. This page keeps the design: what was
+planned, what was built instead, and why. Personal is not released, so no customer sees it yet.
 
 ## In short
 
-Crew HQ already draws a building from a **set**: its pictures and a map of rooms and spots (`crew-hq.md`, "The set").
-Home Base is a second set, `mansion`, shown where Butler leads, plus four changes to behaviour. Phone and desktop share
-the model in `packages/contracts`, so both get it.
+Crew HQ draws a building from a **set**: its pictures and a map of rooms and spots (`crew-hq.md`, "The set"). Home
+Base is a second set, `mansion`, shown where Butler leads (`hqSetIdFor`). Phone and desktop share the model in
+`packages/contracts`, so both have it.
 
 ## The house, top to bottom
 
 | Floor | What is drawn |
 |---|---|
-| Family's floor | Never drawn. The stairs go up and out of the picture |
-| Butler's floor | Butler's pantry and desk beside the stairs, the bell board, and the first Wings |
-| Wing floors | Four Wings to a floor, each with its own wall: Kitchen, Money, Calendar, Shopping, Entertainment, Wellness, Travel, Upkeep, Pets, Study, Career, Safety, Paperwork, Family, Occasions |
-| Downstairs | The crew's living quarters: bunk room, common room, staff kitchen, back door for deliveries |
+| Family's floor | A landing of closed double doors. The family is never drawn; the crew goes in and out at the doors |
+| Butler's floor | Butler's small office with a writing desk, the rest of his Wing, the tea room |
+| Wing floors | Up to four Wings and a tea room to a floor, each named Wing with its own wall and furniture: Kitchen, Money, Calendar, Shopping, Entertainment, Wellness, Travel, Upkeep, Pets, Study, Career, Safety, Paperwork, Family, Occasions |
+| Basement | The crew's living room (television, sofa, popcorn cart) and their quarters, with a bed each. No door out |
+
+A stairwell and an elevator run beside the floors. The stairs serve a trip of one floor, the elevator anything
+further, and the elevator alone is drawn on the family's floor. The roof carries no name.
 
 A Wing the person makes up gets one of three plain walls (parlour, workroom, conservatory), by its order.
 
-## What changes in behaviour
+## What changed from the plan
 
-1. **Where idle and off are.** In Crew HQ they sit or sleep at the desk. Here an idle Crew Member may go downstairs, and
-   one switched off is asleep in the bunk room. Working, needs you and error stay in the Wing, as now ("Truth first").
-2. **The trip up.** A Crew Member, or Butler, carries a tray, a letter or a parcel to the stairs and leaves the picture,
-   then comes back without it. A delivery comes in at the back door first.
-3. **Butler.** Downstairs and on his own floor he is frazzled: sweat bubble, papers, running. On the last steps up he
-   stops, straightens, and goes up composed. Three poses of his own.
-4. **Downstairs scenes.** Cards at the table, a prank on a sleeper, the staff kitchen. The same director and bubbles as
-   Crew HQ; new activity spots only.
+Jason's rulings of 2026-12-28, made while looking at the build.
 
-Not changed: one stair where Crew HQ has one elevator, four rooms a floor, the poses, props and bubbles, reduced motion.
+| The plan said | What was built | Why |
+|---|---|---|
+| The family's floor is never drawn | A landing of closed doors, with the crew coming and going | A top floor nobody sees could confuse people, and drawing a family was too much work |
+| One stair, no elevator | Both | "Stairs, and Elevators" |
+| Butler's pantry and a bell board | A small office of his own | Not like Chief's office |
+| A back door for deliveries | No door in the basement | It is a basement, and nobody ever leaves the house |
+| Bunk room, common room and staff kitchen | A living room and the quarters; the tea room is upstairs beside the Wings | "A living room for all the cubes next to their quarters" |
+| The corporate desks | Furniture of its own for each named Wing | No desks in the kitchen |
+| 16 job outfits on the work cubes | 22 new cubes of the Home Crew's own, without ID badges | Jason asked for more cubes, different from the ones we have |
 
-## Job looks
+## What changed in behaviour
 
-Each Home Crew member keeps its cube and gets its job's outfit on it, made from the locked cube master the way the 40
-work cubes were: Butler (tailcoat, white gloves), chef, housekeeper, accountant, stylist, gardener and so on. 16 now
-(Butler and the 15 of the Home Crew and the ten templates); a member the person builds picks from the same looks.
+1. **Off is in bed.** A Crew Member switched off is drawn asleep in their own bed (`hqBeds`), not at their desk.
+2. **The trip up.** A Crew Member or Butler carries something to a door, steps inside (the scene step `inside`) and
+   comes back without it.
+3. **Twelve scenes of the house** (`crew-cubed-hq-home.ts`): on the landing, in the living room, the tea room and the
+   quarters, and around Butler. They play in no other set. Office scenes that need the lobby or Chief's Office are
+   never planned in a home.
 
-## The art list
+The rest is Crew HQ's as it was: the poses, props and bubbles, the director, four Depts. a floor, the sky and the
+hour, reduced motion.
+
+## Planned and not built
+
+- **Idle Crew Members downstairs.** An idle one stays at their furniture. The scenes take the crew downstairs for a while.
+- **Butler's three poses**, frazzled downstairs and composed on the stairs. He uses the poses every cube has; the
+  trip up ends with a sweat bubble and a stretch.
+- **Cards at the table**, and **the bell board**.
+
+## The art
+
+51 pictures in `apps/desktop-app/src/renderer/src/crew-blocks/hq/art/mansion/`, copied to the phone at the same bytes by
+`scripts/crew-hq-art.mjs`. A test keeps the folder under 420 KB.
 
 | What | Pictures |
 |---|---|
 | Wing walls (15 named, 3 plain) | 18 |
-| Butler's rooms, stairs, hall, four rooms downstairs, back door, roof and front | 10 |
-| Furniture and props (the corporate set has 25) | 25 |
-| Job looks, with Butler's three poses | 19 |
-| Trays, letters, parcels, bell board | 6 |
-| **Finished pictures** | **78** |
+| Furniture, one for each Wing wall and Butler's desk | 19 |
+| Other walls: the landing, Butler's office, tea room, corridor, living room, quarters | 6 |
+| Tea room pieces, sofa, popcorn cart, bed, wardrobe | 8 |
 
-Counting three tries a picture and a cut-out for each character and prop: about 240 generations and 50 cut-outs.
+The 22 cubes are counted apart: a body each in `art/bodies/`, and arms and legs in `art/limbs/`.
 
-## Cost (read 2026-12-28, nothing spent)
+It was made on Revana with GPT Image 2.6, from the locked cube master and the corporate walls as references. The
+plan put it at about $5.30; everything, the cubes and the tries included, came to about $2.07.
 
-| | Revana | Higgsfield |
-|---|---|---|
-| Balance | $0.98 | 68.81 credits (Starter plan) |
-| GPT Image 2.6, the model the cubes were made with | $0.02 a picture | 1 to 1.25 credits a picture |
-| Cut-out | $0.01 | about 0.2 credits (three hats cost 6 with theirs) |
-| **This job** | **about $5.30, at most $10.50** | **about 260 to 310 credits** |
+## Pull requests
 
-Revana is far cheaper, but the cube master and all 40 cubes were made on Higgsfield, and the same model has not been
-tried on Revana with the master as reference. So: a first test of three pictures on Revana (about 10 cents, inside the
-balance), compared with the cubes we have. If they match, Jason adds $10 to Revana. If not, Higgsfield needs about 240
-more credits; what a credit costs there was not read.
+280 the set, Wing walls and quarters. 281 the Home Crew's cubes. 282 the family's floor and Butler's office. 283 the
+stairs. 284 the furniture. 285 the tea room and corridor. 286 the grand stairs. 287 the phone check. 288 the landing,
+the living room and the scenes.
 
-## Steps, each a pull request
+## How it was checked
 
-1. The `mansion` set with stand-in pictures: floors, Wings, stairs, downstairs. Tests as for the corporate set.
-2. Idle and off downstairs; the trip up.
-3. Butler's poses and the downstairs scenes.
-4. The art, after Jason's go on the test pictures and the spend.
-5. Both apps show it where Butler leads; a real phone and the desktop app checked.
+Tests in both apps, `apps/desktop-app/e2e/crew-home-cubes.mjs` on the built desktop app, the iPhone simulator and an
+Android emulator, by day and at night. The two phones showed the demo (`/crew-hq-demo?set=home`), not a real Personal
+workspace. The drift check is `docs/egm/2026-12-28_DRIFT_REPORT.md`.
 
 ## Open for Jason
 
-- The three-picture test on Revana.
-- Stairs, or a small lift, between floors.
-- Whether the front of the house shows day and night, as Crew HQ does.
-
-EGM: not run on this plan yet.
+- Whether idle Crew Members should rest downstairs, as the first brief said.
+- Whether the starter Home Crew should wear the Home cubes. It still wears Work cubes.
+- What a screen reader calls the floors of a home. The basement is still "Lobby" and Butler's floor "Executive Suite".

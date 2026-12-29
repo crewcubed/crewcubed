@@ -45,7 +45,7 @@ Left as they are, for a ruling or a later change:
 - Screen-reader floor headings in a home still read "Lobby" for the basement and "Executive Suite" for Butler's
   floor.
 - A Wing named with "office" that is Butler's own: his room keeps the writing desk, the rest ordinary desks.
-- Code comments point to `docs/crew-cubed/designs/home-base-mansion.md`, which arrives with pull request 279 and
-  was written before the build: it needs the same refresh before it merges.
+- Code comments point to `docs/crew-cubed/designs/home-base-mansion.md`, which arrives with pull request 279. **Refreshed
+  the same day** to say what was built.
 - The starter Home Crew (`home-crew.json`) still wears Work cubes (Holly, Belle, Penny, Shay, Flick), and one is
   named Rosie while wearing Belle, though a Home cube named Rosie now exists.
