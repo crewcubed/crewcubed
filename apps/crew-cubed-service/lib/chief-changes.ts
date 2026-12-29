@@ -57,7 +57,7 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
     writeCalls: 1,
     async prepare(ctx, input) {
         await ctx.reserve(2)
-        const [templates, boxes] = await Promise.all([coreTemplates(ctx.org, ctx.personal ? 'personal' : 'work'), listBoxes(ctx.org, ctx.workspaceId)])
+        const [templates, boxes] = await Promise.all([coreTemplates(ctx.org, ctx.workspaceId, ctx.personal ? 'personal' : 'work'), listBoxes(ctx.org, ctx.workspaceId)])
         const found = templates.find(entry => entry.id === input.templateId)
         if (!found) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(boxes, input.deptId) as Box

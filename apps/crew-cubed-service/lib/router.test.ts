@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { handle, pathOf } from './router.js'
+import { handle, pathOf, personalFor } from './router.js'
 
 const HUB = 'https://hub.test'
 const ENV = { HUB_ORIGIN: HUB, ORG_KEY_APP: 'rko_test', KV_REST_API_URL: 'https://kv.test', KV_REST_API_TOKEN: 'kv-token' }
@@ -316,5 +316,20 @@ describe('the Crew Cubed service', () => {
         expect((await gone.json()).error.code).toBe('crewMemberNotFound')
         const bad = await handle(req('PATCH', '/v1/crew-members/c9/active', { on: 'yes' }), ENV, fakeHub().send)
         expect((await bad.json()).error.code).toBe('badInput')
+    })
+})
+
+describe('who gets a Personal workspace', () => {
+    it.each([
+        ['on', 'a@b.test', true],
+        ['on', null, true],
+        [undefined, 'a@b.test', false],
+        ['off', 'off', false],
+        ['', '', false],
+        ['A@b.test , c@d.test', ' a@B.test', true],
+        ['a@b.test', 'aa@b.test', false],
+        ['a@b.test,', null, false],
+    ])('%s for %s: %s', (setting, email, open) => {
+        expect(personalFor(setting)(email)).toBe(open)
     })
 })

@@ -21,7 +21,7 @@ export type InstallEntry = z.infer<typeof installAnswer>['installed'][number]
 export type LibraryCopy = { id: string; slug: string }
 export type Offered = { core: OrganizationTemplate[]; library: LibraryCopy[] }
 
-// The templates every workspace may install: the Core Crew, and our copies of Rerun's library.
+// The templates this workspace may install, open to all or to it by name: the Core Crew, and our copies of Rerun's library.
 // The plain "Core Crew" (no trade after it) leads the list, as on the desktop (Jason, 2026-12-17): the hub
 // lists it last, being the newest.
 export function plainCoreCrewFirst<T extends { name: string }>(templates: T[]): T[] {
@@ -32,16 +32,17 @@ const isPlain = (template: { name: string }) => ['core crew', 'home crew'].inclu
 export const plainCoreCrew = <T extends { name: string }>(templates: T[]): T | undefined => templates.find(isPlain)
 
 // `kind`: a Work workspace is offered the Core Crews and our library; a Personal one the Home Crews only.
-export async function offeredTemplates(org: Call<'listTemplates'>, kind: WorkspaceKind = 'work'): Promise<Offered> {
-    const everywhere = templatesAnswer.parse(await org('listTemplates')).data.filter(template => template.reach.kind === 'all' && templateIsFor(template, kind))
+export async function offeredTemplates(org: Call<'listTemplates'>, workspaceId: number, kind: WorkspaceKind = 'work'): Promise<Offered> {
+    const isOpen = ({ reach }: OrganizationTemplate) => reach.kind === 'all' || (reach.kind === 'chosen' && reach.workspaceIds.includes(workspaceId))
+    const offered = templatesAnswer.parse(await org('listTemplates')).data.filter(template => isOpen(template) && templateIsFor(template, kind))
     return {
-        core: plainCoreCrewFirst(everywhere.filter(template => !(template.id in LIBRARY_COPIES))),
-        library: everywhere.flatMap(template => (LIBRARY_COPIES[template.id] ? [{ id: template.id, slug: LIBRARY_COPIES[template.id] as string }] : [])),
+        core: plainCoreCrewFirst(offered.filter(template => !(template.id in LIBRARY_COPIES))),
+        library: offered.flatMap(template => (LIBRARY_COPIES[template.id] ? [{ id: template.id, slug: LIBRARY_COPIES[template.id] as string }] : [])),
     }
 }
 
-export async function coreTemplates(org: Call<'listTemplates'>, kind: WorkspaceKind = 'work'): Promise<OrganizationTemplate[]> {
-    return (await offeredTemplates(org, kind)).core
+export async function coreTemplates(org: Call<'listTemplates'>, workspaceId: number, kind: WorkspaceKind = 'work'): Promise<OrganizationTemplate[]> {
+    return (await offeredTemplates(org, workspaceId, kind)).core
 }
 
 export async function listBoxes(org: Call<'listBoxes'>, workspaceId: number): Promise<Box[]> {

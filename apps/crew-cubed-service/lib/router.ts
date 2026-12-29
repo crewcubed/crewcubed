@@ -77,7 +77,8 @@ export type ServiceEnv = {
     CRON_SECRET?: string
     // New customers' workspaces made by the service (docs/crew-cubed/designs/sign-up.md): `on`, or the HQ Chief makes them.
     SIGN_UPS?: string
-    // `on`: Personal gets a workspace of its own, led by Butler, and Both makes two (docs/crew-cubed/crew-home-plan.md).
+    // Personal gets a workspace of its own, led by Butler, and Both makes two (docs/crew-cubed/crew-home-plan.md): `on` for
+    // everybody, or only for the payers whose addresses it lists, comma-separated.
     PERSONAL_WORKSPACES?: string
     RESEND_API_KEY?: string
     SIGN_UP_EMAIL_FROM?: string
@@ -115,6 +116,12 @@ function upgradeDeps(env: ServiceEnv, org: OrgCall, send: typeof fetch): Upgrade
     }
 }
 
+export function personalFor(setting = ''): (email: string | null) => boolean {
+    if (setting.trim() === 'on') return () => true
+    const testers = new Set(setting.toLowerCase().split(',').map(entry => entry.trim()).filter(entry => entry.includes('@')))
+    return email => testers.has((email ?? '').trim().toLowerCase())
+}
+
 // Null while sign-ups are not made here (SIGN_UPS): the HQ Chief makes them then.
 function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): SignUpDeps | null {
     if (env.SIGN_UPS !== 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return null
@@ -124,7 +131,7 @@ function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): Sig
         signUpOrg: signUpClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }),
         sendMail: env.RESEND_API_KEY ? resendMail(env.RESEND_API_KEY, env.SIGN_UP_EMAIL_FROM ?? 'Crew Cubed <chief@crewcubed.com>', send) : null,
         wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
-        personalWorkspaces: env.PERSONAL_WORKSPACES === 'on',
+        personalWorkspaces: personalFor(env.PERSONAL_WORKSPACES),
         prepareChief: async workspaceId => {
             const now = Math.floor(Date.now() / 1000)
             const rotateBefore = rotateBeforeOf(env)
@@ -341,7 +348,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             return jsonResponse(await answerRequest(env, send, caller, bearerOf(req) as string, request[1] as string, request[2] as 'approve' | 'decline'))
         }
         // Work or Personal decides the library (lib/workspace-kind.ts). A store that cannot be asked shows the Work one and installs nothing.
-        if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org, await workspaceKind(env, send, caller.workspaceId).catch((): WorkspaceKind => 'work')))
+        if (req.method === 'GET' && path === '/v1/catalog') return jsonResponse(await catalog(org, caller.workspaceId, await workspaceKind(env, send, caller.workspaceId).catch((): WorkspaceKind => 'work')))
         if (req.method === 'POST' && path === '/v1/templates/install') return jsonResponse(await installTemplate(org, caller, body, await workspaceKind(env, send, caller.workspaceId)))
         if (req.method === 'PATCH' && path === '/v1/workspace') return jsonResponse(await renameWorkspace(org, caller, body))
         if (req.method === 'GET' && path === '/v1/depts') return jsonResponse(await listDepts(org, caller))

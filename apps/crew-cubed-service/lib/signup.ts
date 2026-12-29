@@ -25,8 +25,9 @@ export type SignUpDeps = PlanCreditDeps & {
     prepareChief: (workspaceId: number) => Promise<void>
     sendMail: SendMail | null
     wait: (ms: number) => Promise<void>
-    // Work and Personal as two workspaces (docs/crew-cubed/crew-home-plan.md). Off: one workspace, Chief, and home in a Dept.
-    personalWorkspaces: boolean
+    // Whether this payer gets Work and Personal as two workspaces (docs/crew-cubed/crew-home-plan.md). No: one workspace, Chief, and
+    // home in a Dept.
+    personalWorkspaces: (email: string | null) => boolean
 }
 
 type Row = {
@@ -196,7 +197,7 @@ async function checkIn(deps: SignUpDeps, workspaceId: number, agentId: string, k
 // Work and home in one workspace, while each has no workspace of its own: home gets a Dept.
 async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promise<void> {
     const { home } = row
-    if (deps.personalWorkspaces || row.use !== 'both' || !home) return
+    if (deps.personalWorkspaces(row.email) || row.use !== 'both' || !home) return
     const params = { workspaceId }
     const { boxes } = deptList.parse(await deps.signUpOrg('listBoxes', { params }))
     if (boxes.some(box => sameName(box.name, home))) return
@@ -210,8 +211,8 @@ async function homeDept(deps: SignUpDeps, workspaceId: number, row: Row): Promis
 const useOf = (row: Row) => row.use ?? (row.line ? 'business' : undefined)
 
 // Which workspace a sign-up starts with, and whether a Personal one follows it.
-const firstKind = (deps: SignUpDeps, row: Row): WorkspaceKind => (deps.personalWorkspaces && useOf(row) === 'personal' ? 'personal' : 'work')
-const wantsSecond = (deps: SignUpDeps, row: Row): boolean => deps.personalWorkspaces && row.use === 'both'
+const firstKind = (deps: SignUpDeps, row: Row): WorkspaceKind => (deps.personalWorkspaces(row.email) && useOf(row) === 'personal' ? 'personal' : 'work')
+const wantsSecond = (deps: SignUpDeps, row: Row): boolean => deps.personalWorkspaces(row.email) && row.use === 'both'
 const nameOf = (row: Row, kind: WorkspaceKind): string => (kind === 'personal' && row.home ? row.home : row.name)
 
 export const HOME_HELLO = 'Say hello, ask me what you need to know, and recommend a crew before you add anybody.'
@@ -220,7 +221,7 @@ function greeting(deps: SignUpDeps, row: Row, kind: WorkspaceKind): string {
     const use = useOf(row)
     const business = `My business is called ${row.name}${row.line ? ` and this is what we do: ${row.line}` : ''}.`
     if (kind === 'personal') return `Hi Butler, I just signed up. This workspace is for my home and personal life${row.home ? `. I call it ${row.home}` : ''}. ${HOME_HELLO}`
-    if (deps.personalWorkspaces && use === 'both') return `Hi Chief, I just signed up. ${business} My personal life has a workspace of its own, so this one is only for the business. ${HOME_HELLO}`
+    if (deps.personalWorkspaces(row.email) && use === 'both') return `Hi Chief, I just signed up. ${business} My personal life has a workspace of its own, so this one is only for the business. ${HOME_HELLO}`
     if (use === 'personal') return `Hi Chief, I just signed up. I want a crew for my personal life, not for a business. I call it ${row.home}. Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
     if (use === 'both') return `Hi Chief, I just signed up. ${business} I also want a crew for my personal life, called ${row.home}: keep it in its own Dept. with that name, and make that Dept. if it is not there. Say hello, ask me what you need to know, and recommend a crew before you add anybody: the business first, then my personal life.`
     if (use === 'business') return `Hi Chief, I just signed up. ${business} Say hello, ask me what you need to know, and recommend a crew before you add anybody.`
@@ -257,7 +258,7 @@ export async function makeWorkspace(deps: SignUpDeps, making: Making, part: Part
     if (part.workspaceId === undefined) {
         part.workspaceId = await createWorkspace(deps, making.externalId, making.name, kind)
         // Before the row says it is made, so a failure here is tried again: a Personal workspace is never taken for a Work one.
-        if (deps.personalWorkspaces) await noteWorkspace(deps.kv, making.checkoutId, kind, part.workspaceId)
+        if (deps.personalWorkspaces(making.email)) await noteWorkspace(deps.kv, making.checkoutId, kind, part.workspaceId)
         await making.save()
         await making.made?.()
     }
@@ -338,7 +339,7 @@ async function steps(deps: SignUpDeps, id: string, row: Row): Promise<SignUpOutc
         if ((await workspaceSteps(deps, id, row, row.second, 'personal', false)) === 'waits') return 'waits'
     }
     if (!deps.sendMail) throw new Error('No email service is set up')
-    await deps.sendMail(welcomeEmail(row.email, { greetingName: row.greetingName, name: row.name, use: useOf(row), home: row.home, credits: deps.planCredits, ownWorkspaces: deps.personalWorkspaces }), `sign-up-${id}`)
+    await deps.sendMail(welcomeEmail(row.email, { greetingName: row.greetingName, name: row.name, use: useOf(row), home: row.home, credits: deps.planCredits, ownWorkspaces: deps.personalWorkspaces(row.email) }), `sign-up-${id}`)
     await deps.kv(['SET', doneKey(id), String(workspaceId), 'EX', DONE_KEPT_SECONDS])
     // The customer's name and address leave our store with the row.
     await deps.kv(['HDEL', ROWS, id])

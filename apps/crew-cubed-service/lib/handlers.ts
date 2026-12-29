@@ -10,8 +10,8 @@ import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { WorkspaceKind } from './workspace-kind.js'
 
-export async function catalog(org: OrgCall, kind: WorkspaceKind = 'work'): Promise<CoreCrewCatalog> {
-    const { core, library } = await offeredTemplates(org, kind)
+export async function catalog(org: OrgCall, workspaceId: number, kind: WorkspaceKind = 'work'): Promise<CoreCrewCatalog> {
+    const { core, library } = await offeredTemplates(org, workspaceId, kind)
     return { kind, core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })), library }
 }
 
@@ -31,7 +31,7 @@ async function deptById(org: OrgCall, caller: Caller, deptId: string) {
 export async function installTemplate(org: OrgCall, caller: Caller, body: unknown, kind: WorkspaceKind = 'work'): Promise<InstalledCoreTemplate> {
     requireAdmin(caller)
     const input = parse(installCoreTemplateSchema, body)
-    const { core, library } = await offeredTemplates(org, kind)
+    const { core, library } = await offeredTemplates(org, caller.workspaceId, kind)
     if (![...core, ...library].some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
     const dept = installDept(await boxes(org, caller), input.deptId)
     const result = await installOne(org, caller.workspaceId, input.templateId, dept)

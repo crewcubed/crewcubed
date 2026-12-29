@@ -78,16 +78,16 @@ function view(standing: Standing): CrewCubedOtherWorkspace {
     return { kind, other, state: standing.payer && !standing.ended && !standing.signingUp ? 'none' : 'unavailable', ...names }
 }
 
-// What the apps show: nothing at all while the switch is off, or for a workspace no plan pays for.
+// What the apps show: nothing at all while Personal is not open to this person, or for a workspace no plan pays for.
 export async function otherWorkspace(deps: SignUpDeps | null, caller: OtherCaller): Promise<CrewCubedOtherWorkspace | { state: 'unavailable' }> {
-    if (!deps?.personalWorkspaces) return { state: 'unavailable' }
+    if (!deps?.personalWorkspaces(caller.email)) return { state: 'unavailable' }
     const standing = await standingOf(deps, caller)
     return standing ? view(standing) : { state: 'unavailable' }
 }
 
 // Written down before the answer, so it is never lost; the work goes on after it. True when there is work to do.
 export async function startOtherWorkspace(deps: SignUpDeps | null, caller: OtherCaller, body: unknown, now = Date.now()): Promise<{ answer: CrewCubedOtherWorkspace; checkoutId: string | null }> {
-    if (!deps?.personalWorkspaces) throw new ServiceError('notForSale', 'This is not open yet.')
+    if (!deps?.personalWorkspaces(caller.email)) throw new ServiceError('notForSale', 'This is not open yet.')
     const asked = startBody.safeParse(body)
     if (!asked.success) throw new ServiceError('badInput', 'That name is too long.')
     const standing = await standingOf(deps, caller)
@@ -171,15 +171,14 @@ async function allRows(deps: SignUpDeps): Promise<{ id: string; row: Row }[]> {
 }
 
 export async function sweepOtherWorkspaces(deps: SignUpDeps, now = Date.now()): Promise<void> {
-    if (!deps.personalWorkspaces) return
-    for (const { id } of await allRows(deps)) {
+    for (const { id, row } of await allRows(deps)) {
+        if (!deps.personalWorkspaces(row.email)) continue
         await advanceOtherWorkspace(deps, id, now).catch(err => console.error('[crew-cubed-service] other workspace: sweep failed', id, failure(err)))
     }
 }
 
 // The hub says a workspace's setup ended: only a signal, everything is read again.
 export async function otherWorkspaceSetUp(deps: SignUpDeps, workspaceId: number): Promise<void> {
-    if (!deps.personalWorkspaces) return
     const found = (await allRows(deps)).find(({ row }) => row.part.workspaceId === workspaceId)
-    if (found) await advanceOtherWorkspace(deps, found.id)
+    if (found && deps.personalWorkspaces(found.row.email)) await advanceOtherWorkspace(deps, found.id)
 }

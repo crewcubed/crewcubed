@@ -54,7 +54,7 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
     async run(ctx, { trade }) {
         await ctx.reserve(1)
         if (ctx.personal) return homeCrews(ctx, trade)
-        const templates = await coreTemplates(ctx.org)
+        const templates = await coreTemplates(ctx.org, ctx.workspaceId)
         const names = trade ? matchTrades(trade).map(match => match.templateName) : []
         const matches = names.flatMap(name => templates.filter(template => template.name === name))
         const general = matches.length ? undefined : plainCoreCrew(templates)
@@ -74,7 +74,7 @@ const listTemplates: ToolDef<z.infer<typeof listTemplatesInput>> = {
 // name ("Home Crew · Travel" for "help me plan a trip to travel more"); with none named, the plain Home Crew.
 const HOME_PREFIX = /^home crew\s*·\s*/i
 async function homeCrews(ctx: ChiefContext, need: string | undefined): Promise<ToolAnswer> {
-    const templates = await coreTemplates(ctx.org, 'personal')
+    const templates = await coreTemplates(ctx.org, ctx.workspaceId, 'personal')
     const general = plainCoreCrew(templates)
     const said = (need ?? '').toLowerCase()
     const words = (template: { name: string }) => template.name.replace(HOME_PREFIX, '').toLowerCase().split(/[^a-z]+/).filter(word => word.length > 3)

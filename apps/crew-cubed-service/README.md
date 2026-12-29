@@ -23,6 +23,7 @@ organization key and does all of this through the hub's organization API. The de
 | `ORG_KEY_BILLING`, `STRIPE_UPGRADES_KEY`, `STRIPE_UPGRADES_WEBHOOK_SECRET`, `UPGRADE_PRICE_MEDIUM`, `UPGRADE_PRICE_LARGE`, `UPGRADE_CREDIT_PRICES`, `UPGRADES_RETURN_URL`, `UPGRADES_LIVE`, `UPGRADES_ALERT_WORKSPACE`, `PLAN_PAYMENT_LINK`, `PLAN_MONTHLY_CREDITS`, `CRON_SECRET`, `SERVICE_ORIGIN` | Upgrades and AI credits, see `docs/crew-cubed/upgrades.md` ("Settings", "Stripe setup"). Without the Stripe key the screen says Upgrades are not open yet |
 | `PLAN_END_CLOSES` | A plan that ended closes its workspaces, see `docs/crew-cubed/designs/plan-end.md`. Off unless `on` |
 | `SIGN_UPS`, `RESEND_API_KEY`, `SIGN_UP_EMAIL_FROM`, `HUB_EVENTS_SECRET` | New customers' workspaces made by the service, see `docs/crew-cubed/designs/sign-up.md`. Off unless `SIGN_UPS` is `on` |
+| `PERSONAL_WORKSPACES` | Who gets a Personal workspace: `on` for everybody, or the payers' email addresses, comma-separated. Unset reaches nobody. See `docs/crew-cubed/crew-home-plan.md`, "Trying it before the release" |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | The pins store, set by Vercel's Upstash for Redis integration (free plan, `iad1`, no read regions: a read region could answer an old version). Without them `/v1/pins` answers `servicePaused` |
 
 ## Run the checks
