@@ -1,4 +1,4 @@
-<!-- [CREW-CUBED] Design draft, 2026-12-29. Nothing built. Waits on Jason's yes to the sample's look. -->
+<!-- [CREW-CUBED] Design draft, 2026-12-29. Nothing built. The look is Jason's yes (sample 3, 2026-12-29); the design still wants its review. -->
 
 # Custom cubes: a customer makes their own
 
@@ -8,8 +8,9 @@ Crew HQ and Home Base.
 ## In short
 
 A cube is put together from parts that all fit one body. The customer sees it change as they pick. Both apps draw it from
-the same parts, so it walks, sits and carries things in Crew HQ and in Home Base like any other cube. No AI makes a cube
-while a customer waits, and a cube costs us nothing.
+the same parts, so it walks, sits and carries things in Crew HQ and in Home Base like any other cube. The finished picture
+is also given to the hub, so notifications, the web and older apps show it. No AI makes a cube while a customer waits, and
+a cube costs us nothing.
 
 ## What a customer picks
 
@@ -24,6 +25,17 @@ while a customer waits, and a cube costs us nothing.
 Never offered: Runner, Posey, Zee, Otto, Ruby and Magnus, nor parts that make one of them. Jason keeps those for paid
 templates.
 
+## The look
+
+Jason's yes to the third sample: the glossy rounded body, chunky legs with big boots, and arms joined as on the cubes we
+have. The near arm sits in a round metal socket on the side of the body, with a ball shoulder and a bent elbow; the far
+one comes from behind and closes its fist around what it holds. A cube that holds nothing has both hands down.
+
+From back to front: legs, body, face, clothes, hat, the thing held, arms. The rings stay metal, everything else of the
+body, arms and legs takes the color. Each thing to hold has its own point where the fist takes it.
+
+These arms are the portrait's. In Crew HQ and Home Base the cube has the arm and leg pieces that move, as all cubes there.
+
 ## Why it works in both houses
 
 Crew HQ and Home Base are one engine with two sets, and the characters are the same in both. Since the Home Crew's cubes,
@@ -33,16 +45,32 @@ the scenes stay as they are.
 
 ## Where the choice is kept
 
-In the Crew Member's own look at the hub, where the picked cube is kept today, so every phone and computer of the
-workspace sees it and nothing of ours has to store it:
+In our service, one short code and one color per Crew Member and workspace, next to the pins. Both apps read them with
+the list of the crew and keep them on the device.
 
-- `color` holds the color.
-- `sticker` of kind `icon` holds a short code for the parts: letters and digits, 64 at most, which is all the hub allows there.
+Not in the hub's look, which was the first idea. Tried on the test workspace on 2026-12-29: the hub does save a code in
+`sticker` and any `color`, unchanged. But it takes both out again for every client without a new enough build number of
+Rerun's own (`legacy-client.ts`), and that is every request of the desktop app and maybe our phone builds. With the
+sticker it also takes the picture. What does come back unchanged (`eyes`, `mouth`, `material`) has too few places.
 
-To prove before anything is built on it: that the hub saves a code that is no icon of its own and gives it back unchanged.
-If it does not, our service keeps the choice instead.
+Only somebody who may edit that Crew Member may save, and the service asks the hub, not the app. A Crew Member that is
+deleted takes its code along. A code with a part the app does not know draws the rest without it.
 
-An app from before custom cubes shows one of the 40 cubes. A code with a part the app does not know draws the rest without it.
+## The finished picture
+
+The app draws the cube once at 512 pixels and sends it to our service with the code. The service gives it to the hub as
+that Crew Member's own picture, with the person's session, by the action behind the web page's own upload button
+(`uploadCoworkerImageAction`, called as `lib/hub-actions.ts` calls the others). The hub checks the right to edit, and the
+picture never enters the shared library of 60.
+
+So notifications, the web and an app from before custom cubes show the right cube, and it works from the phone as from the
+desktop. The code is saved after the picture: if the picture is refused, nothing changes and the person is told.
+
+Tried against the live hub on 2026-12-29 without a session: the call with a picture was read and answered
+`notAuthenticated`. A signed-in upload was not tried.
+
+A later pick of one of our own cubes, or of a library picture, ends the custom cube: the code only counts while the Crew
+Member wears the picture that was uploaded with it.
 
 ## Loading (Jason, 2026-12-29: "make sure the colors, faces, hats and accessories load well", on desktop and mobile)
 
@@ -60,17 +88,6 @@ It is done when, in the built apps and not a demo: every part and the short row 
 Android; a list of 50 custom cubes scrolls without a gap; Crew HQ and Home Base hold their speed with a full house of them;
 and all of it again with the network off.
 
-## Notifications and the web
-
-Those draw a picture and know nothing of parts. The hub lets a Crew Member wear a picture uploaded for it alone, outside
-the shared library of 60, but only its web page can upload one today:
-
-- **Desktop:** it shows that page, so it can upload the finished cube. To prove.
-- **Phone:** no way found yet. A cube made on the phone would show another cube in notifications until Rerun opens the
-  upload to apps, or the desktop app is opened.
-
-An uploaded picture is drawn today as a photo in a frame. Our apps have to look for the code first.
-
 ## Where it is made
 
 A "Make your own" tile at the end of the cube picker: the big cube on top, then a row for each part, and a dice for a
@@ -79,25 +96,26 @@ whoever may edit that Crew Member, as today.
 
 ## The art
 
-Every part is made against one blank body from the same angle, so all of them fit. Borrowed parts do not: a rough try with
-the hats of three Home cubes left gaps, while the tint and the faces held.
+Every part is made against one blank body from the same angle, so all of them fit. What works: the blank body is painted
+magenta, the part is drawn on that picture, the magenta is cut away, and the black screen lines the part up.
 
-| Step | Pictures | Cost at $0.03 each |
-|---|---|---|
-| Sample | The blank body, its limbs, 3 hats, 3 outfits, 3 things to hold: 11 | About $0.35, $1 at most |
-| First set | 27 more | About $0.80, $2 with second tries |
+The sample is done: body, arms, legs, 3 hats, 3 outfits, 3 things to hold, 16 pictures, $0.32. The first set needs 27
+more, about $0.60.
 
 ## Steps
 
-1. **The sample.** Jason looks at it and says yes, or what to change.
-2. **The two proofs:** the code in the look, and the desktop upload, on the test workspace.
+1. **The sample.** Done, Jason's yes.
+2. **The two proofs.** Done, but for a signed-in upload.
 3. **A review of this design**, then the model in `packages/contracts`: the parts, the code, what goes on top of what.
-4. **Both apps draw it:** portrait, chats, Crew HQ, Home Base, the phone's widget.
-5. **The editor**, phone and desktop.
-6. **The rest of the art.**
+4. **The service:** saving, reading, the picture.
+5. **Both apps draw it:** portrait, chats, Crew HQ, Home Base, the phone's widget.
+6. **The editor**, phone and desktop.
+7. **The rest of the art.**
 
 ## Risks
 
+- The upload action is no contract of Rerun's: a change there stops new custom cubes until we follow. Those already made
+  stay. The test that watches the other actions covers this one too.
 - The size of the apps: 37 pictures at about 10 KB are under 400 KB in each.
 - A light color hides the light edge of the limbs, and black loses its shading. The short row is picked by eye; any
   other color is kept away from pure black and white.
