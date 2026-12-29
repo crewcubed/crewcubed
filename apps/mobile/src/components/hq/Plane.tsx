@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     shaft: { position: 'absolute', left: 0, backgroundColor: '#3d434f' },
     overlay: { position: 'absolute', top: 0, left: 0 },
     station: { position: 'absolute', bottom: -2, left: -5, width: STATION_WIDTH, height: STATION_HEIGHT },
-    stationGlow: { position: 'absolute', bottom: -3, left: 0, width: 58, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,200,90,0.85)' },
+    stationGlow: { position: 'absolute', bottom: -2, left: 9, width: 40, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,214,140,0.4)' },
     gone: { display: 'none' },
     desk: { position: 'absolute', width: DESK_WIDTH, height: DESK_HEIGHT, transformOrigin: '50% 100%' },
     backDesk: { transform: [{ scale: 0.92 }] },

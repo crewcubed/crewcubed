@@ -160,7 +160,7 @@ export function hqFloors(input: HqInput, map: HqSetMap = hqSetMap(input.setId)):
     return {
         width,
         height: top,
-        roofSign: input.workspaceName?.trim() || null,
+        roofSign: home ? null : input.workspaceName?.trim() || null,
         roofHeight: map.roofHeight,
         elevator: { x: 0, width: map.elevatorWidth },
         ...(map.stairsWidth ? { stairs: { x: map.elevatorWidth, width: map.stairsWidth } } : {}),

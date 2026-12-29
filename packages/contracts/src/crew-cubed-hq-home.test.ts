@@ -23,6 +23,7 @@ describe("a home's floors", () => {
         expect(doors.every((door) => door.kind === 'family-door' && door.y === top!.floorLine && door.x < home.width)).toBe(true)
         expect(top).toMatchObject({ top: home.roofHeight, height: HQ_MANSION_MAP.storeyHeight })
         expect(home.roofHeight).toBeGreaterThan(0)
+        expect(home.roofSign).toBeNull()
         expect(doors.length).toBeGreaterThanOrEqual(4)
         expect(doors.slice(0, 5).map((door) => door.x - top!.rooms[0]!.x)).toEqual([28, 105.5, 178, 252.5, MANSION_DOORS_TILE + 28])
         expect(top!.rooms[0]!.x + top!.rooms[0]!.width).toBeLessThanOrEqual(home.width)

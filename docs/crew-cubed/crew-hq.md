@@ -665,7 +665,7 @@ Done when: `crew-cubed-messages.test.ts` passes and no Crew HQ key in a non-Engl
 
 In a home (the mansion set) the top floor belongs to the family, and nobody ever sees them (Jason,
 2026-12-28: no family is drawn, and nobody leaves the house). `hqFloors` puts one `family` floor on top, a
-full storey as wide as the house, under the roof: a landing of closed double doors with light behind the
+full storey as wide as the house, under a roof that carries no name sign (`roofSign` is null in a home): a landing of closed double doors with light behind the
 glass. The wall is one picture repeated every `MANSION_DOORS_TILE` (281) px, and each of its four doors is a
 `family-door` spot. A scene step `inside(ms)` takes a character through a door: it is out of sight for that
 long, then back where it stood.
