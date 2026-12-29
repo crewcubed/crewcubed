@@ -81,7 +81,7 @@ async function hqLimb(kind: 'arm' | 'leg', colour: string): Promise<{ left: stri
         context.drawImage(over, 0, 0)
         return canvas.toDataURL()
     }
-    return { left: drawn(false), right: drawn(true) }
+    return { left: drawn(false), right: kind === 'arm' ? drawn(true) : drawn(false) }
 }
 
 export type HqCubeArt = { body: string; armL: string; armR: string; legL: string; legR: string }

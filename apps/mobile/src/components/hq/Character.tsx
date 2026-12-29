@@ -5,7 +5,7 @@
 // pictures (shapes in its colour where it has none) turned by plain transforms, in the still pose of its status, with the status mark. A tap opens
 // its chat. The rig's values are registered in the cast, where the driver moves them.
 
-import { customCubeInHq, customCubeLayers, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type HqPose, type HqStatus } from '@rerun/contracts'
+import { CUSTOM_CUBE_LIMBS, customCubeInHq, customCubeLayers, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type HqPose, type HqStatus } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { memo, use, useEffect, useMemo } from 'react'
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
@@ -75,18 +75,21 @@ export function useRig(id: string, base: { x: number; y: number }, pose: HqPose,
 
 // A cube's own limb picture where it has one (shoulder or hip at the top centre, the pivot), else a
 // shape in its colour.
-// `parts`: a custom cube's limb, the left one or that one mirrored, tinted in its colour.
-function Limb({ angle, swing, style, colour, art, parts }: { angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number; parts?: { kind: 'arm' | 'leg'; mirrored?: true } | false }) {
+// `part`: a custom cube's limb, tinted in its colour and hung where its body has its joints; the right arm is the left one mirrored.
+function Limb({ angle, swing, style, colour, art, part }: { angle: SharedValue<number>; swing: SharedValue<number>; style: StyleProp<ViewStyle>; colour: string; art?: number; part?: keyof typeof CUSTOM_CUBE_LIMBS | false }) {
     const turned = useAnimatedStyle(() => ({ transform: limbTransform(swing.get(), angle.get()) }))
-    if (parts)
+    if (part) {
+        const { left, top, width, height, pivotX, pivotY } = CUSTOM_CUBE_LIMBS[part]
+        const kind = part === 'armL' || part === 'armR' ? 'arm' : 'leg'
         return (
-            <Animated.View pointerEvents="none" style={[styles.limbArt, style, turned]}>
-                <View style={[StyleSheet.absoluteFill, parts.mirrored && styles.mirrored]}>
-                    <Image source={CUBE_PARTS[`limb-${parts.kind}-tint`]} tintColor={colour} contentFit="contain" contentPosition="top" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-                    <Image source={CUBE_PARTS[`limb-${parts.kind}-over`]} contentFit="contain" contentPosition="top" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+            <Animated.View pointerEvents="none" style={[styles.limbArt, style, { left: left * S, right: undefined, top: top * S, width: width * S, height: height * S, transformOrigin: `${pivotX * 100}% ${pivotY * 100}%` }, turned]}>
+                <View style={[StyleSheet.absoluteFill, part === 'armR' && styles.mirrored]}>
+                    <Image source={CUBE_PARTS[`limb-${kind}-tint`]} tintColor={colour} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                    <Image source={CUBE_PARTS[`limb-${kind}-over`]} contentFit="fill" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
                 </View>
             </Animated.View>
         )
+    }
     if (art === undefined) return <Animated.View pointerEvents="none" style={[styles.limb, style, { backgroundColor: colour }, turned]} />
     return (
         <Animated.View pointerEvents="none" style={[styles.limbArt, style, turned]}>
@@ -139,12 +142,14 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
     const faded = greyed ? { opacity: GREYED_OPACITY } : null
     const art = face?.limbs
     const custom = !!face?.custom
+    const leftArm = <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} art={art?.armL} part={custom && 'armL'} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
+    const rightArm = <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} art={art?.armR} part={custom && 'armR'} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
     return (
         <>
-            <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} art={art?.legL} parts={custom && { kind: 'leg' }} style={[styles.leg, (art || custom) && styles.legArt, { left: 0.26 * S }, faded]} />
-            <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} art={art?.legR} parts={custom && { kind: 'leg', mirrored: true }} style={[styles.leg, (art || custom) && styles.legArt, { right: 0.26 * S }, faded]} />
+            <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} art={art?.legL} part={custom && 'legL'} style={[styles.leg, art && styles.legArt, { left: 0.26 * S }, faded]} />
+            <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} art={art?.legR} part={custom && 'legR'} style={[styles.leg, art && styles.legArt, { right: 0.26 * S }, faded]} />
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
-                <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} art={art?.armL} parts={custom && { kind: 'arm' }} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
+                {custom ? rightArm : leftArm}
                 <Body face={face} />
                 {face && !face.whole && <Hat body={face.body} upload={face.kind === 'upload'} size={S} />}
                 {cap && <View pointerEvents="none" style={[styles.cap, { backgroundColor: cap }]} />}
@@ -153,7 +158,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
                         <PropIcon prop={held.back} size={14} />
                     </View>
                 )}
-                <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} art={art?.armR} parts={custom && { kind: 'arm', mirrored: true }} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
+                {custom ? leftArm : rightArm}
                 {held.hand && (
                     <Animated.View pointerEvents="none" style={[styles.hand, { right: ((armInset.r - 14) / 100) * S }, hand]}>
                         <PropIcon prop={held.hand} size={16} />

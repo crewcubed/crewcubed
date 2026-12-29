@@ -5,7 +5,7 @@
 // none), in the still pose of its status, with the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
-import { HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import { CUSTOM_CUBE_LIMBS, HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { Hat } from './season'
 
@@ -22,7 +22,14 @@ export const limbTransform = (angle: number) => `rotateX(${angle}deg)`
 // long, and rotateX only shortens it (past 90 degrees it points up). A held prop sits there.
 export const handTop = (angle: number) => 42 + 28 * Math.cos((angle * Math.PI) / 180)
 export const torsoTransform = (pose: HqLimbs) => `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)`
-const limb = (angle: number, art: string | undefined): CSSProperties => ({ transform: limbTransform(angle), backgroundImage: art && `url("${art}")` })
+const share = (part: number) => `${part * 100}%`
+function limb(angle: number, face: HqFace, name: keyof typeof CUSTOM_CUBE_LIMBS): CSSProperties {
+    const art = face.limbs?.[name]
+    const drawn: CSSProperties = { transform: limbTransform(angle), backgroundImage: art && `url("${art}")` }
+    if (!face.custom) return drawn
+    const { left, top, width, height, pivotX, pivotY } = CUSTOM_CUBE_LIMBS[name]
+    return { ...drawn, left: share(left), right: 'auto', top: share(top), width: share(width), height: share(height), transformOrigin: `${share(pivotX)} ${share(pivotY)}` }
+}
 
 // Where the driver shows a prop or a bubble: an empty sprite until a scene sets one.
 const Slot = ({ name }: { name: 'hand' | 'back' }) => (
@@ -66,16 +73,18 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
         '--hq-arm-l': `${face.body.l - 4}%`,
         '--hq-arm-r': `${face.body.r - 4}%`,
     } as CSSProperties
+    const leftArm = <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face, 'armL')} />
+    const rightArm = <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face, 'armR')} />
     return (
         <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''}`} data-agent={id} data-status={status} data-rest-z={back ? 1 : 3} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
-            <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face.limbs?.legL)} />
-            <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face.limbs?.legR)} />
+            <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face, 'legL')} />
+            <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face, 'legR')} />
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
-                <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face.limbs?.armL)} />
+                {face.custom ? rightArm : leftArm}
                 <Body face={face} />
                 {!face.whole && <Hat body={face.body} plain={face.kind !== 'cube'} />}
                 <Slot name="back" />
-                <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face.limbs?.armR)} />
+                {face.custom ? leftArm : rightArm}
                 <Slot name="hand" />
             </span>
             <span className="hq-bubble" data-slot="bubble" aria-hidden="true" data-empty="" />

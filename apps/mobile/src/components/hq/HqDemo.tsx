@@ -24,9 +24,10 @@ import { HqScreen } from './HqScreen'
 const COLOURS = ['2b8cf0', 'f26a1b', '7a3df0', 'e83a7a', '17a673', 'f2c21b', 'd92b2b', '0f1b4c', 'f4f4f2', '1a1a1a']
 const partAt = (parts: readonly string[], at: number) => ['-', ...parts][at % (parts.length + 1)]
 
+const codeAt = (at: number) => ['1', CUSTOM_CUBE_FACES[at % CUSTOM_CUBE_FACES.length], partAt(CUSTOM_CUBE_HATS, at), partAt(CUSTOM_CUBE_CLOTHES, at + Math.floor(at / 4)), partAt(CUSTOM_CUBE_HELD, at + 1), COLOURS[at % COLOURS.length]].join('.')
+const DEMO_CODES = Object.fromEntries(Array.from({ length: 500 }, (_, at) => [`demo-${at}`, codeAt(at)]))
+
 function inCustomCubes(coworkers: HomeCoworker[]): HomeCoworker[] {
-    const codeAt = (at: number) => ['1', CUSTOM_CUBE_FACES[at % CUSTOM_CUBE_FACES.length], partAt(CUSTOM_CUBE_HATS, at), partAt(CUSTOM_CUBE_CLOTHES, at + Math.floor(at / 4)), partAt(CUSTOM_CUBE_HELD, at + 1), COLOURS[at % COLOURS.length]].join('.')
-    rememberCustomCubes(Object.fromEntries(coworkers.map((_, at) => [`demo-${at}`, codeAt(at)])))
     return coworkers.map((coworker, at) => {
         const image = { id: `demo-${at}`, url: `/coworker-images/demo-${at}.webp` }
         return at === 0 ? coworker : { ...coworker, look: { eyes: 'dot', mouth: 'smile', color: '#2563eb', image, upload: image } }
@@ -41,6 +42,9 @@ export function HqDemo() {
     // The demo's hat stays in the demo: Crew HQ itself goes back to the date.
     useEffect(() => () => setDevSeason(undefined), [])
     const fixture = useMemo(() => (set === 'home' ? hqHomeFixture() : hqFixture(Number(depts ?? 8), Number(crew ?? 30))), [crew, depts, set])
+    useEffect(() => {
+        if (cubes === 'custom') rememberCustomCubes(DEMO_CODES)
+    }, [cubes])
     const coworkers = useMemo(() => (cubes === 'custom' ? inCustomCubes(fixture.coworkers) : fixture.coworkers), [fixture, cubes])
     const locale = useLocale() as Locale
     const timeZone = useTimeZone()

@@ -54,12 +54,15 @@ const CHIEF_PICTURE: number = require('../../../assets/images/chief.png')
 // any other library picture is drawn as it came, with the fallback body box.
 const CHIEF_FACE: HqFace = { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null }
 
+// How far in from the right a custom cube's hand holds things, in % like the insets above.
+const CUSTOM_HAND_INSET = 11
+
 // `names`: the library's picture names by id; a library picture named after a cube (or Chief, the 41st) is that cube.
 export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}, codes: CustomCubeCodes = {}): HqFace {
     const look = coworker.look ?? null
     const picture = pickHidesPicture(look) ? undefined : pictureAddress(look?.image?.url, apiUrl)
     const custom = picture ? customCubeOf(customCubeCodeWorn(look, codes)) : null
-    if (custom && picture) return { source: picture, kind: 'cube', body: bodies.fallback, colour: custom.color, limbs: null, whole: true, custom }
+    if (custom && picture) return { source: picture, kind: 'cube', body: { ...bodies.fallback, r: CUSTOM_HAND_INSET }, colour: custom.color, limbs: null, whole: true, custom }
     const named = picture?.toLowerCase().match(/(?:^|\/)(?:cube-)?([a-z]+)(?:@\dx)?\.(?:png|webp|jpe?g)(?:[?#].*)?$/)?.[1]
     const servedCube = named ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === named) : undefined
     const libraryName = picture && look?.image?.id ? names[look.image.id]?.trim().toLowerCase() : undefined
