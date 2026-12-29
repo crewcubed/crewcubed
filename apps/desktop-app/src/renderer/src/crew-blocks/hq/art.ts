@@ -7,6 +7,11 @@ import bed from './art/mansion/bed.webp'
 import butlersOffice from './art/mansion/butler-office.webp'
 import mansionHall from './art/mansion/hall.webp'
 import mansionQuarters from './art/mansion/quarters.webp'
+import teaIcebox from './art/mansion/tea-icebox.webp'
+import teaSettee from './art/mansion/tea-settee.webp'
+import teaTable from './art/mansion/tea-table.webp'
+import teaUrn from './art/mansion/tea-urn.webp'
+import tearoom from './art/mansion/tearoom.webp'
 import wardrobe from './art/mansion/wardrobe.webp'
 import bagStand from './art/corporate/bag-stand.webp'
 import bag from './art/corporate/bag.webp'
@@ -63,7 +68,7 @@ export const STATION_ART = Object.fromEntries(HQ_STATIONS.map((station) => [stat
 
 // The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
 // Butler's small office and the rest of his Wing beside it.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters, breakroom: tearoom, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
 
 
 export const ROOM_ART: Record<HqRoomKind, string> = {
@@ -121,6 +126,16 @@ export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>>
     gym: [{ src: weightSet, spot: 'weight-bench', dx: 0, width: 120, height: 44, front: false }],
     tv: [{ src: tvCouch, spot: 'tv-couch', dx: 0, width: 150, height: 87, front: false }],
     balcony: [{ src: loungeChairs, spot: 'balcony-rail', dx: -62, width: 110, height: 29, front: false }],
+}
+
+// The mansion's breakroom is the crew's tea room: the same spots, its own pieces.
+export const MANSION_ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    breakroom: [
+        { src: teaUrn, spot: 'coffee-machine', dx: 0, width: 25, height: 40, front: false },
+        { src: teaIcebox, spot: 'water-cooler', dx: 0, width: 15.5, height: 48, front: false },
+        { src: teaTable, spot: 'snack-table', dx: 0, width: 25, height: 34, front: false },
+        { src: teaSettee, spot: 'couch', dx: 2, width: 42.5, height: 28, front: false },
+    ],
 }
 
 export const DESK_ART = { desk, chiefDesk, chiefChair, lampOn, screenLit, door, elevator, elevatorChief, car }

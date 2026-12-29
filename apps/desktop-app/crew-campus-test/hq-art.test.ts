@@ -45,9 +45,9 @@ describe('the corporate set art', () => {
 describe('the mansion set art', () => {
     const MANSION = join(__dirname, '../src/renderer/src/crew-blocks/hq/art/mansion')
 
-    it('stays under 360 KB in all', () => {
+    it('stays under 420 KB in all', () => {
         const total = readdirSync(MANSION).reduce((sum, name) => sum + statSync(join(MANSION, name)).size, 0)
-        expect(total).toBeLessThan(360 * 1024)
+        expect(total).toBeLessThan(420 * 1024)
     })
 
     it.each([...HQ_WING_WALLS, ...HQ_PLAIN_WING_WALLS])('has a wall for the %s Wing', (wall) => {

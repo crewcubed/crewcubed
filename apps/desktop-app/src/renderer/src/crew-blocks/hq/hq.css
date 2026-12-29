@@ -33,6 +33,7 @@
 .hq-room-family { background: linear-gradient(115deg, transparent 46%, rgb(160 168 184 / 0.35) 48%, transparent 51%) 0 0 / 46px 100%, linear-gradient(70deg, transparent 60%, rgb(190 180 160 / 0.3) 62%, transparent 64%) 0 0 / 71px 100%, linear-gradient(#ffffff, #eef0f4); box-shadow: none; }
 .hq-roof[hidden] { display: none; }
 .hq-overlay.is-home { clip-path: inset(0 -200px -200px -200px); }
+.hq.is-home .hq-corridor { background-image: url('./art/mansion/corridor.webp'); box-shadow: inset 2px 0 0 #c9a15a; }
 .hq-stairs { position: absolute; bottom: 0; background: url('./art/mansion/hall.webp') 0 0 / auto 100% repeat-x; }
 .dark .hq-stairs, .dark .hq-room-family { filter: brightness(0.82) saturate(0.92); }
 .hq-night .hq-stairs { filter: brightness(0.75); }

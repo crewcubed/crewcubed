@@ -14,7 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { AppText } from '@/components/ui/AppText'
 
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE, STATION_HEIGHT, STATION_WIDTH, type HqFurniture } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, MANSION_ROOM_FURNITURE, ROOM_FURNITURE, STATION_HEIGHT, STATION_WIDTH, type HqFurniture } from './art'
 import { HqCastContext } from './cast'
 import { Character } from './Character'
 import { LampOn, ScreenLit } from './Decor'
@@ -52,9 +52,10 @@ function Hanging({ item, fixture, style }: { item: HqFurniture; fixture: string;
 }
 
 function Furniture({ plane }: { plane: HqPlane }) {
+    const home = plane.floors.some(floor => floor.kind === 'family')
     return plane.floors.flatMap((floor, index) =>
         floor.rooms.flatMap(room =>
-            (ROOM_FURNITURE[room.kind] ?? []).flatMap((item, order) => {
+            ((home && MANSION_ROOM_FURNITURE[room.kind]) || ROOM_FURNITURE[room.kind] || []).flatMap((item, order) => {
                 const spot = room.spots.find(each => each.kind === item.spot)
                 if (!spot) return []
                 const at = { position: 'absolute' as const, left: spot.x + item.dx - item.width / 2, top: floor.floorLine - item.height - (item.rise ?? 0), width: item.width, height: item.height, zIndex: item.front ? 7 : 2 }

@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqRoom, type HqStatus } from '@rerun/contracts'
 import type { HqFace } from './adapt'
-import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, ROOM_FURNITURE } from './art'
+import { BED_ART, BED_HEIGHT, BED_WIDTH, CHIEF_CHAIR_HEIGHT, CHIEF_CHAIR_WIDTH, CHIEF_DESK_HEIGHT, CHIEF_DESK_WIDTH, DESK_ART, DESK_HEIGHT, DESK_WIDTH, MANSION_ROOM_FURNITURE, ROOM_FURNITURE } from './art'
 import { Character } from './Character'
 
 export type Seated = { id: string; label: string; face: HqFace; status: HqStatus }
@@ -23,7 +23,7 @@ export function Overlay({ plane, seated, stations, onPick, children }: Props) {
         <div className={`hq-overlay ${home ? 'is-home' : ''}`} style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor, index) =>
                 floor.rooms.flatMap((room) =>
-                    (ROOM_FURNITURE[room.kind] ?? []).flatMap((item) => {
+                    ((home && MANSION_ROOM_FURNITURE[room.kind]) || ROOM_FURNITURE[room.kind] || []).flatMap((item) => {
                         const spot = room.spots.find((each) => each.kind === item.spot)
                         if (!spot) return []
                         const at = { left: spot.x + item.dx - item.width / 2, top: floor.floorLine - item.height - (item.rise ?? 0), width: item.width, height: item.height, zIndex: item.front ? 7 : 2 }

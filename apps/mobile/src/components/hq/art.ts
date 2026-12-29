@@ -77,7 +77,7 @@ export const STATION_HEIGHT = 44
 const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
 // The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
 // Butler's small office and the rest of his Wing beside it.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters, 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters, breakroom: art(require('./art/mansion/tearoom.webp'), 280, 120), 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
 
 
 export const STAIRWELL_ART = art(require('./art/mansion/hall.webp'), 280, 120)
@@ -102,6 +102,18 @@ export const ROOM_ART: Record<HqRoomKind, Picture> = {
 export const PENTHOUSE_WALL_KINDS: ReadonlySet<HqRoomKind> = new Set(['chiefs-desk', 'conference', 'golf', 'hoop', 'punching-bag', 'gym', 'tv'])
 
 export const TERRACE_ART = art(require('./art/corporate/terrace.webp'), 315.5, 240)
+export const MANSION_HALLWAY_ART = art(require('./art/mansion/corridor.webp'), 280, 120)
+
+// The mansion's breakroom is the crew's tea room: the same spots, its own pieces.
+export const MANSION_ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    breakroom: [
+        { source: require('./art/mansion/tea-urn.webp'), spot: 'coffee-machine', dx: 0, width: 25, height: 40, front: false },
+        { source: require('./art/mansion/tea-icebox.webp'), spot: 'water-cooler', dx: 0, width: 15.5, height: 48, front: false },
+        { source: require('./art/mansion/tea-table.webp'), spot: 'snack-table', dx: 0, width: 25, height: 34, front: false },
+        { source: require('./art/mansion/tea-settee.webp'), spot: 'couch', dx: 2, width: 42.5, height: 28, front: false },
+    ],
+}
+
 export const HALLWAY_ART = art(require('./art/corporate/hallway.webp'), 272.5, 120)
 
 // As the desktop's ROOM_FURNITURE (HQ/art.ts): what a scene uses in a room, on the floor line at its
