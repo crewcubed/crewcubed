@@ -68,6 +68,11 @@ describe('the frame of a custom cube', () => {
                 expect(top + height).toBeLessThanOrEqual(y + side)
             }
         }
+        const [left, , width] = CUBE_PART_BOXES['body-tint']
+        for (const cube of every) {
+            const { x, side } = customCubeFrame(cube)
+            expect(Math.abs(x + side / 2 - (left + width / 2))).toBeLessThanOrEqual(1)
+        }
         expect(customCubeFrame(plain).side).toBeLessThan(customCubeFrame({ ...plain, hat: 'chef' }).side)
     })
 })
