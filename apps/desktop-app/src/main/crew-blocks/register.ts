@@ -20,6 +20,7 @@ import { readConversationsOverview } from '../crew-cubed/conversations-overview'
 import { CREW_BLOCKS_EVENTS, registerBlocksIpc } from './ipc'
 import { allowPictures, cachedPicture, forgetPictures, loadPicture, pictureFailed } from './pictures'
 import { cubeIndexFor, cubePicture } from '../crew-cubed/cubes'
+import { customCubeCodeFor, learnCustomCubes } from '../crew-cubed/custom-cubes'
 import { resizePicture } from '../crew-cubed/picture-resize'
 import { overviewClock, townClock } from './schedule'
 import { createCampusView, type CampusView } from './window'
@@ -151,7 +152,9 @@ function forWindow(current: Snapshot | null): Snapshot | null {
             // [CREW-CUBED] A picked cube over a library picture, body and limbs alike (Jason, 2026-12-17).
             const shown = agent.pictureUrl && !pickHidesPicture(agent.look) ? agent.pictureUrl : null
             const sized = shown ? cachedPicture(shown) : null
-            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128, cube: null }
+            const customCube = shown ? customCubeCodeFor(agent.look) : null
+            if (sized) return { ...agent, pictureUrl: sized.card256, pictureTile: sized.tile128, cube: null, customCube, ...(customCube && { pictureKind: 'cutout' as const }) }
+            if (customCube) return { ...agent, pictureUrl: null, pictureTile: null, cube: null, customCube, pictureKind: 'cutout' }
             const cube = shown && !pictureFailed(shown) ? null : cubePicture(agent.id, agent.look)
             return { ...agent, pictureUrl: cube, pictureTile: cube, pictureKind: cube ? 'cutout' : 'buddy', cube: cube ? cubeIndexFor(agent.id, agent.look) : null }
         }),
@@ -251,6 +254,7 @@ async function readTownOnce(): Promise<boolean> {
     snapshot = snapshotFrom(id, workspaceNameOf(workspaces.body, id), readBoxes(boxes.body), listed, dock, origin, pending, hasChiefOfStaff(me.status === 'ok' ? me.body : null))
     push()
     void loadPictures(origin)
+    learnCustomCubes(snapshot.agents.map((agent) => agent.look), push)
     return true
 }
 

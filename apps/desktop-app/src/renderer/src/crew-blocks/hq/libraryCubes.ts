@@ -134,11 +134,11 @@ function cubeOfPicture(src: string): Promise<LibraryCube | null> {
     return asked
 }
 
-type Wearer = { id: string; pictureTile?: string | null; pictureUrl: string | null; pictureKind: string; cube: number | null }
+type Wearer = { id: string; pictureTile?: string | null; pictureUrl: string | null; pictureKind: string; cube: number | null; customCube?: string | null }
 
 // The cube (or Chief) each Crew Member's library picture is a copy of, by Crew Member id, once it is known.
 export function useLibraryCubes(agents: readonly Wearer[] | undefined): Map<string, LibraryCube> {
-    const asked = (agents ?? []).filter(agent => agent.pictureKind === 'cutout' && agent.cube === null && (agent.pictureTile ?? agent.pictureUrl))
+    const asked = (agents ?? []).filter(agent => agent.pictureKind === 'cutout' && agent.cube === null && !agent.customCube && (agent.pictureTile ?? agent.pictureUrl))
     const key = asked.map(agent => `${agent.id}=${agent.pictureTile ?? agent.pictureUrl}`).join('|')
     const [found, setFound] = useState<{ key: string; cubes: Map<string, LibraryCube> } | null>(null)
     useEffect(() => {
