@@ -31,20 +31,19 @@ describe('hqInputFrom', () => {
 })
 
 describe('hqFaceOf', () => {
-    it('clips a shipped cube to its measured body, in its measured colour', () => {
+    it('draws a shipped cube whole from its own body art, in its measured colour', () => {
         const name = CUBE_NAMES[4]
         const cube = (bodies.cubes as Record<string, { l: number; r: number; t: number; colour: string }>)[name]
-        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: 4 }))).toEqual({ picture: 'data:x', kind: 'cube', body: cube, colour: cube.colour, limbs: expect.objectContaining({ armL: expect.stringContaining(`${name.toLowerCase()}/arm-l`) }) })
+        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: 4 }))).toEqual({ picture: expect.stringContaining(`bodies/${name.toLowerCase()}`), whole: true, kind: 'cube', body: cube, colour: cube.colour, limbs: expect.objectContaining({ armL: expect.stringContaining(`${name.toLowerCase()}/arm-l`) }) })
     })
 
-    it("draws a Home Crew cube from its own body art, whole, with its own arms and legs", () => {
-        for (const name of HOME_CUBE_NAMES) {
+    it("draws every cube with its own body, arms and legs", () => {
+        for (const name of CUBE_NAMES) {
             const face = hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: CUBE_NAMES.indexOf(name) }))
             expect(face.whole, name).toBe(true)
             expect(face.picture, name).toContain(`bodies/${name.toLowerCase()}`)
             expect(face.limbs?.legR, name).toContain(`${name.toLowerCase()}/leg-r`)
         }
-        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', cube: 4 })).whole).toBeUndefined()
     })
 
     it('has limb art for every shipped cube and the Chief of Staff', () => {
@@ -61,8 +60,8 @@ describe('hqFaceOf', () => {
         expect(hqFaceOf(agent('a'))).toEqual({ picture: null, kind: 'plain', body: bodies.fallback, colour: hashedBuddyLook('a').color, limbs: null })
     })
 
-    it("gives the Chief of Staff his own picture and body", () => {
-        expect(hqFacesFrom(snap(), 'chief.png').get(CHIEF_ID)).toEqual({ picture: 'chief.png', kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') })
+    it("draws the Chief of Staff as Chief", () => {
+        expect(hqFacesFrom(snap()).get(CHIEF_ID)).toEqual({ picture: expect.stringContaining('bodies/chief'), whole: true, kind: 'cube', body: bodies.cubes.Chief, colour: bodies.cubes.Chief.colour, limbs: hqLimbArt('chief') })
     })
 })
 

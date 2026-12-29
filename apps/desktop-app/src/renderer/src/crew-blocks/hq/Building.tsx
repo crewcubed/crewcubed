@@ -28,7 +28,6 @@ type Props = {
     snapshot: Snapshot | null
     list: HqList
     strings: BlocksStrings
-    chiefPicture: string
     hidden: boolean
     behind: boolean
     // [CREW-CUBED] Seasonal themes: the customer's choice, from the web app's switch.
@@ -70,14 +69,14 @@ function usePlane(input: HqInput): { key: string; plane: HqPlane } {
     return cache.current
 }
 
-export function Building({ snapshot, list, strings, chiefPicture, hidden, behind, seasonal, onBattery, handoffs, reducedMotion, onAgent, onDept }: Props) {
+export function Building({ snapshot, list, strings, hidden, behind, seasonal, onBattery, handoffs, reducedMotion, onAgent, onDept }: Props) {
     const input = useMemo(() => hqInputFrom(snapshot), [snapshot])
     const { key: planeKey, plane } = usePlane(input)
     const scroller = useRef<HTMLDivElement>(null)
     const planeElement = useRef<HTMLDivElement>(null)
     const libraryCubes = useLibraryCubes(snapshot?.agents)
     const customCubes = useCustomCubes(snapshot?.agents)
-    const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes, customCubes), [snapshot, chiefPicture, libraryCubes, customCubes])
+    const faces = useMemo(() => hqFacesFrom(snapshot, libraryCubes, customCubes), [snapshot, libraryCubes, customCubes])
     const phase = useSkyPhase(hidden)
     const walls = useMemo(() => deptWalls(plane), [plane])
     // [CREW-CUBED] Home Base: in the mansion a Wing shows its own wall. The plane is rebuilt when a Wing is renamed.

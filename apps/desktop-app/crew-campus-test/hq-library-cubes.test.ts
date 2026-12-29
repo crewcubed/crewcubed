@@ -22,12 +22,12 @@ describe('library pictures that are cubes', () => {
     it('draws such a Crew Member as its cube, arms and legs included', () => {
         const agent: SnapshotAgent = { id: 'a', name: 'a', boxId: 'b', createdOrder: 0, status: 'idle', disabled: false, pictureUrl: 'data:image/webp;base64,x', pictureTile: null, pictureKind: 'cutout', cube: null, templateId: null, look: null }
         const snapshot: Snapshot = { workspaceId: '7', workspaceName: 'Acme', boxes: [], agents: [agent], chief: { agentId: CHIEF_ID, status: 'idle' }, pending: 0, fetchedAt: '', note: null }
-        expect(hqFacesFrom(snapshot, 'chief.png').get('a')?.limbs).toBeNull()
-        const face = hqFacesFrom(snapshot, 'chief.png', new Map([['a', CUBE_NAMES.indexOf('Chase')]])).get('a')
+        expect(hqFacesFrom(snapshot).get('a')?.limbs).toBeNull()
+        const face = hqFacesFrom(snapshot, new Map([['a', CUBE_NAMES.indexOf('Chase')]])).get('a')
         expect(face?.limbs).not.toBeNull()
-        expect(face?.picture).toBe(agent.pictureUrl)
-        const chief = hqFacesFrom(snapshot, 'chief.png', new Map([['a', 'chief' as const]])).get('a')
-        expect(chief?.picture).toBe('chief.png')
+        expect(face?.picture).toContain('bodies/chase')
+        const chief = hqFacesFrom(snapshot, new Map([['a', 'chief' as const]])).get('a')
+        expect(chief?.picture).toContain('bodies/chief')
         expect(chief?.limbs).not.toBeNull()
     })
 })

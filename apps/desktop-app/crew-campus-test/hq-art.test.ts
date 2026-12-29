@@ -65,15 +65,15 @@ describe("the Home Crew's cube art", () => {
         for (const part of ['arm-l', 'arm-r', 'leg-l', 'leg-r']) expect(statSync(join(HQ, 'limbs', cube, `${part}.webp`)).size).toBeLessThan(8 * 1024)
     })
 
-    it('has body art for no other cube', () => {
-        expect(readdirSync(join(HQ, 'bodies')).sort()).toEqual(HOME_CUBE_NAMES.map((name) => `${name.toLowerCase()}.webp`).sort())
+    it('has body art for every cube', () => {
+        expect(readdirSync(join(HQ, 'bodies')).sort()).toEqual(CUBE_NAMES.map((name) => `${name.toLowerCase()}.webp`).sort())
     })
 })
 
 describe('cube bodies', () => {
-    it('measures every shipped cube and the Chief of Staff', () => {
+    it('measures every shipped cube', () => {
         expect(Object.keys(bodies.cubes).sort()).toEqual([...CUBE_NAMES].sort())
-        for (const cube of [...Object.values(bodies.cubes), bodies.chiefOfStaff]) {
+        for (const cube of Object.values(bodies.cubes)) {
             expect(cube.colour).toMatch(/^#[0-9a-f]{6}$/)
             for (const inset of [cube.l, cube.r, cube.t]) expect(inset).toBeGreaterThanOrEqual(0)
             expect(cube.l + cube.r).toBeLessThan(60)

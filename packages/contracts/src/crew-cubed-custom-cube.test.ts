@@ -158,9 +158,9 @@ describe('the arms and legs of a custom cube in Crew HQ', () => {
         const { l, r } = CUSTOM_CUBE_SIDES
         expect(at('armL', { l: l + 2, r }) - at('armL', { l, r })).toBeCloseTo(0.02)
         expect(at('armR', { l, r: r + 6 }) - at('armR', { l, r })).toBeCloseTo(-0.06)
-        expect(cubeLimbBox('armL', { l, r, b: 77 }).left).toBeGreaterThan(at('armL', { l, r }))
-        for (const b of [73, 77]) expect(cubeLimbBox('legL', { l, r, b })).toEqual(cubeLimbBox('legL', { l, r }))
-        expect(cubeLimbBox('armR', { l, r, b: 73 }).top - cubeLimbBox('armR', { l, r }).top).toBeCloseTo(0.04)
+        expect(cubeLimbBox('legL', { l, r, custom: true })).toEqual(cubeLimbBox('legL', { l, r }))
+        const joint = ({ left, top, width, height, pivotX, pivotY }: CubeLimbBox) => [left + pivotX * width, top + pivotY * height]
+        for (const arm of ['armL', 'armR'] as const) joint(cubeLimbBox(arm, { l, r, custom: true })).forEach((place, axis) => expect(place).toBeCloseTo(joint(cubeLimbBox(arm, { l, r }))[axis]!))
         expect(at('legL', { l: l + 2, r: r + 2 })).toBeCloseTo(at('legL', { l, r }))
     })
 })

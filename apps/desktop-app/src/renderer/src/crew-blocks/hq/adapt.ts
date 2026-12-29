@@ -3,7 +3,7 @@
 // The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
 // model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
 
-import { CUBE_NAMES, CUSTOM_CUBE_SIDES, customCubeOf, hqSetIdFor, type HqInput } from '@rerun/contracts'
+import { CUBE_NAMES, CUSTOM_CUBE_SIDES, customCubeOf, customCubeTop, hqSetIdFor, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
 import type { HqCubeArt } from '../../crew-cube/art'
@@ -30,10 +30,10 @@ export function hqInputFrom(snapshot: Snapshot | null): HqInput {
 // Insets of the body box in % of the picture: what is left once the picture's own arms and held props
 // are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame. `plain`: no
 // picture at all, a box in the cube's colour.
-export type HqBody = { l: number; r: number; t: number; b?: number }
+type HqBody = { l: number; r: number; t: number }
 // Each shipped cube's own arm and leg pictures (art/limbs/<name>/), drawn in place of the plain shapes.
 // Null for uploads, plain boxes and library pictures the app has no limbs for.
-export type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
+type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
 // `whole`: the picture is the cube's body art (art/bodies/<name>.webp: body and headwear, no arms, legs or
 // props, 1.5 boxes wide and tall with the box at its bottom centre), drawn unclipped.
 export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
@@ -56,6 +56,14 @@ function lookColour(agent: Pick<SnapshotAgent, 'id' | 'look'>): string {
     return colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : hashedBuddyLook(agent.id).color
 }
 
+// Its own art, or its picture clipped where the app has none.
+function cubeFace(name: string, picture: string | null): HqFace {
+    const cube = CUBES[name]
+    const whole = bodyArt(name)
+    const drawn = { kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? '#64748b', limbs: hqLimbArt(name) } as const
+    return whole ? { ...drawn, picture: whole, whole: true } : { ...drawn, picture }
+}
+
 // A character is 50 px tall, so it draws the 128 px tile, not the card's 256 px picture: a quarter of
 // the decoded memory per Crew Member.
 export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureTile' | 'pictureKind' | 'cube'>): HqFace {
@@ -63,10 +71,7 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     const name = agent.cube === null ? undefined : CUBE_NAMES[agent.cube]
-    const cube = name ? CUBES[name] : undefined
-    const whole = cube && name ? bodyArt(name) : undefined
-    if (cube && name && whole) return { picture: whole, kind: 'cube', body: cube, colour: cube.colour, limbs: hqLimbArt(name), whole: true }
-    return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
+    return name ? cubeFace(name, picture) : { picture, kind: 'cube', body: bodies.fallback, colour: lookColour(agent), limbs: null }
 }
 
 // The colour alone until its pictures are drawn, a few frames later: never the flat photo frame of an upload.
@@ -75,14 +80,14 @@ function customFaceOf(code: string, art: HqCubeArt | undefined): HqFace | null {
     if (!cube) return null
     if (!art) return { picture: null, kind: 'plain', body: bodies.fallback, colour: cube.color, limbs: null }
     const { body, ...limbs } = art
-    return { picture: body, kind: 'cube', body: { ...bodies.fallback, ...CUSTOM_CUBE_SIDES }, colour: cube.color, limbs, whole: true }
+    return { picture: body, kind: 'cube', body: { ...CUSTOM_CUBE_SIDES, t: customCubeTop(cube) }, colour: cube.color, limbs, whole: true }
 }
 
 // `libraryCubes`: the cube a Crew Member's library picture is a copy of (libraryCubes.ts).
-export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, LibraryCube> = new Map(), customCubes: ReadonlyMap<string, HqCubeArt> = new Map()): Map<string, HqFace> {
+export function hqFacesFrom(snapshot: Snapshot | null, libraryCubes: ReadonlyMap<string, LibraryCube> = new Map(), customCubes: ReadonlyMap<string, HqCubeArt> = new Map()): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (!snapshot) return faces
-    const chief: HqFace = { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') }
+    const chief = cubeFace('Chief', null)
     if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, chief)
     for (const agent of snapshot.agents) {
         const custom = agent.customCube ? customFaceOf(agent.customCube, customCubes.get(agent.customCube)) : null

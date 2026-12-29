@@ -14,24 +14,33 @@ a cube costs us nothing.
 
 ## What a customer picks
 
-| Part | First set | How it is drawn |
+| Part | How many | How it is drawn |
 |---|---|---|
-| Color | Any, with a short row of good ones | One gray body, arms and legs, tinted in the app |
-| Face | 12 | The white eyes and mouth on the black screen; we own these already |
-| Hat | 12 and none | A picture made to sit on this body |
-| Clothes | 12 and none | A picture made to wrap this body |
-| In the hand | 12 and none | A picture, for the portrait. In Crew HQ the hands stay free for the scenes |
+| Color | Any, with a short row of 20 | One gray body, arms and legs, tinted in the app |
+| Texture | 8 and none | A body of its own (`body-<texture>`); the arms and legs stay plain |
+| Face | 32 | The white eyes and mouth on the black screen |
+| Hat | 23 and none | A picture made to sit on this body |
+| Clothes | 43 and none | A picture made to wrap this body, with sleeves where it has them |
+| In the hand | 27 and none | Held in a closed fist, in the portrait. In Crew HQ the hands stay free for the scenes |
+
+The clothes come in three groups, women's, men's and anyone's. Anyone can wear any of them.
 
 Never offered: Runner, Posey, Zee, Otto, Ruby and Magnus, nor a part drawn after one of them. Jason keeps those for paid
 templates. What is for sale later is a part's own mark, not a change of this design.
 
 ## The look
 
-Jason's yes to the third sample: the glossy rounded body, chunky legs with big boots, and arms joined as on the cubes we
-have. The near arm sits in a round metal socket on the side of the body, with a ball shoulder and a bent elbow; the far
-one comes from behind and closes its fist around what it holds. A cube that holds nothing has both hands down.
+The glossy rounded body stands on chunky legs with big boots, and its arms come out of its sides. An outfit goes over the
+shoulders and has sleeves down to the cuffs; a sleeveless one leaves the arms bare. The thing held sits in the fist, with
+the fingers around it.
 
-From back to front: legs, body, face, clothes, hat, the thing held, arms.
+From back to front: legs, body, face, clothes, hat, and the arms on top. With a sleeved outfit the arms go behind it and
+show from the cuff on. A cube that holds something raises its right arm (`grip-<held>`); in sleeves the outfit is then
+`raise-<clothes>`, and the thing (`item-<held>`) and the fist are drawn once more in front of it. The layers are worked
+out in one place, `customCubeLayers`.
+
+In Crew HQ and Home Base the arms swing, so the outfit is drawn without its sleeves (`trunk-<clothes>`) and each sleeve
+(`sleeve-<clothes>-l` and `-r`) hangs from the arm that wears it (`customCubeTorso`, `customCubeArm`).
 
 A part that takes the color is two pictures: `tint`, a white shape the app fills with the color, and `over`, drawn on top
 as it is: transparent black for the shade, transparent white for the light, and the rings and the screen in their own
@@ -51,6 +60,7 @@ is left out, since the scenes need its hands.
 ## Where the choice is kept
 
 A cube is written as one code: `1.<face>.<hat>.<clothes>.<hand>.<rrggbb>`, `-` for none, such as `1.happy.chef.-.mug.2b8cf0`.
+With a texture it is `2.<face>.<hat>.<clothes>.<hand>.<texture>.<rrggbb>`, so an app from before textures shows the picture.
 A part's name is never used again for another part.
 
 1. The app sends the code for one Crew Member to our service (`PUT /v1/crew-members/{id}/custom-cube`).
@@ -112,8 +122,8 @@ Whoever may edit that Crew Member, as today.
 Every part is made against one blank body from the same angle, so all of them fit. What works: the blank body is painted
 magenta, the part is drawn on that picture, the magenta is cut away, and the black screen lines the part up.
 
-The sample is done: body, arms, legs, 12 faces of ours, 3 hats, 3 outfits, 3 things to hold, $0.32. The full set needs
-about 27 more, $0.60. It waits until the sample is proven on desktop and mobile (Jason, 2026-12-29).
+The set is done (Jason's list, 2026-12-29). The names and groups are in `crew-cubed-custom-cube-parts.ts`; the boxes in
+`crew-cubed-cube-part-boxes.ts` are written with the pictures. A small `swatch-<texture>` shows each texture in the maker.
 
 ## Steps
 
@@ -145,7 +155,7 @@ Not seen yet: a real save by somebody signed in, and the button in Rerun's real 
 
 - The upload action is no contract of Rerun's: a change there stops new custom cubes until we follow. Those already made
   stay. The test that watches the other actions watches these two too.
-- The size of the apps: the sample is 29 files, 324 KB; the full set about 700 KB.
+- The size of the apps: the parts are 5.7 MB in each.
 - A light color hides the light edge of the limbs, and black loses its shading. The short row is picked by eye; any
   other color is kept away from pure black and white.
 - 12 hats, 12 outfits and 12 faces do not all go together. The draw order is fixed, and the sample tests the worst pairs.
