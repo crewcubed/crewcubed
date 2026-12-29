@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>Coworkers de IA</chip> <nowrap>para o seu negócio.</nowrap>",
+            "leadTeam": "Uma <chip>equipe de IA</chip> <nowrap>para o seu negócio.</nowrap>",
             "tail": "Eles rodam em qualquer IA."
         },
         "subtitle": "Chatbots dizem o que fazer. Coworkers de IA fazem o trabalho. Conecte ao Rerun o LLM que você já paga e passe trabalho para eles.",
@@ -710,21 +711,24 @@
         }
     },
     "everywhere": {
-        "title": "Seu workspace, na nuvem e em todo lugar.",
-        "lead": "Seus Coworkers trabalham 24/7 na própria máquina, mesmo com o notebook fechado. Acompanhe de qualquer tela.",
-        "local": "Prefere rodar por conta própria? O Rerun é open source. <link>Hospede você mesmo</link>",
+        "title": "Um turno da noite que trabalha enquanto você dorme.",
+        "line": {
+            "lead": "Cada workspace tem seu próprio computador na nuvem.",
+            "rest": "Nenhum servidor para gerenciar, nenhum Mac ligado."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Encontre empresas de SaaS na França que acabaram de começar a contratar vendedores.",
-            "found": "26 empresas encontradas. As 3 melhores estão no HubSpot.",
-            "routine": "Toda segunda às 9:00",
-            "composer": "Envie uma mensagem…",
-            "online": "Online 24/7 · {time}"
+        "openSource": {
+            "title": "Open source, do seu jeito.",
+            "lead": "O código é público sob a AGPL‑3.0.",
+            "rest": "Leia, ou rode o Rerun no seu próprio servidor."
         }
     },
     "tools": {
-        "title": "<chip>Coworkers</chip> trabalham com suas ferramentas, <even>até as internas.</even>",
-        "count": "Mais de {count, number} integrações, <own>e suas próprias ferramentas via MCP ou API.</own>"
+        "title": "<keep>Seus <chip>Coworkers</chip></keep> fazem o trabalho nas suas ferramentas.",
+        "lines": {
+            "apps": "{count, number}+ apps, mais MCP ou API para suas próprias ferramentas.",
+            "noConnector": "Sem conector? Eles abrem no computador na nuvem deles."
+        }
     },
     "useCases": {
         "title": "Dê uma função a cada <chip>Coworker</chip>.",

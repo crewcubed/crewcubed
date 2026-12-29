@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI 同事</chip> <nowrap>為您的企業而生。</nowrap>",
+            "leadTeam": "<chip>AI 團隊</chip> <nowrap>為您的企業而生。</nowrap>",
             "tail": "任何 AI 都能執行。"
         },
         "subtitle": "聊天機器人只會告訴您怎麼做，AI 同事直接把事做完。把您已付費的 LLM 接上 Rerun，交辦工作。",
@@ -710,21 +711,24 @@
         }
     },
     "everywhere": {
-        "title": "您的工作區，在雲端，也在任何地方。",
-        "lead": "同事在自己的機器上全年無休地工作，筆電闔上也一樣。任何螢幕都能追蹤進度。",
-        "local": "想自己跑？Rerun 是開放原始碼。<link>自行架設</link>",
+        "title": "您睡覺時，夜班照常工作。",
+        "line": {
+            "lead": "每個工作區都有自己的雲端電腦。",
+            "rest": "不必管理伺服器，也不用讓 Mac 開著。"
+        },
         "web": "網頁版",
-        "scene": {
-            "ask": "找出法國剛開始招募業務人員的 SaaS 公司。",
-            "found": "找到 26 家公司，前 3 名已在 HubSpot。",
-            "routine": "每週一 9:00",
-            "composer": "傳送訊息…",
-            "online": "全年無休上線中 · {time}"
+        "openSource": {
+            "title": "開源，由您作主。",
+            "lead": "程式碼以 AGPL‑3.0 公開。",
+            "rest": "可閱讀，或在自有伺服器執行 Rerun。"
         }
     },
     "tools": {
-        "title": "<chip>同事</chip>能使用您的工具，<even>連內部工具也行。</even>",
-        "count": "{count, number}+ 種整合，<own>還能用 MCP 或 API 接上自家工具。</own>"
+        "title": "<keep>您的<chip>同事</chip></keep>在您的工具裡完成工作。",
+        "lines": {
+            "apps": "{count, number}+ 款應用，自有工具用 MCP 或 API。",
+            "noConnector": "沒有連接器？他們會在自己的雲端電腦上開啟。"
+        }
     },
     "useCases": {
         "title": "給每位<chip>同事</chip>一份工作。",

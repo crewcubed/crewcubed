@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI-Coworkers</chip> <nowrap>voor je bedrijf.</nowrap>",
+            "leadTeam": "Een <chip>AI-team</chip> <nowrap>voor je bedrijf.</nowrap>",
             "tail": "Ze draaien op elke AI."
         },
         "subtitle": "Chatbots vertellen je wat je moet doen. AI-Coworkers doen het werk. Koppel het LLM waar je al voor betaalt aan Rerun en geef ze werk.",
@@ -710,21 +711,24 @@
         }
     },
     "everywhere": {
-        "title": "Je workspace, in de cloud en overal.",
-        "lead": "Je Coworkers werken 24/7 op hun eigen machine, ook met je laptop dicht. Volg ze vanaf elk scherm.",
-        "local": "Liever zelf draaien? Rerun is open source. <link>Host het zelf</link>",
+        "title": "Een nachtploeg die werkt terwijl jij slaapt.",
+        "line": {
+            "lead": "Elke workspace krijgt een eigen cloudcomputer.",
+            "rest": "Geen server om te beheren, geen Mac die aan moet."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Zoek SaaS-bedrijven in Frankrijk die net salesmensen zijn gaan werven.",
-            "found": "26 bedrijven gevonden. De top 3 staat in HubSpot.",
-            "routine": "Elke maandag om 9:00",
-            "composer": "Stuur een bericht…",
-            "online": "24/7 online · {time}"
+        "openSource": {
+            "title": "Open source, op jouw voorwaarden.",
+            "lead": "De code is openbaar onder AGPL‑3.0.",
+            "rest": "Lees hem, of draai Rerun op je eigen server."
         }
     },
     "tools": {
-        "title": "<chip>Coworkers</chip> werken met je tools, <even>zelfs je interne.</even>",
-        "count": "{count, number}+ integraties, <own>en je eigen tools via MCP of API.</own>"
+        "title": "<keep>Je <chip>coworkers</chip></keep> doen het werk in je eigen tools.",
+        "lines": {
+            "apps": "{count, number}+ apps, plus MCP of API voor je eigen tools.",
+            "noConnector": "Geen connector? Ze openen het op hun cloudcomputer."
+        }
     },
     "useCases": {
         "title": "Geef elke <chip>Coworker</chip> een functie.",

@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>Coworker AI</chip> <nowrap>cho doanh nghiệp của bạn.</nowrap>",
+            "leadTeam": "Một <chip>đội ngũ AI</chip> <nowrap>cho doanh nghiệp của bạn.</nowrap>",
             "tail": "Chạy trên mọi AI."
         },
         "subtitle": "Chatbot chỉ bảo bạn làm gì. Coworker AI làm xong việc. Cắm LLM bạn đang trả tiền vào Rerun rồi giao việc.",
@@ -710,21 +711,24 @@
         }
     },
     "everywhere": {
-        "title": "Workspace của bạn, trên đám mây và ở mọi nơi.",
-        "lead": "Các coworker của bạn làm việc 24/7 trên máy riêng của chúng, kể cả khi laptop của bạn đã gập lại. Theo dõi chúng từ mọi màn hình.",
-        "local": "Muốn tự chạy? Rerun là mã nguồn mở. <link>Tự lưu trữ</link>",
+        "title": "Một ca đêm làm việc trong lúc bạn ngủ.",
+        "line": {
+            "lead": "Mỗi workspace có máy tính đám mây riêng.",
+            "rest": "Không máy chủ phải quản lý, không Mac phải để bật."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Tìm các công ty SaaS ở Pháp vừa bắt đầu tuyển nhân viên bán hàng.",
-            "found": "Tìm thấy 26 công ty. 3 công ty đầu đã ở trong HubSpot.",
-            "routine": "Mỗi thứ Hai lúc 9:00",
-            "composer": "Gửi một tin nhắn…",
-            "online": "Trực tuyến 24/7 · {time}"
+        "openSource": {
+            "title": "Mã nguồn mở, theo cách của bạn.",
+            "lead": "Mã nguồn công khai theo giấy phép AGPL‑3.0.",
+            "rest": "Đọc mã, hoặc chạy Rerun trên máy chủ của bạn."
         }
     },
     "tools": {
-        "title": "<chip>Coworker</chip> làm việc với công cụ của bạn, <even>kể cả công cụ nội bộ.</even>",
-        "count": "Hơn {count, number} tích hợp, <own>cùng công cụ của riêng bạn qua MCP hoặc API.</own>"
+        "title": "<keep><chip>Coworker</chip> của bạn</keep> làm việc ngay trong công cụ của bạn.",
+        "lines": {
+            "apps": "{count, number}+ ứng dụng, cùng MCP hoặc API cho công cụ riêng.",
+            "noConnector": "Không có connector? Họ mở nó trên máy tính đám mây của mình."
+        }
     },
     "useCases": {
         "title": "Giao cho mỗi <chip>Coworker</chip> một việc.",
