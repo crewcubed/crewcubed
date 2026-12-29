@@ -7,6 +7,7 @@
 // Shipped builds keep these shapes as long as they stay installed: within `v1` a response only gains
 // fields, a request never requires what an older build does not send. A break is `/v2` beside `/v1`.
 import { z } from 'zod'
+import { customCubeCodesSchema, readCustomCubesSchema, saveCustomCubeSchema, savedCustomCubeSchema } from './crew-cubed-custom-cube.js'
 
 export const CREW_CUBED_SERVICE_ERROR_CODES = [
     'badInput',
@@ -368,6 +369,10 @@ export const crewCubedServiceApi = {
     signInTarget: endpoint({ method: 'GET', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: signInTargetSchema, admin: false }),
     markSignedIn: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/sign-in/{key}', response: 'none', admin: false }),
     lendAccount: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/accounts', body: lendAccountSchema, response: 'none', admin: false }),
+    // A cube the customer made (docs/crew-cubed/designs/custom-cubes.md): the codes of the pictures worn, asked by the pictures' ids.
+    readCustomCubes: endpoint({ method: 'POST', path: '/v1/custom-cubes', body: readCustomCubesSchema, response: customCubeCodesSchema, admin: false }),
+    saveCustomCube: endpoint({ method: 'PUT', path: '/v1/crew-members/{crewMemberId}/custom-cube', body: saveCustomCubeSchema, response: savedCustomCubeSchema, admin: false }),
+    takeOffCustomCube: endpoint({ method: 'DELETE', path: '/v1/crew-members/{crewMemberId}/custom-cube', response: 'none', admin: false }),
     copyLink: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/copy-link', response: crewMemberCopyLinkSchema, admin: false }),
     shareCrewMember: endpoint({ method: 'POST', path: '/v1/crew-members/{crewMemberId}/share', response: crewMemberShareSchema, admin: false }),
     readShare: endpoint({ method: 'GET', path: '/v1/shares/{code}', response: shareCardSchema, admin: false }),

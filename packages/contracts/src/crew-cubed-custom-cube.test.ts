@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CUBE_PART_BOXES, CUBE_PART_SIDE } from './crew-cubed-cube-part-boxes.js'
-import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeLayers, customCubeOf, customCubeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeFrame, customCubeLayers, customCubeOf, customCubeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
 const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
@@ -53,6 +53,22 @@ describe('the layers of a custom cube', () => {
             expect(Math.min(x, y), part).toBeGreaterThanOrEqual(0)
             expect(Math.max(x + width, y + height), part).toBeLessThanOrEqual(CUBE_PART_SIDE)
         }
+    })
+})
+
+describe('the frame of a custom cube', () => {
+    it('is a square around every layer, larger only for what sticks out', () => {
+        for (const cube of every) {
+            const { x, y, side } = customCubeFrame(cube)
+            for (const { part } of customCubeLayers(cube)) {
+                const [left, top, width, height] = CUBE_PART_BOXES[part]
+                expect(left).toBeGreaterThanOrEqual(x)
+                expect(top).toBeGreaterThanOrEqual(y)
+                expect(left + width).toBeLessThanOrEqual(x + side)
+                expect(top + height).toBeLessThanOrEqual(y + side)
+            }
+        }
+        expect(customCubeFrame(plain).side).toBeLessThan(customCubeFrame({ ...plain, hat: 'chef' }).side)
     })
 })
 

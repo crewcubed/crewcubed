@@ -38,6 +38,16 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(rerunFile('packages/contracts/src/agent-share.ts')).toMatch(/memories: z\.boolean\(\)\.default\(false\),\s*database: z\.boolean\(\)\.default\(false\),\s*files: z\.boolean\(\)\.default\(true\),/)
     })
 
+    it('uploads and takes off a picture of a Crew Member as the web page does', () => {
+        const pictures = rerunFile(HUB_ACTIONS.uploadCoworkerImage.source)
+        expect(pictures.startsWith("'use server'")).toBe(true)
+        expect(pictures).toMatch(/type LookResult = \{ ok: true; look: CoworkerLook \| null \} \| ActionFailure/)
+        expect(pictures).toMatch(/export async function uploadCoworkerImageAction\(agentId: string, form: FormData\): Promise<LookResult>/)
+        expect(pictures).toContain("form.get('image')")
+        expect(pictures).toMatch(/export async function wearCoworkerImageAction\(agentId: string, imageId: string \| null\): Promise<LookResult>/)
+        expect(pictures.match(/assertPermissionOnAgent\(agentId, 'coworkers\.edit'\)/g)).toHaveLength(2)
+    })
+
     it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {
         const server = rerunFile('apps/ui/supabase/server.ts')
         expect(server).toMatch(/export async function getRequestAccessToken[\s\S]*?get\('authorization'\)/)
@@ -47,6 +57,17 @@ describe("Rerun's side still matches what the service calls", () => {
     it('runs on the Next.js major the id and answer formats were read from', () => {
         const next = (JSON.parse(rerunFile('apps/ui/package.json')) as { dependencies: Record<string, string> }).dependencies.next
         expect(next?.replace(/^[^\d]*/, '').split('.')[0]).toBe('16')
+    })
+})
+
+describe('the arguments of an action', () => {
+    it('writes plain values as JSON, and a form as the fields React reads back', () => {
+        expect(encodeArgs(['$a', { b: null }])).toBe('["$$a",{"b":null}]')
+        const form = new FormData()
+        form.append('image', new Blob(['x'], { type: 'image/png' }), 'cube.png')
+        const body = encodeArgs(['member', form]) as FormData
+        expect(body.get('0')).toBe('["member","$K1"]')
+        expect((body.get('1_image') as File).name).toBe('cube.png')
     })
 })
 

@@ -14,6 +14,7 @@
     "dependencies": {
         "@rerun/contracts": "workspace:^",
         "@vercel/functions": "^4.0.3",
+        "sharp": "^0.35.5",
         "zod": "^4.6.7"
     },
     "devDependencies": {
