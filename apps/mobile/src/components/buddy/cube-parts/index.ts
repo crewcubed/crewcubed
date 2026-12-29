@@ -4,8 +4,8 @@ import type { CubePart } from '@rerun/contracts'
 type LimbPart = `limb-${'arm' | 'leg'}-${'tint' | 'over'}`
 
 export const CUBE_PARTS: Record<CubePart | LimbPart, number> = {
-    'arms-hold-over': require('./arms-hold-over.webp'),
-    'arms-hold-tint': require('./arms-hold-tint.webp'),
+    'arms-left-over': require('./arms-left-over.webp'),
+    'arms-left-tint': require('./arms-left-tint.webp'),
     'arms-rest-over': require('./arms-rest-over.webp'),
     'arms-rest-tint': require('./arms-rest-tint.webp'),
     'body-over': require('./body-over.webp'),
@@ -22,6 +22,12 @@ export const CUBE_PARTS: Record<CubePart | LimbPart, number> = {
     'face-sly': require('./face-sly.webp'),
     'face-star': require('./face-star.webp'),
     'face-wink': require('./face-wink.webp'),
+    'grip-clipboard-over': require('./grip-clipboard-over.webp'),
+    'grip-clipboard-tint': require('./grip-clipboard-tint.webp'),
+    'grip-mug-over': require('./grip-mug-over.webp'),
+    'grip-mug-tint': require('./grip-mug-tint.webp'),
+    'grip-wrench-over': require('./grip-wrench-over.webp'),
+    'grip-wrench-tint': require('./grip-wrench-tint.webp'),
     'hat-cap': require('./hat-cap.webp'),
     'hat-chef': require('./hat-chef.webp'),
     'hat-cowboy': require('./hat-cowboy.webp'),
