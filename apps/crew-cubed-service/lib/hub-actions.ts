@@ -115,7 +115,7 @@ async function post(session: HubActionSession, id: string, args: ActionArgs, tim
 }
 
 // React's encodeReply. Plain values: a JSON array, every string's leading `$` escaped as `$$`. With a form among them
-// it is multipart: the array in the field `0`, where a form is `$K<n>`, and the form's own fields as `<n>_<name>`.
+// it is multipart: the array in the field `0`, where a form is `$K<n>`, and the form's own fields as `_<n>_<name>`.
 export function encodeArgs(args: ActionArgs): string | FormData {
     if (!args.some(arg => arg instanceof FormData)) return JSON.stringify((args as readonly ActionArg[]).map(escapeArg))
     const body = new FormData()
@@ -123,7 +123,7 @@ export function encodeArgs(args: ActionArgs): string | FormData {
     const values = args.map(arg => {
         if (!(arg instanceof FormData)) return escapeArg(arg as ActionArg)
         const id = (++forms).toString(16)
-        arg.forEach((value, name) => body.append(`${id}_${name}`, value))
+        arg.forEach((value, name) => body.append(`_${id}_${name}`, value))
         return `$K${id}`
     })
     body.append('0', JSON.stringify(values))

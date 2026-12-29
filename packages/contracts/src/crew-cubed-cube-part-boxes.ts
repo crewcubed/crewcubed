@@ -29,8 +29,8 @@ export const CUBE_PART_BOXES = {
     'wear-suit': [84, 412, 340, 152],
     'wear-apron': [80, 412, 344, 160],
     'wear-overalls': [82, 397, 345, 160],
-    'hold-mug': [472, 381, 161, 137],
-    'hold-clipboard': [449, 345, 141, 182],
-    'hold-wrench': [415, 269, 118, 259],
+    'hold-mug': [444, 368, 161, 137],
+    'hold-clipboard': [429, 334, 164, 198],
+    'hold-wrench': [420, 263, 149, 255],
 } as const satisfies Record<string, readonly [number, number, number, number]>
 export type CubePart = keyof typeof CUBE_PART_BOXES

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -67,7 +68,30 @@ describe('the arguments of an action', () => {
         form.append('image', new Blob(['x'], { type: 'image/png' }), 'cube.png')
         const body = encodeArgs(['member', form]) as FormData
         expect(body.get('0')).toBe('["member","$K1"]')
-        expect((body.get('1_image') as File).name).toBe('cube.png')
+        expect((body.get('_1_image') as File).name).toBe('cube.png')
+    })
+})
+
+// The reader the hub itself runs, out of the Next.js its web app installs: only that proves a form arrives.
+const NEXT = resolve(REPO, 'apps/ui/node_modules/next/dist/compiled')
+const READ_AS_THE_HUB = `
+const { decodeReplyFromBusboy } = require('${NEXT}/react-server-dom-turbopack/server.node')
+const busboy = require('${NEXT}/busboy')({ headers: { 'content-type': process.argv[1] } })
+const reply = decodeReplyFromBusboy(busboy, {})
+process.stdin.pipe(busboy)
+reply.then(async ([member, form]) => {
+    const image = form.get('image')
+    console.log(JSON.stringify({ member, isFile: image instanceof File, name: image?.name, type: image?.type, text: await image?.text() }))
+})`
+
+describe.skipIf(!existsSync(NEXT))('a form read by the hub', () => {
+    it('arrives with its picture', async () => {
+        const form = new FormData()
+        form.append('image', new Blob(['the picture'], { type: 'image/png' }), 'cube.png')
+        const sent = new Response(encodeArgs(['member', form]) as FormData)
+        const read = spawnSync(process.execPath, ['--conditions=react-server', '-e', READ_AS_THE_HUB, sent.headers.get('content-type') as string], { input: Buffer.from(await sent.arrayBuffer()), encoding: 'utf8' })
+        expect(read.stderr).toBe('')
+        expect(JSON.parse(read.stdout)).toEqual({ member: 'member', isFile: true, name: 'cube.png', type: 'image/png', text: 'the picture' })
     })
 })
 
