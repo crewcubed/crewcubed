@@ -1,8 +1,7 @@
 # [CREW-CUBED] Work and Personal: two workspaces, one plan (Home Base)
 
-Status: locked by Jason 2026-12-27. Built behind a switch that is off by default (`PERSONAL_WORKSPACES`): the
-service and the apps' words are on `dev`, and Home Base's look is the stack of pull requests that ends at
-`feat/home-base-landing`. Personal stays unreleased until Jason says. Earlier versions of this plan (a second workspace at +$29 on 2026-12-17, then one
+Status: locked by Jason 2026-12-27. Built and on `dev`, behind a switch that is off by default
+(`PERSONAL_WORKSPACES`). Personal stays unreleased until Jason says. Earlier versions of this plan (a second workspace at +$29 on 2026-12-17, then one
 workspace with roles and tags) are in git history.
 
 ## The decisions (Jason, 2026-12-27)
@@ -185,6 +184,15 @@ none wears an ID badge. Holly, Belle and Flick keep theirs.
 the landing, in the living room, the tea room and the quarters.
 
 The art was made on Jason's go (2026-12-28).
+
+## Trying it before the release
+
+`PERSONAL_WORKSPACES` in Vercel is `on` for everybody, or a comma-separated list of email addresses: then only those
+payers get a Personal workspace, and everybody else signs up as before. The addresses stay in Vercel, never in this
+public repository. Somebody taken off the list keeps the workspace they have; one still being made waits.
+
+A Personal workspace is offered the Home Crew templates that are open to all, or opened to that workspace alone (reach
+`chosen`). Both the phone's library and the lead's template tool follow that, so a tester sees a Home Crew nobody else can.
 
 ## Turning on the other workspace
 

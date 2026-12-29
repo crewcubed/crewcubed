@@ -278,6 +278,25 @@ describe('sign-ups made by the service', () => {
         expect(JSON.stringify(w.workspaces[0]!.schedules)).not.toContain('Chief')
     })
 
+    it('opens Personal to the listed testers and to nobody else', async () => {
+        const testers = (list: string): ServiceEnv => ({ ...ENV, PERSONAL_WORKSPACES: list })
+        const signedUp = async (env: ServiceEnv) => {
+            const w = world()
+            w.checkouts.set(ID, checkout({ client_reference_id: reference('p', '', '', 'The Lees') }))
+            await w.bought(ID, env)
+            w.setUp()
+            await w.sweep(env)
+            return w
+        }
+        const tester = await signedUp(testers('ann@fade.test, Sam@Fade.test'))
+        expect(tester.workspaces).toMatchObject([{ agents: [{ name: 'Butler' }] }])
+        expect(tester.mails).toMatchObject([{ subject: 'Butler is ready for you' }])
+        const other = await signedUp(testers('ann@fade.test'))
+        expect(other.workspaces).toMatchObject([{ agents: [{ name: 'Chief' }] }])
+        expect(other.mails).toMatchObject([{ subject: 'Chief is ready for you' }])
+        expect(other.kv.get('workspace-kinds:v1')).toBeUndefined()
+    })
+
     it('makes two workspaces for both, each with its lead and its credits, and one email', async () => {
         const w = world()
         w.checkouts.set(ID, checkout({ client_reference_id: reference('a', 'Fade Bros', 'Barbershop', 'The Lees') }))
@@ -698,6 +717,20 @@ describe('the other workspace of a plan', () => {
         await w.sweep(HOME)
         expect(w.workspaces[1]!.name).toMatch(/^The Lees x+$/)
         expect(w.workspaces[1]!.name.length).toBeLessThanOrEqual(45)
+    })
+
+    it('is there for a listed tester, start to finish, and for no other customer', async () => {
+        const [listed, unlisted] = ['ann@fade.test,sam@fade.test', 'ann@fade.test'].map(list => ({ ...ENV, PERSONAL_WORKSPACES: list }) as ServiceEnv)
+        const w = await customer()
+        expect(await (await w.other(40, unlisted!)).json()).toEqual({ state: 'unavailable' })
+        expect((await w.other(40, unlisted!, {})).status).toBe(409)
+        expect((await w.other(40, listed!, {})).status).toBe(202)
+        w.setUp()
+        // Taken off the list half way: it waits, and goes on once back.
+        await w.sweep(unlisted!)
+        expect(w.workspaces[1]).toMatchObject({ members: [] })
+        await w.sweep(listed!)
+        expect(w.workspaces[1]).toMatchObject({ members: ['sam@fade.test'], agents: [{ name: 'Butler' }] })
     })
 
     it('is only for the person who pays, and an admin at that', async () => {

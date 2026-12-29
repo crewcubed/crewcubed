@@ -64,7 +64,7 @@ export const setUp: Change<SetupInput> = {
             ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }),
             ctx.org('getWorkspaceAccess', { params: { workspaceId: ctx.workspaceId } }),
             asked.cubes || !members.length ? null : ctx.org('listCoworkerImages').catch(() => null),
-            coreCrew ? coreTemplates(ctx.org, ctx.personal ? 'personal' : 'work') : [],
+            coreCrew ? coreTemplates(ctx.org, ctx.workspaceId, ctx.personal ? 'personal' : 'work') : [],
         ])
         if (members.length && createAccess.parse(access).settings.features.createCoworkers === false) throw refuse('New Crew Members are switched off for this workspace.')
         for (const [i, name] of newDepts.entries()) {

@@ -6,7 +6,7 @@ import type { OrgCall } from './hub.js'
 
 vi.mock('../catalog/library.js', () => ({ LIBRARY_COPIES: { 't-copy': 'executive-assistant', 't-staged': 'hr-manager' } }))
 
-const template = (id: string, name: string, reach: 'all' | 'internal' = 'all') => ({ id, name, description: `${name} line`, coworkers: [{ name, role: 'Role' }], sourceWorkspaceId: 1, reach: { kind: reach }, installCount: 0, capturedAt: 'x' })
+const template = (id: string, name: string, reach: 'all' | 'internal' | number[] = 'all') => ({ id, name, description: `${name} line`, coworkers: [{ name, role: 'Role' }], sourceWorkspaceId: 1, reach: Array.isArray(reach) ? { kind: 'chosen', workspaceIds: reach } : { kind: reach }, installCount: 0, capturedAt: 'x' })
 
 function stubOrg() {
     const installs: unknown[] = []
@@ -43,14 +43,25 @@ const admin = { workspaceId: 7, userId: 'u1', admin: true }
 describe('our copies of the library', () => {
     it('keeps the copies out of the Core Crew, and a staged copy out of both', async () => {
         const { org } = stubOrg()
-        expect((await coreTemplates(org)).map(entry => entry.id)).toEqual(['t-core'])
-        expect((await offeredTemplates(org)).library).toEqual([{ id: 't-copy', slug: 'executive-assistant' }])
+        expect((await coreTemplates(org, 7)).map(entry => entry.id)).toEqual(['t-core'])
+        expect((await offeredTemplates(org, 7)).library).toEqual([{ id: 't-copy', slug: 'executive-assistant' }])
     })
 
     it('lists the copies in the catalog by their Rerun slug', async () => {
-        const answer = await catalog(stubOrg().org)
+        const answer = await catalog(stubOrg().org, 7)
         expect(answer.core.map(entry => entry.id)).toEqual(['t-core'])
         expect(answer.library).toEqual([{ id: 't-copy', slug: 'executive-assistant' }])
+    })
+
+    it('offers a template opened to chosen workspaces in those only', async () => {
+        const org = (async operation => {
+            if (operation === 'listTemplates') return { data: [template('t-home', 'Home Crew', [8]), template('t-staged-home', 'Home Crew · Pets', 'internal')] }
+            throw new Error(`unexpected ${operation}`)
+        }) as OrgCall
+        expect((await catalog(org, 8, 'personal')).core.map(entry => entry.id)).toEqual(['t-home'])
+        expect((await catalog(org, 7, 'personal')).core).toEqual([])
+        expect((await catalog(org, 8, 'work')).core).toEqual([])
+        await expect(installTemplate(org, admin, { templateId: 't-home' }, 'personal')).rejects.toMatchObject({ code: 'notInCatalog' })
     })
 
     it('installs a copy like a Core Crew template', async () => {
