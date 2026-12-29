@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     overlay: { position: 'absolute', top: 0, left: 0 },
     clipped: { overflow: 'hidden' },
     station: { position: 'absolute', bottom: -2, left: -5, width: STATION_WIDTH, height: STATION_HEIGHT },
-    stationGlow: { position: 'absolute', bottom: 14, left: 4, width: 50, height: 18, borderRadius: 9, backgroundColor: 'rgba(255,214,120,0.45)' },
+    stationGlow: { position: 'absolute', bottom: -3, left: 0, width: 58, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,200,90,0.85)' },
     gone: { display: 'none' },
     desk: { position: 'absolute', width: DESK_WIDTH, height: DESK_HEIGHT, transformOrigin: '50% 100%' },
     backDesk: { transform: [{ scale: 0.92 }] },
