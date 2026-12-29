@@ -1,7 +1,8 @@
 # [CREW-CUBED] Work and Personal: two workspaces, one plan (Home Base)
 
-Status: locked by Jason 2026-12-27. Build started the same day on `feat/work-personal-foundation`, behind a
-flag that is off by default. Earlier versions of this plan (a second workspace at +$29 on 2026-12-17, then one
+Status: locked by Jason 2026-12-27. Built behind a switch that is off by default (`PERSONAL_WORKSPACES`): the
+service and the apps' words are on `dev`, and Home Base's look is the stack of pull requests that ends at
+`feat/home-base-landing`. Personal stays unreleased until Jason says. Earlier versions of this plan (a second workspace at +$29 on 2026-12-17, then one
 workspace with roles and tags) are in git history.
 
 ## The decisions (Jason, 2026-12-27)
@@ -17,7 +18,7 @@ workspace with roles and tags) are in git history.
 | 7 | **Templates are split by type.** Core Crews by trade and business Specialists for Work; a basic Home Crew and Personal templates for Personal. |
 | 8 | Work: **Chief**, **Crew HQ**, **Core Crew**. Personal: **Butler**, **Home Base**, **Home Crew**. Owners can rename either lead. |
 | 9 | People move between their workspaces with the drop-down the apps already have. No Work \| Personal switch. |
-| 10 | No kids' accounts in version 1. Collect only what a feature needs. |
+| 10 | Collect only what a feature needs. Kids may have accounts (Jason, later the same day, in place of "no kids' accounts in version 1"): see Butler's rules below. |
 
 ## Why two workspaces
 
@@ -140,14 +141,16 @@ unchanged.
 
 Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
 
-- **The top floor is the family's, and it is never shown.** We only know the crew goes up there to bring
-  something: a message, a request, food, a delivery to the mansion.
+- **The top floor is the family's, and the family is never shown.** The floor is drawn as a landing of closed
+  doors (Jason, 2026-12-28): the crew goes up to bring a message, a request, food or a delivery, steps in at a
+  door and comes back out, and chats and fools around in the hall.
 - **The crew lives and works below it**, as the staff of the house: butlers, maids, chefs, personal shoppers
   and stylists, accountants and the rest.
 - **Butler lives on the floor just under the top one.** He is the one who goes up and down the most, between
   the family's floor and downstairs, running around.
-- **The very bottom floor is the living quarters for everyone else.** They can go down at any time to rest,
-  and that is where they are when idle or switched off.
+- **The very bottom floor is the basement: the crew's living room and their quarters.** The living room has a
+  television and a sofa; the quarters have a bed for each. A Crew Member switched off sleeps in their bed; an
+  idle one stays at their own furniture. Nobody leaves the house, so the basement has no door outside.
 - **Several rooms to a floor**, not one room per floor.
 - **The house is alive, like Crew HQ.** The crew talks, plays pranks and does funny things downstairs.
 - **Butler is far, far overworked, and acts like it downstairs.** He never shows it upstairs: on his way up he
@@ -159,18 +162,29 @@ Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
 - **A Dept. is a Wing in a Personal workspace** (Jason's pick, 2026-12-27): the Kitchen Wing, the Money Wing.
   Never Room. Built in `packages/contracts/src/crew-cubed-home-words.ts`.
 
-Proposed layout, top to bottom (not yet approved):
+Layout as built, top to bottom (Jason's rulings of 2026-12-28; the detail is in `crew-hq.md`, "The Family's Floor
+And The Stairs" and "Furniture Of The Mansion"):
 
 | Floor | What it is |
 |---|---|
-| (Top, not drawn) | The family's floor. The stairs or lift lead up and out of view |
-| Upper floor | Butler's own rooms, beside the way up, and the first working rooms |
-| Middle floors | The working rooms, several to a floor, each in its own look: Kitchen, Money, Calendar, Shopping, Entertainment, and any the person adds |
-| Bottom floor | The crew's living quarters, several rooms: where a Crew Member rests at any time, and is when idle or switched off |
+| Top | The family's landing: closed doors along a hall. The elevator reaches it; the stairs stop one floor under |
+| Upper floor | Butler's small office (his own, not like Chief's), the rest of his Wing and the tea room |
+| Middle floors | The Wings, several to a floor, each with its own wall and furniture: Kitchen, Money, Calendar, Shopping, Entertainment and the rest. A Wing the person makes up gets one of three plain walls |
+| Bottom floor | The basement: the crew's living room and their quarters |
 
-Open for the design: what a part of the house the person makes up looks like, how a trip up is shown (who is
-carrying what, and that they leave the picture), and how many job looks ship first. All art is a spend: cost
-first, then Jason's go.
+A stairwell and an elevator run beside every floor. The roof carries no name sign. The house runs on Crew HQ's
+plane engine with a set of its own (`HqSetId` `mansion`): its own floors, art, furniture and scenes, never the
+office building with new words.
+
+**The Home Crew's cubes** (Jason, 2026-12-28): 22 named cubes of their own (`HOME_CUBE_NAMES` in
+`packages/contracts/src/crew-cubed-cubes.ts`: Butler, Rosie, Basil, Dottie, Fern, Cash, Velvet, Scout, Sage, Skye,
+Rex, Pip, Marlowe, Ace, Sarge, Quill, Nana, Fizz, Chip, Tux, Suds, Melody), offered only where Butler leads, and
+none wears an ID badge. Holly, Belle and Flick keep theirs.
+
+**Scenes of the house** (`packages/contracts/src/crew-cubed-hq-home.ts`): twelve that play in a home only, on
+the landing, in the living room, the tea room and the quarters.
+
+The art was made on Jason's go (2026-12-28).
 
 ## Turning on the other workspace
 
@@ -194,7 +208,7 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
   `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
   or `:work` after it, so a second call can never make a second one.
 
-- **Its name.** The same question asks what to call it. Left empty, it is "My Home" or "My Business". Phone: the
+- **Its name.** The same question asks what to call it. Left empty, it is "My Home" or "My Business"; a name typed here is cut to 45 characters. Phone: the
   one-field dialog. Desktop: a small window with a form and no scripts (`name-window.ts`), as Electron's dialogs have
   no text field.
 
@@ -213,8 +227,9 @@ with tests. Each screen is tested on desktop and phone with screenshots.
 2. Apps: Butler's name, star and office wherever Chief's show
 3. Home Crew and Personal templates in the Template Studio
 4. Turning on the other workspace, from the apps
-5. Welcome email, start and welcome pages for Personal and Both (wording needs Jason's yes)
-6. Home Base view: the mansion ("The Home Base look"; art on Jason's go)
+5. Welcome email, start and welcome pages for Personal and Both (wording approved by Jason 2026-12-28,
+   `designs/personal-welcome-drafts.md`)
+6. Home Base view: the mansion ("The Home Base look"), as a stack of pull requests of its own
 
 ## Later
 
@@ -225,7 +240,6 @@ Personal-only price.
 ## Open
 
 - Jason's approval of the starter Home Crew and the first Personal templates.
-- Jason's go for art (Butler's cube, Home Base).
 - Stores: personal customers weaken the "sold to businesses" exception to Apple's and Google's in-app payment
   rules. Settle how the phone sells Upgrades before a public store submission.
 - Rerun's own Chief of Staff stays off, as before.

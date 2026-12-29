@@ -125,4 +125,13 @@ describe('the trips upstairs', () => {
         expect(hqPlanOf('p', HQ_SCENES['upstairs-delivery'], { a: 'm3' }, office, () => 0.5)).toBeNull()
         expect(hqPlanOf('p', HQ_SCENES['butler-upstairs'], { chief: 'm1' }, office, () => 0.5)).toBeNull()
     })
+
+    it('keep the office scenes that go to the lobby out of a home, which has no door, mail desk or coffee cart', () => {
+        const office = hqFloors(house('corporate', [member('m1', 'Chief', 'home'), ...crew.slice(1)]))
+        const cast = { a: 'm3', b: 'm4' }
+        for (const id of ['mail-run', 'coffee-cart', 'delivery', 'new-hire', 'handoff-courier'] as const) {
+            expect(hqPlanOf('p', HQ_SCENES[id], cast, home, () => 0.5)).toBeNull()
+        }
+        expect(hqPlanOf('p', HQ_SCENES['mail-run'], cast, office, () => 0.5)).not.toBeNull()
+    })
 })

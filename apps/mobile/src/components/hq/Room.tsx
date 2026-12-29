@@ -90,7 +90,7 @@ function Room({ room, height, sign, lit, art, padding, floorStart, drawnWidth, h
 }
 
 // One flight, from the left of this floor up to the right of the floor above.
-function Stairs({ left, width, height }: { left: number; width: number; height: number }) {
+function Stairs({ left, width, height, tint }: { left: number; width: number; height: number; tint: string | null }) {
     const paths = hqStairsPaths(width, height)
     return (
         <View testID="hq-stairs" pointerEvents="none" style={[styles.stairs, { left, width, height }]}>
@@ -104,6 +104,7 @@ function Stairs({ left, width, height }: { left: number; width: number; height: 
                 <Path d={paths.rail} fill="none" stroke="#3b2413" strokeWidth={3.5} strokeLinecap="round" />
                 <Path d={paths.newel} fill="none" stroke="#3b2413" strokeWidth={5} strokeLinecap="round" />
             </Svg>
+            {tint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />}
         </View>
     )
 }
@@ -125,7 +126,7 @@ export function Floor({ floor, width, elevatorWidth, stairsWidth, rooms, padding
                         {landingTint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: landingTint }]} />}
                     </View>
                 ) : (
-                    <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />
+                    <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} tint={TINT[phase]} />
                 ))}
             {floor.rooms.map((room, at) => (
                 <Room key={`${room.kind}-${room.x}`} room={room} height={floor.height} padding={padding} floorStart={floor.rooms[0].x} drawnWidth={runsOn && room === last ? width - room.x : room.width} home={stairsWidth > 0} phase={phase} onDept={onDept} {...rooms[at]} />

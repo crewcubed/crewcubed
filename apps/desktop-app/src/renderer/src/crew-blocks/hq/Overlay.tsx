@@ -16,7 +16,7 @@ type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; stations: Re
 
 export function Overlay({ plane, seated, stations, onPick, children }: Props) {
     const beds = hqBeds(plane)
-    // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office.
+    // [CREW-CUBED] Home Base: under the family's floor the lead has a writing desk of his own in a small office.
     const home = plane.floors.some((floor) => floor.kind === 'family')
     return (
         <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>

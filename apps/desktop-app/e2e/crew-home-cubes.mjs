@@ -68,7 +68,7 @@ try {
     check("the family's landing is on top, a full floor with its doors", !!cover && cover.width > 300 && cover.bottom - cover.top > 60 && (await page.$eval('.hq-room-family', (el) => getComputedStyle(el).backgroundImage.includes('landing'))), cover)
     check('the living room has its sofa and no lobby sign', (await page.$$eval('.hq-furniture, .hq-overlay img', (items) => items.some((item) => (item.getAttribute('src') ?? '').includes('sofa')))) && (await page.$eval('.hq-lobby-sign', (el) => getComputedStyle(el).display === 'none')), null)
     check('each floor under it has a flight of stairs', (await page.$$('.hq-stairs')).length >= 3, null)
-    check("Butler has an ordinary desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
+    check("Butler has his own writing desk, not Chief's", (await page.$$('.hq-chief-desk')).length === 0, null)
     const furniture = await page.$$eval('.hq-station', (items) => ({ count: items.length, kinds: new Set(items.map((item) => item.getAttribute('src'))).size, loaded: items.every((item) => item.complete && item.naturalWidth > 0) }))
     check('each room works at its own furniture', furniture.count > 10 && furniture.kinds >= 4 && furniture.loaded, furniture)
     const upstairs = async (sceneId, shot) => {

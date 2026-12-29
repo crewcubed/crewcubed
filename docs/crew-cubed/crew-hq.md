@@ -32,7 +32,7 @@ Two rules keep it cheap:
 - **Only a handful of characters move at a time.** The rest hold a still pose.
 - **Nothing runs while Crew HQ is hidden** (defined under "Hidden"). No timer, no animation, and no read made only for it.
 
-The office is built as a set and characters. A set is background art plus a map of named spots: desks, doors, the elevator, the couch, the hoop. Behaviour refers only to the map, never to the art. A different set (a mansion, another office) can be added later without touching behaviour.
+The office is built as a set and characters. A set is background art plus a map of named spots: desks, doors, the elevator, the couch, the hoop. Behaviour refers only to the map, never to the art. A different set (a mansion, another office) brings its own art and map. The mansion is built: it is Home Base, the set of a workspace Butler leads (see "The Family's Floor And The Stairs"), and it did add to behaviour: stairs, a step through a door, and scenes of its own.
 
 Tapping a Crew Member opens its chat. On the desktop the chat opens at once: beside the building when the two are side by side, otherwise in the main window, with no card in between (answer 15). On the phone it is the normal chat screen.
 
@@ -77,7 +77,7 @@ Tapping a Crew Member opens its chat. On the desktop the chat opens at once: bes
 
 ## Non-Goals
 
-- More than one set. Only the default Corporate Office is drawn now; the set picker and the other three sets (four in total; the notes name a Scarface-style mansion and "a different looking office") are later work.
+- More than one set. Two sets are drawn: the Corporate Office, and the mansion where Butler leads (`hqSetIdFor`; nobody picks it). The set picker and the other two sets (four in total; the notes name a Scarface-style mansion and "a different looking office") are later work.
 - The chat rising as a sheet over the building on the phone. The first phone version opens the normal chat screen.
 - Changing or adding anything on the hub.
 - Scenes that claim facts the data does not hold. Ambient scenes never show a specific task, message or result.
@@ -113,7 +113,7 @@ Recorded in the notes unless a line says otherwise. "Gate" means Jason approved 
 
 These close the "Assumed, to confirm" list. Where a section below still says otherwise, this list wins and the section is updated when its step is built.
 
-1. **Error and off are funny poses.** Error: head down on the desk with a small smoke puff. Off: asleep at the desk with a "Zzz". Both still pictures (no loop); the puff and the "Zzz" are drawn, not animated.
+1. **Error and off are funny poses.** Error: head down on the desk with a small smoke puff. Off: asleep at the desk with a "Zzz" (in a home, asleep in their own bed in the quarters). Both still pictures (no loop); the puff and the "Zzz" are drawn, not animated.
 2. **Four sky phases** by the device's local time: dawn 05:00 to 07:59, day 08:00 to 16:59, sunset 17:00 to 19:59, night 20:00 to 04:59.
 3. **Chief's own Dept. is shown as "Chief's Office"** wherever Crew Cubed controls the words (the list, cards, the phone's Home sections). The name on the hub is unchanged. Inside the building, Chief's Office is still the top floor (Chief only) and its other members sit in the Executive Suite below.
 4. **Window behind another:** statuses stay live, scenes in flight finish, no new ambient scene starts.
@@ -255,7 +255,7 @@ A set is `{id, art, map}`.
 
 Spots come in two kinds. **Core spots** every set must supply: desk seat, visitor spot beside a desk, room door, elevator stop per floor, lobby door, mail desk. **Activity spots** are optional: coffee machine, water cooler, snack table, couch, conference chairs, putting green, hoop, punching bag, weight bench, TV couch, balcony rail. A set declares which activities it offers. The one set built now offers all of them, so the director does not filter scenes by activity yet; that filter comes with the second set.
 
-What a later set supplies: its art, its room sizes and spot positions, and its list of activities. What does not change with a set: the floors rule (four Depts. per floor, lobby, Chief's Office on top, one elevator), the poses, the props, the scenes and the director. Behaviour never reads a colour, a drawing, a file name or a pixel position from the art. Things a scene moves (a sticky note, a rubber duck, a paper ball, a doughnut, a delivery box) are props drawn by the stage, never part of the art. The model's tests include a second, test-only set with different sizes and positions, to prove that floors and routes follow the map.
+What a later set supplies: its art, its room sizes and spot positions, and its list of activities. What does not change with a set, the mansion's own floors apart (no Chief's Office floor, the family's floor on top, a stairwell): the floors rule (four Depts. per floor, lobby, Chief's Office on top, one elevator), the poses, the props, the scenes and the director. Behaviour never reads a colour, a drawing, a file name or a pixel position from the art. Things a scene moves (a sticky note, a rubber duck, a paper ball, a doughnut, a delivery box) are props drawn by the stage, never part of the art. The model's tests include a second, test-only set with different sizes and positions, to prove that floors and routes follow the map.
 
 Movement is simple: a character walks left or right along its floor's walkway and changes floors only by the elevator. A route is "walk to the elevator, ride, walk to the spot"; no path-finding. The elevator carries one party at a time: while it is in use, a scene or event that needs it is not started (an event waits its turn until it is stale). Chief's Office is two storeys tall as a drawing only: it has one walkway along its floor, and all its rooms open onto it.
 
@@ -671,17 +671,21 @@ glass. The wall is one picture repeated every `MANSION_DOORS_TILE` (281) px, and
 long, then back where it stood.
 
 The home's own scenes (`crew-cubed-hq-home.ts`, `home: true`, never planned in a set without a family
-floor): `upstairs-delivery` and `butler-upstairs` (in at a door with a message, a package, food or a drink),
+floor): `upstairs-delivery` (in at a door with a message, a package, food, a drink or a folder) and
+`butler-upstairs` (the same with a message, a drink, a folder or a phone),
 `wrong-door`, `landing-gossip` (two listen at a door), `landing-race` (a slide down the marble), `tv-night`
 and `remote-fight` (the living room), `tea-thief` (the tea room), `pillow-fight` (the quarters),
 `white-glove` and `butler-tea` (Butler), `duster-duel` (at a desk).
 
 The bottom floor is the basement: where the office set has its lobby, a home has the crew's living room (a
 television on the wall, a sofa at the `mail-desk` spot, a popcorn cart), beside the quarters. It has no door
-out and no brand sign.
+out and no brand sign, so the office scenes that go to the lobby (`mail-run`, `coffee-cart`, `delivery`,
+`new-hire`, `handoff-courier`) are never planned in a home (`usesTheLobby` in `crew-cubed-hq-scenes.ts`). The
+quarters hold a bed for each Crew Member drawn, Butler too, and a Crew Member switched off is drawn asleep in
+their bed, not at their desk (`hqBeds`).
 
-A home has no Chief's Office floor. Butler sits alone in a small office (`chiefs-desk`, 168 px, an ordinary
-desk) at the start of the floor below, beside the rest of his Wing and the breakroom.
+A home has no Chief's Office floor. Butler sits alone in a small office (`chiefs-desk`, 168 px, a writing
+desk of his own, not Chief's grand one) at the start of the floor below, beside the rest of his Wing and the breakroom.
 
 A home also has a stairwell beside the elevator (`plane.stairs`, `stairsWidth` 72): every floor under the
 family's draws one flight, from its left up to the right of the floor above (`hqStairsPaths`: walnut steps with a
@@ -690,14 +694,18 @@ climbs it for a trip one floor up or down and rides the elevator for anything fu
 has no flight: its landing wall runs on behind the stairwell, in step with the room's own tiles and under the
 same tint, so the floor reads as one hall from the elevator. The office set has no stairs.
 
-Two scenes need the family's floor and play in no other set (`HQ_HOME_ONLY_SCENES`, `crew-cubed-hq-home.ts`):
-`upstairs-delivery` (one Crew Member carries a message, a package, food or a drink up to a door, hands it
-over and comes back to its desk) and `butler-upstairs` (Butler does the same, by the stairs, and is worn out
-once back). In the corporate set their plan is null, so the director skips them.
+All twelve of the home's scenes play in no other set (`HQ_HOME_ONLY_SCENES` in `crew-cubed-hq-scenes.ts`, every
+scene of `HQ_HOME_SCENES`): in the corporate set their plan is null, so the director skips them. Chief's Office
+scenes (the putt, the hoop, the conference and the rest) have no floor in a home and are skipped the same way.
+
+The set is chosen by the lead: `hqSetIdFor` answers `mansion` where Butler leads, `corporate` otherwise. The
+phone's development demo shows it with `/crew-hq-demo?set=home`.
 
 ## Furniture Of The Mansion (Home Base)
 
-No two rooms of a home work at the same thing. `hqWingStations` gives every room its furniture, drawn in the
+Each named Wing of a home works at its own thing. `hqWingWalls` gives a Wing its wall by its name (fifteen named
+walls, `art/mansion/wing-<name>.webp`); a Wing with a made-up name gets one of three plain walls in turn
+(parlour, workroom, conservatory), so made-up Wings can share a look. `hqWingStations` gives every room its furniture, drawn in the
 slot of a desk (68 x 44 px, `art/mansion/station-<name>.webp`): a Wing has the piece that matches its wall
 (a cooking island in the Kitchen, a workbench in Upkeep, a shop counter in Shopping), Travel and Money have
 desks of their own kind (a steamer trunk, a banker's desk), Butler a writing desk, and the rest of his Wing

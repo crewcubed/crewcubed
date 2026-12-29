@@ -312,10 +312,18 @@ export function hqStairsPaths(width: number, height: number, steps = 10): HqStai
 
 export type HqCast = Partial<Record<HqRole, string>>
 
+// A home has a living room where the office has its lobby: no door out, no mail desk, no coffee cart. So an
+// office scene that goes to the lobby has nowhere to go there.
+function usesTheLobby(scene: HqScene): boolean {
+    const inLobby = (target: HqTarget | undefined) => target?.at === 'spot' && target.where === 'lobby'
+    return Object.values(scene.parts).some((steps) => steps.some((step) => ((step.do === 'walk' || step.do === 'fly') && inLobby(step.to)) || (step.do === 'appear' && inLobby(step.at))))
+}
+
 // The plan for a scene and its cast, or null when a part has nowhere to go. `pick` is the seeded
 // choice in [0, 1): a bubble out of a few, a prop, an outcome.
 export function hqPlanOf(id: string, scene: HqScene, cast: HqCast, plane: HqPlane, pick: () => number): HqPlan | null {
-    if (scene.home && !plane.floors.some((floor) => floor.kind === 'family')) return null
+    const inAHome = plane.floors.some((floor) => floor.kind === 'family')
+    if (scene.home ? !inAHome : inAHome && usesTheLobby(scene)) return null
     const choose = (bubble: HqBubbles): HqBubble => (typeof bubble === 'string' ? bubble : (bubble[Math.floor(pick() * bubble.length)] ?? bubble[0]!))
     const jittered = (ms: number) => Math.round(ms * (0.8 + 0.4 * pick()))
     const outcomes = new Map<string, number>()
