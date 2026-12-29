@@ -136,9 +136,10 @@ Steps 1 to 6 are built, with the sample's parts. In Crew HQ and Home Base the ar
 picture and hang from its joints (`CUSTOM_CUBE_LIMBS`), as the other cubes' do (Jason, 2026-12-29).
 
 Seen working: 20 of them in both buildings in the desktop app, once with the service gone; the desktop's maker against
-stand-ins of the hub and the service; both buildings, the maker and a list of 50 in the iPhone simulator.
+stand-ins of the hub and the service; both buildings, the maker and a list of 50 in the iPhone simulator and on an
+Android emulator.
 
-Not seen yet: a real save by somebody signed in, Android, and the button in Rerun's real picker.
+Not seen yet: a real save by somebody signed in, and the button in Rerun's real picker. Smoothness was not measured.
 
 ## Risks
 
