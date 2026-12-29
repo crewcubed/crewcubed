@@ -75,9 +75,10 @@ export const STATION_WIDTH = 68
 export const STATION_HEIGHT = 44
 
 const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
-// The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
+// The mansion's own rooms: the crew's living room where the corporate set has its lobby, the living quarters,
+// the family's landing of closed doors,
 // Butler's small office and the rest of his Wing beside it.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters, breakroom: art(require('./art/mansion/tearoom.webp'), 280, 120), 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/living.webp'), 337, 120), family: art(require('./art/mansion/landing.webp'), 281, 120), quarters: mansionQuarters, breakroom: art(require('./art/mansion/tearoom.webp'), 280, 120), 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
 
 
 export const STAIRWELL_ART = art(require('./art/mansion/corridor.webp'), 280, 120)
@@ -104,8 +105,13 @@ export const PENTHOUSE_WALL_KINDS: ReadonlySet<HqRoomKind> = new Set(['chiefs-de
 export const TERRACE_ART = art(require('./art/corporate/terrace.webp'), 315.5, 240)
 export const MANSION_HALLWAY_ART = art(require('./art/mansion/corridor.webp'), 280, 120)
 
-// The mansion's breakroom is the crew's tea room: the same spots, its own pieces.
+// The mansion's breakroom is the crew's tea room and its lobby their living room: the same spots, their own
+// pieces.
 export const MANSION_ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    lobby: [
+        { source: require('./art/mansion/popcorn.webp'), spot: 'lobby-door', dx: 22, width: 27, height: 44, front: false },
+        { source: require('./art/mansion/sofa.webp'), spot: 'mail-desk', dx: -20, width: 85, height: 40, front: false },
+    ],
     breakroom: [
         { source: require('./art/mansion/tea-urn.webp'), spot: 'coffee-machine', dx: 0, width: 25, height: 40, front: false },
         { source: require('./art/mansion/tea-icebox.webp'), spot: 'water-cooler', dx: 0, width: 15.5, height: 48, front: false },

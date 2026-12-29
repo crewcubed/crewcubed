@@ -30,13 +30,13 @@
 .hq-room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: transparent; }
 /* Home Base: the family's floor is white marble, and the plane ends there: whoever walks it shows only its legs. */
 .hq-floor-family { box-shadow: inset 0 -3px 0 #c9a15a; content-visibility: visible; }
-.hq-room-family { background: linear-gradient(115deg, transparent 46%, rgb(160 168 184 / 0.35) 48%, transparent 51%) 0 0 / 46px 100%, linear-gradient(70deg, transparent 60%, rgb(190 180 160 / 0.3) 62%, transparent 64%) 0 0 / 71px 100%, linear-gradient(#ffffff, #eef0f4); box-shadow: none; }
 .hq-roof[hidden] { display: none; }
-.hq-overlay.is-home { clip-path: inset(0 -200px -200px -200px); }
+.hq.is-home .hq-lobby-sign { display: none; }
 .hq.is-home .hq-corridor { background-image: url('./art/mansion/corridor.webp'); box-shadow: inset 2px 0 0 #c9a15a; }
+.hq-landing-strip { background: url('./art/mansion/landing.webp') right 0 / auto 100% repeat-x; }
+.hq-landing-strip, .hq.is-home .hq-room-family { box-shadow: none; }
 .hq-stairs { position: absolute; bottom: 0; background: url('./art/mansion/corridor.webp') 0 0 / auto 100% repeat-x; }
-.dark .hq-stairs, .dark .hq-room-family { filter: brightness(0.82) saturate(0.92); }
-.hq-night .hq-stairs { filter: brightness(0.75); }
+.dark .hq-stairs { filter: brightness(0.75); }
 .hq-corridor { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #b3bcc9; background: url('./art/corporate/hallway.webp') 0 0 / auto 100% repeat-x; }
 .hq-door { position: absolute; bottom: 0; width: 24px; height: 120px; }
 .hq-lobby-sign { position: absolute; top: 34px; transform: translateX(-50%); border: 2px solid #c9a24a; border-radius: 6px; padding: 3px 12px; font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: 0.08em; white-space: nowrap; background: #3b2414; color: #f5d27a; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); }
@@ -44,6 +44,7 @@
 
 .hq-night .hq-room::after { background-color: rgb(8 12 32 / 0.55); }
 .hq-night .hq-corridor { box-shadow: inset 0 0 0 999px rgb(8 12 32 / 0.55); }
+.hq-night .hq-stairs, .dark .hq-night .hq-stairs { filter: brightness(0.5) saturate(0.85); }
 .hq-night .hq-room.is-lit::after { background-color: rgb(255 214 120 / 0.1); }
 .hq-sunset .hq-room::after { background-color: rgb(255 140 80 / 0.08); }
 .hq-dawn .hq-room::after { background-color: rgb(255 190 160 / 0.06); }
@@ -65,7 +66,7 @@ button.hq-sign-button:focus-visible { outline: 2px solid var(--brand); outline-o
 .hq-chief-desk { position: absolute; width: 176px; height: 46px; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); }
 /* Home Base: the furniture a Wing works at, in the slot of a desk; a warm glow on it while its Crew Member works. */
 .hq-station { position: absolute; bottom: -2px; left: -5px; width: 68px; max-width: none; height: 44px; user-select: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
-.hq-station-glow { position: absolute; bottom: -4px; left: -2px; width: 62px; height: 7px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 200 90 / 0.95), transparent); }
+.hq-station-glow { position: absolute; bottom: -3px; left: 4px; width: 50px; height: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 214 140 / 0.5), transparent); }
 .dark .hq-station { filter: brightness(0.82) saturate(0.92); }
 .hq-night .hq-station { filter: brightness(0.75) drop-shadow(0 2px 2px rgb(0 0 0 / 0.3)); }
 .hq-desk-base { inset: auto -5px -2px; width: 68px; height: 26px; object-fit: fill; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }

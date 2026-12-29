@@ -5,7 +5,10 @@
 import { HQ_PLAIN_WING_WALLS, HQ_STATIONS, HQ_WING_WALLS, type HqStation, type HqActivity, type HqCoreSpot, type HqRoomKind, type HqWingWall } from '@rerun/contracts'
 import bed from './art/mansion/bed.webp'
 import butlersOffice from './art/mansion/butler-office.webp'
-import mansionHall from './art/mansion/hall.webp'
+import landing from './art/mansion/landing.webp'
+import living from './art/mansion/living.webp'
+import popcorn from './art/mansion/popcorn.webp'
+import sofa from './art/mansion/sofa.webp'
 import mansionQuarters from './art/mansion/quarters.webp'
 import teaIcebox from './art/mansion/tea-icebox.webp'
 import teaSettee from './art/mansion/tea-settee.webp'
@@ -66,9 +69,10 @@ export const WING_WALLS = Object.fromEntries([...HQ_WING_WALLS, ...HQ_PLAIN_WING
 const STATION_FILES = import.meta.glob<string>('./art/mansion/station-*.webp', { eager: true, query: '?url', import: 'default' })
 export const STATION_ART = Object.fromEntries(HQ_STATIONS.map((station) => [station, STATION_FILES[`./art/mansion/station-${station}.webp`]])) as Record<HqStation, string>
 
-// The mansion's own rooms: the back hall where the corporate set has its lobby, the living quarters,
+// The mansion's own rooms: the crew's living room where the corporate set has its lobby, the living quarters,
+// the family's landing of closed doors,
 // Butler's small office and the rest of his Wing beside it.
-export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: mansionHall, quarters: mansionQuarters, breakroom: tearoom, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
+export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, string>> = { lobby: living, family: landing, quarters: mansionQuarters, breakroom: tearoom, 'chiefs-desk': butlersOffice, executive: WING_WALLS.parlour }
 
 
 export const ROOM_ART: Record<HqRoomKind, string> = {
@@ -76,7 +80,7 @@ export const ROOM_ART: Record<HqRoomKind, string> = {
     executive,
     breakroom,
     quarters: mansionQuarters,
-    family: mansionHall,
+    family: landing,
     lobby,
     'chiefs-desk': penthouse,
     conference: penthouse,
@@ -128,8 +132,13 @@ export const ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>>
     balcony: [{ src: loungeChairs, spot: 'balcony-rail', dx: -62, width: 110, height: 29, front: false }],
 }
 
-// The mansion's breakroom is the crew's tea room: the same spots, its own pieces.
+// The mansion's breakroom is the crew's tea room and its lobby their living room: the same spots, their own
+// pieces.
 export const MANSION_ROOM_FURNITURE: Partial<Record<HqRoomKind, readonly HqFurniture[]>> = {
+    lobby: [
+        { src: popcorn, spot: 'lobby-door', dx: 22, width: 27, height: 44, front: false },
+        { src: sofa, spot: 'mail-desk', dx: -20, width: 85, height: 40, front: false },
+    ],
     breakroom: [
         { src: teaUrn, spot: 'coffee-machine', dx: 0, width: 25, height: 40, front: false },
         { src: teaIcebox, spot: 'water-cooler', dx: 0, width: 15.5, height: 48, front: false },

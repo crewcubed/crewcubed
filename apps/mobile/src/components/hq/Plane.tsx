@@ -114,8 +114,6 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
     const seats = new Map<string, { x: number; y: number; back: boolean }>()
     for (const floor of plane.floors) for (const room of floor.rooms) for (const desk of room.desks) if (desk.memberId) seats.set(desk.memberId, { x: desk.x, y: desk.y, back: desk.y !== floor.floorLine })
     const beds = hqBeds(plane)
-    // [CREW-CUBED] Home Base: the plane ends at the family's floor, so whoever walks it shows only its legs.
-    const home = plane.floors.some(floor => floor.kind === 'family')
     return (
         <View testID="hq-plane" style={{ width: plane.width, height: plane.height }}>
             <View style={[styles.roof, { height: plane.roofHeight, width: plane.width }, plane.roofHeight === 0 && styles.gone]}>
@@ -132,7 +130,7 @@ function PlaneView({ plane, rooms, seated, phase, padding, mounted, acting, fold
             {plane.floors.map((floor, index) => (
                 <Floor key={`${floor.kind}-${floor.top}`} floor={floor} width={plane.width} elevatorWidth={plane.elevator.width} stairsWidth={plane.stairs?.width ?? 0} rooms={rooms[index]} padding={padding} phase={phase} onDept={onDept} />
             ))}
-            <View testID="hq-overlay" style={[styles.overlay, { width: plane.width, height: plane.height }, home && styles.clipped]} pointerEvents="box-none">
+            <View testID="hq-overlay" style={[styles.overlay, { width: plane.width, height: plane.height }]} pointerEvents="box-none">
                 <Furniture plane={plane} />
                 <Desks plane={plane} seated={seated} rooms={rooms} />
                 <Beds plane={plane} />
@@ -169,9 +167,8 @@ const styles = StyleSheet.create({
     roofSignText: { fontSize: 14, lineHeight: 18, fontWeight: '700', letterSpacing: 0.3, color: '#ffffff' },
     shaft: { position: 'absolute', left: 0, backgroundColor: '#3d434f' },
     overlay: { position: 'absolute', top: 0, left: 0 },
-    clipped: { overflow: 'hidden' },
     station: { position: 'absolute', bottom: -2, left: -5, width: STATION_WIDTH, height: STATION_HEIGHT },
-    stationGlow: { position: 'absolute', bottom: -3, left: 0, width: 58, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,200,90,0.85)' },
+    stationGlow: { position: 'absolute', bottom: -2, left: 9, width: 40, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,214,140,0.4)' },
     gone: { display: 'none' },
     desk: { position: 'absolute', width: DESK_WIDTH, height: DESK_HEIGHT, transformOrigin: '50% 100%' },
     backDesk: { transform: [{ scale: 0.92 }] },

@@ -16,11 +16,10 @@ type Props = { plane: HqPlane; seated: ReadonlyMap<string, Seated>; stations: Re
 
 export function Overlay({ plane, seated, stations, onPick, children }: Props) {
     const beds = hqBeds(plane)
-    // [CREW-CUBED] Home Base: under the family's floor the lead has an ordinary desk in a small office, and
-    // the plane ends at the family's floor, so whoever walks it shows only its legs.
+    // [CREW-CUBED] Home Base: under the family's floor the lead has a writing desk of his own in a small office.
     const home = plane.floors.some((floor) => floor.kind === 'family')
     return (
-        <div className={`hq-overlay ${home ? 'is-home' : ''}`} style={{ width: plane.width, height: plane.height }}>
+        <div className="hq-overlay" style={{ width: plane.width, height: plane.height }}>
             {plane.floors.flatMap((floor, index) =>
                 floor.rooms.flatMap((room) =>
                     ((home && MANSION_ROOM_FURNITURE[room.kind]) || ROOM_FURNITURE[room.kind] || []).flatMap((item) => {

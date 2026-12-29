@@ -38,8 +38,8 @@ export function Floor({ floor, index, label, width, elevatorWidth, stairsWidth, 
             <h2 id={headingId} className="sr-only">
                 {label}
             </h2>
-            {family ? <div className="hq-room-family" style={{ position: 'absolute', left: 0, width: elevatorWidth + stairsWidth, height: floor.height }} /> : <img className="hq-elevator" src={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} alt="" draggable={false} style={{ width: elevatorWidth, height: floor.height }} />}
-            {!family && stairsWidth > 0 && <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />}
+            <img className="hq-elevator" src={floor.kind === 'chiefs-office' ? DESK_ART.elevatorChief : DESK_ART.elevator} alt="" draggable={false} style={{ width: elevatorWidth, height: floor.height }} />
+            {stairsWidth > 0 && (family ? <div className={`hq-room hq-landing-strip ${rooms[0]?.lit ? 'is-lit' : ''}`} style={{ left: elevatorWidth, width: stairsWidth, height: floor.height }} /> : <Stairs left={elevatorWidth} width={stairsWidth} height={floor.height} />)}
             {floor.rooms.map((room, at) => (
                 <Room key={`${room.kind}-${room.x}`} room={room} height={floor.height} padding={padding} floorStart={floor.rooms[0].x} drawnWidth={runsOn && room === last ? width - room.x : room.width} onDept={onDept} {...rooms[at]} />
             ))}
