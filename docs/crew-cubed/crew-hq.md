@@ -673,7 +673,8 @@ A home has no Chief's Office floor. Butler sits alone in a small office (`chiefs
 desk) at the start of the floor below, beside the rest of his Wing and the breakroom.
 
 A home also has a stairwell beside the elevator (`plane.stairs`, `stairsWidth` 72): every floor under the
-family's draws one flight, from its left up to the right of the floor above (`hqStairsPaths`). `hqRoute`
+family's draws one flight, from its left up to the right of the floor above (`hqStairsPaths`: walnut steps with a
+panel under them, a red carpet runner, white balusters, a handrail and a newel post). `hqRoute`
 climbs it for a trip one floor up or down and rides the elevator for anything further. The office set has
 no stairs.
 

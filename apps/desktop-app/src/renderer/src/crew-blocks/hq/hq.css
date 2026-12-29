@@ -34,7 +34,7 @@
 .hq-roof[hidden] { display: none; }
 .hq-overlay.is-home { clip-path: inset(0 -200px -200px -200px); }
 .hq.is-home .hq-corridor { background-image: url('./art/mansion/corridor.webp'); box-shadow: inset 2px 0 0 #c9a15a; }
-.hq-stairs { position: absolute; bottom: 0; background: url('./art/mansion/hall.webp') 0 0 / auto 100% repeat-x; }
+.hq-stairs { position: absolute; bottom: 0; background: url('./art/mansion/corridor.webp') 0 0 / auto 100% repeat-x; }
 .dark .hq-stairs, .dark .hq-room-family { filter: brightness(0.82) saturate(0.92); }
 .hq-night .hq-stairs { filter: brightness(0.75); }
 .hq-corridor { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #b3bcc9; background: url('./art/corporate/hallway.webp') 0 0 / auto 100% repeat-x; }

@@ -281,14 +281,32 @@ export function hqRoute(plane: HqPlane, from: HqPoint, to: HqPoint, msPerUnit = 
     return moves
 }
 
-// The drawing of one flight in a stairwell `width` wide and `height` tall: the steps as a filled shape,
-// their edge, and the handrail above them.
-export function hqStairsPaths(width: number, height: number, steps = 10): { fill: string; edge: string; rail: string } {
+// The drawing of one flight in a stairwell `width` wide and `height` tall, as SVG paths: the steps as a
+// filled shape with a panel under them, the carpet runner along their edge, the balusters, the handrail
+// they hold and the newel post at the foot.
+export type HqStairsPaths = { fill: string; panel: string; runner: string; balusters: string; rail: string; newel: string }
+
+const STAIR_RAIL_HEIGHT = 22
+
+export function hqStairsPaths(width: number, height: number, steps = 10): HqStairsPaths {
     const run = (width - 2 * HQ_STAIRS_INSET) / steps
     const rise = height / steps
     const flight = Array.from({ length: steps }, (_, at) => `V${height - (at + 1) * rise} H${HQ_STAIRS_INSET + (at + 1) * run}`).join(' ')
-    const edge = `M${HQ_STAIRS_INSET} ${height} ${flight} H${width}`
-    return { fill: `${edge} V${height} Z`, edge, rail: `M${HQ_STAIRS_INSET} ${height - 24} L${width - HQ_STAIRS_INSET} -24` }
+    const runner = `M${HQ_STAIRS_INSET} ${height} ${flight} H${width}`
+    const railAt = (x: number) => height - rise * ((x - HQ_STAIRS_INSET) / run + 0.5) - STAIR_RAIL_HEIGHT
+    const balusters = Array.from({ length: steps }, (_, at) => {
+        const x = HQ_STAIRS_INSET + (at + 0.5) * run
+        return `M${x} ${height - (at + 1) * rise} V${railAt(x)}`
+    }).join(' ')
+    const foot = HQ_STAIRS_INSET
+    return {
+        fill: `${runner} V${height} Z`,
+        panel: `M${foot + 4 * run} ${height - 5} H${width - 5} V${height - 4 * rise + 5} Z`,
+        runner,
+        balusters,
+        rail: `M${foot} ${railAt(foot)} L${width - HQ_STAIRS_INSET} ${railAt(width - HQ_STAIRS_INSET)}`,
+        newel: `M${foot} ${height} V${railAt(foot) - 4}`,
+    }
 }
 
 export type HqCast = Partial<Record<HqRole, string>>

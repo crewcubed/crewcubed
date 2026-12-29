@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BUTLER_DESCRIPTION } from './crew-cubed-chief.js'
 import { hqFloors } from './crew-cubed-hq-floors.js'
 import type { HqInput, HqMember } from './crew-cubed-hq-input.js'
-import { HQ_HOME_ONLY_SCENES, HQ_SCENES, HQ_STAIRS_INSET, hqPlanOf, hqRoute, type HqPlan } from './crew-cubed-hq-scenes.js'
+import { HQ_HOME_ONLY_SCENES, HQ_SCENES, HQ_STAIRS_INSET, hqPlanOf, hqRoute, hqStairsPaths, type HqPlan } from './crew-cubed-hq-scenes.js'
 import { HQ_MANSION_MAP } from './crew-cubed-hq-set.js'
 
 const member = (id: string, name: string, deptId: string | null, description: string | null = null): HqMember => ({ id, name, deptId, status: 'idle', order: Number(id.slice(1)), picture: null, look: null, description })
@@ -80,6 +80,14 @@ describe('the trips upstairs', () => {
         const down = hqRoute(home, { x: 400, y: home.floors[0]!.floorLine, floor: 0 }, desk)
         expect(down.find((move) => move.to.floor === 1)!.to.x).toBe(stairs.x + HQ_STAIRS_INSET)
         expect(hqRoute(home, desk, { x: 400, y: home.floors[3]!.floorLine, floor: 3 }).filter((move) => move.ride)).toHaveLength(1)
+    })
+
+    it('draw a flight with a baluster on every step, under one handrail', () => {
+        const paths = hqStairsPaths(72, 120)
+        expect(paths.balusters.match(/M/g)).toHaveLength(10)
+        expect(paths.runner.startsWith(`M${HQ_STAIRS_INSET} 120 V108`)).toBe(true)
+        expect(paths.fill.endsWith('Z')).toBe(true)
+        expect(paths.rail).toBe(`M${HQ_STAIRS_INSET} 92 L${72 - HQ_STAIRS_INSET} -28`)
     })
 
     it('leave the office set without stairs', () => {

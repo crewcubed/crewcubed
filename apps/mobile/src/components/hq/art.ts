@@ -80,7 +80,7 @@ const mansionQuarters = art(require('./art/mansion/quarters.webp'), 280, 120)
 export const MANSION_ROOM_ART: Partial<Record<HqRoomKind, Picture>> = { lobby: art(require('./art/mansion/hall.webp'), 280, 120), quarters: mansionQuarters, breakroom: art(require('./art/mansion/tearoom.webp'), 280, 120), 'chiefs-desk': art(require('./art/mansion/butler-office.webp'), 280, 120), executive: WING_WALLS.parlour }
 
 
-export const STAIRWELL_ART = art(require('./art/mansion/hall.webp'), 280, 120)
+export const STAIRWELL_ART = art(require('./art/mansion/corridor.webp'), 280, 120)
 
 export const ROOM_ART: Record<HqRoomKind, Picture> = {
     dept: dept[0],

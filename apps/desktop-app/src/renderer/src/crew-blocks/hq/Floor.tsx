@@ -16,9 +16,13 @@ function Stairs({ left, width, height }: { left: number; width: number; height: 
     const paths = hqStairsPaths(width, height)
     return (
         <svg className="hq-stairs" style={{ left, width, height }} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-            <path d={paths.fill} fill="#6b4226" />
-            <path d={paths.edge} fill="none" stroke="#c9a15a" strokeWidth="2" />
-            <path d={paths.rail} stroke="#3b2413" strokeWidth="3" strokeLinecap="round" />
+            <path d={paths.fill} fill="#5a3a22" />
+            <path d={paths.panel} fill="#6d4729" stroke="#3f2816" strokeWidth="1" strokeLinejoin="round" />
+            <path d={paths.runner} fill="none" stroke="#a81f2b" strokeWidth="4" strokeLinejoin="round" />
+            <path d={paths.runner} fill="none" stroke="#e2b653" strokeWidth="1" strokeDasharray="3 2" />
+            <path d={paths.balusters} fill="none" stroke="#f1e6cf" strokeWidth="1.5" />
+            <path d={paths.rail} fill="none" stroke="#3b2413" strokeWidth="3.5" strokeLinecap="round" />
+            <path d={paths.newel} fill="none" stroke="#3b2413" strokeWidth="5" strokeLinecap="round" />
         </svg>
     )
 }
