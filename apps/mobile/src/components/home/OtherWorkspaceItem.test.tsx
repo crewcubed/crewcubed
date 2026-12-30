@@ -78,7 +78,7 @@ describe("the line that turns on the plan's other workspace", () => {
         expect(otherWorkspaceLine({ state: 'unavailable' }, t)).toBeNull()
         expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'unavailable' }, t)).toBeNull()
         expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 }, t)).toBeNull()
-        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'none' }, t)).toEqual({ label: 'Turn On Personal', subtitle: 'Included in your plan', disabled: false })
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'none' }, t)).toEqual({ label: 'Add Personal', subtitle: 'Free Upgrade', disabled: false })
         expect(otherWorkspaceLine({ kind: 'personal', other: 'work', state: 'making' }, t)).toEqual({ label: 'Setting Up Work…', disabled: true })
     })
 
@@ -108,10 +108,10 @@ describe("the line that turns on the plan's other workspace", () => {
         const onReady = jest.fn()
         await render(<OtherWorkspaceItem onReady={onReady} />)
         await tick(10)
-        expect(screen.getByText('Turn On Personal')).toBeTruthy()
-        expect(screen.getByText('Included in your plan')).toBeTruthy()
+        expect(screen.getByText('Add Personal')).toBeTruthy()
+        expect(screen.getByText('Free Upgrade')).toBeTruthy()
 
-        await fireEvent.press(screen.getByText('Turn On Personal'))
+        await fireEvent.press(screen.getByText('Add Personal'))
         expect(calls.filter(call => call.method === 'POST')).toEqual([])
         expect(asked()).toMatchObject({ title: 'Turn on your Personal workspace?', cancelLabel: 'Cancel', submitLabel: 'Turn On' })
         expect(asked().message).toContain('home and personal life')
@@ -149,7 +149,7 @@ describe("the line that turns on the plan's other workspace", () => {
         mockLead = 'butler'
         await render(<OtherWorkspaceItem />)
         await tick(10)
-        await fireEvent.press(screen.getByText('Turn On Work'))
+        await fireEvent.press(screen.getByText('Add Work'))
         expect(asked().message).toContain('Chief leads your crew there.')
         expect(asked().message).toContain('Leave it empty for My Business.')
         globalThis.fetch = jest.fn(async () => new Response(JSON.stringify({ error: { code: 'notAdmin', message: 'Only the person who pays for this plan can turn on its other workspace.' } }), { status: 403 })) as unknown as typeof fetch
@@ -159,6 +159,6 @@ describe("the line that turns on the plan's other workspace", () => {
         })
         expect(jest.mocked(globalThis.fetch).mock.calls.at(-1)![1]).toMatchObject({ method: 'POST', body: '{}' })
         expect(alert.mock.calls.at(-1)).toEqual(["Couldn't turn it on", 'Only the person who pays for this plan can turn on its other workspace.'])
-        expect(screen.getByText('Turn On Work')).toBeTruthy()
+        expect(screen.getByText('Add Work')).toBeTruthy()
     })
 })
