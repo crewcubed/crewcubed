@@ -159,7 +159,8 @@ Not Crew HQ's look. Home Base is **a home: a large house or mansion**.
 - **Every Crew Member looks different by the job they do**: a butler's look, a maid's, a chef's, a personal
   shopper's or stylist's, an accountant's.
 - **A Dept. is a Wing in a Personal workspace** (Jason's pick, 2026-12-27): the Kitchen Wing, the Money Wing.
-  Never Room. Built in `packages/contracts/src/crew-cubed-home-words.ts`.
+  Never Room. Built in `packages/contracts/src/crew-cubed-home-words.ts`. On the desktop's hosted page
+  `home-words-script.ts` says so for our own texts, never for what a person wrote.
 
 Layout as built, top to bottom (Jason's rulings of 2026-12-28; the detail is in `crew-hq.md`, "The Family's Floor
 And The Stairs" and "Furniture Of The Mansion"):
@@ -218,6 +219,9 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
 - **Service.** `GET /v1/workspaces/other` says what to show (`unavailable`, `none`, `making`, `ready`);
   `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
   or `:work` after it, so a second call can never make a second one.
+- **In their list.** The hub takes an invitation only when somebody signs in, and this person is signed in already, so a
+  reload alone never showed the new workspace (seen on the first real one, 2026-12-29). When `GET` answers `ready`, the
+  service has the hub take it, as that person, once (`joinReady`).
 
 - **Its name.** The same question asks what to call it. Left empty, it is "My Home" or "My Business"; a name typed here is cut to 45 characters. Phone: the
   one-field dialog. Desktop: a small window with a form and no scripts (`name-window.ts`), as Electron's dialogs have

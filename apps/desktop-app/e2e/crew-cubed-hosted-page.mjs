@@ -165,6 +165,46 @@ try {
         return [...list.children].sort((a, b) => Number(getComputedStyle(a).order) - Number(getComputedStyle(b).order) || a.offsetTop - b.offsetTop).map((child) => child.textContent.split(' ')[0]).join(',') + '|' + [...list.children].sort((a, b) => a.offsetTop - b.offsetTop).map((child) => child.querySelector('button')?.textContent ?? 'head').join(',')
     })
     check(order.endsWith('|head,Crew HQ,Website,Sales'), `Crew HQ is drawn first in the by-Box list (${order})`)
+    // A menu beside its trigger, as the hub leaves it once it has settled: its sub-menu can be reached.
+    const sideMenu = await page.evaluate(async () => {
+        const place = document.createElement('div')
+        place.style.cssText = 'position:fixed;left:200px;top:100px;z-index:2147483001'
+        place.innerHTML = '<div role="menu" style="position: relative; overflow: hidden; opacity: 1; transform: translateX(-6px);"><div style="width:120px;height:80px">Move to Dept.</div><div style="position:fixed;left:330px;top:120px"><button type="button" style="width:80px;height:30px">Sales</button></div></div>'
+        const menu = place.firstElementChild
+        document.body.append(place)
+        await new Promise((done) => setTimeout(done, 100))
+        const button = place.querySelector('button')
+        const box = button.getBoundingClientRect()
+        const said = { left: menu.getBoundingClientRect().left, reached: button.contains(document.elementFromPoint(box.x + 40, box.y + 15)) }
+        place.remove()
+        return said
+    })
+    check(sideMenu.reached && sideMenu.left === 194, `a menu beside its trigger does not cut off its sub-menu (${JSON.stringify(sideMenu)})`)
+    // The library's menu, with the highlight the page puts before its first tab, in a Work and in a Personal workspace.
+    const library = await page.evaluate(async () => {
+        document.documentElement.lang = 'en'
+        const dialog = document.createElement('div')
+        dialog.setAttribute('role', 'dialog')
+        dialog.innerHTML = '<h2>Crew Library</h2><input type="search"><nav><span class="contents"></span><button type="button" aria-current="page"><svg></svg><span>Discover</span></button><div><button type="button"><span>Coworkers</span></button></div></nav>'
+        const added = document.createElement('p')
+        added.textContent = 'New Box'
+        const written = document.createElement('p')
+        written.textContent = 'Ask the Sales Dept. first'
+        document.body.append(dialog, added, written)
+        const read = async (lead) => {
+            window.__crewCubedLeadKind = lead
+            window.__crewCubedPinChief(null, null)
+            dialog.append(document.createElement('i'))
+            await new Promise((done) => setTimeout(done, 300))
+            return [[...dialog.querySelectorAll('nav button')].map((button) => button.textContent).join(','), added.textContent, written.textContent].join('|')
+        }
+        const said = [await read('chief'), await read('butler'), await read('chief')]
+        dialog.remove()
+        return said
+    })
+    check(library[0] === 'Discover,Core Crews,Specialists|New Dept.|Ask the Sales Dept. first', `a Work library has its Core Crews tab (${library[0]})`)
+    check(library[1] === 'Discover,Home Crews,Specialists|New Wing|Ask the Sales Dept. first', `a Personal one says Home Crews and Wing, and leaves what people wrote (${library[1]})`)
+    check(library[2] === library[0], 'and back again in a Work workspace')
     // Chief pinned first on the page's Home: the page's own pins are put right and the page loaded again.
     await page.evaluate(() => localStorage.setItem('rerun:simple-pins:7', JSON.stringify(['a2', 'c1'])))
     const reloaded = page.waitForEvent('load', { timeout: 10000 }).then(() => true, () => false)

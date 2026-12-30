@@ -94,6 +94,7 @@ function world() {
                 return json({ id: 'm' })
             }
             if (url.pathname === '/api/v1/me') return json({ user: { id: 'u', email: state.me.email, name: null, avatarUrl: null }, workspace: { id: Number(new Headers(init?.headers).get('x-workspace-id')), name: 'W', iconUrl: null, plan: 'x', subscribed: true, role: state.me.role } })
+            if (act === 'POST /api/v1/bootstrap') return json({})
             if (path === '/workspaces/900/coworkers') return json({ agents: [{ id: 'hq', name: 'Chief', description: null }] })
             if (path === '/workspaces/900/tools/send_message') return told.push(body.message), json({})
             if (path === '/organization/coworker-images') return json({ images: [{ id: 'img', name: 'Chief' }] })
@@ -273,7 +274,7 @@ describe('sign-ups made by the service', () => {
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40 })
         expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], subject: 'Butler is ready for you' }])
         expect(w.mails[0]!.html).toContain('The Lees is ready. Butler runs it, and he has a few questions for you.')
-        expect(w.mails[0]!.html).toContain('<b>3. Say hi to Butler</b>')
+        expect(w.mails[0]!.html).toContain('3. Say hi to Butler')
         expect(w.mails[0]!.html).not.toMatch(/Chief|app\.crewcubed\.com|rerun/i)
         expect(JSON.stringify(w.workspaces[0]!.schedules)).not.toContain('Chief')
     })
@@ -680,6 +681,22 @@ describe('the other workspace of a plan', () => {
         expect(await (await w.other(40, HOME, {})).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
         expect(w.workspaces).toHaveLength(2)
         expect(w.workspaces[1]!.credits).toBe(500)
+    })
+
+    // The hub takes an invitation only at a sign-in: somebody signed in already would never see the new workspace.
+    it('has the hub let a signed-in customer into the new one, once, and tries again when it could not', async () => {
+        const w = await customer()
+        const joins = () => w.log.filter(act => act === 'POST /api/v1/bootstrap').length
+        await w.other(40, HOME, {})
+        await w.other(40, HOME)
+        w.setUp()
+        await w.sweep(HOME)
+        expect(joins()).toBe(0)
+        w.faults.push({ path: /POST \/api\/v1\/bootstrap/, status: 500, times: 1 })
+        for (const asked of [1, 2, 2]) {
+            expect(await (await w.other(40, HOME)).json()).toMatchObject({ state: 'ready', workspaceId: 41 })
+            expect(joins()).toBe(asked)
+        }
     })
 
     it('is ready even when the email about it cannot go out', async () => {

@@ -11,7 +11,7 @@ import { BUILDING_ICON, NEW_DEPT_LABELS } from './new-dept-script'
 export const NEW_DEPT_ITEM_ATTRIBUTE = 'data-crew-cubed-new-dept'
 // What the hub's own item reads, before and after the page script renames it.
 export const NEW_MEMBER_LABELS = ['New coworker', 'New Crew Member']
-export const NEW_DEPT_ITEM_LABEL = 'New Dept.'
+const NEW_DEPT_ITEM_LABEL = 'New Dept.'
 export const STORE_SEARCH_LIMIT = 20000
 
 export function newDeptMenuScript(): string {
@@ -57,7 +57,7 @@ export function newDeptMenuScript(): string {
                 icon.innerHTML = ${JSON.stringify(BUILDING_ICON)}
                 icon.dataset.crewCubedBuilding = '1'
             }
-            item.append(${JSON.stringify(NEW_DEPT_ITEM_LABEL)})
+            item.append(said(${JSON.stringify(NEW_DEPT_ITEM_LABEL)}))
             item.addEventListener('pointerenter', () => item.setAttribute('data-highlighted', ''))
             item.addEventListener('pointerleave', () => item.removeAttribute('data-highlighted'))
             const run = (event) => {

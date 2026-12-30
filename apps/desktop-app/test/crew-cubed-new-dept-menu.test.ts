@@ -1,6 +1,7 @@
 // [CREW-CUBED] The hub's + menu makes a Dept. too (Jason, 2026-12-17).
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
+import { homeWordsScript } from '../src/main/crew-cubed/home-words-script'
 import { NEW_DEPT_ITEM_ATTRIBUTE, newDeptMenuScript } from '../src/main/crew-cubed/new-dept-menu-script'
 
 function setUp(menu: string, withStore = true) {
@@ -9,7 +10,7 @@ function setUp(menu: string, withStore = true) {
     const store = { memoizedState: { memoizedState: withStore ? { setNewBoxOpen } : { other: 1 }, next: null }, child: null, sibling: null, return: null }
     const root = { memoizedState: null, child: store, sibling: null, return: null }
     ;(document.querySelector('main') as unknown as Record<string, unknown>)['__reactFiber$test'] = { memoizedState: null, child: null, sibling: null, return: root }
-    const draw = new Function(`${newDeptMenuScript()}; return drawNewDeptItem`)() as () => void
+    const draw = new Function(`${homeWordsScript()}; ${newDeptMenuScript()}; return drawNewDeptItem`)() as () => void
     draw()
     draw()
     return setNewBoxOpen

@@ -6,7 +6,7 @@ every change) and `chief-crew-manager.md`. Jason, 2026-12-23: One-Card Setup, Cr
 
 ## One-Card Setup
 
-`crew_set_up`: up to four new Depts., one Core Crew, up to four Crew Members of the business's own, on one card. Before, a new customer
+`crew_set_up`: up to five new Depts., one Core Crew, up to four Crew Members of the business's own, on one card. Before, a new customer
 tapped once per thing. Everything is on the card, every instruction to its end.
 
 - **Depts. by name**, since a new one has no id yet. A name must fit exactly one Dept., there already or new.

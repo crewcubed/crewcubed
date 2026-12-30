@@ -102,7 +102,7 @@ export function recentListScript(): string {
             button.setAttribute('role', 'radio')
             button.setAttribute('aria-checked', String(order === value))
             button.className = 'crew-cubed-order-option'
-            button.textContent = label
+            say(button, label, () => button.textContent, (words) => { button.textContent = words })
             button.addEventListener('click', () => setListOrder(value))
             group.appendChild(button)
         }

@@ -19,6 +19,7 @@ import { registerCubeMaker } from './crew-cubed/cube-maker' // [CREW-CUBED] cust
 import { openSharedCopy, registerCrewSharedCopy } from './crew-cubed/shared-copy' // [CREW-CUBED] share links
 import { registerInviteDepts } from './crew-cubed/invite-depts' // [CREW-CUBED] invite depts
 import { registerCrewRequests } from './crew-cubed/chief-requests' // [CREW-CUBED] Chief asks an admin
+import { registerCrewTimeZone } from './crew-cubed/time-zone' // [CREW-CUBED] the crew's time zone
 import { onMessagesChange } from './messages'
 import { partitionFor, serverOrigin } from './server'
 import { checkServer } from './server-check'
@@ -161,6 +162,7 @@ function start(): void {
     registerCubeMaker() // [CREW-CUBED] custom cubes
     registerInviteDepts() // [CREW-CUBED] invite depts
     registerCrewRequests() // [CREW-CUBED] Chief asks an admin
+    registerCrewTimeZone() // [CREW-CUBED]
     // Before the menu and the tray: both print the shortcuts.
     const settings = desktopSettings()
     restoreQuickAskShortcuts({ text: settings.quickAskShortcut ?? null, voice: settings.quickAskVoiceShortcut ?? null })

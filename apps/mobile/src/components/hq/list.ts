@@ -36,8 +36,9 @@ export function hqPhoneListFrom(input: HqInput, words: HqListWords): HqPhoneList
     const agents = new Map<string, HqListAgent>()
     if (input.chiefOfStaff) agents.set(HQ_CHIEF_OF_STAFF_ID, { id: HQ_CHIEF_OF_STAFF_ID, name: words.chiefOfStaff, status: input.chiefOfStaff.status, boxLabel: words.chiefsOffice, createdOrder: -1 })
     for (const member of input.members) agents.set(member.id, { id: member.id, name: member.name, status: member.status, boxLabel: (member.deptId && depts.get(member.deptId)?.label) || words.noDept, createdOrder: member.order })
+    const hubNameOf = (deptId: string | null) => depts.get(deptId ?? '')?.hubName ?? words.untitledDept
     const labelOf = (kind: HqListGroupKind, deptId: string | null) =>
-        kind === 'chiefs-office' ? words.chiefsOffice : kind === 'executive' ? words.executiveSuite : kind === 'no-dept' ? words.noDept : (depts.get(deptId ?? '')?.label ?? words.untitledDept)
+        kind === 'chiefs-office' ? words.chiefsOffice : kind === 'executive' ? (input.setId === 'mansion' ? hubNameOf(deptId) : words.executiveSuite) : kind === 'no-dept' ? words.noDept : (depts.get(deptId ?? '')?.label ?? words.untitledDept)
     const sections = hqListGroups(input).map(
         (group): HqListSection => ({
             key: group.kind === 'dept' ? `dept-${group.deptId}` : group.kind,

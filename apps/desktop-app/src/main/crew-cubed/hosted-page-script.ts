@@ -19,6 +19,7 @@ import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
 import { chiefWordsScript } from './chief-words-script'
+import { homeWordsScript } from './home-words-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 import { libraryCatalogueScript } from './library-catalogue'
@@ -51,6 +52,7 @@ export function hostedPageScript(): string {
     // Buttons, options, menu items and headings can show a Building's own name, which may be "Box".
     const ONE_WORD_PLACES = 'th, label, legend, [role="tab"], [role="columnheader"]'
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
+${homeWordsScript()}
 ${templateCardsScript()}
 ${portraitCubesScript()}
 ${newDeptScript()}
@@ -94,13 +96,13 @@ ${barHoleScript()}
         chiefText(node)
         if (text.includes('Rerun') && RERUN_TEXTS.some((pattern) => pattern.test(text.trim()))) node.nodeValue = text.replaceAll('Rerun', 'Crew Cubed')
         const building = buildingText(node.nodeValue, node.parentElement)
-        if (building !== null && building !== node.nodeValue) node.nodeValue = building
+        if (building !== null) say(node, building, () => node.nodeValue, (words) => { node.nodeValue = words })
     }
     function renameAttributes(element) {
         for (const name of BOX_ATTRIBUTES) {
             const value = element.getAttribute(name)
             const building = buildingText(value, element)
-            if (building !== null && building !== value) element.setAttribute(name, building)
+            if (building !== null) say(element, building, () => element.getAttribute(name), (words) => element.setAttribute(name, words))
         }
     }
     function rename(root) {
@@ -113,8 +115,11 @@ ${barHoleScript()}
         for (let node = walker.nextNode(); node; node = walker.nextNode()) renameText(node)
     }
 
+    // A menu the hub opens beside its trigger stops 6px short of its place, on a transform that cuts off its sub-menu
+    // ("Move to Dept."). Settled, it keeps that place without the transform.
+    const sideMenu = (x) => '[role="menu"][style*="opacity: 1; transform: translateX(' + x + ');"] { transform: none !important; left: ' + x + ' }'
     const style = document.createElement('style')
-    style.textContent = '@keyframes crew-cubed-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }'
+    style.textContent = sideMenu('-6px') + sideMenu('6px') + '@keyframes crew-cubed-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }'
         + '#' + BOARD_ID + ' { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden }'
         + '#' + BOARD_ID + ' img { position: absolute; animation: crew-cubed-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(20, 20, 60, 0.14)) }'
         + '@media (prefers-reduced-motion: reduce) { #' + BOARD_ID + ' img { animation: none } }'
@@ -177,6 +182,7 @@ ${barHoleScript()}
     let chief = null
     window.__crewCubedPinChief = (workspace, id) => {
         chief = workspace && id ? { workspace, id } : null
+        sayAgain()
         chiefAnswers()
         keepChiefFirst()
     }

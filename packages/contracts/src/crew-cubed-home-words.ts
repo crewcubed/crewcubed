@@ -12,16 +12,17 @@ const HOME_WORDS: readonly [RegExp, string][] = [
     [/\bCrew HQ\b/g, LEAD_DEPTS.butler],
     [/\bCore Crews\b/g, 'Home Crews'],
     [/\bCore Crew\b/g, 'Home Crew'],
+    [/\bnobody on your team\b/g, 'nobody in your home'],
 ]
 
 // A Dept. is a Wing in a home (Jason, 2026-12-27: grand, as in a mansion). "Dept." carries its own full stop, which also
 // ends a sentence it closes; "Wing" has none. So the stop stays where a sentence ends there: before a new sentence, and at
-// the end of a text long enough to be one ("Only an admin can change Wings."), never of a label ("Untitled Wing").
-const SENTENCE_WORDS = 4
+// the end of a text long enough to be one, four words ("Only an admin can change Wings."), never of a label ("Untitled Wing").
+// The desktop writes this function into the hosted page as text: it reads nothing outside itself.
 export function wingWords(text: string): string {
     return text.replace(/\bDept(s?)\./g, (match: string, plural: string, at: number) => {
         const after = text.slice(at + match.length)
-        const ends = /^\s*$/.test(after) ? text.trim().split(/\s+/).length >= SENTENCE_WORDS : /^["”’)]*\s+[A-Z]/.test(after)
+        const ends = /^\s*$/.test(after) ? text.trim().split(/\s+/).length >= 4 : /^["”’)]*\s+[A-Z]/.test(after)
         return `Wing${plural}${ends ? '.' : ''}`
     })
 }

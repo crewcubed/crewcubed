@@ -135,7 +135,7 @@ export function HqScreen({ workspaceName, workspaceId: workspaceNumber, coworker
     // What Crew HQ calls a Dept.: Chief's own reads "Chief's Office" (answer 3).
     const deptName = (deptId: string | null) => (deptId && list.depts.get(deptId)?.label) || t('untitledDept')
     const stations = useMemo(() => (input.setId === 'mansion' ? hqWingStations(plane, input.depts) : null), [plane, input.setId, input.depts])
-    const signOf = (room: HqRoom): string | null => (room.kind === 'dept' ? deptName(room.deptId) : room.kind === 'executive' ? (wings ? deptName(room.deptId) : t('executiveSuite')) : room.kind === 'chiefs-desk' ? t('chiefsOffice') : null)
+    const signOf = (room: HqRoom): string | null => (room.kind === 'dept' ? deptName(room.deptId) : room.kind === 'executive' ? (wings ? (list.depts.get(room.deptId ?? '')?.hubName ?? t('untitledDept')) : t('executiveSuite')) : room.kind === 'chiefs-desk' ? t('chiefsOffice') : null)
 
     const rooms = useMemo(
         () =>

@@ -150,4 +150,6 @@ other tabs (Jason, 2026-12-15). Rerun's library has no Core Crew view, so the ta
 own search: every Core Crew template is titled "Core Crew" or "Core Crew · <trade>", so the results are
 exactly the Core Crews, the general one first. While it shows, the tab is the one lit, the results heading
 reads "Core Crews", and any other tab of the menu clears the search. The phone's library has its own Core
-Crew tab, first (`phone-template-library.md`).
+Crew tab, first (`phone-template-library.md`). In a Personal workspace the tab reads "Home Crews", and the library
+lists the Home Crews only (`library-catalogue.ts`), as on the phone. The tab goes after the menu's first tab, which
+the hub may precede with its gliding highlight.

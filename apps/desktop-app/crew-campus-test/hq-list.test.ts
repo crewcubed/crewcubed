@@ -33,6 +33,14 @@ describe('hqListFrom', () => {
         expect(list.agents.get('ch')?.name).toBe('Chief')
     })
 
+    it("calls the rest of Butler's Wing by its own name", () => {
+        const list = hqListFrom(snap([agent('bu', 'h', 0, { name: 'Butler' }), agent('r', 'h', 1)], [{ id: 'h', name: 'Home Base', createdAt: '1' }], { agentId: 'bu', status: 'idle' }), strings, 'butler.png')
+        expect(groups(list)).toEqual([
+            [strings.chiefsOffice, ['bu']],
+            ['Home Base', ['r']],
+        ])
+    })
+
     it('lists a Crew Member whose Dept. is not in the read under No Dept.', () => {
         const list = hqListFrom(snap([agent('a', 'b', 0), agent('lost', 'gone', 1)]), strings, 'chief.png')
         expect(groups(list).at(-1)).toEqual([strings.noDept, ['lost']])

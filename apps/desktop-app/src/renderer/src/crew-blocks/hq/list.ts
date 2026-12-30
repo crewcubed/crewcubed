@@ -37,8 +37,9 @@ export function hqListFrom(snapshot: Snapshot | null, strings: BlocksStrings, ch
     for (const agent of snapshot?.agents ?? []) {
         agents.set(agent.id, { id: agent.id, name: agent.name, status: agent.status, picture: agent.pictureUrl, boxLabel: depts.get(agent.boxId)?.label ?? strings.noDept, createdOrder: agent.createdOrder, chief: agent.id === chiefId })
     }
+    const hubNameOf = (deptId: string | null) => depts.get(deptId ?? '')?.hubName ?? strings.unnamedBox
     const labelOf = (kind: HqListGroupKind, deptId: string | null) =>
-        kind === 'chiefs-office' ? strings.chiefsOffice : kind === 'executive' ? strings.executiveSuite : kind === 'no-dept' ? strings.noDept : (depts.get(deptId ?? '')?.label ?? strings.unnamedBox)
+        kind === 'chiefs-office' ? strings.chiefsOffice : kind === 'executive' ? (input.setId === 'mansion' ? hubNameOf(deptId) : strings.executiveSuite) : kind === 'no-dept' ? strings.noDept : (depts.get(deptId ?? '')?.label ?? strings.unnamedBox)
     const buildings = groups.map((group): ListBuilding => ({
         key: group.kind === 'dept' ? `dept-${group.deptId}` : group.kind,
         kind: group.kind,

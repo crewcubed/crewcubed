@@ -18,8 +18,9 @@ export function coreCrewsNavScript(): string {
 
     function libraryNav() {
         const nav = document.querySelector('[role="dialog"] nav')
-        const discover = nav?.firstElementChild
-        return nav && discover?.tagName === 'BUTTON' ? { nav, discover } : null
+        // The page may put its gliding highlight before the first tab.
+        const discover = nav?.querySelector(':scope > button:not([data-crew-cubed-core-crews])')
+        return discover ? { nav, discover } : null
     }
     function librarySearches(nav) {
         return [...(nav.closest('[role="dialog"]')?.querySelectorAll('input[type="search"], input[placeholder]') ?? [])]

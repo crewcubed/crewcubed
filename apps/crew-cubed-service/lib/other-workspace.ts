@@ -18,6 +18,7 @@ type Row = { from: number; kind: WorkspaceKind; name: string; email: string; gre
 
 // By the Checkout that pays for both.
 const ROWS = 'upgrades:v1:other-workspaces'
+const JOINED = 'upgrades:v1:other-workspaces-joined'
 const lockKey = (id: string) => `upgrades:v1:other-workspace-lock:${id}`
 // Longer than the function may run (vercel.json).
 const LOCK_SECONDS = 310
@@ -83,6 +84,15 @@ export async function otherWorkspace(deps: SignUpDeps | null, caller: OtherCalle
     if (!deps?.personalWorkspaces(caller.email)) return { state: 'unavailable' }
     const standing = await standingOf(deps, caller)
     return standing ? view(standing) : { state: 'unavailable' }
+}
+
+// The hub takes an invitation only at a sign-in, and this person is signed in already: without this the new workspace is
+// "ready" and missing from their list. `join` asks the hub as the person, once; one that fails is tried at the next look.
+export async function joinReady(deps: SignUpDeps, userId: string, shown: Awaited<ReturnType<typeof otherWorkspace>>, join: () => Promise<boolean>): Promise<void> {
+    if (shown.state !== 'ready') return
+    const mark = `${shown.workspaceId}:${userId}`
+    if (await deps.kv(['HGET', JOINED, mark])) return
+    if (await join().catch(() => false)) await deps.kv(['HSET', JOINED, mark, '1'])
 }
 
 // Written down before the answer, so it is never lost; the work goes on after it. True when there is work to do.

@@ -15,7 +15,8 @@ import { coreTemplates, installDept, installOne, listBoxes, type Box } from './d
 // The apps wait 130 seconds for an approval: 20 for the reads before, this long to start the last write, WRITE_TIMEOUT_MS for it.
 export const SETUP_START_MS = 50_000
 const MOVE_TIMEOUT_MS = 20_000
-const DEPTS_MAX = 4
+// The Home Crew has five, each with a Wing of its own.
+const DEPTS_MAX = 5
 const MEMBERS_MAX = 4
 const PLACES_MAX = 12
 
