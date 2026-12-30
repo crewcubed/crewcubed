@@ -5,7 +5,7 @@
 // none), in the still pose of its status, with the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
-import { CUSTOM_CUBE_LIMBS, HQ_POSES, hqPoseFor, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import { CUBE_HAND_REACH, cubeBodyDrop, cubeLimbBox, HQ_POSES, hqPoseFor, type CubeLimb, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { Hat } from './season'
 
@@ -23,12 +23,12 @@ export const limbTransform = (angle: number) => `rotateX(${angle}deg)`
 export const handTop = (angle: number) => 42 + 28 * Math.cos((angle * Math.PI) / 180)
 export const torsoTransform = (pose: HqLimbs) => `translateY(${pose.bodyDrop}%) rotateX(${pose.bodyTilt}deg)`
 const share = (part: number) => `${part * 100}%`
-function limb(angle: number, face: HqFace, name: keyof typeof CUSTOM_CUBE_LIMBS): CSSProperties {
+function limb(angle: number, face: HqFace, name: CubeLimb): CSSProperties {
     const art = face.limbs?.[name]
-    const drawn: CSSProperties = { transform: limbTransform(angle), backgroundImage: art && `url("${art}")` }
-    if (!face.custom) return drawn
-    const { left, top, width, height, pivotX, pivotY } = CUSTOM_CUBE_LIMBS[name]
-    return { ...drawn, left: share(left), right: 'auto', top: share(top), width: share(width), height: share(height), transformOrigin: `${share(pivotX)} ${share(pivotY)}` }
+    const transform = limbTransform(angle)
+    if (!art) return { transform }
+    const { left, top, width, height, pivotX, pivotY } = cubeLimbBox(name, face.body)
+    return { transform, backgroundImage: `url("${art}")`, left: share(left), right: 'auto', top: share(top), width: share(width), height: share(height), transformOrigin: `${share(pivotX)} ${share(pivotY)}` }
 }
 
 // Where the driver shows a prop or a bubble: an empty sprite until a scene sets one.
@@ -56,8 +56,8 @@ function Mark({ mark }: { mark: HqStatusMark }) {
 function Body({ face }: { face: HqFace }) {
     if (face.kind === 'plain') return <span className="hq-body hq-body-plain" />
     if (face.whole) return <img className="hq-body hq-body-whole" src={face.picture ?? undefined} alt="" draggable={false} />
-    const { l, r, t } = face.body
-    const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% 23% ${l + 1}% round 12%)` } : undefined
+    const { l, r, t, b = 77 } = face.body
+    const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% ${100 - b}% ${l + 1}% round 12%)`, transform: `translateY(${cubeBodyDrop(face.body)}%)` } : undefined
     return <img className={`hq-body hq-body-${face.kind}`} src={face.picture ?? undefined} alt="" draggable={false} style={clip} />
 }
 
@@ -71,7 +71,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
         zIndex: back ? 1 : 3,
         '--hq-colour': face.colour,
         '--hq-arm-l': `${face.body.l - 4}%`,
-        '--hq-arm-r': `${face.body.r - 4}%`,
+        '--hq-arm-r': `${face.body.r - 4 - (face.limbs ? CUBE_HAND_REACH : 0)}%`,
     } as CSSProperties
     const leftArm = <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face, 'armL')} />
     const rightArm = <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face, 'armR')} />
@@ -80,11 +80,11 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
             <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face, 'legL')} />
             <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face, 'legR')} />
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
-                {face.custom ? rightArm : leftArm}
+                {face.limbs ? rightArm : leftArm}
                 <Body face={face} />
-                {!face.whole && <Hat body={face.body} plain={face.kind !== 'cube'} />}
+                {!face.whole && <Hat body={{ ...face.body, t: face.body.t + cubeBodyDrop(face.body) }} plain={face.kind !== 'cube'} />}
                 <Slot name="back" />
-                {face.custom ? leftArm : rightArm}
+                {face.limbs ? leftArm : rightArm}
                 <Slot name="hand" />
             </span>
             <span className="hq-bubble" data-slot="bubble" aria-hidden="true" data-empty="" />

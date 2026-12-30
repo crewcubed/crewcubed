@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CUBE_PART_BOXES, CUBE_PART_SIDE, type CubePart } from './crew-cubed-cube-part-boxes.js'
-import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_LIMBS, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, randomCustomCube, type CustomCube } from './crew-cubed-custom-cube.js'
+import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_SIDES, cubeLimbBox, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, randomCustomCube, type CubeLimbBox, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
 const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
@@ -98,7 +98,7 @@ describe('the arms and legs of a custom cube in Crew HQ', () => {
         const { x, y, scale } = customCubeInHq(1)
         const [left, top, width, height] = CUBE_PART_BOXES['body-tint']
         const body = { left: x - 0.25 + left * scale, right: x - 0.25 + (left + width) * scale, bottom: y - 0.5 + (top + height) * scale }
-        const { armL, armR, legL, legR } = CUSTOM_CUBE_LIMBS
+        const [armL, armR, legL, legR] = (['armL', 'armR', 'legL', 'legR'] as const).map(limb => cubeLimbBox(limb, CUSTOM_CUBE_SIDES)) as [CubeLimbBox, CubeLimbBox, CubeLimbBox, CubeLimbBox]
         for (const limb of [armL, armR, legL, legR]) {
             const joint = limb.left + limb.pivotX * limb.width
             expect(joint).toBeGreaterThan(body.left)
@@ -109,6 +109,17 @@ describe('the arms and legs of a custom cube in Crew HQ', () => {
         expect(armR.left + armR.width).toBeGreaterThan(body.right)
         expect(legL.top + legL.height).toBeCloseTo(1)
         expect(legR.top + legR.height).toBeCloseTo(1)
+    })
+
+    it('follow the sides of a wider or a narrower body', () => {
+        const at = (limb: 'armL' | 'armR' | 'legL', sides: { l: number; r: number }) => cubeLimbBox(limb, sides).left
+        const { l, r } = CUSTOM_CUBE_SIDES
+        expect(at('armL', { l: l + 2, r }) - at('armL', { l, r })).toBeCloseTo(0.02)
+        expect(at('armR', { l, r: r + 6 }) - at('armR', { l, r })).toBeCloseTo(-0.06)
+        expect(cubeLimbBox('armL', { l, r, b: 77 }).left).toBeGreaterThan(at('armL', { l, r }))
+        for (const b of [73, 77]) expect(cubeLimbBox('legL', { l, r, b })).toEqual(cubeLimbBox('legL', { l, r }))
+        expect(cubeLimbBox('armR', { l, r, b: 73 }).top - cubeLimbBox('armR', { l, r }).top).toBeCloseTo(0.04)
+        expect(at('legL', { l: l + 2, r: r + 2 })).toBeCloseTo(at('legL', { l, r }))
     })
 })
 

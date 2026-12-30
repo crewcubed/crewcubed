@@ -131,6 +131,9 @@ export function webDriver(root: () => HTMLElement | null, view: () => HqRect | n
                     all.push(play(actor('extra:car'), car, [{ transform: transformAt(car, from, false) }, { transform: transformAt(car, to, false) }], { duration: ms, easing: 'ease-in-out' }))
                 }
             } else if (!el.dataset.extra || WALKERS.has(el.dataset.extra)) {
+                // Somebody who leaves a chair without standing up first would walk with the body lowered, on shorter legs.
+                const torso = part(el, '.hq-torso')
+                if (torso) torso.style.transform = torsoTransform(HQ_POSES.stand)
                 const iterations = Math.max(1, Math.round(ms / STRIDE_MS))
                 const swing = (selector: string, degrees: number) => {
                     const node = part(el, selector)
