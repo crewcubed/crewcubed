@@ -84,6 +84,7 @@ export function PreferencesSheet() {
     const t = useTranslations('mobileSettings.preferences')
     const tUpgrades = useTranslations('mobileUpgrades.screen') // [CREW-CUBED] Upgrades
     const tInvite = useTranslations('mobileInvite.screen') // [CREW-CUBED] Invite Members
+    const tTimeZone = useTranslations('mobileTimeZone') // [CREW-CUBED] Time Zone
     const tHome = useTranslations('mobileHome')
     const tVoice = useTranslations('mobileSettings.voice')
     const tBilling = useTranslations('mobileBilling.subscription')
@@ -184,6 +185,7 @@ export function PreferencesSheet() {
                     {[
                         <SettingsRow key="appearance" testID="row-appearance" icon="paintbrush" label={t('appearance')} value={t(APPEARANCE_LABELS[appearance])} accessory="chevron" onPress={() => router.push('/settings/appearance')} />,
                         <SettingsRow key="language" testID="row-language" icon="languages" label={t('language')} value={LANGUAGE_NAMES[locale]} accessory="external" onPress={() => Linking.openSettings()} />,
+                        SERVICE_ORIGIN && me?.workspace.role === 'admin' && <SettingsRow key="time-zone" testID="row-time-zone" icon="clock" label={tTimeZone('title')} accessory="chevron" onPress={() => router.push('/settings/time-zone')} /* [CREW-CUBED] Time Zone */ />,
                         <SettingsRow key="links" testID="row-links" icon="globe" label={t('openLinks')} menu={{ options: LINK_TARGETS.map(option => ({ value: option.value, label: t(option.label) })), selected: linkTarget, onPick: value => chooseLinkTarget(value as LinkTarget) }} />,
                         <SettingsRow key="group" testID="row-group" icon="users" label={t('coworkerList')} menu={{ options: GROUPINGS.map(option => ({ value: option.value, label: t(option.label) })), selected: group, onPick: value => chooseGroup(value as GroupMode) }} />,
                         <SettingsRow key="voice" testID="row-voice" icon="phone" label={t('voice')} value={callVoice?.name ?? tVoice('phone')} accessory="chevron" onPress={() => router.push('/settings/voice')} />,

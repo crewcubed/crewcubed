@@ -22,6 +22,7 @@ export const HUB_ACTIONS = {
     listAgentShares: { name: 'listAgentSharesAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
     uploadCoworkerImage: { name: 'uploadCoworkerImageAction', source: 'apps/ui/app/api/_actions/coworker-image.actions.ts' },
     wearCoworkerImage: { name: 'wearCoworkerImageAction', source: 'apps/ui/app/api/_actions/coworker-image.actions.ts' },
+    updateWorkspace: { name: 'updateWorkspaceAction', source: 'apps/ui/app/api/_actions/workspace.actions.ts' },
     revokeAgentShare: { name: 'revokeAgentShareAction', source: 'apps/ui/app/api/_actions/agent-share.actions.ts' },
 } as const
 export type HubActionName = keyof typeof HUB_ACTIONS
