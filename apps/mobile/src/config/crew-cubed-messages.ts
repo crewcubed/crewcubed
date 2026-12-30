@@ -249,6 +249,25 @@ const SHARED_COPY_TEXTS = {
     },
 }
 
+// A cube of the customer's own (docs/crew-cubed/designs/custom-cubes.md), in English until translated.
+const CUBE_MAKER_TEXTS = {
+    maker: {
+        open: 'Make Your Own',
+        title: 'Make Your Own Cube',
+        cube: 'Your cube',
+        surprise: 'Surprise Me',
+        save: 'Save Cube',
+        use: 'Use This Cube',
+        anyColor: 'Any color',
+        none: 'None',
+        saveFailed: "Couldn't save the cube",
+        savedLater: 'Your Crew Member is ready, but its cube was not saved. Open its look to make it again.',
+        rows: { color: 'Color', face: 'Face', hat: 'Hat', clothes: 'Outfit', held: 'In Its Hand' },
+        colors: { blue: 'Blue', green: 'Green', yellow: 'Yellow', orange: 'Orange', red: 'Red', pink: 'Pink', purple: 'Purple', navy: 'Navy', white: 'White', black: 'Black' },
+        parts: { happy: 'Happy', cheeky: 'Cheeky', wink: 'Wink', bold: 'Bold', star: 'Starry', calm: 'Calm', dreamy: 'Dreamy', sly: 'Sly', pixel: 'Pixel', open: 'Cheerful', grin: 'Grin', laugh: 'Laughing', chef: 'Chef hat', cap: 'Cap', cowboy: 'Cowboy hat', suit: 'Suit', apron: 'Apron', overalls: 'Overalls', mug: 'Mug', clipboard: 'Clipboard', wrench: 'Wrench' },
+    },
+}
+
 // What Chief asks an admin (docs/crew-cubed/designs/chief-approvals.md), in English until translated. The request itself
 // is worded by the service.
 const CHIEF_REQUEST_TEXTS = {
@@ -290,7 +309,7 @@ const OTHER_WORKSPACE_TEXTS = {
     ready: { title: 'Your {kind} workspace is ready', body: '{lead} is waiting for you in {dept}.', open: 'Open It', later: 'Later' },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
+type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileCubeMaker: typeof CUBE_MAKER_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { licenses: 'Licenses', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -316,7 +335,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileCubeMaker: CUBE_MAKER_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

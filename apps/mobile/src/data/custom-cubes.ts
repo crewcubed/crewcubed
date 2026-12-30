@@ -2,13 +2,13 @@
 // Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Which cube an uploaded picture was drawn from, asked of the Crew Cubed service and kept on the phone.
-import { CustomCubeBook, customCubeCodesSchema, type BoardAgent, type CustomCubeCodes } from '@rerun/contracts'
+import { CustomCubeBook, customCubeCode, customCubeCodesSchema, savedCustomCubeSchema, type BoardAgent, type CustomCube, type CustomCubeCodes } from '@rerun/contracts'
 import { File, Paths } from 'expo-file-system'
 import { useEffect, useSyncExternalStore } from 'react'
 
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 
-import { callService, type ServiceCaller } from './crew-cubed-service'
+import { callService, ServiceCallError, type ServiceCaller } from './crew-cubed-service'
 
 const PATH = '/v1/custom-cubes'
 const file = () => new File(Paths.document, 'crew-cubed-custom-cubes.json')
@@ -67,3 +67,19 @@ export function useLearnCustomCubes(caller: ServiceCaller | null, agents: readon
 
 // Known at once, without waiting for the service to be asked.
 export const rememberCustomCubes = (codes: CustomCubeCodes): void => cubes().add(codes)
+
+const wearerPath = (crewMemberId: string) => `/v1/crew-members/${encodeURIComponent(crewMemberId)}/custom-cube`
+const SAVE_TIMEOUT_MS = 45_000
+
+function service(): string {
+    if (!SERVICE_ORIGIN) throw new ServiceCallError('Crew Cubed is not reachable from this app.', null)
+    return SERVICE_ORIGIN
+}
+
+// The hub's list shows its picture at the next read.
+export async function saveCustomCube(caller: ServiceCaller, crewMemberId: string, cube: CustomCube): Promise<void> {
+    const { code, image } = await callService(service(), caller, wearerPath(crewMemberId), savedCustomCubeSchema, { method: 'PUT', body: { code: customCubeCode(cube) }, timeoutMs: SAVE_TIMEOUT_MS })
+    rememberCustomCubes({ [image.id]: code })
+}
+
+export const takeOffCustomCube = (caller: ServiceCaller, crewMemberId: string): Promise<void> => callService(service(), caller, wearerPath(crewMemberId), null, { method: 'DELETE', timeoutMs: SAVE_TIMEOUT_MS })
