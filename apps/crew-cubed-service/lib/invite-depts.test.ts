@@ -107,31 +107,31 @@ describe('Depts. picked in an invitation', () => {
 describe("the phone's invitation", () => {
     it('sends the invitation without any Dept. and keeps the picks', async () => {
         const w = world()
-        expect(await inviteMember(w.org, w.kv, ADMIN, { email: ' Ann@Shop.com', deptIds: ['hr'] }, NOW)).toEqual({ email: 'ann@shop.com', deptIds: ['hr'] })
-        expect(w.sent).toEqual([{ email: 'ann@shop.com', role: 'member', boxScope: 'assigned' }])
+        expect(await inviteMember(w.org, w.kv, null, ADMIN, { email: ' Ann@Shop.com', deptIds: ['hr'] }, NOW)).toEqual({ email: 'ann@shop.com', deptIds: ['hr'] })
+        expect(w.sent).toEqual([{ email: 'ann@shop.com', role: 'member', boxScope: 'assigned', notify: true }])
         expect((await inviteDepts(w.org, w.kv, ADMIN)).picks).toEqual([{ email: 'ann@shop.com', deptIds: ['hr'] }])
     })
 
     it('opens every Dept. or none, and forgets earlier picks', async () => {
         const w = world()
         await pick(w, ['sales'])
-        await inviteMember(w.org, w.kv, ADMIN, { email: 'ann@shop.com', deptIds: null })
-        await inviteMember(w.org, w.kv, ADMIN, { email: 'bob@shop.com', deptIds: [] })
+        await inviteMember(w.org, w.kv, null, ADMIN, { email: 'ann@shop.com', deptIds: null })
+        await inviteMember(w.org, w.kv, null, ADMIN, { email: 'bob@shop.com', deptIds: [] })
         expect(w.sent).toMatchObject([{ boxScope: 'all' }, { boxScope: 'assigned' }])
         expect((await inviteDepts(w.org, w.kv, ADMIN)).picks).toEqual([])
     })
 
     it('sends nothing for a member, a missing Dept., somebody already in or a request with no choice', async () => {
         const w = world({ members: [joined()] })
-        await expect(inviteMember(w.org, w.kv, { ...ADMIN, admin: false }, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ code: 'notAdmin' })
-        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co', deptIds: ['gone'] })).rejects.toMatchObject({ code: 'deptNotFound' })
-        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'ann@shop.com', deptIds: null })).rejects.toMatchObject({ code: 'badInput' })
-        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co' })).rejects.toMatchObject({ code: 'badInput' })
+        await expect(inviteMember(w.org, w.kv, null, { ...ADMIN, admin: false }, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ code: 'notAdmin' })
+        await expect(inviteMember(w.org, w.kv, null, ADMIN, { email: 'a@b.co', deptIds: ['gone'] })).rejects.toMatchObject({ code: 'deptNotFound' })
+        await expect(inviteMember(w.org, w.kv, null, ADMIN, { email: 'ann@shop.com', deptIds: null })).rejects.toMatchObject({ code: 'badInput' })
+        await expect(inviteMember(w.org, w.kv, null, ADMIN, { email: 'a@b.co' })).rejects.toMatchObject({ code: 'badInput' })
         expect(w.sent).toEqual([])
     })
 
     it('says when the workspace is full', async () => {
         const w = world({ fail: { invite: new HubFailed(409, 'seatLimit', 'x') } })
-        await expect(inviteMember(w.org, w.kv, ADMIN, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ message: 'Your workspace has no place left for another person.' })
+        await expect(inviteMember(w.org, w.kv, null, ADMIN, { email: 'a@b.co', deptIds: null })).rejects.toMatchObject({ message: 'Your workspace has no place left for another person.' })
     })
 })

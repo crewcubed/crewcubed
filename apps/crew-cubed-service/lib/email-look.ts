@@ -11,6 +11,7 @@ const CUBES: Record<EmailCube, string> = { chief: 'Chief', butler: 'Butler', bot
 const FONT = "font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 const TEXT = `${FONT};font-size:16px;line-height:25px;color:#2A2B45`
 
+export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
 export const emailLink = (url: string, label: string) => `<a href="${url}" style="color:#3833E1;font-weight:600;text-decoration:underline">${label}</a>`
 export const emailButton = (url: string, label: string) =>
     `<a href="${url}" style="display:inline-block;margin:0 6px 8px 0;padding:10px 16px;border-radius:12px;background:#3833E1;color:#FFFFFF;${FONT};font-size:15px;line-height:20px;font-weight:600;text-decoration:none">${label}</a>`
