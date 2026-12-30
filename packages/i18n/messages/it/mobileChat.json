@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Allega",
+        "attachSelected": "Allega",
+        "attachCount": "{count, plural, one {Allega # elemento} many {Allega # di elementi} other {Allega # elementi}}",
+        "allPhotos": "Tutte le foto",
+        "cameraOff": "Fotocamera non autorizzata",
+        "flipCamera": "Gira la fotocamera",
+        "openSettings": "Apri Impostazioni",
+        "takePhoto": "Scatta una foto",
         "camera": "Fotocamera",
         "coworkers": "Coworker",
         "people": "Persone",
@@ -44,8 +51,7 @@
                 "empty": "Nessun computer collegato per ora"
             },
             "side": {
-                "menuLabel": "/btw Chiedi a parte",
-                "description": "Domanda veloce, il tuo coworker continua a lavorare"
+                "menuLabel": "/btw Chiedi a parte"
             }
         },
         "defaultFor": "Predefinito per {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Archivia",
         "archiveFailed": "Impossibile archiviare",
         "back": "Indietro",
+        "copySessionId": "Copia ID sessione",
         "coworkerDetails": "Dettagli del coworker",
         "deleteConversation": "Elimina",
         "deleteFailed": "Impossibile eliminare",
@@ -415,6 +422,8 @@
         "reply": "Rispondi",
         "edit": "Modifica",
         "regenerate": "Rigenera",
+        "readAloud": "Leggi ad alta voce",
+        "stopReading": "Interrompi lettura",
         "copy": "Copia",
         "copyLink": "Copia link",
         "fork": "Dirama",
@@ -518,6 +527,18 @@
             "description": "Le domande e le approvazioni in attesa di te vengono eliminate senza risposta.",
             "confirm": "Segna tutto come letto",
             "failed": "Impossibile segnarle come lette"
+        },
+        "folders": {
+            "title": "Cartelle",
+            "new": "Nuova cartella",
+            "create": "Crea",
+            "rename": "Rinomina cartella",
+            "save": "Salva",
+            "delete": "Elimina cartella",
+            "moveTo": "Sposta nella cartella",
+            "takeOut": "Togli dalla cartella",
+            "empty": "Cartella vuota",
+            "failed": "Impossibile modificare le cartelle"
         }
     },
     "reactions": {

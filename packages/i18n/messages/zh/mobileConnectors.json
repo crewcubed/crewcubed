@@ -44,6 +44,7 @@
         "coworkerApps": "它的应用",
         "serversAndKeys": "服务器和密钥",
         "secret": "密钥",
+        "api": "API",
         "server": "MCP 服务器",
         "addOnWeb": "在 {host} 上添加服务器或密钥",
         "everyone": "所有同事",
@@ -92,7 +93,17 @@
         "failedSignIn": "未能完成 {name} 的登录。请重试，并接受 {name} 请求的权限。",
         "webOnly": "此应用需在网页上选择账号。请从 {host} 添加。",
         "finePrintPlain": "{brand} 将与 {name} 交换信息以连接您的账号。",
-        "priceTitle": "使用你的 {brand} 积分付费"
+        "priceTitle": "使用你的 {brand} 积分付费",
+        "nameTitle": "为此账号命名",
+        "nameFailed": "名称未能保存。请重试。"
+    },
+    "naming": {
+        "label": "账号名称",
+        "work": "工作",
+        "personal": "个人",
+        "required": "请为此账号命名。",
+        "taken": "另一个 {app} 账号已使用此名称。",
+        "save": "保存"
     },
     "access": {
         "title": "谁可以使用？",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "所有正在使用它的同事都将失去它。",
         "failed": "无法保存更改",
         "posting": "发帖",
-        "askBeforePosting": "发帖前询问"
+        "askBeforePosting": "发帖前询问",
+        "value": "值",
+        "replace": "替换",
+        "replaced": "已替换"
     },
     "driveAccess": {
         "title": "访问权限",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "请从 {host} 添加账号",
         "subscribe": "选择方案",
         "askAdmin": "由管理员连接账号",
+        "askAdminToBuy": "请管理员添加账号",
         "paused": "随工作区一起暂停",
         "managedFull": "所有账号均已被占用",
         "trial": "免费 {days} 天",
@@ -226,6 +241,15 @@
         "done": "完成",
         "mcp": "MCP 服务器",
         "key": "API 密钥",
+        "api": "API",
+        "apiUrl": "地址",
+        "methods": "允许的方法",
+        "authBasic": "基本认证",
+        "authBearer": "Bearer 令牌",
+        "authNone": "无",
+        "username": "用户名",
+        "password": "密码",
+        "token": "令牌",
         "name": "名称",
         "url": "服务器 URL",
         "header": "请求头（可选）",

@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Anexar",
+        "attachSelected": "Anexar",
+        "attachCount": "{count, plural, one {Anexar # item} many {Anexar # de itens} other {Anexar # itens}}",
+        "allPhotos": "Todas as fotos",
+        "cameraOff": "Câmera sem permissão",
+        "flipCamera": "Virar a câmera",
+        "openSettings": "Abrir Ajustes",
+        "takePhoto": "Tirar uma foto",
         "camera": "Câmera",
         "coworkers": "Coworkers",
         "people": "Pessoas",
@@ -44,8 +51,7 @@
                 "empty": "Nenhum computador vinculado ainda"
             },
             "side": {
-                "menuLabel": "/btw Perguntar de passagem",
-                "description": "Pergunta rápida, seu coworker continua trabalhando"
+                "menuLabel": "/btw Perguntar de passagem"
             }
         },
         "defaultFor": "Padrão para {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Arquivar",
         "archiveFailed": "Não foi possível arquivar",
         "back": "Voltar",
+        "copySessionId": "Copiar ID da sessão",
         "coworkerDetails": "Detalhes do coworker",
         "deleteConversation": "Excluir",
         "deleteFailed": "Não foi possível excluir",
@@ -415,6 +422,8 @@
         "reply": "Responder",
         "edit": "Editar",
         "regenerate": "Regenerar",
+        "readAloud": "Ler em voz alta",
+        "stopReading": "Parar leitura",
         "copy": "Copiar",
         "copyLink": "Copiar link",
         "fork": "Bifurcar",
@@ -518,6 +527,18 @@
             "description": "As perguntas e aprovações que aguardam você serão limpas sem resposta.",
             "confirm": "Marcar tudo como lido",
             "failed": "Não foi possível marcar como lidas"
+        },
+        "folders": {
+            "title": "Pastas",
+            "new": "Nova pasta",
+            "create": "Criar",
+            "rename": "Renomear pasta",
+            "save": "Salvar",
+            "delete": "Excluir pasta",
+            "moveTo": "Mover para pasta",
+            "takeOut": "Tirar da pasta",
+            "empty": "Pasta vazia",
+            "failed": "Não foi possível alterar as pastas"
         }
     },
     "reactions": {

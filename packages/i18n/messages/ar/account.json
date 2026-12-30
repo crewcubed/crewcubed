@@ -22,6 +22,9 @@
         "small": "صغير",
         "default": "افتراضي",
         "large": "كبير",
+        "chatWidth": "عرض المحادثة",
+        "wide": "عريض",
+        "full": "كامل",
         "enterKey": "مفتاح Enter",
         "enterKeySend": "إرسال",
         "enterKeyNewLine": "سطر جديد",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "تظهر النوافذ والقوائم بلا حركة.",
         "reduceMotionSystem": "نظامك يقلّل الحركة بالفعل",
         "holidayTheme": "سمة الأعياد",
-        "holidayThemeHint": "قبعات بابا نويل والثلج، حتى 6 يناير"
+        "holidayThemeHint": "قبعات بابا نويل والثلج، حتى 6 يناير",
+        "voice": "الصوت",
+        "readAloud": "قراءة الردود بصوت عالٍ",
+        "readAloudHint": "يُقرأ كل رد جديد من زميل فور وصوله."
     },
     "microphone": {
         "title": "الميكروفون",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "مفتاح أمان",
             "passkey": "مفتاح مرور"
+        },
+        "password": {
+            "title": "كلمة المرور",
+            "notSet": "غير معيّنة",
+            "changed": "تم التغيير {date}",
+            "set": "تعيين كلمة مرور",
+            "change": "تغيير",
+            "stepTitle": "كلمة المرور",
+            "save": "حفظ كلمة المرور",
+            "saved": "تم حفظ كلمة المرور"
         }
     },
     "overview": {

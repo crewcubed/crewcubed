@@ -1,5 +1,6 @@
-import { chatCardOf, connectCardOf, eventCardOf, FOREMAN_AGENT_ID, hitlKindOf, isSubRunLive, pairSubRuns, parseForkedFrom, parseHitlReply, parseCallEnd, parseInstallMessage, parseJobEnd, parseMeetingWake, parseScheduledRun, parseTriggerPayload, QUICK_REPLIES_TOOL, ROUTE_PART, routeChoiceSchema, isToolPart, readCompactionData, messageText, skillProposalIdOf, startedMeetingOf, meetingNeedsMachineOf, SUB_RUN_TOOL_NAMES, toolActivityOf, toolGestureOf, toolLabelOf, toolNameOf, type CallEnd, type ConversationMessageMetadata, type ForkedFrom, type JobEnd, type MessageFeedbackRating, type PaidTurnSources, type PublishCard, type TriggerPayload } from '@rerun/contracts'
+import { chatCardOf, connectCardOf, conversationLinksOf, eventCardOf, FOREMAN_AGENT_ID, hitlKindOf, isSubRunLive, pairSubRuns, parseForkedFrom, parseHitlReply, parseCallEnd, parseInstallMessage, parseJobEnd, parseMeetingWake, parseScheduledRun, parseTriggerPayload, QUICK_REPLIES_TOOL, ROUTE_PART, routeChoiceSchema, isToolPart, readCompactionData, messageText, skillProposalIdOf, startedMeetingOf, meetingNeedsMachineOf, SUB_RUN_TOOL_NAMES, toolActivityOf, toolGestureOf, toolLabelOf, toolNameOf, type CallEnd, type ConversationMessageMetadata, type ForkedFrom, type JobEnd, type MessageFeedbackRating, type PaidTurnSources, type PublishCard, type TriggerPayload } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
+import { router } from 'expo-router'
 import { memo } from 'react'
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
@@ -12,6 +13,7 @@ import { spacing } from '@/theme/tokens'
 
 import { AgentPickerCard, readAgentPicks } from './cards/AgentPickerCard'
 import { ConnectCardView } from './cards/ConnectCards'
+import { ConversationLinkCardView } from './cards/ConversationLinkCardView'
 import { EventCardView } from './cards/EventCardView'
 import { PublishedCardView } from './cards/PublishedCardView'
 import { SkillProposalRow } from './cards/SkillProposalRow'
@@ -170,7 +172,7 @@ function MessageViewContent({ message, isLastAssistant, carriesCoworker = isLast
         if (reply?.kind === 'question') return <QuestionReceipt answers={reply.answers} />
         if (reply?.kind === 'approval') return <ApprovalReceipt decisions={reply.decisions} />
         if (reply?.kind === 'service') return <ServiceReceipt entries={reply.entries} />
-        if (reply?.kind === 'secret') return <SecretReceipt entries={reply.entries} />
+        if (reply?.kind === 'secret') return <SecretReceipt entries={reply.entries} inVault={reply.inVault} />
         if (reply?.kind === 'mcp') return <McpReceipt name={reply.name} />
         if (reply?.kind === 'takeover') return <TakeoverReceipt url={reply.url} />
         if (reply?.kind === 'spend') return <SpendReceipt decision={reply} />
@@ -184,9 +186,9 @@ function MessageViewContent({ message, isLastAssistant, carriesCoworker = isLast
         const media: ViewerItem[] = local.length > 0 ? local : stored
         const voice = voiceOf(message)
         const quote = quoteOf(message)
-        if (voice) return <VoiceUserMessage voice={voice} owner={fileOwner} media={media.length ? media : undefined} stamp={stamp} messageId={message.id} quote={quote} />
+        if (voice) return <VoiceUserMessage voice={voice} owner={fileOwner} media={media.length ? media : undefined} stamp={stamp} messageId={message.id} quote={quote} rises={running} />
         if (!text && media.length === 0 && !quote) return null
-        return <UserBubble text={text} media={media.length ? media : undefined} owner={fileOwner} stamp={stamp} messageId={message.id} quote={quote} />
+        return <UserBubble text={text} media={media.length ? media : undefined} owner={fileOwner} stamp={stamp} messageId={message.id} quote={quote} rises={running} />
     }
 
     const blocks: Block[] = []
@@ -274,6 +276,11 @@ function MessageViewContent({ message, isLastAssistant, carriesCoworker = isLast
         const needsMachine = meetingNeedsMachineOf(part)
         if (needsMachine) {
             addBlock({ key: `m${index}`, node: <MeetingNeedsMachineView requiredSize={needsMachine.requiredSize} /> }, index)
+            return
+        }
+        const links = conversationLinksOf(part)
+        if (links) {
+            addBlock({ key: `l${index}`, node: <ConversationLinkCardView links={links} onOpen={link => (link.coworker ? router.push({ pathname: '/chat/[id]', params: { id: link.id, to: link.coworker.agentId } }) : onOpenThread?.(link.id))} /> }, index)
             return
         }
         const event = eventCardOf(part)

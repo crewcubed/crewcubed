@@ -340,10 +340,19 @@
                 "none": "Doar formularul",
                 "colors": "Culoarea dumneavoastră",
                 "image": "Imaginea dumneavoastră"
+            },
+            "password": {
+                "title": "Conectare cu parolă",
+                "description": "Pe lângă codul pe e-mail",
+                "off": {
+                    "title": "Dezactivați conectarea cu parolă?",
+                    "description": "Parola fiecărui client este ștearsă.",
+                    "confirm": "Dezactivați"
+                }
             }
         },
         "iconProblems": {
-            "type": "Folosiți o imagine PNG, JPEG sau WebP",
+            "type": "Folosiți o imagine PNG, JPEG, SVG sau WebP",
             "notSquare": "Această imagine are {width} × {height} px: trebuie să fie pătrată",
             "tooSmall": "Această imagine are {width} px lățime: sunt necesari cel puțin 512 px",
             "tooLarge": "Această imagine depășește 8 MB",
@@ -471,8 +480,7 @@
                 "title": "Publicați paginile pe domeniul dvs.",
                 "description": "Fiecare pagină publicată de clienții dvs. primește propria adresă pe acest domeniu.",
                 "domain": "Domeniu",
-                "invalid": "Introduceți un domeniu care începe cu pages., de exemplu pages.acme.com",
-                "apex": "Folosiți un subdomeniu, de exemplu pages.{hostname}",
+                "invalid": "Introduceți un domeniu, de exemplu clients.acme-sites.com",
                 "submit": "Adăugați domeniul"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "Mobil + Desktop"
             },
             "perYear": "/ an",
+            "perMonth": "/ lună",
+            "pricePerYear": "{amount} / an",
+            "pricePerMonth": "{amount} / lună",
             "save": "Economisiți {amount}",
+            "savePerMonth": "Economisiți {amount} / lună",
             "setup": "Configurare <strike>{amount}</strike> oferită",
+            "setupOffered": "Configurare oferită",
+            "setupOnce": "Configurare {amount}, facturată o singură dată cu prima lună",
+            "commitment": "Angajament de {months} luni, apoi de la lună la lună",
             "buy": "Cumpărați",
             "ask": "Contactați-ne",
             "asked": "Cerere trimisă",

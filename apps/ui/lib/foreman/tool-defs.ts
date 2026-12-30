@@ -1,4 +1,4 @@
-import type { Brand } from '@rerun/contracts'
+import { SHOWN_CONVERSATIONS_MAX, type Brand } from '@rerun/contracts'
 import { BOARD_DIRECTIONS } from '@/lib/board/space-layout'
 import { AGENT_FOCUS_TABS, AGENT_TAB_LABELS, type AgentFocusTab } from '@/lib/board/types'
 import { brandContact } from '@/lib/brand/text'
@@ -73,9 +73,32 @@ export const FOREMAN_VAULT_TOOL_NAMES = ['list_vault', 'attach_vault_entry', 'de
 // (supportsForemanVault), like move_box: list_ai_connections reads them on every box.
 export const FOREMAN_ROUTE_TOOL_NAMES = ['set_model_routes'] as const
 
-// Tidying the conversations of the coworkers, and the person's own with the Chief of Staff, several at a
-// time, handed over only to a box that takes a brief of more than 64 tools (supportsForemanVault).
-export const FOREMAN_CONVERSATION_TOOL_NAMES = ['list_conversations', 'archive_conversations', 'restore_conversations', 'delete_conversations'] as const
+// Reading the conversations of the coworkers, and the person's own with the Chief of Staff (the one they
+// point it at by its id), and tidying them several at a time, handed over only to a box that takes a
+// brief of more than 64 tools (supportsForemanVault).
+export const FOREMAN_CONVERSATION_TOOL_NAMES = ['list_conversations', 'read_conversation', 'archive_conversations', 'restore_conversations', 'delete_conversations'] as const
+
+// The conversations the Chief of Staff found, handed back as cards the person reopens in one click. Its
+// own: the account MCP server answers assistants outside Rerun, where no card is drawn.
+export const FOREMAN_CONVERSATION_CARD_TOOL_DEFS = [
+    {
+        name: 'show_conversations',
+        description: `When the user asks to find, reopen or go back to a past conversation, theirs with you or a coworker's: search it with list_conversations and its query, write one short line, then call this with the ones that match. Each shows as a card with its title, date, first message and an Open button that reopens it, archived ones included: write nothing after it, never their titles or dates again. On a phone call, also say their titles out loud. At most ${SHOWN_CONVERSATIONS_MAX}, the best match first.`,
+        inputSchema: {
+            type: 'object',
+            properties: {
+                conversations: {
+                    type: 'array',
+                    minItems: 1,
+                    maxItems: SHOWN_CONVERSATIONS_MAX,
+                    items: { type: 'object', properties: { agentId: { type: 'string' }, sessionId: { type: 'string' } }, required: ['agentId', 'sessionId'] },
+                    description: 'Each as list_conversations gives it: the agentId asked, and its sessionId.',
+                },
+            },
+            required: ['conversations'],
+        },
+    },
+] as const
 
 // Filing pages of the Brain and shared files under a Box, handed over only to a box that takes a brief of more than 64
 // tools (supportsForemanVault), like move_box.
@@ -102,6 +125,27 @@ export const FOREMAN_VAULT_TOOL_DEFS = [
                 sharedWithAll: { type: 'boolean', description: 'True to give it to every coworker, including the ones added later. Admins only.' },
             },
             required: ['kind'],
+        },
+    },
+] as const
+
+// Moving a key the user already gave as a variable into the Vault, handed over only to a box that moves
+// it itself (supportsVaultFromAgentKeys): the value never reaches the hub nor the model.
+export const FOREMAN_VARIABLE_MOVE_TOOL_DEFS = [
+    {
+        name: 'move_variable_to_vault',
+        description:
+            'Move variables a coworker already holds into a new secret of the Vault, lent at once to the coworkers you name, or to every coworker. Use it when a key the user gave through request_secret without its vault option, kept as your own variable or a single coworker\'s, has to reach other coworkers: never ask for it again. The value never goes through you, and it leaves the coworker it came from: that coworker\'s commands read it from the Vault only if it is among the coworkers you name. A variable an app or an MCP server of that coworker reads is refused, with what reads it: they never read the Vault. A name you give that it does not hold is refused, with the names of the variables it holds. The answer is the entry as list_vault shows it.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                keys: { type: 'array', items: { type: 'string' }, description: 'The names of the variables, as request_secret stored them, like SERPER_API_KEY.' },
+                fromAgentId: { type: 'string', description: 'The coworker that holds them, from list_vault. Leave it out for your own variables.' },
+                name: { type: 'string', description: 'What people read in the Vault, like "Serper API key".' },
+                agentIds: { type: 'array', items: { type: 'string' }, description: 'The coworkers to lend it to, from list_vault. Include yourself to keep using it.' },
+                sharedWithAll: { type: 'boolean', description: 'True to give it to every coworker, including the ones added later. Admins only.' },
+            },
+            required: ['keys', 'name'],
         },
     },
 ] as const
@@ -198,6 +242,19 @@ export const FOREMAN_SELF_TOOL_DEFS = [
             type: 'object',
             properties: { name: { type: 'string', description: 'The name, as the user wrote it.' } },
             required: ['name'],
+        },
+    },
+] as const
+
+// Offered only while the install instructions an organization's template left are still to follow (RER-1580).
+export const FOREMAN_INSTALL_TOOL_DEFS = [
+    {
+        name: 'install_complete',
+        description: 'Say the install instructions of this workspace are done, once everything they asked for is genuinely in place: they stop coming back on every turn. Never before, and never on a turn where the user only asked for something else.',
+        inputSchema: {
+            type: 'object',
+            properties: { summary: { type: 'string', description: 'One line on what is now set up.' } },
+            required: ['summary'],
         },
     },
 ] as const
@@ -331,7 +388,7 @@ export const FOREMAN_ONBOARDING_TOOL_DEFS = [
     {
         name: 'install_shared_agent',
         description:
-            'Install the coworker behind a share link into a Box, with the SOUL, skills and schedules its sender froze into it. Its schedules arrive switched off: the user switches on the ones they want. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: a coworker beyond the plan limit arrives switched off, and its warnings say what is left to do.',
+            'Install the coworkers behind a share link into a Box, one or several, each with the SOUL, skills and schedules its sender froze into it. Their schedules arrive switched off: the user switches on the ones they want. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: agentIds and names are the ones that landed, failed names the ones that did not, inactive counts those beyond the plan limit, which arrive switched off, and warnings say what is left to do.',
         inputSchema: {
             type: 'object',
             properties: { token: { type: 'string' }, boxId: { type: 'string' } },

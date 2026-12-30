@@ -9,6 +9,7 @@
         "openOne": "Ouvrez-en un et lancez son installation : il connecte avec vous ce dont il a besoin.",
         "landedInactive": "Il est arrivé inactif : votre forfait n'a plus de place de coworker libre.",
         "agentLanded": "« {name} » est arrivé sur votre board",
+        "teamLanded": "{count, plural, one {# coworker est arrivé sur votre board} other {# coworkers sont arrivés sur votre board}}",
         "openIt": "Ouvrez-le et lancez son installation : il connecte avec vous ce dont il a besoin.",
         "webhooksMoved": "{count, plural, one {# webhook a une nouvelle URL : pointez vos services vers l'adresse de la copie.} other {# webhooks ont une nouvelle URL : pointez vos services vers l'adresse de la copie.}}",
         "schedulesDoubled": "{count, plural, one {# planification tourne aussi sur la copie. Désactivez-la si le travail ne doit pas être fait deux fois.} other {# planifications tournent aussi sur la copie. Désactivez-les si le travail ne doit pas être fait deux fois.}}",
@@ -94,7 +95,7 @@
             "filtered": "Aucun template ne correspond à ces filtres",
             "none": "Aucun template ici pour l’instant",
             "selfHosted": "Recrutez un coworker, puis enregistrez-le comme template.",
-            "cloud": "Créez-le vous-même et vendez-le sur Rerun.",
+            "cloud": "Créez-le vous-même, ou vendez des coworkers sous votre propre marque.",
             "become": "Devenir expert Rerun"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "{kept} fichiers sur {total} qui semblent contenir un identifiant sont encore inclus. Ils voyageront dans l’archive.",
             "flaggedOut": "{count, plural, one {# fichier semble contenir un identifiant. Il reste hors de l’archive.} other {# fichiers semblent contenir un identifiant. Ils restent hors de l’archive.}}",
             "install": "Installation",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "Fichiers",
             "hideFolder": "Masquer le dossier",
             "showFolder": "Afficher le dossier",

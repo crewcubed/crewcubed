@@ -340,10 +340,19 @@
                 "none": "Formulaire seul",
                 "colors": "Votre couleur",
                 "image": "Votre image"
+            },
+            "password": {
+                "title": "Connexion par mot de passe",
+                "description": "En plus du code par e-mail",
+                "off": {
+                    "title": "Désactiver les mots de passe ?",
+                    "description": "Le mot de passe de chaque client est effacé.",
+                    "confirm": "Désactiver"
+                }
             }
         },
         "iconProblems": {
-            "type": "Utilisez une image PNG, JPEG ou WebP",
+            "type": "Utilisez une image PNG, JPEG, SVG ou WebP",
             "notSquare": "Cette image fait {width} × {height} px : elle doit être carrée",
             "tooSmall": "Cette image fait {width} px de large : il en faut 512 ou plus",
             "tooLarge": "Cette image dépasse 8 Mo",
@@ -471,8 +480,7 @@
                 "title": "Publier les pages sous votre domaine",
                 "description": "Chaque page publiée par vos clients reçoit sa propre adresse sous ce domaine.",
                 "domain": "Domaine",
-                "invalid": "Saisissez un domaine qui commence par pages., comme pages.acme.com",
-                "apex": "Utilisez un sous-domaine, comme pages.{hostname}",
+                "invalid": "Saisissez un domaine, comme clients.acme-sites.com",
                 "submit": "Ajouter le domaine"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "Mobile + Bureau"
             },
             "perYear": "/ an",
+            "perMonth": "/ mois",
+            "pricePerYear": "{amount} / an",
+            "pricePerMonth": "{amount} / mois",
             "save": "Économisez {amount}",
+            "savePerMonth": "Économisez {amount} / mois",
             "setup": "Mise en place <strike>{amount}</strike> offerte",
+            "setupOffered": "Mise en place offerte",
+            "setupOnce": "Mise en place {amount}, facturée une fois avec le premier mois",
+            "commitment": "Engagement de {months} mois, puis de mois en mois",
             "buy": "Acheter",
             "ask": "Nous contacter",
             "asked": "Demande envoyée",

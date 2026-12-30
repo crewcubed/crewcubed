@@ -181,6 +181,14 @@ export const ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT = 'vault.oauthClient'
 // `PATCH /vault/:id/env` reads `keepScheme`: a key pasted without a scheme over `Token old` keeps `Token`.
 export const ENGINE_CAPABILITY_VAULT_KEEP_SCHEME = 'vault.keepScheme'
 
+// A secret of the Vault may carry an `api`: its variables never reach the shell, and the coworkers it is
+// attached to call that API with `api_request`. An older engine drops `api` and hands them to the shell.
+export const ENGINE_CAPABILITY_VAULT_API = 'vault.api'
+
+// `POST /vault/from-agent-keys` moves variables of a coworker into a new secret of the Vault, values
+// included, without them leaving the box.
+export const ENGINE_CAPABILITY_VAULT_FROM_AGENT_KEYS = 'vault.fromAgentKeys'
+
 // The Chief of Staff manages the Vault: its brief may carry up to 128 tools, and its request_secret
 // may hand the values to the Vault rather than to its own variables.
 export const ENGINE_CAPABILITY_FOREMAN_VAULT = 'foreman.vault'
@@ -213,9 +221,17 @@ export const ENGINE_CAPABILITY_AGENT_BACKUPS = 'agent.backups'
 // `routes`, and picks a route per conversation. An older engine drops those fields without a word.
 export const ENGINE_CAPABILITY_MODEL_ROUTES = 'agent.modelRoutes'
 
+// The engine keeps routes of a Box (`/connections/space-routes`), which its coworkers pick from before the
+// workspace's. An older engine has no such route and runs every Box on the workspace's routes.
+export const ENGINE_CAPABILITY_BOX_ROUTES = 'agent.boxRoutes'
+
 // An agent's config keeps `readOnly`, and its runs hold to it. An older engine drops the field from a
 // PATCH without a word, so the hub only offers the read-only preset to a box that lists this.
 export const ENGINE_CAPABILITY_READ_ONLY = 'agent.readOnly'
+
+// An agent's config keeps `skillWriting`, and with it off its runs only read their skills. An older
+// engine drops the field from a PATCH without a word and keeps every skill tool.
+export const ENGINE_CAPABILITY_SKILL_WRITING = 'agent.skillWriting'
 
 // A conversation that opens on COWORKER_INTRO_MARKER has the coworker introduce itself and ask what it
 // should do. An older engine reads the marker as a message and answers it, so the hub sends it only here.
@@ -252,6 +268,15 @@ export const ENGINE_CAPABILITY_SIDE_QUESTION = 'chat.side-question'
 // older box to hold: that box would run the call.
 export const ENGINE_CAPABILITY_HELD_TRIGGER = 'triggers.hold'
 
+// A trigger may check its caller with a JWT (`verification.mode: 'jwt'`). An older box refuses the whole
+// write with a 400, so the hub tells the person to update the engine instead.
+export const ENGINE_CAPABILITY_TRIGGER_JWT = 'triggers.jwt'
+
+// `POST /agents/:id/triggers/:slug/fire` takes `readOnly`: the run it starts reads and asks, nothing
+// more (a mail to a coworker set to Strict). A hub never asks it of an older box: that box would run
+// the call with every tool.
+export const ENGINE_CAPABILITY_READ_ONLY_TRIGGER = 'triggers.read-only'
+
 // `POST /agents/:id/sessions/:sid/messages/:mid/fork` opens a new conversation of the coworker on a
 // copy of that message, without a run.
 export const ENGINE_CAPABILITY_MESSAGE_FORK = 'messages.fork'
@@ -263,6 +288,10 @@ export const ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS = 'members.instructions'
 // `PATCH /agents/:id/sessions/:sid` archives or restores a conversation, which then refuses every run,
 // and `DELETE /agents/:id/sessions/:sid` deletes it.
 export const ENGINE_CAPABILITY_SESSION_ARCHIVE = 'sessions.archive'
+
+// `/agents/:id/thread-folders` answers and `PUT /agents/:id/sessions/:sid/folder` files a conversation:
+// the folders a person sorts a coworker's conversations into. A hub shows them only to a box that says so.
+export const ENGINE_CAPABILITY_THREAD_FOLDERS = 'sessions.folders'
 
 // An agent's config and a chat turn take an effort past `high` (`xhigh`, `max`, `ultra`). An older box
 // refuses them, so the hub sends it `high` instead.
@@ -280,6 +309,9 @@ export const ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE = 'brain.skills.audience'
 // reads of the Brain follow the `x-rerun-brain-reader` header the hub sends.
 export const ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS = 'brain.pages.access'
 export const BRAIN_READER_HEADER = 'x-rerun-brain-reader'
+
+// `GET /brain/export` answers the ZIP of the pages the reader may read, one Markdown file each.
+export const ENGINE_CAPABILITY_BRAIN_EXPORT = 'brain.export'
 
 // A skill of the Brain has editors: `PUT /brain/skills/:slug/editors` answers, and the coworkers named
 // change its content with their own skill tools.
@@ -310,6 +342,10 @@ export const ENGINE_CAPABILITY_IMPORT_KEEP_OFF = 'agents.import.keep-off'
 // `POST /agents/import` takes `dropCommandServers=1`: the copy keeps none of the archive's MCP servers that
 // start a command on the machine, and the answer names them in `droppedMcpServers`. An older box ignores it.
 export const ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS = 'agents.import.drop-commands'
+
+// `POST /agents/import` takes one `rename=<old handle>:<new handle>` per coworker copied together: the copy
+// mentions the new copies instead of the originals. An older box ignores it and keeps the old mentions.
+export const ENGINE_CAPABILITY_IMPORT_RENAME_MENTIONS = 'agents.import.rename-mentions'
 
 // What the mobile app shows about the machine of the workspace: the hub picks the one alert that stops
 // the coworkers soonest. A shipped build parses `kind` strictly: a new kind goes only to the builds
@@ -342,6 +378,14 @@ export function settleMachineTransition(
     return { transition: unsure ? shown : reading, restartStrikes: strikes }
 }
 
+// A newer engine the workspace can put on its machine: `available`, `waiting` once someone asked for it
+// and until the machine restarts, `failed` when that attempt did not go through. `version` is the
+// commit it brings, what a dismissal remembers.
+export const MACHINE_UPDATE_STATES = ['available', 'waiting', 'failed'] as const
+export type MachineUpdateState = (typeof MACHINE_UPDATE_STATES)[number]
+export const machineUpdateSchema = z.object({ state: z.enum(MACHINE_UPDATE_STATES), version: z.string() })
+export type MachineUpdate = z.infer<typeof machineUpdateSchema>
+
 export const machineHealthViewSchema = z.object({
     // What stopped the machine, while it is away. Optional for the builds of the hub before it.
     transition: machineTransitionViewSchema.nullable().optional(),
@@ -368,6 +412,8 @@ export const machineHealthViewSchema = z.object({
         })
         .nullable()
         .optional(),
+    // Null on the latest engine and on a self-hosted install; left out by the hubs before it.
+    update: machineUpdateSchema.nullable().optional(),
 })
 export type MachineHealthView = z.infer<typeof machineHealthViewSchema>
 

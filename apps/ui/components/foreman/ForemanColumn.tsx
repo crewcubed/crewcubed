@@ -68,7 +68,7 @@ import { useIsMobile } from '@rerun/ui/primitives/use-is-mobile'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
-const FOREMAN_MESSAGE_ACTIONS = ['copy', 'fork', 'delete'] as const satisfies readonly MessageAction[]
+const FOREMAN_MESSAGE_ACTIONS = ['readAloud', 'copy', 'fork', 'delete'] as const satisfies readonly MessageAction[]
 const NO_REPLAY = () => {}
 
 // `open` is `null` until the preference is settled, during hydration: the grid track opens anyway
@@ -167,7 +167,7 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
     const tThreads = useTranslations('foreman.threads')
     const surface = useForemanStore(state => state.surface)
     const hasThreads = surface === 'engine'
-    const { threads, archived: archivedThreadEntries, general: foremanGeneral, refresh: refreshThreads } = useForemanThreads(open === true && hasThreads)
+    const { read: threadListRead, threads, archived: archivedThreadEntries, general: foremanGeneral, refresh: refreshThreads } = useForemanThreads(open === true && hasThreads)
     const generalWindow = useForemanGeneralWindow(messages, messageFeed, { enabled: open === true && hasThreads, onGeneral: !inThread })
     useForemanThreadOnScreen(inThread ? sessionId : null)
     // A new id for General: its chat starts empty, and the next message opens a new one on the server.
@@ -199,7 +199,7 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
     const [historyOpen, setHistoryOpen] = useState(false)
     const openThread = useCallback((id: string) => useForemanStore.getState().openThread(id), [])
     const leaveThread = useCallback(() => useForemanStore.getState().showGeneral(), [])
-    const conversations = useForemanTabs({ sessionId, inThread, draftId, blankDraft, threadOpenRequest, threads, untitled: tThreads('untitled'), hasThreads, onScreen: open === true && hasThreads && !onRoutines, onShowGeneral: leaveThread, onOpenThread: openThread })
+    const conversations = useForemanTabs({ sessionId, inThread, draftId, blankDraft, threadOpenRequest, threads, threadListRead, untitled: tThreads('untitled'), hasThreads, onScreen: open === true && hasThreads && !onRoutines, onShowGeneral: leaveThread, onOpenThread: openThread })
     const { showGeneral: backToGeneral, resume, dismissResume } = conversations
     const threadGone = useCallback(
         (id: string) => {
@@ -467,7 +467,7 @@ export function ForemanColumn({ open, placement, pinned = false }: { open: boole
                         ? 'end-0 md:inset-x-0 md:overflow-hidden md:rounded-xl md:border md:border-border md:shadow-2xl'
                         : pinned
                           ? // On the Simple view's frame, as a coworker's chat is (SimpleChatPane): its tabs on the frame, the conversation in a surface raised under them.
-                            'end-0 [--chat-column:48rem] md:w-(--foreman-dock-track) md:[--background:var(--shell-frame)]'
+                            'end-0 [--chat-column:var(--chat-column-preference)] md:w-(--foreman-dock-track) md:[--background:var(--shell-frame)]'
                           : cn(
                                 'md:w-[calc(var(--foreman-dock-track)-8px)] md:overflow-hidden md:rounded-3xl md:border md:border-border md:shadow',
                                 dockSide === 'left' ? 'start-0' : 'end-0'

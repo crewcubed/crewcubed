@@ -1,6 +1,5 @@
 'use client'
 
-import type { AgentHealthResult } from '@/app/api/_services/gateway.service'
 import { reloadUnreadAgentContexts } from '@/hooks/useAgentContext'
 import { useLastInteraction } from '@/hooks/useLastInteraction'
 import { useVisibleInterval } from '@/hooks/useVisibleInterval'
@@ -8,7 +7,7 @@ import { isIdle } from '@/lib/notifications/presence'
 import { translated } from '@/lib/i18n/toast-text'
 import { useBoardStore } from '@/stores/board.store'
 import { useMachineHealthStore } from '@/stores/machine-health.store'
-import { settleMachineTransition } from '@rerun/contracts'
+import { settleMachineTransition, type AgentHealthResult } from '@rerun/contracts'
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 
@@ -41,6 +40,7 @@ export function useAgentHealthSync(workspaceId: number | undefined) {
             if (!res.ok) return
             const { statuses, links, spaceIds, machine } = (await res.json()) as AgentHealthResult
             if (machine) applyMachineHealth(machine, restartStrikes)
+            else useMachineHealthStore.setState({ update: null })
             const { agents, agentOnlineMap, agentEngineBusyMap, setAgentOnline, setAgentEngineBusy, setLiveLinks } = useBoardStore.getState()
 
             setLiveLinks(links)
@@ -96,7 +96,7 @@ function applyMachineHealth(machine: NonNullable<AgentHealthResult['machine']>, 
     restartStrikes.current = settled.restartStrikes
     const transition = settled.transition
     const wasAway = store.transition !== null
-    store.setMachineHealth({ resources: machine.resources, saturated: machine.saturated, transition })
+    store.setMachineHealth({ resources: machine.resources, saturated: machine.saturated, transition, update: machine.update ?? null })
     if (wasAway && !reading && !machine.saturated) {
         store.markBack()
         reloadUnreadAgentContexts()

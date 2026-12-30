@@ -111,22 +111,23 @@ version the folder is at against the one this build takes it to.
 - `capabilities`: `files.stream` (`PUT .../files/raw`), `files.zip` (`GET .../files/zip`), `foreman.files` (the Chief of Staff's file
   routes), `foreman.coworker` (its memories, skills, routines and connectors, and the routes for them), `foreman.checkins` (its check-ins and their settings, see [Check-ins](#check-ins)), `foreman.checkins.clear` (`DELETE /agents/foreman/checkins`), `schedules.rename` (a schedule `PATCH` takes `name`), `schedules.script` (a schedule can be a script, `kind: "script"`, see [Script tasks](#script-tasks)), `schedules.weeks` (a cron can run one week out of N, see [Every N weeks](#every-n-weeks)), `update.artifact` (`POST /update`
   takes a prebuilt artifact), `connections.opencode`, `connections.custom`, `connections.custom.headers` (a custom connection sends its stored headers, the probe takes `headers`), `connections.grok`, `connections.azure`, `connections.microsoft`, `connections.antigravity` (a Google AI plan runs on the box and signs in there, see Antigravity connections; absent on a machine Google publishes no CLI for, unless `RERUN_AGY_PATH` names one), `connections.kimi` (a Kimi Code plan runs on the box and signs in there by device code, see Kimi connections; absent on a machine Moonshot publishes no CLI for, unless `RERUN_KIMI_PATH` names one), `vault`, `vault.rename` (a
-  Vault item takes `customLabel`), `vault.instance` (`POST /vault/:id/instance`), `foreman.vault`, `foreman.agent` (the Chief of
+  Vault item takes `customLabel`), `vault.instance` (`POST /vault/:id/instance`), `vault.api` (a `secret` item takes `api`, see [`POST /vault`](#post-vault)), `foreman.vault`, `foreman.agent` (the Chief of
   Staff answers every coworker route but what its kind does not do, see above), `messages.edit`
   (`replaceFrom` on a chat message and `DELETE .../sessions/:sid/messages/:mid`), `messages.page`
   (`GET .../sessions/:sid/messages` reads a page: `?turns`, `?before`, `?from`), `mcp.file-secrets`
   (an MCP server may read a variable as `${file:VAR}`, the path of a file holding it), `memories.update`
   (`PATCH /agents/:id/memories/:memoryId`), `brain.search` (`GET /brain/search`), `chat.side-question`
-  (`POST /agents/:id/side-question`), `sessions.archive` (`PATCH` and `DELETE /agents/:id/sessions/:sid`), `members.instructions` (`GET`/`PUT /members/:id/instructions`
+  (`POST /agents/:id/side-question`), `sessions.archive` (`PATCH` and `DELETE /agents/:id/sessions/:sid`), `sessions.folders` (the folders a session is filed in, see [Thread folders](#thread-folders)), `members.instructions` (`GET`/`PUT /members/:id/instructions`
   and the Chief of Staff's `save_instructions`, see [Member instructions](#member-instructions)),
   `agents.deep-effort` (an agent's `effort` and a chat turn's take `xhigh`, `max` and `ultra`),
   `agents.import.keep-off` (`POST /agents/import` takes `keepSchedulesOff` and `keepTriggersOff`, see [`POST /agents/import`](#post-agentsimport)),
   `agents.import.drop-commands` (`POST /agents/import` takes `dropCommandServers`, see [`POST /agents/import`](#post-agentsimport)),
+  `agents.import.rename-mentions` (`POST /agents/import` takes `rename`, see [`POST /agents/import`](#post-agentsimport)),
   `automations.effort` (a schedule and a trigger keep an `effort` of their own, see
   [`POST /agents/:id/schedules`](#post-agentsidschedules)), `brain.skills.audience` (a skill of the Brain has an
   audience), `brain.skills.editors` (a skill of the Brain has editors, see
   [`PUT /brain/skills/:slug/editors`](#put-brainskillsslugeditors)), `brain.skills.history` (a skill of the Brain keeps
-  its versions and a join lock, see [Versions of a skill of the Brain](#versions-of-a-skill-of-the-brain)), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
+  its versions and a join lock, see [Versions of a skill of the Brain](#versions-of-a-skill-of-the-brain)), `brain.export` (`GET /brain/export`, the ZIP of the pages, see [`GET /brain/export`](#get-brainexport)), `hitl.service.target` (the Chief of Staff's `suggest_service` takes the `agentId` of the coworker
   its card connects the apps to, the hub's id that `get_team_status` gives), `agent.backups` (an agent's
   config keeps its own `backups`, see [`PATCH /agents/:id`](#patch-agentsid)), and `desktop`
   only when the desktop packages are installed.
@@ -896,6 +897,12 @@ in `keys` at creation or through `PATCH /connections/:id/keys`. Their values are
 `Upgrade` and `Expect` are refused with a `400`, as is a value past Latin-1 or with a control character
 other than a tab (fetch could not send it).
 
+An address on `commandcode.ai` also gets `CommandCode-Session-Id`, which Command Code refuses a request
+without: the conversation id in a run, a fixed value per coworker and task in a call made outside one
+(`<agent id>:curator`, `:memory-reconcile`, `:side-question`, `:skill-proposal`), a new value each time in
+the probe of a model. It replaces a header of that name the connection holds. `GET {baseUrl}/models` goes
+without it.
+
 - Requests carry nothing of OpenRouter's dialect (`reasoning`, `usage`, `provider`, `cache_control`,
   `prompt_cache_key`). A `reasoning_content` the server streams back shows as the model's thought.
 - `GET {baseUrl}/models` is read at boot, on `GET /connections` when older than 30 minutes, on
@@ -1205,7 +1212,7 @@ shows. `?exclude=<path>` (repeatable) leaves paths out.
   "schedules": [{ "slug": "daily-digest", "name": "Daily digest", "cron": "0 8 * * *" }],
   "triggers": [{ "slug": "inbound", "name": "Inbound", "description": "", "methods": ["POST"], "enabled": true }],
   "strippedConfigKeys": [], "envKeys": ["SERP_API_KEY"], "mcpAuth": [{ "server": "linear", "kind": "oauth" }],
-  "redactions": [], "memoryCount": 3,
+  "redactions": [], "memoryCount": 3, "mentions": ["penny"],
   "setup": { "required": true, "completedAt": null, "prompt": "Ask the user..." },
   "engineCommit": "e70322d"
 }
@@ -1244,6 +1251,11 @@ the `agents.import.keep-off` capability ignores both.
 machine (a `command`, whatever its transport): the copy keeps its servers reached by URL, and the answer names
 the ones left out in `droppedMcpServers`. Meant for an archive somebody else wrote, such as a share link. A machine
 without the `agents.import.drop-commands` capability ignores it and keeps them all.
+
+`?rename=<old handle>:<new handle>`, repeated once per coworker copied together, makes the copies call each other:
+`@old` becomes `@new` in the copy's SOUL, INSTALL, skills, schedules, triggers and memories, all of them in one pass.
+The coworkers already on the machine are left as they are. `400` for a value that does not read that way. A machine
+without the `agents.import.rename-mentions` capability ignores it and keeps the old handles.
 
 ```bash
 curl -X POST "$B/agents/import?name=scout-copy&displayName=Scout" --data-binary @scout.tar.gz
@@ -1438,6 +1450,45 @@ another agent.
 Deletes a session for good, stopping its run in flight first: its messages and their search index
 rows, its tool calls, its compaction summaries, its skill proposals and its jobs on linked computers.
 Its runs and their steps stay, for the usage they count. `204`, `404` when it belongs to another agent.
+
+---
+
+## Thread folders
+
+The folders a person sorts an agent's sessions into, kept in its `system.db` (`thread_folders`, and
+`folder_id` on `sessions`). A folder sits at the top or inside a top folder: two levels, and a
+sub-folder holds sessions only. A session is filed in one folder at most. Advertised by
+`sessions.folders` on `GET /health`.
+
+Every route takes `?owner=<member id>`, the member whose folders these are; without it, the folders
+every member shares. A folder of another owner answers as if it were not there.
+
+### `GET /agents/:id/thread-folders`
+
+`{ "folders": [{ "id", "name", "parentId", "sessionIds" }] }`: `parentId` is `null` for a top folder,
+`sessionIds` are the sessions filed directly in it, not in its sub-folders.
+
+### `POST /agents/:id/thread-folders`
+
+`{ "name": "Clients", "parentId": null }`, or the `id` of a top folder for a sub-folder. The name is
+trimmed, 1 to 60 characters. Answers `201` with the folder (`sessionIds: []`); `400` for an invalid
+body, `400 { "code": "folder_too_deep" }` for a parent that is itself a sub-folder,
+`404 { "code": "folder_not_found" }` for a parent that is gone.
+
+### `PATCH /agents/:id/thread-folders/:fid`
+
+`{ "name": "Acme" }`, with the same rule. `204`, `404 { "code": "folder_not_found" }`.
+
+### `DELETE /agents/:id/thread-folders/:fid`
+
+Deletes the folder with its sub-folders; the sessions they held are filed in none, in the same
+transaction. Nothing else is deleted. `204`, `404 { "code": "folder_not_found" }`.
+
+### `PUT /agents/:id/sessions/:sid/folder`
+
+`{ "folderId": "<id>" }` files the session in one of the owner's folders, `{ "folderId": null }` takes
+it out. `204`; `404 { "error": "session not found" }` for a session of another agent,
+`404 { "code": "folder_not_found" }` for a folder that is gone.
 
 ---
 
@@ -1851,6 +1902,13 @@ creates is filed under that coworker's Box, as the app last sent it (`PUT /brain
 
 `{ "pages": [ { "slug", "title", "type", "hash", "updatedAt", "updatedBy", "tags", "createdBy", "spaceId" } ] }`
 
+### `GET /brain/export`
+
+Every page as one ZIP (`application/zip`, `brain-pages.zip`): one `<slug>.md` per page, dated from its
+`updatedAt`, its title as the first heading, then its content as it is stored (tables and ```` ```mermaid ````
+diagrams kept as Markdown). With the `x-rerun-brain-reader` header (the person the hub reads for, as JSON)
+the ZIP holds only the pages that person may read; without it, every page. Capability `brain.export`.
+
 ### `GET /brain/search`
 
 The search a coworker runs with `brain_search`, by meaning (when the app's `/api/embed` is
@@ -2193,16 +2251,19 @@ Returns the created trigger `201`, token included.
 
 ### `GET /agents/:id/triggers/:slug` · `PATCH` · `DELETE`
 
-Same shape as schedules, including the connection fallback. `PATCH` takes any subset of `{ "description"?, "body"?, "methods"?, "enabled"?, "connectionId"?, "provider"?, "model"?, "effort"?, "verification"?, "deliveryHeader"?, "conversationKey"? }`, never the name. `effort` works as on a schedule.
+Same shape as schedules, including the connection fallback. `PATCH` takes any subset of `{ "description"?, "body"?, "methods"?, "enabled"?, "connectionId"?, "provider"?, "model"?, "effort"?, "verification"?, "trusted"?, "deliveryHeader"?, "conversationKey"? }`, never the name. `effort` works as on a schedule.
 
 `verification` (`null` by default, and `null` removes it) makes the trigger check its caller, with the value of a variable of the agent's Vault, read at each call:
 
 ```json
 { "mode": "hmac", "secret": "SUBSCRIBR_WEBHOOK_SECRET", "header": "X-Subscribr-Signature", "prefix": "sha256=" }
 { "mode": "body-token", "secret": "MATTERMOST_OUTGOING_TOKEN", "field": "token" }
+{ "mode": "jwt", "secret": "N8N_PUBLIC_KEY", "header": "Authorization", "issuer": "n8n", "audience": null }
 ```
 
-`hmac` compares the HMAC-SHA256 of `body` (the UTF-8 text the app forwards, so a byte order mark or invalid UTF-8 never matches), hex or base64, with the header after `prefix`. `body-token` compares a field of a JSON or form body, then takes the field out of the payload before anything reads it. `deliveryHeader` (`null` by default) names the header that identifies a delivery: a delivery already taken in starts no second run, for 7 days (`trigger_deliveries` of the agent's `system.db`). The delivery id is not signed, so it stops the sender's retries, not a replay. Both are written to the trigger file only when set.
+`hmac` compares the HMAC-SHA256 of `body` (the UTF-8 text the app forwards, so a byte order mark or invalid UTF-8 never matches), hex or base64, with the header after `prefix`. `body-token` compares a field of a JSON or form body, then takes the field out of the payload before anything reads it. `jwt` reads a JWT from `header` (`Authorization` by default, `Bearer ` allowed) and checks its RS256 or ES256 signature with the public key the variable holds: a PEM (a Vault value is one line, so its line breaks come escaped as `\n`), its bare base64, a JWK, or a JWKS whose key is picked by the token's `kid`. Nothing is fetched from a URL. The token must carry `exp`, at most 1 hour ahead (30 seconds of clock skew either way), and a `jti` of at most 180 characters; `nbf` is honoured, and `iss` and `aud` are checked against `issuer` and `audience` when they are set. A `jti` is taken once: it is kept with the deliveries, and the same token sent again answers `404`. `deliveryHeader` (`null` by default) names the header that identifies a delivery: a delivery already taken in starts no second run, for 7 days (`trigger_deliveries` of the agent's `system.db`). The delivery id is not signed, so it stops the sender's retries, not a replay. Both are written to the trigger file only when set.
+
+`trusted` (`false` by default) skips the screening of a verified call's payload: it runs without being read for orders planted for the coworker, while what the run reads through its tools is still screened. It only holds with a `verification`: on a trigger that checks nothing beyond its URL it is read as `false`, and setting `verification` to `null` drops it. It is written to the trigger file only when true.
 
 `conversationKey` (`null` by default, and `null` removes it) runs the calls that belong to one piece of work in one conversation. It is a template of at most 200 characters with at least one `{field}`, read from the JSON body: a dotted path (`repository.full_name`), an index into a list (`pull_requests.0.number`), and `|` for the field to read when the one before it is missing.
 
@@ -2228,9 +2289,9 @@ Called by the Rerun app on behalf of an anonymous caller, never by a user direct
 
 `headers` are the caller's, lowercased, without cookies. The engine reads only the ones `verification` and `deliveryHeader` name, and never hands them to the run.
 
-Returns `202 { "runId": "...", "sessionId": "...", "triggerSlug": "..." }`. When the conversation of the call's key is busy (a run in flight, or a card waiting for a person), it answers `202 { ..., "queued": true }` at once: the run, under that `runId`, starts once the conversation is free, after the calls of the same key that came before it. A queued call lives in memory: an engine restart drops it, and so does a conversation still busy 12 hours later. Otherwise `200 { "runId": null, "sessionId": null, "triggerSlug": "...", "duplicate": true }` for a delivery already taken in.
+Returns `202 { "runId": "...", "sessionId": "...", "triggerSlug": "..." }`. When the conversation of the call's key is busy (a run in flight, or a card waiting for a person), it answers `202 { ..., "queued": true }` at once: the run, under that `runId`, starts once the conversation is free, after the calls of the same key that came before it. A queued call lives in memory: an engine restart drops it, and so does a conversation still busy 12 hours later. Otherwise `200 { "runId": null, "sessionId": null, "triggerSlug": "...", "duplicate": true }` for a delivery already taken in, and `202 { "runId": null, "sessionId": "...", "triggerSlug": "...", "held": true }` for a payload the screening held, with `"verified": true` when the trigger has a `verification` (the hub then hands the caller the conversation id).
 
-Every rejection answers **`404`** (unknown slug, unsafe slug, wrong token, disabled trigger, failed verification, unreadable verification, Vault variable missing) so an anonymous caller cannot probe which triggers exist. The one exception is a verb the trigger does not accept, which answers **`405`** with the allowed list. The token is compared in constant time, and the payload is truncated at 64 KB before it reaches the model.
+Every rejection answers **`404`** (unknown slug, unsafe slug, wrong token, disabled trigger, failed verification, a JWT sent again, unreadable verification, Vault variable missing) so an anonymous caller cannot probe which triggers exist. The one exception is a verb the trigger does not accept, which answers **`405`** with the allowed list. The token is compared in constant time, and the payload is truncated at 64 KB before it reaches the model.
 
 Agents can manage their own triggers at runtime with the `trigger_*` tools (gated by `config.tools.trigger`). `trigger_get` is the only one that returns the URL.
 
@@ -2542,11 +2603,11 @@ carry `done` or `error`; `metadata.status` is `cancelled` for a run that was sto
 `metadata.error` holds the message of a failure. `agentId` is `null` for the engine-wide events
 (`box.*`), and `sessionId` / `runId` / `metadata` may be `null`. Delivery is best-effort with a 5 s
 timeout: a non-2xx response or a network error is logged and never affects the run. The end of a
-run (`*.completed`) is the exception: when the app does not answer, or answers 5xx or 429, the
-same payload, `timestamp` included, is sent again in the background after 30 s, 2, 5 and 10 min,
-until a later run of the same conversation has started, and the app ignores an end it already
-recorded for that run and `timestamp`. The app validates `event` against a closed list, so adding
-one here means updating the app first.
+run (`*.completed`) and a `notify_user` are the exceptions: when the app does not answer, or answers
+5xx or 429, the same payload, `timestamp` included, is sent again in the background after 30 s, 2, 5
+and 10 min (for the end of a run, until a later run of the same conversation has started), and the
+app ignores a notification it already recorded for that run, event and `timestamp`. The app
+validates `event` against a closed list, so adding one here means updating the app first.
 
 ### Agent notifications (`notify_user`)
 
@@ -2571,7 +2632,9 @@ user marks it as read or sends the next message. The human-in-the-loop tools sen
 (`ask_user`), `connector` (`suggest_service`, `request_secret`, `request_mcp_sign_in`) or `approval`
 (`request_approval`, `request_takeover`, `request_spend`, `request_computer_access`, `request_computer_link`, `request_feature`, and a skill proposal), with the tool's
 `toolCallId`, `toolName` and `input` in `metadata`. When the tool is called with nothing configured,
-it tells the agent the notification was not delivered.
+or the app refuses the notification (4xx), it tells the agent the notification was not delivered.
+When the app does not answer, or answers 5xx or 429, it tells the agent the notification was sent and
+is being sent again in the background, so the agent neither sends it twice nor reports it as lost.
 
 ---
 
@@ -2592,6 +2655,12 @@ Staff holds no item; a delegate draws on the coworker it works for.
 are the variables an item holds, `tokens` the servers holding an OAuth token.
 
 Kinds: `service` (a catalog app, `slug` set), `mcp` (a custom MCP server), `secret` (variables only).
+
+A `secret` may carry `api` (only when `GET /health` lists `vault.api`): `{ "baseUrl": "https://…",
+"methods": ["GET", "POST"], "auth": { "scheme": "basic", "usernameVar": "…", "passwordVar": "…" } }`,
+`{ "scheme": "bearer", "tokenVar": "…" }` or `{ "scheme": "none" }`. The variables `auth` names never
+reach a coworker's shell, its prompt nor an archive: the coworkers the item is attached to call the API
+with `api_request`, which adds the `Authorization` header itself. An older engine drops `api`.
 Statuses: `active`, `needs_auth`, `needs_config`.
 
 `label` tells an account from the other ones of its app: the ordinal given to an extra account

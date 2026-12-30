@@ -28,6 +28,7 @@ const SYSTEM_SYMBOLS = {
     layers: 'square.stack',
     trash: 'trash',
     archive: 'archivebox',
+    'circle-minus': 'folder.badge.minus',
     pin: 'pin',
     'pin-off': 'pin.slash',
     'arrow-up-down': 'arrow.up.arrow.down',
@@ -49,6 +50,7 @@ const SYSTEM_SYMBOLS = {
     x: 'xmark',
     'file-text': 'doc.text',
     upload: 'square.and.arrow.up.on.square',
+    download: 'square.and.arrow.down',
     history: 'clock.arrow.circlepath',
     'square-check-fill': 'checkmark.square.fill',
 } as const satisfies Partial<Record<IconName, SystemSymbol>>

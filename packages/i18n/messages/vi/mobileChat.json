@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Đính kèm",
+        "attachSelected": "Đính kèm",
+        "attachCount": "{count, plural, other {Đính kèm # mục}}",
+        "allPhotos": "Tất cả ảnh",
+        "cameraOff": "Quyền truy cập máy ảnh đang tắt",
+        "flipCamera": "Đổi máy ảnh",
+        "openSettings": "Mở Cài đặt",
+        "takePhoto": "Chụp ảnh",
         "camera": "Máy ảnh",
         "coworkers": "Coworker",
         "people": "Mọi người",
@@ -44,8 +51,7 @@
                 "empty": "Chưa liên kết máy tính nào"
             },
             "side": {
-                "menuLabel": "/btw Hỏi riêng",
-                "description": "Câu hỏi nhanh, coworker của bạn vẫn tiếp tục làm việc"
+                "menuLabel": "/btw Hỏi riêng"
             }
         },
         "defaultFor": "Mặc định cho {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Lưu trữ",
         "archiveFailed": "Không thể lưu trữ",
         "back": "Quay lại",
+        "copySessionId": "Sao chép ID cuộc trò chuyện",
         "coworkerDetails": "Chi tiết coworker",
         "deleteConversation": "Xóa",
         "deleteFailed": "Không thể xóa",
@@ -415,6 +422,8 @@
         "reply": "Trả lời",
         "edit": "Sửa",
         "regenerate": "Tạo lại",
+        "readAloud": "Đọc to",
+        "stopReading": "Dừng đọc",
         "copy": "Sao chép",
         "copyLink": "Sao chép liên kết",
         "fork": "Tách nhánh",
@@ -518,6 +527,18 @@
             "description": "Các câu hỏi và yêu cầu phê duyệt đang chờ bạn sẽ bị xóa mà không cần trả lời.",
             "confirm": "Đánh dấu tất cả là đã đọc",
             "failed": "Không thể đánh dấu là đã đọc"
+        },
+        "folders": {
+            "title": "Thư mục",
+            "new": "Thư mục mới",
+            "create": "Tạo",
+            "rename": "Đổi tên thư mục",
+            "save": "Lưu",
+            "delete": "Xóa thư mục",
+            "moveTo": "Chuyển vào thư mục",
+            "takeOut": "Đưa ra khỏi thư mục",
+            "empty": "Thư mục trống",
+            "failed": "Không thể thay đổi thư mục"
         }
     },
     "reactions": {

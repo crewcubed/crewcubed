@@ -97,6 +97,19 @@
                 "description": "ההודעות יימחקו לצמיתות. אפשר להעביר לארכיון כדי לשמור אותן.",
                 "confirm": "מחיקה"
             }
+        },
+        "folders": {
+            "title": "תיקיות",
+            "new": "תיקייה חדשה",
+            "name": "שם התיקייה",
+            "rename": "לשנות שם",
+            "delete": "למחוק תיקייה",
+            "moreFor": "עוד עבור {name}",
+            "moveTo": "להעביר לתיקייה",
+            "takeOut": "להוציא מהתיקייה",
+            "path": "נתיב התיקייה",
+            "up": "רמה אחת למעלה",
+            "empty": "תיקייה ריקה"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "לשנות שם",
         "label": "שם השיחה",
-        "failed": "לא הצלחנו לשנות את השם. כדאי לנסות שוב."
+        "failed": "לא הצלחנו לשנות את השם. כדאי לנסות שוב.",
+        "copySessionId": "להעתיק מזהה שיחה",
+        "sessionIdCopied": "מזהה השיחה הועתק",
+        "sessionIdCopyFailed": "לא ניתן להעתיק את מזהה השיחה"
     },
     "threadBranch": {
         "needs": "מחכה לך",
@@ -458,6 +474,9 @@
             "label": "להוציא בלי לשאול",
             "description": "לדלג על אישור העלות, כדי שהרצות מתוזמנות ומשימות שהואצלו יוכלו להשתמש בנתונים בתשלום כשאתה לא זמין."
         },
+        "skillWriting": {
+            "label": "ליצור ולערוך מיומנויות"
+        },
         "keepConsentBanners": {
             "label": "השארת באנרים של עוגיות",
             "description": "משאיר את באנרי ההסכמה בדף בלי לאשר דבר, כדי לראות אתר כמו מבקר ראשון."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "כל מי שמחזיק בכתובת יכול להפעיל הרצה.",
         "verificationHmacHelper": "השולח חותם על גוף הבקשה הגולמי בסוד משותף. קריאה עם חתימה שגויה או חסרה נדחית.",
         "verificationBodyTokenHelper": "השולח מציב בגוף הבקשה טוקן משותף. הוא נבדק ואז מוסר לפני שהעמית רואה את הנתונים.",
+        "verificationJwt": "טוקן חתום (JWT)",
+        "verificationJwtHelper": "השולח חותם במפתח הפרטי שלו על טוקן קצר מועד (RS256 או ES256). תוקפו חייב לפוג בתוך שעה והוא חייב לכלול jti, וכל טוקן פועל פעם אחת.",
+        "publicKey": "מפתח ציבורי מה-Vault",
+        "publicKeyHelper": "משתנה שמכיל את המפתח הציבורי של השולח בשורה אחת: PEM עם \\n במקום מעברי שורה, ה-base64 שלו, JWK או JWKS.",
+        "jwtHeader": "כותרת הטוקן",
+        "jwtHeaderHelper": "הכותרת שנושאת את הטוקן. אפשר להקדים לו \"Bearer \".",
+        "jwtIssuer": "מנפיק",
+        "jwtIssuerHelper": "אם הוגדר, ערך iss בטוקן חייב להתאים.",
+        "jwtAudience": "קהל יעד",
+        "jwtAudienceHelper": "אם הוגדר, ערך aud בטוקן חייב לכלול אותו.",
+        "trusted": "לתת אמון בקריאות מאומתות",
+        "trustedHelper": "קריאות שעוברות את הבדיקה מפעילות הרצה בלי סריקה לאיתור הוראות שתולות. מה שהעמית קורא דרך הכלים שלו עדיין נסרק.",
         "secret": "סוד מה-Vault",
         "secretPlaceholder": "לבחור משתנה",
         "secretHelper": "מוצגים רק משתנים המשויכים לעמית הזה.",
@@ -763,14 +794,13 @@
         "manage": "לנהל חיבורים"
     },
     "coworkerRoutes": {
-        "title": "נתיבים",
-        "workspaceRoutes": "הנתיבים של סביבת העבודה",
-        "ownRoutes": "נתיבים משלו",
         "followsReason": "אפשר להתאים אישית כדי לשנות את הנתיבים של העמית הזה",
         "customize": "להתאים אישית",
         "reset": "להשתמש בנתיבים של סביבת העבודה",
         "editWorkspace": "לערוך את הנתיבים של סביבת העבודה",
-        "full": "עד {max} נתיבים"
+        "full": "עד {max} נתיבים",
+        "resetToBox": "להשתמש בנתיבים של {box}",
+        "editBox": "לערוך את הנתיבים של {box}"
     },
     "runModelField": {
         "label": "מודל",
@@ -900,29 +930,30 @@
         "cancel": "ביטול",
         "packing": "אורז את העמית…",
         "createLink": "ליצור קישור",
+        "addCoworkers": "להוסיף עמיתים",
         "carried": {
             "memories": "{count, plural, one {זיכרון אחד} two {שני זיכרונות} other {# זיכרונות}}",
-            "database": "מסד הנתונים שלו ({size}, לא נסרק לאיתור סודות)",
+            "database": "{count, plural, one {מסד הנתונים שלו ({size}, לא נסרק לאיתור סודות)} two {מסדי הנתונים שלהם ({size}, לא נסרקו לאיתור סודות)} other {מסדי הנתונים שלהם ({size}, לא נסרקו לאיתור סודות)}}",
             "files": "{count, plural, one {קובץ אחד מסביבת העבודה} two {שני קבצים מסביבת העבודה} other {# קבצים מסביבת העבודה}}"
         },
         "confirmTitle": "לשלוח את {name} עם הנתונים שלו?",
-        "confirmDescription": "העותק יכלול {items}. כל מי שמחזיק את הקישור יכול לקרוא את כל זה עד שתבטל אותו."
+        "confirmDescription": "{count, plural, one {העותק יכלול {items}. כל מי שמחזיק את הקישור יכול לקרוא את כל זה עד שתבטל אותו.} two {העותקים יכללו {items}. כל מי שמחזיק את הקישור יכול לקרוא את כל זה עד שתבטל אותו.} other {העותקים יכללו {items}. כל מי שמחזיק את הקישור יכול לקרוא את כל זה עד שתבטל אותו.}}"
     },
     "shareAgentLink": {
         "label": "קישור שיתוף",
-        "reused": "כבר היה קישור עם אותן תשובות בדיוק לעמית הזה, אז הנה הוא במקום עותק שני.",
-        "fresh": "כל מי שמחזיק את הקישור הזה יכול להוסיף עותק של העמית הזה ללוח שלו. אפשר לבטל אותו מתי שתרצה.",
+        "reused": "{count, plural, one {כבר היה קישור עם אותן תשובות בדיוק לעמית הזה, אז הנה הוא במקום עותק שני.} two {כבר היה קישור עם אותן תשובות בדיוק לעמיתים האלה, אז הנה הוא במקום עותק שני.} other {כבר היה קישור עם אותן תשובות בדיוק לעמיתים האלה, אז הנה הוא במקום עותק שני.}}",
+        "fresh": "{count, plural, one {כל מי שמחזיק את הקישור הזה יכול להוסיף עותק של העמית הזה ללוח שלו. אפשר לבטל אותו מתי שתרצה.} two {כל מי שמחזיק את הקישור הזה יכול להוסיף עותק של # העמיתים האלה ללוח שלו. אפשר לבטל אותו מתי שתרצה.} other {כל מי שמחזיק את הקישור הזה יכול להוסיף עותק של # העמיתים האלה ללוח שלו. אפשר לבטל אותו מתי שתרצה.}}",
         "copy": "להעתיק את קישור השיתוף"
     },
     "shareAgentSend": {
-        "alwaysTitle": "תמיד איתו",
+        "alwaysTitle": "{count, plural, one {תמיד איתו} two {תמיד איתם} other {תמיד איתם}}",
         "always": {
-            "personality": "האישיות שלו",
-            "skills": "המיומנויות שלו",
-            "routines": "השגרות שלו",
-            "webhooks": "ה-webhooks שלו"
+            "personality": "{count, plural, one {האישיות שלו} two {האישיות שלהם} other {האישיות שלהם}}",
+            "skills": "{count, plural, one {המיומנויות שלו} two {המיומנויות שלהם} other {המיומנויות שלהם}}",
+            "routines": "{count, plural, one {השגרות שלו} two {השגרות שלהם} other {השגרות שלהם}}",
+            "webhooks": "{count, plural, one {ה-webhooks שלו} two {ה-webhooks שלהם} other {ה-webhooks שלהם}}"
         },
-        "dataTitle": "הנתונים שלו, אם תרצו",
+        "dataTitle": "{count, plural, one {הנתונים שלו, אם תרצו} two {הנתונים שלהם, אם תרצו} other {הנתונים שלהם, אם תרצו}}",
         "memories": "זיכרונות",
         "memoriesCount": "{count, plural, one {זיכרון אחד} two {שני זיכרונות} other {# זיכרונות}} · {size}",
         "memoriesEmpty": "עדיין לא נשמר שום זיכרון",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "לא הצלחנו לבטל את הקישור הזה",
         "revoked": "הקישור בוטל",
-        "revokedDescription": "העותק שהוא הכיל נמחק. מי שפותח אותו עכשיו לא מקבל כלום.",
-        "label": "קישורי שיתוף",
-        "helper": "כל מי שמחזיק קישור יכול להוסיף עותק של העמית הזה ללוח שלו.",
+        "revokedDescription": "{count, plural, one {העותק שהוא הכיל נמחק. מי שפותח אותו עכשיו לא מקבל כלום.} two {העותקים שהוא הכיל נמחקו. מי שפותח אותו עכשיו לא מקבל כלום.} other {העותקים שהוא הכיל נמחקו. מי שפותח אותו עכשיו לא מקבל כלום.}}",
         "carried": {
             "memories": "זיכרונות",
             "database": "מסד נתונים",
@@ -982,9 +1011,10 @@
         "notUsed": "עדיין לא בשימוש",
         "added": "{count, plural, one {נוסף פעם אחת} two {נוסף פעמיים} other {נוסף # פעמים}}",
         "agentOnly": "רק העמית, בלי נתונים",
+        "with": "עם {names}",
         "copy": "להעתיק את קישור השיתוף",
         "revokeTitle": "לבטל את קישור השיתוף הזה?",
-        "revokeDescription": "העותק שהוא מכיל נמחק מיד. מי שכבר הוסיף את העמית שומר את שלו.",
+        "revokeDescription": "{count, plural, one {העותק שהוא מכיל נמחק מיד. מי שכבר הוסיף את העמית שומר את שלו.} two {# העותקים שהוא מכיל נמחקים מיד. מי שכבר הוסיף אותם שומר את שלו.} other {# העותקים שהוא מכיל נמחקים מיד. מי שכבר הוסיף אותם שומר את שלו.}}",
         "revoke": "לבטל",
         "revokeLabel": "לבטל את הקישור הזה"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "אתה מנהל את העמית הזה",
         "youCanUse": "אתה יכול להשתמש בעמית הזה",
-        "youManageViaBox": "אתה מנהל את העמית הזה, דרך ה-Box {box}",
-        "youCanUseViaBox": "אתה יכול להשתמש בעמית הזה, דרך ה-Box {box}",
-        "viaBox": "דרך ה-Box {box}",
         "everyone": "כל מי שבסביבת העבודה",
         "adminsOnly": "מנהלי מערכת בלבד",
         "peopleViaBox": "{count, plural, one {אדם אחד} two {שני אנשים} other {# אנשים}}, דרך ה-Box {box}"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "כרטיס העמית"
     },
-    "agentAccessRow": {
-        "label": "גישה",
-        "manage": "לנהל גישה"
-    },
     "agentCombobox": {
         "unassigned": "לא משויך",
         "selectMany": "לבחור עמיתים",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "האם צריך להגדיר את העמית הזה אחרי ההתקנה?",
             "helper": "עונים פעם אחת. מי שמתקין את העמית הזה רואה את התוצאה, ולכן אי אפשר לפרסם עמית בלי תשובה."
+        },
+        "chiefOfStaff": {
+            "label": "האם ה-Chief of Staff צריך לעקוב אחרי הוראות התקנה?",
+            "helper": "נשלח כהודעה הראשונה שלו בכל סביבת עבודה שבה התבנית הזו מותקנת.",
+            "instructionsHelper": "נכתב ל-Chief of Staff: הוא קורא אותן ומקבל את פני האדם צעד אחר צעד."
         },
         "instructions": {
             "label": "הוראות התקנה",
@@ -1179,35 +1207,41 @@
         "name": "שם",
         "inactive": "העמית הזה לא פעיל, ולכן אי אפשר לטעון או לשנות את ההגדרות שלו.",
         "active": {
-            "onLabel": "פועל",
-            "offLabel": "כבוי",
-            "onHelper": "הוא עונה, מריץ את השגרות שלו ומגיב לטריגרים שלו.",
-            "offHelper": "הוא לא פועל ולא עולה כלום. הכול נשמר.",
             "noFreeSlot": "אין מקום פנוי לעמית בתוכנית שלך: כבה עמית אחר או שדרג.",
             "switchedOn": "{name} הופעל",
             "switchedOff": "{name} כובה",
             "switchOnFailed": "לא ניתן היה להפעיל את העמית הזה",
             "switchOffFailed": "לא ניתן היה לכבות את העמית הזה"
         },
-        "soul": {
-            "label": "נשמה (הנחיית מערכת)",
-            "dialogTitle": "לערוך את הנחיית המערכת",
-            "placeholder": "אתה..."
-        },
         "verbosity": {
-            "label": "אורך התשובות",
-            "helper": "כמה ארוכות התשובות שלו, לא כמה עבודה הוא עושה.",
             "minimal": "מינימלי",
             "concise": "תמציתי",
             "normal": "רגיל",
             "detailed": "מפורט"
         },
         "notifications": {
-            "label": "התראות",
-            "choose": "לבחור מה יגיע אליך"
+            "label": "התראות"
         },
         "delete": "למחוק את העמית",
-        "deleteButton": "למחוק"
+        "deleteButton": "למחוק",
+        "groups": {
+            "identity": "זהות",
+            "answers": "תשובות",
+            "access": "גישה והתראות"
+        },
+        "rows": {
+            "active": "פעיל",
+            "instructions": "הנחיות",
+            "emptyInstructions": "לכתוב",
+            "replyLength": "אורך התשובות",
+            "routing": "ניתוב חכם",
+            "routes": "{count, plural, one {נתיב אחד} two {# נתיבים} other {# נתיבים}}",
+            "backups": "מודלים לגיבוי",
+            "noBackups": "אין",
+            "people": "אנשים",
+            "links": "קישורי שיתוף",
+            "variables": "משתנים"
+        }
     },
     "coworkerLook": {
         "color": "צבע",
@@ -1426,7 +1460,8 @@
         "placeCaption": "להניח אותו על הלוח שלך, מוכן לפעולה.",
         "trialAdd": "להתחיל ניסיון חינם ולהוסיף",
         "planAdd": "להירשם ב-{price}/חודש ולהוסיף",
-        "add": "להוסיף ללוח שלי"
+        "add": "להוסיף ללוח שלי",
+        "addAll": "{count, plural, one {להוסיף ללוח שלי} two {להוסיף את שניהם ללוח שלי} other {להוסיף את כל ה-# ללוח שלי}}"
     },
     "schedule": {
         "onceOn": "פעם אחת, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "ההנחיות שלך",
         "helper": "איך ה-Chief of Staff צריך לפנות אליך ולעבוד איתך. רק אתה רואה אותן, והוא פועל לפיהן בכל אחת מהשיחות שלך. עד {max, number} תווים.",
-        "dialogTitle": "ההנחיות שלך ל-Chief of Staff",
-        "placeholder": "אל תקרא לי אף פעם בשם הפרטי שלי. תשובות קצרות."
+        "dialogTitle": "ההנחיות שלך ל-Chief of Staff"
     },
     "coworkerBackups": {
         "workspaceChain": "שרשרת סביבת העבודה",
@@ -1527,7 +1561,6 @@
         "copy": "העתקת הכתובת",
         "senderNameLabel": "שם השולח",
         "allowedLabel": "מורשים נוספים",
-        "allowedHelper": "חברי סביבת העבודה תמיד יכולים לכתוב.",
         "addSender": "הוספת שולח",
         "addPlaceholder": "name@company.com או @company.com",
         "add": "הוספה",
@@ -1542,16 +1575,55 @@
             "ignore": "להתעלם"
         },
         "addressInput": "כתובת",
-        "locked": "נשמרת אחרי שינוי שם",
         "availability": {
             "checking": "בודק",
             "taken": "תפוסה",
             "availableForGood": "זמינה. לא ניתן לשנות אחר כך",
             "failed": "לא נבדק. מנסה שוב"
         },
-        "pick": "להשתמש ב-{address}"
+        "pick": "להשתמש ב-{address}",
+        "offForWorkspace": "כבוי לכל סביבת העבודה",
+        "listLabel": "מורשים",
+        "newAddress": "כתובת חדשה",
+        "newAddressConfirm": "הכתובת הישנה תפסיק לפעול.",
+        "change": "לשנות",
+        "cancel": "ביטול",
+        "level": {
+            "open": {
+                "title": "פתוח",
+                "description": "חברים וכתובות ברשימה. פועל בעצמו."
+            },
+            "strict": {
+                "title": "קפדני",
+                "description": "רק כתובות ברשימה. שואל לפני שפועל."
+            },
+            "off": {
+                "title": "כבוי",
+                "description": "לא מקבל דואר."
+            }
+        },
+        "levelLabel": "דואר"
     },
     "coworkerRequests": {
         "askedBy": "{name} ביקש · {title}"
+    },
+    "shareTeam": {
+        "title": "שיתוף עמיתים",
+        "full": "{max} עמיתים, המקסימום לקישור",
+        "confirmTitle": "{count, plural, one {לשלוח עמית אחד עם הנתונים שלו?} two {לשלוח # עמיתים עם הנתונים שלהם?} other {לשלוח # עמיתים עם הנתונים שלהם?}}",
+        "description": "{count, plural, =0 {בחרו את מי לשלוח} one {עמית אחד, קישור אחד} two {שני עמיתים, קישור אחד} other {# עמיתים, קישור אחד}}",
+        "packing": "{count, plural, one {אורז עמית אחד…} two {אורז # עמיתים…} other {אורז # עמיתים…}}",
+        "selectAll": "לבחור הכול",
+        "clear": "לנקות",
+        "search": "חיפוש עמית",
+        "nobody": "עדיין אף אחד",
+        "leftBehind": "{from} מעביר עבודה אל {to}",
+        "add": "להוסיף"
+    },
+    "sharedTeam": {
+        "names": "{count, plural, one {{names} ועוד אחד} two {{names} ועוד שניים} other {{names} ועוד # אחרים}}",
+        "sentBy": "{count, plural, one {{name} שלח לך עמית אחד.} two {{name} שלח לך שני עמיתים.} other {{name} שלח לך # עמיתים.}}",
+        "sentBySomeone": "{count, plural, one {מישהו שלח לך עמית אחד.} two {מישהו שלח לך שני עמיתים.} other {מישהו שלח לך # עמיתים.}}",
+        "apps": "אפליקציות לחיבור"
     }
 }

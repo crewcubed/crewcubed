@@ -97,6 +97,19 @@
                 "description": "메시지가 영구적으로 삭제돼요. 남기려면 대신 보관하세요.",
                 "confirm": "삭제"
             }
+        },
+        "folders": {
+            "title": "폴더",
+            "new": "새 폴더",
+            "name": "폴더 이름",
+            "rename": "이름 바꾸기",
+            "delete": "폴더 삭제",
+            "moreFor": "{name} 더보기",
+            "moveTo": "폴더로 이동",
+            "takeOut": "폴더에서 빼기",
+            "path": "폴더 경로",
+            "up": "한 단계 위로",
+            "empty": "빈 폴더"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "이름 바꾸기",
         "label": "대화 이름",
-        "failed": "이름을 바꿀 수 없어요. 다시 시도하세요."
+        "failed": "이름을 바꿀 수 없어요. 다시 시도하세요.",
+        "copySessionId": "세션 ID 복사",
+        "sessionIdCopied": "세션 ID를 복사했어요",
+        "sessionIdCopyFailed": "세션 ID를 복사하지 못했어요"
     },
     "threadBranch": {
         "needs": "확인 필요",
@@ -458,6 +474,9 @@
             "label": "묻지 않고 지출",
             "description": "비용 승인을 건너뛰어서, 내가 없는 동안에도 예약 실행과 위임된 작업이 유료 데이터를 쓸 수 있어요."
         },
+        "skillWriting": {
+            "label": "스킬 만들기 및 편집"
+        },
         "keepConsentBanners": {
             "label": "쿠키 배너 유지",
             "description": "동의 배너를 페이지에 그대로 두고 아무것도 수락하지 않아, 처음 방문한 사람처럼 사이트를 볼 수 있어요."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "URL을 가진 사람은 누구나 실행을 시작할 수 있어요.",
         "verificationHmacHelper": "발신자가 공유 비밀 값으로 원본 본문에 서명해요. 서명이 틀렸거나 없는 호출은 거부돼요.",
         "verificationBodyTokenHelper": "발신자가 본문에 공유 토큰을 넣어요. 토큰을 확인한 뒤 동료가 데이터를 보기 전에 제거해요.",
+        "verificationJwt": "서명된 토큰(JWT)",
+        "verificationJwtHelper": "발신자가 개인 키(RS256 또는 ES256)로 단기 토큰에 서명해요. 1시간 안에 만료되고 jti가 있어야 하며, 토큰은 한 번만 쓸 수 있어요.",
+        "publicKey": "Vault의 공개 키",
+        "publicKeyHelper": "보낸 쪽의 공개 키를 한 줄로 담은 변수: 줄바꿈을 \\n으로 바꾼 PEM, base64, JWK 또는 JWKS.",
+        "jwtHeader": "토큰 헤더",
+        "jwtHeaderHelper": "토큰을 담는 헤더예요. 앞에 \"Bearer \"가 있어도 괜찮아요.",
+        "jwtIssuer": "발급자",
+        "jwtIssuerHelper": "설정하면 토큰의 iss가 일치해야 해요.",
+        "jwtAudience": "대상",
+        "jwtAudienceHelper": "설정하면 토큰의 aud에 이 값이 포함돼야 해요.",
+        "trusted": "검증된 호출 신뢰",
+        "trustedHelper": "검증을 통과한 호출은 몰래 심은 지시를 검사하지 않고 실행을 시작해요. 동료가 도구로 읽는 내용은 계속 검사해요.",
         "secret": "Vault의 비밀 값",
         "secretPlaceholder": "변수 선택",
         "secretHelper": "이 동료에 연결된 변수만 표시돼요.",
@@ -763,14 +794,13 @@
         "manage": "연결 관리"
     },
     "coworkerRoutes": {
-        "title": "라우트",
-        "workspaceRoutes": "워크스페이스 라우트",
-        "ownRoutes": "자체 라우트",
         "followsReason": "이 동료의 라우트를 바꾸려면 직접 설정하세요",
         "customize": "직접 설정",
         "reset": "워크스페이스 라우트 사용",
         "editWorkspace": "워크스페이스 라우트 편집",
-        "full": "라우트는 최대 {max}개"
+        "full": "라우트는 최대 {max}개",
+        "resetToBox": "{box} 라우트 사용",
+        "editBox": "{box} 라우트 편집"
     },
     "runModelField": {
         "label": "모델",
@@ -900,29 +930,30 @@
         "cancel": "취소",
         "packing": "동료 준비 중…",
         "createLink": "링크 만들기",
+        "addCoworkers": "동료 추가",
         "carried": {
             "memories": "{count, plural, other {기억 #개}}",
-            "database": "데이터베이스({size}, 비밀 값 검사 안 함)",
+            "database": "{count, plural, other {데이터베이스({size}, 비밀 값 검사 안 함)}}",
             "files": "{count, plural, other {작업 공간 파일 #개}}"
         },
         "confirmTitle": "{name} 동료를 데이터와 함께 보낼까요?",
-        "confirmDescription": "복사본에 포함되는 항목: {items}. 링크를 가진 누구나 취소하기 전까지 모두 읽을 수 있어요."
+        "confirmDescription": "{count, plural, other {복사본에 포함되는 항목: {items}. 링크를 가진 누구나 취소하기 전까지 모두 읽을 수 있어요.}}"
     },
     "shareAgentLink": {
         "label": "공유 링크",
-        "reused": "이 동료에 대해 같은 선택으로 만든 링크가 이미 있어서, 복사본을 하나 더 만들지 않고 그 링크를 드려요.",
-        "fresh": "이 링크를 가진 누구나 자기 보드에 이 동료의 복사본을 추가할 수 있어요. 언제든 취소할 수 있어요.",
+        "reused": "{count, plural, =1 {이 동료에 대해 같은 선택으로 만든 링크가 이미 있어서, 복사본을 하나 더 만들지 않고 그 링크를 드려요.} other {이 동료들에 대해 같은 선택으로 만든 링크가 이미 있어서, 복사본을 하나 더 만들지 않고 그 링크를 드려요.}}",
+        "fresh": "{count, plural, =1 {이 링크를 가진 누구나 자기 보드에 이 동료의 복사본을 추가할 수 있어요. 언제든 취소할 수 있어요.} other {이 링크를 가진 누구나 자기 보드에 이 동료 #명의 복사본을 추가할 수 있어요. 언제든 취소할 수 있어요.}}",
         "copy": "공유 링크 복사"
     },
     "shareAgentSend": {
-        "alwaysTitle": "항상 함께",
+        "alwaysTitle": "{count, plural, other {항상 함께}}",
         "always": {
-            "personality": "성격",
-            "skills": "스킬",
-            "routines": "루틴",
-            "webhooks": "웹훅"
+            "personality": "{count, plural, other {성격}}",
+            "skills": "{count, plural, other {스킬}}",
+            "routines": "{count, plural, other {루틴}}",
+            "webhooks": "{count, plural, other {웹훅}}"
         },
-        "dataTitle": "데이터, 원하면",
+        "dataTitle": "{count, plural, other {데이터, 원하면}}",
         "memories": "기억",
         "memoriesCount": "{count, plural, other {기억 #개}} · {size}",
         "memoriesEmpty": "아직 기억한 내용이 없어요",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "이 링크를 취소할 수 없어요",
         "revoked": "링크를 취소했어요",
-        "revokedDescription": "링크에 담긴 복사본이 삭제됐어요. 이제 링크를 열어도 아무것도 받을 수 없어요.",
-        "label": "공유 링크",
-        "helper": "링크를 가진 누구나 자기 보드에 이 동료의 복사본을 추가할 수 있어요.",
+        "revokedDescription": "{count, plural, other {링크에 담긴 복사본이 삭제됐어요. 이제 링크를 열어도 아무것도 받을 수 없어요.}}",
         "carried": {
             "memories": "기억",
             "database": "데이터베이스",
@@ -982,9 +1011,10 @@
         "notUsed": "아직 사용 안 됨",
         "added": "{count, plural, other {#회 추가됨}}",
         "agentOnly": "데이터 없이 동료만",
+        "with": "함께 담긴 동료: {names}",
         "copy": "공유 링크 복사",
         "revokeTitle": "이 공유 링크를 취소할까요?",
-        "revokeDescription": "링크에 담긴 복사본이 즉시 삭제돼요. 이미 동료를 추가한 사람은 그대로 유지해요.",
+        "revokeDescription": "{count, plural, =1 {링크에 담긴 복사본이 즉시 삭제돼요. 이미 동료를 추가한 사람은 그대로 유지해요.} other {링크에 담긴 복사본 #개가 즉시 삭제돼요. 이미 동료를 추가한 사람은 그대로 유지해요.}}",
         "revoke": "취소",
         "revokeLabel": "이 링크 취소"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "이 동료를 관리하고 있어요",
         "youCanUse": "이 동료를 사용할 수 있어요",
-        "youManageViaBox": "이 동료를 관리하고 있어요(Box {box} 경유)",
-        "youCanUseViaBox": "이 동료를 사용할 수 있어요(Box {box} 경유)",
-        "viaBox": "Box {box} 경유",
         "everyone": "워크스페이스의 모든 사람",
         "adminsOnly": "관리자만",
         "peopleViaBox": "{count, plural, other {#명}}, Box {box} 경유"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "동료 카드"
     },
-    "agentAccessRow": {
-        "label": "접근 권한",
-        "manage": "접근 권한 관리"
-    },
     "agentCombobox": {
         "unassigned": "할당 안 됨",
         "selectMany": "동료 선택",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "설치 후 이 동료를 설정해야 하나요?",
             "helper": "한 번만 답하세요. 설치하는 사람이 결과를 보게 되므로, 답하지 않은 동료는 게시할 수 없어요."
+        },
+        "chiefOfStaff": {
+            "label": "Chief of Staff가 설치 안내를 따르게 할까요?",
+            "helper": "이 템플릿을 설치한 각 워크스페이스에서 첫 메시지로 전송돼요.",
+            "instructionsHelper": "Chief of Staff에게 전하는 내용이에요. 이를 읽고 단계별로 사용자를 맞이해요."
         },
         "instructions": {
             "label": "설치 지침",
@@ -1179,35 +1207,41 @@
         "name": "이름",
         "inactive": "이 동료는 비활성 상태라 구성을 불러오거나 바꿀 수 없어요.",
         "active": {
-            "onLabel": "켜짐",
-            "offLabel": "꺼짐",
-            "onHelper": "응답하고, 루틴을 실행하며, 트리거에 반응합니다.",
-            "offHelper": "실행되지 않으며 비용도 들지 않습니다. 모든 것이 보관됩니다.",
             "noFreeSlot": "플랜에 남은 동료 자리가 없습니다: 다른 동료를 끄거나 업그레이드하세요.",
             "switchedOn": "{name}이(가) 켜졌습니다",
             "switchedOff": "{name}이(가) 꺼졌습니다",
             "switchOnFailed": "이 동료를 켤 수 없습니다",
             "switchOffFailed": "이 동료를 끌 수 없습니다"
         },
-        "soul": {
-            "label": "소울(시스템 프롬프트)",
-            "dialogTitle": "시스템 프롬프트 편집",
-            "placeholder": "당신은..."
-        },
         "verbosity": {
-            "label": "답변 길이",
-            "helper": "작업량이 아니라 답변 길이를 정해요.",
             "minimal": "최소",
             "concise": "간결",
             "normal": "보통",
             "detailed": "자세히"
         },
         "notifications": {
-            "label": "알림",
-            "choose": "받을 알림 선택"
+            "label": "알림"
         },
         "delete": "동료 삭제",
-        "deleteButton": "삭제"
+        "deleteButton": "삭제",
+        "groups": {
+            "identity": "기본 정보",
+            "answers": "답변",
+            "access": "접근 권한 및 알림"
+        },
+        "rows": {
+            "active": "활성",
+            "instructions": "지침",
+            "emptyInstructions": "작성하기",
+            "replyLength": "답변 길이",
+            "routing": "스마트 라우팅",
+            "routes": "{count, plural, other {라우트 #개}}",
+            "backups": "백업 모델",
+            "noBackups": "없음",
+            "people": "사용자",
+            "links": "공유 링크",
+            "variables": "변수"
+        }
     },
     "coworkerLook": {
         "color": "색상",
@@ -1426,7 +1460,8 @@
         "placeCaption": "보드에 놓으면 바로 실행할 수 있어요.",
         "trialAdd": "무료 체험 시작하고 추가",
         "planAdd": "{price}/월 구독하고 추가",
-        "add": "내 보드에 추가"
+        "add": "내 보드에 추가",
+        "addAll": "{count, plural, =1 {내 보드에 추가} other {#명 모두 내 보드에 추가}}"
     },
     "schedule": {
         "onceOn": "1회, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "내 지침",
         "helper": "Chief of Staff가 나를 어떻게 부르고 어떻게 함께 일할지 정해요. 나만 볼 수 있고, 모든 대화에서 이 지침을 따라요. 최대 {max, number}자.",
-        "dialogTitle": "Chief of Staff에게 주는 내 지침",
-        "placeholder": "이름으로 부르지 마세요. 답은 짧게 해 주세요."
+        "dialogTitle": "Chief of Staff에게 주는 내 지침"
     },
     "coworkerBackups": {
         "workspaceChain": "워크스페이스 체인",
@@ -1527,7 +1561,6 @@
         "copy": "주소 복사",
         "senderNameLabel": "보낸 사람 이름",
         "allowedLabel": "추가 허용",
-        "allowedHelper": "워크스페이스 멤버는 항상 보낼 수 있어요.",
         "addSender": "발신자 추가",
         "addPlaceholder": "name@company.com 또는 @company.com",
         "add": "추가",
@@ -1542,16 +1575,55 @@
             "ignore": "무시"
         },
         "addressInput": "주소",
-        "locked": "이름을 바꿔도 유지돼요",
         "availability": {
             "checking": "확인 중",
             "taken": "사용 중",
             "availableForGood": "사용 가능. 나중에 변경할 수 없어요",
             "failed": "확인하지 못했어요. 다시 시도하는 중"
         },
-        "pick": "{address} 사용"
+        "pick": "{address} 사용",
+        "offForWorkspace": "워크스페이스 전체에서 꺼짐",
+        "listLabel": "허용 목록",
+        "newAddress": "새 주소",
+        "newAddressConfirm": "이전 주소는 더 이상 작동하지 않아요.",
+        "change": "변경",
+        "cancel": "취소",
+        "level": {
+            "open": {
+                "title": "개방",
+                "description": "멤버와 목록의 주소. 알아서 처리해요."
+            },
+            "strict": {
+                "title": "엄격",
+                "description": "목록의 주소만. 처리 전에 물어봐요."
+            },
+            "off": {
+                "title": "끔",
+                "description": "메일을 받지 않아요."
+            }
+        },
+        "levelLabel": "메일"
     },
     "coworkerRequests": {
         "askedBy": "{name} 요청 · {title}"
+    },
+    "shareTeam": {
+        "title": "동료 공유",
+        "full": "동료 {max}명, 링크당 최대치",
+        "confirmTitle": "{count, plural, other {동료 #명을 데이터와 함께 보낼까요?}}",
+        "description": "{count, plural, =0 {보낼 동료를 선택하세요} other {동료 #명, 링크 하나}}",
+        "packing": "{count, plural, other {동료 #명 준비 중…}}",
+        "selectAll": "모두 선택",
+        "clear": "선택 해제",
+        "search": "동료 검색",
+        "nobody": "아직 없음",
+        "leftBehind": "{from}에서 {to}에게 작업 전달",
+        "add": "추가"
+    },
+    "sharedTeam": {
+        "names": "{count, plural, other {{names} 외 #명}}",
+        "sentBy": "{count, plural, other {{name}님이 동료 #명을 보냈어요.}}",
+        "sentBySomeone": "{count, plural, other {누군가 동료 #명을 보냈어요.}}",
+        "apps": "연결할 앱"
     }
 }

@@ -34,6 +34,30 @@
                 "renews": "它的訂閱仍會續訂。請先取消。",
                 "busy": "仍有同事在執行中。請在停止後再試一次。"
             }
+        },
+        "coworkerDomain": {
+            "next": "下一步",
+            "done": "完成",
+            "wizard": {
+                "domainTitle": "您的網域",
+                "domainDescription": "您擁有的網域。",
+                "recordsTitle": "DNS 記錄",
+                "recordsDescription": "請在您購買網域的地方新增。",
+                "liveTitle": "您的同事已移轉"
+            },
+            "invalid": "請輸入網域，例如 acme.com",
+            "domainSection": "網域",
+            "coworkersSection": "同事",
+            "status": {
+                "pending": "等待 DNS",
+                "error": "驗證失敗",
+                "verified": "已驗證"
+            }
+        },
+        "inboundMail": {
+            "label": "電子郵件",
+            "title": "同事接收郵件",
+            "description": "包括 Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "由 {organization} 設定",
         "saved": "已儲存",
+        "replays": {
+            "title": "螢幕錄製",
+            "hint": "錄製工作階段是為了修正您遇到的問題。關閉後，您開啟的頁面和遇到的錯誤仍會傳送。",
+            "label": "錄製螢幕",
+            "description": "螢幕重播，輸入內容已遮蓋，適用於此工作區的所有人。",
+            "setBy": "已由 {organization} 關閉"
+        },
         "lock": {
             "member": "您可以檢視這些設定，由管理員變更。",
             "managed": "由組織為其工作區選擇模型和功能。"

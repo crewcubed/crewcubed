@@ -1,5 +1,6 @@
 import { agentKindOfEngineId, ONEDRIVE_TOOLKIT, vaultAccountLabel, type VaultAddResultView, type VaultItemSummary, type VaultEntryState, type VaultEntryView, type VaultListing, type WorkspaceVault, type WorkspaceVaultEntry } from '@rerun/contracts'
 
+import { askBeforeWritingOf } from '@/lib/vault/ask-before-writing'
 import { neverSignedIn } from '@/lib/vault/health'
 import type { VaultAddResult } from '@/lib/vault/types'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
@@ -25,6 +26,7 @@ const hostOf = (url: string | undefined) => {
 }
 
 function detailOf(entry: VaultEntryView): string | null {
+    if (entry.api) return hostOf(entry.api.baseUrl)
     if (entry.kind === 'secret') return entry.envKeys.join(', ') || null
     if (entry.kind === 'mcp') return hostOf(entry.oauth?.url ?? entry.mcpServers.find(server => server.url)?.url)
     return null
@@ -45,14 +47,11 @@ function toVaultEntryView(entry: VaultEntryView, icons: Map<string, string | nul
         hiddenCoworkers: entry.hiddenCoworkers,
         canChange: entry.canChange,
         detail: detailOf(entry),
+        ...(entry.api ? { api: true } : {}),
         ...askBeforeWritingOf(entry),
         ...(entry.driveFolders === undefined || (!scopesOneDrive && entry.composio?.toolkit === ONEDRIVE_TOOLKIT) ? {} : { driveFolders: entry.driveFolders }),
+        ...(entry.kind === 'secret' && !entry.api ? { variables: entry.envKeys } : {}),
     }
-}
-
-function askBeforeWritingOf(entry: VaultEntryView): { askBeforeWriting?: boolean } {
-    const server = entry.mcpServers.find(candidate => candidate.askBeforeWriting !== undefined)
-    return server ? { askBeforeWriting: server.askBeforeWriting === true } : {}
 }
 
 // The Vault as the phone reads it: the entries with their app's icon, the coworkers that may hold
@@ -70,6 +69,7 @@ export async function toWorkspaceVault(listing: VaultListing, workspaceId: numbe
         boxes: (spaces ?? []).filter(space => boxIds.has(space.id)).map(space => ({ id: space.id, name: space.name ?? '' })),
         canAdd: listing.canAdd,
         isAdmin: listing.isAdmin,
+        canRename: listing.canRename,
     }
 }
 

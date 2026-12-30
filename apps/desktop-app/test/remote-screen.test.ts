@@ -265,6 +265,23 @@ describe('screen control on a Windows PC', () => {
         expect(requests.filter(request => request.cmd === 'key').map(request => request.fields.combo)).toEqual(['ctrl+left', 'ctrl+shift+right'])
     })
 
+    it('reads the keys for Linux: ctrl+arrows stay in the window, the Super key and the desktop shortcuts leave it', async () => {
+        const { controller, session, requests } = await begun(setup({ os: 'linux' }))
+        await controller.handle('c1', 'screen.act', { session, action: { action: 'key', keys: 'ctrl+left ctrl+l' } })
+        expect(requests.filter(request => request.cmd === 'key').map(request => request.fields.combo)).toEqual(['ctrl+left', 'ctrl+l'])
+        const superKey = await failure(controller.handle('c1', 'screen.act', { session, action: { action: 'key', keys: 'cmd+a' } }))
+        expect(superKey.code).toBe('outside_window')
+        expect(superKey.message).toContain('on Linux, shortcuts take ctrl')
+        for (const keys of ['alt+f2', 'ctrl+alt+right', 'ctrl+alt+f3', 'ctrl+alt+l']) expect((await failure(controller.handle('c1', 'screen.act', { session, action: { action: 'key', keys } }))).code).toBe('outside_window')
+        expect(requests.filter(request => request.cmd === 'key')).toHaveLength(2)
+    })
+
+    it('tells the engine that a Wayland session lists only the windows of X11 apps', async () => {
+        const wayland = setup({ os: 'linux', state: { wayland: true }, windows: [NOTES] })
+        expect(await wayland.controller.handle('c1', 'screen.windows', {})).toEqual({ windows: [{ id: '43', app: 'Notes', title: 'Video ideas', bounds: { x: 0, y: 0, width: 500, height: 400 } }], wayland: true })
+        expect(await setup({ os: 'linux', windows: [NOTES] }).controller.handle('c1', 'screen.windows', {})).not.toHaveProperty('wayland')
+    })
+
     it('lets go of the watch when Windows keeps another window in front', async () => {
         const { controller, requests } = setup({ os: 'win', onRequest: cmd => {
             if (cmd === 'raise') throw new Error('Windows kept another window in front of the Google Chrome window.')
@@ -290,6 +307,36 @@ describe('screen control on a Windows PC', () => {
         expect(refused.code).toBe('elevated')
         expect(refused.message).toContain('runs as administrator')
         expect(requests.some(request => request.cmd === 'watch' || request.cmd === 'raise')).toBe(false)
+    })
+
+    // RER-1694: Windows cloaks the windows of its other virtual desktops; they used to read as closed.
+    it('lists a window of another desktop as such, after the ones on screen, refuses to begin on it, and lets it cover nothing', async () => {
+        const AUDIALS: HelperWindow = { id: '3030', pid: 880, app: 'Audials', title: 'Audials One', x: 0, y: 0, width: 1400, height: 900, otherDesktop: true }
+        const CHROME_AWAY: HelperWindow = { ...CHROME, id: '3040', title: 'Gmail', otherDesktop: true }
+        const { controller, requests } = setup({ os: 'win', windows: [AUDIALS, CHROME_AWAY, NOTEPAD, CHROME] })
+        const { windows } = (await controller.handle('c1', 'screen.windows', {})) as { windows: { id: string; otherDesktop?: boolean }[] }
+        expect(windows.map(window => [window.id, window.otherDesktop ?? false])).toEqual([
+            ['3014', false],
+            [CHROME.id, false],
+            ['3030', true],
+            ['3040', true],
+        ])
+        const refused = await failure(controller.handle('c1', 'screen.begin', { windowId: '3030', coworker: JULIA }))
+        expect(refused.code).toBe('other_desktop')
+        expect(refused.message).toBe('The Audials window is on another desktop of this PC.')
+        expect(requests.some(request => request.cmd === 'watch' || request.cmd === 'raise')).toBe(false)
+        expect(coveredBy([AUDIALS, NOTEPAD], NOTEPAD)).toBe(false)
+    })
+
+    it('ends the session when the window moves to another desktop, before any click lands on the one on screen', async () => {
+        const { controller, session, requests, ended, setWindows } = await begun(setup({ os: 'win', windows: [CHROME, NOTEPAD] }))
+        setWindows([{ ...CHROME, otherDesktop: true }, NOTEPAD])
+        const moved = await failure(controller.handle('c1', 'screen.act', { session, action: { action: 'click', x: 10, y: 10, button: 'left', double: false } }))
+        expect(moved.code).toBe('other_desktop')
+        expect(moved.message).toBe('The Chrome window is on another desktop of this PC.')
+        expect(requests.some(request => request.cmd === 'click')).toBe(false)
+        expect(ended.map(end => end.reason)).toEqual(['window_closed'])
+        expect(controller.current).toBeNull()
     })
 
     // Brave opens its file picker in a utility process of its own: another pid, owned by the page's window.

@@ -94,6 +94,12 @@ export function contextOf(tree) {
     return tree[CONTEXT_KEY] && typeof tree[CONTEXT_KEY] === 'object' ? tree[CONTEXT_KEY] : {}
 }
 
+/** The notes whose string left the source, or never was there: a key or a group of keys they no longer name. */
+export function orphanNotes(tree) {
+    const keys = Object.keys(flatten(tree))
+    return Object.keys(contextOf(tree)).filter(note => !keys.some(key => key === note || key.startsWith(`${note}.`)))
+}
+
 export function hashOf(text) {
     return createHash('sha256').update(text).digest('hex').slice(0, 12)
 }
@@ -175,7 +181,9 @@ export function problemsOf({ key, source, translation, locale, glossary }) {
 // as the home page always was; the other languages keep the sentence case of their own usage.
 const PAGE_TITLE_KEYS = [
     /^landing[A-Za-z]+\.(.+\.)?metaTitle$/,
-    /^landing(Industries|Compare)\.hub\.title$/,
+    /^landingIndustries\.hub\.title$/,
+    /^landingCompare\.(hub|matchup\.items\.[^.]+|models\.hub|models\.items\.[^.]+)\.seo\.title$/,
+    /^landingTool[A-Za-z]+\.(.+\.)?seo\.title$/,
     /^landingPricing\.lifetime\.seo\.title$/,
     /^landingPricing\.seo\.pageTitle$/,
     /^landingDownload\.title$/,
@@ -189,7 +197,9 @@ export function isPageTitleKey(id) {
 
 const META_DESCRIPTION_KEYS = [
     /^landing[A-Za-z]+\.(.+\.)?metaDescription$/,
-    /^landing(Features|Industries|Compare)\.hub\.description$/,
+    /^landing(Features|Industries)\.hub\.description$/,
+    /^landingCompare\.(hub|matchup\.items\.[^.]+|models\.hub|models\.items\.[^.]+)\.seo\.description$/,
+    /^landingTool[A-Za-z]+\.(.+\.)?seo\.description$/,
     /^landingPricing\.lifetime\.seo\.description$/,
     /^landingPricing\.seo\.summary$/,
     /^landingDownload\.description$/,

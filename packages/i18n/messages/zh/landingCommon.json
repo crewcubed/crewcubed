@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "专家",
-                "description": "浏览经过审核的同事构建者并雇佣他们。"
+                "description": "浏览同事构建者并雇佣他们。"
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "浏览全部模板",
             "description": "完整模板库，所有类别尽在一页。"
         },
+        "allFeatures": "全部功能",
+        "allUseCases": "全部使用场景",
+        "allIndustries": "全部行业",
         "becomeExpert": "成为专家",
         "startFree": "免费开始",
         "goToApp": "进入应用",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "同事",
-                "description": "交给它一项工作，成果带回来。"
+                "description": "AI 智能体，各司其职，学会您的工作方式。"
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "说出需求，它给合适的同事布置任务。"
-            },
-            "coworkers-work-together": {
-                "label": "同事协同工作",
-                "description": "一个寻找潜在客户，下一个给他们写信。"
+                "description": "说出需求，它来创建同事。"
             },
             "second-brain": {
                 "label": "第二大脑",
-                "description": "您的产品、市场和语气，集中一处。"
+                "description": "公司信息写一次，每位同事都会读。"
             },
             "computer-use": {
                 "label": "电脑操作",
-                "description": "像真人一样在您的应用里干活。"
+                "description": "云端专属电脑，还能用您的 Mac 或 PC。"
             },
             "your-computer": {
                 "label": "您自己的电脑",
                 "description": "连接您的 Mac 或 PC，在聊天中用 # 调用它。"
             },
             "tools": {
-                "label": "{connectors}+ 种工具",
-                "description": "Gmail、Stripe、LinkedIn、WhatsApp 和任何 MCP。"
+                "label": "{connectors}+ 应用",
+                "description": "Gmail、Slack、HubSpot 或您的 MCP 服务器，一次连接。"
+            },
+            "routines": {
+                "label": "定时任务",
+                "description": "用大白话说何时运行，或由 webhook 触发。"
             },
             "lead-data": {
                 "label": "潜在客户与 SEO 数据",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "桌面应用",
-                "description": "在任意应用中快速提问，同事就在程序坞里。"
+                "description": "Mac、Windows、Linux：在任意应用中提问和回复。"
             },
             "mobile-app": {
                 "label": "移动应用",
-                "description": "iPhone、iPad 和 Android，支持小组件。"
+                "description": "iPhone、iPad 和 Android。通知里直接批准。"
             },
             "runs-24-7": {
-                "label": "全天候运行，在云端",
-                "description": "定时任务和 Webhook，合上电脑照样运行。"
+                "label": "全天候运行",
+                "description": "专属云端机器，合上笔记本也照常运行。"
             },
             "human-in-the-loop": {
                 "label": "人工把关",
-                "description": "重要的事，先问过您。"
+                "description": "发送、花钱或运行命令前，它会先问您。"
             },
             "bring-your-own-ai": {
                 "label": "自带 AI",
-                "description": "您的 Claude 或 ChatGPT 套餐，或自有 API 密钥。"
+                "description": "用您已付费的 Claude 或 ChatGPT 订阅来运行。"
             },
             "security": {
                 "label": "安全",
-                "description": "每个工作区一台私有机器，每晚加密备份。"
+                "description": "独立机器，密钥不进聊天，代码开源。"
             },
             "workspaces": {
-                "label": "工作区与团队",
-                "description": "每项业务一个工作区，全团队免费。"
+                "label": "工作区",
+                "description": "一次登录，每项业务一支独立 AI 团队。"
+            },
+            "team": {
+                "label": "团队",
+                "description": "免费邀请所有人，决定谁能做什么。"
+            },
+            "channels": {
+                "label": "渠道",
+                "description": "专属邮箱，还能进您的 Slack 和 Meet 通话。"
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "从 Claude、Cursor 或任意智能体操控 Rerun。"
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "代理机构",
-                "description": "新业务、交付和客户报告。"
+                "description": "为每位客户配一个同事工作区。"
             },
             "freelancers": {
                 "label": "自由职业",
-                "description": "您一直没空做的后台事务。"
-            },
-            "ecommerce": {
-                "label": "电商",
-                "description": "订单、库存、评价和竞争对手。"
-            },
-            "real-estate": {
-                "label": "房地产",
-                "description": "卖家、咨询、房源和租赁。"
-            },
-            "startups": {
-                "label": "创业公司",
-                "description": "融资、销售管道和产品发布。"
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "流失、支持、新用户引导和版本发布。"
-            },
-            "legal": {
-                "label": "法务与合规",
-                "description": "合同、义务、截止日期和审计。"
-            },
-            "recruiting": {
-                "label": "招聘与人力资源",
-                "description": "简历筛选、面试和候选人跟进。"
-            },
-            "creators": {
-                "label": "创作者与媒体",
-                "description": "脚本、剪辑、赞助商和社群。"
+                "description": "一个人，也有整支团队。"
             },
             "consulting": {
                 "label": "咨询与教练",
-                "description": "需求沟通、交付成果和后续跟进。"
+                "description": "通话前有简报，通话中有笔记。"
             },
-            "accounting": {
-                "label": "会计与财务",
-                "description": "应收、应付、结账和税务。"
+            "real-estate": {
+                "label": "房地产",
+                "description": "每天早上检查每套出租房，交易一一估价。"
             },
-            "marketing": {
-                "label": "营销团队",
-                "description": "推广活动、内容、SEO 和数据。"
+            "saas": {
+                "label": "SaaS",
+                "description": "找线索、分工单、发版本公告。"
+            },
+            "ecommerce": {
+                "label": "电商",
+                "description": "每笔订单：回复、退货和发货。"
+            },
+            "creators": {
+                "label": "创作者与媒体",
+                "description": "每个视频的剪辑、帖子和评论回复。"
+            },
+            "startups": {
+                "label": "创业公司",
+                "description": "还招不到人的岗位，交给同事。"
             },
             "sales": {
-                "label": "销售团队",
-                "description": "开发客户、销售管道和客户跟进。"
+                "label": "销售",
+                "description": "每通电话记入 CRM，跟进邮件已起草。"
             },
-            "hospitality": {
-                "label": "酒店餐饮",
-                "description": "客人、评价、员工和活动。"
+            "marketing": {
+                "label": "营销",
+                "description": "从关键词到帖子，为你自己的品牌。"
             },
-            "local-business": {
-                "label": "本地商家",
-                "description": "咨询、评价、发票和账目。"
+            "legal": {
+                "label": "法务与合规",
+                "description": "每份合同和案卷，先读一遍。"
+            },
+            "recruiting": {
+                "label": "招聘与人力资源",
+                "description": "每份申请都读过，附理由的候选名单。"
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "寻找潜在客户",
-                "description": "招聘信息、员工人数和您的 CRM，交叉比对。"
+                "description": "符合您产品的人，首封邮件已起草。"
             },
-            "track-sales": {
-                "label": "跟踪销售",
-                "description": "营收、销售管道和表格，每天早上更新。"
-            },
-            "run-ads": {
-                "label": "投放广告",
-                "description": "每天查看花费，亏钱的广告自动暂停。"
-            },
-            "watch-competitors": {
-                "label": "监控竞争对手",
-                "description": "他们的价格、他们的发布、您的关键词缺口。"
+            "seo": {
+                "label": "让客户在 Google 找到您",
+                "description": "按影响排序修复，每周一检查排名。"
             },
             "create-content": {
                 "label": "创作内容",
-                "description": "从排名下滑的搜索词到重新发布的文章。"
+                "description": "把您的笔记写成文章，用您的语气。"
             },
             "post-on-social": {
                 "label": "发布社交媒体",
-                "description": "每天早上一篇帖子，评论都有回复。"
+                "description": "一周的帖子，您批准后发布。"
+            },
+            "run-ads": {
+                "label": "投放广告",
+                "description": "每天早上看广告花费，您同意才调整。"
+            },
+            "triage-inbox": {
+                "label": "获取晨间简报",
+                "description": "7:30 前整理好收件箱、拟好回复。"
             },
             "reply-to-customers": {
                 "label": "回复客户",
-                "description": "未读邮件已分类，并用您的语气回复。"
+                "description": "根据订单和您的规则起草回复。"
             },
-            "triage-inbox": {
-                "label": "整理收件箱",
-                "description": "已加标签，回复已起草，只留两封给您。"
+            "track-sales": {
+                "label": "跟踪销售",
+                "description": "周一例会前备好销售预测。"
             },
-            "prepare-meetings": {
-                "label": "准备会议",
-                "description": "每次通话前，一份关于对方的简短介绍。"
+            "watch-competitors": {
+                "label": "监控竞争对手",
+                "description": "他们的价格和页面变动，前后对比。"
             },
-            "track-orders": {
-                "label": "跟踪订单",
-                "description": "及时发现延误订单，先通知您的客户。"
-            },
-            "chase-invoices": {
-                "label": "催收发票",
-                "description": "逾期发票已跟进，付款已对账。"
-            },
-            "screen-candidates": {
-                "label": "筛选候选人",
-                "description": "申请已阅读，附理由的候选名单。"
+            "build-software": {
+                "label": "开发软件",
+                "description": "工单变成经过测试的改动，由您批准。"
             }
         },
         "breadcrumb": "面包屑导航"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun - 真正动手干活的开源 AI 同事 | Product Hunt",
         "social": "Rerun 的 {network}",
         "columns": {
-            "product": "产品",
-            "useCases": "使用场景",
-            "industries": "行业",
             "compare": "对比",
+            "aiModels": "AI 模型",
             "resources": "资源",
+            "freeTools": "免费工具",
             "company": "公司"
         },
         "links": {
             "download": "下载",
-            "allFeatures": "全部功能",
-            "allUseCases": "全部使用场景",
-            "agencies": "代理机构",
-            "allIndustries": "全部行业",
             "allComparisons": "全部对比",
+            "allModels": "全部模型",
             "blog": "博客",
             "docs": "文档",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "最新动态",
             "support": "支持",
             "personalAgents": "个人 AI 智能体",
-            "openSourceAgents": "开源 AI 智能体",
+            "noCodeBuilders": "无代码 AI 智能体搭建",
             "about": "关于",
             "findExpert": "寻找专家",
             "becomeExpert": "成为专家",
@@ -393,7 +384,6 @@
             "community": "社区",
             "contact": "联系我们"
         },
-        "compareLink": "Rerun 对比 {name}",
         "legal": {
             "terms": "条款",
             "privacy": "隐私",

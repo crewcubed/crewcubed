@@ -4,11 +4,13 @@ import { filesystemTools } from './builtin/filesystem.js'
 import { sharedTools } from './builtin/shared.js'
 import { shellTools } from './builtin/shell.js'
 import { webTools } from './builtin/web.js'
+import { apiRequestTools } from './builtin/api-request.js'
 import { memoryTools } from './builtin/memory.js'
 import { dbTools } from './builtin/db.js'
 import { sharedDbTools } from './builtin/shared-db.js'
 import { brainTools, foremanBrainTools } from './builtin/brain.js'
-import { skillTools } from './builtin/skills.js'
+import { onlySkillReading, skillTools } from './builtin/skills.js'
+import { myCapabilitiesTool } from './builtin/my-capabilities.js'
 import { skillProposeTool } from './builtin/skill-propose.js'
 import { selfTools } from './builtin/self.js'
 import { scheduleTools } from './builtin/schedule.js'
@@ -149,11 +151,20 @@ function checkinTools(ctx: RunContext): ToolSet {
 
 // A coworker reads a skill in a run out of four, and writes one in fewer than one out of two hundred
 // (prod, 06/12/2026): the writing tools are reached on demand.
-const SKILL_READING_TOOLS = new Set(['skill_read', 'skill_read_file', 'skill_list'])
+const SKILL_TOOLS_SENT = new Set(['skill_read', 'skill_read_file', 'skill_list'])
 const SKILL_WRITING_GROUP = 'skillWriting'
+const CAPABILITIES_GROUP = 'capabilities'
+const CAPABILITIES_DESCRIPTION = 'Read your own capabilities as your Capabilities settings hold them: which are on or off, whether you only read, and whether you may write your skills or only read them.'
 const SKILL_WRITING_DESCRIPTION = 'Create, change, import, share and delete skills and their files, and join the skills of the company brain. For when the user asks for a skill or tells you to go ahead.'
 
-const FOREMAN_ENGINE_GROUPS: Readonly<Record<string, { description: string; names: string[] }>> = {
+// A coworker's other conversations, apart from the hub's catalog and docs: a person who pastes a session
+// id ("go on from session X") is understood only if the group says it reads them (RER-1638, a real model
+// searched the current conversation for the id instead).
+const THREAD_TOOLS = new Set(['rerun_hub_list_threads', 'rerun_hub_show_conversations', 'rerun_hub_read_thread', 'rerun_hub_archive_thread'])
+const THREADS_GROUP = 'threads'
+const THREADS_DESCRIPTION = 'Your other conversations: find one and show it as a card that reopens it, read one word for word by the session id a person pastes ("go on from session X"), archive a finished one.'
+
+const FOREMAN_ENGINE_GROUPS:Readonly<Record<string, { description: string; names: string[] }>> = {
     tableViews: { description: 'Save or delete a view of one of your tables: how it is drawn and which rows it shows, the tab the user opens and what card_table shows. For a table the user will browse.', names: ['table_view_save', 'table_view_delete'] },
     computerLink: { description: 'Offer the user to link a computer of their own to the workspace, for work that needs it.', names: ['request_computer_link'] },
     conversations: { description: 'Search and read word for word the earlier messages of this conversation, once a summary replaced them.', names: ['conversation_search', 'conversation_read'] },
@@ -187,6 +198,10 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     // Called by a coworker it reaches no other coworker's files: only its own, like a coworker.
     Object.assign(tools, accountTools, ctx.agent.config.kind === 'foreman' && !ctx.called ? agentFilesTools(ctx.callableAgentIds) : {})
     Object.assign(tools, memberInstructionsTools(ctx))
+    // Asked for when someone checks a limit, rarely otherwise: held back like a family on demand.
+    const capabilities = myCapabilitiesTool(ctx)
+    Object.assign(tools, capabilities)
+    onDemand.set(CAPABILITIES_GROUP, { description: CAPABILITIES_DESCRIPTION, names: Object.keys(capabilities) })
     if (cfg.filesystem) add('filesystem', filesystemTools(ctx))
     if (cfg.shared) add('shared', sharedTools(ctx))
     if (cfg.shell) add('shell', shellTools(ctx))
@@ -198,12 +213,13 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     // Called by a coworker, nobody of the workspace is behind the Chief of Staff: it proposes to the
     // brain as a coworker does, rather than writing it.
     if (cfg.brain) add('brain', ctx.agent.config.kind === 'foreman' && !ctx.called ? foremanBrainTools(ctx) : brainTools(ctx))
-    if (cfg.skills) {
+    if (cfg.skills && !config.skillWriting) add('skills', onlySkillReading(skillTools(ctx)))
+    if (cfg.skills && config.skillWriting) {
         const skills = skillTools(ctx)
         add('skills', skills)
-        onDemand.set(SKILL_WRITING_GROUP, { description: SKILL_WRITING_DESCRIPTION, names: Object.keys(skills).filter(name => !SKILL_READING_TOOLS.has(name)) })
+        onDemand.set(SKILL_WRITING_GROUP, { description: SKILL_WRITING_DESCRIPTION, names: Object.keys(skills).filter(name => !SKILL_TOOLS_SENT.has(name)) })
     }
-    if (cfg.skills && config.selfImprovement.enabled) add('skills', skillProposeTool(ctx))
+    if (cfg.skills && config.skillWriting && config.selfImprovement.enabled) add('skills', skillProposeTool(ctx))
     if (config.selfImprovement.enabled) add('self', selfTools(ctx))
     if (cfg.schedule) add('schedule', routineTools(ctx))
     if (cfg.trigger && boxHasTriggers()) add('trigger', triggerTools(ctx))
@@ -228,8 +244,17 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
         if ((await listComputerViews()).some(view => offeredMacApps(view).length > 0)) add('remoteComputers', remoteMacAppTools(ctx))
     }
     if (cfg.notify) add('notify', notifyTools(ctx))
-    if (cfg.hub) add('hub', ctx.agent.config.kind === 'foreman' ? foremanHubTools(ctx) : hubTools(ctx))
+    if (cfg.hub) {
+        add('hub', ctx.agent.config.kind === 'foreman' ? foremanHubTools(ctx) : hubTools(ctx))
+        const hub = onDemand.get('hub')
+        if (hub) {
+            onDemand.set('hub', { ...hub, names: hub.names.filter(name => !THREAD_TOOLS.has(name)) })
+            onDemand.set(THREADS_GROUP, { description: THREADS_DESCRIPTION, names: [...THREAD_TOOLS] })
+        }
+    }
     if (cfg.paidData && (await paidDataOffered())) add('paidData', paidDataTools(ctx))
+    // Only while an API of the Vault is attached: its credentials are added by the engine, never by a shell.
+    Object.assign(tools, apiRequestTools(ctx))
     if (cfg.meetings && meetingsRunHere()) add('meetings', meetingTools(ctx))
     if (cfg.cards) add('cards', cardTools(ctx))
     if (cfg.askUser) add('askUser', askUserTool(ctx))
@@ -255,7 +280,9 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     // `call_agent`, to the coworkers it calls. The hub checks its own tools again.
     if (ctx.permissions) for (const name of engineToolsDenied(ctx.permissions, { foreman: ctx.agent.config.kind === 'foreman' })) delete tools[name]
 
-    const heldBackTools = [...onDemand].map(([family, { description, names }]) => heldGroup(family, description, Object.fromEntries(names.filter(name => tools[name]).map(name => [name, tools[name]!])))).filter(group => group.tools.length > 0)
+    const heldGroups = [...onDemand].map(([family, { description, names }]) => heldGroup(family, description, Object.fromEntries(names.filter(name => tools[name]).map(name => [name, tools[name]!])))).filter(group => group.tools.length > 0)
+    // Held back alone, it would bring the search and the call tools into the list for one small tool.
+    const heldBackTools = heldGroups.every(group => group.name === CAPABILITIES_GROUP) ? [] : heldGroups
     const heldOwn = heldToolsOf(heldBackTools).length
     const heldLog = { logger: ctx.logger, agent: ctx.agent.id }
     // A card is left as it is: with arguments it does not take it must fail, never show.

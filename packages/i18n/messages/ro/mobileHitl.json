@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "Notificare",
+        "heldLabel": "Mesaj reținut",
+        "runAnyway": "Rulează oricum",
         "failed": "Nu s-a putut marca drept citit. Încercați din nou.",
         "marking": "Se marchează…",
         "markAsRead": "Marcați drept citit"
@@ -90,6 +92,7 @@
         "paste": "Lipiți valoarea",
         "whereToFind": "Unde îl găsiți",
         "storedNote": "Salvat în Box ca variabilă a coworkerului. Nu este trimis niciodată modelului.",
+        "vaultNote": "Salvat în Vault-ul spațiului de lucru. Nu este trimis niciodată modelului.",
         "saveFailed": "Credențialele nu au putut fi salvate"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "{stored} din {total} salvate",
         "stored": "Salvat",
         "storedOnBox": "Salvat în Box. Coworkerul vede doar numele.",
+        "storedInVault": "Stocate în Vault. Chief of Staff vede doar numele.",
         "mcpServer": "Server MCP",
         "handedBackOn": "Ați predat browserul înapoi pe {url}",
         "handedBack": "Ați predat browserul înapoi",

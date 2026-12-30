@@ -67,6 +67,17 @@ export type ForemanProfile = {
     // trial test, so the test's table leaves those workspaces out.
     trialStartedIn?: ForemanClient
     subscriptionOffer?: SubscriptionOfferNotes
+    // The install instructions an organization's template left for the Chief of Staff of this workspace
+    // (RER-1580), read on every turn until it calls install_complete.
+    setup?: ForemanInstall
+}
+
+export type ForemanInstall = { prompt: string; templateId: string; completedAt: string | null }
+
+// The instructions still to follow, or null once followed (or when none were left).
+export function pendingForemanInstall(foreman: ForemanProfile): string | null {
+    const prompt = foreman.setup?.prompt.trim()
+    return prompt && !foreman.setup?.completedAt ? prompt : null
 }
 
 // What this person asked to have taken off their hands, whichever era their profile was written in.
@@ -129,6 +140,8 @@ export type ForemanState = {
     // The card arm of the trial test: the trial is still free, but it starts through the card form.
     trialNeedsCard: boolean
     client: ForemanClient
+    // The mobile app build draws the form that sends a key to the Vault (clientDrawsVaultForm).
+    drawsVaultForm?: boolean
     workspaceName: string
     workspacePlan: string
     userEmail: string | null

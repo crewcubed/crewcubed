@@ -303,7 +303,7 @@
     "settings": {
         "title": "Configurações",
         "workspaceSettings": "Configurações do workspace",
-        "eyebrow": "Configurações do workspace · {group}",
+        "breadcrumb": "Trilha de navegação",
         "back": "Voltar ao app",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "Preferências",
                 "description": "Idioma, tema e tamanho do texto."
+            },
+            "email": {
+                "label": "E-mail",
+                "description": "Endereços dos seus coworkers."
             }
         },
         "signOut": "Sair",
@@ -393,6 +397,30 @@
             "desktop": "App para desktop",
             "photo": "Foto e nome"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "Atualização disponível",
+            "short": "Atualização",
+            "description": "Seus coworkers fazem uma pausa durante a instalação."
+        },
+        "waiting": {
+            "title": "Atualização agendada",
+            "short": "Agendada",
+            "description": "Sua máquina reinicia em instantes."
+        },
+        "failed": {
+            "title": "A atualização não terminou",
+            "short": "Atualização",
+            "description": "Sua máquina continua na versão anterior."
+        },
+        "confirm": {
+            "title": "Atualizar o workspace?",
+            "description": "Sua máquina reinicia por alguns segundos. O trabalho em andamento é interrompido.",
+            "action": "Atualizar"
+        },
+        "action": "Atualizar workspace",
+        "dismiss": "Ocultar até a próxima atualização"
     },
     "machineState": {
         "backup": {

@@ -9,6 +9,7 @@
         "openOne": "Abra um e comece a instalação: ele conecta com você o que precisa.",
         "landedInactive": "Ele chegou inativo: seu plano não tem vaga de coworker livre.",
         "agentLanded": "\"{name}\" chegou ao seu quadro",
+        "teamLanded": "{count, plural, one {# coworker chegou ao seu quadro} other {# coworkers chegaram ao seu quadro}}",
         "openIt": "Abra e comece a instalação: ele conecta com você o que precisa.",
         "webhooksMoved": "{count, plural, one {# webhook ganhou uma nova URL: aponte seus serviços para o endereço da cópia.} other {# webhooks ganharam uma nova URL: aponte seus serviços para o endereço da cópia.}}",
         "schedulesDoubled": "{count, plural, one {# agendamento também roda na cópia. Desative se o trabalho não deve acontecer duas vezes.} other {# agendamentos também rodam na cópia. Desative-os se o trabalho não deve acontecer duas vezes.}}",
@@ -94,7 +95,7 @@
             "filtered": "Nenhum template corresponde a estes filtros",
             "none": "Nenhum template aqui ainda",
             "selfHosted": "Recrute um coworker e salve-o como template.",
-            "cloud": "Crie você mesmo e venda no Rerun.",
+            "cloud": "Crie você mesmo ou venda coworkers com a sua própria marca.",
             "become": "Torne-se um especialista Rerun"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "{kept} de {total} arquivos que parecem conter uma credencial ainda estão incluídos. Eles vão dentro do pacote.",
             "flaggedOut": "{count, plural, one {# arquivo parece ter uma credencial e fica fora do pacote.} other {# arquivos parecem ter uma credencial e ficam fora do pacote.}}",
             "install": "Instalação",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "Arquivos",
             "hideFolder": "Ocultar a pasta",
             "showFolder": "Mostrar a pasta",

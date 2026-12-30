@@ -44,6 +44,7 @@
         "coworkerApps": "Uygulamaları",
         "serversAndKeys": "Sunucular ve anahtarlar",
         "secret": "Gizli anahtar",
+        "api": "API",
         "server": "MCP sunucusu",
         "addOnWeb": "{host} üzerinden sunucu veya anahtar ekle",
         "everyone": "Tüm coworker'lar",
@@ -92,7 +93,17 @@
         "failedSignIn": "{name} girişi tamamlanmadı. Tekrar deneyin ve {name} uygulamasının istediği erişimi kabul edin.",
         "webOnly": "Bu uygulama hesabını web'de seçer. {host} üzerinden ekleyin.",
         "finePrintPlain": "{brand}, hesabınızı bağlamak için {name} ile bilgi alışverişi yapar.",
-        "priceTitle": "{brand} kredilerinizle ödenir"
+        "priceTitle": "{brand} kredilerinizle ödenir",
+        "nameTitle": "Bu hesaba ad verin",
+        "nameFailed": "Ad kaydedilemedi. Tekrar deneyin."
+    },
+    "naming": {
+        "label": "Hesap adı",
+        "work": "İş",
+        "personal": "Kişisel",
+        "required": "Bu hesaba bir ad verin.",
+        "taken": "Başka bir {app} hesabı bu adı kullanıyor.",
+        "save": "Kaydet"
     },
     "access": {
         "title": "Kimler kullanabilir?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Kullanan her coworker erişimini kaybeder.",
         "failed": "Değişiklik kaydedilemedi",
         "posting": "Gönderi paylaşma",
-        "askBeforePosting": "Paylaşmadan önce sor"
+        "askBeforePosting": "Paylaşmadan önce sor",
+        "value": "Değer",
+        "replace": "Değiştir",
+        "replaced": "Değiştirildi"
     },
     "driveAccess": {
         "title": "Erişim",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "{host} üzerinden hesap ekleyin",
         "subscribe": "Plan seçin",
         "askAdmin": "Hesapları bir yönetici bağlar",
+        "askAdminToBuy": "Bir yöneticiden hesap eklemesini isteyin",
         "paused": "Alanla birlikte duraklatıldı",
         "managedFull": "Tüm hesaplar dolu",
         "trial": "{days} gün ücretsiz",
@@ -226,6 +241,15 @@
         "done": "Bitti",
         "mcp": "MCP sunucusu",
         "key": "API anahtarı",
+        "api": "API",
+        "apiUrl": "Adres",
+        "methods": "İzin verilen yöntemler",
+        "authBasic": "Temel",
+        "authBearer": "Bearer token",
+        "authNone": "Yok",
+        "username": "Kullanıcı adı",
+        "password": "Parola",
+        "token": "Token",
         "name": "Ad",
         "url": "Sunucu URL'si",
         "header": "Üst bilgi (isteğe bağlı)",

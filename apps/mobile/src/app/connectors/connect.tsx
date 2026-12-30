@@ -27,7 +27,25 @@ export default function ConnectSheetScreen() {
 
     return (
         <>
-            <ConnectSheet connector={connector} coworker={coworker} phase={flow.phase} method={flow.method} values={flow.values} onValue={flow.setValue} accounts={agentId ? lending.accountsFor(connector.slug) : []} account={flow.account} onAccount={flow.setAccount} connectedAs={flow.connectedAs ?? entry?.account ?? null} failure={flow.failure} access={!agentId && door.vault && flow.itemId ? <AccessList vault={door.vault} access={access.access} onChange={access.change} /> : undefined} onStart={flow.start} onRetry={flow.retry} onClose={() => router.back()} onPrivacy={privacyUrl ? () => void WebBrowser.openBrowserAsync(privacyUrl) : null} />
+            <ConnectSheet
+                connector={connector}
+                coworker={coworker}
+                phase={flow.phase}
+                method={flow.method}
+                values={flow.values}
+                onValue={flow.setValue}
+                accounts={agentId ? lending.accountsFor(connector.slug) : []}
+                account={flow.account}
+                onAccount={flow.setAccount}
+                connectedAs={flow.connectedAs ?? entry?.account ?? null}
+                failure={flow.failure}
+                naming={flow.naming ? { value: flow.naming, saving: flow.savingName, failure: flow.nameFailure, onSave: flow.saveName } : null}
+                access={!agentId && door.vault && flow.itemId ? <AccessList vault={door.vault} access={access.access} onChange={access.change} /> : undefined}
+                onStart={flow.start}
+                onRetry={flow.retry}
+                onClose={() => router.back()}
+                onPrivacy={privacyUrl ? () => void WebBrowser.openBrowserAsync(privacyUrl) : null}
+            />
             {/* After the sheet's scroll view, never before: crew-cubed-web-connect.tsx, WebConnectHost */}
             <WebConnectHost />
         </>

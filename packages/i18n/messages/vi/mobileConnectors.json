@@ -44,6 +44,7 @@
         "coworkerApps": "Ứng dụng của nó",
         "serversAndKeys": "Máy chủ và khóa",
         "secret": "Bí mật",
+        "api": "API",
         "server": "Máy chủ MCP",
         "addOnWeb": "Thêm máy chủ hoặc khóa trên {host}",
         "everyone": "Mọi coworker",
@@ -92,7 +93,17 @@
         "failedSignIn": "Chưa đăng nhập xong {name}. Hãy thử lại và chấp nhận quyền truy cập {name} yêu cầu.",
         "webOnly": "Ứng dụng này chọn tài khoản trên web. Hãy thêm từ {host}.",
         "finePrintPlain": "{brand} sẽ trao đổi thông tin với {name} để kết nối tài khoản của bạn.",
-        "priceTitle": "Thanh toán bằng credit {brand} của bạn"
+        "priceTitle": "Thanh toán bằng credit {brand} của bạn",
+        "nameTitle": "Đặt tên tài khoản này",
+        "nameFailed": "Không lưu được tên. Hãy thử lại."
+    },
+    "naming": {
+        "label": "Tên tài khoản",
+        "work": "Công việc",
+        "personal": "Cá nhân",
+        "required": "Hãy đặt tên cho tài khoản này.",
+        "taken": "Một tài khoản {app} khác đã có tên này.",
+        "save": "Lưu"
     },
     "access": {
         "title": "Ai được dùng?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Mọi coworker đang dùng sẽ mất nó.",
         "failed": "Không lưu được thay đổi",
         "posting": "Đăng bài",
-        "askBeforePosting": "Hỏi trước khi đăng"
+        "askBeforePosting": "Hỏi trước khi đăng",
+        "value": "Giá trị",
+        "replace": "Thay thế",
+        "replaced": "Đã thay thế"
     },
     "driveAccess": {
         "title": "Quyền truy cập",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Hãy thêm tài khoản từ {host}",
         "subscribe": "Chọn gói",
         "askAdmin": "Quản trị viên sẽ kết nối các tài khoản",
+        "askAdminToBuy": "Nhờ quản trị viên thêm tài khoản",
         "paused": "Tạm dừng cùng workspace",
         "managedFull": "Mọi tài khoản đã được dùng",
         "trial": "Miễn phí {days} ngày",
@@ -226,6 +241,15 @@
         "done": "Xong",
         "mcp": "Máy chủ MCP",
         "key": "Khóa API",
+        "api": "API",
+        "apiUrl": "Địa chỉ",
+        "methods": "Phương thức được phép",
+        "authBasic": "Basic",
+        "authBearer": "Bearer token",
+        "authNone": "Không có",
+        "username": "Tên đăng nhập",
+        "password": "Mật khẩu",
+        "token": "Token",
         "name": "Tên",
         "url": "URL máy chủ",
         "header": "Header (tùy chọn)",

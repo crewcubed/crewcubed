@@ -71,7 +71,11 @@ describe('hubTools', () => {
             'email_send',
             { to: ['ops@acme.com'], cc: undefined, subject: 'Site down', text: undefined, html: '<h1 style="color:#c00">acme.com is down</h1>', fromName: 'Acme Status', inReplyTo: undefined, references: undefined },
         ],
-        ['rerun_hub_list_threads', {}, 'list_threads', { before: undefined }],
+        ['rerun_hub_list_threads', {}, 'list_threads', { query: undefined, archived: undefined, before: undefined }],
+        ['rerun_hub_list_threads', { query: 'stripe', archived: true }, 'list_threads', { query: 'stripe', archived: true, before: undefined }],
+        ['rerun_hub_show_conversations', { sessionIds: ['e1', 'e2'] }, 'show_conversations', { sessionIds: ['e1', 'e2'], currentSessionId: 'session-now' }],
+        ['rerun_hub_read_thread', { sessionId: 'pasted' }, 'read_thread', { sessionId: 'pasted', before: undefined, limit: undefined, currentSessionId: 'session-now' }],
+        ['rerun_hub_read_thread', { sessionId: 'pasted', before: 40, limit: 20 }, 'read_thread', { sessionId: 'pasted', before: 40, limit: 20, currentSessionId: 'session-now' }],
         ['rerun_hub_archive_thread', { sessionId: 'old-test' }, 'archive_thread', { sessionId: 'old-test', automation: undefined, currentSessionId: 'session-now' }],
         ['rerun_hub_archive_thread', { sessionId: 'old-run', automation: true }, 'archive_thread', { sessionId: 'old-run', automation: true, currentSessionId: 'session-now' }],
     ])('%s calls the hub tool with its arguments', async (name, args, hubTool, hubArgs) => {
@@ -125,7 +129,7 @@ describe('hubTools', () => {
 
     it('leaves the Chief of Staff its docs search and the threads to its members', () => {
         expect(foremanToolNames).not.toEqual(expect.arrayContaining(['rerun_hub_search_docs']))
-        expect(foremanToolNames.filter(name => name.includes('thread'))).toEqual([])
+        expect(foremanToolNames.filter(name => name.includes('thread') || name.includes('conversation'))).toEqual([])
     })
 
     it('leaves the Chief of Staff off the board, where it has no cell', () => {
@@ -148,6 +152,8 @@ describe('hubTools', () => {
             'rerun_hub_search_docs',
             'rerun_hub_email_send',
             'rerun_hub_list_threads',
+            'rerun_hub_show_conversations',
+            'rerun_hub_read_thread',
             'rerun_hub_archive_thread',
         ])
     })

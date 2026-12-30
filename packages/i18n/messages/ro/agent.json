@@ -97,6 +97,19 @@
                 "description": "Mesajele vor fi pierdute definitiv. Arhivați-le pentru a le păstra.",
                 "confirm": "Ștergeți"
             }
+        },
+        "folders": {
+            "title": "Foldere",
+            "new": "Folder nou",
+            "name": "Numele folderului",
+            "rename": "Redenumiți",
+            "delete": "Ștergeți folderul",
+            "moreFor": "Mai multe pentru {name}",
+            "moveTo": "Mutați în folder",
+            "takeOut": "Scoateți din folder",
+            "path": "Calea folderului",
+            "up": "Un nivel mai sus",
+            "empty": "Folder gol"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "Redenumiți",
         "label": "Numele conversației",
-        "failed": "Redenumirea nu a reușit. Încercați din nou."
+        "failed": "Redenumirea nu a reușit. Încercați din nou.",
+        "copySessionId": "Copiați ID-ul sesiunii",
+        "sessionIdCopied": "ID-ul sesiunii a fost copiat",
+        "sessionIdCopyFailed": "ID-ul sesiunii nu a putut fi copiat"
     },
     "threadBranch": {
         "needs": "Vă așteaptă",
@@ -458,6 +474,9 @@
             "label": "Cheltuieli fără confirmare",
             "description": "Omite aprobarea costului, astfel încât rulările programate și sarcinile delegate pot folosi date plătite cât timp sunteți plecat."
         },
+        "skillWriting": {
+            "label": "Crearea și editarea skill-urilor"
+        },
         "keepConsentBanners": {
             "label": "Păstrează bannerele de cookie-uri",
             "description": "Lasă bannerele de consimțământ pe pagină fără să accepte nimic, ca să vezi un site așa cum îl vede un vizitator nou."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "Oricine are URL-ul poate porni o rulare.",
         "verificationHmacHelper": "Expeditorul semnează corpul brut cu un secret comun. Un apel cu semnătură greșită sau lipsă este refuzat.",
         "verificationBodyTokenHelper": "Expeditorul pune un token comun în corpul cererii. Este verificat, apoi eliminat înainte ca coworkerul să vadă datele.",
+        "verificationJwt": "Token semnat (JWT)",
+        "verificationJwtHelper": "Expeditorul semnează un token de scurtă durată cu cheia sa privată (RS256 sau ES256). Trebuie să expire în cel mult o oră și să conțină un jti, iar fiecare token funcționează o singură dată.",
+        "publicKey": "Cheie publică din Vault",
+        "publicKeyHelper": "O variabilă cu cheia publică a expeditorului pe un rând: un PEM cu \\n în loc de rânduri noi, base64-ul ei, un JWK sau un JWKS.",
+        "jwtHeader": "Antetul tokenului",
+        "jwtHeaderHelper": "Antetul care transportă tokenul. Poate fi precedat de „Bearer ”.",
+        "jwtIssuer": "Emitent",
+        "jwtIssuerHelper": "Dacă e setat, iss din token trebuie să coincidă.",
+        "jwtAudience": "Audiență",
+        "jwtAudienceHelper": "Dacă este completată, aud din token trebuie să o includă.",
+        "trusted": "Apeluri verificate de încredere",
+        "trustedHelper": "Apelurile care trec verificarea pornesc o rulare fără a fi scanate pentru ordine strecurate. Ce citește coworkerul prin instrumentele sale este în continuare scanat.",
         "secret": "Secret din Vault",
         "secretPlaceholder": "Alegeți o variabilă",
         "secretHelper": "Sunt listate doar variabilele atașate acestui coworker.",
@@ -763,14 +794,13 @@
         "manage": "Gestionați conexiunile"
     },
     "coworkerRoutes": {
-        "title": "Rute",
-        "workspaceRoutes": "Rutele spațiului",
-        "ownRoutes": "Rute proprii",
         "followsReason": "Alegeți Personalizați pentru a schimba rutele acestui coworker",
         "customize": "Personalizați",
         "reset": "Folosiți rutele spațiului",
         "editWorkspace": "Modificați rutele spațiului de lucru",
-        "full": "Cel mult {max} rute"
+        "full": "Cel mult {max} rute",
+        "resetToBox": "Folosiți rutele {box}",
+        "editBox": "Editați rutele {box}"
     },
     "runModelField": {
         "label": "Model",
@@ -900,29 +930,30 @@
         "cancel": "Anulați",
         "packing": "Se pregătește coworkerul…",
         "createLink": "Creați linkul",
+        "addCoworkers": "Adăugați coworkeri",
         "carried": {
             "memories": "{count, plural, one {# amintire} few {# amintiri} other {# de amintiri}}",
-            "database": "baza sa de date ({size}, nescanată pentru secrete)",
+            "database": "{count, plural, one {baza sa de date} few {bazele lor de date} other {bazele lor de date}} ({size}, nescanată pentru secrete)",
             "files": "{count, plural, one {# fișier din spațiul de lucru} few {# fișiere din spațiul de lucru} other {# de fișiere din spațiul de lucru}}"
         },
         "confirmTitle": "Trimiteți {name} cu datele sale?",
-        "confirmDescription": "Copia va conține {items}. Oricine are linkul poate citi totul până când îl revocați."
+        "confirmDescription": "{count, plural, one {Copia va conține} few {Copiile vor conține} other {Copiile vor conține}} {items}. Oricine are linkul poate citi totul până când îl revocați."
     },
     "shareAgentLink": {
         "label": "Link de partajare",
-        "reused": "Exista deja un link cu aceleași răspunsuri pentru acest coworker, așa că îl primiți pe acela în locul unei a doua copii.",
-        "fresh": "Oricine are acest link poate adăuga o copie a acestui coworker pe propriul panou. Îl puteți revoca oricând.",
+        "reused": "{count, plural, one {Exista deja un link cu aceleași răspunsuri pentru acest coworker, așa că îl primiți pe acela în locul unei a doua copii.} few {Exista deja un link cu aceleași răspunsuri pentru acești coworkeri, așa că îl primiți pe acela în locul unei a doua copii.} other {Exista deja un link cu aceleași răspunsuri pentru acești coworkeri, așa că îl primiți pe acela în locul unei a doua copii.}}",
+        "fresh": "{count, plural, one {Oricine are acest link poate adăuga o copie a acestui coworker pe propriul panou. Îl puteți revoca oricând.} few {Oricine are acest link poate adăuga o copie a acestor # coworkeri pe propriul panou. Îl puteți revoca oricând.} other {Oricine are acest link poate adăuga o copie a acestor # de coworkeri pe propriul panou. Îl puteți revoca oricând.}}",
         "copy": "Copiați linkul de partajare"
     },
     "shareAgentSend": {
-        "alwaysTitle": "Mereu cu el",
+        "alwaysTitle": "{count, plural, one {Mereu cu el} few {Mereu cu ei} other {Mereu cu ei}}",
         "always": {
-            "personality": "Personalitatea lui",
-            "skills": "Skill-urile lui",
-            "routines": "Rutinele lui",
-            "webhooks": "Webhook-urile lui"
+            "personality": "{count, plural, one {Personalitatea lui} few {Personalitățile lor} other {Personalitățile lor}}",
+            "skills": "{count, plural, one {Skill-urile lui} few {Skill-urile lor} other {Skill-urile lor}}",
+            "routines": "{count, plural, one {Rutinele lui} few {Rutinele lor} other {Rutinele lor}}",
+            "webhooks": "{count, plural, one {Webhook-urile lui} few {Webhook-urile lor} other {Webhook-urile lor}}"
         },
-        "dataTitle": "Datele lui, dacă doriți",
+        "dataTitle": "{count, plural, one {Datele lui, dacă doriți} few {Datele lor, dacă doriți} other {Datele lor, dacă doriți}}",
         "memories": "Amintiri",
         "memoriesCount": "{count, plural, one {# amintire} few {# amintiri} other {# de amintiri}} · {size}",
         "memoriesEmpty": "Nimic memorat încă",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "Acest link nu a putut fi revocat",
         "revoked": "Link revocat",
-        "revokedDescription": "Copia pe care o conținea a fost ștearsă. Cine îl deschide acum nu primește nimic.",
-        "label": "Linkuri de partajare",
-        "helper": "Oricine are un astfel de link poate adăuga o copie a acestui coworker pe propriul panou.",
+        "revokedDescription": "{count, plural, one {Copia pe care o conținea a fost ștearsă. Cine îl deschide acum nu primește nimic.} few {Copiile pe care le conținea au fost șterse. Cine îl deschide acum nu primește nimic.} other {Copiile pe care le conținea au fost șterse. Cine îl deschide acum nu primește nimic.}}",
         "carried": {
             "memories": "Amintiri",
             "database": "Bază de date",
@@ -982,9 +1011,10 @@
         "notUsed": "Încă nefolosit",
         "added": "Adăugat {count, plural, one {o dată} few {de # ori} other {de # de ori}}",
         "agentOnly": "Doar coworkerul, fără date",
+        "with": "Cu {names}",
         "copy": "Copiați linkul de partajare",
         "revokeTitle": "Revocați acest link de partajare?",
-        "revokeDescription": "Copia pe care o conține este ștearsă imediat. Cei care au adăugat deja coworkerul îl păstrează pe al lor.",
+        "revokeDescription": "{count, plural, one {Copia pe care o conține este ștearsă imediat. Cei care au adăugat deja coworkerul îl păstrează pe al lor.} few {Cele # copii pe care le conține sunt șterse imediat. Cei care le-au adăugat deja le păstrează pe ale lor.} other {Cele # de copii pe care le conține sunt șterse imediat. Cei care le-au adăugat deja le păstrează pe ale lor.}}",
         "revoke": "Revocați",
         "revokeLabel": "Revocați acest link"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "Gestionați acest coworker",
         "youCanUse": "Puteți folosi acest coworker",
-        "youManageViaBox": "Gestionați acest coworker prin Box-ul {box}",
-        "youCanUseViaBox": "Puteți folosi acest coworker prin Box-ul {box}",
-        "viaBox": "prin Box-ul {box}",
         "everyone": "Toată lumea din spațiul de lucru",
         "adminsOnly": "Doar administratorii",
         "peopleViaBox": "{count, plural, one {# persoană} few {# persoane} other {# de persoane}}, prin Box-ul {box}"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "Fișa coworkerului"
     },
-    "agentAccessRow": {
-        "label": "Acces",
-        "manage": "Gestionați accesul"
-    },
     "agentCombobox": {
         "unassigned": "Neatribuit",
         "selectMany": "Alegeți coworkeri",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "Trebuie configurat acest coworker după instalare?",
             "helper": "Răspundeți o singură dată. Cine instalează acest coworker vede rezultatul, așa că un coworker fără răspuns nu poate fi publicat."
+        },
+        "chiefOfStaff": {
+            "label": "Să urmeze Chief of Staff instrucțiunile de instalare?",
+            "helper": "Se trimit ca prim mesaj în fiecare spațiu de lucru în care este instalat acest șablon.",
+            "instructionsHelper": "Scrise pentru Chief of Staff: le citește și întâmpină persoana pas cu pas."
         },
         "instructions": {
             "label": "Instrucțiuni de instalare",
@@ -1179,35 +1207,41 @@
         "name": "Nume",
         "inactive": "Acest coworker este inactiv, deci configurația sa nu poate fi încărcată sau modificată.",
         "active": {
-            "onLabel": "Pornit",
-            "offLabel": "Oprit",
-            "onHelper": "Răspunde, își rulează rutinele și reacționează la declanșatoare.",
-            "offHelper": "Nu rulează și nu costă nimic. Totul este păstrat.",
             "noFreeSlot": "Nu mai există niciun loc liber de coworker în planul tău: oprește alt coworker sau fă upgrade.",
             "switchedOn": "{name} este pornit",
             "switchedOff": "{name} este oprit",
             "switchOnFailed": "Coworkerul nu a putut fi pornit",
             "switchOffFailed": "Coworkerul nu a putut fi oprit"
         },
-        "soul": {
-            "label": "Suflet (prompt de sistem)",
-            "dialogTitle": "Editați promptul de sistem",
-            "placeholder": "Ești..."
-        },
         "verbosity": {
-            "label": "Nivel de detaliu",
-            "helper": "Cât de lungi sunt răspunsurile sale, nu cât lucrează.",
             "minimal": "Minim",
             "concise": "Concis",
             "normal": "Normal",
             "detailed": "Detaliat"
         },
         "notifications": {
-            "label": "Notificări",
-            "choose": "Alegeți ce notificări primiți"
+            "label": "Notificări"
         },
         "delete": "Ștergeți coworkerul",
-        "deleteButton": "Ștergeți"
+        "deleteButton": "Ștergeți",
+        "groups": {
+            "identity": "Identitate",
+            "answers": "Răspunsuri",
+            "access": "Acces și notificări"
+        },
+        "rows": {
+            "active": "Activ",
+            "instructions": "Instrucțiuni",
+            "emptyInstructions": "Scrieți-le",
+            "replyLength": "Lungimea răspunsurilor",
+            "routing": "Rutare inteligentă",
+            "routes": "{count, plural, one {# rută} few {# rute} other {# de rute}}",
+            "backups": "Modele de rezervă",
+            "noBackups": "Niciunul",
+            "people": "Persoane",
+            "links": "Linkuri de partajare",
+            "variables": "Variabile"
+        }
     },
     "coworkerLook": {
         "color": "Culoare",
@@ -1426,7 +1460,8 @@
         "placeCaption": "Puneți-l pe panou, gata de lucru.",
         "trialAdd": "Încercați gratuit și adăugați-l",
         "planAdd": "Abonați-vă la {price}/lună și adăugați-l",
-        "add": "Adăugați pe panoul meu"
+        "add": "Adăugați pe panoul meu",
+        "addAll": "{count, plural, one {Adăugați pe panoul meu} few {Adăugați toți cei # pe panoul meu} other {Adăugați toți cei # de coworkeri pe panoul meu}}"
     },
     "schedule": {
         "onceOn": "O dată, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "Instrucțiunile dumneavoastră",
         "helper": "Cum ar trebui să vi se adreseze Chief of Staff și cum să lucreze cu dumneavoastră. Doar dumneavoastră le vedeți, iar el le urmează în fiecare conversație a dumneavoastră. Până la {max, number} de caractere.",
-        "dialogTitle": "Instrucțiunile dumneavoastră pentru Chief of Staff",
-        "placeholder": "Nu mi te adresa niciodată pe prenume. Răspunde scurt."
+        "dialogTitle": "Instrucțiunile dumneavoastră pentru Chief of Staff"
     },
     "coworkerBackups": {
         "workspaceChain": "Lanțul spațiului",
@@ -1527,7 +1561,6 @@
         "copy": "Copiați adresa",
         "senderNameLabel": "Numele expeditorului",
         "allowedLabel": "Permise în plus",
-        "allowedHelper": "Membrii spațiului de lucru pot scrie oricând.",
         "addSender": "Adăugați un expeditor",
         "addPlaceholder": "name@company.com sau @company.com",
         "add": "Adăugați",
@@ -1542,16 +1575,55 @@
             "ignore": "Ignoră"
         },
         "addressInput": "Adresă",
-        "locked": "Se păstrează după redenumire",
         "availability": {
             "checking": "Se verifică",
             "taken": "Ocupată",
             "availableForGood": "Disponibilă. Nu mai poate fi schimbată",
             "failed": "Neverificată. Se încearcă din nou"
         },
-        "pick": "Folosiți {address}"
+        "pick": "Folosiți {address}",
+        "offForWorkspace": "Dezactivat pentru tot spațiul de lucru",
+        "listLabel": "Permise",
+        "newAddress": "Adresă nouă",
+        "newAddressConfirm": "Vechea adresă nu va mai funcționa.",
+        "change": "Schimbați",
+        "cancel": "Anulați",
+        "level": {
+            "open": {
+                "title": "Deschis",
+                "description": "Membri și adrese din listă. Acționează singur."
+            },
+            "strict": {
+                "title": "Strict",
+                "description": "Doar adrese din listă. Întreabă înainte să acționeze."
+            },
+            "off": {
+                "title": "Dezactivat",
+                "description": "Nu primește e-mailuri."
+            }
+        },
+        "levelLabel": "E-mailuri"
     },
     "coworkerRequests": {
         "askedBy": "{name} a cerut · {title}"
+    },
+    "shareTeam": {
+        "title": "Partajați coworkeri",
+        "full": "{max} coworkeri, maximul pentru un link",
+        "confirmTitle": "{count, plural, one {Trimiteți # coworker cu datele sale?} few {Trimiteți # coworkeri cu datele lor?} other {Trimiteți # de coworkeri cu datele lor?}}",
+        "description": "{count, plural, =0 {Alegeți cine pleacă} one {# coworker, un link} few {# coworkeri, un link} other {# de coworkeri, un link}}",
+        "packing": "{count, plural, one {Se pregătește # coworker…} few {Se pregătesc # coworkeri…} other {Se pregătesc # de coworkeri…}}",
+        "selectAll": "Selectați tot",
+        "clear": "Deselectați",
+        "search": "Căutați un coworker",
+        "nobody": "Nimeni deocamdată",
+        "leftBehind": "{from} deleagă sarcini către {to}",
+        "add": "Adăugați"
+    },
+    "sharedTeam": {
+        "names": "{names} și {count, plural, one {încă #} few {încă #} other {încă # de alții}}",
+        "sentBy": "{name} v-a trimis {count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}.",
+        "sentBySomeone": "Cineva v-a trimis {count, plural, one {# coworker} few {# coworkeri} other {# de coworkeri}}.",
+        "apps": "Aplicații de conectat"
     }
 }

@@ -97,6 +97,19 @@
                 "description": "Mesajları kalıcı olarak silinir. Saklamak için bunun yerine arşivleyin.",
                 "confirm": "Sil"
             }
+        },
+        "folders": {
+            "title": "Klasörler",
+            "new": "Yeni klasör",
+            "name": "Klasör adı",
+            "rename": "Yeniden adlandır",
+            "delete": "Klasörü sil",
+            "moreFor": "Diğer seçenekler: {name}",
+            "moveTo": "Klasöre taşı",
+            "takeOut": "Klasörden çıkar",
+            "path": "Klasör yolu",
+            "up": "Bir üst düzey",
+            "empty": "Boş klasör"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "Yeniden adlandır",
         "label": "Sohbet adı",
-        "failed": "Yeniden adlandırılamadı. Tekrar deneyin."
+        "failed": "Yeniden adlandırılamadı. Tekrar deneyin.",
+        "copySessionId": "Oturum kimliğini kopyala",
+        "sessionIdCopied": "Oturum kimliği kopyalandı",
+        "sessionIdCopyFailed": "Oturum kimliği kopyalanamadı"
     },
     "threadBranch": {
         "needs": "Sizi bekliyor",
@@ -458,6 +474,9 @@
             "label": "Sormadan harca",
             "description": "Maliyet onayını atlar; böylece siz yokken zamanlanmış çalıştırmalar ve devredilen görevler ücretli verileri kullanabilir."
         },
+        "skillWriting": {
+            "label": "Skill oluşturma ve düzenleme"
+        },
         "keepConsentBanners": {
             "label": "Çerez bannerlarını bırak",
             "description": "Onay bannerlarını sayfada bırakır ve hiçbir şeyi kabul etmez; böylece siteyi ilk kez gelen bir ziyaretçi gibi görürsünüz."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "URL'ye sahip olan herkes bir çalıştırma başlatabilir.",
         "verificationHmacHelper": "Gönderen, ham gövdeyi paylaşılan bir sırla imzalar. İmzası yanlış veya eksik olan çağrı reddedilir.",
         "verificationBodyTokenHelper": "Gönderen, gövdeye paylaşılan bir token koyar. Token kontrol edilir, ardından coworker veriyi görmeden önce kaldırılır.",
+        "verificationJwt": "İmzalı token (JWT)",
+        "verificationJwtHelper": "Gönderen, özel anahtarıyla (RS256 veya ES256) kısa ömürlü bir token imzalar. Token bir saat içinde sona ermeli ve jti içermelidir; her token yalnızca bir kez çalışır.",
+        "publicKey": "Vault'tan açık anahtar",
+        "publicKeyHelper": "Gönderenin açık anahtarını tek satırda tutan bir değişken: satır sonları \\n olan bir PEM, base64 hali, bir JWK veya JWKS.",
+        "jwtHeader": "Token başlığı",
+        "jwtHeaderHelper": "Token'ı taşıyan başlık. Önünde \"Bearer \" olabilir.",
+        "jwtIssuer": "Düzenleyen",
+        "jwtIssuerHelper": "Ayarlanırsa token'ın iss değeri eşleşmelidir.",
+        "jwtAudience": "Hedef kitle",
+        "jwtAudienceHelper": "Ayarlanırsa token'ın aud değeri bunu içermelidir.",
+        "trusted": "Doğrulanan çağrılara güven",
+        "trustedHelper": "Kontrolden geçen çağrılar, araya yerleştirilmiş emirler için taranmadan bir çalıştırma başlatır. Coworker'ın araçlarıyla okudukları yine taranır.",
         "secret": "Vault'tan sır",
         "secretPlaceholder": "Bir değişken seçin",
         "secretHelper": "Yalnızca bu coworker'a bağlı değişkenler listelenir.",
@@ -763,14 +794,13 @@
         "manage": "Bağlantıları yönet"
     },
     "coworkerRoutes": {
-        "title": "Rotalar",
-        "workspaceRoutes": "Çalışma alanı rotaları",
-        "ownRoutes": "Kendi rotaları",
         "followsReason": "Bu coworker'ın rotalarını değiştirmek için özelleştirin",
         "customize": "Özelleştir",
         "reset": "Çalışma alanı rotalarını kullan",
         "editWorkspace": "Çalışma alanı rotalarını düzenle",
-        "full": "En fazla {max} rota"
+        "full": "En fazla {max} rota",
+        "resetToBox": "{box} rotalarını kullan",
+        "editBox": "{box} rotalarını düzenle"
     },
     "runModelField": {
         "label": "Model",
@@ -900,29 +930,30 @@
         "cancel": "İptal",
         "packing": "Coworker paketleniyor…",
         "createLink": "Bağlantı oluştur",
+        "addCoworkers": "Coworker ekle",
         "carried": {
             "memories": "{count, plural, one {# anı} other {# anı}}",
-            "database": "veritabanı ({size}, gizli bilgiler için taranmadı)",
+            "database": "{count, plural, one {veritabanı} other {veritabanları}} ({size}, gizli bilgiler için taranmadı)",
             "files": "{count, plural, one {# çalışma alanı dosyası} other {# çalışma alanı dosyası}}"
         },
         "confirmTitle": "{name} verileriyle birlikte gönderilsin mi?",
-        "confirmDescription": "Kopya şunları taşıyacak: {items}. Siz iptal edene kadar bağlantıya sahip olan herkes hepsini okuyabilir."
+        "confirmDescription": "{count, plural, one {Kopya şunları taşıyacak} other {Kopyalar şunları taşıyacak}}: {items}. Siz iptal edene kadar bağlantıya sahip olan herkes hepsini okuyabilir."
     },
     "shareAgentLink": {
         "label": "Paylaşım bağlantısı",
-        "reused": "Bu coworker için aynı yanıtlarla bir bağlantı zaten vardı, ikinci bir kopya yerine o gösteriliyor.",
-        "fresh": "Bu bağlantıya sahip olan herkes bu coworker'ın bir kopyasını kendi panosuna ekleyebilir. İstediğiniz zaman iptal edin.",
+        "reused": "{count, plural, one {Bu coworker için aynı yanıtlarla bir bağlantı zaten vardı, ikinci bir kopya yerine o gösteriliyor.} other {Bu coworker'lar için aynı yanıtlarla bir bağlantı zaten vardı, ikinci bir kopya yerine o gösteriliyor.}}",
+        "fresh": "{count, plural, one {Bu bağlantıya sahip olan herkes bu coworker'ın bir kopyasını kendi panosuna ekleyebilir. İstediğiniz zaman iptal edin.} other {Bu bağlantıya sahip olan herkes bu # coworker'ın birer kopyasını kendi panosuna ekleyebilir. İstediğiniz zaman iptal edin.}}",
         "copy": "Paylaşım bağlantısını kopyala"
     },
     "shareAgentSend": {
-        "alwaysTitle": "Her zaman onunla",
+        "alwaysTitle": "{count, plural, one {Her zaman onunla} other {Her zaman onlarla}}",
         "always": {
-            "personality": "Kişiliği",
-            "skills": "Skill'leri",
-            "routines": "Rutinleri",
-            "webhooks": "Webhook'ları"
+            "personality": "{count, plural, one {Kişiliği} other {Kişilikleri}}",
+            "skills": "{count, plural, one {Skill'leri} other {Skill'leri}}",
+            "routines": "{count, plural, one {Rutinleri} other {Rutinleri}}",
+            "webhooks": "{count, plural, one {Webhook'ları} other {Webhook'ları}}"
         },
-        "dataTitle": "Verileri, isterseniz",
+        "dataTitle": "{count, plural, one {Verileri, isterseniz} other {Verileri, isterseniz}}",
         "memories": "Anılar",
         "memoriesCount": "{count, plural, one {# anı} other {# anı}} · {size}",
         "memoriesEmpty": "Henüz hatırlanan bir şey yok",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "Bu bağlantı iptal edilemedi",
         "revoked": "Bağlantı iptal edildi",
-        "revokedDescription": "Taşıdığı kopya silindi. Şimdi açan kişi hiçbir şey almaz.",
-        "label": "Paylaşım bağlantıları",
-        "helper": "Birine sahip olan herkes bu coworker'ın bir kopyasını kendi panosuna ekleyebilir.",
+        "revokedDescription": "{count, plural, one {Taşıdığı kopya silindi. Şimdi açan kişi hiçbir şey almaz.} other {Taşıdığı kopyalar silindi. Şimdi açan kişi hiçbir şey almaz.}}",
         "carried": {
             "memories": "Anılar",
             "database": "Veritabanı",
@@ -982,9 +1011,10 @@
         "notUsed": "Henüz kullanılmadı",
         "added": "{count, plural, one {# kez eklendi} other {# kez eklendi}}",
         "agentOnly": "Yalnızca coworker, veri yok",
+        "with": "Birlikte: {names}",
         "copy": "Paylaşım bağlantısını kopyala",
         "revokeTitle": "Bu paylaşım bağlantısı iptal edilsin mi?",
-        "revokeDescription": "Taşıdığı kopya hemen silinir. Coworker'ı zaten eklemiş olanlar kendi kopyalarını korur.",
+        "revokeDescription": "{count, plural, one {Taşıdığı kopya hemen silinir. Coworker'ı zaten eklemiş olanlar kendi kopyalarını korur.} other {Taşıdığı # kopya hemen silinir. Onları zaten eklemiş olanlar kendi kopyalarını korur.}}",
         "revoke": "İptal et",
         "revokeLabel": "Bu bağlantıyı iptal et"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "Bu coworker'ı siz yönetiyorsunuz",
         "youCanUse": "Bu coworker'ı kullanabilirsiniz",
-        "youManageViaBox": "Bu coworker'ı {box} Box'ı üzerinden yönetiyorsunuz",
-        "youCanUseViaBox": "Bu coworker'ı {box} Box'ı üzerinden kullanabilirsiniz",
-        "viaBox": "{box} Box'ı üzerinden",
         "everyone": "Çalışma alanındaki herkes",
         "adminsOnly": "Yalnızca yöneticiler",
         "peopleViaBox": "{count, plural, one {# kişi} other {# kişi}}, {box} Box'ı üzerinden"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "Coworker kartı"
     },
-    "agentAccessRow": {
-        "label": "Erişim",
-        "manage": "Erişimi yönet"
-    },
     "agentCombobox": {
         "unassigned": "Atanmamış",
         "selectMany": "Coworker seçin",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "Bu coworker'ın kurulumdan sonra yapılandırılması gerekiyor mu?",
             "helper": "Bir kez yanıtlayın. Bu coworker'ı kuran herkes sonucu görür, bu yüzden yanıtlanmamış bir coworker yayınlanamaz."
+        },
+        "chiefOfStaff": {
+            "label": "Chief of Staff kurulum talimatlarını takip etsin mi?",
+            "helper": "Bu şablonun kurulduğu her çalışma alanında ilk mesajı olarak gönderilir.",
+            "instructionsHelper": "Chief of Staff'a yazılır: talimatları okur ve kişiyi adım adım karşılar."
         },
         "instructions": {
             "label": "Kurulum talimatları",
@@ -1179,35 +1207,41 @@
         "name": "Ad",
         "inactive": "Bu coworker etkin değil, bu yüzden yapılandırması yüklenemez veya değiştirilemez.",
         "active": {
-            "onLabel": "Açık",
-            "offLabel": "Kapalı",
-            "onHelper": "Yanıt verir, rutinlerini çalıştırır ve tetikleyicilerine tepki verir.",
-            "offHelper": "Çalışmaz ve hiçbir maliyeti olmaz. Her şey korunur.",
             "noFreeSlot": "Planınızda boş coworker yeri yok: başka bir coworker'ı kapatın veya planınızı yükseltin.",
             "switchedOn": "{name} açıldı",
             "switchedOff": "{name} kapatıldı",
             "switchOnFailed": "Bu coworker açılamadı",
             "switchOffFailed": "Bu coworker kapatılamadı"
         },
-        "soul": {
-            "label": "Soul (sistem prompt'u)",
-            "dialogTitle": "Sistem prompt'unu düzenle",
-            "placeholder": "Sen..."
-        },
         "verbosity": {
-            "label": "Ayrıntı düzeyi",
-            "helper": "Yanıtlarının ne kadar uzun olduğu, ne kadar iş yaptığı değil.",
             "minimal": "En az",
             "concise": "Kısa",
             "normal": "Normal",
             "detailed": "Ayrıntılı"
         },
         "notifications": {
-            "label": "Bildirimler",
-            "choose": "Size neyin ulaşacağını seçin"
+            "label": "Bildirimler"
         },
         "delete": "Coworker'ı sil",
-        "deleteButton": "Sil"
+        "deleteButton": "Sil",
+        "groups": {
+            "identity": "Kimlik",
+            "answers": "Yanıtlar",
+            "access": "Erişim ve bildirimler"
+        },
+        "rows": {
+            "active": "Etkin",
+            "instructions": "Talimatlar",
+            "emptyInstructions": "Yazın",
+            "replyLength": "Yanıt uzunluğu",
+            "routing": "Akıllı yönlendirme",
+            "routes": "{count, plural, one {# rota} other {# rota}}",
+            "backups": "Yedek modeller",
+            "noBackups": "Yok",
+            "people": "Kişiler",
+            "links": "Paylaşım bağlantıları",
+            "variables": "Değişkenler"
+        }
     },
     "coworkerLook": {
         "color": "Renk",
@@ -1426,7 +1460,8 @@
         "placeCaption": "Panonuza bırakın, çalışmaya hazır.",
         "trialAdd": "Ücretsiz denemeyi başlat ve ekle",
         "planAdd": "{price}/ay abone ol ve ekle",
-        "add": "Panoma ekle"
+        "add": "Panoma ekle",
+        "addAll": "{count, plural, one {Panoma ekle} other {# coworker'ın tümünü panoma ekle}}"
     },
     "schedule": {
         "onceOn": "Bir kez, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "Talimatlarınız",
         "helper": "Chief of Staff'in size nasıl hitap edip sizinle nasıl çalışacağı. Bunları yalnızca siz görürsünüz ve tüm konuşmalarınızda bunlara uyar. En fazla {max, number} karakter.",
-        "dialogTitle": "Chief of Staff'e talimatlarınız",
-        "placeholder": "Bana asla adımla hitap etme. Kısa yanıtlar ver."
+        "dialogTitle": "Chief of Staff'e talimatlarınız"
     },
     "coworkerBackups": {
         "workspaceChain": "Çalışma alanı zinciri",
@@ -1527,7 +1561,6 @@
         "copy": "Adresi kopyala",
         "senderNameLabel": "Gönderen adı",
         "allowedLabel": "Ayrıca izin verilenler",
-        "allowedHelper": "Çalışma alanı üyeleri her zaman yazabilir.",
         "addSender": "Gönderen ekle",
         "addPlaceholder": "name@company.com veya @company.com",
         "add": "Ekle",
@@ -1542,16 +1575,55 @@
             "ignore": "Yok say"
         },
         "addressInput": "Adres",
-        "locked": "Yeniden adlandırınca korunur",
         "availability": {
             "checking": "Denetleniyor",
             "taken": "Alınmış",
             "availableForGood": "Uygun. Sonradan değiştirilemez",
             "failed": "Kontrol edilemedi. Yeniden deneniyor"
         },
-        "pick": "{address} kullan"
+        "pick": "{address} kullan",
+        "offForWorkspace": "Tüm çalışma alanında kapalı",
+        "listLabel": "İzin verilenler",
+        "newAddress": "Yeni adres",
+        "newAddressConfirm": "Eski adres artık çalışmaz.",
+        "change": "Değiştir",
+        "cancel": "İptal",
+        "level": {
+            "open": {
+                "title": "Açık",
+                "description": "Üyeler ve listedeki adresler. Kendi başına hareket eder."
+            },
+            "strict": {
+                "title": "Sıkı",
+                "description": "Yalnızca listedeki adresler. Harekete geçmeden sorar."
+            },
+            "off": {
+                "title": "Kapalı",
+                "description": "E-posta almaz."
+            }
+        },
+        "levelLabel": "E-posta"
     },
     "coworkerRequests": {
         "askedBy": "{name} istedi · {title}"
+    },
+    "shareTeam": {
+        "title": "Coworker'ları paylaş",
+        "full": "{max} coworker, bir bağlantının sınırı",
+        "confirmTitle": "{count, plural, one {# coworker verileriyle gönderilsin mi?} other {# coworker verileriyle gönderilsin mi?}}",
+        "description": "{count, plural, =0 {Kimin gideceğini seçin} one {# coworker, tek bağlantı} other {# coworker, tek bağlantı}}",
+        "packing": "{count, plural, one {# coworker paketleniyor…} other {# coworker paketleniyor…}}",
+        "selectAll": "Tümünü seç",
+        "clear": "Temizle",
+        "search": "Coworker ara",
+        "nobody": "Henüz kimse yok",
+        "leftBehind": "{from} iş devrediyor: {to}",
+        "add": "Ekle"
+    },
+    "sharedTeam": {
+        "names": "{names} ve {count, plural, one {# kişi daha} other {# kişi daha}}",
+        "sentBy": "{name} size {count, plural, one {# coworker} other {# coworker}} gönderdi.",
+        "sentBySomeone": "Biri size {count, plural, one {# coworker} other {# coworker}} gönderdi.",
+        "apps": "Bağlanacak uygulamalar"
     }
 }

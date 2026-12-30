@@ -97,6 +97,19 @@
                 "description": "Leurs messages seront définitivement perdus. Archivez-les plutôt pour les garder.",
                 "confirm": "Supprimer"
             }
+        },
+        "folders": {
+            "title": "Dossiers",
+            "new": "Nouveau dossier",
+            "name": "Nom du dossier",
+            "rename": "Renommer",
+            "delete": "Supprimer le dossier",
+            "moreFor": "Plus d’actions pour {name}",
+            "moveTo": "Déplacer vers un dossier",
+            "takeOut": "Retirer du dossier",
+            "path": "Chemin du dossier",
+            "up": "Niveau supérieur",
+            "empty": "Dossier vide"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "Renommer",
         "label": "Nom de la conversation",
-        "failed": "Impossible de renommer. Réessayez."
+        "failed": "Impossible de renommer. Réessayez.",
+        "copySessionId": "Copier l'ID de session",
+        "sessionIdCopied": "ID de session copié",
+        "sessionIdCopyFailed": "Impossible de copier l'ID de session"
     },
     "threadBranch": {
         "needs": "Pour vous",
@@ -458,6 +474,9 @@
             "label": "Dépenser sans demander",
             "description": "Passe la validation du coût, pour que les tâches planifiées et déléguées utilisent les données payantes en votre absence."
         },
+        "skillWriting": {
+            "label": "Créer et modifier des skills"
+        },
         "keepConsentBanners": {
             "label": "Garder les bannières de cookies",
             "description": "Laisse les bannières de consentement sur la page sans rien accepter, pour voir un site comme un premier visiteur."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "Toute personne qui connaît l'URL peut lancer une exécution.",
         "verificationHmacHelper": "L'expéditeur signe le corps brut avec un secret partagé. Un appel avec une signature fausse ou absente est refusé.",
         "verificationBodyTokenHelper": "L'expéditeur place un jeton partagé dans le corps. Il est vérifié, puis retiré avant que le coworker voie la charge utile.",
+        "verificationJwt": "Jeton signé (JWT)",
+        "verificationJwtHelper": "L'expéditeur signe un jeton de courte durée avec sa clé privée (RS256 ou ES256). Il doit expirer dans l'heure et porter un jti, et chaque jeton ne sert qu'une fois.",
+        "publicKey": "Clé publique du Vault",
+        "publicKeyHelper": "Une variable avec la clé publique de l’expéditeur sur une ligne : un PEM avec \\n à ses retours à la ligne, son base64, un JWK ou un JWKS.",
+        "jwtHeader": "En-tête du jeton",
+        "jwtHeaderHelper": "L'en-tête qui transporte le jeton. Il peut être précédé de « Bearer ».",
+        "jwtIssuer": "Émetteur",
+        "jwtIssuerHelper": "Si renseigné, l'iss du jeton doit correspondre.",
+        "jwtAudience": "Audience",
+        "jwtAudienceHelper": "Si elle est renseignée, le aud du jeton doit l'inclure.",
+        "trusted": "Faire confiance aux appels vérifiés",
+        "trustedHelper": "Les appels qui passent la vérification lancent une exécution sans être analysés à la recherche d'ordres glissés. Ce que le coworker lit avec ses outils reste analysé.",
         "secret": "Secret du Vault",
         "secretPlaceholder": "Choisissez une variable",
         "secretHelper": "Seules les variables attachées à ce coworker sont listées.",
@@ -763,14 +794,13 @@
         "manage": "Gérer les connexions"
     },
     "coworkerRoutes": {
-        "title": "Routes",
-        "workspaceRoutes": "Routes du workspace",
-        "ownRoutes": "Routes propres",
         "followsReason": "Personnalisez pour changer les routes de ce coworker",
         "customize": "Personnaliser",
         "reset": "Utiliser les routes du workspace",
         "editWorkspace": "Modifier les routes du workspace",
-        "full": "{max} routes au maximum"
+        "full": "{max} routes au maximum",
+        "resetToBox": "Utiliser les routes de {box}",
+        "editBox": "Modifier les routes de {box}"
     },
     "runModelField": {
         "label": "Modèle",
@@ -900,29 +930,30 @@
         "cancel": "Annuler",
         "packing": "Préparation du coworker…",
         "createLink": "Créer le lien",
+        "addCoworkers": "Ajouter des coworkers",
         "carried": {
             "memories": "{count, plural, one {# souvenir} other {# souvenirs}}",
-            "database": "sa base de données ({size}, non analysée pour les secrets)",
+            "database": "{count, plural, one {sa base de données} other {leurs bases de données}} ({size}, non analysée pour les secrets)",
             "files": "{count, plural, one {# fichier du workspace} other {# fichiers du workspace}}"
         },
         "confirmTitle": "Envoyer {name} avec ses données ?",
-        "confirmDescription": "La copie contiendra {items}. Toute personne ayant le lien peut tout lire jusqu'à ce que vous le révoquiez."
+        "confirmDescription": "{count, plural, one {La copie contiendra} other {Les copies contiendront}} {items}. Toute personne ayant le lien peut tout lire jusqu'à ce que vous le révoquiez."
     },
     "shareAgentLink": {
         "label": "Lien de partage",
-        "reused": "Un lien avec ces mêmes réponses existait déjà pour ce coworker : le voici, plutôt qu'une deuxième copie.",
-        "fresh": "Toute personne ayant ce lien peut ajouter une copie de ce coworker à son propre board. Révoquez-le quand vous voulez.",
+        "reused": "{count, plural, one {Un lien avec ces mêmes réponses existait déjà pour ce coworker : le voici, plutôt qu'une deuxième copie.} other {Un lien avec ces mêmes réponses existait déjà pour ces coworkers : le voici, plutôt qu'une deuxième copie.}}",
+        "fresh": "{count, plural, one {Toute personne ayant ce lien peut ajouter une copie de ce coworker à son propre board. Révoquez-le quand vous voulez.} other {Toute personne ayant ce lien peut ajouter une copie de ces # coworkers à son propre board. Révoquez-le quand vous voulez.}}",
         "copy": "Copier le lien de partage"
     },
     "shareAgentSend": {
-        "alwaysTitle": "Toujours avec lui",
+        "alwaysTitle": "{count, plural, one {Toujours avec lui} other {Toujours avec eux}}",
         "always": {
-            "personality": "Sa personnalité",
-            "skills": "Ses skills",
-            "routines": "Ses routines",
-            "webhooks": "Ses webhooks"
+            "personality": "{count, plural, one {Sa personnalité} other {Leurs personnalités}}",
+            "skills": "{count, plural, one {Ses skills} other {Leurs skills}}",
+            "routines": "{count, plural, one {Ses routines} other {Leurs routines}}",
+            "webhooks": "{count, plural, one {Ses webhooks} other {Leurs webhooks}}"
         },
-        "dataTitle": "Ses données, si vous voulez",
+        "dataTitle": "{count, plural, one {Ses données, si vous voulez} other {Leurs données, si vous voulez}}",
         "memories": "Souvenirs",
         "memoriesCount": "{count, plural, one {# souvenir} other {# souvenirs}} · {size}",
         "memoriesEmpty": "Aucun souvenir pour l'instant",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "Impossible de révoquer ce lien",
         "revoked": "Lien révoqué",
-        "revokedDescription": "La copie qu'il contenait a été supprimée. Qui l'ouvre maintenant n'obtient rien.",
-        "label": "Liens de partage",
-        "helper": "Toute personne en ayant un peut ajouter une copie de ce coworker à son propre board.",
+        "revokedDescription": "{count, plural, one {La copie qu'il contenait a été supprimée. Qui l'ouvre maintenant n'obtient rien.} other {Les copies qu'il contenait ont été supprimées. Qui l'ouvre maintenant n'obtient rien.}}",
         "carried": {
             "memories": "Souvenirs",
             "database": "Base de données",
@@ -982,9 +1011,10 @@
         "notUsed": "Pas encore utilisé",
         "added": "Ajouté {count, plural, one {# fois} other {# fois}}",
         "agentOnly": "Le coworker seul, sans données",
+        "with": "Avec {names}",
         "copy": "Copier le lien de partage",
         "revokeTitle": "Révoquer ce lien de partage ?",
-        "revokeDescription": "La copie qu'il contient est supprimée immédiatement. Ceux qui ont déjà ajouté le coworker gardent le leur.",
+        "revokeDescription": "{count, plural, one {La copie qu'il contient est supprimée immédiatement. Ceux qui ont déjà ajouté le coworker gardent le leur.} other {Les # copies qu'il contient sont supprimées immédiatement. Ceux qui les ont déjà ajoutés gardent les leurs.}}",
         "revoke": "Révoquer",
         "revokeLabel": "Révoquer ce lien"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "Vous gérez ce coworker",
         "youCanUse": "Vous pouvez utiliser ce coworker",
-        "youManageViaBox": "Vous gérez ce coworker, via la Box {box}",
-        "youCanUseViaBox": "Vous pouvez utiliser ce coworker, via la Box {box}",
-        "viaBox": "via la Box {box}",
         "everyone": "Tout le workspace",
         "adminsOnly": "Admins uniquement",
         "peopleViaBox": "{count, plural, one {# personne} other {# personnes}}, via la Box {box}"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "Fiche du coworker"
     },
-    "agentAccessRow": {
-        "label": "Accès",
-        "manage": "Gérer l'accès"
-    },
     "agentCombobox": {
         "unassigned": "Non attribué",
         "selectMany": "Choisir des coworkers",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "Ce coworker doit-il être configuré après l'installation ?",
             "helper": "Répondez une fois. Toute personne qui installe ce coworker voit le résultat : un coworker sans réponse ne peut pas être publié."
+        },
+        "chiefOfStaff": {
+            "label": "Le Chief of Staff doit-il suivre des instructions d'installation ?",
+            "helper": "Envoyées comme premier message dans chaque workspace où ce modèle est installé.",
+            "instructionsHelper": "Rédigées à l'attention du Chief of Staff : il les lit et accueille la personne étape par étape."
         },
         "instructions": {
             "label": "Instructions d'installation",
@@ -1179,35 +1207,41 @@
         "name": "Nom",
         "inactive": "Ce coworker est inactif : sa configuration ne peut être ni chargée ni modifiée.",
         "active": {
-            "onLabel": "Allumé",
-            "offLabel": "Éteint",
-            "onHelper": "Il répond, lance ses routines et réagit à ses déclencheurs.",
-            "offHelper": "Il ne tourne pas et ne coûte rien. Tout est conservé.",
             "noFreeSlot": "Aucune place de coworker libre sur votre plan : éteignez un autre coworker ou passez à un plan supérieur.",
             "switchedOn": "{name} est allumé",
             "switchedOff": "{name} est éteint",
             "switchOnFailed": "Impossible d'allumer ce coworker",
             "switchOffFailed": "Impossible d'éteindre ce coworker"
         },
-        "soul": {
-            "label": "Âme (prompt système)",
-            "dialogTitle": "Modifier le prompt système",
-            "placeholder": "Tu es..."
-        },
         "verbosity": {
-            "label": "Verbosité",
-            "helper": "La longueur de ses réponses, pas la quantité de travail qu'il fait.",
             "minimal": "Minimale",
             "concise": "Concise",
             "normal": "Normale",
             "detailed": "Détaillée"
         },
         "notifications": {
-            "label": "Notifications",
-            "choose": "Choisir ce qui vous parvient"
+            "label": "Notifications"
         },
         "delete": "Supprimer le coworker",
-        "deleteButton": "Supprimer"
+        "deleteButton": "Supprimer",
+        "groups": {
+            "identity": "Identité",
+            "answers": "Réponses",
+            "access": "Accès et notifications"
+        },
+        "rows": {
+            "active": "Actif",
+            "instructions": "Instructions",
+            "emptyInstructions": "À écrire",
+            "replyLength": "Longueur des réponses",
+            "routing": "Routage intelligent",
+            "routes": "{count, plural, one {# route} other {# routes}}",
+            "backups": "Modèles de secours",
+            "noBackups": "Aucun",
+            "people": "Personnes",
+            "links": "Liens de partage",
+            "variables": "Variables"
+        }
     },
     "coworkerLook": {
         "color": "Couleur",
@@ -1426,7 +1460,8 @@
         "placeCaption": "Déposez-le sur votre board, prêt à tourner.",
         "trialAdd": "Démarrer l'essai et l'ajouter",
         "planAdd": "S'abonner à {price}/mois et l'ajouter",
-        "add": "Ajouter à mon board"
+        "add": "Ajouter à mon board",
+        "addAll": "{count, plural, one {Ajouter à mon board} other {Ajouter les # à mon board}}"
     },
     "schedule": {
         "onceOn": "Une fois, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "Vos instructions",
         "helper": "Comment le Chief of Staff doit s'adresser à vous et travailler avec vous. Vous seul les voyez, et il les suit dans chacune de vos conversations. Jusqu'à {max, number} caractères.",
-        "dialogTitle": "Vos instructions au Chief of Staff",
-        "placeholder": "Ne m'appelez jamais par mon prénom. Réponses courtes."
+        "dialogTitle": "Vos instructions au Chief of Staff"
     },
     "coworkerBackups": {
         "workspaceChain": "Chaîne du workspace",
@@ -1527,7 +1561,6 @@
         "copy": "Copier l’adresse",
         "senderNameLabel": "Nom d'expéditeur",
         "allowedLabel": "Aussi autorisés",
-        "allowedHelper": "Les membres du workspace peuvent toujours écrire.",
         "addSender": "Ajouter un expéditeur",
         "addPlaceholder": "name@company.com ou @company.com",
         "add": "Ajouter",
@@ -1542,16 +1575,55 @@
             "ignore": "Ignorer"
         },
         "addressInput": "Adresse",
-        "locked": "Conservée après un renommage",
         "availability": {
             "checking": "Vérification",
             "taken": "Prise",
             "availableForGood": "Disponible. Modification impossible ensuite",
             "failed": "Non vérifiée. Nouvel essai en cours"
         },
-        "pick": "Utiliser {address}"
+        "pick": "Utiliser {address}",
+        "offForWorkspace": "Désactivé pour tout le workspace",
+        "listLabel": "Autorisés",
+        "newAddress": "Nouvelle adresse",
+        "newAddressConfirm": "L’ancienne adresse cessera de fonctionner.",
+        "change": "Changer",
+        "cancel": "Annuler",
+        "level": {
+            "open": {
+                "title": "Ouvert",
+                "description": "Membres et adresses listées. Agit seul."
+            },
+            "strict": {
+                "title": "Strict",
+                "description": "Adresses listées uniquement. Demande avant d’agir."
+            },
+            "off": {
+                "title": "Désactivé",
+                "description": "Ne reçoit aucun e-mail."
+            }
+        },
+        "levelLabel": "E-mails"
     },
     "coworkerRequests": {
         "askedBy": "{name} a demandé · {title}"
+    },
+    "shareTeam": {
+        "title": "Partager des coworkers",
+        "full": "{max} coworkers, le maximum par lien",
+        "confirmTitle": "{count, plural, one {Envoyer # coworker avec ses données ?} other {Envoyer # coworkers avec leurs données ?}}",
+        "description": "{count, plural, =0 {Choisissez qui part} one {# coworker, un lien} other {# coworkers, un lien}}",
+        "packing": "{count, plural, one {Préparation de # coworker…} other {Préparation de # coworkers…}}",
+        "selectAll": "Tout sélectionner",
+        "clear": "Désélectionner",
+        "search": "Rechercher un coworker",
+        "nobody": "Personne",
+        "leftBehind": "{from} délègue à {to}",
+        "add": "Ajouter"
+    },
+    "sharedTeam": {
+        "names": "{names} et {count, plural, one {# autre} other {# autres}}",
+        "sentBy": "{name} vous a envoyé {count, plural, one {# coworker} other {# coworkers}}.",
+        "sentBySomeone": "Quelqu'un vous a envoyé {count, plural, one {# coworker} other {# coworkers}}.",
+        "apps": "Apps à connecter"
     }
 }

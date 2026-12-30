@@ -44,6 +44,7 @@
         "coworkerApps": "تطبيقاته",
         "serversAndKeys": "الخوادم والمفاتيح",
         "secret": "سر",
+        "api": "API",
         "server": "خادم MCP",
         "addOnWeb": "أضف خادمًا أو مفتاحًا على {host}",
         "everyone": "كل الزملاء",
@@ -92,7 +93,17 @@
         "failedSignIn": "لم يكتمل تسجيل الدخول إلى {name}. أعد المحاولة ووافق على الصلاحيات التي يطلبها {name}.",
         "webOnly": "يختار هذا التطبيق حسابه على الويب. أضفه من {host}.",
         "finePrintPlain": "سيتبادل {brand} المعلومات مع {name} لربط حسابك.",
-        "priceTitle": "يُدفع من رصيد {brand} الخاص بك"
+        "priceTitle": "يُدفع من رصيد {brand} الخاص بك",
+        "nameTitle": "سمِّ هذا الحساب",
+        "nameFailed": "تعذّر حفظ الاسم. أعد المحاولة."
+    },
+    "naming": {
+        "label": "اسم الحساب",
+        "work": "العمل",
+        "personal": "شخصي",
+        "required": "أعطِ هذا الحساب اسمًا.",
+        "taken": "يوجد حساب {app} آخر بهذا الاسم.",
+        "save": "حفظ"
     },
     "access": {
         "title": "من يمكنه استخدامه؟",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "سيفقده كل زميل يستخدمه.",
         "failed": "تعذّر حفظ التغيير",
         "posting": "النشر",
-        "askBeforePosting": "اسأل قبل النشر"
+        "askBeforePosting": "اسأل قبل النشر",
+        "value": "القيمة",
+        "replace": "استبدال",
+        "replaced": "تم الاستبدال"
     },
     "driveAccess": {
         "title": "الوصول",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "أضف حسابًا من {host}",
         "subscribe": "اختيار خطة",
         "askAdmin": "يربط المسؤول الحسابات",
+        "askAdminToBuy": "اطلب من أحد المسؤولين إضافة حساب",
         "paused": "متوقف مع مساحة العمل",
         "managedFull": "جميع الحسابات مستخدمة",
         "trial": "مجانًا لمدة {days} أيام",
@@ -226,6 +241,15 @@
         "done": "تم",
         "mcp": "خادم MCP",
         "key": "مفتاح API",
+        "api": "API",
+        "apiUrl": "العنوان",
+        "methods": "الأساليب المسموح بها",
+        "authBasic": "أساسي",
+        "authBearer": "رمز Bearer",
+        "authNone": "بدون",
+        "username": "اسم المستخدم",
+        "password": "كلمة المرور",
+        "token": "الرمز",
         "name": "الاسم",
         "url": "عنوان الخادم",
         "header": "الترويسة (اختياري)",

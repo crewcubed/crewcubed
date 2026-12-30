@@ -9,7 +9,7 @@ export const VAULT_TOOL_DEFS = [
     {
         name: 'list_vault',
         description:
-            "The workspace's Vault: every app account, custom MCP server and secret it keeps once for its coworkers, and the paid app accounts (LinkedIn Pro, WhatsApp Pro). Each entry says whether it works (`status`: \"active\", \"needs_auth\" waiting for a sign-in, \"needs_config\" waiting for a credential), which coworkers hold it, or `sharedWithAll` when every coworker does, and `canChange` when this key may change it. Coworkers this key cannot see are only counted in `hiddenCoworkers`. `coworkers` lists the ones it can see, with `canManage` when it may lend them an entry. No value, variable name or token ever comes out. Signing an entry in and typing its credentials happen in the Rerun app (workspace menu, Vault), never here: add_vault_entry adds an app or a custom MCP server without any. A workspace whose machine keeps no Vault answers available: false; its apps are then connected coworker by coworker with attach_connector.",
+            "The workspace's Vault: the app accounts, custom MCP servers and secrets it keeps once for its coworkers, and the paid app accounts (LinkedIn Pro, WhatsApp Pro). A key whose member is limited to some Boxes only gets those used in its Boxes, by the Chief of Staff or by no coworker yet. Each entry says whether it works (`status`: \"active\", \"needs_auth\" waiting for a sign-in, \"needs_config\" waiting for a credential), which coworkers hold it, or `sharedWithAll` when every coworker does, and `canChange` when this key may change it. Coworkers this key cannot see are only counted in `hiddenCoworkers`. `coworkers` lists the ones it can see, with `canManage` when it may lend them an entry. No value, variable name or token ever comes out. Signing an entry in and typing its credentials happen in the Rerun app (workspace menu, Vault), never here: add_vault_entry adds an app or a custom MCP server without any. A workspace whose machine keeps no Vault answers available: false; its apps are then connected coworker by coworker with attach_connector.",
         inputSchema: { type: 'object', properties: {} },
     },
     {
@@ -81,6 +81,19 @@ export const VAULT_TOOL_DEFS = [
                 name: { type: ['string', 'null'], maxLength: VAULT_ENTRY_NAME_MAX },
             },
             required: ['entryId', 'name'],
+        },
+    },
+    {
+        name: 'set_vault_entry_approval',
+        description:
+            'Switch "Ask before posting" on or off for an app account or custom MCP server of the Vault (askBeforeWriting in list_vault). While on, every coworker holding the entry, in the chat and in its scheduled tasks and triggers alike, runs a tool of it that posts, sends, creates, changes or deletes only once a person approved that exact call on an approval card; a changed text asks again, and tools that only read go through. It holds the MCP tools of the entry only, never a browser, a shell or an app reached without MCP. The coworker needs its Request approval capability, without which those calls are refused. A secret has no MCP server and is refused, and so is a paid app account of paidAccounts (LinkedIn Pro, WhatsApp Pro), which has no such setting yet. Needs the right to change the entry (canChange in list_vault). Returns the entry as list_vault shows it.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                entryId: { type: 'string', description: 'The id of an app account or a custom MCP server, from list_vault.' },
+                askBeforeWriting: { type: 'boolean' },
+            },
+            required: ['entryId', 'askBeforeWriting'],
         },
     },
     {

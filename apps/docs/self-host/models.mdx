@@ -23,7 +23,7 @@ Without `OPENROUTER_API_KEY`, a coworker on a Rerun model answers with an error 
 
 A workspace set to the Europe or United States [region](/privacy#rerun-credit-models) runs them through `eu.openrouter.ai` or `us.openrouter.ai`, which only answer to the key of an OpenRouter Business account.
 
-The OpenRouter model behind each tier is set in `RERUN_UPSTREAM_MODELS`, in `apps/ui/lib/engine/constants.ts`. Change it and rebuild to run a tier on another model. The same key also transcribes voice messages: see [Configuration](/self-host/configuration#ai) for the models of the Chief of Staff and its helpers.
+The OpenRouter model behind each tier is set in `RERUN_UPSTREAM_MODELS`, in `packages/contracts/src/agent.ts`. Change it and rebuild to run a tier on another model. The same key also transcribes voice messages: see [Configuration](/self-host/configuration#ai) for the models of the Chief of Staff and its helpers.
 
 ## Your own API keys
 
@@ -40,7 +40,7 @@ Open the workspace menu, the pill in the top left corner, click **AI providers**
 
 A new OpenRouter connection runs Claude Sonnet 5.6 until you pick another model. Fable and Opus are one pick away, but they cost more per step on your OpenRouter credits, Fable several times more. When the OpenRouter key is your only provider, every coworker and the Chief of Staff run on the model you pick.
 
-New models reach every connection without a rebuild: a Trigger.dev task of the app (`model-discovery-daily`, 06:20 Paris time) reads the public lists of `models.dev` and `openrouter.ai`, no key needed, and the engines take what it found. A model both lists drop for 3 days moves the coworkers on it to its successor. See [New and retired models](/agents/configure#new-and-retired-models).
+New models reach every connection without a rebuild: a Trigger.dev task of the app (`model-discovery-daily`, 06:20 Paris time) reads the public lists of `models.dev` and `openrouter.ai`, no key needed, and the engines take what it found, along with the models a new version of the app adds to its own list. A model both lists drop for 3 days moves the coworkers on it to its successor. See [New and retired models](/agents/configure#new-and-retired-models).
 
 <Shot src="/images/self-host/models/your-api-keys" alt="The API keys section of AI providers, with a tile for Anthropic, OpenAI, Google, OpenRouter and Custom endpoint" />
 
@@ -86,6 +86,8 @@ A reasoning model's thinking, such as DeepSeek's or Mistral Large's (`mistral-la
 The engine is the one that calls the server, so the address has to work from the engine, not from your browser. With the Docker Compose setup, `localhost` inside the engine container is the container itself: Rerun tries `host.docker.internal` for you when `localhost` does not answer. It also tries `https` for an `http` address and adds `/v1` when you left it out, and the address that worked is the one saved. A new address typed in the connection later goes through the same check, and is only kept once the server answers there.
 
 A server behind a gate that wants more than a key, such as Cloudflare Access, takes headers of your own: click **Add headers** under the key and add each one by name and value (`CF-Access-Client-Id` and `CF-Access-Client-Secret` for a Cloudflare service token, see [Behind Cloudflare Access](/agents/configure#behind-cloudflare-access)). Up to 20 headers, stored as secrets: `Authorization` stays the key's, and `Host`, `Content-Type`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Keep-Alive`, `Upgrade` and `Expect` are refused. A value takes plain characters only: a pasted curly quote or a line break is refused.
+
+[Command Code](https://commandcode.ai/docs/provider#session-id) refuses a request that does not name its conversation. Rerun sends that header, `CommandCode-Session-Id`, on its own when the address is on `commandcode.ai`, with one value per conversation: there is nothing to add, and a value typed by hand is replaced.
 
 <Warning>
   Ollama keeps a 4k-token context by default, and a coworker's instructions and tools alone take about 21k. Start Ollama with `OLLAMA_CONTEXT_LENGTH=32768` (or more) or the model reads a cut prompt without saying so. On Linux, also set `OLLAMA_HOST=0.0.0.0` so the engine's container can reach it.

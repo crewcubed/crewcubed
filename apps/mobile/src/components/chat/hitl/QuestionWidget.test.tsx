@@ -1,34 +1,44 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
+import { Alert } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
+import { AttachPanelScope } from '../attach/AttachPanel'
 import type { ComposerAttachment } from '../attachments'
 import { QuestionWidget } from './QuestionWidget'
+
+type PasteListener = (event: { uris: string[] }) => void
+type FakePasteModule = { listeners: Set<PasteListener>; addListener: (name: string, listener: PasteListener) => { remove: () => void } }
+
+// Built inside the factory: `./QuestionWidget` reads the module before this file's own constants exist.
+jest.mock('expo', () => {
+    const actual = jest.requireActual('expo')
+    const listeners = new Set<PasteListener>()
+    const pasteModule: FakePasteModule = {
+        listeners,
+        addListener: (name, listener) => {
+            if (name === 'onPasteImages') listeners.add(listener)
+            return { remove: () => listeners.delete(listener) }
+        },
+    }
+    return { ...actual, fakePasteModule: pasteModule, requireOptionalNativeModule: (name: string) => (name === 'ComposerPaste' ? pasteModule : actual.requireOptionalNativeModule(name)) }
+})
+
+const mockPasteModule = jest.requireMock<{ fakePasteModule: FakePasteModule }>('expo').fakePasteModule
+const pasteImages = (uris: string[]) => act(() => mockPasteModule.listeners.forEach(listener => listener({ uris })))
 
 jest.mock('@/lib/haptics', () => ({ selectionAsync: jest.fn(), impactAsync: jest.fn(), ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' } }))
 jest.mock('@/components/ui/BorderBeam', () => ({ BorderBeam: () => null }))
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ session: null, me: null }) }))
 
-// The attach menu is a SwiftUI host, which Jest cannot mount: its rows are drawn as plain buttons so
-// the pick, the upload and the path the message names are exercised for real.
-jest.mock('@/components/ui/NativeMenu', () => {
-    const React = require('react')
-    const { Pressable, View } = require('react-native')
-    return {
-        NativeMenu: ({ trigger, children }: { trigger: unknown; children: unknown }) => React.createElement(View, null, trigger, children),
-        MenuItem: ({ label, onPress }: { label: string; onPress: () => void }) => React.createElement(Pressable, { accessibilityLabel: label, accessibilityRole: 'button', onPress }),
-        MenuToggle: () => null,
-        MenuSection: ({ children }: { children: unknown }) => children,
-        SubMenu: ({ children }: { children: unknown }) => children,
-    }
-})
-
+jest.mock('expo-router', () => ({ useFocusEffect: () => {} }))
+jest.mock('expo-camera', () => ({ CameraView: () => null, useCameraPermissions: () => [null, jest.fn()] }))
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('expo-document-picker', () => ({
     getDocumentAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: 'file:///skill.zip', name: 'skill.zip', mimeType: 'application/zip', size: 2048 }] })),
 }))
 
 jest.mock('expo-image-picker', () => ({
     launchImageLibraryAsync: jest.fn(async () => ({ canceled: true })),
-    launchCameraAsync: jest.fn(async () => ({ canceled: true })),
-    requestCameraPermissionsAsync: jest.fn(async () => ({ granted: false })),
     UIImagePickerPreferredAssetRepresentationMode: { Compatible: 'compatible' },
 }))
 
@@ -39,7 +49,13 @@ type AnswerTools = { upload?: (attachment: ComposerAttachment) => Promise<string
 async function setup(input: Record<string, unknown>, tools: AnswerTools = {}) {
     const onAnswer = jest.fn()
     const onDismiss = jest.fn()
-    await render(<QuestionWidget pending={pending(input)} agentId="a1" coworkerName="Scout" webUrl="" onAnswer={onAnswer} onDismiss={onDismiss} {...tools} />)
+    await render(
+        <GestureHandlerRootView>
+            <AttachPanelScope topBar={0}>
+                <QuestionWidget pending={pending(input)} agentId="a1" coworkerName="Scout" webUrl="" onAnswer={onAnswer} onDismiss={onDismiss} {...tools} />
+            </AttachPanelScope>
+        </GestureHandlerRootView>
+    )
     return { onAnswer, onDismiss }
 }
 
@@ -106,17 +122,86 @@ describe('QuestionWidget', () => {
     it('attaches a file to the answer, uploads it, and names its path in the message', async () => {
         const upload = jest.fn(async () => 'chat-uploads/mtr4k52x-lBg1lF-skill.zip')
         const { onAnswer } = await setup({ questions: [{ question: 'Which folder?', options: [] }] }, { upload })
+        await fireEvent.press(screen.getByLabelText('Attach'))
         await fireEvent.press(screen.getByLabelText('Files'))
         await waitFor(() => expect(screen.getByText('skill.zip')).toBeTruthy())
         await fireEvent.press(screen.getByLabelText('Send'))
         await waitFor(() => expect(onAnswer).toHaveBeenCalledWith('Here are my answers:\n\n**Which folder?**\nAttached: skill.zip\n\n[Attachments added to your workspace: chat-uploads/mtr4k52x-lBg1lF-skill.zip]'))
-        expect(upload).toHaveBeenCalledWith(expect.objectContaining({ name: 'skill.zip' }))
+        expect(upload).toHaveBeenCalledWith(expect.objectContaining({ name: 'skill.zip' }), expect.any(AbortSignal))
+    })
+
+    describe('a screenshot pasted into the answer field', () => {
+        afterEach(() => mockPasteModule.listeners.clear())
+
+        it('becomes an attachment of the answer, uploaded and named in the message', async () => {
+            const upload = jest.fn(async () => 'chat-uploads/mtr4k52x-pasted-1.jpg')
+            const { onAnswer } = await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload })
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            await pasteImages(['file:///cache/composer-paste/pasted-1.jpg'])
+            expect(screen.getByLabelText('pasted-1.jpg')).toBeTruthy()
+            await fireEvent.press(screen.getByLabelText('Send'))
+            await waitFor(() => expect(onAnswer).toHaveBeenCalledWith(expect.stringContaining('chat-uploads/mtr4k52x-pasted-1.jpg')))
+            expect(upload).toHaveBeenCalledWith(expect.objectContaining({ uri: 'file:///cache/composer-paste/pasted-1.jpg', mimeType: 'image/jpeg' }), expect.any(AbortSignal))
+        })
+
+        it('sits under the id the native paste looks for', async () => {
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload: jest.fn(async () => '') })
+            expect(within(screen.getByTestId('composer-input')).getByTestId('hitl-answer')).toBeTruthy()
+            expect(screen.getByTestId('composer-input')).toHaveProp('collapsable', false)
+        })
+
+        it('is not listened to when the answer cannot carry a file', async () => {
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] })
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            expect(mockPasteModule.listeners.size).toBe(0)
+        })
+
+        it('keeps five files at most and says what was left out', async () => {
+            const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload: jest.fn(async () => '') })
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            await pasteImages(Array.from({ length: 6 }, (_, at) => `file:///cache/composer-paste/pasted-${at + 1}.jpg`))
+            expect(screen.getByLabelText('pasted-5.jpg')).toBeTruthy()
+            expect(screen.queryByLabelText('pasted-6.jpg')).toBeNull()
+            expect(alert).toHaveBeenCalledWith('Too many files', expect.stringContaining('pasted-6.jpg'))
+            alert.mockRestore()
+        })
+
+        it('keeps the pasted image when the text pasted with it arrives before the card draws again', async () => {
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload: jest.fn(async () => '') })
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            const typeBeforeRedraw = screen.getByTestId('hitl-answer').props.onChangeText as (text: string) => void
+            await act(() => {
+                mockPasteModule.listeners.forEach(listener => listener({ uris: ['file:///cache/composer-paste/pasted-1.jpg'] }))
+                typeBeforeRedraw('The error')
+            })
+            expect(screen.getByLabelText('pasted-1.jpg')).toBeTruthy()
+            expect(screen.getByTestId('hitl-answer')).toHaveProp('value', 'The error')
+        })
+
+        it('stops listening while the answer is on its way', async () => {
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload: jest.fn(() => new Promise<string>(() => {})) })
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            await pasteImages(['file:///cache/composer-paste/pasted-1.jpg'])
+            await fireEvent.press(screen.getByLabelText('Send'))
+            await waitFor(() => expect(mockPasteModule.listeners.size).toBe(0))
+        })
+
+        it('is listened to only while the field is focused', async () => {
+            await setup({ questions: [{ question: 'Can you send the error?', options: [] }] }, { upload: jest.fn(async () => '') })
+            expect(mockPasteModule.listeners.size).toBe(0)
+            await fireEvent(screen.getByTestId('hitl-answer'), 'focus')
+            expect(mockPasteModule.listeners.size).toBe(1)
+            await fireEvent(screen.getByTestId('hitl-answer'), 'blur')
+            expect(mockPasteModule.listeners.size).toBe(0)
+        })
     })
 
     it('puts the paperclip and the microphone to rest while the files are on their way out', async () => {
         const upload = jest.fn(() => new Promise<string>(() => {}))
         const transcribe = jest.fn(async () => '')
         await setup({ questions: [{ question: 'Which folder?', options: [] }] }, { upload, transcribe })
+        await fireEvent.press(screen.getByLabelText('Attach'))
         await fireEvent.press(screen.getByLabelText('Files'))
         await waitFor(() => expect(screen.getByText('skill.zip')).toBeTruthy())
         await fireEvent.press(screen.getByLabelText('Send'))

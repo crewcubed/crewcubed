@@ -1,9 +1,9 @@
 import { SIDE_QUESTION_COMMAND, type SkillSummary } from '@rerun/contracts'
 import { type ReactNode, type Ref, useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from 'react'
-import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native'
+import { Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native'
 import { useTranslations } from 'use-intl'
 
-import { addHardwareReturnListener, addPasteImagesListener } from '@/chat/composer-paste'
+import { addHardwareReturnListener, addPasteImagesListener, PASTE_TARGET_TEST_ID } from '@/chat/composer-paste'
 import { useGlassStyle } from '@/components/ui/GlassButton'
 import { GlassSurface } from '@/components/ui/GlassSurface'
 import * as Haptics from '@/lib/haptics'
@@ -13,10 +13,10 @@ import { fonts, radius, spacing } from '@/theme/tokens'
 import type { Model } from '@/types/model'
 
 import { AttachmentStrip } from './AttachmentStrip'
-import { imageAttachment, type ComposerAttachment } from './attachments'
-import { AttachMenu, CONTROL, ModelChip, RoundButton } from './ComposerControls'
+import { attachmentKey, imageAttachment, type ComposerAttachment } from './attachments'
+import { AttachToggle, COMMAND_ICONS, CONTROL, ModelChip, RoundButton } from './ComposerControls'
 import { MentionSuggestions } from './MentionSuggestions'
-import { insertAtCaret, insertMention, insertTrigger, MENTION_TRIGGERS, mentionItems, mentionQueryAt, pickable, type MentionAgent, type MentionComputer, type MentionItem, type MentionPeople, type MentionTrigger } from './mentions'
+import { COMMAND_KEY, insertMention, insertTrigger, MENTION_TRIGGERS, mentionItems, mentionQueryAt, pickable, type MentionAgent, type MentionComputer, type MentionItem, type MentionPeople, type MentionTrigger } from './mentions'
 import { useAttachmentPicker } from './useAttachmentPicker'
 import { useVoiceMessage, type VoiceSender } from './useVoiceMessage'
 import { VoiceRecorderBar } from './VoiceRecorderBar'
@@ -66,6 +66,19 @@ type ComposerProps = {
 
 const SIDE_QUESTION_PREFIX = new RegExp(`^/${SIDE_QUESTION_COMMAND}\\s`)
 
+// The tap on Send makes iOS apply the correction waiting on the last word: the whole text, corrected,
+// comes back in the same instant, after the send emptied the draft, and would fill it again (RER-1825).
+// Gboard sends no such echo, so Android takes every change as typed.
+const AUTOCORRECT_ECHO_MS = 300
+const KEYBOARD_ECHOES_SENT_TEXT = Platform.OS === 'ios'
+
+// The correction may split the last word or expand a text replacement ("omw"), so only what comes before it is
+// compared. A one-word message leaves nothing to compare: only the echo comes back before the emptied field is drawn.
+function isAutocorrectEcho(sent: string, text: string, stillShown: boolean): boolean {
+    const beforeLastWord = sent.trimEnd().replace(/\S+$/, '')
+    return beforeLastWord ? text.startsWith(beforeLastWord) : stillShown
+}
+
 // A pill at rest, a card once in use (focused, holding text or attachments, or listening).
 export function Composer({ value, onChangeText, attachments = [], onAttachmentsChange = () => {}, onSend, onStop, running, sending = false, placeholder, model, onOpenModel, modelOf, context, canAttach = true, voice, skills = [], mentionAgents = [], mentionComputers = [], mentionPeople = null, triggers = MENTION_TRIGGERS, autoFocus, side, sendDisabled = false, header, ref }: ComposerProps) {
     noteRender('Composer')
@@ -78,12 +91,15 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
     // Where the caret goes once the text a menu just wrote is on screen.
     const pendingCaret = useRef<number | null>(null)
     const t = useTranslations('mobileChat.composer')
-    const { add, pickPhotos, takePhoto, pickFiles } = useAttachmentPicker(attachments, onAttachmentsChange)
+    const { add, panel } = useAttachmentPicker(attachments, onAttachmentsChange, {
+        focus: () => input.current?.focus(),
+        actions: [...(side && !side.mode ? [{ key: 'side', label: t('commands.side.menuLabel'), icon: 'message-circle-question-fill' as const, onPress: side.enter }] : []), ...triggers.map(trigger => ({ key: trigger, label: t(`commands.${COMMAND_KEY[trigger]}.menuLabel`), icon: COMMAND_ICONS[trigger], onPress: () => pickCommand(trigger) }))],
+    })
     const recorder = useVoiceMessage(voice)
     const recording = recorder.status !== 'idle'
     // A recording started before the machine left keeps its sender: only a new one waits.
     const canRecord = Boolean(voice) && !sendDisabled
-    const expanded = focused || value.length > 0 || attachments.length > 0 || recording
+    const expanded = panel.shown || focused || value.length > 0 || attachments.length > 0 || recording
     const card = expanded || Boolean(header)
     const hasText = value.trim().length > 0
     const canSend = (hasText || attachments.length > 0) && !sendDisabled
@@ -100,7 +116,17 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
         pendingCaret.current = null
     }, [value])
 
+    const lastSent = useRef<{ text: string; at: number } | null>(null)
+    const send = () => {
+        if (KEYBOARD_ECHOES_SENT_TEXT) lastSent.current = { text: value, at: Date.now() }
+        if (panel.shown) panel.close({ toKeyboard: false })
+        onSend()
+    }
+
     const changeText = (text: string) => {
+        const sent = lastSent.current
+        lastSent.current = null
+        if (sent && Date.now() - sent.at < AUTOCORRECT_ECHO_MS && isAutocorrectEcho(sent.text, text, value === sent.text)) return
         if (side && !side.mode && SIDE_QUESTION_PREFIX.test(text)) {
             side.enter()
             onChangeText(text.replace(SIDE_QUESTION_PREFIX, ''))
@@ -108,7 +134,6 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
         }
         onChangeText(text)
     }
-    const onSide = side && !side.mode ? side.enter : undefined
 
     const write = (next: { text: string; caret: number }) => {
         pendingCaret.current = next.caret
@@ -127,11 +152,6 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
         input.current?.focus()
     }
 
-    const pickSkill = (slug: string) => {
-        write(insertAtCaret(value, Math.min(caret, value.length), `/${slug}`))
-        input.current?.focus()
-    }
-
     // Only the composer being typed in: the pager keeps its neighbours' composers mounted.
     const onPasted = useEffectEvent((uris: string[]) => add(uris.map(imageAttachment)))
     useEffect(() => {
@@ -142,7 +162,7 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
     const onHardwareReturn = useEffectEvent(() => {
         const first = mention ? suggestions.find(pickable) : undefined
         if (first) pickMention(first)
-        else if (canSend && !sending) onSend()
+        else if (canSend && !sending) send()
     })
     useEffect(() => {
         if (!focused) return
@@ -150,7 +170,13 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
     }, [focused])
 
     const startRecording = async () => {
+        if (panel.shown) panel.close({ toKeyboard: false })
         if (await recorder.start()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    }
+
+    const onFocus = () => {
+        setFocused(true)
+        if (panel.shown) panel.close({ toKeyboard: true })
     }
 
     const stop = () => {
@@ -161,7 +187,7 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
     // As on the web: with nothing to send the mic is the main action, or stop while a turn runs (a question
     // on the side can still be spoken beside it); once there is something to send, send takes over and the
     // mic steps back (or out, for text).
-    const sendButton = <RoundButton symbol="arrow-up" label={t('send')} tone="primary" busy={sending} onPress={() => onSend()} />
+    const sendButton = <RoundButton symbol="arrow-up" label={t('send')} tone="primary" busy={sending} onPress={send} />
     const actions = running ? (
         canSend ? (
             <>
@@ -196,9 +222,9 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
             <View style={{ borderRadius: card ? radius.xl : radius.pill, borderCurve: 'continuous', paddingHorizontal: expanded ? spacing.md : spacing.sm, paddingTop: header ? spacing.md - 2 : expanded ? spacing.md : spacing.sm, paddingBottom: spacing.sm, gap: spacing.sm }}>
                 <GlassSurface key={theme.scheme} testID="composer-glass" pointerEvents="none" colorScheme={theme.scheme} glassEffectStyle={glass} style={[StyleSheet.absoluteFill, { borderRadius: card ? radius.xl : radius.pill, borderCurve: 'continuous' }]} />
                 {header && <View style={{ paddingHorizontal: expanded ? 0 : spacing.xs }}>{header}</View>}
-                {expanded && attachments.length > 0 && <AttachmentStrip attachments={attachments} onRemove={uri => onAttachmentsChange(attachments.filter(attachment => attachment.uri !== uri))} />}
+                {expanded && attachments.length > 0 && <AttachmentStrip attachments={attachments} onRemove={key => onAttachmentsChange(attachments.filter(attachment => attachmentKey(attachment) !== key))} />}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                    {!expanded && canAttach && <AttachMenu onPhotos={pickPhotos} onCamera={takePhoto} onFiles={pickFiles} skills={skills ?? []} onSkill={pickSkill} commands={{ triggers, onPick: pickCommand }} onSide={onSide} />}
+                    {!expanded && canAttach && <AttachToggle panel={panel} />}
                     {recorder.status === 'idle' ? (
                         <View style={{ flex: 1 }}>
                             {/* A multiline input wraps its placeholder: this one stays on a single line, cut short. */}
@@ -208,7 +234,7 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
                                 </Text>
                             )}
                             {/* Emptied from code after a send, iOS still measures the text it held: a fixed height while empty brings it back to one line. */}
-                            <TextInput ref={input} value={value} onChangeText={changeText} onSelectionChange={event => setCaret(event.nativeEvent.selection.end)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} autoFocus={autoFocus} multiline accessibilityLabel={placeholder} testID="composer-input" style={[inputText, { minHeight: expanded ? 44 : CONTROL, maxHeight: 132, color: theme.foreground }, value.length === 0 && { height: expanded ? 44 : CONTROL }]} />
+                            <TextInput ref={input} value={value} onChangeText={changeText} onSelectionChange={event => setCaret(event.nativeEvent.selection.end)} onFocus={onFocus} onBlur={() => setFocused(false)} autoFocus={autoFocus} multiline accessibilityLabel={placeholder} testID={PASTE_TARGET_TEST_ID} style={[inputText, { minHeight: expanded ? 44 : CONTROL, maxHeight: 132, color: theme.foreground }, value.length === 0 && { height: expanded ? 44 : CONTROL }]} />
                         </View>
                     ) : (
                         <VoiceRecorderBar status={recorder.status} error={recorder.error} getLiveState={recorder.getLiveState} />
@@ -225,7 +251,7 @@ export function Composer({ value, onChangeText, attachments = [], onAttachmentsC
                             </>
                         ) : (
                             <>
-                                {canAttach && <AttachMenu onPhotos={pickPhotos} onCamera={takePhoto} onFiles={pickFiles} skills={skills ?? []} onSkill={pickSkill} commands={{ triggers, onPick: pickCommand }} onSide={onSide} />}
+                                {canAttach && <AttachToggle panel={panel} />}
                                 <View style={{ flex: 1 }} />
                                 {context}
                                 {model && onOpenModel && <ModelChip model={model} onPress={onOpenModel} confirmation={modelOf} />}

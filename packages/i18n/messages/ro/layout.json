@@ -303,7 +303,7 @@
     "settings": {
         "title": "Setări",
         "workspaceSettings": "Setările spațiului de lucru",
-        "eyebrow": "Setările spațiului de lucru · {group}",
+        "breadcrumb": "Cale de navigare",
         "back": "Înapoi la aplicație",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "Preferințe",
                 "description": "Limbă, temă și dimensiunea textului."
+            },
+            "email": {
+                "label": "E-mail",
+                "description": "Adresele coworkerilor."
             }
         },
         "signOut": "Deconectați-vă",
@@ -393,6 +397,30 @@
             "desktop": "Aplicația desktop",
             "photo": "Fotografie și nume"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "Actualizare disponibilă",
+            "short": "Actualizare",
+            "description": "Coworkerii fac o pauză în timpul instalării."
+        },
+        "waiting": {
+            "title": "Actualizare programată",
+            "short": "Programată",
+            "description": "Mașina repornește imediat."
+        },
+        "failed": {
+            "title": "Actualizarea nu s-a încheiat",
+            "short": "Actualizare",
+            "description": "Mașina este încă la versiunea anterioară."
+        },
+        "confirm": {
+            "title": "Actualizați spațiul de lucru?",
+            "description": "Mașina repornește timp de câteva secunde. Lucrările în curs se opresc.",
+            "action": "Actualizați"
+        },
+        "action": "Actualizați spațiul de lucru",
+        "dismiss": "Ascundeți până la următoarea"
     },
     "machineState": {
         "backup": {

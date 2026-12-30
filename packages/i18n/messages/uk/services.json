@@ -146,9 +146,13 @@
         }
     },
     "signInPopup": {
-        "connecting": "Підключення до {name}…",
-        "connected": "Підключено. Можете закрити це вікно.",
-        "connectedAs": "Підключено як {account}. Можете закрити це вікно."
+        "title": "Підключення {brand} до {name}",
+        "opening": "Відкриваємо…",
+        "connectedTitle": "{name} підключено",
+        "failedTitle": "{name} не підключено",
+        "connectedUnnamed": "Підключено",
+        "failedUnnamed": "Не підключено",
+        "close": "Закрити"
     },
     "categories": {
         "payments": "Платежі",

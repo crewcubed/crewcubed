@@ -3,14 +3,12 @@ import 'server-only'
 import { CONVERSATION_BULK_MAX, FOREMAN_AGENT_ID, type ConversationTarget, type SessionHistoryEntry } from '@rerun/contracts'
 
 import { agentRowIdOfAnyId, assertRunInReach, keepVisible, runSessionsInReach, visibleAgentIds, type Actor } from '@/app/api/_auth/access'
-import type { HistoryMessage } from '@/lib/chat/engine-history'
 import { conversationTitleOf } from '@/lib/chat/session-title'
 import { cancelRun, getRun } from '@/lib/engine/client'
 import { dispatchInboxTool } from '@/lib/foreman/inbox-tools'
-import { asNumber, asString, clamp, requireConfirmation, requireString } from '@/lib/mcp/args'
-import { DEFAULT_CONVERSATION_MESSAGES, MAX_CONVERSATION_MESSAGES } from '@/lib/mcp/conversation-tools'
+import { asString, requireConfirmation, requireString } from '@/lib/mcp/args'
 import { projectRun } from '@/lib/mcp/run-projection'
-import { truncateField } from '@/lib/mcp/truncate'
+import { transcriptPage } from '@/lib/mcp/transcript-view'
 import { resolveRunTarget } from './chat.service'
 import { archiveConversation, deleteConversation, readSessionTranscript, restoreConversation, searchConversationsAs } from './conversation.service'
 import { renameSession } from './conversation-rename.service'
@@ -38,31 +36,11 @@ function conversationView(entry: SessionHistoryEntry) {
     }
 }
 
-const asJson = (value: unknown) => (value === undefined ? null : typeof value === 'string' ? value : JSON.stringify(value))
-
-// A tool call's input and result are unbounded: a preview, the way get_run hands them back.
-function messageView(message: HistoryMessage) {
-    const text = message.parts.flatMap(part => (part.type === 'text' ? [part.text] : [])).join('\n\n')
-    const toolCalls = message.parts.flatMap(part =>
-        part.type.startsWith('tool-') && 'toolCallId' in part
-            ? [{ toolCallId: part.toolCallId, tool: part.toolName, state: part.state, input: truncateField(asJson(part.input)), ...(part.output !== undefined ? { result: truncateField(asJson(part.output)) } : {}), ...(part.errorText ? { error: truncateField(part.errorText) } : {}) }]
-            : []
-    )
-    return {
-        id: message.id,
-        role: message.role,
-        ...(message.metadata?.createdAt ? { createdAt: message.metadata.createdAt } : {}),
-        ...(message.metadata?.authorId ? { authorId: message.metadata.authorId } : {}),
-        ...(message.metadata?.relayedBy ? { relayedBy: message.metadata.relayedBy } : {}),
-        text,
-        ...(toolCalls.length > 0 ? { toolCalls } : {}),
-    }
-}
-
 async function listConversations(actor: Actor, args: Record<string, unknown>) {
     const agentId = requireString(args.agentId, 'agentId')
     const before = asString(args.before)
-    const [page, archived] = await Promise.all([listAgentSessions(agentId, actor, 'all', before), args.includeArchived === true && !before ? listArchivedAgentSessions(agentId, actor) : null])
+    const query = asString(args.query)?.trim() || undefined
+    const [page, archived] = await Promise.all([listAgentSessions(agentId, actor, 'all', before, query ? { query } : {}), args.includeArchived === true && !before ? listArchivedAgentSessions(agentId, actor, query) : null])
     return { conversations: [...page.entries, ...(archived?.entries ?? [])].map(conversationView), before: page.before, ...(archived ? { archivedTotal: archived.total } : {}) }
 }
 
@@ -135,11 +113,7 @@ async function deleteConversationsTool(actor: Actor, args: Record<string, unknow
 async function readConversation(actor: Actor, args: Record<string, unknown>) {
     const conversationId = requireString(args.conversationId, 'conversationId')
     const { messages, updatedAt } = await readSessionTranscript(conversationId, actor)
-    const limit = clamp(asNumber(args.limit), DEFAULT_CONVERSATION_MESSAGES, MAX_CONVERSATION_MESSAGES)
-    const requested = asNumber(args.before)
-    const end = requested === undefined ? messages.length : Math.min(Math.max(0, Math.trunc(requested)), messages.length)
-    const start = Math.max(0, end - limit)
-    return { conversationId, updatedAt, total: messages.length, from: start, messages: messages.slice(start, end).map(messageView), before: start > 0 ? start : null }
+    return { conversationId, updatedAt, ...transcriptPage(messages, args) }
 }
 
 async function searchConversations(actor: Actor, args: Record<string, unknown>) {

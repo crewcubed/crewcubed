@@ -34,6 +34,30 @@
                 "renews": "L'abbonamento si rinnova ancora. Annullalo prima.",
                 "busy": "Un coworker è ancora in esecuzione. Riprova quando si ferma."
             }
+        },
+        "coworkerDomain": {
+            "next": "Avanti",
+            "done": "Fine",
+            "wizard": {
+                "domainTitle": "Il tuo dominio",
+                "domainDescription": "Un dominio che possiedi.",
+                "recordsTitle": "Record DNS",
+                "recordsDescription": "Aggiungili dove hai comprato il dominio.",
+                "liveTitle": "I tuoi coworker si sono spostati"
+            },
+            "invalid": "Inserisci un dominio, come acme.com",
+            "domainSection": "Dominio",
+            "coworkersSection": "Coworker",
+            "status": {
+                "pending": "In attesa del DNS",
+                "error": "Verifica non riuscita",
+                "verified": "Verificato"
+            }
+        },
+        "inboundMail": {
+            "label": "Email",
+            "title": "I coworker ricevono email",
+            "description": "Chief of Staff incluso"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "Impostato da {organization}",
         "saved": "Salvato",
+        "replays": {
+            "title": "Registrazione dello schermo",
+            "hint": "Le sessioni vengono registrate per correggere i bug che incontri. Le pagine aperte e gli errori vengono inviati anche quando è disattivata.",
+            "label": "Registra lo schermo",
+            "description": "Una replica dello schermo, con il testo digitato nascosto, per tutti in questo workspace.",
+            "setBy": "Disattivata da {organization}"
+        },
         "lock": {
             "member": "Puoi vedere queste impostazioni; le modifica un admin.",
             "managed": "L'organizzazione sceglie i modelli e le funzionalità dei suoi workspace."

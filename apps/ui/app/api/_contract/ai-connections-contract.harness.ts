@@ -28,6 +28,9 @@ const engine = vi.hoisted(() => ({
     startKimiSignIn: vi.fn<EngineClient['startKimiSignIn']>(),
     pollKimiSignIn: vi.fn<EngineClient['pollKimiSignIn']>(),
     cancelKimiSignIn: vi.fn<EngineClient['cancelKimiSignIn']>(),
+    supportsMicrosoft: vi.fn<EngineClient['supportsMicrosoft']>(),
+    startMicrosoftSignIn: vi.fn<EngineClient['startMicrosoftSignIn']>(),
+    readMicrosoftSignIn: vi.fn<EngineClient['readMicrosoftSignIn']>(),
     createConnection: vi.fn<EngineClient['createConnection']>(),
     patchConnection: vi.fn<EngineClient['patchConnection']>(),
     updateConnectionKeys: vi.fn<EngineClient['updateConnectionKeys']>(),
@@ -119,12 +122,13 @@ export function resetAiConnectionsContract(): void {
     vi.stubEnv('MOBILE_IOS_OPENCODE_BUILD', '40')
     vi.stubEnv('MOBILE_IOS_CUSTOM_BUILD', '50')
     openDatabase()
-    engine.listConnections.mockResolvedValue({ connections: [claude, opencode, custom, rerun], default: { connectionId: 'cnx-claude', model: 'claude-sonnet-4-6' }, backups: { backups: [], rerunCreditLastResort: false }, routes: { enabled: false, routes: [] } })
+    engine.listConnections.mockResolvedValue({ connections: [claude, opencode, custom, rerun], default: { connectionId: 'cnx-claude', model: 'claude-sonnet-4-6' }, backups: { backups: [], rerunCreditLastResort: false }, routes: { enabled: false, routes: [] }, spaceRoutes: {} })
     engine.supportsOpencode.mockResolvedValue(true)
     engine.supportsCustomProvider.mockResolvedValue(true)
     engine.supportsGrok.mockResolvedValue(true)
     engine.supportsAntigravity.mockResolvedValue(false)
     engine.supportsKimi.mockResolvedValue(false)
+    engine.supportsMicrosoft.mockResolvedValue(false)
     engine.createConnection.mockImplementation(async (_conn, params: CreateBoxConnectionInput) => boxConnection({ id: `cnx-${params.provider}-2`, name: params.name, provider: params.provider, models: params.models }))
     engine.patchConnection.mockImplementation(async (_conn, id, patch) => ({ ...claude, id, ...patch }))
     engine.updateConnectionKeys.mockResolvedValue(['CLAUDE_CODE_OAUTH_TOKEN'])

@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "專家",
-                "description": "瀏覽並聘用經過審核的同事建置專家。"
+                "description": "瀏覽並聘用同事建置專家。"
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "瀏覽所有範本",
             "description": "完整範本庫，所有類別一頁看完。"
         },
+        "allFeatures": "所有功能",
+        "allUseCases": "所有使用情境",
+        "allIndustries": "所有產業",
         "becomeExpert": "成為專家",
         "startFree": "免費開始",
         "goToApp": "前往 App",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "同事",
-                "description": "交代一件工作，成果直接交回。"
+                "description": "AI 代理，各司其職，學會您的工作方式。"
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "說出需求，由它交給合適的同事。"
-            },
-            "coworkers-work-together": {
-                "label": "同事彼此協作",
-                "description": "一位找出潛在客戶，下一位寫信給他們。"
+                "description": "說出需求，它來建立同事。"
             },
             "second-brain": {
                 "label": "第二大腦",
-                "description": "您的產品、市場與語氣，集中一處。"
+                "description": "公司資訊寫一次，每位同事都會讀。"
             },
             "computer-use": {
                 "label": "電腦操作",
-                "description": "它像真人一樣在您的 App 中工作。"
+                "description": "雲端專屬電腦，還能用您的 Mac 或 PC。"
             },
             "your-computer": {
                 "label": "您自己的電腦",
                 "description": "連結您的 Mac 或 PC，在聊天中用 # 呼叫。"
             },
             "tools": {
-                "label": "{connectors}+ 種工具",
-                "description": "Gmail、Stripe、LinkedIn、WhatsApp 與任何 MCP。"
+                "label": "{connectors}+ 應用程式",
+                "description": "Gmail、Slack、HubSpot 或您的 MCP 伺服器，連一次就好。"
+            },
+            "routines": {
+                "label": "例行工作",
+                "description": "用日常說法指定時間，或由 webhook 啟動。"
             },
             "lead-data": {
                 "label": "潛在客戶與 SEO 資料",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "桌面版 App",
-                "description": "任何 App 都能快問，同事就在 Dock。"
+                "description": "Mac、Windows、Linux：任何程式都能提問回覆。"
             },
             "mobile-app": {
                 "label": "行動版 App",
-                "description": "iPhone、iPad 和 Android，附小工具。"
+                "description": "iPhone、iPad 和 Android。直接從通知核准。"
             },
             "runs-24-7": {
-                "label": "全年無休，在雲端執行",
-                "description": "例行工作與 Webhook，筆電闔上照跑。"
+                "label": "全天候運作",
+                "description": "專屬雲端機器，闔上筆電照常運作。"
             },
             "human-in-the-loop": {
                 "label": "人工把關",
-                "description": "重要決定前，先問過您。"
+                "description": "寄送、花錢或執行指令前，它會先問您。"
             },
             "bring-your-own-ai": {
                 "label": "使用您自己的 AI",
-                "description": "您的 Claude 或 ChatGPT 方案，或自有 API 金鑰。"
+                "description": "用您已付費的 Claude 或 ChatGPT 方案來執行。"
             },
             "security": {
                 "label": "安全性",
-                "description": "每個工作區一台私人機器，每晚加密備份。"
+                "description": "專屬機器，金鑰不進聊天，程式碼公開。"
             },
             "workspaces": {
-                "label": "工作區與團隊",
-                "description": "每個事業一個工作區，全團隊免費。"
+                "label": "工作區",
+                "description": "一次登入，每項業務各有一支 AI 團隊。"
+            },
+            "team": {
+                "label": "團隊",
+                "description": "免費邀請所有人，決定誰能做什麼。"
+            },
+            "channels": {
+                "label": "頻道",
+                "description": "專屬電子郵件，也能進您的 Slack 和 Meet 通話。"
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "用 Claude、Cursor 或任何代理操控 Rerun。"
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "代理商",
-                "description": "開發新客戶、交付、客戶報告。"
+                "description": "為每位客戶配一個同事工作區。"
             },
             "freelancers": {
                 "label": "自由工作者",
-                "description": "您一直沒空處理的後勤工作。"
-            },
-            "ecommerce": {
-                "label": "電子商務",
-                "description": "訂單、庫存、評價與競爭對手。"
-            },
-            "real-estate": {
-                "label": "房地產",
-                "description": "屋主、詢問、物件與租賃。"
-            },
-            "startups": {
-                "label": "新創公司",
-                "description": "募資、銷售管道與發布。"
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "流失、客服、新手引導與版本發布。"
-            },
-            "legal": {
-                "label": "法務與合規",
-                "description": "合約、義務、期限與稽核。"
-            },
-            "recruiting": {
-                "label": "招募與人資",
-                "description": "篩選、面試與候選人追蹤。"
-            },
-            "creators": {
-                "label": "創作者與媒體",
-                "description": "腳本、剪輯、贊助商與社群。"
+                "description": "一個人，也有整支團隊。"
             },
             "consulting": {
                 "label": "顧問與教練",
-                "description": "初談、交付與後續追蹤。"
+                "description": "通話前有簡報，通話中有筆記。"
             },
-            "accounting": {
-                "label": "會計與財務",
-                "description": "應收、應付、結帳與稅務。"
+            "real-estate": {
+                "label": "房地產",
+                "description": "每天早上檢查每間出租物件，交易逐一估價。"
             },
-            "marketing": {
-                "label": "行銷團隊",
-                "description": "活動、內容、SEO 與數字。"
+            "saas": {
+                "label": "SaaS",
+                "description": "找潛在客戶、分類工單、公告新版本。"
+            },
+            "ecommerce": {
+                "label": "電子商務",
+                "description": "每筆訂單：回覆、退貨與出貨。"
+            },
+            "creators": {
+                "label": "創作者與媒體",
+                "description": "每支影片的剪輯、貼文與留言回覆。"
+            },
+            "startups": {
+                "label": "新創公司",
+                "description": "還招不到人的職位，交給同事。"
             },
             "sales": {
-                "label": "業務團隊",
-                "description": "開發客戶、銷售管道與客戶追蹤。"
+                "label": "業務",
+                "description": "每通電話記入 CRM，後續追蹤信已擬好。"
             },
-            "hospitality": {
-                "label": "餐旅業",
-                "description": "賓客、評價、員工與活動。"
+            "marketing": {
+                "label": "行銷",
+                "description": "從關鍵字到貼文，為你自己的品牌。"
             },
-            "local-business": {
-                "label": "在地商家",
-                "description": "詢問、評價、發票與帳務。"
+            "legal": {
+                "label": "法務與合規",
+                "description": "每份合約與案件卷宗，先讀一遍。"
+            },
+            "recruiting": {
+                "label": "招募與人資",
+                "description": "每份應徵都讀過，附理由的候選名單。"
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "尋找潛在客戶",
-                "description": "交叉比對職缺、員工人數和您的 CRM。"
+                "description": "符合您產品的人選，並擬好第一封信。"
             },
-            "track-sales": {
-                "label": "追蹤銷售",
-                "description": "營收、銷售管道與試算表，每早更新。"
-            },
-            "run-ads": {
-                "label": "管理您的廣告",
-                "description": "每天看廣告支出，虧錢的先暫停。"
-            },
-            "watch-competitors": {
-                "label": "關注競爭對手",
-                "description": "他們的價格、新品發布，以及您的關鍵字缺口。"
+            "seo": {
+                "label": "讓客戶在 Google 找到您",
+                "description": "依影響排序的修正，每週一檢查排名。"
             },
             "create-content": {
                 "label": "製作內容",
-                "description": "從排名下滑的關鍵字到重新發布的文章。"
+                "description": "把您的筆記寫成文章，用您的語氣。"
             },
             "post-on-social": {
                 "label": "發布社群貼文",
-                "description": "每天早上一篇貼文，並回覆留言。"
+                "description": "一週份的貼文，經您核准後發布。"
+            },
+            "run-ads": {
+                "label": "管理您的廣告",
+                "description": "每天早上看廣告支出，經您同意才調整。"
+            },
+            "triage-inbox": {
+                "label": "取得晨間簡報",
+                "description": "7:30 前整理好收件匣、擬好回覆。"
             },
             "reply-to-customers": {
                 "label": "回覆客戶",
-                "description": "未讀對話整理好，用您的語氣回覆。"
+                "description": "依訂單和您的規則擬好回覆。"
             },
-            "triage-inbox": {
-                "label": "整理收件匣",
-                "description": "貼好標籤、擬好回覆，只剩兩封給您。"
+            "track-sales": {
+                "label": "追蹤銷售",
+                "description": "週一會議前備好銷售預測。"
             },
-            "prepare-meetings": {
-                "label": "準備會議",
-                "description": "每通電話前，附上對方的簡介。"
+            "watch-competitors": {
+                "label": "關注競爭對手",
+                "description": "他們的價格與頁面變動，前後對照。"
             },
-            "track-orders": {
-                "label": "追蹤訂單",
-                "description": "找出延遲的訂單，搶先通知您的客戶。"
-            },
-            "chase-invoices": {
-                "label": "催收發票",
-                "description": "追催逾期款項，核對每筆付款。"
-            },
-            "screen-candidates": {
-                "label": "篩選候選人",
-                "description": "每份履歷讀完，附理由的短名單。"
+            "build-software": {
+                "label": "開發軟體",
+                "description": "工單變成測試過的修改，由您核准。"
             }
         },
         "breadcrumb": "導覽路徑"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun：真正會做事的開源 AI 同事 | Product Hunt",
         "social": "Rerun 的 {network}",
         "columns": {
-            "product": "產品",
-            "useCases": "使用案例",
-            "industries": "產業",
             "compare": "比較",
+            "aiModels": "AI 模型",
             "resources": "資源",
+            "freeTools": "免費工具",
             "company": "公司"
         },
         "links": {
             "download": "下載",
-            "allFeatures": "所有功能",
-            "allUseCases": "所有使用情境",
-            "agencies": "代理商",
-            "allIndustries": "所有產業",
             "allComparisons": "所有比較",
+            "allModels": "全部模型",
             "blog": "部落格",
             "docs": "說明文件",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "最新消息",
             "support": "支援",
             "personalAgents": "個人 AI 代理",
-            "openSourceAgents": "開源 AI 代理",
+            "noCodeBuilders": "無程式碼 AI 代理建構",
             "about": "關於我們",
             "findExpert": "尋找專家",
             "becomeExpert": "成為專家",
@@ -393,7 +384,6 @@
             "community": "社群",
             "contact": "聯絡我們"
         },
-        "compareLink": "Rerun 與 {name} 比較",
         "legal": {
             "terms": "條款",
             "privacy": "隱私權",

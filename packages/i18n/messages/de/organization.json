@@ -340,10 +340,19 @@
                 "none": "Nur Formular",
                 "colors": "Deine Farbe",
                 "image": "Dein Bild"
+            },
+            "password": {
+                "title": "Anmeldung mit Passwort",
+                "description": "Zusätzlich zum E-Mail-Code",
+                "off": {
+                    "title": "Anmeldung mit Passwort deaktivieren?",
+                    "description": "Die Passwörter aller Kunden werden gelöscht.",
+                    "confirm": "Deaktivieren"
+                }
             }
         },
         "iconProblems": {
-            "type": "Nimm ein PNG-, JPEG- oder WebP-Bild",
+            "type": "Nimm ein PNG-, JPEG-, SVG- oder WebP-Bild",
             "notSquare": "Dieses Bild hat {width} × {height} px: es muss quadratisch sein",
             "tooSmall": "Dieses Bild ist {width} px breit: nötig sind mindestens 512",
             "tooLarge": "Dieses Bild ist größer als 8 MB",
@@ -471,8 +480,7 @@
                 "title": "Seiten unter deiner Domain veröffentlichen",
                 "description": "Jede Seite, die deine Kunden veröffentlichen, bekommt unter dieser Domain eine eigene Adresse.",
                 "domain": "Domain",
-                "invalid": "Gib eine Domain ein, die mit pages. beginnt, etwa pages.acme.com",
-                "apex": "Nimm eine Subdomain, etwa pages.{hostname}",
+                "invalid": "Gib eine Domain ein, zum Beispiel clients.acme-sites.com",
                 "submit": "Domain hinzufügen"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "Mobil + Desktop"
             },
             "perYear": "/ Jahr",
+            "perMonth": "/ Monat",
+            "pricePerYear": "{amount} / Jahr",
+            "pricePerMonth": "{amount} / Monat",
             "save": "Spare {amount}",
+            "savePerMonth": "Spare {amount} / Monat",
             "setup": "Einrichtung <strike>{amount}</strike> geschenkt",
+            "setupOffered": "Einrichtung geschenkt",
+            "setupOnce": "Einrichtung {amount}, einmalig mit dem ersten Monat",
+            "commitment": "{months} Monate Mindestlaufzeit, danach monatlich",
             "buy": "Kaufen",
             "ask": "Frag uns",
             "asked": "Anfrage gesendet",

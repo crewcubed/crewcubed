@@ -2,11 +2,13 @@
 
 import { FOREMAN_AGENT_ID, VAULT_ACCOUNT_LABEL_MAX, VAULT_ENTRY_NAME_MAX, vaultAccountLabel, type VaultEntryView, type VaultListing } from '@rerun/contracts'
 import { useRenameField } from '@rerun/ui/forms'
+import { clippedWhileMoving, MOTION } from '@rerun/ui/motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
-import { attachVaultEntryAction, deleteVaultEntryAction, detachVaultEntryAction, markVaultEntryAuthorizedAction, renameVaultEntryAction, setVaultEntryCoworkersAction, shareVaultEntryAction, vaultCatalogAction, vaultEntryUsageAction } from '@/app/api/_actions/vault.actions'
+import { attachVaultEntryAction, deleteVaultEntryAction, detachVaultEntryAction, markVaultEntryAuthorizedAction, renameVaultEntryAction, replaceVaultSecretAction, setVaultEntryCoworkersAction, shareVaultEntryAction, vaultCatalogAction, vaultEntryUsageAction } from '@/app/api/_actions/vault.actions'
 import { McpOAuthAuthorize, type AskCoworker } from '@/components/agent/McpOAuthAuthorize'
 import { Group } from '@/components/connections/AiProvidersPanel'
 import { ConfirmDialog } from '@/components/dialogs/ConfirmDialog'
@@ -19,18 +21,24 @@ import { useAskCoworkerInBrowser } from '@/components/services/useAskCoworkerInB
 import { openPendingSignInPopup } from '@/components/services/sign-in-popup'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { PanelScroller } from '@/components/ui/panel-list'
 import { Spinner } from '@/components/ui/spinner'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
 import { useErrorText } from '@/hooks/useErrorText'
+import { useCatalogServices } from '@/hooks/useCatalogServices'
 import { PencilIcon, Trash2Icon } from '@/lib/icons'
 import type { AuthMethodSummary } from '@/lib/services/types'
 import { cn } from '@/lib/utils'
 import { neverSignedIn } from '@/lib/vault/health'
+import type { SignInService } from '@/lib/oauth/sign-in-window'
 import type { VaultCatalogApp } from '@/lib/vault/types'
 import { showsConnectionHealth, VaultConnectionHealth, type VaultHealthRun } from './VaultConnectionHealth'
 import { VaultCoworkersGroup } from './VaultCoworkersGroup'
 import { VaultMcpServerGroup } from './VaultMcpServerGroup'
+import { VaultApiGroup } from './VaultApiGroup'
+import { customEntryDetail } from './vault-text'
 import { VaultApprovalGroup } from './VaultApprovalGroup'
 import { VaultEntryDriveAccess } from './VaultDriveAccess'
 import { VaultCreditBillingGroup } from './VaultCreditBillingGroup'
@@ -105,7 +113,8 @@ export function VaultEntryDetail({ entry, listing, app, iconOf, accounts, onOpen
             <VaultApprovalGroup entry={entry} changeReason={changeReason(entry, t)} onChanged={onChanged} />
             <VaultEntryDriveAccess entry={entry} changeReason={changeReason(entry, t)} onChanged={onChanged} />
             {health && showsConnectionHealth(entry) && <VaultConnectionHealth entry={entry} {...health} />}
-            {entry.envKeys.length > 0 && <VariablesGroup entry={entry} onChanged={onChanged} onTestChange={onTestChange} />}
+            {entry.api && <VaultApiGroup api={entry.api} />}
+            {entry.envKeys.length > 0 && !entry.api && <VariablesGroup entry={entry} onChanged={onChanged} onTestChange={onTestChange} />}
         </VaultAppDetail>
     )
 }
@@ -161,7 +170,7 @@ type EntryRenameProps = { entry: VaultEntryView; listing: VaultListing; onChange
 export function VaultEntrySubtitle({ entry, listing, onChanged }: EntryRenameProps) {
     const t = useTranslations('vault')
     const rename = useEntryRename(entry, onChanged)
-    if (entry.kind !== 'service') return entry.label || entry.envKeys.join(', ') || null
+    if (entry.kind !== 'service') return entry.label || customEntryDetail(entry) || null
     const label = vaultAccountLabel(entry)
     const reason = !listing.canRename ? t('reasons.updateBox') : changeReason(entry, t)
 
@@ -260,10 +269,17 @@ function signInKindOf(entry: VaultEntryView): SignInKind | null {
     return entry.managed || entry.composio ? 'brokered' : null
 }
 
+// The entry as the sign-in window shows it, with its app's look when it comes from the catalog.
+function useEntryService(entry: VaultEntryView): SignInService {
+    const { resolved } = useCatalogServices(entry.slug ? [entry.slug] : [])
+    const app = entry.slug ? resolved.get(entry.slug) : undefined
+    return { name: entry.name, icon: app?.icon ?? null, category: app?.category }
+}
+
 // A browser only lets the click itself open a window: a brokered sign-in opens its own here.
 function ReconnectButton({ entry, kind, canAdd, onSignIn }: { entry: VaultEntryView; kind: SignInKind; canAdd: boolean; onSignIn: (attempt: SignInAttempt) => void }) {
     const t = useTranslations('vault')
-    const tServices = useTranslations('services')
+    const service = useEntryService(entry)
     const reason = kind === 'brokered' && !canAdd ? t('reasons.manageAny') : undefined
     return (
         <TooltipDisabledReason reason={reason} className="shrink-0">
@@ -272,7 +288,7 @@ function ReconnectButton({ entry, kind, canAdd, onSignIn }: { entry: VaultEntryV
                 variant="outline"
                 className="shrink-0"
                 disabled={!!reason}
-                onClick={() => onSignIn({ popup: kind === 'brokered' ? openPendingSignInPopup(entry.name, tServices('signInPopup.connecting', { name: entry.name })) : null })}
+                onClick={() => onSignIn({ popup: kind === 'brokered' ? openPendingSignInPopup(service) : null })}
             >
                 {t('detail.reconnect')}
             </Button>
@@ -283,11 +299,11 @@ function ReconnectButton({ entry, kind, canAdd, onSignIn }: { entry: VaultEntryV
 // The way back in for a signed-out account, on its tile: the click opens the window the sign-in goes on in.
 function SignInAgainButton({ entry, canAdd, onSignIn }: { entry: VaultEntryView; canAdd: boolean; onSignIn: (attempt: SignInAttempt) => void }) {
     const t = useTranslations('vault')
-    const tServices = useTranslations('services')
+    const service = useEntryService(entry)
     const reason = signInKindOf(entry) === 'brokered' && !canAdd ? t('reasons.manageAny') : undefined
     return (
         <TooltipDisabledReason reason={reason} className="shrink-0">
-            <Button size="xs" variant="outline" disabled={!!reason} onClick={() => onSignIn({ popup: openPendingSignInPopup(entry.name, tServices('signInPopup.connecting', { name: entry.name })) })}>
+            <Button size="xs" variant="outline" disabled={!!reason} onClick={() => onSignIn({ popup: openPendingSignInPopup(service) })}>
                 {t(neverSignedIn(entry) ? 'apps.signInFirst' : 'apps.signIn')}
             </Button>
         </TooltipDisabledReason>
@@ -298,6 +314,7 @@ type SignInSectionProps = { entry: VaultEntryView; kind: SignInKind | null; canA
 
 function SignInSection({ entry, kind, canAdd, signIn, onSignIn, onChanged, onTestChange }: SignInSectionProps) {
     const t = useTranslations('vault')
+    const service = useEntryService(entry)
 
     // The one coworker that uses the entry, or else the Chief of Staff where there is one, picks the app up in its browser.
     const coworkers = entry.coworkers.filter(coworker => coworker.id !== FOREMAN_AGENT_ID)
@@ -324,6 +341,7 @@ function SignInSection({ entry, kind, canAdd, signIn, onSignIn, onChanged, onTes
                 agentId=""
                 vaultItemId={entry.id}
                 serverName={entry.oauth.serverName}
+                service={service}
                 autoStart={autoStart}
                 pendingPopup={signIn?.popup ?? null}
                 askCoworker={askCoworker}
@@ -360,11 +378,12 @@ function SignInSection({ entry, kind, canAdd, signIn, onSignIn, onChanged, onTes
 // A managed or Composio account signed in again, once for every coworker using it. The click opened the
 // window and this starts the sign-in, whose callback turns the entry active.
 function BrokeredSignIn({ entry, popup, onSignIn, onChanged }: { entry: VaultEntryView; popup: Window | null; onSignIn: (attempt: SignInAttempt | null) => void; onChanged: () => Promise<void> }) {
+    const service = useEntryService(entry)
     const connect = {
         agentId: '',
         vaultItemId: entry.id,
         instanceKey: entry.id,
-        name: entry.name,
+        service,
         autoStart: true,
         pendingPopup: popup,
         onAuthorized: async () => {
@@ -379,6 +398,8 @@ function BrokeredSignIn({ entry, popup, onSignIn, onChanged }: { entry: VaultEnt
 // wrong or expired key is changed, for every coworker using it, the entry and its variables kept.
 const changesCredentials = (entry: VaultEntryView) => entry.kind === 'service' && !!entry.slug && entry.status === 'active' && !entry.oauth && !entry.managed && !entry.composio && !entry.app
 
+const FORM_FOLD = clippedWhileMoving(MOTION.collapse)
+
 function VariablesGroup({ entry, onChanged, onTestChange }: { entry: VaultEntryView; onChanged: () => Promise<void>; onTestChange: (state: ConnectionTestState | null) => void }) {
     const t = useTranslations('vault')
     const tCommon = useTranslations('common')
@@ -391,10 +412,11 @@ function VariablesGroup({ entry, onChanged, onTestChange }: { entry: VaultEntryV
         onTestChange(null)
         await onChanged()
     }
-    const change = changesCredentials(entry) && (
+    const secret = entry.kind === 'secret'
+    const change = (secret || changesCredentials(entry)) && (
         <TooltipDisabledReason reason={reason} className="shrink-0">
             <Button size="xs" variant="outline" disabled={!!reason || testing} onClick={editing ? () => void cancel() : () => setEditing(true)}>
-                {editing ? tCommon('cancel') : t('detail.changeCredentials')}
+                {editing ? tCommon('cancel') : t(secret ? 'detail.replaceValue' : 'detail.changeCredentials')}
             </Button>
         </TooltipDisabledReason>
     )
@@ -417,18 +439,67 @@ function VariablesGroup({ entry, onChanged, onTestChange }: { entry: VaultEntryV
                     </code>
                 ))}
             </div>
-            {editing && (
-                <div className="pt-2">
-                    <SetupForm entry={entry} onDone={done} onTestChange={report} />
-                </div>
-            )}
+            <AnimatePresence initial={false}>
+                {editing && (
+                    <motion.div key="form" {...FORM_FOLD}>
+                        <div className="pt-2">{secret ? <SecretValueForm entry={entry} onDone={done} /> : <SetupForm entry={entry} onDone={done} onTestChange={report} />}</div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </Group>
+    )
+}
+
+// A secret's new values, one masked field per variable: a field left empty keeps its value. The
+// entry, its name and the coworkers it is lent to stay.
+function SecretValueForm({ entry, onDone }: { entry: VaultEntryView; onDone: () => Promise<void> }) {
+    const t = useTranslations('vault')
+    const errorText = useErrorText()
+    const [values, setValues] = useState<Record<string, string>>({})
+    const [error, setError] = useState<string | null>(null)
+    const [pending, setPending] = useState(false)
+    const typed = Object.fromEntries(Object.entries(values).filter(([, value]) => value))
+    const ready = Object.keys(typed).length > 0 && !pending
+    // The chips above already name a single variable.
+    const named = entry.envKeys.length > 1
+
+    const submit = async () => {
+        setPending(true)
+        setError(null)
+        const res = await replaceVaultSecretAction(entry.id, typed)
+        setPending(false)
+        if (!res.ok) return setError(errorText(res))
+        toast.success(t('detail.valueReplaced'))
+        await onDone()
+    }
+
+    return (
+        <form
+            className="space-y-3"
+            onSubmit={e => {
+                e.preventDefault()
+                if (ready) void submit()
+            }}
+        >
+            {entry.envKeys.map((key, index) => (
+                <Field key={key} label={named ? key : undefined} htmlFor={`vault-secret-value-${key}`}>
+                    <Input id={`vault-secret-value-${key}`} aria-label={key} type="password" autoComplete="off" autoFocus={index === 0} maxLength={10_000} readOnly={pending} value={values[key] ?? ''} onChange={e => setValues(current => ({ ...current, [key]: e.target.value }))} />
+                </Field>
+            ))}
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <div className="flex justify-end">
+                <Button type="submit" size="sm" loading={pending} disabled={!ready}>
+                    {t('detail.replace')}
+                </Button>
+            </div>
+        </form>
     )
 }
 
 // The install form of the entry's app, filled in again with what the entry kept of it: its sign-in
 // methods come from the catalog.
 function SetupForm({ entry, onDone, onTestChange, askCoworker }: { entry: VaultEntryView; onDone: () => Promise<void>; onTestChange: (state: ConnectionTestState | null) => void; askCoworker?: AskCoworker }) {
+    const service = useEntryService(entry)
     const [methods, setMethods] = useState<AuthMethodSummary[] | null>(null)
     const driver = useMemo(() => vaultSetupDriver({ itemId: entry.id, agentIds: [], onItem: () => {} }, entry.name), [entry.id, entry.name])
 
@@ -445,7 +516,7 @@ function SetupForm({ entry, onDone, onTestChange, askCoworker }: { entry: VaultE
     if (!methods || methods.length === 0) return null
     return (
         <ServiceSetupDriverProvider value={driver}>
-            <ServiceConfigForm vault agentId="" slug={entry.slug ?? ''} instanceKey={entry.id} name={entry.name} authMethods={methods} initialMethodId={entry.authMethodId} initialValues={entry.config} onTestChange={onTestChange} onInstalled={() => void onDone()} askCoworker={askCoworker} />
+            <ServiceConfigForm vault agentId="" slug={entry.slug ?? ''} instanceKey={entry.id} name={entry.name} icon={service.icon} authMethods={methods} initialMethodId={entry.authMethodId} initialValues={entry.config} onTestChange={onTestChange} onInstalled={() => void onDone()} askCoworker={askCoworker} />
         </ServiceSetupDriverProvider>
     )
 }

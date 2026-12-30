@@ -340,10 +340,19 @@
                 "none": "טופס בלבד",
                 "colors": "הצבע שלך",
                 "image": "התמונה שלך"
+            },
+            "password": {
+                "title": "התחברות עם סיסמה",
+                "description": "בנוסף לקוד באימייל",
+                "off": {
+                    "title": "לכבות התחברות עם סיסמה?",
+                    "description": "הסיסמאות של כל הלקוחות נמחקות.",
+                    "confirm": "לכבות"
+                }
             }
         },
         "iconProblems": {
-            "type": "יש להשתמש בתמונת PNG, JPEG או WebP",
+            "type": "יש להשתמש בתמונת PNG, JPEG, SVG או WebP",
             "notSquare": "התמונה הזו היא {width} × {height} פיקסלים: היא חייבת להיות ריבועית",
             "tooSmall": "רוחב התמונה הזו הוא {width} פיקסלים: נדרשים 512 או יותר",
             "tooLarge": "התמונה הזו גדולה מ-8MB",
@@ -471,8 +480,7 @@
                 "title": "פרסום דפים תחת הדומיין שלך",
                 "description": "כל דף שהלקוחות שלך מפרסמים מקבל כתובת משלו תחת הדומיין הזה.",
                 "domain": "דומיין",
-                "invalid": "יש להזין דומיין שמתחיל ב-pages., כמו pages.acme.com",
-                "apex": "יש להשתמש בתת-דומיין, כמו pages.{hostname}",
+                "invalid": "יש להזין דומיין, כמו clients.acme-sites.com",
                 "submit": "הוספת דומיין"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "מובייל + שולחן עבודה"
             },
             "perYear": "/ שנה",
+            "perMonth": "/ חודש",
+            "pricePerYear": "{amount} / שנה",
+            "pricePerMonth": "{amount} / חודש",
             "save": "חסכו {amount}",
+            "savePerMonth": "חסכו {amount} / חודש",
             "setup": "הקמה <strike>{amount}</strike> במתנה",
+            "setupOffered": "הקמה במתנה",
+            "setupOnce": "הקמה {amount}, בתשלום חד־פעמי עם החודש הראשון",
+            "commitment": "התחייבות ל־{months} חודשים, ואז חודש בחודשו",
             "buy": "לקנות",
             "ask": "לפנות אלינו",
             "asked": "הבקשה נשלחה",

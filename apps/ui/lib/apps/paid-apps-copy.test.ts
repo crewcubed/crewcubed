@@ -1,6 +1,4 @@
 import { PLAN_PRICES_CENTS } from '@rerun/contracts'
-import featurePages from '@rerun/i18n/messages/en/landingFeaturePages.json'
-import industryPages from '@rerun/i18n/messages/en/landingIndustryPages.json'
 import plans from '@rerun/i18n/messages/en/landingPlans.json'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -14,10 +12,6 @@ import { APP_ADDON_KEYS, APP_SLUGS } from './types'
 const pricingFaqAnswer = plans.questions.items.extras.answer
 const sitePaidAppLists = {
     'the pricing FAQ': pricingFaqAnswer,
-    'the features hub extras': featurePages.hub.included.extras,
-    'the features hub FAQ': featurePages.hub.faq['1'].answer,
-    'the tools FAQ': featurePages.items.tools.faq['3'].answer,
-    'the startups FAQ': industryPages.items.startups.faq['5'].answer,
 }
 const billingDocs = readFileSync(path.resolve(__dirname, '../../../docs/billing.mdx'), 'utf8')
 const docsPaidApps = billingDocs.slice(billingDocs.indexOf('## Paid apps'))

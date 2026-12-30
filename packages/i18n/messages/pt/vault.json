@@ -70,6 +70,9 @@
         "notSetUp": "{name} ainda não está configurado.",
         "reconnect": "Reconectar",
         "changeCredentials": "Alterar credenciais",
+        "replaceValue": "Substituir valor",
+        "replace": "Substituir",
+        "valueReplaced": "Valor substituído",
         "everyone": "Todos os coworkers",
         "everyoneHint": "Coworkers adicionados depois também vão recebê-lo.",
         "coworkers": "Coworkers",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "Adicionar ao Vault",
         "mcp": "Servidor MCP",
-        "secret": "Segredo"
+        "secret": "Segredo",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "Não foi possível salvar a alteração"
@@ -116,6 +120,22 @@
         "value": "Valor",
         "valueHint": "Ele nunca mais é exibido.",
         "add": "Adicionar segredo"
+    },
+    "addApi": {
+        "name": "Nome",
+        "namePlaceholder": "API de planejamento",
+        "url": "Endereço",
+        "urlHint": "As requisições ficam sob este endereço.",
+        "urlInvalid": "Um endereço https://",
+        "methods": "Métodos permitidos",
+        "auth": "Autenticação",
+        "authBasic": "Básica",
+        "authBearer": "Token Bearer",
+        "authNone": "Nenhuma",
+        "username": "Usuário",
+        "password": "Senha",
+        "token": "Token",
+        "add": "Adicionar API"
     },
     "addMcp": {
         "name": "Nome",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "Publicação",
-        "askBeforePosting": "Perguntar antes de publicar"
+        "askBeforePosting": "Perguntar antes de publicar",
+        "askBeforePostingHint": "Seu coworker mostra o que escreve por este app e espera seu sim. Leituras passam sem aprovação."
     },
     "usagePrice": {
         "post": "{count, plural, one {# crédito} other {# créditos}} por post"

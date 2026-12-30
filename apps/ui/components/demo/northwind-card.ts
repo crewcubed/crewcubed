@@ -50,7 +50,7 @@ export const CARD_ACTIONS: DemoBackend['actions'] = [
     answering(listTriggersAction, () => []),
     answering(getCoworkerEmailAction, agentId => {
         const agent = AGENTS.find(candidate => candidate.id === agentId)
-        return agent ? { address: `${agent.handle}@northwind.example`, senderName: agent.name, allowedSenders: [], unknownSenders: 'ask' as const } : null
+        return agent ? { address: `${agent.handle}@northwind.example`, senderName: agent.name, allowedSenders: [], unknownSenders: 'ask' as const, level: 'open' as const, workspaceReceives: true } : null
     }),
     answering(planAgentShareAction, agentId => ({
         ok: true as const,
@@ -60,6 +60,7 @@ export const CARD_ACTIONS: DemoBackend['actions'] = [
             warnings: [],
             envKeyCount: 0,
             mcpAuthCount: 0,
+            calls: [],
         },
     })),
     answering(readCoworkerShareAction, agentId => ({ stats: statsOf(agentId), link: '', shared: false })),

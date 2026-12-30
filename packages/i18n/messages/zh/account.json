@@ -22,6 +22,9 @@
         "small": "小",
         "default": "默认",
         "large": "大",
+        "chatWidth": "聊天宽度",
+        "wide": "宽",
+        "full": "全宽",
         "enterKey": "Enter 键",
         "enterKeySend": "发送",
         "enterKeyNewLine": "换行",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "窗口和列表出现时不带动画。",
         "reduceMotionSystem": "您的系统已开启减弱动态效果",
         "holidayTheme": "节日主题",
-        "holidayThemeHint": "圣诞帽和雪花，持续到 1 月 6 日"
+        "holidayThemeHint": "圣诞帽和雪花，持续到 1 月 6 日",
+        "voice": "语音",
+        "readAloud": "朗读回复",
+        "readAloudHint": "coworker 的每条新回复一到达就会朗读。"
     },
     "microphone": {
         "title": "麦克风",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "安全密钥",
             "passkey": "通行密钥"
+        },
+        "password": {
+            "title": "密码",
+            "notSet": "未设置",
+            "changed": "修改于 {date}",
+            "set": "设置密码",
+            "change": "修改",
+            "stepTitle": "密码",
+            "save": "保存密码",
+            "saved": "密码已保存"
         }
     },
     "overview": {

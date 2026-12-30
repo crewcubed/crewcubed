@@ -34,6 +34,30 @@
                 "renews": "Abonamentul lui încă se reînnoiește. Anulați-l mai întâi.",
                 "busy": "Un coworker încă rulează. Încercați din nou după ce se oprește."
             }
+        },
+        "coworkerDomain": {
+            "next": "Înainte",
+            "done": "Gata",
+            "wizard": {
+                "domainTitle": "Domeniul dvs.",
+                "domainDescription": "Un domeniu al dvs.",
+                "recordsTitle": "Înregistrări DNS",
+                "recordsDescription": "Adăugați-le acolo unde ați cumpărat domeniul.",
+                "liveTitle": "Coworkerii s-au mutat"
+            },
+            "invalid": "Introduceți un domeniu, precum acme.com",
+            "domainSection": "Domeniu",
+            "coworkersSection": "Coworkeri",
+            "status": {
+                "pending": "Se așteaptă DNS",
+                "error": "Verificare eșuată",
+                "verified": "Verificat"
+            }
+        },
+        "inboundMail": {
+            "label": "E-mail",
+            "title": "Coworkerii primesc e-mailuri",
+            "description": "Inclusiv Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "Setat de {organization}",
         "saved": "Salvat",
+        "replays": {
+            "title": "Înregistrarea ecranului",
+            "hint": "Sesiunile sunt înregistrate pentru a corecta erorile pe care le întâlniți. Paginile deschise și erorile sunt trimise și când este oprită.",
+            "label": "Înregistrează ecranul",
+            "description": "O reluare a ecranului, cu textul tastat ascuns, pentru toți din acest spațiu de lucru.",
+            "setBy": "Oprită de {organization}"
+        },
         "lock": {
             "member": "Puteți vedea aceste setări; un administrator le modifică.",
             "managed": "Organizația alege modelele și funcțiile spațiilor sale de lucru."

@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "添付",
+        "attachSelected": "添付",
+        "attachCount": "{count, plural, other {#件を添付}}",
+        "allPhotos": "すべての写真",
+        "cameraOff": "カメラへのアクセスがオフです",
+        "flipCamera": "カメラを切り替える",
+        "openSettings": "設定を開く",
+        "takePhoto": "写真を撮る",
         "camera": "カメラ",
         "coworkers": "コワーカー",
         "people": "メンバー",
@@ -44,8 +51,7 @@
                 "empty": "リンクしたコンピューターはまだありません"
             },
             "side": {
-                "menuLabel": "/btw 横から質問",
-                "description": "ちょっとした質問。コワーカーは作業を続けます"
+                "menuLabel": "/btw 横から質問"
             }
         },
         "defaultFor": "{name}のデフォルト",
@@ -187,6 +193,7 @@
         "archiveConversation": "アーカイブ",
         "archiveFailed": "アーカイブできませんでした",
         "back": "戻る",
+        "copySessionId": "セッションIDをコピー",
         "coworkerDetails": "コワーカーの詳細",
         "deleteConversation": "削除",
         "deleteFailed": "削除できませんでした",
@@ -415,6 +422,8 @@
         "reply": "返信",
         "edit": "編集",
         "regenerate": "再生成",
+        "readAloud": "読み上げる",
+        "stopReading": "読み上げを停止",
         "copy": "コピー",
         "copyLink": "リンクをコピー",
         "fork": "フォーク",
@@ -518,6 +527,18 @@
             "description": "あなたの回答を待っている質問や承認は、回答なしで消去されます。",
             "confirm": "すべて既読にする",
             "failed": "既読にできませんでした"
+        },
+        "folders": {
+            "title": "フォルダ",
+            "new": "新規フォルダ",
+            "create": "作成",
+            "rename": "フォルダ名を変更",
+            "save": "保存",
+            "delete": "フォルダを削除",
+            "moveTo": "フォルダに移動",
+            "takeOut": "フォルダから出す",
+            "empty": "空のフォルダ",
+            "failed": "フォルダを変更できませんでした"
         }
     },
     "reactions": {

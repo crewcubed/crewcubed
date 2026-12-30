@@ -22,6 +22,9 @@
         "small": "Küçük",
         "default": "Varsayılan",
         "large": "Büyük",
+        "chatWidth": "Sohbet genişliği",
+        "wide": "Geniş",
+        "full": "Tam",
         "enterKey": "Enter tuşu",
         "enterKeySend": "Gönder",
         "enterKeyNewLine": "Yeni satır",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Pencereler ve listeler hareketsiz görünür.",
         "reduceMotionSystem": "Sisteminiz hareketi zaten azaltıyor",
         "holidayTheme": "Yılbaşı teması",
-        "holidayThemeHint": "Noel Baba şapkaları ve kar, 6 Ocak’a kadar"
+        "holidayThemeHint": "Noel Baba şapkaları ve kar, 6 Ocak’a kadar",
+        "voice": "Ses",
+        "readAloud": "Yanıtları sesli oku",
+        "readAloudHint": "Bir coworker’ın her yeni yanıtı gelir gelmez okunur."
     },
     "microphone": {
         "title": "Mikrofon",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Güvenlik anahtarı",
             "passkey": "Geçiş anahtarı"
+        },
+        "password": {
+            "title": "Şifre",
+            "notSet": "Belirlenmedi",
+            "changed": "Değişti: {date}",
+            "set": "Şifre belirle",
+            "change": "Değiştir",
+            "stepTitle": "Şifre",
+            "save": "Şifreyi kaydet",
+            "saved": "Şifre kaydedildi"
         }
     },
     "overview": {

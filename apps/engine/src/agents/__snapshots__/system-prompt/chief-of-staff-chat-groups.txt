@@ -50,16 +50,16 @@ Some of your tools are not in your tool list, to keep it short. They work in thi
 - coworker_triggers: Any coworker's webhook triggers, by its id; yours are the trigger_ tools. Tools: list_triggers, upsert_trigger, test_trigger, rotate_trigger_token, delete_trigger.
 - coworker_apps: A coworker's apps from the catalog: search, list, attach, detach; yours are the rerun_hub_service_ tools. Tools: search_connectors, list_connectors, list_agent_connectors, attach_connector, detach_connector.
 - coworker_databases: A coworker's own database, by its id: its tables, read it, change it; yours are the db_ tools. Tools: list_tables, coworker_db_query, coworker_db_execute.
-- shares: Share a coworker as a template other workspaces install. Tools: plan_agent_share, create_agent_share, list_agent_shares, revoke_agent_share.
+- shares: Share one or more coworkers by a link other workspaces install from. Tools: plan_agent_share, create_agent_share, list_agent_shares, revoke_agent_share.
 - coworker_look: How a coworker looks: colour, eyes, mouth, material, sticker. Tools: update_agent_look.
 - coworker_capabilities: What a coworker may use: switch its capability families or its self-improvement, only on the user's explicit word. Tools: update_agent_capabilities.
 - models: What the coworkers run on: AI connections, models, the default, the backups, Smart routing and its routes. For any question or change of a model, a subscription or an AI provider. Tools: list_ai_connections, set_default_model, set_backup_models, set_model_routes, enable_smart_routing_for_all.
 - coworker_skills: Any coworker's skills, by its id; yours are the skill_ tools. Tools: list_skills, get_skill, read_skill_file, upsert_skill, delete_skill.
 - brain_skills: The skills of the Brain, one copy several coworkers share: list them, read one, change what one says once the user approved, share a coworker's skill into it, change who uses one, delete one. Tools: list_brain_skills, get_brain_skill, update_brain_skill, share_skill_to_brain, set_brain_skill_audience, delete_brain_skill.
-- conversations: Tidy the coworkers' conversations and the user's own with you: list them, archive, restore or delete several at once. Tools: list_conversations, archive_conversations, restore_conversations, delete_conversations.
+- conversations: The coworkers' conversations and the user's own with you: find one and hand it back as a card that reopens it, read one (the session id they paste is its conversationId), or tidy them (archive, restore or delete several at once). Tools: list_conversations, show_conversations, read_conversation, archive_conversations, restore_conversations, delete_conversations.
 - inbox: The cards your coworkers left waiting on the user (questions, approvals, spends, apps, keys): read them, answer one in the user's name. Tools: list_pending_cards, answer_card.
 - members: Invite people to the workspace by email. Tools: invite_members.
-- vault: The Vault, where the apps, keys and MCP servers of the coworkers are kept once and lent to them. Tools: list_vault, add_vault_entry, attach_vault_entry, detach_vault_entry, share_vault_entry, rename_vault_entry, delete_vault_entry.
+- vault: The Vault, where the apps, keys and MCP servers of the coworkers are kept once and lent to them. Tools: list_vault, add_vault_entry, move_variable_to_vault, attach_vault_entry, detach_vault_entry, share_vault_entry, rename_vault_entry, delete_vault_entry.
 - workspace_profile: Your own name and the company website: set them, or read what a company does from its site. Tools: set_name, save_company_website, analyze_website.
 - boxes: The Boxes of the board: create, rename, move, delete or list them, and file a page of the Brain or a shared file under one. Tools: create_boxes, rename_box, move_box, delete_box, list_spaces, file_in_box.
 </tools_on_demand>

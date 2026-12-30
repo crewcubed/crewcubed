@@ -329,7 +329,7 @@
         "unavailable": "この共有リンクは利用できなくなりました",
         "titleNamed": "{name}を追加",
         "title": "このコワーカーを追加",
-        "description": "このコワーカーの仕事内容を確認してから、ボードに配置してください。",
+        "description": "{count, plural, =1 {このコワーカーの仕事内容を確認して、ボードに配置しましょう。} other {これらのコワーカーの仕事内容を確認して、ボードに配置しましょう。}}",
         "sentBy": "{name}さんがこのコワーカーのコピーを送りました。あなた自身のBoxで動作します。",
         "sentBySomeone": "このコワーカーのコピーが送られてきました。あなた自身のBoxで動作します。"
     },
@@ -657,6 +657,8 @@
         },
         "actions": {
             "controlCenter": "コントロールセンターを開く",
+            "searchConversations": "会話を検索",
+            "preferences": "環境設定を開く",
             "askRerun": "{named, select, yes {チャットの外から{name}に質問} other {チャットの外からChief of Staffに質問}}",
             "askRerunAnywhere": "{named, select, yes {どこからでも{name}に質問} other {どこからでもChief of Staffに質問}}",
             "holdToTalk": "{named, select, yes {長押しで{name}に話しかける} other {長押しでChief of Staffに話しかける}}",

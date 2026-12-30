@@ -36,7 +36,7 @@ describe('foremanEngineBrief', () => {
     describe('the tools on demand', () => {
         const withVault = foremanEngineBrief(state, { vault: true })
         const onDemand = (withVault.toolsOnDemand ?? []).flatMap(group => group.tools)
-        const everything = foremanEngineBrief(state, { vault: true, brainSkills: true })
+        const everything = foremanEngineBrief(state, { vault: true, brainSkills: true, variableMove: true })
 
         it('names whole groups of hub tools the brief carries, never a board gesture', () => {
             expect(withVault.toolsOnDemand?.map(group => group.name)).toEqual(['coworker_schedules', 'coworker_triggers', 'coworker_apps', 'coworker_databases', 'shares', 'coworker_look', 'coworker_capabilities', 'models', 'coworker_skills', 'conversations', 'inbox', 'members', 'vault'])
@@ -70,6 +70,18 @@ describe('foremanEngineBrief', () => {
         expect(brief.tools.length).toBeLessThanOrEqual(FOREMAN_LEGACY_MAX_TOOLS)
     })
 
+    it("hands install_complete only to a box past the 64 tools, while an organization's install instructions are still to follow (RER-1580)", () => {
+        const owedState = { ...state, foreman: { setup: { prompt: 'Ask A or B.', templateId: 't', completedAt: null } } }
+        expect(foremanEngineBrief(state, { vault: true }).tools.map(tool => tool.name)).not.toContain('install_complete')
+        expect(foremanEngineBrief(owedState, { vault: true }).tools.map(tool => tool.name)).toContain('install_complete')
+        const legacy = foremanEngineBrief(owedState)
+        expect(legacy.tools.map(tool => tool.name)).not.toContain('install_complete')
+        expect(legacy.tools.length).toBeLessThanOrEqual(FOREMAN_LEGACY_MAX_TOOLS)
+        const done = foremanEngineBrief({ ...state, foreman: { setup: { prompt: 'Ask A or B.', templateId: 't', completedAt: '2026-12-29T10:00:00.000Z' } } }, { vault: true })
+        expect(done.tools.map(tool => tool.name)).not.toContain('install_complete')
+        expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('install_complete')).toBe(true)
+    })
+
     it('hands set_model_routes only to a box past the 64 tools, among the model tools on demand', () => {
         expect(brief.tools.map(tool => tool.name)).not.toContain('set_model_routes')
         const updated = foremanEngineBrief(state, { vault: true })
@@ -78,13 +90,13 @@ describe('foremanEngineBrief', () => {
         expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('set_model_routes')).toBe(true)
     })
 
-    it('hands the conversation tools only to a box past the 64 tools, on demand together', () => {
-        const tidying = ['list_conversations', 'archive_conversations', 'restore_conversations', 'delete_conversations']
+    it('hands the conversation tools, the cards that reopen one included, only to a box past the 64 tools, on demand together', () => {
+        const conversationTools = ['list_conversations', 'show_conversations', 'read_conversation', 'archive_conversations', 'restore_conversations', 'delete_conversations']
         expect(brief.tools.map(tool => tool.name)).not.toContain('archive_conversations')
         const updated = foremanEngineBrief(state, { vault: true })
-        expect(updated.tools.map(tool => tool.name)).toEqual(expect.arrayContaining(tidying))
-        expect(updated.toolsOnDemand?.find(group => group.name === 'conversations')?.tools).toEqual(tidying)
-        expect(tidying.filter(name => !FOREMAN_ENGINE_HUB_TOOL_NAMES.has(name))).toEqual([])
+        expect(updated.tools.map(tool => tool.name)).toEqual(expect.arrayContaining(conversationTools))
+        expect(updated.toolsOnDemand?.find(group => group.name === 'conversations')?.tools).toEqual(conversationTools)
+        expect(conversationTools.filter(name => !FOREMAN_ENGINE_HUB_TOOL_NAMES.has(name))).toEqual([])
     })
 
     it('hands move_box only to a box past the 64 tools, among the Box tools on demand', () => {
@@ -148,6 +160,19 @@ describe('foremanEngineBrief', () => {
         for (const name of FOREMAN_VAULT_TOOL_NAMES) expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has(name)).toBe(true)
     })
 
+    it('hands move_variable_to_vault only to a box that moves the value itself, and names it only then', () => {
+        const without = foremanEngineBrief(state, { vault: true, toolRules: true })
+        expect(without.tools.map(tool => tool.name)).not.toContain('move_variable_to_vault')
+        expect(without.tools.find(tool => tool.name === 'list_vault')?.description).not.toContain('move_variable_to_vault')
+        expect(foremanEngineBrief(state, { variableMove: true }).tools.map(tool => tool.name)).not.toContain('move_variable_to_vault')
+
+        const withMove = foremanEngineBrief(state, { vault: true, toolRules: true, variableMove: true })
+        expect(withMove.tools.find(tool => tool.name === 'move_variable_to_vault')?.kind).toBe('hub')
+        expect(withMove.tools.find(tool => tool.name === 'list_vault')?.description).toContain('move_variable_to_vault')
+        expect(withMove.toolsOnDemand?.find(group => group.name === 'vault')?.tools).toContain('move_variable_to_vault')
+        expect(FOREMAN_ENGINE_HUB_TOOL_NAMES.has('move_variable_to_vault')).toBe(true)
+    })
+
     // The mobile app draws show_agents and open_connector_setup as rows under the message, and nothing
     // else; an assistant outside Rerun draws nothing, and those rows wait for the conversation to be
     // opened in Rerun. A gesture that moves the board would succeed there without doing anything, and its
@@ -170,6 +195,15 @@ describe('foremanEngineBrief', () => {
                 expect(names(brief).filter(name => BOARD_ONLY.includes(name))).toEqual([])
                 expect(names(brief)).toEqual(expect.arrayContaining(['show_agents', 'open_connector_setup']))
             }
+        })
+
+        it('hands the cards that reopen a conversation only to a chat that draws them', () => {
+            const names = (brief: ReturnType<typeof sent>) => brief.tools.map(tool => tool.name)
+            expect(names(sent('board'))).toContain('show_conversations')
+            expect(names(sent('app', 'ios'))).toContain('show_conversations')
+            expect(names(sent('api'))).not.toContain('show_conversations')
+            expect(names(sent('api'))).toContain('list_conversations')
+            expect((sent('api').toolsOnDemand ?? []).flatMap(group => group.tools)).not.toContain('show_conversations')
         })
 
         // The rules of a gesture ride with it, so only a surface that draws the board reads them. On the board,
@@ -220,6 +254,12 @@ describe('foremanEngineBrief', () => {
     it('keeps a key off the phone, which cannot draw the Vault form', () => {
         expect(foremanEngineBrief({ ...state, client: 'ios' } as ForemanState, { vault: true }).instructions).toContain('mobile app, which cannot show a form')
         expect(foremanEngineBrief(state, { vault: true }).instructions).not.toContain('mobile app, which cannot show a form')
+    })
+
+    it('lets a phone whose build draws the Vault form take a key there, and still says open_vault opens nothing', () => {
+        const instructions = foremanEngineBrief({ ...state, client: 'ios', drawsVaultForm: true } as ForemanState, { vault: true }).instructions
+        expect(instructions).not.toContain('mobile app, which cannot show a form')
+        expect(instructions).toContain('open_vault does not open anything here')
     })
 
     it('leaves open_vault off the phone, which cannot open the Vault', () => {

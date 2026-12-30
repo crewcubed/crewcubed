@@ -9,6 +9,7 @@
         "openOne": "1人を開いてインストールを始めてください。必要なものをあなたと一緒に接続します。",
         "landedInactive": "無効の状態で追加されました：プランにコワーカーの空き枠がありません。",
         "agentLanded": "「{name}」がボードに追加されました",
+        "teamLanded": "{count, plural, other {#人のコワーカーがボードに加わりました}}",
         "openIt": "開いてインストールを始めてください。必要なものをあなたと一緒に接続します。",
         "webhooksMoved": "{count, plural, other {#件のWebhookに新しいURLが割り当てられました。サービスの送信先をコピーのアドレスに変更してください。}}",
         "schedulesDoubled": "{count, plural, other {#件のスケジュールがコピーでも実行されます。同じ作業を二重に行うべきでない場合はオフにしてください。}}",
@@ -94,7 +95,7 @@
             "filtered": "この条件に一致するテンプレートはありません",
             "none": "ここにはまだテンプレートがありません",
             "selfHosted": "コワーカーを採用して、テンプレートとして保存しましょう。",
-            "cloud": "自分で作って、Rerunで販売しましょう。",
+            "cloud": "自分で作るか、自社ブランドでコワーカーを販売しましょう。",
             "become": "Rerunエキスパートになる"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "認証情報を含むと思われるファイル{total}件のうち、{kept}件がまだ含まれています。これらはアーカイブに含まれて配布されます。",
             "flaggedOut": "{count, plural, other {#件のファイル}}が認証情報を含んでいるようです。これらはアーカイブから除外されます。",
             "install": "インストール",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "ファイル",
             "hideFolder": "フォルダを隠す",
             "showFolder": "フォルダを表示",

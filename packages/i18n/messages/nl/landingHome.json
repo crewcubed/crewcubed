@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI-Coworkers</chip> <nowrap>voor je bedrijf.</nowrap>",
+            "leadTeam": "Een <chip>AI-team</chip> <nowrap>voor je bedrijf.</nowrap>",
             "tail": "Ze draaien op elke AI."
         },
         "subtitle": "Chatbots vertellen je wat je moet doen. AI-Coworkers doen het werk. Koppel het LLM waar je al voor betaalt aan Rerun en geef ze werk.",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "Sales volgen",
-                    "ask": "Houd de omzet in de gaten en meld het me als er echt iets verandert.",
-                    "request": "De twee wegglijdende accounts in #sales posten"
+                    "ask": "Bekijk de pipeline elke maandag vóór de salescall. Zeg me of we het target halen.",
+                    "request": "2 herinneringen mailen"
                 },
                 "watch-competitors": {
                     "label": "Concurrenten volgen",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "De laatste 30 dagen optellen",
-                        "2": "54 open deals lezen",
-                        "3": "De omzetsheet bijwerken"
+                        "1": "38 open deals lezen",
+                        "2": "De laatste activiteit per deal checken",
+                        "3": "Per eigenaar een herinnering opstellen"
                     },
-                    "say": "De omzet is deze maand 11% gestegen, naar $482k, maar twee van je vijf grootste deals zakten terug.",
+                    "say": "Gewonnen $42k, forecast $31k: $17k onder het target van $90k.",
                     "checks": {
-                        "stripe": "$482k in 30 dagen",
-                        "hubspot": "54 open deals gelezen",
-                        "sheets": "3 tabbladen bijgewerkt"
+                        "deals": "38 open deals gelezen",
+                        "activity": "2 al 14+ dagen stil",
+                        "gmail": "2 herinneringen opgesteld"
                     },
-                    "found": "3 bewegingen, 2 de foute kant op",
+                    "found": "3 deals bepalen het kwartaal",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84.000",
-                            "line": "Terug naar Offerte, sluitdatum verstreken"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14.000",
+                            "line": "In Offerte, de grootste van de drie"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61.500",
-                            "line": "Van Afsluiten terug naar Onderhandeling"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9.500",
+                            "line": "In Onderhandeling, het dichtst bij afsluiten"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38.000",
-                            "line": "Vooruit, van Offerte naar Afsluiten"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8.000",
+                            "line": "Demo gedaan, nog in de vroegste fase"
                         }
                     },
-                    "relay": "Petra ging vooruit omdat hun VP Sales gisteren antwoordde. De call staat gepland.",
-                    "reply": "Goed. Ping me op werkdagen als er iets beweegt.",
-                    "routine": "Elke werkdag om 8:00, alleen als er iets beweegt"
+                    "relay": "Brightline vroeg na de demo om een offerte. Ik schrijf hem vandaag.",
+                    "reply": "Stuur beide herinneringen. Doe dit elke maandag vóór de call.",
+                    "routine": "Elke maandag om 8:00, vóór de salescall"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "Koppel je abonnement van <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> of</keep> <copilot>Microsoft 365 Copilot</copilot> aan Rerun.",
+            "plans": "Koppel je abonnement van <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> of</keep> <copilot>Microsoft 365 Copilot</copilot> aan Rerun.",
             "work": "Je coworkers vinden leads, maken content, regelen de administratie en nog veel meer, de hele dag, zelfs met je laptop dicht."
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "Bericht bekijken"
             }
         },
-        "asks": {
-            "box": "Financiën",
-            "desk": "Boekhouder",
-            "requests": {
-                "figma": {
-                    "action": "Het Figma-abonnement verlengen, $144 per jaar",
-                    "resumes": "Verlengd. Terug naar de facturen"
-                },
-                "aws": {
-                    "action": "De AWS-rekening betalen, $312",
-                    "resumes": "Betaald. Nog 11 facturen"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Leadzoeker",
-                "quill": "Copywriter",
-                "ledger": "CRM-beheerder"
-            },
-            "says": {
-                "scout": "50 nieuwe leads, voor jou.",
-                "quill": "50 e-mails klaar. Aan jou.",
-                "ledger": "Klaar. Alle 50 in HubSpot."
-            }
-        },
         "apps": {
             "caption": "{count, number}+ apps, en elke MCP-server",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "Je workspace, in de cloud en overal.",
-        "lead": "Je Coworkers werken 24/7 op hun eigen machine, ook met je laptop dicht. Volg ze vanaf elk scherm.",
-        "local": "Liever zelf draaien? Rerun is open source. <link>Host het zelf</link>",
+        "title": "Een nachtploeg die werkt terwijl jij slaapt.",
+        "line": {
+            "lead": "Elke workspace krijgt een eigen cloudcomputer.",
+            "rest": "Geen server om te beheren, geen Mac die aan moet."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Zoek SaaS-bedrijven in Frankrijk die net salesmensen zijn gaan werven.",
-            "found": "26 bedrijven gevonden. De top 3 staat in HubSpot.",
-            "routine": "Elke maandag om 9:00",
-            "composer": "Stuur een bericht…",
-            "online": "24/7 online · {time}"
+        "openSource": {
+            "title": "Open source, op jouw voorwaarden.",
+            "lead": "De code is openbaar onder AGPL‑3.0.",
+            "rest": "Lees hem, of draai Rerun op je eigen server."
         }
     },
     "tools": {
-        "title": "<chip>Coworkers</chip> werken met je tools, <even>zelfs je interne.</even>",
-        "count": "{count, number}+ integraties, <own>en je eigen tools via MCP of API.</own>"
+        "title": "<keep>Je <chip>coworkers</chip></keep> doen het werk in je eigen tools.",
+        "lines": {
+            "apps": "{count, number}+ apps, plus MCP of API voor je eigen tools.",
+            "noConnector": "Geen connector? Ze openen het op hun cloudcomputer."
+        }
     },
     "useCases": {
         "title": "Geef elke <chip>Coworker</chip> een functie.",

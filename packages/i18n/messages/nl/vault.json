@@ -70,6 +70,9 @@
         "notSetUp": "{name} is nog niet ingesteld.",
         "reconnect": "Opnieuw verbinden",
         "changeCredentials": "Inloggegevens wijzigen",
+        "replaceValue": "Waarde vervangen",
+        "replace": "Vervangen",
+        "valueReplaced": "Waarde vervangen",
         "everyone": "Elke coworker",
         "everyoneHint": "Coworkers die later bijkomen, krijgen het ook.",
         "coworkers": "Coworkers",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "Toevoegen aan de Vault",
         "mcp": "MCP-server",
-        "secret": "Secret"
+        "secret": "Secret",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "Kan de wijziging niet opslaan"
@@ -116,6 +120,22 @@
         "value": "Waarde",
         "valueHint": "Het wordt nooit meer getoond.",
         "add": "Secret toevoegen"
+    },
+    "addApi": {
+        "name": "Naam",
+        "namePlaceholder": "Planning-API",
+        "url": "Adres",
+        "urlHint": "Verzoeken blijven onder dit adres.",
+        "urlInvalid": "Een https://-adres",
+        "methods": "Toegestane methoden",
+        "auth": "Authenticatie",
+        "authBasic": "Basic",
+        "authBearer": "Bearer-token",
+        "authNone": "Geen",
+        "username": "Gebruikersnaam",
+        "password": "Wachtwoord",
+        "token": "Token",
+        "add": "API toevoegen"
     },
     "addMcp": {
         "name": "Naam",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "Posten",
-        "askBeforePosting": "Vraag voor het posten"
+        "askBeforePosting": "Vraag voor het posten",
+        "askBeforePostingHint": "Je coworker laat zien wat hij via deze app schrijft en wacht op je akkoord. Lezen gaat gewoon door."
     },
     "usagePrice": {
         "post": "{count, plural, one {# credit} other {# credits}} per post"

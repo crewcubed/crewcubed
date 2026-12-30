@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { act, createElement } from 'react'
+import { act, createElement, type ComponentProps } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { SessionRename } from '@/components/agent/sheet/SessionRename'
+import type { SessionRename, SessionRenameState } from '@/components/agent/sheet/SessionRename'
 import { NEW_THREAD_TITLE, type SessionTab } from '@/hooks/useSessionTabs'
 
 vi.mock('next-intl', async () => {
@@ -26,15 +26,21 @@ const draft: SessionTab = { uid: 'draft', id: null, title: NEW_THREAD_TITLE }
 let unmount = () => {}
 afterEach(() => unmount())
 
-function renderRow(tabs: SessionTab[], unseenIds?: ReadonlySet<string>, handlers: { onSelect?: (index: number) => void; onMove?: (from: number, to: number) => void; onCloseOthers?: (index: number) => void; rename?: SessionRename; onResetGeneral?: () => void; look?: 'chip' | 'browser' } = {}) {
+function mountRow() {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const root = createRoot(host)
-    act(() => root.render(createElement(OpenChatsTabs, { tabs, activeIndex: tabs.length - 1, onSelect: () => {}, onClose: () => {}, onCreate: () => {}, unseenIds, ...handlers })))
     unmount = () => {
         act(() => root.unmount())
         host.remove()
     }
+    const show = (props: Pick<ComponentProps<typeof OpenChatsTabs>, 'tabs' | 'activeIndex'> & Partial<ComponentProps<typeof OpenChatsTabs>>) => act(() => root.render(createElement(OpenChatsTabs, { onSelect: () => {}, onClose: () => {}, onCreate: () => {}, ...props })))
+    return { host, show }
+}
+
+function renderRow(tabs: SessionTab[], unseenIds?: ReadonlySet<string>, handlers: { onSelect?: (index: number) => void; onMove?: (from: number, to: number) => void; onCloseOthers?: (index: number) => void; rename?: SessionRename; onResetGeneral?: () => void; look?: 'chip' | 'browser' } = {}) {
+    const { host, show } = mountRow()
+    show({ tabs, activeIndex: tabs.length - 1, unseenIds, ...handlers })
     return host
 }
 
@@ -86,6 +92,25 @@ describe('OpenChatsTabs', () => {
         expect(menuOf(renderRow([general, threads[0]], undefined, { onCloseOthers, rename }), 'Thread 1').hasAttribute('data-disabled')).toBe(true)
     })
 
+    // RER-1638: the id a coworker reads the conversation by, pasted in another one.
+    it('copies the session id of a thread from its menu, once it has one', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+        const rename: SessionRename = { rename: null, start: vi.fn(), cancel: vi.fn(), submit: vi.fn() }
+        const copyOf = (host: HTMLElement, title: string) => {
+            const chip = [...host.querySelectorAll<HTMLElement>('[data-active]')].find(node => node.textContent === title)!
+            act(() => void chip.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 })))
+            return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(item => item.textContent === 'Copy session ID')!
+        }
+
+        const entry = copyOf(renderRow([general, threads[0], draft], undefined, { rename }), 'Thread 1')
+        await act(async () => entry.click())
+        expect(writeText).toHaveBeenCalledWith('s1')
+        unmount()
+
+        expect(copyOf(renderRow([general, threads[0], draft], undefined, { rename }), NEW_THREAD_TITLE).hasAttribute('data-disabled')).toBe(true)
+    })
+
     it('starts General over from its right-click menu, once General has a row', () => {
         const onResetGeneral = vi.fn()
         const resetOf = (host: HTMLElement) => {
@@ -114,5 +139,52 @@ describe('OpenChatsTabs', () => {
         })
         expect(onSelect).toHaveBeenCalledWith(2)
         expect(onMove).not.toHaveBeenCalled()
+    })
+
+    // RER-1906: a title that changes turns into the new one letter by letter, whatever changed it.
+    describe('a title that changes', () => {
+        const quarterly: SessionTab = { uid: 'q', id: 's1', title: 'Quarterly review' }
+        const renameOf = (rename: SessionRenameState | null): SessionRename => ({ rename, start: vi.fn(), cancel: vi.fn(), submit: vi.fn() })
+
+        function mountRenamable() {
+            const { host, show } = mountRow()
+            return {
+                host,
+                show: (props: Partial<ComponentProps<typeof OpenChatsTabs>>) => show({ tabs: [general, quarterly], activeIndex: 1, onMove: () => {}, rename: renameOf(null), titlesRead: 0, ...props }),
+                letters: () => host.querySelector('[data-active] span.truncate [aria-hidden]')?.textContent ?? null,
+            }
+        }
+
+        it('scrambles once the field that renamed it closes, from the title it replaced', () => {
+            const { host, show, letters } = mountRenamable()
+            show({})
+            expect(letters()).toBeNull()
+            show({ rename: renameOf({ id: 's1', status: 'saving', focus: true }) })
+            expect(host.querySelector('input')).not.toBeNull()
+            // The title is written while the field is still there.
+            show({ tabs: [general, { ...quarterly, title: 'Pipeline' }], rename: renameOf({ id: 's1', status: 'saving', focus: true }) })
+            show({ tabs: [general, { ...quarterly, title: 'Pipeline' }] })
+            expect(letters()).toBe('Quarterly review')
+            expect(host.querySelector('[data-active] span.truncate .sr-only')?.textContent).toBe('Pipeline')
+        })
+
+        it('scrambles nothing once a rename is cancelled, nor on the way to another tab', () => {
+            const { show, letters } = mountRenamable()
+            show({})
+            show({ rename: renameOf({ id: 's1', status: 'editing', focus: true }) })
+            show({})
+            show({ activeIndex: 0 })
+            show({ activeIndex: 1 })
+            expect(letters()).toBeNull()
+        })
+
+        it('scrambles when Rerun names a new conversation, and not when the hub is read again', () => {
+            const { show, letters } = mountRenamable()
+            show({ tabs: [general, { ...quarterly, title: NEW_THREAD_TITLE }] })
+            show({ titlesRead: 1 })
+            expect(letters()).toBeNull()
+            show({ tabs: [general, { ...quarterly, title: 'Bakeries in Lyon' }], titlesRead: 1 })
+            expect(letters()).toBe('Quarterly review')
+        })
     })
 })

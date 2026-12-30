@@ -3,7 +3,7 @@
 // back, then checks that the watch does not take its own events for the person's. The text of the
 // clipboard, which the read back goes through, is put back at the end.
 //
-//   node native/mac/smoke.mjs [path to rerun-screen-helper]
+//   node native/mac/smoke.mjs [path to crew-cubed-screen-helper]
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -12,7 +12,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const helperPath = resolve(process.argv[2] ?? join(here, 'build', 'rerun-screen-helper'))
+const helperPath = resolve(process.argv[2] ?? join(here, 'build', 'crew-cubed-screen-helper'))
 const sleep = ms => new Promise(done => setTimeout(done, ms))
 const failures = []
 const check = (ok, what) => {

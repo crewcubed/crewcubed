@@ -9,6 +9,7 @@
         "openOne": "Abre uno e inicia su instalación: conecta contigo lo que necesita.",
         "landedInactive": "Llegó inactivo: tu plan no tiene ningún hueco de coworker libre.",
         "agentLanded": "\"{name}\" llegó a tu tablero",
+        "teamLanded": "{count, plural, one {# coworker llegó a tu tablero} other {# coworkers llegaron a tu tablero}}",
         "openIt": "Ábrelo e inicia su instalación: conecta contigo lo que necesita.",
         "webhooksMoved": "{count, plural, one {# webhook tiene una nueva URL: apunta tus servicios a la dirección de la copia.} other {# webhooks tienen una nueva URL: apunta tus servicios a la dirección de la copia.}}",
         "schedulesDoubled": "{count, plural, one {# programación también se ejecuta en la copia. Desactívala si el trabajo no debe hacerse dos veces.} other {# programaciones también se ejecutan en la copia. Desactívalas si el trabajo no debe hacerse dos veces.}}",
@@ -94,7 +95,7 @@
             "filtered": "Ninguna plantilla coincide con estos filtros",
             "none": "Todavía no hay plantillas aquí",
             "selfHosted": "Recluta un coworker y guárdalo como plantilla.",
-            "cloud": "Créala tú mismo y véndela en Rerun.",
+            "cloud": "Créala tú mismo o vende coworkers con tu propia marca.",
             "become": "Hazte experto de Rerun"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "Siguen incluidos {kept} de {total} archivos que parecen contener una credencial. Viajarán dentro del archivo.",
             "flaggedOut": "{count, plural, one {# archivo parece contener una credencial. Se queda fuera del archivo.} other {# archivos parecen contener una credencial. Se quedan fuera del archivo.}}",
             "install": "Instalación",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "Archivos",
             "hideFolder": "Ocultar la carpeta",
             "showFolder": "Mostrar la carpeta",

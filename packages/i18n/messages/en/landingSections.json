@@ -13,32 +13,6 @@
         "socialManager": "Social Manager",
         "newsletterWriter": "Newsletter Writer"
     },
-    "heroSuggestions": {
-        "leads": {
-            "title": "Lead scraping",
-            "description": "A fresh list of leads, every morning.",
-            "name": "Lead Finder",
-            "kickoff": "Find new leads every morning and add them to my list"
-        },
-        "ads": {
-            "title": "Ads & sales",
-            "description": "What to cut and what to scale, from your own numbers.",
-            "name": "Ads Watcher",
-            "kickoff": "Watch my ad spend and sales, and flag what to cut"
-        },
-        "inbound": {
-            "title": "Inbound replies",
-            "description": "New leads answered while they are still warm.",
-            "name": "Lead Responder",
-            "kickoff": "Reply to new leads in minutes, not hours"
-        },
-        "seo": {
-            "title": "SEO writer",
-            "description": "One article researched, written and published a week.",
-            "name": "SEO Writer",
-            "kickoff": "Write and publish an article every Monday"
-        }
-    },
     "boards": {
         "crew": {
             "label": "Workspaces",
@@ -151,19 +125,20 @@
     },
     "steps": {
         "label": "How it starts",
-        "title": "Three simple steps <br></br>to start for free.",
+        "title": "<keep>Your first <chip>Coworker</chip></keep> in minutes.",
+        "line": "No code, no flow to draw. Describe the job, and your Coworker starts on it the same day.",
         "items": {
             "connect": {
-                "title": "Connect what you already pay for",
-                "body": "Your Claude or ChatGPT account, one sign-in. Or a key, or the credit that comes with the plan."
+                "title": "Plug in the AI you pay for",
+                "body": "Sign in with Claude, ChatGPT or Grok. No plan yet?\nThe trial’s {credits, number} credits get you going."
             },
             "hire": {
-                "title": "Hire a Coworker",
-                "body": "Pick one of the ready-made ones and answer its questions. Or describe the job in a sentence."
+                "title": "Describe the job in a sentence",
+                "body": "The Chief of Staff builds the Coworker, connects its apps and sets when it runs."
             },
             "run": {
-                "title": "Coworkers get the job done",
-                "body": "On a schedule, on a trigger or on demand, for every task you’d hand to a colleague."
+                "title": "It gets to work",
+                "body": "On a schedule, when an app calls, or when you ask.\nYou see every step it takes."
             }
         },
         "rail": {
@@ -176,42 +151,35 @@
         "connect": {
             "label": "AI providers",
             "description": "The plans and API keys your Coworkers run on.",
-            "subscriptions": "Your subscriptions",
-            "keys": "Your API keys",
+            "plans": "Subscriptions",
+            "keys": "API keys",
+            "included": "Included",
             "ready": "Ready",
-            "connect": "Connect",
-            "connecting": "Connecting",
+            "connecting": "Connecting…",
             "sources": {
-                "chatgpt": {
-                    "name": "ChatGPT plan",
-                    "summary": "Codex, on your own subscription."
-                },
-                "claude": {
-                    "name": "Claude plan",
-                    "summary": "Claude Code, on your own subscription."
-                },
-                "google": {
-                    "name": "Google API key",
-                    "summary": "Gemini models, billed per token."
-                },
-                "openrouter": {
-                    "name": "OpenRouter API key",
-                    "summary": "Every model behind one key."
-                },
-                "anthropic": {
-                    "name": "Anthropic API key",
-                    "summary": "Claude models, billed per token."
-                }
+                "keys": "Anthropic, OpenAI, Google",
+                "openSource": "Open source models",
+                "openSourceShort": "Open source",
+                "credits": "Rerun credits"
             }
         },
         "hire": {
-            "label": "New Coworker",
-            "description": "Describe the job, or start from one picked for you.",
-            "job": "Chase every unpaid invoice, and tell me how it went on Monday.",
-            "mark": "on Monday",
-            "schedule": "every Monday",
-            "title": "What should your new Coworker do?",
-            "titleNamed": "What should {name} do?"
+            "label": "Chief of Staff",
+            "description": "Describe the job. It sets up the Coworker.",
+            "ask": "Chase every unpaid invoice, and tell me how it went on Monday.",
+            "tools": {
+                "creating": "Creating a Coworker",
+                "create": "Create Coworker · {name}",
+                "addApp": "Add App · {app}",
+                "schedule": "Schedule Task · {when}"
+            },
+            "coworker": {
+                "name": "Bookkeeper",
+                "job": "Chases unpaid invoices",
+                "when": "Every Monday"
+            },
+            "signIn": "Sign in",
+            "reply": "Bookkeeper is set. Sign in to Stripe and Gmail, and it reports to you every Monday."
         },
         "board": {
             "box": "Operations",
@@ -346,24 +314,6 @@
                 "newWorkspace": "New workspace"
             }
         },
-        "brain": {
-            "title": "Brain",
-            "search": "Search",
-            "company": "Company",
-            "lead": "What every Coworker reads.",
-            "pages": {
-                "offering": "Offering",
-                "market": "Market",
-                "voice": "Voice",
-                "team": "Team",
-                "stack": "Stack"
-            },
-            "sources": {
-                "pricingPage": "Pricing page",
-                "webSearch": "Web search",
-                "website": "Website"
-            }
-        },
         "workspaces": {
             "new": "New workspace",
             "newHint": "Its own Coworkers, its own machine, its own members"
@@ -397,7 +347,7 @@
         "items": {
             "subscription": {
                 "question": "Can I use the AI I already pay for?",
-                "answer": "Yes. Sign in with your Claude, ChatGPT, Grok, Gemini, Kimi or Microsoft 365 Copilot plan, or add an API key, OpenRouter, OpenCode or an open source model. Those runs never touch your Rerun credit. Nothing to connect? Every plan includes credit, so your Coworkers start on day one."
+                "answer": "Yes. Sign in with your Claude, ChatGPT, Grok, Kimi or Microsoft 365 Copilot plan, or add an API key, OpenRouter, OpenCode or an open source model. Those runs never touch your Rerun credit. Nothing to connect? Every plan includes credit, so your Coworkers start on day one."
             },
             "usage": {
                 "question": "Will it burn through my credits or my Claude limits?",
@@ -442,7 +392,7 @@
             },
             "experts": {
                 "question": "Can someone set my Coworkers up for me?",
-                "answer": "Yes. Rerun experts build and install Coworkers for a living, and you can browse them and hire one. The two of us who build Rerun also answer in the Discord, for free.",
+                "answer": "Yes. Rerun experts are agencies and freelancers who build and run Coworkers for their clients, and you can browse them and hire one. The two of us who build Rerun also answer in the Discord, for free.",
                 "link": "experts"
             },
             "together": {
@@ -519,22 +469,6 @@
         }
     },
     "foreman": {
-        "role": "Your Chief of Staff",
-        "title": "Meet your new favorite teammate.",
-        "powers": {
-            "voice": {
-                "title": "Manage your Coworkers by voice",
-                "detail": "Hold <kbd>Space</kbd> and say what you need. It tells the right Coworker."
-            },
-            "partner": {
-                "title": "A proactive partner for your business",
-                "detail": "It acts before you ask, across your whole business and every Coworker."
-            },
-            "autopilot": {
-                "title": "Put your business on autopilot",
-                "detail": "When you’re off, it manages your Coworkers and answers them by your rules."
-            }
-        },
         "voice": {
             "listening": "Listening · release Space to send",
             "transcribing": "Transcribing...",
@@ -548,50 +482,16 @@
             },
             "reply": "On it! 🙌 I asked your Sales Development Rep for this week’s new leads. They’ll be in your inbox by noon.",
             "open": "Open the conversation"
-        },
-        "partner": {
-            "thinking": "Thinking...",
-            "pastDue": "12 invoices went past due this week.",
-            "offer": "Want me to hire a Bookkeeper to chase them every Monday?",
-            "yes": "Yes, do it.",
-            "running": "Running Create Coworker",
-            "steps": "{count, plural, one {# step} other {# steps}}",
-            "done": "Done! Your Bookkeeper starts Monday at 9."
-        },
-        "autopilot": {
-            "name": "Autopilot",
-            "answering": "Answering {job}...",
-            "leftForYou": "Left for you",
-            "answered": "Answered",
-            "rules": "Answers by your rules",
-            "now": "now",
-            "waiting": "Waiting for you",
-            "byAutopilot": "Answered by Autopilot",
-            "to": "Autopilot · to your {job}",
-            "asks": {
-                "reminder": {
-                    "topic": "Unpaid invoices",
-                    "question": "Send Acme’s third reminder today?",
-                    "answer": "Yes, today. Keep it friendly."
-                },
-                "leads": {
-                    "topic": "New leads",
-                    "question": "Email the 12 new leads now?",
-                    "answer": "Yes, with the April template."
-                },
-                "verify": {
-                    "topic": "Lead research",
-                    "question": "Pay {amount} to verify 50 leads?",
-                    "answer": "Spending waits for your yes."
-                }
-            }
         }
     },
     "_context": {
         "jobs": "Job titles of AI Coworkers shown on tiles and labels of a product mockup. Keep them short.",
         "plan.routines.items": "Rows of the Routines tab in a product mockup. `badge` is a short pill: a countdown, an hour, a day or a date. Times stay on 24 hours.",
-        "steps.title": "<br></br> is a forced line break between the two halves of the title.",
-        "steps.hire.mark": "Must be copied word for word from steps.hire.job: the product underlines this part of the sentence.",
+        "steps.title": "<chip> wraps the word drawn as a fluffy avatar pill. <keep> holds it and the words before it on one line.",
+        "steps.items.connect.body": "{credits} is the number of credits the free trial comes with. \\n breaks the line between its two sentences: keep it there.",
+        "steps.items.run.body": "\\n breaks the line between its two sentences: keep it there.",
+        "steps.hire.tools": "Rows of the app’s chat, each a tool the Chief of Staff runs: the action as the app names it, a middle dot, then what it acts on. {name} is a Coworker’s name, {app} an app’s name, {when} a schedule such as Every Monday.",
+        "steps.hire.reply": "Bookkeeper is the name given in steps.hire.coworker.name: write it the same way.",
         "steps.board.beats": "Chat bubbles above Coworkers in an animated board. Keep each under 30 characters.",
         "layer.gainTitles": "Section titles split in pieces: the Rerun logo is drawn between `lead` and `mid`, and a line break falls before `tail`.",
         "layer.live.plan": "Plan line under the workspace name in a product menu.",
@@ -600,10 +500,7 @@
         "faq.items.experts.link": "The word of the answer that links to the experts page: must appear word for word in the answer.",
         "faq.items.tools.answer": "{connectors} is a number such as 3,000.",
         "faq.items.billing.answer": "{price} is the monthly price, already formatted in US dollars.",
-        "foreman.powers.voice.detail": "<kbd> draws the key as a keycap.",
         "foreman.voice.running": "A status line while the assistant runs its 'Message Coworker' tool.",
-        "foreman.partner.running": "A status line while the assistant runs its 'Create Coworker' tool.",
-        "foreman.autopilot.name": "The name of the feature, on a switch.",
         "plan.bring.body": "<chatgpt>, <claude> and <opencode> draw the logo of the product they name. Keep the three names as they are."
     }
 }

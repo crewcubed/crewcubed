@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { agentDetailSchema } from './agent.js'
 import { brandWordmarkSchema } from './brand.js'
 import { coworkerLookSchema } from './coworker-look.js'
+import type { MachineResources, MachineTransitionView, MachineUpdate } from './health.js'
 import { workspaceFeaturesSchema } from './workspace-features.js'
 
 // A member of the workspace. Admins run it (billing, members, keys, AI providers).
@@ -94,6 +95,27 @@ export type BoardAgent = z.infer<typeof boardAgentSchema>
 // has no engine behind it yet.
 export const agentHealthSchema = z.record(z.string(), z.union([agentStatusSchema, z.literal('unconfigured')]))
 
+// "Live" link between two agents: a call in progress (call_agent) from `source` to `target`.
+// Derived in real time from the engine's runs/sessions (see checkAllAgentsHealth).
+export type AgentCallLink = {
+    source: string
+    target: string
+}
+
+// The board poll of the web app: the live status of every coworker the caller reaches, and its machine.
+export type AgentHealthResult = {
+    statuses: Record<string, AgentStatus | 'unconfigured'>
+    // In-flight agent-to-agent calls (call_agent). source/target are Supabase ids.
+    links: AgentCallLink[]
+    // The Boxes the caller reaches right now: the board drops one it still draws that is not listed,
+    // its access having been taken away since it loaded.
+    spaceIds: string[]
+    // What the machine has left (the engine's sample), whether its host sees it saturated while the
+    // engine does not answer, and otherwise what stopped it (a backup, an update, a restart) and when
+    // it comes back, and the newer engine it could run. Absent when the board has no coworker to read.
+    machine?: { resources: MachineResources | null; saturated: boolean; transition: MachineTransitionView | null; update: MachineUpdate | null }
+}
+
 // `agents.disabled_reason` when the plan had no slot for it (null is an older row of that same cause).
 export const PLAN_LIMIT_REASON = 'plan_limit'
 
@@ -114,7 +136,28 @@ export const agentViewSchema = z.object({
 })
 export type AgentView = z.infer<typeof agentViewSchema>
 
+// What a mail to a coworker's address may do: `open`, the members and the listed addresses wake it;
+// `strict`, only the listed addresses, in a run that reads and asks before it acts; `off`, nothing.
+export const COWORKER_MAIL_LEVELS = ['open', 'strict', 'off'] as const
+export const coworkerMailLevelSchema = z.enum(COWORKER_MAIL_LEVELS)
+export type CoworkerMailLevel = z.infer<typeof coworkerMailLevelSchema>
+
+export function isCoworkerMailLevel(value: unknown): value is CoworkerMailLevel {
+    return COWORKER_MAIL_LEVELS.includes(value as CoworkerMailLevel)
+}
+
 // A coworker's own email address, read apart from its sheet so the Chief of Staff, who sits in no Box,
-// has one too. Null when the install sends no mail.
-export const coworkerEmailViewSchema = z.object({ address: z.string().nullable() })
+// has one too. Null when the install sends no mail. `level`, `workspaceReceives` and `canManage`:
+// optional, a server older than them sends none.
+export const coworkerEmailViewSchema = z.object({
+    address: z.string().nullable(),
+    level: coworkerMailLevelSchema.optional(),
+    // The workspace's admin left its coworkers' mail on.
+    workspaceReceives: z.boolean().optional(),
+    // The member may change the level and the address.
+    canManage: z.boolean().optional(),
+})
 export type CoworkerEmailView = z.infer<typeof coworkerEmailViewSchema>
+
+export const coworkerEmailLevelPatchSchema = z.object({ level: coworkerMailLevelSchema })
+export type CoworkerEmailLevelPatch = z.infer<typeof coworkerEmailLevelPatchSchema>

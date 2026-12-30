@@ -34,6 +34,30 @@
                 "renews": "Sein Abo verlängert sich noch. Kündige es zuerst.",
                 "busy": "Ein Coworker läuft noch. Versuch es erneut, sobald er fertig ist."
             }
+        },
+        "coworkerDomain": {
+            "next": "Weiter",
+            "done": "Fertig",
+            "wizard": {
+                "domainTitle": "Deine Domain",
+                "domainDescription": "Eine Domain, die dir gehört.",
+                "recordsTitle": "DNS-Einträge",
+                "recordsDescription": "Füge sie dort hinzu, wo du die Domain gekauft hast.",
+                "liveTitle": "Deine Coworker sind umgezogen"
+            },
+            "invalid": "Gib eine Domain ein, z. B. acme.com",
+            "domainSection": "Domain",
+            "coworkersSection": "Coworker",
+            "status": {
+                "pending": "Warten auf DNS",
+                "error": "Prüfung fehlgeschlagen",
+                "verified": "Verifiziert"
+            }
+        },
+        "inboundMail": {
+            "label": "E-Mail",
+            "title": "Coworker empfangen E-Mails",
+            "description": "Auch der Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "Festgelegt von {organization}",
         "saved": "Gespeichert",
+        "replays": {
+            "title": "Bildschirmaufzeichnung",
+            "hint": "Sitzungen werden aufgezeichnet, um Fehler zu beheben, auf die du stößt. Geöffnete Seiten und Fehler werden auch ohne sie gesendet.",
+            "label": "Bildschirm aufzeichnen",
+            "description": "Eine Wiedergabe des Bildschirms, Eingaben maskiert, für alle in diesem Workspace.",
+            "setBy": "Von {organization} ausgeschaltet"
+        },
         "lock": {
             "member": "Du siehst diese Einstellungen; ändern kann sie ein Admin.",
             "managed": "Die Organisation wählt die Modelle und Funktionen ihrer Workspaces."

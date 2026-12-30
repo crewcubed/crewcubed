@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "Chuyên gia",
-                "description": "Duyệt và thuê các nhà xây dựng coworker đã thẩm định."
+                "description": "Duyệt và thuê các nhà xây dựng coworker."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "Xem tất cả mẫu",
             "description": "Cả thư viện, mọi danh mục trên một trang."
         },
+        "allFeatures": "Tất cả tính năng",
+        "allUseCases": "Tất cả tình huống sử dụng",
+        "allIndustries": "Tất cả ngành",
         "becomeExpert": "Trở thành chuyên gia",
         "startFree": "Bắt đầu miễn phí",
         "goToApp": "Vào ứng dụng",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "Coworker",
-                "description": "Giao một việc, nhận lại công việc đã xong."
+                "description": "Agent AI, mỗi agent một việc, học cách bạn làm việc."
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "Nói bạn cần gì, nó giao đúng coworker."
-            },
-            "coworkers-work-together": {
-                "label": "Các coworker làm việc cùng nhau",
-                "description": "Một coworker tìm khách, coworker kia viết thư."
+                "description": "Nói điều bạn cần. Nó tạo coworker."
             },
             "second-brain": {
                 "label": "Bộ não thứ hai",
-                "description": "Sản phẩm, thị trường, giọng văn của bạn, gói gọn một chỗ."
+                "description": "Doanh nghiệp của bạn, viết một lần, mọi coworker đều đọc."
             },
             "computer-use": {
                 "label": "Điều khiển máy tính",
-                "description": "Làm việc trong ứng dụng của bạn như người thật."
+                "description": "Máy tính riêng trên đám mây, cùng Mac hoặc PC của bạn."
             },
             "your-computer": {
                 "label": "Máy tính của riêng bạn",
                 "description": "Liên kết Mac hoặc PC, gọi bằng # trong chat."
             },
             "tools": {
-                "label": "Hơn {connectors} công cụ",
-                "description": "Gmail, Stripe, LinkedIn, WhatsApp và mọi máy chủ MCP."
+                "label": "{connectors}+ ứng dụng",
+                "description": "Gmail, Slack, HubSpot hay máy chủ MCP của bạn, kết nối một lần."
+            },
+            "routines": {
+                "label": "Tác vụ định kỳ",
+                "description": "Nói thời điểm bằng lời thường, hoặc chạy bằng webhook."
             },
             "lead-data": {
                 "label": "Dữ liệu lead và SEO",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "Ứng dụng desktop",
-                "description": "Hỏi nhanh từ mọi ứng dụng, coworker ngay trên dock."
+                "description": "Mac, Windows, Linux: hỏi và trả lời từ mọi ứng dụng."
             },
             "mobile-app": {
                 "label": "Ứng dụng di động",
-                "description": "iPhone, iPad và Android, có widget."
+                "description": "iPhone, iPad và Android. Duyệt ngay từ thông báo."
             },
             "runs-24-7": {
-                "label": "Chạy 24/7, trên đám mây",
-                "description": "Tác vụ định kỳ và webhook, kể cả khi laptop đóng."
+                "label": "Chạy 24/7",
+                "description": "Máy riêng trên đám mây, vẫn chạy khi laptop đã gập."
             },
             "human-in-the-loop": {
                 "label": "Có con người kiểm soát",
-                "description": "Hỏi bạn trước mọi việc quan trọng."
+                "description": "Hỏi trước khi gửi, chi tiền hay chạy lệnh."
             },
             "bring-your-own-ai": {
                 "label": "Dùng AI của riêng bạn",
-                "description": "Gói Claude hoặc ChatGPT của bạn, hoặc API key riêng."
+                "description": "Chạy bằng gói Claude hoặc ChatGPT bạn đang trả."
             },
             "security": {
                 "label": "Bảo mật",
-                "description": "Mỗi workspace một máy riêng, sao lưu mã hóa mỗi đêm."
+                "description": "Máy riêng, khóa nằm ngoài chat, mã nguồn mở."
             },
             "workspaces": {
-                "label": "Workspace và đội nhóm",
-                "description": "Mỗi doanh nghiệp một workspace, cả đội dùng miễn phí."
+                "label": "Workspace",
+                "description": "Một lần đăng nhập, mỗi việc kinh doanh một đội AI."
+            },
+            "team": {
+                "label": "Nhóm",
+                "description": "Mời mọi người miễn phí. Quyết định ai được làm gì."
+            },
+            "channels": {
+                "label": "Kênh",
+                "description": "Email riêng, có mặt trong Slack và cuộc gọi Meet của bạn."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "Điều khiển Rerun từ Claude, Cursor hay bất kỳ agent nào."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "Agency",
-                "description": "Tìm khách mới, triển khai, báo cáo khách hàng."
+                "description": "Một workspace coworker cho mỗi khách hàng."
             },
             "freelancers": {
                 "label": "Freelance",
-                "description": "Phần hậu cần bạn chưa bao giờ có thời gian làm."
-            },
-            "ecommerce": {
-                "label": "Thương mại điện tử",
-                "description": "Đơn hàng, tồn kho, đánh giá và đối thủ."
-            },
-            "real-estate": {
-                "label": "Bất động sản",
-                "description": "Người bán, yêu cầu tư vấn, tin đăng và cho thuê."
-            },
-            "startups": {
-                "label": "Startup",
-                "description": "Gọi vốn, pipeline và ra mắt sản phẩm."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "Tỷ lệ rời bỏ, hỗ trợ, onboarding và bản phát hành."
-            },
-            "legal": {
-                "label": "Pháp lý và tuân thủ",
-                "description": "Hợp đồng, nghĩa vụ, hạn chót và kiểm toán."
-            },
-            "recruiting": {
-                "label": "Tuyển dụng và nhân sự",
-                "description": "Sàng lọc, phỏng vấn và theo dõi ứng viên."
-            },
-            "creators": {
-                "label": "Nhà sáng tạo và truyền thông",
-                "description": "Kịch bản, dựng phim, nhà tài trợ và cộng đồng."
+                "description": "Cả một đội cho một người."
             },
             "consulting": {
                 "label": "Tư vấn và coaching",
-                "description": "Cuộc gọi khám phá, bàn giao và theo dõi sau đó."
+                "description": "Tóm tắt trước mỗi cuộc gọi, ghi chú trong lúc gọi."
             },
-            "accounting": {
-                "label": "Kế toán và tài chính",
-                "description": "Phải thu, phải trả, chốt sổ và thuế."
+            "real-estate": {
+                "label": "Bất động sản",
+                "description": "Kiểm tra mọi căn cho thuê mỗi sáng, định giá từng thương vụ."
             },
-            "marketing": {
-                "label": "Đội marketing",
-                "description": "Chiến dịch, nội dung, SEO và các con số."
+            "saas": {
+                "label": "SaaS",
+                "description": "Tìm lead, phân loại ticket, thông báo bản phát hành."
+            },
+            "ecommerce": {
+                "label": "Thương mại điện tử",
+                "description": "Mọi đơn hàng: trả lời, đổi trả và giao hàng."
+            },
+            "creators": {
+                "label": "Nhà sáng tạo và truyền thông",
+                "description": "Clip, bài đăng và trả lời bình luận cho mỗi video."
+            },
+            "startups": {
+                "label": "Startup",
+                "description": "Coworker cho những việc bạn chưa thể tuyển người."
             },
             "sales": {
-                "label": "Đội bán hàng",
-                "description": "Tìm khách, pipeline và chăm sóc tài khoản."
+                "label": "Bán hàng",
+                "description": "Mỗi cuộc gọi ghi vào CRM, email follow-up soạn sẵn."
             },
-            "hospitality": {
-                "label": "Khách sạn và nhà hàng",
-                "description": "Khách, đánh giá, nhân viên và sự kiện."
+            "marketing": {
+                "label": "Marketing",
+                "description": "Từ từ khóa đến bài đăng, cho thương hiệu của bạn."
             },
-            "local-business": {
-                "label": "Doanh nghiệp địa phương",
-                "description": "Yêu cầu, đánh giá, hóa đơn và sổ sách."
+            "legal": {
+                "label": "Pháp lý và tuân thủ",
+                "description": "Đọc trước mọi hợp đồng và hồ sơ vụ việc."
+            },
+            "recruiting": {
+                "label": "Tuyển dụng và nhân sự",
+                "description": "Đọc mọi hồ sơ ứng tuyển, lập danh sách rút gọn kèm lý do."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "Tìm khách tiềm năng",
-                "description": "Tin tuyển dụng, quy mô nhân sự và CRM, đối chiếu chéo."
+                "description": "Người hợp với sản phẩm của bạn, kèm email đầu soạn sẵn."
             },
-            "track-sales": {
-                "label": "Theo dõi doanh số",
-                "description": "Doanh thu, pipeline và bảng tính, mỗi sáng."
-            },
-            "run-ads": {
-                "label": "Chạy quảng cáo",
-                "description": "Đọc chi tiêu mỗi ngày, dừng quảng cáo đang lỗ."
-            },
-            "watch-competitors": {
-                "label": "Theo dõi đối thủ",
-                "description": "Giá, đợt ra mắt của họ, khoảng trống từ khóa của bạn."
+            "seo": {
+                "label": "Lên top Google",
+                "description": "Việc cần sửa xếp theo tác động, thứ hạng kiểm tra mỗi thứ Hai."
             },
             "create-content": {
                 "label": "Tạo nội dung",
-                "description": "Từ truy vấn đang tụt hạng đến bài viết được đăng lại."
+                "description": "Ghi chú của bạn thành bài viết, đúng giọng bạn."
             },
             "post-on-social": {
                 "label": "Đăng lên mạng xã hội",
-                "description": "Mỗi sáng một bài đăng, bình luận có người trả lời."
+                "description": "Bài đăng cho cả tuần, đăng khi bạn duyệt."
+            },
+            "run-ads": {
+                "label": "Chạy quảng cáo",
+                "description": "Đọc chi tiêu mỗi sáng, chỉ đổi khi bạn gật đầu."
+            },
+            "triage-inbox": {
+                "label": "Nhận bản tóm tắt buổi sáng",
+                "description": "Hộp thư đã phân loại, trả lời soạn sẵn trước 7:30."
             },
             "reply-to-customers": {
                 "label": "Trả lời khách hàng",
-                "description": "Thư chưa đọc được phân loại, trả lời đúng giọng bạn."
+                "description": "Trả lời soạn theo đơn hàng và quy tắc của bạn."
             },
-            "triage-inbox": {
-                "label": "Phân loại hộp thư",
-                "description": "Gắn nhãn, soạn sẵn thư trả lời, chỉ còn hai thư cho bạn."
+            "track-sales": {
+                "label": "Theo dõi doanh số",
+                "description": "Dự báo sẵn sàng trước cuộc họp thứ Hai."
             },
-            "prepare-meetings": {
-                "label": "Chuẩn bị cuộc họp",
-                "description": "Tóm tắt nhanh về người bạn gặp, trước mỗi cuộc gọi."
+            "watch-competitors": {
+                "label": "Theo dõi đối thủ",
+                "description": "Thay đổi giá và trang của họ, trước và sau."
             },
-            "track-orders": {
-                "label": "Theo dõi đơn hàng",
-                "description": "Đơn trễ bị phát hiện, khách được báo trước."
-            },
-            "chase-invoices": {
-                "label": "Đòi hóa đơn",
-                "description": "Nhắc hóa đơn quá hạn, đối soát thanh toán."
-            },
-            "screen-candidates": {
-                "label": "Sàng lọc ứng viên",
-                "description": "Đọc hồ sơ, lập danh sách rút gọn kèm lý do."
+            "build-software": {
+                "label": "Xây dựng phần mềm",
+                "description": "Ticket thành thay đổi đã kiểm thử, chờ bạn duyệt."
             }
         },
         "breadcrumb": "Đường dẫn"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun - Coworker AI mã nguồn mở làm việc thật sự | Product Hunt",
         "social": "Rerun trên {network}",
         "columns": {
-            "product": "Sản phẩm",
-            "useCases": "Trường hợp sử dụng",
-            "industries": "Ngành",
             "compare": "So sánh",
+            "aiModels": "Mô hình AI",
             "resources": "Tài nguyên",
+            "freeTools": "Công cụ miễn phí",
             "company": "Công ty"
         },
         "links": {
             "download": "Tải xuống",
-            "allFeatures": "Tất cả tính năng",
-            "allUseCases": "Tất cả tình huống sử dụng",
-            "agencies": "Agency",
-            "allIndustries": "Tất cả ngành",
             "allComparisons": "Tất cả so sánh",
+            "allModels": "Tất cả mô hình",
             "blog": "Blog",
             "docs": "Tài liệu",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "Có gì mới",
             "support": "Hỗ trợ",
             "personalAgents": "Agent AI cá nhân",
-            "openSourceAgents": "AI agent mã nguồn mở",
+            "noCodeBuilders": "Tạo AI agent không cần code",
             "about": "Giới thiệu",
             "findExpert": "Tìm chuyên gia",
             "becomeExpert": "Trở thành chuyên gia",
@@ -393,7 +384,6 @@
             "community": "Cộng đồng",
             "contact": "Liên hệ"
         },
-        "compareLink": "Rerun so với {name}",
         "legal": {
             "terms": "Điều khoản",
             "privacy": "Quyền riêng tư",

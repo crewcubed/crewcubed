@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "לצרף",
+        "attachSelected": "לצרף",
+        "attachCount": "{count, plural, one {לצרף פריט אחד (#)} two {לצרף # פריטים} other {לצרף # פריטים}}",
+        "allPhotos": "כל התמונות",
+        "cameraOff": "הגישה למצלמה כבויה",
+        "flipCamera": "להפוך את המצלמה",
+        "openSettings": "לפתוח את ההגדרות",
+        "takePhoto": "לצלם תמונה",
         "camera": "מצלמה",
         "coworkers": "עמיתים",
         "people": "אנשי צוות",
@@ -44,8 +51,7 @@
                 "empty": "עדיין אין מחשב מקושר"
             },
             "side": {
-                "menuLabel": "/btw לשאול בצד",
-                "description": "שאלה מהירה, העמית שלך ממשיך לעבוד"
+                "menuLabel": "/btw לשאול בצד"
             }
         },
         "defaultFor": "ברירת מחדל עבור {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "לארכב",
         "archiveFailed": "לא ניתן לארכב",
         "back": "חזרה",
+        "copySessionId": "להעתיק מזהה שיחה",
         "coworkerDetails": "פרטי העמית",
         "deleteConversation": "למחוק",
         "deleteFailed": "לא ניתן למחוק",
@@ -415,6 +422,8 @@
         "reply": "להשיב",
         "edit": "לערוך",
         "regenerate": "ליצור מחדש",
+        "readAloud": "הקראה בקול",
+        "stopReading": "הפסקת ההקראה",
         "copy": "להעתיק",
         "copyLink": "להעתיק קישור",
         "fork": "פיצול",
@@ -518,6 +527,18 @@
             "description": "שאלות ואישורים שממתינים לך יימחקו בלי תשובה.",
             "confirm": "לסמן הכול כנקרא",
             "failed": "לא ניתן לסמן אותן כנקראו"
+        },
+        "folders": {
+            "title": "תיקיות",
+            "new": "תיקייה חדשה",
+            "create": "ליצור",
+            "rename": "לשנות שם לתיקייה",
+            "save": "לשמור",
+            "delete": "למחוק תיקייה",
+            "moveTo": "להעביר לתיקייה",
+            "takeOut": "להוציא מהתיקייה",
+            "empty": "תיקייה ריקה",
+            "failed": "לא ניתן היה לשנות את התיקיות"
         }
     },
     "reactions": {

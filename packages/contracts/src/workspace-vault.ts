@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { driveFolderPickSchema } from './drive-folders.js'
 import { paidAppSlugSchema } from './paid-app.js'
 import { authMethodSummarySchema } from './service.js'
-import { VAULT_ITEM_ID_RE, vaultItemKindSchema } from './vault.js'
+import { API_METHODS, isApiBaseUrl, VAULT_ACCOUNT_LABEL_MAX, VAULT_ITEM_ID_RE, vaultEnvKeySchema, vaultItemKindSchema } from './vault.js'
 
 // The workspace's Vault as the phone's "Vault and connectors" reads it: every entry, who may use it,
 // and the catalog to add an app from. Never a secret, never a token: names, labels and states only.
@@ -31,12 +31,17 @@ export const workspaceVaultEntrySchema = z.object({
     canChange: z.boolean(),
     // A server's host or a secret's variable, for the entries that are not catalog apps.
     detail: z.string().nullable(),
+    // A secret that opens an API the coworkers call without a shell (`detail` is then its host). Absent
+    // on any other entry.
+    api: z.boolean().optional(),
     // An app that asks before what a coworker posts or sends through it (X): whether it still does. Absent
     // on an app without the setting.
     askBeforeWriting: z.boolean().optional(),
     // A Google Drive account: the folders its coworkers are held to, null for the whole Drive. Absent on
     // any other app.
     driveFolders: z.array(driveFolderPickSchema).nullable().optional(),
+    // A secret: the names of its variables, each of which may get a new value. Absent on any other entry.
+    variables: z.array(z.string()).optional(),
 })
 export type WorkspaceVaultEntry = z.infer<typeof workspaceVaultEntrySchema>
 
@@ -55,6 +60,8 @@ export const workspaceVaultSchema = z.object({
     boxes: z.array(z.object({ id: z.string(), name: z.string() })),
     canAdd: z.boolean(),
     isAdmin: z.boolean(),
+    // The box keeps the name given to an account (RER-1666): the phone offers to name the one it connects.
+    canRename: z.boolean().optional(),
 })
 export type WorkspaceVault = z.infer<typeof workspaceVaultSchema>
 
@@ -92,6 +99,9 @@ export const addVaultServiceInputSchema = z.object({
 
 export const setVaultEntryApprovalInputSchema = z.object({ askBeforeWriting: z.boolean() })
 
+// The name a person gives the account of an app, shown over the one its sign-in reported.
+export const renameVaultEntryInputSchema = z.object({ name: z.string().trim().min(1).max(VAULT_ACCOUNT_LABEL_MAX) })
+
 export const configureVaultEntryInputSchema = z.object({
     values: z.record(z.string(), z.string()),
     authMethodId: z.string().optional(),
@@ -115,6 +125,28 @@ export const addVaultSecretInputSchema = z.object({
     agentIds: z.array(z.string()).optional(),
 })
 export type AddVaultSecretInputView = z.infer<typeof addVaultSecretInputSchema>
+
+// An API the coworkers call without a shell: its address, the methods allowed under it, and the
+// credentials the box adds to each request, kept in the entry's secrets.
+// Basic takes a username or a password alone: many APIs read a key as the username with no password.
+const credential = z.string().min(1).max(4000)
+const basicAuthSchema = z
+    .object({ mode: z.literal('basic'), username: z.string().max(4000), password: z.string().max(4000) })
+    .refine(auth => auth.username !== '' || auth.password !== '', 'a username or a password')
+export const addVaultApiInputSchema = z.object({
+    name: z.string().trim().min(1).max(80),
+    baseUrl: z.string().trim().max(2000).refine(isApiBaseUrl, 'an https:// address without credentials, query or fragment'),
+    methods: z.array(z.enum(API_METHODS)).min(1),
+    auth: z.discriminatedUnion('mode', [z.object({ mode: z.literal('none') }), basicAuthSchema, z.object({ mode: z.literal('bearer'), token: credential })]),
+    agentIds: z.array(z.string()).optional(),
+})
+export type AddVaultApiInputView = z.infer<typeof addVaultApiInputSchema>
+
+// New values for variables a secret already holds: its name, its variables and the coworkers it is lent to stay.
+export const replaceVaultValuesInputSchema = z.object({
+    values: z.record(vaultEnvKeySchema, z.string().min(1).max(10_000)).refine(values => Object.keys(values).length > 0, 'at least one value'),
+})
+export type ReplaceVaultValuesInput = z.infer<typeof replaceVaultValuesInputSchema>
 
 // What adding (or keying) an app left: ready, a form still to fill, or a sign-in to run.
 export const vaultAddResultSchema = z.object({

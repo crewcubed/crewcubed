@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "Notification",
+        "heldLabel": "Message held",
+        "runAnyway": "Run anyway",
         "failed": "Could not mark it as read. Try again.",
         "marking": "Marking…",
         "markAsRead": "Mark as read"
@@ -90,6 +92,7 @@
         "paste": "Paste the value",
         "whereToFind": "Where to find it",
         "storedNote": "Stored on your Box as a coworker variable. Never sent to the model.",
+        "vaultNote": "Saved in your workspace's Vault. Never sent to the model.",
         "saveFailed": "Could not save the credentials"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "{stored} of {total} stored",
         "stored": "Stored",
         "storedOnBox": "Stored on the Box. The coworker only sees the names.",
+        "storedInVault": "Stored in the Vault. The Chief of Staff only sees the names.",
         "mcpServer": "MCP server",
         "handedBackOn": "You handed the browser back on {url}",
         "handedBack": "You handed the browser back",

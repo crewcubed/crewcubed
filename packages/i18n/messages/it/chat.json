@@ -31,7 +31,9 @@
         "busy": "Aspetta che la risposta finisca prima di modificare un messaggio.",
         "engineOutdated": "Aggiorna la macchina di questo workspace per modificare i messaggi.",
         "notReady": "Questo messaggio è ancora in fase di salvataggio. Riprova tra un momento.",
-        "failed": "Impossibile modificare il messaggio. Riprova."
+        "failed": "Impossibile modificare il messaggio. Riprova.",
+        "readAloud": "Leggi ad alta voce",
+        "stopReading": "Interrompi lettura"
     },
     "sources": {
         "used": "{count, plural, one {# fonte usata} other {# fonti usate}}"
@@ -860,6 +862,13 @@
         "open": "Apri",
         "forkedFrom": "Diramato da"
     },
+    "conversationLink": {
+        "open": "Apri",
+        "openTitle": "Apri {title}",
+        "archived": "Archiviata",
+        "withCoworker": "Con {name} · {when}",
+        "found": "Conversazioni trovate"
+    },
     "reactions": {
         "chip": "{emoji}, {count, plural, one {# persona} other {# persone}}{mine, select, true {, anche tu} other {}}",
         "names": {
@@ -872,5 +881,29 @@
             "fire": "Fuoco",
             "party": "Festa"
         }
+    },
+    "call": {
+        "callName": "Chiama {name}",
+        "calling": "Chiamata…",
+        "listening": "In ascolto",
+        "thinking": "Sta pensando…",
+        "speaking": "Sta parlando",
+        "muted": "Microfono spento",
+        "mute": "Disattiva audio",
+        "unmute": "Riattiva microfono",
+        "end": "Chiudi chiamata",
+        "showCaptions": "Mostra sottotitoli",
+        "hideCaptions": "Nascondi sottotitoli",
+        "interrupt": "Interrompi",
+        "microphoneBlocked": "Consenti il microfono nel browser per parlare con {name}.",
+        "transcriptionFailed": "Non si è capito. Ripeti.",
+        "sendFailed": "La risposta si è fermata. Ripeti.",
+        "pill": {
+            "back": "Torna alla chiamata con {name}"
+        }
+    },
+    "readAloud": {
+        "reading": "Lettura ad alta voce",
+        "stop": "Stop"
     }
 }

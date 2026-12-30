@@ -2,14 +2,15 @@
 
 import { useBrand } from '@/components/brand/BrandProvider'
 import { PhoneVerifyPrompt } from '@rerun/cloud/phone.client'
-import { isWhiteLabel } from '@rerun/contracts'
 import { EngineWaitlistDialog } from '@/components/dialogs/EngineWaitlistDialog'
 import { BuilderView } from '@/components/builder/BuilderView'
 import { WorkspaceGlanceProvider } from '@/components/coworker-glance/WorkspaceGlanceProvider'
 import { AgentPanel } from '@/components/agent/AgentPanel'
+import { CallPill } from '@/components/voice/CallPill'
 import { SimplePhoneHome } from '@/components/workspace-view/SimplePhoneHome'
 import { SimpleWorkspace } from '@/components/workspace-view/SimpleWorkspace'
 import { useWorkspaceView } from '@/components/workspace-view/WorkspaceViewProvider'
+import { brandChangelogUrl } from '@/lib/brand/links'
 import { FOREMAN_COLUMN_QUERY } from '@/lib/foreman-open'
 import { useResolvedIsMobile } from '@rerun/ui/primitives'
 import { ForemanDock } from '@/components/foreman/ForemanDock'
@@ -24,6 +25,7 @@ import { useShareLink } from '@/components/layout/home/useShareLink'
 import { useSignInLinks } from '@/components/layout/home/useSignInLinks'
 import { useTemplateLinks } from '@/components/layout/home/useTemplateLinks'
 import { MachineTransitionOverlay } from '@/components/machine/MachineTransitionOverlay'
+import { MachineUpdateConfirm } from '@/components/machine/MachineUpdateConfirm'
 import { WorkspaceDialogs } from '@/components/layout/WorkspaceDialogs'
 import { WorkspaceSwitcher } from '@/components/layout/WorkspaceSwitcher'
 import { ChangelogDialog } from '@/components/changelog/ChangelogDialog'
@@ -139,10 +141,9 @@ export function HomeContent({ initialSpaces = [], initialWorkspaceId = null }: {
     }, [selectedAgentWorking])
 
     // The changelog thread waits until no journey holds the screen (onboarding, template or share
-    // deep link): its thumbnail does not arrive on top. It tells about Rerun: an
-    // organization has none.
-    const whiteLabel = isWhiteLabel(useBrand())
-    const changelogReady = !whiteLabel && hydrated && Boolean(workspace?.onboarded_at) && !templateLinkSlug && !shareLinkToken
+    // deep link): its thumbnail does not arrive on top.
+    const brand = useBrand()
+    const changelogReady = hydrated && Boolean(workspace?.onboarded_at) && !templateLinkSlug && !shareLinkToken
     useChangelogFeed(user?.id, changelogReady)
     // The Rewind waits for the same moment, and tells an organization's workspace its year too.
     useRewindLauncher(workspace?.id, hydrated && Boolean(workspace?.onboarded_at) && !templateLinkSlug && !shareLinkToken)
@@ -196,6 +197,7 @@ export function HomeContent({ initialSpaces = [], initialWorkspaceId = null }: {
                 depend on where it is mounted. Here it stays behind the loading screen. No machine
                 outside onboarding, no Foreman. */}
             {foremanVisible && view !== 'simple' && <ForemanDock />}
+            <MachineUpdateConfirm />
             {/* The number of a trial owner, asked once right after their first coworker. */}
             <PhoneVerifyPrompt blocked={!hydrated || foremanWaitlisted || postPaymentOpen || !!templateLinkSlug || !!shareLinkToken} />
             {/* The capacity wall, for an account created while the engine pool is empty. It falls by
@@ -204,12 +206,13 @@ export function HomeContent({ initialSpaces = [], initialWorkspaceId = null }: {
             <PostPaymentDialog open={postPaymentOpen} onOpenChange={setPostPaymentOpen} />
             {templateLinkSlug && <TemplateDeepLinkDialog slug={templateLinkSlug} />}
             {shareLinkToken && <AgentShareDeepLinkDialog token={shareLinkToken} />}
-            <ChangelogDialog />
+            <ChangelogDialog pageUrl={brandChangelogUrl(brand)} />
             <RewindDialog />
             <ControlCenter />
             <WorkspaceDialogs />
             <SaveAsTemplateHost />
             {hydrated && <CoworkerDockPublisher />}
+            <CallPill />
         </div>
     )
 }

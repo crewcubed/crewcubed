@@ -22,6 +22,9 @@
         "small": "Nhỏ",
         "default": "Mặc định",
         "large": "Lớn",
+        "chatWidth": "Độ rộng khung chat",
+        "wide": "Rộng",
+        "full": "Toàn bộ",
         "enterKey": "Phím Enter",
         "enterKeySend": "Gửi",
         "enterKeyNewLine": "Xuống dòng",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Cửa sổ và danh sách hiện ra không có chuyển động.",
         "reduceMotionSystem": "Hệ thống của bạn đã giảm chuyển động",
         "holidayTheme": "Chủ đề mùa lễ",
-        "holidayThemeHint": "Mũ ông già Noel và tuyết, đến ngày 6 tháng 1"
+        "holidayThemeHint": "Mũ ông già Noel và tuyết, đến ngày 6 tháng 1",
+        "voice": "Giọng nói",
+        "readAloud": "Đọc to câu trả lời",
+        "readAloudHint": "Mỗi câu trả lời mới của coworker được đọc ngay khi đến."
     },
     "microphone": {
         "title": "Micrô",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Khóa bảo mật",
             "passkey": "Passkey"
+        },
+        "password": {
+            "title": "Mật khẩu",
+            "notSet": "Chưa đặt",
+            "changed": "Đã đổi {date}",
+            "set": "Đặt mật khẩu",
+            "change": "Đổi",
+            "stepTitle": "Mật khẩu",
+            "save": "Lưu mật khẩu",
+            "saved": "Đã lưu mật khẩu"
         }
     },
     "overview": {

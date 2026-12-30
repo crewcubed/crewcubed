@@ -31,7 +31,8 @@
         "microphoneSystem": "Automatic",
         "appLock": "App lock",
         "openLinks": "Open links",
-        "coworkerList": "Coworker list"
+        "coworkerList": "Coworker list",
+        "email": "Email"
     },
     "notifications": {
         "title": "Notifications",
@@ -175,6 +176,9 @@
         "machine.meter.disk": "Label of the bar that shows how full the machine's disk is.",
         "machine.meter.memory": "Label of the bar that shows how much of the machine's memory is used, over the last minute.",
         "machine.meter.cpu": "Label of the bar that shows how busy the machine's processors are, over the last minute.",
+        "machine.update.available": "State beside the machine's row that installs a newer version of its software.",
+        "machine.update.scheduled": "The update was asked for and has not started yet.",
+        "machine.update.confirm": "Button that confirms the update. A verb.",
         "machine.upgrade": "Row that opens the purchase of a larger machine.",
         "addOns.title": "Settings row and screen listing the workspace add-ons: paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro) and X, paid per post",
         "addOns.connected": "Under a paid app: how many of its accounts are connected",
@@ -367,7 +371,16 @@
             "memory": "Memory",
             "cpu": "CPU"
         },
-        "upgrade": "Upgrade machine"
+        "upgrade": "Upgrade machine",
+        "update": {
+            "action": "Update workspace",
+            "scheduled": "Update scheduled",
+            "available": "Update available",
+            "failed": "Update didn't finish",
+            "confirmTitle": "Update workspace?",
+            "confirmDescription": "Your machine restarts for a few seconds. Work in progress stops.",
+            "confirm": "Update"
+        }
     },
     "addOns": {
         "title": "Add-ons",
@@ -379,6 +392,20 @@
             "slack": "Join your Slack",
             "telegram": "A Telegram bot per coworker",
             "x": "Post on X, paid per post"
+        }
+    },
+    "email": {
+        "title": "Email",
+        "domain": "Domain",
+        "coworkers": "Coworkers",
+        "status": {
+            "pending": "Waiting for DNS",
+            "verified": "Verified",
+            "error": "Check failed"
+        },
+        "problems": {
+            "records": "The records are not there yet, or not right. Check them from the web app.",
+            "removed": "This domain is no longer set up. Remove it and add it again from the web app."
         }
     }
 }

@@ -13,32 +13,6 @@
         "socialManager": "Socialmediamanager",
         "newsletterWriter": "Nieuwsbriefschrijver"
     },
-    "heroSuggestions": {
-        "leads": {
-            "title": "Leads verzamelen",
-            "description": "Elke ochtend een verse lijst leads.",
-            "name": "Lead Finder",
-            "kickoff": "Zoek elke ochtend nieuwe leads en zet ze in mijn lijst"
-        },
-        "ads": {
-            "title": "Ads en verkoop",
-            "description": "Wat weg kan en wat groter moet, op basis van je eigen cijfers.",
-            "name": "Ads Watcher",
-            "kickoff": "Volg mijn advertentie-uitgaven en verkoop en meld wat weg kan"
-        },
-        "inbound": {
-            "title": "Inbound reacties",
-            "description": "Nieuwe leads krijgen antwoord zolang ze nog warm zijn.",
-            "name": "Lead Responder",
-            "kickoff": "Beantwoord nieuwe leads binnen minuten, niet uren"
-        },
-        "seo": {
-            "title": "SEO-schrijver",
-            "description": "Elke week één artikel: onderzocht, geschreven, gepubliceerd.",
-            "name": "SEO Writer",
-            "kickoff": "Schrijf en publiceer elke maandag een artikel"
-        }
-    },
     "boards": {
         "crew": {
             "label": "Workspaces",
@@ -151,19 +125,20 @@
     },
     "steps": {
         "label": "Hoe het begint",
-        "title": "Drie simpele stappen <br></br>om gratis te starten.",
+        "title": "<keep>Je eerste <chip>coworker</chip></keep> in een paar minuten.",
+        "line": "Geen code, geen flow om te tekenen. Beschrijf het werk en je coworker begint dezelfde dag.",
         "items": {
             "connect": {
-                "title": "Koppel waar je al voor betaalt",
-                "body": "Je Claude- of ChatGPT-account, één keer inloggen. Of een sleutel, of het tegoed uit het abonnement."
+                "title": "Koppel de AI waar je al voor betaalt",
+                "body": "Log in met Claude, ChatGPT of Grok. Nog geen abonnement?\nDe {credits, number} credits van de proefperiode helpen je op weg."
             },
             "hire": {
-                "title": "Neem een Coworker aan",
-                "body": "Kies een kant-en-klare en beantwoord zijn vragen. Of beschrijf het werk in één zin."
+                "title": "Beschrijf het werk in één zin",
+                "body": "De Chief of Staff bouwt de coworker, koppelt zijn apps en bepaalt wanneer hij draait."
             },
             "run": {
-                "title": "Coworkers maken het werk af",
-                "body": "Op schema, op een trigger of op verzoek, voor elke taak die je aan een collega zou geven."
+                "title": "Hij gaat aan de slag",
+                "body": "Volgens planning, als een app roept, of als jij het vraagt.\nJe ziet elke stap die hij zet."
             }
         },
         "rail": {
@@ -176,42 +151,35 @@
         "connect": {
             "label": "AI-providers",
             "description": "De abonnementen en API-sleutels waarop je Coworkers draaien.",
-            "subscriptions": "Je abonnementen",
-            "keys": "Je API-sleutels",
+            "plans": "Abonnementen",
+            "keys": "API-sleutels",
+            "included": "Inbegrepen",
             "ready": "Klaar",
-            "connect": "Koppelen",
-            "connecting": "Koppelen...",
+            "connecting": "Verbinden…",
             "sources": {
-                "chatgpt": {
-                    "name": "ChatGPT-abonnement",
-                    "summary": "Codex, op je eigen abonnement."
-                },
-                "claude": {
-                    "name": "Claude-abonnement",
-                    "summary": "Claude Code, op je eigen abonnement."
-                },
-                "google": {
-                    "name": "Google API-sleutel",
-                    "summary": "Gemini-modellen, per token betaald."
-                },
-                "openrouter": {
-                    "name": "OpenRouter API-sleutel",
-                    "summary": "Elk model achter één sleutel."
-                },
-                "anthropic": {
-                    "name": "Anthropic API-sleutel",
-                    "summary": "Claude-modellen, per token betaald."
-                }
+                "keys": "Anthropic, OpenAI, Google",
+                "openSource": "Open source modellen",
+                "openSourceShort": "Open source",
+                "credits": "Rerun credits"
             }
         },
         "hire": {
-            "label": "Nieuwe Coworker",
-            "description": "Beschrijf het werk, of start met een kant-en-klare.",
-            "job": "Jaag elke onbetaalde factuur na en laat me maandag weten hoe het ging.",
-            "mark": "maandag",
-            "schedule": "elke maandag",
-            "title": "Wat moet je nieuwe Coworker doen?",
-            "titleNamed": "Wat moet {name} doen?"
+            "label": "Chief of Staff",
+            "description": "Beschrijf het werk. Hij zet de coworker op.",
+            "ask": "Volg elke onbetaalde factuur op en vertel me maandag hoe het ging.",
+            "tools": {
+                "creating": "Coworker aanmaken",
+                "create": "Coworker maken · {name}",
+                "addApp": "App toevoegen · {app}",
+                "schedule": "Taak plannen · {when}"
+            },
+            "coworker": {
+                "name": "Boekhouder",
+                "job": "Volgt onbetaalde facturen op",
+                "when": "Elke maandag"
+            },
+            "signIn": "Inloggen",
+            "reply": "Boekhouder staat klaar. Log in bij Stripe en Gmail, en hij brengt je elke maandag verslag uit."
         },
         "board": {
             "box": "Operations",
@@ -346,24 +314,6 @@
                 "newWorkspace": "Nieuwe workspace"
             }
         },
-        "brain": {
-            "title": "Brain",
-            "search": "Zoeken",
-            "company": "Bedrijf",
-            "lead": "Wat elke Coworker leest.",
-            "pages": {
-                "offering": "Aanbod",
-                "market": "Markt",
-                "voice": "Toon",
-                "team": "Team",
-                "stack": "Stack"
-            },
-            "sources": {
-                "pricingPage": "Prijspagina",
-                "webSearch": "Zoeken op het web",
-                "website": "Website"
-            }
-        },
         "workspaces": {
             "new": "Nieuwe workspace",
             "newHint": "Eigen Coworkers, eigen machine, eigen leden"
@@ -397,7 +347,7 @@
         "items": {
             "subscription": {
                 "question": "Kan ik de AI gebruiken waar ik al voor betaal?",
-                "answer": "Ja. Log in met je abonnement van Claude, ChatGPT, Grok, Gemini, Kimi of Microsoft 365 Copilot, of voeg een API-sleutel, OpenRouter, OpenCode of een open source-model toe. Die runs raken je Rerun-tegoed nooit. Niets om te koppelen? Elk abonnement bevat tegoed, dus je Coworkers beginnen op dag één."
+                "answer": "Ja. Log in met je abonnement van Claude, ChatGPT, Grok, Kimi of Microsoft 365 Copilot, of voeg een API-sleutel, OpenRouter, OpenCode of een open source-model toe. Die runs raken je Rerun-tegoed nooit. Niets om te koppelen? Elk abonnement bevat tegoed, dus je Coworkers beginnen op dag één."
             },
             "usage": {
                 "question": "Gaat het door mijn credits of mijn Claude-limieten heen?",
@@ -442,7 +392,7 @@
             },
             "experts": {
                 "question": "Kan iemand mijn Coworkers voor me inrichten?",
-                "answer": "Ja. De experts van Rerun bouwen en installeren Coworkers als beroep. Bekijk ze en huur er een in. Wij tweeën die Rerun bouwen, antwoorden ook gratis in de Discord.",
+                "answer": "Ja. De experts van Rerun zijn bureaus en freelancers die Coworkers bouwen en beheren voor hun klanten. Bekijk ze en huur er een in. Wij tweeën die Rerun bouwen, antwoorden ook gratis in de Discord.",
                 "link": "experts"
             },
             "together": {
@@ -519,22 +469,6 @@
         }
     },
     "foreman": {
-        "role": "Je Chief of Staff",
-        "title": "Je nieuwe favoriete teamgenoot.",
-        "powers": {
-            "voice": {
-                "title": "Stuur je Coworkers aan met je stem",
-                "detail": "Houd <kbd>Space</kbd> ingedrukt en zeg wat je nodig hebt. De juiste Coworker regelt het."
-            },
-            "partner": {
-                "title": "Een proactieve partner voor je bedrijf",
-                "detail": "Hij handelt voordat je het vraagt, in je hele bedrijf en bij elke Coworker."
-            },
-            "autopilot": {
-                "title": "Zet je bedrijf op de automatische piloot",
-                "detail": "Ben je weg, dan stuurt hij je Coworkers aan en antwoordt hij ze volgens jouw regels."
-            }
-        },
         "voice": {
             "listening": "Luistert · laat Space los om te versturen",
             "transcribing": "Uitschrijven...",
@@ -548,43 +482,6 @@
             },
             "reply": "Komt eraan! 🙌 Ik heb je Sales Development Rep om de nieuwe leads van deze week gevraagd. Voor 12 uur in je inbox.",
             "open": "Gesprek openen"
-        },
-        "partner": {
-            "thinking": "Denkt na...",
-            "pastDue": "12 facturen zijn deze week te laat.",
-            "offer": "Zal ik een Boekhouder aannemen om ze elke maandag na te jagen?",
-            "yes": "Ja, doe maar.",
-            "running": "Voert Coworker maken uit",
-            "steps": "{count, plural, one {# stap} other {# stappen}}",
-            "done": "Klaar! Je Boekhouder begint maandag om 9 uur."
-        },
-        "autopilot": {
-            "name": "Autopilot",
-            "answering": "Beantwoordt {job}...",
-            "leftForYou": "Voor jou bewaard",
-            "answered": "Beantwoord",
-            "rules": "Antwoordt volgens jouw regels",
-            "now": "nu",
-            "waiting": "Wacht op jou",
-            "byAutopilot": "Beantwoord door Autopilot",
-            "to": "Autopilot · aan je {job}",
-            "asks": {
-                "reminder": {
-                    "topic": "Onbetaalde facturen",
-                    "question": "Vandaag de derde herinnering naar Acme sturen?",
-                    "answer": "Ja, vandaag. Houd het vriendelijk."
-                },
-                "leads": {
-                    "topic": "Nieuwe leads",
-                    "question": "De 12 nieuwe leads nu mailen?",
-                    "answer": "Ja, met de template van april."
-                },
-                "verify": {
-                    "topic": "Leadonderzoek",
-                    "question": "{amount} betalen om 50 leads te verifiëren?",
-                    "answer": "Uitgaven wachten op je ja."
-                }
-            }
         }
     }
 }

@@ -31,7 +31,8 @@
         "microphoneSystem": "Automático",
         "appLock": "Bloqueio do app",
         "openLinks": "Abrir links",
-        "coworkerList": "Lista de coworkers"
+        "coworkerList": "Lista de coworkers",
+        "email": "E-mail"
     },
     "notifications": {
         "title": "Notificações",
@@ -331,7 +332,16 @@
             "memory": "Memória",
             "cpu": "CPU"
         },
-        "upgrade": "Melhorar máquina"
+        "upgrade": "Melhorar máquina",
+        "update": {
+            "action": "Atualizar workspace",
+            "scheduled": "Atualização agendada",
+            "available": "Atualização disponível",
+            "failed": "A atualização não terminou",
+            "confirmTitle": "Atualizar o workspace?",
+            "confirmDescription": "Sua máquina reinicia por alguns segundos. O trabalho em andamento é interrompido.",
+            "confirm": "Atualizar"
+        }
     },
     "addOns": {
         "title": "Complementos",
@@ -343,6 +353,20 @@
             "slack": "Entrar no seu Slack",
             "telegram": "Um bot do Telegram por coworker",
             "x": "Publique no X, pago por post"
+        }
+    },
+    "email": {
+        "title": "E-mail",
+        "domain": "Domínio",
+        "coworkers": "Coworkers",
+        "status": {
+            "pending": "Aguardando o DNS",
+            "verified": "Verificado",
+            "error": "Falha na verificação"
+        },
+        "problems": {
+            "records": "Os registros ainda não existem ou estão incorretos. Confira no app web.",
+            "removed": "Este domínio não está mais configurado. Remova e adicione de novo pelo app web."
         }
     }
 }

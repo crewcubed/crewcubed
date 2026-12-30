@@ -34,6 +34,30 @@
                 "renews": "لا يزال اشتراكها يتجدد. ألغه أولًا.",
                 "busy": "لا يزال أحد الزملاء يعمل. حاول مجددًا بعد أن يتوقف."
             }
+        },
+        "coworkerDomain": {
+            "next": "التالي",
+            "done": "تم",
+            "wizard": {
+                "domainTitle": "نطاقك",
+                "domainDescription": "نطاق تملكه.",
+                "recordsTitle": "سجلات DNS",
+                "recordsDescription": "أضفها حيث اشتريت النطاق.",
+                "liveTitle": "انتقل زملاؤك"
+            },
+            "invalid": "أدخل نطاقًا، مثل acme.com",
+            "domainSection": "النطاق",
+            "coworkersSection": "الزملاء",
+            "status": {
+                "pending": "بانتظار DNS",
+                "error": "فشل التحقق",
+                "verified": "تم التحقق"
+            }
+        },
+        "inboundMail": {
+            "label": "البريد الإلكتروني",
+            "title": "الزملاء يستقبلون البريد",
+            "description": "بما في ذلك Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "تم الضبط بواسطة {organization}",
         "saved": "تم الحفظ",
+        "replays": {
+            "title": "تسجيل الشاشة",
+            "hint": "تُسجَّل الجلسات لإصلاح الأخطاء التي تواجهها. تظل الصفحات التي تفتحها والأخطاء تُرسَل عند إيقافه.",
+            "label": "تسجيل الشاشة",
+            "description": "إعادة عرض للشاشة مع إخفاء ما يُكتب، لكل من في مساحة العمل هذه.",
+            "setBy": "أوقفته {organization}"
+        },
         "lock": {
             "member": "يمكنك رؤية هذه الإعدادات؛ يغيّرها أحد المسؤولين.",
             "managed": "تختار المؤسسة النماذج والميزات لمساحات عملها."

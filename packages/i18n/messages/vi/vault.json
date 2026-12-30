@@ -70,6 +70,9 @@
         "notSetUp": "{name} chưa được thiết lập.",
         "reconnect": "Kết nối lại",
         "changeCredentials": "Đổi thông tin đăng nhập",
+        "replaceValue": "Thay giá trị",
+        "replace": "Thay thế",
+        "valueReplaced": "Đã thay giá trị",
         "everyone": "Mọi coworker",
         "everyoneHint": "Các coworker thêm sau cũng sẽ có.",
         "coworkers": "Coworker",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "Thêm vào Vault",
         "mcp": "Máy chủ MCP",
-        "secret": "Secret"
+        "secret": "Secret",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "Không lưu được thay đổi"
@@ -116,6 +120,22 @@
         "value": "Giá trị",
         "valueHint": "Giá trị sẽ không hiển thị lại.",
         "add": "Thêm secret"
+    },
+    "addApi": {
+        "name": "Tên",
+        "namePlaceholder": "API lập kế hoạch",
+        "url": "Địa chỉ",
+        "urlHint": "Các yêu cầu chỉ được gửi trong địa chỉ này.",
+        "urlInvalid": "Địa chỉ bắt đầu bằng https://",
+        "methods": "Phương thức được phép",
+        "auth": "Xác thực",
+        "authBasic": "Basic",
+        "authBearer": "Bearer token",
+        "authNone": "Không có",
+        "username": "Tên đăng nhập",
+        "password": "Mật khẩu",
+        "token": "Token",
+        "add": "Thêm API"
     },
     "addMcp": {
         "name": "Tên",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "Đăng bài",
-        "askBeforePosting": "Hỏi trước khi đăng"
+        "askBeforePosting": "Hỏi trước khi đăng",
+        "askBeforePostingHint": "Coworker cho bạn xem nội dung sẽ ghi qua ứng dụng này và chờ bạn đồng ý. Thao tác đọc không cần duyệt."
     },
     "usagePrice": {
         "post": "{count, plural, other {# credit}} mỗi bài đăng"

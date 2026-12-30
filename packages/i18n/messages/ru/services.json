@@ -146,9 +146,13 @@
         }
     },
     "signInPopup": {
-        "connecting": "Подключаемся к {name}…",
-        "connected": "Подключено. Это окно можно закрыть.",
-        "connectedAs": "Подключено как {account}. Это окно можно закрыть."
+        "title": "Подключение {brand} к {name}",
+        "opening": "Открываем…",
+        "connectedTitle": "{name} подключено",
+        "failedTitle": "{name} не подключено",
+        "connectedUnnamed": "Подключено",
+        "failedUnnamed": "Не подключено",
+        "close": "Закрыть"
     },
     "categories": {
         "payments": "Платежи",

@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Adjuntar",
+        "attachSelected": "Adjuntar",
+        "attachCount": "{count, plural, one {Adjuntar # elemento} many {Adjuntar # de elementos} other {Adjuntar # elementos}}",
+        "allPhotos": "Todas las fotos",
+        "cameraOff": "Cámara sin permiso",
+        "flipCamera": "Girar la cámara",
+        "openSettings": "Abrir Ajustes",
+        "takePhoto": "Hacer una foto",
         "camera": "Cámara",
         "coworkers": "Coworkers",
         "people": "Personas",
@@ -44,8 +51,7 @@
                 "empty": "Aún no hay ninguna computadora vinculada"
             },
             "side": {
-                "menuLabel": "/btw Preguntar al margen",
-                "description": "Pregunta rápida, tu coworker sigue trabajando"
+                "menuLabel": "/btw Preguntar al margen"
             }
         },
         "defaultFor": "Predeterminado para {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Archivar",
         "archiveFailed": "No se pudo archivar",
         "back": "Atrás",
+        "copySessionId": "Copiar ID de sesión",
         "coworkerDetails": "Detalles del coworker",
         "deleteConversation": "Eliminar",
         "deleteFailed": "No se pudo eliminar",
@@ -415,6 +422,8 @@
         "reply": "Responder",
         "edit": "Editar",
         "regenerate": "Regenerar",
+        "readAloud": "Leer en voz alta",
+        "stopReading": "Dejar de leer",
         "copy": "Copiar",
         "copyLink": "Copiar enlace",
         "fork": "Bifurcar",
@@ -518,6 +527,18 @@
             "description": "Las preguntas y aprobaciones que esperan tu respuesta se eliminarán sin responder.",
             "confirm": "Marcar todo como leído",
             "failed": "No se pudieron marcar como leídas"
+        },
+        "folders": {
+            "title": "Carpetas",
+            "new": "Nueva carpeta",
+            "create": "Crear",
+            "rename": "Renombrar carpeta",
+            "save": "Guardar",
+            "delete": "Eliminar carpeta",
+            "moveTo": "Mover a carpeta",
+            "takeOut": "Sacar de la carpeta",
+            "empty": "Carpeta vacía",
+            "failed": "No se pudieron cambiar las carpetas"
         }
     },
     "reactions": {

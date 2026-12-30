@@ -70,6 +70,9 @@
         "notSetUp": "{name} 尚未設定。",
         "reconnect": "重新連線",
         "changeCredentials": "變更憑證",
+        "replaceValue": "取代值",
+        "replace": "取代",
+        "valueReplaced": "值已取代",
         "everyone": "所有同事",
         "everyoneHint": "之後新增的同事也會取得。",
         "coworkers": "同事",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "新增到 Vault",
         "mcp": "MCP 伺服器",
-        "secret": "密鑰"
+        "secret": "密鑰",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "無法儲存變更"
@@ -116,6 +120,22 @@
         "value": "值",
         "valueHint": "之後不會再顯示。",
         "add": "新增密鑰"
+    },
+    "addApi": {
+        "name": "名稱",
+        "namePlaceholder": "規劃 API",
+        "url": "位址",
+        "urlHint": "請求會限定在此位址之下。",
+        "urlInvalid": "請輸入 https:// 位址",
+        "methods": "允許的方法",
+        "auth": "驗證方式",
+        "authBasic": "基本驗證",
+        "authBearer": "Bearer 權杖",
+        "authNone": "無",
+        "username": "使用者名稱",
+        "password": "密碼",
+        "token": "權杖",
+        "add": "新增 API"
     },
     "addMcp": {
         "name": "名稱",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "發文",
-        "askBeforePosting": "發文前先詢問"
+        "askBeforePosting": "發文前先詢問",
+        "askBeforePostingHint": "同事會先顯示透過此應用程式要寫入的內容，等你同意後再執行。讀取操作無需確認。"
     },
     "usagePrice": {
         "post": "{count, plural, other {# 點數}} / 則貼文"

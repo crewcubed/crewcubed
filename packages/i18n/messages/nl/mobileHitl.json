@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "Melding",
+        "heldLabel": "Bericht vastgehouden",
+        "runAnyway": "Toch uitvoeren",
         "failed": "Kan het niet als gelezen markeren. Probeer het opnieuw.",
         "marking": "Markeren…",
         "markAsRead": "Markeren als gelezen"
@@ -90,6 +92,7 @@
         "paste": "Plak de waarde",
         "whereToFind": "Waar je het vindt",
         "storedNote": "Opgeslagen op je Box als coworker-variabele. Wordt nooit naar het model gestuurd.",
+        "vaultNote": "Opgeslagen in de Vault van je workspace. Wordt nooit naar het model gestuurd.",
         "saveFailed": "Kan de inloggegevens niet opslaan"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "{stored} van {total} opgeslagen",
         "stored": "Opgeslagen",
         "storedOnBox": "Opgeslagen op de Box. De coworker ziet alleen de namen.",
+        "storedInVault": "Opgeslagen in de Vault. De Chief of Staff ziet alleen de namen.",
         "mcpServer": "MCP-server",
         "handedBackOn": "Je hebt de browser teruggegeven op {url}",
         "handedBack": "Je hebt de browser teruggegeven",

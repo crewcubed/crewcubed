@@ -146,9 +146,13 @@
         }
     },
     "signInPopup": {
-        "connecting": "Verbinden met {name}…",
-        "connected": "Gekoppeld. Je kunt dit venster sluiten.",
-        "connectedAs": "Gekoppeld als {account}. Je kunt dit venster sluiten."
+        "title": "{brand} koppelen aan {name}",
+        "opening": "Openen…",
+        "connectedTitle": "{name} gekoppeld",
+        "failedTitle": "{name} niet gekoppeld",
+        "connectedUnnamed": "Gekoppeld",
+        "failedUnnamed": "Niet gekoppeld",
+        "close": "Sluiten"
     },
     "categories": {
         "payments": "Betalingen",

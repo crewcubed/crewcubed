@@ -14,7 +14,7 @@ export const ROOT_MESSAGES = ['common', 'desktopShell', 'errors', 'layout', 'pub
 const AGENCY_SHOWCASE_KEYS = ['notifications.inbox.peek', 'organization.alerts', 'organization.blocked', 'organization.credit', 'organization.firstVisit', 'organization.preview', 'organization.runway', 'organization.start', 'organization.status', 'organization.workspaces'] as const
 
 // The sign-in pages, with the showcase panels beside the form.
-const SIGN_IN_MESSAGES = ['agent', 'apps', 'auth', 'billing', 'builder', 'chat', 'common', 'computers', 'connections', 'coworkerShare', 'desktopShell', 'dialogs', 'errors', 'files', 'layout', 'managed', 'onboarding', 'published', 'services', 'subRuns', 'templates', 'tools', 'ui', 'workspace', 'workspaceView', ...AGENCY_SHOWCASE_KEYS] as const
+const SIGN_IN_MESSAGES = ['agent', 'apps', 'auth', 'billing', 'builder', 'chat', 'chatErrors.limits.titles', 'common', 'computers', 'connections', 'coworkerShare', 'desktopShell', 'dialogs', 'errors', 'files', 'layout', 'managed', 'onboarding', 'published', 'services', 'subRuns', 'templates', 'tools', 'ui', 'vault.usagePrice', 'workspace', 'workspaceView', ...AGENCY_SHOWCASE_KEYS] as const
 
 export const ROUTE_MESSAGES = {
     // Every namespace of the app: the board, the console, the windows of the desktop app.
@@ -26,9 +26,13 @@ export const ROUTE_MESSAGES = {
     coworkerShare: ['coworkerShare'],
     desktopView: ['desktop'],
     diagramEmbed: ['brain.editor.diagram'],
+    // The window an app is connected in, before and after the provider's page.
+    appSignIn: ['services.signInPopup'],
     hostUnavailable: ['managed'],
     // An organization's help center, opened by anyone.
     helpCenter: ['publicPages', 'brain.editor.diagram'],
+    // An organization's changelog, opened by anyone.
+    changelog: ['publicPages', 'changelog', 'brain.editor.diagram'],
 } as const satisfies Record<string, 'all' | readonly string[]>
 
 export type MessagesRoute = keyof typeof ROUTE_MESSAGES

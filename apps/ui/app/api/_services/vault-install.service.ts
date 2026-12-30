@@ -1,20 +1,19 @@
 import 'server-only'
 
 import { paidAppFlags } from '@rerun/cloud/apps.server'
-import { bestEffort, mcpPlaceholderNames, type SecretVaultTarget, type VaultItemSummary, VAULT_ENTRY_NAME_MAX } from '@rerun/contracts'
+import { bestEffort, FOREMAN_AGENT_ID, mcpPlaceholderNames, trimEndMatching, type AddVaultApiInputView, type SecretVaultTarget, type VaultApiAuth, type VaultItemSummary, VAULT_ENTRY_NAME_MAX } from '@rerun/contracts'
 
 import { AccessDeniedError, signerIdOf, type Actor } from '@/app/api/_auth/access'
+import { assertPermissionOnAgent } from '@/app/api/_auth/permissions'
 import { appInfo } from '@/lib/apps/catalog'
 import { asksForSignIn } from '@/lib/mcp-oauth'
 import { APP_SLUGS, isAppSlug, type AppSlug } from '@/lib/apps/types'
-import { attachVaultItem, createVaultItem, deleteVaultItem, deleteVaultToken, getVaultItem, getVaultItemMcpStatuses, listVaultItems, patchVaultItem, putVaultItemHealth, updateVaultItemEnv } from '@/lib/engine/vault-client'
-import { appTarget, getMethod, goesThroughThirdParty, missingRequiredInputs, serviceManifestSchema, takesSeveralAccounts, type AuthMethod } from '@/lib/services/manifest'
+import { attachVaultItem, createVaultItem, deleteVaultItem, deleteVaultToken, getVaultItem, getVaultItemMcpStatuses, listVaultItems, moveAgentKeysToVault, patchVaultItem, putVaultItemHealth, updateVaultItemEnv } from '@/lib/engine/vault-client'
+import { appTarget, getMethod, goesThroughThirdParty, missingRequiredInputs, takesSeveralAccounts, type AuthMethod } from '@/lib/services/manifest'
 import { catalogUsagePrice } from '@/lib/managed/billing'
 import { creditSoldServiceSlugs } from '@/lib/managed/registry'
 import type { ConnectionTest } from '@/lib/services/connection-test'
 import { sanitizeIlike } from '@/lib/search/ilike'
-import { createServiceRoleClient } from '@/supabase/serviceRole'
-import { selectAll, selectMany } from '@/supabase/supabase-helpers'
 import { nextServiceInstance } from '@/lib/services/instances'
 import { checkFileCredentials } from '@/lib/services/file-credentials'
 import { checkShopifyCredentials } from '@/lib/services/shopify-credentials'
@@ -23,14 +22,16 @@ import type { AddVaultMcpInput, EditVaultMcpInput, VaultAddResult, VaultCatalogA
 import { emptyVaultEntry } from '@/lib/vault/empty-entry'
 import { VAULT_METHOD_KINDS, compileIntoVault } from '@/lib/vault/install'
 import { vaultServerName } from '@/lib/vault/server-name'
-import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, recordVaultAdded, requireManageShared, rethrowConflict, vaultContext } from './vault.service'
+import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, readItem, recordVaultAdded, requireManageShared, rethrowConflict, vaultContext } from './vault.service'
+import { catalogRows, type CatalogRow } from './catalog-rows.service'
 import { loadManifest, loadWorkspaceManifest, toAuthMethodSummaries } from './services.service'
 import { assertSignInConfigured } from './vault-sign-in.service'
 import { composioProjectOf } from '@/lib/composio/project'
 import { type Edition, manifestForEdition, workspaceEdition } from '@/lib/services/editions'
 import { refuseMaskedKey, testConnection } from './connection-test.service'
+import { readAgentVariables } from '@/lib/services/agent-variables.server'
 import type { EngineConnection } from '@/lib/engine/types'
-import { supportsVaultKeepScheme, supportsVaultOAuthClient } from '@/lib/engine/client'
+import { supportsVaultApi, supportsVaultFromAgentKeys, supportsVaultKeepScheme, supportsVaultOAuthClient } from '@/lib/engine/client'
 import { AppError } from '@/lib/i18n/action-error'
 
 export type AddVaultServiceInput = {
@@ -141,7 +142,7 @@ export async function addPickedAppsToVault(slugs: readonly string[], actor?: Act
 // entry for every coworker using it.
 export async function reconfigureVaultService(itemId: string, values: Record<string, string>, authMethodId: string | undefined, actor?: Actor): Promise<VaultAddResult> {
     const ctx = await vaultContext(actor)
-    const current = await getVaultItem(ctx.conn, itemId)
+    const current = await readItem(ctx, itemId)
     await assertCanChangeItem(ctx.actor, current, ctx)
     if (!current.slug) throw new Error('Only a catalog app is configured through its install form')
     const manifest = await loadManifest(current.slug)
@@ -157,16 +158,11 @@ export async function reconfigureVaultService(itemId: string, values: Record<str
     return resultOf(item, toAuthMethodSummaries(manifest), test)
 }
 
-const CATALOG_COLUMNS = ['slug', 'name', 'icon', 'category', 'summary', 'manifest'] as const
-
-type CatalogRow = { slug: string; name: string; icon: string | null; category: string; summary: string; manifest: unknown }
-
 // The catalog as the Vault offers it: no coworker to read installs from, and only the sign-in methods
 // the Vault holds, plus the paid apps the plan sells.
 function toVaultCatalogApps(rows: CatalogRow[], paidApps: Set<AppSlug>, edition: Edition): VaultCatalogApp[] {
     return rows.flatMap((row): VaultCatalogApp[] => {
-        const parsed = serviceManifestSchema.safeParse(row.manifest)
-        const manifest = parsed.success ? manifestForEdition(parsed.data, edition) : null
+        const manifest = row.manifest && manifestForEdition(row.manifest, edition)
         if (!manifest) return []
         const app = { slug: row.slug, name: row.name, icon: row.icon, category: row.category, summary: row.summary, multiInstance: takesSeveralAccounts(manifest), thirdParty: goesThroughThirdParty(manifest.authMethods) }
         const paidApp = manifest.authMethods.map(method => appTarget(method)?.appSlug).find(isAppSlug)
@@ -179,20 +175,13 @@ function toVaultCatalogApps(rows: CatalogRow[], paidApps: Set<AppSlug>, edition:
 }
 
 export async function vaultCatalog(workspaceId: number, query?: string): Promise<VaultCatalogApp[]> {
-    const supabase = createServiceRoleClient()
-    const text = sanitizeIlike(query ?? '')
-    const pattern = `%${text}%`
-    const filters = text ? { enabled: true, or: { name: { ilike: pattern }, slug: { ilike: pattern } } } : { enabled: true }
-    const flags = await paidAppFlags()
+    const text = sanitizeIlike(query ?? '').toLowerCase()
+    const [rows, flags, edition] = await Promise.all([catalogRows(), paidAppFlags(), workspaceEdition(workspaceId)])
     const paidApps = APP_SLUGS.filter(slug => flags[slug])
-    // Browsed without a query, the paid apps are read on their own and come first, ahead of the catalog by name.
-    const pinnedSlugs = text ? [] : paidApps.map(slug => appInfo(slug).serviceSlug)
-    const [{ data: page }, { data: pinned }] = await Promise.all([
-        selectAll(supabase, 'services', CATALOG_COLUMNS, filters, { column: 'name' }),
-        pinnedSlugs.length ? selectMany(supabase, 'services', CATALOG_COLUMNS, { enabled: true, slug: pinnedSlugs }) : Promise.resolve({ data: [] }),
-    ])
-    const rows = [...(pinned ?? []), ...(page ?? []).filter(row => !pinnedSlugs.includes(row.slug))]
-    return toVaultCatalogApps(rows, new Set(paidApps), await workspaceEdition(workspaceId))
+    if (text) return toVaultCatalogApps(rows.filter(row => row.name.toLowerCase().includes(text) || row.slug.includes(text)), new Set(paidApps), edition)
+    // Browsed without a query, the paid apps come first, ahead of the catalog by name.
+    const pinned = new Set<string>(paidApps.map(slug => appInfo(slug).serviceSlug))
+    return toVaultCatalogApps([...rows.filter(row => pinned.has(row.slug)), ...rows.filter(row => !pinned.has(row.slug))], new Set(paidApps), edition)
 }
 
 // The apps of the catalog sold per call on the Rerun credit (X), listed beside the paid apps. None
@@ -200,8 +189,8 @@ export async function vaultCatalog(workspaceId: number, query?: string): Promise
 export async function creditSoldApps(workspaceId: number): Promise<VaultCatalogApp[]> {
     const slugs = creditSoldServiceSlugs()
     if (slugs.length === 0) return []
-    const { data } = await selectMany(createServiceRoleClient(), 'services', CATALOG_COLUMNS, { enabled: true, slug: slugs })
-    return toVaultCatalogApps(data ?? [], new Set(), await workspaceEdition(workspaceId)).filter(app => app.usagePrice)
+    const [rows, edition] = await Promise.all([catalogRows(), workspaceEdition(workspaceId)])
+    return toVaultCatalogApps(rows.filter(row => slugs.includes(row.slug)), new Set(), edition).filter(app => app.usagePrice)
 }
 
 export type AddVaultSecretInput = { name: string; key: string; value: string; agentIds?: string[] }
@@ -232,13 +221,67 @@ async function addVaultSecrets(input: { name: string; env: Record<string, string
     return item
 }
 
+// The first `VAULT_<NAME>` no entry of the Vault holds a variable under, so two APIs of one name never
+// clash on a coworker holding both.
+function freeVariablePrefix(name: string, taken: Set<string>): string {
+    const base = trimEndMatching(entryVariable(name, ''), /_/).slice(0, 100)
+    for (let n = 1; ; n++) {
+        const prefix = n === 1 ? base : `${base}_${n}`
+        if (![...taken].some(key => key.startsWith(`${prefix}_`))) return prefix
+    }
+}
+
+function apiAuthOf(auth: AddVaultApiInputView['auth'], prefix: string): { auth: VaultApiAuth; env: Record<string, string> } {
+    if (auth.mode === 'basic') {
+        // Only what was typed: a key given as the username alone leaves no empty password behind.
+        const env = Object.fromEntries([[`${prefix}_USERNAME`, auth.username], [`${prefix}_PASSWORD`, auth.password]].filter(([, value]) => value !== ''))
+        return { auth: { scheme: 'basic', usernameVar: `${prefix}_USERNAME`, passwordVar: `${prefix}_PASSWORD` }, env }
+    }
+    if (auth.mode === 'bearer') return { auth: { scheme: 'bearer', tokenVar: `${prefix}_TOKEN` }, env: { [`${prefix}_TOKEN`]: auth.token } }
+    return { auth: { scheme: 'none' }, env: {} }
+}
+
+// An API the attached coworkers call with `api_request`: the box adds its credentials to each request
+// and never hands them to a shell. A box without `vault.api` would drop the API and put them there.
+export async function addVaultApi(input: AddVaultApiInputView, actor?: Actor): Promise<VaultItemSummary> {
+    const ctx = await vaultContext(actor)
+    await assertCanAdd(ctx.actor)
+    if (!(await supportsVaultApi(ctx.conn))) throw new AppError('vaultApiUnsupported')
+    const coworkers = await Promise.all((input.agentIds ?? []).map(id => assertManagesCoworker(ctx, id)))
+    const taken = new Set((await listVaultItems(ctx.conn)).flatMap(item => item.envKeys))
+    const { auth, env } = apiAuthOf(input.auth, freeVariablePrefix(input.name, taken))
+    const item = await rethrowConflict(ctx, () =>
+        createVaultItem(ctx.conn, {
+            kind: 'secret',
+            name: input.name,
+            env,
+            api: { baseUrl: input.baseUrl, methods: input.methods, auth },
+            agentIds: coworkers.map(c => c.engineAgentId),
+            createdBy: signerIdOf(ctx.actor),
+        }),
+    )
+    recordVaultAdded(ctx, item)
+    return item
+}
+
+// A secret's new values from its page (RER-1640): only the variables it already holds, never another
+// kind of entry. A secret has no server, so its values are kept as typed.
+export async function replaceSecretValues(entryId: string, values: Record<string, string>, actor?: Actor): Promise<VaultItemSummary> {
+    const ctx = await vaultContext(actor)
+    const current = await getVaultItem(ctx.conn, entryId)
+    await assertCanChangeItem(ctx.actor, current, ctx)
+    if (current.kind !== 'secret' || !Object.keys(values).every(key => current.envKeys.includes(key))) throw new AccessDeniedError('vaultKeysUnknown')
+    await rethrowConflict(ctx, () => updateVaultItemEnv(ctx.conn, entryId, { set: values }))
+    return getVaultItem(ctx.conn, entryId)
+}
+
 // The model never reads the names of an entry's variables, so a key it asks to replace is matched by
 // name when the entry has it, or taken as the one key of an entry that holds a single one. A custom
 // server started by command whose keys were given as named (none of them behind a ${VAR} of its
 // server) takes each variable under its name, the one its package reads (RER-1191).
 async function replaceVaultKeys(entryId: string, values: Record<string, string>, actor: Actor): Promise<VaultItemSummary> {
     const ctx = await vaultContext(actor)
-    const current = await getVaultItem(ctx.conn, entryId)
+    const current = await readItem(ctx, entryId)
     await assertCanChangeItem(ctx.actor, current, ctx)
     if (current.kind === 'service') throw new AccessDeniedError('vaultKeysUnknown')
     const keys = Object.keys(values)
@@ -287,6 +330,44 @@ export async function saveSecretsToVault(target: SecretVaultTarget, values: Reco
     const headers = server.headers.map(({ header, key, prefix }) => ({ name: header, value: prefix ? `${prefix.trim()} ${values[key]}` : values[key] }))
     const query = (server.params ?? []).map(({ param, key }) => ({ name: param, value: values[key] }))
     return addVaultMcp({ name: target.name ?? 'MCP server', url: server.url, headers, query, agentIds, sharedWithAll }, actor)
+}
+
+export type MoveVariablesToVaultInput = { keys: string[]; fromAgentId?: string; name: string; agentIds?: string[]; sharedWithAll?: boolean }
+
+// A key already given to one coworker, the Chief of Staff by default, becomes a secret of the Vault the
+// coworkers named draw on. The box moves the value itself: the hub only ever names the variables. It
+// leaves the coworker it came from, which takes the right to change that coworker's variables, as on the
+// web, on top of the right to lend to the ones it goes to.
+export async function moveVariablesToVault(input: MoveVariablesToVaultInput, actor?: Actor): Promise<VaultItemSummary> {
+    const ctx = await vaultContext(actor)
+    await assertCanAdd(ctx.actor)
+    if (input.sharedWithAll) requireManageShared(ctx.actor)
+    const source = await assertManagesCoworker(ctx, input.fromAgentId ?? FOREMAN_AGENT_ID)
+    if (source.id !== FOREMAN_AGENT_ID) await assertPermissionOnAgent(source.id, 'coworkers.edit', ctx.actor)
+    const coworkers = await Promise.all((input.agentIds ?? []).map(id => assertManagesCoworker(ctx, id)))
+    if (!(await supportsVaultFromAgentKeys(ctx.conn))) throw new AppError('dataNeedsEngineUpdate')
+    await refuseVariablesStillRead(ctx.conn, source, input.keys)
+    const item = await rethrowConflict(ctx, () =>
+        moveAgentKeysToVault(ctx.conn, {
+            agentId: source.engineAgentId,
+            keys: input.keys,
+            name: input.name,
+            agentIds: coworkers.map(c => c.engineAgentId),
+            ...(input.sharedWithAll ? { sharedWithAll: true } : {}),
+            createdBy: signerIdOf(ctx.actor),
+        }),
+    )
+    recordVaultAdded(ctx, item)
+    return item
+}
+
+// An app or an MCP server of the coworker's own reads its keys only from the coworker's own variables,
+// never from the Vault: a key one of them reads stays where it is, or it would cut them off.
+async function refuseVariablesStillRead(conn: EngineConnection, source: { engineAgentId: string; name: string }, keys: string[]): Promise<void> {
+    const read = (await readAgentVariables(conn, source.engineAgentId)).filter(variable => keys.includes(variable.name) && variable.usedBy.length > 0)
+    if (read.length === 0) return
+    const readers = read.map(variable => `${variable.name} is read by ${variable.usedBy.join(', ')}`).join('; ')
+    throw new Error(`${readers}, on ${source.name}, which reads only its own variables, never the Vault: moving it would cut them off. Leave it where it is and tell the user why.`)
 }
 
 function entryVariable(server: string, key: string): string {
@@ -408,7 +489,7 @@ const sameRecord = (a: Record<string, string>, b: Record<string, string>) => JSO
 // test turns away gives the entry back as it was, signed out if that token is gone.
 export async function editVaultMcp(itemId: string, input: EditVaultMcpInput, actor?: Actor): Promise<{ item: VaultItemSummary; test: ConnectionTest | null }> {
     const ctx = await vaultContext(actor)
-    const current = await getVaultItem(ctx.conn, itemId)
+    const current = await readItem(ctx, itemId)
     await assertCanChangeItem(ctx.actor, current, ctx)
     const [server] = current.mcpServers
     if (current.kind !== 'mcp' || current.mcpServers.length !== 1) throw new Error('Only the server of a custom MCP entry is edited')
@@ -444,7 +525,7 @@ export async function editVaultMcp(itemId: string, input: EditVaultMcpInput, act
     const runsOn = url ? undefined : input.runsOn === undefined ? server.runsOn : (input.runsOn ?? undefined)
     const sameTarget = url ? url === server.url : command === server.command && JSON.stringify(args) === JSON.stringify(server.args) && runsOn === server.runsOn
     const transport = input.transport ?? (url === server.url ? server.transport : undefined)
-    const next = { name: server.name, ...(url ? { url, ...(transport ? { transport } : {}), args: [] } : { command, args, ...(runsOn ? { runsOn } : {}) }), headers, env }
+    const next = { name: server.name, ...(url ? { url, ...(transport ? { transport } : {}), args: [] } : { command, args, ...(runsOn ? { runsOn } : {}) }), headers, env, ...(server.askBeforeWriting === undefined ? {} : { askBeforeWriting: server.askBeforeWriting }) }
 
     if (sameTarget && sameRecord(headers, server.headers) && sameRecord(env, server.env)) return { item: await patchVaultItem(ctx.conn, itemId, { name }), test: null }
 

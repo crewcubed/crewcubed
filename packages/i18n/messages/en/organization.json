@@ -41,14 +41,12 @@
         "credit.dialog.change": "Before and after a transfer, as two figures.",
         "preview.signIn": "Title of an agency's sign-in page, in a preview. {name} is the agency's brand.",
         "start.title": "Title of the page where an agency signs up to resell the product under its own brand.",
-        "start.slug": "The first part of the web address of the agency's app, like nordlys.teamhq.cloud.",
         "start.terms": "Checkbox before paying. <terms> and <partner> are links to two legal documents; keep both tags.",
         "start.summary.line": "{price} is the price of one workspace per month, already formatted with its currency.",
         "start.summary.save": "Discount compared to the price of the smallest plan. {percent} is formatted, like 25%.",
         "billing.manual.description": "<email></email> is replaced by the support email address, shown as a link.",
         "billing.running": "How many of the client workspaces are not archived. Archived workspaces free their place.",
         "seats.down": "{date} is the day the next invoice is issued.",
-        "buyCredit.credits": "{formatted} is the same number as {count}, with the digits grouped for this language.",
         "nav.offer": "Menu item that leads to the page where someone signs up to resell the product under their own brand (white label). Keep \"White label\" in English if it is the usual term.",
         "create.addPlace.add": "{amount} is how much more the monthly subscription costs, formatted with its currency.",
         "workspaces.ownAi": "Line under a client workspace in the agency's list: the agency gave it no AI credits, so it runs on the client's own Claude or ChatGPT. Not an alert.",
@@ -421,10 +419,19 @@
                 "none": "Form only",
                 "colors": "Your color",
                 "image": "Your image"
+            },
+            "password": {
+                "title": "Password sign-in",
+                "description": "Besides the email code",
+                "off": {
+                    "title": "Turn off password sign-in?",
+                    "description": "Every client's password is erased.",
+                    "confirm": "Turn off"
+                }
             }
         },
         "iconProblems": {
-            "type": "Use a PNG, JPEG or WebP image",
+            "type": "Use a PNG, JPEG, SVG or WebP image",
             "notSquare": "This image is {width} × {height} px: it has to be square",
             "tooSmall": "This image is {width} px wide: it takes 512 px or more",
             "tooLarge": "This image is larger than 8 MB",
@@ -552,8 +559,7 @@
                 "title": "Publish pages under your domain",
                 "description": "Every page your clients publish gets its own address under it.",
                 "domain": "Domain",
-                "invalid": "Enter a domain that starts with pages., like pages.acme.com",
-                "apex": "Use a subdomain, like pages.{hostname}",
+                "invalid": "Enter a domain, like clients.acme-sites.com",
                 "submit": "Add domain"
             }
         },
@@ -1514,8 +1520,15 @@
                 "pack": "Mobile + Desktop"
             },
             "perYear": "/ year",
+            "perMonth": "/ month",
+            "pricePerYear": "{amount} / year",
+            "pricePerMonth": "{amount} / month",
             "save": "Save {amount}",
+            "savePerMonth": "Save {amount} / month",
             "setup": "Setup <strike>{amount}</strike> offered",
+            "setupOffered": "Setup offered",
+            "setupOnce": "Setup {amount}, billed once with the first month",
+            "commitment": "{months}-month commitment, then month to month",
             "buy": "Buy",
             "ask": "Ask us",
             "asked": "Request sent",

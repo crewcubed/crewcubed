@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocale, useTranslations } from 'use-intl'
 
 import { endCall, speechSource, startCall, type StartedCall } from '@/api/call'
+import { stopReading } from '@/call/read-aloud'
 import type { Caller } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { coworkerEndpoints, foremanEndpoints } from '@/chat/endpoints'
@@ -51,7 +52,7 @@ export function useCall(agentId: string, name: string) {
         session.connect({
             send: text => void chat.send(text),
             stop: () => void chat.stop(),
-            speech: (text, previous) => (caller && started && hubVoice ? speechSource(caller, started, hubVoice, locale, text, previous) : null),
+            speech: (text, previous) => (caller && started && hubVoice ? speechSource(caller, started, hubVoice, locale, text, previous, 'call') : null),
         })
     })
 
@@ -64,6 +65,7 @@ export function useCall(agentId: string, name: string) {
     useEffect(() => {
         let live = true
         const who = endRef.current.caller
+        stopReading()
         startCallAudio()
         const asked = who
             ? startCall(who, agentId, callId).catch(error => {

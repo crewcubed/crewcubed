@@ -7,7 +7,7 @@ import { memoryTools } from './builtin/memory.js'
 import { dbTools } from './builtin/db.js'
 import { sharedDbTools } from './builtin/shared-db.js'
 import { brainTools } from './builtin/brain.js'
-import { skillTools } from './builtin/skills.js'
+import { SKILL_READING_TOOL_NAMES, skillTools } from './builtin/skills.js'
 import { skillProposeTool } from './builtin/skill-propose.js'
 import { selfTools } from './builtin/self.js'
 import { scheduleTools } from './builtin/schedule.js'
@@ -67,13 +67,13 @@ const FAMILIES: FamilyDef[] = [
     { family: 'callAgent', description: 'Message another persistent coworker on this engine, named with @name in the instructions.', build: callAgentTools, enabled: c => c.tools.callAgent },
     { family: 'team', description: 'Read the other coworkers of the workspace: their status, scheduled tasks, triggers and recent runs, without changing anything.', build: teamTools, enabled: c => c.tools.team },
     { family: 'createAgent', description: 'Create new coworkers in a Box of the workspace, with the capabilities it has itself, after asking a person when nobody asked for them.', build: createAgentTools, enabled: c => c.tools.createAgent, onDemand: true },
-    { family: 'aiProviders', description: 'See which AI provider and model it runs on, the other providers connected to the workspace, and the Rerun credit or subscription quota left on each.', build: aiStatusTools, enabled: c => c.tools.aiProviders, onDemand: true },
+    { family: 'aiProviders', description: 'See which AI provider and model it runs on, the other providers connected to the workspace, and the Rerun credit or subscription quota left on each, and switch its own model when the user asks in the chat.', build: aiStatusTools, enabled: c => c.tools.aiProviders, onDemand: true },
     { family: 'browser', description: 'Navigate JavaScript-heavy or bot-protected pages with a real Chromium browser, capture screenshots, and hand the browser to the user for a sign-in or a captcha.', build: ctx => ({ ...browserTools(ctx), ...(desktopEnabled() ? requestTakeoverTool(ctx) : {}) }), enabled: c => c.tools.browser, onDemand: true },
     { family: 'vision', description: 'Analyze workspace images with the coworker multimodal model.', build: visionTools, enabled: c => c.tools.vision, onDemand: true },
     { family: 'computer', description: 'See and drive its own computer screen: take screenshots, click, type and scroll in the browser, the file manager and the terminal, while the user watches.', build: ctx => computerTools(ctx).tools, enabled: c => c.tools.computer, hidden: () => !desktopEnabled() },
     { family: 'remoteComputers', description: 'Run commands on the computers people linked to the workspace from the desktop app, each one with their approval.', build: remoteComputerTools, enabled: c => c.tools.remoteComputers, hidden: () => !remoteComputersEnabled() },
     { family: 'notify', description: 'Notify the user out-of-band (something to see, question, approval request, progress, or completion) without pausing the run.', build: notifyTools, enabled: c => c.tools.notify, onDemand: true },
-    { family: 'hub', description: 'Search, install and manage ready-made services from the Rerun catalog, publish files to public URLs, and search the Rerun documentation.', build: hubTools, enabled: c => c.tools.hub, onDemand: true },
+    { family: 'hub', description: 'Search, install and manage ready-made services from the Rerun catalog, publish files to public URLs, search the Rerun documentation, and find past conversations with the person to show them again.', build: hubTools, enabled: c => c.tools.hub, onDemand: true },
     { family: 'paidData', description: 'Buy live data from a catalog: leads and companies, SEO metrics, Google results and Maps, public profiles and posts on LinkedIn, TikTok, Instagram, X, YouTube, Facebook and Reddit, and made-to-order videos, music tracks and images, billed on the workspace Rerun credit once the user approves the spend.', build: paidDataTools, enabled: c => c.tools.paidData, hidden: () => !paidDataOfferedSoFar(), onDemand: true },
     { family: 'sound', description: 'Make sound effects, ambiences, instrumental music and voices with OpenAI Sound, on a ChatGPT subscription, saved in the coworker workspace.', build: () => ({}), enabled: c => c.tools.sound },
     { family: 'meetings', description: 'Join Google Meet calls as a participant, answer in the call chat when it can help, then write the summary and the actions agreed.', build: meetingTools, enabled: c => c.tools.meetings, hidden: () => !meetingsRunHere() },
@@ -113,11 +113,22 @@ export function toolCatalog(): FamilyInfo[] {
     return shownFamilies().map(def => ({ family: def.family, description: productText(def.description), tools: toolsOf(def) }))
 }
 
-// What the agent's runs get: a read-only agent's families as it holds them, its file tools reading only.
+// A skill tool that writes, which a coworker with its skill writing off goes without.
+const writesSkills = (family: CapabilityKey, name: string): boolean => family === 'skills' && !SKILL_READING_TOOL_NAMES.has(name)
+
+// What the agent's runs get: a read-only agent's families as it holds them, its file tools reading only,
+// and its skills only read with its skill writing off.
 export function agentToolCatalog(config: AgentConfig): AgentFamilyInfo[] {
     const held = runToolsConfig(config)
-    return shownFamilies().map(def => ({ family: def.family, description: productText(def.description), enabled: def.enabled(held), tools: toolsOf(def).filter(info => !(held.readOnly && isWritingTool(info.name))) }))
+    const kept = (family: CapabilityKey, name: string): boolean => !(held.readOnly && isWritingTool(name)) && (held.skillWriting || !writesSkills(family, name))
+    return shownFamilies().map(def => ({ family: def.family, description: productText(def.description), enabled: def.enabled(held), tools: toolsOf(def).filter(info => kept(def.family, info.name)) }))
 }
+
+// How the prompt and a refused call name the writing half of Skills, switched off on its own.
+export const SKILL_WRITING_NAME = 'skill writing'
+
+// How the prompt and the coworker's own read of its settings name a family.
+export const familyName = (family: CapabilityKey): string => (family === 'self' ? 'self-improvement' : family)
 
 export type SwitchedOffFamily = { family: CapabilityKey; name: string; tools: string[] }
 
@@ -129,8 +140,12 @@ export function switchedOffFamilies(config: AgentConfig, { heldSelfImprovement =
     if (config.ephemeral) return []
     const base = runToolsConfig({ ...introspectionCtx.agent.config, readOnly: config.readOnly })
     const held = runToolsConfig(config)
-    return shownFamilies()
+    const shown = shownFamilies()
+    const off = shown
         .filter(def => !(heldSelfImprovement && def.family === 'self'))
         .filter(def => def.enabled(base) && !def.enabled(held))
-        .map(def => ({ family: def.family, name: def.family === 'self' ? 'self-improvement' : def.family, tools: toolsOf(def).map(info => info.name) }))
+        .map(def => ({ family: def.family, name: familyName(def.family), tools: toolsOf(def).map(info => info.name) }))
+    const skills = shown.find(def => def.family === 'skills')
+    if (!skills || !skills.enabled(held) || held.skillWriting) return off
+    return [...off, { family: 'skills', name: SKILL_WRITING_NAME, tools: toolsOf(skills).map(info => info.name).filter(name => writesSkills('skills', name)) }]
 }

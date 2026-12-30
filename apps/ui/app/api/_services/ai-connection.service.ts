@@ -49,22 +49,20 @@ import {
     supportsAzure,
     supportsMicrosoft,
     supportsModelRoutes,
+    supportsBoxRoutes,
     supportsOpenaiBaseUrl,
     supportsOpencode,
     listConnections as engineListConnections,
     patchConnection as enginePatchConnection,
     setBoxBackups as engineSetBoxBackups,
-    setBoxRoutes as engineSetBoxRoutes,
     setBoxDefault as engineSetBoxDefault,
     updateConnectionKeys as engineUpdateConnectionKeys,
 } from '@/lib/engine/client'
 import { type CodexDeviceAuthStart, codexKeysFrom, pollCodexDeviceAuth, startCodexDeviceAuth } from '@/lib/engine/codex-oauth'
-import { type GrokDeviceAuthStart, grokKeysFrom, pollGrokDeviceAuth, revokeGrokKeys, startGrokDeviceAuth } from '@/lib/engine/grok-oauth'
 import { pinFirst } from '@/lib/engine/model-groups'
 import { withCatalogUpdates } from '@/app/api/_services/model-catalog.service'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMaybeSingle } from '@/supabase/supabase-helpers'
-import { NoPlanError } from '@/app/api/_services/capacity.service'
 import type { BoxBackupModels, BoxConnection, BoxConnectionsList, BoxConnectionUsage, BoxDefault, CreateBoxConnectionInput, EngineConnection, UpdateBoxConnectionInput } from '@/lib/engine/types'
 import { providerKeyProblem } from '@/lib/engine/verify-provider-key'
 import { assertPublicUrl } from '@/lib/net/public-fetch'
@@ -74,7 +72,7 @@ import { ConnectionInputError } from '@/app/api/_services/connection-input-error
 import { azureProbeRefusal, withAzureEndpoint } from '@/app/api/_services/azure-connection-input'
 import { isAzureSignInOffered } from '@/lib/azure/entra'
 import { translatorFor } from '@/lib/i18n/server-translator'
-import { type BoxRoutes, type ModelRoute, NO_BOX_ROUTES, CLOUDFLARE_ACCESS_DETAIL, CONNECTION_SATELLITE_KEYS, CONNECTION_TOKEN_KEY, CUSTOM_MODELS_ON_AT_CONNECT, DEFAULT_CONNECTION_MODELS, NO_BOX_BACKUPS, RERUN_CONNECTION_ID, canonicalModelId, canonicalModelIds, claudeTokenIssue, customHeadersOf, customHeadersProblem, customProbeResultSchema, probeRefusalStatus, urlHost, type AddableProvider, type AiConnectionView, type AiConnectionsView, type CustomProbeInput, type CustomProbeResult } from '@rerun/contracts'
+import { type ModelRoute, NO_BOX_ROUTES, NO_SPACE_ROUTES, CLOUDFLARE_ACCESS_DETAIL, CONNECTION_SATELLITE_KEYS, CONNECTION_TOKEN_KEY, CUSTOM_MODELS_ON_AT_CONNECT, DEFAULT_CONNECTION_MODELS, NO_BOX_BACKUPS, RERUN_CONNECTION_ID, canonicalModelId, canonicalModelIds, claudeTokenIssue, customHeadersOf, customHeadersProblem, customProbeResultSchema, probeRefusalStatus, urlHost, type AddableProvider, type AiConnectionView, type AiConnectionsView, type CustomProbeInput, type CustomProbeResult } from '@rerun/contracts'
 import { z } from 'zod'
 
 // The AI providers of a workspace, for both the web dialog's server actions and the app's /api/v1
@@ -83,7 +81,7 @@ import { z } from 'zod'
 
 // A workspace without a machine whose claim failed: the message stays the claim's own (no free machine,
 // a restore under way, no server paired on a self-hosted install).
-class MachineUnavailableError extends Error {
+export class MachineUnavailableError extends Error {
     constructor(readonly failure: ActionFailure) {
         super(failure.error)
         this.name = 'MachineUnavailableError'
@@ -143,11 +141,6 @@ export async function assertRoutesOffered(workspaceId: number, routes: readonly 
     for (const route of routes) if (route.pick) await assertModelOffered(workspaceId, route.pick)
 }
 
-export async function setWorkspaceRoutes(workspaceId: number, next: BoxRoutes): Promise<void> {
-    await assertRoutesOffered(workspaceId, next.routes)
-    await engineSetBoxRoutes(await getWorkspaceConnection(workspaceId), next)
-}
-
 // The widget already refuses these; this is the guard for every other caller.
 function assertValidClaudeToken(keys: Record<string, string> | undefined): void {
     const token = keys?.[CONNECTION_TOKEN_KEY.claude]
@@ -182,7 +175,7 @@ async function isCustomOffered(conn: EngineConnection | null | undefined): Promi
 
 // Grok runs in the engine's own loop too, and only an engine that announces it keeps its tokens fresh.
 // Offered without a machine yet, for the same reason as OpenCode.
-async function isGrokOffered(conn: EngineConnection | null | undefined): Promise<boolean> {
+export async function isGrokOffered(conn: EngineConnection | null | undefined): Promise<boolean> {
     return !conn || (await supportsGrok(conn))
 }
 
@@ -219,14 +212,15 @@ async function isRoutingOffered(conn: EngineConnection | null | undefined): Prom
 // custom endpoints. `grokOffered`: whether it runs a Grok plan. `antigravityOffered`: whether it runs a
 // Google AI plan. `kimiOffered`: whether it runs a Kimi Code plan. `azureOffered`: whether it runs an Azure
 // resource, `azureSignInOffered` whether this server can set one up through a Microsoft sign-in.
-// `microsoftOffered`: whether it runs a Microsoft 365 Copilot licence. `routingOffered`: whether it routes.
-export type AiConnectionsList = BoxConnectionsList & { opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; kimiOffered: boolean; azureOffered: boolean; azureSignInOffered: boolean; microsoftOffered: boolean; routingOffered: boolean }
+// `microsoftOffered`: whether it runs a Microsoft 365 Copilot licence. `routingOffered`: whether it routes,
+// `boxRoutingOffered` whether a Box may have routes of its own.
+export type AiConnectionsList = BoxConnectionsList & { opencodeOffered: boolean; customOffered: boolean; grokOffered: boolean; antigravityOffered: boolean; kimiOffered: boolean; azureOffered: boolean; azureSignInOffered: boolean; microsoftOffered: boolean; routingOffered: boolean; boxRoutingOffered: boolean }
 
 // A workspace whose machine is not claimed yet has nothing plugged in, and is offered every provider.
 export async function listAiConnectionsWithOffers(workspaceId: number, { fresh = false }: { fresh?: boolean } = {}): Promise<AiConnectionsList> {
     const engine = await findWorkspaceEngine(workspaceId)
-    const [list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, azureOffered, microsoftOffered, routingOffered] = await Promise.all([
-        engine ? listAiConnections(workspaceId, { fresh }) : { connections: [], default: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES },
+    const [list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, azureOffered, microsoftOffered, routingOffered, boxRoutingOffered] = await Promise.all([
+        engine ? listAiConnections(workspaceId, { fresh }) : { connections: [], default: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES, spaceRoutes: NO_SPACE_ROUTES },
         isOpencodeOffered(engine?.conn).catch(() => false),
         isCustomOffered(engine?.conn).catch(() => false),
         isGrokOffered(engine?.conn).catch(() => false),
@@ -235,8 +229,9 @@ export async function listAiConnectionsWithOffers(workspaceId: number, { fresh =
         isAzureOffered(engine?.conn).catch(() => false),
         isMicrosoftOffered(engine?.conn).catch(() => false),
         isRoutingOffered(engine?.conn).catch(() => false),
+        (engine ? supportsBoxRoutes(engine.conn) : Promise.resolve(false)).catch(() => false),
     ])
-    return { ...list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, azureOffered, azureSignInOffered: isAzureSignInOffered(), microsoftOffered, routingOffered }
+    return { ...list, opencodeOffered, customOffered, grokOffered, antigravityOffered, kimiOffered, azureOffered, azureSignInOffered: isAzureSignInOffered(), microsoftOffered, routingOffered, boxRoutingOffered }
 }
 
 // The mobile app and the routes reach this without the web's list, so the rule is held here too.
@@ -410,94 +405,13 @@ export async function codexKeysWhenApproved(deviceAuthId: string, userCode: stri
     return tokens ? codexKeysFrom(tokens) : null
 }
 
-// --- Grok (Subscription) device auth ---
-// The person types a code on xAI's page; the hub polls and, once approved, stores the connection
-// itself: neither the device code nor a token ever reaches the browser or the phone.
-
-export async function startGrokSignIn(workspaceId: number): Promise<GrokDeviceAuthStart> {
-    const engine = await findWorkspaceEngine(workspaceId)
-    if (!(await isGrokOffered(engine?.conn))) throw new ConnectionInputError('grokNeedsUpdate')
-    return startGrokDeviceAuth()
-}
-
-type GrokSignInWait = { status: 'pending'; slowDown?: true }
-
-// The keys once the person has approved, which the caller stores at once (`storeGrokSignIn`) and never
-// hands further. Until then, the answer its poll gets.
-export async function grokKeysWhenApproved(deviceCode: string): Promise<{ keys: Record<string, string> } | GrokSignInWait> {
-    const answer = await pollGrokDeviceAuth(deviceCode)
-    if (answer === 'pending') return { status: 'pending' }
-    if (answer === 'slow_down') return { status: 'pending', slowDown: true }
-    return { keys: grokKeysFrom(answer) }
-}
-
-type GrokSignInTarget = { connectionId?: string; name?: string }
-
-// The hub's own refusals and the engine's 4xx come before anything is written. Any other failure (a
-// timeout, a 5xx, a machine out of reach, an answer that does not parse) may come after: the engine
-// writes the keys first, then reads the account's models before it answers.
-function refusedBeforeStoring(err: unknown): boolean {
-    return err instanceof NoPlanError || err instanceof ConnectionInputError || (err instanceof EngineRequestError && err.status >= 400 && err.status < 500)
-}
-
-async function grokConnectionIds(workspaceId: number): Promise<Set<string>> {
-    const engine = await findWorkspaceEngine(workspaceId)
-    if (!engine) return new Set()
-    const { connections } = await engineListConnections(engine.conn)
-    return new Set(connections.filter(connection => connection.provider === 'grok').map(connection => connection.id))
-}
-
-type GrokStoreOutcome = { storedOn: string } | 'not-stored' | 'unknown'
-
-// What the machine holds after a store that failed without saying where. A new connection is written
-// the moment the request lands, so a list without it says nothing was stored. Keys sent to an existing
-// connection can still be waiting behind a refresh: only the connection back on its feet is an answer.
-async function grokStoreOutcome(workspaceId: number, target: GrokSignInTarget, before: Set<string> | null): Promise<GrokStoreOutcome> {
-    try {
-        const engine = await findWorkspaceEngine(workspaceId)
-        if (!engine) return 'not-stored'
-        const grok = (await engineListConnections(engine.conn)).connections.filter(connection => connection.provider === 'grok')
-        if (target.connectionId) {
-            const signedInAgain = grok.find(connection => connection.id === target.connectionId && connection.connected && !connection.credentialRejected)
-            return signedInAgain ? { storedOn: signedInAgain.id } : 'unknown'
-        }
-        if (!before) return 'unknown'
-        const added = grok.find(connection => !before.has(connection.id))
-        return added ? { storedOn: added.id } : 'not-stored'
-    } catch {
-        return 'unknown'
-    }
-}
-
-// xAI has spent the device code by now: a store that fails cannot be polled again into a success. A
-// sign-in the machine did not take is handed back to xAI and the refusal says to start again, unless
-// it already says why (no plan, another provider). One the machine did take is a success, whatever
-// its answer became on the way back. Tokens are never revoked while the machine may hold them: a
-// connection signed out under the coworkers it runs is worse than a sign-in nobody holds.
-export async function storeGrokSignIn(workspaceId: number, keys: Record<string, string>, target: GrokSignInTarget): Promise<string> {
-    const before = target.connectionId ? null : await grokConnectionIds(workspaceId).catch(() => null)
-    try {
-        return await storeSignInKeys(workspaceId, 'grok', keys, target)
-    } catch (err) {
-        if (err instanceof MachineUnavailableError) {
-            await revokeGrokKeys(keys)
-            throw new ConnectionInputError(err.failure.code ?? 'noMachine', err.failure.params)
-        }
-        const outcome = refusedBeforeStoring(err) ? 'not-stored' : await grokStoreOutcome(workspaceId, target, before)
-        if (typeof outcome === 'object') return outcome.storedOn
-        if (outcome === 'not-stored') await revokeGrokKeys(keys)
-        if (err instanceof NoPlanError || err instanceof ConnectionInputError) throw err
-        throw new ConnectionInputError('grokSignInNotStored')
-    }
-}
-
 // --- The app's view ---
 
 // What the app adds: the connection takes the name the web would suggest and the provider's
 // default models, the way the web dialog creates one.
 export async function addAiConnection(workspaceId: number, provider: AddableProvider, keys: Record<string, string>, options: { name?: string; baseUrl?: string; models?: string[] } & SignInOrigin = {}): Promise<string> {
     const name = options.name ?? suggestName(provider, await takenNames(workspaceId))
-    const endpoint = provider === 'custom' ? await probedCustomEndpoint(workspaceId, options.baseUrl ?? '', keys[CONNECTION_TOKEN_KEY.custom], options.models?.[0]) : null
+    const endpoint = provider === 'custom' ? await probedCustomEndpoint(workspaceId, { baseUrl: options.baseUrl ?? '', apiKey: keys[CONNECTION_TOKEN_KEY.custom], model: options.models?.[0] }) : null
     const created = await createAiConnection(workspaceId, { name, provider, models: endpoint?.models ?? options.models ?? DEFAULT_CONNECTION_MODELS[provider], extraModels: [], baseUrl: endpoint?.baseUrl ?? options.baseUrl, keys }, { signedIn: options.signedIn })
     return created.id
 }
@@ -506,9 +420,9 @@ export async function addAiConnection(workspaceId: number, provider: AddableProv
 // before the connection exists, so an address that answers nothing is refused rather than added with no
 // model, and the connection lands with its first models on (the engine stars one when it is the first
 // provider). `model` is the one typed after a server that does not list its models.
-async function probedCustomEndpoint(workspaceId: number, baseUrl: string, apiKey: string | undefined, model: string | undefined): Promise<{ baseUrl: string; models: string[] }> {
-    const probed = await probeCustomEndpoint(workspaceId, { baseUrl, apiKey: apiKey || undefined, model })
-    const refusal = probeRefusal(probed, model, { keyGiven: !!apiKey, headersGiven: false })
+export async function probedCustomEndpoint(workspaceId: number, { baseUrl, apiKey, model, headers }: CustomProbeInput): Promise<{ baseUrl: string; models: string[] }> {
+    const probed = await probeCustomEndpoint(workspaceId, { baseUrl, apiKey: apiKey || undefined, model, headers })
+    const refusal = probeRefusal(probed, model, { keyGiven: !!apiKey, headersGiven: Object.keys(headers ?? {}).length > 0 })
     if (refusal) throw refusal
     return { baseUrl: probed.baseUrl, models: probed.models.slice(0, CUSTOM_MODELS_ON_AT_CONNECT).map(entry => entry.id) }
 }
@@ -580,7 +494,7 @@ function connectionView(source: BoxConnection, list: BoxConnectionsList, credit:
 export async function readAiConnectionsView(ctx: WorkspaceContext): Promise<AiConnectionsView> {
     const engine = await findWorkspaceEngine(ctx.workspace.id)
     const brand = await getBrand()
-    const list = engine ? await withOrganizationCatalog(brandConnections(await renameAliasedModels(engine.conn, await engineListConnections(engine.conn)), brand), ctx.workspace.id) : { connections: [], default: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES }
+    const list = engine ? await withOrganizationCatalog(brandConnections(await renameAliasedModels(engine.conn, await engineListConnections(engine.conn)), brand), ctx.workspace.id) : { connections: [], default: null, backups: NO_BOX_BACKUPS, routes: NO_BOX_ROUTES, spaceRoutes: NO_SPACE_ROUTES }
     const credit = rerunCreditOf(ctx.workspace, { modelsOnOrganizationKey: await runsOnOrganizationKey(ctx.workspace) })
     const pick = effectiveDefault(list.default)
     const taken = list.connections.map(connection => connection.name)

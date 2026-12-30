@@ -13,32 +13,6 @@
         "socialManager": "Social media manager",
         "newsletterWriter": "Redactor de newsletter"
     },
-    "heroSuggestions": {
-        "leads": {
-            "title": "Búsqueda de leads",
-            "description": "Leads nuevos cada mañana.",
-            "name": "Buscador de leads",
-            "kickoff": "Encuentra leads nuevos cada mañana y añádelos a mi lista"
-        },
-        "ads": {
-            "title": "Anuncios y ventas",
-            "description": "Qué recortar y qué escalar, con tus números.",
-            "name": "Vigía de anuncios",
-            "kickoff": "Vigila mi gasto en anuncios y mis ventas, y avisa de qué recortar"
-        },
-        "inbound": {
-            "title": "Respuestas entrantes",
-            "description": "Leads nuevos atendidos mientras siguen calientes.",
-            "name": "Respondedor de leads",
-            "kickoff": "Responde a los leads nuevos en minutos, no en horas"
-        },
-        "seo": {
-            "title": "Redactor SEO",
-            "description": "Un artículo investigado, escrito y publicado por semana.",
-            "name": "Redactor SEO",
-            "kickoff": "Escribe y publica un artículo cada lunes"
-        }
-    },
     "boards": {
         "crew": {
             "label": "Workspaces",
@@ -151,19 +125,20 @@
     },
     "steps": {
         "label": "Cómo empezar",
-        "title": "Tres pasos sencillos <br></br>para empezar gratis.",
+        "title": "<keep>Tu primer <chip>Coworker</chip></keep> en minutos.",
+        "line": "Sin código ni flujos que dibujar. Describe el trabajo y tu Coworker empieza el mismo día.",
         "items": {
             "connect": {
-                "title": "Conecta lo que ya pagas",
-                "body": "Tu cuenta de Claude o ChatGPT, con un solo inicio de sesión. O una clave, o el crédito de tu plan."
+                "title": "Conecta la IA que ya pagas",
+                "body": "Inicia sesión con Claude, ChatGPT o Grok. ¿Aún sin plan?\nLos {credits, number} créditos de la prueba te ponen en marcha."
             },
             "hire": {
-                "title": "Contrata un Coworker",
-                "body": "Elige uno ya hecho y responde a sus preguntas. O describe el trabajo en una frase."
+                "title": "Describe el trabajo en una frase",
+                "body": "El Chief of Staff crea el Coworker, conecta sus apps y decide cuándo se ejecuta."
             },
             "run": {
-                "title": "Los Coworkers hacen el trabajo",
-                "body": "Programado, con disparador o a demanda, en cada tarea que darías a un compañero."
+                "title": "Se pone a trabajar",
+                "body": "Con un horario, cuando una app lo llama o cuando tú se lo pides.\nVes cada paso que da."
             }
         },
         "rail": {
@@ -176,42 +151,35 @@
         "connect": {
             "label": "Proveedores de IA",
             "description": "Las suscripciones y claves de API de tus Coworkers.",
-            "subscriptions": "Tus suscripciones",
-            "keys": "Tus claves de API",
+            "plans": "Suscripciones",
+            "keys": "Claves API",
+            "included": "Incluido",
             "ready": "Listo",
-            "connect": "Conectar",
-            "connecting": "Conectando",
+            "connecting": "Conectando…",
             "sources": {
-                "chatgpt": {
-                    "name": "Plan de ChatGPT",
-                    "summary": "Codex, con tu suscripción."
-                },
-                "claude": {
-                    "name": "Plan de Claude",
-                    "summary": "Claude Code, con tu suscripción."
-                },
-                "google": {
-                    "name": "Clave de API de Google",
-                    "summary": "Modelos Gemini, por token."
-                },
-                "openrouter": {
-                    "name": "Clave de API de OpenRouter",
-                    "summary": "Todos los modelos, una clave."
-                },
-                "anthropic": {
-                    "name": "Clave de API de Anthropic",
-                    "summary": "Modelos Claude, por token."
-                }
+                "keys": "Anthropic, OpenAI, Google",
+                "openSource": "Modelos open source",
+                "openSourceShort": "Open source",
+                "credits": "Créditos de Rerun"
             }
         },
         "hire": {
-            "label": "Nuevo Coworker",
-            "description": "Describe el trabajo o parte de uno ya elegido.",
-            "job": "Reclama cada factura impagada y cuéntame cómo fue el lunes.",
-            "mark": "el lunes",
-            "schedule": "cada lunes",
-            "title": "¿Qué debe hacer tu nuevo Coworker?",
-            "titleNamed": "¿Qué debe hacer {name}?"
+            "label": "Chief of Staff",
+            "description": "Describe el trabajo. Él crea el Coworker.",
+            "ask": "Reclama cada factura impagada y cuéntame el lunes cómo fue.",
+            "tools": {
+                "creating": "Creando un Coworker",
+                "create": "Crear Coworker · {name}",
+                "addApp": "Añadir app · {app}",
+                "schedule": "Programar tarea · {when}"
+            },
+            "coworker": {
+                "name": "Contable",
+                "job": "Reclama facturas impagadas",
+                "when": "Cada lunes"
+            },
+            "signIn": "Iniciar sesión",
+            "reply": "Contable está listo. Inicia sesión en Stripe y Gmail, y te informa cada lunes."
         },
         "board": {
             "box": "Operaciones",
@@ -346,24 +314,6 @@
                 "newWorkspace": "Nuevo workspace"
             }
         },
-        "brain": {
-            "title": "Brain",
-            "search": "Buscar",
-            "company": "Empresa",
-            "lead": "Lo que lee cada Coworker.",
-            "pages": {
-                "offering": "Oferta",
-                "market": "Mercado",
-                "voice": "Tono",
-                "team": "Equipo",
-                "stack": "Herramientas"
-            },
-            "sources": {
-                "pricingPage": "Página de precios",
-                "webSearch": "Búsqueda web",
-                "website": "Sitio web"
-            }
-        },
         "workspaces": {
             "new": "Nuevo workspace",
             "newHint": "Sus Coworkers, su máquina, sus miembros"
@@ -397,7 +347,7 @@
         "items": {
             "subscription": {
                 "question": "¿Puedo usar la IA que ya pago?",
-                "answer": "Sí. Inicia sesión con tu plan de Claude, ChatGPT, Grok, Gemini, Kimi o Microsoft 365 Copilot, o añade una clave API, OpenRouter, OpenCode o un modelo open source. Esas ejecuciones nunca tocan tu crédito de Rerun. ¿Nada que conectar? Cada plan incluye crédito, así que tus Coworkers empiezan el primer día."
+                "answer": "Sí. Inicia sesión con tu plan de Claude, ChatGPT, Grok, Kimi o Microsoft 365 Copilot, o añade una clave API, OpenRouter, OpenCode o un modelo open source. Esas ejecuciones nunca tocan tu crédito de Rerun. ¿Nada que conectar? Cada plan incluye crédito, así que tus Coworkers empiezan el primer día."
             },
             "usage": {
                 "question": "¿Se comerá mis créditos o mis límites de Claude?",
@@ -442,7 +392,7 @@
             },
             "experts": {
                 "question": "¿Alguien puede configurar mis Coworkers?",
-                "answer": "Sí. Los expertos de Rerun crean e instalan Coworkers como profesión: explóralos y contrata a uno. Los dos que construimos Rerun también respondemos en el Discord, gratis.",
+                "answer": "Sí. Los expertos de Rerun son agencias y freelancers que crean y gestionan Coworkers para sus clientes: explóralos y contrata a uno. Los dos que construimos Rerun también respondemos en el Discord, gratis.",
                 "link": "expertos"
             },
             "together": {
@@ -519,22 +469,6 @@
         }
     },
     "foreman": {
-        "role": "Tu Chief of Staff",
-        "title": "Tu nuevo compañero favorito.",
-        "powers": {
-            "voice": {
-                "title": "Dirige tus Coworkers con la voz",
-                "detail": "Mantén <kbd>Espacio</kbd> y di lo que necesitas. Avisa al Coworker adecuado."
-            },
-            "partner": {
-                "title": "Un socio proactivo para tu negocio",
-                "detail": "Actúa antes de que lo pidas, en todo tu negocio y con cada Coworker."
-            },
-            "autopilot": {
-                "title": "Pon tu negocio en piloto automático",
-                "detail": "Cuando no estás, gestiona tus Coworkers y les responde según tus reglas."
-            }
-        },
         "voice": {
             "listening": "Escuchando · suelta Espacio para enviar",
             "transcribing": "Transcribiendo...",
@@ -548,43 +482,6 @@
             },
             "reply": "¡Hecho! 🙌 Le pedí a tu SDR los nuevos leads de esta semana. Estarán en tu bandeja antes del mediodía.",
             "open": "Abrir la conversación"
-        },
-        "partner": {
-            "thinking": "Pensando...",
-            "pastDue": "12 facturas vencieron esta semana.",
-            "offer": "¿Contrato un Contable para reclamarlas cada lunes?",
-            "yes": "Sí, adelante.",
-            "running": "Creando el Coworker",
-            "steps": "{count, plural, one {# paso} other {# pasos}}",
-            "done": "¡Listo! Tu Contable empieza el lunes a las 9."
-        },
-        "autopilot": {
-            "name": "Autopilot",
-            "answering": "Respondiendo a {job}...",
-            "leftForYou": "Pendiente para ti",
-            "answered": "Respondido",
-            "rules": "Responde según tus reglas",
-            "now": "ahora",
-            "waiting": "Te espera",
-            "byAutopilot": "Respondido por Autopilot",
-            "to": "Autopilot · a tu {job}",
-            "asks": {
-                "reminder": {
-                    "topic": "Facturas impagadas",
-                    "question": "¿Envío hoy el tercer recordatorio a Acme?",
-                    "answer": "Sí, hoy. Que sea amable."
-                },
-                "leads": {
-                    "topic": "Nuevos leads",
-                    "question": "¿Escribo ya a los 12 nuevos leads?",
-                    "answer": "Sí, con la plantilla de abril."
-                },
-                "verify": {
-                    "topic": "Búsqueda de leads",
-                    "question": "¿Pagar {amount} para verificar 50 leads?",
-                    "answer": "Los gastos esperan tu sí."
-                }
-            }
         }
     }
 }

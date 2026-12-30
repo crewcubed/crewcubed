@@ -117,13 +117,15 @@ The full picture of one coworker in a single call. Read this before changing any
 
 <ParamField body="agentId" type="string" required />
 
-Returns the coworker identity (`id`, `handle`, `name`, `description`), its `soul` (the system prompt), its model settings (`provider`, `model`, `verbosity`, and `runsOn`: the connection it resolves to, the reasoning `effort` its conversations run at when they pick none (`null` for the provider's default), and whether it follows the workspace default), its `backups` (see below), its enabled `tools` families, its `selfImprovement` flags, its `setup` answer with the install instructions behind it, its custom `mcpServers`, and summaries of its `skills`, `schedules`, `triggers` and `connectors` (the apps it declares).
+Returns the coworker identity (`id`, `handle`, `name`, `description`), the `template` it was installed from (see below), its `soul` (the system prompt), its model settings (`provider`, `model`, `verbosity`, and `runsOn`: the connection it resolves to, the reasoning `effort` its conversations run at when they pick none (`null` for the provider's default), and whether it follows the workspace default), its `backups` (see below), its enabled `tools` families, its `selfImprovement` flags, its `setup` answer with the install instructions behind it, its custom `mcpServers`, and summaries of its `skills`, `schedules`, `triggers` and `connectors` (the apps it declares).
+
+`template` is `{ id, slug, name, installedAt }` when the coworker was installed from a template, and `null` when it was made without one or its template has since been deleted. `id` is the one of your organization's [templates](/api/organization/overview#templates), `slug` the one of [`search_template_library`](/api/tools/template-library). Installing a template copies it: the coworker does not follow later changes to the template, so an agent that keeps installed coworkers up to date finds them by `template.id`, and an `installedAt` older than the template's `capturedAt` marks a coworker installed before its last capture. `installedAt` is when the coworker was created. A duplicate of an installed coworker keeps its template, and its `installedAt` is the date of the copy.
 
 `backups` is the chain of backup models its runs move along, in order, once the subscription they run on hits its usage limit or is signed out, or their model fails: `{ followsWorkspace, chain, creditLastResort }`. `followsWorkspace` is `true` when the coworker has no chain of its own and `chain` is then the workspace's; each step is `{ connectionId, connectionName, model }`. `creditLastResort` says whether the Rerun credit comes after the chain: the workspace's switch, the same for every coworker.
 
 Skills and scheduled tasks are summarised here. Use [`get_skill`](/api/tools/skills) and [`list_schedules`](/api/tools/schedules) for their full text.
 
-When a part cannot be read, the call still answers: that part comes back empty and is named in `unavailable`, for example `["schedules"]`. For `runsOn` the provider and model are still there, only `connectionName` is lost, and `backups` is left out. The field is absent when everything was read, so an empty list outside `unavailable` really is empty.
+When a part cannot be read, the call still answers: that part comes back empty and is named in `unavailable`, for example `["schedules"]`. For `runsOn` the provider and model are still there, only `connectionName` is lost, and `backups` is left out. An unreadable `template` comes back `null` and is named `"template"`. The field is absent when everything was read, so an empty list outside `unavailable` really is empty.
 
 <Note>
   `get_agent` deliberately omits trigger URLs, because a trigger URL carries a secret. Use [`list_triggers`](/api/tools/triggers) to read them on purpose.
@@ -299,9 +301,9 @@ When the call changed what the coworker runs on or its effort, the response also
 
 Lists the AI connections of the workspace, which is what every coworker runs on: the subscriptions and API keys plugged into it, plus the keyless Rerun one. No parameter.
 
-Each entry carries its `id`, the `name` the user gave it, its `provider`, the `models` it serves, whether it is `connected` and whether it holds the workspace default (`isDefault`). `default` is the connection and model every coworker that picked nothing runs on, as `{ connectionId, model, connectionName }`, or `null` when none is set. `backups` is the workspace chain, `{ chain, creditLastResort }`: the models every coworker without a chain of its own moves to, in order, once its subscription hits its usage limit or is signed out, or its model fails, each as `{ connectionId, connectionName, model }`, then the Rerun credit when `creditLastResort` is `true`. `routing` is [Smart routing](/agents/configure#smart-routing), `{ enabled, routes }`: whether it is switched on for the workspace, and its routes in order, each as `{ id, name, description, examples, connectionId, connectionName, model, effort }`. A route whose `connectionId` and `model` are `null` runs on the coworker's own model, or the workspace default.
+Each entry carries its `id`, the `name` the user gave it, its `provider`, the `models` it serves, whether it is `connected` and whether it holds the workspace default (`isDefault`). `default` is the connection and model every coworker that picked nothing runs on, as `{ connectionId, model, connectionName }`, or `null` when none is set. `backups` is the workspace chain, `{ chain, creditLastResort }`: the models every coworker without a chain of its own moves to, in order, once its subscription hits its usage limit or is signed out, or its model fails, each as `{ connectionId, connectionName, model }`, then the Rerun credit when `creditLastResort` is `true`. `routing` is [Smart routing](/agents/configure#smart-routing), `{ enabled, routes, boxes }`: whether it is switched on for the workspace, and its routes in order, each as `{ id, name, description, examples, connectionId, connectionName, model, effort }`. A route whose `connectionId` and `model` are `null` runs on the coworker's own model, or the workspace default. `boxes` lists the Boxes with routes of their own, each as `{ boxId, boxName, routes }`; a Box missing from it follows the workspace's routes.
 
-Read it before changing what a coworker runs on: the id is the only way to tell two accounts of the same provider apart. Connections are added and removed in the app, under AI providers.
+Read it before changing what a coworker runs on: the id is the only way to tell two accounts of the same provider apart. Connections are added and removed in the app, under AI providers. An organization can also add its own endpoint to a client's workspace with [its API](/api/organization/overview#your-own-endpoint-in-a-workspace).
 
 ## set_default_model
 
@@ -351,12 +353,12 @@ Only an admin can call it. A key whose creator is no longer an admin is refused 
 
 ## set_model_routes
 
-Writes the routes of [Smart routing](/agents/configure#smart-routing): the kinds of conversation, told apart by their first message, and the model each one runs on. The whole list is written at once, in order: pass every route you keep with its `id` from `list_ai_connections`, and a new one without. A saved route left out is deleted, which needs `confirm`.
+Writes the routes of [Smart routing](/agents/configure#smart-routing): the kinds of conversation, told apart by their first message, and the model each one runs on. The whole list is written at once, in order: pass every route you keep with its `id` from `list_ai_connections`, and a new one without. A saved route left out is deleted, which needs `confirm`. With `box`, it writes the routes of that Box instead, which its coworkers follow before the workspace's.
 
 Only an admin can call it ("Only an admin can manage AI providers"). A workspace whose machine does not route models yet is refused until its next update.
 
-<ParamField body="routes" type="array" required>
-  Up to 6 routes, each `{ "id", "name", "description", "examples", "connectionId", "model", "effort" }`:
+<ParamField body="routes" type="array | null" required>
+  Up to 6 routes, or `null` with `box` to send that Box back to the workspace's routes (`confirm` when it had routes of its own). Each route is `{ "id", "name", "description", "examples", "connectionId", "model", "effort" }`:
 
   - `id`: a saved route's, to change it. Left out, the route is new.
   - `name` (required): up to 60 characters. Two routes cannot share a name, whatever the case.
@@ -369,6 +371,10 @@ Only an admin can call it ("Only an admin can manage AI providers"). A workspace
 
 <ParamField body="enabled" type="boolean">
   Smart routing switched on for the workspace. Left out, it stays as it is. Switched off, the routes stay saved and every coworker runs on its own model.
+</ParamField>
+
+<ParamField body="box" type="string">
+  The id or the name of a Box, from [`list_spaces`](#list_spaces), to write its own routes. A name two Boxes share is refused: pass the id. A Box with none starts from the workspace's: their `id`s may be passed. Left out, the call writes the workspace's routes. A workspace whose machine does not keep routes per Box yet is refused until its next update.
 </ParamField>
 
 <ParamField body="confirm" type="boolean">

@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>Coworker AI</chip> <nowrap>per la tua azienda.</nowrap>",
+            "leadTeam": "Un <chip>team AI</chip> <nowrap>per la tua azienda.</nowrap>",
             "tail": "Funzionano con qualsiasi AI."
         },
         "subtitle": "I chatbot ti dicono cosa fare. I coworker AI portano a termine il lavoro. Collega a Rerun l'LLM che già paghi e dai loro da fare.",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "Segui le vendite",
-                    "ask": "Tieni d'occhio i ricavi e dimmi quando qualcosa si muove davvero.",
-                    "request": "Pubblica i due account in calo su #sales"
+                    "ask": "Rivedi la pipeline ogni lunedì prima della call vendite. Dimmi se centriamo l'obiettivo.",
+                    "request": "Invia 2 solleciti"
                 },
                 "watch-competitors": {
                     "label": "Monitora i concorrenti",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "Sommo gli ultimi 30 giorni",
-                        "2": "Leggo 54 trattative aperte",
-                        "3": "Aggiorno il foglio dei ricavi"
+                        "1": "Leggo 38 trattative aperte",
+                        "2": "Controllo l'ultima attività di ognuna",
+                        "3": "Scrivo un sollecito per ogni referente"
                     },
-                    "say": "Ricavi su dell'11% nel mese, $482k, ma due delle tue cinque trattative maggiori sono tornate indietro.",
+                    "say": "Vinti $42k, previsti $31k: mancano $17k all'obiettivo di $90k.",
                     "checks": {
-                        "stripe": "$482k in 30 giorni",
-                        "hubspot": "54 trattative aperte lette",
-                        "sheets": "3 schede aggiornate"
+                        "deals": "38 trattative aperte lette",
+                        "activity": "2 ferme da 14+ giorni",
+                        "gmail": "2 solleciti in bozza"
                     },
-                    "found": "3 movimenti, 2 in calo",
+                    "found": "3 trattative decidono il trimestre",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "Tornata a Proposta, oltre la data di chiusura"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "In Proposta, la più grande delle tre"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "Scesa da Chiusura a Negoziazione"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "In Negoziazione, la più vicina alla chiusura"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "Avanzata, da Proposta a Chiusura"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "Demo fatta, ancora alla fase iniziale"
                         }
                     },
-                    "relay": "Petra è avanzata perché il loro VP Sales ha risposto ieri. Ho fissato la chiamata.",
-                    "reply": "Bene. Avvisami nei giorni feriali quando qualcosa si muove.",
-                    "routine": "Ogni giorno feriale alle 8:00, solo se c'è movimento"
+                    "relay": "Brightline ha chiesto una proposta dopo la demo. La scrivo oggi.",
+                    "reply": "Invia entrambi i solleciti. Fallo ogni lunedì prima della call.",
+                    "routine": "Ogni lunedì alle 8:00, prima della call vendite"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "Collega a Rerun il tuo abbonamento <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> o</keep> <copilot>Microsoft 365 Copilot</copilot>.",
+            "plans": "Collega a Rerun il tuo abbonamento <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> o</keep> <copilot>Microsoft 365 Copilot</copilot>.",
             "work": "I tuoi coworker trovano clienti, creano contenuti, gestiscono l’amministrazione e molto altro, tutto il giorno, anche a portatile chiuso."
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "Visualizza messaggio"
             }
         },
-        "asks": {
-            "box": "Finanza",
-            "desk": "Contabile",
-            "requests": {
-                "figma": {
-                    "action": "Rinnova il piano Figma, $144 all'anno",
-                    "resumes": "Rinnovato. Torno alle fatture"
-                },
-                "aws": {
-                    "action": "Paga la fattura AWS, $312",
-                    "resumes": "Pagata. Mancano 11 fatture"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Cercatore di lead",
-                "quill": "Copywriter",
-                "ledger": "Gestore CRM"
-            },
-            "says": {
-                "scout": "50 nuovi lead, tutti tuoi.",
-                "quill": "50 email in bozza. Tocca a te.",
-                "ledger": "Fatto. Tutti e 50 in HubSpot."
-            }
-        },
         "apps": {
             "caption": "{count, number}+ app, e qualsiasi server MCP",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "Il tuo workspace, nel cloud e ovunque.",
-        "lead": "I tuoi coworker lavorano 24/7 sulla loro macchina, anche con il portatile chiuso. Seguili da qualsiasi schermo.",
-        "local": "Preferisci gestirlo tu? Rerun è open source. <link>Ospitalo da te</link>",
+        "title": "Un turno di notte che lavora mentre dormi.",
+        "line": {
+            "lead": "Ogni workspace ha il suo computer nel cloud.",
+            "rest": "Nessun server da gestire, nessun Mac lasciato acceso."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Trova le aziende SaaS in Francia che hanno appena iniziato ad assumere venditori.",
-            "found": "Trovate 26 aziende. Le prime 3 sono in HubSpot.",
-            "routine": "Ogni lunedì alle 9:00",
-            "composer": "Invia un messaggio…",
-            "online": "Online 24/7 · {time}"
+        "openSource": {
+            "title": "Open source, alle tue condizioni.",
+            "lead": "Il codice è pubblico con licenza AGPL‑3.0.",
+            "rest": "Leggilo, o esegui Rerun sul tuo server."
         }
     },
     "tools": {
-        "title": "I <chip>Coworker</chip> lavorano con i tuoi strumenti, <even>anche quelli interni.</even>",
-        "count": "{count, number}+ integrazioni, <own>e i tuoi strumenti tramite MCP o API.</own>"
+        "title": "<keep>I tuoi <chip>Coworker</chip></keep> lavorano nei tuoi strumenti.",
+        "lines": {
+            "apps": "Oltre {count, number} app, più MCP o API per i tuoi strumenti.",
+            "noConnector": "Nessun connettore? Lo aprono sul loro computer nel cloud."
+        }
     },
     "useCases": {
         "title": "Dai un lavoro a ogni <chip>Coworker</chip>.",

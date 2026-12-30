@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "התראה",
+        "heldLabel": "ההודעה עוכבה",
+        "runAnyway": "להפעיל בכל זאת",
         "failed": "לא ניתן היה לסמן כנקרא. יש לנסות שוב.",
         "marking": "מסמן…",
         "markAsRead": "לסמן כנקרא"
@@ -90,6 +92,7 @@
         "paste": "להדביק את הערך",
         "whereToFind": "איפה למצוא את זה",
         "storedNote": "נשמר ב-Box שלך כמשתנה של העמית. לעולם לא נשלח למודל.",
+        "vaultNote": "נשמר ב-Vault של סביבת העבודה שלך. לעולם לא נשלח למודל.",
         "saveFailed": "לא ניתן היה לשמור את פרטי הגישה"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "נשמרו {stored} מתוך {total}",
         "stored": "נשמר",
         "storedOnBox": "נשמר ב-Box. העמית רואה רק את השמות.",
+        "storedInVault": "נשמרו ב-Vault. ה-Chief of Staff רואה רק את השמות.",
         "mcpServer": "שרת MCP",
         "handedBackOn": "החזרת את הדפדפן ב-{url}",
         "handedBack": "החזרת את הדפדפן",

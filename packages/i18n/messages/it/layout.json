@@ -303,7 +303,7 @@
     "settings": {
         "title": "Impostazioni",
         "workspaceSettings": "Impostazioni del workspace",
-        "eyebrow": "Impostazioni del workspace · {group}",
+        "breadcrumb": "Percorso",
         "back": "Torna all'app",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "Preferenze",
                 "description": "Lingua, tema e dimensione del testo."
+            },
+            "email": {
+                "label": "Email",
+                "description": "Indirizzi dei tuoi coworker."
             }
         },
         "signOut": "Esci",
@@ -393,6 +397,30 @@
             "desktop": "App desktop",
             "photo": "Foto e nome"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "Aggiornamento disponibile",
+            "short": "Aggiornamento",
+            "description": "I tuoi coworker si fermano durante l'installazione."
+        },
+        "waiting": {
+            "title": "Aggiornamento programmato",
+            "short": "Programmato",
+            "description": "La tua macchina si riavvia tra un attimo."
+        },
+        "failed": {
+            "title": "Aggiornamento non completato",
+            "short": "Aggiornamento",
+            "description": "La tua macchina è ancora alla versione precedente."
+        },
+        "confirm": {
+            "title": "Aggiornare il workspace?",
+            "description": "La tua macchina si riavvia per qualche secondo. Il lavoro in corso si interrompe.",
+            "action": "Aggiorna"
+        },
+        "action": "Aggiorna workspace",
+        "dismiss": "Nascondi fino al prossimo"
     },
     "machineState": {
         "backup": {

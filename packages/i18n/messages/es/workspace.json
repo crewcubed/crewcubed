@@ -34,6 +34,30 @@
                 "renews": "Su suscripción aún se renueva. Cancélala primero.",
                 "busy": "Un coworker sigue en ejecución. Vuelve a intentarlo cuando termine."
             }
+        },
+        "coworkerDomain": {
+            "next": "Siguiente",
+            "done": "Listo",
+            "wizard": {
+                "domainTitle": "Tu dominio",
+                "domainDescription": "Un dominio que sea tuyo.",
+                "recordsTitle": "Registros DNS",
+                "recordsDescription": "Añádelos donde compraste el dominio.",
+                "liveTitle": "Tus coworkers se han mudado"
+            },
+            "invalid": "Escribe un dominio, como acme.com",
+            "domainSection": "Dominio",
+            "coworkersSection": "Coworkers",
+            "status": {
+                "pending": "Esperando el DNS",
+                "error": "Verificación fallida",
+                "verified": "Verificado"
+            }
+        },
+        "inboundMail": {
+            "label": "Email",
+            "title": "Los coworkers reciben correo",
+            "description": "Incluido el Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "Definido por {organization}",
         "saved": "Guardado",
+        "replays": {
+            "title": "Grabación de pantalla",
+            "hint": "Las sesiones se graban para corregir los errores que encuentras. Las páginas que abres y los errores se siguen enviando cuando está desactivada.",
+            "label": "Grabar la pantalla",
+            "description": "Una repetición de la pantalla, con lo escrito oculto, para todos en este workspace.",
+            "setBy": "Desactivada por {organization}"
+        },
         "lock": {
             "member": "Puedes ver estos ajustes; los cambia un admin.",
             "managed": "La organización elige los modelos y las funciones de sus workspaces."

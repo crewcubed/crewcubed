@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font'
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'
-import { StatusBar } from 'react-native'
+import { Platform, StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { FirstOpenUpdate } from '@/lib/crew-cubed-first-open' // [CREW-CUBED] first: it reads the push that opened the app before background-pushes clears it
@@ -157,6 +157,7 @@ function App() {
                                             <Stack.Screen name="search" options={{ animation: 'fade' }} />
                                             <Stack.Screen name="coworker/[id]/(tabs)" />
                                             <Stack.Screen name="coworker/[id]/table" options={sheetOptions(scheme, [0.6, 1])} />
+                                            <Stack.Screen name="coworker/[id]/email" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="coworker/[id]/apps" options={{ animation: 'none' }} />
                                             <Stack.Screen name="coworker/[id]/catalog" />
                                             <Stack.Screen name="vault/index" />
@@ -164,8 +165,10 @@ function App() {
                                             <Stack.Screen name="connectors/connect" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="connectors/entry" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="connectors/drive-folders" options={sheetOptions(scheme, [1])} />
-                                            <Stack.Screen name="connectors/own" options={sheetOptions(scheme, 'fitToContents')} />
-                                            <Stack.Screen name="box/[id]" />
+                                            {/* A sheet fitted to its form has nothing to scroll on Android, where the keyboard covers it. */}
+                                            <Stack.Screen name="connectors/own" options={sheetOptions(scheme, Platform.OS === 'android' ? [1] : 'fitToContents')} />
+                                            <Stack.Screen name="box/[id]/index" />
+                                            <Stack.Screen name="box/[id]/share" options={sheetOptions(scheme, [1])} />
                                             <Stack.Screen name="brain/index" />
                                             <Stack.Screen name="brain/page/[slug]" />
                                             <Stack.Screen name="brain/new-page" />

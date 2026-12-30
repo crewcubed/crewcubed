@@ -5,14 +5,15 @@ import { COWORKER_IMAGE_LIMIT, normalizeHex, parseCoworkerImageLibrary, SIGN_IN_
 import { z } from 'zod'
 
 import type { Database } from '@/app/api/database.types'
-import { BRAND_ICON_ACCEPT, BRAND_ICON_MIN, brandProblems } from '@/ee/components/organization/input'
+import { BRAND_ICON_MIN, brandProblems } from '@/ee/components/organization/input'
 import type { BrandFields } from '@/ee/components/organization/types'
 import { forgetOrganizationBrands } from '@/ee/services/organization-brand.service'
 import { readOrganization, type OrganizationContext, type OrganizationRow } from '@/ee/services/organization-context.service'
 import { isHostedOrganizationImage, type OrganizationImageFolder } from '@/ee/services/organization-coworker-images.service'
 import { AppError } from '@/lib/i18n/action-error'
 import { randomUuid } from '@/lib/random-uuid'
-import { LOGO_MAX_BYTES } from '@/lib/workspace/logo-input'
+import { rasterizeVectorLogo } from '@/lib/workspace/fetch-logo'
+import { LOGO_ACCEPT, LOGO_MAX_BYTES } from '@/lib/workspace/logo-input'
 
 type OrganizationUpdate = Database['public']['Tables']['organizations']['Update']
 
@@ -24,7 +25,7 @@ const signInPanelKindSchema = z.enum(SIGN_IN_PANEL_KINDS)
 // `signInImageUrl` is kept whichever panel is picked, so going back to the picture finds it.
 export type BrandPictures = { wordmarkLight: string | null; wordmarkDark: string | null; signInPanel: SignInPanel['kind']; signInImageUrl: string | null }
 
-export type OrganizationBrandSettings = { fields: BrandFields; iconUrl: string | null; coworkerImages: OrganizationCoworkerImage[]; chiefOfStaffImageUrl: string | null; pictures: BrandPictures }
+export type OrganizationBrandSettings = { fields: BrandFields; iconUrl: string | null; coworkerImages: OrganizationCoworkerImage[]; chiefOfStaffImageUrl: string | null; pictures: BrandPictures; passwordSignIn: boolean }
 
 export function brandSettingsOf(organization: OrganizationRow): OrganizationBrandSettings {
     return {
@@ -46,6 +47,7 @@ export function brandSettingsOf(organization: OrganizationRow): OrganizationBran
             signInPanel: signInPanelKindSchema.catch('none').parse(organization.sign_in_panel),
             signInImageUrl: organization.sign_in_image_url,
         },
+        passwordSignIn: organization.password_sign_in,
     }
 }
 
@@ -133,14 +135,21 @@ export async function saveOrganizationBrand({ supabase, organization }: Organiza
     forgetOrganizationBrands()
 }
 
+// Saved on its own, at once. Turned off, it erases every password its clients set (a trigger of the
+// table): Supabase would sign them in anywhere otherwise.
+export async function setOrganizationPasswordSignIn({ supabase, organization }: OrganizationContext, on: boolean): Promise<void> {
+    const { error } = await supabase.from('organizations').update<OrganizationUpdate>({ password_sign_in: on }).eq('id', organization.id)
+    if (error) throw new Error(error.message)
+}
+
 // A PNG at the size of an installed app: what a mail client and a phone's home screen both draw. Named
 // after its content: the same icon saved twice is one file, and its address never changes.
 // `folder`: the organization's id, or `start/<userId>` for the icon an agency picks before its organization
 // exists, which the organization keeps where it is once opened.
 export async function hostIcon(supabase: SupabaseClient<Database>, folder: string, file: File): Promise<string> {
-    if (!BRAND_ICON_ACCEPT.split(',').includes(file.type)) throw new AppError('chooseImage')
+    if (!LOGO_ACCEPT.split(',').includes(file.type)) throw new AppError('chooseImage')
     if (file.size > LOGO_MAX_BYTES) throw new AppError('imageTooLarge', { max: LOGO_MAX_BYTES / (1024 * 1024) })
-    const bytes = await drawIcon(new Uint8Array(await file.arrayBuffer()))
+    const bytes = await drawIcon(await rasterizeVectorLogo(new Uint8Array(await file.arrayBuffer()), BRAND_ICON_MIN))
 
     await supabase.storage.createBucket(ICON_BUCKET, { public: true }).catch(() => {})
     const path = `${folder}/${createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.png`

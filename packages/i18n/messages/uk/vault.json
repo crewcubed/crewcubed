@@ -70,6 +70,9 @@
         "notSetUp": "{name} ще не налаштовано.",
         "reconnect": "Перепідключити",
         "changeCredentials": "Змінити облікові дані",
+        "replaceValue": "Замінити значення",
+        "replace": "Замінити",
+        "valueReplaced": "Значення замінено",
         "everyone": "Усі колеги",
         "everyoneHint": "Колеги, додані пізніше, теж отримають доступ.",
         "coworkers": "Колеги",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "Додати у Vault",
         "mcp": "MCP-сервер",
-        "secret": "Секрет"
+        "secret": "Секрет",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "Не вдалося зберегти зміну"
@@ -116,6 +120,22 @@
         "value": "Значення",
         "valueHint": "Більше не буде показано.",
         "add": "Додати секрет"
+    },
+    "addApi": {
+        "name": "Назва",
+        "namePlaceholder": "API планування",
+        "url": "Адреса",
+        "urlHint": "Запити залишаються за цією адресою.",
+        "urlInvalid": "Адреса https://",
+        "methods": "Дозволені методи",
+        "auth": "Автентифікація",
+        "authBasic": "Basic",
+        "authBearer": "Bearer-токен",
+        "authNone": "Без",
+        "username": "Імʼя користувача",
+        "password": "Пароль",
+        "token": "Токен",
+        "add": "Додати API"
     },
     "addMcp": {
         "name": "Назва",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "Публікації",
-        "askBeforePosting": "Питати перед публікацією"
+        "askBeforePosting": "Питати перед публікацією",
+        "askBeforePostingHint": "Колега показує, що пише через цей застосунок, і чекає на вашу згоду. Читання проходить без підтвердження."
     },
     "usagePrice": {
         "post": "{count, plural, one {# кредит} few {# кредити} many {# кредитів} other {# кредиту}} за публікацію"

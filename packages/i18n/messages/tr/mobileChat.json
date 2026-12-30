@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Ekle",
+        "attachSelected": "Ekle",
+        "attachCount": "{count, plural, one {# öğe ekle} other {# öğe ekle}}",
+        "allPhotos": "Tüm fotoğraflar",
+        "cameraOff": "Kamera erişimi kapalı",
+        "flipCamera": "Kamerayı çevir",
+        "openSettings": "Ayarları aç",
+        "takePhoto": "Fotoğraf çek",
         "camera": "Kamera",
         "coworkers": "Coworker'lar",
         "people": "Kişiler",
@@ -44,8 +51,7 @@
                 "empty": "Henüz bağlı bilgisayar yok"
             },
             "side": {
-                "menuLabel": "/btw Arada sor",
-                "description": "Kısa soru, coworker'ınız çalışmaya devam eder"
+                "menuLabel": "/btw Arada sor"
             }
         },
         "defaultFor": "{name} için varsayılan",
@@ -187,6 +193,7 @@
         "archiveConversation": "Arşivle",
         "archiveFailed": "Arşivlenemedi",
         "back": "Geri",
+        "copySessionId": "Oturum kimliğini kopyala",
         "coworkerDetails": "Coworker ayrıntıları",
         "deleteConversation": "Sil",
         "deleteFailed": "Silinemedi",
@@ -415,6 +422,8 @@
         "reply": "Yanıtla",
         "edit": "Düzenle",
         "regenerate": "Yeniden oluştur",
+        "readAloud": "Sesli oku",
+        "stopReading": "Okumayı durdur",
         "copy": "Kopyala",
         "copyLink": "Bağlantıyı kopyala",
         "fork": "Dallandır",
@@ -518,6 +527,18 @@
             "description": "Yanıtınızı bekleyen sorular ve onaylar yanıtsız kapatılır.",
             "confirm": "Hepsini oku",
             "failed": "Okundu olarak işaretlenemedi"
+        },
+        "folders": {
+            "title": "Klasörler",
+            "new": "Yeni klasör",
+            "create": "Oluştur",
+            "rename": "Klasörü yeniden adlandır",
+            "save": "Kaydet",
+            "delete": "Klasörü sil",
+            "moveTo": "Klasöre taşı",
+            "takeOut": "Klasörden çıkar",
+            "empty": "Boş klasör",
+            "failed": "Klasörler değiştirilemedi"
         }
     },
     "reactions": {

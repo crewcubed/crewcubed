@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "Experts",
-                "description": "Bekijk gescreende coworker-bouwers en huur ze in."
+                "description": "Bekijk coworker-bouwers en huur ze in."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "Alle templates bekijken",
             "description": "De hele bibliotheek, elke categorie op één pagina."
         },
+        "allFeatures": "Alle functies",
+        "allUseCases": "Alle use cases",
+        "allIndustries": "Alle sectoren",
         "becomeExpert": "Word expert",
         "startFree": "Gratis beginnen",
         "goToApp": "Naar de app",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "Coworkers",
-                "description": "Geef een coworker een klus, hij levert af."
+                "description": "AI-agents, elk met één taak, die leren hoe jij werkt."
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "Zeg wat je nodig hebt, hij briefet de juiste coworker."
-            },
-            "coworkers-work-together": {
-                "label": "Coworkers werken samen",
-                "description": "De een vindt leads, de ander schrijft ze aan."
+                "description": "Zeg wat je nodig hebt. Hij bouwt de coworker."
             },
             "second-brain": {
                 "label": "Tweede brein",
-                "description": "Je aanbod, je markt en je toon op één plek."
+                "description": "Je bedrijf, één keer opgeschreven, gelezen door elke coworker."
             },
             "computer-use": {
                 "label": "Computergebruik",
-                "description": "Hij werkt in je apps zoals een mens dat zou doen."
+                "description": "Een eigen computer in de cloud, plus je Mac of pc."
             },
             "your-computer": {
                 "label": "Je eigen computer",
                 "description": "Koppel je Mac of pc, roep hem op met # in de chat."
             },
             "tools": {
-                "label": "{connectors}+ tools",
-                "description": "Gmail, Stripe, LinkedIn, WhatsApp en elke MCP-server."
+                "label": "{connectors}+ apps",
+                "description": "Gmail, Slack, HubSpot of je eigen MCP-server, één keer gekoppeld."
+            },
+            "routines": {
+                "label": "Routines",
+                "description": "Zeg wanneer in gewone taal, of start met een webhook."
             },
             "lead-data": {
                 "label": "Lead- en SEO-data",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "Desktop-app",
-                "description": "Snel vragen vanuit elke app, je coworkers in het dock."
+                "description": "Mac, Windows, Linux: vraag en antwoord vanuit elke app."
             },
             "mobile-app": {
                 "label": "Mobiele app",
-                "description": "iPhone, iPad en Android, met widgets."
+                "description": "iPhone, iPad en Android. Keur goed vanuit de melding."
             },
             "runs-24-7": {
-                "label": "Draait 24/7, in de cloud",
-                "description": "Routines en webhooks, ook als je laptop dicht is."
+                "label": "Draait 24/7",
+                "description": "Een eigen cloudmachine die doorwerkt met je laptop dicht."
             },
             "human-in-the-loop": {
                 "label": "Mens in de loop",
-                "description": "Ze vragen eerst bij alles wat ertoe doet."
+                "description": "Vraagt eerst voor het verzendt, uitgeeft of iets uitvoert."
             },
             "bring-your-own-ai": {
                 "label": "Neem je eigen AI mee",
-                "description": "Je Claude- of ChatGPT-abonnement, of je eigen API-sleutel."
+                "description": "Laat ze draaien op het Claude- of ChatGPT-abonnement dat je al hebt."
             },
             "security": {
                 "label": "Beveiliging",
-                "description": "Een eigen machine per workspace, versleutelde back-ups elke nacht."
+                "description": "Een eigen machine, sleutels buiten de chat, open code."
             },
             "workspaces": {
-                "label": "Workspaces en team",
-                "description": "Een workspace per bedrijf, je hele team gratis."
+                "label": "Workspaces",
+                "description": "Eén login, een apart AI-team voor elk bedrijf."
+            },
+            "team": {
+                "label": "Team",
+                "description": "Nodig iedereen gratis uit. Bepaal wie wat mag."
+            },
+            "channels": {
+                "label": "Kanalen",
+                "description": "Eigen e-mail, in je Slack en je Meet-gesprekken."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "Stuur Rerun aan vanuit Claude, Cursor of elke agent."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "Bureau",
-                "description": "Nieuwe klanten, oplevering en klantrapportages."
+                "description": "Een workspace met coworkers voor elke klant."
             },
             "freelancers": {
                 "label": "Freelance",
-                "description": "De backoffice waar je nooit tijd voor had."
-            },
-            "ecommerce": {
-                "label": "E-commerce",
-                "description": "Bestellingen, voorraad, reviews en de concurrentie."
-            },
-            "real-estate": {
-                "label": "Vastgoed",
-                "description": "Verkopers, aanvragen, aanbod en verhuur."
-            },
-            "startups": {
-                "label": "Startup",
-                "description": "Fundraising, pipeline en de lancering."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "Churn, support, onboarding en releases."
-            },
-            "legal": {
-                "label": "Juridisch en compliance",
-                "description": "Contracten, verplichtingen, deadlines en audits."
-            },
-            "recruiting": {
-                "label": "Recruitment en hr",
-                "description": "Screening, gesprekken en opvolging van kandidaten."
-            },
-            "creators": {
-                "label": "Creators en media",
-                "description": "Scripts, montage, sponsors en de community."
+                "description": "Een heel team voor één persoon."
             },
             "consulting": {
                 "label": "Consultancy en coaching",
-                "description": "Kennismakingsgesprekken, deliverables en opvolging."
+                "description": "Een briefing voor elke call, notities tijdens."
             },
-            "accounting": {
-                "label": "Boekhouding en finance",
-                "description": "Debiteuren, crediteuren, afsluiting en belastingen."
+            "real-estate": {
+                "label": "Vastgoed",
+                "description": "Elke ochtend elke huurwoning gecheckt, deals geprijsd."
             },
-            "marketing": {
-                "label": "Marketingteam",
-                "description": "Campagnes, content, SEO en de cijfers."
+            "saas": {
+                "label": "SaaS",
+                "description": "Leads gevonden, tickets gesorteerd, releases aangekondigd."
+            },
+            "ecommerce": {
+                "label": "E-commerce",
+                "description": "Elke bestelling: antwoorden, retouren en verzending."
+            },
+            "creators": {
+                "label": "Creators en media",
+                "description": "Clips, posts en reacties op comments bij elke video."
+            },
+            "startups": {
+                "label": "Startup",
+                "description": "Coworkers voor de functies die je nog niet kunt invullen."
             },
             "sales": {
-                "label": "Salesteam",
-                "description": "Prospectie, pipeline en accountopvolging."
+                "label": "Sales",
+                "description": "Elke call in het CRM gelogd, de follow-up klaar."
             },
-            "hospitality": {
-                "label": "Horeca",
-                "description": "Gasten, reviews, personeel en evenementen."
+            "marketing": {
+                "label": "Marketing",
+                "description": "Van zoekwoord tot post, voor je eigen merk."
             },
-            "local-business": {
-                "label": "Lokaal bedrijf",
-                "description": "Aanvragen, reviews, facturen en de boekhouding."
+            "legal": {
+                "label": "Juridisch en compliance",
+                "description": "Een eerste lezing van elk contract en dossier."
+            },
+            "recruiting": {
+                "label": "Recruitment en hr",
+                "description": "Elke sollicitatie gelezen, een shortlist met redenen."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "Leads vinden",
-                "description": "Vacatures, teamgrootte en je CRM, gekruist."
+                "description": "Mensen die bij je aanbod passen, een eerste e-mail klaar."
             },
-            "track-sales": {
-                "label": "Sales volgen",
-                "description": "Omzet, pipeline en de sheet, elke ochtend."
-            },
-            "run-ads": {
-                "label": "Je ads runnen",
-                "description": "Dagelijks de uitgaven bekeken, verliesgevers gepauzeerd."
-            },
-            "watch-competitors": {
-                "label": "Concurrenten volgen",
-                "description": "Hun prijzen, hun lanceringen, jouw zoekwoordgaten."
+            "seo": {
+                "label": "Gevonden worden op Google",
+                "description": "Verbeteringen op impact, posities elke maandag gecheckt."
             },
             "create-content": {
                 "label": "Content maken",
-                "description": "Van wegzakkende zoekterm tot herpubliceerde post."
+                "description": "Je notities worden artikelen, in jouw toon."
             },
             "post-on-social": {
                 "label": "Posten op social media",
-                "description": "Elke ochtend een post, reacties beantwoord."
+                "description": "Een week aan posts, gepubliceerd zodra jij akkoord geeft."
+            },
+            "run-ads": {
+                "label": "Je ads runnen",
+                "description": "Elke ochtend de uitgaven bekeken, wijzigingen na jouw ja."
+            },
+            "triage-inbox": {
+                "label": "Je ochtendbriefing ontvangen",
+                "description": "Inbox gesorteerd, antwoorden klaargezet vóór 7:30."
             },
             "reply-to-customers": {
                 "label": "Klanten antwoorden",
-                "description": "Ongelezen threads gesorteerd en beantwoord in jouw toon."
+                "description": "Antwoorden klaargezet vanuit de bestelling en je regels."
             },
-            "triage-inbox": {
-                "label": "Je inbox sorteren",
-                "description": "Gelabeld, antwoorden klaargezet, twee voor jou."
+            "track-sales": {
+                "label": "Sales volgen",
+                "description": "De forecast klaar vóór de call op maandag."
             },
-            "prepare-meetings": {
-                "label": "Je meetings voorbereiden",
-                "description": "Voor elk gesprek een korte briefing over wie je spreekt."
+            "watch-competitors": {
+                "label": "Concurrenten volgen",
+                "description": "Hun prijs- en paginawijzigingen, voor en na."
             },
-            "track-orders": {
-                "label": "Je bestellingen volgen",
-                "description": "Vertragingen gespot, je klanten als eerste ingelicht."
-            },
-            "chase-invoices": {
-                "label": "Facturen najagen",
-                "description": "Achterstallige opgevolgd, betalingen gekoppeld."
-            },
-            "screen-candidates": {
-                "label": "Kandidaten screenen",
-                "description": "Sollicitaties gelezen, een shortlist met het waarom."
+            "build-software": {
+                "label": "Software bouwen",
+                "description": "Tickets omgezet in geteste wijzigingen die jij goedkeurt."
             }
         },
         "breadcrumb": "Kruimelpad"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun - Open-source AI-coworkers die echt het werk doen | Product Hunt",
         "social": "Rerun op {network}",
         "columns": {
-            "product": "Product",
-            "useCases": "Toepassingen",
-            "industries": "Branches",
             "compare": "Vergelijken",
+            "aiModels": "AI-modellen",
             "resources": "Bronnen",
+            "freeTools": "Gratis tools",
             "company": "Bedrijf"
         },
         "links": {
             "download": "Downloaden",
-            "allFeatures": "Alle functies",
-            "allUseCases": "Alle use cases",
-            "agencies": "Bureaus",
-            "allIndustries": "Alle sectoren",
             "allComparisons": "Alle vergelijkingen",
+            "allModels": "Alle modellen",
             "blog": "Blog",
             "docs": "Docs",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "Wat is er nieuw",
             "support": "Support",
             "personalAgents": "Persoonlijke AI-agents",
-            "openSourceAgents": "Open-source AI-agents",
+            "noCodeBuilders": "No-code AI-agentbouwers",
             "about": "Over ons",
             "findExpert": "Vind een expert",
             "becomeExpert": "Word expert",
@@ -393,7 +384,6 @@
             "community": "Community",
             "contact": "Contact"
         },
-        "compareLink": "Rerun vs {name}",
         "legal": {
             "terms": "Voorwaarden",
             "privacy": "Privacy",

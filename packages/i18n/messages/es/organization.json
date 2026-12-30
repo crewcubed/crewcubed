@@ -340,10 +340,19 @@
                 "none": "Solo formulario",
                 "colors": "Tu color",
                 "image": "Tu imagen"
+            },
+            "password": {
+                "title": "Con contraseña",
+                "description": "Además del código por email",
+                "off": {
+                    "title": "¿Desactivar las contraseñas?",
+                    "description": "Se borran las contraseñas de los clientes.",
+                    "confirm": "Desactivar"
+                }
             }
         },
         "iconProblems": {
-            "type": "Usa una imagen PNG, JPEG o WebP",
+            "type": "Usa una imagen PNG, JPEG, SVG o WebP",
             "notSquare": "Esta imagen mide {width} × {height} px: tiene que ser cuadrada",
             "tooSmall": "Esta imagen mide {width} px de ancho: hacen falta 512 o más",
             "tooLarge": "Esta imagen supera los 8 MB",
@@ -471,8 +480,7 @@
                 "title": "Publica las páginas bajo tu dominio",
                 "description": "Cada página que publican tus clientes recibe su propia dirección bajo este dominio.",
                 "domain": "Dominio",
-                "invalid": "Introduce un dominio que empiece por pages., como pages.acme.com",
-                "apex": "Usa un subdominio, como pages.{hostname}",
+                "invalid": "Introduce un dominio, como clients.acme-sites.com",
                 "submit": "Añadir dominio"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "Móvil + Escritorio"
             },
             "perYear": "/ año",
+            "perMonth": "/ mes",
+            "pricePerYear": "{amount} / año",
+            "pricePerMonth": "{amount} / mes",
             "save": "Ahorra {amount}",
+            "savePerMonth": "Ahorra {amount} / mes",
             "setup": "Configuración <strike>{amount}</strike> gratis",
+            "setupOffered": "Configuración gratis",
+            "setupOnce": "Configuración {amount}, se paga una vez con el primer mes",
+            "commitment": "Compromiso de {months} meses, luego mes a mes",
             "buy": "Comprar",
             "ask": "Contáctanos",
             "asked": "Solicitud enviada",

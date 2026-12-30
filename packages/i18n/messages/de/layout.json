@@ -303,7 +303,7 @@
     "settings": {
         "title": "Einstellungen",
         "workspaceSettings": "Workspace-Einstellungen",
-        "eyebrow": "Workspace-Einstellungen · {group}",
+        "breadcrumb": "Navigationspfad",
         "back": "Zurück zur App",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "Präferenzen",
                 "description": "Sprache, Design und Textgröße."
+            },
+            "email": {
+                "label": "E-Mail",
+                "description": "Adressen deiner Coworker."
             }
         },
         "signOut": "Abmelden",
@@ -393,6 +397,30 @@
             "desktop": "Desktop-App",
             "photo": "Foto und Name"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "Update verfügbar",
+            "short": "Update",
+            "description": "Deine Coworker pausieren während der Installation."
+        },
+        "waiting": {
+            "title": "Update geplant",
+            "short": "Geplant",
+            "description": "Deine Maschine startet gleich neu."
+        },
+        "failed": {
+            "title": "Update nicht abgeschlossen",
+            "short": "Update",
+            "description": "Deine Maschine läuft noch mit der vorherigen Version."
+        },
+        "confirm": {
+            "title": "Workspace aktualisieren?",
+            "description": "Deine Maschine startet neu (einige Sekunden). Laufende Arbeit stoppt.",
+            "action": "Aktualisieren"
+        },
+        "action": "Workspace aktualisieren",
+        "dismiss": "Bis zum nächsten Update ausblenden"
     },
     "machineState": {
         "backup": {

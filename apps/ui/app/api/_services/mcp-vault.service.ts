@@ -6,9 +6,10 @@ import type { Actor } from '@/app/api/_auth/access'
 import { asString, asStringArray, requireConfirmation, requireString } from '@/lib/mcp/args'
 import { dispatchShareTool } from './mcp-shares.service'
 import { attachVaultPaidAccount, detachVaultPaidAccount, vaultPaidAccounts } from './vault-apps.service'
+import { askBeforeWritingOf } from '@/lib/vault/ask-before-writing'
 import type { VaultPaidAccount } from '@/lib/vault/types'
-import { attachVaultEntry, canManageShared, deleteVaultEntry, detachVaultEntry, listVault, renameVaultEntry, shareVaultEntry, VaultConflictError, VaultUnavailableError } from './vault.service'
-import { addVaultMcp, addVaultService } from './vault-install.service'
+import { attachVaultEntry, canManageShared, deleteVaultEntry, detachVaultEntry, listVault, renameVaultEntry, setVaultEntryAskBeforeWriting, shareVaultEntry, VaultConflictError, VaultUnavailableError } from './vault.service'
+import { addVaultMcp, addVaultService, moveVariablesToVault } from './vault-install.service'
 import { NoEngineError } from './workspace-engine.service'
 
 const UNAVAILABLE = {
@@ -18,7 +19,7 @@ const UNAVAILABLE = {
 
 const coworkerView = (coworker: Pick<VaultCoworker, 'id' | 'name'>) => ({ id: coworker.id, name: coworker.name })
 
-// What the caller reads of an entry: enough to name it, tell whether it works and who holds it.
+// What the caller reads of an entry: enough to name it, tell whether it works, who holds it and whether it asks before posting.
 // Variable names, token servers, settings, Composio ids and who added it stay out.
 function entryView(entry: VaultEntryView, isAdmin: boolean) {
     const account = vaultAccountLabel(entry)
@@ -29,6 +30,7 @@ function entryView(entry: VaultEntryView, isAdmin: boolean) {
         ...(entry.slug ? { slug: entry.slug } : {}),
         ...(account ? { account } : {}),
         status: entry.status,
+        ...askBeforeWritingOf(entry),
         sharedWithAll: entry.sharedWithAll,
         coworkers: entry.coworkers.map(coworkerView),
         ...(entry.hiddenCoworkers > 0 ? { hiddenCoworkers: entry.hiddenCoworkers } : {}),
@@ -117,6 +119,16 @@ export async function addVaultEntry(actor: Actor, args: Record<string, unknown>)
     return entryAfter(actor, entryId)
 }
 
+// The Chief of Staff names the variables, never their values: the box moves them.
+export async function moveVariableToVault(actor: Actor, args: Record<string, unknown>) {
+    const keys = asStringArray(args.keys)
+    if (keys.length === 0) throw new Error('keys: name at least one variable, like SERPER_API_KEY.')
+    const sharedWithAll = args.sharedWithAll === true
+    if (sharedWithAll && !canManageShared(actor)) throw new Error('Their role does not let them give an entry to every coworker. Name the coworkers instead, or tell the user to ask someone whose role does.')
+    const item = await moveVariablesToVault({ keys, fromAgentId: asString(args.fromAgentId), name: requireString(args.name, 'name'), agentIds: asStringArray(args.agentIds), sharedWithAll }, actor)
+    return entryAfter(actor, item.id)
+}
+
 async function attachEntry(actor: Actor, args: Record<string, unknown>) {
     const entryId = requireString(args.entryId, 'entryId')
     const agentId = requireString(args.agentId, 'agentId')
@@ -158,6 +170,14 @@ async function renameEntry(actor: Actor, args: Record<string, unknown>) {
     return entryAfter(actor, entryId)
 }
 
+async function setEntryApproval(actor: Actor, args: Record<string, unknown>) {
+    const entryId = requireString(args.entryId, 'entryId')
+    if (typeof args.askBeforeWriting !== 'boolean') throw new Error('askBeforeWriting must be true or false.')
+    if (await paidAccount(actor, entryId)) throw new Error('A paid app account (LinkedIn Pro, WhatsApp Pro) has no Ask before posting yet: its server sits with each coworker, outside the Vault.')
+    await setVaultEntryAskBeforeWriting(entryId, args.askBeforeWriting, actor)
+    return entryAfter(actor, entryId)
+}
+
 async function deleteEntry(actor: Actor, args: Record<string, unknown>) {
     const entryId = requireString(args.entryId, 'entryId')
     if (await paidAccount(actor, entryId)) throw new Error('A paid app account has its own subscription: take it back from its coworkers with detach_vault_entry, and end it in the Rerun app.')
@@ -181,6 +201,8 @@ export async function dispatchVaultTool(actor: Actor, name: string, args: Record
             return shareEntry(actor, args)
         case 'rename_vault_entry':
             return renameEntry(actor, args)
+        case 'set_vault_entry_approval':
+            return setEntryApproval(actor, args)
         case 'delete_vault_entry':
             return deleteEntry(actor, args)
         default:

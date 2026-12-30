@@ -1,4 +1,4 @@
-import { mobileApi, type AddVaultMcpInputView, type DriveFolderScope, type VaultDriveFolders, type AddVaultSecretInputView, type ConnectTarget, type CoworkerVaultAccounts, type SetVaultEntryAccessInput, type VaultAddResultView, type VaultCatalogAppView, type WorkspaceVault } from '@rerun/contracts'
+import { mobileApi, type AddVaultApiInputView, type AddVaultMcpInputView, type DriveFolderScope, type VaultDriveFolders, type AddVaultSecretInputView, type ConnectTarget, type CoworkerVaultAccounts, type SetVaultEntryAccessInput, type VaultAddResultView, type VaultCatalogAppView, type WorkspaceVault } from '@rerun/contracts'
 
 import { hub, type Caller } from '@/api/client'
 
@@ -27,6 +27,11 @@ export async function keyVaultEntry(caller: Caller, itemId: string, values: Reco
     return hub(mobileApi.configureVaultEntry, { ...caller, params: { id: itemId }, body: { values, authMethodId } })
 }
 
+// New values for the variables of a secret: its name and the coworkers holding it stay.
+export async function replaceVaultValues(caller: Caller, itemId: string, values: Record<string, string>): Promise<void> {
+    await hub(mobileApi.replaceVaultValues, { ...caller, params: { id: itemId }, body: { values } })
+}
+
 export async function connectVaultEntry(caller: Caller, itemId: string): Promise<ConnectTarget> {
     return hub(mobileApi.connectVaultEntry, { ...caller, params: { id: itemId } })
 }
@@ -37,6 +42,11 @@ export async function claimVaultSignIn(caller: Caller, itemId: string, claim: st
 
 export async function setVaultEntryAccess(caller: Caller, itemId: string, access: SetVaultEntryAccessInput): Promise<void> {
     await hub(mobileApi.setVaultEntryAccess, { ...caller, params: { id: itemId }, body: access })
+}
+
+// The name a person gives the account of an app, shown over the one its sign-in reported.
+export async function renameVaultEntry(caller: Caller, itemId: string, name: string): Promise<void> {
+    await hub(mobileApi.renameVaultEntry, { ...caller, params: { id: itemId }, body: { name } })
 }
 
 export async function removeVaultEntry(caller: Caller, itemId: string): Promise<void> {
@@ -52,7 +62,11 @@ export async function addOwnKey(caller: Caller, input: AddVaultSecretInputView):
     return hub(mobileApi.addVaultSecret, { ...caller, body: input })
 }
 
-// "Ask before posting" on an app that has it (X).
+export async function addOwnApi(caller: Caller, input: AddVaultApiInputView): Promise<VaultAddResultView> {
+    return hub(mobileApi.addVaultApi, { ...caller, body: input })
+}
+
+// "Ask before posting" on an entry of the Vault that has an MCP server.
 export async function setVaultEntryApproval(caller: Caller, itemId: string, askBeforeWriting: boolean): Promise<void> {
     await hub(mobileApi.setVaultEntryApproval, { ...caller, params: { id: itemId }, body: { askBeforeWriting } })
 }

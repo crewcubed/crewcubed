@@ -44,6 +44,7 @@
         "coworkerApps": "Sus apps",
         "serversAndKeys": "Servidores y claves",
         "secret": "Secreto",
+        "api": "API",
         "server": "Servidor MCP",
         "addOnWeb": "Añade un servidor o una clave en {host}",
         "everyone": "Todos los coworkers",
@@ -92,7 +93,17 @@
         "failedSignIn": "El inicio de sesión en {name} no terminó. Inténtalo de nuevo y acepta el acceso que pide {name}.",
         "webOnly": "Esta app elige su cuenta en la web. Añádela desde {host}.",
         "finePrintPlain": "{brand} intercambiará información con {name} para conectar tu cuenta.",
-        "priceTitle": "Se paga con tus créditos de {brand}"
+        "priceTitle": "Se paga con tus créditos de {brand}",
+        "nameTitle": "Ponle nombre a esta cuenta",
+        "nameFailed": "No se pudo guardar el nombre. Inténtalo de nuevo."
+    },
+    "naming": {
+        "label": "Nombre de la cuenta",
+        "work": "Trabajo",
+        "personal": "Personal",
+        "required": "Ponle un nombre a esta cuenta.",
+        "taken": "Otra cuenta de {app} ya tiene este nombre.",
+        "save": "Guardar"
     },
     "access": {
         "title": "¿Quién puede usarla?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Todos los coworkers que la usan la pierden.",
         "failed": "No se pudo guardar",
         "posting": "Publicación",
-        "askBeforePosting": "Preguntar antes de publicar"
+        "askBeforePosting": "Preguntar antes de publicar",
+        "value": "Valor",
+        "replace": "Reemplazar",
+        "replaced": "Reemplazado"
     },
     "driveAccess": {
         "title": "Acceso",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Añade una cuenta desde {host}",
         "subscribe": "Elegir un plan",
         "askAdmin": "Un admin conecta las cuentas",
+        "askAdminToBuy": "Pide a un admin que añada una cuenta",
         "paused": "En pausa con el workspace",
         "managedFull": "Todas las cuentas están ocupadas",
         "trial": "Gratis durante {days} días",
@@ -226,6 +241,15 @@
         "done": "Listo",
         "mcp": "Servidor MCP",
         "key": "Clave de API",
+        "api": "API",
+        "apiUrl": "Dirección",
+        "methods": "Métodos permitidos",
+        "authBasic": "Básica",
+        "authBearer": "Token Bearer",
+        "authNone": "Ninguna",
+        "username": "Nombre de usuario",
+        "password": "Contraseña",
+        "token": "Token",
         "name": "Nombre",
         "url": "URL del servidor",
         "header": "Encabezado (opcional)",

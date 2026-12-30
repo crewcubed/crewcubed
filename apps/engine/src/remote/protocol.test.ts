@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeScreenGrants, computerCardFacts, screenGrantUntil, REMOTE_MAX_TEXT_FRAME_BYTES, REMOTE_PROTOCOL_MAX, remoteCapabilitiesFor, findScreenWindow, normalizeScreenCombo, sameScreenApp, screenKeysLeavingTheWindow, screenWindowLabel, negotiateRemoteProtocol, toolActivityOf, toolLabelOf, parseRemoteFrame, remoteHandleFromName, remoteHelloSchema, REMOTE_HANDLE_PATTERN } from '@rerun/contracts'
+import { activeScreenGrants, computerCardFacts, screenGrantUntil, REMOTE_MAX_TEXT_FRAME_BYTES, REMOTE_PROTOCOL_MAX, remoteCapabilitiesFor, findScreenWindow, normalizeScreenCombo, sameScreenApp, screenKeysLeavingTheWindow, screenKeysRefusal, screenWindowLabel, negotiateRemoteProtocol, toolActivityOf, toolLabelOf, parseRemoteFrame, remoteHandleFromName, remoteHelloSchema, REMOTE_HANDLE_PATTERN } from '@rerun/contracts'
 
 describe('the remote computer protocol', () => {
     it('agrees on the highest version both ends speak, and on none when their ranges do not meet', () => {
@@ -81,6 +81,20 @@ describe('one window of the screen', () => {
         expect(sameScreenApp('Code', 'Xcode')).toBe(false)
     })
 
+    // RER-1694: a window of another virtual desktop of Windows is found, after one on screen.
+    it('takes a window of the desktop on screen before one of another desktop', () => {
+        const bounds = { x: 0, y: 0, width: 100, height: 100 }
+        const open = [
+            { id: 'away', app: 'Audials', title: 'Audials One', bounds, otherDesktop: true },
+            { id: 'here', app: 'Audials', title: 'Audials One', bounds },
+            { id: 'code', app: 'Code', title: 'notes.md', bounds, otherDesktop: true },
+            { id: 'xcode', app: 'Xcode', title: 'App', bounds },
+        ]
+        expect(findScreenWindow(open, 'Audials')?.id).toBe('here')
+        expect(findScreenWindow(open.slice(0, 1), 'Audials')?.id).toBe('away')
+        expect(findScreenWindow(open, 'Code')?.id).toBe('code')
+    })
+
     // RER-1098: how long a window kept for longer holds, read on the device of the person who answers.
     it('ends a kept window an hour on, at 23:59 of the same day, or never', () => {
         const afternoon = new Date(2026, 11, 15, 17, 30)
@@ -117,6 +131,19 @@ describe('one window of the screen', () => {
         expect(screenKeysLeavingTheWindow('cmd+shift+q')).toBe('cmd+shift+q')
         expect(screenKeysLeavingTheWindow('ctrl+F2 ctrl+f3 F11')).toBe('ctrl+F2')
         expect(screenKeysLeavingTheWindow('esc arrowdown page_down')).toBeNull()
+    })
+
+    it('refuses on Linux the keys its desktops keep, and the Super key', () => {
+        expect(screenKeysLeavingTheWindow('Super', 'linux')).toBe('Super')
+        expect(screenKeysLeavingTheWindow('ctrl+a cmd+l', 'linux')).toBe('cmd+l')
+        expect(screenKeysLeavingTheWindow('alt+F2', 'linux')).toBe('alt+F2')
+        expect(screenKeysLeavingTheWindow('Control+Alt+Right', 'linux')).toBe('Control+Alt+Right')
+        expect(screenKeysLeavingTheWindow('ctrl+alt+f3', 'linux')).toBe('ctrl+alt+f3')
+        expect(screenKeysLeavingTheWindow('ctrl+alt+backspace', 'linux')).toBe('ctrl+alt+backspace')
+        expect(screenKeysLeavingTheWindow('ctrl+alt+del', 'linux')).toBe('ctrl+alt+del')
+        expect(screenKeysLeavingTheWindow('Control+Alt+ForwardDelete', 'win')).toBe('Control+Alt+ForwardDelete')
+        expect(screenKeysLeavingTheWindow('ctrl+right ctrl+shift+t ctrl+l Return', 'linux')).toBeNull()
+        expect(screenKeysRefusal('cmd+c', 'linux', 'Google Chrome')).toBe('cmd+c uses the Super key, which leaves the Google Chrome window: on Linux, shortcuts take ctrl (ctrl+a, ctrl+c).')
     })
 
     it('reads a window as "Chrome · ChatGPT"', () => {

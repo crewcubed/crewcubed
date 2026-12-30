@@ -329,7 +329,7 @@
         "unavailable": "이 공유 링크는 더 이상 사용할 수 없어요",
         "titleNamed": "{name} 추가",
         "title": "이 동료 추가",
-        "description": "이 동료가 하는 일을 확인한 다음 보드에 배치하세요.",
+        "description": "{count, plural, =1 {이 동료가 하는 일을 살펴본 다음 보드에 배치하세요.} other {이 동료들이 하는 일을 살펴본 다음 보드에 배치하세요.}}",
         "sentBy": "{name} 님이 이 동료의 사본을 보냈어요. 내 Box에서 실행돼요.",
         "sentBySomeone": "누군가 이 동료의 사본을 보냈어요. 내 Box에서 실행돼요."
     },
@@ -657,6 +657,8 @@
         },
         "actions": {
             "controlCenter": "제어 센터 열기",
+            "searchConversations": "대화 검색",
+            "preferences": "환경설정 열기",
             "askRerun": "{named, select, yes {대화 밖에서 {name}에게 묻기} other {대화 밖에서 Chief of Staff에게 묻기}}",
             "askRerunAnywhere": "{named, select, yes {어디서든 {name}에게 묻기} other {어디서든 Chief of Staff에게 묻기}}",
             "holdToTalk": "{named, select, yes {누른 채로 {name}에게 말하기} other {누른 채로 Chief of Staff에게 말하기}}",

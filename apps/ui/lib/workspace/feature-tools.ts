@@ -40,6 +40,7 @@ const TOOL_NEEDS: Readonly<Record<string, FeatureNeed>> = {
 
     list_ai_connections: feature('aiProviders'),
     set_default_model: feature('modelPicker'),
+    set_own_model: feature('modelPicker'),
     set_backup_models: feature('aiProviders'),
     set_model_routes: feature('aiProviders'),
     enable_smart_routing_for_all: feature('aiProviders'),
@@ -60,10 +61,12 @@ const TOOL_NEEDS: Readonly<Record<string, FeatureNeed>> = {
 
     list_vault: feature('vault'),
     add_vault_entry: feature('vault'),
+    move_variable_to_vault: feature('vault'),
     attach_vault_entry: feature('vault'),
     detach_vault_entry: feature('vault'),
     share_vault_entry: feature('vault'),
     rename_vault_entry: feature('vault'),
+    set_vault_entry_approval: feature('vault'),
     delete_vault_entry: feature('vault'),
 
     list_files: feature('computer'),
@@ -152,6 +155,7 @@ const TOOL_PERMISSIONS: Readonly<Record<string, PermissionKey>> = {
     answer_card: 'conversations.answer',
 
     add_vault_entry: 'apps.connect',
+    move_variable_to_vault: 'apps.connect',
     attach_vault_entry: 'apps.connect',
     detach_vault_entry: 'apps.connect',
     attach_connector: 'apps.connect',

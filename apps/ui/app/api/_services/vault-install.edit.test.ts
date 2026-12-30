@@ -12,6 +12,7 @@ vi.mock('./services.service', () => ({ loadManifest: vi.fn(), toAuthMethodSummar
 vi.mock('@/lib/net/public-fetch', () => ({ fetchPublic: vi.fn() }))
 vi.mock('./vault.service', async () => ({
     rethrowConflict: (await vi.importActual<typeof import('./vault.service')>('./vault.service')).rethrowConflict,
+    readItem: async (ctx: { conn: never }, id: string) => (await import('@/lib/engine/vault-client')).getVaultItem(ctx.conn, id),
     vaultContext: vi.fn(async () => ({ actor: { kind: 'user', userId: 'user-1', workspaceId: 7 }, conn: {}, coworkers: [], byEngineId: new Map() })),
     assertCanChangeItem: vi.fn(async () => {}),
 }))
@@ -73,6 +74,13 @@ describe('editVaultMcp', () => {
         expect(edited()).toMatchObject({ status: 'needs_auth', oauth: { serverName: 'louro', url: 'https://mcp.louro.test/mcp' }, mcpServers: [{ name: 'louro', url: 'https://mcp.louro.test/mcp', headers: {} }] })
         expect(getVaultItemMcpStatuses).not.toHaveBeenCalled()
         expect(attachVaultItem).not.toHaveBeenCalled()
+    })
+
+    it('keeps Ask before posting at a new address', async () => {
+        vi.mocked(getVaultItem).mockResolvedValueOnce({ ...LOURO, mcpServers: [{ ...LOURO.mcpServers[0], askBeforeWriting: true }] } as never)
+        vi.mocked(fetchPublic).mockResolvedValueOnce(new Response(null, { status: 401 }))
+        await editVaultMcp('louro', { name: 'louro', url: 'https://mcp.louro.test/mcp' })
+        expect(edited()).toMatchObject({ mcpServers: [{ name: 'louro', url: 'https://mcp.louro.test/mcp', askBeforeWriting: true }] })
     })
 
     it('tests a new address that answers without a sign-in, and calls it connected', async () => {

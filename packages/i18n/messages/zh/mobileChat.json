@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "附件",
+        "attachSelected": "添加",
+        "attachCount": "{count, plural, other {添加 # 个项目}}",
+        "allPhotos": "所有照片",
+        "cameraOff": "相机访问权限已关闭",
+        "flipCamera": "翻转相机",
+        "openSettings": "打开设置",
+        "takePhoto": "拍照",
         "camera": "相机",
         "coworkers": "同事",
         "people": "团队成员",
@@ -44,8 +51,7 @@
                 "empty": "尚未关联电脑"
             },
             "side": {
-                "menuLabel": "/btw 顺便问一下",
-                "description": "快速提问，您的同事继续工作"
+                "menuLabel": "/btw 顺便问一下"
             }
         },
         "defaultFor": "{name} 的默认模型",
@@ -187,6 +193,7 @@
         "archiveConversation": "归档",
         "archiveFailed": "无法归档",
         "back": "返回",
+        "copySessionId": "复制会话 ID",
         "coworkerDetails": "同事详情",
         "deleteConversation": "删除",
         "deleteFailed": "无法删除",
@@ -415,6 +422,8 @@
         "reply": "回复",
         "edit": "编辑",
         "regenerate": "重新生成",
+        "readAloud": "朗读",
+        "stopReading": "停止朗读",
         "copy": "复制",
         "copyLink": "复制链接",
         "fork": "分叉",
@@ -518,6 +527,18 @@
             "description": "等待您回复的问题和审批将被清除，且不会作答。",
             "confirm": "全部标为已读",
             "failed": "无法标为已读"
+        },
+        "folders": {
+            "title": "文件夹",
+            "new": "新建文件夹",
+            "create": "创建",
+            "rename": "重命名文件夹",
+            "save": "保存",
+            "delete": "删除文件夹",
+            "moveTo": "移至文件夹",
+            "takeOut": "移出文件夹",
+            "empty": "空文件夹",
+            "failed": "无法更改文件夹"
         }
     },
     "reactions": {

@@ -1,10 +1,11 @@
 import type { QueuedMessage } from '@rerun/contracts'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import type { UIMessage } from 'ai'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { Alert, AppState, Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
+import { ApiError } from '@/api/client'
 import { ConversationPane, type ChatCoworker } from '@/components/chat/ConversationPane'
 import type { ThreadItem } from '@/components/chat/threads/general-threads'
 import type { VoiceSender } from '@/components/chat/useVoiceMessage'
@@ -152,21 +153,10 @@ jest.mock('@/components/chat/Composer', () => {
     }
 })
 jest.mock('@/api/side-question', () => ({ askSideQuestion: jest.fn(async () => 'Halfway.') }))
-// The attach menu is a SwiftUI host, which Jest cannot mount: its rows are drawn as plain buttons.
-jest.mock('@/components/ui/NativeMenu', () => {
-    const { createElement } = jest.requireActual<typeof import('react')>('react')
-    const { Pressable, View } = jest.requireActual<typeof import('react-native')>('react-native')
-    return {
-        NativeMenu: ({ trigger, children }: { trigger: ReactNode; children: ReactNode }) => createElement(View, null, trigger, children),
-        MenuItem: ({ label, onPress }: { label: string; onPress: () => void }) => createElement(Pressable, { accessibilityLabel: label, accessibilityRole: 'button', onPress }),
-        MenuToggle: () => null,
-        MenuSection: ({ children }: { children: ReactNode }) => children,
-        SubMenu: ({ children }: { children: ReactNode }) => children,
-    }
-})
 // The hardware Return key sends as the Send button does, without a press of its own to wrap in act():
 // the test sends several times while the files are still on their way.
 jest.mock('@/chat/composer-paste', () => ({
+    ...jest.requireActual('@/chat/composer-paste'),
     addPasteImagesListener: () => () => {},
     addHardwareReturnListener: (listener: () => void) => {
         mockReturnKey.press = listener
@@ -176,7 +166,7 @@ jest.mock('@/chat/composer-paste', () => ({
 jest.mock('expo-document-picker', () => ({
     getDocumentAsync: async () => ({ canceled: false, assets: [{ uri: 'file:///cache/brief.pdf', name: 'brief.pdf', mimeType: 'application/pdf', size: 2048 }] }),
 }))
-jest.mock('@/api/chat', () => ({ acknowledgeAlert: jest.fn(async () => {}), cancelSubRun: jest.fn(async () => {}), fetchRoutineOffer: jest.fn(async () => null), decideRoutineOffer: jest.fn(async () => null), fetchRoutineRuns: jest.fn(async () => []) }))
+jest.mock('@/api/chat', () => ({ acknowledgeAlert: jest.fn(async () => {}), runHeldMessage: jest.fn(async () => ({ runId: 'run-held' })), cancelSubRun: jest.fn(async () => {}), fetchRoutineOffer: jest.fn(async () => null), decideRoutineOffer: jest.fn(async () => null), fetchRoutineRuns: jest.fn(async () => []) }))
 jest.mock('@/lib/analytics', () => ({ track: () => {} }))
 jest.mock('expo-router', () => {
     const { useEffect } = jest.requireActual<typeof import('react')>('react')
@@ -279,7 +269,7 @@ describeOnIos('what a conversation shows', () => {
 
     it('shows General’s threads instead of the empty state when it has no message yet', async () => {
         chatIs({ messages: [] })
-        await openPane({ threads: [{ id: 't1', title: 'Webhook run', status: 'idle', source: 'trigger', automationName: null, outcome: null, originAgentName: null, createdAt: '2026-12-01T09:00:00Z', firstMessage: null }] })
+        await openPane({ threads: [{ id: 't1', title: 'Webhook run', status: 'idle', source: 'trigger', automationName: null, outcome: null, originAgentName: null, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', firstMessage: null }] })
         expect(screen.queryByTestId('coworker-empty')).toBeNull()
     })
 
@@ -353,6 +343,68 @@ describeOnIos('what a conversation shows', () => {
             expect(screen.queryByTestId('error-card')).toBeNull()
             expect(acknowledgeAlert).not.toHaveBeenCalled()
         })
+    })
+})
+
+describeOnIos('an alert that waits to be read', () => {
+    const chatApi = () => jest.requireMock<{ acknowledgeAlert: jest.Mock; runHeldMessage: jest.Mock }>('@/api/chat')
+    const alerting = (input: { message: string; held?: true }) => [said('u1', 'user', 'Subject: Invitation'), { id: 'a1', role: 'assistant', parts: [{ type: 'tool-notify_user', toolCallId: 'alert-1', state: 'output-available', input: { kind: 'info', ...input }, output: 'Delivered.' } as never] } satisfies UIMessage]
+    const HELD = 'An email from someone outside the workspace is waiting.'
+
+    describe.each([PULSE, FOREMAN])('on a message held before it ran, with $name', coworker => {
+        beforeEach(() => chatIs({ messages: alerting({ message: HELD, held: true }) }))
+
+        it('runs it anyway, then reads the conversation again to follow the run', async () => {
+            const onStatusChange = jest.fn()
+            await openPane({ coworker, status: 'awaiting_ack', onStatusChange })
+            expect(screen.getByText('Message held')).toBeTruthy()
+            expect(screen.getByText(HELD)).toBeTruthy()
+            await fireEvent.press(screen.getByText('Run anyway'))
+            expect(chatApi().runHeldMessage).toHaveBeenCalledTimes(1)
+            expect(chatApi().runHeldMessage).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: 7 }), 's1')
+            expect(chatApi().acknowledgeAlert).not.toHaveBeenCalled()
+            expect(mockChat.retry).toHaveBeenCalledTimes(1)
+            expect(onStatusChange).toHaveBeenCalledTimes(1)
+            await waitFor(() => expect(screen.queryByText('Run anyway')).toBeNull())
+        })
+
+        it('files it without running it', async () => {
+            await openPane({ coworker, status: 'awaiting_ack' })
+            await fireEvent.press(screen.getByText('Mark as read'))
+            expect(chatApi().acknowledgeAlert).toHaveBeenCalledTimes(1)
+            expect(chatApi().runHeldMessage).not.toHaveBeenCalled()
+        })
+    })
+
+    it('reads the conversation again when a teammate ran it first', async () => {
+        chatApi().runHeldMessage.mockResolvedValueOnce({ runId: null })
+        chatIs({ messages: alerting({ message: HELD, held: true }) })
+        await openPane({ status: 'awaiting_ack' })
+        await fireEvent.press(screen.getByText('Run anyway'))
+        expect(mockChat.retry).toHaveBeenCalledTimes(1)
+        await waitFor(() => expect(screen.queryByText('Run anyway')).toBeNull())
+    })
+
+    it.each([
+        { error: new ApiError(409, 'The coworker is still working. Try again in a moment.', null, 'coworkerStillWorking'), shown: 'The coworker is still working. Try again in a moment.' },
+        { error: new TypeError('Network request failed'), shown: 'Could not run this message. Try again in a moment.' },
+    ])('says why it did not run and keeps both choices: $shown', async ({ error, shown }) => {
+        chatApi().runHeldMessage.mockRejectedValueOnce(error)
+        chatIs({ messages: alerting({ message: HELD, held: true }) })
+        await openPane({ status: 'awaiting_ack' })
+        await fireEvent.press(screen.getByText('Run anyway'))
+        expect(screen.getByText(shown)).toBeTruthy()
+        expect(mockChat.retry).not.toHaveBeenCalled()
+        await fireEvent.press(screen.getByText('Run anyway'))
+        expect(chatApi().runHeldMessage).toHaveBeenCalledTimes(2)
+    })
+
+    it('offers nothing to run on a plain notification', async () => {
+        chatIs({ messages: alerting({ message: 'The digest is ready.' }) })
+        await openPane({ status: 'awaiting_ack' })
+        expect(screen.getByText('Notification')).toBeTruthy()
+        expect(screen.getByText('Mark as read')).toBeTruthy()
+        expect(screen.queryByText('Run anyway')).toBeNull()
     })
 })
 
@@ -475,6 +527,7 @@ describeOnIos('sending', () => {
         let arrive = (_path: string) => {}
         mockUploadChatFile.mockImplementation(() => new Promise<string>(resolve => (arrive = resolve)))
         await openPane()
+        await fireEvent.press(screen.getByLabelText('Attach'))
         await fireEvent.press(screen.getByLabelText('Files'))
         await waitFor(() => expect(screen.getByText('brief.pdf')).toBeTruthy())
         await type('Here is the brief')

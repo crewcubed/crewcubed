@@ -3,11 +3,11 @@ import { FULL_ACCESS, isWhiteLabel, type Brand, type CheckinReason, type Foreman
 import { brandTools } from '@/lib/brand/text'
 import { toolAllowed } from '@/lib/workspace/feature-tools'
 
-import { brandOf, isMobileApp, type ForemanState } from './phase'
+import { brandOf, isMobileApp, pendingForemanInstall, type ForemanState } from './phase'
 import { foremanCheckinInstructions } from './checkin-prompt'
 import { asksForAName, foremanEngineInstructions, owesWebsite } from './prompt'
 import { capabilitiesToolDef, CAPABILITIES_TOOL_NAME, forTheChiefOfStaff, lookToolDef, LOOK_TOOL_NAME } from './foreman-tool-overrides'
-import { FOREMAN_BOX_MOVE_TOOL_DEFS, FOREMAN_BOX_TOOL_DEFS, FOREMAN_BRAIN_FILING_TOOL_NAMES, FOREMAN_BRAIN_SKILL_TOOL_NAMES, FOREMAN_CLIENT_TOOL_DEFS, FOREMAN_DOCS_TOOL_DEFS, FOREMAN_INBOX_TOOL_DEFS, FOREMAN_MCP_TOOL_NAMES, FOREMAN_ONBOARDING_TOOL_DEFS, FOREMAN_ROUTE_TOOL_NAMES, FOREMAN_CONVERSATION_TOOL_NAMES, FOREMAN_SELF_TOOL_DEFS, FOREMAN_VAULT_TOOL_DEFS, FOREMAN_VAULT_TOOL_NAMES, accountToolDef, forAnOrganization, type ForemanClientToolName, type ForemanToolDef } from './tool-defs'
+import { FOREMAN_BOX_MOVE_TOOL_DEFS, FOREMAN_BOX_TOOL_DEFS, FOREMAN_BRAIN_FILING_TOOL_NAMES, FOREMAN_BRAIN_SKILL_TOOL_NAMES, FOREMAN_CLIENT_TOOL_DEFS, FOREMAN_DOCS_TOOL_DEFS, FOREMAN_INBOX_TOOL_DEFS, FOREMAN_INSTALL_TOOL_DEFS, FOREMAN_MCP_TOOL_NAMES, FOREMAN_ONBOARDING_TOOL_DEFS, FOREMAN_ROUTE_TOOL_NAMES, FOREMAN_CONVERSATION_TOOL_NAMES, FOREMAN_CONVERSATION_CARD_TOOL_DEFS, FOREMAN_SELF_TOOL_DEFS, FOREMAN_VARIABLE_MOVE_TOOL_DEFS, FOREMAN_VAULT_TOOL_DEFS, FOREMAN_VAULT_TOOL_NAMES, accountToolDef, forAnOrganization, type ForemanClientToolName, type ForemanToolDef } from './tool-defs'
 
 // The belt of the foreman that runs on the engine. Everything the hub executes goes through
 // POST /api/hub; the board gestures only reach the browser, as transient data parts, so nothing
@@ -59,23 +59,28 @@ function withSharedDbOnTheEngine(def: ForemanToolDef): ForemanToolDef {
 const HUB_TOOL_DEFS: ForemanToolDef[] = [...FOREMAN_MCP_TOOL_NAMES.map(accountToolDef), lookToolDef(accountToolDef('update_agent')), capabilitiesToolDef(accountToolDef('update_agent')), ...FOREMAN_BOX_TOOL_DEFS, ...FOREMAN_DOCS_TOOL_DEFS, ...FOREMAN_SELF_TOOL_DEFS, ...FOREMAN_INBOX_TOOL_DEFS, ...FOREMAN_ONBOARDING_TOOL_DEFS.filter(def => FOREMAN_ENGINE_ONBOARDING_TOOL_NAMES.has(def.name))].map(onBelt).map(withSharedDbOnTheEngine).map(forTheChiefOfStaff)
 
 const VAULT_HUB_TOOL_DEFS: ForemanToolDef[] = [...FOREMAN_VAULT_TOOL_NAMES.map(accountToolDef), ...FOREMAN_VAULT_TOOL_DEFS]
+const VARIABLE_MOVE_HUB_TOOL_DEFS: ForemanToolDef[] = [...FOREMAN_VARIABLE_MOVE_TOOL_DEFS]
 const ROUTE_HUB_TOOL_DEFS: ForemanToolDef[] = FOREMAN_ROUTE_TOOL_NAMES.map(accountToolDef)
-const CONVERSATION_HUB_TOOL_DEFS: ForemanToolDef[] = FOREMAN_CONVERSATION_TOOL_NAMES.map(accountToolDef)
+const CONVERSATION_HUB_TOOL_DEFS: ForemanToolDef[] = [...FOREMAN_CONVERSATION_TOOL_NAMES.map(accountToolDef), ...FOREMAN_CONVERSATION_CARD_TOOL_DEFS]
 const BRAIN_FILING_HUB_TOOL_DEFS: ForemanToolDef[] = FOREMAN_BRAIN_FILING_TOOL_NAMES.map(accountToolDef)
+// Past the 64 tools a box that has not been updated takes: there, an organization's install instructions
+// open the first conversation only, with nothing to end them.
+const INSTALL_HUB_TOOL_DEFS: ForemanToolDef[] = [...FOREMAN_INSTALL_TOOL_DEFS]
 
 // The account MCP server tells an outside assistant that signing in stays in the app. The Chief of
 // Staff adds through add_vault_entry and opens the Vault on what is left for the user.
 const VAULT_ADDING_IN_THE_APP = 'Signing an entry in and typing its credentials happen in the Rerun app (workspace menu, Vault), never here: add_vault_entry adds an app or a custom MCP server without any.'
 const VAULT_ADDING_BY_THE_FOREMAN =
     "Nothing is ever typed here: add an entry with add_vault_entry, a key with request_secret and its vault option, and open_vault on one that waits on a sign-in. Read it before plugging an app into a coworker, and when a coworker says it cannot reach an app: an entry waiting on a sign-in is the usual cause. You act with the rights of the person you are talking to: when a Vault tool refuses, say what it takes (an admin, or Can manage on the coworker's Box) rather than trying again."
+const VARIABLE_MOVED_BY_THE_FOREMAN = 'A key the user already gave as a variable, yours or a coworker\'s, reaches other coworkers with move_variable_to_vault, never by asking for it again.'
 const PENDING_CARDS_ANSWERED =
     'Asked to clear their inbox, to answer what waits on them or to tell a coworker yes: read the cards, answer the ones the user gave you the answer to or plainly decided already, and ask them with ask_user about the rest instead of guessing. Then tell them, card by card, what you answered.'
 
 // What to do with what list_vault and list_pending_cards find goes to a chat only: a check-in reads, and
 // holds none of the tools these rules send it to.
-function forAChat(def: ForemanToolDef): ForemanToolDef {
+function forAChat(def: ForemanToolDef, variableMove: boolean): ForemanToolDef {
     if (def.name === 'list_pending_cards') return { ...def, description: `${def.description} ${PENDING_CARDS_ANSWERED}` }
-    if (def.name === 'list_vault') return { ...def, description: def.description.replace(VAULT_ADDING_IN_THE_APP, VAULT_ADDING_BY_THE_FOREMAN) }
+    if (def.name === 'list_vault') return { ...def, description: def.description.replace(VAULT_ADDING_IN_THE_APP, variableMove ? `${VAULT_ADDING_BY_THE_FOREMAN} ${VARIABLE_MOVED_BY_THE_FOREMAN}` : VAULT_ADDING_BY_THE_FOREMAN) }
     return def
 }
 
@@ -105,17 +110,18 @@ type ForemanBriefOptions = { greeting?: boolean; typed?: boolean; allowed?: Work
 
 // What the box can take beyond the belt every box takes: `vault` is a box with ENGINE_CAPABILITY_FOREMAN_VAULT,
 // `brainSkills` one with ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
-// `serviceTarget` one with ENGINE_CAPABILITY_SERVICE_TARGET, `toolRules` one with ENGINE_CAPABILITY_FOREMAN_TOOL_RULES.
-export type ForemanBoxFeatures = { vault?: boolean; brainSkills?: boolean; serviceTarget?: boolean; toolRules?: boolean }
+// `serviceTarget` one with ENGINE_CAPABILITY_SERVICE_TARGET, `toolRules` one with ENGINE_CAPABILITY_FOREMAN_TOOL_RULES,
+// `variableMove` one with ENGINE_CAPABILITY_VAULT_FROM_AGENT_KEYS.
+export type ForemanBoxFeatures = { vault?: boolean; brainSkills?: boolean; serviceTarget?: boolean; toolRules?: boolean; variableMove?: boolean }
 
-function hubToolDefs({ vault = false, brainSkills = false, serviceTarget = false }: ForemanBoxFeatures): ForemanToolDef[] {
-    const defs = [...HUB_TOOL_DEFS, ...(brainSkills ? BRAIN_SKILL_HUB_TOOL_DEFS : []), ...(vault ? [...VAULT_HUB_TOOL_DEFS, ...FOREMAN_BOX_MOVE_TOOL_DEFS, ...ROUTE_HUB_TOOL_DEFS, ...CONVERSATION_HUB_TOOL_DEFS, ...BRAIN_FILING_HUB_TOOL_DEFS] : [])]
+function hubToolDefs({ vault = false, brainSkills = false, serviceTarget = false, variableMove = false }: ForemanBoxFeatures): ForemanToolDef[] {
+    const defs = [...HUB_TOOL_DEFS, ...(brainSkills ? BRAIN_SKILL_HUB_TOOL_DEFS : []), ...(vault ? [...VAULT_HUB_TOOL_DEFS, ...(variableMove ? VARIABLE_MOVE_HUB_TOOL_DEFS : []), ...FOREMAN_BOX_MOVE_TOOL_DEFS, ...ROUTE_HUB_TOOL_DEFS, ...CONVERSATION_HUB_TOOL_DEFS, ...BRAIN_FILING_HUB_TOOL_DEFS, ...INSTALL_HUB_TOOL_DEFS] : [])]
     return serviceTarget ? defs.map(withServiceTarget) : defs
 }
 
 // The tools the hub runs for a box, whatever it can take: a turn the box started on an older brief
 // still reaches them.
-export const FOREMAN_ENGINE_HUB_TOOL_NAMES: ReadonlySet<string> = new Set([...HUB_TOOL_DEFS, ...BRAIN_SKILL_HUB_TOOL_DEFS, ...VAULT_HUB_TOOL_DEFS, ...FOREMAN_BOX_MOVE_TOOL_DEFS, ...ROUTE_HUB_TOOL_DEFS, ...CONVERSATION_HUB_TOOL_DEFS, ...BRAIN_FILING_HUB_TOOL_DEFS].map(def => def.name))
+export const FOREMAN_ENGINE_HUB_TOOL_NAMES: ReadonlySet<string> = new Set([...HUB_TOOL_DEFS, ...BRAIN_SKILL_HUB_TOOL_DEFS, ...VAULT_HUB_TOOL_DEFS, ...VARIABLE_MOVE_HUB_TOOL_DEFS, ...FOREMAN_BOX_MOVE_TOOL_DEFS, ...ROUTE_HUB_TOOL_DEFS, ...CONVERSATION_HUB_TOOL_DEFS, ...BRAIN_FILING_HUB_TOOL_DEFS, ...INSTALL_HUB_TOOL_DEFS].map(def => def.name))
 
 // What a check-in may call on the hub: reads, nothing that creates, changes, sends or runs anything.
 // Named one by one, so a tool added to the belt stays out of a check-in until someone puts it here.
@@ -160,16 +166,16 @@ export const FOREMAN_ON_DEMAND_GROUPS: readonly ForemanToolGroup[] = [
     { name: 'coworker_apps', description: "A coworker's apps from the catalog: search, list, attach, detach; yours are the rerun_hub_service_ tools.", tools: ['search_connectors', 'list_connectors', 'list_agent_connectors', 'attach_connector', 'detach_connector'] },
     // The twin of the Chief of Staff's own db_ tools, which stay in the list: its database section names these.
     { name: 'coworker_databases', description: "A coworker's own database, by its id: its tables, read it, change it; yours are the db_ tools.", tools: ['list_tables', 'coworker_db_query', 'coworker_db_execute'] },
-    { name: 'shares', description: 'Share a coworker as a template other workspaces install.', tools: ['plan_agent_share', 'create_agent_share', 'list_agent_shares', 'revoke_agent_share'] },
+    { name: 'shares', description: 'Share one or more coworkers by a link other workspaces install from.', tools: ['plan_agent_share', 'create_agent_share', 'list_agent_shares', 'revoke_agent_share'] },
     { name: 'coworker_look', description: 'How a coworker looks: colour, eyes, mouth, material, sticker.', tools: [LOOK_TOOL_NAME] },
     { name: 'coworker_capabilities', description: "What a coworker may use: switch its capability families or its self-improvement, only on the user's explicit word.", tools: [CAPABILITIES_TOOL_NAME] },
     { name: 'models', description: 'What the coworkers run on: AI connections, models, the default, the backups, Smart routing and its routes. For any question or change of a model, a subscription or an AI provider.', tools: ['list_ai_connections', 'set_default_model', 'set_backup_models', 'set_model_routes', 'enable_smart_routing_for_all'] },
     { name: 'coworker_skills', description: "Any coworker's skills, by its id; yours are the skill_ tools.", tools: ['list_skills', 'get_skill', 'read_skill_file', 'upsert_skill', 'delete_skill'] },
     { name: 'brain_skills', description: "The skills of the Brain, one copy several coworkers share: list them, read one, change what one says once the user approved, share a coworker's skill into it, change who uses one, delete one.", tools: ['list_brain_skills', 'get_brain_skill', 'update_brain_skill', 'share_skill_to_brain', 'set_brain_skill_audience', 'delete_brain_skill'] },
-    { name: 'conversations', description: "Tidy the coworkers' conversations and the user's own with you: list them, archive, restore or delete several at once.", tools: ['list_conversations', 'archive_conversations', 'restore_conversations', 'delete_conversations'] },
+    { name: 'conversations', description: "The coworkers' conversations and the user's own with you: find one and hand it back as a card that reopens it, read one (the session id they paste is its conversationId), or tidy them (archive, restore or delete several at once).", tools: ['list_conversations', 'show_conversations', 'read_conversation', 'archive_conversations', 'restore_conversations', 'delete_conversations'] },
     { name: 'inbox', description: "The cards your coworkers left waiting on the user (questions, approvals, spends, apps, keys): read them, answer one in the user's name.", tools: ['list_pending_cards', 'answer_card'] },
     { name: 'members', description: 'Invite people to the workspace by email.', tools: ['invite_members'] },
-    { name: 'vault', description: 'The Vault, where the apps, keys and MCP servers of the coworkers are kept once and lent to them.', tools: ['list_vault', 'add_vault_entry', 'attach_vault_entry', 'detach_vault_entry', 'share_vault_entry', 'rename_vault_entry', 'delete_vault_entry'] },
+    { name: 'vault', description: 'The Vault, where the apps, keys and MCP servers of the coworkers are kept once and lent to them.', tools: ['list_vault', 'add_vault_entry', 'move_variable_to_vault', 'attach_vault_entry', 'detach_vault_entry', 'share_vault_entry', 'rename_vault_entry', 'delete_vault_entry'] },
 ]
 
 // Its own name and the company website are asked for once, when the workspace is new: past that, a
@@ -227,6 +233,20 @@ function intentSent(name: ForemanClientToolName, state: ForemanState, { surface 
     return BOARD_INTENT_TOOL_NAMES.has(name) || (!!vault && !isMobileApp(state) && VAULT_INTENT_TOOL_NAMES.has(name))
 }
 
+// A tool whose answer is a card the chat draws: an assistant outside Rerun (`api`) would get an empty
+// answer, so there it finds the conversations with list_conversations and names them.
+const CARD_HUB_TOOL_NAMES = new Set<string>(FOREMAN_CONVERSATION_CARD_TOOL_DEFS.map(def => def.name))
+
+function drawnOn(name: string, surface: ForemanTurnSurface | undefined): boolean {
+    return surface !== 'api' || !CARD_HUB_TOOL_NAMES.has(name)
+}
+
+const INSTALL_TOOL_NAMES = new Set<string>(FOREMAN_INSTALL_TOOL_DEFS.map(def => def.name))
+
+function installStillOwed(name: string, state: ForemanState): boolean {
+    return !INSTALL_TOOL_NAMES.has(name) || pendingForemanInstall(state.foreman) !== null
+}
+
 // `allowed`: what the organization that runs the workspace leaves its client; a tool it closed is
 // refused by the hub anyway, so the Chief of Staff is not handed it to offer.
 // `planCard`: the turn is read where the plan card is drawn (drawsPlanCard), so offer_subscription is on the belt.
@@ -235,6 +255,6 @@ function intentSent(name: ForemanClientToolName, state: ForemanState, { surface 
 export function foremanEngineBrief(state: ForemanState, options: ForemanBriefOptions & ForemanBoxFeatures = {}): ForemanBrief {
     const brand = brandOf(state)
     const allowed = options.allowed ?? FULL_ACCESS
-    const tools = [...hubToolDefs(options).filter(def => toolAllowed(allowed, def.name)).map(forAChat).map(def => spec(def, 'hub', brand)), ...FOREMAN_CLIENT_TOOL_DEFS.filter(def => intentSent(def.name, state, options)).map(def => spec(def, 'intent', brand))]
+    const tools = [...hubToolDefs(options).filter(def => toolAllowed(allowed, def.name) && drawnOn(def.name, options.surface) && installStillOwed(def.name, state)).map(def => forAChat(def, !!options.vault && !!options.variableMove)).map(def => spec(def, 'hub', brand)), ...FOREMAN_CLIENT_TOOL_DEFS.filter(def => intentSent(def.name, state, options)).map(def => spec(def, 'intent', brand))]
     return { instructions: foremanEngineInstructions(state, options), tools, toolsOnDemand: toolsOnDemand(tools, state) }
 }

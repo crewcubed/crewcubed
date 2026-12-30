@@ -340,10 +340,19 @@
                 "none": "僅顯示表單",
                 "colors": "您的顏色",
                 "image": "您的圖片"
+            },
+            "password": {
+                "title": "密碼登入",
+                "description": "電子郵件驗證碼以外的方式",
+                "off": {
+                    "title": "要關閉密碼登入嗎？",
+                    "description": "所有客戶的密碼都會被清除。",
+                    "confirm": "關閉"
+                }
             }
         },
         "iconProblems": {
-            "type": "請使用 PNG、JPEG 或 WebP 圖片",
+            "type": "請使用 PNG、JPEG、SVG 或 WebP 圖片",
             "notSquare": "這張圖片為 {width} × {height} px：必須是正方形",
             "tooSmall": "這張圖片寬 {width} px：需要 512 px 以上",
             "tooLarge": "這張圖片超過 8 MB",
@@ -471,8 +480,7 @@
                 "title": "在您的網域下發布頁面",
                 "description": "您的客戶發布的每個頁面，都會在此網域下取得自己的網址。",
                 "domain": "網域",
-                "invalid": "請輸入以 pages. 開頭的網域，例如 pages.acme.com",
-                "apex": "請使用子網域，例如 pages.{hostname}",
+                "invalid": "請輸入網域，例如 clients.acme-sites.com",
                 "submit": "新增網域"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "行動版 + 桌面版"
             },
             "perYear": "/ 年",
+            "perMonth": "/ 月",
+            "pricePerYear": "{amount} / 年",
+            "pricePerMonth": "{amount} / 月",
             "save": "省下 {amount}",
+            "savePerMonth": "每月省下 {amount}",
             "setup": "設定費 <strike>{amount}</strike> 免費",
+            "setupOffered": "免設定費",
+            "setupOnce": "設定費 {amount}，隨首月一次收取",
+            "commitment": "承諾 {months} 個月，之後按月續訂",
             "buy": "購買",
             "ask": "聯絡我們",
             "asked": "已送出請求",

@@ -61,6 +61,41 @@ export const vaultComposioSchema = z.object({
 })
 export const vaultAppSchema = z.object({ appSlug: z.string(), serverName: z.string(), accountLabel: z.string().optional() })
 
+export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
+export type ApiMethod = (typeof API_METHODS)[number]
+
+// An https address with no credentials, query nor fragment of its own: every request stays under it.
+export function isApiBaseUrl(text: string): boolean {
+    if (!URL.canParse(text)) return false
+    const url = new URL(text)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash && !text.includes('?') && !text.includes('#')
+}
+
+// An API the coworkers call without a shell (`api_request`): the methods allowed under one address, and
+// the variables of the item's `.env` the engine reads the credentials from, added to each request and
+// never handed to the coworker. Only the names are here.
+export const vaultApiAuthSchema = z.discriminatedUnion('scheme', [
+    z.object({ scheme: z.literal('none') }),
+    z.object({ scheme: z.literal('basic'), usernameVar: vaultEnvKeySchema, passwordVar: vaultEnvKeySchema }),
+    z.object({ scheme: z.literal('bearer'), tokenVar: vaultEnvKeySchema }),
+])
+export type VaultApiAuth = z.infer<typeof vaultApiAuthSchema>
+export const vaultApiSchema = z.object({
+    baseUrl: z.string().max(2000).refine(isApiBaseUrl, 'an https:// address without credentials, query or fragment'),
+    methods: z
+        .array(z.enum(API_METHODS))
+        .min(1)
+        .transform(methods => API_METHODS.filter(method => methods.includes(method))),
+    auth: vaultApiAuthSchema,
+})
+export type VaultApi = z.infer<typeof vaultApiSchema>
+
+export function vaultApiVariables(auth: VaultApiAuth): string[] {
+    if (auth.scheme === 'basic') return [auth.usernameVar, auth.passwordVar]
+    if (auth.scheme === 'bearer') return [auth.tokenVar]
+    return []
+}
+
 export const VAULT_ACCOUNT_LABEL_MAX = 60
 export const VAULT_ENTRY_NAME_MAX = 120
 
@@ -116,11 +151,18 @@ const itemFields = {
     // The non-secret inputs of the install form, kept so a reconfigure opens filled in.
     config: z.record(z.string(), z.string()).default({}),
     mcpServers: z.array(mcpServerSchema).default([]),
+    // "Ask before posting" as the person set it, kept on the item so it outlives its servers: a refused
+    // key empties them, and the next compile reads it back. The engine holds each server's own flag;
+    // an older box drops this one, and the servers' flags are all that remain.
+    askBeforeWriting: z.boolean().optional(),
     skills: z.array(vaultSkillSchema).default([]),
     oauth: vaultOAuthSchema.optional(),
     managed: vaultManagedSchema.optional(),
     composio: vaultComposioSchema.optional(),
     app: vaultAppSchema.optional(),
+    // On a secret only: the API its variables open, called by `api_request`. Only once the box lists
+    // `vault.api`: an older one drops it and hands the variables to the shell.
+    api: vaultApiSchema.optional(),
     // Set on an extra account of an app: it suffixes the item's server names and variables, so a
     // second Gmail never collides with the first one on a coworker holding both.
     instanceId: z.string().optional(),
@@ -130,6 +172,17 @@ const itemFields = {
 // its connection reported.
 export function vaultAccountLabel(item: { label?: string; customLabel?: string }): string | undefined {
     return item.customLabel ?? item.label
+}
+
+// "Name this account", on the web and the phone: two accounts of one app never share a name.
+export function vaultAccountNameTaken(name: string, others: readonly string[]): boolean {
+    const wanted = name.trim().toLowerCase()
+    return others.some(other => other.toLowerCase() === wanted)
+}
+
+// The names offered under the field, in order: none empty, typed already, or taken.
+export function vaultAccountNameIdeas(candidates: readonly (string | null | undefined)[], typed: string, others: readonly string[]): string[] {
+    return [...new Set(candidates.filter((idea): idea is string => !!idea && idea !== typed && !vaultAccountNameTaken(idea, others)))]
 }
 
 // `item.json`. `agentIds` are the box's own agent ids, the coworkers attached to the item. Kept as is
@@ -202,6 +255,19 @@ export const createVaultItemSchema = z.object({
 })
 export type CreateVaultItemInput = z.input<typeof createVaultItemSchema>
 
+// A key a coworker already holds as one of its own variables becomes a secret of the Vault, on the box,
+// so its value never travels: the hub names the variables, never reads them. They leave the coworker
+// once the secret holds them.
+export const moveAgentKeysToVaultSchema = z.object({
+    agentId: z.string().min(1),
+    keys: z.array(vaultEnvKeySchema).min(1),
+    name: itemFields.name,
+    agentIds: z.array(z.string()).default([]),
+    sharedWithAll: z.boolean().default(false),
+    createdBy: z.string().nullable().default(null),
+})
+export type MoveAgentKeysToVaultInput = z.input<typeof moveAgentKeysToVaultSchema>
+
 // Everything but the kind, the attachments and the stored secrets, which have routes of their own.
 export const updateVaultItemSchema = z
     .object({
@@ -213,6 +279,7 @@ export const updateVaultItemSchema = z
         authMethodId: z.string().nullable(),
         config: z.record(z.string(), z.string()),
         mcpServers: strictServers,
+        askBeforeWriting: z.boolean(),
         skills: z.array(vaultSkillSchema),
         oauth: vaultOAuthSchema.nullable(),
         managed: vaultManagedSchema.nullable(),
