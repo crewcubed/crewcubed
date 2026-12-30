@@ -13,7 +13,7 @@ import { otherWorkspaceRowScript } from './other-workspace-row-script'
 import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
 import { inviteDeptsScript } from './invite-depts-script'
-import { whatsNewScript } from './whats-new-script'
+import { WHATS_NEW_CSS, whatsNewScript } from './whats-new-script'
 import { openAskedScreenScript } from './open-settings-script'
 import { newDeptMenuScript } from './new-dept-menu-script'
 import { barHoleScript } from './bar-hole-script'
@@ -130,6 +130,7 @@ ${barHoleScript(withCollab)}
         + '[data-crew-cubed-boxes] > section[data-crew-cubed-hq] { order: 1 }'
         + ${JSON.stringify(RECENT_LIST_CSS)}
         + ${JSON.stringify(PINS_CSS)}
+        + ${JSON.stringify(WHATS_NEW_CSS)}
 
     function board() {
         let node = document.getElementById(BOARD_ID)

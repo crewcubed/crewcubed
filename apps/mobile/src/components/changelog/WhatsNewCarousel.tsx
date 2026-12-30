@@ -1,4 +1,4 @@
-import type { WhatsNewEntry } from '@rerun/contracts'
+import { homeWords, newsWords, type WhatsNewEntry } from '@rerun/contracts'
 import { useRef, useState } from 'react'
 import { ScrollView, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, withTiming } from 'react-native-reanimated'
@@ -6,9 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
 import { WhatsNewVisual } from '@/components/changelog/WhatsNewVisual'
+import { currentLeadKind } from '@/config/crew-cubed-lead' // [CREW-CUBED] our words
 import { AppText } from '@/components/ui/AppText'
 import { Button } from '@/components/ui/Button'
 import { GLASS_BUTTON_SIZE, GlassButton } from '@/components/ui/GlassButton'
+import { currentLocale } from '@/i18n/translator' // [CREW-CUBED] our words
 import { offsetFromStart, offsetOfPage, usePagePlacement } from '@/lib/reading-direction'
 import { EASE_OUT, MOTION } from '@/theme/motion'
 import { useTheme } from '@/theme/theme'
@@ -72,6 +74,12 @@ export function WhatsNewCarousel({ entries, onDone }: Props) {
     )
 }
 
+// [CREW-CUBED] The hub's announcement in our words (docs/crew-cubed/whats-new.md).
+function inOurWords(text: string): string {
+    const words = newsWords(text, currentLocale() === 'en')
+    return currentLeadKind() === 'butler' ? homeWords(words) : words
+}
+
 function Page({ entry, card }: { entry: WhatsNewEntry; card: number }) {
     const theme = useTheme()
     return (
@@ -81,10 +89,10 @@ function Page({ entry, card }: { entry: WhatsNewEntry; card: number }) {
             </View>
             <View style={{ alignItems: 'center', gap: spacing.sm, maxWidth: 340 }}>
                 <AppText variant="title" style={{ textAlign: 'center' }}>
-                    {entry.title}
+                    {inOurWords(entry.title)}
                 </AppText>
                 <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
-                    {entry.body}
+                    {inOurWords(entry.body)}
                 </AppText>
             </View>
         </View>
