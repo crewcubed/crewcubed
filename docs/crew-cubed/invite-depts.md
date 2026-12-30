@@ -33,7 +33,8 @@ picks wait with the Crew Cubed service.
 Preferences → Invite Members (`apps/mobile/src/components/settings/invite/InviteScreen.tsx`), for admins. The hub's own
 call for the phone takes an address only and gives every Dept., so the service sends the invitation:
 `POST /v1/members/invite` `{ email, deptIds }`, where `null` is every Dept. and an empty list none. It keeps the picks
-first, then calls the organization API's `addWorkspaceMember` as a Member. The hub sends its usual email, in the
-brand's name instead of the admin's. Another role, a pending invitation and withdrawing one stay on the desktop.
+first, then calls the organization API's `addWorkspaceMember` as a Member. The email is ours
+(`lib/invite-email.ts`: Butler for a Personal workspace, Chief for a Work one); the hub's own goes out only when ours cannot.
+An invitation made on the desktop still goes out with the hub's email. Another role, a pending invitation and withdrawing one stay on the desktop.
 
 The question about the team in the first-time setup still uses the hub's call: every Dept.

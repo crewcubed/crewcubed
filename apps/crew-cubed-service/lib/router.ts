@@ -14,6 +14,7 @@ import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, renameWorkspace, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
+import { sendWaitingInvites } from './invite-email.js'
 import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
 import { isLiveKey, stripeClient, verifyStripeSignature } from './stripe.js'
 import { buyCredits } from './credits.js'
@@ -123,6 +124,8 @@ export function personalFor(setting = ''): (email: string | null) => boolean {
     return email => testers.has((email ?? '').trim().toLowerCase())
 }
 
+const mailer = (env: ServiceEnv, send: typeof fetch) => (env.RESEND_API_KEY ? resendMail(env.RESEND_API_KEY, env.SIGN_UP_EMAIL_FROM ?? 'Crew Cubed <chief@crewcubed.com>', send) : null)
+
 // Null while sign-ups are not made here (SIGN_UPS): the HQ Chief makes them then.
 function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): SignUpDeps | null {
     if (env.SIGN_UPS !== 'on' || !env.HUB_ORIGIN || !env.ORG_KEY_APP || !env.KV_REST_API_URL || !env.KV_REST_API_TOKEN) return null
@@ -130,7 +133,7 @@ function signUpDeps(env: ServiceEnv, deps: UpgradeDeps, send: typeof fetch): Sig
     return {
         ...deps,
         signUpOrg: signUpClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }),
-        sendMail: env.RESEND_API_KEY ? resendMail(env.RESEND_API_KEY, env.SIGN_UP_EMAIL_FROM ?? 'Crew Cubed <chief@crewcubed.com>', send) : null,
+        sendMail: mailer(env, send),
         wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
         personalWorkspaces: personalFor(env.PERSONAL_WORKSPACES),
         prepareChief: async workspaceId => {
@@ -236,6 +239,8 @@ async function chiefLinkSweep(req: Request, env: ServiceEnv, send: typeof fetch)
     // Whoever joined since: the Depts. picked in their invitation (lib/invite-depts.ts).
     const depts = await sweepInviteDepts(org, inviteKv(env, send)).catch(err => ({ error: err instanceof Error ? err.message : 'unknown' }))
     console.log('[crew-cubed-service] invite depts sweep', JSON.stringify(depts))
+    const invites = await sendWaitingInvites(org, inviteKv(env, send), mailer(env, send)).catch(err => ({ error: err instanceof Error ? err.message : 'unknown' }))
+    console.log('[crew-cubed-service] invite emails', JSON.stringify(invites))
     return Response.json(result)
 }
 
@@ -368,7 +373,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (dept && req.method === 'DELETE') return jsonResponse(await deleteDept(org, caller, decodeURIComponent(dept)))
         if (path === '/v1/members/depts' && req.method === 'GET') return jsonResponse(await inviteDepts(org, inviteKv(env, send), caller))
         if (path === '/v1/members/depts' && req.method === 'POST') return jsonResponse(await saveInviteDepts(org, inviteKv(env, send), caller, body))
-        if (path === '/v1/members/invite' && req.method === 'POST') return jsonResponse(await inviteMember(org, inviteKv(env, send), caller, body))
+        if (path === '/v1/members/invite' && req.method === 'POST') return jsonResponse(await inviteMember(org, inviteKv(env, send), mailer(env, send), caller, body))
         if (req.method === 'GET' && path === '/v1/abilities') return jsonResponse(await abilities(org, caller))
         if (req.method === 'GET' && path === '/v1/picture-names') return jsonResponse(await pictureNames(org))
         if (req.method === 'GET' && path === '/v1/upgrades') return jsonResponse(await upgradesView(upgradeDeps(env, org, send), caller))

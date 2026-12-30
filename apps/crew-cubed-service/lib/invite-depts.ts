@@ -8,9 +8,11 @@ import { listBoxes } from './depts.js'
 import { ServiceError } from './errors.js'
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
 import { requireAdmin, type Caller } from './identity.js'
+import { invite } from './invite-email.js'
 import type { KvCommand } from './kv.js'
+import type { SendMail } from './signup-email.js'
 
-type Org = OrgCall<'listBoxes' | 'listBoxMembers' | 'listWorkspaceMembers' | 'setBoxMemberAccess' | 'addWorkspaceMember'>
+type Org = OrgCall<'listBoxes' | 'listBoxMembers' | 'listWorkspaceMembers' | 'setBoxMemberAccess' | 'addWorkspaceMember' | 'getWorkspace'>
 
 const ALREADY_IN = 'This person is already in your workspace. Set their Depts. in the desktop app: Settings, then Members.'
 const INDEX = 'invite-depts:v1:workspaces'
@@ -70,7 +72,7 @@ export async function saveInviteDepts(org: Org, kv: KvCommand, caller: Caller, b
 
 // The phone's invitation: its hub call takes an address only and gives every Dept., so the organization key sends it,
 // as a Member and in the brand's name. The picks are kept first: an invitation never goes out without them.
-export async function inviteMember(org: Org, kv: KvCommand, caller: Caller, body: unknown, now?: number): Promise<SentInvitation> {
+export async function inviteMember(org: Org, kv: KvCommand, sendMail: SendMail | null, caller: Caller, body: unknown, now?: number): Promise<SentInvitation> {
     requireAdmin(caller)
     const input = memberInvitationSchema.safeParse(body)
     if (!input.success) throw new ServiceError('badInput', input.error.issues[0]?.message ?? 'The request is not valid.')
@@ -78,7 +80,7 @@ export async function inviteMember(org: Org, kv: KvCommand, caller: Caller, body
     if ((await peopleOf(org, caller.workspaceId)).members.some(member => sameAddress(member.email, email))) throw new ServiceError('badInput', ALREADY_IN)
     const saved = await saveInviteDepts(org, kv, caller, { email, deptIds: deptIds ?? [] }, now)
     try {
-        await org('addWorkspaceMember', { params: { workspaceId: caller.workspaceId }, body: { email, role: 'member', boxScope: deptIds === null ? 'all' : 'assigned' } })
+        await invite(org, kv, sendMail, caller.workspaceId, { email, role: 'member', boxScope: deptIds === null ? 'all' : 'assigned' })
     } catch (err) {
         if (err instanceof HubFailed && err.reason === 'seatLimit') throw new ServiceError('badInput', 'Your workspace has no place left for another person.')
         throw err
