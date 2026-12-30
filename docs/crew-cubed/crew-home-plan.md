@@ -218,6 +218,9 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
 - **Service.** `GET /v1/workspaces/other` says what to show (`unavailable`, `none`, `making`, `ready`);
   `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
   or `:work` after it, so a second call can never make a second one.
+- **In their list.** The hub takes an invitation only when somebody signs in, and this person is signed in already, so a
+  reload alone never showed the new workspace (seen on the first real one, 2026-12-29). When `GET` answers `ready`, the
+  service has the hub take it, as that person, once (`joinReady`).
 
 - **Its name.** The same question asks what to call it. Left empty, it is "My Home" or "My Business"; a name typed here is cut to 45 characters. Phone: the
   one-field dialog. Desktop: a small window with a form and no scripts (`name-window.ts`), as Electron's dialogs have
