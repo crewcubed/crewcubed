@@ -137,6 +137,11 @@ describe('One-Card Setup', () => {
         expect((await t.chief('crew_set_up', asked)).text).toContain('Front Desk already has a Crew Member called Stella')
     })
 
+    it('makes a Wing for each of the five of a Home Crew on one card', async () => {
+        const t = setup()
+        expect((await t.chief('crew_set_up', { newDepts: ['Kitchen', 'Money', 'Calendar', 'Shopping', 'Entertainment'] })).error).toBeFalsy()
+    })
+
     it.each([
         ['one thing alone', { newDepts: ['Office'] }],
         ['nothing', {}],
@@ -151,6 +156,7 @@ describe('One-Card Setup', () => {
         ['a name the Core Crew brings to that Dept.', { ...SORTED, members: [member('Stella', 'Office')] }],
         ['two of one name', { members: [member('Nora'), member('nora')] }],
         ['a second Chief', { members: [member('Chief')] }],
+        ['too many Depts.', { newDepts: ['A', 'B', 'C', 'D', 'E', 'F'] }],
         ['too many', { members: ['A', 'B', 'C', 'D', 'E'].map(name => member(name)) }],
         ['a field of its own', { members: [{ ...member('Nora'), tools: {} }] }],
         ['cubes of its own', { members: [member('Nora')], cubes: [{ id: 'x', name: 'x' }] }],
