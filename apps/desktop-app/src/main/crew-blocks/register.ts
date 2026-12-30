@@ -287,6 +287,11 @@ async function readTown(): Promise<void> {
     }
 }
 
+// A look was changed outside the page: Crew HQ shows it without waiting for its next read.
+export function readCrewAgain(): void {
+    if (live() && state() !== 'hidden') void readTown()
+}
+
 async function readConversations(): Promise<void> {
     if (readingOverview || !live() || !workspaceId) return
     readingOverview = true

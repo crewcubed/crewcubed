@@ -8,6 +8,7 @@ import { coreCrewsNavScript } from './core-crews-nav-script'
 import { upgradesNavScript } from './upgrades-nav-script'
 import { shareLinkScript } from './share-link-script'
 import { updateCheckScript } from './update-check-script'
+import { makeCubeScript } from './make-cube-script'
 import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
 import { inviteDeptsScript } from './invite-depts-script'
@@ -202,6 +203,7 @@ ${barHoleScript()}
 ${faceMenuScript()}
 ${updateCheckScript()}
 ${lookPictureScript()}
+${makeCubeScript()}
 ${whatsNewScript()}
 ${rewindScript()}
 ${inviteDeptsScript()}
@@ -222,6 +224,7 @@ ${openAskedScreenScript()}
         drawOurShareLinks()
         watchUpdateChecks()
         watchLookPictures()
+        drawMakeCube()
         drawWhatsNew()
         drawRewind()
         drawInviteDepts()

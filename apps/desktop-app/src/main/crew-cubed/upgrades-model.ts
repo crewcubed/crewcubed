@@ -15,7 +15,7 @@ export function upgradesCall(service: string, token: string, workspace: string, 
 }
 
 // A call to the Crew Cubed service as the person signed in to the main window, in its workspace.
-export function serviceRequest(service: string, token: string, workspace: string, path: string, method: 'GET' | 'POST', body?: unknown): ServiceCall {
+export function serviceRequest(service: string, token: string, workspace: string, path: string, method: 'GET' | 'POST' | 'PUT', body?: unknown): ServiceCall {
     return {
         url: `${service}${path}`,
         init: {
