@@ -6,7 +6,7 @@
 // inside hostedPageScript's function, after faceMenuScript (fiberOf); drawMakeCube() is called on every update.
 import { CUBE_MAKER_STRINGS } from '../../shared/crew-cube-maker/strings'
 
-export const MAKE_CUBE_ATTRIBUTE = 'data-crew-cubed-make-cube'
+const MAKE_CUBE_ATTRIBUTE = 'data-crew-cubed-make-cube'
 
 export function makeCubeScript(): string {
     return `

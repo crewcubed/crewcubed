@@ -165,11 +165,15 @@ async function costChecks(app, page, load) {
     url.searchParams.delete('hqdemo')
     await page.goto(url.toString())
     await page.waitForFunction((n) => document.querySelectorAll('.hq-character').length >= n, load.agents.length - 2, { timeout: 60000 })
-    await page.evaluate(() => window.crewHqDebug.play('desk-chat'))
+    // A full building always has a scene on: offline, theirs end and none starts.
+    fakeHub.current = { ...load, agents: load.agents.map((agent) => ({ ...agent, status: 'offline' })) }
+    await pushStatuses(app, { ...snapshot, chief: snapshot.chief && { ...snapshot.chief, status: 'offline' } }, () => 'offline')
     await page.waitForFunction(() => window.crewHqDebug.playing().length === 0 && window.crewHqDebug.effects() === 0, null, { timeout: 60000, polling: 50 })
     const between = await debug('animations')
     console.log(`[e2e] between scenes: ${between} animations`)
     if (between !== 0) ok = false
+    fakeHub.current = load
+    await pushStatuses(app, snapshot, (_, k) => (k % 2 ? 'idle' : 'working'))
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.evaluate(() => window.crewHqDebug.play('coffee'))

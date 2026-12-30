@@ -3,7 +3,7 @@
 // The phone's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): the board Home already
 // holds as the model's HqInput, and how each character is drawn. Pure, so it is tested without a screen.
 
-import { CUSTOM_CUBE_SIDES, customCubeCodeWorn, customCubeOf, HQ_CHIEF_OF_STAFF_ID, hqSetIdFor, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type CustomCube, type CustomCubeCodes, type HqInput, type HqStatus } from '@rerun/contracts'
+import { CUSTOM_CUBE_SIDES, customCubeCodeWorn, customCubeOf, customCubeTop, HQ_CHIEF_OF_STAFF_ID, hqSetIdFor, hqStatusOf, pickedCubeIndex, pickHidesPicture, type Box, type CustomCube, type CustomCubeCodes, type HqInput, type HqStatus } from '@rerun/contracts'
 
 import { CUBES as CUBES_BUNDLED, cubeOf } from '@/components/buddy/cubes'
 import { pictureAddress } from '@/components/buddy/picture'
@@ -38,7 +38,7 @@ export function hqInputFrom(board: HqBoard): HqInput {
 
 // Insets of the body box in % of a cube's picture: what is left once the picture's own arms and held
 // props are clipped off (style B). `upload`: a customer's photo, shown whole in a rounded frame.
-export type HqBody = { l: number; r: number; t: number; b?: number }
+type HqBody = { l: number; r: number; t: number }
 // `limbs`: the cube's own arm and leg pictures; null where the app has none (uploads, unbundled cubes).
 // `custom`: a cube the customer made, drawn from its parts instead of the source.
 // `whole`: the source is the cube's body art (the desktop's art/bodies), drawn unclipped.
@@ -46,20 +46,24 @@ export type HqFace = { source: number | string; kind: 'cube' | 'upload'; body: H
 
 const CUBE_BODIES = bodies.cubes as Record<string, HqBody & { colour: string }>
 const FALLBACK_COLOUR = '#64748b'
-const CHIEF_PICTURE: number = require('../../../assets/images/chief.png')
 
 // Like the desktop (HQ/adapt.ts): only a picture uploaded for this Crew Member (its `upload` is the
-// `image` it wears) is a photo in a frame. Every library picture is a cube, clipped to its body. A cube
-// the app bundles (named in the picture's address, or picked in its look) is drawn from the bundle;
+// `image` it wears) is a photo in a frame. Every library picture is a cube. A cube the app bundles (named
+// in the picture's address, or picked in its look) is drawn from its own body art;
 // any other library picture is drawn as it came, with the fallback body box.
-const CHIEF_FACE: HqFace = { source: CHIEF_PICTURE, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: HQ_LIMB_ART.chief ?? null }
+function cubeFace(name: string): HqFace {
+    const body = CUBE_BODIES[name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
+    const file = name.toLowerCase()
+    return { source: HQ_BODY_ART[file] as number, kind: 'cube', body, colour: body.colour, limbs: HQ_LIMB_ART[file] ?? null, whole: true }
+}
+const CHIEF_FACE = cubeFace('Chief')
 
 // `names`: the library's picture names by id; a library picture named after a cube (or Chief, the 41st) is that cube.
 export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: string, names: Record<string, string> = {}, codes: CustomCubeCodes = {}): HqFace {
     const look = coworker.look ?? null
     const picture = pickHidesPicture(look) ? undefined : pictureAddress(look?.image?.url, apiUrl)
     const custom = picture ? customCubeOf(customCubeCodeWorn(look, codes)) : null
-    if (custom && picture) return { source: picture, kind: 'cube', body: { ...bodies.fallback, ...CUSTOM_CUBE_SIDES }, colour: custom.color, limbs: null, whole: true, custom }
+    if (custom && picture) return { source: picture, kind: 'cube', body: { ...CUSTOM_CUBE_SIDES, t: customCubeTop(custom) }, colour: custom.color, limbs: null, whole: true, custom }
     const named = picture?.toLowerCase().match(/(?:^|\/)(?:cube-)?([a-z]+)(?:@\dx)?\.(?:png|webp|jpe?g)(?:[?#].*)?$/)?.[1]
     const servedCube = named ? CUBES_BUNDLED.find(cube => cube.name.toLowerCase() === named) : undefined
     const libraryName = picture && look?.image?.id ? names[look.image.id]?.trim().toLowerCase() : undefined
@@ -70,13 +74,7 @@ export function hqFaceOf(coworker: Pick<HomeCoworker, 'id' | 'look'>, apiUrl: st
     if (uploaded) return { source: picture, kind: 'upload', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
     if (libraryName?.includes('chief')) return CHIEF_FACE
     const bundled = servedCube ?? namedCube ?? picked ?? (picture ? undefined : cubeOf(coworker.id, look))
-    if (bundled) {
-        const shape = CUBE_BODIES[bundled.name] ?? { ...bodies.fallback, colour: FALLBACK_COLOUR }
-        const limbs = CUBE_BODIES[bundled.name] ? (HQ_LIMB_ART[bundled.name.toLowerCase()] ?? null) : null
-        const whole = HQ_BODY_ART[bundled.name.toLowerCase()]
-        if (whole !== undefined) return { source: whole, kind: 'cube', body: shape, colour: shape.colour, limbs, whole: true }
-        return { source: bundled.image, kind: 'cube', body: shape, colour: shape.colour, limbs }
-    }
+    if (bundled) return cubeFace(bundled.name)
     return { source: picture as string, kind: 'cube', body: bodies.fallback, colour: colourOf(FALLBACK_COLOUR), limbs: null }
 }
 

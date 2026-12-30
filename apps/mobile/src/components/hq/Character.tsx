@@ -5,7 +5,7 @@
 // pictures (shapes in its colour where it has none) turned by plain transforms, in the still pose of its status, with the status mark. A tap opens
 // its chat. The rig's values are registered in the cast, where the driver moves them.
 
-import { CUBE_HAND_REACH, cubeArmRoom, cubeBodyDrop, cubeLimbBox, customCubeArm, customCubeInHq, customCubeTorso, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type CubeLimb, type CubeSides, type CustomCube, type HqPose, type HqStatus } from '@rerun/contracts'
+import { CUBE_HAND_REACH, cubeArmRoom, cubeLimbBox, customCubeArm, customCubeInHq, customCubeTorso, HQ_BUBBLE_GLYPHS, HQ_POSES, hqPoseFor, type CubeLimb, type CubeSides, type CustomCube, type HqPose, type HqStatus } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { memo, use, useEffect, useMemo } from 'react'
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
@@ -109,9 +109,8 @@ function Body({ face }: { face: HqFace | null }) {
             </View>
         )
     if (face.whole) return <Image pointerEvents="none" source={face.source} contentFit="contain" style={styles.whole} accessibilityIgnoresInvertColors />
-    const { l, r, t, b = 77 } = face.body
-    const drop = cubeBodyDrop(face.body)
-    const clip = { top: ((t + drop) / 100) * S, right: ((r + 1) / 100) * S, bottom: ((100 - b - drop) / 100) * S, left: ((l + 1) / 100) * S }
+    const { l, r, t } = face.body
+    const clip = { top: (t / 100) * S, right: ((r + 1) / 100) * S, bottom: 0.23 * S, left: ((l + 1) / 100) * S }
     return (
         <View pointerEvents="none" style={[styles.clip, clip]}>
             <Image source={typeof face.source === 'string' ? { uri: face.source } : face.source} contentFit="contain" cachePolicy={typeof face.source === 'string' ? 'memory-disk' : undefined} style={{ position: 'absolute', top: (-t / 100) * S, left: -clip.left, width: S, height: S }} accessibilityIgnoresInvertColors />
@@ -154,7 +153,7 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
                 {sides ? rightArm : leftArm}
                 <Body face={face} />
-                {face && !face.whole && <Hat body={{ ...face.body, t: face.body.t + cubeBodyDrop(face.body) }} upload={face.kind === 'upload'} size={S} />}
+                {face && !(face.whole && face.body.t === 0) && <Hat body={face.body} upload={face.kind === 'upload'} size={S} />}
                 {cap && <View pointerEvents="none" style={[styles.cap, { backgroundColor: cap }]} />}
                 {held.back && (
                     <View pointerEvents="none" style={styles.back}>

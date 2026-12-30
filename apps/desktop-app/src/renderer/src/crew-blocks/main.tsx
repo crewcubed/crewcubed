@@ -189,7 +189,7 @@ function Campus() {
             )}
             <div className={`campus relative min-h-0 flex-1 ${listOpen ? 'list-open' : ''} ${townOnly ? 'town-only' : ''}`}>
                 <div className="campus-stage">
-                    <Building snapshot={snapshot} list={list} strings={strings} chiefPicture={chiefPicture} hidden={hidden} behind={status.state === 'behind'} seasonal={status.seasonalThemes === true} onBattery={status.onBattery} handoffs={handoffs} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
+                    <Building snapshot={snapshot} list={list} strings={strings} hidden={hidden} behind={status.state === 'behind'} seasonal={status.seasonalThemes === true} onBattery={status.onBattery} handoffs={handoffs} reducedMotion={reducedMotion} onAgent={select} onDept={openDept} />
                     {card}
                 </div>
                 {!townOnly && (
