@@ -303,7 +303,7 @@
     "settings": {
         "title": "設定",
         "workspaceSettings": "工作區設定",
-        "eyebrow": "工作區設定 · {group}",
+        "breadcrumb": "導覽路徑",
         "back": "返回應用程式",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "偏好設定",
                 "description": "語言、主題和文字大小。"
+            },
+            "email": {
+                "label": "電子郵件",
+                "description": "同事的電子郵件地址。"
             }
         },
         "signOut": "登出",
@@ -393,6 +397,30 @@
             "desktop": "桌面應用程式",
             "photo": "相片和名稱"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "有可用的更新",
+            "short": "更新",
+            "description": "安裝期間，同事會暫停工作。"
+        },
+        "waiting": {
+            "title": "已排定更新",
+            "short": "已排定",
+            "description": "機器即將重新啟動。"
+        },
+        "failed": {
+            "title": "更新未完成",
+            "short": "更新",
+            "description": "機器仍在使用上一個版本。"
+        },
+        "confirm": {
+            "title": "要更新工作區嗎？",
+            "description": "機器會重新啟動幾秒鐘，進行中的工作將停止。",
+            "action": "更新"
+        },
+        "action": "更新工作區",
+        "dismiss": "隱藏至下次更新"
     },
     "machineState": {
         "backup": {

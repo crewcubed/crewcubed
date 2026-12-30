@@ -7,6 +7,7 @@ import { EmptyState, Glide, useScrollFade } from '@rerun/ui/primitives'
 import { useLocale, useTranslations } from 'next-intl'
 import { memo, useMemo, useState } from 'react'
 
+import { MachineUpdateCard } from '@/components/machine/MachineUpdate'
 import { useMachineAway } from '@/components/machine/useMachineTransition'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -28,6 +29,7 @@ import { CoworkerTile } from '@/components/workspace-view/CoworkerTile'
 import { ForemanTile } from '@/components/workspace-view/ForemanTile'
 import { SidebarBoxList } from '@/components/workspace-view/SidebarBoxList'
 import { SidebarCreateMenu } from '@/components/workspace-view/SidebarCreateMenu'
+import { ShareTeamDialog } from '@/components/agent/share/team/ShareTeamDialog'
 import type { BoxDialogKind } from '@/components/workspace-view/SidebarBoxSection'
 import { useBoxViewer, useCan } from '@/hooks/useBoxAccess'
 import { useCountedUnseenRuns } from '@/hooks/useUnseenGroups'
@@ -198,6 +200,7 @@ function BoxDialogs({ dialog, onClose }: { dialog: { kind: BoxDialogKind; boxId:
         <>
             <RenameBoxDialog space={kind === 'rename' ? box : undefined} open={kind === 'rename'} onOpenChange={closeOn} />
             <BoxAccessDialog spaceId={kind === 'access' && box ? box.id : null} boxName={box?.name} open={kind === 'access'} onOpenChange={closeOn} />
+            <ShareTeamDialog boxId={kind === 'share' && box ? box.id : null} onClose={onClose} />
             <DeleteSpaceDialog
                 open={kind === 'delete'}
                 spaceId={box?.id}
@@ -226,6 +229,7 @@ function SidebarFoot() {
     return (
         <div className="px-3 py-2">
             <div className="flex flex-col gap-2 pb-2 empty:hidden max-sm:hidden">
+                <MachineUpdateCard className="w-full" />
                 <RewindCornerCard className="w-full" />
                 <WhatsNewCornerCard className="w-full" />
                 <DiscordInviteCornerCard className="w-full" />

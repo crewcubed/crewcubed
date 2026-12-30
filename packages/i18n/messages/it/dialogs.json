@@ -329,7 +329,7 @@
         "unavailable": "Questo link di condivisione non è più disponibile",
         "titleNamed": "Aggiungi {name}",
         "title": "Aggiungi questo coworker",
-        "description": "Controlla cosa fa questo coworker, poi mettilo sulla tua board.",
+        "description": "{count, plural, one {Controlla cosa fa questo coworker, poi mettilo sulla tua board.} other {Controlla cosa fanno questi coworker, poi mettili sulla tua board.}}",
         "sentBy": "{name} ti ha inviato una copia di questo coworker. Girerà sul tuo Box.",
         "sentBySomeone": "Qualcuno ti ha inviato una copia di questo coworker. Girerà sul tuo Box."
     },
@@ -657,6 +657,8 @@
         },
         "actions": {
             "controlCenter": "Apri il centro di controllo",
+            "searchConversations": "Cerca nelle tue conversazioni",
+            "preferences": "Apri le tue preferenze",
             "askRerun": "{named, select, yes {Chiedi a {name}, fuori da una chat} other {Chiedi al tuo Chief of Staff, fuori da una chat}}",
             "askRerunAnywhere": "{named, select, yes {Chiedi a {name}, da qualsiasi punto} other {Chiedi al tuo Chief of Staff, da qualsiasi punto}}",
             "holdToTalk": "{named, select, yes {Tieni premuto per parlare con {name}} other {Tieni premuto per parlare con il tuo Chief of Staff}}",

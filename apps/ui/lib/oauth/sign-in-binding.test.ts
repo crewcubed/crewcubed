@@ -1,6 +1,7 @@
 import type { UserActor } from '@/app/api/_auth/access'
 import { fakeSupabase, keeps, writeMethodOf } from '@/test/supabase-fake'
 import { withServiceRole } from '@/test/service-role'
+import { DESKTOP_LINK_TOKEN } from '@rerun/contracts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A sign-in started from the phone or the desktop app ends in a browser with no session: the link the
@@ -26,7 +27,7 @@ vi.mock('@/app/api/_services/custom-mcp.service', () => ({
 }))
 vi.mock('@/app/api/_services/services.service', () => ({ getServiceDetails: vi.fn(), loadManifest: vi.fn(), markComposioAuthorized: vi.fn(), markManagedAuthorized: vi.fn(), markServiceAuthorized: vi.fn() }))
 vi.mock('@/app/api/_services/chat.service', () => ({ resolveAgentTarget: async (agentId: string) => ({ conn: { baseUrl: 'https://engine.test', apiKey: null }, engineAgentId: `engine-${agentId}` }) }))
-vi.mock('@/app/api/_services/vault.service', () => ({ vaultContext: async () => ({ actor: ACTOR, conn: { baseUrl: 'https://engine.test', apiKey: null }, coworkers: [], byEngineId: new Map() }), assertCanAdd: async () => undefined, markVaultEntryAuthorized: async () => undefined }))
+vi.mock('@/app/api/_services/vault.service', () => ({ readItem: async (ctx: { conn: never }, id: string) => (await import('@/lib/engine/vault-client')).getVaultItem(ctx.conn, id), vaultContext: async () => ({ actor: ACTOR, conn: { baseUrl: 'https://engine.test', apiKey: null }, coworkers: [], byEngineId: new Map() }), assertCanAdd: async () => undefined, markVaultEntryAuthorized: async () => undefined }))
 vi.mock('@/lib/engine/vault-client', () => ({
     getVaultItem: async () => VAULT_ITEM,
     getVaultOAuthClient: async () => null,
@@ -133,10 +134,13 @@ describe('a sign-in started from an app', () => {
         expect(engine.writes).toEqual([{ to: `engine-${MEMBER.agentId}`, serverName: 'acme', accessToken: PROVIDER_TOKEN }])
     })
 
+    // The claim fits what the desktop builds already installed accept, or they drop the link (RER-1848).
     it('lands on the Vault entry with the claim the desktop app came back with', async () => {
         const back = await finishInBrowser(startLink({ vaultItem: VAULT_ITEM.id }, 'stable'))
-        expect(back.protocol).not.toBe('rerun:')
-        await claimVaultSignIn(VAULT_ITEM.id, back.searchParams.get('claim')!, { actor: ACTOR })
+        expect(back.protocol).toBe('rerun-desktop:')
+        const claim = back.searchParams.get('claim')!
+        expect(claim).toMatch(DESKTOP_LINK_TOKEN)
+        await claimVaultSignIn(VAULT_ITEM.id, claim, { actor: ACTOR })
         expect(engine.writes).toEqual([{ to: `vault:${VAULT_ITEM.id}`, serverName: 'acme', accessToken: PROVIDER_TOKEN }])
     })
 
@@ -162,7 +166,7 @@ describe('a sign-in started from an app', () => {
         const link = startLink({ server: 'acme' })
         const claim = (await finishInBrowser(link)).searchParams.get('claim')!
 
-        await expect(claimForCoworker(`${jtiOf(link)}.${'A'.repeat(22)}`)).rejects.toMatchObject({ status: 409 })
+        await expect(claimForCoworker(`${jtiOf(link)}${'A'.repeat(22)}`)).rejects.toMatchObject({ status: 409 })
         await claimForCoworker(claim)
 
         expect(engine.writes).toEqual([{ to: `engine-${MEMBER.agentId}`, serverName: 'acme', accessToken: PROVIDER_TOKEN }])

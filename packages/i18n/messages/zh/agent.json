@@ -97,6 +97,19 @@
                 "description": "消息将被永久删除。如需保留，请改为归档。",
                 "confirm": "删除"
             }
+        },
+        "folders": {
+            "title": "文件夹",
+            "new": "新建文件夹",
+            "name": "文件夹名称",
+            "rename": "重命名",
+            "delete": "删除文件夹",
+            "moreFor": "{name} 的更多操作",
+            "moveTo": "移至文件夹",
+            "takeOut": "移出文件夹",
+            "path": "文件夹路径",
+            "up": "返回上一级",
+            "empty": "空文件夹"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "重命名",
         "label": "对话名称",
-        "failed": "无法重命名，请重试。"
+        "failed": "无法重命名，请重试。",
+        "copySessionId": "复制会话 ID",
+        "sessionIdCopied": "会话 ID 已复制",
+        "sessionIdCopyFailed": "无法复制会话 ID"
     },
     "threadBranch": {
         "needs": "待您处理",
@@ -458,6 +474,9 @@
             "label": "无需询问即可消费",
             "description": "跳过费用审批，让定时运行和委派任务在您不在时也能使用付费数据。"
         },
+        "skillWriting": {
+            "label": "创建和编辑技能"
+        },
         "keepConsentBanners": {
             "label": "保留 Cookie 横幅",
             "description": "将同意横幅留在页面上，不接受任何内容，以首次访问者的视角查看网站。"
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "任何持有该 URL 的人都可以启动一次运行。",
         "verificationHmacHelper": "发送方使用共享密钥对原始请求体签名。签名错误或缺失的调用会被拒绝。",
         "verificationBodyTokenHelper": "发送方在请求体中放入共享令牌。系统会先校验，再在同事看到数据前将其移除。",
+        "verificationJwt": "签名令牌（JWT）",
+        "verificationJwtHelper": "发送方使用私钥（RS256 或 ES256）签发短期令牌。令牌须在一小时内过期并带有 jti，且每个令牌只能使用一次。",
+        "publicKey": "Vault 中的公钥",
+        "publicKeyHelper": "在一行中保存发送方公钥的变量：换行写成 \\n 的 PEM、其 base64、JWK 或 JWKS。",
+        "jwtHeader": "令牌请求头",
+        "jwtHeaderHelper": "携带令牌的请求头。令牌前带“Bearer ”也可以。",
+        "jwtIssuer": "签发者",
+        "jwtIssuerHelper": "设置后，令牌的 iss 必须一致。",
+        "jwtAudience": "受众",
+        "jwtAudienceHelper": "设置后，令牌的 aud 必须包含该值。",
+        "trusted": "信任已验证的调用",
+        "trustedHelper": "通过验证的调用会直接启动运行，不再扫描是否夹带指令。同事通过工具读取的内容仍会扫描。",
         "secret": "来自 Vault 的密钥",
         "secretPlaceholder": "选择一个变量",
         "secretHelper": "仅列出已关联到此同事的变量。",
@@ -763,14 +794,13 @@
         "manage": "管理连接"
     },
     "coworkerRoutes": {
-        "title": "路由",
-        "workspaceRoutes": "工作区路由",
-        "ownRoutes": "专属路由",
         "followsReason": "自定义后即可更改此同事的路由",
         "customize": "自定义",
         "reset": "使用工作区路由",
         "editWorkspace": "编辑工作区路由",
-        "full": "最多 {max} 条路由"
+        "full": "最多 {max} 条路由",
+        "resetToBox": "使用 {box} 的路由",
+        "editBox": "编辑 {box} 的路由"
     },
     "runModelField": {
         "label": "模型",
@@ -900,29 +930,30 @@
         "cancel": "取消",
         "packing": "正在打包同事…",
         "createLink": "创建链接",
+        "addCoworkers": "添加同事",
         "carried": {
             "memories": "{count, plural, other {# 条记忆}}",
-            "database": "其数据库（{size}，未扫描密钥）",
+            "database": "{count, plural, other {其数据库（{size}，未扫描密钥）}}",
             "files": "{count, plural, other {# 个工作区文件}}"
         },
         "confirmTitle": "连同数据一起发送 {name}？",
-        "confirmDescription": "副本将包含 {items}。在您撤销之前，持有链接的任何人都能读取全部内容。"
+        "confirmDescription": "{count, plural, other {副本将包含 {items}。在您撤销之前，持有链接的任何人都能读取全部内容。}}"
     },
     "shareAgentLink": {
         "label": "分享链接",
-        "reused": "此同事已有一个相同选项的链接，因此直接提供该链接，而不再创建第二个副本。",
-        "fresh": "持有此链接的任何人都能将此同事的副本添加到自己的看板。您可随时撤销。",
+        "reused": "{count, plural, =1 {此同事已有一个相同选项的链接，因此直接提供该链接，而不再创建第二个副本。} other {这些同事已有一个相同选项的链接，因此直接提供该链接，而不再创建第二个副本。}}",
+        "fresh": "{count, plural, =1 {持有此链接的任何人都能将此同事的副本添加到自己的看板。您可随时撤销。} other {持有此链接的任何人都能将这 # 位同事的副本添加到自己的看板。您可随时撤销。}}",
         "copy": "复制分享链接"
     },
     "shareAgentSend": {
-        "alwaysTitle": "始终随行",
+        "alwaysTitle": "{count, plural, =1 {始终随行} other {始终随行}}",
         "always": {
-            "personality": "个性",
-            "skills": "技能",
-            "routines": "例行任务",
-            "webhooks": "Webhook"
+            "personality": "{count, plural, other {个性}}",
+            "skills": "{count, plural, other {技能}}",
+            "routines": "{count, plural, other {例行任务}}",
+            "webhooks": "{count, plural, other {Webhook}}"
         },
-        "dataTitle": "它的数据（可选）",
+        "dataTitle": "{count, plural, =1 {它的数据（可选）} other {它们的数据（可选）}}",
         "memories": "记忆",
         "memoriesCount": "{count, plural, other {# 条记忆}} · {size}",
         "memoriesEmpty": "还没有任何记忆",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "无法撤销此链接",
         "revoked": "链接已撤销",
-        "revokedDescription": "其携带的副本已被删除。现在打开它的人将一无所获。",
-        "label": "分享链接",
-        "helper": "持有链接的任何人都能将此同事的副本添加到自己的看板。",
+        "revokedDescription": "{count, plural, other {其携带的副本已被删除。现在打开它的人将一无所获。}}",
         "carried": {
             "memories": "记忆",
             "database": "数据库",
@@ -982,9 +1011,10 @@
         "notUsed": "尚未使用",
         "added": "已添加{count, plural, other { # 次}}",
         "agentOnly": "仅同事本身，不含数据",
+        "with": "同时包含 {names}",
         "copy": "复制分享链接",
         "revokeTitle": "撤销此分享链接？",
-        "revokeDescription": "其携带的副本会被立即删除。已添加此同事的人仍会保留各自的副本。",
+        "revokeDescription": "{count, plural, =1 {其携带的副本会被立即删除。已添加此同事的人仍会保留各自的副本。} other {其携带的 # 个副本会被立即删除。已添加他们的人仍会保留各自的副本。}}",
         "revoke": "撤销",
         "revokeLabel": "撤销此链接"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "您管理此同事",
         "youCanUse": "您可以使用此同事",
-        "youManageViaBox": "您通过 Box {box} 管理此同事",
-        "youCanUseViaBox": "您可以通过 Box {box} 使用此同事",
-        "viaBox": "通过 Box {box}",
         "everyone": "工作区中的所有人",
         "adminsOnly": "仅限管理员",
         "peopleViaBox": "{count, plural, other {# 人}}，通过 Box {box}"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "同事卡片"
     },
-    "agentAccessRow": {
-        "label": "访问权限",
-        "manage": "管理访问权限"
-    },
     "agentCombobox": {
         "unassigned": "未分配",
         "selectMany": "选择同事",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "此同事安装后是否需要配置？",
             "helper": "只需回答一次。安装此同事的人都会看到结果，因此未回答的同事无法发布。"
+        },
+        "chiefOfStaff": {
+            "label": "Chief of Staff 是否需要遵循安装说明？",
+            "helper": "将作为其在每个安装此模板的工作区中的第一条消息发送。",
+            "instructionsHelper": "这是写给 Chief of Staff 的内容：它会阅读说明，并一步步引导欢迎对方。"
         },
         "instructions": {
             "label": "安装说明",
@@ -1179,35 +1207,41 @@
         "name": "名称",
         "inactive": "此同事未激活，因此无法加载或更改其配置。",
         "active": {
-            "onLabel": "已开启",
-            "offLabel": "已关闭",
-            "onHelper": "它会回复、运行例行任务并响应触发器。",
-            "offHelper": "它不会运行，也不产生任何费用。一切都会保留。",
             "noFreeSlot": "你的套餐没有空余的同事名额：请关闭另一位同事或升级套餐。",
             "switchedOn": "{name} 已开启",
             "switchedOff": "{name} 已关闭",
             "switchOnFailed": "无法开启这位同事",
             "switchOffFailed": "无法关闭这位同事"
         },
-        "soul": {
-            "label": "灵魂（系统提示词）",
-            "dialogTitle": "编辑系统提示词",
-            "placeholder": "你是..."
-        },
         "verbosity": {
-            "label": "详细程度",
-            "helper": "决定回复的长短，而不是工作量。",
             "minimal": "极简",
             "concise": "简洁",
             "normal": "正常",
             "detailed": "详细"
         },
         "notifications": {
-            "label": "通知",
-            "choose": "选择您要接收的通知"
+            "label": "通知"
         },
         "delete": "删除同事",
-        "deleteButton": "删除"
+        "deleteButton": "删除",
+        "groups": {
+            "identity": "身份",
+            "answers": "回复",
+            "access": "访问权限和通知"
+        },
+        "rows": {
+            "active": "启用",
+            "instructions": "指示",
+            "emptyInstructions": "填写指示",
+            "replyLength": "回复长度",
+            "routing": "智能路由",
+            "routes": "{count, plural, other {# 条路由}}",
+            "backups": "备用模型",
+            "noBackups": "无",
+            "people": "人员",
+            "links": "分享链接",
+            "variables": "变量"
+        }
     },
     "coworkerLook": {
         "color": "颜色",
@@ -1426,7 +1460,8 @@
         "placeCaption": "放到您的看板上，即可运行。",
         "trialAdd": "开始免费试用并添加",
         "planAdd": "订阅 {price}/月并添加",
-        "add": "添加到我的看板"
+        "add": "添加到我的看板",
+        "addAll": "{count, plural, =1 {添加到我的看板} other {将全部 # 位添加到我的看板}}"
     },
     "schedule": {
         "onceOn": "一次，{date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "您的指示",
         "helper": "Chief of Staff 应如何称呼您、如何与您合作。只有您能看到，它会在您的每一次对话中遵循。最多 {max, number} 个字符。",
-        "dialogTitle": "您给 Chief of Staff 的指示",
-        "placeholder": "不要用我的名字称呼我。回答要简短。"
+        "dialogTitle": "您给 Chief of Staff 的指示"
     },
     "coworkerBackups": {
         "workspaceChain": "工作区链",
@@ -1527,7 +1561,6 @@
         "copy": "复制地址",
         "senderNameLabel": "发件人名称",
         "allowedLabel": "另外允许",
-        "allowedHelper": "工作区成员始终可以发送。",
         "addSender": "添加发件人",
         "addPlaceholder": "name@company.com 或 @company.com",
         "add": "添加",
@@ -1542,16 +1575,55 @@
             "ignore": "忽略"
         },
         "addressInput": "地址",
-        "locked": "重命名后保持不变",
         "availability": {
             "checking": "检查中",
             "taken": "已被占用",
             "availableForGood": "可用。之后无法更改",
             "failed": "未能检查，正在重试"
         },
-        "pick": "使用 {address}"
+        "pick": "使用 {address}",
+        "offForWorkspace": "整个工作区已关闭",
+        "listLabel": "允许名单",
+        "newAddress": "新地址",
+        "newAddressConfirm": "旧地址将停止使用。",
+        "change": "更换",
+        "cancel": "取消",
+        "level": {
+            "open": {
+                "title": "开放",
+                "description": "成员和名单内地址。自行处理。"
+            },
+            "strict": {
+                "title": "严格",
+                "description": "仅限名单内地址。行动前先询问。"
+            },
+            "off": {
+                "title": "关闭",
+                "description": "不接收邮件。"
+            }
+        },
+        "levelLabel": "邮件"
     },
     "coworkerRequests": {
         "askedBy": "{name} 请求 · {title}"
+    },
+    "shareTeam": {
+        "title": "分享同事",
+        "full": "{max} 位同事，单个链接的上限",
+        "confirmTitle": "{count, plural, other {连同数据一起发送 # 位同事？}}",
+        "description": "{count, plural, =0 {选择要发送的同事} other {# 位同事，一个链接}}",
+        "packing": "{count, plural, other {正在打包 # 位同事…}}",
+        "selectAll": "全选",
+        "clear": "清除",
+        "search": "搜索同事",
+        "nobody": "尚未选择",
+        "leftBehind": "{from} 会把工作交给 {to}",
+        "add": "添加"
+    },
+    "sharedTeam": {
+        "names": "{count, plural, other {{names} 和另外 # 位}}",
+        "sentBy": "{count, plural, other {{name} 给您发送了 # 位同事。}}",
+        "sentBySomeone": "{count, plural, other {有人给您发送了 # 位同事。}}",
+        "apps": "待连接的应用"
     }
 }

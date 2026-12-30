@@ -10,6 +10,7 @@ export {
     supportsAutomationEffort,
     supportsBrainSearch,
     supportsBrainPageAccess,
+    supportsBrainExport,
     supportsBrainSkillAudience,
     supportsBrainSkillEditors,
     supportsBrainSkillHistory,
@@ -19,8 +20,10 @@ export {
     supportsApprover,
     supportsAgentBackups,
     supportsModelRoutes,
+    supportsBoxRoutes,
     supportsModelCatalog,
     supportsReadOnly,
+    supportsSkillWriting,
     supportsCoworkerIntro,
     supportsCustomHeaders,
     supportsCustomProvider,
@@ -39,8 +42,11 @@ export {
     supportsAzure,
     supportsMicrosoft,
     supportsHeldTrigger,
+    supportsTriggerJwt,
+    supportsReadOnlyTrigger,
     supportsImportKeepOff,
     supportsImportDropCommands,
+    supportsImportRenameMentions,
     supportsMcpFileSecrets,
     supportsMemberInstructions,
     supportsMemoryUpdate,
@@ -56,12 +62,15 @@ export {
     supportsScriptRoutines,
     supportsServiceTarget,
     supportsSessionArchive,
+    supportsThreadFolders,
     supportsSideQuestion,
     supportsStreamedUploads,
     supportsVault,
+    supportsVaultApi,
     supportsVaultInstance,
     supportsVaultOAuthClient,
     supportsVaultKeepScheme,
+    supportsVaultFromAgentKeys,
     supportsVaultRename,
 } from './client/capabilities'
 
@@ -85,6 +94,7 @@ export {
     setBoxBackups,
     setBoxDefault,
     setBoxRoutes,
+    setSpaceRoutes,
     startAntigravitySignIn,
     startKimiSignIn,
     startMicrosoftSignIn,
@@ -114,7 +124,7 @@ export {
     putMcpToken,
     updateAgentKeys,
 } from './client/agents'
-export type { McpTokenBundle } from './client/agents'
+export type { AgentRename, McpTokenBundle } from './client/agents'
 
 export {
     agentDataBase,
@@ -148,6 +158,8 @@ export type { StreamUploadInput } from './client/files'
 export { askSideQuestion, chat, deleteSession, deleteSessionMessage, forkSessionMessage, getSession, getSessionMessagePage, getSessionMessages, listSessions, reconnectRun, setSessionArchived, setSessionMessageReaction } from './client/sessions'
 export type { SideQuestionResult } from './client/sessions'
 
+export { createThreadFolder, deleteThreadFolder, fileConversation, listThreadFolders, renameThreadFolder } from './client/thread-folders'
+
 export { clearMemories, createMemory, deleteMemory, listMemories, recallMemories, updateMemory } from './client/memories'
 
 export { clearForemanCheckins, getForemanCheckins, readMemberInstructions, runForemanCheckin, saveMemberInstructions } from './client/foreman'
@@ -175,6 +187,7 @@ export {
     decideBrainProposal,
     deleteBrainPage,
     deleteBrainSkill,
+    fetchBrainExport,
     listBrainFileMeta,
     listBrainPages,
     listBrainProposals,

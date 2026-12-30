@@ -6,8 +6,8 @@ import { environment } from '@/config/environment'
 
 export type FileRef = { agentId: string; path: string; scope?: 'agent' | 'shared' }
 
-// Who holds a conversation's uploads: a coworker keeps them on its Box, the Foreman in a hub bucket
-// keyed by conversation.
+// Who holds a conversation's uploads: a coworker its folder on the machine. The Foreman's route keyed
+// by conversation, which builds already installed call, reaches its folder on the machine too.
 export type FileOwner = { kind: 'agent'; agentId: string } | { kind: 'foreman'; sessionId: string }
 
 // The hub streams a file back from the Box; the shared folder of the workspace has no agent to name.
@@ -47,16 +47,20 @@ export function fileHeadersFor(caller: Caller | null, url: string): Record<strin
     return isHubFileUrl(url) ? fileHeaders(caller) : undefined
 }
 
-// A file fetched once into the cache and read from there, for what has to play or seek locally: the
-// engine streams a file whole, with no ranges. A web address never sees the person's token, whoever
-// the caller is. The viewer fetches every file of a message at once, several in the same millisecond:
-// each download gets a folder of its own.
+// A whole file fetched into the cache and read from there, for what needs it on the phone: the share
+// sheet, a voice note, a page the web view draws, a video whose stream failed. A video or an audio file
+// in the viewer streams from its address first, by byte ranges. A web address never sees the person's
+// token, whoever the caller is. Several downloads can start in the same millisecond: each gets a folder
+// of its own. A download task, not File.downloadFileAsync: on Android the latter gives up after 10 s
+// without a byte, where a slow file or a stalling network still delivers.
 let downloads = 0
 
 export async function cachedFile(caller: Caller | null, url: string, name: string): Promise<string> {
     downloads += 1
     const folder = new Directory(Paths.cache, 'files', `${Date.now()}-${downloads}`)
     folder.create({ intermediates: true })
-    const file = await File.downloadFileAsync(url, new File(folder, name.replace(/[/\\]/g, '_')), { headers: fileHeadersFor(caller, url), idempotent: true })
+    const task = File.createDownloadTask(url, new File(folder, name.replace(/[/\\]/g, '_')), { headers: fileHeadersFor(caller, url), sessionType: 'foreground' })
+    const file = await task.downloadAsync()
+    if (!file) throw new Error(`Download of ${name} ended without a file`)
     return file.uri
 }

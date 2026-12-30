@@ -171,6 +171,10 @@
   "from": "4a9c653c",
   "to": "{name} không xem được Tòa nhà {box}, nên sẽ không nhận được nội dung này"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "94c052be",
+  "to": "Xóa tuyến của Tòa nhà này?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "7c40c58c",
   "to": "Đã đổi các Tòa nhà mà {target} có thể truy cập"

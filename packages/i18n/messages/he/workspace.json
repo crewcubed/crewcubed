@@ -34,6 +34,30 @@
                 "renews": "המינוי שלה עדיין מתחדש. יש לבטל אותו קודם.",
                 "busy": "עמית עדיין פועל. אפשר לנסות שוב כשיסיים."
             }
+        },
+        "coworkerDomain": {
+            "next": "הבא",
+            "done": "סיום",
+            "wizard": {
+                "domainTitle": "הדומיין שלך",
+                "domainDescription": "דומיין בבעלותך.",
+                "recordsTitle": "רשומות DNS",
+                "recordsDescription": "הוסף אותן היכן שקנית את הדומיין.",
+                "liveTitle": "העמיתים שלך עברו"
+            },
+            "invalid": "הזן דומיין, כמו acme.com",
+            "domainSection": "דומיין",
+            "coworkersSection": "עמיתים",
+            "status": {
+                "pending": "ממתין ל-DNS",
+                "error": "הבדיקה נכשלה",
+                "verified": "מאומת"
+            }
+        },
+        "inboundMail": {
+            "label": "אימייל",
+            "title": "עמיתים מקבלים דואר",
+            "description": "כולל Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "מוגדר על ידי {organization}",
         "saved": "נשמר",
+        "replays": {
+            "title": "הקלטת המסך",
+            "hint": "הסשנים מוקלטים כדי לתקן באגים שנתקלים בהם. הדפים שנפתחים והשגיאות נשלחים גם כשההקלטה כבויה.",
+            "label": "הקלטת המסך",
+            "description": "הקלטה חוזרת של המסך, עם הקלדה מוסתרת, לכל מי שבסביבת העבודה הזו.",
+            "setBy": "כובה על ידי {organization}"
+        },
         "lock": {
             "member": "אפשר לראות את ההגדרות האלה; מנהל משנה אותן.",
             "managed": "הארגון בוחר את המודלים והתכונות של סביבות העבודה שלו."

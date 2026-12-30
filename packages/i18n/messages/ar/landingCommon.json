@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "الخبراء",
-                "description": "تصفّح بناة زملاء موثوقين ووظّفهم."
+                "description": "تصفّح بناة الزملاء ووظّفهم."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "تصفّح كل القوالب",
             "description": "المكتبة كاملة، وكل الفئات في صفحة واحدة."
         },
+        "allFeatures": "كل الميزات",
+        "allUseCases": "كل حالات الاستخدام",
+        "allIndustries": "كل القطاعات",
         "becomeExpert": "كن خبيرًا",
         "startFree": "ابدأ مجانًا",
         "goToApp": "اذهب إلى التطبيق",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "الزملاء",
-                "description": "أسند إليه مهمة، فيعيدها إليك منجزة."
+                "description": "وكلاء ذكاء اصطناعي، لكلٍّ مهمة، يتعلمون أسلوب عملك."
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "قل ما تحتاجه، فيبلّغ الزميل المناسب."
-            },
-            "coworkers-work-together": {
-                "label": "الزملاء يعملون معًا",
-                "description": "أحدهم يجد العملاء المحتملين، والتالي يراسلهم."
+                "description": "قل ما تحتاجه. وهو يبني الزميل."
             },
             "second-brain": {
                 "label": "عقل ثانٍ",
-                "description": "عرضك وسوقك وأسلوبك في مكان واحد."
+                "description": "شركتك، تُكتب مرة واحدة ويقرؤها كل زميل."
             },
             "computer-use": {
                 "label": "استخدام الكمبيوتر",
-                "description": "يعمل في تطبيقاتك كما يفعل الإنسان."
+                "description": "حاسوبه الخاص في السحابة، وكذلك Mac أو PC لديك."
             },
             "your-computer": {
                 "label": "كمبيوترك الخاص",
                 "description": "اربط جهاز Mac أو PC، واستدعه بـ # في المحادثة."
             },
             "tools": {
-                "label": "أكثر من {connectors} أداة",
-                "description": "Gmail وStripe وLinkedIn وWhatsApp وأي خادم MCP."
+                "label": "{connectors}+ تطبيق",
+                "description": "Gmail أو Slack أو HubSpot أو خادم MCP الخاص بك، تربطه مرة واحدة."
+            },
+            "routines": {
+                "label": "الروتينات",
+                "description": "حدّد الموعد بكلام عادي، أو شغّله عبر webhook."
             },
             "lead-data": {
                 "label": "بيانات العملاء وSEO",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "تطبيق سطح المكتب",
-                "description": "اسأل بسرعة من أي تطبيق، وزملاؤك في شريط التطبيقات."
+                "description": "Mac وWindows وLinux: اسأل وأجب من أي تطبيق."
             },
             "mobile-app": {
                 "label": "تطبيق الجوال",
-                "description": "iPhone وiPad وAndroid، مع ودجات."
+                "description": "iPhone وiPad وAndroid. وافق من الإشعار مباشرة."
             },
             "runs-24-7": {
-                "label": "يعمل 24/7، في السحابة",
-                "description": "روتينات وخطافات ويب، حتى والكمبيوتر مغلق."
+                "label": "يعمل 24/7",
+                "description": "جهاز سحابي خاص يعمل حتى وحاسوبك مغلق."
             },
             "human-in-the-loop": {
                 "label": "الإنسان في الحلقة",
-                "description": "يستأذنون قبل أي خطوة مؤثّرة."
+                "description": "يستأذنك قبل أن يرسل أو ينفق أو ينفذ أمرًا."
             },
             "bring-your-own-ai": {
                 "label": "أحضر ذكاءك الاصطناعي",
-                "description": "اشتراكك في Claude أو ChatGPT، أو مفتاح API الخاص بك."
+                "description": "شغّلهم على اشتراك Claude أو ChatGPT الذي تدفعه بالفعل."
             },
             "security": {
                 "label": "الأمان",
-                "description": "جهاز خاص لكل مساحة عمل، ونسخ احتياطية مشفّرة كل ليلة."
+                "description": "جهاز خاص، ومفاتيح خارج المحادثة، وشيفرة مفتوحة."
             },
             "workspaces": {
-                "label": "مساحات العمل والفريق",
-                "description": "مساحة عمل لكل نشاط، وفريقك كله مجانًا."
+                "label": "مساحات العمل",
+                "description": "تسجيل دخول واحد، وفريق ذكاء اصطناعي لكل نشاط."
+            },
+            "team": {
+                "label": "الفريق",
+                "description": "ادعُ الجميع مجانًا. وقرّر من يفعل ماذا."
+            },
+            "channels": {
+                "label": "القنوات",
+                "description": "بريده الخاص، وفي Slack ومكالمات Meet لديك."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "تحكّم في Rerun من Claude أو Cursor أو أي وكيل."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "الوكالات",
-                "description": "الأعمال الجديدة والتنفيذ وتقارير العملاء."
+                "description": "مساحة عمل من الزملاء لكل عميل."
             },
             "freelancers": {
                 "label": "العمل الحر",
-                "description": "المهام الإدارية التي لم يكن لديك وقت لها."
-            },
-            "ecommerce": {
-                "label": "التجارة الإلكترونية",
-                "description": "الطلبات والمخزون والمراجعات والمنافسون."
-            },
-            "real-estate": {
-                "label": "العقارات",
-                "description": "البائعون والاستفسارات والإعلانات والإيجارات."
-            },
-            "startups": {
-                "label": "الشركات الناشئة",
-                "description": "جمع التمويل وخط المبيعات والإطلاق."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "فقدان العملاء والدعم والتأهيل والإصدارات."
-            },
-            "legal": {
-                "label": "القانون والامتثال",
-                "description": "العقود والالتزامات والمواعيد النهائية والتدقيق."
-            },
-            "recruiting": {
-                "label": "التوظيف والموارد البشرية",
-                "description": "الفرز والمقابلات ومتابعة المرشحين."
-            },
-            "creators": {
-                "label": "صنّاع المحتوى والإعلام",
-                "description": "السيناريوهات والمونتاج والرعاة والمجتمع."
+                "description": "فريق كامل لشخص واحد."
             },
             "consulting": {
                 "label": "الاستشارات والتدريب",
-                "description": "مكالمات الاستكشاف والمخرجات والمتابعات."
+                "description": "موجز قبل كل مكالمة، وملاحظات أثناءها."
             },
-            "accounting": {
-                "label": "المحاسبة والمالية",
-                "description": "المستحقات والمدفوعات والإقفال والضرائب."
+            "real-estate": {
+                "label": "العقارات",
+                "description": "فحص صباحي لكل عقار مؤجر، وصفقات مسعّرة."
             },
-            "marketing": {
-                "label": "فريق التسويق",
-                "description": "الحملات والمحتوى وSEO والأرقام."
+            "saas": {
+                "label": "SaaS",
+                "description": "عملاء محتملون يُكتشفون، وتذاكر تُفرز، وإصدارات تُعلن."
+            },
+            "ecommerce": {
+                "label": "التجارة الإلكترونية",
+                "description": "كل طلب: الردود والمرتجعات والشحن."
+            },
+            "creators": {
+                "label": "صنّاع المحتوى والإعلام",
+                "description": "مقاطع ومنشورات وردود على التعليقات لكل فيديو."
+            },
+            "startups": {
+                "label": "الشركات الناشئة",
+                "description": "زملاء للوظائف التي لا يمكنك التوظيف لها بعد."
             },
             "sales": {
-                "label": "فريق المبيعات",
-                "description": "البحث عن العملاء وخط المبيعات ومتابعة الحسابات."
+                "label": "المبيعات",
+                "description": "كل مكالمة مسجلة في CRM، والمتابعة مكتوبة."
             },
-            "hospitality": {
-                "label": "الضيافة",
-                "description": "الضيوف والمراجعات والموظفون والفعاليات."
+            "marketing": {
+                "label": "التسويق",
+                "description": "من الكلمة المفتاحية إلى المنشور، لعلامتك."
             },
-            "local-business": {
-                "label": "الأعمال المحلية",
-                "description": "الاستفسارات والمراجعات والفواتير والدفاتر."
+            "legal": {
+                "label": "القانون والامتثال",
+                "description": "قراءة أولى لكل عقد وملف قضية."
+            },
+            "recruiting": {
+                "label": "التوظيف والموارد البشرية",
+                "description": "كل طلب توظيف مقروء، وقائمة مختصرة معلّلة."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "إيجاد العملاء",
-                "description": "إعلانات الوظائف وحجم الفرق وCRM، معًا."
+                "description": "أشخاص يناسبون عرضك، مع مسودة أول رسالة."
             },
-            "track-sales": {
-                "label": "متابعة المبيعات",
-                "description": "الإيرادات وخط المبيعات والجدول، كل صباح."
-            },
-            "run-ads": {
-                "label": "إدارة إعلاناتك",
-                "description": "الإنفاق يُراجع يوميًا، والإعلانات الخاسرة تُوقف."
-            },
-            "watch-competitors": {
-                "label": "مراقبة المنافسين",
-                "description": "أسعارهم وإطلاقاتهم وفجوات كلماتك المفتاحية."
+            "seo": {
+                "label": "الظهور على Google",
+                "description": "إصلاحات مرتّبة حسب الأثر، والترتيب يُفحص كل اثنين."
             },
             "create-content": {
                 "label": "إنشاء المحتوى",
-                "description": "من الاستعلام المتراجع إلى المقال المعاد نشره."
+                "description": "ملاحظاتك تتحوّل إلى مقالات، بأسلوبك."
             },
             "post-on-social": {
                 "label": "النشر على وسائل التواصل",
-                "description": "منشور كل صباح، والردّ على التعليقات."
+                "description": "منشورات أسبوع كامل، تُنشر بعد موافقتك."
+            },
+            "run-ads": {
+                "label": "إدارة إعلاناتك",
+                "description": "الإنفاق يُراجع كل صباح، والتغييرات بموافقتك."
+            },
+            "triage-inbox": {
+                "label": "تلقّي موجزك الصباحي",
+                "description": "البريد مفروز والردود مسودّة قبل 7:30."
             },
             "reply-to-customers": {
                 "label": "الردّ على العملاء",
-                "description": "المحادثات غير المقروءة مرتّبة ومُجاب عنها بأسلوبك."
+                "description": "ردود مسودّة من الطلب ومن قواعدك."
             },
-            "triage-inbox": {
-                "label": "فرز بريدك الوارد",
-                "description": "مصنّف، والردود مسودّة، واثنان متروكان لك."
+            "track-sales": {
+                "label": "متابعة المبيعات",
+                "description": "التوقعات جاهزة قبل اجتماع الاثنين."
             },
-            "prepare-meetings": {
-                "label": "التحضير لاجتماعاتك",
-                "description": "ملخص قصير عمّن ستقابله، قبل كل مكالمة."
+            "watch-competitors": {
+                "label": "مراقبة المنافسين",
+                "description": "تغييرات أسعارهم وصفحاتهم، قبل وبعد."
             },
-            "track-orders": {
-                "label": "متابعة طلباتك",
-                "description": "رصد المتأخر منها، وإبلاغ عملائك أولًا."
-            },
-            "chase-invoices": {
-                "label": "تحصيل الفواتير",
-                "description": "متابعة المتأخر منها، ومطابقة المدفوعات."
-            },
-            "screen-candidates": {
-                "label": "فرز المرشحين",
-                "description": "الطلبات مقروءة، وقائمة مختصرة مع الأسباب."
+            "build-software": {
+                "label": "بناء البرمجيات",
+                "description": "تذاكر تتحوّل إلى تغييرات مختبَرة توافق عليها."
             }
         },
         "breadcrumb": "مسار التنقل"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun: زملاء ذكاء اصطناعي مفتوحو المصدر ينجزون العمل فعلًا | Product Hunt",
         "social": "Rerun على {network}",
         "columns": {
-            "product": "المنتج",
-            "useCases": "حالات الاستخدام",
-            "industries": "القطاعات",
             "compare": "مقارنة",
+            "aiModels": "نماذج AI",
             "resources": "الموارد",
+            "freeTools": "أدوات مجانية",
             "company": "الشركة"
         },
         "links": {
             "download": "تنزيل",
-            "allFeatures": "كل الميزات",
-            "allUseCases": "كل حالات الاستخدام",
-            "agencies": "الوكالات",
-            "allIndustries": "كل القطاعات",
             "allComparisons": "كل المقارنات",
+            "allModels": "كل النماذج",
             "blog": "المدونة",
             "docs": "التوثيق",
             "academy": "الأكاديمية",
@@ -384,7 +375,7 @@
             "whatsNew": "ما الجديد",
             "support": "الدعم",
             "personalAgents": "وكلاء ذكاء اصطناعي شخصيون",
-            "openSourceAgents": "وكلاء AI مفتوحو المصدر",
+            "noCodeBuilders": "منصات وكلاء بلا كود",
             "about": "من نحن",
             "findExpert": "ابحث عن خبير",
             "becomeExpert": "كن خبيرًا",
@@ -393,7 +384,6 @@
             "community": "المجتمع",
             "contact": "تواصل معنا"
         },
-        "compareLink": "Rerun مقابل {name}",
         "legal": {
             "terms": "الشروط",
             "privacy": "الخصوصية",

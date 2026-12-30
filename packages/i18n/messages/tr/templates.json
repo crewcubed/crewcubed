@@ -9,6 +9,7 @@
         "openOne": "Birini açın ve kurulumunu başlatın: ihtiyaç duyduğu bağlantıları sizinle birlikte yapar.",
         "landedInactive": "Etkin olmadan geldi: planınızda boş coworker yeri yok.",
         "agentLanded": "\"{name}\" panonuza geldi",
+        "teamLanded": "{count, plural, one {# coworker panonuza geldi} other {# coworker panonuza geldi}}",
         "openIt": "Açın ve kurulumunu başlatın: ihtiyaç duyduğu bağlantıları sizinle birlikte yapar.",
         "webhooksMoved": "{count, plural, one {# webhook yeni bir URL aldı: hizmetlerinizi kopyanın kendi adresine yönlendirin.} other {# webhook yeni bir URL aldı: hizmetlerinizi kopyanın kendi adresine yönlendirin.}}",
         "schedulesDoubled": "{count, plural, one {# zamanlama kopyada da çalışır. İşin iki kez yapılmaması gerekiyorsa kapatın.} other {# zamanlama kopyada da çalışır. İşin iki kez yapılmaması gerekiyorsa kapatın.}}",
@@ -94,7 +95,7 @@
             "filtered": "Bu filtrelerle eşleşen şablon yok",
             "none": "Burada henüz şablon yok",
             "selfHosted": "Bir coworker işe alın, ardından onu şablon olarak kaydedin.",
-            "cloud": "Kendiniz oluşturun ve Rerun'da satın.",
+            "cloud": "Kendiniz oluşturun ya da kendi markanızla coworker satın.",
             "become": "Rerun uzmanı olun"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "Kimlik bilgisi içeriyor gibi görünen {total} dosyadan {kept} tanesi hâlâ dahil. Arşivin içinde taşınacaklar.",
             "flaggedOut": "{count, plural, one {# dosya} other {# dosya}} kimlik bilgisi içeriyor gibi görünüyor. Arşivin dışında kalır.",
             "install": "Kurulum",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "Dosyalar",
             "hideFolder": "Klasörü gizle",
             "showFolder": "Klasörü göster",

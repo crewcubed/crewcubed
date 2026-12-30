@@ -34,6 +34,30 @@
                 "renews": "它的订阅仍会续订。请先取消。",
                 "busy": "仍有同事在运行。请在其停止后重试。"
             }
+        },
+        "coworkerDomain": {
+            "next": "下一步",
+            "done": "完成",
+            "wizard": {
+                "domainTitle": "您的域名",
+                "domainDescription": "您拥有的域名。",
+                "recordsTitle": "DNS 记录",
+                "recordsDescription": "在您购买域名的地方添加。",
+                "liveTitle": "您的同事已迁移"
+            },
+            "invalid": "请输入域名，例如 acme.com",
+            "domainSection": "域名",
+            "coworkersSection": "同事",
+            "status": {
+                "pending": "等待 DNS",
+                "error": "验证失败",
+                "verified": "已验证"
+            }
+        },
+        "inboundMail": {
+            "label": "邮箱",
+            "title": "同事接收邮件",
+            "description": "包括 Chief of Staff"
         }
     },
     "access": {
@@ -46,6 +70,13 @@
     "aiData": {
         "managed": "由 {organization} 设定",
         "saved": "已保存",
+        "replays": {
+            "title": "屏幕录制",
+            "hint": "录制会话是为了修复您遇到的问题。关闭后，您打开的页面和遇到的错误仍会发送。",
+            "label": "录制屏幕",
+            "description": "屏幕回放，输入内容已遮盖，适用于此工作区的所有人。",
+            "setBy": "已被 {organization} 关闭"
+        },
         "lock": {
             "member": "您可以查看这些设置，由管理员修改。",
             "managed": "由组织为其工作区选择模型和功能。"

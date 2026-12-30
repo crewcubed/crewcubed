@@ -70,6 +70,9 @@
         "notSetUp": "{name} още не е настроено.",
         "reconnect": "Свързване отново",
         "changeCredentials": "Промяна на данните за вход",
+        "replaceValue": "Замяна на стойността",
+        "replace": "Замяна",
+        "valueReplaced": "Стойността е заменена",
         "everyone": "Всеки колега",
         "everyoneHint": "Новите колеги го получават.",
         "coworkers": "Колеги",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "Добавяне във Vault",
         "mcp": "MCP сървър",
-        "secret": "Тайна"
+        "secret": "Тайна",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "Промяната не можа да се запази"
@@ -116,6 +120,22 @@
         "value": "Стойност",
         "valueHint": "Никога не се показва отново.",
         "add": "Добавяне на тайна"
+    },
+    "addApi": {
+        "name": "Име",
+        "namePlaceholder": "API за планиране",
+        "url": "Адрес",
+        "urlHint": "Заявките остават под този адрес.",
+        "urlInvalid": "Адрес с https://",
+        "methods": "Разрешени методи",
+        "auth": "Удостоверяване",
+        "authBasic": "Basic",
+        "authBearer": "Bearer токен",
+        "authNone": "Няма",
+        "username": "Потребителско име",
+        "password": "Парола",
+        "token": "Токен",
+        "add": "Добавяне на API"
     },
     "addMcp": {
         "name": "Име",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "Публикуване",
-        "askBeforePosting": "Питане преди публикуване"
+        "askBeforePosting": "Питане преди публикуване",
+        "askBeforePostingHint": "Колегата ви показва какво пише чрез това приложение и чака вашето съгласие. Четенето минава без одобрение."
     },
     "usagePrice": {
         "post": "{count, plural, one {# кредит} other {# кредита}} на публикация"

@@ -329,7 +329,7 @@
         "unavailable": "Liên kết chia sẻ này không còn khả dụng",
         "titleNamed": "Thêm {name}",
         "title": "Thêm coworker này",
-        "description": "Xem coworker này làm gì, rồi đặt nó lên bảng của bạn.",
+        "description": "{count, plural, =1 {Xem coworker này làm gì, rồi đặt nó lên board của bạn.} other {Xem các coworker này làm gì, rồi đặt chúng lên board của bạn.}}",
         "sentBy": "{name} đã gửi cho bạn một bản sao của coworker này. Nó sẽ chạy trên Box của riêng bạn.",
         "sentBySomeone": "Ai đó đã gửi cho bạn một bản sao của coworker này. Nó sẽ chạy trên Box của riêng bạn."
     },
@@ -657,6 +657,8 @@
         },
         "actions": {
             "controlCenter": "Mở trung tâm điều khiển",
+            "searchConversations": "Tìm trong cuộc trò chuyện",
+            "preferences": "Mở tùy chọn của bạn",
             "askRerun": "{named, select, yes {Hỏi {name}, ngoài cuộc trò chuyện} other {Hỏi Chief of Staff của bạn, ngoài cuộc trò chuyện}}",
             "askRerunAnywhere": "{named, select, yes {Hỏi {name}, từ bất cứ đâu} other {Hỏi Chief of Staff của bạn, từ bất cứ đâu}}",
             "holdToTalk": "{named, select, yes {Nhấn giữ để nói chuyện với {name}} other {Nhấn giữ để nói chuyện với Chief of Staff của bạn}}",

@@ -1,4 +1,4 @@
-import { connectionsListSchema, connectionSummarySchema, type Conversation, type OpenChats, type ThreadPage, type ThreadRow } from '@rerun/contracts'
+import { connectionsListSchema, connectionSummarySchema, type Conversation, type OpenChats, type ThreadPage, type ThreadRow, type AgentHealthResult } from '@rerun/contracts'
 
 import type { Database } from '@/app/api/database.types'
 import { listConversationRoutineRunsAction } from '@/app/api/_actions/conversation-routine-runs.actions'
@@ -11,7 +11,6 @@ import { listSkillProposalsAction } from '@/app/api/_actions/skill-proposal.acti
 import { findIdleSessionsAction, peekPendingRequestsAction } from '@/app/api/_actions/session.actions'
 import { refreshAiConnectionsAction } from '@/app/api/_actions/workspace-connection.actions'
 import type { BootLine, BootParts } from '@/app/api/bootstrap/parts'
-import type { AgentHealthResult } from '@/app/api/_services/gateway.service'
 import type { HistoryMessage } from '@/lib/chat/engine-history'
 import type { SessionSnapshot, TranscriptTail } from '@/lib/chat/session-snapshot'
 import { answering, unanswered, type DemoBackend, type DemoRow } from '@/lib/demo/backend'
@@ -142,6 +141,7 @@ const AI_CONNECTIONS: BootParts['aiConnections'] = {
     azureSignInOffered: false,
     microsoftOffered: false,
     routingOffered: false,
+    boxRoutingOffered: false,
 }
 
 const BOOT: { [K in keyof BootParts]?: (id: string | null) => BootParts[K] } = {
@@ -165,6 +165,12 @@ const BOOT: { [K in keyof BootParts]?: (id: string | null) => BootParts[K] } = {
         setup: null,
     }),
     agentConnectors: () => ({ services: [], custom: [] }),
+    agentDetail: () => null,
+    agentVariables: () => null,
+    agentRoutesSupport: () => false,
+    agentBackupsSupport: () => false,
+    agentShares: () => ({ ok: true, shares: [] }),
+    memberInstructions: () => null,
 }
 
 function bootstrap(parts: string): Response {

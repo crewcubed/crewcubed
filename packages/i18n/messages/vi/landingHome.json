@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>Coworker AI</chip> <nowrap>cho doanh nghiệp của bạn.</nowrap>",
+            "leadTeam": "Một <chip>đội ngũ AI</chip> <nowrap>cho doanh nghiệp của bạn.</nowrap>",
             "tail": "Chạy trên mọi AI."
         },
         "subtitle": "Chatbot chỉ bảo bạn làm gì. Coworker AI làm xong việc. Cắm LLM bạn đang trả tiền vào Rerun rồi giao việc.",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "Theo dõi doanh số",
-                    "ask": "Theo dõi doanh thu và báo tôi khi có biến động thật.",
-                    "request": "Đăng hai khách đang tụt lên #sales"
+                    "ask": "Xem lại pipeline mỗi thứ Hai trước cuộc họp bán hàng. Cho tôi biết mình có đạt mục tiêu không.",
+                    "request": "Gửi 2 email nhắc"
                 },
                 "watch-competitors": {
                     "label": "Theo dõi đối thủ",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "Đang cộng doanh thu 30 ngày qua",
-                        "2": "Đang đọc 54 deal đang mở",
-                        "3": "Đang cập nhật bảng doanh thu"
+                        "1": "Đang đọc 38 deal đang mở",
+                        "2": "Đang xem hoạt động gần nhất của từng deal",
+                        "3": "Đang soạn lời nhắc cho từng chủ deal"
                     },
-                    "say": "Doanh thu tháng tăng 11%, đạt $482k, nhưng hai trong năm deal lớn nhất đã tụt lại.",
+                    "say": "Đã chốt $42k, dự báo $31k: còn thiếu $17k so với mục tiêu $90k.",
                     "checks": {
-                        "stripe": "$482k trong 30 ngày",
-                        "hubspot": "Đã đọc 54 deal đang mở",
-                        "sheets": "Đã cập nhật 3 tab"
+                        "deals": "Đã đọc 38 deal đang mở",
+                        "activity": "2 deal im lặng 14+ ngày",
+                        "gmail": "Đã soạn 2 lời nhắc"
                     },
-                    "found": "3 thay đổi, 2 theo hướng xấu",
+                    "found": "3 deal quyết định cả quý",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "Lùi về Đề xuất, quá ngày chốt"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "Ở bước Đề xuất, lớn nhất trong ba deal"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "Rớt từ Chốt deal xuống Đàm phán"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "Ở bước Đàm phán, gần chốt nhất"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "Tiến lên, từ Đề xuất sang Chốt deal"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "Đã demo, vẫn ở bước đầu tiên"
                         }
                     },
-                    "relay": "Petra tiến lên vì VP Sales của họ trả lời hôm qua. Tôi đã đặt lịch gọi.",
-                    "reply": "Tốt. Ngày thường có gì thay đổi thì nhắn tôi.",
-                    "routine": "Mỗi ngày làm việc 8:00, chỉ khi có thay đổi"
+                    "relay": "Brightline xin bản đề xuất sau buổi demo. Tôi sẽ viết ngay hôm nay.",
+                    "reply": "Gửi cả hai lời nhắc. Làm vậy mỗi thứ Hai trước cuộc họp.",
+                    "routine": "Mỗi thứ Hai lúc 8:00, trước cuộc họp bán hàng"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "Kết nối gói <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> hoặc</keep> <copilot>Microsoft 365 Copilot</copilot> của bạn với Rerun.",
+            "plans": "Kết nối gói <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> hoặc</keep> <copilot>Microsoft 365 Copilot</copilot> của bạn với Rerun.",
             "work": "Coworker của bạn tìm khách hàng tiềm năng, tạo nội dung, lo việc hành chính và nhiều hơn nữa, cả ngày, kể cả khi bạn gập laptop."
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "Xem thư"
             }
         },
-        "asks": {
-            "box": "Tài chính",
-            "desk": "Kế toán",
-            "requests": {
-                "figma": {
-                    "action": "Gia hạn gói Figma, 144 $ một năm",
-                    "resumes": "Đã gia hạn. Quay lại với các hóa đơn"
-                },
-                "aws": {
-                    "action": "Thanh toán hóa đơn AWS, 312 $",
-                    "resumes": "Đã thanh toán. Còn 11 hóa đơn"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Người tìm lead",
-                "quill": "Người viết nội dung",
-                "ledger": "Quản lý CRM"
-            },
-            "says": {
-                "scout": "50 lead mới, giao hết cho bạn.",
-                "quill": "Đã soạn 50 email. Đến lượt bạn.",
-                "ledger": "Xong. Cả 50 đã ở trong HubSpot."
-            }
-        },
         "apps": {
             "caption": "Hơn {count, number} ứng dụng, và mọi máy chủ MCP",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "Workspace của bạn, trên đám mây và ở mọi nơi.",
-        "lead": "Các coworker của bạn làm việc 24/7 trên máy riêng của chúng, kể cả khi laptop của bạn đã gập lại. Theo dõi chúng từ mọi màn hình.",
-        "local": "Muốn tự chạy? Rerun là mã nguồn mở. <link>Tự lưu trữ</link>",
+        "title": "Một ca đêm làm việc trong lúc bạn ngủ.",
+        "line": {
+            "lead": "Mỗi workspace có máy tính đám mây riêng.",
+            "rest": "Không máy chủ phải quản lý, không Mac phải để bật."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Tìm các công ty SaaS ở Pháp vừa bắt đầu tuyển nhân viên bán hàng.",
-            "found": "Tìm thấy 26 công ty. 3 công ty đầu đã ở trong HubSpot.",
-            "routine": "Mỗi thứ Hai lúc 9:00",
-            "composer": "Gửi một tin nhắn…",
-            "online": "Trực tuyến 24/7 · {time}"
+        "openSource": {
+            "title": "Mã nguồn mở, theo cách của bạn.",
+            "lead": "Mã nguồn công khai theo giấy phép AGPL‑3.0.",
+            "rest": "Đọc mã, hoặc chạy Rerun trên máy chủ của bạn."
         }
     },
     "tools": {
-        "title": "<chip>Coworker</chip> làm việc với công cụ của bạn, <even>kể cả công cụ nội bộ.</even>",
-        "count": "Hơn {count, number} tích hợp, <own>cùng công cụ của riêng bạn qua MCP hoặc API.</own>"
+        "title": "<keep><chip>Coworker</chip> của bạn</keep> làm việc ngay trong công cụ của bạn.",
+        "lines": {
+            "apps": "{count, number}+ ứng dụng, cùng MCP hoặc API cho công cụ riêng.",
+            "noConnector": "Không có connector? Họ mở nó trên máy tính đám mây của mình."
+        }
     },
     "useCases": {
         "title": "Giao cho mỗi <chip>Coworker</chip> một việc.",

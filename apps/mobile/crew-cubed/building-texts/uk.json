@@ -171,6 +171,10 @@
   "from": "53519603",
   "to": "{name} не бачить Будівлю {box}, тож не отримає цю згадку"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "35f670d2",
+  "to": "Видалити маршрути цієї Будівлі?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "efa643c1",
   "to": "Змінили, які Будівлі доступні для {target}"

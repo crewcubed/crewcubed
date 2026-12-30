@@ -6,24 +6,21 @@
         "mcpOAuthAuthorize.useBrowserPrompt": "Sent in the chat as the person's own message to a coworker (an AI agent): informal, addressed to the coworker. {app} is the app's name, {brand} the product name. MCP is a protocol name, kept as is.",
         "mcpOAuthAuthorize.askNamed": "Button that sends that message to {name}, a coworker or the Chief of Staff.",
         "shareCta.planAdd": "Button adding a coworker shared through a link. {price} is the monthly plan price like \"$49\".",
-        "accessSummary.viaBox": "A Box is a group of coworkers; {box} is its name.",
         "agentCard.destinations.memories": "Card button opening what the coworker knows (its memories).",
         "agentCard.destinations.monitoring": "Card button opening the coworker's activity and usage.",
         "agentCard.destinations.scheduled": "Card button opening the coworker's scheduled tasks.",
         "agentCard.share": "Button: share this coworker through a link.",
-        "agentChatsList.filters.chats": "Filter chip: conversations a person started, as opposed to automated runs.",
-        "agentChatsList.filters.needs": "Filter chip: conversations waiting on the user's answer.",
         "agentChatsList.moreFor": "Accessible name of the three-dot button opening the actions of one conversation; {title} is its title.",
         "openChatsTabs.closeTabMenu": "Right-click menu item on the tab of an open conversation.",
         "openChatsTabs.closeOtherTabs": "Right-click menu item on the tab of an open conversation: closes every other open conversation tab, keeping this one.",
         "sessionRename.rename": "Menu item: give this conversation another title.",
         "sessionRename.label": "Accessible name of the field where the title of a conversation is typed.",
+        "sessionRename.copySessionId": "Menu item: copy the id of this conversation, to paste it in another conversation so the AI coworker reads it. \"Session\" means conversation here.",
+        "sessionRename.sessionIdCopied": "Toast once the id of the conversation is in the clipboard.",
         "agentComputerThumbnail.computer": "Label above the preview of the coworker's virtual computer screen.",
         "agentLockedOverlay.saved": "Shown on a paused or archived coworker. Followed by a second sentence saying how to get it back.",
         "agentLockedOverlay.slot.activeCount": "Under the upgrade button: how many coworkers run out of the plan's maximum.",
-        "agentPanel.threads": "Button opening the list of the coworker's conversations.",
         "agentPanelLogs.input": "Label above the JSON arguments a tool was called with.",
-        "agentPanelLogs.tokensShort": "Abbreviation of tokens, in a dense row.",
         "agentPanelMcp.appBadge": "Badge on an MCP server that an installed app provides.",
         "agentPanelMemories.dormant": "Badge on a memory the coworker no longer recalls by itself.",
         "agentPanelMemories.form.kindPlaceholder": "Free-text category of a memory; keep the lowercase look.",
@@ -34,8 +31,6 @@
         "agentPanelScheduled.editor.testRun": "Button: run the scheduled task once now, to test it.",
         "agentPanelServices.account": "Menu item of an installed paid app: opens the picker of the account the app is bound to.",
         "agentPanelServices.uninstallLabeledConfirm": "{label} is the name the user gave to this account of the app (e.g. Work).",
-        "agentPanelSettings.soul.label": "The soul is the coworker's system prompt, its core instructions.",
-        "agentPanelSettings.appearance": "Section title: how the coworker's character looks (its colour, eyes and mouth).",
         "coworkerLook.shuffle": "Button that dresses the coworker's character in a random look.",
         "coworkerLook.reset": "Button that gives the coworker's character back the look it was born with.",
         "coworkerLook.eyesOptions": "Accessible names of the eye shapes a coworker's character can wear, read by a screen reader and shown on hover.",
@@ -53,6 +48,7 @@
         "agentPanelTools.capabilities.self.label": "A capability the coworker can be given: improving its own instructions and setup.",
         "agentPanelTriggers.paused": "Lowercase badge on a disabled trigger.",
         "agentPanelTriggers.summary": "{methods} lists the HTTP methods (POST, GET/POST). {count} is how many times the trigger URL was called.",
+        "agentSetupFields.chiefOfStaff.label": "Yes/No question asked to an organization writing a template: whether the Chief of Staff of the workspaces it goes to gets install instructions.",
         "agentSetupFields.needsSetup.label": "Yes/No question asked to a template author.",
         "agentSheetChat.replyPlaceholder": "Composer placeholder inside a conversation; {title} is the conversation's title.",
         "agentSheetChat.startedBy": "Banner over a conversation another coworker started; {name} is that coworker.",
@@ -88,6 +84,8 @@
         "planLimitHint.windows.session": "Name of a usage window of an AI subscription: the current session.",
         "shareAgentDialog.carried.database": "{size} is a size like 2.4 MB.",
         "shareAgentDialog.packing": "Button label while the share link is being built.",
+        "sharedLinksSection.with": "Under a share link that carries several coworkers. {names} are the names of the others, e.g. \"Penny and Atlas\".",
+        "shareAgentDialog.addCoworkers": "Button of the dialog sharing one coworker: turns it into a link that carries several.",
         "sharedLinksSection.added": "How many times someone added a copy of the coworker through this link.",
         "skillEditor.namePlaceholder": "Example skill name.",
         "skillEditor.procedure": "Label of the field holding the step-by-step instructions of the skill.",
@@ -110,11 +108,16 @@
         "agentPanelSkills.toBrain": "Short button: moves this skill into the Brain so every coworker can use it.",
         "memberInstructions.label": "Field in the Chief of Staff's settings where a person writes their own standing instructions to it (an AI assistant).",
         "memberInstructions.helper": "Under that field. \"it\" is the Chief of Staff. {max} is a number of characters.",
-        "memberInstructions.placeholder": "Example instructions, written by the person to the Chief of Staff, in the first person.",
         "modelSelector.defaultFor": "Shown for a few seconds in the model pill of the chat composer, with a check, once the picked model is saved as the coworker's own model for every conversation. {name} is the coworker's name.",
         "resetGeneral.formerTitle": "Name given to a coworker's former main conversation (General) once it was reset and archived, so it can be told apart from the new General. {date} is a short day and month already formatted for the language, e.g. \"Dec 15\".",
         "modelPickerProviders.pitch.antigravity.plan": "Google AI Pro and Google AI Ultra are the names of Google's paid AI plans: keep them as they are.",
-        "modelPickerProviders.pitch.kimi.plan": "Kimi Code is the name of Moonshot AI's paid coding plan: a product name, keep it as it is."
+        "modelPickerProviders.pitch.kimi.plan": "Kimi Code is the name of Moonshot AI's paid coding plan: a product name, keep it as it is.",
+        "agentPanelSettings.groups.identity": "Title of a group of settings of an AI coworker: its name, whether it is active, its instructions.",
+        "agentPanelSettings.groups.answers": "Title of a group of settings about the replies the coworker writes: their length, the models that write them.",
+        "agentPanelSettings.rows.active": "Label of an on/off switch: the coworker is active.",
+        "agentPanelSettings.rows.emptyInstructions": "Shown under the row « Instructions » when none are written yet: click to write them.",
+        "agentPanelSettings.rows.noBackups": "Shown under « Backup models » when there is no backup model.",
+        "agentPanelSettings.rows.people": "Row that says who in the workspace can use the coworker."
     },
     "agentCard": {
         "destinations": {
@@ -198,10 +201,10 @@
             "archive": "Archive",
             "delete": "Delete",
             "olderThan": {
-                "trigger": "Select older than",
                 "7": "Older than 1 week",
                 "30": "Older than 1 month",
-                "90": "Older than 3 months"
+                "90": "Older than 3 months",
+                "trigger": "Select older than"
             },
             "periods": {
                 "7": "1 week",
@@ -213,6 +216,19 @@
                 "description": "Their messages are gone for good. Archive them instead to keep them.",
                 "confirm": "Delete"
             }
+        },
+        "folders": {
+            "title": "Folders",
+            "new": "New folder",
+            "name": "Folder name",
+            "rename": "Rename",
+            "delete": "Delete folder",
+            "moreFor": "More for {name}",
+            "moveTo": "Move to folder",
+            "takeOut": "Take out of folder",
+            "path": "Folder path",
+            "up": "Up one level",
+            "empty": "Empty folder"
         }
     },
     "agentComputerThumbnail": {
@@ -264,7 +280,10 @@
     "sessionRename": {
         "rename": "Rename",
         "label": "Conversation name",
-        "failed": "Couldn't rename. Try again."
+        "failed": "Couldn't rename. Try again.",
+        "copySessionId": "Copy session ID",
+        "sessionIdCopied": "Session ID copied",
+        "sessionIdCopyFailed": "Couldn't copy the session ID"
     },
     "threadBranch": {
         "needs": "Needs you",
@@ -574,6 +593,9 @@
             "label": "Spend without asking",
             "description": "Skip the cost approval, so scheduled runs and delegated tasks can use paid data while you are away."
         },
+        "skillWriting": {
+            "label": "Create and edit skills"
+        },
         "keepConsentBanners": {
             "label": "Keep cookie banners",
             "description": "Leave consent banners on the page and accept nothing, to see a site as a first visitor does."
@@ -665,6 +687,18 @@
         "verificationNoneHelper": "Anyone holding the URL can start a run.",
         "verificationHmacHelper": "The sender signs the raw body with a shared secret. A call with a wrong or missing signature is refused.",
         "verificationBodyTokenHelper": "The sender puts a shared token in the body. It is checked, then removed before the coworker sees the payload.",
+        "verificationJwt": "Signed token (JWT)",
+        "verificationJwtHelper": "The sender signs a short-lived token with its private key (RS256 or ES256). It must expire within an hour and carry a jti, and each token works once.",
+        "publicKey": "Public key from the Vault",
+        "publicKeyHelper": "A variable holding the sender's public key on one line: a PEM with \\n for its line breaks, its base64, a JWK or a JWKS.",
+        "jwtHeader": "Token header",
+        "jwtHeaderHelper": "The header that carries the token. \"Bearer \" before it is fine.",
+        "jwtIssuer": "Issuer",
+        "jwtIssuerHelper": "When set, the token's iss must match.",
+        "jwtAudience": "Audience",
+        "jwtAudienceHelper": "When set, the token's aud must include it.",
+        "trusted": "Trust verified calls",
+        "trustedHelper": "Calls that pass the check start a run without being screened for planted orders. What the coworker reads through its tools is still screened.",
         "secret": "Secret from the Vault",
         "secretPlaceholder": "Pick a variable",
         "secretHelper": "Only variables attached to this coworker are listed.",
@@ -879,14 +913,13 @@
         "manage": "Manage connections"
     },
     "coworkerRoutes": {
-        "title": "Routes",
-        "workspaceRoutes": "Workspace routes",
-        "ownRoutes": "Own routes",
         "followsReason": "Customize to change the routes of this coworker",
         "customize": "Customize",
         "reset": "Use the workspace routes",
         "editWorkspace": "Edit workspace routes",
-        "full": "Up to {max} routes"
+        "full": "Up to {max} routes",
+        "resetToBox": "Use the {box} routes",
+        "editBox": "Edit {box} routes"
     },
     "runModelField": {
         "label": "Model",
@@ -1016,29 +1049,30 @@
         "cancel": "Cancel",
         "packing": "Packing the coworker…",
         "createLink": "Create link",
+        "addCoworkers": "Add coworkers",
         "carried": {
             "memories": "{count, plural, one {# memory} other {# memories}}",
-            "database": "its database ({size}, not scanned for secrets)",
+            "database": "{count, plural, one {its database} other {their databases}} ({size}, not scanned for secrets)",
             "files": "{count, plural, one {# workspace file} other {# workspace files}}"
         },
         "confirmTitle": "Send {name} with its data?",
-        "confirmDescription": "The copy will carry {items}. Anyone holding the link can read all of it until you revoke it."
+        "confirmDescription": "{count, plural, one {The copy} other {The copies}} will carry {items}. Anyone holding the link can read all of it until you revoke it."
     },
     "shareAgentLink": {
         "label": "Share link",
-        "reused": "A link with these same answers already existed for this coworker, so here it is rather than a second copy.",
-        "fresh": "Anyone holding this link can add a copy of this coworker to their own board. Revoke it whenever you want.",
+        "reused": "{count, plural, one {A link with these same answers already existed for this coworker, so here it is rather than a second copy.} other {A link with these same answers already existed for these coworkers, so here it is rather than a second copy.}}",
+        "fresh": "{count, plural, one {Anyone holding this link can add a copy of this coworker to their own board. Revoke it whenever you want.} other {Anyone holding this link can add a copy of these # coworkers to their own board. Revoke it whenever you want.}}",
         "copy": "Copy the share link"
     },
     "shareAgentSend": {
-        "alwaysTitle": "Always with it",
+        "alwaysTitle": "{count, plural, one {Always with it} other {Always with them}}",
         "always": {
-            "personality": "Its personality",
-            "skills": "Its skills",
-            "routines": "Its routines",
-            "webhooks": "Its webhooks"
+            "personality": "{count, plural, one {Its personality} other {Their personalities}}",
+            "skills": "{count, plural, one {Its skills} other {Their skills}}",
+            "routines": "{count, plural, one {Its routines} other {Their routines}}",
+            "webhooks": "{count, plural, one {Its webhooks} other {Their webhooks}}"
         },
-        "dataTitle": "Its data, if you want",
+        "dataTitle": "{count, plural, one {Its data, if you want} other {Their data, if you want}}",
         "memories": "Memories",
         "memoriesCount": "{count, plural, one {# memory} other {# memories}} · {size}",
         "memoriesEmpty": "Nothing remembered yet",
@@ -1087,9 +1121,7 @@
     "sharedLinksSection": {
         "revokeFailed": "Could not revoke this link",
         "revoked": "Link revoked",
-        "revokedDescription": "The copy it carried has been deleted. Anyone opening it now gets nothing.",
-        "label": "Share links",
-        "helper": "Anyone holding one can add a copy of this coworker to their own board.",
+        "revokedDescription": "{count, plural, one {The copy it carried has been deleted. Anyone opening it now gets nothing.} other {The copies it carried have been deleted. Anyone opening it now gets nothing.}}",
         "carried": {
             "memories": "Memories",
             "database": "Database",
@@ -1098,9 +1130,10 @@
         "notUsed": "Not used yet",
         "added": "Added {count, plural, one {# time} other {# times}}",
         "agentOnly": "The coworker only, no data",
+        "with": "With {names}",
         "copy": "Copy the share link",
         "revokeTitle": "Revoke this share link?",
-        "revokeDescription": "The copy it carries is deleted right away. Anyone who already added the coworker keeps theirs.",
+        "revokeDescription": "{count, plural, one {The copy it carries is deleted right away. Anyone who already added the coworker keeps theirs.} other {The # copies it carries are deleted right away. Anyone who already added them keeps theirs.}}",
         "revoke": "Revoke",
         "revokeLabel": "Revoke this link"
     },
@@ -1187,9 +1220,6 @@
     "accessSummary": {
         "youManage": "You manage this coworker",
         "youCanUse": "You can use this coworker",
-        "youManageViaBox": "You manage this coworker, via Box {box}",
-        "youCanUseViaBox": "You can use this coworker, via Box {box}",
-        "viaBox": "via Box {box}",
         "everyone": "Everyone in the workspace",
         "adminsOnly": "Admins only",
         "peopleViaBox": "{count, plural, one {# person} other {# people}}, via Box {box}"
@@ -1234,10 +1264,6 @@
     "agentPanel": {
         "coworkerCard": "Coworker card"
     },
-    "agentAccessRow": {
-        "label": "Access",
-        "manage": "Manage access"
-    },
     "agentCombobox": {
         "unassigned": "Unassigned",
         "selectMany": "Select coworkers",
@@ -1261,6 +1287,11 @@
         "needsSetup": {
             "label": "Does this coworker need to be configured after install?",
             "helper": "Answer once. Whoever installs this coworker sees the result, so an unanswered coworker cannot be published."
+        },
+        "chiefOfStaff": {
+            "label": "Should the Chief of Staff follow install instructions?",
+            "helper": "Sent as its first message in each workspace this template is installed in.",
+            "instructionsHelper": "Written to the Chief of Staff: it reads them and welcomes the person step by step."
         },
         "instructions": {
             "label": "Install instructions",
@@ -1295,35 +1326,41 @@
         "name": "Name",
         "inactive": "This coworker is inactive, so its configuration cannot be loaded or changed.",
         "active": {
-            "onLabel": "Switched on",
-            "offLabel": "Switched off",
-            "onHelper": "It answers, runs its routines and reacts to its triggers.",
-            "offHelper": "It does not run and costs nothing. Everything is kept.",
             "noFreeSlot": "No free coworker slot on your plan: switch another coworker off or upgrade.",
             "switchedOn": "{name} is switched on",
             "switchedOff": "{name} is switched off",
             "switchOnFailed": "Could not switch this coworker on",
             "switchOffFailed": "Could not switch this coworker off"
         },
-        "soul": {
-            "label": "Soul (system prompt)",
-            "dialogTitle": "Edit the system prompt",
-            "placeholder": "You are..."
-        },
         "verbosity": {
-            "label": "Verbosity",
-            "helper": "How long its replies are, not how much work it does.",
             "minimal": "Minimal",
             "concise": "Concise",
             "normal": "Normal",
             "detailed": "Detailed"
         },
         "notifications": {
-            "label": "Notifications",
-            "choose": "Choose what reaches you"
+            "label": "Notifications"
         },
         "delete": "Delete coworker",
-        "deleteButton": "Delete"
+        "deleteButton": "Delete",
+        "groups": {
+            "identity": "Identity",
+            "answers": "Answers",
+            "access": "Access and notifications"
+        },
+        "rows": {
+            "active": "Active",
+            "instructions": "Instructions",
+            "emptyInstructions": "Write them",
+            "replyLength": "Reply length",
+            "routing": "Smart routing",
+            "routes": "{count, plural, one {# route} other {# routes}}",
+            "backups": "Backup models",
+            "noBackups": "None",
+            "people": "People",
+            "links": "Share links",
+            "variables": "Variables"
+        }
     },
     "coworkerLook": {
         "color": "Color",
@@ -1542,7 +1579,8 @@
         "placeCaption": "Drop it on your board, ready to run.",
         "trialAdd": "Start free trial & add it",
         "planAdd": "Subscribe {price}/mo & add it",
-        "add": "Add to my board"
+        "add": "Add to my board",
+        "addAll": "{count, plural, one {Add to my board} other {Add all # to my board}}"
     },
     "schedule": {
         "onceOn": "Once, {date}",
@@ -1586,8 +1624,7 @@
     "memberInstructions": {
         "label": "Your instructions",
         "helper": "How the Chief of Staff should address you and work with you. Only you see them, and it follows them in every one of your conversations. Up to {max, number} characters.",
-        "dialogTitle": "Your instructions to the Chief of Staff",
-        "placeholder": "Never call me by my first name. Keep answers short."
+        "dialogTitle": "Your instructions to the Chief of Staff"
     },
     "coworkerBackups": {
         "workspaceChain": "Workspace chain",
@@ -1643,7 +1680,6 @@
         "copy": "Copy the address",
         "senderNameLabel": "Sender name",
         "allowedLabel": "Also allowed",
-        "allowedHelper": "Workspace members can always write.",
         "addSender": "Add a sender",
         "addPlaceholder": "name@company.com or @company.com",
         "add": "Add",
@@ -1658,16 +1694,55 @@
             "ignore": "Ignore"
         },
         "addressInput": "Address",
-        "locked": "Kept after a rename",
         "availability": {
             "checking": "Checking",
             "taken": "Taken",
             "availableForGood": "Available. Can't be changed later",
             "failed": "Not checked. Trying again"
         },
-        "pick": "Use {address}"
+        "pick": "Use {address}",
+        "offForWorkspace": "Off for the whole workspace",
+        "listLabel": "Allowed",
+        "newAddress": "New address",
+        "newAddressConfirm": "The old address stops working.",
+        "change": "Change",
+        "cancel": "Cancel",
+        "level": {
+            "open": {
+                "title": "Open",
+                "description": "Members and listed addresses. Acts on its own."
+            },
+            "strict": {
+                "title": "Strict",
+                "description": "Listed addresses only. Asks before acting."
+            },
+            "off": {
+                "title": "Off",
+                "description": "Receives no mail."
+            }
+        },
+        "levelLabel": "Mail"
     },
     "coworkerRequests": {
         "askedBy": "{name} asked · {title}"
+    },
+    "shareTeam": {
+        "title": "Share coworkers",
+        "full": "{max} coworkers, the most a link carries",
+        "confirmTitle": "{count, plural, one {Send # coworker with its data?} other {Send # coworkers with their data?}}",
+        "description": "{count, plural, =0 {Pick who goes} one {# coworker, one link} other {# coworkers, one link}}",
+        "packing": "{count, plural, one {Packing # coworker…} other {Packing # coworkers…}}",
+        "selectAll": "Select all",
+        "clear": "Clear",
+        "search": "Search a coworker",
+        "nobody": "Nobody yet",
+        "leftBehind": "{from} hands work to {to}",
+        "add": "Add"
+    },
+    "sharedTeam": {
+        "names": "{names} and {count, plural, one {# other} other {# others}}",
+        "sentBy": "{name} sent you {count, plural, one {# coworker} other {# coworkers}}.",
+        "sentBySomeone": "Someone sent you {count, plural, one {# coworker} other {# coworkers}}.",
+        "apps": "Apps to connect"
     }
 }

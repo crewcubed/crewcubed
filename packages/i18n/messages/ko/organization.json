@@ -340,10 +340,19 @@
                 "none": "입력란만",
                 "colors": "내 색상",
                 "image": "내 이미지"
+            },
+            "password": {
+                "title": "비밀번호 로그인",
+                "description": "이메일 코드 외에 추가",
+                "off": {
+                    "title": "비밀번호 로그인을 끌까요?",
+                    "description": "모든 고객의 비밀번호가 삭제돼요.",
+                    "confirm": "끄기"
+                }
             }
         },
         "iconProblems": {
-            "type": "PNG, JPEG, WebP 이미지를 사용하세요",
+            "type": "PNG, JPEG, SVG, WebP 이미지를 사용하세요",
             "notSquare": "이 이미지는 {width} × {height}px예요. 정사각형이어야 해요",
             "tooSmall": "이 이미지의 너비는 {width}px예요. 512px 이상이어야 해요",
             "tooLarge": "이미지가 8MB보다 커요",
@@ -471,8 +480,7 @@
                 "title": "내 도메인으로 페이지 게시",
                 "description": "고객이 게시하는 모든 페이지가 이 도메인 아래에 자기만의 주소를 가져요.",
                 "domain": "도메인",
-                "invalid": "pages.acme.com 같은 pages.로 시작하는 도메인을 입력하세요",
-                "apex": "pages.{hostname} 같은 하위 도메인을 사용하세요",
+                "invalid": "도메인을 입력하세요. 예: clients.acme-sites.com",
                 "submit": "도메인 추가"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "모바일 + 데스크톱"
             },
             "perYear": "/ 년",
+            "perMonth": "/ 월",
+            "pricePerYear": "{amount} / 년",
+            "pricePerMonth": "{amount} / 월",
             "save": "{amount} 절약",
+            "savePerMonth": "월 {amount} 절약",
             "setup": "설정비 <strike>{amount}</strike> 무료",
+            "setupOffered": "설정비 무료",
+            "setupOnce": "설정비 {amount}, 첫 달에 한 번만 청구",
+            "commitment": "{months}개월 약정, 이후 월 단위",
             "buy": "구매",
             "ask": "문의하기",
             "asked": "요청을 보냈어요",

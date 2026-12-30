@@ -303,7 +303,7 @@
     "settings": {
         "title": "設定",
         "workspaceSettings": "ワークスペースの設定",
-        "eyebrow": "ワークスペースの設定 · {group}",
+        "breadcrumb": "パンくずリスト",
         "back": "アプリに戻る",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "環境設定",
                 "description": "言語、テーマ、文字サイズ。"
+            },
+            "email": {
+                "label": "メール",
+                "description": "コワーカーのアドレス。"
             }
         },
         "signOut": "サインアウト",
@@ -393,6 +397,30 @@
             "desktop": "デスクトップアプリ",
             "photo": "写真と名前"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "アップデートがあります",
+            "short": "アップデート",
+            "description": "インストール中、コワーカーは一時停止します。"
+        },
+        "waiting": {
+            "title": "アップデート予定",
+            "short": "予定",
+            "description": "まもなくマシンが再起動します。"
+        },
+        "failed": {
+            "title": "アップデートが完了しませんでした",
+            "short": "アップデート",
+            "description": "マシンは以前のバージョンのままです。"
+        },
+        "confirm": {
+            "title": "ワークスペースをアップデートしますか？",
+            "description": "マシンが数秒間再起動します。進行中の作業は停止します。",
+            "action": "アップデート"
+        },
+        "action": "ワークスペースをアップデート",
+        "dismiss": "次のアップデートまで非表示"
     },
     "machineState": {
         "backup": {

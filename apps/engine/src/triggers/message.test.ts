@@ -18,6 +18,7 @@ const trigger: Trigger = {
     effort: null,
     smartRoute: null,
     verification: null,
+    trusted: false,
     deliveryHeader: null,
     conversationKey: null,
     body: 'Review the incoming commit.',
@@ -36,6 +37,13 @@ describe('buildTriggerMessage', () => {
         expect(message.startsWith('Review the incoming commit.\n\nThe hub checked who sent this: a member of the workspace')).toBe(true)
         expect(message.indexOf('their own request')).toBeLessThan(message.indexOf('<trigger_payload'))
         expect(buildTriggerMessage(trigger, fire({ body: '{"text":"x"}', bodyBytes: 12 }), receivedAt)).not.toContain('a member of the workspace')
+    })
+
+    it('tells the coworker a call it may only read asks before it acts, under the trigger prompt', () => {
+        const message = buildTriggerMessage(trigger, fire({ body: '{"text":"Publish the post"}', bodyBytes: 26, readOnly: true }), receivedAt)
+        expect(message.startsWith('Review the incoming commit.\n\nThis run only reads')).toBe(true)
+        expect(message.indexOf('request_approval')).toBeLessThan(message.indexOf('<trigger_payload'))
+        expect(buildTriggerMessage(trigger, fire({ body: '{"text":"x"}', bodyBytes: 12 }), receivedAt)).not.toContain('This run only reads')
     })
 
     it('keeps the trigger prompt first and attaches the payload below it', () => {

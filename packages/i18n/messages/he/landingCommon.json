@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "מומחים",
-                "description": "לעיין בבוני עמיתים מאומתים ולגייס אותם."
+                "description": "לעיין בבוני עמיתים ולגייס אותם."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "לעיין בכל התבניות",
             "description": "כל הספרייה, כל הקטגוריות בעמוד אחד."
         },
+        "allFeatures": "כל התכונות",
+        "allUseCases": "כל תרחישי השימוש",
+        "allIndustries": "כל התעשיות",
         "becomeExpert": "להפוך למומחה",
         "startFree": "להתחיל בחינם",
         "goToApp": "לעבור לאפליקציה",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "עמיתים",
-                "description": "נותנים לו משימה, והוא מחזיר אותה גמורה."
+                "description": "סוכני AI, משימה לכל אחד, שלומדים איך אתה עובד."
             },
             "chief-of-staff": {
                 "label": "ה-Chief of Staff",
-                "description": "אומרים מה צריך, והוא מתדרך את העמית המתאים."
-            },
-            "coworkers-work-together": {
-                "label": "עמיתים עובדים יחד",
-                "description": "אחד מוצא לידים, השני כותב להם."
+                "description": "תגיד מה צריך. הוא בונה את העמית."
             },
             "second-brain": {
                 "label": "מוח שני",
-                "description": "ההצעה שלך, השוק שלך והטון שלך, במקום אחד."
+                "description": "החברה שלך, נכתבת פעם אחת, וכל עמית קורא."
             },
             "computer-use": {
                 "label": "שימוש במחשב",
-                "description": "הוא עובד באפליקציות שלך כמו שאדם היה עובד."
+                "description": "מחשב משלו בענן, וגם ה-Mac או ה-PC שלך."
             },
             "your-computer": {
                 "label": "המחשב שלך",
                 "description": "לקשר את ה-Mac או ה-PC שלך ולקרוא לו עם # בצ׳אט."
             },
             "tools": {
-                "label": "יותר מ-{connectors} כלים",
-                "description": "Gmail, Stripe, LinkedIn, WhatsApp וכל שרת MCP."
+                "label": "{connectors}+ אפליקציות",
+                "description": "Gmail, Slack, HubSpot או שרת MCP משלך, מחברים פעם אחת."
+            },
+            "routines": {
+                "label": "שגרות",
+                "description": "תגיד מתי במילים פשוטות, או תן ל-webhook להפעיל."
             },
             "lead-data": {
                 "label": "נתוני לידים ו-SEO",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "אפליקציית מחשב",
-                "description": "שאלה מהירה מכל אפליקציה, העמיתים שלך ב-Dock."
+                "description": "Mac, Windows, Linux: לשאול ולענות מכל אפליקציה."
             },
             "mobile-app": {
                 "label": "אפליקציית מובייל",
-                "description": "iPhone, iPad ו-Android, עם ווידג׳טים."
+                "description": "iPhone, iPad ו-Android. מאשרים ישר מההתראה."
             },
             "runs-24-7": {
-                "label": "פועל 24/7, בענן",
-                "description": "שגרות ו-webhooks, גם כשהמחשב הנייד סגור."
+                "label": "פועל 24/7",
+                "description": "מכונת ענן פרטית שעובדת גם כשהמחשב הנייד סגור."
             },
             "human-in-the-loop": {
                 "label": "אדם בתהליך",
-                "description": "הם שואלים לפני כל פעולה משמעותית."
+                "description": "הוא שואל לפני שהוא שולח, מוציא כסף או מריץ פקודה."
             },
             "bring-your-own-ai": {
                 "label": "להביא AI משלך",
-                "description": "המנוי שלך ל-Claude או ל-ChatGPT, או מפתח API משלך."
+                "description": "מריצים אותם על מנוי Claude או ChatGPT שכבר משלמים עליו."
             },
             "security": {
                 "label": "אבטחה",
-                "description": "מכונה פרטית לכל סביבת עבודה, גיבויים מוצפנים כל לילה."
+                "description": "מכונה משלו, מפתחות מחוץ לצ'אט, קוד פתוח."
             },
             "workspaces": {
-                "label": "סביבות עבודה וצוות",
-                "description": "סביבת עבודה לכל עסק, כל הצוות שלך בחינם."
+                "label": "סביבות עבודה",
+                "description": "כניסה אחת, צוות AI נפרד לכל עסק."
+            },
+            "team": {
+                "label": "צוות",
+                "description": "הזמינו את כולם בחינם. החליטו מי יכול לעשות מה."
+            },
+            "channels": {
+                "label": "ערוצים",
+                "description": "אימייל משלו, ב-Slack שלך ובשיחות Meet שלך."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "שולטים ב-Rerun מ-Claude, מ-Cursor או מכל סוכן."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "סוכנות",
-                "description": "לקוחות חדשים, ביצוע ודיווח ללקוחות."
+                "description": "סביבת עבודה של עמיתים לכל לקוח."
             },
             "freelancers": {
                 "label": "פרילנס",
-                "description": "המשרד האחורי שאף פעם לא היה לך זמן אליו."
-            },
-            "ecommerce": {
-                "label": "מסחר אלקטרוני",
-                "description": "הזמנות, מלאי, ביקורות והמתחרים."
-            },
-            "real-estate": {
-                "label": "נדל״ן",
-                "description": "מוכרים, פניות, מודעות והשכרות."
-            },
-            "startups": {
-                "label": "סטארטאפ",
-                "description": "גיוס הון, פייפליין וההשקה."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "נטישה, תמיכה, קליטה וגרסאות."
-            },
-            "legal": {
-                "label": "משפט ורגולציה",
-                "description": "חוזים, התחייבויות, מועדים וביקורות."
-            },
-            "recruiting": {
-                "label": "גיוס ומשאבי אנוש",
-                "description": "סינון, ראיונות ומעקב אחר מועמדים."
-            },
-            "creators": {
-                "label": "יוצרים ומדיה",
-                "description": "תסריטים, עריכות, ספונסרים והקהילה."
+                "description": "צוות שלם לאדם אחד."
             },
             "consulting": {
                 "label": "ייעוץ וקואצ׳ינג",
-                "description": "שיחות היכרות, תוצרים ומעקבים."
+                "description": "תדריך לפני כל שיחה, ורשימות במהלכה."
             },
-            "accounting": {
-                "label": "הנהלת חשבונות ופיננסים",
-                "description": "לקוחות, ספקים, סגירת חודש ומיסים."
+            "real-estate": {
+                "label": "נדל״ן",
+                "description": "בדיקת בוקר לכל נכס להשכרה, ועסקאות מתומחרות."
             },
-            "marketing": {
-                "label": "צוות שיווק",
-                "description": "קמפיינים, תוכן, SEO והמספרים."
+            "saas": {
+                "label": "SaaS",
+                "description": "לידים נמצאים, פניות ממוינות, גרסאות מוכרזות."
+            },
+            "ecommerce": {
+                "label": "מסחר אלקטרוני",
+                "description": "כל הזמנה: מענה, החזרות ומשלוחים."
+            },
+            "creators": {
+                "label": "יוצרים ומדיה",
+                "description": "קליפים, פוסטים ומענה לתגובות על כל סרטון."
+            },
+            "startups": {
+                "label": "סטארטאפ",
+                "description": "עמיתים לתפקידים שעדיין אי אפשר לגייס אליהם."
             },
             "sales": {
-                "label": "צוות מכירות",
-                "description": "איתור לקוחות, פייפליין ומעקב אחר חשבונות."
+                "label": "מכירות",
+                "description": "כל שיחה מתועדת ב-CRM, והמעקב כבר מנוסח."
             },
-            "hospitality": {
-                "label": "אירוח",
-                "description": "אורחים, ביקורות, צוות ואירועים."
+            "marketing": {
+                "label": "שיווק",
+                "description": "ממילת מפתח ועד פוסט, למותג שלכם."
             },
-            "local-business": {
-                "label": "עסק מקומי",
-                "description": "פניות, ביקורות, חשבוניות והנהלת חשבונות."
+            "legal": {
+                "label": "משפט ורגולציה",
+                "description": "קריאה ראשונה של כל חוזה וכל תיק."
+            },
+            "recruiting": {
+                "label": "גיוס ומשאבי אנוש",
+                "description": "כל מועמדות נקראת, ורשימה קצרה מנומקת."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "למצוא לידים",
-                "description": "מודעות דרושים, מספר עובדים וה-CRM שלך, מוצלבים."
+                "description": "אנשים שמתאימים להצעה שלך, עם טיוטת מייל ראשון."
             },
-            "track-sales": {
-                "label": "לעקוב אחר מכירות",
-                "description": "הכנסות, פייפליין והגיליון, כל בוקר."
-            },
-            "run-ads": {
-                "label": "לנהל את המודעות",
-                "description": "ההוצאה נבדקת כל יום, המפסידות מושהות."
-            },
-            "watch-competitors": {
-                "label": "לעקוב אחר מתחרים",
-                "description": "המחירים שלהם, ההשקות שלהם, הפערים שלך במילות מפתח."
+            "seo": {
+                "label": "להופיע ב-Google",
+                "description": "תיקונים לפי השפעה, דירוגים נבדקים כל יום שני."
             },
             "create-content": {
                 "label": "ליצור תוכן",
-                "description": "מהשאילתה שיורדת ועד הפוסט שמתפרסם מחדש."
+                "description": "הרשימות שלך הופכות למאמרים, בקול שלך."
             },
             "post-on-social": {
                 "label": "לפרסם ברשתות",
-                "description": "פוסט כל בוקר, תגובות שנענות."
+                "description": "שבוע של פוסטים, מתפרסמים אחרי שאישרת."
+            },
+            "run-ads": {
+                "label": "לנהל את המודעות",
+                "description": "ההוצאה נבדקת כל בוקר, שינויים רק באישורך."
+            },
+            "triage-inbox": {
+                "label": "לקבל את תדריך הבוקר",
+                "description": "התיבה ממוינת והתשובות בטיוטה עד 7:30."
             },
             "reply-to-customers": {
                 "label": "לענות ללקוחות",
-                "description": "שיחות שלא נקראו ממוינות ונענות בטון שלך."
+                "description": "טיוטות תשובה לפי ההזמנה והכללים שלך."
             },
-            "triage-inbox": {
-                "label": "למיין את תיבת הדואר",
-                "description": "מתויג, תשובות בטיוטה, שתיים נשארות לך."
+            "track-sales": {
+                "label": "לעקוב אחר מכירות",
+                "description": "התחזית מוכנה לפני הפגישה של יום שני."
             },
-            "prepare-meetings": {
-                "label": "להכין את הפגישות",
-                "description": "תקציר קצר על מי שאתה פוגש, לפני כל שיחה."
+            "watch-competitors": {
+                "label": "לעקוב אחר מתחרים",
+                "description": "שינויי המחירים והדפים שלהם, לפני ואחרי."
             },
-            "track-orders": {
-                "label": "לעקוב אחר הזמנות",
-                "description": "המאחרות מזוהות, הלקוחות שלך מעודכנים ראשונים."
-            },
-            "chase-invoices": {
-                "label": "לרדוף אחרי חשבוניות",
-                "description": "מעקב אחר חשבוניות באיחור, תשלומים מותאמים."
-            },
-            "screen-candidates": {
-                "label": "לסנן מועמדים",
-                "description": "קורות חיים נקראים, רשימה קצרה עם הנימוק."
+            "build-software": {
+                "label": "לבנות תוכנה",
+                "description": "טיקטים שהופכים לשינויים בדוקים שאתה מאשר."
             }
         },
         "breadcrumb": "נתיב ניווט"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun - עמיתי AI בקוד פתוח שבאמת עושים את העבודה | Product Hunt",
         "social": "Rerun ב-{network}",
         "columns": {
-            "product": "מוצר",
-            "useCases": "תרחישי שימוש",
-            "industries": "תעשיות",
             "compare": "השוואה",
+            "aiModels": "מודלי AI",
             "resources": "משאבים",
+            "freeTools": "כלים חינמיים",
             "company": "החברה"
         },
         "links": {
             "download": "להוריד",
-            "allFeatures": "כל התכונות",
-            "allUseCases": "כל תרחישי השימוש",
-            "agencies": "סוכנויות",
-            "allIndustries": "כל התעשיות",
             "allComparisons": "כל ההשוואות",
+            "allModels": "כל המודלים",
             "blog": "בלוג",
             "docs": "תיעוד",
             "academy": "אקדמיה",
@@ -384,7 +375,7 @@
             "whatsNew": "מה חדש",
             "support": "תמיכה",
             "personalAgents": "סוכני AI אישיים",
-            "openSourceAgents": "סוכני AI בקוד פתוח",
+            "noCodeBuilders": "בוני סוכני AI ללא קוד",
             "about": "אודות",
             "findExpert": "למצוא מומחה",
             "becomeExpert": "להפוך למומחה",
@@ -393,7 +384,6 @@
             "community": "קהילה",
             "contact": "יצירת קשר"
         },
-        "compareLink": "Rerun מול {name}",
         "legal": {
             "terms": "תנאים",
             "privacy": "פרטיות",

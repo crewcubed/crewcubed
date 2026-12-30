@@ -40,6 +40,7 @@ const provider = vi.hoisted(() => ({
     verifyOtp: vi.fn<Auth['verifyOtp']>(),
     askInvitedSignInCode: vi.fn<typeof import('@rerun/cloud/organizations.server').askInvitedSignInCode>(),
     joinOrganization: vi.fn<typeof import('@rerun/cloud/organizations.server').joinOrganization>(),
+    passwordSignInAllowed: vi.fn<typeof import('@rerun/cloud/organizations.server').passwordSignInAllowed>(),
 }))
 
 vi.mock('@/app/api/_auth/ownership', async importOriginal => ({
@@ -65,6 +66,7 @@ vi.mock('@rerun/cloud/organizations.server', async importOriginal => ({
     ...(await importOriginal<typeof import('@rerun/cloud/organizations.server')>()),
     askInvitedSignInCode: provider.askInvitedSignInCode,
     joinOrganization: provider.joinOrganization,
+    passwordSignInAllowed: provider.passwordSignInAllowed,
 }))
 vi.mock('@rerun/cloud/billing.server', async importOriginal => ({ ...(await importOriginal<typeof import('@rerun/cloud/billing.server')>()), grantRerunTopup: provider.grantRerunTopup }))
 
@@ -152,6 +154,7 @@ describe('signing in from the mobile app and its account', () => {
         provider.checkVerification.mockResolvedValue({ ok: true })
         provider.subscriptionStillCharges.mockResolvedValue(false)
         provider.sendSignInCodeEmail.mockResolvedValue({ ok: true, id: 're_7f3k2m' })
+        provider.passwordSignInAllowed.mockResolvedValue(false)
     })
 
     afterEach(() => {
@@ -165,7 +168,7 @@ describe('signing in from the mobile app and its account', () => {
             vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://api.rerun.build/')
             vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_Xk2m9Qd')
             const { GET } = await import('@/app/api/v1/client/route')
-            expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig))).toEqual({ minBuild: 36, server: { supabaseUrl: 'https://api.rerun.build', supabasePublishableKey: 'sb_publishable_Xk2m9Qd' } })
+            expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig))).toEqual({ minBuild: 36, server: { supabaseUrl: 'https://api.rerun.build', supabasePublishableKey: 'sb_publishable_Xk2m9Qd' }, signIn: { password: false } })
             expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig, { client: 'android/1.0.0 (5)' }))).toMatchObject({ minBuild: 5 })
         })
 
@@ -174,7 +177,15 @@ describe('signing in from the mobile app and its account', () => {
             vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '')
             vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', '')
             const { GET } = await import('@/app/api/v1/client/route')
-            expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig))).toEqual({ minBuild: 0 })
+            expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig))).toEqual({ minBuild: 0, signIn: { password: false } })
+        })
+
+        it('says an organization’s server lets its clients sign in with a password', async () => {
+            state.site = ORGANIZATION_SITE
+            provider.passwordSignInAllowed.mockResolvedValue(true)
+            const { GET } = await import('@/app/api/v1/client/route')
+            expect(await expectContract(mobileApi.getClientConfig, await callRoute(GET, mobileApi.getClientConfig))).toMatchObject({ signIn: { password: true } })
+            expect(provider.passwordSignInAllowed).toHaveBeenCalledWith('org-nordlys')
         })
     })
 
@@ -477,7 +488,7 @@ describe('signing in from the mobile app and its account', () => {
 
         // RER-840: the builds that turn push on one workspace at a time.
         describe('workspace by workspace', () => {
-            const sync = async (body: { push?: boolean } = {}) => {
+            const sync = async (body: { push?: boolean; appVersion?: string } = {}) => {
                 const { POST } = await import('@/app/api/v1/me/devices/push/route')
                 return expectContract(mobileApi.syncDevicePush, await callRoute(POST, mobileApi.syncDevicePush, { body: { token: PUSH_TOKEN, platform: 'ios', appVersion: '1.0.3 (40)', ...body } }))
             }
@@ -513,6 +524,16 @@ describe('signing in from the mobile app and its account', () => {
                 ] satisfies Rows<'device_tokens'>
                 expect(await sync()).toEqual({ on: true })
                 expect(written()).toMatchObject({ user_id: 'user-ada', token: PUSH_TOKEN, workspace_ids: [7] })
+            })
+
+            // RER-1898: the token from before the Apple team transfer is silenced, after its list was read.
+            it('gives an iPhone updated across the Apple team transfer the workspaces it rang for', async () => {
+                state.tables.device_tokens = [{ id: 'old', token: 'ExponentPushToken[old]', user_id: 'user-ada', platform: 'ios', app_version: '1.0.6 (88)', workspace_ids: [3], revoked_at: null, last_seen_at: '2026-12-22T16:52:12Z' }] satisfies Rows<'device_tokens'>
+                expect(await sync({ appVersion: '1.0.6 (92)' })).toEqual({ on: false })
+                expect(state.db?.writes('device_tokens')).toEqual([
+                    expect.objectContaining({ method: 'upsert', payload: expect.objectContaining({ token: PUSH_TOKEN, workspace_ids: [3], revoked_at: null }) }),
+                    expect.objectContaining({ method: 'update', payload: { revoked_at: expect.any(String) }, filters: [expect.objectContaining({ method: 'eq', args: ['id', 'old'] })] }),
+                ])
             })
 
             it('turns it on for the workspace of the call, keeping the others', async () => {

@@ -22,6 +22,9 @@
         "small": "Pequeno",
         "default": "Padrão",
         "large": "Grande",
+        "chatWidth": "Largura do chat",
+        "wide": "Larga",
+        "full": "Total",
         "enterKey": "Tecla Enter",
         "enterKeySend": "Enviar",
         "enterKeyNewLine": "Nova linha",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Janelas e listas aparecem sem movimento.",
         "reduceMotionSystem": "Seu sistema já reduz o movimento",
         "holidayTheme": "Tema de festas",
-        "holidayThemeHint": "Gorros de Papai Noel e neve, até 6 de janeiro"
+        "holidayThemeHint": "Gorros de Papai Noel e neve, até 6 de janeiro",
+        "voice": "Voz",
+        "readAloud": "Ler as respostas em voz alta",
+        "readAloudHint": "Cada nova resposta de um coworker é lida assim que chega."
     },
     "microphone": {
         "title": "Microfone",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Chave de segurança",
             "passkey": "Chave de acesso"
+        },
+        "password": {
+            "title": "Senha",
+            "notSet": "Não definida",
+            "changed": "Alterada em {date}",
+            "set": "Definir senha",
+            "change": "Trocar",
+            "stepTitle": "Senha",
+            "save": "Salvar senha",
+            "saved": "Senha salva"
         }
     },
     "overview": {

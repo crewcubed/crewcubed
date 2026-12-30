@@ -188,7 +188,7 @@ Each one switches a feature on. Empty means the feature is off, and the rest of 
 | `KEIROLABS_API_KEY` | empty | Web search for the coworkers, through [Keirolabs](https://keirolabs.cloud), when `BRAVE_SEARCH_API_KEY` is empty and Firecrawl has no key, is out of credits or is over its rate limit. One of the three keys is enough. |
 | `RERUN_FIRECRAWL_BASE_URL` | `https://api.firecrawl.dev` | Another Firecrawl address, for a Firecrawl you host. |
 | `APIFY_TOKEN` | empty | LinkedIn and Google Maps research during onboarding, through [Apify](https://apify.com). |
-| `ELEVENLABS_API_KEY` | empty | The voice a coworker answers with when someone [calls it from the mobile app](/iphone-app#call-a-coworker), through [ElevenLabs](https://elevenlabs.io). Without it, the phone reads the answers with its own voice. |
+| `ELEVENLABS_API_KEY` | empty | The voice a coworker answers with when someone calls it [from the mobile app](/iphone-app#call-a-coworker) or [from the web and the desktop app](/concepts#call-a-coworker), and that reads an answer out loud, through [ElevenLabs](https://elevenlabs.io). Without it, the phone or the browser reads the answers with its own voice. |
 | `APIFY_LINKEDIN_ACTOR` | `apimaestro/linkedin-profile-detail` | The Apify actor that reads a LinkedIn profile. |
 | `APIFY_LINKEDIN_COMPANY_ACTOR` | `harvestapi/linkedin-company` | The Apify actor that reads a LinkedIn company page. |
 | `APIFY_GOOGLE_PLACES_ACTOR` | `compass/crawler-google-places` | The Apify actor that reads a Google Maps listing. |
@@ -247,6 +247,8 @@ Coworkers can publish a file or a folder and share its link.
 | `MOBILE_ANDROID_ANTIGRAVITY_BUILD` | Optional | empty | The first Android app build that knows Gemini connections signed in with a Google AI plan. Older builds, and every build while it is empty, do not list them. |
 | `MOBILE_IOS_MEETING_BUILD` | Optional | empty | The first iPhone app build that draws the card of a coworker [in a video call](/agents/meetings). Older builds, and every build while it is empty, show its joining as a plain step and never see the messages the call wakes the coworker with. |
 | `MOBILE_ANDROID_MEETING_BUILD` | Optional | empty | The same for the Android build of the app. |
+| `MOBILE_IOS_CONVERSATION_LINK_BUILD` | Optional | empty | The first iPhone app build that draws the cards of the conversations a coworker or the Chief of Staff [found for you](/concepts#close-archive-and-delete-a-conversation). Older builds, and every build while it is empty, show their titles as a list under a plain step. |
+| `MOBILE_ANDROID_CONVERSATION_LINK_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_INVITE_BUILD` | Optional | empty | The first iPhone app build that joins a workspace from an [invitation's link](/teams#invite-someone). Set, an invitation opened on an iPhone offers **Open in the app** first. Empty, it signs in in the browser. |
 | `MOBILE_ANDROID_INVITE_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_KIMI_BUILD` | Optional | empty | The same for Kimi connections signed in with a Kimi Code plan. |
@@ -277,6 +279,8 @@ Coworkers can publish a file or a folder and share its link.
 | `MOBILE_ANDROID_STICKER_BUILD` | Optional | empty | The same for the Android build of the app. |
 | `MOBILE_IOS_DEEP_EFFORT_BUILD` | Optional | empty | The first iPhone app build that knows the [reasoning efforts](/agents/configure#reasoning-effort) past High (Extra high, Max, Ultra). Older builds, and every build while it is empty, show a coworker set to one of them as High. |
 | `MOBILE_ANDROID_DEEP_EFFORT_BUILD` | Optional | empty | The same for the Android build of the app. |
+| `MOBILE_IOS_VAULT_FORM_BUILD` | Optional | empty | The first iPhone app build that fills the masked form in which your Chief of Staff asks for a key for the [Vault](/vault). Older builds, and every build while it is empty, are told to type that key from Rerun on the web. |
+| `MOBILE_ANDROID_VAULT_FORM_BUILD` | Optional | empty | The same for the Android build of the app. |
 
 See [Mobile app](/self-host/mobile).
 

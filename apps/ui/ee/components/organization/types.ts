@@ -1,5 +1,6 @@
 import type { OrganizationTemplateReach, OrganizationTemplateReachKind } from '@rerun/contracts'
 
+import type { DomainStatus } from '@/ee/lib/organizations/domain-state'
 import type { OrganizationMachineState, OrganizationWorkspaceStatus } from '@/ee/lib/organizations/workspace-state'
 import type { OrganizationCoworker } from '@/ee/services/organization-workspaces.service'
 import type { CreditMovement as OrganizationCreditMovement } from '@/ee/services/organization-credit.service'
@@ -57,8 +58,6 @@ export type ConsoleMachine = { state: MachineState; disk: { usedMb: number; tota
 
 export type BrandFields = { name: string; color: string; supportEmail: string; docsUrl: string; termsUrl: string; privacyUrl: string; billingUrl: string }
 
-export type DomainStatus = 'pending' | 'active' | 'error'
-
 export type ConsoleDomain = { id: string; hostname: string; status: DomainStatus; error: string | null; records: DnsRecord[]; lastCheckedAt: string | null }
 
 export type ConsoleEmailDomain = { domain: string; address: string; status: 'pending' | 'verified' | 'error'; error: string | null; records: DnsRecord[]; lastCheckedAt: string | null }
@@ -84,6 +83,8 @@ export type ConsoleTemplate = {
     reach: TemplateReach
     installCount: number
     capturedAt: string
+    // The install instructions of the Chief of Staff, null when it is asked nothing.
+    chiefOfStaffInstall: string | null
 }
 
 // One word for where a workspace stands: what its organization did to it, then its machine, then its

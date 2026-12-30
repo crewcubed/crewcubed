@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI 同事</chip> <nowrap>為您的企業而生。</nowrap>",
+            "leadTeam": "<chip>AI 團隊</chip> <nowrap>為您的企業而生。</nowrap>",
             "tail": "任何 AI 都能執行。"
         },
         "subtitle": "聊天機器人只會告訴您怎麼做，AI 同事直接把事做完。把您已付費的 LLM 接上 Rerun，交辦工作。",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "追蹤業績",
-                    "ask": "盯著營收，真的有變化時再告訴我。",
-                    "request": "把兩個下滑的客戶發到 #sales"
+                    "ask": "每週一業務會議前檢視銷售管道，告訴我能不能達成目標。",
+                    "request": "寄出 2 封提醒信"
                 },
                 "watch-competitors": {
                     "label": "追蹤競爭對手",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "加總最近 30 天",
-                        "2": "閱讀 54 筆進行中的交易",
-                        "3": "更新營收試算表"
+                        "1": "閱讀 38 筆進行中的交易",
+                        "2": "查看每筆交易的最近動態",
+                        "3": "為每位負責人擬一封提醒信"
                     },
-                    "say": "本月營收成長 11%，達 $482k，但您前五大交易中有兩筆退回前一階段。",
+                    "say": "已成交 $42k，預測 $31k：距 $90k 目標還差 $17k。",
                     "checks": {
-                        "stripe": "30 天內 $482k",
-                        "hubspot": "已讀 54 筆進行中的交易",
-                        "sheets": "已更新 3 個分頁"
+                        "deals": "已讀 38 筆進行中的交易",
+                        "activity": "2 筆 14 天以上無動靜",
+                        "gmail": "已擬 2 封提醒信"
                     },
-                    "found": "3 項變動，2 項往壞的方向",
+                    "found": "3 筆交易決定本季",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "退回提案階段，已過預計成交日"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "位於提案階段，三筆中金額最大"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "從成交階段退回議價"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "位於議價階段，最接近成交"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "往前推進，從提案到成交階段"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "已完成展示，仍在最早階段"
                         }
                     },
-                    "relay": "Petra 有進展，是因為他們的業務副總昨天回信了。我已經約好通話。",
-                    "reply": "很好。平日有變動時通知我。",
-                    "routine": "每個平日 8:00，只在有變動時"
+                    "relay": "Brightline 看完展示後要了一份提案，我今天寫好。",
+                    "reply": "兩封都寄出去。每週一開會前都這樣做。",
+                    "routine": "每週一 8:00，業務會議前"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "將您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok>、</keep><keep><gemini>Gemini</gemini> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 訂閱接上 Rerun。",
+            "plans": "將您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 訂閱接上 Rerun。",
             "work": "同事整天幫您找潛在客戶、做內容、處理行政等等，闔上筆電也不停。"
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "查看郵件"
             }
         },
-        "asks": {
-            "box": "財務",
-            "desk": "記帳員",
-            "requests": {
-                "figma": {
-                    "action": "續訂 Figma 方案，每年 $144",
-                    "resumes": "已續訂。繼續處理發票"
-                },
-                "aws": {
-                    "action": "支付 AWS 帳單，$312",
-                    "resumes": "已付款。還剩 11 張發票"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "潛在客戶開發員",
-                "quill": "文案撰寫員",
-                "ledger": "CRM 管理員"
-            },
-            "says": {
-                "scout": "50 位新潛在客戶，請接手。",
-                "quill": "50 封信已擬好，交給下一位。",
-                "ledger": "完成。50 位都已在 HubSpot。"
-            }
-        },
         "apps": {
             "caption": "{count, number}+ 應用程式，MCP 通吃",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "您的工作區，在雲端，也在任何地方。",
-        "lead": "同事在自己的機器上全年無休地工作，筆電闔上也一樣。任何螢幕都能追蹤進度。",
-        "local": "想自己跑？Rerun 是開放原始碼。<link>自行架設</link>",
+        "title": "您睡覺時，夜班照常工作。",
+        "line": {
+            "lead": "每個工作區都有自己的雲端電腦。",
+            "rest": "不必管理伺服器，也不用讓 Mac 開著。"
+        },
         "web": "網頁版",
-        "scene": {
-            "ask": "找出法國剛開始招募業務人員的 SaaS 公司。",
-            "found": "找到 26 家公司，前 3 名已在 HubSpot。",
-            "routine": "每週一 9:00",
-            "composer": "傳送訊息…",
-            "online": "全年無休上線中 · {time}"
+        "openSource": {
+            "title": "開源，由您作主。",
+            "lead": "程式碼以 AGPL‑3.0 公開。",
+            "rest": "可閱讀，或在自有伺服器執行 Rerun。"
         }
     },
     "tools": {
-        "title": "<chip>同事</chip>能使用您的工具，<even>連內部工具也行。</even>",
-        "count": "{count, number}+ 種整合，<own>還能用 MCP 或 API 接上自家工具。</own>"
+        "title": "<keep>您的<chip>同事</chip></keep>在您的工具裡完成工作。",
+        "lines": {
+            "apps": "{count, number}+ 款應用，自有工具用 MCP 或 API。",
+            "noConnector": "沒有連接器？他們會在自己的雲端電腦上開啟。"
+        }
     },
     "useCases": {
         "title": "給每位<chip>同事</chip>一份工作。",

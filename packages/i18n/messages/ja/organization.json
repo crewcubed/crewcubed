@@ -340,10 +340,19 @@
                 "none": "フォームのみ",
                 "colors": "自社のカラー",
                 "image": "自社の画像"
+            },
+            "password": {
+                "title": "パスワードでのサインイン",
+                "description": "メールのコードに加えて",
+                "off": {
+                    "title": "パスワードでのサインインをオフにしますか？",
+                    "description": "すべてのクライアントのパスワードが削除されます。",
+                    "confirm": "オフにする"
+                }
             }
         },
         "iconProblems": {
-            "type": "PNG、JPEG、WebPの画像を使用してください",
+            "type": "PNG、JPEG、SVG、WebPの画像を使用してください",
             "notSquare": "この画像は{width} × {height} pxです。正方形にしてください",
             "tooSmall": "この画像の幅は{width} pxです。512 px以上が必要です",
             "tooLarge": "この画像は8 MBを超えています",
@@ -471,8 +480,7 @@
                 "title": "独自ドメインでページを公開",
                 "description": "クライアントが公開するページごとに、このドメイン配下の専用アドレスが付きます。",
                 "domain": "ドメイン",
-                "invalid": "pages.acme.comのように、pages.で始まるドメインを入力してください",
-                "apex": "pages.{hostname}のようなサブドメインを使用してください",
+                "invalid": "clients.acme-sites.comのようなドメインを入力してください",
                 "submit": "ドメインを追加"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "モバイル + デスクトップ"
             },
             "perYear": "/ 年",
+            "perMonth": "/ 月",
+            "pricePerYear": "{amount} / 年",
+            "pricePerMonth": "{amount} / 月",
             "save": "{amount}お得",
+            "savePerMonth": "月{amount}お得",
             "setup": "セットアップ費用<strike>{amount}</strike>は無料",
+            "setupOffered": "セットアップ費用無料",
+            "setupOnce": "セットアップ費用{amount}（初月に1回のみ）",
+            "commitment": "{months}か月の契約、その後は月単位",
             "buy": "購入",
             "ask": "問い合わせ",
             "asked": "リクエストを送信しました",

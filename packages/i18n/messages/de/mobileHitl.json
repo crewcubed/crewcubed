@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "Benachrichtigung",
+        "heldLabel": "Nachricht zurückgehalten",
+        "runAnyway": "Trotzdem ausführen",
         "failed": "Konnte nicht als gelesen markiert werden. Versuch es noch einmal.",
         "marking": "Wird markiert…",
         "markAsRead": "Als gelesen markieren"
@@ -90,6 +92,7 @@
         "paste": "Wert einfügen",
         "whereToFind": "Wo du ihn findest",
         "storedNote": "Auf deiner Box als Coworker-Variable gespeichert. Wird nie an das Modell gesendet.",
+        "vaultNote": "Im Vault deines Workspace gespeichert. Wird nie an das Modell gesendet.",
         "saveFailed": "Die Zugangsdaten konnten nicht gespeichert werden"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "{stored} von {total} gespeichert",
         "stored": "Gespeichert",
         "storedOnBox": "Auf der Box gespeichert. Der Coworker sieht nur die Namen.",
+        "storedInVault": "Im Vault gespeichert. Der Chief of Staff sieht nur die Namen.",
         "mcpServer": "MCP-Server",
         "handedBackOn": "Du hast den Browser auf {url} zurückgegeben",
         "handedBack": "Du hast den Browser zurückgegeben",

@@ -10,6 +10,7 @@ import {
     listSchedules,
     patchAgent as enginePatchAgent,
     updateSchedule,
+    type AgentRename,
 } from '@/lib/engine/client'
 import { removeCoworkerApps } from '@/lib/apps/coworker-apps'
 import { followCoworkerInSlack } from '@/lib/apps/slack/profile'
@@ -28,6 +29,7 @@ import { selectMany, selectMaybeSingle, selectSingle } from '@/supabase/supabase
 import { sanitizeIdentifier } from '@/lib/utils'
 import { isManagedWorkspace } from '@/lib/workspace/managed'
 import { duplicateAgentName } from '@/lib/copy-name'
+import { withoutPicture } from '@/lib/agents/look'
 import { PLAN_LIMIT_REASON, hasFreeAgentSlot } from './capacity.service'
 import { getSpaceConnection } from './space.service'
 import { getWorkspaceConnection } from './workspace-engine.service'
@@ -185,7 +187,7 @@ function allocateHandle(displayName: string, taken: Set<string>): string {
 // @mentions resolve on the engine. Workspace-wide rather than per Box, because every Box of a
 // workspace now runs on the same engine, where one name means one agent. `foreman` is always taken:
 // the Chief of Staff is mentioned by its fixed id, which its row does not carry as a handle.
-export async function deriveUniqueHandle(supabase: ReturnType<typeof createServiceRoleClient>, workspaceId: number, displayName: string, excludeAgentId?: string): Promise<string> {
+async function deriveUniqueHandle(supabase: ReturnType<typeof createServiceRoleClient>, workspaceId: number, displayName: string, excludeAgentId?: string): Promise<string> {
     const { data } = await selectMany(supabase, 'agents', ['id', 'handle'] as const, { workspace_id: workspaceId })
     const taken = new Set([FOREMAN_AGENT_ID, ...(data ?? []).filter(a => a.id !== excludeAgentId && a.handle).map(a => a.handle as string)])
     return allocateHandle(displayName, taken)
@@ -281,13 +283,17 @@ type ImportAgentParams = {
     rerunTexts?: boolean
     // An archive somebody else wrote: none of its MCP servers that start a command on this machine travel.
     dropCommandServers: boolean
+    // The face it was captured with, picture included only when the caller may hand it over.
+    look?: CoworkerLook | null
+    // Coworkers that arrive together: the handles that change, so each one calls the copies of the others.
+    renames?: AgentRename[]
 } & Required<TemplateKeepOff>
 
 // The mirror of createAgent for a captured folder: the engine unpacks the archive instead of
 // scaffolding a new agent, and everything it needs to describe itself (soul, description) comes
 // back from the tarball rather than from the caller.
 export async function importAgent(params: ImportAgentParams) {
-    const { archive, name, handle, workspaceId, spaceId, position, templateId, rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers } = params
+    const { archive, name, handle, workspaceId, spaceId, position, templateId, rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers, look, renames } = params
     await assertCanCreateIn(params.actor, workspaceId, spaceId)
 
     const enabled = await hasFreeAgentSlot(workspaceId)
@@ -295,7 +301,7 @@ export async function importAgent(params: ImportAgentParams) {
     const conn = await getSpaceConnection(spaceId)
     const supabase = createServiceRoleClient()
 
-    const imported = await importAgentArchive(conn, archive, handle, name, { rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers })
+    const imported = await importAgentArchive(conn, archive, handle, name, { rerunTexts, keepRoutinesOff, keepWebhooksOff, dropCommandServers, renames })
     // The archive carries its own config, so unlike createAgent the flag has to be applied after
     // the unpack rather than passed into it.
     // The archive may carry the language and the time zone of the workspace it was captured in: this one's replace them.
@@ -313,6 +319,7 @@ export async function importAgent(params: ImportAgentParams) {
             workspace_id: workspaceId,
             space_id: spaceId,
             template_id: templateId ?? null,
+            look: look ?? null,
             col: cell ? cell.col : UNPLACED_COL,
             row: cell ? cell.row : UNPLACED_COL,
             disabled_at: enabled ? null : new Date().toISOString(),
@@ -368,7 +375,7 @@ export async function duplicateAgent(params: DuplicateAgentParams): Promise<Dupl
     const { agentRowId, workspaceId, spaceId, position } = params
 
     const supabase = createServiceRoleClient()
-    const { data: source } = await selectSingle(supabase, 'agents', ['name', 'space_id', 'engine_agent_id', 'description', 'template_id', 'workspace_id'] as const, { id: agentRowId })
+    const { data: source } = await selectSingle(supabase, 'agents', ['name', 'space_id', 'engine_agent_id', 'description', 'template_id', 'workspace_id', 'look'] as const, { id: agentRowId })
     if (!source || source.workspace_id !== workspaceId || !source.engine_agent_id) throw new AppError(COWORKER_NOT_FOUND)
     // A copy carries its source's whole setup, keys and connected services included, so both Boxes
     // have to be managed: the source like a share link, the copy's like any creation.
@@ -403,6 +410,8 @@ export async function duplicateAgent(params: DuplicateAgentParams): Promise<Dupl
             space_id: spaceId,
             // Inherited on purpose: a copy of a template's agent is still that template's.
             template_id: source.template_id,
+            // The same workspace, so the picture comes along with the face.
+            look: parseCoworkerLook(source.look),
             col: cell ? cell.col : UNPLACED_COL,
             row: cell ? cell.row : UNPLACED_COL,
             disabled_at: enabled ? null : new Date().toISOString(),
@@ -420,6 +429,7 @@ export async function duplicateAgent(params: DuplicateAgentParams): Promise<Dupl
     // on them, same rule as an import.
     if (!enabled) await pauseAgentSchedules(agent.id).catch(err => console.error('[activation] failed to pause the schedules of a duplicated agent', agent.id, err))
 
+    await syncCoworkerBoxes(workspaceId)
     void emitCoworkerChange(agent.id, 'coworker.created', { how: 'duplicated', duplicated_from: agentRowId, enabled })
     void reportWorkspaceEvent(supabase, workspaceId, 'coworker_created', { workspace_id: workspaceId, origin: 'duplicate' })
     return { agent, schedules: copy.schedules, triggers: copy.triggers }
@@ -496,13 +506,6 @@ async function writeAgentLook(id: string, look: CoworkerLook | null) {
     const { error } = await supabase.from('agents').update<Database['public']['Tables']['agents']['Update']>({ look }).eq('id', id)
     if (error) throw new Error(`Failed to set the look of agent: ${error.message}`)
     return supabase
-}
-
-function withoutPicture(look: CoworkerLook): CoworkerLook {
-    const buddy = { ...look }
-    delete buddy.image
-    delete buddy.upload
-    return buddy
 }
 
 // Null gives the buddy back the look hashed from its id. The picture it wears in a white label

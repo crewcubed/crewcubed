@@ -22,6 +22,9 @@
         "small": "Мелкий",
         "default": "Обычный",
         "large": "Крупный",
+        "chatWidth": "Ширина чата",
+        "wide": "Широкий",
+        "full": "Полный",
         "enterKey": "Клавиша Enter",
         "enterKeySend": "Отправить",
         "enterKeyNewLine": "Новая строка",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Окна и списки появляются без движения.",
         "reduceMotionSystem": "Ваша система уже уменьшает анимацию",
         "holidayTheme": "Праздничная тема",
-        "holidayThemeHint": "Колпаки Санты и снег, до 6 января"
+        "holidayThemeHint": "Колпаки Санты и снег, до 6 января",
+        "voice": "Голос",
+        "readAloud": "Читать ответы вслух",
+        "readAloudHint": "Каждый новый ответ coworker читается, как только приходит."
     },
     "microphone": {
         "title": "Микрофон",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Ключ безопасности",
             "passkey": "Ключ доступа"
+        },
+        "password": {
+            "title": "Пароль",
+            "notSet": "Не задан",
+            "changed": "Изменён {date}",
+            "set": "Задать пароль",
+            "change": "Изменить",
+            "stepTitle": "Пароль",
+            "save": "Сохранить пароль",
+            "saved": "Пароль сохранён"
         }
     },
     "overview": {

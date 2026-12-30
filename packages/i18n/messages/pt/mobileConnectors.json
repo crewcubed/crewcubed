@@ -44,6 +44,7 @@
         "coworkerApps": "Seus apps",
         "serversAndKeys": "Servidores e chaves",
         "secret": "Segredo",
+        "api": "API",
         "server": "Servidor MCP",
         "addOnWeb": "Adicione um servidor ou uma chave em {host}",
         "everyone": "Todos os coworkers",
@@ -92,7 +93,17 @@
         "failedSignIn": "O login em {name} não foi concluído. Tente de novo e aceite o acesso que {name} pede.",
         "webOnly": "Este app escolhe a conta pela web. Adicione em {host}.",
         "finePrintPlain": "{brand} vai trocar informações com {name} para conectar sua conta.",
-        "priceTitle": "Pago com seus créditos {brand}"
+        "priceTitle": "Pago com seus créditos {brand}",
+        "nameTitle": "Dê um nome a esta conta",
+        "nameFailed": "Não foi possível salvar o nome. Tente de novo."
+    },
+    "naming": {
+        "label": "Nome da conta",
+        "work": "Trabalho",
+        "personal": "Pessoal",
+        "required": "Dê um nome a esta conta.",
+        "taken": "Outra conta {app} já tem este nome.",
+        "save": "Salvar"
     },
     "access": {
         "title": "Quem pode usar?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Todos os coworkers que usam perdem o acesso.",
         "failed": "Não foi possível salvar",
         "posting": "Publicação",
-        "askBeforePosting": "Perguntar antes de publicar"
+        "askBeforePosting": "Perguntar antes de publicar",
+        "value": "Valor",
+        "replace": "Substituir",
+        "replaced": "Substituído"
     },
     "driveAccess": {
         "title": "Acesso",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Adicione uma conta em {host}",
         "subscribe": "Escolher um plano",
         "askAdmin": "Um administrador conecta as contas",
+        "askAdminToBuy": "Peça uma conta a um administrador",
         "paused": "Pausada com o workspace",
         "managedFull": "Todas as contas estão em uso",
         "trial": "Grátis por {days} dias",
@@ -226,6 +241,15 @@
         "done": "Concluído",
         "mcp": "Servidor MCP",
         "key": "Chave de API",
+        "api": "API",
+        "apiUrl": "Endereço",
+        "methods": "Métodos permitidos",
+        "authBasic": "Basic",
+        "authBearer": "Bearer token",
+        "authNone": "Nenhuma",
+        "username": "Nome de usuário",
+        "password": "Senha",
+        "token": "Token",
         "name": "Nome",
         "url": "URL do servidor",
         "header": "Cabeçalho (opcional)",

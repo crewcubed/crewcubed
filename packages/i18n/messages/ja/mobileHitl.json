@@ -33,6 +33,8 @@
     },
     "alert": {
         "label": "通知",
+        "heldLabel": "メッセージを保留しました",
+        "runAnyway": "それでも実行",
         "failed": "既読にできませんでした。もう一度お試しください。",
         "marking": "既読にしています…",
         "markAsRead": "既読にする"
@@ -90,6 +92,7 @@
         "paste": "値を貼り付け",
         "whereToFind": "確認する場所",
         "storedNote": "コワーカーの変数としてBoxに保存されます。モデルには送信されません。",
+        "vaultNote": "ワークスペースのVaultに保存されます。モデルには送信されません。",
         "saveFailed": "認証情報を保存できませんでした"
     },
     "service": {
@@ -137,6 +140,7 @@
         "keysStored": "{total}件中{stored}件を保存済み",
         "stored": "保存済み",
         "storedOnBox": "Boxに保存されました。コワーカーには名前だけが見えます。",
+        "storedInVault": "Vaultに保存されます。Chief of Staffには名前しか見えません。",
         "mcpServer": "MCPサーバー",
         "handedBackOn": "{url}でブラウザーを戻しました",
         "handedBack": "ブラウザーを戻しました",

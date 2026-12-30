@@ -2,14 +2,17 @@ import {
     commonReasoningEffort,
     ENGINE_CAPABILITY_AGENT_BACKUPS,
     ENGINE_CAPABILITY_MODEL_ROUTES,
+    ENGINE_CAPABILITY_BOX_ROUTES,
     ENGINE_CAPABILITY_AUTOMATION_EFFORT,
     ENGINE_CAPABILITY_BRAIN_SEARCH,
     ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS,
+    ENGINE_CAPABILITY_BRAIN_EXPORT,
     ENGINE_CAPABILITY_BROWSER_ALLOWED_SITES,
     ENGINE_CAPABILITY_BROWSER_FRESH_SESSION,
     ENGINE_CAPABILITY_APPROVER,
     ENGINE_CAPABILITY_BROWSER_KEEP_CONSENT_BANNERS,
     ENGINE_CAPABILITY_READ_ONLY,
+    ENGINE_CAPABILITY_SKILL_WRITING,
     ENGINE_CAPABILITY_COWORKER_INTRO,
     ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
     ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
@@ -35,8 +38,11 @@ import {
     ENGINE_CAPABILITY_AZURE,
     ENGINE_CAPABILITY_MICROSOFT,
     ENGINE_CAPABILITY_HELD_TRIGGER,
+    ENGINE_CAPABILITY_TRIGGER_JWT,
+    ENGINE_CAPABILITY_READ_ONLY_TRIGGER,
     ENGINE_CAPABILITY_IMPORT_KEEP_OFF,
     ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS,
+    ENGINE_CAPABILITY_IMPORT_RENAME_MENTIONS,
     ENGINE_CAPABILITY_MCP_FILE_SECRETS,
     ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
     ENGINE_CAPABILITY_MEMORY_UPDATE,
@@ -51,8 +57,11 @@ import {
     ENGINE_CAPABILITY_SCRIPT_ROUTINES,
     ENGINE_CAPABILITY_SERVICE_TARGET,
     ENGINE_CAPABILITY_SESSION_ARCHIVE,
+    ENGINE_CAPABILITY_THREAD_FOLDERS,
     ENGINE_CAPABILITY_SIDE_QUESTION,
     ENGINE_CAPABILITY_VAULT,
+    ENGINE_CAPABILITY_VAULT_API,
+    ENGINE_CAPABILITY_VAULT_FROM_AGENT_KEYS,
     ENGINE_CAPABILITY_VAULT_INSTANCE,
     ENGINE_CAPABILITY_VAULT_KEEP_SCHEME,
     ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
@@ -97,6 +106,7 @@ const CAPABILITY_CHECKS = {
     supportsMessageReactions: ENGINE_CAPABILITY_MESSAGE_REACTIONS,
     supportsMessagePaging: ENGINE_CAPABILITY_MESSAGE_PAGE,
     supportsSessionArchive: ENGINE_CAPABILITY_SESSION_ARCHIVE,
+    supportsThreadFolders: ENGINE_CAPABILITY_THREAD_FOLDERS,
     supportsSideQuestion: ENGINE_CAPABILITY_SIDE_QUESTION,
     supportsForemanFiles: ENGINE_CAPABILITY_FOREMAN_FILES,
     // The box's foreman keeps memories, skills, routines and connectors of its own, and serves them.
@@ -122,6 +132,7 @@ const CAPABILITY_CHECKS = {
     supportsBrainSkillEditors: ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
     supportsBrainSkillHistory: ENGINE_CAPABILITY_BRAIN_SKILL_HISTORY,
     supportsBrainPageAccess: ENGINE_CAPABILITY_BRAIN_PAGE_ACCESS,
+    supportsBrainExport: ENGINE_CAPABILITY_BRAIN_EXPORT,
     supportsScriptRoutines: ENGINE_CAPABILITY_SCRIPT_ROUTINES,
     supportsScheduleWeeks: ENGINE_CAPABILITY_SCHEDULE_WEEKS,
     supportsAutomationEffort: ENGINE_CAPABILITY_AUTOMATION_EFFORT,
@@ -137,6 +148,10 @@ const CAPABILITY_CHECKS = {
     supportsVaultOAuthClient: ENGINE_CAPABILITY_VAULT_OAUTH_CLIENT,
     // A key replaced in a Vault item takes the scheme of the value it replaces (`keepScheme`).
     supportsVaultKeepScheme: ENGINE_CAPABILITY_VAULT_KEEP_SCHEME,
+    // A secret may carry an API its coworkers call with `api_request`, its credentials kept out of the shell.
+    supportsVaultApi: ENGINE_CAPABILITY_VAULT_API,
+    // Variables of a coworker move into a new secret of the Vault without leaving the box.
+    supportsVaultFromAgentKeys: ENGINE_CAPABILITY_VAULT_FROM_AGENT_KEYS,
     // The Chief of Staff manages the Vault, and its brief may carry more than 64 tools.
     supportsForemanVault: ENGINE_CAPABILITY_FOREMAN_VAULT,
     // The Chief of Staff's suggest_service keeps the coworker its card connects the apps to.
@@ -160,15 +175,25 @@ const CAPABILITY_CHECKS = {
     supportsAgentBackups: ENGINE_CAPABILITY_AGENT_BACKUPS,
     // Smart routing: the workspace's routes, a coworker's own, and a route picked per conversation.
     supportsModelRoutes: ENGINE_CAPABILITY_MODEL_ROUTES,
+    // Routes of a Box, picked before the workspace's: an older box runs every Box on the workspace's.
+    supportsBoxRoutes: ENGINE_CAPABILITY_BOX_ROUTES,
     // A read-only coworker only reads on a box that lists this: an older one keeps every tool.
     supportsReadOnly: ENGINE_CAPABILITY_READ_ONLY,
+    // A coworker reads its skills without writing them on a box that lists this: an older one keeps every skill tool.
+    supportsSkillWriting: ENGINE_CAPABILITY_SKILL_WRITING,
     supportsCoworkerIntro: ENGINE_CAPABILITY_COWORKER_INTRO,
     // A trigger call may ask to wait for a person: an older box would run it at once.
     supportsHeldTrigger: ENGINE_CAPABILITY_HELD_TRIGGER,
+    // A trigger may check its caller with a JWT: an older box refuses the whole write.
+    supportsTriggerJwt: ENGINE_CAPABILITY_TRIGGER_JWT,
+    // A trigger call may ask for a run that only reads: an older box would run it with every tool.
+    supportsReadOnlyTrigger: ENGINE_CAPABILITY_READ_ONLY_TRIGGER,
     // An imported copy may keep its routines or its webhooks off: an older box switches them all on.
     supportsImportKeepOff: ENGINE_CAPABILITY_IMPORT_KEEP_OFF,
     // A copy from a share link may leave out the MCP servers that start a command: an older box keeps them.
     supportsImportDropCommands: ENGINE_CAPABILITY_IMPORT_DROP_COMMANDS,
+    // Coworkers copied together may call each other's copies: an older box leaves the old mentions.
+    supportsImportRenameMentions: ENGINE_CAPABILITY_IMPORT_RENAME_MENTIONS,
 } as const
 
 type CapabilityCheck = (conn: EngineConnection) => Promise<boolean>
@@ -185,6 +210,7 @@ export const {
     supportsMessageReactions,
     supportsMessagePaging,
     supportsSessionArchive,
+    supportsThreadFolders,
     supportsSideQuestion,
     supportsForemanFiles,
     supportsForemanCoworker,
@@ -208,6 +234,7 @@ export const {
     supportsBrainSkillEditors,
     supportsBrainSkillHistory,
     supportsBrainPageAccess,
+    supportsBrainExport,
     supportsScriptRoutines,
     supportsScheduleWeeks,
     supportsAutomationEffort,
@@ -217,6 +244,8 @@ export const {
     supportsVaultInstance,
     supportsVaultOAuthClient,
     supportsVaultKeepScheme,
+    supportsVaultApi,
+    supportsVaultFromAgentKeys,
     supportsForemanVault,
     supportsServiceTarget,
     supportsForemanToolRules,
@@ -229,11 +258,16 @@ export const {
     supportsApprover,
     supportsAgentBackups,
     supportsModelRoutes,
+    supportsBoxRoutes,
     supportsReadOnly,
+    supportsSkillWriting,
     supportsCoworkerIntro,
     supportsHeldTrigger,
+    supportsTriggerJwt,
+    supportsReadOnlyTrigger,
     supportsImportKeepOff,
     supportsImportDropCommands,
+    supportsImportRenameMentions,
 } = capabilityChecks(CAPABILITY_CHECKS)
 
 // A box older than ENGINE_CAPABILITY_DEEP_EFFORT refuses an effort past `high`, in an agent's config as

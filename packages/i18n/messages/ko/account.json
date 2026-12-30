@@ -22,6 +22,9 @@
         "small": "작게",
         "default": "기본",
         "large": "크게",
+        "chatWidth": "채팅 너비",
+        "wide": "넓게",
+        "full": "전체",
         "enterKey": "Enter 키",
         "enterKeySend": "보내기",
         "enterKeyNewLine": "줄 바꿈",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "창과 목록이 움직임 없이 나타나요.",
         "reduceMotionSystem": "시스템에서 이미 동작을 줄이고 있어요",
         "holidayTheme": "연말 테마",
-        "holidayThemeHint": "산타 모자와 눈, 1월 6일까지"
+        "holidayThemeHint": "산타 모자와 눈, 1월 6일까지",
+        "voice": "음성",
+        "readAloud": "답변 소리 내어 읽기",
+        "readAloudHint": "coworker의 새 답변이 도착하는 대로 읽어 줍니다."
     },
     "microphone": {
         "title": "마이크",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "보안 키",
             "passkey": "패스키"
+        },
+        "password": {
+            "title": "비밀번호",
+            "notSet": "설정 안 됨",
+            "changed": "{date}에 변경",
+            "set": "비밀번호 설정",
+            "change": "변경",
+            "stepTitle": "비밀번호",
+            "save": "비밀번호 저장",
+            "saved": "비밀번호를 저장했어요"
         }
     },
     "overview": {

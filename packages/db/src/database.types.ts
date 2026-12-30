@@ -88,6 +88,57 @@ export type Database = {
           },
         ]
       }
+      agent_share_teammates: {
+        Row: {
+          archive_bytes: number
+          archive_path: string
+          engine_commit: string | null
+          position: number
+          preview: Json
+          share_id: string
+          source_agent_id: string | null
+          source_agent_name: string
+          source_handle: string
+        }
+        Insert: {
+          archive_bytes: number
+          archive_path: string
+          engine_commit?: string | null
+          position: number
+          preview: Json
+          share_id: string
+          source_agent_id?: string | null
+          source_agent_name: string
+          source_handle: string
+        }
+        Update: {
+          archive_bytes?: number
+          archive_path?: string
+          engine_commit?: string | null
+          position?: number
+          preview?: Json
+          share_id?: string
+          source_agent_id?: string | null
+          source_agent_name?: string
+          source_handle?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_share_teammates_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "agent_shares"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_share_teammates_source_agent_id_fkey"
+            columns: ["source_agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_shares: {
         Row: {
           archive_bytes: number
@@ -104,6 +155,7 @@ export type Database = {
           revoked_at: string | null
           source_agent_id: string | null
           source_agent_name: string
+          source_handle: string | null
           token: string
           workspace_id: number
         }
@@ -122,6 +174,7 @@ export type Database = {
           revoked_at?: string | null
           source_agent_id?: string | null
           source_agent_name: string
+          source_handle?: string | null
           token: string
           workspace_id: number
         }
@@ -140,6 +193,7 @@ export type Database = {
           revoked_at?: string | null
           source_agent_id?: string | null
           source_agent_name?: string
+          source_handle?: string | null
           token?: string
           workspace_id?: number
         }
@@ -176,6 +230,7 @@ export type Database = {
           disabled_reason: string | null
           disabled_schedule_slugs: string[]
           email_allowed_senders: string[]
+          email_level: string
           email_local_part: string | null
           email_sender_name: string | null
           email_trigger_slug: string | null
@@ -203,6 +258,7 @@ export type Database = {
           disabled_reason?: string | null
           disabled_schedule_slugs?: string[]
           email_allowed_senders?: string[]
+          email_level?: string
           email_local_part?: string | null
           email_sender_name?: string | null
           email_trigger_slug?: string | null
@@ -230,6 +286,7 @@ export type Database = {
           disabled_reason?: string | null
           disabled_schedule_slugs?: string[]
           email_allowed_senders?: string[]
+          email_level?: string
           email_local_part?: string | null
           email_sender_name?: string | null
           email_trigger_slug?: string | null
@@ -871,6 +928,7 @@ export type Database = {
           created_at: string
           dialog_image_dark_url: string | null
           dialog_image_url: string | null
+          for_clients: boolean
           id: string
           image_alt: string | null
           image_dark_url: string | null
@@ -888,6 +946,7 @@ export type Database = {
           created_at?: string
           dialog_image_dark_url?: string | null
           dialog_image_url?: string | null
+          for_clients?: boolean
           id?: string
           image_alt?: string | null
           image_dark_url?: string | null
@@ -905,6 +964,7 @@ export type Database = {
           created_at?: string
           dialog_image_dark_url?: string | null
           dialog_image_url?: string | null
+          for_clients?: boolean
           id?: string
           image_alt?: string | null
           image_dark_url?: string | null
@@ -915,6 +975,27 @@ export type Database = {
           title?: string
           translations?: Json
           updated_at?: string
+        }
+        Relationships: []
+      }
+      code_models: {
+        Row: {
+          baseline: boolean
+          first_seen_at: string
+          model_id: string
+          provider: string
+        }
+        Insert: {
+          baseline?: boolean
+          first_seen_at?: string
+          model_id: string
+          provider: string
+        }
+        Update: {
+          baseline?: boolean
+          first_seen_at?: string
+          model_id?: string
+          provider?: string
         }
         Relationships: []
       }
@@ -1398,6 +1479,8 @@ export type Database = {
           region: string | null
           server_type: string | null
           status: Database["public"]["Enums"]["engine_pool_status"]
+          update_queued_at: string | null
+          update_queued_by: string | null
           updated_at: string
         }
         Insert: {
@@ -1421,6 +1504,8 @@ export type Database = {
           region?: string | null
           server_type?: string | null
           status?: Database["public"]["Enums"]["engine_pool_status"]
+          update_queued_at?: string | null
+          update_queued_by?: string | null
           updated_at?: string
         }
         Update: {
@@ -1444,6 +1529,8 @@ export type Database = {
           region?: string | null
           server_type?: string | null
           status?: Database["public"]["Enums"]["engine_pool_status"]
+          update_queued_at?: string | null
+          update_queued_by?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1557,6 +1644,7 @@ export type Database = {
           linkedin_url: string | null
           location: string | null
           name: string
+          organization_id: string | null
           seo_indexed: boolean
           skills: string[]
           slug: string
@@ -1597,6 +1685,7 @@ export type Database = {
           linkedin_url?: string | null
           location?: string | null
           name: string
+          organization_id?: string | null
           seo_indexed?: boolean
           skills?: string[]
           slug: string
@@ -1637,6 +1726,7 @@ export type Database = {
           linkedin_url?: string | null
           location?: string | null
           name?: string
+          organization_id?: string | null
           seo_indexed?: boolean
           skills?: string[]
           slug?: string
@@ -1654,6 +1744,13 @@ export type Database = {
             columns: ["application_reviewed_by"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1788,6 +1885,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      glossary_terms: {
+        Row: {
+          aliases: string[]
+          body_mdx: string
+          content_updated_at: string
+          created_at: string
+          faq: Json
+          id: string
+          in_rerun_mdx: string
+          in_rerun_title: string
+          meta_title: string | null
+          published: boolean
+          published_at: string | null
+          related_post: string | null
+          related_terms: string[]
+          rerun_page: string
+          short_definition: string
+          slug: string
+          term: string
+          updated_at: string
+        }
+        Insert: {
+          aliases?: string[]
+          body_mdx: string
+          content_updated_at?: string
+          created_at?: string
+          faq?: Json
+          id?: string
+          in_rerun_mdx: string
+          in_rerun_title: string
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          related_post?: string | null
+          related_terms?: string[]
+          rerun_page: string
+          short_definition: string
+          slug: string
+          term: string
+          updated_at?: string
+        }
+        Update: {
+          aliases?: string[]
+          body_mdx?: string
+          content_updated_at?: string
+          created_at?: string
+          faq?: Json
+          id?: string
+          in_rerun_mdx?: string
+          in_rerun_title?: string
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          related_post?: string | null
+          related_terms?: string[]
+          rerun_page?: string
+          short_definition?: string
+          slug?: string
+          term?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       invitation_codes: {
         Row: {
@@ -2915,6 +3075,7 @@ export type Database = {
           model_source: string
           model_tiers: Json | null
           name: string
+          password_sign_in: boolean
           privacy_url: string | null
           sign_in_image_url: string | null
           sign_in_panel: string
@@ -2967,6 +3128,7 @@ export type Database = {
           model_source?: string
           model_tiers?: Json | null
           name: string
+          password_sign_in?: boolean
           privacy_url?: string | null
           sign_in_image_url?: string | null
           sign_in_panel?: string
@@ -3019,6 +3181,7 @@ export type Database = {
           model_source?: string
           model_tiers?: Json | null
           name?: string
+          password_sign_in?: boolean
           privacy_url?: string | null
           sign_in_image_url?: string | null
           sign_in_panel?: string
@@ -3601,16 +3764,19 @@ export type Database = {
       retired_coworker_addresses: {
         Row: {
           local_part: string
+          replaced: boolean
           retired_at: string
           workspace_id: number
         }
         Insert: {
           local_part: string
+          replaced?: boolean
           retired_at?: string
           workspace_id: number
         }
         Update: {
           local_part?: string
+          replaced?: boolean
           retired_at?: string
           workspace_id?: number
         }
@@ -4372,6 +4538,7 @@ export type Database = {
           card_image_dark_url: string | null
           card_image_light_url: string | null
           category: string
+          chief_of_staff_install: string | null
           connectors: Json
           created_at: string
           creator_id: string | null
@@ -4417,6 +4584,7 @@ export type Database = {
           card_image_dark_url?: string | null
           card_image_light_url?: string | null
           category?: string
+          chief_of_staff_install?: string | null
           connectors?: Json
           created_at?: string
           creator_id?: string | null
@@ -4462,6 +4630,7 @@ export type Database = {
           card_image_dark_url?: string | null
           card_image_light_url?: string | null
           category?: string
+          chief_of_staff_install?: string | null
           connectors?: Json
           created_at?: string
           creator_id?: string | null
@@ -5369,6 +5538,53 @@ export type Database = {
           },
         ]
       }
+      workspace_email_domains: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          last_checked_at: string | null
+          problem: string | null
+          records: Json
+          resend_domain_id: string
+          status: string
+          verified_at: string | null
+          workspace_id: number
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          last_checked_at?: string | null
+          problem?: string | null
+          records?: Json
+          resend_domain_id: string
+          status?: string
+          verified_at?: string | null
+          workspace_id: number
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          last_checked_at?: string | null
+          problem?: string | null
+          records?: Json
+          resend_domain_id?: string
+          status?: string
+          verified_at?: string | null
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_email_domains_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_getting_started: {
         Row: {
           done_at: string
@@ -5678,6 +5894,7 @@ export type Database = {
           boxes_archived_at: string | null
           boxes_deleted_at: string | null
           boxes_disabled_at: string | null
+          coworker_mail_enabled: boolean
           created_at: string
           current_period_end: string | null
           custom_integrations: boolean
@@ -5718,6 +5935,7 @@ export type Database = {
           rerun_used_micros: number
           rewind_share: Json | null
           rewind_share_slug: string | null
+          session_replays: boolean
           storage_packs: number
           store_account_token: string | null
           store_environment: string | null
@@ -5745,6 +5963,7 @@ export type Database = {
           boxes_archived_at?: string | null
           boxes_deleted_at?: string | null
           boxes_disabled_at?: string | null
+          coworker_mail_enabled?: boolean
           created_at?: string
           current_period_end?: string | null
           custom_integrations?: boolean
@@ -5785,6 +6004,7 @@ export type Database = {
           rerun_used_micros?: number
           rewind_share?: Json | null
           rewind_share_slug?: string | null
+          session_replays?: boolean
           storage_packs?: number
           store_account_token?: string | null
           store_environment?: string | null
@@ -5812,6 +6032,7 @@ export type Database = {
           boxes_archived_at?: string | null
           boxes_deleted_at?: string | null
           boxes_disabled_at?: string | null
+          coworker_mail_enabled?: boolean
           created_at?: string
           current_period_end?: string | null
           custom_integrations?: boolean
@@ -5852,6 +6073,7 @@ export type Database = {
           rerun_used_micros?: number
           rewind_share?: Json | null
           rewind_share_slug?: string | null
+          session_replays?: boolean
           storage_packs?: number
           store_account_token?: string | null
           store_environment?: string | null
@@ -5923,6 +6145,33 @@ export type Database = {
         }
         Relationships: []
       }
+      listed_experts: {
+        Row: {
+          availability:
+            | Database["public"]["Enums"]["expert_availability"]
+            | null
+          avatar_url: string | null
+          banner_url: string | null
+          bio: string | null
+          budget: string | null
+          created_at: string | null
+          featured: boolean | null
+          github_url: string | null
+          id: string | null
+          languages: string[] | null
+          linkedin_url: string | null
+          location: string | null
+          name: string | null
+          seo_indexed: boolean | null
+          skills: string[] | null
+          slug: string | null
+          type: Database["public"]["Enums"]["expert_type"] | null
+          updated_at: string | null
+          website_url: string | null
+          x_url: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       anonymize_auth_user: {
@@ -5990,6 +6239,14 @@ export type Database = {
         Args: { p_max: number; p_scopes: string[]; p_window_seconds: number }
         Returns: boolean
       }
+      claim_tool_rewrite: {
+        Args: { p_day_max: number; p_visitor: string; p_visitor_max: number }
+        Returns: {
+          claimed: boolean
+          reason: string
+          visitor_left: number
+        }[]
+      }
       consume_rerun_credit: {
         Args: { p_micros: number; p_workspace_id: number }
         Returns: undefined
@@ -6056,6 +6313,18 @@ export type Database = {
           points: Json
         }[]
       }
+      erase_organization_passwords: {
+        Args: { p_organization_id: string; p_user_id?: string }
+        Returns: number
+      }
+      erase_password_reaching_beyond: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      erase_passwords_of_workspace_reaching_beyond: {
+        Args: { p_workspace_id: number }
+        Returns: undefined
+      }
       grant_rerun_credit_purchase: {
         Args: {
           p_micros: number
@@ -6112,6 +6381,10 @@ export type Database = {
         Args: { p_permission: string }
         Returns: number[]
       }
+      reaches_beyond_organization: {
+        Args: { p_organization_id: string; p_user_id: string }
+        Returns: boolean
+      }
       rerun_credit_usage: {
         Args: {
           p_since: string
@@ -6125,6 +6398,10 @@ export type Database = {
           micros: number
           source: string
         }[]
+      }
+      release_tool_rewrite: {
+        Args: { p_visitor: string }
+        Returns: undefined
       }
       resolve_notification_incidents: {
         Args: { p_source_key: string }

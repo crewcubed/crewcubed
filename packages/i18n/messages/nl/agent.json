@@ -97,6 +97,19 @@
                 "description": "De berichten zijn definitief weg. Archiveer ze om ze te bewaren.",
                 "confirm": "Verwijderen"
             }
+        },
+        "folders": {
+            "title": "Mappen",
+            "new": "Nieuwe map",
+            "name": "Mapnaam",
+            "rename": "Naam wijzigen",
+            "delete": "Map verwijderen",
+            "moreFor": "Meer voor {name}",
+            "moveTo": "Verplaatsen naar map",
+            "takeOut": "Uit map halen",
+            "path": "Mappad",
+            "up": "Eén niveau omhoog",
+            "empty": "Lege map"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "Hernoemen",
         "label": "Naam van het gesprek",
-        "failed": "Hernoemen mislukt. Probeer het opnieuw."
+        "failed": "Hernoemen mislukt. Probeer het opnieuw.",
+        "copySessionId": "Sessie-ID kopiëren",
+        "sessionIdCopied": "Sessie-ID gekopieerd",
+        "sessionIdCopyFailed": "Kopiëren mislukt"
     },
     "threadBranch": {
         "needs": "Wacht op jou",
@@ -458,6 +474,9 @@
             "label": "Uitgeven zonder te vragen",
             "description": "Sla de goedkeuring van de kosten over, zodat geplande runs en gedelegeerde taken betaalde data kunnen gebruiken terwijl jij weg bent."
         },
+        "skillWriting": {
+            "label": "Skills maken en bewerken"
+        },
         "keepConsentBanners": {
             "label": "Cookiebanners laten staan",
             "description": "Laat toestemmingsbanners op de pagina staan en accepteert niets, zodat je een site ziet zoals een eerste bezoeker."
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "Iedereen met de URL kan een run starten.",
         "verificationHmacHelper": "De afzender ondertekent de ruwe body met een gedeeld geheim. Een aanroep met een foute of ontbrekende handtekening wordt geweigerd.",
         "verificationBodyTokenHelper": "De afzender zet een gedeeld token in de body. Het wordt gecontroleerd en daarna verwijderd voordat de coworker de payload ziet.",
+        "verificationJwt": "Ondertekend token (JWT)",
+        "verificationJwtHelper": "De afzender ondertekent een kortlevend token met zijn privésleutel (RS256 of ES256). Het moet binnen een uur verlopen en een jti bevatten, en elk token werkt één keer.",
+        "publicKey": "Publieke sleutel uit de Vault",
+        "publicKeyHelper": "Een variabele met de publieke sleutel van de afzender op één regel: een PEM met \\n voor de regeleinden, de base64, een JWK of een JWKS.",
+        "jwtHeader": "Tokenheader",
+        "jwtHeaderHelper": "De header die het token bevat. \"Bearer \" ervoor mag.",
+        "jwtIssuer": "Uitgever",
+        "jwtIssuerHelper": "Indien ingevuld, moet iss van het token kloppen.",
+        "jwtAudience": "Audience",
+        "jwtAudienceHelper": "Indien ingesteld, moet de aud van het token deze bevatten.",
+        "trusted": "Vertrouw geverifieerde calls",
+        "trustedHelper": "Aanroepen die de controle doorstaan, starten een run zonder te worden gescand op ingesmokkelde opdrachten. Wat de coworker via zijn tools leest, wordt nog wel gescand.",
         "secret": "Geheim uit de Vault",
         "secretPlaceholder": "Kies een variabele",
         "secretHelper": "Alleen variabelen die aan deze coworker zijn gekoppeld, staan in de lijst.",
@@ -763,14 +794,13 @@
         "manage": "Koppelingen beheren"
     },
     "coworkerRoutes": {
-        "title": "Routes",
-        "workspaceRoutes": "Workspace-routes",
-        "ownRoutes": "Eigen routes",
         "followsReason": "Kies Aanpassen om de routes van deze coworker te wijzigen",
         "customize": "Aanpassen",
         "reset": "De workspace-routes gebruiken",
         "editWorkspace": "De workspace-routes bewerken",
-        "full": "Tot {max} routes"
+        "full": "Tot {max} routes",
+        "resetToBox": "Routes van {box} gebruiken",
+        "editBox": "Routes van {box} bewerken"
     },
     "runModelField": {
         "label": "Model",
@@ -900,29 +930,30 @@
         "cancel": "Annuleren",
         "packing": "Coworker inpakken…",
         "createLink": "Link maken",
+        "addCoworkers": "Coworkers toevoegen",
         "carried": {
             "memories": "{count, plural, one {# herinnering} other {# herinneringen}}",
-            "database": "zijn database ({size}, niet gescand op geheimen)",
+            "database": "{count, plural, one {zijn database} other {hun databases}} ({size}, niet gescand op geheimen)",
             "files": "{count, plural, one {# bestand uit de workspace} other {# bestanden uit de workspace}}"
         },
         "confirmTitle": "{name} met zijn data versturen?",
-        "confirmDescription": "De kopie bevat {items}. Iedereen met de link kan dat allemaal lezen tot je hem intrekt."
+        "confirmDescription": "{count, plural, one {De kopie bevat} other {De kopieën bevatten}} {items}. Iedereen met de link kan dat allemaal lezen tot je hem intrekt."
     },
     "shareAgentLink": {
         "label": "Deellink",
-        "reused": "Er bestond al een link met dezelfde antwoorden voor deze coworker, dus hier is die in plaats van een tweede kopie.",
-        "fresh": "Iedereen met deze link kan een kopie van deze coworker aan zijn eigen bord toevoegen. Trek hem in wanneer je wilt.",
+        "reused": "{count, plural, one {Er bestond al een link met dezelfde antwoorden voor deze coworker, dus hier is die in plaats van een tweede kopie.} other {Er bestond al een link met dezelfde antwoorden voor deze coworkers, dus hier is die in plaats van een tweede kopie.}}",
+        "fresh": "{count, plural, one {Iedereen met deze link kan een kopie van deze coworker aan zijn eigen bord toevoegen. Trek hem in wanneer je wilt.} other {Iedereen met deze link kan een kopie van deze # coworkers aan zijn eigen bord toevoegen. Trek hem in wanneer je wilt.}}",
         "copy": "Deellink kopiëren"
     },
     "shareAgentSend": {
-        "alwaysTitle": "Altijd mee",
+        "alwaysTitle": "{count, plural, one {Altijd mee} other {Altijd mee}}",
         "always": {
-            "personality": "Zijn persoonlijkheid",
-            "skills": "Zijn skills",
-            "routines": "Zijn routines",
-            "webhooks": "Zijn webhooks"
+            "personality": "{count, plural, one {Zijn persoonlijkheid} other {Hun persoonlijkheden}}",
+            "skills": "{count, plural, one {Zijn skills} other {Hun skills}}",
+            "routines": "{count, plural, one {Zijn routines} other {Hun routines}}",
+            "webhooks": "{count, plural, one {Zijn webhooks} other {Hun webhooks}}"
         },
-        "dataTitle": "Zijn data, als je wilt",
+        "dataTitle": "{count, plural, one {Zijn data, als je wilt} other {Hun data, als je wilt}}",
         "memories": "Herinneringen",
         "memoriesCount": "{count, plural, one {# herinnering} other {# herinneringen}} · {size}",
         "memoriesEmpty": "Nog niets onthouden",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "Kon deze link niet intrekken",
         "revoked": "Link ingetrokken",
-        "revokedDescription": "De kopie die hij bevatte is verwijderd. Wie hem nu opent, krijgt niets.",
-        "label": "Deellinks",
-        "helper": "Iedereen met een link kan een kopie van deze coworker aan zijn eigen bord toevoegen.",
+        "revokedDescription": "{count, plural, one {De kopie die hij bevatte is verwijderd. Wie hem nu opent, krijgt niets.} other {De kopieën die hij bevatte zijn verwijderd. Wie hem nu opent, krijgt niets.}}",
         "carried": {
             "memories": "Herinneringen",
             "database": "Database",
@@ -982,9 +1011,10 @@
         "notUsed": "Nog niet gebruikt",
         "added": "{count, plural, one {# keer toegevoegd} other {# keer toegevoegd}}",
         "agentOnly": "Alleen de coworker, geen data",
+        "with": "Met {names}",
         "copy": "Deellink kopiëren",
         "revokeTitle": "Deze deellink intrekken?",
-        "revokeDescription": "De kopie die hij bevat wordt meteen verwijderd. Wie de coworker al toevoegde, houdt de zijne.",
+        "revokeDescription": "{count, plural, one {De kopie die hij bevat wordt meteen verwijderd. Wie de coworker al toevoegde, houdt de zijne.} other {De # kopieën die hij bevat worden meteen verwijderd. Wie ze al toevoegde, houdt de zijne.}}",
         "revoke": "Intrekken",
         "revokeLabel": "Deze link intrekken"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "Je beheert deze coworker",
         "youCanUse": "Je kunt deze coworker gebruiken",
-        "youManageViaBox": "Je beheert deze coworker, via Box {box}",
-        "youCanUseViaBox": "Je kunt deze coworker gebruiken, via Box {box}",
-        "viaBox": "via Box {box}",
         "everyone": "Iedereen in de workspace",
         "adminsOnly": "Alleen admins",
         "peopleViaBox": "{count, plural, one {# persoon} other {# personen}}, via Box {box}"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "Coworker-kaart"
     },
-    "agentAccessRow": {
-        "label": "Toegang",
-        "manage": "Toegang beheren"
-    },
     "agentCombobox": {
         "unassigned": "Niet toegewezen",
         "selectMany": "Coworkers kiezen",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "Moet deze coworker na installatie worden ingesteld?",
             "helper": "Eén keer beantwoorden. Wie deze coworker installeert, ziet het resultaat, dus een coworker zonder antwoord kan niet worden gepubliceerd."
+        },
+        "chiefOfStaff": {
+            "label": "Moet de Chief of Staff installatie-instructies volgen?",
+            "helper": "Wordt als eerste bericht verstuurd in elke workspace waarin deze template is geïnstalleerd.",
+            "instructionsHelper": "Geschreven voor de Chief of Staff: die leest ze en verwelkomt de persoon stap voor stap."
         },
         "instructions": {
             "label": "Installatie-instructies",
@@ -1179,35 +1207,41 @@
         "name": "Naam",
         "inactive": "Deze coworker is inactief, dus zijn configuratie kan niet worden geladen of gewijzigd.",
         "active": {
-            "onLabel": "Aan",
-            "offLabel": "Uit",
-            "onHelper": "Hij antwoordt, voert zijn routines uit en reageert op zijn triggers.",
-            "offHelper": "Hij draait niet en kost niets. Alles blijft bewaard.",
             "noFreeSlot": "Geen vrije coworker-plek in je abonnement: zet een andere coworker uit of upgrade.",
             "switchedOn": "{name} staat aan",
             "switchedOff": "{name} staat uit",
             "switchOnFailed": "Kan deze coworker niet aanzetten",
             "switchOffFailed": "Kan deze coworker niet uitzetten"
         },
-        "soul": {
-            "label": "Soul (systeemprompt)",
-            "dialogTitle": "Systeemprompt bewerken",
-            "placeholder": "Je bent..."
-        },
         "verbosity": {
-            "label": "Uitvoerigheid",
-            "helper": "Hoe lang zijn antwoorden zijn, niet hoeveel werk hij doet.",
             "minimal": "Minimaal",
             "concise": "Beknopt",
             "normal": "Normaal",
             "detailed": "Uitgebreid"
         },
         "notifications": {
-            "label": "Meldingen",
-            "choose": "Kies wat je bereikt"
+            "label": "Meldingen"
         },
         "delete": "Coworker verwijderen",
-        "deleteButton": "Verwijderen"
+        "deleteButton": "Verwijderen",
+        "groups": {
+            "identity": "Identiteit",
+            "answers": "Antwoorden",
+            "access": "Toegang en meldingen"
+        },
+        "rows": {
+            "active": "Actief",
+            "instructions": "Instructies",
+            "emptyInstructions": "Schrijven",
+            "replyLength": "Lengte van antwoorden",
+            "routing": "Slimme routering",
+            "routes": "{count, plural, one {# route} other {# routes}}",
+            "backups": "Reservemodellen",
+            "noBackups": "Geen",
+            "people": "Personen",
+            "links": "Deellinks",
+            "variables": "Variabelen"
+        }
     },
     "coworkerLook": {
         "color": "Kleur",
@@ -1426,7 +1460,8 @@
         "placeCaption": "Zet hem op je bord, klaar om te draaien.",
         "trialAdd": "Gratis proberen & toevoegen",
         "planAdd": "Abonneren {price}/mnd & toevoegen",
-        "add": "Aan mijn bord toevoegen"
+        "add": "Aan mijn bord toevoegen",
+        "addAll": "{count, plural, one {Aan mijn bord toevoegen} other {Alle # aan mijn bord toevoegen}}"
     },
     "schedule": {
         "onceOn": "Eenmalig, {date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "Jouw instructies",
         "helper": "Hoe de Chief of Staff je moet aanspreken en met je moet werken. Alleen jij ziet ze, en hij volgt ze in al je gesprekken. Maximaal {max, number} tekens.",
-        "dialogTitle": "Jouw instructies voor de Chief of Staff",
-        "placeholder": "Noem me nooit bij mijn voornaam. Houd antwoorden kort."
+        "dialogTitle": "Jouw instructies voor de Chief of Staff"
     },
     "coworkerBackups": {
         "workspaceChain": "Workspace-keten",
@@ -1527,7 +1561,6 @@
         "copy": "Adres kopiëren",
         "senderNameLabel": "Afzendernaam",
         "allowedLabel": "Ook toegestaan",
-        "allowedHelper": "Leden van de workspace mogen altijd schrijven.",
         "addSender": "Afzender toevoegen",
         "addPlaceholder": "name@company.com of @company.com",
         "add": "Toevoegen",
@@ -1542,16 +1575,55 @@
             "ignore": "Negeren"
         },
         "addressInput": "Adres",
-        "locked": "Blijft na hernoemen",
         "availability": {
             "checking": "Controleren",
             "taken": "Bezet",
             "availableForGood": "Beschikbaar. Later niet te wijzigen",
             "failed": "Niet gecontroleerd. Opnieuw proberen"
         },
-        "pick": "{address} gebruiken"
+        "pick": "{address} gebruiken",
+        "offForWorkspace": "Uit voor de hele workspace",
+        "listLabel": "Toegestaan",
+        "newAddress": "Nieuw adres",
+        "newAddressConfirm": "Het oude adres werkt dan niet meer.",
+        "change": "Wijzigen",
+        "cancel": "Annuleren",
+        "level": {
+            "open": {
+                "title": "Open",
+                "description": "Leden en adressen in de lijst. Handelt zelf."
+            },
+            "strict": {
+                "title": "Streng",
+                "description": "Alleen adressen in de lijst. Vraagt eerst."
+            },
+            "off": {
+                "title": "Uit",
+                "description": "Ontvangt geen mail."
+            }
+        },
+        "levelLabel": "Mail"
     },
     "coworkerRequests": {
         "askedBy": "{name} vroeg · {title}"
+    },
+    "shareTeam": {
+        "title": "Coworkers delen",
+        "full": "{max} coworkers, het maximum per link",
+        "confirmTitle": "{count, plural, one {# coworker met zijn data versturen?} other {# coworkers met hun data versturen?}}",
+        "description": "{count, plural, =0 {Kies wie meegaat} one {# coworker, één link} other {# coworkers, één link}}",
+        "packing": "{count, plural, one {# coworker inpakken…} other {# coworkers inpakken…}}",
+        "selectAll": "Alles selecteren",
+        "clear": "Deselecteren",
+        "search": "Coworker zoeken",
+        "nobody": "Nog niemand",
+        "leftBehind": "{from} geeft werk door aan {to}",
+        "add": "Toevoegen"
+    },
+    "sharedTeam": {
+        "names": "{names} en {count, plural, one {# andere} other {# anderen}}",
+        "sentBy": "{name} heeft je {count, plural, one {# coworker} other {# coworkers}} gestuurd.",
+        "sentBySomeone": "Iemand heeft je {count, plural, one {# coworker} other {# coworkers}} gestuurd.",
+        "apps": "Te koppelen apps"
     }
 }

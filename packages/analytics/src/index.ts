@@ -54,8 +54,8 @@ export type ExpertProps = {
     expert_slug: string
 }
 
-// One PostHog person per expert, shared by the admin app and the landing (application, unsubscribe):
-// the application address is the stable key across both.
+// One PostHog person per expert, shared by every event about its profile (a request, a removal):
+// its address is the stable key across them.
 export function expertDistinctId(expert: { id: string; email?: string | null }): string {
     return expert.email?.trim().toLowerCase() || `expert:${expert.id}`
 }
@@ -237,6 +237,15 @@ export interface AnalyticsEventMap {
     // A Checkout of the white label that expired unpaid. `organization_id` is an ended organization
     // renewing; without it, an agency that never opened one.
     white_label_checkout_abandoned: { checkout_session_id: string; workspaces: number; organization_id?: string }
+    // The live console of rerun.build/white-label (RER-1733): a point picked beside it, and a page the
+    // visitor opens inside it on their own (the first page and the ones a point asked for are left out).
+    white_label_console_point_picked: { point: 'needsYou' | 'stepIn' | 'api' }
+    white_label_console_page_opened: { page: string }
+    // Its price (RER-1733): the count of workspaces changed by the slider, a stop or the +/- buttons, the
+    // founders' call booked from it, and the contact link of the apps add-on.
+    white_label_price_changed: { workspaces: number; input: 'slider' | 'stop' | 'plus' | 'minus' }
+    white_label_call_clicked: { placement: 'pricing'; workspaces: number }
+    white_label_addon_contact_clicked: { placement: 'pricing'; addon: 'apps' }
     // The earnings simulator of rerun.build/affiliates (RER-1729), sent when a slider is let go or a tab
     // or period changes, not at every step: what a would-be affiliate pictures bringing. `earned_cents`
     // is the commission shown, per month or per year as `interval` says.
@@ -301,20 +310,19 @@ export interface AnalyticsEventMap {
     phone_verification_delivery: { status: PhoneDeliveryStatus; channel?: string; reason?: string; country?: string; context?: string }
     signup_abandoned: { last_step: SignupStep; seconds_spent: number; surface?: SignupSurface; trigger: SignupAbandonTrigger }
 
-    expert_application_submitted: ExpertProps & { expert_type: string }
     expert_invite_declined: ExpertProps
-
-    creator_application_accepted: ExpertProps
-    creator_application_rejected: ExpertProps
+    // A visitor's request from a listed profile, for the owners of its organization.
+    expert_hire_request_sent: { expert_id: string; organization_id: string }
 
     template_link_opened: { slug: string; has_space: boolean }
     template_import_completed: { slug: string; imported: number; failed: number }
 
     // Sending an agent to someone by link. `carries_*` is what will say, in a month, whether the
     // safe defaults held or whether everybody turns everything on.
-    agent_share_created: { carries_memories: boolean; carries_database: boolean; carries_files: boolean }
-    agent_share_opened: Record<string, never>
-    agent_share_installed: { inactive: boolean }
+    agent_share_created: { carries_memories: boolean; carries_database: boolean; carries_files: boolean; coworkers: number }
+    agent_share_opened: { coworkers: number }
+    // `inactive`: at least one landed switched off, the plan had no place left.
+    agent_share_installed: { inactive: boolean; coworkers: number; failed: number }
 
     // Copying an agent inside its own Box. The two counts say what the copy carries that now runs
     // twice, which is what would make the feature a nuisance rather than a shortcut.
@@ -420,6 +428,32 @@ export interface AnalyticsEventMap {
     // Every call to action of the landing. `cta_id` names the button, `section` where it sits;
     // `destination` is the link without its query, so neither UTM nor a prompt rides along.
     cta_clicked: { cta_id: string; section: string | null; page: string; destination: string | null; label: string }
+    // The free tools of the landing (RER-1622): every event names its `tool` (the page's slug) and carries sizes, ranges
+    // and states, never what the visitor typed, pasted or dropped. `tool_used` is each tool's first real use, its other
+    // properties its own (the tool's tracking module types them). A tool's other events follow this line.
+    tool_used: { tool: string; [property: string]: string | number | boolean | null | readonly string[] }
+    pdf2md_result: { tool: 'pdf-to-markdown'; file_type: string; size_bucket: string; pages_bucket: string; state: string }
+    md2pdf_result: { tool: 'markdown-to-pdf'; input: string; size_bucket: string; pages_bucket: string; page_size: string; state: string; chars_left_out: boolean }
+    tool_result_copied: { tool: 'ai-plan-calculator'; list: 'picks' | 'all' } | { tool: 'prompt-optimizer'; ai: string; mode: string; checks_passed: number; checks_total: number; version: 'original' | 'rewritten' }
+    tool_generated: { tool: 'claude-prompt-generator'; ai: string; mode: string; source: 'starter' | 'typed' }
+    tool_starter_clicked: { tool: 'claude-prompt-generator'; starter_id: string }
+    tool_target_changed: { tool: 'claude-prompt-generator'; ai: string }
+    tool_mode_changed: { tool: 'claude-prompt-generator'; mode: string }
+    tool_copied: { tool: 'claude-prompt-generator'; ai: string; mode: string; part: 'prompt' | 'system' }
+    tool_reset: { tool: 'claude-prompt-generator' }
+    tool_template_link_clicked: { tool: 'claude-prompt-generator'; mode: string; starter_id: string | null }
+    tool_example_loaded: { tool: 'prompt-optimizer'; mode: string }
+    tool_option_changed: { tool: 'prompt-optimizer'; option: 'ai' | 'mode'; value: string }
+    tool_link_clicked: { tool: 'prompt-optimizer'; target: 'prompt_generator' }
+    tool_error_shown: { tool: 'prompt-optimizer'; error: 'empty' }
+    tool_rewrite_requested: { tool: 'prompt-optimizer'; ai: string; mode: string; checks_passed: number; checks_total: number; length_range: string; has_input: boolean; rewrites_left: number }
+    tool_rewrite_shown: { tool: 'prompt-optimizer'; ai: string; mode: string; checks_passed_before: number; checks_passed_after: number; checks_total: number; blanks_left: number; latency_range: string }
+    tool_rewrite_blocked: { tool: 'prompt-optimizer'; reason: 'too_long' | 'visitor_cap' | 'daily_cap' }
+    tool_rewrite_failed: { tool: 'prompt-optimizer'; reason: 'upstream' | 'network' }
+    tool_tab_switched: { tool: 'prompt-optimizer'; tab: 'original' | 'rewritten' }
+    tool_source_clicked: { tool: 'ai-plan-calculator'; list: 'picks' | 'all' }
+    reminder_added: { tool: 'claude-limit-reset'; kind: 'calendar' | 'notification' }
+    reminder_failed: { tool: 'claude-limit-reset'; reason: 'blocked' | 'unsupported' }
 
     // Exposure to the test, the first step of every funnel split by arm.
     experiment_viewed: ExperimentExposure
@@ -483,8 +517,16 @@ export interface AnalyticsEventMap {
     // A voice call from the mobile app, once it hangs up: how long it lasted, how many turns the caller
     // spoke, and the median wait from the end of their sentence to the first sound of the answer, the
     // latency people feel (null when no answer was heard). `voice`: ElevenLabs or the phone's own.
-    call_ended: { seconds: number; turns: number; median_reply_ms: number | null; voice: 'hub' | 'phone'; foreman: boolean }
+    // `browser`: a call of the web or desktop app read by the browser's own voice.
+    call_ended: { seconds: number; turns: number; median_reply_ms: number | null; voice: 'hub' | 'phone' | 'browser'; foreman: boolean }
+    // A sentence ElevenLabs read out loud for the hub, once it streamed to its end: what the voice costs,
+    // which bills by the character. `source`: a call, a reply read on demand or by itself, a voice tried
+    // in the settings, the REST API's call; `unknown` from an app build too old to say.
+    voice_synthesized: { characters: number; source: SpeechSource; voice: string; model: string; call_id: string | null }
 }
+
+export const SPEECH_SOURCES = ['call', 'read', 'auto_read', 'preview', 'api', 'unknown'] as const
+export type SpeechSource = (typeof SPEECH_SOURCES)[number]
 
 export type EventName = keyof AnalyticsEventMap
 

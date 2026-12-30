@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "إرفاق",
+        "attachSelected": "إرفاق",
+        "attachCount": "{count, plural, zero {إرفاق # عنصر} one {إرفاق عنصر واحد (#)} two {إرفاق عنصرين (#)} few {إرفاق # عناصر} many {إرفاق # عنصرًا} other {إرفاق # عنصر}}",
+        "allPhotos": "كل الصور",
+        "cameraOff": "الوصول إلى الكاميرا متوقف",
+        "flipCamera": "تبديل الكاميرا",
+        "openSettings": "فتح الإعدادات",
+        "takePhoto": "التقاط صورة",
         "camera": "الكاميرا",
         "coworkers": "الزملاء",
         "people": "أعضاء الفريق",
@@ -44,8 +51,7 @@
                 "empty": "لا يوجد جهاز مرتبط بعد"
             },
             "side": {
-                "menuLabel": "/btw اسأل جانبيًا",
-                "description": "سؤال سريع، ويواصل زميلك عمله"
+                "menuLabel": "/btw اسأل جانبيًا"
             }
         },
         "defaultFor": "افتراضي لـ {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "أرشفة",
         "archiveFailed": "تعذّرت الأرشفة",
         "back": "رجوع",
+        "copySessionId": "نسخ معرّف المحادثة",
         "coworkerDetails": "تفاصيل الزميل",
         "deleteConversation": "حذف",
         "deleteFailed": "تعذّر الحذف",
@@ -415,6 +422,8 @@
         "reply": "رد",
         "edit": "تعديل",
         "regenerate": "إعادة الإنشاء",
+        "readAloud": "قراءة بصوت عالٍ",
+        "stopReading": "إيقاف القراءة",
         "copy": "نسخ",
         "copyLink": "نسخ الرابط",
         "fork": "تفريع",
@@ -518,6 +527,18 @@
             "description": "سيتم مسح الأسئلة وطلبات الموافقة التي تنتظر ردك دون إجابة.",
             "confirm": "تحديد الكل كمقروء",
             "failed": "تعذر تحديدها كمقروءة"
+        },
+        "folders": {
+            "title": "المجلدات",
+            "new": "مجلد جديد",
+            "create": "إنشاء",
+            "rename": "إعادة تسمية المجلد",
+            "save": "حفظ",
+            "delete": "حذف المجلد",
+            "moveTo": "نقل إلى مجلد",
+            "takeOut": "إخراج من المجلد",
+            "empty": "مجلد فارغ",
+            "failed": "تعذّر تغيير المجلدات"
         }
     },
     "reactions": {

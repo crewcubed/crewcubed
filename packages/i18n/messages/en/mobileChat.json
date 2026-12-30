@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Attach",
+        "attachSelected": "Attach",
+        "attachCount": "{count, plural, one {Attach # item} other {Attach # items}}",
+        "allPhotos": "All photos",
+        "cameraOff": "Camera access is off",
+        "flipCamera": "Flip the camera",
+        "openSettings": "Open Settings",
+        "takePhoto": "Take a photo",
         "camera": "Camera",
         "coworkers": "Coworkers",
         "people": "People",
@@ -44,8 +51,7 @@
                 "empty": "No computer linked yet"
             },
             "side": {
-                "menuLabel": "/btw Ask on the side",
-                "description": "Quick question, your coworker keeps working"
+                "menuLabel": "/btw Ask on the side"
             }
         },
         "defaultFor": "Default for {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Archive",
         "archiveFailed": "Could not archive",
         "back": "Back",
+        "copySessionId": "Copy session ID",
         "coworkerDetails": "Coworker details",
         "deleteConversation": "Delete",
         "deleteFailed": "Could not delete",
@@ -415,6 +422,8 @@
         "reply": "Reply",
         "edit": "Edit",
         "regenerate": "Regenerate",
+        "readAloud": "Read aloud",
+        "stopReading": "Stop reading",
         "copy": "Copy",
         "copyLink": "Copy link",
         "fork": "Fork",
@@ -460,6 +469,7 @@
         "messages.compacting": "Status shown while the conversation history is being summarized to save context.",
         "markdown.code": "Fallback label over a code block whose language is unknown.",
         "origins.payload": "The body of an HTTP request a webhook received.",
+        "header.copySessionId": "Menu item: copies the id of the conversation, to paste it in another conversation so the AI coworker reads it. \"Session\" means conversation here. Keep it short, it sits in a narrow menu.",
         "header.rename": "Menu item: gives the conversation on screen a new name. Keep it short, it sits in a narrow menu.",
         "header.renameConversation": "Title of the box that gives the conversation on screen a new name.",
         "header.renameFailed": "Title of the alert shown when a conversation could not be renamed.",
@@ -580,6 +590,18 @@
             "description": "Questions and approvals waiting on you are cleared without an answer.",
             "confirm": "Mark all as read",
             "failed": "Could not mark them as read"
+        },
+        "folders": {
+            "title": "Folders",
+            "new": "New folder",
+            "create": "Create",
+            "rename": "Rename folder",
+            "save": "Save",
+            "delete": "Delete folder",
+            "moveTo": "Move to folder",
+            "takeOut": "Take out of folder",
+            "empty": "Empty folder",
+            "failed": "Could not change the folders"
         }
     },
     "reactions": {

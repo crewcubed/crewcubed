@@ -44,6 +44,7 @@
         "coworkerApps": "Le sue app",
         "serversAndKeys": "Server e chiavi",
         "secret": "Segreto",
+        "api": "API",
         "server": "Server MCP",
         "addOnWeb": "Aggiungi un server o una chiave su {host}",
         "everyone": "Tutti i coworker",
@@ -92,7 +93,17 @@
         "failedSignIn": "L’accesso a {name} non è stato completato. Riprova e accetta l’accesso richiesto da {name}.",
         "webOnly": "Questa app sceglie l’account sul web. Aggiungila da {host}.",
         "finePrintPlain": "{brand} scambierà informazioni con {name} per connettere il tuo account.",
-        "priceTitle": "Pagato con i tuoi crediti {brand}"
+        "priceTitle": "Pagato con i tuoi crediti {brand}",
+        "nameTitle": "Dai un nome all’account",
+        "nameFailed": "Non è stato possibile salvare il nome. Riprova."
+    },
+    "naming": {
+        "label": "Nome dell’account",
+        "work": "Lavoro",
+        "personal": "Personale",
+        "required": "Dai un nome a questo account.",
+        "taken": "Un altro account {app} ha già questo nome.",
+        "save": "Salva"
     },
     "access": {
         "title": "Chi può usarla?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Ogni coworker che la usa la perde.",
         "failed": "Salvataggio non riuscito",
         "posting": "Pubblicazione",
-        "askBeforePosting": "Chiedi prima di pubblicare"
+        "askBeforePosting": "Chiedi prima di pubblicare",
+        "value": "Valore",
+        "replace": "Sostituisci",
+        "replaced": "Sostituito"
     },
     "driveAccess": {
         "title": "Accesso",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Aggiungi un account da {host}",
         "subscribe": "Scegli un piano",
         "askAdmin": "Gli account li collega un admin",
+        "askAdminToBuy": "Chiedi a un admin di aggiungere un account",
         "paused": "In pausa con il workspace",
         "managedFull": "Tutti gli account sono occupati",
         "trial": "Gratis per {days} giorni",
@@ -226,6 +241,15 @@
         "done": "Fatto",
         "mcp": "Server MCP",
         "key": "Chiave API",
+        "api": "API",
+        "apiUrl": "Indirizzo",
+        "methods": "Metodi consentiti",
+        "authBasic": "Basic",
+        "authBearer": "Bearer token",
+        "authNone": "Nessuna",
+        "username": "Nome utente",
+        "password": "Password",
+        "token": "Token",
         "name": "Nome",
         "url": "URL del server",
         "header": "Header (facoltativo)",

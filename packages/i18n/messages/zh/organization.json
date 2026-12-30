@@ -340,10 +340,19 @@
                 "none": "仅表单",
                 "colors": "您的颜色",
                 "image": "您的图片"
+            },
+            "password": {
+                "title": "密码登录",
+                "description": "邮件验证码之外的方式",
+                "off": {
+                    "title": "关闭密码登录？",
+                    "description": "所有客户的密码都将被清除。",
+                    "confirm": "关闭"
+                }
             }
         },
         "iconProblems": {
-            "type": "请使用 PNG、JPEG 或 WebP 图片",
+            "type": "请使用 PNG、JPEG、SVG 或 WebP 图片",
             "notSquare": "此图片为 {width} × {height} px：必须是正方形",
             "tooSmall": "此图片宽 {width} px：需要 512 px 或更大",
             "tooLarge": "此图片超过 8 MB",
@@ -471,8 +480,7 @@
                 "title": "在您的域名下发布页面",
                 "description": "您的客户发布的每个页面，都会在此域名下获得自己的地址。",
                 "domain": "域名",
-                "invalid": "请输入以 pages. 开头的域名，例如 pages.acme.com",
-                "apex": "请使用子域名，例如 pages.{hostname}",
+                "invalid": "请输入域名，例如 clients.acme-sites.com",
                 "submit": "添加域名"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "移动端 + 桌面端"
             },
             "perYear": "/ 年",
+            "perMonth": "/ 月",
+            "pricePerYear": "{amount} / 年",
+            "pricePerMonth": "{amount} / 月",
             "save": "立省 {amount}",
+            "savePerMonth": "每月立省 {amount}",
             "setup": "设置费 <strike>{amount}</strike> 免费",
+            "setupOffered": "免设置费",
+            "setupOnce": "设置费 {amount}，随首月一次性收取",
+            "commitment": "承诺 {months} 个月，之后按月续订",
             "buy": "购买",
             "ask": "联系我们",
             "asked": "请求已发送",

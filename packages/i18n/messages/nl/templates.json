@@ -9,6 +9,7 @@
         "openOne": "Open er een en start de installatie: hij koppelt samen met jou wat hij nodig heeft.",
         "landedInactive": "Hij staat inactief op je board: je abonnement heeft geen vrije coworker-plek.",
         "agentLanded": "\"{name}\" staat nu op je board",
+        "teamLanded": "{count, plural, one {# coworker staat nu op je bord} other {# coworkers staan nu op je bord}}",
         "openIt": "Open hem en start de installatie: hij koppelt samen met jou wat hij nodig heeft.",
         "webhooksMoved": "{count, plural, one {# webhook heeft een nieuwe URL: laat je diensten naar het eigen adres van de kopie wijzen.} other {# webhooks hebben een nieuwe URL: laat je diensten naar het eigen adres van de kopie wijzen.}}",
         "schedulesDoubled": "{count, plural, one {# planning draait ook op de kopie. Zet hem uit als het werk niet twee keer moet gebeuren.} other {# planningen draaien ook op de kopie. Zet ze uit als het werk niet twee keer moet gebeuren.}}",
@@ -94,7 +95,7 @@
             "filtered": "Geen template past bij deze filters",
             "none": "Hier staat nog geen template",
             "selfHosted": "Neem een coworker aan en sla hem op als template.",
-            "cloud": "Bouw hem zelf en verkoop hem op Rerun.",
+            "cloud": "Bouw hem zelf, of verkoop coworkers onder je eigen merk.",
             "become": "Word Rerun-expert"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "{kept} van {total} bestanden die inloggegevens lijken te bevatten, zitten er nog in. Ze reizen mee in het archief.",
             "flaggedOut": "{count, plural, one {# bestand lijkt} other {# bestanden lijken}} inloggegevens te bevatten. Ze blijven buiten het archief.",
             "install": "Installatie",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "Bestanden",
             "hideFolder": "Map verbergen",
             "showFolder": "Map tonen",

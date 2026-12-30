@@ -2,16 +2,18 @@ import { paidAppFlags } from '@rerun/cloud/apps.server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createVaultItem, deleteVaultItem, getVaultItem, getVaultItemMcpStatuses, listVaultItems, patchVaultItem, updateVaultItemEnv } from '@/lib/engine/vault-client'
-import { selectAll, selectMany } from '@/supabase/supabase-helpers'
 import { serviceManifestSchema } from '@/lib/services/manifest'
 import { fetchPublic } from '@/lib/net/public-fetch'
-import { addTestedVaultMcp, addVaultMcp, addVaultSecret, addVaultService, reconfigureVaultService, vaultCatalog } from './vault-install.service'
+import { addTestedVaultMcp, addVaultApi, addVaultMcp, addVaultSecret, addVaultService, reconfigureVaultService, vaultCatalog } from './vault-install.service'
 import { vaultServerName } from '@/lib/vault/server-name'
+import { catalogRows } from './catalog-rows.service'
 import { loadManifest, toAuthMethodSummaries } from './services.service'
 import { assertManagesCoworker } from './vault.service'
+import { supportsVaultApi } from '@/lib/engine/client'
+import { addVaultApiInputSchema } from '@rerun/contracts'
 
 vi.mock('@/supabase/serviceRole', () => import('@/test/service-role'))
-vi.mock('@/supabase/supabase-helpers', () => ({ selectAll: vi.fn(), selectMany: vi.fn() }))
+vi.mock('./catalog-rows.service', () => ({ catalogRows: vi.fn() }))
 vi.mock('@rerun/cloud/apps.server', () => ({ paidAppFlags: vi.fn() }))
 vi.mock('@/lib/engine/vault-client', () => ({ createVaultItem: vi.fn(async (_c: unknown, input: Record<string, unknown>) => ({ id: 'new', ...input })), attachVaultItem: vi.fn(), getVaultItem: vi.fn(), listVaultItems: vi.fn(), updateVaultItemEnv: vi.fn(), patchVaultItem: vi.fn(), deleteVaultItem: vi.fn(), getVaultItemMcpStatuses: vi.fn(async () => null) }))
 vi.mock('./services.service', () => {
@@ -20,8 +22,10 @@ vi.mock('./services.service', () => {
 })
 vi.mock('@/lib/brand/workspace', () => ({ workspaceBrand: vi.fn(async () => ({ organizationId: null, name: 'Rerun' })) }))
 vi.mock('@/lib/net/public-fetch', () => ({ fetchPublic: vi.fn() }))
+vi.mock('@/lib/engine/client', async importOriginal => ({ ...(await importOriginal<object>()), supportsVaultApi: vi.fn(async () => true) }))
 vi.mock('./vault.service', async () => ({
     rethrowConflict: (await vi.importActual<typeof import('./vault.service')>('./vault.service')).rethrowConflict,
+    readItem: async (ctx: { conn: never }, id: string) => (await import('@/lib/engine/vault-client')).getVaultItem(ctx.conn, id),
     requireManageShared: (await vi.importActual<typeof import('./vault.service')>('./vault.service')).requireManageShared,
     vaultContext: vi.fn(async (actor?: unknown) => {
         const alice = { id: 'alice', engineAgentId: 'e-alice', name: 'Alice', spaceId: 'box' }
@@ -93,13 +97,8 @@ const GMAIL = {
     },
 }
 
-// The catalog, and the paid apps' own rows the Vault reads beside it when nothing is searched.
-function catalogRows(catalog: unknown[]) {
-    vi.mocked(selectAll).mockResolvedValue({ data: catalog, error: null } as never)
-    vi.mocked(selectMany).mockImplementation((async (_client: unknown, _table: unknown, _columns: unknown, filters: { slug?: string[] }) => ({
-        data: [WHATSAPP_PRO].filter(row => filters.slug?.includes(row.slug)),
-        error: null,
-    })) as never)
+function offered(catalog: { manifest: unknown }[]) {
+    vi.mocked(catalogRows).mockResolvedValue(catalog.map(row => ({ ...row, manifest: serviceManifestSchema.parse(row.manifest) })) as never)
 }
 
 function keyApp(slug: string, name: string) {
@@ -117,19 +116,19 @@ const LONG_CATALOG = [...Array.from({ length: 70 }, (_, i) => keyApp(`app-${i + 
 
 describe('vaultCatalog', () => {
     beforeEach(() => {
-        catalogRows([WHATSAPP_PRO, GMAIL])
+        offered([WHATSAPP_PRO, GMAIL])
         vi.mocked(toAuthMethodSummaries).mockImplementation(manifest => manifest.authMethods.map(method => ({ id: method.id, label: method.label, kind: method.kind, recommended: method.recommended, inputs: method.inputs, requiresSecrets: false })))
     })
 
     it('offers a paid app the plan sells, to be connected in its own window', async () => {
         vi.mocked(paidAppFlags).mockResolvedValue({ linkedin: true, whatsapp: true })
-        catalogRows([WHATSAPP_PRO])
+        offered([WHATSAPP_PRO])
         const apps = await vaultCatalog(7, 'whatsapp')
         expect(apps).toEqual([expect.objectContaining({ slug: 'whatsapp-pro', paidApp: 'whatsapp', authMethods: [] })])
     })
 
     it('leaves a paid app out where the plan does not sell it', async () => {
-        catalogRows([WHATSAPP_PRO])
+        offered([WHATSAPP_PRO])
         vi.mocked(paidAppFlags).mockResolvedValue({})
         expect(await vaultCatalog(7, 'whatsapp')).toEqual([])
         expect(await vaultCatalog(7)).toEqual([])
@@ -142,20 +141,20 @@ describe('vaultCatalog', () => {
         expect(await vaultCatalog(7, 'gmail')).toContainEqual(gmail)
     })
 
-    it('puts the paid apps first when nothing is searched, even past the first page by name', async () => {
+    it('puts the paid apps first when nothing is searched, wherever their name falls', async () => {
         vi.mocked(paidAppFlags).mockResolvedValue({ linkedin: true, whatsapp: true })
-        catalogRows([])
-        expect((await vaultCatalog(7)).map(app => app.slug)).toEqual(['whatsapp-pro'])
+        offered([GMAIL, WHATSAPP_PRO])
+        expect((await vaultCatalog(7)).map(app => app.slug)).toEqual(['whatsapp-pro', 'gmail'])
     })
 
-    it('lists a paid app once when the first page holds it too', async () => {
+    it('lists a paid app once', async () => {
         vi.mocked(paidAppFlags).mockResolvedValue({ linkedin: true, whatsapp: true })
         expect((await vaultCatalog(7)).filter(app => app.slug === 'whatsapp-pro')).toHaveLength(1)
     })
 
     it('offers every app of a long catalog when browsed, down to the end of the alphabet', async () => {
         vi.mocked(paidAppFlags).mockResolvedValue({})
-        catalogRows(LONG_CATALOG)
+        offered(LONG_CATALOG)
         const slugs = (await vaultCatalog(7)).map(app => app.slug)
         expect(slugs).toHaveLength(LONG_CATALOG.length)
         expect(slugs).toContain('zapier')
@@ -163,8 +162,9 @@ describe('vaultCatalog', () => {
 
     it('returns every match of a broad search', async () => {
         vi.mocked(paidAppFlags).mockResolvedValue({})
-        catalogRows(LONG_CATALOG.filter(row => row.name.toLowerCase().includes('a')))
+        offered(LONG_CATALOG)
         expect((await vaultCatalog(7, 'a')).map(app => app.slug)).toContain('zapier')
+        expect((await vaultCatalog(7, 'ZAP')).map(app => app.slug)).toEqual(['zapier'])
     })
 })
 
@@ -289,6 +289,49 @@ describe('addVaultSecret', () => {
         await addVaultSecret({ name: 'Stripe key', key: ' STRIPE_API_KEY ', value: 'sk_live_1', agentIds: ['alice'] })
         expect(createVaultItem).toHaveBeenCalledWith({}, { kind: 'secret', name: 'Stripe key', env: { STRIPE_API_KEY: 'sk_live_1' }, agentIds: ['e-alice'], createdBy: 'user-1' })
         expect(assertManagesCoworker).toHaveBeenCalled()
+    })
+})
+
+describe('addVaultApi', () => {
+    const planning = { name: 'Planning API', baseUrl: 'https://api.planning.test/v1', methods: ['GET', 'POST'] as ('GET' | 'POST')[] }
+
+    it('keeps the credentials in variables of the entry, named after it, and the API beside them', async () => {
+        vi.mocked(listVaultItems).mockResolvedValue([{ envKeys: ['VAULT_PLANNING_API_USERNAME', 'VAULT_PLANNING_API_PASSWORD'] }] as never)
+        await addVaultApi({ ...planning, auth: { mode: 'basic', username: 'planner', password: 'pass' }, agentIds: ['alice'] })
+        expect(createVaultItem).toHaveBeenCalledWith({}, {
+            kind: 'secret',
+            name: 'Planning API',
+            env: { VAULT_PLANNING_API_2_USERNAME: 'planner', VAULT_PLANNING_API_2_PASSWORD: 'pass' },
+            api: { baseUrl: 'https://api.planning.test/v1', methods: ['GET', 'POST'], auth: { scheme: 'basic', usernameVar: 'VAULT_PLANNING_API_2_USERNAME', passwordVar: 'VAULT_PLANNING_API_2_PASSWORD' } },
+            agentIds: ['e-alice'],
+            createdBy: 'user-1',
+        })
+    })
+
+    it('stores a bearer token, or nothing for an API without authentication', async () => {
+        vi.mocked(listVaultItems).mockResolvedValue([])
+        await addVaultApi({ ...planning, auth: { mode: 'bearer', token: 'tok' } })
+        expect(vi.mocked(createVaultItem).mock.calls[0]![1]).toMatchObject({ env: { VAULT_PLANNING_API_TOKEN: 'tok' }, api: { auth: { scheme: 'bearer', tokenVar: 'VAULT_PLANNING_API_TOKEN' } } })
+        await addVaultApi({ ...planning, auth: { mode: 'none' } })
+        expect(vi.mocked(createVaultItem).mock.calls[1]![1]).toMatchObject({ env: {}, api: { auth: { scheme: 'none' } } })
+    })
+
+    it('keeps a key given as the username alone, without an empty password', async () => {
+        vi.mocked(listVaultItems).mockResolvedValue([])
+        await addVaultApi({ ...planning, auth: { mode: 'basic', username: 'sk_live_key', password: '' } })
+        expect(vi.mocked(createVaultItem).mock.calls[0]![1]).toMatchObject({ env: { VAULT_PLANNING_API_USERNAME: 'sk_live_key' }, api: { auth: { scheme: 'basic', usernameVar: 'VAULT_PLANNING_API_USERNAME', passwordVar: 'VAULT_PLANNING_API_PASSWORD' } } })
+        expect(vi.mocked(createVaultItem).mock.calls[0]![1].env).not.toHaveProperty('VAULT_PLANNING_API_PASSWORD')
+    })
+
+    it('refuses an API in Basic with neither a username nor a password', () => {
+        expect(addVaultApiInputSchema.safeParse({ ...planning, auth: { mode: 'basic', username: '', password: '' } }).success).toBe(false)
+        expect(addVaultApiInputSchema.safeParse({ ...planning, auth: { mode: 'basic', username: 'key', password: '' } }).success).toBe(true)
+    })
+
+    it('refuses on a machine that would hand the credentials to the shell', async () => {
+        vi.mocked(supportsVaultApi).mockResolvedValueOnce(false)
+        await expect(addVaultApi({ ...planning, auth: { mode: 'none' } })).rejects.toMatchObject({ code: 'vaultApiUnsupported' })
+        expect(createVaultItem).not.toHaveBeenCalled()
     })
 })
 

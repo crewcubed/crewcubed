@@ -13,14 +13,23 @@ import { PanelScroller } from '@/components/ui/panel-list'
 import { Segmented } from '@/components/ui/segmented'
 import { vaultSetupDriver, type VaultSetupState } from './vault-setup-driver'
 import { VaultCreditBillingGroup } from './VaultCreditBillingGroup'
+import { VaultAddApi } from './VaultAddApi'
 import { VaultAddMcp, VaultAddSecret } from './VaultAddOther'
 
-export type VaultAddKind = 'mcp' | 'secret'
+export type VaultAddKind = 'mcp' | 'secret' | 'api'
 
-// What the catalog does not hold: an MCP server or a secret, typed in. Who uses it is picked next, on
-// the entry itself.
+// What the catalog does not hold: an MCP server, a secret or an API, typed in. Who uses it is picked
+// next, on the entry itself.
 export function VaultAddCustom({ kind, onKind, onAdded, onChanged }: { kind: VaultAddKind; onKind: (kind: VaultAddKind) => void; onAdded: (itemId: string) => Promise<void>; onChanged: () => Promise<void> }) {
     const t = useTranslations('vault')
+    const form =
+        kind === 'mcp' ? (
+            <VaultAddMcp onAdded={onAdded} onChanged={onChanged} />
+        ) : kind === 'api' ? (
+            <VaultAddApi onAdded={onAdded} />
+        ) : (
+            <VaultAddSecret onAdded={onAdded} />
+        )
 
     return (
         <div className="flex h-full flex-col">
@@ -32,10 +41,11 @@ export function VaultAddCustom({ kind, onKind, onAdded, onChanged }: { kind: Vau
                     options={[
                         { value: 'mcp', label: t('addPage.mcp') },
                         { value: 'secret', label: t('addPage.secret') },
+                        { value: 'api', label: t('addPage.api') },
                     ]}
                 />
             </div>
-            <PanelScroller className="p-4">{kind === 'mcp' ? <VaultAddMcp onAdded={onAdded} onChanged={onChanged} /> : <VaultAddSecret onAdded={onAdded} />}</PanelScroller>
+            <PanelScroller className="p-4">{form}</PanelScroller>
         </div>
     )
 }
@@ -57,7 +67,7 @@ export function VaultAppSetup({ app, setup, onAdded, onTestChange }: { app: Vaul
         <PanelScroller className="space-y-6 p-4">
             {app.usagePrice && <VaultCreditBillingGroup price={app.usagePrice} />}
             <ServiceSetupDriverProvider value={driver}>
-                <ServiceConfigForm vault agentId="" slug={app.slug} name={app.name} authMethods={app.authMethods} onTestChange={onTestChange} onInstalled={key => void onAdded(key)} askCoworker={askCoworker} />
+                <ServiceConfigForm vault agentId="" slug={app.slug} name={app.name} icon={app.icon} authMethods={app.authMethods} onTestChange={onTestChange} onInstalled={key => void onAdded(key)} askCoworker={askCoworker} />
             </ServiceSetupDriverProvider>
         </PanelScroller>
     )

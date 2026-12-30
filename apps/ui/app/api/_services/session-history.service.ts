@@ -1,5 +1,6 @@
 import { assertAgentAccess, type Actor } from '@/app/api/_auth/access'
 import { resolveAgentTarget } from '@/app/api/_services/chat.service'
+import { isFolderNone, readFolderPage, readUntilFull, threadsOfFolder, type FolderOf } from '@/lib/chat/filed-threads'
 import { routineFilter, sourcesOf, type HistoryOptions, type SessionHistoryFilter } from '@/lib/chat/history-filter'
 import { sanitizeIlike } from '@/lib/search/ilike'
 import { listSessions } from '@/lib/engine/client'
@@ -32,7 +33,28 @@ export function ownerFilterOf(agent: { kind: AgentKind }, caller: Actor): { filt
 // engine-only sessions that were initiated by another agent (call_agent),
 // so those show up in the history like regular ones until adopted.
 // `routine` keeps the runs of one routine, `query` the threads whose title, routine or first message holds it.
-export async function listAgentSessions(agentId: string, actor?: Actor, filter: SessionHistoryFilter = 'all', before?: string, options: HistoryOptions = {}, limit = SESSION_HISTORY_LIMIT): Promise<SessionHistoryPage> {
+// `filed`: where the caller's filed threads sit, read by whoever asks for the threads of one folder or of
+// none (`options.folder`, `thread-folders.service.ts`); each entry then says its folder.
+export async function listAgentSessions(agentId: string, actor?: Actor, filter: SessionHistoryFilter = 'all', before?: string, options: HistoryOptions = {}, limit = SESSION_HISTORY_LIMIT, filed?: FolderOf): Promise<SessionHistoryPage> {
+    const folder = options?.folder
+    if (!folder || !filed) return readHistoryPage(agentId, actor, filter, before, options, limit)
+    const withFolders = (page: SessionHistoryPage): SessionHistoryPage => ({ ...page, entries: page.entries.map(entry => (entry.kind === 'general' ? entry : { ...entry, folderId: filed.get(entry.engineSessionId) ?? null })) })
+    if (!isFolderNone(folder)) {
+        const ids = threadsOfFolder(filed, folder)
+        const page = await readFolderPage(ids, async chunk => pageItems(await readHistoryPage(agentId, actor, filter, before, { ...options, engineSessionIds: chunk }, limit)), entry => entry.updatedAt, limit)
+        return withFolders({ entries: page.items, before: page.before })
+    }
+    if (filed.size === 0) return withFolders(await readHistoryPage(agentId, actor, filter, before, options, limit))
+    // General opens the first page only, and is never filed.
+    const page = await readUntilFull(async cursor => pageItems(await readHistoryPage(agentId, actor, filter, cursor, options, limit)), entry => entry.kind === 'general' || !filed.has(entry.engineSessionId), entry => entry.engineSessionId, limit, before)
+    return withFolders({ entries: page.items, before: page.before })
+}
+
+const pageItems = (page: SessionHistoryPage) => ({ items: page.entries, before: page.before })
+
+type ReadOptions = NonNullable<HistoryOptions> & { engineSessionIds?: string[] }
+
+async function readHistoryPage(agentId: string, actor: Actor | undefined, filter: SessionHistoryFilter, before: string | undefined, options: ReadOptions = {}, limit: number): Promise<SessionHistoryPage> {
     const { actor: caller, agent } = await assertAgentAccess(agentId, 'use', actor)
     const owner = ownerFilterOf(agent, caller)
     if (!owner) return { entries: [], before: null }
@@ -44,13 +66,14 @@ export async function listAgentSessions(agentId: string, actor?: Actor, filter: 
     const sources = sourcesOf(filter)
     // Only `call_agent` opens a session on the engine alone, always with the source `agent`: a filter
     // that leaves it out has nothing to ask the Box for.
-    const readsEngine = !options.routine && (!sources || sources.includes('agent'))
+    const inFolder = options.engineSessionIds
+    const readsEngine = !options.routine && !inFolder && (!sources || sources.includes('agent'))
     const needle = options.query ? sanitizeIlike(options.query) : ''
-    const searched = needle ? { or: { title: { ilike: `%${needle}%` }, automation_name: { ilike: `%${needle}%` }, first_message: { ilike: `%${needle}%` } } } : {}
+    const searched = searchedFilter(needle)
 
     const [threads, general, target] = await Promise.all([
-        selectMany(supabase, 'sessions', HISTORY_COLUMNS, { agent_id: agent.id, ...owner.filter, kind: 'thread', ...NOT_ARCHIVED, source: sources, updated_at: before ? { lte: before } : undefined, ...routineFilter(options.routine), ...searched }, { column: 'updated_at', ascending: false }, limit),
-        filter === 'all' && !before && !needle ? selectMany(supabase, 'sessions', HISTORY_COLUMNS, { agent_id: agent.id, ...owner.filter, kind: 'general' }) : { data: [], error: null },
+        selectMany(supabase, 'sessions', HISTORY_COLUMNS, { agent_id: agent.id, ...owner.filter, kind: 'thread', ...NOT_ARCHIVED, source: sources, updated_at: before ? { lte: before } : undefined, ...routineFilter(options.routine), ...searched, engine_session_id: inFolder }, { column: 'updated_at', ascending: false }, limit),
+        filter === 'all' && !before && !needle && !inFolder ? selectMany(supabase, 'sessions', HISTORY_COLUMNS, { agent_id: agent.id, ...owner.filter, kind: 'general' }) : { data: [], error: null },
         readsEngine && !perMember ? resolveAgentTarget(agentId, 'use', caller).catch(() => null) : null,
     ])
     if (threads.error) throw threads.error
@@ -106,6 +129,10 @@ export async function listAgentSessions(agentId: string, actor?: Actor, filter: 
         entries: [...entries.filter(entry => entry.kind === 'general'), ...newestThreads].sort(byNewest),
         before: hasOlder ? (newestThreads.at(-1)?.updatedAt ?? null) : null,
     }
+}
+
+function searchedFilter(needle: string) {
+    return needle ? ({ or: { title: { ilike: `%${needle}%` }, automation_name: { ilike: `%${needle}%` }, first_message: { ilike: `%${needle}%` } } } as const) : {}
 }
 
 type HistoryRow = { id: string; engine_session_id: string; title: string; status: SessionStatus; updated_at: string; source: SessionSource | null; origin_agent_id: string | null; automation_name: string | null; outcome: SessionOutcome | null; kind: SessionKind; created_at: string; first_message: string | null; archived_at: string | null; channel: string | null; limit_resumes_at: string | null }
@@ -180,13 +207,13 @@ export async function historyEntryById(agentId: string, actor: Actor, id: string
 }
 
 // The archived threads of a coworker, newest first, for the folded section at the bottom of its list,
-// with how many there are in all.
-export async function listArchivedAgentSessions(agentId: string, actor?: Actor): Promise<{ entries: SessionHistoryEntry[]; total: number }> {
+// with how many there are in all. `query` keeps those whose title, routine or first message holds it.
+export async function listArchivedAgentSessions(agentId: string, actor?: Actor, query?: string): Promise<{ entries: SessionHistoryEntry[]; total: number }> {
     const { actor: caller, agent } = await assertAgentAccess(agentId, 'use', actor)
     const owner = ownerFilterOf(agent, caller)
     if (!owner) return { entries: [], total: 0 }
     const supabase = createServiceRoleClient()
-    const archived = { agent_id: agent.id, ...owner.filter, kind: 'thread', archived_at: { notNull: true } } as const
+    const archived = { agent_id: agent.id, ...owner.filter, kind: 'thread', archived_at: { notNull: true }, ...searchedFilter(query ? sanitizeIlike(query) : '') } as const
     const [rows, counted] = await Promise.all([selectMany(supabase, 'sessions', HISTORY_COLUMNS, archived, { column: 'updated_at', ascending: false }, SESSION_HISTORY_LIMIT), selectCount(supabase, 'sessions', archived)])
     if (rows.error) throw rows.error
     if (counted.error) throw counted.error

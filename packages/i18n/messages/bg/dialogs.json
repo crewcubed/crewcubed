@@ -329,7 +329,7 @@
         "unavailable": "Тази връзка за споделяне вече не е налична",
         "titleNamed": "Добавяне на {name}",
         "title": "Добавяне на този колега",
-        "description": "Прегледай какво прави колегата и го сложи на таблото си.",
+        "description": "{count, plural, one {Виж какво прави този колега и го постави на таблото си.} other {Виж какво правят тези колеги и ги постави на таблото си.}}",
         "sentBy": "{name} ти изпрати копие на този колега. Ще работи в твой Box.",
         "sentBySomeone": "Някой ти изпрати копие на този колега. Ще работи в твой Box."
     },
@@ -657,6 +657,8 @@
         },
         "actions": {
             "controlCenter": "Отваряне на контролния център",
+            "searchConversations": "Търсене в разговорите ви",
+            "preferences": "Отваряне на предпочитанията ви",
             "askRerun": "{named, select, yes {Питане на {name}, извън чат} other {Питане на Chief of Staff, извън чат}}",
             "askRerunAnywhere": "{named, select, yes {Питане на {name}, отвсякъде} other {Питане на Chief of Staff, отвсякъде}}",
             "holdToTalk": "{named, select, yes {Задръж, за да говориш с {name}} other {Задръж, за да говориш с Chief of Staff}}",

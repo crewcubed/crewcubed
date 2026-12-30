@@ -146,9 +146,13 @@
         }
     },
     "signInPopup": {
-        "connecting": "Verbindung zu {name}…",
-        "connected": "Verbunden. Du kannst dieses Fenster schließen.",
-        "connectedAs": "Verbunden als {account}. Du kannst dieses Fenster schließen."
+        "title": "{brand} mit {name} verbinden",
+        "opening": "Wird geöffnet…",
+        "connectedTitle": "{name} verbunden",
+        "failedTitle": "{name} nicht verbunden",
+        "connectedUnnamed": "Verbunden",
+        "failedUnnamed": "Nicht verbunden",
+        "close": "Schließen"
     },
     "categories": {
         "payments": "Zahlungen",

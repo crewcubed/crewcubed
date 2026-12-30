@@ -8,12 +8,14 @@ export async function fetchAgentView(caller: Caller, agentId: string): Promise<A
 
 // The threads of a coworker's General opened at or before `before`, newest first, only those `origin`
 // started when it is given.
-export async function fetchGeneralThreads(caller: Caller, agentId: string, before?: string, origin?: ThreadOrigin, routine?: RoutineRef): Promise<GeneralThreadPage> {
-    return hub(mobileApi.listGeneralThreads, { ...caller, params: { id: agentId }, query: { ...(before && { before }), ...(origin && { origin }), ...(routine && { routine: routine.name, ...(routine.byTitle && { routineByTitle: 'true' as const }) }) } })
+// `folder`: the threads filed in that folder only.
+export async function fetchGeneralThreads(caller: Caller, agentId: string, before?: string, { origin, routine, folder }: { origin?: ThreadOrigin; routine?: RoutineRef; folder?: string } = {}): Promise<GeneralThreadPage> {
+    return hub(mobileApi.listGeneralThreads, { ...caller, params: { id: agentId }, query: { ...(before && { before }), ...(origin && { origin }), ...(routine && { routine: routine.name, ...(routine.byTitle && { routineByTitle: 'true' as const }) }), ...(folder && { folder }) } })
 }
 
+// The filed threads are left out of the counts: the panel lists them in their folders.
 export async function fetchThreadPlaces(caller: Caller, agentId: string): Promise<ThreadPlaces> {
-    return hub(mobileApi.listThreadPlaces, { ...caller, params: { id: agentId } })
+    return hub(mobileApi.listThreadPlaces, { ...caller, params: { id: agentId }, query: { filed: 'out' } })
 }
 
 // A page of them, the latest updated first.
@@ -81,6 +83,11 @@ export async function deleteConversation(caller: Caller, sessionId: string): Pro
 // The notification the conversation waited on was read: it goes back to idle.
 export async function acknowledgeAlert(caller: Caller, sessionId: string): Promise<void> {
     await hub(mobileApi.acknowledgeConversation, { ...caller, params: { id: sessionId } })
+}
+
+// The message held before it ran is run anyway. `runId` is null when nothing was left to run.
+export async function runHeldMessage(caller: Caller, sessionId: string): Promise<ConversationReplyResult> {
+    return hub(mobileApi.runHeldMessage, { ...caller, params: { id: sessionId } })
 }
 
 export async function replyToConversation(caller: Caller, sessionId: string, reply: ConversationReply): Promise<ConversationReplyResult> {

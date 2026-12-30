@@ -44,6 +44,7 @@
         "coworkerApps": "Ses apps",
         "serversAndKeys": "Serveurs et clés",
         "secret": "Secret",
+        "api": "API",
         "server": "Serveur MCP",
         "addOnWeb": "Ajoutez un serveur ou une clé sur {host}",
         "everyone": "Tous les coworkers",
@@ -92,7 +93,17 @@
         "failedSignIn": "La connexion à {name} ne s’est pas terminée. Réessayez, et acceptez l’accès demandé par {name}.",
         "webOnly": "Cette app choisit son compte sur le web. Ajoutez-la depuis {host}.",
         "finePrintPlain": "{brand} échangera des informations avec {name} pour connecter votre compte.",
-        "priceTitle": "Payé avec vos crédits {brand}"
+        "priceTitle": "Payé avec vos crédits {brand}",
+        "nameTitle": "Nommez ce compte",
+        "nameFailed": "Le nom n’a pas pu être enregistré. Réessayez."
+    },
+    "naming": {
+        "label": "Nom du compte",
+        "work": "Travail",
+        "personal": "Personnel",
+        "required": "Donnez un nom à ce compte.",
+        "taken": "Un autre compte {app} porte déjà ce nom.",
+        "save": "Enregistrer"
     },
     "access": {
         "title": "Qui peut l’utiliser ?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Tous les coworkers qui l’utilisent la perdent.",
         "failed": "Échec de l’enregistrement",
         "posting": "Publication",
-        "askBeforePosting": "Demander avant de publier"
+        "askBeforePosting": "Demander avant de publier",
+        "value": "Valeur",
+        "replace": "Remplacer",
+        "replaced": "Remplacé"
     },
     "driveAccess": {
         "title": "Accès",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Ajoutez un compte depuis {host}",
         "subscribe": "Choisir un plan",
         "askAdmin": "Un admin connecte les comptes",
+        "askAdminToBuy": "Demandez à un admin d’ajouter un compte",
         "paused": "En pause avec le workspace",
         "managedFull": "Tous les comptes sont pris",
         "trial": "Gratuit {days} jours",
@@ -226,6 +241,15 @@
         "done": "Terminé",
         "mcp": "Serveur MCP",
         "key": "Clé d’API",
+        "api": "API",
+        "apiUrl": "Adresse",
+        "methods": "Méthodes autorisées",
+        "authBasic": "Basique",
+        "authBearer": "Jeton Bearer",
+        "authNone": "Aucune",
+        "username": "Nom d'utilisateur",
+        "password": "Mot de passe",
+        "token": "Jeton",
         "name": "Nom",
         "url": "URL du serveur",
         "header": "En-tête (facultatif)",

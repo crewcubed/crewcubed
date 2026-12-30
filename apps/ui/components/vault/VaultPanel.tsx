@@ -11,8 +11,8 @@ import { PanelSteps } from '@/components/ui/panel-steps'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollFade } from '@rerun/ui/primitives'
 import { useCatalogServices } from '@/hooks/useCatalogServices'
-import { RefusalError, useThrownText } from '@/hooks/useErrorText'
-import { KeyIcon, LockKeyholeIcon, PlusIcon, SearchIcon, ServerIcon } from '@/lib/icons'
+import { RefusalError, useErrorText, useThrownText } from '@/hooks/useErrorText'
+import { LockKeyholeIcon, PlusIcon, SearchIcon } from '@/lib/icons'
 import { resolveServiceIcon, serviceIconProps } from '@/lib/services/icons'
 import { NO_CATALOG_FILTERS, isPremiumApp, passesCatalogFilters } from '@/lib/services/catalog-filters'
 import { Badge } from '@rerun/ui/primitives'
@@ -27,11 +27,11 @@ import type { VaultCatalogApp, VaultPaidAccount } from '@/lib/vault/types'
 import { showsConnectionHealth, VaultHealthBadge } from './VaultConnectionHealth'
 import { neverSignedIn, type VaultEntryHealth, type VaultTestStage } from '@/lib/vault/health'
 import type { VaultUsage } from './VaultCoworkerFaces'
-import { vaultGroupOf } from './vault-text'
+import { customEntryIcon, vaultGroupOf } from './vault-text'
 import type { AppSlug } from '@/lib/apps/types'
 import { appInfo } from '@/lib/apps/catalog'
 import { usePaidAppsStore } from '@/stores/paid-apps.store'
-import { renameVaultEntryAction, vaultCatalogAction } from '@/app/api/_actions/vault.actions'
+import { renameVaultEntryAction } from '@/app/api/_actions/vault.actions'
 import { VaultAppsAside, type VaultSection } from './VaultAppsAside'
 import { catalogAppMatches, ConnectedGrid, NoMatch, VaultCategoryApps, VaultDiscover, VaultSearchApps, type VaultListItem } from './VaultAppsPage'
 import { VaultNameDriveAccount } from './VaultDriveAccess'
@@ -56,20 +56,15 @@ type Props = {
     paid?: VaultPaidAccount[]
     error: string | null
     onChanged: () => Promise<void>
-    // The lab has no session to read the catalog with.
-    loadCatalog?: () => Promise<VaultCatalogApp[]>
+    loadCatalog: () => Promise<VaultCatalogApp[]>
+    // The catalog as it was last read, shown while it is read again.
+    lastCatalog?: VaultCatalogApp[] | null
     // An entry or a paid account to open on, as list_vault names it.
     initialEntryId?: string
     // An app of the catalog to open on (Billing, the workspace menu): its first account, or its sign-in.
     initialAppSlug?: string
     // Tests an entry's connection on the box, and keeps what it found there.
     testEntry?: (id: string) => Promise<VaultEntryHealth>
-}
-
-async function readCatalog(): Promise<VaultCatalogApp[]> {
-    const res = await vaultCatalogAction()
-    if (!res.ok) throw new RefusalError(res)
-    return res.result
 }
 
 async function renameEntryInVault(id: string, name: string) {
@@ -80,10 +75,11 @@ async function renameEntryInVault(id: string, name: string) {
 const HEALTH_STEP_MS = 700
 const TEST_STEP: Record<VaultTestStage, number> = { authorized: 0, connected: 1, operational: 2 }
 
-export function VaultPanel({ listing: loaded, paid = [], error, onChanged, loadCatalog = readCatalog, initialEntryId, initialAppSlug, testEntry }: Props) {
+export function VaultPanel({ listing: loaded, paid = [], error, onChanged, loadCatalog, lastCatalog = null, initialEntryId, initialAppSlug, testEntry }: Props) {
     const t = useTranslations('vault')
     const tServices = useTranslations('services')
     const thrownText = useThrownText()
+    const errorText = useErrorText()
     // A test run here shows at once, until the Vault read again brings back what the box kept (`seen`:
     // what it held when the test started). A box that keeps nothing goes on showing the test.
     const [tested, setTested] = useState<Record<string, { health: VaultEntryHealth; seen: string }>>({})
@@ -119,25 +115,25 @@ export function VaultPanel({ listing: loaded, paid = [], error, onChanged, loadC
     }
     const healthOf = (id: string) => (testEntry ? { running: running[id] ?? null, onTest: () => void runTest(id) } : undefined)
 
-    const [catalog, setCatalog] = useState<VaultCatalogApp[] | null>(null)
+    const [catalog, setCatalog] = useState<VaultCatalogApp[] | null>(lastCatalog)
     const [catalogError, setCatalogError] = useState<string | null>(null)
     useEffect(() => {
         let cancelled = false
         loadCatalog().then(
             apps => !cancelled && setCatalog(apps),
-            err => !cancelled && setCatalogError(thrownText(err, t('errors.changeFailed'))),
+            err => !cancelled && setCatalogError(thrownText(err, errorText({}))),
         )
         return () => {
             cancelled = true
         }
-    }, [loadCatalog, thrownText, t])
+    }, [loadCatalog, thrownText, errorText])
 
     const slugs = useMemo(() => [...new Set((listing?.entries ?? []).flatMap(entry => (entry.slug ? [entry.slug] : [])))], [listing])
     const { resolved: services } = useCatalogServices(slugs)
     const iconOf = (entry: VaultEntryView, size: 'xs' | 'sm' | 'md' = 'sm') => {
         const row = entry.slug ? services.get(entry.slug) : undefined
         if (row) return <Icon {...serviceIconProps(row.icon, row.category)} size={size} />
-        return <Icon icon={entry.kind === 'secret' ? KeyIcon : ServerIcon} size={size} />
+        return <Icon icon={customEntryIcon(entry)} size={size} />
     }
 
     const [pickedSection, setSection] = useState<VaultSection>('discover')
@@ -409,7 +405,7 @@ function useVaultListItems({ listing, paid, iconOf, onOpen, onOpenPaid, running 
             appKey: entry.slug ?? entry.id,
             app: entry.name,
             account: entry.kind === 'service' ? vaultAccountLabel(entry) : undefined,
-            kindLabel: entry.kind === 'mcp' ? t('addPage.mcp') : t('addPage.secret'),
+            kindLabel: entry.kind === 'mcp' ? t('addPage.mcp') : entry.api ? t('addPage.api') : t('addPage.secret'),
             icon: (size: 'xs' | 'sm' | 'md') => iconOf(entry, size),
             status: <VaultStatusBadge entry={entry} running={!!running[entry.id]} />,
             attention: entry.status !== 'active' || !!entry.health?.lostAt,

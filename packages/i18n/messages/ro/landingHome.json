@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>Coworkeri AI</chip> <nowrap>pentru afacerea dvs.</nowrap>",
+            "leadTeam": "O <chip>echipă AI</chip> <nowrap>pentru afacerea dvs.</nowrap>",
             "tail": "Funcționează cu orice AI."
         },
         "subtitle": "Chatboții vă spun ce să faceți. Coworkerii AI fac treaba. Conectați la Rerun LLM-ul pe care îl plătiți deja și dați-le de lucru.",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "Urmăriți vânzările",
-                    "ask": "Țineți ochii pe venituri și spuneți-mi când se mișcă ceva cu adevărat.",
-                    "request": "Postați cele două conturi în scădere în #sales"
+                    "ask": "Verificați pipeline-ul în fiecare luni înainte de apelul de vânzări. Spuneți-mi dacă atingem ținta.",
+                    "request": "Trimiteți 2 mementouri"
                 },
                 "watch-competitors": {
                     "label": "Monitorizați concurența",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "Adun ultimele 30 de zile",
-                        "2": "Citesc 54 de oportunități",
-                        "3": "Actualizez foaia de venituri"
+                        "1": "Citesc 38 de oportunități deschise",
+                        "2": "Verific ultima activitate a fiecăreia",
+                        "3": "Redactez câte un memento pe responsabil"
                     },
-                    "say": "Veniturile cresc cu 11% pe lună, la 482.000 $, dar două din cele mai mari cinci oportunități au dat înapoi.",
+                    "say": "Câștigat 42.000 $, prognoză 31.000 $: 17.000 $ sub ținta de 90.000 $.",
                     "checks": {
-                        "stripe": "482.000 $ în 30 de zile",
-                        "hubspot": "54 de oportunități citite",
-                        "sheets": "3 file actualizate"
+                        "deals": "38 de oportunități citite",
+                        "activity": "2 inactive de 14+ zile",
+                        "gmail": "2 mementouri redactate"
                     },
-                    "found": "3 mișcări, 2 în sens greșit",
+                    "found": "3 oportunități decid trimestrul",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "84.000 $",
-                            "line": "Înapoi la Ofertă, după data de închidere"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "14.000 $",
+                            "line": "La Ofertă, cea mai mare dintre cele trei"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "61.500 $",
-                            "line": "A căzut din Închidere în Negociere"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "9.500 $",
+                            "line": "În Negociere, cea mai aproape de închidere"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "38.000 $",
-                            "line": "A avansat, de la Ofertă la Închidere"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "8.000 $",
+                            "line": "Demo susținut, încă în prima etapă"
                         }
                     },
-                    "relay": "Petra a avansat fiindcă VP-ul lor de vânzări a răspuns ieri. Am programat apelul.",
-                    "reply": "Bine. Anunțați-mă în zilele lucrătoare când se mișcă ceva.",
-                    "routine": "În fiecare zi lucrătoare la 8:00, doar când se mișcă ceva"
+                    "relay": "Brightline a cerut o ofertă după demo. O scriu astăzi.",
+                    "reply": "Trimiteți-le pe amândouă. Faceți asta în fiecare luni, înainte de apel.",
+                    "routine": "În fiecare luni la 8:00, înainte de apelul de vânzări"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "Conectați la Rerun abonamentul <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> sau</keep> <copilot>Microsoft 365 Copilot</copilot>.",
+            "plans": "Conectați la Rerun abonamentul <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> sau</keep> <copilot>Microsoft 365 Copilot</copilot>.",
             "work": "Coworkerii găsesc clienți potențiali, creează conținut, se ocupă de administrativ și multe altele, toată ziua, chiar și cu laptopul închis."
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "Vedeți mesajul"
             }
         },
-        "asks": {
-            "box": "Finanțe",
-            "desk": "Contabil",
-            "requests": {
-                "figma": {
-                    "action": "Reînnoiți planul Figma, 144 $ pe an",
-                    "resumes": "Reînnoit. Mă întorc la facturi"
-                },
-                "aws": {
-                    "action": "Plătiți factura AWS, 312 $",
-                    "resumes": "Plătit. Mai sunt 11 facturi"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Căutător de lead-uri",
-                "quill": "Copywriter",
-                "ledger": "Manager CRM"
-            },
-            "says": {
-                "scout": "50 de lead-uri noi, gata de preluat.",
-                "quill": "50 de e-mailuri redactate. Predau mai departe.",
-                "ledger": "Gata. Toate 50 sunt în HubSpot."
-            }
-        },
         "apps": {
             "caption": "Peste {count, number} de aplicații și orice server MCP",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "Spațiul dumneavoastră de lucru, în cloud și oriunde.",
-        "lead": "Coworkerii lucrează 24/7 pe propria mașină, chiar cu laptopul închis. Urmăriți-i de pe orice ecran.",
-        "local": "Preferați să-l rulați singur? Rerun este open source. <link>Găzduiți-l singur</link>",
+        "title": "O tură de noapte care lucrează cât dormiți.",
+        "line": {
+            "lead": "Fiecare spațiu de lucru are propriul computer în cloud.",
+            "rest": "Niciun server de gestionat, niciun Mac lăsat pornit."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Găsiți firme SaaS din Franța care tocmai au început să angajeze oameni de vânzări.",
-            "found": "26 de firme găsite. Primele 3 sunt în HubSpot.",
-            "routine": "În fiecare luni la 9:00",
-            "composer": "Trimiteți un mesaj…",
-            "online": "Disponibil 24/7 · {time}"
+        "openSource": {
+            "title": "Open source, în condițiile dumneavoastră.",
+            "lead": "Codul este public, sub licența AGPL‑3.0.",
+            "rest": "Citiți-l sau rulați Rerun pe propriul server."
         }
     },
     "tools": {
-        "title": "<chip>Coworkerii</chip> lucrează cu instrumentele dumneavoastră, <even>chiar și cu cele interne.</even>",
-        "count": "Peste {count, number} de integrări, <own>plus propriile instrumente prin MCP sau API.</own>"
+        "title": "<keep><chip>Coworkerii</chip> dvs.</keep> lucrează în instrumentele pe care le folosiți.",
+        "lines": {
+            "apps": "{count, number}+ aplicații, plus MCP sau API pentru instrumente proprii.",
+            "noConnector": "Niciun conector? Îl deschid pe computerul lor din cloud."
+        }
     },
     "useCases": {
         "title": "Dați fiecărui <chip>coworker</chip> un rol.",

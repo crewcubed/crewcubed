@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "전문가",
-                "description": "검증된 동료 제작자를 찾아 의뢰하세요."
+                "description": "동료 제작자를 찾아 의뢰하세요."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "모든 템플릿 보기",
             "description": "전체 라이브러리, 모든 카테고리를 한 페이지에."
         },
+        "allFeatures": "모든 기능",
+        "allUseCases": "모든 활용 사례",
+        "allIndustries": "모든 업종",
         "becomeExpert": "전문가 되기",
         "startFree": "무료로 시작",
         "goToApp": "앱으로 이동",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "동료",
-                "description": "업무를 맡기면 끝낸 결과를 가져와요."
+                "description": "한 가지씩 맡아 업무 방식을 배우는 AI 에이전트."
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "필요한 걸 말하면 알맞은 동료에게 전달해요."
-            },
-            "coworkers-work-together": {
-                "label": "동료끼리 협업",
-                "description": "한 동료가 리드를 찾고, 다음 동료가 연락해요."
+                "description": "필요한 걸 말하면 동료를 만들어 줘요."
             },
             "second-brain": {
                 "label": "세컨드 브레인",
-                "description": "내 상품, 시장, 말투를 한곳에."
+                "description": "회사 정보를 한 번 쓰면 모든 동료가 읽습니다."
             },
             "computer-use": {
                 "label": "컴퓨터 사용",
-                "description": "사람처럼 내 앱에서 일해요."
+                "description": "클라우드의 전용 컴퓨터, 그리고 내 Mac이나 PC."
             },
             "your-computer": {
                 "label": "내 컴퓨터",
                 "description": "Mac이나 PC를 연결하고 대화에서 #으로 불러요."
             },
             "tools": {
-                "label": "{connectors}개 이상의 도구",
-                "description": "Gmail, Stripe, LinkedIn, WhatsApp, 그리고 모든 MCP 서버."
+                "label": "{connectors}+개 앱",
+                "description": "Gmail, Slack, HubSpot, 내 MCP 서버까지 한 번만 연결."
+            },
+            "routines": {
+                "label": "루틴",
+                "description": "평소 말로 시간을 정하거나 webhook으로 시작해요."
             },
             "lead-data": {
                 "label": "리드 및 SEO 데이터",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "데스크톱 앱",
-                "description": "어떤 앱에서든 바로 질문하고, Dock에서 동료를 만나요."
+                "description": "Mac, Windows, Linux: 어느 앱에서든 묻고 답해요."
             },
             "mobile-app": {
                 "label": "모바일 앱",
-                "description": "iPhone, iPad, Android, 위젯까지."
+                "description": "iPhone, iPad, Android. 알림에서 바로 승인."
             },
             "runs-24-7": {
-                "label": "클라우드에서 연중무휴 실행",
-                "description": "노트북을 닫아도 루틴과 웹훅이 실행돼요."
+                "label": "24/7 실행",
+                "description": "노트북을 닫아도 돌아가는 전용 클라우드 머신."
             },
             "human-in-the-loop": {
                 "label": "사람의 승인",
-                "description": "중요한 일 앞에서는 먼저 물어봐요."
+                "description": "보내기, 결제, 명령 실행 전에 먼저 물어요."
             },
             "bring-your-own-ai": {
                 "label": "내 AI 사용",
-                "description": "Claude나 ChatGPT 요금제, 또는 내 API 키."
+                "description": "이미 결제 중인 Claude나 ChatGPT 요금제로 실행해요."
             },
             "security": {
                 "label": "보안",
-                "description": "워크스페이스마다 전용 머신, 매일 밤 암호화 백업."
+                "description": "전용 머신, 채팅 밖의 키, 공개된 코드."
             },
             "workspaces": {
-                "label": "워크스페이스와 팀",
-                "description": "비즈니스마다 워크스페이스 하나, 팀 전체 무료."
+                "label": "워크스페이스",
+                "description": "로그인은 하나, 사업마다 별도의 AI 팀."
+            },
+            "team": {
+                "label": "팀",
+                "description": "모두를 무료로 초대하세요. 누가 무엇을 할지 정하세요."
+            },
+            "channels": {
+                "label": "채널",
+                "description": "전용 이메일, 내 Slack과 Meet 통화까지."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "Claude, Cursor, 어떤 에이전트로든 Rerun 제어."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "에이전시",
-                "description": "신규 영업, 납품, 고객 보고."
+                "description": "클라이언트마다 동료들로 채운 워크스페이스."
             },
             "freelancers": {
                 "label": "프리랜서",
-                "description": "늘 미뤄둔 백오피스 업무."
-            },
-            "ecommerce": {
-                "label": "이커머스",
-                "description": "주문, 재고, 리뷰, 경쟁사."
-            },
-            "real-estate": {
-                "label": "부동산",
-                "description": "매도인, 문의, 매물, 임대."
-            },
-            "startups": {
-                "label": "스타트업",
-                "description": "투자 유치, 파이프라인, 출시."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "이탈, 고객 지원, 온보딩, 릴리스."
-            },
-            "legal": {
-                "label": "법무 및 컴플라이언스",
-                "description": "계약, 의무, 기한, 감사."
-            },
-            "recruiting": {
-                "label": "채용 및 HR",
-                "description": "서류 심사, 면접, 지원자 후속 연락."
-            },
-            "creators": {
-                "label": "크리에이터 및 미디어",
-                "description": "대본, 편집, 스폰서, 커뮤니티."
+                "description": "혼자서도 팀 전체를."
             },
             "consulting": {
                 "label": "컨설팅 및 코칭",
-                "description": "상담 통화, 산출물, 후속 연락."
+                "description": "통화 전엔 브리핑, 통화 중엔 메모."
             },
-            "accounting": {
-                "label": "회계 및 재무",
-                "description": "매출채권, 매입채무, 결산, 세금."
+            "real-estate": {
+                "label": "부동산",
+                "description": "매일 아침 모든 임대 물건 점검, 거래 가격 산정."
             },
-            "marketing": {
-                "label": "마케팅팀",
-                "description": "캠페인, 콘텐츠, SEO, 지표."
+            "saas": {
+                "label": "SaaS",
+                "description": "리드 발굴, 티켓 분류, 릴리스 공지."
+            },
+            "ecommerce": {
+                "label": "이커머스",
+                "description": "모든 주문의 답장, 반품, 배송까지."
+            },
+            "creators": {
+                "label": "크리에이터 및 미디어",
+                "description": "영상마다 클립, 게시물, 댓글 답글까지."
+            },
+            "startups": {
+                "label": "스타트업",
+                "description": "아직 채용할 수 없는 일을 맡을 동료."
             },
             "sales": {
-                "label": "영업팀",
-                "description": "잠재 고객 발굴, 파이프라인, 고객 관리."
+                "label": "영업",
+                "description": "모든 통화는 CRM에 기록, 후속 메일은 초안까지."
             },
-            "hospitality": {
-                "label": "호스피탈리티",
-                "description": "손님, 리뷰, 직원, 이벤트."
+            "marketing": {
+                "label": "마케팅",
+                "description": "키워드부터 게시물까지, 우리 브랜드를 위해."
             },
-            "local-business": {
-                "label": "지역 비즈니스",
-                "description": "문의, 리뷰, 청구서, 장부."
+            "legal": {
+                "label": "법무 및 컴플라이언스",
+                "description": "모든 계약서와 사건 파일을 먼저 검토."
+            },
+            "recruiting": {
+                "label": "채용 및 HR",
+                "description": "모든 지원서를 읽고, 이유를 붙인 후보 명단까지."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "리드 찾기",
-                "description": "채용 공고, 인원 규모, CRM을 교차 분석."
+                "description": "내 제안에 맞는 사람, 첫 이메일 초안까지."
             },
-            "track-sales": {
-                "label": "매출 추적",
-                "description": "매출, 파이프라인, 시트를 매일 아침."
-            },
-            "run-ads": {
-                "label": "광고 운영",
-                "description": "매일 지출을 확인하고 손해 보는 광고는 중지."
-            },
-            "watch-competitors": {
-                "label": "경쟁사 모니터링",
-                "description": "경쟁사 가격, 출시, 키워드 격차."
+            "seo": {
+                "label": "Google 검색에 노출",
+                "description": "영향도순 개선안, 매주 월요일 순위 확인."
             },
             "create-content": {
                 "label": "콘텐츠 제작",
-                "description": "순위가 떨어지는 검색어부터 글 재게시까지."
+                "description": "내 메모를 내 말투로 쓴 글로."
             },
             "post-on-social": {
                 "label": "SNS 게시",
-                "description": "매일 아침 게시물, 댓글 답변까지."
+                "description": "일주일 치 게시물, 승인하면 게시."
+            },
+            "run-ads": {
+                "label": "광고 운영",
+                "description": "매일 아침 광고비 확인, 변경은 승인 후."
+            },
+            "triage-inbox": {
+                "label": "아침 브리핑 받기",
+                "description": "7:30까지 받은편지함 정리와 답장 초안."
             },
             "reply-to-customers": {
                 "label": "고객 답장",
-                "description": "읽지 않은 스레드를 분류하고 내 말투로 답장."
+                "description": "주문 내역과 내 규칙으로 답장 초안."
             },
-            "triage-inbox": {
-                "label": "받은편지함 정리",
-                "description": "라벨 지정, 답장 초안, 직접 볼 메일 두 개만."
+            "track-sales": {
+                "label": "매출 추적",
+                "description": "월요일 회의 전에 준비된 매출 예측."
             },
-            "prepare-meetings": {
-                "label": "미팅 준비",
-                "description": "통화 전마다 만날 사람에 대한 짧은 브리핑."
+            "watch-competitors": {
+                "label": "경쟁사 모니터링",
+                "description": "경쟁사 가격과 페이지 변경, 전후 비교."
             },
-            "track-orders": {
-                "label": "주문 추적",
-                "description": "지연 주문을 찾아 고객에게 먼저 알려요."
-            },
-            "chase-invoices": {
-                "label": "청구서 독촉",
-                "description": "연체 청구서 후속 연락, 입금 대조."
-            },
-            "screen-candidates": {
-                "label": "지원자 심사",
-                "description": "지원서를 읽고 이유와 함께 후보 명단 작성."
+            "build-software": {
+                "label": "소프트웨어 개발",
+                "description": "티켓을 테스트된 변경으로, 승인은 내가."
             }
         },
         "breadcrumb": "탐색 경로"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun - 실제로 일하는 오픈 소스 AI 동료 | Product Hunt",
         "social": "{network}의 Rerun",
         "columns": {
-            "product": "제품",
-            "useCases": "활용 사례",
-            "industries": "업종",
             "compare": "비교",
+            "aiModels": "AI 모델",
             "resources": "리소스",
+            "freeTools": "무료 도구",
             "company": "회사"
         },
         "links": {
             "download": "다운로드",
-            "allFeatures": "모든 기능",
-            "allUseCases": "모든 활용 사례",
-            "agencies": "에이전시",
-            "allIndustries": "모든 업종",
             "allComparisons": "모든 비교",
+            "allModels": "모든 모델",
             "blog": "블로그",
             "docs": "문서",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "새로운 기능",
             "support": "지원",
             "personalAgents": "개인 AI 에이전트",
-            "openSourceAgents": "오픈 소스 AI 에이전트",
+            "noCodeBuilders": "노코드 AI 에이전트 빌더",
             "about": "회사 소개",
             "findExpert": "전문가 찾기",
             "becomeExpert": "전문가 되기",
@@ -393,7 +384,6 @@
             "community": "커뮤니티",
             "contact": "문의"
         },
-        "compareLink": "Rerun vs {name}",
         "legal": {
             "terms": "약관",
             "privacy": "개인정보",

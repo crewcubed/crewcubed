@@ -11,11 +11,6 @@ const MEDIA_CONTENT_TYPES: Record<string, string> = {
     flac: 'audio/flac',
 }
 
-export function mediaContentType(path: string): string | null {
-    const ext = path.includes('.') ? path.split('.').pop()!.toLowerCase() : ''
-    return MEDIA_CONTENT_TYPES[ext] ?? null
-}
-
 // What a browser renders without a script engine: these, and only these, come back inline from a
 // file route on the app's own origin. The type is ours, never the upstream's: the engine labels
 // `report.html` text/html, and a page a coworker wrote, rendered on app.rerun.build, would run with
@@ -33,6 +28,7 @@ const INLINE_CONTENT_TYPES: Record<string, string> = {
     mp4: 'video/mp4',
     mov: 'video/quicktime',
     m4v: 'video/x-m4v',
+    '3gp': 'video/3gpp',
     pdf: 'application/pdf',
 }
 

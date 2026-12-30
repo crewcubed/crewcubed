@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { displayWidth, ENGLISH_ONLY_NAMESPACES, headlineCaseProblems, isPageTitleKey, lengthProblem, maxLengthOf, metaLengthProblem, namespaces, renderedLength, targetLocales, translatedNamespaces } from './catalog.mjs'
+import { displayWidth, ENGLISH_ONLY_NAMESPACES, headlineCaseProblems, isPageTitleKey, lengthProblem, maxLengthOf, metaLengthProblem, namespaces, orphanNotes, renderedLength, targetLocales, translatedNamespaces } from './catalog.mjs'
 
 describe('headlineCaseProblems', () => {
     it('accepts a headline-case title', () => {
@@ -34,8 +34,13 @@ describe('headlineCaseProblems', () => {
 
 describe('metaLengthProblem', () => {
     it('lets a title and a description that fit in a search result through', () => {
-        expect(metaLengthProblem('landingCompare.pages.n8n.metaTitle', 'Rerun vs n8n: AI Agents or Workflows? (2026)')).toBeNull()
+        expect(metaLengthProblem('landingCompare.matchup.items.n8n.seo.title', 'n8n Alternative: AI Agents on Your AI Plan | Rerun')).toBeNull()
         expect(metaLengthProblem('landingPricing.seo.summary', 'x'.repeat(155))).toBeNull()
+        expect(metaLengthProblem('landingGlossary.seo.term.metaTitle', 'What Is {term}?')).toBeNull()
+        expect(metaLengthProblem('landingGlossary.seo.metaDescription', 'x'.repeat(156))).toContain('a meta description takes 155 at most')
+        expect(metaLengthProblem('landingToolAiStatus.chatgpt.seo.title', 'x'.repeat(61))).toContain('a page title takes 60 at most')
+        expect(metaLengthProblem('landingToolPromptOptimizer.seo.description', 'x'.repeat(156))).toContain('a meta description takes 155 at most')
+        expect(metaLengthProblem('landingToolPromptOptimizer.tool.description', 'x'.repeat(156))).toBeNull()
     })
 
     it('refuses a title over 60 characters and a description over 155', () => {
@@ -55,12 +60,18 @@ describe('metaLengthProblem', () => {
 describe('isPageTitleKey', () => {
     it('matches the keys that become a page title', () => {
         expect(isPageTitleKey('landingFeatures.items.tools.metaTitle')).toBe(true)
-        expect(isPageTitleKey('landingCompare.hub.title')).toBe(true)
+        expect(isPageTitleKey('landingCompare.hub.seo.title')).toBe(true)
+        expect(isPageTitleKey('landingCompare.matchup.items.n8n.seo.title')).toBe(true)
+        expect(isPageTitleKey('landingCompare.models.items.claude.seo.title')).toBe(true)
+        expect(isPageTitleKey('landingCompare.models.hub.seo.title')).toBe(true)
         expect(isPageTitleKey('landingPricing.lifetime.seo.title')).toBe(true)
         expect(isPageTitleKey('landingCommunity.metadata.program.title')).toBe(true)
+        expect(isPageTitleKey('landingGlossary.seo.metaTitle')).toBe(true)
+        expect(isPageTitleKey('landingGlossary.seo.term.metaTitle')).toBe(true)
     })
 
     it('leaves the headings shown on the page alone', () => {
+        expect(isPageTitleKey('landingGlossary.preview.tabTitle')).toBe(false)
         expect(isPageTitleKey('landingCommunity.program.hero.title')).toBe(false)
         expect(isPageTitleKey('landingPricing.faq.title')).toBe(false)
     })
@@ -148,5 +159,19 @@ describe('translatedNamespaces', () => {
 
     it('names only namespaces of the English source', () => {
         for (const ns of ENGLISH_ONLY_NAMESPACES) expect(namespaces()).toContain(ns)
+    })
+})
+
+describe('orphanNotes', () => {
+    it('names the notes whose string left the source, and keeps those of a key or of a group of keys', () => {
+        const tree = {
+            _context: { 'composer.placeholder': 'Empty input.', composer: 'The chat input.', 'composer.gone': 'Removed.', compose: 'Not a group.' },
+            composer: { placeholder: 'Message' },
+        }
+        expect(orphanNotes(tree)).toEqual(['composer.gone', 'compose'])
+    })
+
+    it('finds none without notes', () => {
+        expect(orphanNotes({ title: 'Home' })).toEqual([])
     })
 })

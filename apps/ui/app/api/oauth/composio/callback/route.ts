@@ -1,14 +1,14 @@
 import { loadManifest, markComposioAuthorized } from '@/app/api/_services/services.service'
 import { assertVaultComposioAccount, connectVaultComposio, discardVaultComposioAccount, vaultSignInContext } from '@/app/api/_services/vault-sign-in.service'
 import { vaultContext } from '@/app/api/_services/vault.service'
-import { assertConnectedAccount, connectedAccountEmail, discardForeignSignIn } from '@/lib/composio/connected-account'
+import { assertConnectedAccount, connectedAccountName, discardForeignSignIn } from '@/lib/composio/connected-account'
 import { authConfigIdFor } from '@/lib/composio/client'
 import { findConnectedAccount } from '@/lib/composio/project'
 import { composioUserForKey } from '@/lib/vault/composio'
 import { resolveAgentTarget } from '@/app/api/_services/chat.service'
 import { appConnectNeed } from '@/app/api/_auth/permissions'
 import { COMPOSIO_COOKIE_PATH, COMPOSIO_COOKIE_PREFIX, type ComposioOAuthContext, decodeComposioContext, openComposioReturn } from '@/lib/composio/oauth'
-import { oauthPopupResponse, popupFailureLabel, popupSuccessLabel } from '@/lib/oauth/popup-result'
+import { failedSignIn, oauthPopupResponse } from '@/lib/oauth/popup-result'
 import { refusal, refusalOf, type ActionRefusal } from '@/lib/i18n/action-error'
 import { appReturnUrl } from '@/lib/oauth/app-return'
 import { callbackGrant, type CallbackGrant, type SignInClaim } from '@/lib/oauth/mobile-ticket'
@@ -28,11 +28,11 @@ async function htmlResult(result: CallbackResult, key?: string): Promise<NextRes
         return oauthPopupResponse({
             channel: 'composio-oauth',
             message: { type: 'composio-oauth-success', ...target, accountLabel: result.accountLabel },
-            label: await popupSuccessLabel(result.accountLabel),
+            outcome: { state: 'connected', account: result.accountLabel },
         })
     }
     const { ok: _ok, ...failure } = result
-    return oauthPopupResponse({ channel: 'composio-oauth', message: { type: 'composio-oauth-error', ...target, ...failure }, label: await popupFailureLabel(failure) })
+    return oauthPopupResponse({ channel: 'composio-oauth', message: { type: 'composio-oauth-error', ...target, ...failure }, outcome: await failedSignIn(failure) })
 }
 
 // Composio redirect target after the user completes the hosted sign-in. The query params are
@@ -109,7 +109,7 @@ export async function GET(req: Request) {
         const authConfigId = authConfigIdFor(method.composio, project)
         if (!authConfigId) return finish({ ok: false, ...refusal('connectionMismatch') })
         const account = await assertConnectedAccount(project, ctx.connectedAccountId, { userId, authConfigId })
-        const accountLabel = await connectedAccountEmail(project, account)
+        const accountLabel = await connectedAccountName(project, account)
 
         if (grant) return finish({ ok: true, claim: await parkSignIn(grant, { kind: 'composio', key: ctx.key, connectedAccountId: ctx.connectedAccountId, ...(accountLabel ? { accountLabel } : {}) }) })
         await markComposioAuthorized(ctx.agentId, ctx.key, ctx.connectedAccountId, accountLabel, actor)

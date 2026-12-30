@@ -15,14 +15,14 @@ import { useErrorText } from '@/hooks/useErrorText'
 import { CONSOLE_BRAND_THEME, type PreviewSurface } from '@/ee/lib/organizations/console-routes'
 import type { BrandPictures } from '@/ee/services/organization-settings.service'
 import { helpCenterUrl } from '@/lib/brand/links'
-import { ArrowRightIcon, XIcon } from '@/lib/icons'
+import { ArrowRightIcon, LockIcon, XIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
-import { LOGO_MAX_BYTES } from '@/lib/workspace/logo-input'
+import { LOGO_ACCEPT, LOGO_MAX_BYTES } from '@/lib/workspace/logo-input'
 import { UnsavedChangesBar } from '@rerun/ui/forms'
-import { Segmented } from '@rerun/ui/primitives'
+import { PanelList, PanelToggle, Segmented } from '@rerun/ui/primitives'
 
 import { CoworkerImages } from './CoworkerImages'
-import { BRAND_ICON_ACCEPT, BRAND_NAME_REFUSED, brandProblems, coworkerImageProblem, readIcon, type IconProblem } from './input'
+import { BRAND_NAME_REFUSED, brandProblems, coworkerImageProblem, readIcon, type IconProblem } from './input'
 import { Heading, Page, Section } from './parts'
 import { PreviewCompare } from './PreviewCompare'
 import { SignInPanelField } from './SignInPanelField'
@@ -42,6 +42,7 @@ type BrandViewProps = {
     chiefOfStaffImageUrl: string | null
     pictures: BrandPictures
     block: WriteBlock | null
+    passwordSignIn?: { on: boolean; onChange: (on: boolean) => void }
     // `color` is a full hex or an empty string, the other fields are trimmed.
     onSave: (fields: BrandFields, icon: File | null, images: CoworkerImagesDraft | null, pictures: BrandPicturesDraft | null) => Promise<ConsoleResult>
 }
@@ -79,7 +80,7 @@ const fileName = (file: File) => file.name.replace(/\.[a-z0-9]+$/i, '').slice(0,
 const FORM_ID = 'organization-brand'
 const PICKER_START = '#888888'
 
-export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chiefOfStaffImageUrl, pictures: savedPictureSettings, block, onSave }: BrandViewProps) {
+export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chiefOfStaffImageUrl, pictures: savedPictureSettings, block, passwordSignIn, onSave }: BrandViewProps) {
     const t = useTranslations('organization.brand')
     const errorText = useErrorText()
     const blockReason = useBlockReason(block)
@@ -125,8 +126,8 @@ export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chief
     const imagesDirty = chiefOfStaff !== null || librarySignature(images) !== librarySignature(savedImages)
     const picturesDirty = picturesSignature(pictures) !== picturesSignature(savedPictures)
 
-    const problemOf = (file: File) => {
-        const problem = coworkerImageProblem(file)
+    const problemOf = (file: File, accept?: string) => {
+        const problem = coworkerImageProblem(file, accept)
         return problem && tImages(`problems.${problem}`, { name: file.name, max: LOGO_MAX_BYTES / (1024 * 1024) })
     }
     const addImages = (files: File[]) => {
@@ -163,15 +164,15 @@ export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chief
     const signInPanel: SignInPanel = pictures.panel === 'image' ? { kind: 'image', url: pictures.image?.url ?? null } : { kind: pictures.panel }
 
     // A picture refused says why under its field and changes nothing.
-    const pickPicture = (file: File, problem: (text: string | null) => void, keep: (picture: DraftPicture) => void) => {
+    const pickPicture = (file: File, text: string | null, problem: (text: string | null) => void, keep: (picture: DraftPicture) => void) => {
         setError(null)
-        const text = problemOf(file)
         problem(text)
         if (!text) keep({ url: urlOf(file), file })
     }
     const pickWordmark = (side: WordmarkSide, file: File) => {
         setSurface('app')
-        pickPicture(file, setWordmarkProblem, picture => setPictures(current => ({ ...current, [side]: picture })))
+        const text = coworkerImageProblem(file, LOGO_ACCEPT) === 'type' ? t('iconProblems.type') : problemOf(file, LOGO_ACCEPT)
+        pickPicture(file, text, setWordmarkProblem, picture => setPictures(current => ({ ...current, [side]: picture })))
     }
     const clearWordmark = (side: WordmarkSide) => {
         setWordmarkProblem(null)
@@ -189,7 +190,7 @@ export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chief
     }
     const pickSignInImage = (file: File) => {
         setSurface('auth')
-        pickPicture(file, setSignInProblem, picture => setPictures(current => ({ ...current, panel: 'image', image: picture })))
+        pickPicture(file, problemOf(file), setSignInProblem, picture => setPictures(current => ({ ...current, panel: 'image', image: picture })))
     }
 
     const set = (key: keyof BrandFields, value: string) => {
@@ -261,7 +262,7 @@ export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chief
                         <Section title={t('identity')}>
                             <fieldset disabled={blocked} className="space-y-5 pt-4">
                                 <Field label={t('icon')} helperText={t('iconHint')} error={iconProblem ? t(`iconProblems.${iconProblem.kind}`, { width: iconProblem.width, height: iconProblem.height }) : undefined}>
-                                    <FileDropzone onFiles={files => pickIcon(files[0])} accept={BRAND_ICON_ACCEPT} disabled={blocked} overlayLabel="">
+                                    <FileDropzone onFiles={files => pickIcon(files[0])} accept={LOGO_ACCEPT} disabled={blocked} overlayLabel="">
                                         {({ inputId }) => (
                                             <label htmlFor={inputId} className={cn('group flex w-fit items-center gap-4 text-sm font-medium', blocked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer')}>
                                                 <SquareLogo name={draft.name || saved.name} iconUrl={shownIcon} className="size-16 rounded-2xl" />
@@ -297,6 +298,11 @@ export function BrandView({ fields: saved, brand, iconUrl, coworkerImages, chief
                             <Field error={signInProblem ?? undefined}>
                                 <SignInPanelField panel={signInPanel} imageUrl={pictures.image?.url ?? null} color={color} disabled={blocked} onChange={pickSignInPanel} onPickImage={pickSignInImage} />
                             </Field>
+                            {passwordSignIn && (
+                                <PanelList>
+                                    <PanelToggle icon={LockIcon} title={t('signIn.password.title')} description={t('signIn.password.description')} checked={passwordSignIn.on} onCheckedChange={passwordSignIn.onChange} disabled={blocked} />
+                                </PanelList>
+                            )}
                         </Section>
                         <Section title={t('themeLink.title')}>
                             <div className="flex flex-wrap items-center justify-between gap-3 pt-4">

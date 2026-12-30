@@ -73,7 +73,7 @@ const { armPlanLimitLatch, clearPlanLimitLatch } = await import('../connections/
 const { logger } = await import('../lib/logger.js')
 type Trigger = import('../triggers/loader.js').Trigger
 
-const hook: Trigger = { slug: 'inbound', name: 'Inbound mail', description: '', enabled: true, token: 't', methods: ['POST'], lastFiredAt: null, fireCount: 0, connectionId: null, provider: null, model: null, effort: null, smartRoute: null, verification: null, deliveryHeader: null, conversationKey: null, body: '', createdAt: '2026-01-01T00:00:00.000Z' }
+const hook: Trigger = { slug: 'inbound', name: 'Inbound mail', description: '', enabled: true, token: 't', methods: ['POST'], lastFiredAt: null, fireCount: 0, connectionId: null, provider: null, model: null, effort: null, smartRoute: null, verification: null, trusted: false, deliveryHeader: null, conversationKey: null, body: '', createdAt: '2026-01-01T00:00:00.000Z' }
 
 const flush = async () => {
     for (let i = 0; i < 10; i++) await Promise.resolve()
@@ -133,6 +133,17 @@ describe('fireTrigger', () => {
         expect(state.runs.map(r => r.message)).toEqual(['hi'])
         expect(state.runs[0]!.trigger).toMatchObject({ source: 'trigger', slug: 'inbound' })
         expect(state.markFired).toHaveBeenCalledOnce()
+    })
+
+    it('carries a call asked to only read into its run, and no other', async () => {
+        const call = { token: 't', method: 'POST' as const, query: '', contentType: 'application/json', body: '{}', bodyBytes: 2, headers: {} }
+        await fireTrigger('on', hook, 'mail', { ...call, readOnly: true })
+        await fireTrigger('on', hook, 'mail', call)
+
+        expect(state.runs.map(r => r.trigger)).toEqual([
+            { source: 'trigger', slug: 'inbound', name: 'Inbound mail', readOnly: true },
+            { source: 'trigger', slug: 'inbound', name: 'Inbound mail' },
+        ])
     })
 
     it('opens a trigger session, announces it and runs the given message', async () => {
@@ -207,6 +218,12 @@ describe('fireTrigger with a conversation key', () => {
             [first.sessionId, 'opened'],
             [first.sessionId, 'commented'],
         ])
+    })
+
+    it('keeps a call asked to only read read-only when it runs in its conversation', async () => {
+        await fireTrigger('on', issues, 'opened', { ...call(nextRepo(), 3), readOnly: true }, wait)
+
+        expect(state.runs[0]!.trigger).toMatchObject({ source: 'trigger', readOnly: true })
     })
 
     it('keeps the same number in another repository apart', async () => {

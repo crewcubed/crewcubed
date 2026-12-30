@@ -47,7 +47,7 @@
         },
         {
             "name": "get_agent",
-            "description": "The whole picture of one coworker in one call: its SOUL, what it runs on (`runsOn`: connection, provider, model, its default effort, whether it follows the workspace default), its tool families, custom MCP servers and guided-setup answer, and its skills, scheduled tasks and apps in summary (get_skill and list_schedules for their full text). A part the Box could not read comes back empty and is named in `unavailable`: only a list absent from it is really empty. Read it before changing anything.",
+            "description": "The whole picture of one coworker in one call: its SOUL, what it runs on (`runsOn`: connection, provider, model, its default effort, whether it follows the workspace default), its tool families, custom MCP servers and guided-setup answer, the template it came from (`template`, null if none or deleted; a duplicate keeps it, `installedAt` is then the date of the copy), and its skills, scheduled tasks and apps in summary (get_skill and list_schedules for their full text). A part the Box could not read comes back empty and is named in `unavailable`: only a list absent from it is really empty. Read it before changing anything.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1157,7 +1157,7 @@
         },
         {
             "name": "plan_agent_share",
-            "description": "Dry run before sending an agent: what a share link would carry, without creating one. Returns the three data buckets priced — its memories, its own database, its workspace files — with a count and a size each, how many .env keys and MCP sign-ins the copy will have to be given again (counts only, never names, never values), and warnings naming the literal credentials the engine strips on the way out. None of the three buckets travels unless you name it in create_agent_share, and the Box database and the Box shared files never travel at all: a copy starts with empty ones. Read this before creating a link — it is how you tell the account owner what a switch would actually send.",
+            "description": "Dry run before sending an agent: what a share link would carry, without creating one. Returns the three data buckets priced — its memories, its own database, its workspace files — with a count and a size each, how many .env keys and MCP sign-ins the copy will have to be given again (counts only, never names, never values), warnings naming the literal credentials the engine strips on the way out, and calls, the agentId of the other coworkers it hands work to by their @handle: sent without them, the copy calls a coworker nobody answers for, so offer to put them under the same link. None of the three buckets travels unless you name it in create_agent_share, and the Box database and the Box shared files never travel at all: a copy starts with empty ones. Read this before creating a link — it is how you tell the account owner what a switch would actually send.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1174,12 +1174,22 @@
         },
         {
             "name": "create_agent_share",
-            "description": "Create a link that hands one coworker to someone else: they open it, sign in, and a copy lands on their board with its apps disconnected and its webhooks reissued. Four things about it that are not obvious. The link is a bearer capability with no expiry and no password, so whoever holds the URL can install the coworker until it is revoked — hand it only to the person it is for. The copy is frozen at this call: it never grows afterwards, and renaming, switching off or deleting the source coworker does not change what was sent. `include` is empty by default — instructions, skills, scheduled tasks and webhooks are the coworker and travel either way, the three switches are all data belonging to the account owner, and turning any of them on requires confirm: true. Calling this twice on the same coworker with the same `include` hands back the link that already exists rather than taking a second snapshot, as long as what its card shows has not changed (apps, skills, schedules, webhooks, tools, keys to fill in, the data it carries), and says so with reused: true; once one of those has changed, a new snapshot and a new link are made. An edit the card does not show (instructions, the body of a skill, the model) keeps handing back the old link: revoke it to send a fresh copy. Whatever you pass, the Box database and the Box shared files stay here, and API keys, connected accounts and chat history never leave the workspace. This streams the coworker folder off its Box, so it is not instant.",
+            "description": "Create a link that hands one or more coworkers to someone else: they open it, sign in, and a copy of each lands on their board with its apps disconnected and its webhooks reissued. Pass agentId for one coworker, or agentIds for up to 20 under a single link, all in the same Box at the other end; coworkers sent together keep calling each other there. `include` then answers for all of them, and if one cannot be packed no link is made and the error names it. Four things about it that are not obvious. The link is a bearer capability with no expiry and no password, so whoever holds the URL can install the coworker until it is revoked — hand it only to the person it is for. The copy is frozen at this call: it never grows afterwards, and renaming, switching off or deleting the source coworker does not change what was sent. `include` is empty by default — instructions, skills, scheduled tasks and webhooks are the coworker and travel either way, the three switches are all data belonging to the account owner, and turning any of them on requires confirm: true. Calling this twice on the same coworkers with the same `include` hands back the link that already exists rather than taking a second snapshot, as long as what its card shows has not changed (apps, skills, schedules, webhooks, tools, keys to fill in, the data it carries), and says so with reused: true; once one of those has changed, a new snapshot and a new link are made. An edit the card does not show (instructions, the body of a skill, the model) keeps handing back the old link: revoke it to send a fresh copy. Whatever you pass, the Box database and the Box shared files stay here, and API keys, connected accounts and chat history never leave the workspace. This streams the coworker folder off its Box, so it is not instant.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "agentId": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The coworker to send, when there is only one."
+                    },
+                    "agentIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "description": "The coworkers to send under one link. Instead of agentId, never with it."
                     },
                     "include": {
                         "type": "object",
@@ -1202,17 +1212,14 @@
                     "confirm": {
                         "type": "boolean"
                     }
-                },
-                "required": [
-                    "agentId"
-                ]
+                }
             },
             "kind": "hub",
             "serial": false
         },
         {
             "name": "list_agent_shares",
-            "description": "The share links this workspace currently has out: shareId, the URL itself, the coworker it was made from, when it was made, how many times it has been installed, and what data each one carries. This is the only way to get a link back after create_agent_share returned it, and the only way to see what is still reachable from outside. Every URL listed here is live — anyone holding one can still install the coworker — so do not paste them anywhere they outlive this conversation. Revoked links are not listed. agentId comes back null once the source coworker has been deleted: the link keeps working, the snapshot never depended on it. shareId is what revoke_agent_share takes.",
+            "description": "The share links this workspace currently has out: shareId, the URL itself, the coworkers it carries (agentId and agentName are the first of them), when it was made, how many times it has been installed, and what data each one carries. This is the only way to get a link back after create_agent_share returned it, and the only way to see what is still reachable from outside. Every URL listed here is live — anyone holding one can still install the coworker — so do not paste them anywhere they outlive this conversation. Revoked links are not listed. An agentId comes back null once that source coworker has been deleted: the link keeps working, the snapshot never depended on it. shareId is what revoke_agent_share takes.",
             "inputSchema": {
                 "type": "object",
                 "properties": {}
@@ -1222,7 +1229,7 @@
         },
         {
             "name": "revoke_agent_share",
-            "description": "Kill a share link and delete the archive behind it. Immediate and irreversible: the URL stops working for everyone holding it, including someone in the middle of installing, and the same URL can never be reissued — a new link means a fresh create_agent_share and a fresh snapshot. Coworkers already installed from it are untouched, they belong to whoever installed them. shareId comes from list_agent_shares, never from the URL. Requires confirm: true.",
+            "description": "Kill a share link and delete what it carries, every coworker of it. Immediate and irreversible: the URL stops working for everyone holding it, including someone in the middle of installing, and the same URL can never be reissued — a new link means a fresh create_agent_share and a fresh snapshot. Coworkers already installed from it are untouched, they belong to whoever installed them. shareId comes from list_agent_shares, never from the URL. Requires confirm: true.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1769,7 +1776,7 @@
         },
         {
             "name": "install_shared_agent",
-            "description": "Install the coworker behind a share link into a Box, with the SOUL, skills and schedules its sender froze into it. Its schedules arrive switched off: the user switches on the ones they want. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: a coworker beyond the plan limit arrives switched off, and its warnings say what is left to do.",
+            "description": "Install the coworkers behind a share link into a Box, one or several, each with the SOUL, skills and schedules its sender froze into it. Their schedules arrive switched off: the user switches on the ones they want. The token is the one the user arrived with. Needs a Box, so call create_boxes first when the board is empty, and read the answer: agentIds and names are the ones that landed, failed names the ones that did not, inactive counts those beyond the plan limit, which arrive switched off, and warnings say what is left to do.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1996,7 +2003,7 @@
         },
         {
             "name": "list_vault",
-            "description": "The workspace's Vault: every app account, custom MCP server and secret it keeps once for its coworkers, and the paid app accounts (LinkedIn Pro, WhatsApp Pro). Each entry says whether it works (`status`: \"active\", \"needs_auth\" waiting for a sign-in, \"needs_config\" waiting for a credential), which coworkers hold it, or `sharedWithAll` when every coworker does, and `canChange` when this key may change it. Coworkers this key cannot see are only counted in `hiddenCoworkers`. `coworkers` lists the ones it can see, with `canManage` when it may lend them an entry. No value, variable name or token ever comes out. Nothing is ever typed here: add an entry with add_vault_entry, a key with request_secret and its vault option, and open_vault on one that waits on a sign-in. Read it before plugging an app into a coworker, and when a coworker says it cannot reach an app: an entry waiting on a sign-in is the usual cause. You act with the rights of the person you are talking to: when a Vault tool refuses, say what it takes (an admin, or Can manage on the coworker's Box) rather than trying again. A workspace whose machine keeps no Vault answers available: false; its apps are then connected coworker by coworker with attach_connector.",
+            "description": "The workspace's Vault: the app accounts, custom MCP servers and secrets it keeps once for its coworkers, and the paid app accounts (LinkedIn Pro, WhatsApp Pro). A key whose member is limited to some Boxes only gets those used in its Boxes, by the Chief of Staff or by no coworker yet. Each entry says whether it works (`status`: \"active\", \"needs_auth\" waiting for a sign-in, \"needs_config\" waiting for a credential), which coworkers hold it, or `sharedWithAll` when every coworker does, and `canChange` when this key may change it. Coworkers this key cannot see are only counted in `hiddenCoworkers`. `coworkers` lists the ones it can see, with `canManage` when it may lend them an entry. No value, variable name or token ever comes out. Nothing is ever typed here: add an entry with add_vault_entry, a key with request_secret and its vault option, and open_vault on one that waits on a sign-in. Read it before plugging an app into a coworker, and when a coworker says it cannot reach an app: an entry waiting on a sign-in is the usual cause. You act with the rights of the person you are talking to: when a Vault tool refuses, say what it takes (an admin, or Can manage on the coworker's Box) rather than trying again. A key the user already gave as a variable, yours or a coworker's, reaches other coworkers with move_variable_to_vault, never by asking for it again. A workspace whose machine keeps no Vault answers available: false; its apps are then connected coworker by coworker with attach_connector.",
             "inputSchema": {
                 "type": "object",
                 "properties": {}
@@ -2174,6 +2181,47 @@
             "serial": false
         },
         {
+            "name": "move_variable_to_vault",
+            "description": "Move variables a coworker already holds into a new secret of the Vault, lent at once to the coworkers you name, or to every coworker. Use it when a key the user gave through request_secret without its vault option, kept as your own variable or a single coworker's, has to reach other coworkers: never ask for it again. The value never goes through you, and it leaves the coworker it came from: that coworker's commands read it from the Vault only if it is among the coworkers you name. A variable an app or an MCP server of that coworker reads is refused, with what reads it: they never read the Vault. A name you give that it does not hold is refused, with the names of the variables it holds. The answer is the entry as list_vault shows it.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "keys": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The names of the variables, as request_secret stored them, like SERPER_API_KEY."
+                    },
+                    "fromAgentId": {
+                        "type": "string",
+                        "description": "The coworker that holds them, from list_vault. Leave it out for your own variables."
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "What people read in the Vault, like \"Serper API key\"."
+                    },
+                    "agentIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The coworkers to lend it to, from list_vault. Include yourself to keep using it."
+                    },
+                    "sharedWithAll": {
+                        "type": "boolean",
+                        "description": "True to give it to every coworker, including the ones added later. Admins only."
+                    }
+                },
+                "required": [
+                    "keys",
+                    "name"
+                ]
+            },
+            "kind": "hub",
+            "serial": false
+        },
+        {
             "name": "move_box",
             "description": "Move a Box on the board with every coworker in it: it keeps its coworkers, its size and its name, so never recreate a Box to move it. Say where with nextTo, another Box, and side, read as the user sees the board (\"put Marketing to the right of Administration\" is nextTo Administration, side right), or with col and row, the cell its top corner goes to. A place another Box holds or touches is refused, naming that Box: move that one first, or pick another side.",
             "inputSchema": {
@@ -2215,13 +2263,16 @@
         },
         {
             "name": "set_model_routes",
-            "description": "Write the workspace's Smart routing routes: each one is a kind of conversation, told apart by its first message, with the model it runs on. A coworker on Smart routing reads the first message of each conversation and takes the route it fits, or its own model when none does. Admins only. The whole list is written at once, in order: pass it complete, every saved route you keep with its `id`, a new one without. Never call it to read the routes: list_ai_connections does, and it comes first, for the routes saved and the connections. A saved route left out is deleted, which needs `confirm: true` once the user asked for it. The response carries `routing`, the list as saved: report that one. Then enable_smart_routing_for_all puts the coworkers on it.",
+            "description": "Write the workspace's Smart routing routes: each one is a kind of conversation, told apart by its first message, with the model it runs on. A coworker on Smart routing reads the first message of each conversation and takes the route it fits, or its own model when none does. Admins only. The whole list is written at once, in order: pass it complete, every saved route you keep with its `id`, a new one without. Never call it to read the routes: list_ai_connections does, and it comes first, for the routes saved and the connections. A saved route left out is deleted, which needs `confirm: true` once the user asked for it. The response carries `routing`, the list as saved: report that one. Then enable_smart_routing_for_all puts the coworkers on it. With `box`, it writes that Box's own routes instead, which its coworkers pick from before the workspace's.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "routes": {
-                        "type": "array",
-                        "description": "Up to 6 routes.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Up to 6 routes. Null, with `box`, sends that Box back to the workspace's routes.",
                         "items": {
                             "type": "object",
                             "properties": {
@@ -2276,6 +2327,10 @@
                         "type": "boolean",
                         "description": "Smart routing switched on for the workspace. Left out, it stays as it is."
                     },
+                    "box": {
+                        "type": "string",
+                        "description": "The id or the name of a Box, for its own routes. A Box with none follows the workspace's."
+                    },
                     "confirm": {
                         "type": "boolean",
                         "description": "true when the call deletes saved routes the user asked to delete. Without it, such a call is refused and changes nothing."
@@ -2297,6 +2352,10 @@
                     "agentId": {
                         "type": "string"
                     },
+                    "query": {
+                        "type": "string",
+                        "description": "Keep the conversations whose title, routine or first message holds it, archived ones included when includeArchived is true."
+                    },
                     "before": {
                         "type": "string",
                         "description": "From the previous answer, to read the next, older page."
@@ -2308,6 +2367,33 @@
                 },
                 "required": [
                     "agentId"
+                ]
+            },
+            "kind": "hub",
+            "serial": false
+        },
+        {
+            "name": "read_conversation",
+            "description": "Read the messages of one conversation, oldest to newest: who wrote each one, when, its text, and the tools the coworker called with their `toolCallId` (the `request.id` of a card's webhook) and a preview of their input and result (each cut at 2,000 characters). The last 50 messages by default; the answer carries `before` when older ones remain, to pass back for the page before.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "conversationId": {
+                        "type": "string",
+                        "description": "From list_conversations, search_conversations, list_pending_cards or send_message."
+                    },
+                    "before": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Read the messages before this position, from the previous answer."
+                    },
+                    "limit": {
+                        "type": "number",
+                        "description": "Default 50, max 200."
+                    }
+                },
+                "required": [
+                    "conversationId"
                 ]
             },
             "kind": "hub",
@@ -2414,6 +2500,41 @@
                 "required": [
                     "conversations",
                     "confirm"
+                ]
+            },
+            "kind": "hub",
+            "serial": false
+        },
+        {
+            "name": "show_conversations",
+            "description": "When the user asks to find, reopen or go back to a past conversation, theirs with you or a coworker's: search it with list_conversations and its query, write one short line, then call this with the ones that match. Each shows as a card with its title, date, first message and an Open button that reopens it, archived ones included: write nothing after it, never their titles or dates again. On a phone call, also say their titles out loud. At most 6, the best match first.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "conversations": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "agentId": {
+                                    "type": "string"
+                                },
+                                "sessionId": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "agentId",
+                                "sessionId"
+                            ]
+                        },
+                        "description": "Each as list_conversations gives it: the agentId asked, and its sessionId."
+                    }
+                },
+                "required": [
+                    "conversations"
                 ]
             },
             "kind": "hub",
@@ -2737,7 +2858,7 @@
         },
         {
             "name": "shares",
-            "description": "Share a coworker as a template other workspaces install.",
+            "description": "Share one or more coworkers by a link other workspaces install from.",
             "tools": [
                 "plan_agent_share",
                 "create_agent_share",
@@ -2795,9 +2916,11 @@
         },
         {
             "name": "conversations",
-            "description": "Tidy the coworkers' conversations and the user's own with you: list them, archive, restore or delete several at once.",
+            "description": "The coworkers' conversations and the user's own with you: find one and hand it back as a card that reopens it, read one (the session id they paste is its conversationId), or tidy them (archive, restore or delete several at once).",
             "tools": [
                 "list_conversations",
+                "show_conversations",
+                "read_conversation",
                 "archive_conversations",
                 "restore_conversations",
                 "delete_conversations"
@@ -2824,6 +2947,7 @@
             "tools": [
                 "list_vault",
                 "add_vault_entry",
+                "move_variable_to_vault",
                 "attach_vault_entry",
                 "detach_vault_entry",
                 "share_vault_entry",

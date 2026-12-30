@@ -59,21 +59,23 @@ const MODIFIERS = new Set(['cmd', 'ctrl', 'alt', 'shift'])
 const ENDED_SHOWN_MS = 2_500
 const RAISE_SETTLE_MS = 600
 
-export const screenWindowOf = (window: HelperWindow): RemoteScreenWindow => ({
+const screenWindowOf = (window: HelperWindow): RemoteScreenWindow => ({
     id: window.id,
     app: window.app,
     title: window.title,
     bounds: { x: window.x, y: window.y, width: window.width, height: window.height },
     ...(window.elevated ? { elevated: true } : {}),
+    ...(window.otherDesktop ? { otherDesktop: true } : {}),
 })
 
 const overlaps = (a: HelperWindow, b: HelperWindow): boolean => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
 // The helpers list windows front to back. A menu of the same app, or a dialog the window opened (a file
-// picker Chromium runs in another process), is part of the window.
+// picker Chromium runs in another process), is part of the window; one of another desktop covers nothing.
 export function coveredBy(windows: readonly HelperWindow[], window: HelperWindow): boolean {
     for (const other of windows) {
         if (other.id === window.id) return false
+        if (other.otherDesktop) continue
         if (other.pid !== window.pid && other.owner !== window.id && overlaps(other, window)) return true
     }
     return false
@@ -86,6 +88,8 @@ function choosableWindows(windows: readonly HelperWindow[]): HelperWindow[] {
     const ids = new Set(windows.map(window => window.id))
     return windows.filter(window => !window.owner || !ids.has(window.owner))
 }
+
+const otherDesktopFailure = (window: HelperWindow) => new ScreenFailure('other_desktop', `The ${screenAppName(window.app)} window is on another desktop of this PC.`)
 
 const raiseFields = (window: HelperWindow) => ({ windowId: window.id, pid: window.pid, title: window.title, x: window.x, y: window.y })
 
@@ -104,13 +108,14 @@ export class ScreenController {
         return this.session ? { coworker: this.session.coworker.name, app: screenAppName(this.session.window.app) } : null
     }
 
-    private async usable(needs: (keyof ScreenPermissions)[]): Promise<void> {
+    private async usable(needs: (keyof ScreenPermissions)[]): Promise<HelperState> {
         const permissions = this.deps.permissions()
         if (needs.includes('screenRecording') && !permissions.screenRecording) throw new ScreenFailure('permission', `Screen Recording is off for ${PRODUCT_NAME} on this Mac.`)
         if (needs.includes('accessibility') && !permissions.accessibility) throw new ScreenFailure('permission', `Accessibility is off for ${PRODUCT_NAME} on this Mac.`)
         const state = await this.deps.helper.state()
         if (state.locked) throw new ScreenFailure('locked', 'The screen is locked.')
         if (state.displayAsleep) throw new ScreenFailure('asleep', 'The screen is asleep.')
+        return state
     }
 
     private sessionOf(computerId: string, id: unknown): Session {
@@ -127,6 +132,11 @@ export class ScreenController {
             this.finish('window_closed', true)
             throw new ScreenFailure('not_found', `The ${session.window.app} window was closed.`)
         }
+        // Moved to another desktop, its clicks and typing would land on the desktop on screen.
+        if (window.otherDesktop) {
+            this.finish('window_closed', true)
+            throw otherDesktopFailure(window)
+        }
         session.window = window
         session.windowVisible = !coveredBy(windows, window)
         return window
@@ -140,8 +150,12 @@ export class ScreenController {
     async handle(computerId: string, method: string, params: Record<string, unknown>): Promise<unknown> {
         switch (method) {
             case 'screen.windows': {
-                await this.usable(['screenRecording'])
-                return { windows: choosableWindows(await this.deps.helper.windows()).slice(0, 200).map(screenWindowOf) }
+                const state = await this.usable(['screenRecording'])
+                // The desktop on screen first: an engine that does not read `otherDesktop` takes the first window of an app.
+                // A Wayland session lists only the windows of X11 apps: the engine says so when the one asked for is not there.
+                const choosable = choosableWindows(await this.deps.helper.windows())
+                const ordered = [...choosable.filter(window => !window.otherDesktop), ...choosable.filter(window => window.otherDesktop)]
+                return { windows: ordered.slice(0, 200).map(screenWindowOf), ...(state.wayland ? { wayland: true } : {}) }
             }
             case 'screen.begin':
                 return this.begin(computerId, String(params.windowId), params.coworker as { id: string; name: string })
@@ -166,6 +180,7 @@ export class ScreenController {
         const window = (await this.deps.helper.windows()).find(item => item.id === windowId)
         if (!window) throw new ScreenFailure('not_found', 'That window is not open any more.')
         if (window.elevated) throw new ScreenFailure('elevated', `The ${screenAppName(window.app)} window runs as administrator: Windows lets no other app click or type in it.`)
+        if (window.otherDesktop) throw otherDesktopFailure(window)
         if (other) this.finish('done', false)
         try {
             await this.deps.helper.request('watch', { on: true })

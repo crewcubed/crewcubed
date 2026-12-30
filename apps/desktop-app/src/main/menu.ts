@@ -1,4 +1,4 @@
-import { app, Menu, type MenuItemConstructorOptions } from 'electron'
+import { app, Menu, type BaseWindow, type MenuItemConstructorOptions } from 'electron'
 import { LICENSES_URL, MARKETING_URL } from '../shared/crew-cubed-brand'
 import { devToolsAllowed } from './identity'
 import { LICENSES_TEXT } from './crew-cubed/licenses-text' // [CREW-CUBED] Licenses
@@ -10,6 +10,8 @@ import { otherWorkspaceMenuItems } from './crew-cubed/other-workspace' // [CREW-
 export type MenuActions = {
     openLink: (url: string) => void
     openFind: () => void
+    // The window the ⌘, came from, when the key and not a click chose the item.
+    openSettings: (pressedIn?: BaseWindow) => void
     checkForUpdates: () => void
     reload: () => void
     quickAsk: () => void
@@ -20,7 +22,8 @@ export type MenuActions = {
 const DOCS_URL = MARKETING_URL
 
 // The native menus, in the language of the app. None of them takes a shortcut the web app answers
-// itself: ⌘K, ⌘F, ⌘S, ⌘Enter, ⌘Backspace stay with the page. Edit is what makes copy and paste
+// itself: ⌘K, ⌘F, ⌘P, ⌘S, ⌘Enter, ⌘Backspace stay with the page. ⌘, belongs to Settings, but the page
+// is handed it first and the menu only gets what the page left. Edit is what makes copy and paste
 // work at all on macOS.
 export function buildMenu(actions: MenuActions): Menu {
     const mac = process.platform === 'darwin'
@@ -32,6 +35,8 @@ export function buildMenu(actions: MenuActions): Menu {
             { role: 'about', label: t('menu.app.about', { name }) },
             licenses, // [CREW-CUBED] Licenses
             { label: t('menu.app.checkForUpdates'), click: actions.checkForUpdates },
+            { type: 'separator' },
+            { label: t('menu.app.settings'), accelerator: 'CmdOrCtrl+,', click: (_item, window, event) => actions.openSettings(event.triggeredByAccelerator ? window : undefined) },
             { type: 'separator' },
             { role: 'hide', label: t('menu.app.hide', { name }) },
             { role: 'hideOthers', label: t('menu.app.hideOthers') },

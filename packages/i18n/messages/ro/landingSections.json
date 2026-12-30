@@ -13,32 +13,6 @@
         "socialManager": "Social media manager",
         "newsletterWriter": "Redactor de newsletter"
     },
-    "heroSuggestions": {
-        "leads": {
-            "title": "Colectare de leaduri",
-            "description": "O listă nouă de leaduri în fiecare dimineață.",
-            "name": "Căutător de leaduri",
-            "kickoff": "Găsiți leaduri noi în fiecare dimineață și adăugați-le în lista mea"
-        },
-        "ads": {
-            "title": "Reclame și vânzări",
-            "description": "Ce să tăiați și ce să extindeți, din propriile cifre.",
-            "name": "Observator de reclame",
-            "kickoff": "Urmăriți reclamele și vânzările, semnalați ce trebuie tăiat"
-        },
-        "inbound": {
-            "title": "Răspunsuri la leaduri",
-            "description": "Leadurile noi primesc răspuns cât sunt încă interesate.",
-            "name": "Răspuns la leaduri",
-            "kickoff": "Răspundeți leadurilor noi în câteva minute, nu în ore"
-        },
-        "seo": {
-            "title": "Redactor SEO",
-            "description": "Un articol documentat, scris și publicat în fiecare săptămână.",
-            "name": "Redactor SEO",
-            "kickoff": "Scrieți și publicați un articol în fiecare luni"
-        }
-    },
     "boards": {
         "crew": {
             "label": "Spații de lucru",
@@ -151,19 +125,20 @@
     },
     "steps": {
         "label": "Cum începe",
-        "title": "Trei pași simpli <br></br>ca să începeți gratuit.",
+        "title": "<keep>Primul <chip>coworker</chip></keep> în câteva minute.",
+        "line": "Fără cod, fără fluxuri de desenat. Descrieți munca, iar coworkerul începe chiar în aceeași zi.",
         "items": {
             "connect": {
-                "title": "Conectați ce plătiți deja",
-                "body": "Contul Claude sau ChatGPT, o singură conectare. Sau o cheie, sau creditul din plan."
+                "title": "Conectați AI-ul pe care îl plătiți",
+                "body": "Conectați-vă cu Claude, ChatGPT sau Grok. Fără abonament?\nCele {credits, number} de credite ale perioadei de probă vă pun în mișcare."
             },
             "hire": {
-                "title": "Angajați un Coworker",
-                "body": "Alegeți unul gata făcut și răspundeți la întrebări. Sau descrieți sarcina într-o frază."
+                "title": "Descrieți munca într-o frază",
+                "body": "Chief of Staff creează coworkerul, îi conectează aplicațiile și stabilește când rulează."
             },
             "run": {
-                "title": "Coworkerii duc treaba la capăt",
-                "body": "Programat, declanșat sau la cerere, pentru orice sarcină ați da unui coleg."
+                "title": "Se apucă de treabă",
+                "body": "După program, când îl cheamă o aplicație sau când cereți.\nVedeți fiecare pas pe care îl face."
             }
         },
         "rail": {
@@ -176,42 +151,35 @@
         "connect": {
             "label": "Furnizori AI",
             "description": "Abonamentele și cheile API pe care rulează Coworkerii.",
-            "subscriptions": "Abonamentele dumneavoastră",
-            "keys": "Cheile dumneavoastră API",
+            "plans": "Abonamente",
+            "keys": "Chei API",
+            "included": "Inclus",
             "ready": "Gata",
-            "connect": "Conectați",
-            "connecting": "Se conectează",
+            "connecting": "Se conectează…",
             "sources": {
-                "chatgpt": {
-                    "name": "Abonament ChatGPT",
-                    "summary": "Codex, pe propriul abonament."
-                },
-                "claude": {
-                    "name": "Abonament Claude",
-                    "summary": "Claude Code, pe propriul abonament."
-                },
-                "google": {
-                    "name": "Cheie API Google",
-                    "summary": "Modele Gemini, facturate per token."
-                },
-                "openrouter": {
-                    "name": "Cheie API OpenRouter",
-                    "summary": "Toate modelele cu o singură cheie."
-                },
-                "anthropic": {
-                    "name": "Cheie API Anthropic",
-                    "summary": "Modele Claude, facturate per token."
-                }
+                "keys": "Anthropic, OpenAI, Google",
+                "openSource": "Modele open source",
+                "openSourceShort": "Open source",
+                "credits": "Credite Rerun"
             }
         },
         "hire": {
-            "label": "Coworker nou",
-            "description": "Descrieți sarcina sau porniți de la una gata aleasă.",
-            "job": "Urmăriți fiecare factură neplătită și spuneți-mi luni cum a mers.",
-            "mark": "luni",
-            "schedule": "în fiecare luni",
-            "title": "Ce ar trebui să facă noul Coworker?",
-            "titleNamed": "Ce ar trebui să facă {name}?"
+            "label": "Chief of Staff",
+            "description": "Descrieți munca. El creează coworkerul.",
+            "ask": "Urmărește fiecare factură neplătită și spune-mi luni cum a mers.",
+            "tools": {
+                "creating": "Se creează un coworker",
+                "create": "Creează coworker · {name}",
+                "addApp": "Adaugă aplicație · {app}",
+                "schedule": "Programează sarcină · {when}"
+            },
+            "coworker": {
+                "name": "Contabil",
+                "job": "Urmărește facturile neplătite",
+                "when": "În fiecare luni"
+            },
+            "signIn": "Conectare",
+            "reply": "Contabil e gata. Conectați-vă la Stripe și Gmail, și vă raportează în fiecare luni."
         },
         "board": {
             "box": "Operațiuni",
@@ -346,24 +314,6 @@
                 "newWorkspace": "Spațiu de lucru nou"
             }
         },
-        "brain": {
-            "title": "Brain",
-            "search": "Căutare",
-            "company": "Companie",
-            "lead": "Ce citește fiecare Coworker.",
-            "pages": {
-                "offering": "Ofertă",
-                "market": "Piață",
-                "voice": "Ton",
-                "team": "Echipă",
-                "stack": "Instrumente"
-            },
-            "sources": {
-                "pricingPage": "Pagina de prețuri",
-                "webSearch": "Căutare web",
-                "website": "Site web"
-            }
-        },
         "workspaces": {
             "new": "Spațiu de lucru nou",
             "newHint": "Coworkeri proprii, mașină proprie, membri proprii"
@@ -397,7 +347,7 @@
         "items": {
             "subscription": {
                 "question": "Pot folosi AI-ul pe care îl plătesc deja?",
-                "answer": "Da. Conectați-vă cu planul Claude, ChatGPT, Grok, Gemini, Kimi sau Microsoft 365 Copilot ori adăugați o cheie API, OpenRouter, OpenCode sau un model open source. Acele rulări nu ating creditul Rerun. Nimic de conectat? Fiecare plan include credit, deci Coworkerii pornesc din prima zi."
+                "answer": "Da. Conectați-vă cu planul Claude, ChatGPT, Grok, Kimi sau Microsoft 365 Copilot ori adăugați o cheie API, OpenRouter, OpenCode sau un model open source. Acele rulări nu ating creditul Rerun. Nimic de conectat? Fiecare plan include credit, deci Coworkerii pornesc din prima zi."
             },
             "usage": {
                 "question": "Îmi va consuma creditele sau limitele Claude?",
@@ -442,7 +392,7 @@
             },
             "experts": {
                 "question": "Îmi poate configura cineva Coworkerii?",
-                "answer": "Da. Există experți Rerun care construiesc și instalează Coworkeri ca meserie: îi răsfoiți și angajați unul. Noi doi, cei care construim Rerun, răspundem gratuit și pe Discord.",
+                "answer": "Da. Există experți Rerun, agenții și freelanceri care construiesc și administrează Coworkeri pentru clienții lor: îi răsfoiți și angajați unul. Noi doi, cei care construim Rerun, răspundem gratuit și pe Discord.",
                 "link": "experți"
             },
             "together": {
@@ -519,22 +469,6 @@
         }
     },
     "foreman": {
-        "role": "Chief of Staff-ul dumneavoastră",
-        "title": "Faceți cunoștință cu noul coleg preferat.",
-        "powers": {
-            "voice": {
-                "title": "Conduceți Coworkerii prin voce",
-                "detail": "Țineți apăsat <kbd>Space</kbd> și spuneți ce vă trebuie. Se ocupă el de Coworkerul potrivit."
-            },
-            "partner": {
-                "title": "Un partener proactiv pentru afacere",
-                "detail": "Acționează înainte să cereți, în toată afacerea și pentru fiecare Coworker."
-            },
-            "autopilot": {
-                "title": "Puneți afacerea pe pilot automat",
-                "detail": "Când lipsiți, conduce Coworkerii și le răspunde după regulile dumneavoastră."
-            }
-        },
         "voice": {
             "listening": "Ascult · lăsați Space ca să trimiteți",
             "transcribing": "Transcriu...",
@@ -548,43 +482,6 @@
             },
             "reply": "Mă ocup! 🙌 I-am cerut Reprezentantului de vânzări leadurile noi ale săptămânii. Le aveți în inbox până la prânz.",
             "open": "Deschideți conversația"
-        },
-        "partner": {
-            "thinking": "Mă gândesc...",
-            "pastDue": "12 facturi au depășit scadența săptămâna asta.",
-            "offer": "Angajez un Contabil care să le urmărească în fiecare luni?",
-            "yes": "Da, faceți-o.",
-            "running": "Rulez Creare Coworker",
-            "steps": "{count, plural, one {# pas} few {# pași} other {# de pași}}",
-            "done": "Gata! Contabilul începe luni la 9."
-        },
-        "autopilot": {
-            "name": "Pilot automat",
-            "answering": "Răspund pentru {job}...",
-            "leftForYou": "Pentru dumneavoastră",
-            "answered": "Cu răspuns",
-            "rules": "După regulile dumneavoastră",
-            "now": "acum",
-            "waiting": "Vă așteaptă",
-            "byAutopilot": "Răspuns de pilotul automat",
-            "to": "Pilot automat · către {job}",
-            "asks": {
-                "reminder": {
-                    "topic": "Facturi neplătite",
-                    "question": "Trimit azi al treilea memento către Acme?",
-                    "answer": "Da, azi. Pe un ton prietenos."
-                },
-                "leads": {
-                    "topic": "Leaduri noi",
-                    "question": "Scriu acum celor 12 leaduri noi?",
-                    "answer": "Da, cu șablonul din aprilie."
-                },
-                "verify": {
-                    "topic": "Cercetare de leaduri",
-                    "question": "Plătesc {amount} ca să verific 50 de leaduri?",
-                    "answer": "Banii cer acordul dumneavoastră."
-                }
-            }
         }
     }
 }

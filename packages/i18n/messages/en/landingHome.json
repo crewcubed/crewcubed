@@ -13,23 +13,24 @@
         "hero.screen": "A demo of the product playing inside a screen on the home page: Coworkers on a board, their chat threads, an inbox, the Chief of Staff. Names of companies and people are fictional and stay as they are.",
         "hero.screen.foreman": "{writer}, {social}, {research}, {invoices} are Coworker job titles (hero.tiles.*.job) used as names: \"the Content Marketer\".",
         "hero.title.tail": "Second line of the home H1, about the AI Coworkers of the first line.",
-        "hero.lines.plans": "<chatgpt>, <claude>, <grok>, <gemini> and <copilot> draw the logo of the product they name: keep the five names as they are. <keep> holds a name and the comma or word after it on one line.",
+        "hero.lines.plans": "<chatgpt>, <claude>, <grok> and <copilot> draw the logo of the product they name: keep the four names as they are. <keep> holds a name and the comma or word after it on one line.",
         "hero.screen.classic": "Labels of the app's sidebar and phone home, in a demo. A Box is a group of coworkers.",
+        "hero.screen.scripts.track-sales.say": "The Coworker's weekly sales forecast. $42k, $31k, $17k and $90k are demo amounts in US dollars (k = thousand).",
+        "hero.screen.scripts.track-sales.checks.activity": "2 deals with no activity for 14 days or more.",
         "jobs.title": "<chip> wraps the word drawn as a rotating avatar pill. <end> goes to a second line on a wide screen.",
         "abilities.title": "<chip> wraps the word drawn as a rotating avatar pill.",
         "abilities.card": "Labels of a Coworker's card in a picture of the app. Use the words the app uses. Keep them short.",
         "abilities.hubspot": "HubSpot's contacts page in a picture. Use the labels HubSpot shows in this language.",
         "abilities.hubspot.lead": "A stage of a contact in a CRM: a prospect. Very short.",
-        "everywhere.scene.online": "A pill over the picture: the machine answers at any hour. {time} is an hour such as 03:40.",
-        "tools.title": "<chip> wraps the word drawn as a rotating avatar pill. <even> is greyed, at the end of the title.",
-        "tools.count": "One line under a wall of app logos. <own> is greyed.",
+        "tools.title": "<chip> wraps the word drawn as a rotating avatar pill. <keep> holds it and the words before it on one line.",
+        "tools.lines.apps": "{count} is the number of apps Coworkers connect to, shown as 3,000+.",
         "hero.reviews": "The figure a customer review quotes (value), and what it measures (label), at the foot of the review card. The value stays a figure.",
         "hero.demoTitle": "Accessible title of the live demo of the app framed on the home page.",
         "useCases.title": "Title of the home section of use cases. <chip> wraps the word drawn as a fluffy avatar pill.",
         "useCases.cases": "Six cards, one AI Coworker each: title = the job it does, badge = its job title on a small pill (20 characters at most), bubble = what the Coworker says about its work, in the first person.",
         "useCases.worksWith": "Accessible label of a pill showing three app logos; {apps} is a list of app names.",
         "ai.title": "Section title on two lines with ai.tail; each line stays on one line on a computer, so keep it about as long as in English.",
-        "ai.plans": "Heading over the AI subscriptions a visitor can sign in with (Claude, ChatGPT, Grok, Gemini, Copilot).",
+        "ai.plans": "Heading over the AI subscriptions a visitor can sign in with (Claude, ChatGPT, Grok, Copilot).",
         "ai.limitReached": "Shown under a Coworker when its AI plan ran out and a backup model took over. {plan} is a product name such as Claude Max.",
         "ai.crew": "Names of demo Coworkers, written under their avatars: 20 characters at most.",
         "ai.sources": "Labels under 84 px logo tiles, on one line: about 12 Latin characters, 10 Cyrillic, 5 CJK glyphs. Keep \"Rerun\" in credits: a shorter word for credits (balance) is fine. sources.claude names one of two Claude accounts (Claude 1, Claude 2).",
@@ -37,11 +38,13 @@
         "team.exchanges": "A short chat with the Chief of Staff in a demo. {first}, {second}, {third} and {coworker} are names of Coworkers (Lead Scout, Copywriter, Executive Assistant).",
         "team.mates": "What three demo Coworkers do, shown on small cards: job 24 characters at most, memory 40, skill 24. 'says' is what one says while it works, in a small pill: 26 characters at most.",
         "team.status": "Status pill of a Coworker in a demo: 12 characters at most.",
-        "team.approved": "Shown after you approve an action a Coworker asked about in a demo."
+        "team.approved": "Shown after you approve an action a Coworker asked about in a demo.",
+        "hero.title.leadTeam": "Second arm of an A/B test of the home title, against hero.title.lead: the same sentence with \"AI team\" in the chip instead of \"AI Coworkers\". Keep the two arms really different in every language."
     },
     "hero": {
         "title": {
             "lead": "<chip>AI Coworkers</chip> <nowrap>for your business.</nowrap>",
+            "leadTeam": "An <chip>AI team</chip> <nowrap>for your business.</nowrap>",
             "tail": "They run on any AI."
         },
         "subtitle": "Chatbots tell you what to do. AI Coworkers get the job done. Plug the LLM you already pay for into Rerun and give them work.",
@@ -134,8 +137,8 @@
                 },
                 "track-sales": {
                     "label": "Track sales",
-                    "ask": "Keep an eye on revenue and tell me when something actually moves.",
-                    "request": "Post the two slipping accounts to #sales"
+                    "ask": "Review the pipeline every Monday before the sales call. Tell me if we make the target.",
+                    "request": "Email 2 nudges"
                 },
                 "watch-competitors": {
                     "label": "Watch competitors",
@@ -281,37 +284,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "Adding up the last 30 days",
-                        "2": "Reading 54 open deals",
-                        "3": "Updating the revenue sheet"
+                        "1": "Reading 38 open deals",
+                        "2": "Checking each deal’s last activity",
+                        "3": "Drafting a nudge for each owner"
                     },
-                    "say": "Revenue is up 11% on the month, $482k, but two of your five biggest deals slipped back.",
+                    "say": "Won $42k, forecast $31k: $17k short of the $90k target.",
                     "checks": {
-                        "stripe": "$482k over 30 days",
-                        "hubspot": "54 open deals read",
-                        "sheets": "3 tabs updated"
+                        "deals": "38 open deals read",
+                        "activity": "2 silent 14+ days",
+                        "gmail": "2 nudges drafted"
                     },
-                    "found": "3 moves, 2 the wrong way",
+                    "found": "3 deals decide the quarter",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "Back to Proposal, past its close date"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "At Proposal, the largest of the three"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "Fell out of Closing into Negotiation"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "In Negotiation, the nearest to closing"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "Moved forward, Proposal to Closing"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "Demo done, still the earliest stage"
                         }
                     },
-                    "relay": "Petra moved because their VP Sales replied yesterday. I booked the call.",
-                    "reply": "Good. Ping me on weekdays when something moves.",
-                    "routine": "Every weekday at 8:00, only when it moves"
+                    "relay": "Brightline asked for a proposal after the demo. I’m writing it today.",
+                    "reply": "Send both nudges. Do this every Monday before the call.",
+                    "routine": "Every Monday at 8:00, before the sales call"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -462,7 +465,7 @@
             }
         },
         "lines": {
-            "plans": "Plug your <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> or</keep> <copilot>Microsoft 365 Copilot</copilot> subscription into Rerun.",
+            "plans": "Plug your <keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> or</keep> <copilot>Microsoft 365 Copilot</copilot> AI subscription into Rerun.",
             "work": "Your Coworkers find leads, create content, handle the admin and much more, all day, even with your laptop closed."
         },
         "reviews": {
@@ -656,32 +659,6 @@
                 "view": "View message"
             }
         },
-        "asks": {
-            "box": "Finance",
-            "desk": "Bookkeeper",
-            "requests": {
-                "figma": {
-                    "action": "Renew the Figma plan, $144 a year",
-                    "resumes": "Renewed. Back to the invoices"
-                },
-                "aws": {
-                    "action": "Pay the AWS bill, $312",
-                    "resumes": "Paid. 11 invoices to go"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "Lead Finder",
-                "quill": "Copywriter",
-                "ledger": "CRM Manager"
-            },
-            "says": {
-                "scout": "50 new leads, all yours.",
-                "quill": "50 emails drafted. Over to you.",
-                "ledger": "Done. All 50 in HubSpot."
-            }
-        },
         "apps": {
             "caption": "{count, number}+ apps, and any MCP server",
             "beyond": "+{count, number}"
@@ -750,21 +727,24 @@
         }
     },
     "everywhere": {
-        "title": "Your workspace, in the cloud and everywhere.",
-        "lead": "Your Coworkers work 24/7 on their own machine, even with your laptop shut. Follow them from any screen.",
-        "local": "Rather run it yourself? Rerun is open source. <link>Host it yourself</link>",
+        "title": "A night shift that works while you sleep.",
+        "line": {
+            "lead": "Each workspace gets its own cloud computer.",
+            "rest": "No server to manage, no Mac left running."
+        },
         "web": "Web",
-        "scene": {
-            "ask": "Find SaaS companies in France that just started hiring sales people.",
-            "found": "26 companies found. The top 3 are in HubSpot.",
-            "routine": "Every Monday at 9:00",
-            "composer": "Send a message…",
-            "online": "Online 24/7 · {time}"
+        "openSource": {
+            "title": "Open source, on your own terms.",
+            "lead": "The code is public under AGPL‑3.0.",
+            "rest": "Read it, or run Rerun on your own server."
         }
     },
     "tools": {
-        "title": "<chip>Coworkers</chip> work with your tools, <even>even your internal ones.</even>",
-        "count": "{count, number}+ integrations, <own>and your own tools through MCP or API.</own>"
+        "title": "<keep>Your <chip>Coworkers</chip></keep> do the work in your tools.",
+        "lines": {
+            "apps": "{count, number}+ apps, plus MCP or API for your own tools.",
+            "noConnector": "No connector? They open it on their cloud computer."
+        }
     },
     "useCases": {
         "title": "Give each <chip>Coworker</chip> a job.",

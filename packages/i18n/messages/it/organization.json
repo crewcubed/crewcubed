@@ -340,10 +340,19 @@
                 "none": "Solo modulo",
                 "colors": "Il tuo colore",
                 "image": "La tua immagine"
+            },
+            "password": {
+                "title": "Accesso con password",
+                "description": "Oltre al codice via email",
+                "off": {
+                    "title": "Disattivare l'accesso con password?",
+                    "description": "La password di ogni cliente viene cancellata.",
+                    "confirm": "Disattiva"
+                }
             }
         },
         "iconProblems": {
-            "type": "Usa un'immagine PNG, JPEG o WebP",
+            "type": "Usa un'immagine PNG, JPEG, SVG o WebP",
             "notSquare": "Questa immagine è {width} × {height} px: deve essere quadrata",
             "tooSmall": "Questa immagine è larga {width} px: ne servono 512 o più",
             "tooLarge": "Questa immagine supera 8 MB",
@@ -471,8 +480,7 @@
                 "title": "Pubblica le pagine sotto il tuo dominio",
                 "description": "Ogni pagina pubblicata dai tuoi clienti ottiene un indirizzo suo sotto questo dominio.",
                 "domain": "Dominio",
-                "invalid": "Inserisci un dominio che inizia con pages., come pages.acme.com",
-                "apex": "Usa un sottodominio, come pages.{hostname}",
+                "invalid": "Inserisci un dominio, come clients.acme-sites.com",
                 "submit": "Aggiungi il dominio"
             }
         },
@@ -1433,8 +1441,15 @@
                 "pack": "Mobile + Desktop"
             },
             "perYear": "/ anno",
+            "perMonth": "/ mese",
+            "pricePerYear": "{amount} / anno",
+            "pricePerMonth": "{amount} / mese",
             "save": "Risparmia {amount}",
+            "savePerMonth": "Risparmia {amount} / mese",
             "setup": "Configurazione <strike>{amount}</strike> offerta",
+            "setupOffered": "Configurazione offerta",
+            "setupOnce": "Configurazione {amount}, addebitata una volta con il primo mese",
+            "commitment": "Impegno di {months} mesi, poi mese per mese",
             "buy": "Acquista",
             "ask": "Scrivici",
             "asked": "Richiesta inviata",

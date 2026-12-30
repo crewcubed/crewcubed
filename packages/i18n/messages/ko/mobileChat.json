@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "첨부",
+        "attachSelected": "첨부",
+        "attachCount": "{count, plural, other {항목 #개 첨부}}",
+        "allPhotos": "모든 사진",
+        "cameraOff": "카메라 접근이 꺼져 있습니다",
+        "flipCamera": "카메라 전환",
+        "openSettings": "설정 열기",
+        "takePhoto": "사진 찍기",
         "camera": "카메라",
         "coworkers": "동료",
         "people": "팀원",
@@ -44,8 +51,7 @@
                 "empty": "아직 연결된 컴퓨터가 없어요"
             },
             "side": {
-                "menuLabel": "/btw 옆에서 질문하기",
-                "description": "빠른 질문, 코워커는 계속 작업합니다"
+                "menuLabel": "/btw 옆에서 질문하기"
             }
         },
         "defaultFor": "{name}의 기본 모델",
@@ -187,6 +193,7 @@
         "archiveConversation": "보관",
         "archiveFailed": "보관하지 못했어요",
         "back": "뒤로",
+        "copySessionId": "세션 ID 복사",
         "coworkerDetails": "동료 정보",
         "deleteConversation": "삭제",
         "deleteFailed": "삭제하지 못했어요",
@@ -415,6 +422,8 @@
         "reply": "답장",
         "edit": "수정",
         "regenerate": "다시 생성",
+        "readAloud": "소리 내어 읽기",
+        "stopReading": "읽기 중지",
         "copy": "복사",
         "copyLink": "링크 복사",
         "fork": "포크",
@@ -518,6 +527,18 @@
             "description": "답변을 기다리는 질문과 승인 요청이 답변 없이 지워져요.",
             "confirm": "모두 읽음으로 표시",
             "failed": "읽음으로 표시하지 못했어요"
+        },
+        "folders": {
+            "title": "폴더",
+            "new": "새 폴더",
+            "create": "만들기",
+            "rename": "폴더 이름 바꾸기",
+            "save": "저장",
+            "delete": "폴더 삭제",
+            "moveTo": "폴더로 이동",
+            "takeOut": "폴더에서 빼기",
+            "empty": "빈 폴더",
+            "failed": "폴더를 변경할 수 없어요"
         }
     },
     "reactions": {

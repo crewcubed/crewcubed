@@ -44,6 +44,7 @@
         "coworkerApps": "동료의 앱",
         "serversAndKeys": "서버와 키",
         "secret": "시크릿",
+        "api": "API",
         "server": "MCP 서버",
         "addOnWeb": "서버나 키는 {host}에서 추가",
         "everyone": "모든 동료",
@@ -92,7 +93,17 @@
         "failedSignIn": "{name} 로그인이 끝나지 않았어요. 다시 시도하고 요청하는 권한을 허용하세요.",
         "webOnly": "이 앱은 웹에서 계정을 선택해요. {host}에서 추가하세요.",
         "finePrintPlain": "{brand} ↔ {name}: 계정 연결을 위해 정보를 주고받아요.",
-        "priceTitle": "내 {brand} 크레딧으로 결제"
+        "priceTitle": "내 {brand} 크레딧으로 결제",
+        "nameTitle": "계정 이름 지정",
+        "nameFailed": "이름을 저장하지 못했어요. 다시 시도하세요."
+    },
+    "naming": {
+        "label": "계정 이름",
+        "work": "업무",
+        "personal": "개인",
+        "required": "이 계정의 이름을 입력하세요.",
+        "taken": "다른 {app} 계정이 이미 이 이름을 사용해요.",
+        "save": "저장"
     },
     "access": {
         "title": "누가 사용할 수 있나요?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "사용 중인 모든 동료가 사용할 수 없게 돼요.",
         "failed": "변경 사항을 저장하지 못했어요",
         "posting": "게시",
-        "askBeforePosting": "게시 전에 확인"
+        "askBeforePosting": "게시 전에 확인",
+        "value": "값",
+        "replace": "교체",
+        "replaced": "교체됨"
     },
     "driveAccess": {
         "title": "액세스",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "{host}에서 계정을 추가하세요",
         "subscribe": "요금제 선택",
         "askAdmin": "계정은 관리자가 연결해요",
+        "askAdminToBuy": "관리자에게 계정 추가를 요청하세요",
         "paused": "워크스페이스와 함께 일시 중지됨",
         "managedFull": "모든 계정이 사용 중이에요",
         "trial": "{days}일 무료",
@@ -226,6 +241,15 @@
         "done": "완료",
         "mcp": "MCP 서버",
         "key": "API 키",
+        "api": "API",
+        "apiUrl": "주소",
+        "methods": "허용된 메서드",
+        "authBasic": "기본",
+        "authBearer": "Bearer 토큰",
+        "authNone": "없음",
+        "username": "사용자 이름",
+        "password": "비밀번호",
+        "token": "토큰",
         "name": "이름",
         "url": "서버 URL",
         "header": "헤더(선택)",

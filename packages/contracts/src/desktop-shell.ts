@@ -15,7 +15,7 @@ export type DesktopShellPlatform = (typeof DESKTOP_SHELL_PLATFORMS)[number]
 export const DESKTOP_SHELL_CHANNELS = ['stable', 'staging', 'dev'] as const
 export type DesktopShellChannel = (typeof DESKTOP_SHELL_CHANNELS)[number]
 
-export const DESKTOP_SHELL_CAPABILITIES = ['window', 'find', 'links', 'update', 'auth', 'downloads', 'oauth', 'notifications', 'badge', 'settings', 'locale', 'quickAsk', 'server', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'quickAskDoubleControl', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand', 'notchIsland', 'batteryMotion', 'reduceMotion', 'aiPlans'] as const
+export const DESKTOP_SHELL_CAPABILITIES = ['window', 'find', 'links', 'update', 'auth', 'downloads', 'oauth', 'notifications', 'badge', 'settings', 'locale', 'quickAsk', 'server', 'quickAskShortcut', 'quickAskVoice', 'quickAskVoiceShortcut', 'quickAskDoubleControl', 'remoteComputer', 'coworkerDock', 'coworkerDockArrange', 'coworkerDockNotes', 'coworkerDockChat', 'remoteScreen', 'browser', 'brand', 'notchIsland', 'batteryMotion', 'reduceMotion', 'aiPlans', 'notchIslandMove'] as const
 export type DesktopShellCapability = (typeof DESKTOP_SHELL_CAPABILITIES)[number]
 
 // Appended to the browser's User-Agent by the shell: `RerunDesktop/0.1.0 (mac; stable)`. The server
@@ -95,6 +95,10 @@ export type DesktopDownloadEvent = {
 export type DesktopOAuthReturn = { status: 'success'; claim?: string } | { status: 'error'; message: string }
 
 export const DESKTOP_OAUTH_RETURN_HOST = 'oauth'
+
+// A one-time value a link to the desktop app carries (a sign-in code, its state, a claim): the app drops
+// the link otherwise. Installed builds keep this pattern, so what the hub sends them must fit it (RER-1848).
+export const DESKTOP_LINK_TOKEN = /^[A-Za-z0-9_-]{16,128}$/
 
 // `rerun-desktop://open?path=/…`: a page of the server, opened in the app from a browser.
 export const DESKTOP_OPEN_HOST = 'open'
@@ -227,8 +231,10 @@ export const NOTCH_ISLAND_PATH = '/notch-island'
 export type NotchIslandNotch = { width: number; height: number }
 
 // What the island window draws: the same state the main window publishes for the dock, the notch it
-// hangs from, and whether it may play its sounds.
-export type NotchIslandView = { state: CoworkerDockState; notch: NotchIslandNotch | null; sounds: boolean; quickAskShortcut: string | null }
+// hangs from, and whether it may play its sounds. `x`, on a screen without a notch only
+// (`notchIslandMove` capability): where the person slid the bar along the top edge, from 0 (left) to
+// 1 (right), 0.5 in the middle.
+export type NotchIslandView = { state: CoworkerDockState; notch: NotchIslandNotch | null; sounds: boolean; quickAskShortcut: string | null; x?: number }
 
 // This computer as the app sees it: the workspaces it is linked to and how each link is doing.
 export type DesktopRemoteLinkStatus = 'connecting' | 'online' | 'offline' | 'revoked'
@@ -457,6 +463,9 @@ export type DesktopShellApi = {
         markRead(noteId: string): void
         // Brings up Quick ask.
         ask(): void
+        // `notchIslandMove` capability: where the bar was let go along the top edge of a screen without
+        // a notch, as `NotchIslandView.x`.
+        move?(x: number): void
     }
     // Only with the `batteryMotion` capability, in every window of the app. True while the computer runs
     // on battery and the person asked for animations to stop then (`DesktopSettings.reduceMotionOnBattery`).

@@ -37,7 +37,7 @@ In a workspace with no Box yet, no Box is asked and the first Box is made as it 
 
 The soul is the coworker system prompt. It is the single most important field: it defines who the coworker is, what it owns, how it works and what it must never do.
 
-Edit it in **Settings** > **General**, under **Soul (system prompt)**. It is markdown, so headings and lists are fine.
+Edit it in **Settings** > **General** > **Instructions**: the row shows how it starts, and a click opens the whole text in an editor. It is markdown, so headings and lists are fine. Whoever cannot change the coworker opens it to read.
 
 A soul that works usually says:
 
@@ -50,22 +50,32 @@ You do not have to write it yourself. A coworker created from a description writ
 
 ## General settings
 
-**Settings** > **General** holds:
+**Settings** > **General** has one row per setting, with its value, in three groups. A row with an arrow opens in place of the list, or in a dialog.
 
-- **Name**: what you see on the board. See [Name and handle](#name-and-handle).
-- **Soul (system prompt)**: see [The soul](#the-soul).
-- **Verbosity**: how long its replies are, not how much work it does. Pick **Minimal**, **Concise**, **Normal** or **Detailed**. **Normal** is the default and adds no instruction to the prompt.
-- **Backups**, titled after its model (**When Opus 5.5 runs out**): the path its runs take when the plan they run on hits its limit or is signed out, or their model fails, from its model through each backup to the Rerun credit. See [Its own backups](#its-own-backups).
-- **Variables**: the keys the coworker keeps on its machine, by name only, with the apps or servers that read each one. See [Its variables](/agents/apps#its-variables).
+**Identity**
+
+- **Name**: what you see on the board. Click it to change it. See [Name and handle](#name-and-handle).
+- **Active**: turns the coworker off and back on, see below.
+- **Instructions**: see [The soul](#the-soul).
+
+**Answers**
+
+- **Reply length**: how long its replies are, not how much work it does. Pick **Minimal**, **Concise**, **Normal** or **Detailed**. **Normal** is the default and adds no instruction to the prompt.
+- **Smart routing**: the routes it picks its model from, shown while the workspace has Smart routing on. See [Smart routing](#smart-routing).
+- **Backup models**: the path its runs take when the plan they run on hits its limit or is signed out, or their model fails, from its model through each backup to the Rerun credit. See [Its own backups](#its-own-backups).
+
+**Access and notifications**
+
+- **People**: who can use and manage the coworker, through its Box. An admin clicks it to change it.
 - **Share links**: the links you created to [share the coworker](#share-a-coworker), with how many times each was used. Shown once there is one.
-- **Access**: who can use and manage the coworker, through its Box. **Manage access** changes it.
-- **Notifications**: **Choose what reaches you** opens your notification settings for this coworker. See [Human in the loop](/agents/human-in-the-loop#notifications).
+- **Variables**: the keys the coworker keeps on its machine, by name only, with the apps or servers that read each one. Shown once there is one. See [Its variables](/agents/apps#its-variables).
+- **Notifications**: opens your notification settings for this coworker. See [Human in the loop](/agents/human-in-the-loop#notifications).
 
-Change the soul or the verbosity and a bar comes up at the bottom of the settings: **Save** keeps the change, **Discard** puts back what was saved. The name is saved as you leave its field, the backups as you change them. To change only the name, right-click the coworker on the board or in the list of the classic view (or open the **…** of its line there), pick **Rename** and type the new one. That menu is the same in both places: **New conversation**, **Coworker card**, **Rename**, **Share**, **Duplicate**, **Move to Box** and **Delete**. **Delete** on the **Delete coworker** line, at the bottom of the settings, removes it for good, after you type its name (click the name to copy it, then paste it); **Delete** in its right-click menu, on the board or in the list of the classic view, does the same. Deleting a coworker first stops its running conversations, and those its calls started on other coworkers, so nothing it set off keeps running after it is gone.
+Change the instructions or the reply length and a bar comes up at the bottom of the settings: **Save** keeps the change, **Discard** puts back what was saved. The name is saved as you leave its field, the routes and the backups as you change them. To change only the name, right-click the coworker on the board or in the list of the classic view (or open the **…** of its line there), pick **Rename** and type the new one. That menu is the same in both places: **New conversation**, **Coworker card**, **Rename**, **Share**, **Duplicate**, **Move to Box** and **Delete**. **Delete** on the **Delete coworker** line, at the bottom of the settings, removes it for good, after you type its name (click the name to copy it, then paste it); **Delete** in its right-click menu, on the board or in the list of the classic view, does the same. Deleting a coworker first stops its running conversations, and those its calls started on other coworkers, so nothing it set off keeps running after it is gone.
 
-<Shot src="/images/agents/configure/settings" alt="The General settings of Lead Scout: its name, the Switched on switch, its soul, the verbosity and its backup models" />
+<Shot src="/images/agents/configure/settings" alt="The General settings of Lead Scout: its name, the Active switch, its instructions, the reply length and its backup models" />
 
-The **Switched on** switch, under its name, turns the coworker off and back on. A coworker switched off keeps its soul, its skills, its memory, its files and its place on the board, but runs nothing and costs nothing: its running conversations stop, its scheduled tasks and triggers pause, and nobody can talk to it. Switching it back on restarts exactly the scheduled tasks that were running, and needs a free coworker slot when your plan counts them. You need **Can manage** on its Box. While it is off, its other tabs show **Switch on** instead, and the Chief of Staff or [`update_agent`](/api/tools/agents#update_agent) with `active` do the same.
+The **Active** switch, under its name, turns the coworker off and back on. A coworker switched off keeps its soul, its skills, its memory, its files and its place on the board, but runs nothing and costs nothing: its running conversations stop, its scheduled tasks and triggers pause, and nobody can talk to it. Switching it back on restarts exactly the scheduled tasks that were running, and needs a free coworker slot when your plan counts them. You need **Can manage** on its Box. While it is off, its other tabs show **Switch on** instead, and the Chief of Staff or [`update_agent`](/api/tools/agents#update_agent) with `active` do the same.
 
 A coworker your plan no longer covers stays on the board as inactive in the same way: it keeps everything, runs nothing, and its settings cannot be changed until the plan covers it again.
 
@@ -83,11 +93,15 @@ When you create a coworker, the **Model** row under its Box is the one it runs b
 
 Picking a model from the chat changes the model the coworker runs, in every conversation with it, on the web, the desktop app and the [iPhone and Android app](/iphone-app). Pick **Workspace default** to make it follow the workspace again. For a few seconds the pill says **Default for** and the coworker's name, then shows the model again. If the change cannot be saved, the pill goes back to the model the coworker had and a message says why. Only an admin or a manager of the coworker's Box can change its model: for anyone else the rows of the picker are greyed, with the reason when you point at one.
 
+You can also ask the coworker in its chat, such as *switch to Gemini 4 Neon*. It changes its own model the same way as the picker, and the pill shows the new one at the end of its reply: the reply itself still runs on the previous model, your next message runs on the new one. It picks among the models of the workspace's connections: ask for one none of them serves and it says so, lists the models it can run, and changes nothing. The same people as in the picker can have it switch, and only from a chat: a routine, a trigger or another coworker never changes its model.
+
 ### New and retired models
 
 Every morning, Rerun reads the public model lists of [models.dev](https://models.dev) and OpenRouter. A model Anthropic, OpenAI, Google or OpenRouter released since then shows up in the picker of every connection of that provider the next morning, switched on, with no reconnection and no update of the app. Its row carries a **New** badge for 14 days and no intelligence rating yet. In the [iPhone and Android app](/iphone-app), the row says **New** under its name. A model you switched off on a connection stays off. The model a coworker runs never changes on its own.
 
 A model of a subscription (Claude, ChatGPT, Grok, Google AI, Kimi Code) arrives with the version of that provider's tool that brings it. Rerun moves those tools to their latest versions after testing them on real accounts, and your machine runs them after its next update. A model your plan does not include stays greyed, with the reason when you point at it.
+
+A model an update of Rerun adds, on a subscription or an API key, is switched on the next morning on every connection you had already made, at the end of its list, so you never have to tick it. One you switch off stays off.
 
 When a provider stops serving a model, and both lists have dropped it for 3 days in a row, Rerun moves everything that ran on it to its successor: the coworkers and the Chief of Staff, their backups and routes, their routines and triggers, the workspace default, and the models you pinned. The successor is the one Rerun names for it, else the newest model of the same line (a newer GPT Sol for a GPT Sol), else the newest of the same name (another GPT), else the provider's first model. When more than 3 models of one provider vanish at once, Rerun reads it as a fault in the lists and moves nothing that day: if they are still missing two weeks later, they move then.
 
@@ -247,7 +261,9 @@ A workspace starts with no route. It holds up to 6, and two routes cannot share 
 
 The line appears again only when the route changes. A conversation that started before its coworker was put on Smart routing keeps its model until one of these moments.
 
-**Its own routes.** In **Settings** > **General**, the **Routes** section shows the routes the coworker follows, with a **Workspace routes** or **Own routes** badge. **Customize** starts its own list from the workspace's, **Use the workspace routes** goes back to them. The workspace's switch decides for every coworker.
+**Routes of a Box.** A [Box](/concepts#box) can have routes of its own, which its coworkers follow instead of the workspace's. Set them in **AI providers** > **Routing**: with **Smart routing** switched on, pick the Box in the list next to the switch, then click **Customize**, which starts its list from the workspace's. A green dot marks a Box with routes of its own; **Use the workspace routes** sends it back. The same routes open from the board: right-click the Box, then **Smart routing**, and choose **Workspace routes** or **Own routes**. Only an admin changes them. Deleting a Box deletes its routes. The workspace's switch decides for every Box.
+
+**Its own routes.** **Settings** > **General** > **Smart routing** shows the routes the coworker follows: its own routes come first, then its Box's, then the workspace's. **Customize** starts its own list from the routes it follows, **Use the workspace routes** (or the same button with the name of its Box) goes back to them.
 
 **Routines, triggers and sub-tasks.** A [routine or a trigger](/agents/automations) on **Smart routing** is routed once, when you save it, on its instruction: its runs then start on that route without asking again. A coworker that splits its work into sub-tasks can send each one to a route; without one, a sub-task runs on the coworker's model.
 
@@ -274,7 +290,7 @@ An account its provider signs out (a subscription signed out, a token revoked, a
 
 #### Its own backups
 
-A coworker can have backups of its own instead of the workspace's: your developer can move from Claude Opus to GPT, then to Grok, while simpler coworkers fall back on cheaper models. Open the coworker, then **Settings** > **General**: the section titled after its model, for example **When Opus 5.5 runs out**, shows the whole path its runs take, with a **Workspace chain** or **Own chain** badge.
+A coworker can have backups of its own instead of the workspace's: your developer can move from Claude Opus to GPT, then to Grok, while simpler coworkers fall back on cheaper models. Open the coworker, then **Settings** > **General** > **Backup models**: it shows the whole path its runs take.
 
 - **Customize** starts its own chain from the workspace's, without its own model. Move a backup up or down, remove it, or add one with **Add backup**, up to 5. Each change is saved at once.
 - **Use the workspace chain** drops its own chain and follows the workspace's again. An own chain left empty means no backup: the run waits for its plan to reset, or moves to the Rerun credit if the workspace switched it on.
@@ -300,7 +316,7 @@ On a ChatGPT plan, a coworker also generates and edits images with the image too
 | **Access data** | `db` | Its own private SQLite database |
 | **Access shared data** | `sharedDb` | The database shared by every coworker of the workspace |
 | **Use the company brain** | `brain` | Search and read the [Brain](/brain), and propose changes you review before anything is saved |
-| **Use skills** | `skills` | Create, edit and use its skills, and propose a new one for you to approve |
+| **Use skills** | `skills` | Read and use its skills. With **Create and edit skills** on, it also creates, edits, shares and deletes them, and proposes a new one for you to approve. See [Skills it only reads](#skills-it-only-reads) |
 | **Schedule tasks** | `schedule` | Give itself recurring or one-off tasks |
 | **React to webhooks** | `trigger` | Give itself public webhook URLs |
 | **Delegate** | `delegate` | Hand self-contained subtasks to throwaway sub-coworkers, up to four running at a time. They work in its folder, on its own files |
@@ -325,6 +341,12 @@ On a ChatGPT plan, a coworker also generates and edits images with the image too
 | **Improve itself** | `self` | See [Self-improvement](#self-improvement) |
 
 See [Human in the loop](/agents/human-in-the-loop) for the families that pause the run.
+
+### Skills it only reads
+
+**Create and edit skills**, under **Use skills**, is on by default. Switch it off and the coworker still reads its skills and their reference files, and follows them, but cannot create, edit, import, share, join from the Brain, propose or delete one: its skill tools refuse, and the coworker tells you it is switched off in **Capabilities**. With **Run commands** on, it still reaches the files of its machine: for a limit that holds there too, switch **Run commands** off or choose **Read only**. You still edit its skills yourself in its **Skills** tab. It works under **Read only** too, and needs a machine up to date: an older one offers it with its next update.
+
+Ask the coworker what it may do and it reads back its capabilities as they stand: each one on or off, **Read only**, and for skills whether it reads only or also writes.
 
 ### Presets
 
@@ -501,7 +523,7 @@ From the API, pass `look` to [`update_agent`](/api/tools/agents#update_agent).
 
 ## Duplicate a coworker
 
-Right-click a coworker on the board, or open its menu in the classic view, and click **Duplicate**. The copy, named after the original with ` copy` at the end, lands in the same workspace. It carries everything the original has: its soul, settings and model, its skills, memories, database and files, its API keys and its connected apps, its scheduled tasks and its triggers. Its conversations and its appearance stay with the original: the copy gets a look of its own.
+Right-click a coworker on the board, or open its menu in the classic view, and click **Duplicate**. The copy, named after the original with ` copy` at the end, lands in the same workspace. It carries everything the original has: its soul, settings and model, its skills, memories, database and files, its API keys and its connected apps, its scheduled tasks and its triggers, and its appearance, picture included. Its conversations stay with the original.
 
 Each trigger of the copy gets a URL of its own, and its scheduled tasks start counting from the moment of the copy. You need to manage the original's Box and be allowed to create in the target one.
 
@@ -520,6 +542,16 @@ Send a copy to someone outside the workspace. **Always with it** lists what trav
 **Never leave** lists what stays behind: your API keys, your connected accounts and your conversations, whatever you pick. Files that look like they hold a credential are dropped, and apps arrive disconnected, for whoever opens the link to sign in with their own accounts. The shared database and the shared folder stay behind too: the copy starts with empty ones.
 
 Click **Create link** and send it. Anyone holding the link can add a copy of the coworker to their own board, even before they have an account. Each trigger of their copy gets a URL of its own, its routines arrive switched off until they switch on the ones they want, and the MCP servers that start a command on the machine stay behind: they add them again if they trust them. The link carries a snapshot taken when you created it. Sharing the same coworker again with the same choices gives back that link, unless what the link shows has changed since (an app added, a skill, a scheduled task, a trigger): then you get a new link that shows it as it is now, and the older one keeps its snapshot. An edit the link does not show, such as new instructions or the body of a skill, gives back the same link: revoke it first to send a fresh copy. Revoke it from **Settings** > **General** > **Share links**: the copy it carries is deleted, and whoever already added the coworker keeps theirs.
+
+### Send several coworkers in one link
+
+A team goes out as a whole: one link, up to 20 coworkers, from any of your Boxes. Open it from **Share** in the menu of a Box, on the board or in the list of the classic view, or click **Add coworkers** at the bottom of **Send the coworker**.
+
+From a Box, everyone in it starts ticked. Tick or untick who goes; the list only shows the coworkers you can share. When one of them hands work to a coworker you left out, a line says so (**Scout hands work to Penny**), with **Add** next to it. The switches under **Their data, if you want** count for everyone picked. If one coworker cannot be packed, no link is made and the message names it.
+
+Whoever opens the link sees everyone on it and places the first one on their board; the others land in the same Box. The copies keep calling each other: if they already have a **@penny**, theirs arrives as **@penny_2**, and the copies that hand work to Penny call that one. If some of them could not be added, the others stay and the message names the missing ones.
+
+A link that carries several coworkers shows under **Share links** for each person who may share all of them, and revoking it takes every copy it carries down at once.
 
 ### Show its stats
 

@@ -303,7 +303,7 @@
     "settings": {
         "title": "Ayarlar",
         "workspaceSettings": "Çalışma alanı ayarları",
-        "eyebrow": "Çalışma alanı ayarları · {group}",
+        "breadcrumb": "Gezinme yolu",
         "back": "Uygulamaya dön",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "Tercihler",
                 "description": "Dil, tema ve metin boyutu."
+            },
+            "email": {
+                "label": "E-posta",
+                "description": "Coworker'larınızın adresleri."
             }
         },
         "signOut": "Oturumu kapat",
@@ -393,6 +397,30 @@
             "desktop": "Masaüstü uygulaması",
             "photo": "Fotoğraf ve ad"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "Güncelleme var",
+            "short": "Güncelleme",
+            "description": "Yükleme sırasında coworker'larınız ara verir."
+        },
+        "waiting": {
+            "title": "Güncelleme planlandı",
+            "short": "Planlandı",
+            "description": "Makineniz birazdan yeniden başlayacak."
+        },
+        "failed": {
+            "title": "Güncelleme tamamlanmadı",
+            "short": "Güncelleme",
+            "description": "Makineniz hâlâ önceki sürümde."
+        },
+        "confirm": {
+            "title": "Çalışma alanını güncelle?",
+            "description": "Makineniz birkaç saniyeliğine yeniden başlar. Devam eden işler durur.",
+            "action": "Güncelle"
+        },
+        "action": "Çalışma alanını güncelle",
+        "dismiss": "Sonraki güncellemeye kadar gizle"
     },
     "machineState": {
         "backup": {

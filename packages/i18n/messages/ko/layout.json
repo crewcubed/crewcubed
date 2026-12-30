@@ -303,7 +303,7 @@
     "settings": {
         "title": "설정",
         "workspaceSettings": "워크스페이스 설정",
-        "eyebrow": "워크스페이스 설정 · {group}",
+        "breadcrumb": "탐색 경로",
         "back": "앱으로 돌아가기",
         "escKey": "Esc",
         "scopes": {
@@ -384,6 +384,10 @@
             "preferences": {
                 "label": "환경설정",
                 "description": "언어, 테마, 글자 크기예요."
+            },
+            "email": {
+                "label": "이메일",
+                "description": "동료의 주소예요."
             }
         },
         "signOut": "로그아웃",
@@ -393,6 +397,30 @@
             "desktop": "데스크톱 앱",
             "photo": "사진과 이름"
         }
+    },
+    "machineUpdate": {
+        "available": {
+            "title": "업데이트 있음",
+            "short": "업데이트",
+            "description": "설치하는 동안 동료들이 잠시 멈춰요."
+        },
+        "waiting": {
+            "title": "업데이트 예약됨",
+            "short": "예약됨",
+            "description": "머신이 곧 다시 시작돼요."
+        },
+        "failed": {
+            "title": "업데이트가 끝나지 않았어요",
+            "short": "업데이트",
+            "description": "머신이 아직 이전 버전이에요."
+        },
+        "confirm": {
+            "title": "워크스페이스를 업데이트할까요?",
+            "description": "머신이 몇 초 동안 다시 시작돼요. 진행 중인 작업은 중단돼요.",
+            "action": "업데이트"
+        },
+        "action": "워크스페이스 업데이트",
+        "dismiss": "다음 업데이트까지 숨기기"
     },
     "machineState": {
         "backup": {

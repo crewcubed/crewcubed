@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Anhängen",
+        "attachSelected": "Anhängen",
+        "attachCount": "{count, plural, one {# Element anhängen} other {# Elemente anhängen}}",
+        "allPhotos": "Alle Fotos",
+        "cameraOff": "Kamerazugriff ist deaktiviert",
+        "flipCamera": "Kamera wechseln",
+        "openSettings": "Einstellungen öffnen",
+        "takePhoto": "Foto aufnehmen",
         "camera": "Kamera",
         "coworkers": "Coworker",
         "people": "Personen",
@@ -44,8 +51,7 @@
                 "empty": "Noch kein Computer verknüpft"
             },
             "side": {
-                "menuLabel": "/btw Nebenbei fragen",
-                "description": "Kurze Frage, dein Coworker arbeitet weiter"
+                "menuLabel": "/btw Nebenbei fragen"
             }
         },
         "defaultFor": "Standard für {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Archivieren",
         "archiveFailed": "Archivieren fehlgeschlagen",
         "back": "Zurück",
+        "copySessionId": "Sitzungs-ID kopieren",
         "coworkerDetails": "Coworker-Details",
         "deleteConversation": "Löschen",
         "deleteFailed": "Löschen fehlgeschlagen",
@@ -415,6 +422,8 @@
         "reply": "Antworten",
         "edit": "Bearbeiten",
         "regenerate": "Neu generieren",
+        "readAloud": "Vorlesen",
+        "stopReading": "Vorlesen beenden",
         "copy": "Kopieren",
         "copyLink": "Link kopieren",
         "fork": "Abzweigen",
@@ -518,6 +527,18 @@
             "description": "Fragen und Freigaben, die auf dich warten, werden ohne Antwort entfernt.",
             "confirm": "Alle als gelesen markieren",
             "failed": "Markieren fehlgeschlagen"
+        },
+        "folders": {
+            "title": "Ordner",
+            "new": "Neuer Ordner",
+            "create": "Erstellen",
+            "rename": "Ordner umbenennen",
+            "save": "Speichern",
+            "delete": "Ordner löschen",
+            "moveTo": "In Ordner verschieben",
+            "takeOut": "Aus Ordner entfernen",
+            "empty": "Leerer Ordner",
+            "failed": "Ordner konnten nicht geändert werden"
         }
     },
     "reactions": {

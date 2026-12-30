@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI 동료</chip>가 <nowrap>비즈니스를 맡아요.</nowrap>",
+            "leadTeam": "<chip>AI 팀</chip>이 <nowrap>비즈니스를 맡아요.</nowrap>",
             "tail": "어떤 AI로도 돌아가요."
         },
         "subtitle": "챗봇은 할 일을 알려 줄 뿐이에요. AI 동료는 일을 끝내요. 이미 결제 중인 LLM을 Rerun에 연결하고 일을 맡기세요.",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "매출 추적",
-                    "ask": "매출을 지켜보다가 실제로 변화가 생기면 알려 줘.",
-                    "request": "이탈 조짐 계정 두 곳을 #sales에 게시하기"
+                    "ask": "매주 월요일 영업 회의 전에 파이프라인을 검토해 줘. 목표를 달성할지 알려 줘.",
+                    "request": "후속 메일 2통 보내기"
                 },
                 "watch-competitors": {
                     "label": "경쟁사 모니터링",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "최근 30일 합산 중",
-                        "2": "진행 중인 거래 54건 읽는 중",
-                        "3": "매출 시트 업데이트 중"
+                        "1": "진행 중인 거래 38건 읽는 중",
+                        "2": "거래별 마지막 활동 확인 중",
+                        "3": "담당자별 후속 메일 작성 중"
                     },
-                    "say": "이번 달 매출은 11% 오른 $482k인데, 가장 큰 거래 다섯 건 중 두 건이 뒤로 밀렸어요.",
+                    "say": "수주 $42k, 예상 $31k: 목표 $90k까지 $17k 부족해요.",
                     "checks": {
-                        "stripe": "30일간 $482k",
-                        "hubspot": "진행 중인 거래 54건 확인",
-                        "sheets": "탭 3개 업데이트"
+                        "deals": "진행 중인 거래 38건 확인",
+                        "activity": "2건 14일 이상 정체",
+                        "gmail": "후속 메일 2통 작성"
                     },
-                    "found": "변동 3건, 그중 2건은 악화",
+                    "found": "이번 분기를 가를 거래 3건",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "제안 단계로 후퇴, 마감일 지남"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "제안 단계, 셋 중 가장 큰 건"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "계약 마무리에서 협상 단계로 후퇴"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "협상 단계, 계약에 가장 가까움"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "진전, 제안에서 계약 마무리로"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "데모 완료, 아직 가장 초기 단계"
                         }
                     },
-                    "relay": "Petra는 어제 영업 부사장이 답장해서 진전됐어요. 통화 일정을 잡았어요.",
-                    "reply": "좋아. 평일에 변화가 있으면 알려 줘.",
-                    "routine": "평일 8:00, 변화가 있을 때만"
+                    "relay": "Brightline이 데모 후 제안서를 요청했어요. 오늘 작성할게요.",
+                    "reply": "둘 다 보내 줘. 매주 월요일 회의 전에 이렇게 해 줘.",
+                    "routine": "매주 월요일 8:00, 영업 회의 전"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "<keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok>,</keep> <keep><gemini>Gemini</gemini> 또는</keep> <copilot>Microsoft 365 Copilot</copilot> 구독을 Rerun에 연결하세요.",
+            "plans": "<keep><chatgpt>ChatGPT</chatgpt>,</keep> <keep><claude>Claude</claude>,</keep> <keep><grok>Grok</grok> 또는</keep> <copilot>Microsoft 365 Copilot</copilot> 구독을 Rerun에 연결하세요.",
             "work": "동료가 하루 종일 리드 발굴, 콘텐츠 제작, 관리 업무 등을 해요. 노트북을 닫아도요."
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "메일 보기"
             }
         },
-        "asks": {
-            "box": "재무",
-            "desk": "경리 담당",
-            "requests": {
-                "figma": {
-                    "action": "Figma 요금제 갱신, 연 $144",
-                    "resumes": "갱신 완료. 청구서 작업으로 돌아가요"
-                },
-                "aws": {
-                    "action": "AWS 요금 결제, $312",
-                    "resumes": "결제 완료. 남은 청구서 11건"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "리드 발굴 담당",
-                "quill": "카피라이터",
-                "ledger": "CRM 관리자"
-            },
-            "says": {
-                "scout": "새 리드 50개, 넘겨드려요.",
-                "quill": "이메일 50개 초안 완료. 넘겨드려요.",
-                "ledger": "완료. 50개 모두 HubSpot에."
-            }
-        },
         "apps": {
             "caption": "{count, number}개 이상의 앱과 모든 MCP 서버",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "클라우드에서, 어디서나 내 워크스페이스.",
-        "lead": "동료는 노트북을 닫아도 자기 머신에서 연중무휴로 일해요. 어떤 화면에서든 확인하세요.",
-        "local": "직접 운영하고 싶나요? Rerun은 오픈 소스예요. <link>직접 호스팅하기</link>",
+        "title": "잠든 사이에도 일하는 야간 근무조.",
+        "line": {
+            "lead": "워크스페이스마다 전용 클라우드 컴퓨터가 있어요.",
+            "rest": "관리할 서버도, 켜 둘 Mac도 없어요."
+        },
         "web": "웹",
-        "scene": {
-            "ask": "최근 영업 인력 채용을 시작한 프랑스 SaaS 회사를 찾아 줘.",
-            "found": "회사 26곳 발견. 상위 3곳은 HubSpot에 넣었어요.",
-            "routine": "매주 월요일 9:00",
-            "composer": "메시지 보내기…",
-            "online": "연중무휴 온라인 · {time}"
+        "openSource": {
+            "title": "오픈 소스, 원하는 방식대로.",
+            "lead": "코드는 AGPL‑3.0으로 공개돼요.",
+            "rest": "코드를 읽거나, 내 서버에서 Rerun을 실행하세요."
         }
     },
     "tools": {
-        "title": "<chip>동료</chip>는 내 도구로 일해요, <even>사내 도구까지도요.</even>",
-        "count": "{count, number}개 이상의 연동, <own>MCP나 API로 내 도구도 연결할 수 있어요.</own>"
+        "title": "<keep>내 <chip>동료</chip>가</keep> 내 도구에서 일을 해요.",
+        "lines": {
+            "apps": "{count, number}개 이상의 앱, 내 도구는 MCP나 API로 연결해요.",
+            "noConnector": "커넥터가 없나요? 클라우드 컴퓨터에서 직접 열어요."
+        }
     },
     "useCases": {
         "title": "<chip>동료</chip>마다 일을 맡기세요.",

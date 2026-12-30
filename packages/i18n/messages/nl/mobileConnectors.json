@@ -44,6 +44,7 @@
         "coworkerApps": "Zijn apps",
         "serversAndKeys": "Servers en sleutels",
         "secret": "Geheim",
+        "api": "API",
         "server": "MCP-server",
         "addOnWeb": "Voeg een server of sleutel toe op {host}",
         "everyone": "Alle coworkers",
@@ -92,7 +93,17 @@
         "failedSignIn": "Het inloggen bij {name} is niet afgerond. Probeer opnieuw en accepteer de toegang die {name} vraagt.",
         "webOnly": "Deze app kiest zijn account op het web. Voeg hem toe via {host}.",
         "finePrintPlain": "{brand} wisselt informatie uit met {name} om je account te verbinden.",
-        "priceTitle": "Betaald met je {brand}-credits"
+        "priceTitle": "Betaald met je {brand}-credits",
+        "nameTitle": "Geef dit account een naam",
+        "nameFailed": "De naam kon niet worden opgeslagen. Probeer opnieuw."
+    },
+    "naming": {
+        "label": "Accountnaam",
+        "work": "Werk",
+        "personal": "Privé",
+        "required": "Geef dit account een naam.",
+        "taken": "Een ander {app}-account heeft deze naam al.",
+        "save": "Opslaan"
     },
     "access": {
         "title": "Wie kan hem gebruiken?",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "Alle coworkers raken hem kwijt.",
         "failed": "Opslaan mislukt",
         "posting": "Posten",
-        "askBeforePosting": "Vraag voor het posten"
+        "askBeforePosting": "Vraag voor het posten",
+        "value": "Waarde",
+        "replace": "Vervangen",
+        "replaced": "Vervangen"
     },
     "driveAccess": {
         "title": "Toegang",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "Voeg een account toe via {host}",
         "subscribe": "Kies een abonnement",
         "askAdmin": "Een beheerder koppelt de accounts",
+        "askAdminToBuy": "Vraag een beheerder om een account",
         "paused": "Gepauzeerd met de workspace",
         "managedFull": "Alle accounts zijn in gebruik",
         "trial": "{days} dagen gratis",
@@ -226,6 +241,15 @@
         "done": "Klaar",
         "mcp": "MCP-server",
         "key": "API-sleutel",
+        "api": "API",
+        "apiUrl": "Adres",
+        "methods": "Toegestane methodes",
+        "authBasic": "Basic",
+        "authBearer": "Bearer-token",
+        "authNone": "Geen",
+        "username": "Gebruikersnaam",
+        "password": "Wachtwoord",
+        "token": "Token",
         "name": "Naam",
         "url": "Server-URL",
         "header": "Header (optioneel)",

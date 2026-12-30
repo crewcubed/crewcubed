@@ -2,6 +2,7 @@
     "hero": {
         "title": {
             "lead": "<chip>AI 同事</chip> <nowrap>为您的企业而生。</nowrap>",
+            "leadTeam": "<chip>AI 团队</chip> <nowrap>为您的企业而生。</nowrap>",
             "tail": "可在任意 AI 上运行。"
         },
         "subtitle": "聊天机器人只会告诉您怎么做，AI 同事直接把事做完。把您已付费的大模型接入 Rerun，然后派活。",
@@ -94,8 +95,8 @@
                 },
                 "track-sales": {
                     "label": "跟踪销售",
-                    "ask": "盯着收入，真有变化再告诉我。",
-                    "request": "把两个下滑的客户发到 #sales"
+                    "ask": "每周一销售会议前过一遍销售管道，告诉我能不能完成目标。",
+                    "request": "发送 2 封跟进邮件"
                 },
                 "watch-competitors": {
                     "label": "监控竞争对手",
@@ -241,37 +242,37 @@
                 },
                 "track-sales": {
                     "steps": {
-                        "1": "汇总最近 30 天",
-                        "2": "阅读 54 笔进行中的交易",
-                        "3": "更新收入表"
+                        "1": "阅读 38 笔进行中的交易",
+                        "2": "查看每笔交易的最近动态",
+                        "3": "为每位负责人起草跟进邮件"
                     },
-                    "say": "本月收入涨 11%，达 $482k，但最大的五笔交易里有两笔倒退了。",
+                    "say": "已成交 $42k，预测 $31k：距 $90k 目标还差 $17k。",
                     "checks": {
-                        "stripe": "30 天 $482k",
-                        "hubspot": "读了 54 笔交易",
-                        "sheets": "更新 3 个工作表"
+                        "deals": "读了 38 笔交易",
+                        "activity": "2 笔 14 天以上无动静",
+                        "gmail": "起草 2 封跟进邮件"
                     },
-                    "found": "3 处变动，2 处是坏消息",
+                    "found": "3 笔交易决定本季度",
                     "cards": {
-                        "halden": {
-                            "name": "Halden Group",
-                            "meta": "$84,000",
-                            "line": "退回提案阶段，已过成交日"
+                        "larchmont": {
+                            "name": "Larchmont Freight",
+                            "meta": "$14,000",
+                            "line": "处于提案阶段，三笔中最大"
                         },
-                        "vessel": {
-                            "name": "Vessel",
-                            "meta": "$61,500",
-                            "line": "从成交退回谈判阶段"
+                        "halvorsen": {
+                            "name": "Halvorsen Dental",
+                            "meta": "$9,500",
+                            "line": "处于谈判阶段，最接近成交"
                         },
-                        "petra": {
-                            "name": "Petra",
-                            "meta": "$38,000",
-                            "line": "往前推进，从提案到成交"
+                        "brightline": {
+                            "name": "Brightline Studio",
+                            "meta": "$8,000",
+                            "line": "已演示，仍在最早阶段"
                         }
                     },
-                    "relay": "Petra 往前走，是因为对方销售副总裁昨天回复了。通话我已约好。",
-                    "reply": "好。工作日有变动就提醒我。",
-                    "routine": "每个工作日 8:00，有变动才报"
+                    "relay": "Brightline 看完演示要一份提案，我今天写好。",
+                    "reply": "两封都发吧。每周一开会前都这么做。",
+                    "routine": "每周一 8:00，销售会议前"
                 },
                 "watch-competitors": {
                     "steps": {
@@ -422,7 +423,7 @@
             }
         },
         "lines": {
-            "plans": "将您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok>、</keep><keep><gemini>Gemini</gemini> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 订阅接入 Rerun。",
+            "plans": "将您的 <keep><chatgpt>ChatGPT</chatgpt>、</keep><keep><claude>Claude</claude>、</keep><keep><grok>Grok</grok> 或</keep> <copilot>Microsoft 365 Copilot</copilot> 订阅接入 Rerun。",
             "work": "同事全天帮您找线索、做内容、处理行政等等，合上电脑也不停。"
         },
         "reviews": {
@@ -616,32 +617,6 @@
                 "view": "查看邮件"
             }
         },
-        "asks": {
-            "box": "财务",
-            "desk": "簿记员",
-            "requests": {
-                "figma": {
-                    "action": "续订 Figma 套餐，每年 $144",
-                    "resumes": "已续订。继续处理发票"
-                },
-                "aws": {
-                    "action": "支付 AWS 账单，$312",
-                    "resumes": "已支付。还剩 11 张发票"
-                }
-            }
-        },
-        "together": {
-            "desks": {
-                "scout": "潜在客户搜寻员",
-                "quill": "文案撰稿人",
-                "ledger": "CRM 管理员"
-            },
-            "says": {
-                "scout": "50 个新潜在客户，交给你了。",
-                "quill": "50 封邮件已起草，交给你了。",
-                "ledger": "搞定。50 个都进 HubSpot 了。"
-            }
-        },
         "apps": {
             "caption": "{count, number}+ 款应用，及任何 MCP",
             "beyond": "+{count, number}"
@@ -710,21 +685,24 @@
         }
     },
     "everywhere": {
-        "title": "您的工作区，在云端，也无处不在。",
-        "lead": "同事在自己的机器上 24/7 工作，合上电脑也不停。任何屏幕都能跟进。",
-        "local": "想自己运行？Rerun 是开源的。<link>自行托管</link>",
+        "title": "您睡觉时，夜班照常工作。",
+        "line": {
+            "lead": "每个工作区都有自己的云端电脑。",
+            "rest": "无需管理服务器，无需让 Mac 开着。"
+        },
         "web": "网页版",
-        "scene": {
-            "ask": "找出法国刚开始招聘销售人员的 SaaS 公司。",
-            "found": "找到 26 家公司。前 3 名已放进 HubSpot。",
-            "routine": "每周一 9:00",
-            "composer": "发送消息…",
-            "online": "24/7 在线 · {time}"
+        "openSource": {
+            "title": "开源，由您做主。",
+            "lead": "代码以 AGPL‑3.0 公开。",
+            "rest": "可阅读，或在自有服务器运行 Rerun。"
         }
     },
     "tools": {
-        "title": "<chip>同事</chip>使用您的工具工作，<even>内部工具也不例外。</even>",
-        "count": "{count, number}+ 项集成，<own>也可用 MCP 或 API 接入自有工具。</own>"
+        "title": "<keep>您的<chip>同事</chip></keep>在您的工具里完成工作。",
+        "lines": {
+            "apps": "{count, number}+ 款应用，自有工具用 MCP 或 API。",
+            "noConnector": "没有连接器？他们在自己的云端电脑上打开。"
+        }
     },
     "useCases": {
         "title": "给每位<chip>同事</chip>一份工作。",

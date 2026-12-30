@@ -1,8 +1,9 @@
 import { pendingQuestions, serializeAnswers } from '@rerun/contracts'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Alert, Pressable, TextInput, View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
+import { addPasteImagesListener, PASTE_TARGET_TEST_ID } from '@/chat/composer-paste'
 import { AppText } from '@/components/ui/AppText'
 import { Icon } from '@/components/ui/Icon'
 import * as Haptics from '@/lib/haptics'
@@ -11,11 +12,12 @@ import { useTheme } from '@/theme/theme'
 import { fonts, radius, spacing } from '@/theme/tokens'
 
 import { AttachmentStrip } from '../AttachmentStrip'
-import { attachFailureMessage, oneAfterAnother, type ComposerAttachment } from '../attachments'
-import { AttachMenu, RoundButton } from '../ComposerControls'
+import { attachFailureMessage, attachmentKey, imageAttachment, patchAttachment, type ComposerAttachment } from '../attachments'
+import { AttachToggle, RoundButton } from '../ComposerControls'
 import { useChiefWords } from '../crew-cubed-chief-words' // [CREW-CUBED]
 import { Markdown } from '../Markdown'
 import { useAttachmentPicker } from '../useAttachmentPicker'
+import { useAttachmentTransfers } from '../useAttachmentTransfers'
 import { useVoiceMessage, type VoiceSender } from '../useVoiceMessage'
 import { VoiceRecorderBar } from '../VoiceRecorderBar'
 import { HitlAction, HitlCard, HitlIcon } from './HitlCard'
@@ -59,11 +61,23 @@ function OptionRow({ index, label, description, selected, multiple, onPress }: {
     )
 }
 
-function AnswerInput({ value, onChangeText, onSubmit, placeholder, last, autoFocus }: { value: string; onChangeText: (text: string) => void; onSubmit: () => void; placeholder: string; last: boolean; autoFocus?: boolean }) {
+// The composer steps aside while a question waits, so the card's field takes the screenshots pasted into it.
+function AnswerInput({ value, onChangeText, onSubmit, onPasteImages, placeholder, last, autoFocus }: { value: string; onChangeText: (text: string) => void; onSubmit: () => void; onPasteImages?: (uris: string[]) => void; placeholder: string; last: boolean; autoFocus?: boolean }) {
     const t = useTranslations('mobileHitl.question')
     const theme = useTheme()
     const [focused, setFocused] = useState(false)
-    return <TextInput value={value} onChangeText={onChangeText} onSubmitEditing={onSubmit} submitBehavior="submit" returnKeyType={last ? 'send' : 'next'} multiline autoFocus={autoFocus} placeholder={placeholder} placeholderTextColor={theme.mutedForeground} accessibilityLabel={t('yourAnswer')} testID="hitl-answer" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={{ flex: 1, minHeight: 48, maxHeight: 160, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.md, borderRadius: radius.md, borderCurve: 'continuous', ...fieldOutline(theme, { focused }), backgroundColor: theme.background, color: theme.foreground, fontFamily: fonts.regular, fontSize: 16 }} />
+    const takesImages = Boolean(onPasteImages)
+    const onPasted = useEffectEvent((uris: string[]) => onPasteImages?.(uris))
+    useEffect(() => {
+        if (!focused || !takesImages) return
+        return addPasteImagesListener(onPasted)
+    }, [focused, takesImages])
+    return (
+        // Not collapsable: flattened by Fabric, the view would not be the field's native ancestor the paste looks for.
+        <View testID={PASTE_TARGET_TEST_ID} collapsable={false} style={{ flex: 1 }}>
+            <TextInput value={value} onChangeText={onChangeText} onSubmitEditing={onSubmit} submitBehavior="submit" returnKeyType={last ? 'send' : 'next'} multiline autoFocus={autoFocus} placeholder={placeholder} placeholderTextColor={theme.mutedForeground} accessibilityLabel={t('yourAnswer')} testID="hitl-answer" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={{ flex: 1, minHeight: 48, maxHeight: 160, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.md, borderRadius: radius.md, borderCurve: 'continuous', ...fieldOutline(theme, { focused }), backgroundColor: theme.background, color: theme.foreground, fontFamily: fonts.regular, fontSize: 16 }} />
+        </View>
+    )
 }
 
 // The web's "Something else" row: a pencil and a label until it is tapped, then the field itself.
@@ -108,6 +122,12 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
 
     const picker = useAttachmentPicker(answerAt(index).files, files => setAnswers(withAnswer(index, { ...answerAt(index), files })))
 
+    const transfers = useAttachmentTransfers(
+        answers.flatMap(answer => answer.files),
+        (key, change) => setAnswers(current => current.map(answer => ({ ...answer, files: patchAttachment(answer.files, key, change) }))),
+        upload
+    )
+
     const voice: VoiceSender | undefined = transcribe
         ? {
               transcribe,
@@ -130,7 +150,9 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
         sent.current = true
         setSending(true)
         try {
-            const paths = upload ? await oneAfterAnother(next, answer => oneAfterAnother(answer.files, upload)) : next.map(() => [])
+            const paths: string[][] = []
+            for (const answer of next) paths.push((await transfers.settle(answer.files)).map(arrived => arrived.path))
+            transfers.handOver()
             onAnswer(serializeAnswers(questions.map((item, at) => ({ question: item.question, answers: [...(next[at]?.picked ?? []), next[at]?.typed.trim() ?? ''], attachments: paths[at] }))))
         } catch (error) {
             sent.current = false
@@ -166,7 +188,14 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
         if (!questions[at].multiple) setAnswers(withAnswer(at, { ...EMPTY, files: answerAt(at).files }))
     }
 
-    const type = (at: number, typed: string) => setAnswers(withAnswer(at, { ...answerAt(at), typed }))
+    // Both functional: a paste of an image and its text hands both over before the card draws again.
+    const type = (at: number, typed: string) => setAnswers(current => current.map((value, step) => (step === at ? { ...value, typed } : value)))
+
+    const pasteImages = (at: number, uris: string[]) => {
+        const current = answerAt(at).files
+        const files = picker.keepFitting(current, uris.map((uri, offset) => imageAttachment(uri, current.length + offset)))
+        setAnswers(all => all.map((value, step) => (step === at ? { ...value, files } : value)))
+    }
 
     const skip = () => {
         setOpen(index, false)
@@ -174,6 +203,7 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
     }
 
     const startRecording = async () => {
+        if (picker.panel.shown) picker.panel.close({ toKeyboard: false })
         recordingAt.current = index
         if (questions[index].options.length > 0) openCustom(index)
         if (await recorder.start()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -188,7 +218,7 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
         </>
     ) : (
         <>
-            {upload && <AttachMenu onPhotos={picker.pickPhotos} onCamera={picker.takePhoto} onFiles={picker.pickFiles} disabled={sending} />}
+            {upload && <AttachToggle panel={picker.panel} disabled={sending} />}
             {transcribe && <RoundButton symbol="mic" label={t('question.record')} tone="plain" disabled={sending} onPress={() => void startRecording()} />}
             <HitlAction label={t('actions.skip')} onPress={skip} disabled={sending} />
             <HitlAction label={last ? t('actions.send') : t('actions.next')} primary onPress={() => advance(answers)} disabled={sending} />
@@ -207,7 +237,7 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
                     const answer = answerAt(at)
                     const live = recorder.status !== 'idle' && at === recordingAt.current ? recorder.status : null
                     const input = (placeholder: string, autoFocus?: boolean) =>
-                        live ? <VoiceRecorderBar status={live} error={recorder.error} getLiveState={recorder.getLiveState} /> : <AnswerInput value={answer.typed} onChangeText={text => type(at, text)} onSubmit={() => advance(answers, at)} placeholder={placeholder} last={at === questions.length - 1} autoFocus={autoFocus} />
+                        live ? <VoiceRecorderBar status={live} error={recorder.error} getLiveState={recorder.getLiveState} /> : <AnswerInput value={answer.typed} onChangeText={text => type(at, text)} onSubmit={() => advance(answers, at)} onPasteImages={upload && !sending ? uris => pasteImages(at, uris) : undefined} placeholder={placeholder} last={at === questions.length - 1} autoFocus={autoFocus} />
                     return (
                         <>
                             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingRight: spacing.xl }}>
@@ -226,7 +256,7 @@ export function QuestionWidget({ pending, onAnswer, onDismiss, upload, transcrib
                                     {t('question.selectAll')}
                                 </AppText>
                             )}
-                            {answer.files.length > 0 && <AttachmentStrip attachments={answer.files} onRemove={uri => setAnswers(withAnswer(at, { ...answer, files: answer.files.filter(file => file.uri !== uri) }))} />}
+                            {answer.files.length > 0 && <AttachmentStrip attachments={answer.files} onRemove={key => setAnswers(withAnswer(at, { ...answer, files: answer.files.filter(file => attachmentKey(file) !== key) }))} />}
                             {step.options.length === 0 ? (
                                 <View style={{ flexDirection: 'row' }}>{input(t('question.typeAnswer'))}</View>
                             ) : (

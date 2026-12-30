@@ -22,6 +22,9 @@
         "small": "Mic",
         "default": "Implicit",
         "large": "Mare",
+        "chatWidth": "Lățimea chatului",
+        "wide": "Lat",
+        "full": "Complet",
         "enterKey": "Tasta Enter",
         "enterKeySend": "Trimite",
         "enterKeyNewLine": "Rând nou",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Ferestrele și listele apar fără mișcare.",
         "reduceMotionSystem": "Sistemul dumneavoastră reduce deja animațiile",
         "holidayTheme": "Temă de sărbători",
-        "holidayThemeHint": "Căciuli de Moș Crăciun și zăpadă, până pe 6 ianuarie"
+        "holidayThemeHint": "Căciuli de Moș Crăciun și zăpadă, până pe 6 ianuarie",
+        "voice": "Voce",
+        "readAloud": "Citește cu voce",
+        "readAloudHint": "Fiecare răspuns nou al unui coworker este citit imediat ce sosește."
     },
     "microphone": {
         "title": "Microfon",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Cheie de securitate",
             "passkey": "Cheie de acces"
+        },
+        "password": {
+            "title": "Parolă",
+            "notSet": "Nesetată",
+            "changed": "Schimbată: {date}",
+            "set": "Setați parola",
+            "change": "Schimbați",
+            "stepTitle": "Parolă",
+            "save": "Salvați parola",
+            "saved": "Parolă salvată"
         }
     },
     "overview": {

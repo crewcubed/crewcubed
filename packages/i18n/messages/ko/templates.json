@@ -9,6 +9,7 @@
         "openOne": "하나를 열고 설치를 시작하세요. 필요한 것을 함께 연결해요.",
         "landedInactive": "비활성 상태로 도착했어요. 요금제에 빈 동료 슬롯이 없어요.",
         "agentLanded": "\"{name}\" 동료가 보드에 도착했어요",
+        "teamLanded": "{count, plural, other {동료 #명이 보드에 도착했어요}}",
         "openIt": "동료를 열고 설치를 시작하세요. 필요한 것을 함께 연결해요.",
         "webhooksMoved": "{count, plural, other {웹훅 #개의 URL이 바뀌었어요. 서비스가 복사본의 주소를 가리키도록 바꾸세요.}}",
         "schedulesDoubled": "{count, plural, other {일정 #개가 복사본에서도 실행돼요. 작업이 두 번 실행되면 안 된다면 끄세요.}}",
@@ -94,7 +95,7 @@
             "filtered": "이 필터에 맞는 템플릿이 없어요",
             "none": "아직 템플릿이 없어요",
             "selfHosted": "동료를 채용한 다음 템플릿으로 저장하세요.",
-            "cloud": "직접 만들어 Rerun에서 판매하세요.",
+            "cloud": "직접 만들거나, 내 브랜드로 동료를 판매하세요.",
             "become": "Rerun 전문가 되기"
         }
     },
@@ -248,6 +249,7 @@
             "flaggedKept": "인증 정보가 있어 보이는 파일 {total}개 중 {kept}개가 아직 포함되어 있어요. 아카이브에 함께 들어가요.",
             "flaggedOut": "{count, plural, other {파일 #개}}에 인증 정보가 있어 보여요. 아카이브에서 제외돼요.",
             "install": "설치",
+            "chiefOfStaff": "Chief of Staff",
             "filesGroup": "파일",
             "hideFolder": "폴더 숨기기",
             "showFolder": "폴더 보기",

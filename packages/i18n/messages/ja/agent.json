@@ -97,6 +97,19 @@
                 "description": "メッセージは完全に削除されます。残す場合は代わりにアーカイブしてください。",
                 "confirm": "削除"
             }
+        },
+        "folders": {
+            "title": "フォルダ",
+            "new": "新規フォルダ",
+            "name": "フォルダ名",
+            "rename": "名前を変更",
+            "delete": "フォルダを削除",
+            "moreFor": "{name}のその他の操作",
+            "moveTo": "フォルダに移動",
+            "takeOut": "フォルダから出す",
+            "path": "フォルダのパス",
+            "up": "1つ上の階層へ",
+            "empty": "空のフォルダ"
         }
     },
     "agentComputerThumbnail": {
@@ -148,7 +161,10 @@
     "sessionRename": {
         "rename": "名前を変更",
         "label": "会話の名前",
-        "failed": "名前を変更できませんでした。もう一度お試しください。"
+        "failed": "名前を変更できませんでした。もう一度お試しください。",
+        "copySessionId": "セッションIDをコピー",
+        "sessionIdCopied": "セッションIDをコピーしました",
+        "sessionIdCopyFailed": "セッションIDをコピーできませんでした"
     },
     "threadBranch": {
         "needs": "対応待ち",
@@ -458,6 +474,9 @@
             "label": "確認なしで支払う",
             "description": "費用の承認を省略し、あなたが不在の間もスケジュール実行や委任されたタスクが有料データを使えるようにします。"
         },
+        "skillWriting": {
+            "label": "スキルの作成と編集"
+        },
         "keepConsentBanners": {
             "label": "Cookie バナーを残す",
             "description": "同意バナーをページに残し、何も承諾しません。初めての訪問者と同じようにサイトを確認できます。"
@@ -549,6 +568,18 @@
         "verificationNoneHelper": "URLを知っている人なら誰でも実行を開始できます。",
         "verificationHmacHelper": "送信元は共有シークレットで元の本文に署名します。署名が間違っているか、ない呼び出しは拒否されます。",
         "verificationBodyTokenHelper": "送信元は共有トークンを本文に含めます。トークンは確認された後、コワーカーがペイロードを見る前に取り除かれます。",
+        "verificationJwt": "署名付きトークン（JWT）",
+        "verificationJwtHelper": "送信元は秘密鍵（RS256またはES256）で短期間有効なトークンに署名します。有効期限は1時間以内でjtiが必要です。各トークンは一度だけ使えます。",
+        "publicKey": "Vaultの公開鍵",
+        "publicKeyHelper": "送信元の公開鍵を1行で保持する変数：改行を \\n にした PEM、その base64、JWK または JWKS。",
+        "jwtHeader": "トークンのヘッダー",
+        "jwtHeaderHelper": "トークンを含むヘッダーです。前に「Bearer 」が付いていても問題ありません。",
+        "jwtIssuer": "発行者",
+        "jwtIssuerHelper": "設定すると、トークンのissが一致する必要があります。",
+        "jwtAudience": "オーディエンス",
+        "jwtAudienceHelper": "設定すると、トークンのaudにこの値が含まれている必要があります。",
+        "trusted": "検証済みの呼び出しを信頼",
+        "trustedHelper": "検証を通った呼び出しは、仕込まれた指示のスキャンなしで実行を開始します。コワーカーがツールで読み取る内容は引き続きスキャンされます。",
         "secret": "Vaultのシークレット",
         "secretPlaceholder": "変数を選択",
         "secretHelper": "このコワーカーに紐づけた変数のみ表示されます。",
@@ -763,14 +794,13 @@
         "manage": "接続を管理"
     },
     "coworkerRoutes": {
-        "title": "ルート",
-        "workspaceRoutes": "ワークスペースのルート",
-        "ownRoutes": "独自のルート",
         "followsReason": "このコワーカーのルートを変更するには、カスタマイズしてください",
         "customize": "カスタマイズ",
         "reset": "ワークスペースのルートを使用",
         "editWorkspace": "ワークスペースのルートを編集",
-        "full": "ルートは最大{max}件"
+        "full": "ルートは最大{max}件",
+        "resetToBox": "{box}のルートを使用",
+        "editBox": "{box}のルートを編集"
     },
     "runModelField": {
         "label": "モデル",
@@ -900,29 +930,30 @@
         "cancel": "キャンセル",
         "packing": "コワーカーをまとめています…",
         "createLink": "リンクを作成",
+        "addCoworkers": "コワーカーを追加",
         "carried": {
             "memories": "{count, plural, other {#件のメモリ}}",
-            "database": "データベース（{size}、シークレットのスキャンなし）",
+            "database": "{count, plural, other {データベース（{size}、シークレットのスキャンなし）}}",
             "files": "{count, plural, other {#件のワークスペースファイル}}"
         },
         "confirmTitle": "{name}をデータと一緒に送りますか？",
-        "confirmDescription": "コピーには{items}が含まれます。取り消すまで、リンクを持っている人は誰でもそのすべてを読めます。"
+        "confirmDescription": "{count, plural, other {コピーには{items}が含まれます。取り消すまで、リンクを持っている人は誰でもそのすべてを読めます。}}"
     },
     "shareAgentLink": {
         "label": "共有リンク",
-        "reused": "このコワーカーには同じ回答のリンクがすでにあったため、2つ目のコピーを作らずにそちらを表示しています。",
-        "fresh": "このリンクを持っている人は誰でも、このコワーカーのコピーを自分のボードに追加できます。いつでも取り消せます。",
+        "reused": "{count, plural, =1 {このコワーカーには同じ回答のリンクがすでにあったため、2つ目のコピーを作らずにそちらを表示しています。} other {これらのコワーカーには同じ回答のリンクがすでにあったため、2つ目のコピーを作らずにそちらを表示しています。}}",
+        "fresh": "{count, plural, =1 {このリンクを持っている人は誰でも、このコワーカーのコピーを自分のボードに追加できます。いつでも取り消せます。} other {このリンクを持っている人は誰でも、この#人のコワーカーのコピーを自分のボードに追加できます。いつでも取り消せます。}}",
         "copy": "共有リンクをコピー"
     },
     "shareAgentSend": {
-        "alwaysTitle": "いつも一緒に",
+        "alwaysTitle": "{count, plural, other {いつも一緒に}}",
         "always": {
-            "personality": "パーソナリティ",
-            "skills": "スキル",
-            "routines": "ルーティン",
-            "webhooks": "Webhook"
+            "personality": "{count, plural, other {パーソナリティ}}",
+            "skills": "{count, plural, other {スキル}}",
+            "routines": "{count, plural, other {ルーティン}}",
+            "webhooks": "{count, plural, other {Webhook}}"
         },
-        "dataTitle": "データ（必要なら）",
+        "dataTitle": "{count, plural, other {データ（必要なら）}}",
         "memories": "メモリ",
         "memoriesCount": "{count, plural, other {#件のメモリ}} · {size}",
         "memoriesEmpty": "まだ何も記憶していません",
@@ -971,9 +1002,7 @@
     "sharedLinksSection": {
         "revokeFailed": "このリンクを取り消せませんでした",
         "revoked": "リンクを取り消しました",
-        "revokedDescription": "リンクに含まれていたコピーは削除されました。今リンクを開いても何も得られません。",
-        "label": "共有リンク",
-        "helper": "リンクを持っている人は誰でも、このコワーカーのコピーを自分のボードに追加できます。",
+        "revokedDescription": "{count, plural, other {リンクに含まれていたコピーは削除されました。今リンクを開いても何も得られません。}}",
         "carried": {
             "memories": "メモリ",
             "database": "データベース",
@@ -982,9 +1011,10 @@
         "notUsed": "まだ使われていません",
         "added": "{count, plural, other {#回追加されました}}",
         "agentOnly": "コワーカーのみ、データなし",
+        "with": "一緒に: {names}",
         "copy": "共有リンクをコピー",
         "revokeTitle": "この共有リンクを取り消しますか？",
-        "revokeDescription": "リンクに含まれるコピーはすぐに削除されます。すでにコワーカーを追加した人の分はそのまま残ります。",
+        "revokeDescription": "{count, plural, =1 {リンクに含まれるコピーはすぐに削除されます。すでにコワーカーを追加した人の分はそのまま残ります。} other {リンクに含まれる#件のコピーはすぐに削除されます。すでにコワーカーを追加した人の分はそのまま残ります。}}",
         "revoke": "取り消す",
         "revokeLabel": "このリンクを取り消す"
     },
@@ -1071,9 +1101,6 @@
     "accessSummary": {
         "youManage": "あなたはこのコワーカーを管理しています",
         "youCanUse": "あなたはこのコワーカーを利用できます",
-        "youManageViaBox": "Box {box}を通じて、あなたはこのコワーカーを管理しています",
-        "youCanUseViaBox": "Box {box}を通じて、あなたはこのコワーカーを利用できます",
-        "viaBox": "Box {box}経由",
         "everyone": "ワークスペースの全員",
         "adminsOnly": "管理者のみ",
         "peopleViaBox": "{count, plural, other {#人}}、Box {box}経由"
@@ -1118,10 +1145,6 @@
     "agentPanel": {
         "coworkerCard": "コワーカーカード"
     },
-    "agentAccessRow": {
-        "label": "アクセス",
-        "manage": "アクセスを管理"
-    },
     "agentCombobox": {
         "unassigned": "未割り当て",
         "selectMany": "コワーカーを選択",
@@ -1145,6 +1168,11 @@
         "needsSetup": {
             "label": "このコワーカーはインストール後に設定が必要ですか？",
             "helper": "一度だけ回答してください。インストールする人に結果が表示されるため、未回答のコワーカーは公開できません。"
+        },
+        "chiefOfStaff": {
+            "label": "Chief of Staffにインストール手順を従わせますか？",
+            "helper": "このテンプレートをインストールした各ワークスペースで、最初のメッセージとして送信されます。",
+            "instructionsHelper": "Chief of Staffに宛てた内容です。Chief of Staffがこれを読み、順を追ってメンバーを迎えます。"
         },
         "instructions": {
             "label": "インストール手順",
@@ -1179,35 +1207,41 @@
         "name": "名前",
         "inactive": "このコワーカーは無効なため、設定の読み込みも変更もできません。",
         "active": {
-            "onLabel": "オン",
-            "offLabel": "オフ",
-            "onHelper": "応答し、ルーティンを実行し、トリガーに反応します。",
-            "offHelper": "実行されず、費用もかかりません。すべて保持されます。",
             "noFreeSlot": "プランにコワーカーの空き枠がありません。他のコワーカーをオフにするか、アップグレードしてください。",
             "switchedOn": "{name}をオンにしました",
             "switchedOff": "{name}をオフにしました",
             "switchOnFailed": "このコワーカーをオンにできませんでした",
             "switchOffFailed": "このコワーカーをオフにできませんでした"
         },
-        "soul": {
-            "label": "ソウル（システムプロンプト）",
-            "dialogTitle": "システムプロンプトを編集",
-            "placeholder": "あなたは..."
-        },
         "verbosity": {
-            "label": "回答の長さ",
-            "helper": "作業量ではなく、回答の長さを決めます。",
             "minimal": "最小",
             "concise": "簡潔",
             "normal": "標準",
             "detailed": "詳細"
         },
         "notifications": {
-            "label": "通知",
-            "choose": "受け取る通知を選択"
+            "label": "通知"
         },
         "delete": "コワーカーを削除",
-        "deleteButton": "削除"
+        "deleteButton": "削除",
+        "groups": {
+            "identity": "基本情報",
+            "answers": "回答",
+            "access": "アクセスと通知"
+        },
+        "rows": {
+            "active": "有効",
+            "instructions": "指示",
+            "emptyInstructions": "指示を書く",
+            "replyLength": "回答の長さ",
+            "routing": "スマートルーティング",
+            "routes": "{count, plural, other {ルート#件}}",
+            "backups": "バックアップモデル",
+            "noBackups": "なし",
+            "people": "メンバー",
+            "links": "共有リンク",
+            "variables": "変数"
+        }
     },
     "coworkerLook": {
         "color": "色",
@@ -1426,7 +1460,8 @@
         "placeCaption": "ボードに置けば、すぐに動かせます。",
         "trialAdd": "無料トライアルを始めて追加",
         "planAdd": "月額{price}で購読して追加",
-        "add": "ボードに追加"
+        "add": "ボードに追加",
+        "addAll": "{count, plural, =1 {ボードに追加} other {#人すべてをボードに追加}}"
     },
     "schedule": {
         "onceOn": "1回のみ、{date}",
@@ -1470,8 +1505,7 @@
     "memberInstructions": {
         "label": "あなたの指示",
         "helper": "Chief of Staffがあなたをどう呼び、どう一緒に働くか。あなたにだけ表示され、あなたのすべての会話でChief of Staffが従います。最大{max, number}文字です。",
-        "dialogTitle": "Chief of Staffへのあなたの指示",
-        "placeholder": "下の名前で呼ばないでください。回答は短くしてください。"
+        "dialogTitle": "Chief of Staffへのあなたの指示"
     },
     "coworkerBackups": {
         "workspaceChain": "ワークスペースのチェーン",
@@ -1527,7 +1561,6 @@
         "copy": "アドレスをコピー",
         "senderNameLabel": "送信者名",
         "allowedLabel": "追加で許可",
-        "allowedHelper": "ワークスペースのメンバーは常に送信できます。",
         "addSender": "送信者を追加",
         "addPlaceholder": "name@company.com / @company.com",
         "add": "追加",
@@ -1542,16 +1575,55 @@
             "ignore": "無視"
         },
         "addressInput": "アドレス",
-        "locked": "名前変更後も維持",
         "availability": {
             "checking": "確認中",
             "taken": "使用済み",
             "availableForGood": "利用可能。後から変更できません",
             "failed": "確認できませんでした。再試行中"
         },
-        "pick": "{address}を使う"
+        "pick": "{address}を使う",
+        "offForWorkspace": "ワークスペース全体でオフ",
+        "listLabel": "許可リスト",
+        "newAddress": "新しいアドレス",
+        "newAddressConfirm": "以前のアドレスは使えなくなります。",
+        "change": "変更",
+        "cancel": "キャンセル",
+        "level": {
+            "open": {
+                "title": "オープン",
+                "description": "メンバーとリストのアドレス。自分で対応します。"
+            },
+            "strict": {
+                "title": "厳格",
+                "description": "リストのアドレスのみ。対応前に確認します。"
+            },
+            "off": {
+                "title": "オフ",
+                "description": "メールを受信しません。"
+            }
+        },
+        "levelLabel": "メール"
     },
     "coworkerRequests": {
         "askedBy": "{name} の依頼 · {title}"
+    },
+    "shareTeam": {
+        "title": "コワーカーを共有",
+        "full": "コワーカー{max}人（リンクの上限）",
+        "confirmTitle": "{count, plural, other {#人のコワーカーをデータと一緒に送りますか？}}",
+        "description": "{count, plural, =0 {送るコワーカーを選択} other {コワーカー#人、リンク1つ}}",
+        "packing": "{count, plural, other {#人のコワーカーをまとめています…}}",
+        "selectAll": "すべて選択",
+        "clear": "クリア",
+        "search": "コワーカーを検索",
+        "nobody": "まだいません",
+        "leftBehind": "{from}は{to}に仕事を引き継ぎます",
+        "add": "追加"
+    },
+    "sharedTeam": {
+        "names": "{count, plural, other {{names}ほか#人}}",
+        "sentBy": "{count, plural, other {{name}さんから#人のコワーカーが届きました。}}",
+        "sentBySomeone": "{count, plural, other {#人のコワーカーが届きました。}}",
+        "apps": "接続するアプリ"
     }
 }

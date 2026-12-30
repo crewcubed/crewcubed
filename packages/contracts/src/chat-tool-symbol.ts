@@ -30,6 +30,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     computer: 'monitor',
     computer_open_app: 'monitor',
     web_fetch: 'globe',
+    api_request: 'globe',
     web_search: 'search',
     WebSearch: 'search',
     x_search: 'search',
@@ -67,6 +68,8 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     team_list_runs: 'history',
     team_get_run: 'history',
     ai_status: 'gauge',
+    set_own_model: 'gauge',
+    my_capabilities: 'settings',
 
     schedule_list: 'calendar',
     schedule_create: 'calendar',
@@ -123,6 +126,8 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     rerun_hub_unpublish_file: 'trash',
     rerun_hub_list_published: 'list',
     rerun_hub_show_published: 'globe',
+    rerun_hub_list_threads: 'history',
+    rerun_hub_show_conversations: 'history',
 
     task_complete: 'send',
 
@@ -158,6 +163,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     get_run: 'activity',
     cancel_run: 'stop',
     list_conversations: 'list',
+    show_conversations: 'history',
     archive_conversations: 'folder',
     restore_conversations: 'refresh',
     delete_conversations: 'trash',
@@ -172,6 +178,7 @@ const SYMBOL_OF_TOOL: Record<LabelledTool, ToolSymbol> = {
     rename_vault_entry: 'pencil',
     delete_vault_entry: 'trash',
     add_vault_entry: 'plus',
+    move_variable_to_vault: 'lock',
     open_vault: 'lock',
     send_message: 'send',
     list_pending_cards: 'inbox',

@@ -23,6 +23,7 @@ The Vault lives on your workspace's machine. On Rerun Cloud, the entry stays dis
 | **Apps** | Apps of the library you signed in to, one entry per account, and the accounts of paid apps |
 | **MCP server** | A server of your own, by address or by command |
 | **Secret** | A key or a token your coworkers read as a variable |
+| **API** | An HTTPS API your coworkers call without a shell, with credentials they never see |
 
 The Vault opens on a column on the left, like the settings:
 
@@ -30,7 +31,7 @@ The Vault opens on a column on the left, like the settings:
 - **Discover**, open first: the **Featured** apps, then each category with five of its apps and a tile that opens the rest.
 - **Installed**, once the Vault holds something: one tile per account, server or secret, with the coworkers that use it and its status when it needs a hand, like **Signed out**. Click a tile to open it.
 - **Categories**, each with how many apps it has. A category opens on its logos going by, then a tile per app.
-- **Custom**, at the bottom, adds an [MCP server](#add-an-mcp-server) or a [secret](#add-a-secret).
+- **Custom**, at the bottom, adds an [MCP server](#add-an-mcp-server), a [secret](#add-a-secret) or an [API](#add-an-api).
 
 Each app tile reads **Connect** when the Vault holds no account of it, and **Manage**, with a green dot, when it does. On a narrow screen, the column lies across the top of the Vault and scrolls sideways. The [iPhone app](/iphone-app#what-you-can-do) has its own Vault, under **Vault and connectors** in its menu.
 
@@ -99,13 +100,13 @@ A refusal from the app itself, like a document not shared with the account, leav
 
 <Steps>
   <Step title="Find the app">
-    Pick it on **Discover** or in its category, or type its name in **Search apps**, then click **Connect**. For a server or a key of your own, click **Custom** at the bottom of the column, then **MCP server** or **Secret**.
+    Pick it on **Discover** or in its category, or type its name in **Search apps**, then click **Connect**. For a server or a key of your own, click **Custom** at the bottom of the column, then **MCP server**, **Secret** or **API**.
   </Step>
   <Step title="Sign in or fill the form">
     For an app, sign in or paste its key. A key is [tested](/agents/apps#the-connection-test) before the app shows **Connected**. Apps like Gmail, Google Drive and Outlook sign in here too, with no coworker needed. In the [desktop app](/desktop-app), the sign-in opens in your browser and the app picks it up once you approve. LinkedIn Pro and WhatsApp Pro carry a **Pro** badge and open their own window, where you connect the account and its slot: the account then opens in the Vault. See the forms below for a server or a secret.
   </Step>
   <Step title="Name the account">
-    Once an app is signed in, **Name this account** asks for its **Account name**, filled with what the sign-in reported, like its email, or with the app and a number, like `Gmail 2`. Pick one that tells it apart, type your own or click **Work** or **Personal**, then **Save**. **Save** stays off while the name is empty or already taken by another account of the same app. Leave the page without saving and the account keeps the name its sign-in reported: you can [rename it](#rename-an-account) later.
+    Once an app is signed in, **Name this account** asks for its **Account name**, filled with who the account is, as the app reports it: its email, its YouTube channel, its Instagram `@`, its Microsoft address. An app that does not say gets its name and a number, like `Gmail 2`. Pick one that tells it apart, type your own or click **Work** or **Personal**, then **Save**. **Save** stays off while the name is empty or already taken by another account of the same app. Leave the page without saving and the account keeps the name its sign-in reported: you can [rename it](#rename-an-account) later.
   </Step>
   <Step title="Pick its coworkers">
     The entry opens once it is named (an MCP server or a secret opens once it is added): switch it on for the coworkers that should use it. See [Share an entry](#share-an-entry).
@@ -126,6 +127,25 @@ Click **Add secret**.
 
 A coworker the secret is lent to is told the variable's name and the entry it comes from, not its value. It uses that variable in its commands and scripts before it asks you for a key. An MCP server the coworker registers itself cannot read it: to give a server the key, add that server to the Vault with the key in its **API key** field. An MCP server of the Vault cannot read it either: a server the machine starts by command reads only the variables of its own entry, never a secret's nor the coworker's own, so give it the key as an environment variable of its entry.
 
+A key already given to one coworker, or to your [Chief of Staff](/chief-of-staff), in the masked form of a chat is kept as its own variable. Ask your Chief of Staff to put it in the Vault: it moves it into a new secret lent to the coworkers you name, or to every coworker, and the variable leaves the coworker that held it. The value stays on your workspace's machine and never enters the chat. It takes the same rights as adding a secret, and the right to change the variables of the one that held it: Can manage on its Box for a coworker, the role that configures the Chief of Staff for the Chief of Staff (Admin by default). A key that one of its apps or its own MCP servers reads stays where it is: they read only its own variables, never the Vault, so the Chief of Staff says what reads it instead of moving it.
+
+### Add an API
+
+An API lets a coworker call a REST API over HTTPS on its own, without a shell, a browser or an MCP server, and without ever seeing its credentials. Click **Custom**, then **API**.
+
+| Field | What to enter |
+| --- | --- |
+| **Name** | What people and coworkers call it, like `Planning API` |
+| **Address** | Its `https://` address, like `https://api.example.com/v1`. Requests stay under it: same host, same path or below |
+| **Allowed methods** | The methods coworkers may use: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`. Only `GET` is checked at first |
+| **Authentication** | **Basic** (a username and a password, or one of them alone for an API that takes its key as the username), **Bearer token**, or **None** |
+
+Click **Add API**. The entry opens: switch it on for the coworkers that should call it.
+
+A coworker holding the API calls it with its **API Request** tool: a method, a path under the address, and a body for `POST`, `PUT` and `PATCH`. Your machine adds the `Authorization` header to each request itself. The username, the password and the token are never a variable of the coworker, never in its prompt, and never in the chat: the step shows `Authorization: Basic ••••••`, and a value an API sends back is masked the same way. A request to another address or with a method you did not allow is refused before anything is sent. A redirect the API answers is shown, never followed, so the credentials never leave its address. A coworker on the [Read only](/agents/configure#presets) preset only gets `GET`. The address and its methods are shown in the entry; to change them, delete the entry and add it again. Your workspace's machine needs its latest update to keep an API.
+
+In the [mobile app](/iphone-app#what-you-can-do), **Add your own server or key** adds an API the same way.
+
 ### Add an MCP server
 
 | Field | What to enter |
@@ -140,7 +160,7 @@ A coworker the secret is lent to is told the variable's name and the entry it co
 
 Click **Add server**. A server added with an API key or a header never tries a browser sign-in: it is tested at once, with the same [steps as an app](/agents/apps#the-connection-test), Rerun calls it with your key and lists its tools. When nothing answers at its address (no such host, a refused connection, a 404), the address is outlined with **Server unreachable** and the entry is not added; when it refuses the key (401 or 403), the key is outlined. When its bot protection turns Rerun's servers away (a Cloudflare challenge: a 403 with a "Just a moment..." page, while your own browser gets through), the step **Server** fails on **… blocks Rerun** and the entry is not added, whatever the key: ask whoever runs the server to let Rerun through, or [run it from your computer](/computers#an-mcp-server-on-the-computer). A server that is down or slow is added all the same, marked **No answer**: **Close** opens its entry. A remote server added with the API key left empty offers to sign in from its entry. One that turns away a call without a key opens on **Sign-in required**, even when it answers so only once Rerun lists its tools: click **Connect**, or add it again with its API key. One that answers without it shows **Connected**, and you can still sign in with **Reconnect** at the top right, then **Connect**. A server added with an OAuth app opens on **Sign-in required**: **Connect** opens the provider's consent page for your app, from the same Rerun address as the **Redirect URI**, and the token is then renewed with your secret, sent the way you chose. A coworker that needs the sign-in sends you there, it cannot start it from the chat. See [what a server of your own needs](/agents/apps#missing-an-app) to sign in by OAuth.
 
-In the [mobile app](/iphone-app#what-you-can-do), **Add your own server or key** under the catalog of **Vault and connectors** adds a remote server with its name, its address and, if it takes one, a header and its value, or a secret with its name, its variable and its value. A server without a key of its own signs in in the app's browser once added. A command, an OAuth app of your own, several headers or a pasted JSON config are added from the web.
+In the [mobile app](/iphone-app#what-you-can-do), **Add your own server or key** under the catalog of **Vault and connectors** adds a remote server with its name, its address and, if it takes one, a header and its value, or a secret with its name, its variable and its value. A server without a key of its own signs in in the app's browser once added. A command, an OAuth app of your own, several headers or a pasted JSON config are added from the web. A secret opens its entry in the app too, where **Value** replaces it.
 
 Once signed in, the server's token is renewed for you, once for every coworker using the entry: before a call made in the last minute of its life, and as soon as the server refuses it, in which case the call is made again once with the new token. A conversation that lasts longer than the token goes on without a new sign-in. Only a token the server still refuses after it was renewed sends the coworker back to you, to connect the entry again. Rerun waits 20 seconds for a server to answer when it connects, and 60 seconds for a tool that gives no news; a tool that keeps reporting its progress is waited on for up to an hour.
 
@@ -190,7 +210,7 @@ The entry also lists the names of its **Variables**, never their values.
 
 Open an app's entry and click the pencil next to its name, at the top. Type a name, up to 60 characters, like `Acme org` or `Personal`, then press Enter or click elsewhere. Escape cancels.
 
-The name replaces the account line under the app's name everywhere: in the Vault, in a coworker's **Apps** tab, on the **Use** button of an app card in the chat, and in what coworkers read about their apps. Signing in to the account again keeps it.
+The name replaces the account line under the app's name everywhere: in the Vault, in a coworker's **Apps** tab, on the **Use** button of an app card in the chat, and in what coworkers read about their apps. Signing in to the account again keeps it, unless it was only the app's name and a number, like `Instagram 2`: that one gives way to the name the new sign-in reports. A name saved as the sign-in reported it, like an email, goes too when you sign in to another account.
 
 To go back to the name the account had, empty the field and press Enter: the field shows that name while it is empty.
 
@@ -199,6 +219,12 @@ To go back to the name the account had, empty the field and press Enter: the fie
 Open the secret and click the pencil next to its name, at the top. Type the new name, up to 120 characters, then press Enter or click elsewhere. Escape cancels, and so does an empty field: a secret always keeps a name.
 
 Only the name changes. The values, the variable coworkers read them under, and the coworkers that use it stay as they are, so nothing has to be typed again and the coworkers keep working. The new name shows in the Vault, in a coworker's **Apps** tab and in what coworkers read about their Vault.
+
+### Replace a secret's value
+
+When a key, a login or a password changes, open the secret and click **Replace value** next to **Variables**. A masked field opens under the variables, one per variable when the secret has several. Type the new value and click **Replace**. A field left empty keeps its value. **Cancel** closes the form without changing anything.
+
+The name, the variables and the coworkers that use the secret stay as they are: they read the new value from their next run, with nothing else to change. The button is greyed out for a member who may not change the secret (see [Who can do what](#who-can-do-what)). The value is never shown, before or after.
 
 ### Limit Google Drive or OneDrive to some folders
 
@@ -218,6 +244,20 @@ The limit holds the Google Drive or OneDrive app only. Google Docs, Sheets or Sl
 ### Delete an entry
 
 Click **Delete** in the footer of an entry. The confirmation names the coworkers that lose it.
+
+## Ask before posting
+
+Every app account and MCP server of the Vault, paid apps aside, has **Ask before posting**, under **Posting** in its entry. Turn it on and nothing your coworkers write through it goes out without your yes: before a tool that posts, sends, creates, changes or deletes runs, the coworker shows an [approval card](/agents/human-in-the-loop) with the exact content of the call, and the call runs only once you approve it. A refusal runs nothing. If the coworker changes the text, even by a word, it has to ask again, and one yes runs the call once.
+
+Tools that only read go through without a card: those the server marks as read-only, and those named after reading (`list`, `get`, `search`…). Any other tool waits, including one whose name tells nothing.
+
+- It holds in the chat, in [scheduled tasks and triggers](/agents/automations), and for every coworker that gets the entry. A run started while you are away pauses on the card until you answer (see [While you are away](/agents/human-in-the-loop#while-you-are-away)).
+- The coworker needs **Request approval** in its [capabilities](/agents/configure#capabilities). Without it, the call is refused and the coworker tells you to switch it on, or to turn **Ask before posting** off.
+- It is off by default, except on X, which asks from the start.
+- It covers the tools of the entry's MCP servers only. What a coworker does in its browser, in its shell or with an app it reaches without MCP (a key used in a script, for instance) is not held back.
+- [Paid apps](#paid-apps) such as LinkedIn Pro and WhatsApp Pro do not have it yet: their accounts are lent coworker by coworker, outside the entries that carry the switch.
+
+A secret has no MCP server, so it has no **Ask before posting**. In the [mobile app](/iphone-app), the switch is under **Posting** in the entry's sheet.
 
 ## Ask the Chief of Staff
 
@@ -240,11 +280,11 @@ In a coworker's **Apps** tab:
 
 - An app, server or secret lent by the Vault is a tile under **Installed**, like the coworker's own apps. **Remove** in its menu only takes it away from that coworker: it stays in the Vault, for the other coworkers and for later, and installing the app again gives the coworker that same entry. An entry shared with every coworker cannot be removed there: **Every coworker gets it from the Vault. Change it there.**
 - An entry of the Vault still waiting on its sign-in reads **Needs sign-in**, and its **Connect** opens it in the Vault.
-- **Vault** lists every entry the coworker does not have yet, each with **Add**.
+- **Vault** lists the entries you see that the coworker does not have yet, each with **Add**.
 
 Its **MCP** tab lists the servers the Vault lends it with its own, each marked **Vault**: a click opens its entry in the Vault, where it is changed.
 
-When a coworker suggests an app in the chat and the Vault already holds an account of it, the card offers **Use** that account in one click, or **New account**, which connects another account of the app, kept in the Vault as an entry of its own. In the web app, the card of an app the coworker already holds through one account still offers **Use** for the Vault's other accounts of that app, and **New account** when the app takes several accounts, except a paid app, whose other accounts are picked in its own window, so a coworker that needs two accounts gets the second from the chat too. Some apps, like Instagram, sign in with the account your browser is already signed in to: to connect another one, sign out of the app in that browser first.
+When a coworker suggests an app in the chat and the Vault already holds an account of it, the card lists the Vault's accounts of that app, the first one picked, and **Use** lends the one picked in one click, while **New account** connects another account of the app, kept in the Vault as an entry of its own. In the web app, the card of an app the coworker already holds through one account still offers **Use** for the Vault's other accounts of that app, and **New account** when the app takes several accounts, except a paid app, whose other accounts are picked in its own window, so a coworker that needs two accounts gets the second from the chat too. Some apps, like Instagram, sign in with the account your browser is already signed in to: to connect another one, sign out of the app in that browser first.
 
 The [iPhone app](/iphone-app) offers the same: in that card, in the card of an app the coworker added, and on an app of a coworker's **Apps** screen that needs a sign-in. The coworker gets the account at once and the conversation goes on. Only a member who manages the coworker's Box can lend it an account; the others see why under the button. A coworker whose own copy of the app still waits on its sign-in drops that copy when it is lent an account, so the app reads as connected. The copy leaves the Vault too when no other coworker holds it and nobody ever signed in to it; otherwise it stays there for an admin to delete. For an app the coworker already holds through one account, the iPhone app does not offer the Vault's other accounts in the card: lend the second one from the Vault.
 
@@ -254,7 +294,7 @@ See [Apps](/agents/apps).
 
 ## From the API
 
-An AI assistant connected to your workspace through the [Rerun API](/api/introduction) reads the Vault with `list_vault`: each entry, whether it works and which coworkers get it, never a value. It switches an entry on or off for a coworker with `attach_vault_entry` and `detach_vault_entry`, and for every coworker with `share_vault_entry`, and deletes one with `delete_vault_entry`. It adds an app of the library or a custom MCP server with `add_vault_entry`, without any credential: signing in and typing a key stay in the app. See [Vault tools](/api/tools/vault).
+An AI assistant connected to your workspace through the [Rerun API](/api/introduction) reads the Vault with `list_vault`: each entry, whether it works and which coworkers get it, never a value. It switches an entry on or off for a coworker with `attach_vault_entry` and `detach_vault_entry`, and for every coworker with `share_vault_entry`, switches [Ask before posting](#ask-before-posting) with `set_vault_entry_approval`, and deletes one with `delete_vault_entry`. An agency does the same in the workspace of a client through the [organization API](/api/organization/overview). It adds an app of the library or a custom MCP server with `add_vault_entry`, without any credential: signing in and typing a key stay in the app. See [Vault tools](/api/tools/vault).
 
 ## Paid apps
 
@@ -266,7 +306,7 @@ A coworker put in Slack with [Slack Pro](/agents/slack) shows there too, under i
 
 X connects through Rerun's own X app: click **Connect with X** and sign in to your X account, nothing to register. Rerun pays X for each call and takes it off your [Rerun credit](/billing), at X's price plus the credit's margin. X carries the **Pro** badge and shows under **Premium**; its page, before and after you connect it, opens on **Paid with your Rerun credits** and what a post costs (**2 credits per post**), with **Billing** next to it, or **No credits left** and **Buy credits** once the credit is used up. Every tool tells your coworker its price before it calls it. A post with a link costs about 25 credits: X counts any web address, even a bare domain. Reading costs about 1 credit per post read and per profile. With no credit left, the call is refused and the coworker tells you to top it up.
 
-What your coworker posts, answers, deletes or sends as a message waits for your yes: it shows an approval card with the exact text first. Turn **Ask before posting** off in the entry, under **Posting**, to let it publish on its own. On a self-hosted install, X is free on the Rerun side: it uses your own X app (see [OAuth apps of your own](/self-host/services#oauth-apps-of-your-own)), and X bills your developer account.
+What your coworker posts, answers, deletes or sends as a message waits for your yes: X comes with [Ask before posting](#ask-before-posting) on. Turn it off in the entry, under **Posting**, to let it publish on its own. On a self-hosted install, X is free on the Rerun side: it uses your own X app (see [OAuth apps of your own](/self-host/services#oauth-apps-of-your-own)), and X bills your developer account.
 
 ## Who can do what
 
@@ -277,8 +317,8 @@ The Vault follows the roles and the Box access of [Teams and workspaces](/teams)
 | Open the Vault | Every member |
 | Add an entry | A member who manages at least one Box (**Manage a Box to add to the Vault**) |
 | Switch an entry on or off for a coworker | A member who manages that coworker's Box (**You don't manage this coworker's Box**) |
-| Change an entry other coworkers use, rename an account or a secret, test its connection | An admin, or a member who manages the Box of every coworker that uses it |
+| Change an entry other coworkers use, rename an account or a secret, replace a secret's value, test its connection | An admin, or a member who manages the Box of every coworker that uses it |
 | Switch on **Every coworker**, change or rename an entry shared with every coworker, delete an entry | An admin (**Only an admin can do this**) |
 | Reconnect or disconnect an account of a paid app | An admin (**Only an admin can do this**) |
 
-A member only sees the coworkers of the Boxes they can open. The coworkers of the other Boxes are counted, not named: an entry says **2 coworkers in Boxes you can't see**, and so does the confirmation before a delete.
+A member only sees the entries, and the accounts of paid apps, that a coworker of a Box they can open uses, plus those shared with every coworker, those the Chief of Staff uses and those no coworker uses yet. The others are not listed, in the app, the API or the MCP server, nor in the window of each paid app, and one asked for by its id answers as if it did not exist. An admin, and a role that sees every Box, sees the whole Vault; a role that manages the paid apps sees all their accounts. On an entry a member sees, the coworkers of the other Boxes are counted, not named: it says **2 coworkers in Boxes you can't see**, and so does the confirmation before a delete. The same goes for a coworker's **Apps** tab: it only offers entries the member sees.

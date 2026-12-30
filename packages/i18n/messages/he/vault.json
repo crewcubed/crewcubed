@@ -70,6 +70,9 @@
         "notSetUp": "{name} עדיין לא הוגדר.",
         "reconnect": "להתחבר מחדש",
         "changeCredentials": "שינוי פרטי ההתחברות",
+        "replaceValue": "להחליף ערך",
+        "replace": "להחליף",
+        "valueReplaced": "הערך הוחלף",
         "everyone": "כל העמיתים",
         "everyoneHint": "גם עמיתים שיתווספו בהמשך יקבלו גישה.",
         "coworkers": "עמיתים",
@@ -102,7 +105,8 @@
     "addPage": {
         "title": "להוסיף ל-Vault",
         "mcp": "שרת MCP",
-        "secret": "סוד"
+        "secret": "סוד",
+        "api": "API"
     },
     "errors": {
         "changeFailed": "לא ניתן היה לשמור את השינוי"
@@ -116,6 +120,22 @@
         "value": "ערך",
         "valueHint": "הוא לא יוצג שוב לעולם.",
         "add": "להוסיף סוד"
+    },
+    "addApi": {
+        "name": "שם",
+        "namePlaceholder": "API תכנון",
+        "url": "כתובת",
+        "urlHint": "הבקשות נשארות תחת הכתובת הזו.",
+        "urlInvalid": "כתובת https://",
+        "methods": "שיטות מותרות",
+        "auth": "אימות",
+        "authBasic": "Basic",
+        "authBearer": "Bearer token",
+        "authNone": "ללא",
+        "username": "שם משתמש",
+        "password": "סיסמה",
+        "token": "טוקן",
+        "add": "הוספת API"
     },
     "addMcp": {
         "name": "שם",
@@ -256,7 +276,8 @@
     },
     "approval": {
         "title": "פרסום",
-        "askBeforePosting": "לשאול לפני פרסום"
+        "askBeforePosting": "לשאול לפני פרסום",
+        "askBeforePostingHint": "העמית מראה לך מה הוא כותב דרך האפליקציה הזו ומחכה לאישור שלך. קריאה עוברת בלי אישור."
     },
     "usagePrice": {
         "post": "{count, plural, one {קרדיט #} two {# קרדיטים} other {# קרדיטים}} לכל פוסט"

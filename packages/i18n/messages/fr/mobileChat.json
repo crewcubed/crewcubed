@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Joindre",
+        "attachSelected": "Joindre",
+        "attachCount": "{count, plural, one {Joindre # élément} many {Joindre # d’éléments} other {Joindre # éléments}}",
+        "allPhotos": "Toutes les photos",
+        "cameraOff": "Appareil photo non autorisé",
+        "flipCamera": "Retourner la caméra",
+        "openSettings": "Ouvrir les réglages",
+        "takePhoto": "Prendre une photo",
         "camera": "Appareil photo",
         "coworkers": "Coworkers",
         "people": "Personnes",
@@ -44,8 +51,7 @@
                 "empty": "Aucun ordinateur lié pour l'instant"
             },
             "side": {
-                "menuLabel": "/btw Demander en passant",
-                "description": "Question rapide, votre coworker continue de travailler"
+                "menuLabel": "/btw Demander en passant"
             }
         },
         "defaultFor": "Par défaut pour {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Archiver",
         "archiveFailed": "Impossible d’archiver",
         "back": "Retour",
+        "copySessionId": "Copier l'ID de session",
         "coworkerDetails": "Détails du coworker",
         "deleteConversation": "Supprimer",
         "deleteFailed": "Impossible de supprimer",
@@ -415,6 +422,8 @@
         "reply": "Répondre",
         "edit": "Modifier",
         "regenerate": "Régénérer",
+        "readAloud": "Lire à voix haute",
+        "stopReading": "Arrêter la lecture",
         "copy": "Copier",
         "copyLink": "Copier le lien",
         "fork": "Bifurquer",
@@ -518,6 +527,18 @@
             "description": "Les questions et approbations qui attendent votre réponse seront effacées sans réponse.",
             "confirm": "Tout marquer comme lu",
             "failed": "Impossible de les marquer comme lues"
+        },
+        "folders": {
+            "title": "Dossiers",
+            "new": "Nouveau dossier",
+            "create": "Créer",
+            "rename": "Renommer le dossier",
+            "save": "Enregistrer",
+            "delete": "Supprimer le dossier",
+            "moveTo": "Déplacer vers un dossier",
+            "takeOut": "Retirer du dossier",
+            "empty": "Dossier vide",
+            "failed": "Impossible de modifier les dossiers"
         }
     },
     "reactions": {

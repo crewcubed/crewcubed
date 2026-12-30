@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "附加",
+        "attachSelected": "附加",
+        "attachCount": "{count, plural, other {附加 # 個項目}}",
+        "allPhotos": "所有照片",
+        "cameraOff": "相機存取權限已關閉",
+        "flipCamera": "翻轉相機",
+        "openSettings": "打開設定",
+        "takePhoto": "拍照",
         "camera": "相機",
         "coworkers": "同事",
         "people": "團隊成員",
@@ -44,8 +51,7 @@
                 "empty": "尚未連結任何電腦"
             },
             "side": {
-                "menuLabel": "/btw 順便問一下",
-                "description": "快速提問，你的同事會繼續工作"
+                "menuLabel": "/btw 順便問一下"
             }
         },
         "defaultFor": "{name} 的預設模型",
@@ -187,6 +193,7 @@
         "archiveConversation": "封存",
         "archiveFailed": "無法封存",
         "back": "返回",
+        "copySessionId": "複製對話 ID",
         "coworkerDetails": "同事詳細資料",
         "deleteConversation": "刪除",
         "deleteFailed": "無法刪除",
@@ -415,6 +422,8 @@
         "reply": "回覆",
         "edit": "編輯",
         "regenerate": "重新產生",
+        "readAloud": "朗讀",
+        "stopReading": "停止朗讀",
         "copy": "複製",
         "copyLink": "複製連結",
         "fork": "分岔",
@@ -518,6 +527,18 @@
             "description": "等待您回覆的問題和核准事項將被清除，且不會送出任何回覆。",
             "confirm": "全部標示為已讀",
             "failed": "無法標示為已讀"
+        },
+        "folders": {
+            "title": "資料夾",
+            "new": "新增資料夾",
+            "create": "建立",
+            "rename": "重新命名資料夾",
+            "save": "儲存",
+            "delete": "刪除資料夾",
+            "moveTo": "移至資料夾",
+            "takeOut": "移出資料夾",
+            "empty": "空資料夾",
+            "failed": "無法變更資料夾"
         }
     },
     "reactions": {

@@ -22,6 +22,9 @@
         "small": "Petit",
         "default": "Normal",
         "large": "Grand",
+        "chatWidth": "Largeur du chat",
+        "wide": "Large",
+        "full": "Pleine",
         "enterKey": "Touche Entrée",
         "enterKeySend": "Envoyer",
         "enterKeyNewLine": "Nouvelle ligne",
@@ -35,7 +38,10 @@
         "reduceMotionHint": "Les fenêtres et les listes apparaissent sans mouvement.",
         "reduceMotionSystem": "Votre système réduit déjà les animations",
         "holidayTheme": "Thème des fêtes",
-        "holidayThemeHint": "Bonnets de Noël et neige, jusqu’au 6 janvier"
+        "holidayThemeHint": "Bonnets de Noël et neige, jusqu’au 6 janvier",
+        "voice": "Voix",
+        "readAloud": "Lire les réponses à voix haute",
+        "readAloudHint": "Chaque nouvelle réponse d’un coworker est lue dès son arrivée."
     },
     "microphone": {
         "title": "Micro",
@@ -203,6 +209,16 @@
             "chromebook": "Chromebook",
             "securityKey": "Clé de sécurité",
             "passkey": "Clé d'accès"
+        },
+        "password": {
+            "title": "Mot de passe",
+            "notSet": "Non défini",
+            "changed": "Modifié le {date}",
+            "set": "Définir",
+            "change": "Modifier",
+            "stepTitle": "Mot de passe",
+            "save": "Enregistrer",
+            "saved": "Mot de passe enregistré"
         }
     },
     "overview": {

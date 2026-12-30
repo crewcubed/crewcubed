@@ -1,6 +1,13 @@
 {
     "composer": {
         "attach": "Atașați",
+        "attachSelected": "Atașați",
+        "attachCount": "{count, plural, one {Atașați # element} few {Atașați # elemente} other {Atașați # de elemente}}",
+        "allPhotos": "Toate fotografiile",
+        "cameraOff": "Camera nu are acces",
+        "flipCamera": "Comutați camera",
+        "openSettings": "Deschideți Configurările",
+        "takePhoto": "Faceți o fotografie",
         "camera": "Cameră",
         "coworkers": "Coworkeri",
         "people": "Persoane",
@@ -44,8 +51,7 @@
                 "empty": "Niciun calculator conectat"
             },
             "side": {
-                "menuLabel": "/btw Întrebați în paralel",
-                "description": "O întrebare rapidă, coworkerul continuă să lucreze"
+                "menuLabel": "/btw Întrebați în paralel"
             }
         },
         "defaultFor": "Implicit pentru {name}",
@@ -187,6 +193,7 @@
         "archiveConversation": "Arhivați",
         "archiveFailed": "Arhivarea a eșuat",
         "back": "Înapoi",
+        "copySessionId": "Copiați ID-ul sesiunii",
         "coworkerDetails": "Detaliile coworkerului",
         "deleteConversation": "Ștergeți",
         "deleteFailed": "Ștergerea a eșuat",
@@ -415,6 +422,8 @@
         "reply": "Răspundeți",
         "edit": "Editați",
         "regenerate": "Regenerați",
+        "readAloud": "Citește cu voce tare",
+        "stopReading": "Oprește citirea",
         "copy": "Copiați",
         "copyLink": "Copiați linkul",
         "fork": "Ramifică",
@@ -518,6 +527,18 @@
             "description": "Întrebările și aprobările care așteaptă răspunsul dumneavoastră sunt șterse fără un răspuns.",
             "confirm": "Marcați tot ca citit",
             "failed": "Nu s-au putut marca drept citite"
+        },
+        "folders": {
+            "title": "Foldere",
+            "new": "Folder nou",
+            "create": "Creați",
+            "rename": "Redenumiți folderul",
+            "save": "Salvați",
+            "delete": "Ștergeți folderul",
+            "moveTo": "Mutați în folder",
+            "takeOut": "Scoateți din folder",
+            "empty": "Folder gol",
+            "failed": "Folderele nu au putut fi modificate"
         }
     },
     "reactions": {

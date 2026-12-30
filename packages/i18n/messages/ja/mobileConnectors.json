@@ -44,6 +44,7 @@
         "coworkerApps": "このコワーカーのアプリ",
         "serversAndKeys": "サーバーとキー",
         "secret": "シークレット",
+        "api": "API",
         "server": "MCPサーバー",
         "addOnWeb": "サーバーまたはキーは{host}で追加",
         "everyone": "すべてのコワーカー",
@@ -92,7 +93,17 @@
         "failedSignIn": "{name}へのサインインが完了しませんでした。もう一度試し、{name}が求める権限を許可してください。",
         "webOnly": "このアプリはウェブでアカウントを選びます。{host}から追加してください。",
         "finePrintPlain": "{brand}は、アカウントを接続するために{name}と情報をやり取りします。",
-        "priceTitle": "{brand} クレジットで支払い"
+        "priceTitle": "{brand} クレジットで支払い",
+        "nameTitle": "このアカウントに名前を付ける",
+        "nameFailed": "名前を保存できませんでした。もう一度お試しください。"
+    },
+    "naming": {
+        "label": "アカウント名",
+        "work": "仕事用",
+        "personal": "個人用",
+        "required": "このアカウントに名前を付けてください。",
+        "taken": "この名前は別の{app}アカウントで使われています。",
+        "save": "保存"
     },
     "access": {
         "title": "使える人",
@@ -111,7 +122,10 @@
         "removeConfirmBody": "使用中のすべてのコワーカーが使えなくなります。",
         "failed": "変更を保存できませんでした",
         "posting": "投稿",
-        "askBeforePosting": "投稿前に確認"
+        "askBeforePosting": "投稿前に確認",
+        "value": "値",
+        "replace": "置き換え",
+        "replaced": "置き換えました"
     },
     "driveAccess": {
         "title": "アクセス",
@@ -142,6 +156,7 @@
         "addSlotOnWeb": "{host}からアカウントを追加してください",
         "subscribe": "プランを選ぶ",
         "askAdmin": "アカウントは管理者が接続します",
+        "askAdminToBuy": "アカウントの追加を管理者に依頼してください",
         "paused": "ワークスペースとともに一時停止中",
         "managedFull": "すべてのアカウントが使用中です",
         "trial": "{days}日間無料",
@@ -226,6 +241,15 @@
         "done": "完了",
         "mcp": "MCPサーバー",
         "key": "APIキー",
+        "api": "API",
+        "apiUrl": "アドレス",
+        "methods": "許可するメソッド",
+        "authBasic": "Basic",
+        "authBearer": "Bearerトークン",
+        "authNone": "なし",
+        "username": "ユーザー名",
+        "password": "パスワード",
+        "token": "トークン",
         "name": "名前",
         "url": "サーバーURL",
         "header": "ヘッダー（任意）",

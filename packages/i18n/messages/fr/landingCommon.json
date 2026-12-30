@@ -135,7 +135,7 @@
         "community": {
             "experts": {
                 "label": "Experts",
-                "description": "Des créateurs de coworkers vérifiés, à engager."
+                "description": "Des créateurs de coworkers, à engager."
             },
             "discord": {
                 "label": "Discord",
@@ -156,6 +156,9 @@
             "label": "Tous les templates",
             "description": "Toute la bibliothèque, toutes catégories, sur une page."
         },
+        "allFeatures": "Toutes les fonctions",
+        "allUseCases": "Tous les cas d’usage",
+        "allIndustries": "Tous les secteurs",
         "becomeExpert": "Devenir expert",
         "startFree": "Essayer gratuitement",
         "goToApp": "Ouvrir l’app",
@@ -173,31 +176,31 @@
         "featurePages": {
             "coworkers": {
                 "label": "Coworkers",
-                "description": "Un job confié, du travail livré."
+                "description": "Des agents IA, une mission chacun, qui apprennent vos méthodes."
             },
             "chief-of-staff": {
                 "label": "Chief of Staff",
-                "description": "Dites ce qu’il vous faut, il briefe le bon coworker."
-            },
-            "coworkers-work-together": {
-                "label": "Des coworkers qui collaborent",
-                "description": "L’un trouve les leads, l’autre leur écrit."
+                "description": "Dites ce qu'il vous faut. Il crée le coworker."
             },
             "second-brain": {
                 "label": "Second cerveau",
-                "description": "Offre, marché et ton, réunis au même endroit."
+                "description": "Votre entreprise, écrite une fois, lue par chaque coworker."
             },
             "computer-use": {
                 "label": "Contrôle de l’ordinateur",
-                "description": "Il utilise vos apps comme une vraie personne."
+                "description": "Son ordinateur dans le cloud, et votre Mac ou PC."
             },
             "your-computer": {
                 "label": "Votre ordinateur",
                 "description": "Liez votre Mac ou PC, appelez-le avec # dans le chat."
             },
             "tools": {
-                "label": "{connectors}+ outils",
-                "description": "Gmail, Stripe, LinkedIn, WhatsApp et tout serveur MCP."
+                "label": "{connectors}+ apps",
+                "description": "Gmail, Slack, HubSpot ou votre serveur MCP, connectés une seule fois."
+            },
+            "routines": {
+                "label": "Routines",
+                "description": "Dites quand en langage courant, ou lancez-la par webhook."
             },
             "lead-data": {
                 "label": "Données leads et SEO",
@@ -205,143 +208,135 @@
             },
             "desktop-app": {
                 "label": "App de bureau",
-                "description": "Quick ask depuis n’importe quelle app, coworkers dans le dock."
+                "description": "Mac, Windows, Linux : demandez et répondez depuis toute app."
             },
             "mobile-app": {
                 "label": "App mobile",
-                "description": "iPhone, iPad et Android, avec widgets."
+                "description": "iPhone, iPad et Android. Approuvez depuis la notification."
             },
             "runs-24-7": {
-                "label": "Actif 24 h/24, dans le cloud",
-                "description": "Routines et webhooks, même ordinateur fermé."
+                "label": "Actif 24h/24",
+                "description": "Une machine cloud privée qui tourne, ordinateur fermé."
             },
             "human-in-the-loop": {
                 "label": "Validation humaine",
-                "description": "Ils demandent avant toute action qui engage."
+                "description": "Il demande avant d'envoyer, de dépenser ou d'exécuter."
             },
             "bring-your-own-ai": {
                 "label": "Votre propre IA",
-                "description": "Votre forfait Claude ou ChatGPT, ou votre clé API."
+                "description": "Faites-les tourner sur l'abonnement Claude ou ChatGPT que vous payez déjà."
             },
             "security": {
                 "label": "Sécurité",
-                "description": "Une machine privée par workspace, sauvegardes chiffrées chaque nuit."
+                "description": "Sa machine, des clés hors du chat, un code ouvert."
             },
             "workspaces": {
-                "label": "Workspaces et équipe",
-                "description": "Un workspace par activité, toute l’équipe gratuite."
+                "label": "Workspaces",
+                "description": "Un seul compte, une équipe IA pour chaque activité."
+            },
+            "team": {
+                "label": "Équipe",
+                "description": "Invitez tout le monde gratuitement. Décidez qui fait quoi."
+            },
+            "channels": {
+                "label": "Canaux",
+                "description": "Son propre e-mail, dans votre Slack et vos appels Meet."
+            },
+            "api-and-mcp": {
+                "label": "API & MCP",
+                "description": "Pilotez Rerun depuis Claude, Cursor ou tout agent."
             }
         },
         "industryPages": {
             "agencies": {
                 "label": "Agence",
-                "description": "Prospection, production et reporting client."
+                "description": "Un workspace de coworkers par client."
             },
             "freelancers": {
                 "label": "Freelance",
-                "description": "Le back-office dont vous n’aviez pas le temps."
-            },
-            "ecommerce": {
-                "label": "E-commerce",
-                "description": "Commandes, stock, avis et concurrence."
-            },
-            "real-estate": {
-                "label": "Immobilier",
-                "description": "Vendeurs, demandes, annonces et locations."
-            },
-            "startups": {
-                "label": "Startup",
-                "description": "Levée de fonds, pipeline et lancement."
-            },
-            "saas": {
-                "label": "SaaS",
-                "description": "Churn, support, onboarding et releases."
-            },
-            "legal": {
-                "label": "Juridique et conformité",
-                "description": "Contrats, obligations, échéances et audits."
-            },
-            "recruiting": {
-                "label": "Recrutement et RH",
-                "description": "Tri des CV, entretiens et suivi des candidats."
-            },
-            "creators": {
-                "label": "Créateurs et médias",
-                "description": "Scripts, montage, sponsors et communauté."
+                "description": "Toute une équipe pour une seule personne."
             },
             "consulting": {
                 "label": "Conseil et coaching",
-                "description": "Appels découverte, livrables et relances."
+                "description": "Un brief avant chaque appel, des notes pendant."
             },
-            "accounting": {
-                "label": "Compta et finance",
-                "description": "Créances, dettes, clôture et impôts."
+            "real-estate": {
+                "label": "Immobilier",
+                "description": "Chaque location vérifiée le matin, chaque affaire chiffrée."
             },
-            "marketing": {
-                "label": "Équipe marketing",
-                "description": "Campagnes, contenu, SEO et chiffres."
+            "saas": {
+                "label": "SaaS",
+                "description": "Leads trouvés, tickets triés, releases annoncées."
+            },
+            "ecommerce": {
+                "label": "E-commerce",
+                "description": "Chaque commande : réponses, retours et livraison."
+            },
+            "creators": {
+                "label": "Créateurs et médias",
+                "description": "Clips, posts et réponses aux commentaires pour chaque vidéo."
+            },
+            "startups": {
+                "label": "Startup",
+                "description": "Des coworkers là où vous ne pouvez pas encore recruter."
             },
             "sales": {
-                "label": "Équipe commerciale",
-                "description": "Prospection, pipeline et suivi des comptes."
+                "label": "Ventes",
+                "description": "Chaque appel noté dans le CRM, la relance rédigée."
             },
-            "hospitality": {
-                "label": "Hôtellerie-restauration",
-                "description": "Clients, avis, équipe et événements."
+            "marketing": {
+                "label": "Marketing",
+                "description": "Du mot-clé au post, pour votre propre marque."
             },
-            "local-business": {
-                "label": "Commerce local",
-                "description": "Demandes, avis, factures et compta."
+            "legal": {
+                "label": "Juridique et conformité",
+                "description": "Une première lecture de chaque contrat et dossier."
+            },
+            "recruiting": {
+                "label": "Recrutement et RH",
+                "description": "Chaque candidature lue, une shortlist argumentée."
             }
         },
         "useCasePages": {
             "find-leads": {
                 "label": "Trouver des leads",
-                "description": "Offres d’emploi, effectifs et CRM, croisés."
+                "description": "Des profils taillés pour votre offre, un premier e-mail rédigé."
             },
-            "track-sales": {
-                "label": "Suivre les ventes",
-                "description": "CA, pipeline et tableur, chaque matin."
-            },
-            "run-ads": {
-                "label": "Piloter vos pubs",
-                "description": "Dépenses lues chaque jour, pubs à perte coupées."
-            },
-            "watch-competitors": {
-                "label": "Surveiller la concurrence",
-                "description": "Leurs prix, leurs lancements, vos mots-clés manquants."
+            "seo": {
+                "label": "Être trouvé sur Google",
+                "description": "Correctifs classés par impact, positions vérifiées chaque lundi."
             },
             "create-content": {
                 "label": "Créer du contenu",
-                "description": "De la requête qui décroche à l’article republié."
+                "description": "Vos notes devenues articles, avec votre plume."
             },
             "post-on-social": {
                 "label": "Publier sur les réseaux",
-                "description": "Un post chaque matin, commentaires traités."
+                "description": "Une semaine de posts, publiés dès votre accord."
+            },
+            "run-ads": {
+                "label": "Piloter vos pubs",
+                "description": "Dépenses lues chaque matin, changements sur votre feu vert."
+            },
+            "triage-inbox": {
+                "label": "Recevoir votre brief du matin",
+                "description": "Boîte triée et réponses rédigées avant 7 h 30."
             },
             "reply-to-customers": {
                 "label": "Répondre aux clients",
-                "description": "Fils non lus triés et traités, avec votre ton."
+                "description": "Réponses rédigées d’après la commande et vos règles."
             },
-            "triage-inbox": {
-                "label": "Trier votre boîte mail",
-                "description": "Libellés posés, réponses rédigées, deux pour vous."
+            "track-sales": {
+                "label": "Suivre les ventes",
+                "description": "Les prévisions prêtes avant le point du lundi."
             },
-            "prepare-meetings": {
-                "label": "Préparer vos rendez-vous",
-                "description": "Un brief express sur votre interlocuteur, avant chaque appel."
+            "watch-competitors": {
+                "label": "Surveiller la concurrence",
+                "description": "Leurs changements de prix et de pages, avant et après."
             },
-            "track-orders": {
-                "label": "Suivre vos commandes",
-                "description": "Retards repérés, clients prévenus en premier."
-            },
-            "chase-invoices": {
-                "label": "Relancer les factures",
-                "description": "Impayés relancés, paiements rapprochés."
-            },
-            "screen-candidates": {
-                "label": "Trier les candidats",
-                "description": "Candidatures lues, présélection argumentée."
+            "build-software": {
+                "label": "Développer du logiciel",
+                "description": "Des tickets aux modifications testées, validées par vous."
             }
         },
         "breadcrumb": "Fil d’Ariane"
@@ -363,20 +358,16 @@
         "productHuntAlt": "Rerun : des coworkers IA open source qui font vraiment le travail | Product Hunt",
         "social": "Rerun sur {network}",
         "columns": {
-            "product": "Produit",
-            "useCases": "Cas d’usage",
-            "industries": "Secteurs",
             "compare": "Comparer",
+            "aiModels": "Modèles d'IA",
             "resources": "Ressources",
+            "freeTools": "Outils gratuits",
             "company": "Entreprise"
         },
         "links": {
             "download": "Télécharger",
-            "allFeatures": "Toutes les fonctions",
-            "allUseCases": "Tous les cas d’usage",
-            "agencies": "Agences",
-            "allIndustries": "Tous les secteurs",
             "allComparisons": "Toutes les comparaisons",
+            "allModels": "Tous les modèles",
             "blog": "Blog",
             "docs": "Docs",
             "academy": "Academy",
@@ -384,7 +375,7 @@
             "whatsNew": "Nouveautés",
             "support": "Support",
             "personalAgents": "Agents IA personnels",
-            "openSourceAgents": "Agents IA open source",
+            "noCodeBuilders": "Agents IA sans code",
             "about": "À propos",
             "findExpert": "Trouver un expert",
             "becomeExpert": "Devenir expert",
@@ -393,7 +384,6 @@
             "community": "Communauté",
             "contact": "Contact"
         },
-        "compareLink": "Rerun vs {name}",
         "legal": {
             "terms": "Conditions",
             "privacy": "Confidentialité",

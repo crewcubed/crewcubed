@@ -280,7 +280,7 @@ html:not(.dark) .credits-bar-glow {
 /* The bar of a chat message that was just let go: it fades while folding its height away, so the
    thread closes up over the same 200ms instead of jumping once the bar is gone. */
 @keyframes message-bar-fold {
-  from { opacity: 1; transform: scale(1); max-height: 2.5rem; margin-top: 0.25rem; }
+  from { opacity: 1; transform: scale(1); max-height: var(--message-bar-height); margin-top: 0.25rem; }
   to { opacity: 0; transform: scale(0.97); max-height: 0; margin-top: 0; padding-block: 0; border-width: 0; }
 }
 
@@ -340,6 +340,20 @@ html[data-chat-text-size="small"] [data-chat-text] {
 
 html[data-chat-text-size="large"] [data-chat-text] {
   --chat-text-scale: calc(16 / 14);
+}
+
+/* The Chat width of the same tab (CHAT_WIDTH_ATTRIBUTE): the cap of a framed chat's column, its
+   composer and its thread, read through --chat-column. */
+:root {
+  --chat-column-preference: 48rem;
+}
+
+html[data-chat-width="wide"] {
+  --chat-column-preference: 64rem;
+}
+
+html[data-chat-width="full"] {
+  --chat-column-preference: 100%;
 }
 
 [data-streamdown="heading-1"] {

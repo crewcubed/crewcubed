@@ -167,6 +167,10 @@
   "from": "84ccc880",
   "to": "{name} не вижда Сграда {box} и няма да получи това"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "25f5da3b",
+  "to": "Изтриване на маршрутите на тази Сграда?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "7e1d55dc",
   "to": "Промени до кои Сгради има достъп {target}"
