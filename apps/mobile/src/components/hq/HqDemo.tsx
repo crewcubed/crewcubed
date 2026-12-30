@@ -1,14 +1,18 @@
 // [CREW-CUBED] Crew HQ. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Crew HQ from fixture data, for development builds only (the `/crew-hq-demo` route): seen without
-// signing in. `hour` sets the sky; `crew` and `depts` the size of the building; `set=home` shows Home Base.
+// signing in. `hour` sets the sky; `crew` and `depts` the size of the building; `set=home` shows Home Base;
+// `cubes=custom` dresses everybody but the lead in a cube of a customer's own.
 
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD } from '@rerun/contracts'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IntlProvider, useLocale, useTimeZone } from 'use-intl'
 
+import type { HomeCoworker } from '@/components/home/board'
+import { rememberCustomCubes } from '@/data/custom-cubes'
 import { messagesFor } from '@/i18n/messages'
 import type { Locale } from '@rerun/i18n'
 
@@ -17,17 +21,34 @@ import { setDevSeason } from './season'
 import { hqFixture, hqHomeFixture } from './fixture'
 import { HqScreen } from './HqScreen'
 
+const COLOURS = ['2b8cf0', 'f26a1b', '7a3df0', 'e83a7a', '17a673', 'f2c21b', 'd92b2b', '0f1b4c', 'f4f4f2', '1a1a1a']
+const partAt = (parts: readonly string[], at: number) => ['-', ...parts][at % (parts.length + 1)]
+
+const codeAt = (at: number) => ['1', CUSTOM_CUBE_FACES[at % CUSTOM_CUBE_FACES.length], partAt(CUSTOM_CUBE_HATS, at), partAt(CUSTOM_CUBE_CLOTHES, at + Math.floor(at / 4)), partAt(CUSTOM_CUBE_HELD, at + 1), COLOURS[at % COLOURS.length]].join('.')
+const DEMO_CODES = Object.fromEntries(Array.from({ length: 500 }, (_, at) => [`demo-${at}`, codeAt(at)]))
+
+function inCustomCubes(coworkers: HomeCoworker[]): HomeCoworker[] {
+    return coworkers.map((coworker, at) => {
+        const image = { id: `demo-${at}`, url: `/coworker-images/demo-${at}.webp` }
+        return at === 0 ? coworker : { ...coworker, look: { eyes: 'dot', mouth: 'smile', color: '#2563eb', image, upload: image } }
+    })
+}
+
 export function HqDemo() {
     const insets = useSafeAreaInsets()
-    const { hour, crew, depts, season, set } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string; season?: string; set?: string }>()
+    const { hour, crew, depts, season, set, cubes } = useLocalSearchParams<{ hour?: string; crew?: string; depts?: string; season?: string; set?: string; cubes?: string }>()
     setDevHour(hour === undefined ? null : Number(hour))
     setDevSeason(season)
     // The demo's hat stays in the demo: Crew HQ itself goes back to the date.
     useEffect(() => () => setDevSeason(undefined), [])
     const fixture = useMemo(() => (set === 'home' ? hqHomeFixture() : hqFixture(Number(depts ?? 8), Number(crew ?? 30))), [crew, depts, set])
+    useEffect(() => {
+        if (cubes === 'custom') rememberCustomCubes(DEMO_CODES)
+    }, [cubes])
+    const coworkers = useMemo(() => (cubes === 'custom' ? inCustomCubes(fixture.coworkers) : fixture.coworkers), [fixture, cubes])
     const locale = useLocale() as Locale
     const timeZone = useTimeZone()
-    const screen = <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={fixture.coworkers} boxes={fixture.boxes} chiefOfStaff={set !== 'home'} chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
+    const screen = <HqScreen key={`${hour}-${season}`} workspaceName="Acme" workspaceId={1} coworkers={coworkers} boxes={fixture.boxes} chiefOfStaff={set !== 'home'} chiefRunning={false} healthy covered={null} topInset={insets.top} bottomInset={insets.bottom} pinned={[]} onOpen={() => {}} onOpenForeman={() => {}} />
     return (
         <View style={{ flex: 1 }}>
             {set === 'home' ? (
