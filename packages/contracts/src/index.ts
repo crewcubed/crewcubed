@@ -171,6 +171,7 @@ export * from './crew-cubed-chief.js' // [CREW-CUBED] Chief pinned first
 export * from './crew-cubed-chief-words.js' // [CREW-CUBED] Chief says Crew Member
 export * from './crew-cubed-home-words.js' // [CREW-CUBED] The words of a Personal workspace
 export * from './crew-cubed-cubes.js' // [CREW-CUBED] cube faces
+export * from './crew-cubed-custom-cube-parts.js' // [CREW-CUBED] a cube the customer makes
 export * from './crew-cubed-custom-cube.js' // [CREW-CUBED] a cube the customer makes
 export * from './crew-cubed-custom-cube-codes.js' // [CREW-CUBED] a cube the customer makes
 export * from './crew-cubed-cube-part-boxes.js' // [CREW-CUBED] a cube the customer makes

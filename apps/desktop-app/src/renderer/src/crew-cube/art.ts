@@ -3,7 +3,7 @@
 //
 // Crew HQ gets a body and four limbs, the same five pictures as a cube of ours, so nothing in the rig knows the
 // difference. The editor gets the whole cube.
-import { CUBE_PART_BOXES, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, type CubeLayer, type CubePart, type CustomCube } from '@rerun/contracts'
+import { CUBE_PART_BOXES, cubeArmRoom, customCubeArm, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeTorso, type CubeLayer, type CubePart, type CustomCube } from '@rerun/contracts'
 
 const FILES = import.meta.glob<string>('./parts/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -22,9 +22,6 @@ function picture(name: string): Promise<HTMLImageElement> {
 }
 
 export const cubePartUrl = (part: CubePart): string => FILES[`./parts/${part}.webp`] ?? ''
-
-// Every part, so a tap in the editor shows at once.
-export const loadCubeParts = (): Promise<unknown> => Promise.all(Object.keys(FILES).map(path => picture(path.slice('./parts/'.length, -'.webp'.length))))
 
 function surface(width: number, height: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D } {
     const canvas = document.createElement('canvas')
@@ -49,10 +46,17 @@ function inColour(shape: HTMLImageElement, colour: string): HTMLCanvasElement {
 async function stack(context: CanvasRenderingContext2D, layers: readonly CubeLayer[], scale: number, x: number, y: number): Promise<void> {
     const images = await Promise.all(layers.map(({ part }) => picture(part)))
     context.clearRect(0, 0, context.canvas.width, context.canvas.height)
-    layers.forEach(({ part, tint }, at) => {
+    layers.forEach(({ part, tint, from }, at) => {
         const image = images[at] as HTMLImageElement
         const [left, top, width, height] = CUBE_PART_BOXES[part]
+        context.save()
+        if (from) {
+            context.beginPath()
+            context.rect(x + (from.x ?? left) * scale, y + (from.y ?? top) * scale, context.canvas.width, context.canvas.height)
+            context.clip()
+        }
         context.drawImage(tint ? inColour(image, tint) : image, x + left * scale, y + top * scale, width * scale, height * scale)
+        context.restore()
     })
 }
 
@@ -70,20 +74,26 @@ const BOX = 256
 async function hqBody(cube: CustomCube): Promise<string> {
     const { canvas, context } = surface(BOX * 1.5, BOX * 1.5)
     const { x, y, scale } = customCubeInHq(BOX)
-    await stack(context, customCubeLayers(cube, { limbs: false }), scale, x, y)
+    await stack(context, customCubeTorso(cube), scale, x, y)
     return canvas.toDataURL()
 }
 
-async function hqLimb(kind: 'arm' | 'leg', colour: string): Promise<{ left: string; right: string }> {
-    const [shape, over] = await Promise.all([picture(`limb-${kind}-tint`), picture(`limb-${kind}-over`)])
-    const drawn = (mirrored: boolean) => {
-        const { canvas, context } = surface(shape.naturalWidth, shape.naturalHeight)
-        if (mirrored) context.setTransform(-1, 0, 0, 1, canvas.width, 0)
-        context.drawImage(inColour(shape, colour), 0, 0)
-        context.drawImage(over, 0, 0)
-        return canvas.toDataURL()
-    }
-    return { left: drawn(false), right: kind === 'arm' ? drawn(true) : drawn(false) }
+async function hqArms(cube: CustomCube): Promise<{ armL: string; armR: string }> {
+    const { x, y, width, height } = cubeArmRoom(1)
+    const left = surface(width, height)
+    await stack(left.context, customCubeArm(cube), 1, x, y)
+    const right = surface(width, height)
+    right.context.setTransform(-1, 0, 0, 1, width, 0)
+    right.context.drawImage(left.canvas, 0, 0)
+    return { armL: left.canvas.toDataURL(), armR: right.canvas.toDataURL() }
+}
+
+async function hqLeg(colour: string): Promise<string> {
+    const [shape, over] = await Promise.all([picture('limb-leg-tint'), picture('limb-leg-over')])
+    const { canvas, context } = surface(shape.naturalWidth, shape.naturalHeight)
+    context.drawImage(inColour(shape, colour), 0, 0)
+    context.drawImage(over, 0, 0)
+    return canvas.toDataURL()
 }
 
 export type HqCubeArt = { body: string; armL: string; armR: string; legL: string; legR: string }
@@ -96,7 +106,7 @@ export function hqCubeArt(code: string): Promise<HqCubeArt | null> {
     if (known) return known
     const cube = customCubeOf(code)
     const art = cube
-        ? Promise.all([hqBody(cube), hqLimb('arm', cube.color), hqLimb('leg', cube.color)]).then(([body, arm, leg]) => ({ body, armL: arm.left, armR: arm.right, legL: leg.left, legR: leg.right }))
+        ? Promise.all([hqBody(cube), hqArms(cube), hqLeg(cube.color)]).then(([body, arms, leg]) => ({ body, ...arms, legL: leg, legR: leg }))
         : Promise.resolve(null)
     drawnForHq.set(code, art)
     art.catch(() => drawnForHq.delete(code))

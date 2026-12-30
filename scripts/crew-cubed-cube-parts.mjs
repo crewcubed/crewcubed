@@ -32,9 +32,9 @@ const PHONE_MAP = join(ROOT, 'apps/mobile/src/components/buddy/cube-parts/index.
 const phoneMap = `// [CREW-CUBED] Written by scripts/crew-cubed-cube-parts.mjs: do not edit.
 import type { CubePart } from '@rerun/contracts'
 
-type LimbPart = \`limb-\${'arm' | 'leg'}-\${'tint' | 'over'}\`
+type LegPart = \`limb-leg-\${'tint' | 'over'}\`
 
-export const CUBE_PARTS: Record<CubePart | LimbPart, number> = {
+export const CUBE_PARTS: Record<CubePart | LegPart, number> = {
 ${parts.map(file => `    '${file.replace(/\.webp$/, '')}': require('./${file}'),`).join('\n')}
 }
 `

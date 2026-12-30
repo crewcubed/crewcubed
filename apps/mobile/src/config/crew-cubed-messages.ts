@@ -1,6 +1,7 @@
 // [CREW-CUBED] Texts the Crew Cubed screens add to the mobile app, in every language the app ships.
 // They live here, not in packages/i18n, so a Rerun update to its message files never clashes with them:
 // messages.ts merges them into each pack when it loads.
+import { CUSTOM_CUBE_PART_NAMES } from '@rerun/contracts'
 import type { Locale } from '@rerun/i18n'
 
 // Crew HQ's texts (docs/crew-cubed/crew-hq.md, step 5): English in every language until they are translated.
@@ -262,9 +263,8 @@ const CUBE_MAKER_TEXTS = {
         none: 'None',
         saveFailed: "Couldn't save the cube",
         savedLater: 'Your Crew Member is ready, but its cube was not saved. Open its look to make it again.',
-        rows: { color: 'Color', face: 'Face', hat: 'Hat', clothes: 'Outfit', held: 'In Its Hand' },
-        colors: { blue: 'Blue', green: 'Green', yellow: 'Yellow', orange: 'Orange', red: 'Red', pink: 'Pink', purple: 'Purple', navy: 'Navy', white: 'White', black: 'Black' },
-        parts: { happy: 'Happy', cheeky: 'Cheeky', wink: 'Wink', bold: 'Bold', star: 'Starry', calm: 'Calm', dreamy: 'Dreamy', sly: 'Sly', pixel: 'Pixel', open: 'Cheerful', grin: 'Grin', laugh: 'Laughing', chef: 'Chef hat', cap: 'Cap', cowboy: 'Cowboy hat', suit: 'Suit', apron: 'Apron', overalls: 'Overalls', mug: 'Mug', clipboard: 'Clipboard', wrench: 'Wrench' },
+        rows: { color: 'Color', texture: 'Texture', face: 'Face', hat: 'Hat', womens: "Women's Outfits", mens: "Men's Outfits", anyones: 'Outfits for Anyone', held: 'In Its Hand' },
+        parts: CUSTOM_CUBE_PART_NAMES,
     },
 }
 

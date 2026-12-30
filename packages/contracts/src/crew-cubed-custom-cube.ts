@@ -3,13 +3,8 @@
 import { z } from 'zod'
 
 import type { CoworkerLook } from './coworker-look.js'
-import { CUBE_PART_BOXES, type CubePart } from './crew-cubed-cube-part-boxes.js'
-
-// A name is never used again for another part: codes saved long ago still hold it.
-export const CUSTOM_CUBE_FACES = ['happy', 'cheeky', 'wink', 'bold', 'star', 'calm', 'dreamy', 'sly', 'pixel', 'open', 'grin', 'laugh'] as const
-export const CUSTOM_CUBE_HATS = ['chef', 'cap', 'cowboy'] as const
-export const CUSTOM_CUBE_CLOTHES = ['suit', 'apron', 'overalls'] as const
-export const CUSTOM_CUBE_HELD = ['mug', 'clipboard', 'wrench'] as const
+import { CUBE_CUFFS, CUBE_PART_BOXES, type CubePart } from './crew-cubed-cube-part-boxes.js'
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES } from './crew-cubed-custom-cube-parts.js'
 
 const customCubeSchema = z.object({
     color: z.string().regex(/^#[0-9a-f]{6}$/),
@@ -17,11 +12,9 @@ const customCubeSchema = z.object({
     hat: z.enum(CUSTOM_CUBE_HATS).nullable(),
     clothes: z.enum(CUSTOM_CUBE_CLOTHES).nullable(),
     held: z.enum(CUSTOM_CUBE_HELD).nullable(),
+    texture: z.enum(CUSTOM_CUBE_TEXTURES).nullable(),
 })
 export type CustomCube = z.infer<typeof customCubeSchema>
-
-// The colors offered first, picked by eye; any other is a hue away.
-export const CUSTOM_CUBE_COLORS = ['#2b8cf0', '#17a673', '#f2c21b', '#f26a1b', '#d92b2b', '#e83a7a', '#7a3df0', '#0f1b4c', '#f2f2f2', '#2c2c2c'] as const
 
 // A bright color at `hue`, from 0 to 1 around the wheel.
 export function cubeColorAt(hue: number): string {
@@ -36,10 +29,13 @@ export function cubeColorAt(hue: number): string {
 
 export function randomCustomCube(random: () => number = Math.random): CustomCube {
     const one = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T
-    return { color: one(CUSTOM_CUBE_COLORS), face: one(CUSTOM_CUBE_FACES), hat: one([null, ...CUSTOM_CUBE_HATS]), clothes: one([null, ...CUSTOM_CUBE_CLOTHES]), held: one([null, ...CUSTOM_CUBE_HELD]) }
+    const some = <T>(list: readonly T[], odds: number): T | null => (random() < odds ? one(list) : null)
+    return { color: one(CUSTOM_CUBE_COLORS), face: one(CUSTOM_CUBE_FACES), hat: some(CUSTOM_CUBE_HATS, 0.6), clothes: some(CUSTOM_CUBE_CLOTHES, 0.8), held: some(CUSTOM_CUBE_HELD, 0.6), texture: some(CUSTOM_CUBE_TEXTURES, 0.25) }
 }
 
-const VERSION = '1'
+// A texture came with the second way of writing a cube. One without is still written the first way, which older apps read.
+const PLAIN = '1'
+const TEXTURED = '2'
 const NONE = '-'
 
 // Pure black hides the shade and pure white the light, so neither is ever drawn.
@@ -52,33 +48,63 @@ export function drawableCubeColor(color: string): string {
     return `#${channels.map(channel => Math.min(LIGHTEST, channel + lift).toString(16).padStart(2, '0')).join('')}`
 }
 
-export function customCubeCode({ color, face, hat, clothes, held }: CustomCube): string {
-    return [VERSION, face, hat ?? NONE, clothes ?? NONE, held ?? NONE, drawableCubeColor(color.toLowerCase()).slice(1)].join('.')
+export function customCubeCode({ color, face, hat, clothes, held, texture }: CustomCube): string {
+    return [texture ? TEXTURED : PLAIN, face, hat ?? NONE, clothes ?? NONE, held ?? NONE, ...(texture ? [texture] : []), drawableCubeColor(color.toLowerCase()).slice(1)].join('.')
 }
 
 // Null for a code of a later version or with a part this app does not know: the picture the hub keeps is shown then.
 export function customCubeOf(code: string | null | undefined): CustomCube | null {
-    const [version, face, hat, clothes, held, color, ...rest] = (code ?? '').split('.')
-    if (version !== VERSION || rest.length > 0) return null
+    const [version, face, hat, clothes, held, ...rest] = (code ?? '').split('.')
+    const [texture, color] = version === TEXTURED && rest.length === 2 ? rest : version === PLAIN && rest.length === 1 ? [NONE, rest[0]] : []
     const orNone = (part: string | undefined) => (part === NONE ? null : part)
-    const parsed = customCubeSchema.safeParse({ face, hat: orNone(hat), clothes: orNone(clothes), held: orNone(held), color: `#${color}` })
+    const parsed = customCubeSchema.safeParse({ face, hat: orNone(hat), clothes: orNone(clothes), held: orNone(held), texture: orNone(texture), color: `#${color}` })
     return parsed.success ? parsed.data : null
 }
 
-export type CubeLayer = { part: CubePart; tint?: string }
+// `from`: only what is right of `x` and below `y`, in the parts' square, is drawn.
+export type CubeLayer = { part: CubePart; tint?: string; from?: { x?: number; y?: number } }
 
-const tinted = (part: 'legs' | 'body' | 'arms-left' | 'arms-rest' | `grip-${(typeof CUSTOM_CUBE_HELD)[number]}`, tint: string): CubeLayer[] => [{ part: `${part}-tint`, tint }, { part: `${part}-over` }]
+type TintedPart<Part = CubePart> = Part extends `${infer Name}-tint` ? Name : never
+const tinted = (part: TintedPart, tint: string, from?: CubeLayer['from']): CubeLayer[] => [{ part: `${part}-tint`, tint, ...(from && { from }) }, { part: `${part}-over`, ...(from && { from }) }]
 
-// From back to front. A hand is drawn with the thing it holds (`grip-*`); `hold-*` is the thing alone, for the pickers. Crew HQ draws the limbs itself and needs the hands free.
-export function customCubeLayers({ color, face, hat, clothes, held }: CustomCube, { limbs = true }: { limbs?: boolean } = {}): CubeLayer[] {
+type Sleeved = keyof typeof CUBE_CUFFS
+const isSleeved = (clothes: CustomCube['clothes']): clothes is Sleeved => clothes !== null && Object.hasOwn(CUBE_CUFFS, clothes)
+
+// Under a sleeve, a raised arm starts right of the shoulder, with room for a thumb; the fist is in front of the cuff.
+const RAISED_ARM = { x: 440, y: 372 }
+const FIST = { x: 505 }
+
+// From back to front. A hand is drawn with the thing it holds (`grip-*`); `item-*` is that thing without the hand, `hold-*`
+// what the pickers show. An arm goes into its sleeve: it is behind the outfit, and an outfit has its right sleeve up
+// (`raise-*`) while the cube holds something.
+export function customCubeLayers({ color, face, hat, clothes, held, texture }: CustomCube): CubeLayer[] {
+    const outfit = isSleeved(clothes) ? clothes : null
+    const cuff = outfit ? { y: CUBE_CUFFS[outfit] } : undefined
+    const arms = held ? [...tinted('arms-left', color, cuff), ...tinted(`grip-${held}`, color, outfit ? RAISED_ARM : undefined)] : tinted('arms-rest', color, cuff)
     return [
-        ...(limbs ? tinted('legs', color) : []),
-        ...tinted('body', color),
+        ...tinted('legs', color),
+        ...tinted(texture ? `body-${texture}` : 'body', color),
         { part: `face-${face}` },
-        ...(clothes ? [{ part: `wear-${clothes}` } as const] : []),
+        ...(outfit ? arms : []),
+        ...(clothes ? [{ part: outfit && held ? (`raise-${outfit}` as const) : (`wear-${clothes}` as const) }] : []),
         ...(hat ? [{ part: `hat-${hat}` } as const] : []),
-        ...(limbs ? (held ? [...tinted('arms-left', color), ...tinted(`grip-${held}`, color)] : tinted('arms-rest', color)) : []),
+        ...(outfit ? (held ? [{ part: `item-${held}` } as const, ...tinted(`grip-${held}`, color, FIST)] : []) : arms),
     ]
+}
+
+// Crew HQ moves the limbs itself, with the hands free: the cube without them. The outfit is there without the sleeves (`trunk-*`), which go with the arms.
+export function customCubeTorso({ color, face, hat, clothes, texture }: CustomCube): CubeLayer[] {
+    return [
+        ...tinted(texture ? `body-${texture}` : 'body', color),
+        { part: `face-${face}` },
+        ...(clothes ? [{ part: isSleeved(clothes) ? (`trunk-${clothes}` as const) : (`wear-${clothes}` as const) }] : []),
+        ...(hat ? [{ part: `hat-${hat}` } as const] : []),
+    ]
+}
+
+// Its left arm there, in its sleeve; the right one is that arm mirrored.
+export function customCubeArm({ color, clothes }: CustomCube): CubeLayer[] {
+    return isSleeved(clothes) ? [...tinted('limb-arm', color, { y: CUBE_CUFFS[clothes] }), { part: `sleeve-${clothes}` }] : tinted('limb-arm', color)
 }
 
 export type CubeFrame = { x: number; y: number; side: number }
@@ -115,14 +141,17 @@ export type CubeLimbBox = { left: number; top: number; width: number; height: nu
 // The left arm and the left leg of the cube, cut out of it (`limb-arm`, `limb-leg`): their corner and size in the parts'
 // square, and the shoulder or hip they turn around.
 const ARM = { x: 31, y: 349, width: 110, height: 189, pivotX: 77, pivotY: 38 }
+// The room a custom cube's arm is drawn in (`customCubeArm`), for the widest sleeve to fit.
+const CUBE_SLEEVE_ROOM = 14
 const LEG = { x: 142, y: 465, width: 118, height: 192, pivotX: 60, pivotY: 45 }
 const RIGHT_ARM = { x: 370, y: 343 }
 const RIGHT_LEG_X = 263
 
 // Where the limbs hang in Crew HQ, in shares of the character's box: the arms as in the cube's own picture, the right one
 // that arm mirrored behind the body; the legs a little lower, for their feet to reach the floor.
-const CUBE_LIMBS: Readonly<Record<CubeLimb, CubeLimbBox>> = (() => {
+function cubeLimbs(room: number): Readonly<Record<CubeLimb, CubeLimbBox>> {
     const body = customCubeInHq(1)
+    const arm = { ...ARM, width: ARM.width + 2 * room, height: ARM.height + 2 * room, pivotX: ARM.pivotX + room, pivotY: ARM.pivotY + room }
     const boxed = (limb: typeof ARM, x: number, top: number, mirrored = false): CubeLimbBox => ({
         left: body.x - 0.25 + x * body.scale,
         top,
@@ -131,15 +160,21 @@ const CUBE_LIMBS: Readonly<Record<CubeLimb, CubeLimbBox>> = (() => {
         pivotX: mirrored ? 1 - limb.pivotX / limb.width : limb.pivotX / limb.width,
         pivotY: limb.pivotY / limb.height,
     })
-    const armTop = (y: number) => body.y - 0.5 + y * body.scale
+    const armTop = (y: number) => body.y - 0.5 + (y - room) * body.scale
     const legTop = 1 - LEG.height * body.scale
-    return { armL: boxed(ARM, ARM.x, armTop(ARM.y)), armR: boxed(ARM, RIGHT_ARM.x, armTop(RIGHT_ARM.y), true), legL: boxed(LEG, LEG.x, legTop), legR: boxed(LEG, RIGHT_LEG_X, legTop) }
-})()
+    return { armL: boxed(arm, ARM.x - room, armTop(ARM.y)), armR: boxed(arm, RIGHT_ARM.x - room, armTop(RIGHT_ARM.y), true), legL: boxed(LEG, LEG.x, legTop), legR: boxed(LEG, RIGHT_LEG_X, legTop) }
+}
+const CUBE_LIMBS = cubeLimbs(0)
+const CUSTOM_CUBE_LIMBS = cubeLimbs(CUBE_SLEEVE_ROOM)
+
+// Where the parts' square lands in the picture of a custom cube's arm, drawn at `scale`.
+export const cubeArmRoom = (scale: number) => ({ x: (CUBE_SLEEVE_ROOM - ARM.x) * scale, y: (CUBE_SLEEVE_ROOM - ARM.y) * scale, width: (ARM.width + 2 * CUBE_SLEEVE_ROOM) * scale, height: (ARM.height + 2 * CUBE_SLEEVE_ROOM) * scale })
 
 // The sides of a body in that box, in % from the left and from the right.
 // `b`: the bottom of a body drawn from the cube's own picture, whose arms and legs are painted on it.
-export type CubeSides = { l: number; r: number; b?: number }
-export const CUSTOM_CUBE_SIDES: CubeSides = { l: 100 * (HQ_BODY.centre - 0.25 - HQ_BODY.width / 2), r: 100 * (1.25 - HQ_BODY.centre - HQ_BODY.width / 2) }
+// `custom`: a cube the customer made, whose arm pictures have room for a sleeve.
+export type CubeSides = { l: number; r: number; b?: number; custom?: true }
+export const CUSTOM_CUBE_SIDES: CubeSides = { l: 100 * (HQ_BODY.centre - 0.25 - HQ_BODY.width / 2), r: 100 * (1.25 - HQ_BODY.centre - HQ_BODY.width / 2), custom: true }
 
 // How far outside its body a cube's right hand holds things, in % of the box.
 export const CUBE_HAND_REACH = 8
@@ -155,7 +190,7 @@ export function cubeLimbBox(limb: CubeLimb, sides: CubeSides): CubeLimbBox {
     const { l, r, b } = sides
     const left = (l - CUSTOM_CUBE_SIDES.l) / 100
     const right = (CUSTOM_CUBE_SIDES.r - r) / 100
-    const box = CUBE_LIMBS[limb]
+    const box = (sides.custom ? CUSTOM_CUBE_LIMBS : CUBE_LIMBS)[limb]
     const top = box.top + (limb === 'armL' || limb === 'armR' ? cubeBodyDrop(sides) / 100 : 0)
     return { ...box, top, left: box.left + (limb === 'armL' ? left + (b !== undefined ? PAINTED_SHOULDER : 0) : limb === 'armR' ? right : (left + right) / 2) }
 }

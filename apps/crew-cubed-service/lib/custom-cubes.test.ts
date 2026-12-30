@@ -60,7 +60,7 @@ describe('the picture of a custom cube', () => {
         expect([info.width, info.height, info.channels]).toEqual([CUBE_PICTURE_SIDE, CUBE_PICTURE_SIDE, 4])
         expect(data[3]).toBe(0)
         const blue = Array.from({ length: info.width * info.height }, (_, at) => at * 4).filter(at => data[at + 3] === 255 && data[at + 2]! > 200 && data[at]! < 90)
-        expect(blue.length).toBeGreaterThan(20_000)
+        expect(blue.length).toBeGreaterThan(15_000)
     })
 })
 
@@ -90,7 +90,7 @@ describe('saving a custom cube', () => {
 
     it('uploads nothing for a cube it cannot draw or somebody who is no Crew Member', async () => {
         const { call, uploads } = world()
-        expect((await call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: '1.happy.crown.-.-.2b8cf0' })).body?.error.code).toBe('badInput')
+        expect((await call('PUT', `/v1/crew-members/${GIGI}/custom-cube`, { code: '1.happy.sombrero.-.-.2b8cf0' })).body?.error.code).toBe('badInput')
         expect((await call('PUT', '/v1/crew-members/nobody/custom-cube', { code: CODE })).body?.error.code).toBe('crewMemberNotFound')
         expect(uploads).toHaveLength(0)
     })

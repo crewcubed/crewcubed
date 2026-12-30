@@ -57,12 +57,12 @@ describe('AgentBuddy', () => {
 
     it('never shows it half dressed', async () => {
         await render(<CustomCube cube={CUBE} size={140} />)
-        const layers = screen.getByTestId('cube-layers-loading', { includeHiddenElements: true }).children as { props: object }[]
+        const layers = screen.getByTestId('cube-layers-loading', { includeHiddenElements: true }).children as { children: unknown[] }[]
         expect(layers).toHaveLength(customCubeLayers(CUBE).length)
 
         for (const layer of layers) {
             expect(screen.queryByTestId('cube-layers')).toBeNull()
-            await act(async () => fireEvent(layer as never, 'load', { nativeEvent: { source: {} } }))
+            await act(async () => fireEvent(layer.children[0] as never, 'load', { nativeEvent: { source: {} } }))
         }
         expect(screen.getByTestId('cube-layers')).toBeTruthy()
     })

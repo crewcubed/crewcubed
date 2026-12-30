@@ -5,7 +5,7 @@
 // `show=maker` opens the maker of a customer's own cube, `show=wall` fifty of them in a list;
 // `cubes=custom` dresses everybody but the lead in a cube of a customer's own.
 
-import { customCubeOf, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD } from '@rerun/contracts'
+import { customCubeOf, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES } from '@rerun/contracts'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { FlatList, ScrollView, View } from 'react-native'
@@ -28,7 +28,7 @@ import { HqScreen } from './HqScreen'
 const COLOURS = ['2b8cf0', 'f26a1b', '7a3df0', 'e83a7a', '17a673', 'f2c21b', 'd92b2b', '0f1b4c', 'f4f4f2', '1a1a1a']
 const partAt = (parts: readonly string[], at: number) => ['-', ...parts][at % (parts.length + 1)]
 
-const codeAt = (at: number) => ['1', CUSTOM_CUBE_FACES[at % CUSTOM_CUBE_FACES.length], partAt(CUSTOM_CUBE_HATS, at), partAt(CUSTOM_CUBE_CLOTHES, at + Math.floor(at / 4)), partAt(CUSTOM_CUBE_HELD, at + 1), COLOURS[at % COLOURS.length]].join('.')
+const codeAt = (at: number) => ['2', CUSTOM_CUBE_FACES[at % CUSTOM_CUBE_FACES.length], partAt(CUSTOM_CUBE_HATS, at), partAt(CUSTOM_CUBE_CLOTHES, at + 1), partAt(CUSTOM_CUBE_HELD, Math.floor(at / 2)), CUSTOM_CUBE_TEXTURES[at % CUSTOM_CUBE_TEXTURES.length], COLOURS[at % COLOURS.length]].join('.')
 const DEMO_CODES = Object.fromEntries(Array.from({ length: 500 }, (_, at) => [`demo-${at}`, codeAt(at)]))
 
 function inCustomCubes(coworkers: HomeCoworker[]): HomeCoworker[] {

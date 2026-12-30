@@ -2,12 +2,12 @@
 // (AGPL-3.0-only); not part of Rerun.
 //
 // A cube of the customer's own, made from parts: the same choices, in the same order, as on the phone.
-import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeOf, drawableCubeColor, randomCustomCube, type CubePart, type CustomCube } from '@rerun/contracts'
+import { cubeColorAt, CUSTOM_CUBE_CLOTHES_GROUPS, CUSTOM_CUBE_COLOR_NAMES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_PART_NAMES, CUSTOM_CUBE_TEXTURES, customCubeCode, customCubeOf, drawableCubeColor, randomCustomCube, type CubePart, type CustomCube } from '@rerun/contracts'
 import { StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { CrewCubeMakerApi } from '../../../shared/crew-cube-maker/channels'
-import { CUBE_MAKER_STRINGS as t, CUBE_PART_NAMES } from '../../../shared/crew-cube-maker/strings'
-import { cubePartUrl, loadCubeParts, wholeCube } from '../crew-cube/art'
+import { CUBE_MAKER_STRINGS as t } from '../../../shared/crew-cube-maker/strings'
+import { cubePartUrl, wholeCube } from '../crew-cube/art'
 import '../styles.css'
 import './cube-maker.css'
 
@@ -58,9 +58,11 @@ function Choice({ label, selected, onPick, className = '', children }: { label: 
     )
 }
 
+const CLOTHES_GROUPS = ['womens', 'mens', 'anyones'] as const
+
 type RowProps<Part extends string> = { title: string; parts: readonly Part[]; picture: (part: Part) => CubePart; worn: Part | null; onPick: (part: Part | null) => void; needed?: boolean }
 
-function PartRow<Part extends keyof typeof CUBE_PART_NAMES>({ title, parts, picture, worn, onPick, needed }: RowProps<Part>) {
+function PartRow<Part extends keyof typeof CUSTOM_CUBE_PART_NAMES>({ title, parts, picture, worn, onPick, needed }: RowProps<Part>) {
     return (
         <section>
             <h2>{title}</h2>
@@ -71,8 +73,8 @@ function PartRow<Part extends keyof typeof CUBE_PART_NAMES>({ title, parts, pict
                     </Choice>
                 )}
                 {parts.map(part => (
-                    <Choice key={part} label={CUBE_PART_NAMES[part]} selected={worn === part} onPick={() => onPick(part)} className={needed ? 'maker-screen' : ''}>
-                        <img src={cubePartUrl(picture(part))} alt="" draggable={false} />
+                    <Choice key={part} label={CUSTOM_CUBE_PART_NAMES[part]} selected={worn === part} onPick={() => onPick(part)} className={needed ? 'maker-screen' : ''}>
+                        <img src={cubePartUrl(picture(part))} alt="" draggable={false} decoding="async" />
                     </Choice>
                 ))}
             </div>
@@ -90,7 +92,7 @@ export function CubeMaker({ api }: { api: CrewCubeMakerApi }) {
 
     useEffect(() => {
         const open = async () => {
-            const [wearer] = await Promise.all([api.wearer(), loadCubeParts()])
+            const wearer = await api.wearer()
             setName(wearer?.name ?? '')
             setCube(customCubeOf(wearer?.code) ?? randomCustomCube())
             setFailure(null)
@@ -128,8 +130,8 @@ export function CubeMaker({ api }: { api: CrewCubeMakerApi }) {
                 <section>
                     <h2>{t.rows.color}</h2>
                     <div className="maker-row" role="radiogroup" aria-label={t.rows.color}>
-                        {CUSTOM_CUBE_COLORS.map((color, at) => (
-                            <Choice key={color} label={t.colors[at] ?? color} selected={cube.color === color} onPick={() => wear({ color })} className="maker-color">
+                        {CUSTOM_CUBE_COLORS.map(color => (
+                            <Choice key={color} label={CUSTOM_CUBE_COLOR_NAMES[color]} selected={cube.color === color} onPick={() => wear({ color })} className="maker-color">
                                 <span style={{ background: color }} />
                             </Choice>
                         ))}
@@ -149,9 +151,12 @@ export function CubeMaker({ api }: { api: CrewCubeMakerApi }) {
                         }}
                     />
                 </section>
+                <PartRow title={t.rows.texture} parts={CUSTOM_CUBE_TEXTURES} picture={texture => `swatch-${texture}`} worn={cube.texture} onPick={texture => wear({ texture })} />
                 <PartRow title={t.rows.face} parts={CUSTOM_CUBE_FACES} picture={face => `face-${face}`} worn={cube.face} onPick={face => face && wear({ face })} needed />
                 <PartRow title={t.rows.hat} parts={CUSTOM_CUBE_HATS} picture={hat => `hat-${hat}`} worn={cube.hat} onPick={hat => wear({ hat })} />
-                <PartRow title={t.rows.clothes} parts={CUSTOM_CUBE_CLOTHES} picture={clothes => `wear-${clothes}`} worn={cube.clothes} onPick={clothes => wear({ clothes })} />
+                {CLOTHES_GROUPS.map(group => (
+                    <PartRow key={group} title={t.rows[group]} parts={CUSTOM_CUBE_CLOTHES_GROUPS[group]} picture={clothes => `wear-${clothes}`} worn={cube.clothes} onPick={clothes => wear({ clothes })} />
+                ))}
                 <PartRow title={t.rows.held} parts={CUSTOM_CUBE_HELD} picture={held => `hold-${held}`} worn={cube.held} onPick={held => wear({ held })} />
             </fieldset>
             <footer>
