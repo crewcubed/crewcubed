@@ -3,7 +3,7 @@
 // The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
 // model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
 
-import { CUBE_NAMES, CUSTOM_CUBE_SIDES, customCubeOf, customCubeTop, hqSetIdFor, type HqInput } from '@rerun/contracts'
+import { CUBE_NAMES, CUSTOM_CUBE_SIDES, customCubeOf, customCubeTop, hqSetIdFor, LEAD_NAMES, leadOf, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
 import type { HqCubeArt } from '../../crew-cube/art'
@@ -36,7 +36,8 @@ type HqBody = { l: number; r: number; t: number }
 type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
 // `whole`: the picture is the cube's body art (art/bodies/<name>.webp: body and headwear, no arms, legs or
 // props, 1.5 boxes wide and tall with the box at its bottom centre), drawn unclipped.
-export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true }
+// `asDrawn`: a library picture the app does not know (yet), shown with the arms and legs it was drawn with.
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true; asDrawn?: true }
 
 const LIMB_FILES = import.meta.glob<string>('./art/limbs/*/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -71,7 +72,7 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     const name = agent.cube === null ? undefined : CUBE_NAMES[agent.cube]
-    return name ? cubeFace(name, picture) : { picture, kind: 'cube', body: bodies.fallback, colour: lookColour(agent), limbs: null }
+    return name ? cubeFace(name, picture) : { picture, kind: 'cube', body: bodies.fallback, colour: lookColour(agent), limbs: null, asDrawn: true }
 }
 
 // The colour alone until its pictures are drawn, a few frames later: never the flat photo frame of an upload.
@@ -89,6 +90,8 @@ export function hqFacesFrom(snapshot: Snapshot | null, libraryCubes: ReadonlyMap
     if (!snapshot) return faces
     const chief = cubeFace('Chief', null)
     if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, chief)
+    const lead = leadOf(snapshot.agents)
+    const leadFace = lead && cubeFace(LEAD_NAMES[lead.kind], null)
     for (const agent of snapshot.agents) {
         const custom = agent.customCube ? customFaceOf(agent.customCube, customCubes.get(agent.customCube)) : null
         if (custom) {
@@ -98,9 +101,11 @@ export function hqFacesFrom(snapshot: Snapshot | null, libraryCubes: ReadonlyMap
         const copied = agent.cube === null ? libraryCubes.get(agent.id) : undefined
         // Chief's library picture is the copy that matches its cube least well (libraryCubes.ts), and a miss
         // drew his own body on plain limbs of another colour (Jason, 2026-12-17: "green arms and legs again").
-        // Whoever sits in Chief's Office in a library picture no cube claims is drawn as Chief.
-        const chiefUnmatched = agent.id === snapshot.chief?.agentId && agent.cube === null && copied === undefined && agent.pictureKind === 'cutout'
-        faces.set(agent.id, copied === 'chief' || chiefUnmatched ? chief : hqFaceOf({ ...agent, cube: copied ?? agent.cube }))
+        // The lead in a library picture no cube claims, or not loaded yet, is drawn as Chief or Butler
+        // (Jason, 2026-12-29: Butler had green arms and legs at the first opening).
+        const waits = agent.pictureKind === 'cutout' || (agent.pictureKind === 'buddy' && !agent.look?.upload)
+        const leadUnmatched = leadFace && agent.id === lead.id && agent.cube === null && copied === undefined && waits
+        faces.set(agent.id, copied === 'chief' ? chief : leadUnmatched ? leadFace : hqFaceOf({ ...agent, cube: copied ?? agent.cube }))
     }
     return faces
 }

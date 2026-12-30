@@ -16,6 +16,7 @@
 .hq-body-plain { inset: 4% 18% 24%; width: auto; height: auto; border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--hq-colour) 75%, white), var(--hq-colour)); }
 
 .hq-limb { position: absolute; border-radius: 40% 40% 45% 45%; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--hq-colour) 65%, white), var(--hq-colour) 60%); box-shadow: inset -1px -2px 2px rgb(0 0 0 / 0.25); }
+.hq-character.is-as-drawn .hq-limb { display: none; }
 .hq-arm { top: 40%; width: 13%; height: 30%; transform-origin: 50% 8%; }
 .hq-arm-l { left: var(--hq-arm-l, 13%); }
 .hq-arm-r { right: var(--hq-arm-r, 13%); }

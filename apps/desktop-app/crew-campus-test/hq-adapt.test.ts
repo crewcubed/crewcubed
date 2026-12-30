@@ -52,7 +52,7 @@ describe('hqFaceOf', () => {
     })
 
     it('takes the median body for a cube it cannot name, and the look colour', () => {
-        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', look: { eyes: 'dot', mouth: 'smile', color: '#123456' } as SnapshotAgent['look'] }))).toEqual({ picture: 'data:x', kind: 'cube', body: bodies.fallback, colour: '#123456', limbs: null })
+        expect(hqFaceOf(agent('a', { pictureUrl: 'data:x', pictureKind: 'cutout', look: { eyes: 'dot', mouth: 'smile', color: '#123456' } as SnapshotAgent['look'] }))).toEqual({ picture: 'data:x', kind: 'cube', body: bodies.fallback, colour: '#123456', limbs: null, asDrawn: true })
     })
 
     it('frames an upload and draws a plain box without a picture', () => {
