@@ -5,7 +5,7 @@
 // none), in the still pose of its status, with the status icon. A button: beside the chat it opens the chat, otherwise the card.
 
 import { memo, type CSSProperties } from 'react'
-import { CUBE_HAND_REACH, cubeBodyDrop, cubeLimbBox, HQ_POSES, hqPoseFor, type CubeLimb, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
+import { CUBE_HAND_REACH, cubeLimbBox, HQ_POSES, hqPoseFor, type CubeLimb, type HqLimbs, type HqStatus, type HqStatusMark } from '@rerun/contracts'
 import type { HqFace } from './adapt'
 import { Hat } from './season'
 
@@ -56,8 +56,8 @@ function Mark({ mark }: { mark: HqStatusMark }) {
 function Body({ face }: { face: HqFace }) {
     if (face.kind === 'plain') return <span className="hq-body hq-body-plain" />
     if (face.whole) return <img className="hq-body hq-body-whole" src={face.picture ?? undefined} alt="" draggable={false} />
-    const { l, r, t, b = 77 } = face.body
-    const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% ${100 - b}% ${l + 1}% round 12%)`, transform: `translateY(${cubeBodyDrop(face.body)}%)` } : undefined
+    const { l, r, t } = face.body
+    const clip = face.kind === 'cube' ? { clipPath: `inset(${t}% ${r + 1}% 23% ${l + 1}% round 12%)` } : undefined
     return <img className={`hq-body hq-body-${face.kind}`} src={face.picture ?? undefined} alt="" draggable={false} style={clip} />
 }
 
@@ -82,7 +82,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
                 {face.limbs ? rightArm : leftArm}
                 <Body face={face} />
-                {!face.whole && <Hat body={{ ...face.body, t: face.body.t + cubeBodyDrop(face.body) }} plain={face.kind !== 'cube'} />}
+                {!(face.whole && face.body.t === 0) && <Hat body={face.body} plain={face.kind !== 'cube'} />}
                 <Slot name="back" />
                 {face.limbs ? leftArm : rightArm}
                 <Slot name="hand" />

@@ -11,6 +11,7 @@ import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { CUBE_NAMES, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES, customCubeOf, lookWearingCube } from '@rerun/contracts'
+// eslint-disable-next-line rerun/no-cross-app-import -- the test shows the picture the service itself makes
 import { cubePicture } from '../../crew-cubed-service/lib/cube-picture.ts'
 import { DESKTOP_DIR, startFakeHub } from './crew-hub-fixture.mjs'
 import { temporaryFolder } from './crew-cubed-temp-folder.mjs'

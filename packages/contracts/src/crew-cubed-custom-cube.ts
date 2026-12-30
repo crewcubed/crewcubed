@@ -171,28 +171,22 @@ const CUSTOM_CUBE_LIMBS = cubeLimbs(CUBE_SLEEVE_ROOM)
 export const cubeArmRoom = (scale: number) => ({ x: (CUBE_SLEEVE_ROOM - ARM.x) * scale, y: (CUBE_SLEEVE_ROOM - ARM.y) * scale, width: (ARM.width + 2 * CUBE_SLEEVE_ROOM) * scale, height: (ARM.height + 2 * CUBE_SLEEVE_ROOM) * scale })
 
 // The sides of a body in that box, in % from the left and from the right.
-// `b`: the bottom of a body drawn from the cube's own picture, whose arms and legs are painted on it.
 // `custom`: a cube the customer made, whose arm pictures have room for a sleeve.
-export type CubeSides = { l: number; r: number; b?: number; custom?: true }
+export type CubeSides = { l: number; r: number; custom?: true }
 export const CUSTOM_CUBE_SIDES: CubeSides = { l: 100 * (HQ_BODY.centre - 0.25 - HQ_BODY.width / 2), r: 100 * (1.25 - HQ_BODY.centre - HQ_BODY.width / 2), custom: true }
+
+// Where the head of a custom cube starts in that box, in % from the top; 0 with a hat of its own, for no seasonal one to go on it.
+export const customCubeTop = ({ hat }: Pick<CustomCube, 'hat'>): number => (hat ? 0 : 100 * (customCubeInHq(1).y + CUBE_PART_BOXES['body-tint'][1] * customCubeInHq(1).scale - 0.5))
 
 // How far outside its body a cube's right hand holds things, in % of the box.
 export const CUBE_HAND_REACH = 8
 
-// How far down such a body is moved for every cube to show the same length of leg, in % of the box.
-export const cubeBodyDrop = ({ b }: Pick<CubeSides, 'b'>): number => (b === undefined ? 0 : 100 * (HQ_BODY.bottom - 0.5) - b)
-
-// A cube drawn from its own picture has a shoulder painted on it, this far inside its left side: the arm covers it.
-const PAINTED_SHOULDER = 0.032
-
 // Where a limb hangs on a cube with these sides: the arms from its shoulders, the legs from its middle.
-export function cubeLimbBox(limb: CubeLimb, sides: CubeSides): CubeLimbBox {
-    const { l, r, b } = sides
+export function cubeLimbBox(limb: CubeLimb, { l, r, custom }: CubeSides): CubeLimbBox {
     const left = (l - CUSTOM_CUBE_SIDES.l) / 100
     const right = (CUSTOM_CUBE_SIDES.r - r) / 100
-    const box = (sides.custom ? CUSTOM_CUBE_LIMBS : CUBE_LIMBS)[limb]
-    const top = box.top + (limb === 'armL' || limb === 'armR' ? cubeBodyDrop(sides) / 100 : 0)
-    return { ...box, top, left: box.left + (limb === 'armL' ? left + (b !== undefined ? PAINTED_SHOULDER : 0) : limb === 'armR' ? right : (left + right) / 2) }
+    const box = (custom ? CUSTOM_CUBE_LIMBS : CUBE_LIMBS)[limb]
+    return { ...box, left: box.left + (limb === 'armL' ? left : limb === 'armR' ? right : (left + right) / 2) }
 }
 
 // The codes a workspace keeps, by the id of the picture each one made.
