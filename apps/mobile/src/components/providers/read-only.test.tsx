@@ -36,6 +36,13 @@ describe('AI providers for a member', () => {
         expect(handlers.onAdd).not.toHaveBeenCalled()
     })
 
+    it('names the included credits only in a workspace that has them', async () => {
+        await render(<ProvidersList view={AI_CONNECTIONS_FULL} {...listHandlers()} />)
+        expect(screen.getByText('Included')).toBeTruthy()
+        await render(<ProvidersList view={{ ...AI_CONNECTIONS_FULL, connections: AI_CONNECTIONS_FULL.connections.filter(({ kind }) => kind !== 'included') }} {...listHandlers()} />)
+        expect(screen.queryByText('Included')).toBeNull()
+    })
+
     it('keeps everything open to an admin', async () => {
         const handlers = listHandlers()
         await render(<ProvidersList view={AI_CONNECTIONS_FULL} {...handlers} />)
