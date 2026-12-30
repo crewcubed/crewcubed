@@ -15,7 +15,7 @@ function proofOf({ person = 'ann', session = 'session-of-ann-1', workspace = '7'
 
 type Reply = { status: number; body?: unknown }
 
-function setup(first: CollabProof | null = proofOf()) {
+function setup(first: CollabProof | null = proofOf(), onAnswer?: (by: CollabProof, allowed: boolean) => void) {
     const calls: { method: string; token: string; workspace: string; headers: Record<string, string>; url: string }[] = []
     const screens: CollabScreen[] = []
     const allowed: boolean[] = []
@@ -43,6 +43,7 @@ function setup(first: CollabProof | null = proofOf()) {
             return { status: reply.status, json: async () => reply.body ?? { error: 'no' } }
         },
         onAllowed: (value) => allowed.push(value),
+        onAnswer,
         onScreen: (screen) => screens.push(screen),
     })
     const settle = () => vi.advanceTimersByTimeAsync(0)
@@ -425,6 +426,66 @@ describe('leaving', () => {
         await t.door.check()
         expect(t.last()).toEqual({ kind: 'page', ticket: TICKET })
         expect(t.methods()).toBe('PUT POST')
+    })
+
+    it('tells what Collab said about somebody, and nothing when they sign out', async () => {
+        const answers: string[] = []
+        const t = setup(proofOf(), (by, allowed) => answers.push(`${by.person} ${by.workspace} ${allowed}`))
+        await t.opened()
+        t.world.reply.PUT = { status: 403 }
+        t.world.proof = proofOf({ workspace: '8' })
+        await t.door.check()
+        await t.settle()
+        t.world.proof = null
+        await t.door.check()
+        await t.settle()
+        expect(answers).toEqual(['ann 7 true', 'ann 8 false'])
+    })
+
+    it('says so when somebody waits for it and Collab can’t be asked', async () => {
+        const t = setup()
+        t.world.offline = true
+        t.door.want(true)
+        await t.door.check()
+        await t.settle()
+        expect(t.last()).toEqual({ kind: 'notice', why: 'offline' })
+        t.world.offline = false
+        t.door.retry()
+        await t.settle()
+        expect(t.last()).toMatchObject({ kind: 'page' })
+    })
+
+    it('closes with the newest token when the one before is no longer Collab’s', async () => {
+        const t = setup()
+        await t.opened()
+        const old = t.world.proof!.token
+        const newer = proofOf({ n: 1 })
+        t.world.reply.PUT = () => new Promise(() => {})
+        t.world.proof = newer
+        void t.door.check()
+        await t.settle()
+        t.world.reply.DELETE = async () => ({ status: t.calls.at(-1)!.token === old ? 401 : 200 })
+        t.world.proof = null
+        await t.door.check()
+        await t.settle()
+        expect(t.calls.filter((call) => call.method === 'DELETE').map((call) => call.token)).toEqual([old, newer.token])
+    })
+
+    it('closes two people who signed out offline, one after the other', async () => {
+        const t = setup()
+        await t.opened()
+        t.world.reply.DELETE = { status: 0 }
+        t.world.proof = proofOf({ person: 'bob', session: 'session-of-bob-1' })
+        await t.door.check()
+        await t.settle()
+        t.world.proof = null
+        await t.door.check()
+        await t.settle()
+        t.world.reply.DELETE = { status: 200 }
+        const before = t.calls.length
+        await vi.advanceTimersByTimeAsync(6_000)
+        expect(t.calls.slice(before).map((call) => call.method)).toEqual(['DELETE', 'DELETE'])
+        expect(new Set(t.calls.slice(before).map((call) => call.token)).size).toBe(2)
     })
 
     it('stops for good', async () => {

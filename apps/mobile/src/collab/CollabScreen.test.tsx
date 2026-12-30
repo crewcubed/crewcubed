@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { BackHandler, Linking, Platform } from 'react-native'
 
-import { useCollabDoor, useCollabState } from '@/collab/door'
+import { useCollabDoor } from '@/collab/door'
 import { CollabScreen } from '@/collab/CollabScreen'
 import { I18nProvider } from '@/i18n/I18nProvider'
 
@@ -11,15 +11,18 @@ const TICKET = 'T'.repeat(43)
 
 jest.mock('@/config/crew-cubed-collab', () => ({ COLLAB_ORIGIN: 'https://collab.example' }))
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
+const mockStored = new Map<string, string>()
+jest.mock('expo-secure-store', () => ({ getItem: (key: string) => mockStored.get(key) ?? null, setItemAsync: async (key: string, value: string) => void mockStored.set(key, value) }))
+jest.mock('@/auth/secure-storage', () => ({ KEYCHAIN: {} }))
 let mockFocused = true
 jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }))
-let mockAuth: { session: { access_token: string } | null; me: { workspace: { id: number } } | null } = { session: null, me: null }
+let mockAuth: { session: { access_token: string } | null; me: { user: { id: string }; workspace: { id: number } } | null } = { session: null, me: null }
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }))
 const mockSaved = jest.fn(async (_caller: null, _url: string, name: string) => `file:///cache/${name}`)
 jest.mock('@/api/files', () => ({ cachedFile: (...args: [null, string, string]) => mockSaved(...args) }))
 const mockShare = jest.fn(async (_uri: string) => {})
 jest.mock('expo-sharing', () => ({ shareAsync: (uri: string) => mockShare(uri) }))
-type Page = Record<string, never> & { source: { uri: string; headers: Record<string, string> }; onShouldStartLoadWithRequest: (request: object) => boolean; onNavigationStateChange: (state: object) => void; onHttpError: (event: object) => void; onError: () => void }
+type Page = Record<string, never> & { source: { uri: string; headers: Record<string, string> }; onShouldStartLoadWithRequest: (request: object) => boolean; onNavigationStateChange: (state: object) => void; onHttpError: (event: object) => void; onError: () => void; onMessage: (event: object) => void; onRenderProcessGone: () => void }
 let mockPage: Page | null = null
 const mockGoBack = jest.fn()
 jest.mock('react-native-webview', () => {
@@ -44,11 +47,7 @@ const methods = () => calls.map(call => call.method).join(' ')
 
 function Tabs() {
     const allowed = useCollabDoor()
-    return allowed ? <CollabScreen origin={COLLAB} /> : <Closed />
-}
-const Closed = () => {
-    useCollabState()
-    return null
+    return allowed ? <CollabScreen origin={COLLAB} /> : null
 }
 const app = () => (
     <I18nProvider>
@@ -63,7 +62,7 @@ beforeEach(() => {
     mockPage = null
     mockFocused = true
     jest.clearAllMocks()
-    mockAuth = { session: { access_token: token() }, me: { workspace: { id: 7 } } }
+    mockAuth = { session: { access_token: token() }, me: { user: { id: 'ann' }, workspace: { id: 7 } } }
     globalThis.fetch = jest.fn(async (_url: string, init: { method: string; headers: Record<string, string> }) => {
         calls.push(init)
         const status = replies[init.method] ?? 200
@@ -146,6 +145,60 @@ describe('the Collab tab', () => {
         expect(open).toHaveBeenCalledTimes(1)
     })
 
+    it('shows the page at once to somebody it knows, and says so when Collab can’t be asked', async () => {
+        const first = await opened()
+        await first.unmount()
+        await settle()
+        calls = []
+        replies = { PUT: 503 }
+        await opened()
+        expect(methods()).toBe('PUT')
+        expect(screen.getByText(/can’t be reached/)).toBeTruthy()
+        replies = {}
+        await fireEvent.press(screen.getByLabelText('Try again'))
+        await settle()
+        expect(screen.getByTestId('collab-page')).toBeTruthy()
+    })
+
+    it('forgets them when Collab says no', async () => {
+        const first = await opened()
+        await first.unmount()
+        await settle()
+        replies = { PUT: 403 }
+        await opened()
+        expect([...mockStored.values()]).toEqual(['[]'])
+        expect(screen.queryByTestId('collab-page')).toBeNull()
+    })
+
+    it('leaves another website that got in, once with a new ticket and then for good', async () => {
+        await opened()
+        await act(async () => mockPage!.onNavigationStateChange({ url: 'https://news.example/', canGoBack: true }))
+        await settle()
+        expect(methods()).toBe('PUT POST POST')
+        await act(async () => mockPage!.onNavigationStateChange({ url: `${COLLAB}.evil.example/`, canGoBack: true }))
+        await settle()
+        expect(methods()).toBe('PUT POST POST')
+        expect(screen.queryByTestId('collab-page')).toBeNull()
+    })
+
+    it('does not take ticket after ticket for a page that keeps crashing', async () => {
+        await opened()
+        for (let crash = 0; crash < 4; crash++) {
+            await act(async () => mockPage!.onRenderProcessGone())
+            await settle()
+        }
+        expect(methods()).toBe('PUT POST POST')
+        expect(screen.getByLabelText('Try again')).toBeTruthy()
+    })
+
+    it('opens the links the page hands over, and nothing else', async () => {
+        const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
+        await opened()
+        open.mockClear()
+        for (const data of ['https://news.example/', 'crewcubed://chat/1', 'javascript:alert(1)', `${COLLAB}/rooms/1`, 'hello']) mockPage!.onMessage({ nativeEvent: { data } })
+        expect(open.mock.calls).toEqual([['https://news.example/']])
+    })
+
     it('goes back in the page with Android’s back button', async () => {
         const listen = jest.spyOn(BackHandler, 'addEventListener')
         await opened()
@@ -181,7 +234,7 @@ describe('the Collab tab', () => {
 
     it('closes one workspace before it asks for the next', async () => {
         const view = await opened()
-        mockAuth = { ...mockAuth, me: { workspace: { id: 8 } } }
+        mockAuth = { ...mockAuth, me: { user: { id: 'ann' }, workspace: { id: 8 } } }
         await view.rerender(app())
         await settle()
         expect(calls.map(call => `${call.method} ${call.headers['x-workspace-id']}`).slice(0, 5)).toEqual(['PUT 7', 'POST 7', 'DELETE 7', 'PUT 8', 'POST 8'])

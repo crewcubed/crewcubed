@@ -20,6 +20,8 @@ export type CollabDoorOptions = {
     // Null when nobody is signed in. A rejection means it could not be read: nothing changes.
     proof: () => Promise<CollabProof | null>
     onAllowed: (allowed: boolean) => void
+    // What Collab itself said about somebody. Signing out and another workspace are no answer.
+    onAnswer?: (by: CollabProof, allowed: boolean) => void
     onScreen: (screen: CollabScreen) => void
     now?: () => number
     later?: (run: () => void, ms: number) => () => void
@@ -34,6 +36,8 @@ export type CollabDoor = {
     // The view's own page, and the status it came with where the app knows it.
     landed: (url: string, status?: number) => void
     lost: () => void
+    // The page is no longer Collab's: it asked to sign in, went elsewhere or crashed. One new ticket, then Try again.
+    dropped: () => void
     retry: () => void
     stop: () => void
 }
@@ -95,9 +99,12 @@ export function collabLink(target: string, origin: string): CollabLink {
     return url.protocol === 'https:' || url.protocol === 'http:' || url.protocol === 'mailto:' ? 'outside' : 'deny'
 }
 
+// Each sign-in is closed on its own: the next one's closing never takes the place of a retry.
+type Timer = 'probe' | 'keep' | 'wait' | `leave ${string}`
+
 const sameDoor = (a: CollabProof, b: CollabProof) => a.person === b.person && a.session === b.session && a.workspace === b.workspace
 
-export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now = Date.now, later = (run, ms) => { const timer = setTimeout(run, ms); return () => clearTimeout(timer) } }: CollabDoorOptions): CollabDoor {
+export function createCollabDoor({ origin, send, proof, onAllowed, onAnswer, onScreen, now = Date.now, later = (run, ms) => { const timer = setTimeout(run, ms); return () => clearTimeout(timer) } }: CollabDoorOptions): CollabDoor {
     let held: CollabProof | null = null
     // The last proof Collab may have opened something for: what signing out has to close.
     let given: CollabProof | null = null
@@ -118,14 +125,14 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
     let stopped = false
     let current = new AbortController()
     let left: Promise<void> = Promise.resolve()
-    const timers = new Map<'probe' | 'keep' | 'wait' | 'leave', () => void>()
+    const timers = new Map<Timer, () => void>()
 
-    function cancel(name: 'probe' | 'keep' | 'wait' | 'leave'): void {
+    function cancel(name: Timer): void {
         timers.get(name)?.()
         timers.delete(name)
     }
 
-    function after(name: 'probe' | 'keep' | 'wait' | 'leave', ms: number, run: () => void): void {
+    function after(name: Timer, ms: number, run: () => void): void {
         cancel(name)
         if (!stopped) timers.set(name, later(() => { timers.delete(name); run() }, ms))
     }
@@ -153,10 +160,16 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         onAllowed(next)
     }
 
-    async function tellLeft(by: CollabProof, tries: number): Promise<void> {
+    // `newest`: a proof that was still on its way to Collab, which then holds that one and refuses the one before.
+    async function tellLeft(by: CollabProof, newest: CollabProof, tries: number): Promise<void> {
         const { status } = await ask('DELETE', by, null, LEAVE_TIMEOUT_MS)
+        if (status === 401 && by.token !== newest.token) return tellLeft(newest, newest, tries)
         const again = LEAVE_AGAIN_MS[tries]
-        if (status === 0 || status === 429 || status >= 500) if (again !== undefined && by.until > now() + again) after('leave', again, () => { if (given?.session !== by.session) void tellLeft(by, tries + 1) })
+        const isUnheard = status === 0 || status === 429 || status >= 500
+        if (!isUnheard || again === undefined || newest.until <= now() + again) return
+        after(`leave ${by.session} ${by.workspace}`, again, () => {
+            if (given?.session !== by.session) void tellLeft(by, newest, tries + 1)
+        })
     }
 
     function close(): void {
@@ -165,13 +178,16 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         current = new AbortController()
         for (const name of ['probe', 'keep', 'wait'] as const) cancel(name)
         const closing = given
+        const newest = held ?? given
         held = given = refusedAt = null
         probes = 0
         isOpen = entering = waiting = retried = false
         setAllowed(false)
         onScreen({ kind: 'closed' })
-        if (closing) left = tellLeft(closing, 0)
+        if (closing) left = tellLeft(closing, newest ?? closing, 0)
     }
+
+    const whyOf = (status: number): CollabNotice => (status === 401 ? 'sign-in' : status === 429 ? 'busy' : status === 0 || status === 503 ? 'offline' : 'failed')
 
     function refuse({ status }: Answer): void {
         isOpen = false
@@ -179,8 +195,9 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
             refusedAt = now()
             setAllowed(false)
             onScreen({ kind: 'closed' })
+            if (held) onAnswer?.(held, false)
         } else if (status === 401 && held && held.until <= now() + RENEW_BEFORE_MS) waitForProof()
-        else onScreen({ kind: 'notice', why: status === 401 ? 'sign-in' : status === 429 ? 'busy' : status === 0 || status === 503 ? 'offline' : 'failed' })
+        else onScreen({ kind: 'notice', why: whyOf(status) })
     }
 
     // The token ran out (a computer that slept): the app gets a new one by itself, or it can't reach the hub.
@@ -197,7 +214,8 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
     async function probe(): Promise<void> {
         const by = held
         const mine = turn
-        if (!by || by.until <= now()) return
+        if (!by) return
+        if (by.until <= now()) return wanted ? waitForProof() : undefined
         cancel('probe')
         await left
         if (mine !== turn) return
@@ -208,9 +226,17 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
             probes = 0
             refusedAt = null
             setAllowed(true)
+            onAnswer?.(by, true)
             if (wanted && !isOpen) void enter()
-        } else if (answer.status === 403 || answer.status === 404) refusedAt = now()
-        else if (answer.status !== 401) after('probe', answer.status === 429 ? BUSY_MS : PROBE_AGAIN_MS[Math.min(probes++, PROBE_AGAIN_MS.length - 1)]!, () => void probe())
+            return
+        }
+        if (answer.status === 403 || answer.status === 404) {
+            refusedAt = now()
+            onAnswer?.(by, false)
+            return
+        }
+        if (wanted) onScreen({ kind: 'notice', why: whyOf(answer.status) })
+        if (answer.status !== 401) after('probe', answer.status === 429 ? BUSY_MS : PROBE_AGAIN_MS[Math.min(probes++, PROBE_AGAIN_MS.length - 1)]!, () => void probe())
     }
 
     async function enter(): Promise<void> {
@@ -295,7 +321,7 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         if (!allowed && refusedAt !== null && now() - refusedAt >= REFUSED_AGAIN_MS) return probe()
     }
 
-    function refusedByPage(): void {
+    function dropped(): void {
         if (!isOpen || !held) return
         isOpen = false
         if (held.until <= now()) return waitForProof()
@@ -309,15 +335,19 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         front,
         want(next) {
             wanted = next
-            if (!next || !allowed) return
-            if (isOpen) void front()
+            if (!next) return
+            if (!allowed) {
+                // Not answered yet, or not reachable the last time it was asked.
+                if (held && refusedAt === null && timers.has('probe')) void probe()
+            } else if (isOpen) void front()
             else void enter()
         },
         landed(url, status = 200) {
             const page = parse(url)
             if (page?.origin !== origin) return
-            if (page.pathname === SIGN_IN_PATH || (page.pathname === COLLAB_OPEN_PATH && status >= 400)) refusedByPage()
+            if (page.pathname === SIGN_IN_PATH || (page.pathname === COLLAB_OPEN_PATH && status >= 400)) dropped()
         },
+        dropped,
         lost() {
             if (!isOpen) return
             isOpen = false
@@ -325,7 +355,7 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         },
         retry() {
             retried = false
-            void check().then(() => enter())
+            void check().then(() => (allowed ? enter() : probe()))
         },
         stop() {
             stopped = true

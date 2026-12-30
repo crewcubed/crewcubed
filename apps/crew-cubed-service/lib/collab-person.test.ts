@@ -65,11 +65,18 @@ describe('who belongs to a workspace', () => {
         expect(w.calls).toHaveLength(6)
     })
 
-    it('forgets a call that failed', async () => {
+    it('knows our own team in a workspace that lists nobody else', async () => {
+        expect((await world({ members: [] }).ask(OURS)).role).toBe('admin')
+        await expect(world({ members: [], team: [] }).ask(OURS)).rejects.toThrow()
+    })
+
+    it('makes a call that failed once for everybody asked about, and again soon', async () => {
         const w = world({ fail: { listTeam: new Error('down') } })
-        await expect(w.ask(ANN)).rejects.toThrow('down')
+        for (const person of [ANN, BOB, GONE]) await expect(w.ask(person)).rejects.toThrow('down')
+        expect(w.calls.filter(call => call === 'listTeam')).toHaveLength(1)
         delete w.fail.listTeam
-        expect((await w.ask(ANN)).role).toBe('admin')
+        await expect(w.ask(ANN, 14_000)).rejects.toThrow('down')
+        expect((await w.ask(ANN, 15_000)).role).toBe('admin')
     })
 })
 

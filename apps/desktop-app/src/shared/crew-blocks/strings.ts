@@ -70,6 +70,8 @@ const en = {
         offline: 'Crew Collab can’t be reached right now. Check your connection and try again.',
         failed: 'Crew Collab didn’t open. Try again in a moment.',
         tryAgain: 'Try again',
+        saved: 'Saved in Downloads',
+        notSaved: 'Not saved. Try again in a moment.',
     },
     divider: 'Resize the chat and Crew HQ',
     chiefsOffice: 'Chief’s Office',

@@ -15,12 +15,14 @@ const MIN_KEY_LENGTH = 32
 
 // Crew Collab asks about everybody at once, and the organization key has 120 calls a minute for the whole service.
 const KEPT_MS = 60_000
+// A call that failed is not made again for each of the people asked about.
+const FAILED_MS = 15_000
 
 const questionSchema = z.strictObject({ workspaceId: z.number().int().positive(), userId: z.guid() })
-const membersAnswer = z.object({ members: z.array(z.object({ userId: z.string(), role: z.enum(['admin', 'member']) })).min(1) })
+const membersAnswer = z.object({ members: z.array(z.object({ userId: z.string(), role: z.enum(['admin', 'member']) })) })
 const teamAnswer = z.object({ members: z.array(z.object({ userId: z.string() })).min(1) })
 
-export type CollabRole = 'admin' | 'member' | 'none'
+type CollabRole = 'admin' | 'member' | 'none'
 export type CollabPerson = { workspaceId: number; userId: string; role: CollabRole }
 export type Kept = Map<string, { until: number; answer: Promise<unknown> }>
 
@@ -33,7 +35,7 @@ export function requireCollabKey(req: Request, key: string): void {
     if (!given || !timingSafeEqual(digest(given), digest(key))) throw new ServiceError('unauthenticated', 'This key does not open this.')
 }
 
-// Several questions at once share one call. A failed call is forgotten at once.
+// Several questions at once share one call.
 function keep<T>(kept: Kept, name: string, now: number, read: () => Promise<T>): Promise<T> {
     for (const [key, entry] of kept) if (entry.until <= now) kept.delete(key)
     const known = kept.get(name)
@@ -41,13 +43,17 @@ function keep<T>(kept: Kept, name: string, now: number, read: () => Promise<T>):
     const answer = read()
     const entry = { until: now + KEPT_MS, answer }
     kept.set(name, entry)
-    answer.catch(() => kept.get(name) === entry && kept.delete(name))
+    answer.catch(() => {
+        entry.until = now + FAILED_MS
+    })
     return answer
 }
 
+const uncertain = () => new ServiceError('hubUnavailable', 'Crew Cubed could not read who belongs to this workspace. Try again in a moment.')
+
 function certain<T>(schema: z.ZodType<T>, answer: unknown): T {
     const read = schema.safeParse(answer)
-    if (!read.success) throw new ServiceError('hubUnavailable', 'Crew Cubed could not read who belongs to this workspace. Try again in a moment.')
+    if (!read.success) throw uncertain()
     return read.data
 }
 
@@ -63,5 +69,7 @@ export async function collabPerson(org: OrgCall, kept: Kept, body: unknown, now 
     const isPerson = (member: { userId: string }) => member.userId.toLowerCase() === userId.toLowerCase()
     // The hub leaves our own team out of a workspace's members, and counts them as admins of it.
     const role: CollabRole = team.some(isPerson) ? 'admin' : (members.find(isPerson)?.role ?? 'none')
+    // A workspace of our own team alone lists nobody, and so does an answer gone wrong: only a `none` needs the difference.
+    if (role === 'none' && !members.length) throw uncertain()
     return { workspaceId, userId, role }
 }

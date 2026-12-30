@@ -52,7 +52,7 @@ const collab = await startStandIn()
 const downloads = temporaryFolder('crew-collab-downloads-')
 
 async function launch(env) {
-    const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], env: { ...process.env, RERUN_DESKTOP_URL: hub.base, RERUN_DESKTOP_USER_DATA: temporaryFolder('crew-collab-e2e-'), ...env } })
+    const app = await electron.launch({ executablePath: require('electron'), args: [DESKTOP_DIR], colorScheme: null, env: { ...process.env, RERUN_DESKTOP_URL: hub.base, RERUN_DESKTOP_USER_DATA: temporaryFolder('crew-collab-e2e-'), ...env } })
     running.add(app)
     const page = await app.firstWindow()
     await page.waitForURL((url) => url.toString().startsWith(hub.base), { timeout: 30_000 })
@@ -85,7 +85,12 @@ const inView = (app, code, start = collab.base) => app.evaluate(async ({ webCont
     return contents ? contents.executeJavaScript(text, true) : null
 }, [code, start])
 const words = (app) => inView(app, 'document.body.innerText', 'data:')
-const inBar = (app, code) => inView(app, code, 'rerun-shell://app/crew-bar.html')
+// The switch of the window that is open: one that closed leaves its own behind.
+const inBar = (app, code) => app.evaluate(async ({ BrowserWindow }, [base, text]) => {
+    const main = BrowserWindow.getAllWindows().find((window) => window.webContents.getURL() === `${base}/`)
+    const bar = main?.contentView.children.find((child) => child.webContents?.getURL().includes('crew-bar.html'))
+    return bar ? bar.webContents.executeJavaScript(text, true) : null
+}, [hub.base, code])
 const choices = (app) => inBar(app, `[...document.querySelectorAll('.crew-bar-segment')].map((one) => one.textContent + (one.getAttribute('aria-pressed') === 'true' ? '*' : ''))`)
 const choose = (app, label) => inBar(app, `[...document.querySelectorAll('.crew-bar-segment')].find((one) => one.textContent === ${JSON.stringify(label)}).click()`)
 const outsideOf = (app) => app.evaluate(() => globalThis.__outside)
@@ -123,7 +128,7 @@ console.log('\nWithout an address')
 }
 
 console.log('\nWith an address')
-const { app, page } = await launch({ CREW_CUBED_COLLAB_URL: collab.base })
+let { app, page } = await launch({ CREW_CUBED_COLLAB_URL: collab.base })
 let token = standInToken()
 await publish(page, '7')
 await pause(1200)
@@ -218,6 +223,25 @@ for (const [status, says] of [[401, 'Sign out of Crew Cubed'], [429, 'Too many t
     collab.signInAlways = false
     await inView(app, `document.querySelector('a').click()`, 'data:')
     await until(() => views(app), (value) => value.collab?.url === `${collab.base}/`, `in again after ${status}`)
+}
+
+console.log('\nThe hub goes quiet, and the window closes')
+await page.reload()
+await until(() => views(app), (value) => !value.bar && !value.collab, 'without the switch Collab steps aside', 15_000)
+before = collab.opened.length
+await publish(page, '7')
+await until(() => views(app), (value) => value.bar && value.collab?.url === `${collab.base}/`, 'and comes back with it')
+check(collab.opened.length === before, 'without another ticket')
+{
+    const next = app.waitForEvent('window', { predicate: async (one) => one.url().startsWith(hub.base), timeout: 15_000 })
+    await app.evaluate(({ app: electronApp, BrowserWindow }, base) => {
+        BrowserWindow.getAllWindows().find((window) => window.webContents.getURL() === `${base}/`).destroy()
+        electronApp.emit('activate')
+    }, hub.base)
+    page = await next
+    await page.waitForLoadState()
+    await publish(page, '7')
+    await until(() => views(app), (value) => value.collab?.url === `${collab.base}/`, 'a window opened again shows Collab as it was left', 15_000)
 }
 
 console.log('\nAnother workspace, and signing out')

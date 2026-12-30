@@ -4,10 +4,12 @@
 // title bar. It shows Collab's own pages and nothing else, and shares nothing with the hub's page.
 
 import { createHash } from 'node:crypto'
-import { app, session as electronSession, WebContentsView, type BrowserWindow, type Session } from 'electron'
+import { basename } from 'node:path'
+import { existsSync } from 'node:fs'
+import { app, Notification, session as electronSession, shell, WebContentsView, type BrowserWindow, type Session } from 'electron'
 import { bestEffort, COLLAB_OPEN_PATH, COLLAB_TICKET_HEADER, collabLink, type CollabNotice, type CollabScreen } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
-import { trackDownloads } from '../downloads'
+import { uniqueDownloadPath } from '../download-path'
 import { shellPlatform, shellUserAgent } from '../identity'
 import { openExternal, TITLE_BAR_HEIGHT } from '../main-window'
 import { shellLocale } from '../messages'
@@ -37,12 +39,36 @@ function originOfUrl(raw: string | undefined): string {
     }
 }
 
+// Held until clicked or closed: one the garbage collector takes stops answering clicks.
+const told = new Set<Notification>()
+
+// To Downloads, as every download of the app, but told by the system: what Collab saves is no business of the hub's page.
+function saveDownload(item: Electron.DownloadItem): void {
+    const path = uniqueDownloadPath(app.getPath('downloads'), item.getFilename(), existsSync)
+    item.setSavePath(path)
+    item.once('done', (_event, state) => {
+        if (state === 'cancelled') return
+        const isSaved = state === 'completed'
+        if (isSaved && process.platform === 'darwin') app.dock?.downloadFinished(path)
+        if (!Notification.isSupported()) return
+        const words = blocksStrings(shellLocale()).collab
+        const note = new Notification({ title: basename(path), body: isSaved ? words.saved : words.notSaved, silent: true })
+        told.add(note)
+        note.on('close', () => told.delete(note))
+        note.on('click', () => {
+            told.delete(note)
+            if (isSaved) shell.showItemInFolder(path)
+        })
+        note.show()
+    })
+}
+
 function prepareCollabSession(origin: string): Session {
     const session = electronSession.fromPartition(`persist:collab-${createHash('sha256').update(origin).digest('hex').slice(0, 16)}`)
     if (prepared === session) return session
     prepared = session
     session.setUserAgent(shellUserAgent(session.getUserAgent()))
-    trackDownloads(session)
+    session.on('will-download', (_event, item) => saveDownload(item))
     session.setPermissionRequestHandler((contents, permission, callback, details) => {
         const mediaTypes = 'mediaTypes' in details ? details.mediaTypes : undefined
         callback(decideCollabPermission({ permission, requestingOrigin: originOfUrl(details.requestingUrl ?? contents?.getURL()), mediaTypes }, origin))
@@ -89,6 +115,7 @@ export function createCollabView(main: BrowserWindow, origin: string, events: Co
     let destroyed = false
     let drawn = 0
     let noticed = false
+    let entered = false
 
     // A page that didn't load is did-fail-load's to tell.
     const load = (url: string, options?: Electron.LoadURLOptions) => bestEffort(contents.loadURL(url, options), 'crew-collab load')
@@ -115,7 +142,10 @@ export function createCollabView(main: BrowserWindow, origin: string, events: Co
         if (!mayGo(event.url)) event.preventDefault()
     })
     contents.on('will-redirect', (event) => {
-        if (!event.isMainFrame) return
+        if (!event.isMainFrame) {
+            if (originOfUrl(event.url) !== origin) event.preventDefault()
+            return
+        }
         // The server of Collab itself never sends the view elsewhere, but for a file.
         if (storageAddresses.has(event.url)) contents.downloadURL(event.url)
         else if (collabLink(event.url, origin) === 'stay') return
@@ -125,7 +155,12 @@ export function createCollabView(main: BrowserWindow, origin: string, events: Co
         if (!noticed && mayGo(url)) load(url)
         return { action: 'deny' }
     })
-    contents.on('did-navigate', (_event, url, status) => events.landed(url, status))
+    contents.on('did-navigate', (_event, url, status) => {
+        // The notices are no place to go back to.
+        if (!noticed && !entered) contents.navigationHistory.clear()
+        entered = !noticed
+        events.landed(url, status)
+    })
     contents.on('did-navigate-in-page', (_event, url, isMainFrame) => isMainFrame && events.landed(url, 200))
     contents.on('did-fail-load', (_event, code, _description, _url, isMainFrame) => {
         const ABORTED = -3

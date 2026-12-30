@@ -1,7 +1,7 @@
 // [CREW-CUBED] Crew Collab. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // Crew Collab in a tab: its own page in a web view, opened with a ticket the app got (door.ts).
-import { bestEffort, COLLAB_FILES_PATH, COLLAB_OPEN_PATH, COLLAB_TICKET_HEADER } from '@rerun/contracts'
+import { bestEffort, COLLAB_OPEN_PATH, COLLAB_TICKET_HEADER, collabLink } from '@rerun/contracts'
 import { useIsFocused } from 'expo-router'
 import * as Sharing from 'expo-sharing'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -12,23 +12,20 @@ import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTyp
 import { useTranslations } from 'use-intl'
 
 import { cachedFile } from '@/api/files'
-import { collabDoor, useCollabState } from '@/collab/door'
-import { createCollabMoves, savedName } from '@/collab/links'
+import { collabDoor, useCollabScreen } from '@/collab/door'
+import { createCollabMoves, PAGE_SCRIPT, savedName } from '@/collab/links'
 import { AppText } from '@/components/ui/AppText'
 import { Button } from '@/components/ui/Button'
 import { useSystemBack } from '@/lib/system-back'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
 
-// A link that saves a file goes through the same door as any other link: the app saves what it leads to.
-const LINKS_SCRIPT = `document.addEventListener('click', function (event) { var link = event.target && event.target.closest && event.target.closest('a[download][href^="${COLLAB_FILES_PATH}"]'); if (link) link.removeAttribute('download') }, true); true`
-
 export function CollabScreen({ origin }: { origin: string }) {
     const theme = useTheme()
     const insets = useSafeAreaInsets()
     const t = useTranslations('mobileCollab')
     const isFocused = useIsFocused()
-    const { screen } = useCollabState()
+    const screen = useCollabScreen()
 
     useEffect(() => {
         collabDoor?.want(isFocused)
@@ -65,6 +62,8 @@ export function CollabScreen({ origin }: { origin: string }) {
     )
 }
 
+const openOutside = (url: string) => bestEffort(Linking.openURL(url), 'mobile.collab.link')
+
 async function saveFile(url: string): Promise<void> {
     await Sharing.shareAsync(await cachedFile(null, url, savedName(url)))
 }
@@ -83,13 +82,8 @@ function CollabPage({ origin, ticket, isFocused }: { origin: string; ticket: str
         const next = move(request.url)
         if (next.stay) return true
         if (next.save) bestEffort(saveFile(next.save), 'mobile.collab.save')
-        if (next.open) bestEffort(Linking.openURL(next.open), 'mobile.collab.link')
+        if (next.open) openOutside(next.open)
         return false
-    }
-
-    const reopen = () => {
-        collabDoor?.lost()
-        collabDoor?.retry()
     }
 
     return (
@@ -105,16 +99,21 @@ function CollabPage({ origin, ticket, isFocused }: { origin: string; ticket: str
             allowsBackForwardNavigationGestures
             allowsInlineMediaPlayback
             mediaCapturePermissionGrantType="grantIfSameHostElseDeny"
-            injectedJavaScriptBeforeContentLoaded={LINKS_SCRIPT}
+            injectedJavaScriptBeforeContentLoaded={PAGE_SCRIPT}
+            onMessage={({ nativeEvent }) => {
+                if (collabLink(nativeEvent.data, origin) === 'outside') openOutside(nativeEvent.data)
+            }}
             onShouldStartLoadWithRequest={mayLoad}
             onNavigationStateChange={navigation => {
                 setCanGoBack(navigation.canGoBack)
-                collabDoor?.landed(navigation.url)
+                // Another website got in while the app was too busy to say no: it goes before it can ask for anything.
+                if (/^https?:/.test(navigation.url) && !navigation.url.startsWith(`${origin}/`)) collabDoor?.dropped()
+                else collabDoor?.landed(navigation.url)
             }}
             onHttpError={({ nativeEvent }) => collabDoor?.landed(nativeEvent.url, nativeEvent.statusCode)}
             onError={() => collabDoor?.lost()}
             onContentProcessDidTerminate={() => page.current?.reload()}
-            onRenderProcessGone={reopen}
+            onRenderProcessGone={() => collabDoor?.dropped()}
         />
     )
 }

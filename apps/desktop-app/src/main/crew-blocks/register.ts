@@ -331,12 +331,16 @@ function onWindowChange(): void {
 function onDock(): void {
     syncBar()
     const origin = currentServer()
-    if (!latestDockState()) restoredFor = null
-    else if (origin && restoredFor !== origin) {
+    if (!latestDockState()) {
+        restoredFor = null
+        // Without the switch there would be no way out of Collab.
+        hideCollab()
+    } else if (origin && restoredFor !== origin) {
         restoredFor = origin
         // Put back as the page comes back, never brought forward: a reload in the background is not a click
         // (Jason, 2026-12-17: the app jumped in front of other apps).
         if (wantedView() === 'board' && !live()?.shown()) showBoard({ raise: false })
+        else if (wantedView() === 'collab' && !collabShown()) showCollabView()
     }
     if (!live() || state() === 'hidden') return
     const dock = latestDockState()

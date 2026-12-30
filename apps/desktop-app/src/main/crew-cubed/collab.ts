@@ -20,7 +20,7 @@ declare const __CREW_COLLAB_URL__: string
 
 // Supabase writes its cookie in parts, and takes the old ones away first.
 const COOKIE_SETTLE_MS = 400
-// A page of the hub that moves this long after Collab came up was asked for: from the dock, a notification.
+// A hub that goes to another page this long after Collab came up was asked to: from the dock, a notification.
 const HUB_SETTLE_MS = 3_000
 
 let door: CollabDoor | null = null
@@ -31,6 +31,7 @@ let workspace: { id: string; person: string } | null = null
 let watched: Session | null = null
 let settling: ReturnType<typeof setTimeout> | null = null
 let shownAt = 0
+let hubPath = ''
 let hubPage: WebContents | null = null
 let onChange = () => {}
 let goToConversation = () => {}
@@ -97,6 +98,8 @@ function draw(next: CollabScreen, origin: string): void {
 function dropView(dropped: CollabView): void {
     if (view === dropped) {
         view = null
+        wanted = false
+        door?.want(false)
         door?.lost()
     }
     dropped.destroy()
@@ -119,14 +122,26 @@ export function showCollab(): boolean {
         hubPage.on('did-navigate-in-page', leaveForHub)
     }
     shownAt = Date.now()
+    hubPath = pathOf(hubPage.getURL())
     view.show()
     wanted = true
     door.want(true)
     return true
 }
 
-function leaveForHub(_event: unknown, _url: string, isMainFrame: boolean): void {
-    if (isMainFrame && collabShown() && Date.now() - shownAt > HUB_SETTLE_MS) goToConversation()
+function pathOf(url: string): string {
+    try {
+        const { pathname, search } = new URL(url)
+        return pathname + search
+    } catch {
+        return ''
+    }
+}
+
+function leaveForHub(_event: unknown, url: string, isMainFrame: boolean): void {
+    if (!isMainFrame || !collabShown() || pathOf(url) === hubPath) return
+    hubPath = pathOf(url)
+    if (Date.now() - shownAt > HUB_SETTLE_MS) goToConversation()
 }
 
 export function hideCollab(): void {
