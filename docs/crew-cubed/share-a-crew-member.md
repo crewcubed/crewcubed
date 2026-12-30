@@ -33,6 +33,10 @@ The desktop's Share is Rerun's own dialog. When it shows the link it made, the d
 Crew Member it copies), writes our link in the dialog and makes its copy button copy ours. If the service does
 not answer, Rerun's link stays: it still works. The same Rerun link always gets the same address.
 
+Since 2026-12-29 one Rerun link can carry several coworkers, picked in the desktop's Share dialog. Our page then
+names all of them, adds up their skills, routines and apps, and shows no picture. The service reads Rerun's answers
+of before and after that change (`lib/shares.ts`), so it does not matter which build the hub runs.
+
 On a computer the page's button opens `crew-cubed://open/share/<code>`: the desktop app shows the same card in
 a window of its own over the workspace (`apps/desktop-app/src/main/crew-cubed/shared-copy.ts`), with the
 workspace's Depts. to pick from and Add.
