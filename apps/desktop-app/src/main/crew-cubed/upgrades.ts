@@ -50,6 +50,7 @@ function openStripe(raw: string): void {
         minHeight: 480,
         title: upgradesText('payTitle'),
         parent: over ?? undefined,
+        fullscreenable: false,
         show: false,
         webPreferences: { partition: PAYMENT_PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })
@@ -133,6 +134,7 @@ export function openUpgrades(): void {
         minHeight: 480,
         title: upgradesText('title'),
         parent: main ?? undefined,
+        fullscreenable: false,
         show: false,
         webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })

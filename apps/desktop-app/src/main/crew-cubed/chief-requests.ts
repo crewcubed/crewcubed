@@ -82,6 +82,7 @@ function show(): void {
         minHeight: 480,
         title: requestsText('title'),
         parent: main,
+        fullscreenable: false,
         show: false,
         webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })

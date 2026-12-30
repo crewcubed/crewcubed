@@ -122,6 +122,7 @@ function openPaymentWindow(url: string, origin: string): void {
         width: 560,
         height: 780,
         parent: parent ?? undefined,
+        fullscreenable: false, // [CREW-CUBED] over a full-screen app it would take the screen and leave the app stuck
         autoHideMenuBar: true,
         backgroundColor: themeColors().background,
         webPreferences: { partition: partitionFor(origin), sandbox: true, contextIsolation: true, nodeIntegration: false },

@@ -436,6 +436,32 @@ try {
             check(reply && JSON.stringify(JSON.parse(reply.body)) === JSON.stringify({ action: 'approve', toolCallId: 'call-42' }), 'Allow sends the tool call the shell read')
         }
     }
+    // A window over the full-screen app stays small: taking the screen, it left the app without its window buttons.
+    if (process.platform === 'darwin') {
+        const windows = () => app.evaluate(({ BrowserWindow }, base) => {
+            const all = BrowserWindow.getAllWindows()
+            const main = all.find((w) => w.webContents.getURL().startsWith(base))
+            const over = all.find((w) => w.getParentWindow() === main)
+            return { main: main.isFullScreen(), over: over ? { fullScreen: over.isFullScreen(), width: over.getBounds().width } : null }
+        }, base)
+        const setFullScreen = (on) => app.evaluate(({ app: electronApp, BrowserWindow }, [base, on]) => {
+            const main = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().startsWith(base))
+            electronApp.focus({ steal: true })
+            main.show()
+            main.setFullScreen(on)
+        }, [base, on])
+        await setFullScreen(true)
+        check((await waitFor(windows, (now) => now.main))?.main, 'the app takes the full screen')
+        await hub.waitForTimeout(1500)
+        await hub.evaluate(() => window.crewCubedPage.openUpgrades())
+        await waitFor(windows, (now) => now.over)
+        await hub.waitForTimeout(2000)
+        const opened = await windows()
+        check(opened.main && opened.over && !opened.over.fullScreen && opened.over.width < 700, `Upgrades opens small over the full-screen app: ${JSON.stringify(opened)}`)
+        await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => w.getParentWindow())?.close())
+        await setFullScreen(false)
+        check((await waitFor(windows, (now) => !now.main))?.main === false, 'and the app leaves the full screen')
+    }
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`)
 } finally {
     await app.close()

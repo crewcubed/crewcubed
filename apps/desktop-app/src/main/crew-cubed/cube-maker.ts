@@ -58,6 +58,7 @@ function openCubeMaker(agentId: unknown): void {
         minHeight: 480,
         title: CUBE_MAKER_STRINGS.title,
         parent: main ?? undefined,
+        fullscreenable: false,
         show: false,
         webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })

@@ -58,6 +58,7 @@ export function openSharedCopy(next: string): void {
         minHeight: 480,
         title: sharedCopyText('title'),
         parent: main ?? undefined,
+        fullscreenable: false,
         show: false,
         webPreferences: { preload: PRELOAD, partition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })
