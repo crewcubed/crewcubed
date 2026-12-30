@@ -26,7 +26,8 @@ export type CollabDoorOptions = {
 }
 
 export type CollabDoor = {
-    // The token, the person or the workspace may have changed.
+    // The token, the person or the workspace may have changed. With nobody signed in any more, Collab is told
+    // with the token the app had last: it stays good for that, whatever the hub has forgotten.
     check: () => Promise<void>
     want: (wanted: boolean) => void
     front: () => Promise<void>
@@ -34,14 +35,12 @@ export type CollabDoor = {
     landed: (url: string, status?: number) => void
     lost: () => void
     retry: () => void
-    // Before the app forgets its token. Never rejects, and never takes longer than LEAVE_TIMEOUT_MS.
-    leave: () => Promise<void>
     stop: () => void
 }
 
 export const COLLAB_OPEN_PATH = '/api/app/open'
 export const COLLAB_TICKET_HEADER = 'x-collab-ticket'
-const FILES_PATH = '/api/files/'
+export const COLLAB_FILES_PATH = '/api/files/'
 const SIGN_IN_PATH = '/signin'
 
 const ASK_TIMEOUT_MS = 15_000
@@ -92,7 +91,7 @@ export type CollabLink = 'stay' | 'file' | 'outside' | 'deny'
 export function collabLink(target: string, origin: string): CollabLink {
     const url = parse(target)
     if (!url) return 'deny'
-    if (url.origin === origin) return url.pathname.startsWith(FILES_PATH) ? 'file' : 'stay'
+    if (url.origin === origin) return url.pathname.startsWith(COLLAB_FILES_PATH) ? 'file' : 'stay'
     return url.protocol === 'https:' || url.protocol === 'http:' || url.protocol === 'mailto:' ? 'outside' : 'deny'
 }
 
@@ -102,8 +101,6 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
     let held: CollabProof | null = null
     // The last proof Collab may have opened something for: what signing out has to close.
     let given: CollabProof | null = null
-    // The session somebody signed out of: its token may still be readable for a moment.
-    let leftSession: string | null = null
     let allowed = false
     let refusedAt: number | null = null
     let probes = 0
@@ -279,7 +276,6 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
             return
         }
         if (mine !== reads || stopped) return
-        if (next && next.session === leftSession) next = null
         if (held && (!next || !sameDoor(held, next))) close()
         if (!next) return
         const isNew = held?.token !== next.token
@@ -330,12 +326,6 @@ export function createCollabDoor({ origin, send, proof, onAllowed, onScreen, now
         retry() {
             retried = false
             void check().then(() => enter())
-        },
-        async leave() {
-            reads++
-            leftSession = held?.session ?? leftSession
-            if (held) close()
-            await left
         },
         stop() {
             stopped = true

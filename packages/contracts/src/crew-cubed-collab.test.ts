@@ -334,15 +334,16 @@ describe('leaving', () => {
     it('says nothing to Collab when nothing was open there', async () => {
         const t = setup()
         await t.door.check()
-        await t.door.leave()
+        t.world.proof = null
+        await t.door.check()
+        await t.settle()
         expect(t.methods()).toBe('PUT')
     })
 
-    it('waits for Collab before the app forgets its token, and does not come back with that sign-in', async () => {
+    it('takes the next person in with a ticket of their own', async () => {
         const t = setup()
         await t.opened()
-        await t.door.leave()
-        expect(t.methods()).toBe('PUT POST DELETE')
+        t.world.proof = null
         await t.door.check()
         await t.door.front()
         expect(t.methods()).toBe('PUT POST DELETE')
@@ -360,7 +361,8 @@ describe('leaving', () => {
         t.world.reply.POST = () => new Promise((done) => (answer = done))
         t.door.want(true)
         await t.settle()
-        await t.door.leave()
+        t.world.proof = null
+        await t.door.check()
         answer({ status: 200, body: { ticket: TICKET, until: Date.now() + HOUR } })
         await t.settle()
         expect(t.screens.some((screen) => screen.kind === 'page')).toBe(false)
@@ -371,8 +373,9 @@ describe('leaving', () => {
         const t = setup()
         await t.opened()
         t.world.offline = true
-        await t.door.leave()
         t.world.proof = null
+        await t.door.check()
+        expect(t.last()).toEqual({ kind: 'closed' })
         t.world.offline = false
         await vi.advanceTimersByTimeAsync(5_000)
         expect(t.methods()).toBe('PUT POST DELETE DELETE')
@@ -380,13 +383,17 @@ describe('leaving', () => {
         expect(t.methods()).toBe('PUT POST DELETE DELETE')
     })
 
-    it('gives up on an answer that never comes', async () => {
+    it('does not wait for ever for an answer before the next person comes in', async () => {
         const t = setup()
         await t.opened()
         t.world.reply.DELETE = () => new Promise(() => {})
-        const left = t.door.leave()
+        t.world.proof = proofOf({ person: 'bo', session: 'session-of-bo-01' })
+        t.world.open = false
+        void t.door.check()
+        await t.settle()
+        expect(t.methods()).toBe('PUT POST DELETE')
         await vi.advanceTimersByTimeAsync(5_000)
-        await expect(left).resolves.toBeUndefined()
+        expect(t.methods()).toBe('PUT POST DELETE PUT POST')
     })
 
     it('closes one workspace before it asks for the next', async () => {

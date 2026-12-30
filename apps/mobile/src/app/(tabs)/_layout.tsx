@@ -3,6 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs'
 import { useTranslations } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
+import { COLLAB_NAME, useCollabDoor } from '@/collab/door' // [CREW-CUBED] Crew Collab
 import { useIsSplit } from '@/components/layout/PaneSize'
 import { useTheme } from '@/theme/theme'
 import { withAlpha } from '@/theme/tokens'
@@ -18,6 +19,7 @@ export default function HomeTabs() {
     const theme = useTheme()
     const split = useIsSplit()
     const features = useAuth().me?.workspace.features
+    const collab = useCollabDoor() // [CREW-CUBED] Crew Collab
     return (
         <NativeTabs
             hidden={split}
@@ -39,6 +41,11 @@ export default function HomeTabs() {
             </NativeTabs.Trigger>
             <NativeTabs.Trigger name="vault-tab" hidden={features?.vault === false} accessibilityLabel={t('rail.vault')}>
                 <NativeTabs.Trigger.Icon sf="lock" src={TAB_ICONS['lock-keyhole']} />
+                <NativeTabs.Trigger.Label hidden />
+            </NativeTabs.Trigger>
+            {/* [CREW-CUBED] Crew Collab, for whoever may use it */}
+            <NativeTabs.Trigger name="collab-tab" hidden={!collab} accessibilityLabel={COLLAB_NAME}>
+                <NativeTabs.Trigger.Icon sf="bubble.left.and.bubble.right" src={require('@/assets/tab-icons/crew-collab.png')} />
                 <NativeTabs.Trigger.Label hidden />
             </NativeTabs.Trigger>
             <NativeTabs.Trigger name="settings-tab" accessibilityLabel={t('rail.settings')}>
