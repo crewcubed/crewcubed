@@ -52,6 +52,8 @@ ${TEMPLATES.map((template) => `<div class="group" style="width:480px;margin:12px
 <script>
 for (const template of ${JSON.stringify(TEMPLATES)}) document.getElementById(template.id).__reactFiber$e2e = { memoizedProps: {}, return: { memoizedProps: { template } } }
 window.crew = ${JSON.stringify(COWORKERS)}
+// The app reloads the page when the workspace changes: the one switched to outlives it.
+Object.assign(window, JSON.parse(sessionStorage.getItem('e2e-switched') ?? '{}'))
 // The page's narrow Home: pinned faces drawn by a fake PinnedDisc, the pins state owned by a fake
 // SimplePhoneHome whose hook list also holds another string list (collapsed Boxes).
 if (!localStorage.getItem('rerun:simple-pins:42')) localStorage.setItem('rerun:simple-pins:42', JSON.stringify(['chief-1', 'ava-1', 'max-1']))
@@ -78,10 +80,10 @@ function renderPins() {
 }
 renderPins()
 window.addScout = () => { window.crew = [...window.crew, ${JSON.stringify(SCOUT)}]; window.published(window.notes ?? []) }
-window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: window.crew, createBlockedReason: null, workspaceKey: '42', notes })
+window.published = (notes) => window.rerunShell.coworkerDock.publish({ coworkers: window.crew, createBlockedReason: null, workspaceKey: window.workspaceShown ?? '42', notes })
 window.opened = []
 window.rerunShell?.coworkerDock.onOpenChat?.((agentId, sessionId) => window.opened.push({ agentId, sessionId }))
-window.published([${JSON.stringify(DONE_NOTE)}])
+window.published(window.notes ?? [${JSON.stringify(DONE_NOTE)}])
 setInterval(() => window.published(window.notes ?? [${JSON.stringify(DONE_NOTE)}]), 3000)
 </script></body></html>`
 
@@ -412,6 +414,25 @@ try {
             check((await island.locator('img[src^="data:image/png;base64,"]').count()) > 0, 'the island shows Ava with her cube')
             await island.click('button:has-text("Allow")')
             const reply = await waitFor(() => received.find((entry) => entry.path.endsWith('/reply')), Boolean)
+            // From Work to Home while a finished run is on the island: it goes, and nobody without a name takes its place.
+            const done = (id, agentId, title) => ({ ...DONE_NOTE, id, agentId, title, updatedAt: new Date(Date.now() + 1000).toISOString() })
+            await hub.evaluate((notes) => window.published((window.notes = notes)), [done('n-work', 'max-1', 'Payroll is ready')])
+            await island.waitForSelector('text=Payroll is ready', { timeout: 15_000 })
+            await hub.evaluate(({ butler, notes }) => {
+                Object.assign(window, { workspaceShown: '43', crew: [butler], notes })
+                sessionStorage.setItem('e2e-switched', JSON.stringify({ workspaceShown: '43', crew: [butler], notes }))
+                window.published(notes)
+            }, { butler: { id: 'butler-1', name: 'Butler', mood: 'idle', pending: 0 }, notes: [done('n-gone', 'max-1', 'From the other crew'), done('n-room', 'butler-1', '[room 32d2e818-d3e4-4c41-a111-000000000000] Dinner')] })
+            const shownThere = await waitFor(() => island.evaluate(async () => (await window.crewShell.island.get()).state?.workspaceKey), (key) => key === '43')
+            check(shownThere === '43', 'the island is told of the switch')
+            await island.waitForTimeout(3500)
+            check((await island.getByText('finished').count()) === 0, 'after a switch the island shows nobody from the other workspace, nor a Crew Collab room')
+            await island.screenshot({ path: join(outDir, 'island-after-switch.png') })
+            await hub.evaluate((note) => window.published((window.notes = [note])), done('n-home', 'butler-1', 'Groceries are ordered'))
+            await island.waitForSelector('text=Groceries are ordered', { timeout: 15_000 })
+            await island.waitForTimeout(700)
+            check((await island.getByText('Butler').count()) > 0 && (await island.locator('img[src^="data:image/png;base64,"]').count()) > 0, 'and then Butler, by name and with a cube')
+            await island.screenshot({ path: join(outDir, 'island-home.png') })
             check(reply && JSON.stringify(JSON.parse(reply.body)) === JSON.stringify({ action: 'approve', toolCallId: 'call-42' }), 'Allow sends the tool call the shell read')
         }
     }
