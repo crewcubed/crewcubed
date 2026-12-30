@@ -37,7 +37,8 @@ type HqLimbArt = { armL: string; armR: string; legL: string; legR: string }
 // `whole`: the picture is the cube's body art (art/bodies/<name>.webp: body and headwear, no arms, legs or
 // props, 1.5 boxes wide and tall with the box at its bottom centre), drawn unclipped.
 // `asDrawn`: a library picture the app does not know (yet), shown with the arms and legs it was drawn with.
-export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true; asDrawn?: true }
+// `loading`: it wears a picture that has not come yet; nothing is drawn until it does.
+export type HqFace = { picture: string | null; kind: 'cube' | 'upload' | 'plain'; body: HqBody; colour: string; limbs: HqLimbArt | null; whole?: true; asDrawn?: true; loading?: true }
 
 const LIMB_FILES = import.meta.glob<string>('./art/limbs/*/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -69,7 +70,7 @@ function cubeFace(name: string, picture: string | null): HqFace {
 // the decoded memory per Crew Member.
 export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl' | 'pictureTile' | 'pictureKind' | 'cube'>): HqFace {
     const picture = agent.pictureTile ?? agent.pictureUrl
-    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent), limbs: null }
+    if (!picture || agent.pictureKind === 'buddy') return { picture: null, kind: 'plain', body: bodies.fallback, colour: lookColour(agent), limbs: null, ...(agent.look?.image && { loading: true as const }) }
     if (agent.pictureKind === 'upload') return { picture, kind: 'upload', body: bodies.fallback, colour: lookColour(agent), limbs: null }
     const name = agent.cube === null ? undefined : CUBE_NAMES[agent.cube]
     return name ? cubeFace(name, picture) : { picture, kind: 'cube', body: bodies.fallback, colour: lookColour(agent), limbs: null, asDrawn: true }

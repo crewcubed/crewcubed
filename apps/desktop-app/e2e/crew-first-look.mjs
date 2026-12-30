@@ -42,7 +42,7 @@ try {
     const page = await opened
     const seen = []
     for (let i = 0; i < 100; i++) {
-        const now = await page.$$eval('.hq-character', (items) => items.map((item) => ({ id: item.dataset.agent, own: item.querySelectorAll('.hq-limb.has-art').length, plain: [...item.querySelectorAll('.hq-limb:not(.has-art)')].filter((limb) => getComputedStyle(limb).display !== 'none').length, box: !!item.querySelector('.hq-body-plain'), body: item.querySelector('.hq-body')?.getAttribute('src')?.slice(0, 60) }))).catch(() => [])
+        const now = await page.$$eval('.hq-character', (items) => items.map((item) => ({ id: item.dataset.agent, own: item.querySelectorAll('.hq-limb.has-art').length, plain: [...item.querySelectorAll('.hq-limb:not(.has-art)')].filter((limb) => getComputedStyle(limb).display !== 'none').length, box: !!item.querySelector('.hq-body-plain') && [...item.children].some((part) => getComputedStyle(part).opacity !== '0'), body: item.querySelector('.hq-body')?.getAttribute('src')?.slice(0, 60) }))).catch(() => [])
         if (now.length) seen.push(now)
         if (seen.length === 3) await page.screenshot({ path: join(outDir, 'first.png') })
         await page.waitForTimeout(120)
@@ -52,7 +52,7 @@ try {
     check('the stage was watched before and after the pictures came', fakeHub.picturesAsked >= 2 && frames.length > 50, { asked: fakeHub.picturesAsked, frames: frames.length })
     check('Butler has his own arms and legs in every frame', frames.every((one) => one.own === 4 && one.plain === 0 && one.body?.includes('butler')), frames.find((one) => one.own !== 4 || !one.body?.includes('butler')))
     const nell = seen.map((now) => now.find((one) => one.id === 'nell')).filter(Boolean)
-    check('a picture never has plain arms and legs beside it', nell.some((one) => !one.box) && nell.every((one) => one.box || one.plain === 0), nell.at(-1))
+    check('Nell is never a plain box, and comes in with her picture', nell.every((one) => !one.box) && !!nell.at(-1)?.body?.startsWith('data:') && nell.at(-1).plain === 0, nell.find((one) => one.box) ?? nell.at(-1))
 } finally {
     await app.close()
     fakeHub.close()

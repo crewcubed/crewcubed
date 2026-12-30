@@ -76,7 +76,7 @@ function CharacterView({ id, label, face, status, x, y, back, onPick }: Props) {
     const leftArm = <span className={`hq-limb hq-arm hq-arm-l ${art}`} style={limb(pose.leftArm, face, 'armL')} />
     const rightArm = <span className={`hq-limb hq-arm hq-arm-r ${art}`} style={limb(pose.rightArm, face, 'armR')} />
     return (
-        <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''} ${face.asDrawn ? 'is-as-drawn' : ''}`} data-agent={id} data-status={status} data-rest-z={back ? 1 : 3} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
+        <button type="button" id={characterDomId(id)} className={`hq-character ${back ? 'is-back' : ''} ${look.greyed ? 'is-greyed' : ''} ${face.asDrawn ? 'is-as-drawn' : ''} ${face.loading ? 'is-loading' : ''}`} data-agent={id} data-status={status} data-rest-z={back ? 1 : 3} aria-label={label} title={label} style={style} onClick={() => onPick(id)}>
             <span className={`hq-limb hq-leg hq-leg-l ${art}`} style={limb(pose.leftLeg, face, 'legL')} />
             <span className={`hq-limb hq-leg hq-leg-r ${art}`} style={limb(pose.rightLeg, face, 'legR')} />
             <span className="hq-torso" style={{ transform: torsoTransform(pose) }}>
