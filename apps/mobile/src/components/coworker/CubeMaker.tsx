@@ -1,6 +1,6 @@
 // [CREW-CUBED] A cube of the customer's own, made from parts (docs/crew-cubed/designs/custom-cubes.md). Added by Crew
 // Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
-import { CUBE_PART_BOXES, cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, drawableCubeColor, randomCustomCube, type CubePart, type CustomCube as Cube } from '@rerun/contracts'
+import { CUBE_PART_BOXES, cubeColorAt, CUSTOM_CUBE_CLOTHES_GROUPS, CUSTOM_CUBE_COLOR_NAMES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES, drawableCubeColor, randomCustomCube, type CubePart, type CustomCube as Cube } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { useId, useState, type ReactNode } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
@@ -22,7 +22,7 @@ const SWATCH = 40
 const STRIP = 32
 // The cube's own screen, the same in both themes.
 const SCREEN = '#0a0a0c'
-const COLOR_NAMES = ['blue', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'navy', 'white', 'black'] as const
+const CLOTHES_GROUPS = ['womens', 'mens', 'anyones'] as const
 const HUES = Array.from({ length: 13 }, (_, at) => at / 12)
 
 type CubeMakerProps = {
@@ -48,14 +48,22 @@ export function CubeMaker({ cube, onChange, onSave, saveLabel, saving = false }:
             <PillButton variant="secondary" label={t('surprise')} icon={<Icon name="dices" size={18} color={theme.foreground} />} onPress={() => pick(randomCustomCube())} />
 
             <Row title={t('rows.color')}>
-                {CUSTOM_CUBE_COLORS.map((color, at) => (
-                    <Choice key={color} label={t(`colors.${COLOR_NAMES[at]}`)} selected={cube.color === color} onPress={() => pick({ color })} round size={SWATCH}>
+                {CUSTOM_CUBE_COLORS.map(color => (
+                    <Choice key={color} label={CUSTOM_CUBE_COLOR_NAMES[color]} selected={cube.color === color} onPress={() => pick({ color })} round size={SWATCH}>
                         <View style={{ width: SWATCH - 10, height: SWATCH - 10, borderRadius: SWATCH, backgroundColor: color, borderWidth: 1, borderColor: theme.border }} />
                     </Choice>
                 ))}
             </Row>
             <HueStrip label={t('anyColor')} onPick={color => onChange({ ...cube, color })} />
 
+            <Row title={t('rows.texture')}>
+                <None label={t('none')} selected={cube.texture === null} onPress={() => pick({ texture: null })} />
+                {CUSTOM_CUBE_TEXTURES.map(texture => (
+                    <Choice key={texture} testID={`part-${texture}`} label={t(`parts.${texture}`)} selected={cube.texture === texture} onPress={() => pick({ texture })}>
+                        <Part part={`swatch-${texture}`} />
+                    </Choice>
+                ))}
+            </Row>
             <Row title={t('rows.face')}>
                 {CUSTOM_CUBE_FACES.map(face => (
                     <Choice key={face} testID={`part-${face}`} label={t(`parts.${face}`)} selected={cube.face === face} onPress={() => pick({ face })} dark>
@@ -71,14 +79,16 @@ export function CubeMaker({ cube, onChange, onSave, saveLabel, saving = false }:
                     </Choice>
                 ))}
             </Row>
-            <Row title={t('rows.clothes')}>
-                <None label={t('none')} selected={cube.clothes === null} onPress={() => pick({ clothes: null })} />
-                {CUSTOM_CUBE_CLOTHES.map(clothes => (
-                    <Choice key={clothes} testID={`part-${clothes}`} label={t(`parts.${clothes}`)} selected={cube.clothes === clothes} onPress={() => pick({ clothes })}>
-                        <Part part={`wear-${clothes}`} />
-                    </Choice>
-                ))}
-            </Row>
+            {CLOTHES_GROUPS.map(group => (
+                <Row key={group} title={t(`rows.${group}`)}>
+                    <None label={t('none')} selected={cube.clothes === null} onPress={() => pick({ clothes: null })} />
+                    {CUSTOM_CUBE_CLOTHES_GROUPS[group].map(clothes => (
+                        <Choice key={clothes} testID={`part-${clothes}`} label={t(`parts.${clothes}`)} selected={cube.clothes === clothes} onPress={() => pick({ clothes })}>
+                            <Part part={`wear-${clothes}`} />
+                        </Choice>
+                    ))}
+                </Row>
+            ))}
             <Row title={t('rows.held')}>
                 <None label={t('none')} selected={cube.held === null} onPress={() => pick({ held: null })} />
                 {CUSTOM_CUBE_HELD.map(held => (

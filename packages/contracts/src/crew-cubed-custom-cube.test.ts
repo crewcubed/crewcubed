@@ -3,24 +3,33 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CUBE_PART_BOXES, CUBE_PART_SIDE, type CubePart } from './crew-cubed-cube-part-boxes.js'
-import { cubeColorAt, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_SIDES, cubeLimbBox, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, randomCustomCube, type CubeLimbBox, type CustomCube } from './crew-cubed-custom-cube.js'
+import { CUBE_CUFFS, CUBE_PART_BOXES, type CubePart } from './crew-cubed-cube-part-boxes.js'
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CLOTHES_GROUPS, CUSTOM_CUBE_COLOR_NAMES, CUSTOM_CUBE_COLORS, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_PART_NAMES, CUSTOM_CUBE_TEXTURES } from './crew-cubed-custom-cube-parts.js'
+import { cubeArmRoom, cubeColorAt, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_SIDES, cubeLimbBox, customCubeArm, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, customCubeTorso, drawableCubeColor, randomCustomCube, type CubeLimbBox, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
-const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
-const every: CustomCube[] = CUSTOM_CUBE_FACES.flatMap(face => [null, ...CUSTOM_CUBE_HATS].flatMap(hat => [null, ...CUSTOM_CUBE_CLOTHES].flatMap(clothes => [null, ...CUSTOM_CUBE_HELD].map(held => ({ ...plain, face, hat, clothes, held })))))
+const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null, texture: null }
+// Every part, every outfit with every thing in the hand.
+const every: CustomCube[] = [
+    ...CUSTOM_CUBE_FACES.map(face => ({ ...plain, face })),
+    ...CUSTOM_CUBE_HATS.map(hat => ({ ...plain, hat })),
+    ...CUSTOM_CUBE_TEXTURES.map(texture => ({ ...plain, texture })),
+    ...[null, ...CUSTOM_CUBE_CLOTHES].flatMap(clothes => [null, ...CUSTOM_CUBE_HELD].map(held => ({ ...plain, clothes, held }))),
+]
 
 describe('the code of a custom cube', () => {
     it('reads back every cube it writes', () => {
         expect(customCubeCode({ ...plain, hat: 'chef', held: 'mug' })).toBe('1.happy.chef.-.mug.2b8cf0')
-        for (const cube of every) {
+        expect(customCubeCode({ ...plain, clothes: 'sari', texture: 'fur' })).toBe('2.happy.-.sari.-.fur.2b8cf0')
+        const longest = <Part extends string>(parts: readonly Part[]) => [...parts].sort((a, b) => b.length - a.length)[0] as Part
+        for (const cube of [...every, { ...plain, face: longest(CUSTOM_CUBE_FACES), hat: longest(CUSTOM_CUBE_HATS), clothes: longest(CUSTOM_CUBE_CLOTHES), held: longest(CUSTOM_CUBE_HELD), texture: longest(CUSTOM_CUBE_TEXTURES) }]) {
             expect(customCubeOf(customCubeCode(cube))).toEqual(cube)
             expect(customCubeCode(cube).length).toBeLessThanOrEqual(CUSTOM_CUBE_CODE_MAX)
         }
     })
 
     it('refuses a part it does not know, a later version and anything else', () => {
-        for (const code of ['1.happy.crown.-.-.2b8cf0', '2.happy.-.-.-.2b8cf0', '1.happy.-.-.-', '1.happy.-.-.-.2b8cf0.x', '1.-.-.-.-.2b8cf0', '1.happy.-.-.-.red', '', null, undefined]) expect(customCubeOf(code)).toBeNull()
+        for (const code of ['1.happy.sombrero.-.-.2b8cf0', '1.happy.-.-.-.fur.2b8cf0', '2.happy.-.-.-.2b8cf0', '2.happy.-.-.-.silk.2b8cf0', '3.happy.-.-.-.2b8cf0', '1.happy.-.-.-', '1.happy.-.-.-.2b8cf0.x', '1.-.-.-.-.2b8cf0', '1.happy.-.-.-.red', '', null, undefined]) expect(customCubeOf(code)).toBeNull()
     })
 
     it('keeps colors away from pure black and pure white', () => {
@@ -32,27 +41,60 @@ describe('the code of a custom cube', () => {
 })
 
 describe('the layers of a custom cube', () => {
-    it('stacks them from back to front', () => {
-        expect(customCubeLayers({ ...plain, hat: 'cap', clothes: 'suit', held: 'wrench' }).map(layer => layer.part)).toEqual([
-            'legs-tint', 'legs-over', 'body-tint', 'body-over', 'face-happy', 'wear-suit', 'hat-cap', 'arms-left-tint', 'arms-left-over', 'grip-wrench-tint', 'grip-wrench-over',
-        ])
-        expect(customCubeLayers(plain).at(-1)?.part).toBe('arms-rest-over')
+    const parts = (cube: Partial<CustomCube>) => customCubeLayers({ ...plain, ...cube }).map(layer => layer.part)
+
+    it('stacks them from back to front, bare arms in front of the outfit', () => {
+        expect(parts({ hat: 'cap', clothes: 'gown', held: 'wrench' })).toEqual(['legs-tint', 'legs-over', 'body-tint', 'body-over', 'face-happy', 'wear-gown', 'hat-cap', 'arms-left-tint', 'arms-left-over', 'grip-wrench-tint', 'grip-wrench-over'])
+        expect(parts({}).at(-1)).toBe('arms-rest-over')
+        expect(parts({ texture: 'fur' }).slice(2, 4)).toEqual(['body-fur-tint', 'body-fur-over'])
+    })
+
+    it('puts the arms into the sleeves, with the fist and what it holds in front', () => {
+        expect(parts({ clothes: 'suit' }).slice(-3)).toEqual(['arms-rest-tint', 'arms-rest-over', 'wear-suit'])
+        expect(parts({ clothes: 'suit', held: 'mug' }).slice(5)).toEqual(['arms-left-tint', 'arms-left-over', 'grip-mug-tint', 'grip-mug-over', 'raise-suit', 'item-mug', 'grip-mug-tint', 'grip-mug-over'])
+        expect(customCubeLayers({ ...plain, clothes: 'suit' }).find(layer => layer.part === 'arms-rest-tint')?.from).toEqual({ y: CUBE_CUFFS.suit })
     })
 
     it('leaves the limbs and what it holds to Crew HQ', () => {
-        expect(customCubeLayers({ ...plain, hat: 'cap', held: 'mug' }, { limbs: false }).map(layer => layer.part)).toEqual(['body-tint', 'body-over', 'face-happy', 'hat-cap'])
+        expect(customCubeTorso({ ...plain, hat: 'cap', held: 'mug' }).map(layer => layer.part)).toEqual(['body-tint', 'body-over', 'face-happy', 'hat-cap'])
+        expect(customCubeTorso({ ...plain, clothes: 'suit' }).at(-1)?.part).toBe('trunk-suit')
+        expect(customCubeTorso({ ...plain, clothes: 'gown' }).at(-1)?.part).toBe('wear-gown')
+        expect(customCubeArm({ ...plain, clothes: 'suit' }).at(-1)?.part).toBe('sleeve-suit')
+        expect(customCubeArm({ ...plain, clothes: 'gown' })).toEqual(customCubeArm(plain))
     })
 
-    it('has a picture for every part, inside the square, and no picture nobody draws', () => {
-        const drawn = new Set<CubePart>([...every.flatMap(cube => customCubeLayers(cube).map(layer => layer.part)), ...CUSTOM_CUBE_HELD.map(held => `hold-${held}` as const)])
+    it('has a picture for every part, and no picture nobody draws', () => {
+        const drawn = new Set<CubePart>([
+            ...every.flatMap(cube => [...customCubeLayers(cube), ...customCubeTorso(cube), ...customCubeArm(cube)].map(layer => layer.part)),
+            ...CUSTOM_CUBE_HELD.map(held => `hold-${held}` as const),
+            ...CUSTOM_CUBE_TEXTURES.map(texture => `swatch-${texture}` as const),
+        ])
         for (const part of drawn) expect(existsSync(resolve(PARTS, `${part}.webp`)), part).toBe(true)
-        const files = readdirSync(PARTS).filter(file => !file.startsWith('limb-')).map(file => file.replace('.webp', ''))
+        const files = readdirSync(PARTS).filter(file => !file.startsWith('limb-leg-')).map(file => file.replace('.webp', ''))
         expect(files.sort()).toEqual([...drawn].sort())
         expect(Object.keys(CUBE_PART_BOXES).sort()).toEqual([...drawn].sort())
-        for (const [part, [x, y, width, height]] of Object.entries(CUBE_PART_BOXES)) {
-            expect(Math.min(x, y), part).toBeGreaterThanOrEqual(0)
-            expect(Math.max(x + width, y + height), part).toBeLessThanOrEqual(CUBE_PART_SIDE)
+    })
+
+    it('fits in the pictures Crew HQ makes of it: the body with its hat and outfit, and the arm in its sleeve', () => {
+        const hq = customCubeInHq(1)
+        const arm = cubeArmRoom(1)
+        const inside = (part: CubePart, { x, y, scale }: { x: number; y: number; scale: number }, width: number, height: number) => {
+            const [left, top, w, h] = CUBE_PART_BOXES[part]
+            expect(Math.min(x + left * scale, y + top * scale), part).toBeGreaterThanOrEqual(0)
+            expect(x + (left + w) * scale, part).toBeLessThanOrEqual(width)
+            expect(y + (top + h) * scale, part).toBeLessThanOrEqual(height)
         }
+        for (const cube of every) {
+            for (const { part } of customCubeTorso(cube)) inside(part, hq, 1.5, 1.5)
+            for (const { part } of customCubeArm(cube)) inside(part, { ...arm, scale: 1 }, arm.width, arm.height)
+        }
+    })
+
+    it('names every part once, and offers every outfit in one group', () => {
+        const lists = [CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_HELD, CUSTOM_CUBE_TEXTURES]
+        expect(Object.keys(CUSTOM_CUBE_PART_NAMES)).toHaveLength(lists.reduce((sum, list) => sum + list.length, 0))
+        expect(Object.values(CUSTOM_CUBE_CLOTHES_GROUPS).flat().sort()).toEqual([...CUSTOM_CUBE_CLOTHES].sort())
+        expect(new Set(Object.values(CUSTOM_CUBE_COLOR_NAMES)).size).toBe(CUSTOM_CUBE_COLORS.length)
     })
 })
 
