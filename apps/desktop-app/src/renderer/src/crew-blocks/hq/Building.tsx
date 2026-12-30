@@ -10,6 +10,7 @@ import { hqFloors, hqWingStations, hqWingWalls, HQ_CORPORATE_MAP, type HqFloor, 
 import { fill, type BlocksStrings } from '../../../../shared/crew-blocks/strings'
 import type { Snapshot } from '../../../../shared/crew-blocks/types'
 import { hqFacesFrom, hqInputFrom } from './adapt'
+import { useCustomCubes } from '../../crew-cube/useCustomCubes'
 import { useLibraryCubes } from './libraryCubes'
 import { DEPT_WALLS, MANSION_ROOM_ART, STATION_ART, ROOM_ART, WING_WALLS } from './art'
 import { Floor, type RoomView } from './Floor'
@@ -75,7 +76,8 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
     const scroller = useRef<HTMLDivElement>(null)
     const planeElement = useRef<HTMLDivElement>(null)
     const libraryCubes = useLibraryCubes(snapshot?.agents)
-    const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes), [snapshot, chiefPicture, libraryCubes])
+    const customCubes = useCustomCubes(snapshot?.agents)
+    const faces = useMemo(() => hqFacesFrom(snapshot, chiefPicture, libraryCubes, customCubes), [snapshot, chiefPicture, libraryCubes, customCubes])
     const phase = useSkyPhase(hidden)
     const walls = useMemo(() => deptWalls(plane), [plane])
     // [CREW-CUBED] Home Base: in the mansion a Wing shows its own wall. The plane is rebuilt when a Wing is renamed.

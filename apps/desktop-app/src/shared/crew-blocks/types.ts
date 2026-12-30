@@ -36,6 +36,8 @@ export type SnapshotAgent = {
     pictureKind: PictureKind
     // The index in CUBE_NAMES of the cube picture it wears, when known: Crew HQ clips that cube's body.
     cube: number | null
+    // The code of the cube a customer made, when it wears one: Crew HQ draws it from its parts.
+    customCube?: string | null
     templateId: string | null
     look: CoworkerLook | null
     // [CREW-CUBED] The hub's description: a renamed Chief is still found by the install's (crew-cubed-chief.ts).

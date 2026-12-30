@@ -3,9 +3,10 @@
 // The desktop's adapter (docs/crew-cubed/crew-hq.md, "What the model takes in"): a Snapshot as the
 // model's HqInput, and how each character is drawn. Pure, so it is tested in Node.
 
-import { CUBE_NAMES, hqSetIdFor, type HqInput } from '@rerun/contracts'
+import { CUBE_NAMES, customCubeOf, hqSetIdFor, type HqInput } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { CHIEF_ID, type Snapshot, type SnapshotAgent } from '../../../../shared/crew-blocks/types'
+import type { HqCubeArt } from '../../crew-cube/art'
 import bodies from './cube-bodies.json'
 import type { LibraryCube } from './libraryCubes'
 
@@ -68,13 +69,27 @@ export function hqFaceOf(agent: Pick<SnapshotAgent, 'id' | 'look' | 'pictureUrl'
     return { picture, kind: 'cube', body: cube ?? bodies.fallback, colour: cube?.colour ?? lookColour(agent), limbs: cube && name ? hqLimbArt(name) : null }
 }
 
+// The colour alone until its pictures are drawn, a few frames later: never the flat photo frame of an upload.
+function customFaceOf(code: string, art: HqCubeArt | undefined): HqFace | null {
+    const cube = customCubeOf(code)
+    if (!cube) return null
+    if (!art) return { picture: null, kind: 'plain', body: bodies.fallback, colour: cube.color, limbs: null }
+    const { body, ...limbs } = art
+    return { picture: body, kind: 'cube', body: bodies.fallback, colour: cube.color, limbs, whole: true }
+}
+
 // `libraryCubes`: the cube a Crew Member's library picture is a copy of (libraryCubes.ts).
-export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, LibraryCube> = new Map()): Map<string, HqFace> {
+export function hqFacesFrom(snapshot: Snapshot | null, chiefPicture: string, libraryCubes: ReadonlyMap<string, LibraryCube> = new Map(), customCubes: ReadonlyMap<string, HqCubeArt> = new Map()): Map<string, HqFace> {
     const faces = new Map<string, HqFace>()
     if (!snapshot) return faces
     const chief: HqFace = { picture: chiefPicture, kind: 'cube', body: bodies.chiefOfStaff, colour: bodies.chiefOfStaff.colour, limbs: hqLimbArt('chief') }
     if (snapshot.chief?.agentId === CHIEF_ID) faces.set(CHIEF_ID, chief)
     for (const agent of snapshot.agents) {
+        const custom = agent.customCube ? customFaceOf(agent.customCube, customCubes.get(agent.customCube)) : null
+        if (custom) {
+            faces.set(agent.id, custom)
+            continue
+        }
         const copied = agent.cube === null ? libraryCubes.get(agent.id) : undefined
         // Chief's library picture is the copy that matches its cube least well (libraryCubes.ts), and a miss
         // drew his own body on plain limbs of another colour (Jason, 2026-12-17: "green arms and legs again").
