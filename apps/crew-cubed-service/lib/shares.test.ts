@@ -1,3 +1,4 @@
+import type { ShareCard } from '@rerun/contracts'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { forgetHubActionIds } from './hub-actions.js'
@@ -25,7 +26,7 @@ const PREVIEW = {
     sharedBy: 'Crew',
 }
 
-function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot', url: '/coworker-images/robot.webp' } } as unknown, installed = { ok: true, agentId: 'copy1', agentName: 'Scott', inactive: false, warnings: [], agents: [] } as unknown } = {}) {
+function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot', url: '/coworker-images/robot.webp' } } as unknown, installed = { ok: true, agentId: 'copy1', agentName: 'Scott', inactive: false, warnings: [], agents: [] } as unknown, coworkers = undefined as unknown } = {}) {
     const store = new Map<string, string>()
     const actions: { id: string | null; body: unknown; auth: string | null }[] = []
     const patches: { path: string; body: unknown }[] = []
@@ -51,7 +52,7 @@ function fakeWorld({ preview = PREVIEW as unknown, look = { image: { id: 'robot'
                 [CREATE_ID]: { ok: true, url: `https://app.crewcubed.com/?share=${TOKEN}`, warnings: [], reused: false },
                 [READ_ID]: preview,
                 [INSTALL_ID]: installed,
-                [LIST_ID]: { ok: true, shares: [{ id: 'other', url: 'https://app.crewcubed.com/?share=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' }, { id: 'share1', url: `https://app.crewcubed.com/?share=${TOKEN}`, sourceAgentId: SCOTT }] },
+                [LIST_ID]: { ok: true, shares: [{ id: 'other', url: 'https://app.crewcubed.com/?share=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' }, { id: 'share1', url: `https://app.crewcubed.com/?share=${TOKEN}`, ...(coworkers ? { coworkers } : { sourceAgentId: SCOTT }) }] },
                 [REVOKE_ID]: { ok: true },
             }
             const answer = answers[id ?? '']
@@ -85,7 +86,7 @@ describe('sharing a Crew Member on our own address', () => {
         expect(body.code).toMatch(/^[A-Za-z0-9]{32}$/)
         expect(body.url).toBe(`https://crewcubed.test/s/${body.code}`)
         expect(JSON.parse(world.store.get(`shares:v1:${body.code}`) as string)).toEqual({ token: TOKEN, picture: { id: 'robot', url: '/coworker-images/robot.webp' }, workspaceId: 7, crewMemberId: SCOTT, madeBy: 'u' })
-        expect(world.actions[0]).toMatchObject({ id: CREATE_ID, auth: 'Bearer user-token', body: [{ agentId: SCOTT, include: { memories: false, database: false, files: false } }] })
+        expect(world.actions[0]).toMatchObject({ id: CREATE_ID, auth: 'Bearer user-token', body: [{ agentId: SCOTT, agentIds: [SCOTT], include: { memories: false, database: false, files: false } }] })
     })
 
     it('keeps no picture for a Crew Member that wears none', async () => {
@@ -242,5 +243,41 @@ describe("the desktop's Share, on our address", () => {
         const res = await wrap(world, 'q'.repeat(32))
         expect(res.status).toBe(404)
         expect([...world.store.keys()].some(key => key.startsWith('shares:v1:') && !key.includes(':rate') && !key.includes(':reads:'))).toBe(false)
+    })
+})
+
+describe("Rerun's links since 2026-12-29, of one or several Crew Members", () => {
+    beforeEach(() => forgetHubActionIds())
+
+    const MIA = { ...PREVIEW, agent: { ...PREVIEW.agent, key: 'mia', name: 'Mia', description: 'Keeps the books.' }, include: { memories: true, database: false, files: false } }
+    const cardOf = async (coworkers: unknown[]) => {
+        const world = fakeWorld({ preview: { coworkers, sharedBy: 'Crew' } })
+        return (await (await read(world, await codeOf(await share(world)))).json()) as ShareCard
+    }
+
+    it('reads the card of one as before', async () => {
+        const before = fakeWorld()
+        const card = await (await read(before, await codeOf(await share(before)))).json()
+        forgetHubActionIds()
+        expect(await cardOf([PREVIEW])).toEqual(card)
+    })
+
+    it('names everyone a link carries, and adds up what they bring', async () => {
+        expect(await cardOf([PREVIEW, MIA])).toMatchObject({ name: 'Scott and Mia', description: '', skills: ['Triage'], schedules: 2, apps: [{ name: 'Gmail' }], keys: 2, signIns: 8, carries: { memories: true, database: false, files: false } })
+    })
+
+    it('adds the copy of one with its picture', async () => {
+        const world = fakeWorld({ installed: { ok: true, agentIds: ['copy1'], names: ['Scott'], inactive: 0, failed: [], warnings: [], agents: [] } })
+        const res = await add(world, await codeOf(await share(world)))
+        expect(await res.json()).toEqual({ crewMemberId: 'copy1', name: 'Scott', switchedOn: true })
+        expect(world.patches).toEqual([{ path: '/api/organization/v1/workspaces/7/coworkers/copy1', body: { imageId: 'robot' } }])
+    })
+
+    it('puts a link of several on our address without a picture, and says which were added', async () => {
+        const world = fakeWorld({ coworkers: [{ agentId: SCOTT, name: 'Scott' }, { agentId: 'mia', name: 'Mia' }], installed: { ok: true, agentIds: ['copy1', 'copy2'], names: ['Scott', 'Mia'], inactive: 1, failed: [], warnings: [], agents: [] } })
+        const code = await codeOf(await wrap(world, TOKEN))
+        expect(JSON.parse(world.store.get(`shares:v1:${code}`) as string)).toMatchObject({ crewMemberId: SCOTT, picture: null })
+        expect(await (await add(world, code)).json()).toEqual({ crewMemberId: 'copy1', name: 'Scott and Mia', switchedOn: false })
+        expect(world.patches).toEqual([])
     })
 })
