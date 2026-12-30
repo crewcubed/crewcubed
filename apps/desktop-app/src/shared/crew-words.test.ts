@@ -25,6 +25,7 @@ describe('the texts of the open workspace', () => {
         lead = 'butler'
         expect([blocks.title, blocks.chiefsOffice, blocks.coreCrewsTab, island.askChief, requestsText('title')]).toEqual(['Home Base', 'Butler’s Office', 'Home Crews', 'Ask Butler', 'Butler Needs Your OK'])
         expect(crewShellStrings().dock.chiefStar).toBe('Butler')
+        expect(requestsText('unknownHint')).toBe('If nobody in your home asked for it, decline it.')
         expect(requestsText('intro', { workspace: 'The Lees' })).toBe('Butler asks for this in The Lees. Nothing changes until you approve it.')
         lead = 'chief'
         expect([blocks.title, island.askChief]).toEqual(['Crew HQ', 'Ask Chief'])
