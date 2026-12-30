@@ -8,7 +8,7 @@ import { AppState } from 'react-native'
 import { pushSyncSnapshot, subscribePushSync } from '@/notifications/push'
 
 import type { CrewWidgetProps } from './crew-props'
-import { syncCrewActivity } from './live-activity'
+import { endCrewActivity, syncCrewActivity } from './live-activity'
 
 let queue: Promise<void> = Promise.resolve()
 
@@ -16,6 +16,19 @@ let queue: Promise<void> = Promise.resolve()
 export function sendCrewActivity(props: CrewWidgetProps): Promise<void> {
     queue = queue.then(() => syncCrewActivity(props)).catch(() => {})
     return queue
+}
+
+// The workspace the widgets and the banner show, for as long as the app runs: the Home leaves while another one loads.
+let shown: number | null = null
+
+// On a switch the banner of the workspace left goes at once: ended as usual, it would close on that crew, and stay on the
+// lock screen for hours. True when the new crew must show now, before its faces are drawn.
+export function leftWorkspace(workspaceId: number | null): boolean {
+    if (workspaceId === null || workspaceId === shown) return false
+    const switched = shown !== null
+    shown = workspaceId
+    if (switched) queue = queue.then(endCrewActivity).catch(() => {})
+    return switched
 }
 
 export function useBannerOnPush(crew: RefObject<CrewWidgetProps | null>) {

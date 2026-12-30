@@ -6,6 +6,7 @@ import type { HomeCoworker } from '@/components/home/board'
 
 import { faceFileName } from './crew-props'
 import CrewWidget from './CrewWidget'
+import { endCrewActivity, syncCrewActivity } from './live-activity'
 import { WidgetSync } from './WidgetSync'
 
 // The largest face seen drawn in the Live Activity of an iPhone (3x); 264 px and more showed as a grey block
@@ -32,7 +33,7 @@ jest.mock('@/data/sticker-icons', () => ({ useAnsweredStickerIcons: () => mockAn
 jest.mock('@/data/useBrand', () => ({ useBrandName: () => 'Rerun', useUnderBrand: () => false }))
 jest.mock('./CrewWidget', () => ({ __esModule: true, default: { updateSnapshot: jest.fn() } }))
 jest.mock('@/notifications/push', () => ({ pushSyncSnapshot: () => ({ on: null }), subscribePushSync: () => () => {} }))
-jest.mock('./live-activity', () => ({ syncCrewActivity: jest.fn(async () => {}) }))
+jest.mock('./live-activity', () => ({ syncCrewActivity: jest.fn(async () => {}), endCrewActivity: jest.fn(async () => {}) }))
 const mockDeleted: string[] = []
 const mockOnDisk: string[] = []
 jest.mock('expo-file-system', () => {
@@ -115,6 +116,22 @@ describe('WidgetSync', () => {
         expect(mockToDataURL).toHaveBeenCalled()
         expect(mockOnDisk).toContain(faceFileName('closer', 'waiting'))
         expect(mockDeleted).toContain('buddy-closer-waiting-0-64.png')
+    })
+
+    it('[CREW-CUBED] shows the crew of the workspace switched to at once, and takes down the banner of the one left', async () => {
+        const cook: HomeCoworker = { ...closer, id: 'cook', name: 'Cook' }
+        const names = () => jest.mocked(CrewWidget.updateSnapshot).mock.calls.at(-1)?.[0].members.map(member => member.name)
+        const first = await render(<WidgetSync coworkers={[closer]} workspaceId={1} />)
+        await act(async () => void (await jest.advanceTimersByTimeAsync(1000)))
+        expect(names()).toEqual(['Closer'])
+        expect(endCrewActivity).not.toHaveBeenCalled()
+        await first.unmount()
+        jest.mocked(syncCrewActivity).mockClear()
+        await render(<WidgetSync coworkers={[cook]} workspaceId={2} />)
+        expect(names()).toEqual(['Cook'])
+        await act(async () => void (await jest.advanceTimersByTimeAsync(1000)))
+        expect(endCrewActivity).toHaveBeenCalledTimes(1)
+        expect(jest.mocked(endCrewActivity).mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(syncCrewActivity).mock.invocationCallOrder[0])
     })
 
     it('deletes the faces an older version saved at another size, and nothing else', async () => {

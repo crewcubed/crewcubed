@@ -11,7 +11,7 @@ import { facesDirectory, withDrawnFaces } from './activity-roster'
 import { useFaceDrawable } from './FacePicture'
 import { CubeFacePicture } from './crew-cubed-face-picture' // [CREW-CUBED] the picture or cube agent, not Rerun's buddy
 import { crewWidgetPropsOf, FACE_SIZE, faceFileName, faceFilePrefix, isStaleFace, LOGO_FILE_NAME, type CrewWidgetMember, type CrewWidgetProps, type CrewWidgetState } from './crew-props'
-import { sendCrewActivity, useBannerOnPush } from './crew-cubed-banner' // [CREW-CUBED] the banner starts when notifications are turned on
+import { leftWorkspace, sendCrewActivity, useBannerOnPush } from './crew-cubed-banner' // [CREW-CUBED] the banner starts when notifications are turned on
 
 type Face = { id: string; state: CrewWidgetState; file: File }
 
@@ -70,7 +70,7 @@ function deleteStaleFaces() {
 
 // The widgets show what the Home shows: each time its coworkers change, the widgets get the same crew,
 // once the faces they need are on disk. Mounted with the Home, which reads the board for the whole app.
-export function WidgetSync({ coworkers }: { coworkers: HomeCoworker[] }) {
+export function WidgetSync({ coworkers, workspaceId = null }: { coworkers: HomeCoworker[]; workspaceId?: number | null }) {
     const brandName = useBrandName()
     const props = useMemo(() => crewWidgetPropsOf(coworkers, translatorFor('mobileHome'), facesDirectory, brandName), [coworkers, brandName])
     const [tried, setTried] = useState<ReadonlySet<string>>(() => new Set())
@@ -96,6 +96,13 @@ export function WidgetSync({ coworkers }: { coworkers: HomeCoworker[] }) {
             .catch(error => console.warn('[widgets] the logo was not copied', error))
             .finally(() => setLogoTried(true))
     }, [])
+
+    // [CREW-CUBED] A switch of workspace shows at once, faces or not: the app may be left before they are drawn.
+    useEffect(() => {
+        if (!leftWorkspace(workspaceId)) return
+        pushed.current = ''
+        CrewWidget.updateSnapshot(withDrawnFaces(props))
+    }, [workspaceId, props])
 
     useEffect(() => {
         if (!facesReady || !logoTried) return

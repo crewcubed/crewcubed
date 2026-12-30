@@ -161,7 +161,7 @@ export function HomeScreen({ sidebar = false }: { sidebar?: boolean }) {
     return (
         <BuddyClock resting={covered}>
             <View style={{ flex: 1, backgroundColor: theme.background }}>
-                {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} />}
+                {board.state === 'ready' && <WidgetSync coworkers={board.coworkers} workspaceId={me?.workspace.id ?? null /* [CREW-CUBED] */} />}
                 {board.state === 'ready' && <WatchSync coworkers={board.coworkers} />}
                 {crewHq ? <HqScreen workspaceName={me?.workspace.name ?? null} workspaceId={me?.workspace.id ?? null} coworkers={board.coworkers} boxes={board.boxes} chiefOfStaff={chiefOfStaff} chiefRunning={foreman.running} healthy={board.fresh && !machineAway} covered={covered} topInset={headerHeight} bottomInset={insets.bottom + (inTab ? spacing.xl : 90)} pinned={pins.pinned} onOpen={open} onOpenForeman={openForeman} onBoardChanged={board.reload} /> : ( // [CREW-CUBED] Crew HQ
                 <ScrollView scrollEnabled={!reordering} contentContainerStyle={{ paddingTop: headerHeight + spacing.xl, paddingBottom: insets.bottom + bottomRoom, paddingLeft: pane.left, paddingRight: pane.right }} contentInsetAdjustmentBehavior="never">
