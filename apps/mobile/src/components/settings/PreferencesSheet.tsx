@@ -21,7 +21,7 @@ import { useInTab } from '@/components/layout/InTab'
 import { AppText } from '@/components/ui/AppText'
 import { EdgeFade } from '@/components/ui/EdgeFade'
 import { SheetHeader } from '@/components/ui/SheetHeader'
-import { AccountLine, AccountPhoto, BillingRow, WorkspaceRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
+import { AccountLine, AccountPhoto, BillingRow, VaultRow, WorkspaceRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Rows, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { LICENSES_URL, PHONE_ALIAS_SUFFIX } from '@/config/brand'
@@ -138,6 +138,7 @@ export function PreferencesSheet() {
                 </AccountLine>
                 <Separator />
                 <WorkspaceRow label={t('workspace')} /* [CREW-CUBED] Preferences */ />
+                <VaultRow /* [CREW-CUBED] Crew Collab */ />
                 <Separator />
                 {subscription && !SERVICE_ORIGIN /* [CREW-CUBED] Upgrades: Crew Cubed sells its own */ && (
                     <>

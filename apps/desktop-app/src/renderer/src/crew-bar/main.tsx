@@ -44,6 +44,7 @@ function Bar() {
     const segments: { view: CrewView; label: string }[] = [
         { view: 'conversation', label: strings.viewConversation },
         { view: 'board', label: strings.viewCampus },
+        ...(status.collab ? [{ view: 'collab' as const, label: strings.viewCollab }] : []),
     ]
     return (
         <div className="crew-bar">

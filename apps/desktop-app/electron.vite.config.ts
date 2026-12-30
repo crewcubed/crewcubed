@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import './crew-cubed-build-env.apply' // [CREW-CUBED] Crew Cubed's build variables, before build-config reads them
 import { buildDefines } from './build-config'
-import { brandPageTitles, crewShellPages } from './crew-cubed-vite-plugins' // [CREW-CUBED]
+import { brandPageTitles, crewCollabDefine, crewShellPages } from './crew-cubed-vite-plugins' // [CREW-CUBED]
 
 // Three bundles: the main process (ESM), the preload (CommonJS, because a sandboxed preload is run as
 // a plain script that may only `require('electron')`), and the shell's own pages (React, served from
@@ -20,7 +20,7 @@ const STICKER_ICONS = resolve(import.meta.dirname, '../ui/cloud-oss/sticker-icon
 const require = createRequire(import.meta.url)
 
 export default defineConfig(() => {
-    const define = buildDefines()
+    const define = { ...buildDefines(), ...crewCollabDefine() } // [CREW-CUBED] Crew Collab
     return {
         main: {
             define,

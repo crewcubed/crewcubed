@@ -8,6 +8,7 @@ import { tellPagePortraitCubes } from './portrait-cubes'
 import { tellPageRecent } from './recent-order'
 import { tellPagePins } from './desktop-pins'
 import { allCubePictures } from './cubes'
+import { hasCollab } from './collab'
 import { crewServiceOrigin } from './service-call'
 import { hostedPageScript } from './hosted-page-script'
 import { deptRoomPicture } from './dept-room'
@@ -22,7 +23,7 @@ let script: string | null = null
 function addToHostedPage(contents: WebContents): void {
     const origin = serverOrigin()
     if (!origin || !isSameOrigin(contents.getURL(), origin)) return
-    script ??= hostedPageScript()
+    script ??= hostedPageScript(hasCollab())
     bestEffort(
         contents.executeJavaScript(script, true).then(() => {
             if (getMainWindow()?.webContents !== contents) return

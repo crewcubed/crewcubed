@@ -27,6 +27,7 @@ import { createCampusView, type CampusView } from './window'
 import { hubSessionFetch } from '../crew-cubed/hub-session'
 import { readViews, writeViews } from '../crew-cubed/views-store'
 import { createBar, type Bar } from './bar'
+import { collabAllowed, collabShown, hideCollab, registerCollab, showCollab } from '../crew-cubed/collab'
 
 let campus: CampusView | null = null
 let bar: Bar | null = null
@@ -77,11 +78,12 @@ function wantedView(): CrewView {
 }
 
 function viewStatus(): ViewStatus {
-    return { view: live()?.shown() ? 'board' : 'conversation', split: live()?.split() === true }
+    return { view: collabShown() ? 'collab' : live()?.shown() ? 'board' : 'conversation', split: live()?.split() === true, ...(collabAllowed() && { collab: true }) }
 }
 
 function pushView(): void {
     const status = viewStatus()
+    liveBar()?.widen(status.collab === true)
     live()?.contents.send(CREW_BLOCKS_EVENTS.view, status)
     liveBar()?.contents.send(CREW_BLOCKS_EVENTS.view, status)
 }
@@ -94,6 +96,7 @@ function remember(view: CrewView): void {
 // Conversation view: Crew HQ put away and the main page given its whole window back.
 function showConversation(): void {
     remember('conversation')
+    hideCollab()
     hideCampus()
     pushView()
 }
@@ -131,6 +134,7 @@ function syncBar(): void {
         })
     }
     liveBar()?.show()
+    liveBar()?.widen(collabAllowed())
 }
 
 let windowOriginOfBar: string | null = null
@@ -327,12 +331,16 @@ function onWindowChange(): void {
 function onDock(): void {
     syncBar()
     const origin = currentServer()
-    if (!latestDockState()) restoredFor = null
-    else if (origin && restoredFor !== origin) {
+    if (!latestDockState()) {
+        restoredFor = null
+        // Without the switch there would be no way out of Collab.
+        hideCollab()
+    } else if (origin && restoredFor !== origin) {
         restoredFor = origin
         // Put back as the page comes back, never brought forward: a reload in the background is not a click
         // (Jason, 2026-12-17: the app jumped in front of other apps).
         if (wantedView() === 'board' && !live()?.shown()) showBoard({ raise: false })
+        else if (wantedView() === 'collab' && !collabShown()) showCollabView()
     }
     if (!live() || state() === 'hidden') return
     const dock = latestDockState()
@@ -353,6 +361,7 @@ export function toggleCrewBlocks(): void {
 function showBoard({ raise = true }: { raise?: boolean } = {}): void {
     const current = live()
     remember('board')
+    hideCollab()
     if (raise) showMainWindow()
     const main = getMainWindow()
     const origin = currentServer()
@@ -384,6 +393,20 @@ function showBoard({ raise = true }: { raise?: boolean } = {}): void {
     })
     created.show()
     liveBar()?.raise()
+    pushView()
+}
+
+function showCollabView(): void {
+    if (!showCollab()) return
+    remember('collab')
+    hideCampus()
+    liveBar()?.raise()
+    pushView()
+}
+
+// Whoever is signed in may use Collab, or may not any more.
+function onCollab(): void {
+    if (collabAllowed() && wantedView() === 'collab' && !collabShown()) return showCollabView()
     pushView()
 }
 
@@ -432,9 +455,10 @@ function wire(): void {
         },
         view: viewStatus,
         windowStatus,
-        setView: (view) => (view === 'board' ? showBoard() : showConversation()),
+        setView: (view) => (view === 'board' ? showBoard() : view === 'collab' ? showCollabView() : showConversation()),
         dragDivider,
     })
+    registerCollab(onCollab, showConversation)
     onDockState(onDock)
     onDockState(nameMenuItem)
     powerMonitor.on('on-battery', pushWindowStatus)

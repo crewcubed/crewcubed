@@ -10,7 +10,7 @@ import { TITLE_BAR_HEIGHT } from '../main-window'
 import { prepareSession } from '../session'
 import { partitionFor } from '../server'
 import { LOCAL_ORIGIN } from '../url-policy'
-import { BAR_WIDTH } from '../../shared/crew-blocks/views'
+import { BAR_WIDTH, BAR_WIDTH_WITH_COLLAB } from '../../shared/crew-blocks/views'
 
 const PRELOAD = join(import.meta.dirname, '../preload/crew-blocks.cjs')
 
@@ -18,12 +18,13 @@ export { BAR_WIDTH }
 // In full screen the band is gone: the bar floats just under the screen's top edge.
 const FLOATING_HEIGHT = 32
 const FLOATING_TOP = 6
+export const FLOATING_BOTTOM = FLOATING_TOP + FLOATING_HEIGHT + 6
 
 export type BarBounds = { x: number; y: number; width: number; height: number }
 
 // Centred in the band, clear of the traffic lights and the caption buttons at its ends.
-export function barBounds(contentWidth: number, band: number): BarBounds {
-    const width = Math.min(BAR_WIDTH, Math.max(1, contentWidth))
+export function barBounds(contentWidth: number, band: number, withCollab = false): BarBounds {
+    const width = Math.min(withCollab ? BAR_WIDTH_WITH_COLLAB : BAR_WIDTH, Math.max(1, contentWidth))
     const x = Math.max(0, Math.round((contentWidth - width) / 2))
     return band > 0 ? { x, y: 0, width, height: band } : { x, y: FLOATING_TOP, width, height: FLOATING_HEIGHT }
 }
@@ -35,6 +36,8 @@ export type Bar = {
     hide: () => void
     // Above any view added since, Crew HQ included.
     raise: () => void
+    // Room for a third choice.
+    widen: (withCollab: boolean) => void
     destroy: () => void
 }
 
@@ -50,10 +53,17 @@ export function createBar(main: BrowserWindow, origin: string): Bar {
 
     let shown = false
     let destroyed = false
+    let wide = false
 
     function place(): void {
         if (!shown || destroyed || main.isDestroyed()) return
-        view.setBounds(barBounds(main.getContentSize()[0], main.isFullScreen() ? 0 : TITLE_BAR_HEIGHT[shellPlatform()]))
+        view.setBounds(barBounds(main.getContentSize()[0], main.isFullScreen() ? 0 : TITLE_BAR_HEIGHT[shellPlatform()], wide))
+    }
+
+    function widen(withCollab: boolean): void {
+        if (wide === withCollab) return
+        wide = withCollab
+        place()
     }
 
     const layoutEvents = ['resize', 'enter-full-screen', 'leave-full-screen'] as const
@@ -87,5 +97,5 @@ export function createBar(main: BrowserWindow, origin: string): Bar {
         if (!contents.isDestroyed()) contents.close()
     }
 
-    return { contents, main, show, hide, raise, destroy }
+    return { contents, main, show, hide, raise, widen, destroy }
 }

@@ -4,13 +4,13 @@
 // showed, where the divider between the chat and Crew HQ sits, and what that makes in pixels.
 // Design: docs/crew-cubed/two-views.md.
 
-export type CrewView = 'conversation' | 'board'
+export type CrewView = 'conversation' | 'board' | 'collab'
 
 export type ViewsFile = { view: Record<string, CrewView>; divider: Record<string, number> }
 
 // What the bar and Crew HQ are told: the view asked for, and whether the window is wide enough
-// to show the chat and Crew HQ side by side.
-export type ViewStatus = { view: CrewView; split: boolean }
+// to show the chat and Crew HQ side by side. `collab`: whether whoever is signed in may use Crew Collab.
+export type ViewStatus = { view: CrewView; split: boolean; collab?: boolean }
 
 export const EMPTY_VIEWS: ViewsFile = { view: {}, divider: {} }
 export const DEFAULT_DIVIDER = 0.42
@@ -37,7 +37,7 @@ export function cleanDivider(raw: unknown): number | null {
 }
 
 export function cleanView(raw: unknown): CrewView | null {
-    return raw === 'conversation' || raw === 'board' ? raw : null
+    return raw === 'conversation' || raw === 'board' || raw === 'collab' ? raw : null
 }
 
 export function cleanViews(raw: unknown): ViewsFile {
@@ -83,3 +83,4 @@ export function dividerAt(x: number, contentWidth: number): number {
 // The width of the bar's view above the main page (main/crew-blocks/bar.ts), and of the page's no-drag hole
 // under it (main/crew-cubed/bar-hole-script.ts).
 export const BAR_WIDTH = 256
+export const BAR_WIDTH_WITH_COLLAB = 324

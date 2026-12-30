@@ -186,6 +186,7 @@ export * from './crew-cubed-building.js' // [CREW-CUBED] Building
 export * from './crew-cubed-hq.js' // [CREW-CUBED] Crew HQ
 export * from './crew-cubed-service.js' // [CREW-CUBED] Crew Cubed service
 export * from './crew-cubed-hub-routes.js' // [CREW-CUBED] hub routes of the phone
+export * from './crew-cubed-collab.js' // [CREW-CUBED] Crew Collab in the apps
 export * from './coworker-look.js'
 export * from './sticker-catalog.js'
 export * from './organization-images.js'

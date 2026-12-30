@@ -6,20 +6,20 @@
 // started a window drag and never reached the bar (Jason, 2026-12-16, 0.13.16). A no-drag hole in the page,
 // right under the bar, gives the switch its clicks back. Runs inside hostedPageScript's function;
 // drawBarHole() is called on every update.
-import { BAR_WIDTH } from '../../shared/crew-blocks/views'
+import { BAR_WIDTH, BAR_WIDTH_WITH_COLLAB } from '../../shared/crew-blocks/views'
 
 export const BAR_HOLE_ID = 'crew-cubed-bar-hole'
 // Covers the title band and the bar's floating place in full screen (6 px down, 32 px tall).
 const HOLE_HEIGHT = 40
 
-export function barHoleScript(): string {
+export function barHoleScript(withCollab = false): string {
     return `
     function drawBarHole() {
         if (document.getElementById('${BAR_HOLE_ID}')) return
         const hole = document.createElement('div')
         hole.id = '${BAR_HOLE_ID}'
         hole.setAttribute('aria-hidden', 'true')
-        hole.style.cssText = 'position:fixed;top:0;left:50%;width:${BAR_WIDTH}px;height:${HOLE_HEIGHT}px;transform:translateX(-50%);-webkit-app-region:no-drag;pointer-events:none;z-index:2147483647'
+        hole.style.cssText = 'position:fixed;top:0;left:50%;width:${withCollab ? BAR_WIDTH_WITH_COLLAB : BAR_WIDTH}px;height:${HOLE_HEIGHT}px;transform:translateX(-50%);-webkit-app-region:no-drag;pointer-events:none;z-index:2147483647'
         document.documentElement.appendChild(hole)
     }
 `

@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
+import { useVaultGivesWay } from '@/collab/door'
 import { initialsOf } from '@/components/home/account-actions'
 import { WorkspaceLogo } from '@/components/home/WorkspaceLogo'
 import { workspaceLabel } from '@/components/home/workspace-logos'
@@ -67,6 +68,18 @@ export function WorkspaceRow({ label }: { label: string }) {
     const { me } = useAuth()
     const editable = mayEdit(me)
     return <SettingsRow testID="row-workspace" icon="building" label={label} valueIcon={<WorkspaceLogo workspace={me?.workspace} />} value={workspaceLabel(me?.workspace)} accessory={editable ? 'chevron' : undefined} onPress={editable ? openWorkspace : undefined} />
+}
+
+// The Vault, while Crew Collab has its tab.
+export function VaultRow() {
+    const t = useTranslations('mobileHome')
+    if (!useVaultGivesWay()) return null
+    return (
+        <>
+            <Separator />
+            <SettingsRow testID="row-vault" icon="lock-keyhole" label={t('rail.vault')} accessory="chevron" onPress={() => router.push('/vault')} />
+        </>
+    )
 }
 
 function StrongLabel({ children }: { children: string }) {

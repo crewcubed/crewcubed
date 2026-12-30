@@ -4,6 +4,8 @@
 import { CUSTOM_CUBE_PART_NAMES } from '@rerun/contracts'
 import type { Locale } from '@rerun/i18n'
 
+import { COLLAB_TEXTS } from '@/config/crew-cubed-collab-texts'
+
 // Crew HQ's texts (docs/crew-cubed/crew-hq.md, step 5): English in every language until they are translated.
 const CREW_HQ_EN = {
     apps: {
@@ -327,7 +329,7 @@ const TIME_ZONE_TEXTS = {
     failed: "Couldn't change the time zone",
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTimeZone: typeof TIME_ZONE_TEXTS; mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileCubeMaker: typeof CUBE_MAKER_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
+type CrewCubedTexts = TranslatedTexts & { mobileCollab: (typeof COLLAB_TEXTS)['en']; mobileTimeZone: typeof TIME_ZONE_TEXTS; mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileCubeMaker: typeof CUBE_MAKER_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { licenses: 'Licenses', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -353,7 +355,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTimeZone: TIME_ZONE_TEXTS, mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileCubeMaker: CUBE_MAKER_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileCollab: COLLAB_TEXTS[locale], mobileTimeZone: TIME_ZONE_TEXTS, mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileCubeMaker: CUBE_MAKER_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>
