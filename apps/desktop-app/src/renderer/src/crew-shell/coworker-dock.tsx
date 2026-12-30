@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { pointerOver } from '../../../shared/crew-shell/dock-pointer'
 import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
+import { titleOf } from './island-queue'
 import { CrewPortraits } from './portraits'
 import { crewShell, looksOf } from './shell'
 import type { CrewDockView } from '../../../shared/crew-shell/channels'
@@ -67,7 +68,7 @@ function Buddy({ coworker, side, chief, onOpen, onMenu }: { coworker: CoworkerDo
 }
 
 function entryOf(note: CoworkerDockNote, agentName: string): InboxEntry {
-    return { id: note.id, agentId: note.agentId, agentName, status: note.status, title: note.title, message: note.text ? messagePreview(note.text) || null : null, updatedAt: note.updatedAt, count: note.count }
+    return { id: note.id, agentId: note.agentId, agentName, status: note.status, title: titleOf(note), message: note.text ? messagePreview(note.text) || null : null, updatedAt: note.updatedAt, count: note.count }
 }
 
 // Rerun's "All coworkers" card: the notes newest first, a click opens one, and the app below.

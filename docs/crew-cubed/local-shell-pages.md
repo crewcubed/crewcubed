@@ -83,6 +83,10 @@ forces either: a developer override read at run time, not a feature switch.
 
 ### The island's alert
 
+`island-queue.ts` decides it. The page outlives a switch of workspace: on one the queue starts empty, only what was said since
+opens it, and never for somebody who is not in the crew shown. An answer to a Crew Collab room (`[room …]`) shows in the
+room, not here, and that tag is taken off every title.
+
 A note opens the island when it arrives or changes (`id@updatedAt` not seen before) and its status
 is `awaiting_approval`, `awaiting_question` or `done`. Requests first, then finished runs, one at a
 time; a request leaves once it no longer waits. Notes already there when the page opens never open

@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { IslandAnswerResult, IslandAsk } from '../../../shared/crew-shell/channels'
 import { crewShellStrings, fill } from '../../../shared/crew-shell/strings'
 import { mount } from '../mount'
+import { currentNote, emptyQueue, isRequest, takeNotes, titleOf, without } from './island-queue'
 import { CrewPortraits } from './portraits'
 import { crewShell, looksOf } from './shell'
 
@@ -31,7 +32,6 @@ const CLOSE_DELAY_MS = 220
 // The concave corners that pour the island into the top edge of the screen, like the notch itself.
 const SHOULDER = 8
 const SPRING = 'cubic-bezier(.2,.9,.3,1.12)'
-const REQUEST_STATUSES = new Set(['awaiting_approval', 'awaiting_question'])
 const CREW_STATE: Partial<Record<CoworkerDockCoworker['mood'], CrewState>> = { waiting: 'waiting', error: 'error', working: 'working' }
 const CREW_ORDER: Record<CrewState, number> = { waiting: 0, error: 1, working: 2 }
 const MAC_KEYS: Record<ShortcutModifier, string> = { Control: '⌃', Alt: '⌥', Shift: '⇧', Command: '⌘', Super: '⌘' }
@@ -56,10 +56,6 @@ function keycaps(accelerator: string | null | undefined): string | null {
     return shortcut ? [...SHORTCUT_MODIFIERS.filter((modifier) => shortcut.modifiers.includes(modifier)).map((modifier) => MAC_KEYS[modifier]), shortcut.key].join('') : null
 }
 
-const keyOf = (note: CoworkerDockNote) => `${note.id}@${note.updatedAt ?? ''}`
-const isRequest = (note: CoworkerDockNote) => REQUEST_STATUSES.has(note.status)
-const opensIsland = (note: CoworkerDockNote) => isRequest(note) || note.status === 'done'
-
 function useNow(intervalMs: number): number {
     const [now, setNow] = useState(() => Date.now())
     useEffect(() => {
@@ -80,39 +76,17 @@ function useHover() {
     return [hovered, change] as const
 }
 
-// What arrived since the page opened, requests before finished runs; what already waited never opens it.
-function useAlert(notes: readonly CoworkerDockNote[] | undefined, held: boolean) {
-    const seen = useRef<Set<string> | null>(null)
-    const [queue, setQueue] = useState<CoworkerDockNote[]>([])
+// What the island opens on by itself (island-queue.ts), requests before finished runs.
+function useAlert(notes: readonly CoworkerDockNote[] | undefined, workspaceKey: string | undefined, crew: ReadonlyMap<string, string>, held: boolean) {
+    const [state, setState] = useState(() => emptyQueue(undefined, Date.now()))
 
     useEffect(() => {
-        // Nothing published yet: the first list that comes is what already waited, not what arrived.
-        if (!notes) return
-        const list = notes
-        if (!seen.current) {
-            seen.current = new Set(list.map(keyOf))
-            return
-        }
-        const known = seen.current
-        const arrivals = list.filter((note) => opensIsland(note) && !known.has(keyOf(note)))
-        for (const note of list) known.add(keyOf(note))
-        if (arrivals.length === 0) return
-        setQueue((current) => {
-            const next = current.filter((entry) => !arrivals.some((note) => note.id === entry.id))
-            return [...arrivals.filter(isRequest), ...next.filter(isRequest), ...next.filter((note) => !isRequest(note)), ...arrivals.filter((note) => !isRequest(note))]
-        })
-    }, [notes])
+        if (notes) setState((before) => takeNotes(before, workspaceKey, notes, Date.now()))
+    }, [notes, workspaceKey])
 
-    const current = useMemo(() => {
-        for (const queued of queue) {
-            if (!isRequest(queued)) return queued
-            const live = notes?.find((note) => note.id === queued.id && isRequest(note))
-            if (live) return live
-        }
-        return null
-    }, [notes, queue])
+    const current = useMemo(() => (state.workspaceKey === workspaceKey ? currentNote(state, notes ?? [], crew) : null), [state, workspaceKey, notes, crew])
 
-    const dismiss = useCallback((id: string) => setQueue((entries) => entries.filter((entry) => entry.id !== id)), [])
+    const dismiss = useCallback((id: string) => setState((before) => without(before, id)), [])
 
     useEffect(() => {
         if (!current || isRequest(current) || held) return
@@ -165,7 +139,7 @@ function useRequest(note: CoworkerDockNote | null, name: string, onDone: (open: 
     )
 
     if (!note || !id) return { request: null, answer }
-    const base: Request = { note, name, status: note.status === 'awaiting_question' ? 'awaiting_question' : 'awaiting_approval', text: note.text ?? note.title, busy: busy || ask === null, message }
+    const base: Request = { note, name, status: note.status === 'awaiting_question' ? 'awaiting_question' : 'awaiting_approval', text: note.text ?? titleOf(note), busy: busy || ask === null, message }
     if (ask?.kind === 'approval') return { request: { ...base, status: 'awaiting_approval', text: ask.text }, answer }
     if (ask?.kind === 'question') return { request: { ...base, status: 'awaiting_question', text: ask.text, options: ask.options }, answer }
     if (ask?.kind === 'open') return { request: { ...base, open: true }, answer }
@@ -291,7 +265,7 @@ function DoneCard({ note, name, onOpen }: { note: CoworkerDockNote; name: string
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium text-foreground">{fill(words.finished, { name })}</span>
-                <span className="truncate text-xs text-muted-foreground">{note.title}</span>
+                <span className="truncate text-xs text-muted-foreground">{titleOf(note)}</span>
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">{words.clickToOpen}</span>
         </button>
@@ -364,7 +338,7 @@ function Island() {
     const crew = useMemo(() => crewOf(coworkers), [coworkers])
     const looks = useMemo(() => looksOf(coworkers), [coworkers])
     const names = useMemo(() => new Map(coworkers.map((coworker) => [coworker.id, coworker.name])), [coworkers])
-    const { current, dismiss } = useAlert(state?.notes, over)
+    const { current, dismiss } = useAlert(state?.notes, state?.workspaceKey, names, over)
 
     const onHover = useCallback(
         (next: boolean) => {
