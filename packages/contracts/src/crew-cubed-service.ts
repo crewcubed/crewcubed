@@ -7,6 +7,7 @@
 // Shipped builds keep these shapes as long as they stay installed: within `v1` a response only gains
 // fields, a request never requires what an older build does not send. A break is `/v2` beside `/v1`.
 import { z } from 'zod'
+import { validTimeZone } from './chat.js'
 import { customCubeCodesSchema, readCustomCubesSchema, saveCustomCubeSchema, savedCustomCubeSchema } from './crew-cubed-custom-cube.js'
 
 export const CREW_CUBED_SERVICE_ERROR_CODES = [
@@ -344,6 +345,12 @@ export type AnsweredChiefRequest = z.infer<typeof answeredChiefRequestSchema>
 // Every call of the phone carries the hub's own session, which the service checks with the hub.
 // `timeZone` is the device's, sent with the pins as an app opens.
 export const CREW_CUBED_SERVICE_HEADERS = { workspace: 'x-workspace-id', timeZone: 'x-time-zone' } as const
+
+// The zone a device says its person is in, or null: a device on UTC says nothing about where they are.
+export function personsTimeZone(sent: string | null): string | null {
+    const zone = sent && sent.length <= 64 && !/^(Etc\/|UTC$|GMT|[+-])/i.test(sent) ? validTimeZone(sent) : undefined
+    return zone ?? null
+}
 
 type ServiceEndpoint = { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; body?: z.ZodType; response: z.ZodType | 'none'; admin: boolean }
 

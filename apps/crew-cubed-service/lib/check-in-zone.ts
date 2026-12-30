@@ -1,7 +1,7 @@
 // The organization API makes a workspace without a time zone, and a schedule keeps the zone it was made with: Chief's
 // check-in then runs at 9:00 UTC for good. The apps say an admin's time zone as they open, and a check-in with none
 // takes the workspace's own, else that one, once (docs/crew-cubed/designs/check-in-time-zone.md). One that has a zone is never touched.
-import { chiefIdOf, CREW_CUBED_SERVICE_HEADERS, mobileApi, validTimeZone } from '@rerun/contracts'
+import { chiefIdOf, CREW_CUBED_SERVICE_HEADERS, personsTimeZone, mobileApi } from '@rerun/contracts'
 import { z } from 'zod'
 
 import type { OrgCall } from './hub.js'
@@ -23,12 +23,6 @@ const memberList = z.object({ members: z.array(z.object({ userId: z.string(), ro
 // The hub writes the workspace's time zone on each Crew Member.
 const chiefView = z.object({ detail: z.object({ config: z.object({ timezone: z.string().nullable() }) }) })
 
-// A device on UTC says nothing about where its person is.
-export function personsZone(sent: string | null): string | null {
-    const zone = sent && sent.length <= 64 && !/^(Etc\/|UTC$|GMT|[+-])/i.test(sent) ? validTimeZone(sent) : undefined
-    return zone ?? null
-}
-
 const tool = (org: OrgCall, workspaceId: number, name: string, body: unknown) => org('runWorkspaceTool', { params: { workspaceId, tool: name }, body, timeoutMs: 45_000 })
 
 // What an admin set in Settings, or null. An answer that cannot be read throws: a guess would stay for good.
@@ -42,7 +36,7 @@ async function workspaceZone(hub: HubSession, workspaceId: number, chiefId: stri
 }
 
 export async function giveCheckInZone(org: OrgCall, kv: KvCommand, caller: Caller, hub: HubSession, sent: string | null): Promise<ZoneOutcome> {
-    const device = personsZone(sent)
+    const device = personsTimeZone(sent)
     if (!device || !caller.admin) return 'noZone'
     const { workspaceId } = caller
     const key = `chiefzone:v1:${workspaceId}`
