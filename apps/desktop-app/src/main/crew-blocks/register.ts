@@ -3,7 +3,7 @@
 // Wires Crew HQ into the app: the Window menu item, the view inside the main window, its channels,
 // and the reads that keep its building current. Called once from index.ts (a marked line).
 
-import { session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
+import { Menu, session as electronSession, powerMonitor, type MenuItemConstructorOptions } from 'electron'
 import { pickHidesPicture } from '@rerun/contracts'
 import { blocksStrings } from '../../shared/crew-blocks/strings'
 import type { Snapshot, WindowState, WindowStatus } from '../../shared/crew-blocks/types'
@@ -387,6 +387,13 @@ export function crewBlocksMenuItems(): MenuItemConstructorOptions[] {
     }
 }
 
+// The menu is built once, before anybody knows who leads the workspace.
+function nameMenuItem(): void {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('crew-blocks')
+    const label = blocksStrings(shellLocale()).menu
+    if (item && item.label !== label) item.label = label
+}
+
 let registered = false
 
 // Called from Rerun's start(): a failure here must never stop the main window from opening.
@@ -420,6 +427,7 @@ function wire(): void {
         dragDivider,
     })
     onDockState(onDock)
+    onDockState(nameMenuItem)
     powerMonitor.on('on-battery', pushWindowStatus)
     powerMonitor.on('on-ac', pushWindowStatus)
 }

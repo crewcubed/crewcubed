@@ -60,7 +60,7 @@ export function inviteDeptsScript(): string {
             box = document.createElement('div')
             box.setAttribute('${INVITE_DEPTS_ATTRIBUTE}', '1')
             box.setAttribute('role', 'group')
-            box.setAttribute('aria-label', 'Depts.')
+            box.setAttribute('aria-label', said('Depts.'))
             box.style.cssText = 'display:grid;gap:10px;padding:12px;border-radius:12px;background:#fff;color:#1b1464;color-scheme:light'
             found.form.append(box)
         }
@@ -82,7 +82,7 @@ export function inviteDeptsScript(): string {
         const note = document.createElement('p')
         note.style.cssText = 'margin:0;font-size:12px;line-height:1.4;color:' + (inviteError ? '#b42318' : '#5b5784')
         if (inviteError) note.setAttribute('role', 'alert')
-        note.textContent = inviteError || (picked.size ? 'They get ' + (picked.size === 1 ? 'this Dept.' : 'these ' + picked.size + ' Depts.') + ' when they join.' : 'Pick one or more. With none picked, they join without a Dept.')
+        note.textContent = inviteError || said(picked.size ? 'They get ' + (picked.size === 1 ? 'this Dept.' : 'these ' + picked.size + ' Depts.') + ' when they join.' : 'Pick one or more. With none picked, they join without a Dept.')
         box.replaceChildren(chips, note)
         if (focused) [...chips.children].find((chip) => chip.dataset.dept === focused)?.focus()
     }
@@ -118,7 +118,7 @@ export function inviteDeptsScript(): string {
         window.crewCubedPage.saveInviteDepts(email, deptIds).catch(() => ({ ok: false, message: null })).then((saved) => {
             inviteBusy = false
             if (!saved.ok) {
-                inviteError = saved.message || 'The Depts. could not be saved, so no invitation was sent. Try again.'
+                inviteError = saved.message || said('The Depts. could not be saved, so no invitation was sent. Try again.')
                 return soon()
             }
             inviteView.picks = [...inviteView.picks.filter((pick) => pick.email !== email), ...(deptIds.length ? [{ email, deptIds }] : [])]

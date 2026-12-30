@@ -165,6 +165,31 @@ try {
         return [...list.children].sort((a, b) => Number(getComputedStyle(a).order) - Number(getComputedStyle(b).order) || a.offsetTop - b.offsetTop).map((child) => child.textContent.split(' ')[0]).join(',') + '|' + [...list.children].sort((a, b) => a.offsetTop - b.offsetTop).map((child) => child.querySelector('button')?.textContent ?? 'head').join(',')
     })
     check(order.endsWith('|head,Crew HQ,Website,Sales'), `Crew HQ is drawn first in the by-Box list (${order})`)
+    // The library's menu, with the highlight the page puts before its first tab, in a Work and in a Personal workspace.
+    const library = await page.evaluate(async () => {
+        document.documentElement.lang = 'en'
+        const dialog = document.createElement('div')
+        dialog.setAttribute('role', 'dialog')
+        dialog.innerHTML = '<h2>Crew Library</h2><input type="search"><nav><span class="contents"></span><button type="button" aria-current="page"><svg></svg><span>Discover</span></button><div><button type="button"><span>Coworkers</span></button></div></nav>'
+        const added = document.createElement('p')
+        added.textContent = 'New Box'
+        const written = document.createElement('p')
+        written.textContent = 'Ask the Sales Dept. first'
+        document.body.append(dialog, added, written)
+        const read = async (lead) => {
+            window.__crewCubedLeadKind = lead
+            window.__crewCubedPinChief(null, null)
+            dialog.append(document.createElement('i'))
+            await new Promise((done) => setTimeout(done, 300))
+            return [[...dialog.querySelectorAll('nav button')].map((button) => button.textContent).join(','), added.textContent, written.textContent].join('|')
+        }
+        const said = [await read('chief'), await read('butler'), await read('chief')]
+        dialog.remove()
+        return said
+    })
+    check(library[0] === 'Discover,Core Crews,Specialists|New Dept.|Ask the Sales Dept. first', `a Work library has its Core Crews tab (${library[0]})`)
+    check(library[1] === 'Discover,Home Crews,Specialists|New Wing|Ask the Sales Dept. first', `a Personal one says Home Crews and Wing, and leaves what people wrote (${library[1]})`)
+    check(library[2] === library[0], 'and back again in a Work workspace')
     // Chief pinned first on the page's Home: the page's own pins are put right and the page loaded again.
     await page.evaluate(() => localStorage.setItem('rerun:simple-pins:7', JSON.stringify(['a2', 'c1'])))
     const reloaded = page.waitForEvent('load', { timeout: 10000 }).then(() => true, () => false)

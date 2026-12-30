@@ -18,6 +18,7 @@ import { barHoleScript } from './bar-hole-script'
 import { RECENT_LIST_CSS, recentListScript } from './recent-list-script'
 import { PINS_CSS, pinsScript } from './pins-script'
 import { chiefWordsScript } from './chief-words-script'
+import { homeWordsScript } from './home-words-script'
 import { buildingTexts, labelTexts } from './building-text'
 import { SIGN_IN_CREW, SIGN_IN_MIN_WIDTH, SIGN_IN_PATHS } from './signin-board'
 import { libraryCatalogueScript } from './library-catalogue'
@@ -50,6 +51,7 @@ export function hostedPageScript(): string {
     // Buttons, options, menu items and headings can show a Building's own name, which may be "Box".
     const ONE_WORD_PLACES = 'th, label, legend, [role="tab"], [role="columnheader"]'
     const BOX_ATTRIBUTES = ['aria-label', 'title', 'placeholder']
+${homeWordsScript()}
 ${templateCardsScript()}
 ${portraitCubesScript()}
 ${newDeptScript()}
@@ -93,13 +95,13 @@ ${barHoleScript()}
         chiefText(node)
         if (text.includes('Rerun') && RERUN_TEXTS.some((pattern) => pattern.test(text.trim()))) node.nodeValue = text.replaceAll('Rerun', 'Crew Cubed')
         const building = buildingText(node.nodeValue, node.parentElement)
-        if (building !== null && building !== node.nodeValue) node.nodeValue = building
+        if (building !== null) say(node, building, () => node.nodeValue, (words) => { node.nodeValue = words })
     }
     function renameAttributes(element) {
         for (const name of BOX_ATTRIBUTES) {
             const value = element.getAttribute(name)
             const building = buildingText(value, element)
-            if (building !== null && building !== value) element.setAttribute(name, building)
+            if (building !== null) say(element, building, () => element.getAttribute(name), (words) => element.setAttribute(name, words))
         }
     }
     function rename(root) {
@@ -176,6 +178,7 @@ ${barHoleScript()}
     let chief = null
     window.__crewCubedPinChief = (workspace, id) => {
         chief = workspace && id ? { workspace, id } : null
+        sayAgain()
         chiefAnswers()
         keepChiefFirst()
     }
