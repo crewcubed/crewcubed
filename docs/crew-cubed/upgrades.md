@@ -15,8 +15,8 @@ Jason's GO. EGM: `docs/egm/2026-12-15_UPGRADES_brainstorm-notes.md`, `..._concep
 - **App key / owner key**: organization API keys made in Rerun's console. An admin's key cannot resize a
   machine; an owner's key can, and can also delete workspaces, so the service keeps it apart (below).
 - **Small**: the machine every workspace gets with its plan, at no extra cost: 2 vCPU, 8 GB memory, 20 GB disk.
-- **Place**: one WhatsApp Pro or LinkedIn Pro account a workspace may connect, or one Crew Member that may
-  work in Slack (Slack Pro).
+- **Place**: one WhatsApp Pro or LinkedIn Pro account a workspace may connect. Slack had places too until
+  2026-12-30; it and Telegram now come with every workspace, free for Jason and for his customers.
 
 ## The problem
 
@@ -34,8 +34,8 @@ An **Upgrades** screen, the same on the phone and the desktop app.
 - **Machine**: Small (included), Medium or Large, in plain words first ("For a few Crew Members", "For a
   busy crew", "For a large crew"), the numbers under them (`MACHINE_SPECS`: Medium 4 vCPU, 16 GB, 60 GB;
   Large 8 vCPU, 32 GB, 150 GB), each with its price a month. An admin picks one and pays.
-- **Pro apps**: WhatsApp Pro, LinkedIn Pro and Slack Pro, side by side, each shown **"Not on sale
-  yet"**. The hub has no operation the service could set places with (below), so v1 does not
+- **Pro apps**: WhatsApp Pro and LinkedIn Pro, each shown **"Not on sale
+  yet"**, then Slack and Telegram, shown **"Included"**. The hub has no operation the service could set places with (below), so v1 does not
   sell them.
 - The monthly total, what the workspace pays for, what it runs on now, the renewal date, and "Back to
   Small on <date>" when the upgrade was taken off.
@@ -58,8 +58,7 @@ Read from the code on `origin/dev` and `upstream/dev`, 2026-12-15.
 |---|---|---|
 | Read the machine size | `getWorkspace` → `machineSize` | app key |
 | Change the machine size | `resizeWorkspace`, `POST /workspaces/{id}/resize` `{ size }` | **owner keys only**. Bigger: Rerun charges Jason's organization at once, prorated, and the machine grows in place with one restart. Smaller: a fresh machine, a few minutes offline, cheaper from the next invoice, no refund. Refusals: `machineDataTooBig` (the data would fill more than 75% of the smaller disk), `chargeRefused`, `organizationSuspended`, `workspaceArchived`, `organizationSubscriptionNotActive` |
-| Read or set Pro app places | **none** | Only Rerun's console. Never below the accounts already connected (`proAppsBelowAccounts`). **This is why v1 does not sell them.** |
-| Read or set Pro app places | **none, for all three** (WhatsApp Pro, LinkedIn Pro, Slack Pro) | Slack Pro is no different: one console screen sets the three counts. Asking Rerun for `getProApps` / `setProApps` (same rules as the console) unblocks all three at once |
+| Read or set Pro app places | **none, for both** (WhatsApp Pro, LinkedIn Pro) | Only Rerun's console sets the counts, never below the accounts already connected (`proAppsBelowAccounts`). **This is why v1 does not sell them.** Asking Rerun for `getProApps` / `setProApps` (same rules as the console) unblocks both at once |
 | Read the workspace's credit | `getWorkspace` → `credit.leftMicros` | app key |
 | Read the organization's credit reserve | `getCredit` → `balanceMicros` | write key (the owner key here) |
 | Move credit into a workspace | `allocateCredit`, `POST /workspaces/{id}/credit` `{ credits, requestId }` | write key. The same `requestId` never moves credit twice. Refusals: `organizationCreditInsufficient` (reserve too low), `organizationCreditBusy`, `workspaceArchived` |
@@ -68,8 +67,8 @@ Read from the code on `origin/dev` and `upstream/dev`, 2026-12-15.
 
 How Rerun bills Jason: each Pro app and each paid size is an item on his organization's white-label Stripe
 subscription, its quantity the sum over running workspaces. Rerun's monthly prices
-(`packages/contracts/src/billing.ts`): Medium +$20, Large +$70, WhatsApp Pro $9 a place, LinkedIn Pro $9,
-Slack Pro $3. When his organization has no Stripe subscription at Rerun (`organizationSubscription` null),
+(`packages/contracts/src/billing.ts`): Medium +$20, Large +$70, WhatsApp Pro $9 a place, LinkedIn Pro $9.
+When his organization has no Stripe subscription at Rerun (`organizationSubscription` null),
 the hub changes sizes without charging anything. Jason's "Rerun Lifetime" plan is **not** that case: it is
 charged for bigger machines (Jason, 2026-12-15, question 1).
 
@@ -381,7 +380,7 @@ The webhook also needs `HUB_ORIGIN`, `ORG_KEY_APP` and `KV_REST_API_*`.
 | 12 | Credit packs and our prices | **500 credits $10, 1,000 $20, 2,000 $40, 3,000 $60, 5,000 $100, 10,000 $200** (2026-12-17; were 1,000 $15, 5,000 $65, 20,000 $240). Rerun's cost: half |
 | 14 | The reserve | **Start with $100**; add an automatic top-up once live. Finding: Rerun has none for the organization's reserve, and no route the service may call to buy reserve credit (below) |
 | 16 | The hub's own "buy credit" buttons | Replace them with ours (below) |
-| 5 | Pro app places (WhatsApp, LinkedIn, Slack Pro) | Recommendation below: **not automated yet**; Jason sets places by hand after a paid order, until Rerun adds an organization operation |
+| 5 | Pro app places (WhatsApp, LinkedIn) | Recommendation below: **not automated yet**; Jason sets places by hand after a paid order, until Rerun adds an organization operation |
 
 ### Still open (Jason's own steps)
 
@@ -431,7 +430,7 @@ the hub's code:
   reach it. The service would have to hold Jason's own login session to call it: that is handling his password
   or token, which the team rules forbid, and a session expires.
 - **What it charges:** when the organization has a Rerun subscription, it charges **Jason's** organization at
-  once, prorated, **$9 a month per WhatsApp Pro place, $9 per LinkedIn Pro place, $3 per Slack Pro place**
+  once, prorated, **$9 a month per WhatsApp Pro place, $9 per LinkedIn Pro place**
   (`organization-pro-apps.service.ts`, `setOrganizationItems(..., { charge: true })`). With no subscription (maybe
   his Lifetime plan) it writes the places without charging. It refuses fewer places than accounts already
   connected (`proAppsBelowAccounts`).

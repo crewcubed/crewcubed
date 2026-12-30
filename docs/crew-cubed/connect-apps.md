@@ -85,7 +85,7 @@ Code: `apps/crew-cubed-service/lib/sign-in.ts`. Contract: `signInTargetSchema`, 
   2. Manage check (below).
   3. LinkedIn Pro or WhatsApp Pro: `runWorkspaceTool list_vault`, keeping the paid accounts of that app that are
      `connected` and not already held by the Crew Member. Answers `{kind: 'app', accounts: [{id, name, account?}]}`.
-     Slack Pro is not listed: its accounts cannot be lent.
+     Slack is not listed: its accounts cannot be lent.
   4. Otherwise `getCoworker`: the servers whose name is one of the entry's `toolNames` and whose address is
      `http(s)`. Exactly one, with no `${VAR}` in it, answers `{kind: 'oauth', serverName, mcpUrl}`. Anything else
      is `signInUnknown` (409). A secret never leaves the service.

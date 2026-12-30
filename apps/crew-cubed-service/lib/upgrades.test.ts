@@ -204,6 +204,7 @@ describe('GET /v1/upgrades', () => {
         const view = await (await handle(req('GET', '/v1/upgrades'), ENV, w.send)).json()
         expect(view).toMatchObject({ forSale: true, status: 'none', canChange: false, endsAtPeriodEnd: false, running: { machineSize: 'small' }, paid: choice('small') })
         expect(view.offer.machines.map((m: { size: string; unitCents: number | null }) => [m.size, m.unitCents])).toEqual([['small', 0], ['medium', 3000], ['large', 9000]])
+        expect(view.offer.proApps.map((line: { app: string }) => line.app)).toEqual(['whatsapp', 'linkedin'])
         expect(view.offer.proApps.every((line: { unitCents: number | null }) => line.unitCents === null)).toBe(true)
     })
 

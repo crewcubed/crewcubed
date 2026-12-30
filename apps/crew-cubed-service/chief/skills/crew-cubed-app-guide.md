@@ -49,6 +49,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - Tap the phone icon at the top of a Crew Member's chat, Chief's too, to talk out loud. It is the Crew Member
   itself that answers. Talk over it to interrupt. There are buttons to mute, hang up and show captions. The
   call is saved as a chat named "Call", with what was said.
+- On the computer, the same phone icon is at the top of a Crew Member's chat.
 - The call keeps going with the phone locked or in another app: on an iPhone the lock screen and the Dynamic
   Island show it with an **End** button; on Android a notification does.
 - **Change the voice:** Preferences, then **Call voice**. Two voices per language, plus **Phone voice**, the
@@ -156,6 +157,19 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - Before it sends, spends, deletes or publishes, a Crew Member asks first. The question shows in the chat and
   in a notification, and can be answered from either.
 
+## Slack and Telegram
+
+- Both are **included** in every workspace. There is nothing to buy from us. A free Slack holds 10 apps, Slack's own
+  included, and each Crew Member in Slack is one of them. Telegram has no such limit.
+- An admin sets them up: on the desktop, open the workspace menu, then **Add-ons**, then **Slack** or **Telegram**,
+  and **Connect**. The newest phone app has **Add-ons** too, in Preferences.
+- **Slack:** an admin of that Slack pastes the configuration token the screen asks for, from api.slack.com/apps, then
+  presses **Allow** in Slack for each Crew Member, which joins as an app of its own.
+- **Telegram:** each Crew Member gets a bot of its own. Make it with @BotFather in Telegram and paste its token.
+- People write to it, mention it in a channel or a group, or reply to it. On the same page an admin ticks what wakes it.
+- Chief cannot be added to either: his chats are each person's own.
+- WhatsApp Pro and LinkedIn Pro are not on sale yet.
+
 ## The Apps
 
 - **Phone:** iPhone, in public beta on TestFlight; Android, in beta, from the link in the welcome email (email
@@ -177,7 +191,7 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Link to a message (desktop):** right-click it, then **Copy app link**. The link opens the desktop app on that message.
 - **Microphone (desktop):** click your name at the bottom left, then **Preferences**, then **Microphone**, to pick the one your voice
   is recorded from.
-- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Billing, Invite Members, Appearance,
+- **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Add-ons (newest version), Upgrades, Billing, Invite Members, Appearance,
   Crew (Recent or By Dept.), Language, Time Zone (admins), Call voice, Support and Sign out.
 
 ## Settings on the Desktop
