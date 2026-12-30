@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { WorkspaceContext } from '@/app/api/_auth/ownership'
 import { normalizeNotificationPrefs } from '@/lib/notifications/prefs'
+import { withServiceRole } from '@/test/service-role'
+import { fakeSupabase } from '@/test/supabase-fake'
 
 const mocks = vi.hoisted(() => ({
     assertAgentAccess: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock('@/lib/workspace/features.server', async importOriginal => ({
     featuresForActor: async () => (await import('@rerun/contracts')).DEFAULT_WORKSPACE_SETTINGS.features,
     assertContextFeature: mocks.assertContextFeature,
 }))
+vi.mock('@/supabase/serviceRole', () => import('@/test/service-role'))
 vi.mock('@/lib/i18n/recipient-locale', () => ({ recipientLocale: mocks.recipientLocale }))
 vi.mock('@/lib/engine/client', () => ({ listFiles: mocks.listFiles, listSchedules: mocks.listSchedules, listTriggers: mocks.listTriggers, updateSchedule: mocks.updateSchedule, updateTrigger: mocks.updateTrigger, getSchedule: mocks.getSchedule, getTrigger: mocks.getTrigger, deleteSchedule: mocks.deleteSchedule, deleteTrigger: mocks.deleteTrigger, supportsScheduleRename: mocks.supportsScheduleRename }))
 
@@ -61,6 +64,7 @@ const storedPrefs = (coworkers: Record<string, unknown>) => ({ version: 2, scope
 describe('coworker details', () => {
     beforeEach(() => {
         Object.values(mocks).forEach(mock => mock.mockReset())
+        withServiceRole(fakeSupabase())
         mocks.resolveAgentTarget.mockResolvedValue({ conn: { host: 'box' }, engineAgentId: 'eng-1' })
         mocks.recipientLocale.mockResolvedValue('en')
         rowsAre({})
@@ -107,14 +111,23 @@ describe('coworker details', () => {
         const { routines } = await listCoworkerRoutines(ctx, 'a1')
 
         expect(routines).toEqual([
-            { kind: 'schedule', slug: 'digest', name: 'Daily digest', enabled: true, cronLabel: 'At 09:00 AM', runAt: null, timezone: 'Europe/Paris' },
+            { kind: 'schedule', slug: 'digest', name: 'Daily digest', enabled: true, cronLabel: expect.stringMatching(/^Every day at 9:00\sAM$/), runAt: null, timezone: 'Europe/Paris' },
             { kind: 'schedule', slug: 'once', name: 'Reminder', enabled: false, cronLabel: null, runAt: '2026-11-01T08:00:00.000Z', timezone: null },
-            { kind: 'trigger', slug: 'stripe', name: 'Stripe webhook', enabled: true, cronLabel: null, runAt: null, timezone: null },
+            { kind: 'trigger', slug: 'stripe', name: 'Stripe webhook', enabled: true, cronLabel: null, runAt: null, timezone: null, addon: null },
         ])
         expect(mocks.recipientLocale).toHaveBeenCalledWith(ctx.supabase, 'u1', 7)
 
         mocks.recipientLocale.mockResolvedValueOnce('fr')
-        expect((await listCoworkerRoutines(ctx, 'a1')).routines[0].cronLabel).toBe('À 09:00')
+        expect((await listCoworkerRoutines(ctx, 'a1')).routines[0].cronLabel).toBe('Tous les jours à 9:00')
+    })
+
+    it('words a routine as the web does, days and counts declined', async () => {
+        const crons = ['0 9 * * *', '*/3 * * * *', '30 8 * * 1-5', '0 10 * * 1']
+        mocks.listSchedules.mockResolvedValue(crons.map((cron, i) => ({ slug: `r${i}`, name: `r${i}`, enabled: true, cron, runAt: null, timezone: 'Europe/Prague', body: '' })))
+        mocks.listTriggers.mockResolvedValue([])
+        mocks.recipientLocale.mockResolvedValueOnce('cs')
+
+        expect((await listCoworkerRoutines(ctx, 'a1')).routines.map(routine => routine.cronLabel)).toEqual(['Každý den v 9:00', 'Každé 3 minuty', 'Ve všední dny v 8:30', 'Každý týden, pondělí v 10:00'])
     })
 
     it('puts a routine of every other week in words for the phone', async () => {

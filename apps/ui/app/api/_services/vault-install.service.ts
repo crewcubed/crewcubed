@@ -5,12 +5,12 @@ import { bestEffort, FOREMAN_AGENT_ID, mcpPlaceholderNames, trimEndMatching, typ
 
 import { AccessDeniedError, signerIdOf, type Actor } from '@/app/api/_auth/access'
 import { assertPermissionOnAgent } from '@/app/api/_auth/permissions'
-import { appInfo } from '@/lib/apps/catalog'
+import { appInfo, appOfService } from '@/lib/apps/catalog'
 import { asksForSignIn } from '@/lib/mcp-oauth'
 import { APP_SLUGS, isAppSlug, type AppSlug } from '@/lib/apps/types'
 import { attachVaultItem, createVaultItem, deleteVaultItem, deleteVaultToken, getVaultItem, getVaultItemMcpStatuses, listVaultItems, moveAgentKeysToVault, patchVaultItem, putVaultItemHealth, updateVaultItemEnv } from '@/lib/engine/vault-client'
 import { appTarget, getMethod, goesThroughThirdParty, missingRequiredInputs, takesSeveralAccounts, type AuthMethod } from '@/lib/services/manifest'
-import { catalogUsagePrice } from '@/lib/managed/billing'
+import { catalogUsagePrice, closedCreditApps } from '@/lib/managed/billing'
 import { creditSoldServiceSlugs } from '@/lib/managed/registry'
 import type { ConnectionTest } from '@/lib/services/connection-test'
 import { sanitizeIlike } from '@/lib/search/ilike'
@@ -24,6 +24,7 @@ import { VAULT_METHOD_KINDS, compileIntoVault } from '@/lib/vault/install'
 import { vaultServerName } from '@/lib/vault/server-name'
 import { assertCanAdd, assertCanChangeItem, assertManagesCoworker, readItem, recordVaultAdded, requireManageShared, rethrowConflict, vaultContext } from './vault.service'
 import { catalogRows, type CatalogRow } from './catalog-rows.service'
+import { hiddenSlugsOf } from './service-editions.service'
 import { loadManifest, loadWorkspaceManifest, toAuthMethodSummaries } from './services.service'
 import { assertSignInConfigured } from './vault-sign-in.service'
 import { composioProjectOf } from '@/lib/composio/project'
@@ -174,10 +175,17 @@ function toVaultCatalogApps(rows: CatalogRow[], paidApps: Set<AppSlug>, edition:
     })
 }
 
-export async function vaultCatalog(workspaceId: number, query?: string): Promise<VaultCatalogApp[]> {
+// `connects`: the paid apps the caller has a screen for, all of them on the web. One it cannot connect
+// is left out, and the app it replaced is offered in its place.
+export async function vaultCatalog(workspaceId: number, { query, connects = () => true }: { query?: string; connects?: (app: AppSlug) => boolean } = {}): Promise<VaultCatalogApp[]> {
     const text = sanitizeIlike(query ?? '').toLowerCase()
-    const [rows, flags, edition] = await Promise.all([catalogRows(), paidAppFlags(), workspaceEdition(workspaceId)])
-    const paidApps = APP_SLUGS.filter(slug => flags[slug])
+    const connectsService = (slug: string) => {
+        const app = appOfService(slug)
+        return !isAppSlug(app) || connects(app)
+    }
+    const [catalog, flags, hidden, edition] = await Promise.all([catalogRows(), paidAppFlags(), hiddenSlugsOf(workspaceId, replacement => !connectsService(replacement)), workspaceEdition(workspaceId)])
+    const rows = catalog.filter(row => !hidden.includes(row.slug))
+    const paidApps = APP_SLUGS.filter(slug => flags[slug] && connects(slug))
     if (text) return toVaultCatalogApps(rows.filter(row => row.name.toLowerCase().includes(text) || row.slug.includes(text)), new Set(paidApps), edition)
     // Browsed without a query, the paid apps come first, ahead of the catalog by name.
     const pinned = new Set<string>(paidApps.map(slug => appInfo(slug).serviceSlug))
@@ -185,11 +193,12 @@ export async function vaultCatalog(workspaceId: number, query?: string): Promise
 }
 
 // The apps of the catalog sold per call on the Rerun credit (X), listed beside the paid apps. None
-// where nothing is sold.
+// where nothing is sold, or where the organization closed the credit.
 export async function creditSoldApps(workspaceId: number): Promise<VaultCatalogApp[]> {
     const slugs = creditSoldServiceSlugs()
     if (slugs.length === 0) return []
-    const [rows, edition] = await Promise.all([catalogRows(), workspaceEdition(workspaceId)])
+    const [rows, edition, closed] = await Promise.all([catalogRows(), workspaceEdition(workspaceId), closedCreditApps(workspaceId)])
+    if (closed.length > 0) return []
     return toVaultCatalogApps(rows.filter(row => slugs.includes(row.slug)), new Set(), edition).filter(app => app.usagePrice)
 }
 

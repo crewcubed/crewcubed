@@ -8,6 +8,7 @@ process.env.RERUN_API_KEY = ''
 process.env.RERUN_REMOTE_COMPUTERS = 'on'
 
 vi.mock('../tools/mcp-pool.js', async importOriginal => ({ ...(await importOriginal<typeof import('../tools/mcp-pool.js')>()), pooledMcpServers: async () => [] }))
+vi.mock('../paid-data/price.js', async importOriginal => ({ ...(await importOriginal<typeof import('../paid-data/price.js')>()), paidDataOffered: async () => true }))
 vi.mock('../desktop/session.js', async importOriginal => ({
     ...(await importOriginal<typeof import('../desktop/session.js')>()),
     desktopAvailable: () => true,
@@ -140,6 +141,12 @@ describe('the cards that close a turn', () => {
         const note = sectionOf(await promptFor('rerun', 'full'), 'turn_order') ?? ''
         // The one card offered only while no computer is linked, which this data-dir has.
         for (const name of HITL_TOOL_NAMES.filter(name => name !== 'request_computer_link')) expect(note, name).toContain(name)
+    })
+
+    it('are named in the same order in every prompt', async () => {
+        const note = sectionOf(await promptFor('rerun', 'full'), 'turn_order') ?? ''
+        const named = [...new Set(note.match(/\b(?:ask_user|(?:request|suggest)_[a-z_]+)\b/g))].filter(name => HITL_TOOL_SET.has(name))
+        expect(named).toEqual(['ask_user', 'request_approval', 'suggest_service', 'request_secret', 'request_mcp_sign_in', 'request_takeover', 'request_spend', 'request_computer_access', 'request_feature', 'request_health_data'])
     })
 
     it('offer to link a computer while none is, to someone in the chat', async () => {

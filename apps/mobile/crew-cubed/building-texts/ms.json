@@ -1,0 +1,738 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "091731af",
+  "to": "{count, plural, other {# orang}}, melalui Bangunan {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "ae3a7841",
+  "to": "Datang bersama Bangunan {box}. Tukarnya dalam Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "e6a304b1",
+  "to": "Tambah coworker ke Bangunan"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "d3b9b9c1",
+  "to": "Membolehkan coworker mencipta coworker baharu dalam mana-mana Bangunan di ruang kerja, dengan nama, peranan dan arahan. Mereka mendapat keupayaan yang dimiliki coworker ini, kecuali yang ini. Melainkan anda yang memintanya, ia meminta kelulusan anda dahulu. Dimatikan secara lalai."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "96fec7ae",
+  "to": "{model} · {reason}. Hanya pentadbir atau pengurus Bangunan ini boleh memilih model lain."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "61129527",
+  "to": "Hanya pentadbir atau pengurus Bangunan ini boleh menukar ini"
+ },
+ "agent.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "brain.access.search": {
+  "from": "7437ed8c",
+  "to": "Cari orang, Bangunan, coworker"
+ },
+ "brain.access.viaBox": {
+  "from": "da46cfb7",
+  "to": "melalui Bangunan"
+ },
+ "brain.box.empty": {
+  "from": "ff446266",
+  "to": "Belum ada apa-apa di bawah Bangunan ini"
+ },
+ "brain.box.noCoworkers": {
+  "from": "99be35a6",
+  "to": "Belum ada coworker dalam Bangunan ini"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "brain.filing.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "brain.import.filingFailed": {
+  "from": "8353f973",
+  "to": "Fail tidak dapat disusun: diimport tanpa tag atau Bangunan."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "brain.skills.audience.search": {
+  "from": "faabea2c",
+  "to": "Cari Bangunan atau coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "977bc79b",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# Bangunan}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {# coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "7f2faa90",
+  "to": "Hanya pengurus Bangunan {name} boleh kongsi kemahirannya"
+ },
+ "brain.skills.subtitle": {
+  "from": "31f4207c",
+  "to": "Setiap satu digunakan oleh seluruh ruang kerja, atau Bangunan dan coworker pilihan anda."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "4e596983",
+  "to": "Tidak dapat memadam Bangunan ini"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "bb2942ea",
+  "to": "Tidak dapat memindahkan Bangunan ini"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "c8174c6b",
+  "to": "Ketik tempat kosong dalam Bangunan"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "05efd58f",
+  "to": "Tidak dapat menyediakan Bangunan anda"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "ad074509",
+  "to": "Tidak dapat namakan semula Bangunan ini"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "5322c034",
+  "to": "Tidak dapat ubah saiz Bangunan ini"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "891785c4",
+  "to": "Hanya pentadbir boleh menukar akses Bangunan"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "b6650612",
+  "to": "Pindah ke Bangunan"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "52c1ea3d",
+  "to": "Tiada Bangunan lain yang anda urus"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "2f40febe",
+  "to": "Tambah Bangunan di sisi ini"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "15ad1fbd",
+  "to": "Klik untuk cipta Bangunan"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "fcc0618e",
+  "to": "Tiada Bangunan {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "7cfa63e3",
+  "to": "Letakkan {name} dalam Bangunan"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "6021292a",
+  "to": "Letakkan coworker anda dalam Bangunan"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "b2d3fa4b",
+  "to": "{name} tidak boleh melihat Bangunan {box}, jadi tidak akan menerimanya"
+ },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "cd786b75",
+  "to": "Padam laluan Bangunan ini?"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "f7012fee",
+  "to": "Mengubah Bangunan yang boleh dicapai oleh {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "00578575",
+  "to": "Mengubah siapa yang boleh membuka Bangunan {target}"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "891785c4",
+  "to": "Hanya pentadbir boleh menukar akses Bangunan"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "5bf11329",
+  "to": "Mencipta Bangunan ini"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "16dc71d6",
+  "to": "Akses terpakai untuk setiap coworker dalam Bangunan ini"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "9f546e56",
+  "to": "Namakan orang untuk biar mereka mengurus Bangunan ini."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "f4a7b9af",
+  "to": "Hanya pentadbir boleh guna Bangunan ini buat masa ini."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "42295fa1",
+  "to": "Tidak nampak Bangunan ini"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "7adb27f0",
+  "to": "Pentadbir kekal akses setiap Bangunan; ini hanya mengalih keluar baris."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "00242ee6",
+  "to": "Mereka kehilangan akses ke Bangunan ini dan coworker di dalamnya serta-merta."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "f590f899",
+  "to": "Mereka berhenti mengurus Bangunan ini. Ia kekal terbuka kepada semua orang dalam ruang kerja."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "00242ee6",
+  "to": "Mereka kehilangan akses ke Bangunan ini dan coworker di dalamnya serta-merta."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "d2b45f1a",
+  "to": "Mereka hanya mengekalkan Bangunan yang dinamakan di bawah. Setiap Bangunan yang terbuka kepada semua tidak lagi boleh dicapai serta-merta."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "6b5e3719",
+  "to": "Akses mereka sendiri dibuang. Bangunan kekal terbuka kepada semua orang dalam ruang kerja."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "e31608ff",
+  "to": "Siapa boleh guna Bangunan ini"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "c3dcd6d5",
+  "to": "Apakah itu Bangunan?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "c74498e6",
+  "to": "Pilih Bangunan"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "86352f24",
+  "to": "Cipta Bangunan dahulu"
+ },
+ "dialogs.claimBox.description": {
+  "from": "d4577c2e",
+  "to": "Namakan Bangunan, atau pilih nama cadangan."
+ },
+ "dialogs.claimBox.title": {
+  "from": "e89d5d05",
+  "to": "Bangunan baharu"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "6f4212f6",
+  "to": "Ruang kerja mengumpulkan Bangunan, coworker dan pasukan anda. Anda boleh menamakan semula kemudian."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "5df3f456",
+  "to": "Tindakan ini tidak boleh dibuat asal. Bangunan akan dialih keluar secara kekal."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "23f07000",
+  "to": "Bangunan ini masih ada {count, plural, other {# coworker. Alihkan ke Bangunan lain atau padam dahulu.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "63f1a3de",
+  "to": "Padam Bangunan?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "5ed36dbd",
+  "to": "Pentadbir mempunyai akses ke setiap Bangunan"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "1028ebe7",
+  "to": "Belum ada Bangunan"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "b982be4c",
+  "to": "Boleh menggunakannya, Bangunan ini terbuka kepada ruang kerja"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "1a6e0ec3",
+  "to": "Hadkan {person} kepada Bangunan dinamakan?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "9b96c1e3",
+  "to": "Hadkan Bangunan ini"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "fc7a3fd7",
+  "to": "Guna setiap Bangunan yang terbuka kepada semua"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "dc69dfc5",
+  "to": "Guna hanya Bangunan yang dinamakan di bawah"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "f910858f",
+  "to": "Bangunan dikongsi dengan ruang kerja"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "37907d0f",
+  "to": "Bangunan milik {person}"
+ },
+ "dialogs.members.invite.bandDescription": {
+  "from": "43acf763",
+  "to": "Setiap orang menerima e-mel dan pautan sendiri. Anda memilih peranan mereka dan Bangunan tempat mereka bekerja."
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "e507c578",
+  "to": "Bangunan dinamakan"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "a2692aa7",
+  "to": "Setiap Bangunan yang terbuka kepada ruang kerja"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "3b7a18e3",
+  "to": "Semua Bangunan"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "c2317be0",
+  "to": "Hanya Bangunan yang anda beri"
+ },
+ "dialogs.newBox.create": {
+  "from": "911a811d",
+  "to": "Cipta Bangunan"
+ },
+ "dialogs.newBox.description": {
+  "from": "9ff85962",
+  "to": "Bangunan ialah nama pada papan anda, tempat menyusun coworker mengikut jabatan."
+ },
+ "dialogs.newBox.failed": {
+  "from": "f8e40b57",
+  "to": "Gagal mencipta Bangunan"
+ },
+ "dialogs.newBox.heading": {
+  "from": "dc9b594c",
+  "to": "Namakan Bangunan baharu anda"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "a98324a3",
+  "to": "Nama Bangunan"
+ },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "377c4839",
+  "to": "Beri rupa, nama dan Bangunan. Kemudian ia memperkenalkan diri dalam sembangnya."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "dialogs.renameBox.title": {
+  "from": "5eda67ac",
+  "to": "Namakan semula Bangunan"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "c8d2521b",
+  "to": "Hanya dalam Bangunan yang mereka urus"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "d2385bc7",
+  "to": "Hanya Bangunan yang dicapai"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "21d05c11",
+  "to": "Mengurus coworker, Bangunan dan Brain, menjemput orang"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "c2ce5a82",
+  "to": "Memberi kerja kepada coworker dalam Bangunan mereka"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "cd4d0c6e",
+  "to": "Urus siapa yang boleh mencapai Bangunan"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "ab81d101",
+  "to": "Cipta Bangunan"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "219ec4d8",
+  "to": "Namakan semula dan padam Bangunan"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "eebb71e6",
+  "to": "Urus semua Bangunan"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "252c69f6",
+  "to": "Lihat Bangunan terhad"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "e051e51d",
+  "to": "Muatkan Bangunan 1 hingga 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "86173cd8",
+  "to": "Berlaku apabila nama, model, soul atau Bangunan bertukar."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "891785c4",
+  "to": "Hanya pentadbir boleh menukar akses Bangunan"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "53ad5f24",
+  "to": "Hanya pentadbir boleh lihat Bangunan ahli lain"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "7af2217f",
+  "to": "Pentadbir sentiasa boleh akses semua Bangunan"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "5ed36dbd",
+  "to": "Pentadbir mempunyai akses ke setiap Bangunan"
+ },
+ "errors.boxAccessLost": {
+  "from": "631611d9",
+  "to": "Anda tidak lagi ada akses ke Bangunan ini"
+ },
+ "errors.boxCreateFailed": {
+  "from": "c26909b1",
+  "to": "Bangunan tidak dapat dicipta."
+ },
+ "errors.boxFull": {
+  "from": "4224a1a2",
+  "to": "Bangunan itu sudah penuh. Kosongkan satu sel di dalamnya dahulu."
+ },
+ "errors.boxManagerOnly": {
+  "from": "6b38bdb1",
+  "to": "Hanya pentadbir atau pengurus Bangunan ini boleh melakukannya"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "61129527",
+  "to": "Hanya pentadbir atau pengurus Bangunan ini boleh menukar ini"
+ },
+ "errors.boxNotFound": {
+  "from": "0cb6d636",
+  "to": "Bangunan tidak ditemui"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "9c3ba555",
+  "to": "Bangunan ini bukan milik ruang kerja anda"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "2dcfd39d",
+  "to": "Bangunan ini masih ada {count, plural, other {# coworker}}. Pindahkan atau padam {count, plural, other {mereka}} dahulu."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "971cca71",
+  "to": "Bangunan tidak dapat dicipta."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "32c492c4",
+  "to": "Coworker ini mendapat kemahiran itu daripada Bangunan atau seluruh ruang kerja. Ubahnya dalam Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "6a03d108",
+  "to": "Gagal mengubah akses Bangunan ini"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "9eac6fa9",
+  "to": "Gagal mengubah Bangunan ahli ini"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "83adf220",
+  "to": "Coworker ini sudah ada dalam Bangunan itu"
+ },
+ "errors.createBoxFailed": {
+  "from": "f8e40b57",
+  "to": "Gagal mencipta Bangunan"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "84beb720",
+  "to": "Gagal memadam Bangunan"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "73bae095",
+  "to": "Gagal memadam Bangunan: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "1e416771",
+  "to": "Tidak dapat mengubah tag atau Bangunan"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "c39bd50e",
+  "to": "Gagal memberi akses ke Bangunan ini"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "2f6c942c",
+  "to": "Gagal memuatkan akses Bangunan ini"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "74eb0b1d",
+  "to": "Gagal memuatkan Bangunan ahli ini"
+ },
+ "errors.moveBoxFailedBecause": {
+  "from": "3d720446",
+  "to": "Gagal memindahkan Bangunan: {message}"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "844a45bf",
+  "to": "Gagal menamakan semula Bangunan: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "2e8f77df",
+  "to": "Gagal membuang akses ke Bangunan ini"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "9c31e75f",
+  "to": "Salah satu coworker yang dipilih tiada lagi dalam Bangunan ini."
+ },
+ "errors.vaultManageOnly": {
+  "from": "5e083ff6",
+  "to": "Anda perlu mengurus sekurang-kurangnya satu Bangunan untuk menambah ke Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "fb976476",
+  "to": "Coworker, Bangunan, rutin, dalam dua minit"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Bangunan: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "3c82c706",
+  "to": "Alihkan ke Bangunan lain"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "e89d5d05",
+  "to": "Bangunan baharu"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "b6838f90",
+  "to": "Belum ada ejen dalam Bangunan ini."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "31bcd90a",
+  "to": "Cari ejen dalam Bangunan ini…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "712ed640",
+  "to": "Pilih Bangunan…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "b2260be1",
+  "to": "Bangunan dan coworker anda di {brand}."
+ },
+ "mobileBrain.box.empty": {
+  "from": "c58dd8a3",
+  "to": "Bangunan ini kosong"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Bangunan"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "da46cfb7",
+  "to": "melalui Bangunan"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "fb976476",
+  "to": "Coworker, Bangunan, rutin, dalam dua minit"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "5cdcc8cb",
+  "to": "Anda tidak mengurus Bangunan coworker ini"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "d5acedbd",
+  "to": "Seluruh Bangunan {name}"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "e066d60b",
+  "to": "Hanya pentadbir atau pengurus Bangunan ini boleh mengubahnya."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "b4d743ff",
+  "to": "Kami tidak dapat memuatkan Bangunan anda. Cuba lagi sebentar lagi."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "a3738a75",
+  "to": "Ruang kerja ini belum ada Bangunan. Cipta di {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "bd377fe7",
+  "to": "Anda perlu Bangunan yang anda urus untuk menambah coworker. Cipta di {host}, atau minta pentadbir."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "029fda88",
+  "to": "Tidak dapat mencipta Bangunan"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "62df87d0",
+  "to": "Bangunan mengumpulkan coworker pada papan. Mereka berkongsi mesin yang sama."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "c57138c7",
+  "to": "Namakan Bangunan anda"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "911a811d",
+  "to": "Cipta Bangunan"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "e89d5d05",
+  "to": "Bangunan baharu"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "e89d5d05",
+  "to": "Bangunan baharu"
+ },
+ "mobileHome.untitledBox": {
+  "from": "e4eeedb5",
+  "to": "Bangunan tanpa nama"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "52eeb16a",
+  "to": "Pasukan anda di papan 3D, satu Bangunan bagi setiap pasukan atau pelanggan."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "c07ec9ce",
+  "to": "Coworker anda tinggal dalam Bangunan, satu bagi setiap pasukan atau pelanggan, dan rakan sepasukan bekerja di sebelah mereka. Mereka bercahaya semasa bekerja dan mengangkat tangan apabila memerlukan anda."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "b73dce7e",
+  "to": "Tambah, pasang dan padam coworker dan Bangunan"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Bangunan"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "0dce9076",
+  "to": "Pilih Bangunan yang mengandungi coworker"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "6645c16b",
+  "to": "Cipta coworker dalam Bangunan dahulu, kemudian kembali ke sini."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "05efd58f",
+  "to": "Tidak dapat menyediakan Bangunan anda"
+ },
+ "tools.labels.create_boxes": {
+  "from": "ab81d101",
+  "to": "Cipta Bangunan"
+ },
+ "tools.labels.delete_box": {
+  "from": "841d2f55",
+  "to": "Padam Bangunan"
+ },
+ "tools.labels.file_in_box": {
+  "from": "4e1c0c1f",
+  "to": "Failkan dalam Bangunan"
+ },
+ "tools.labels.list_spaces": {
+  "from": "9933caff",
+  "to": "Senaraikan Bangunan"
+ },
+ "tools.labels.move_box": {
+  "from": "1a7ab7b4",
+  "to": "Alihkan Bangunan"
+ },
+ "tools.labels.rename_box": {
+  "from": "5eda67ac",
+  "to": "Namakan semula Bangunan"
+ },
+ "vault.detail.boxHolders": {
+  "from": "04b033df",
+  "to": "{count, plural, =0 {Tiada coworker dalam Bangunan ini memilikinya} other {{count} daripada {total} memilikinya}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "b4aca3c3",
+  "to": "{count, plural, other {# coworker}} dalam Bangunan yang anda tidak boleh lihat"
+ },
+ "vault.reasons.manageAny": {
+  "from": "0119eed9",
+  "to": "Urus sebuah Bangunan untuk menambah ke Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "5cdcc8cb",
+  "to": "Anda tidak mengurus Bangunan coworker ini"
+ },
+ "workspaceView.list.newBox": {
+  "from": "e89d5d05",
+  "to": "Bangunan baharu"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "ac961d05",
+  "to": "Ikut Bangunan"
+ }
+}

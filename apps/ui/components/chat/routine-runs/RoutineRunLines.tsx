@@ -2,6 +2,7 @@
 
 import { ThreadDividerLine } from '@/components/chat/ThreadDividerLine'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { useChatErrorCopy } from '@/hooks/useChatErrorCopy'
 import { CalendarClockIcon, ChevronDownIcon, TriangleAlertIcon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { friendlyError, type RoutineRunLine } from '@rerun/contracts'
@@ -16,7 +17,7 @@ function FoldedDivider({ icon, summary, destructive = false, children }: { icon:
             <ThreadDividerLine icon={null}>
                 <CollapsibleTrigger className={cn('flex min-w-0 items-center gap-1.5 rounded-md transition-colors hover:text-foreground', destructive && 'text-destructive hover:text-destructive')}>
                     {icon}
-                    <span className="min-w-0 truncate">{summary}</span>
+                    <span className="min-w-0 whitespace-normal text-center">{summary}</span>
                     <ChevronDownIcon className={cn('size-3 shrink-0 transition-transform', open && 'rotate-180')} />
                 </CollapsibleTrigger>
             </ThreadDividerLine>
@@ -49,7 +50,7 @@ function QuietRunsDivider({ runs, next }: { runs: string[]; next: string | null 
 
 function FailedRunDivider({ at, next, error }: { at: string; next: string | null; error: string | null }) {
     const t = useTranslations('chat.routineRuns')
-    const tErrors = useTranslations('chatErrors')
+    const tErrors = useChatErrorCopy()
     const locale = useLocale()
     const time = messageTime(at, locale)
     return (

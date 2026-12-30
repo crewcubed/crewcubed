@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findUnknownPendingCall, hitlVersionOf, withHitlVersion } from '@rerun/contracts'
+import { hitlVersionOf, withHitlVersion } from '@rerun/contracts'
 import { findPendingAlert, findPendingHitl, HITL_CANCELLED, hitlInputIsUsable, hitlKindOf, parseHitlReply, pendingApprovals, pendingFeatureRequest, serializeFeatureRequestSent, pendingMcpSignIn, pendingQuestions, pendingSecrets, pendingServices, pendingServiceTarget, pendingSpend, pendingTakeover, serializeAnswers, serializeApprovalDecisions, serializeMcpSignInResult, serializeSecretResult, serializeServiceSetupResult, serializeSpendDecision, serializeTakeoverResult } from './chat-hitl'
 import { parseAttachments } from './chat/attachments-marker'
 
@@ -254,6 +254,17 @@ describe('findPendingAlert', () => {
 
     it('falls back when the transcript no longer holds the call', () => {
         expect(findPendingAlert([{ role: 'user', parts: [{ type: 'text', text: 'hello' }] }])).toEqual({ toolCallId: null, message: 'The coworker sent you a notification.', held: false })
+    })
+
+    // RER-1899
+    it('leaves out a notification of an earlier turn, settled by the message sent since', () => {
+        const earlier = [
+            { role: 'user', parts: [{ type: 'text', text: 'Watch the invoices' }] },
+            { role: 'assistant', parts: [alertCall('Three invoices are late')] },
+            { role: 'user', parts: [{ type: 'text', text: 'Thanks' }] },
+        ]
+        expect(findPendingAlert([...earlier, { role: 'assistant', parts: [{ type: 'text', text: 'You are welcome' }] }])).toEqual({ toolCallId: null, message: 'The coworker sent you a notification.', held: false })
+        expect(findPendingAlert([...earlier, { role: 'assistant', parts: [alertCall('One more is late', 'call-2')] }, { role: 'assistant', parts: [{ type: 'text', text: 'Done' }] }])).toMatchObject({ toolCallId: 'call-2' })
     })
 
     it('says when the alert is a message the screening held, which can be run anyway', () => {
@@ -564,25 +575,6 @@ describe('hitlVersionOf', () => {
         expect(hitlVersionOf({ v: 2 })).toBe(2)
         expect(hitlVersionOf({ v: '2' })).toBe(1)
         expect(hitlVersionOf({ v: 0 })).toBe(1)
-    })
-})
-
-describe('findUnknownPendingCall', () => {
-    const assistant = (...parts: object[]) => ({ role: 'assistant', parts })
-    const unknown = { type: 'dynamic-tool', toolName: 'rerun__request_signature', toolCallId: 'call-9', state: 'input-available', input: { document: 'NDA', reason: 'Sign the NDA' } }
-
-    it('finds a call the client cannot name that the run stopped on', () => {
-        expect(findUnknownPendingCall([assistant({ type: 'text', text: 'Before I go on' }, unknown)])).toEqual({ toolCallId: 'call-9', toolName: 'request_signature', input: unknown.input })
-    })
-
-    it('leaves a known HITL to its own block, and an answered call alone', () => {
-        expect(findUnknownPendingCall([assistant({ type: 'tool-ask_user', toolCallId: 'call-1', input: { questions: [] } })])).toBeNull()
-        expect(findUnknownPendingCall([assistant({ ...unknown, state: 'output-available', output: 'ok' })])).toBeNull()
-        expect(findUnknownPendingCall([assistant(unknown, { type: 'tool-web_search', toolCallId: 'call-10', output: [] })])).toBeNull()
-    })
-
-    it('finds nothing once the human has spoken', () => {
-        expect(findUnknownPendingCall([assistant(unknown), { role: 'user', parts: [{ type: 'text', text: 'Done' }] }])).toBeNull()
     })
 })
 

@@ -231,6 +231,7 @@ export type Database = {
           disabled_schedule_slugs: string[]
           email_allowed_senders: string[]
           email_level: string
+          email_level_when_on: string | null
           email_local_part: string | null
           email_sender_name: string | null
           email_trigger_slug: string | null
@@ -259,6 +260,7 @@ export type Database = {
           disabled_schedule_slugs?: string[]
           email_allowed_senders?: string[]
           email_level?: string
+          email_level_when_on?: string | null
           email_local_part?: string | null
           email_sender_name?: string | null
           email_trigger_slug?: string | null
@@ -287,6 +289,7 @@ export type Database = {
           disabled_schedule_slugs?: string[]
           email_allowed_senders?: string[]
           email_level?: string
+          email_level_when_on?: string | null
           email_local_part?: string | null
           email_sender_name?: string | null
           email_trigger_slug?: string | null
@@ -625,6 +628,7 @@ export type Database = {
       app_connections: {
         Row: {
           app_slug: string
+          ask_before_posting: boolean
           connected_by: string | null
           created_at: string
           disconnected_setup: Json | null
@@ -646,6 +650,7 @@ export type Database = {
         }
         Insert: {
           app_slug: string
+          ask_before_posting?: boolean
           connected_by?: string | null
           created_at?: string
           disconnected_setup?: Json | null
@@ -667,6 +672,7 @@ export type Database = {
         }
         Update: {
           app_slug?: string
+          ask_before_posting?: boolean
           connected_by?: string | null
           created_at?: string
           disconnected_setup?: Json | null
@@ -3883,6 +3889,7 @@ export type Database = {
           icon: string | null
           manifest: Json
           name: string
+          replaced_by: string | null
           slug: string
           summary: string
           summary_i18n: Json
@@ -3900,6 +3907,7 @@ export type Database = {
           icon?: string | null
           manifest: Json
           name: string
+          replaced_by?: string | null
           slug: string
           summary?: string
           summary_i18n?: Json
@@ -3917,13 +3925,22 @@ export type Database = {
           icon?: string | null
           manifest?: Json
           name?: string
+          replaced_by?: string | null
           slug?: string
           summary?: string
           summary_i18n?: Json
           updated_at?: string
           verified?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "services_replaced_by_fkey"
+            columns: ["replaced_by"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       session_participants: {
         Row: {
@@ -3960,16 +3977,19 @@ export type Database = {
       }
       session_reads: {
         Row: {
+          marked_unread_at: string | null
           seen_at: string
           session_id: string
           user_id: string
         }
         Insert: {
+          marked_unread_at?: string | null
           seen_at?: string
           session_id: string
           user_id: string
         }
         Update: {
+          marked_unread_at?: string | null
           seen_at?: string
           session_id?: string
           user_id?: string
@@ -5332,6 +5352,7 @@ export type Database = {
           error_message: string | null
           expires_at: string | null
           id: string
+          object_erased_at: string | null
           object_key: string
           raw_bytes: number | null
           reactivation_approved_at: string | null
@@ -5347,6 +5368,7 @@ export type Database = {
           source_host_id: string | null
           source_host_name: string
           status: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys: string[] | null
           workspace_id: number
         }
         Insert: {
@@ -5358,6 +5380,7 @@ export type Database = {
           error_message?: string | null
           expires_at?: string | null
           id?: string
+          object_erased_at?: string | null
           object_key: string
           raw_bytes?: number | null
           reactivation_approved_at?: string | null
@@ -5373,6 +5396,7 @@ export type Database = {
           source_host_id?: string | null
           source_host_name: string
           status?: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys?: string[] | null
           workspace_id: number
         }
         Update: {
@@ -5384,6 +5408,7 @@ export type Database = {
           error_message?: string | null
           expires_at?: string | null
           id?: string
+          object_erased_at?: string | null
           object_key?: string
           raw_bytes?: number | null
           reactivation_approved_at?: string | null
@@ -5399,6 +5424,7 @@ export type Database = {
           source_host_id?: string | null
           source_host_name?: string
           status?: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys?: string[] | null
           workspace_id?: number
         }
         Relationships: [
@@ -5607,6 +5633,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "workspace_getting_started_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_held_signals: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          sealed: string
+          workspace_id: number
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          sealed: string
+          workspace_id: number
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          sealed?: string
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_held_signals_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -5889,6 +5953,7 @@ export type Database = {
         Row: {
           addons_current_period_end: string | null
           ai_data: Json | null
+          asleep_at: string | null
           attribution: Json | null
           billing_provider: string | null
           boxes_archived_at: string | null
@@ -5954,10 +6019,12 @@ export type Database = {
           trial_more_time_at: string | null
           trial_started_at: string | null
           waitlisted_at: string | null
+          wake_requested_at: string | null
         }
         Insert: {
           addons_current_period_end?: string | null
           ai_data?: Json | null
+          asleep_at?: string | null
           attribution?: Json | null
           billing_provider?: string | null
           boxes_archived_at?: string | null
@@ -6023,10 +6090,12 @@ export type Database = {
           trial_more_time_at?: string | null
           trial_started_at?: string | null
           waitlisted_at?: string | null
+          wake_requested_at?: string | null
         }
         Update: {
           addons_current_period_end?: string | null
           ai_data?: Json | null
+          asleep_at?: string | null
           attribution?: Json | null
           billing_provider?: string | null
           boxes_archived_at?: string | null
@@ -6092,6 +6161,7 @@ export type Database = {
           trial_more_time_at?: string | null
           trial_started_at?: string | null
           waitlisted_at?: string | null
+          wake_requested_at?: string | null
         }
         Relationships: [
           {
@@ -6385,6 +6455,13 @@ export type Database = {
         Args: { p_organization_id: string; p_user_id: string }
         Returns: boolean
       }
+      rerun_cost_by_tier: {
+        Args: { p_end: string; p_from: string }
+        Returns: {
+          cost_micros: number
+          tier: string
+        }[]
+      }
       rerun_credit_usage: {
         Args: {
           p_since: string
@@ -6416,6 +6493,28 @@ export type Database = {
         Returns: undefined
       }
 
+      session_counts_by_bucket: {
+        Args: {
+          p_bucket: string
+          p_end: string
+          p_from: string
+          p_since: string
+        }
+        Returns: {
+          bucket: string
+          runs: number
+          source: Database["public"]["Enums"]["session_source"]
+        }[]
+      }
+      top_workspaces_by_runs: {
+        Args: { p_limit: number; p_since: string }
+        Returns: {
+          agents: number
+          name: string
+          runs: number
+          workspace_id: number
+        }[]
+      }
       touch_sandbox_activity: { Args: { p_user_id: string }; Returns: undefined }
       unseen_runs: {
         Args: { p_workspace_id: number }
@@ -6439,6 +6538,13 @@ export type Database = {
           p_workspace_id: number
         }
         Returns: string
+      }
+      workspaces_last_activity: {
+        Args: { p_workspace_ids: number[] }
+        Returns: {
+          last_activity_at: string
+          workspace_id: number
+        }[]
       }
 
     }

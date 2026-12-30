@@ -48,7 +48,9 @@ export {
     supportsImportDropCommands,
     supportsImportRenameMentions,
     supportsMcpFileSecrets,
+    supportsMcpSignInVault,
     supportsMemberInstructions,
+    supportsHealthData,
     supportsMemoryUpdate,
     supportsMessageEdit,
     supportsMessageFork,
@@ -162,6 +164,7 @@ export { createThreadFolder, deleteThreadFolder, fileConversation, listThreadFol
 
 export { clearMemories, createMemory, deleteMemory, listMemories, recallMemories, updateMemory } from './client/memories'
 
+export { forgetHealthData, readHealthSharing, sendHealthDays, setHealthSharing } from './client/health-data'
 export { clearForemanCheckins, getForemanCheckins, readMemberInstructions, runForemanCheckin, saveMemberInstructions } from './client/foreman'
 
 export { finishTakeover, openDesktopApp, startDesktop, startTakeover } from './client/desktop'

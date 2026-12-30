@@ -5,12 +5,15 @@ import { arrangeDock, arrangementKey, cleanArrangements, EMPTY_ARRANGEMENT, reor
 import { clamp01, dockBounds, dockDisplay, dockMaxHeight, dockTakesPointer, dropPlacement, pointInRect, storedDockPlacement, type DockPlacement } from './coworker-dock-placement'
 import { cleanDockState, cleanRect, cleanRects } from './coworker-dock-state'
 import { crewBlocksDockState } from './crew-blocks/data' // [CREW-CUBED] Blocks
+import { createPageWatch, loadedOwnPage } from './floating-page'
 import { currentServer, getMainWindow, openExternal, PRELOAD_PATH, showMainWindow } from './main-window'
 import { t } from './messages'
+import { keepOutOfMissionControl } from './mission-control'
+import { borrowFrontOnPress, handFrontBack, setPanelFocusable } from './panel-focus'
 import { partitionFor } from './server'
 import { readSettings, updateSettings, type StoredCoworkerDock } from './settings'
-import { decideNavigation } from './url-policy'
-import { crewShellUrl, isCrewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
+import { decideNavigation, isPageOf } from './url-policy'
+import { crewShellUrl } from './crew-cubed/local-shell/url' // [CREW-CUBED] local shell pages
 import { knownChiefId, onChiefLearnt } from './crew-cubed/chief-identity' // [CREW-CUBED] Chief's star
 import type { CrewDockView } from '../shared/crew-shell/channels' // [CREW-CUBED] Chief's star
 
@@ -33,6 +36,11 @@ let publisher: WebContents | null = null
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 let interactive = false
 let pageWantsInput = false
+// The page stopped answering: what it last asked for no longer counts, or Linux's poll would take the clicks back.
+let frozen = false
+// The dock's own page asked for its view: a sign-in or an error page the server sent instead never does,
+// and is never spread over the edge of the screen.
+let pageReady = false
 let regions: CoworkerDockRect[] = []
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let guardTimer: ReturnType<typeof setInterval> | null = null
@@ -109,8 +117,9 @@ function setInteractiveNow(next: boolean): void {
     const window = liveWindow()
     if (!window || next === interactive) return
     interactive = next
-    if (next) window.setIgnoreMouseEvents(false)
-    else window.setIgnoreMouseEvents(true, { forward: true })
+    if (next) return window.setIgnoreMouseEvents(false)
+    window.setIgnoreMouseEvents(true, { forward: true })
+    handFrontBack()
 }
 
 function pointerInWindow(window: BrowserWindow): { x: number; y: number } {
@@ -121,7 +130,7 @@ function pointerInWindow(window: BrowserWindow): { x: number; y: number } {
 
 function pollPointer(): void {
     const window = liveWindow()
-    if (!window || !window.isVisible()) return
+    if (!window || frozen || !window.isVisible()) return
     const point = pointerInWindow(window)
     setInteractiveNow(pageWantsInput || regions.some((region) => pointInRect(point, region)))
 }
@@ -149,6 +158,19 @@ function watchDisplays(): void {
     screen.on('display-metrics-changed', replace)
 }
 
+const watchPage = createPageWatch({
+    path: COWORKER_DOCK_PATH,
+    release: () => {
+        frozen = true
+        setInteractiveNow(false)
+    },
+    resume: () => {
+        frozen = false
+        applyInteractive(pageWantsInput, regions)
+    },
+    show: showDock,
+})
+
 function createDockWindow(origin: string): BrowserWindow {
     const window = new BrowserWindow({
         show: false,
@@ -174,14 +196,30 @@ function createDockWindow(origin: string): BrowserWindow {
     // Without skipTransformProcessType, Electron hides the app's Dock icon and drops it from Cmd+Tab:
     // a panel floats over full-screen apps without that.
     window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
+    keepOutOfMissionControl(window)
+    borrowFrontOnPress(window)
     window.setIgnoreMouseEvents(true, { forward: true })
     interactive = false
+    pageReady = false
+    frozen = false
+    applyInteractive(false, [])
     place(window)
     watchDisplays()
     const contents = window.webContents
     // Chromium shares a zoom level across an origin: a fixed-size window would grow with the page.
     contents.setZoomMode('isolated')
+    watchPage(window, origin)
+    contents.on('did-navigate', (_event, url, status) => {
+        if (dockWindow !== window) return
+        frozen = false
+        applyInteractive(false, [])
+        if (loadedOwnPage(url, status, origin, COWORKER_DOCK_PATH)) return
+        pageReady = false
+        window.hide()
+    })
     contents.on('will-navigate', (event, url) => {
+        // The page reloads itself onto a new deploy.
+        if (isPageOf(url, origin, COWORKER_DOCK_PATH)) return
         event.preventDefault()
         if (decideNavigation(url, origin) === 'external') void openExternal(url)
     })
@@ -204,14 +242,8 @@ function showDock(): void {
     const origin = currentServer()
     if (!origin || !state || !placement().enabled) return
     const window = liveWindow() ?? (dockWindow = createDockWindow(origin))
-    if (window.isVisible()) return
-    // Shown without taking the focus from the app the person works in. A page the server sent
-    // elsewhere (a session that expired, on its way to sign in) is never spread over the screen edge.
-    const reveal = () => {
-        if (!window.isDestroyed() && state && (new URL(window.webContents.getURL()).pathname === COWORKER_DOCK_PATH || isCrewShellUrl(window.webContents.getURL(), 'dock'))) window.showInactive() // [CREW-CUBED] local shell pages
-    }
-    if (window.webContents.isLoading()) window.webContents.once('did-finish-load', reveal)
-    else reveal()
+    // Never takes the focus from the app the person works in.
+    if (pageReady && !window.isVisible()) window.showInactive()
 }
 
 function cancelHide(): void {
@@ -339,7 +371,12 @@ export function toMainWindow(channel: string, ...args: unknown[]): void {
 
 export const coworkerDockHandlers = {
     publish,
-    get: (event: IpcMainInvokeEvent): CrewDockView | null => (fromDock(event) ? view() : null),
+    get: (event: IpcMainInvokeEvent): CrewDockView | null => {
+        if (!fromDock(event)) return null
+        pageReady = true
+        showDock()
+        return view()
+    },
     open: (event: IpcMainInvokeEvent, agentId: unknown) => {
         if (!fromDock(event) || typeof agentId !== 'string' || !agentId) return
         toMainWindow(IPC_EVENTS.coworkerDockOpen, agentId.slice(0, 100))
@@ -403,20 +440,6 @@ export const coworkerDockHandlers = {
         const window = fromDock(event)
         if (window) setPanelFocusable(window, focusable === true)
     },
-}
-
-// A floating panel takes the keys for its fields without bringing the app forward, then gives them back.
-export function setPanelFocusable(window: BrowserWindow, focusable: boolean): void {
-    if (focusable) {
-        window.setFocusable(true)
-        // On Windows, Electron puts a focusable window back in the taskbar.
-        if (process.platform === 'win32') window.setSkipTaskbar(true)
-        window.focus()
-        window.webContents.focus()
-        return
-    }
-    if (window.isFocused()) window.blur()
-    window.setFocusable(false)
 }
 
 function applyInteractive(wanted: boolean, next: CoworkerDockRect[]): void {

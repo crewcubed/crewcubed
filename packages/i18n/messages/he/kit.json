@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "נדרש אישור",
-            "previous": "האישור הקודם",
-            "next": "האישור הבא",
             "decline": "לא עכשיו",
             "explain": "להסביר",
             "approve": "לאשר",
@@ -317,6 +315,11 @@
             "search": "חיפוש {label}…",
             "empty": "אין התאמה",
             "clear": "ניקוי"
+        },
+        "createBar": {
+            "cancel": "ביטול",
+            "missing": "עדיין חסר: {fields}",
+            "ready": "מוכן ליצירה"
         },
         "unsavedChanges": {
             "unsaved": "שינויים שלא נשמרו",

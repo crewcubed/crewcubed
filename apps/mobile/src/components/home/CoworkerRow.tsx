@@ -27,6 +27,8 @@ export type PinControl = { pinned: boolean; onToggle: () => void }
 
 type CoworkerRowProps = {
     coworker: Coworker
+    // What the row is named by when it is not the coworker: a conversation of it.
+    title?: string
     // Where it stands, said by the chip at the start of the line; `count`: its results nobody opened yet.
     state: CoworkerState
     count: number
@@ -54,7 +56,8 @@ export function PinSwipe({ pin, children }: { pin: PinControl; children: ReactNo
     )
 }
 
-export function CoworkerRow({ coworker, state, count, line, minutesAgo, selected = false, onPress, onPressIn, pin, onLongPress, chief = false }: CoworkerRowProps) { // [CREW-CUBED] row menu
+export function CoworkerRow({ coworker, title = coworker.name, state, count, line, minutesAgo, selected = false, onPress, onPressIn, pin, onLongPress, chief = false }: CoworkerRowProps) { // [CREW-CUBED] row menu
+    const said = chief ? chiefLabel(title) : title // [CREW-CUBED] Chief's star
     const theme = useTheme()
     const timeAgo = useTimeAgo()
     const t = useTranslations('mobileHome')
@@ -66,7 +69,7 @@ export function CoworkerRow({ coworker, state, count, line, minutesAgo, selected
             onLongPress={onLongPress} // [CREW-CUBED] row menu
             unstable_pressDelay={80}
             accessibilityRole="button"
-            accessibilityLabel={line ? t('row.label', { name: chief ? chiefLabel(coworker.name) : coworker.name, line }) : chief ? chiefLabel(coworker.name) : coworker.name}
+            accessibilityLabel={line ? t('row.label', { name: said, line }) : said}
             accessibilityValue={stateLabel ? { text: stateLabel } : undefined}
             accessibilityHint={t('row.opensConversation')}
             accessibilityActions={pin ? [{ name: 'togglePin', label: pin.pinned ? t('row.unpin') : t('row.pinToTop') }] : undefined}
@@ -85,7 +88,7 @@ export function CoworkerRow({ coworker, state, count, line, minutesAgo, selected
                         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                             <AppText variant="headline" numberOfLines={1} maxFontSizeMultiplier={1.4} style={[ROW_TITLE, { flex: 1 }]}>
                                 {chief && <ChiefStarText /> /* [CREW-CUBED] Chief's star */}
-                                {coworker.name}
+                                {title}
                             </AppText>
                             {minutesAgo !== null && (
                                 <AppText variant="callout" maxFontSizeMultiplier={1.4} style={{ color: withAlpha(theme.mutedForeground, 0.6) }}>

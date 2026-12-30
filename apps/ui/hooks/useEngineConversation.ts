@@ -1,11 +1,12 @@
 'use client'
 
 import { useChat } from '@ai-sdk/react'
-import { contextStatsOf, conversationTokensOf, REQUEST_ALREADY_ANSWERED, sleep, turnOpenerId, withoutLastTurn, type UsageSeed } from '@rerun/contracts'
+import { contextStatsOf, conversationTokensOf, REQUEST_ALREADY_ANSWERED, sleep, turnOpenerId, withoutLastTurn, withoutSpending, type UsageSeed } from '@rerun/contracts'
 import type { ChatOnDataCallback, ChatOnErrorCallback, ChatOnFinishCallback, UIMessage } from 'ai'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { getRunAction } from '@/app/api/_actions/agent.actions'
+import { useWorkspaceFeature } from '@/components/workspace/workspace-features'
 import { useConversationWindow } from '@/hooks/useConversationWindow'
 import { useRunReconnect, type RunReconnectTarget } from '@/hooks/useRunReconnect'
 import { useTranscriptCatchUp } from '@/hooks/useTranscriptCatchUp'
@@ -66,7 +67,7 @@ type EngineConversationOptions = {
     // plain failure.
     reconnect?: (conversation: ReconnectTools) => RunReconnectTarget | null
     // Reads the conversation back when its row moves, for a run this tab did not start.
-    catchUp?: { channelId: string; enabled: boolean }
+    catchUp?: boolean
     // A message was handed to the chat.
     onSent?: () => void
     onRefused?: (refused: RefusedSend) => void
@@ -170,7 +171,7 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         messages,
         fetchMessages: readHistory,
         setMessages: applyHistory,
-        row: { table: 'sessions', id: conversationId, channelId: catchUp?.channelId ?? '', enabled: !!catchUp?.enabled },
+        row: { id: conversationId, enabled: !!catchUp },
     })
 
     // Every message funnels through here, so this is where a duplicate send is stopped: a second one
@@ -287,8 +288,11 @@ export function useEngineConversation({ chatId, conversationId, transport, autho
         [resumeStream, readHistoryOrNothing, applyHistory]
     )
 
+    const credits = useWorkspaceFeature('credits')
+    const shown = useMemo(() => (credits ? messages : withoutSpending(messages)), [credits, messages])
+
     return {
-        messages,
+        messages: shown,
         setMessages,
         status,
         // Read again rather than shown: the effect above clears it before anyone acts on it.

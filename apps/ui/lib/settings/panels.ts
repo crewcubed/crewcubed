@@ -35,8 +35,8 @@ export type KnowledgeBaseTab = (typeof KNOWLEDGE_BASE_TABS)[number]
 // workspace an organization bills, where it opens the organization's page.
 const SETTINGS_PAGES = [
     'general',
+    'addons',
     'privacy',
-    'email',
     'storage',
     'members',
     'roles',
@@ -52,13 +52,14 @@ const SETTINGS_PAGES = [
     'security',
     'emails',
     'preferences',
+    'this_computer',
 ] as const
 
 export type SettingsPage = (typeof SETTINGS_PAGES)[number]
 
 export type SettingsScope = 'workspace' | 'account'
 
-const ACCOUNT_PAGES: readonly SettingsPage[] = ['profile', 'invite', 'security', 'emails', 'preferences']
+const ACCOUNT_PAGES: readonly SettingsPage[] = ['profile', 'invite', 'security', 'emails', 'preferences', 'this_computer']
 
 export const settingsScopeOf = (page: SettingsPage): SettingsScope => (ACCOUNT_PAGES.includes(page) ? 'account' : 'workspace')
 

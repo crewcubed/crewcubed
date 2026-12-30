@@ -158,7 +158,7 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     const permissions = person?.permissions ? new Set(person.permissions) : undefined
     // A call answers fast on the coworker's own model: at the lowest effort it takes, whatever its own.
     const effort = (trigger.source === 'chat' && trigger.call ? effortFor(provider, model, CALL_EFFORT) : null) ?? runEffort(baseAgent, state.runOverride, provider, model)
-    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, brainPerson: person?.brainReader, privateSetup: keepsSetupPrivate(trigger), hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, withoutBackups: runsWithoutBackups(trigger), callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, inGeneral: (trigger.source === 'chat' || trigger.source === 'call_end') && trigger.general === true, teamRequests: offersTeamRequests(trigger), screenBudget: createScreenBudget(provider) }
+    const ctx: RunContext = { agent, sessionId, logger, provider, model, effort, turnOrder: order, author, writer, abortSignal: attemptSignal, callTargets: [], callableAgentIds, permissions, brainPerson: person?.brainReader, privateSetup: keepsSetupPrivate(trigger), hostBreaker: new HostBreaker(), partialResults: setup.partialResults, skillProposals: setup.skillProposals, unattended: runsUnattended(trigger), inConversation: trigger.source === 'schedule' && trigger.inConversation === true, readOnly, routine: routineOf(trigger), noteNothingNew: routineInConversation(trigger) ? () => void (state.nothingNew = true) : undefined, called: trigger.source === 'chat' && trigger.calledBy !== undefined, calledBy: trigger.source === 'chat' ? trigger.calledBy : undefined, withoutBackups: runsWithoutBackups(trigger), callEndedFrom: trigger.source === 'call_end' && trigger.failed ? trigger.coworker : undefined, callChain: trigger.source === 'call_end' ? trigger.chain : undefined, inGeneral: (trigger.source === 'chat' || trigger.source === 'call_end') && trigger.general === true, teamRequests: offersTeamRequests(trigger), healthCard: trigger.source === 'chat' && trigger.healthCard === true, screenBudget: createScreenBudget(provider) }
 
     ctx.runId = runId
     // A wake of a call names the end of the call it reports: it is delivered once (`call-end-wake.ts`).
@@ -206,6 +206,12 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
     const mcpServersP = httpRelaysP ? httpRelaysP.then(relays => relays.servers) : relayedP
     const cliAuthP = ensureCliAuth(provider, connection)
     state.cliAuthP = cliAuthP
+    // Read at the end of the preparation: one that fails before then fails the run there. Left rejected
+    // meanwhile, Node would take it for an error nobody handles and stop the engine.
+    const readyP = Promise.all([memoriesP, mcpServersP, cliAuthP]).then(
+        values => ({ values }),
+        (error: unknown) => ({ error })
+    )
 
     void setAgentStatus(agent.id, 'busy').catch(err => logger.warn({ err, agent: agent.id }, 'setAgentStatus busy failed'))
 
@@ -271,7 +277,9 @@ export async function prepareRun(state: AttemptState, setup: AttemptSetup) {
         : undefined
     const history = repairToolPairs(runtime.cli ? stored : withToolResultsInToolMessages(stored))
 
-    const [memories, mcpServers] = await Promise.all([memoriesP, mcpServersP, cliAuthP])
+    const ready = await readyP
+    if ('error' in ready) throw ready.error
+    const [memories, mcpServers] = ready.values
     const recall = recallSection(memories, history)
 
     // Read before the turn is stored: a resumed thread only gets this turn, so the session must

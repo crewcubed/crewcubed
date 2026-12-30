@@ -1,0 +1,738 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "78fe3236",
+  "to": "{count, plural, one {# особа} few {# особе} other {# особа}}, преко Зграде {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "d529bae7",
+  "to": "Долази уз Зграду {box}. Промени је у одељку Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "a390291f",
+  "to": "Додавање колега у Зграду"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "ce091e23",
+  "to": "Колега може да прави нове колеге у било којој Згради у радном простору, са именом, улогом и упутствима. Они добијају могућности које има овај колега, осим ове. Ако то није на твој захтев, прво тражи твоје одобрење. Подразумевано је искључено."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "3375abee",
+  "to": "{model} · {reason}. Само администратор или менаџер ове Зграде може да изабере други модел."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "39e0b56b",
+  "to": "Ово може да промени само администратор или менаџер ове Зграде"
+ },
+ "agent.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "brain.access.search": {
+  "from": "be904eaf",
+  "to": "Претражи људе, Зграде, колеге"
+ },
+ "brain.access.viaBox": {
+  "from": "0b3bfd44",
+  "to": "преко Зграде"
+ },
+ "brain.box.empty": {
+  "from": "f9bf4c2b",
+  "to": "У овој Згради још нема ничега"
+ },
+ "brain.box.noCoworkers": {
+  "from": "608fd95a",
+  "to": "У овој Згради још нема колега"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "brain.filing.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "brain.import.filingFailed": {
+  "from": "d0c6eee0",
+  "to": "Разврставање фајлова није успело: увезени су без ознака и без Зграде."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "brain.skills.audience.search": {
+  "from": "a074b8fa",
+  "to": "Претражи Зграде и колеге"
+ },
+ "brain.skills.audience.summary": {
+  "from": "793bee79",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} one {# Зграда} few {# Зграде} other {# Зграда}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} one {# колега} few {# колеге} other {# колега}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "fd590876",
+  "to": "Вештине може да подели само неко ко управља Зградом у којој је {name}"
+ },
+ "brain.skills.subtitle": {
+  "from": "f74d8072",
+  "to": "Сваку користи цео радни простор, или само Зграде и колеге које изабереш."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "45ba6c3a",
+  "to": "Ова Зграда није избрисана"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "295b18e7",
+  "to": "Ова Зграда није премештена"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "f09e6ffe",
+  "to": "Додирни слободно место унутар Зграде"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "726afc27",
+  "to": "Припрема твоје Зграде није успела"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "5ab933d5",
+  "to": "Ова Зграда није преименована"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "f3e17ced",
+  "to": "Величина ове Зграде није промењена"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "bb23f2a9",
+  "to": "Само администратор може да промени ко има приступ Згради"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "feffff0f",
+  "to": "Премести у Зграду"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "f3c36231",
+  "to": "Не управљаш другим Зградама"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "9f561307",
+  "to": "Додај Зграду на ову страну"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "893912e8",
+  "to": "Кликни да направиш Зграду"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "2622b719",
+  "to": "Не постоји Зграда {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "28a206bc",
+  "to": "Постави у Зграду: {name}"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "df838ac9",
+  "to": "Постави свог колегу у Зграду"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "1b659171",
+  "to": "{name} не види Зграду {box}, па ово не би стигло"
+ },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "b0e7ea5d",
+  "to": "Избрисати руте за ову Зграду?"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "7cebad8d",
+  "to": "Промењене Зграде којима {target} има приступ"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "56ddd026",
+  "to": "Промењено ко може да отвори Зграду {target}"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "9b26689c",
+  "to": "Само администратор може да мења ко има приступ за Зграду"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "5fea4f02",
+  "to": "Аутор ове Зграде"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "1788bb90",
+  "to": "Приступ важи за сваког колегу у овој Згради"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "afc5b6f0",
+  "to": "Наведи особе које могу да управљају овом Зградом."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "9fc56d13",
+  "to": "За сада само администратори користе ову Зграду."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "07df0b90",
+  "to": "Не види ову Зграду"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "fc5585f8",
+  "to": "Администратори задржавају приступ свакој Згради; ово само уклања ред."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "f9ea929c",
+  "to": "Ова особа одмах губи приступ овој Згради и колегама у њој."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "d58ff199",
+  "to": "Ова особа више не управља овом Зградом. Она остаје отворена за све у радном простору."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "f9ea929c",
+  "to": "Ова особа одмах губи приступ овој Згради и колегама у њој."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "7a4ba05d",
+  "to": "Ова особа задржава само Зграде наведене испод. Одмах губи приступ свакој Згради која је отворена за све."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "714493bf",
+  "to": "Лични приступ ове особе нестаје. Зграда остаје отворена за све у радном простору."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "530570a6",
+  "to": "Ко може да користи ову Зграду"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "620c32da",
+  "to": "Шта је Зграда?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "42b8440b",
+  "to": "Изабери Зграду"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "a9993bb7",
+  "to": "Прво направи Зграду"
+ },
+ "dialogs.claimBox.description": {
+  "from": "da5ad85e",
+  "to": "Дај назив за Зграду или изабери предложени."
+ },
+ "dialogs.claimBox.title": {
+  "from": "4dc662e1",
+  "to": "Нова Зграда"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "bec23258",
+  "to": "Радни простор окупља твоје Зграде, колеге и тим. Касније можеш да га преименујеш."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "2d18590e",
+  "to": "Ова радња не може да се опозове. Зграда ће бити трајно уклоњена."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "e691b745",
+  "to": "У овој Згради још {count, plural, one {ради # колега. Прво га премести у другу Зграду или избриши.} few {раде # колеге. Прво их премести у другу Зграду или избриши.} other {ради # колега. Прво их премести у другу Зграду или избриши.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "b245182a",
+  "to": "Избрисати Зграду?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "af89c078",
+  "to": "Администратори имају приступ свакој Згради"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "fb7e4960",
+  "to": "Још нема ниједне Зграде"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "31f1eb2e",
+  "to": "Могу да га користе, Зграда је отворена за радни простор"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "c246d483",
+  "to": "{person}: само наведене Зграде?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "c66c9555",
+  "to": "Ограничи ову Зграду"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "7ebf74af",
+  "to": "Користи сваку Зграду отворену за све"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "4d262577",
+  "to": "Користи само Зграде наведене испод"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "ece7dfba",
+  "to": "Зграде дељене са радним простором"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "fac53813",
+  "to": "Зграде: {person}"
+ },
+ "dialogs.members.invite.bandDescription": {
+  "from": "91ac3103",
+  "to": "Свака особа добија имејл и сопствени линк. Ти бираш улогу и Зграде у којима ради."
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "6d33640e",
+  "to": "Наведене Зграде"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "6c00a3ed",
+  "to": "Свака Зграда отворена за радни простор"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "333f2197",
+  "to": "Све Зграде"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "79e50ece",
+  "to": "Само Зграде које ти доделиш"
+ },
+ "dialogs.newBox.create": {
+  "from": "9ff8137a",
+  "to": "Направи Зграду"
+ },
+ "dialogs.newBox.description": {
+  "from": "4cf24dbc",
+  "to": "Зграда је назив на твојој табли, место да разврсташ колеге по одељењима."
+ },
+ "dialogs.newBox.failed": {
+  "from": "69b1a035",
+  "to": "Зграда није направљена"
+ },
+ "dialogs.newBox.heading": {
+  "from": "156fa037",
+  "to": "Дај назив новој Згради"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "4d269083",
+  "to": "Назив за Зграду"
+ },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "6428f3db",
+  "to": "Изабери изглед, име и Зграду. Колега се затим представља у свом ћаскању."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "dialogs.renameBox.title": {
+  "from": "b53c8509",
+  "to": "Преименуј Зграду"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "f282d15f",
+  "to": "Само у Зградама којима управља"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "11992d7a",
+  "to": "Само у Зградама којима има приступ"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "feeaa9cb",
+  "to": "Води колеге, Зграде и Brain, позива људе"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "500ca973",
+  "to": "Даје посао колегама из својих Зграда"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "fef996cd",
+  "to": "Управљање приступом за Зграду"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "5a22b19e",
+  "to": "Прављење Зграда"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "3d65f412",
+  "to": "Преименовање и брисање Зграда"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "d82c8533",
+  "to": "Управљање свим Зградама"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "118c3a1f",
+  "to": "Приступ ограниченим Зградама"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "fec38859",
+  "to": "Прикажи Зграду од 1 до 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "89722f0b",
+  "to": "Дешава се када се промени његово име, модел, душа или Зграда."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "d952290a",
+  "to": "Само администратор може да промени ко има приступ за Зграду"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "5dea83f6",
+  "to": "Само администратор може да види Зграде другог члана"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "69519298",
+  "to": "Администратори увек имају приступ свим Зградама"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "67b5bea0",
+  "to": "Администратори имају приступ свим Зградама"
+ },
+ "errors.boxAccessLost": {
+  "from": "486bab3d",
+  "to": "Више немаш приступ овој Згради"
+ },
+ "errors.boxCreateFailed": {
+  "from": "3b658149",
+  "to": "Прављење Зграде није успело."
+ },
+ "errors.boxFull": {
+  "from": "c7383823",
+  "to": "Та Зграда нема више места. Прво ослободи поље у њој."
+ },
+ "errors.boxManagerOnly": {
+  "from": "ed489fb6",
+  "to": "Ово може само администратор или менаџер ове Зграде"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "39e0b56b",
+  "to": "Ово може да промени само администратор или менаџер ове Зграде"
+ },
+ "errors.boxNotFound": {
+  "from": "dd5c5926",
+  "to": "Зграда није пронађена"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "7863df76",
+  "to": "Ова Зграда не припада твом радном простору"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "7ff72d87",
+  "to": "Ова Зграда још садржи {count, plural, one {# колегу} few {# колеге} other {# колега}}. Прво {count, plural, =1 {га} one {их} few {их} other {их}} премести или избриши."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "0b656d81",
+  "to": "Прављење Зграда није успело."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "086c318f",
+  "to": "Овај колега добија вештину из своје Зграде или из целог радног простора. Промени то у Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "8fe788f7",
+  "to": "Промена приступа за ову Зграду није успела"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "0033042b",
+  "to": "Промена Зграда за овог члана није успела"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "6ca08aed",
+  "to": "Овај колега је већ у тој Згради"
+ },
+ "errors.createBoxFailed": {
+  "from": "d248ab1d",
+  "to": "Прављење Зграде није успело"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "8afce656",
+  "to": "Брисање Зграде није успело"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "c1dbc1ab",
+  "to": "Брисање Зграде није успело: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "fb797b5d",
+  "to": "Промена ознака или Зграде није успела"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "64d69a11",
+  "to": "Давање приступа за ову Зграду није успело"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "99b4e1cf",
+  "to": "Учитавање приступа за ову Зграду није успело"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "83ca29f4",
+  "to": "Учитавање Зграда овог члана није успело"
+ },
+ "errors.moveBoxFailedBecause": {
+  "from": "3d2bb83c",
+  "to": "Премештање Зграде није успело: {message}"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "cf232723",
+  "to": "Преименовање Зграде није успело: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "56cd1513",
+  "to": "Уклањање приступа за ову Зграду није успело"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "70af9049",
+  "to": "Један од изабраних колега више није у овој Згради."
+ },
+ "errors.vaultManageOnly": {
+  "from": "7f624458",
+  "to": "Мораш да управљаш бар једном Зградом да додајеш у Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "49633a8a",
+  "to": "Колеге, Зграде и рутине за два минута"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Зграда: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "afbd43a5",
+  "to": "Премести у другу Зграду"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "4dc662e1",
+  "to": "Нова Зграда"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "e71b4e86",
+  "to": "У овој Згради још нема агената."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "4f45edcd",
+  "to": "Претражи агенте у овој Згради…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "3545b2d7",
+  "to": "Изабери Зграду…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "8357e4c6",
+  "to": "Твоје Зграде и колеге на {brand}."
+ },
+ "mobileBrain.box.empty": {
+  "from": "40a5dc65",
+  "to": "Нема ничега у овој Згради"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Зграде"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "0b3bfd44",
+  "to": "преко Зграде"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "49633a8a",
+  "to": "Колеге, Зграде и рутине за два минута"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "34d6bc43",
+  "to": "Не управљаш Зградом овог колеге"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "4ebc4b44",
+  "to": "Цела Зграда {name}"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "4c2894f9",
+  "to": "Ово може да измени само администратор или менаџер ове Зграде."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "ed4b551b",
+  "to": "Учитавање твојих Зграда није успело. Покушај поново за који тренутак."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "26fb2453",
+  "to": "Овај радни простор још нема Зграду. Направи је на {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "d7036ff4",
+  "to": "Да додаш колегу, потребна ти је Зграда којом управљаш. Направи је на {host} или питај администратора."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "d248ab1d",
+  "to": "Прављење Зграде није успело"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "b4d2147f",
+  "to": "Зграда групише колеге на табли. Сви деле исту машину."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "1f78c955",
+  "to": "Дај назив својој Згради"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "9ff8137a",
+  "to": "Направи Зграду"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "4dc662e1",
+  "to": "Нова Зграда"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "4dc662e1",
+  "to": "Нова Зграда"
+ },
+ "mobileHome.untitledBox": {
+  "from": "a2a6b66f",
+  "to": "Зграда без назива"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "6392e56c",
+  "to": "Твој тим на 3D табли, у једној Згради по тиму или клијенту."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "19e663cd",
+  "to": "Твоје колеге живе у Зградама, по једна за сваки тим или клијента, а чланови твог тима раде поред њих. Светле док раде и дижу руку када чекају на тебе."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "1d93a621",
+  "to": "Додавање, инсталирање и брисање колега и Зграда"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Зграда"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "9c89db3e",
+  "to": "Изабери Зграду у којој су колеге"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "77e9c656",
+  "to": "Прво направи колегу у некој Згради, па се врати овде."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "726afc27",
+  "to": "Припрема твоје Зграде није успела"
+ },
+ "tools.labels.create_boxes": {
+  "from": "5a22b19e",
+  "to": "Прављење Зграда"
+ },
+ "tools.labels.delete_box": {
+  "from": "cce0f1f9",
+  "to": "Брисање Зграде"
+ },
+ "tools.labels.file_in_box": {
+  "from": "db72a6ae",
+  "to": "Смештање у Зграду"
+ },
+ "tools.labels.list_spaces": {
+  "from": "2af9d3cb",
+  "to": "Листа за Зграде"
+ },
+ "tools.labels.move_box": {
+  "from": "88162a70",
+  "to": "Премештање Зграде"
+ },
+ "tools.labels.rename_box": {
+  "from": "1f2811c1",
+  "to": "Преименовање Зграде"
+ },
+ "vault.detail.boxHolders": {
+  "from": "3c0253ce",
+  "to": "{count, plural, =0 {Нема га ниједан колега из ове Зграде} one {Има га {count} од {total}} few {Имају га {count} од {total}} other {Има га {count} од {total}}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "b915a4ee",
+  "to": "{count, plural, one {# колега} few {# колеге} other {# колега}} у Зградама које не видиш"
+ },
+ "vault.reasons.manageAny": {
+  "from": "f6748f8f",
+  "to": "За Vault је потребно да управљаш неком Зградом"
+ },
+ "vault.reasons.manageBox": {
+  "from": "9422a746",
+  "to": "Не управљаш Зградом у којој је овај колега"
+ },
+ "workspaceView.list.newBox": {
+  "from": "4dc662e1",
+  "to": "Нова Зграда"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "5b352519",
+  "to": "По Згради"
+ }
+}

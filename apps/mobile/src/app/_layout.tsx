@@ -31,6 +31,8 @@ import { ChiefRequestsWatch } from '@/lib/crew-cubed-chief-requests' // [CREW-CU
 import { WebConnectHost } from '@/lib/crew-cubed-web-connect' // [CREW-CUBED] app sign-in on app.crewcubed.com
 import { UpdateRequired } from '@/components/update/UpdateRequired'
 import { useUpdateRequired } from '@/components/update/useUpdateRequired'
+import { useWelcomeStage } from '@/components/welcome/useWelcomeStage'
+import { WelcomeBackHost } from '@/components/welcome/WelcomeBackHost'
 import { MediaViewerHost } from '@/components/viewer/MediaViewerHost'
 import { CoworkerLooks } from '@/data/CoworkerLooks'
 import { InboxProvider } from '@/data/InboxProvider'
@@ -81,6 +83,7 @@ function App() {
     const pushTarget = usePushTarget()
     const shortcutTarget = useShortcutTarget()
     const sharedCopyTarget = useSharedCopyTarget()
+    const welcome = useWelcomeStage()
 
     useEffect(() => {
         if (!handedOver || route.kind !== 'app') return
@@ -164,6 +167,8 @@ function App() {
                                             <Stack.Screen name="connectors/[category]" />
                                             <Stack.Screen name="connectors/connect" options={sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="connectors/entry" options={sheetOptions(scheme, 'fitToContents')} />
+                                            {/* Android fits a sheet without letting it scroll, and a single detent closes it at the first pull down. */}
+                                            <Stack.Screen name="connectors/health" options={Platform.OS === 'android' ? { ...sheetOptions(scheme, [0.9, 1]), sheetInitialDetentIndex: 'last' } : sheetOptions(scheme, 'fitToContents')} />
                                             <Stack.Screen name="connectors/drive-folders" options={sheetOptions(scheme, [1])} />
                                             {/* A sheet fitted to its form has nothing to scroll on Android, where the keyboard covers it. */}
                                             <Stack.Screen name="connectors/own" options={sheetOptions(scheme, Platform.OS === 'android' ? [1] : 'fitToContents')} />
@@ -221,10 +226,10 @@ function App() {
                                 <SystemDialogHost />
                                 {/* [CREW-CUBED] app sign-in on app.crewcubed.com */}
                                 <WebConnectHost />
-                                {signedIn && <AppLockGate onSignOut={() => void signOut()} />}
-                                {signedIn && <PlanNudgeWatch />}
-                                {signedIn && <WhatsNewWatch />}
-                                {/* [CREW-CUBED] Chief asks an admin */}{signedIn && <ChiefRequestsWatch />}
+                                {signedIn && <AppLockGate onSignOut={() => void signOut()}>{welcome && <WelcomeBackHost stage={welcome} />}</AppLockGate>}
+                                {signedIn && !welcome && <PlanNudgeWatch />}
+                                {signedIn && !welcome && <WhatsNewWatch />}
+                                {/* [CREW-CUBED] Chief asks an admin */}{signedIn && !welcome && <ChiefRequestsWatch />}
                                 {signedIn && <CallHost />}
                                 {signedIn && <CarHost />}
                                 {PERF_LOG && <FrameMonitor top={4} />}

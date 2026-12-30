@@ -20,7 +20,7 @@ beforeEach(resetRegistryState)
 // The schemas of the tools sent ride along on every step of every run: the budget is what they may
 // cost a prompt (a ratchet, set just above what the list weighs today and lowered as families move
 // on demand), and the per-tool cap is what the OpenAI chat API accepts for a description.
-const TOOL_PAYLOAD_CHARS_BUDGET = 42_750
+const TOOL_PAYLOAD_CHARS_BUDGET = 41_600
 const TOOL_DESCRIPTION_CHARS_CAP = 1_024
 
 describe('tool payload', () => {
@@ -40,6 +40,18 @@ describe('tool payload', () => {
 })
 
 describe('buildTools', () => {
+    it('names paid_data in no description where the hub offers none, and points web_search and computer at it where it does', async () => {
+        const naming = async () => {
+            const { tools, close } = await buildTools(ctxWith({ computer: true }))
+            await close()
+            return Object.entries(tools).flatMap(([name, t]) => (/paid_data|request_spend/.test(t.description ?? '') ? [name] : []))
+        }
+        state.paidData = true
+        expect(await naming()).toEqual(expect.arrayContaining(['web_search', 'computer', 'paid_data']))
+        state.paidData = false
+        expect(await naming()).toEqual([])
+    })
+
     it('gives a default agent every family except the ones that need a roster, a pending setup or a person to switch them on', async () => {
         const names = await namesOf(ctxWith())
         for (const [family, tools] of Object.entries(familyTools)) {

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
-import { AppState, type AppStateStatus } from 'react-native'
+import { AppState, Text, type AppStateStatus } from 'react-native'
 
 import type { AppLock, UnlockResult } from '@/lib/app-lock'
 
@@ -47,7 +47,7 @@ describe('AppLockGate', () => {
         mockAuthenticate.mockResolvedValue('unlocked')
         await render(<AppLockGate onSignOut={() => {}} />)
         expect(mockAuthenticate).toHaveBeenCalledTimes(1)
-        expect(screen.queryByText('Rerun is locked')).toBeNull()
+        expect(screen.queryByText('Crew Cubed is locked')).toBeNull()
     })
 
     it('offers another try after a failure, and signing out once Face ID is blocked', async () => {
@@ -58,6 +58,21 @@ describe('AppLockGate', () => {
         await fireEvent.press(screen.getByLabelText('Try Face ID again'))
         await fireEvent.press(screen.getByText('Sign out'))
         expect(signOut).toHaveBeenCalledTimes(1)
+    })
+
+    it('draws what covers the app only once it is unlocked, never over the lock', async () => {
+        mockAuthenticate.mockResolvedValueOnce('cancelled').mockResolvedValueOnce('unlocked')
+        await render(
+            <AppLockGate onSignOut={() => {}}>
+                <Text>Welcome back</Text>
+            </AppLockGate>
+        )
+        expect(screen.getByText('Crew Cubed is locked')).toBeTruthy()
+        expect(screen.queryByText('Welcome back')).toBeNull()
+        await fireEvent.press(screen.getByLabelText('Unlock with Face ID'))
+        expect(screen.getByText('Welcome back')).toBeTruthy()
+        await moveTo('inactive')
+        expect(screen.queryByText('Welcome back')).toBeNull()
     })
 
     it('locks again only once the app stayed away longer than the delay', async () => {
@@ -115,7 +130,7 @@ describe('AppLockGate', () => {
         mockAuthenticating.current = false
         await moveTo('active')
         expect(mockAuthenticate).not.toHaveBeenCalled()
-        expect(screen.queryByText('Rerun is locked')).toBeNull()
+        expect(screen.queryByText('Crew Cubed is locked')).toBeNull()
     })
 
     it('hides the app in the switcher while the lock is on, and does nothing while it is off', async () => {
@@ -128,6 +143,6 @@ describe('AppLockGate', () => {
         mockLock.current = { on: true, delay: 0 }
         await rerender(<AppLockGate onSignOut={() => {}} />)
         expect(screen.toJSON()).not.toBeNull()
-        expect(screen.queryByText('Rerun is locked')).toBeNull()
+        expect(screen.queryByText('Crew Cubed is locked')).toBeNull()
     })
 })

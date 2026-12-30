@@ -194,7 +194,8 @@
         "spend": "Uitgave om goed te keuren",
         "computer": "Commando op #{computer} goedkeuren",
         "computerLink": "Je computer koppelen",
-        "feature": "Verzoek om naar het {brand}-team te sturen"
+        "feature": "Verzoek om naar het {brand}-team te sturen",
+        "health": "Gezondheidsgegevens om te delen"
     },
     "pendingHitl": {
         "goTo": "{label}, ga erheen"
@@ -442,7 +443,8 @@
             "budget": "Je {brand}-tegoed is op, dus {name} kon niet antwoorden.",
             "planLimit": "Het abonnement van dit model heeft zijn gebruikslimiet bereikt. Kies een ander model en vraag het opnieuw.",
             "sessionNotFound": "Dit gesprek bestaat niet meer. Open het opnieuw om tussendoor iets te vragen.",
-            "failed": "{name} kon niet antwoorden. Probeer het opnieuw."
+            "failed": "{name} kon niet antwoorden. Probeer het opnieuw.",
+            "noAi": "Er is nu geen AI beschikbaar, dus {name} kon niet antwoorden."
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "Je hebt de sleutels niet gedeeld",
             "mcp": "Je hebt het inloggen overgeslagen",
             "takeover": "Je hebt de browser aan je coworker gelaten",
-            "feature": "Verzoek niet verstuurd"
+            "feature": "Verzoek niet verstuurd",
+            "health": "Gezondheidsgegevens niet gedeeld"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "Niet nu",
         "linked": "{coworker, select, none {Gekoppeld als <handle></handle>} other {Gekoppeld als <handle></handle>, {coworker} gaat verder}}",
         "skipped": "Voorlopig niet gekoppeld"
+    },
+    "health": {
+        "title": "Je gezondheidsgegevens zijn nodig",
+        "askedBy": "{coworker} heeft je gezondheidsgegevens nodig",
+        "onPhone": "Antwoord in de {brand}-app op je telefoon.",
+        "notNow": "Niet nu",
+        "shared": "{coworker, select, none {Gedeeld} other {Gedeeld met {coworker}}}",
+        "kinds": {
+            "steps": "Stappen",
+            "sleep": "Slaap",
+            "heart": "Hartslag",
+            "workouts": "Trainingen"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "Iemand bij de computer beweegt de muis, vraag het dan opnieuw",
             "paused": "Iemand heeft hem gepauzeerd vanaf de computer",
             "offline": "De {brand}-app draait er niet op",
-            "screenRecordingOff": "Zet het aan in je account, tabblad Desktop-app",
+            "screenRecordingOff": "Zet het aan in Mijn account, Deze computer",
             "notShared": "Zet Schermbesturing aan in de {brand}-desktopapp",
             "refused": "De coworker stopte daar"
         },

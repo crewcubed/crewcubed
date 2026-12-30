@@ -9,14 +9,16 @@ import { decideSkillProposal, EngineRequestError, getRunSteps, listRuns, runHeld
 import { ApiError } from '@/lib/api-error'
 import { AppError, refusal } from '@/lib/i18n/action-error'
 import type { EngineConnection, EngineModelPick, EngineRun, EngineSkillProposal, SessionSource } from '@/lib/engine/types'
-import { FOREMAN_AGENT_ID, agentKindPolicy, bestEffort, permissionBoxLevel, type AgentKind, type PermissionKey, type SessionKind, type Usage, type UsageSeed, reportBestEffortFailure } from '@rerun/contracts'
+import { FOREMAN_AGENT_ID, agentKindPolicy, bestEffort, isScheduledSource, permissionBoxLevel, type AgentKind, type PermissionKey, type SessionKind, type Usage, type UsageSeed, reportBestEffortFailure } from '@rerun/contracts'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMany, selectManyWithJoins, selectMaybeSingle, selectMaybeSingleWithJoins } from '@/supabase/supabase-helpers'
 import { isPlanLimited } from './capacity.service'
 import { SWITCHED_OFF_BY_HAND } from '@/lib/board/types'
 import { participantIdOf, recordSessionParticipant, recordSessionRead, type MessageSender } from './notification-audience.service'
 import { recordSentMessage } from './session-preview.service'
+import { answersQuestion, setAsideSameQuestion } from './superseded-request.service'
 import { findWorkspaceEngine, NoEngineError, type WorkspaceEngine } from './workspace-engine.service'
+import { isWorkspaceAsleep } from './workspace-sleep.service'
 import { workspaceHasChiefOfStaff } from '@/lib/foreman/availability.server'
 import { MEMBER_MENTIONED_EVENT } from '@/lib/notifications/mention'
 import { emitCoworkerEvent } from '@/lib/webhooks/hub-events'
@@ -106,18 +108,23 @@ function buildTarget(row: NonNullable<Awaited<ReturnType<typeof fetchAgentRow>>>
 // public URL, which the engine verifies against the trigger file. So this skips the workspace
 // comparison on purpose, and answers null rather than throwing, because every failure on that
 // route has to come back as the same opaque 404.
-export async function resolveAgentTargetForTrigger(segment: string): Promise<AgentChatTarget | null> {
+//
+// A workspace asleep has no engine to ask, or one its data is still coming back to: only its id is given.
+export async function resolveAgentTargetForTrigger(segment: string): Promise<AgentChatTarget | { engineAgentId: string; asleepWorkspaceId: number } | null> {
     const target = parseTriggerTarget(segment)
     if (target.kind === 'foreman') {
         if (!(await workspaceHasChiefOfStaff(target.workspaceId))) return null
-        const engine = await findWorkspaceEngine(target.workspaceId)
-        return engine ? { engineAgentId: FOREMAN_AGENT_ID, conn: engine.conn } : null
+        return triggerTargetIn(target.workspaceId, FOREMAN_AGENT_ID)
     }
     const row = await fetchAgentRow(target.agentId)
     if (!row || row.disabled_at || !row.engine_agent_id) return null
-    const engine = await findWorkspaceEngine(row.workspace_id)
-    if (!engine) return null
-    return { engineAgentId: row.engine_agent_id, conn: engine.conn }
+    return triggerTargetIn(row.workspace_id, row.engine_agent_id)
+}
+
+async function triggerTargetIn(workspaceId: number, engineAgentId: string) {
+    const [asleep, engine] = await Promise.all([isWorkspaceAsleep(workspaceId), findWorkspaceEngine(workspaceId)])
+    if (asleep) return { engineAgentId, asleepWorkspaceId: workspaceId }
+    return engine ? { engineAgentId, conn: engine.conn } : null
 }
 
 // Resolve an existing Supabase session row to its engine session id.
@@ -224,7 +231,7 @@ export async function ensureSessionRow(agentId: string, engineSessionId: string,
             origin_agent_id: options?.originAgentId ?? null,
             source: options?.source ?? 'dashboard',
             status: options?.status ?? 'idle',
-            automation_name: options?.source === 'schedule' || options?.source === 'trigger' ? title : null,
+            automation_name: isScheduledSource(options?.source) ? title : null,
         },
         { onConflict: 'engine_session_id', ignoreDuplicates: true },
     )
@@ -265,7 +272,9 @@ export async function claimWaitingSession(sessionId: string, waitingAs: SessionS
 export async function recordMessageSent(sessionId: string, sender: MessageSender, preview: string | null) {
     bestEffort(Promise.all([recordSessionParticipant(sessionId, participantIdOf(sender)), recordSessionRead(sessionId, sender.userId)]), 'participant or read not recorded', { sessionId })
     await updateSessionStatus(sessionId, 'working')
-    if (preview !== null) void recordSentMessage(sessionId, preview, sender.userId)
+    if (preview === null) return
+    void recordSentMessage(sessionId, preview, sender.userId)
+    if (answersQuestion(preview)) bestEffort(setAsideSameQuestion(sessionId), 'same question not set aside', { sessionId })
 }
 
 // A heads-up read, or the error a run stopped on once seen in its conversation (RER-1328): only those are

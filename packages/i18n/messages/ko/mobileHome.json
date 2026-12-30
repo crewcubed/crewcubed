@@ -8,6 +8,12 @@
     "add": "추가",
     "untitledBox": "이름 없는 Box",
     "teammate": "팀원",
+    "conversations": {
+        "empty": "아직 대화가 없어요.",
+        "general": "일반",
+        "loadFailed": "대화를 불러오지 못했어요.",
+        "retry": "다시 시도"
+    },
     "pinned": {
         "dragToReorder": "드래그해서 순서 변경",
         "done": "완료",
@@ -237,6 +243,20 @@
     },
     "split": {
         "pick": "왼쪽에서 동료를 고르세요."
+    },
+    "welcomeBack": {
+        "title": "오랜만이에요!",
+        "titleNamed": "{name}님, 오랜만이에요!",
+        "ready": "다시 만나서 반가워요",
+        "readyNamed": "{name}님, 다시 만나서 반가워요",
+        "stage": {
+            "machine": "워크스페이스를 준비하고 있어요",
+            "data": "모든 것을 제자리로 되돌리고 있어요",
+            "agents": "동료를 깨우고 있어요",
+            "ready": "모두 그대로 있어요",
+            "waiting": "평소보다 조금 더 걸려요. 자동으로 열려요",
+            "failed": "저희가 살펴보고 있어요. 잠시 후 다시 와 주세요"
+        }
     },
     "machineState": {
         "backup": {

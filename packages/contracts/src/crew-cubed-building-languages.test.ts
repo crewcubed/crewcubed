@@ -14,6 +14,7 @@ const REWRITES = join(ROOT, 'apps/mobile/crew-cubed/building-texts')
 const BUILDING_FORMS: Record<string, RegExp> = {
     fr: /Bâtiment/i, es: /Edificio/i, pt: /Prédio/i, de: /Gebäude/i, tr: /Bina/i, ar: /مب[نا]/, zh: /大楼/, 'zh-TW': /大樓/,
     he: /בניי?[נן]/, ko: /건물/, ro: /Clădir/i, uk: /Будів(л|ель)/i, nl: /Gebouw/i, vi: /Tòa nhà/i, ja: /ビル/, it: /Edifici/i, ru: /Здани/i, bg: /Сград/i,
+    sr: /Зград/i, mk: /Зград/i, cs: /Budov/i, pl: /Budyn(ek|k)/i, id: /Gedung/i, ms: /Bangunan/i,
 }
 
 type Tree = { [key: string]: string | Tree }

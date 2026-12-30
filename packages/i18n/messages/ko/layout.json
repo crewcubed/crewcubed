@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "결제",
-                "description": "요금제, 크레딧, 청구서예요."
+                "description": "요금제, 크레딧, 청구서예요.",
+                "descriptionNoCredits": "요금제와 청구서예요."
             },
             "usage": {
                 "label": "사용량",
@@ -385,9 +386,13 @@
                 "label": "환경설정",
                 "description": "언어, 테마, 글자 크기예요."
             },
-            "email": {
-                "label": "이메일",
-                "description": "동료의 주소예요."
+            "thisComputer": {
+                "label": "이 컴퓨터",
+                "description": "지금 쓰는 컴퓨터에서 동료가 사용할 수 있는 항목"
+            },
+            "addons": {
+                "label": "애드온",
+                "description": "동료가 일할 때 쓰는 계정, 번호, 주소"
             }
         },
         "signOut": "로그아웃",
@@ -421,6 +426,20 @@
         },
         "action": "워크스페이스 업데이트",
         "dismiss": "다음 업데이트까지 숨기기"
+    },
+    "welcomeBack": {
+        "title": "오랜만이에요!",
+        "titleNamed": "{name}님, 오랜만이에요!",
+        "ready": "다시 만나서 반가워요",
+        "readyNamed": "{name}님, 다시 만나서 반가워요",
+        "stage": {
+            "machine": "워크스페이스를 준비하고 있어요",
+            "data": "모든 것을 제자리로 되돌리고 있어요",
+            "agents": "동료를 깨우고 있어요",
+            "ready": "모두 그대로 있어요",
+            "waiting": "평소보다 조금 더 걸려요. 자동으로 열려요",
+            "failed": "저희가 살펴보고 있어요. 잠시 후 다시 와 주세요"
+        }
     },
     "machineState": {
         "backup": {

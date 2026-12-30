@@ -64,6 +64,9 @@
                                     "connectionId": {
                                         "type": "string"
                                     },
+                                    "healthCard": {
+                                        "type": "boolean"
+                                    },
                                     "kind": {
                                         "enum": [
                                             "general",
@@ -618,6 +621,9 @@
                                     },
                                     "connectionId": {
                                         "type": "string"
+                                    },
+                                    "healthCard": {
+                                        "type": "boolean"
                                     },
                                     "kind": {
                                         "enum": [
@@ -1428,6 +1434,469 @@
                     }
                 },
                 "x-mobile-api": "uploadForemanFile"
+            }
+        },
+        "/api/v1/addons": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "part",
+                        "required": true,
+                        "schema": {
+                            "enum": [
+                                "hub",
+                                "machine"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "addons": {
+                                            "items": {
+                                                "properties": {
+                                                    "accounts": {
+                                                        "items": {
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "nullable": true,
+                                                                    "type": "string"
+                                                                },
+                                                                "status": {
+                                                                    "enum": [
+                                                                        "connected",
+                                                                        "signedOut",
+                                                                        "paused",
+                                                                        "connecting"
+                                                                    ],
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "status"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "type": "array"
+                                                    },
+                                                    "connected": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cost": {
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "kind": {
+                                                                "enum": [
+                                                                    "free",
+                                                                    "included",
+                                                                    "monthly",
+                                                                    "credits"
+                                                                ],
+                                                                "type": "string"
+                                                            },
+                                                            "rates": {
+                                                                "items": {
+                                                                    "properties": {
+                                                                        "credits": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "key": {
+                                                                            "enum": [
+                                                                                "post",
+                                                                                "postWithLink",
+                                                                                "dm",
+                                                                                "dmRead",
+                                                                                "postRead",
+                                                                                "userRead"
+                                                                            ],
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "key",
+                                                                        "credits"
+                                                                    ],
+                                                                    "type": "object"
+                                                                },
+                                                                "type": "array"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kind",
+                                                            "rates"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "coworkers": {
+                                                        "items": {
+                                                            "properties": {
+                                                                "accountId": {
+                                                                    "nullable": true,
+                                                                    "type": "string"
+                                                                },
+                                                                "detail": {
+                                                                    "nullable": true,
+                                                                    "type": "string"
+                                                                },
+                                                                "events": {
+                                                                    "items": {
+                                                                        "enum": [
+                                                                            "message",
+                                                                            "invitationReceived",
+                                                                            "invitationAccepted",
+                                                                            "mail",
+                                                                            "meetingInvite",
+                                                                            "dm",
+                                                                            "mention",
+                                                                            "thread",
+                                                                            "reply",
+                                                                            "command"
+                                                                        ],
+                                                                        "type": "string"
+                                                                    },
+                                                                    "type": "array"
+                                                                },
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "locked": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "unreached": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "locked",
+                                                                "accountId",
+                                                                "detail",
+                                                                "events",
+                                                                "unreached"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "type": "array"
+                                                    },
+                                                    "everyCoworker": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "machine": {
+                                                        "enum": [
+                                                            "loading",
+                                                            "off"
+                                                        ],
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "receivesMail": {
+                                                        "nullable": true,
+                                                        "type": "boolean"
+                                                    },
+                                                    "slug": {
+                                                        "enum": [
+                                                            "linkedin",
+                                                            "whatsapp",
+                                                            "email",
+                                                            "meetings",
+                                                            "slack",
+                                                            "telegram",
+                                                            "x"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "team": {
+                                                        "items": {
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "locked": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "locked"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "type": "array"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "slug",
+                                                    "connected",
+                                                    "machine",
+                                                    "accounts",
+                                                    "everyCoworker",
+                                                    "coworkers",
+                                                    "team",
+                                                    "receivesMail",
+                                                    "cost"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "addons"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getAddons"
+            }
+        },
+        "/api/v1/addons/{addon}/coworkers/{id}": {
+            "put": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "addon",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "accountId": {
+                                        "maxLength": 128,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "on": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "accountId",
+                                    "on"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "setAddonCoworker"
+            }
+        },
+        "/api/v1/addons/{addon}/coworkers/{id}/events": {
+            "put": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "addon",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "accountId": {
+                                        "maxLength": 128,
+                                        "minLength": 1,
+                                        "nullable": true,
+                                        "type": "string"
+                                    },
+                                    "events": {
+                                        "items": {
+                                            "enum": [
+                                                "message",
+                                                "invitationReceived",
+                                                "invitationAccepted",
+                                                "mail",
+                                                "meetingInvite",
+                                                "dm",
+                                                "mention",
+                                                "thread",
+                                                "reply",
+                                                "command"
+                                            ],
+                                            "type": "string"
+                                        },
+                                        "maxItems": 10,
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "accountId",
+                                    "events"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "setAddonEvents"
             }
         },
         "/api/v1/agents": {
@@ -6517,6 +6986,19 @@
                                         "routines": {
                                             "items": {
                                                 "properties": {
+                                                    "addon": {
+                                                        "enum": [
+                                                            "linkedin",
+                                                            "whatsapp",
+                                                            "email",
+                                                            "meetings",
+                                                            "slack",
+                                                            "telegram",
+                                                            "x"
+                                                        ],
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
                                                     "cronLabel": {
                                                         "nullable": true,
                                                         "type": "string"
@@ -6661,6 +7143,19 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
+                                        "addon": {
+                                            "enum": [
+                                                "linkedin",
+                                                "whatsapp",
+                                                "email",
+                                                "meetings",
+                                                "slack",
+                                                "telegram",
+                                                "x"
+                                            ],
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
                                         "body": {
                                             "type": "string"
                                         },
@@ -6705,6 +7200,10 @@
                                             "type": "string"
                                         },
                                         "timezone": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "weeksFrom": {
                                             "nullable": true,
                                             "type": "string"
                                         }
@@ -6805,9 +7304,19 @@
                                     "enabled": {
                                         "type": "boolean"
                                     },
+                                    "everyWeeks": {
+                                        "maximum": 52,
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
                                     "name": {
                                         "maxLength": 120,
                                         "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "runAt": {
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                                         "type": "string"
                                     }
                                 },
@@ -9165,6 +9674,9 @@
                                                     },
                                                     "title": {
                                                         "type": "string"
+                                                    },
+                                                    "unseen": {
+                                                        "type": "boolean"
                                                     },
                                                     "updatedAt": {
                                                         "type": "string"
@@ -15249,8 +15761,6 @@
                                                         "plan",
                                                         "linkedin_slot",
                                                         "whatsapp_slot",
-                                                        "slack_slot",
-                                                        "telegram_slot",
                                                         "machine",
                                                         "storage",
                                                         "credit"
@@ -15567,6 +16077,9 @@
                                                         "createCoworkers": {
                                                             "type": "boolean"
                                                         },
+                                                        "credits": {
+                                                            "type": "boolean"
+                                                        },
                                                         "inviteMembers": {
                                                             "type": "boolean"
                                                         },
@@ -15600,6 +16113,7 @@
                                                     },
                                                     "required": [
                                                         "billing",
+                                                        "credits",
                                                         "aiProviders",
                                                         "modelPicker",
                                                         "inviteMembers",
@@ -21050,6 +21564,186 @@
                 "x-mobile-api": "allowOnComputer"
             }
         },
+        "/api/v1/conversations": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "before",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "before": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "conversations": {
+                                            "items": {
+                                                "properties": {
+                                                    "agentId": {
+                                                        "type": "string"
+                                                    },
+                                                    "archivedAt": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "ask": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "automationName": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "engineSessionId": {
+                                                        "type": "string"
+                                                    },
+                                                    "firstMessage": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "id": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "enum": [
+                                                            "general",
+                                                            "thread"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "lastMessage": {
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "mine": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "text": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "text",
+                                                            "mine"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "limitResumesAt": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "originAgentId": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "originAgentName": {
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "outcome": {
+                                                        "enum": [
+                                                            "done",
+                                                            "nothing",
+                                                            "failed"
+                                                        ],
+                                                        "nullable": true,
+                                                        "type": "string"
+                                                    },
+                                                    "source": {
+                                                        "enum": [
+                                                            "dashboard",
+                                                            "builder",
+                                                            "schedule",
+                                                            "agent",
+                                                            "delegate",
+                                                            "api",
+                                                            "trigger"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "enum": [
+                                                            "idle",
+                                                            "working",
+                                                            "error",
+                                                            "waiting_human",
+                                                            "awaiting_question",
+                                                            "awaiting_approval",
+                                                            "awaiting_connector",
+                                                            "awaiting_ack"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "unseen": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "agentId",
+                                                    "engineSessionId",
+                                                    "title",
+                                                    "status",
+                                                    "source",
+                                                    "updatedAt",
+                                                    "originAgentName"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "conversations",
+                                        "before"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "listWorkspaceConversations"
+            }
+        },
         "/api/v1/conversations/search": {
             "get": {
                 "parameters": [
@@ -23459,6 +24153,55 @@
                 "x-mobile-api": "stopConversation"
             }
         },
+        "/api/v1/conversations/{id}/unread": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "markConversationUnread"
+            }
+        },
         "/api/v1/coworker-copies": {
             "post": {
                 "parameters": [],
@@ -24768,6 +25511,17 @@
                                                 "version"
                                             ],
                                             "type": "object"
+                                        },
+                                        "welcome": {
+                                            "enum": [
+                                                "machine",
+                                                "data",
+                                                "agents",
+                                                "waiting",
+                                                "failed"
+                                            ],
+                                            "nullable": true,
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -25741,6 +26495,9 @@
                                                         "createCoworkers": {
                                                             "type": "boolean"
                                                         },
+                                                        "credits": {
+                                                            "type": "boolean"
+                                                        },
                                                         "inviteMembers": {
                                                             "type": "boolean"
                                                         },
@@ -25774,6 +26531,7 @@
                                                     },
                                                     "required": [
                                                         "billing",
+                                                        "credits",
                                                         "aiProviders",
                                                         "modelPicker",
                                                         "inviteMembers",
@@ -26250,6 +27008,652 @@
                     }
                 },
                 "x-mobile-api": "syncDevicePush"
+            }
+        },
+        "/api/v1/me/health-data": {
+            "delete": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "available": {
+                                            "type": "boolean"
+                                        },
+                                        "sharing": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "access": {
+                                                    "properties": {
+                                                        "agentIds": {
+                                                            "items": {
+                                                                "maxLength": 100,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "maxItems": 500,
+                                                            "type": "array"
+                                                        },
+                                                        "everyone": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "everyone",
+                                                        "agentIds"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "deviceId": {
+                                                    "type": "string"
+                                                },
+                                                "kinds": {
+                                                    "items": {
+                                                        "enum": [
+                                                            "steps",
+                                                            "sleep",
+                                                            "heart",
+                                                            "workouts"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "enum": [
+                                                        "health-connect",
+                                                        "apple-health"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "syncedAt": {
+                                                    "nullable": true,
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "deviceId",
+                                                "kinds",
+                                                "access",
+                                                "syncedAt"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "sharing",
+                                        "available"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "stopSharingHealthData"
+            },
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "available": {
+                                            "type": "boolean"
+                                        },
+                                        "sharing": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "access": {
+                                                    "properties": {
+                                                        "agentIds": {
+                                                            "items": {
+                                                                "maxLength": 100,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "maxItems": 500,
+                                                            "type": "array"
+                                                        },
+                                                        "everyone": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "everyone",
+                                                        "agentIds"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "deviceId": {
+                                                    "type": "string"
+                                                },
+                                                "kinds": {
+                                                    "items": {
+                                                        "enum": [
+                                                            "steps",
+                                                            "sleep",
+                                                            "heart",
+                                                            "workouts"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "enum": [
+                                                        "health-connect",
+                                                        "apple-health"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "syncedAt": {
+                                                    "nullable": true,
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "deviceId",
+                                                "kinds",
+                                                "access",
+                                                "syncedAt"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "sharing",
+                                        "available"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "getHealthData"
+            },
+            "put": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "access": {
+                                        "properties": {
+                                            "agentIds": {
+                                                "items": {
+                                                    "maxLength": 100,
+                                                    "minLength": 1,
+                                                    "type": "string"
+                                                },
+                                                "maxItems": 500,
+                                                "type": "array"
+                                            },
+                                            "everyone": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": [
+                                            "everyone",
+                                            "agentIds"
+                                        ],
+                                        "type": "object"
+                                    },
+                                    "deviceId": {
+                                        "maxLength": 100,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "kinds": {
+                                        "items": {
+                                            "enum": [
+                                                "steps",
+                                                "sleep",
+                                                "heart",
+                                                "workouts"
+                                            ],
+                                            "type": "string"
+                                        },
+                                        "minItems": 1,
+                                        "type": "array"
+                                    },
+                                    "source": {
+                                        "enum": [
+                                            "health-connect",
+                                            "apple-health"
+                                        ],
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "source",
+                                    "deviceId",
+                                    "kinds",
+                                    "access"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "available": {
+                                            "type": "boolean"
+                                        },
+                                        "sharing": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "access": {
+                                                    "properties": {
+                                                        "agentIds": {
+                                                            "items": {
+                                                                "maxLength": 100,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "maxItems": 500,
+                                                            "type": "array"
+                                                        },
+                                                        "everyone": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "everyone",
+                                                        "agentIds"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "deviceId": {
+                                                    "type": "string"
+                                                },
+                                                "kinds": {
+                                                    "items": {
+                                                        "enum": [
+                                                            "steps",
+                                                            "sleep",
+                                                            "heart",
+                                                            "workouts"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "enum": [
+                                                        "health-connect",
+                                                        "apple-health"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "syncedAt": {
+                                                    "nullable": true,
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "deviceId",
+                                                "kinds",
+                                                "access",
+                                                "syncedAt"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "sharing",
+                                        "available"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "shareHealthData"
+            }
+        },
+        "/api/v1/me/health-data/days": {
+            "post": {
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "days": {
+                                        "items": {
+                                            "properties": {
+                                                "date": {
+                                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                                    "type": "string"
+                                                },
+                                                "heart": {
+                                                    "nullable": true,
+                                                    "properties": {
+                                                        "average": {
+                                                            "maximum": 400,
+                                                            "minimum": 0,
+                                                            "nullable": true,
+                                                            "type": "integer"
+                                                        },
+                                                        "max": {
+                                                            "maximum": 400,
+                                                            "minimum": 0,
+                                                            "nullable": true,
+                                                            "type": "integer"
+                                                        },
+                                                        "min": {
+                                                            "maximum": 400,
+                                                            "minimum": 0,
+                                                            "nullable": true,
+                                                            "type": "integer"
+                                                        },
+                                                        "resting": {
+                                                            "maximum": 400,
+                                                            "minimum": 0,
+                                                            "nullable": true,
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "resting",
+                                                        "average",
+                                                        "min",
+                                                        "max"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "sleep": {
+                                                    "nullable": true,
+                                                    "properties": {
+                                                        "end": {
+                                                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                                                            "type": "string"
+                                                        },
+                                                        "minutes": {
+                                                            "maximum": 2880,
+                                                            "minimum": 0,
+                                                            "type": "integer"
+                                                        },
+                                                        "start": {
+                                                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "minutes",
+                                                        "start",
+                                                        "end"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "steps": {
+                                                    "maximum": 1000000,
+                                                    "minimum": 0,
+                                                    "nullable": true,
+                                                    "type": "integer"
+                                                },
+                                                "workouts": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "minutes": {
+                                                                "maximum": 2880,
+                                                                "minimum": 0,
+                                                                "type": "integer"
+                                                            },
+                                                            "start": {
+                                                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "maxLength": 40,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "type",
+                                                            "start",
+                                                            "minutes"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "maxItems": 20,
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "required": [
+                                                "date",
+                                                "steps",
+                                                "sleep",
+                                                "heart",
+                                                "workouts"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "maxItems": 31,
+                                        "type": "array"
+                                    },
+                                    "deviceId": {
+                                        "maxLength": 100,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    },
+                                    "timezone": {
+                                        "maxLength": 64,
+                                        "minLength": 1,
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "deviceId",
+                                    "timezone",
+                                    "days"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "available": {
+                                            "type": "boolean"
+                                        },
+                                        "sharing": {
+                                            "nullable": true,
+                                            "properties": {
+                                                "access": {
+                                                    "properties": {
+                                                        "agentIds": {
+                                                            "items": {
+                                                                "maxLength": 100,
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                            },
+                                                            "maxItems": 500,
+                                                            "type": "array"
+                                                        },
+                                                        "everyone": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "everyone",
+                                                        "agentIds"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "deviceId": {
+                                                    "type": "string"
+                                                },
+                                                "kinds": {
+                                                    "items": {
+                                                        "enum": [
+                                                            "steps",
+                                                            "sleep",
+                                                            "heart",
+                                                            "workouts"
+                                                        ],
+                                                        "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "enum": [
+                                                        "health-connect",
+                                                        "apple-health"
+                                                    ],
+                                                    "type": "string"
+                                                },
+                                                "syncedAt": {
+                                                    "nullable": true,
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "deviceId",
+                                                "kinds",
+                                                "access",
+                                                "syncedAt"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "sharing",
+                                        "available"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {},
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "A failure the app tells apart"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HubError"
+                                }
+                            }
+                        },
+                        "description": "Any other failure"
+                    }
+                },
+                "x-mobile-api": "sendHealthDays"
             }
         },
         "/api/v1/me/notifications": {
@@ -30418,6 +31822,9 @@
                                                     "createCoworkers": {
                                                         "type": "boolean"
                                                     },
+                                                    "credits": {
+                                                        "type": "boolean"
+                                                    },
                                                     "inviteMembers": {
                                                         "type": "boolean"
                                                     },
@@ -30451,6 +31858,7 @@
                                                 },
                                                 "required": [
                                                     "billing",
+                                                    "credits",
                                                     "aiProviders",
                                                     "modelPicker",
                                                     "inviteMembers",

@@ -1,12 +1,13 @@
 import 'server-only'
 
-import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, findPendingAlert, FOREMAN_AGENT_ID, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, type UsageSeed, reportBestEffortFailure, CALL_SESSION_TITLE, isCallPickUp } from '@rerun/contracts'
+import { ATTENTION_STATUSES, bestEffort, CONVERSATION_LIST_MAX, engineMessageIdOf, findPendingAlert, FOREMAN_AGENT_ID, isScheduledSource, isUuid, MESSAGE_PAGE_TURNS, type Conversation, type ConversationListPage, type SessionKind, type SessionSource, type SessionStatus, type UsageSeed, reportBestEffortFailure, CALL_SESSION_TITLE, isCallPickUp } from '@rerun/contracts'
 import type { UIMessage } from 'ai'
 
 import { workspaceFounderUserId, type WorkspaceContext } from '@/app/api/_auth/ownership'
 import { selectWorkspaceMembers } from '@/app/api/_auth/workspace-members'
 import { actorFromContext } from '@/app/api/_auth/access'
 import { FIRST_MESSAGE_MAX_CHARS, GENERAL_SESSION_TITLE, GeneralAlreadyOpenError, findIdleSessions, lastRunError, listSessionRuns, readSessionUsage, readUsageSeed, type GeneralSession } from '@/app/api/_services/chat.service'
+import { unseenConversationIds } from '@/app/api/_services/unseen-conversations.service'
 import { getWorkspaceConnection } from '@/app/api/_services/workspace-engine.service'
 import type { Database } from '@/app/api/database.types'
 import { generateSessionTitle } from '@/lib/ai/generate-title'
@@ -24,12 +25,11 @@ import type { EngineConnection, EngineSkillProposal } from '@/lib/engine/types'
 import { stripAttachmentsRef } from '@/lib/chat/attachments-marker'
 import { coworkerRuleOf, normalizeNotificationPrefs } from '@/lib/notifications/prefs'
 import { stripVoiceMarker } from '@/lib/voice/marker'
-import { createClient } from '@/supabase/server'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
 import { selectMany, selectMaybeSingle, selectMaybeSingleWithJoins } from '@/supabase/supabase-helpers'
 import { ensureForemanAgentRow } from './agent-row'
-import { readMembersNotificationPrefs, readNotificationPrefs } from '@/app/api/_services/notification-prefs.service'
-import { inboxShowsFinishedRuns } from '@/lib/notifications/routing'
+import { pendingRequestIn } from '@/app/api/_services/pending-request.service'
+import { readMembersNotificationPrefs } from '@/app/api/_services/notification-prefs.service'
 
 // A conversation with the Chief of Staff is a `sessions` row of its agent row, owned by the member who
 // holds it: the transcript stays on the engine, the row says whose it is and where to read it.
@@ -161,22 +161,14 @@ export function foremanConversationOf(row: ListedRow): Conversation {
 }
 
 // General and its threads, the latest first.
-// `unseen`, as on a coworker's: a run finished in it since the caller last had it on screen. Under « Only
-// when I am needed » none, unless the Chief of Staff is set to « All activity », as on the web's tile.
+// `withUnseen`, for the app alone: whether the caller has yet to open each one, as on a coworker's. The web
+// and the desktop keep their own (`unseen-runs.store.ts`).
 // The archived ones are left out: the web reads them apart, the app never shows them.
 // With `limit`, a page of the threads updated at or before `before`, General on the first one; without
 // it, as many as a build before paging reads.
-export async function listForemanConversations(ctx: WorkspaceContext, { before, limit, with: shown }: ConversationListPage = {}): Promise<Conversation[]> {
+export async function listForemanConversations(ctx: WorkspaceContext, { before, limit, with: shown, withUnseen = false }: ConversationListPage & { withUnseen?: boolean } = {}): Promise<Conversation[]> {
     const owner = { ...(await ownedBy(ctx)), archived_at: { isNull: true } as const }
-    // `unseen_runs` answers for `auth.uid()`: it runs as the caller, not through the service role.
-    const asCaller = await createClient()
-    const [rows, unseen, prefs] = await Promise.all([
-        limit === undefined ? listedRows(owner) : pageOfRows(owner, before, limit, shown),
-        asCaller.rpc('unseen_runs', { p_workspace_id: ctx.workspace.id }),
-        readNotificationPrefs(ctx.userId, ctx.workspace.id).catch(() => null),
-    ])
-    const counted = prefs && inboxShowsFinishedRuns(prefs, FOREMAN_AGENT_ID) ? (unseen.data ?? []) : []
-    const unseenIds = unseen.error || !prefs ? null : new Set(counted.filter(run => run.agent_id === owner.agent_id).map(run => run.session_id))
+    const [rows, unseenIds] = await Promise.all([limit === undefined ? listedRows(owner) : pageOfRows(owner, before, limit, shown), withUnseen ? unseenConversationIds(ctx, FOREMAN_AGENT_ID) : null])
     return rows.map(row => ({ ...foremanConversationOf(row), ...(unseenIds && { unseen: unseenIds.has(row.id) }) }))
 }
 
@@ -252,8 +244,17 @@ export async function readForemanEngineMessages(ctx: WorkspaceContext, sessionId
 
 // What a conversation of the Chief of Staff waits on, read the way a coworker's is: null when it has no transcript yet.
 export async function readForemanPendingRequest(ctx: WorkspaceContext, sessionId: string): Promise<PendingRequestPeek | null> {
-    const messages = await readForemanEngineMessages(ctx, sessionId)
-    return messages.length ? pendingRequestPeek(messages) : null
+    const session = await engineSessionOf(ctx, sessionId)
+    if (!session?.engineSessionId) return null
+    const engineSessionId = session.engineSessionId
+    const conn = await getWorkspaceConnection(ctx.workspace.id)
+    const messages = await readEngineTranscript(conn, engineSessionId)
+    if (!messages.length) return null
+    // Proposals that cannot be read may still wait: the row is then left as it is.
+    const proposalWaits = () => listSkillProposals(conn, FOREMAN_AGENT_ID, engineSessionId).then(proposals => openSkillProposal(proposals) !== null).catch(() => true)
+    const { peek, settled } = await pendingRequestIn({ workspaceId: ctx.workspace.id, sessionId, messages, proposalWaits })
+    if (settled) await copyToShippedForemanRow(sessionId)
+    return peek
 }
 
 // Stop covers the whole conversation, not just the run this tab happens to be streaming: after a
@@ -381,7 +382,7 @@ export async function openForemanRoutineThread(workspaceId: number, engineSessio
         if (!userId) return null
         const { data, error } = await supabase
             .from('sessions')
-            .insert<SessionInsert>({ agent_id: agentId, owner_user_id: userId, engine_session_id: engineSessionId, kind: 'thread', status: target?.status ?? 'working', source, title: seedSessionTitle(title), automation_name: source === 'schedule' || source === 'trigger' ? (target?.routine ?? title) : null })
+            .insert<SessionInsert>({ agent_id: agentId, owner_user_id: userId, engine_session_id: engineSessionId, kind: 'thread', status: target?.status ?? 'working', source, title: seedSessionTitle(title), automation_name: isScheduledSource(source) ? (target?.routine ?? title) : null })
             .select('id')
             .single()
         if (error || !data) {

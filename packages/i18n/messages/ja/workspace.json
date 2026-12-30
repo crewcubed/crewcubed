@@ -53,11 +53,6 @@
                 "error": "確認に失敗",
                 "verified": "確認済み"
             }
-        },
-        "inboundMail": {
-            "label": "メール",
-            "title": "コワーカーのメール受信",
-            "description": "Chief of Staffを含む"
         }
     },
     "access": {
@@ -109,7 +104,9 @@
                 "coworkersStop": "{count, plural, other {別のモデルを指定するまで、次のコワーカーは停止します：}}",
                 "cta": "{region, select, eu {ヨーロッパに切り替え} other {米国に切り替え}}"
             },
-            "coworkerModel": "{name}（{model}）"
+            "coworkerModel": "{name}（{model}）",
+            "titleNoCredits": "{brand}のモデル",
+            "hintNoCredits": "これらのモデルへのAI呼び出しは、この地域のプロバイダーのみを経由します。"
         },
         "region": {
             "title": "リージョン",

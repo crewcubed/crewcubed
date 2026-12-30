@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Faturalandırma",
-                "description": "Plan, kredi ve faturalar."
+                "description": "Plan, kredi ve faturalar.",
+                "descriptionNoCredits": "Plan ve faturalar."
             },
             "usage": {
                 "label": "Kullanım",
@@ -385,9 +386,13 @@
                 "label": "Tercihler",
                 "description": "Dil, tema ve metin boyutu."
             },
-            "email": {
-                "label": "E-posta",
-                "description": "Coworker'larınızın adresleri."
+            "thisComputer": {
+                "label": "Bu bilgisayar",
+                "description": "Coworker'ların şu an kullandığınız bilgisayarda kullanabilecekleri"
+            },
+            "addons": {
+                "label": "Eklentiler",
+                "description": "Coworker'larınızın çalıştığı hesaplar, numaralar ve adresler"
             }
         },
         "signOut": "Oturumu kapat",
@@ -421,6 +426,20 @@
         },
         "action": "Çalışma alanını güncelle",
         "dismiss": "Sonraki güncellemeye kadar gizle"
+    },
+    "welcomeBack": {
+        "title": "Uzun zaman oldu!",
+        "titleNamed": "Uzun zaman oldu, {name}!",
+        "ready": "Sizi yeniden görmek güzel",
+        "readyNamed": "Sizi yeniden görmek güzel, {name}",
+        "stage": {
+            "machine": "Çalışma alanınız hazırlanıyor",
+            "data": "Her şey yerine yerleşiyor",
+            "agents": "Coworker'larınız uyandırılıyor",
+            "ready": "Her şey bıraktığınız gibi",
+            "waiting": "Her zamankinden biraz uzun sürüyor, kendiliğinden açılacak",
+            "failed": "Biz ilgileniyoruz, birazdan yeniden gelin"
+        }
     },
     "machineState": {
         "backup": {

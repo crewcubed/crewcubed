@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fakeSupabase, writeMethodOf, type SupabaseCall } from '@/test/supabase-fake'
+import { fakeSupabase, keeps, writeMethodOf, type SupabaseCall } from '@/test/supabase-fake'
 
+const MissingTrigger = vi.hoisted(() => class extends Error {
+    status = 404
+})
 const engine = vi.hoisted(() => ({
     fires: [] as Array<{ slug: string; payload: { token: string; body: string; hold?: string; fromMember?: true; readOnly?: true } }>,
     created: 0,
+    paused: false,
     outcomes: [] as Array<Record<string, unknown>>,
     heldSupported: true,
     readOnlySupported: true,
@@ -19,15 +23,23 @@ vi.mock('server-only', () => ({}))
 vi.mock('@rerun/cloud/organizations.server', () => ({ organizationsOfCoworkerDomains: async (domains: string[]) => new Map([...organizations.ofDomain].filter(([domain]) => domains.includes(domain))) }))
 vi.mock('@rerun/cloud/coworker-domain.server', () => ({ workspacesOfCoworkerDomains: async (domains: string[]) => new Map([...workspaceDomains.ofDomain].filter(([domain]) => domains.includes(domain))) }))
 vi.mock('@/app/api/_services/workspace-engine.service', () => ({ getWorkspaceConnection: async () => ({ baseUrl: 'http://engine', apiKey: 'k' }) }))
+vi.mock('@/app/api/_services/workspace-sleep.service', () => ({ wakeIfAsleep: vi.fn(async () => false) }))
 vi.mock('@/app/api/_services/member-emails.service', () => ({ memberIdsByEmail: async () => new Map([['jane@acme.com', 'user-jane']]) }))
 vi.mock('@/lib/apps/connections', () => ({ claimQuota: async () => true }))
-vi.mock('@/lib/apps/attachment-tool', () => ({ copyToFiles: async (_target: unknown, _body: unknown, name: string) => ({ path: `attachments/email/${name}`, size: 3 }) }))
+vi.mock('@/lib/apps/attachment-tool', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/apps/attachment-tool')>()), copyToFiles: async (_target: unknown, _body: unknown, name: string) => ({ path: `attachments/email/${name}`, size: 3 }) }))
 vi.mock('@/lib/foreman/conversation', () => ({ openForemanRoutineThread: vi.fn(async () => ({ id: 'thread-1', userId: 'user-jane' })) }))
 vi.mock('@/lib/email/received', () => ({
     readReceivedEmail: async (id: string) => ({ id, from: mail.from, to: ['nora.k7f2@rerun.email'], cc: [], replyTo: [], subject: 'Pipeline review', text: 'Can you join?', html: null, messageId: '<m1@acme.com>', headers: { references: '<m0@acme.com>', ...mail.headers }, senderVerified: mail.verified }),
     listReceivedAttachments: async () => [{ id: 'a1', name: 'invite.ics', size: 300, contentType: 'text/calendar', inline: false, downloadUrl: 'https://files.example/invite.ics' }],
 }))
 vi.mock('@/lib/engine/client', () => ({
+    EngineRequestError: MissingTrigger,
+    getTrigger: async (_conn: unknown, _agent: string, slug: string) => {
+        if (!engine.paused) throw new MissingTrigger()
+        return { slug, token: 'secret', body: 'Mine.', methods: ['POST'], enabled: false, verification: null, managedBy: 'email' }
+    },
+    updateTrigger: async () => undefined,
+    deleteTrigger: async () => undefined,
     supportsHeldTrigger: async () => engine.heldSupported,
     supportsReadOnlyTrigger: async () => engine.readOnlySupported,
     createTrigger: async () => {
@@ -41,6 +53,7 @@ vi.mock('@/lib/engine/client', () => ({
 }))
 
 const { handleReceivedEmail } = await import('./coworker-email-inbound.service')
+const { wakeIfAsleep } = await import('@/app/api/_services/workspace-sleep.service')
 const { openForemanRoutineThread } = await import('@/lib/foreman/conversation')
 
 const ICS = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261216T130000Z\nSUMMARY:Pipeline review\nX-GOOGLE-CONFERENCE:https://meet.google.com/abc-defg-hij\nEND:VEVENT\nEND:VCALENDAR'
@@ -64,7 +77,7 @@ const nora = (over: AgentRow = {}): AgentRow => ({
 
 function world(agents: AgentRow[], deliveries = new Set<string>()) {
     return fakeSupabase((table: string, calls: readonly SupabaseCall[]) => {
-        if (table === 'agents' && !writeMethodOf(calls)) return { data: agents }
+        if (table === 'agents' && !writeMethodOf(calls)) return { data: calls.some(call => call.method === 'maybeSingle') ? (agents.find(agent => calls.every(call => keeps(agent, call))) ?? null) : agents }
         if (table === 'workspaces') return { data: [...new Set(agents.map(agent => agent.workspace_id as number))].map(id => ({ id, organization_id: organizations.ofWorkspace.get(id) ?? null, coworker_mail_enabled: !organizations.mailOff.has(id) })) }
         if (table === 'app_webhook_events' && writeMethodOf(calls) === 'insert') {
             const id = (calls.find(call => call.method === 'insert')?.args[0] as { event_id: string }).event_id
@@ -88,6 +101,7 @@ beforeEach(() => {
     engine.fires.length = 0
     engine.outcomes.length = 0
     engine.created = 0
+    engine.paused = false
     engine.heldSupported = true
     engine.readOnlySupported = true
     mail.verified = true
@@ -251,10 +265,30 @@ describe('a mail to a coworker’s address', () => {
         ])
     })
 
+    it('switches the address off when its trigger was paused, and answers Resend that it is done', async () => {
+        engine.paused = true
+        engine.outcomes.push({ fired: false, status: 404 })
+        const db = world([nora({ email_level: 'strict', email_allowed_senders: ['jane@acme.com'] })])
+        await handleReceivedEmail(db.client, EVENT)
+        expect(engine.fires).toHaveLength(1)
+        expect(engine.created).toBe(0)
+        expect(db.writes('agents').map(write => write.payload)).toEqual([{ email_level: 'off', email_level_when_on: 'strict' }])
+    })
+
     it('lets Resend deliver again when the engine refused, without waking twice the ones it reached', async () => {
         engine.outcomes.push({ fired: false, status: 500 })
         const db = world([nora()])
         expect(await handleReceivedEmail(db.client, EVENT)).toEqual({ failed: true })
+        expect(db.writes('app_webhook_events').map(write => write.method)).toEqual(['insert', 'delete'])
+    })
+
+    it('lets Resend deliver again to a workspace asleep, which wakes', async () => {
+        vi.mocked(wakeIfAsleep).mockResolvedValueOnce(true)
+        const deliveries = new Set<string>()
+        const db = world([nora()], deliveries)
+        expect(await handleReceivedEmail(db.client, EVENT)).toEqual({ failed: true })
+        expect(wakeIfAsleep).toHaveBeenCalledWith(7)
+        expect(engine.fires).toHaveLength(0)
         expect(db.writes('app_webhook_events').map(write => write.method)).toEqual(['insert', 'delete'])
     })
 

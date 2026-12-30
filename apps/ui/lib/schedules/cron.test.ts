@@ -41,6 +41,7 @@ describe('routineFrequency', () => {
         expect(cron('15 12,16 * * *')).toBe('Every day at 12:15 PM, 4:15 PM')
         expect(cron('30 10 * * 1-5')).toBe('Weekdays at 10:30 AM')
         expect(cron('0 9 * * 1')).toBe('Every Monday at 9:00 AM')
+        expect(cron('0 8 * * 0,1,3')).toBe('Mon, Wed, and Sun at 8:00 AM')
         expect(cron('0 6 1 * *')).toBe('Monthly on day 1 at 6:00 AM')
         expect(cron('*/15 * * * *')).toBe('Every 15 minutes')
     })
@@ -52,6 +53,8 @@ describe('routineFrequency', () => {
 
     it('reads a one-off as its date', () => {
         expect(routineFrequency({ cron: null, runAt: '2026-10-24T11:00:00.000Z' }, english)).toMatch(/^Once, Oct 24, /)
+        expect(routineFrequency({ cron: null, runAt: '2026-10-24T11:00:00.000Z', timezone: 'Asia/Tokyo' }, english)).toBe('Once, Oct 24, 8:00 PM')
+        expect(routineFrequency({ cron: null, runAt: '2026-10-24T11:00:00.000Z', timezone: 'Not/AZone' }, english)).toMatch(/^Once, Oct 24, /)
     })
 })
 
@@ -89,6 +92,56 @@ describe('in the reader\'s language', () => {
         expect(humanCron('0 9 * * *', 'ru')).not.toBe(humanCron('0 9 * * *', 'en'))
         expect(humanCron('0 9 * * *', 'bg')).toMatch(/09:00/)
         expect(humanCron('0 9 * * *', 'bg')).not.toBe(humanCron('0 9 * * *', 'en'))
+        expect(humanCron('0 9 * * *', 'cs')).toMatch(/09:00/)
+        expect(humanCron('0 9 * * *', 'cs')).not.toBe(humanCron('0 9 * * *', 'en'))
+        expect(humanCron('0 9 * * *', 'pl')).toMatch(/09:00/)
+        expect(humanCron('0 9 * * *', 'pl')).not.toBe(humanCron('0 9 * * *', 'en'))
+        expect(humanCron('0 9 * * 1-5', 'id')).toBe('Pada 09:00, Senin sampai Jumat')
+    })
+
+    it('writes Serbian in Cyrillic, its days and months declined', () => {
+        const serbian = (expression: string) => humanCron(expression, 'sr')
+        expect(serbian('0 9 * * *')).toBe('У 09:00')
+        expect(serbian('0 9-17 * * 1-5')).toBe('Сваког сата, између 09:00 и 17:00, од понедељка до петка')
+        expect(serbian('*/2 * * * *')).toBe('Свака 2 минута')
+        expect(serbian('*/15 * * * *')).toBe('Сваких 15 минута')
+        expect(serbian('0 9 * * 1,3')).toBe('У 09:00, само у понедељак и среду')
+        expect(serbian('30 8 * * 1#2')).toBe('У 08:30, у други понедељак у месецу')
+        expect(serbian('30 8 * * 3#2')).toBe('У 08:30, у другу среду у месецу')
+        expect(serbian('0 9 1,15 * *')).toBe('У 09:00, 1. и 15. дана у месецу')
+        expect(serbian('0 9 * 3-6 *')).toBe('У 09:00, од марта до јуна')
+        expect(serbian('0 9 1 1 *')).toBe('У 09:00, 1. дана у месецу, само у јануару')
+    })
+
+    it('reads every shape in Macedonian, which cronstrue does not ship', () => {
+        const shapes = {
+            '0 9 * * *': 'Во 09:00',
+            '0 9,12,17 * * *': 'Во 09:00, 12:00 и 17:00',
+            '0 9-17 * * 1-5': 'Секој час, од 09:00 до 17:00, од понеделник до петок',
+            '*/10 9-17 * * *': 'На секои 10 минути, од 09:00 до 17:59',
+            '30 */2 * * *': '30 минути по полн час, на секои 2 часа',
+            '0 9 * * 1#2': 'Во 09:00, во вториот понеделник во месецот',
+            '0 9 * * 3#1': 'Во 09:00, во првата среда во месецот',
+            '0 9 * * 6L': 'Во 09:00, во последната сабота во месецот',
+            '0 9 L * *': 'Во 09:00, во последниот ден од месецот',
+            '0 9 1,15 * *': 'Во 09:00, на 1 и 15 во месецот',
+            '0 9 1 1,6 *': 'Во 09:00, на 1 во месецот, во јануари и јуни',
+            '0 9 1 */3 *': 'Во 09:00, на 1 во месецот, на секои 3 месеци',
+            '0 9 */2 * *': 'Во 09:00, на секои 2 дена',
+        }
+        expect(Object.fromEntries(Object.keys(shapes).map(expression => [expression, humanCron(expression, 'mk')]))).toEqual(shapes)
+    })
+
+    it('has its own Malay for the shapes the pack does not cover', () => {
+        expect(humanCron('0 9 * * *', 'ms')).toBe('Pada 09:00 PG')
+        expect(humanCron('0 9-17 * * 1-5', 'ms')).toBe('Setiap jam, dari 09:00 PG hingga 05:00 PTG, Isnin hingga Jumaat')
+        expect(humanCron('*/10 9-11 * * *', 'ms')).toBe('Setiap 10 minit, dari 09:00 PG hingga 11:59 PG')
+        expect(humanCron('30 */2 * * *', 'ms')).toBe('Pada minit ke-30 setiap jam, setiap 2 jam')
+        expect(humanCron('0 9 1,15 * *', 'ms')).toBe('Pada 09:00 PG, pada 1 dan 15 hari bulan')
+        expect(humanCron('0 9 L * *', 'ms')).toBe('Pada 09:00 PG, pada hari terakhir setiap bulan')
+        expect(humanCron('0 14 * * 1#2', 'ms')).toBe('Pada 02:00 PTG, pada Isnin kedua setiap bulan')
+        expect(humanCron('0 9 1 1-3 *', 'ms')).toBe('Pada 09:00 PG, pada 1 hari bulan, Januari hingga Mac')
+        expect(humanCron('0 9 1 */3 *', 'ms')).toBe('Pada 09:00 PG, pada 1 hari bulan, setiap 3 bulan')
     })
 
     it('keeps cronstrue in English for a language without a pack', () => {
@@ -107,7 +160,7 @@ describe('a routine every N weeks', () => {
     it('puts the cadence in words', () => {
         expect(routineFrequency(FORTNIGHT, english)).toBe('Every other Monday at 9:00 AM')
         expect(routineFrequency({ ...FORTNIGHT, everyWeeks: 3 }, english)).toBe('Every 3 weeks on Monday at 9:00 AM')
-        expect(routineFrequency({ ...FORTNIGHT, cron: '0 9 * * 1,4' }, english)).toMatch(/^Every other week: /)
+        expect(routineFrequency({ ...FORTNIGHT, cron: '0 9 * * 1,4' }, english)).toBe('Every other week: Mon and Thu at 9:00 AM')
         expect(routineFrequency(FORTNIGHT, french, 'fr')).toMatch(/lundi/)
     })
 

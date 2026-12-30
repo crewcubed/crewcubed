@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Cần phê duyệt",
-            "previous": "Phê duyệt trước",
-            "next": "Phê duyệt tiếp theo",
             "decline": "Không phải bây giờ",
             "explain": "Giải thích",
             "approve": "Phê duyệt",
@@ -317,6 +315,11 @@
             "search": "Tìm {label}…",
             "empty": "Không có kết quả khớp",
             "clear": "Xóa"
+        },
+        "createBar": {
+            "cancel": "Hủy",
+            "missing": "Còn thiếu: {fields}",
+            "ready": "Sẵn sàng tạo"
         },
         "unsavedChanges": {
             "unsaved": "Thay đổi chưa lưu",

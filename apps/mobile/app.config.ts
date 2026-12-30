@@ -108,7 +108,7 @@ const paidTeam = process.env.RERUN_PAID_TEAM === '1'
 // them. The English prompts of app.json stay the default for any other language. Android only lists an
 // app under its per-app language setting once the app declares them (localeConfig), and switches the
 // language in place rather than restarting the screen.
-const APP_LANGUAGES = ['en', 'fr', 'es', 'pt-BR', 'de', 'tr', 'ar', 'zh-Hans', 'zh-Hant', 'he', 'ko', 'ro', 'uk', 'nl', 'vi', 'ja', 'it', 'ru', 'bg'] as const
+const APP_LANGUAGES = ['en', 'fr', 'es', 'pt-BR', 'de', 'tr', 'ar', 'zh-Hans', 'zh-Hant', 'he', 'ko', 'ro', 'uk', 'nl', 'vi', 'ja', 'it', 'ru', 'bg', 'sr', 'mk', 'cs', 'pl', 'id', 'ms'] as const
 
 function withLanguages(config: ConfigContext['config']): ConfigContext['config'] {
     return {
@@ -196,6 +196,17 @@ function withBrand(config: ConfigContext['config']): ConfigContext['config'] {
     }
 }
 
+const HEALTH = './plugins/with-health'
+
+// Health Connect and Apple Health, on unless the build turns them off: each store reviews the health
+// permissions of an app on their own, so a fork or a white label app may ship without them.
+function withHealth(config: ConfigContext['config']): ConfigContext['config'] {
+    // Android keeps the library's code, which cannot be left out on its own: src/health/reader.android.ts reads this.
+    if (process.env.RERUN_MOBILE_HEALTH !== 'on') // [CREW-CUBED] off until asked for (docs/crew-cubed/patch-surface.md)
+        return { ...config, extra: { ...config.extra, healthData: false } }
+    return { ...config, plugins: [...(config.plugins ?? []), HEALTH] }
+}
+
 const PERSONAL_TEAM_DROPS: ReadonlySet<string | undefined> = new Set(['expo-notifications', 'expo-widgets', './plugins/with-notification-service', './plugins/with-watch'])
 // Apple grants CarPlay to the app's own team only: no personal profile carries it, a paid one neither.
 const CAR_PLAY = './plugins/with-carplay'
@@ -203,7 +214,7 @@ const CAR_PLAY = './plugins/with-carplay'
 export default ({ config: base }: ConfigContext): ExpoConfig => {
     applyHubDefaults()
     assertStoreBuildHasHub()
-    const config = withGoogleSignIn(withPasskeyDomains(withGoogleServices(withAndroidDevClient(withBrand(withLanguages(withEasBuildNumber(withEasProject(base))))))))
+    const config = withGoogleSignIn(withPasskeyDomains(withGoogleServices(withAndroidDevClient(withHealth(withBrand(withLanguages(withEasBuildNumber(withEasProject(base)))))))))
     if (!personalTeam) return config as ExpoConfig
 
     return {

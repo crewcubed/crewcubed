@@ -44,7 +44,7 @@ export type TrialType = 'card_required_5d' | 'no_card_5d' | 'no_card_3d' | 'card
 export type BillingProviderProp = 'stripe' | 'apple' | 'google'
 export type StoreProviderProp = 'apple' | 'google'
 // What a product of the stores grants, as the hub's catalogue names it.
-export type StoreProductKindProp = 'plan' | 'linkedin_slot' | 'whatsapp_slot' | 'slack_slot' | 'telegram_slot' | 'machine' | 'storage' | 'credit'
+export type StoreProductKindProp = 'plan' | 'linkedin_slot' | 'whatsapp_slot' | 'machine' | 'storage' | 'credit'
 // `surface`: where the app offered it (a paywall, the plan-less Home, a sheet opened by a need, the
 // Subscription page); `trial`: the plan's free days were part of the offer.
 export type StorePurchaseProps = { provider: StoreProviderProp; product_id: string; kind: StoreProductKindProp; surface?: string; trial?: boolean }
@@ -113,13 +113,30 @@ function cleanAttributionValue(value: string): string {
     return cleaned.trim()
 }
 
+// The landing's own buttons send to the app with `utm_source=landing_hero_cta` and the like: a label of
+// the button, not of what brought the visitor to the landing.
+const LANDING_BUTTON_SOURCE = 'landing_'
+const SIGN_IN_HOSTS: readonly string[] = ['accounts.google.com', 'appleid.apple.com']
+
+// The page a sign-in comes back from is the referrer of the visit, never what brought it.
+export function isSignInHost(host: string): boolean {
+    return SIGN_IN_HOSTS.includes(host)
+}
+
+function namesNoSource(key: AttributionKey, value: string): boolean {
+    if (key === 'utm_source') return value.startsWith(LANDING_BUTTON_SOURCE)
+    return key === 'referrer_domain' && isSignInHost(value)
+}
+
+// Read by the browser, the server and Stripe's metadata alike, so a cookie or a row written before a
+// value was ruled out reads clean too.
 export function toAttribution(value: unknown): Attribution {
     if (!isRecord(value)) return {}
     const attribution: Attribution = {}
     for (const key of ATTRIBUTION_KEYS) {
         const field = value[key]
         const cleaned = typeof field === 'string' ? cleanAttributionValue(field) : ''
-        if (cleaned) attribution[key] = cleaned
+        if (cleaned && !namesNoSource(key, cleaned)) attribution[key] = cleaned
     }
     return attribution
 }
@@ -489,19 +506,19 @@ export interface AnalyticsEventMap {
     template_lead_magnet_dismissed: { slug: string; seconds_visible: number }
 
     // Paid apps, LinkedIn Pro first. `allowance` says how the account got its slot: a paid one, the
-    // workspace trial's, the subscriber's free week. `app_trial_converted` reads the end of that week.
+    // workspace trial's, the subscriber's free week. Slack and Telegram have no slot, so none is sent. `app_trial_converted` reads the end of that week.
     // `restored_coworkers` and `restore_failures`: a number or profile connected again after a
     // disconnect, given back to the coworkers that held it (RER-734).
     // `workspace_id` so a connection reads against its workspace, the distinct_id being its owner's.
-    app_connected: { workspace_id: number; app: string; allowance: string; reconnect: boolean; restored_coworkers?: number; restore_failures?: number }
+    app_connected: { workspace_id: number; app: string; allowance?: string; reconnect: boolean; restored_coworkers?: number; restore_failures?: number }
     app_slot_added: { app: string; trial_slot: boolean }
     // A lifetime workspace sent to Checkout for its first slot.
     app_slot_checkout: { app: string; trial: boolean }
     app_trial_started: { app: string }
-    // Slack Pro: the configuration token of the workspace's Slack saved, and a coworker's app created
-    // there (`allowance` as for app_connected, before anyone allowed it).
+    // Slack: the configuration token of the workspace's Slack saved, and a coworker's app created
+    // there, before anyone allowed it.
     app_slack_token_saved: { replaced: boolean }
-    app_slack_coworker_added: { allowance: string }
+    app_slack_coworker_added: Record<string, never>
     app_trial_converted: { app: string; outcome: 'charged' | 'declined' | 'nothing_to_charge' }
     // An account that just went past its recommended pace for an action: how often, and on what.
     app_quota_hit: { app: string; action: string }

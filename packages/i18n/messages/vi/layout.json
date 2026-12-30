@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Thanh toán",
-                "description": "Gói, credit và hóa đơn."
+                "description": "Gói, credit và hóa đơn.",
+                "descriptionNoCredits": "Gói và hóa đơn."
             },
             "usage": {
                 "label": "Mức sử dụng",
@@ -385,9 +386,13 @@
                 "label": "Tùy chọn",
                 "description": "Ngôn ngữ, giao diện và cỡ chữ."
             },
-            "email": {
-                "label": "Email",
-                "description": "Địa chỉ của các coworker."
+            "thisComputer": {
+                "label": "Máy tính này",
+                "description": "Những gì coworker được dùng trên máy tính bạn đang ngồi"
+            },
+            "addons": {
+                "label": "Tiện ích bổ sung",
+                "description": "Tài khoản, số và địa chỉ mà coworker của bạn dùng để làm việc"
             }
         },
         "signOut": "Đăng xuất",
@@ -421,6 +426,20 @@
         },
         "action": "Cập nhật workspace",
         "dismiss": "Ẩn đến bản cập nhật tiếp theo"
+    },
+    "welcomeBack": {
+        "title": "Lâu rồi không gặp!",
+        "titleNamed": "Lâu rồi không gặp, {name}!",
+        "ready": "Rất vui được gặp lại bạn",
+        "readyNamed": "Rất vui được gặp lại bạn, {name}",
+        "stage": {
+            "machine": "Đang chuẩn bị workspace của bạn",
+            "data": "Đang đưa mọi thứ về đúng chỗ",
+            "agents": "Đang đánh thức coworker",
+            "ready": "Mọi thứ vẫn như khi bạn rời đi",
+            "waiting": "Lâu hơn thường lệ một chút, sẽ tự mở",
+            "failed": "Chúng tôi đang xử lý, hãy quay lại sau giây lát"
+        }
     },
     "machineState": {
         "backup": {

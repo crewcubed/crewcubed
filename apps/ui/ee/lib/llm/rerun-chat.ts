@@ -23,7 +23,7 @@ const completionsUrl = (region: AiRegion) => `${openRouterApiBase(region)}/chat/
 const ANTHROPIC_PROVIDER = { provider: { order: ['anthropic'] } }
 
 // A model the workspace's organization does not offer it: refused, never swapped for another.
-export const MODEL_NOT_ALLOWED_ERROR = 'rerun_model_not_allowed'
+const MODEL_NOT_ALLOWED_ERROR = 'rerun_model_not_allowed'
 
 // The OpenRouter model a coworker on the Rerun connection runs, as this proxy would send it: the
 // organization's catalogue first, Rerun's tiers otherwise. Null for a model the organization refuses.
@@ -66,6 +66,10 @@ export async function POST(req: Request) {
         if (plan.key) return withModelKey(req, body, { workspaceId: resolved.workspaceId, plan, key: plan.key, entry: route.entry, cacheTtl, region })
         if (route.entry.tier) tier = route.entry.tier
     }
+    // Read by the box as a spent credit, which is what pauses its routines and moves a run to its backup.
+    // Nobody is told anything ran out: the app words it without credits.
+    if (resolved.closed) return Response.json({ error: RERUN_BUDGET_ERROR_CODE }, { status: 402 })
+
     const model = RERUN_UPSTREAM_MODELS[tier]
     const reasoning = RERUN_TIER_REASONING[tier]
 

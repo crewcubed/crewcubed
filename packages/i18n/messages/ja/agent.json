@@ -164,7 +164,9 @@
         "failed": "名前を変更できませんでした。もう一度お試しください。",
         "copySessionId": "セッションIDをコピー",
         "sessionIdCopied": "セッションIDをコピーしました",
-        "sessionIdCopyFailed": "セッションIDをコピーできませんでした"
+        "sessionIdCopyFailed": "セッションIDをコピーできませんでした",
+        "markUnread": "未読にする",
+        "markUnreadFailed": "未読にできませんでした。もう一度お試しください。"
     },
     "threadBranch": {
         "needs": "対応待ち",
@@ -187,6 +189,7 @@
         "alternativeLoadFailed": "{name}を読み込めませんでした。",
         "signInHint": "コワーカーがツールを使えるように{host}にログインしてください。",
         "searchPlaceholder": "アプリを検索…",
+        "addons": "アドオン",
         "installed": "インストール済み",
         "library": "ライブラリ",
         "libraryHint": "新しいアプリを接続します。",
@@ -454,11 +457,6 @@
                 "blurb": "音楽、効果音、音声",
                 "help": "OpenAI Sound で効果音、環境音、インストゥルメンタル音楽、音声をコワーカーが作成できます。ファイルに保存され、チャットで再生されます。ChatGPT の有料プランのみで、生成ごとにプランの利用枠を消費します。歌や歌声は作れません。"
             },
-            "meetings": {
-                "label": "通話に参加",
-                "blurb": "Google Meet",
-                "help": "コワーカーが、リンクまたは招待から、自分の名前で参加者として Google Meet の通話に参加できます。誰かに話しかけられると通話のチャットで返信し、その後に要約と合意したアクションを書きます。通話には Medium 以上のマシンが必要です。"
-            },
             "paidData": {
                 "label": "見込み客、データ、メディア",
                 "blurb": "{brand}のクレジットで支払い",
@@ -468,6 +466,10 @@
                 "label": "認証情報のリクエスト",
                 "blurb": "一時停止してキーを安全に入力してもらう",
                 "help": "コワーカーが一時停止し、マスクされたフォームでAPIキーやトークンを求められるようにします。値はコワーカーの変数として保存され、会話には含まれません。"
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "使用中のモデルと上限",
+                "help": "コワーカーが、自分が動いているAIプロバイダーとモデル、ワークスペースに接続された他のプロバイダー、Claude、Codex、OpenCodeのサブスクリプションの残量を確認できるようにします。変更は一切できません。"
             }
         },
         "paidDataAlwaysAllow": {
@@ -524,13 +526,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "新規",
         "emptyTitle": "トリガーはまだありません",
         "emptyDescription": "トリガーはコワーカーに公開URLを与えます。他のサービスがそのURLを呼び出すたびに、受け取ったペイロードでコワーカーが実行されます。",
         "summary": "{methods} · {count, plural, other {#回の呼び出し}}",
         "paused": "一時停止中",
-        "neverCalled": "まだ呼び出されていません",
-        "count": "{count, plural, other {#件のトリガー}}"
+        "neverCalled": "まだ呼び出されていません"
     },
     "triggerEditor": {
         "saveFailed": "保存できませんでした",
@@ -627,7 +627,22 @@
             "notSet": "未設定",
             "describe": "スケジュールを説明",
             "describePlaceholder": "平日の毎朝8時",
-            "update": "スケジュールを更新"
+            "update": "スケジュールを更新",
+            "once": "1回",
+            "repeats": "繰り返し",
+            "date": "日付",
+            "time": "時刻",
+            "minute": "分",
+            "dayOfMonth": "毎月の日付",
+            "repeat": {
+                "hourly": "1時間ごと",
+                "daily": "毎日",
+                "weekly": "{count, plural, =1 {毎週} other {#週間ごと}}",
+                "monthly": "毎月",
+                "custom": "カスタム"
+            },
+            "nextRun": "次回の実行 <strong>{date}</strong>",
+            "past": "この時刻は過ぎています"
         },
         "editor": {
             "saveFailed": "保存できませんでした",
@@ -1469,6 +1484,7 @@
         "everyDay": "毎日{time}",
         "weekdays": "平日の{time}",
         "everyWeekday": "毎週{day}の{time}",
+        "someDays": "{days}の{time}",
         "monthly": "毎月{day}日の{time}",
         "everyWeeksWeekday": "{count, plural, =2 {隔週{day}の{time}} other {#週間ごとの{day}の{time}}}",
         "everyWeeks": "{count, plural, =2 {隔週} other {#週間ごと}}：{schedule}"

@@ -75,8 +75,6 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { toast } from 'sonner'
 
-export type { AgentChatSessionInsert } from '@/components/chat/agent-chat/useCoworkerConversation'
-
 const SCROLL_FADE = 32
 
 type AgentChatProps = {
@@ -104,8 +102,10 @@ type AgentChatProps = {
     sessionWorking?: boolean
     sessionIdle?: boolean
     alertPending?: boolean
+    onAlertSeen?: () => void
     body?: Record<string, unknown>
-    header?: ReactNode
+    // The first line of the thread, above its first message: who opened the conversation.
+    opening?: ReactNode
     suppressEmptyState?: boolean
     setup?: { pending: boolean; prompt: string; skipped: boolean; sessionId: string | null }
     onSetupSkipped?: () => void
@@ -131,7 +131,7 @@ type AgentChatProps = {
 
 const NO_SIDE_COMMANDS: MentionSlashCommand[] = []
 
-export function AgentChat({ uid, active, onScreen = active, agentId, agentName, sessionId, sessionPending = false, onSessionCreated, initialRunId, arrival = 0, focusMessageId, mentionAgents = [], mentionSkills = [], mentionPeople = null, sessionWorking = false, sessionIdle = false, alertPending = false, body, header, suppressEmptyState = false, setup, onSetupSkipped, onOpenInstall, onRunFinished, onSessionInserted, onSessionStatusChange, onMessageSent, onNewConversation, threadFeed, generalReset, onOpenThread, composerPlaceholder, aboveComposer, call = null }: AgentChatProps) {
+export function AgentChat({ uid, active, onScreen = active, agentId, agentName, sessionId, sessionPending = false, onSessionCreated, initialRunId, arrival = 0, focusMessageId, mentionAgents = [], mentionSkills = [], mentionPeople = null, sessionWorking = false, sessionIdle = false, alertPending = false, onAlertSeen, body, opening, suppressEmptyState = false, setup, onSetupSkipped, onOpenInstall, onRunFinished, onSessionInserted, onSessionStatusChange, onMessageSent, onNewConversation, threadFeed, generalReset, onOpenThread, composerPlaceholder, aboveComposer, call = null }: AgentChatProps) {
     const t = useTranslations('chat.agentChat')
     const tHitlCue = useTranslations('chat.hitlCue')
     const { workspace, user, organizationStaff } = useSession()
@@ -259,8 +259,6 @@ export function AgentChat({ uid, active, onScreen = active, agentId, agentName, 
     const pendingHitlRef = useArriveByTop(conversationRef, pendingHitl ? `${pendingHitl.toolCallId}:${arrival}` : null)
     const pendingCue = useMemo(() => (pendingHitl ? { key: pendingHitl.toolCallId, summary: summarizePendingHitl(pendingHitl.kind, pendingHitl.input, tHitlCue), blockRef: pendingHitlRef } : null), [pendingHitl, pendingHitlRef, tHitlCue])
 
-    const alert = useAlertAcknowledge({ sessionId, alertPending, messages, onSessionStatusChange })
-
     // Raised by the agent mid-turn, decided here without a message and without a run: accepting
     // starts the writing on the engine and this row reports it when it lands.
     const skillProposals = useSkillProposals(agentId, sessionId ?? null, status)
@@ -281,9 +279,9 @@ export function AgentChat({ uid, active, onScreen = active, agentId, agentName, 
 
     // Opening a conversation reads its results, and a run finishing while it is on screen is read too.
     useEffect(() => {
-        if (!active || !sessionId) return
+        if (!onScreen || !sessionId) return
         return useUnseenRunsStore.getState().view(sessionId)
-    }, [active, sessionId])
+    }, [onScreen, sessionId])
 
     // And it reads what a teammate mentioned you for in it, including one landing while it is open.
     const mentionedHere = useMentionsStore(s => !!sessionId && s.mentions.some(mention => mention.conversationId === sessionId))
@@ -298,6 +296,7 @@ export function AgentChat({ uid, active, onScreen = active, agentId, agentName, 
     // Whether the conversation is busy at all, this tab's own stream included. It decides the
     // loader, whether a message goes out or waits in the queue, and what the send button offers.
     const showLoader = status === 'submitted' || status === 'streaming' || sessionWorking || reconnecting
+    const alert = useAlertAcknowledge({ sessionId, alertPending, messages, settled: !historyAwaited && !showLoader, onAlertSeen, onSessionStatusChange })
 
     useRunTracking({ agentId, status, runError, replayedRunErrorRef })
 
@@ -442,15 +441,15 @@ export function AgentChat({ uid, active, onScreen = active, agentId, agentName, 
     return (
         <FeatureRequestConversationProvider value={featureRequestConversation}>
             <div ref={chatRootRef} data-chat-scrolled={active && scrollEdges.top > 0 ? '' : undefined} data-quote-enabled={canQuote || undefined} className="relative flex flex-1 flex-col overflow-hidden">
-                {header}
                 {/* An opened conversation lands on its latest message without scrolling the history
                     in front of the user. */}
                 <QuoteReplyContext value={canQuote ? quoteReply.context : null}>
                     <Conversation className="flex-1" contextRef={conversationRef} initial="instant">
                         <div className="h-full" style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}>
-                            <ConversationContent className={cn(CHAT_THREAD_COLUMN, !header && 'pt-[var(--chat-top,1rem)]')}>
+                            <ConversationContent className={cn(CHAT_THREAD_COLUMN, 'pt-[var(--chat-top,1rem)]')}>
                                 {historyAwaited && <SkeletonChat className="py-2" />}
                                 <OlderMessagesEdge rootRef={scrollRef} {...generalWindow.edge} />
+                                {!historyAwaited && !conversation.conversationWindow.olderLeft && opening}
                                 <ChatTranscript
                                     messages={messages}
                                     agentId={agentId}
@@ -506,7 +505,7 @@ export function AgentChat({ uid, active, onScreen = active, agentId, agentName, 
                                     />
                                 )}
                                 {!screen.shown && activityLoader}
-                                {outOfPaidCredit && !showLoader && displayedError === null && (
+                                {outOfPaidCredit && !budgetNotice.closed && !showLoader && displayedError === null && (
                                     <Message from="assistant">
                                         {/* Paid data only runs on Rerun credit: connecting a Claude or ChatGPT plan would not buy it. */}
                                         <MessageContent>

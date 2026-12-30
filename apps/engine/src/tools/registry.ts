@@ -32,9 +32,10 @@ import { paidDataOffered } from '../paid-data/price.js'
 import { meetingTools } from './builtin/meetings.js'
 import { meetingsRunHere } from '../meetings/bot.js'
 import { cardTools } from './builtin/cards.js'
-import { askUserTool, isHitlToolName, offersTakeover, requestApprovalTool, requestComputerLinkTool, requestFeatureTool, requestSecretTool, requestTakeoverTool, suggestServiceTool } from './builtin/hitl.js'
+import { askUserTool, isHitlToolName, mcpSignInTool, offersTakeover, requestApprovalTool, requestComputerLinkTool, requestFeatureTool, requestSecretTool, requestTakeoverTool, suggestServiceTool } from './builtin/hitl.js'
 import { installTools } from './builtin/install.js'
 import { foremanToolGroups, foremanTools } from './builtin/foreman.js'
+import { healthDataTools, requestHealthDataTool, unsharedHealthTool } from './builtin/health-data.js'
 import { memberInstructionsTools } from './builtin/member-instructions.js'
 import { reportToMemberTool } from './builtin/checkin.js'
 import { routineOutcomeTools } from './builtin/routine-outcome.js'
@@ -57,7 +58,7 @@ import { providerRuntime } from '../agents/provider-registry.js'
 import { closeAgentDb } from '../db/agentDb.js'
 import type { RunContext } from '../runtime/context.js'
 import { noComputerLinked } from '../agents/remote-computers-note.js'
-import { agentMcpServers } from '../vault/runtime.js'
+import { agentMcpServers, offersVaultSignIn } from '../vault/runtime.js'
 import { remoteComputerTools } from './builtin/remote.js'
 import { offeredMacApps, remoteMacAppTools } from './builtin/remote-mac-apps.js'
 import { remoteComputersEnabled } from '../config/env.js'
@@ -154,6 +155,10 @@ function checkinTools(ctx: RunContext): ToolSet {
 const SKILL_TOOLS_SENT = new Set(['skill_read', 'skill_read_file', 'skill_list'])
 const SKILL_WRITING_GROUP = 'skillWriting'
 const CAPABILITIES_GROUP = 'capabilities'
+const HEALTH_GROUP = 'healthData'
+const HEALTH_DESCRIPTION = 'Ask the user to share the steps, sleep, heart rate and workouts of their phone with you (Apple Health, Health Connect), when they ask for something that needs them.'
+// One small tool each: held back alone, a group would bring the search and the call tools into the list for it.
+const SMALL_GROUPS: ReadonlySet<string> = new Set([CAPABILITIES_GROUP, HEALTH_GROUP])
 const CAPABILITIES_DESCRIPTION = 'Read your own capabilities as your Capabilities settings hold them: which are on or off, whether you only read, and whether you may write your skills or only read them.'
 const SKILL_WRITING_DESCRIPTION = 'Create, change, import, share and delete skills and their files, and join the skills of the company brain. For when the user asks for a skill or tells you to go ahead.'
 
@@ -164,9 +169,14 @@ const THREAD_TOOLS = new Set(['rerun_hub_list_threads', 'rerun_hub_show_conversa
 const THREADS_GROUP = 'threads'
 const THREADS_DESCRIPTION = 'Your other conversations: find one and show it as a card that reopens it, read one word for word by the session id a person pastes ("go on from session X"), archive a finished one.'
 
-const FOREMAN_ENGINE_GROUPS:Readonly<Record<string, { description: string; names: string[] }>> = {
-    tableViews: { description: 'Save or delete a view of one of your tables: how it is drawn and which rows it shows, the tab the user opens and what card_table shows. For a table the user will browse.', names: ['table_view_save', 'table_view_delete'] },
+// 3.5K characters on every step, for a view the Chief of Staff saves in 1 % of its runs (980 runs of 30
+// boxes, 12/12/2026). `card_table` stays in the list, and names the tool that saves the view it shows.
+const TABLE_VIEWS_GROUP = 'tableViews'
+const TABLE_VIEWS = { description: 'Save or delete a view of one of your tables: how it is drawn and which rows it shows, the tab the user opens and what card_table shows. For a table the user will browse.', names: ['table_view_save', 'table_view_delete'] }
+
+const FOREMAN_ENGINE_GROUPS: Readonly<Record<string, { description: string; names: string[] }>> = {
     computerLink: { description: 'Offer the user to link a computer of their own to the workspace, for work that needs it.', names: ['request_computer_link'] },
+    vaultSignIn: { description: 'Show the user a card that signs in a custom MCP server of the Vault waiting on its sign-in, here in the chat. It takes the `server` list_vault gives for the entry, not its name.', names: ['request_mcp_sign_in'] },
     conversations: { description: 'Search and read word for word the earlier messages of this conversation, once a summary replaced them.', names: ['conversation_search', 'conversation_read'] },
 }
 
@@ -191,9 +201,10 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     const untrusted: UntrustedGuard = { sourceOf: untrustedSourceOf(mcpToolServers), guard: guardText({ caller: ctx.agent, signal: ctx.abortSignal }) }
     const accountTools = ctx.agent.config.kind === 'foreman' ? foremanTools(ctx) : {}
     for (const group of foremanToolGroups(ctx, accountTools)) onDemand.set(group.name, { description: productText(group.description), names: group.tools })
-    // Few of the Chief of Staff's runs need these (980 runs of 30 boxes, 12/12/2026: a table view in 1 %
-    // of them, a computer link in none; the earlier messages only once a summary replaced them), and they
-    // weigh 6K characters on every call. Called by a coworker it holds them as a coworker does.
+    if (cfg.cards && !onDemandFamilyNote('cards', keptFamilies)) onDemand.set(TABLE_VIEWS_GROUP, TABLE_VIEWS)
+    // Few of the Chief of Staff's runs need these (980 runs of 30 boxes, 12/12/2026: a computer link in
+    // none; the earlier messages only once a summary replaced them). Called by a coworker it holds them as
+    // a coworker does.
     if (ctx.agent.config.kind === 'foreman' && !ctx.called) for (const [name, group] of Object.entries(FOREMAN_ENGINE_GROUPS)) onDemand.set(name, group)
     // Called by a coworker it reaches no other coworker's files: only its own, like a coworker.
     Object.assign(tools, accountTools, ctx.agent.config.kind === 'foreman' && !ctx.called ? agentFilesTools(ctx.callableAgentIds) : {})
@@ -202,6 +213,8 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     const capabilities = myCapabilitiesTool(ctx)
     Object.assign(tools, capabilities)
     onDemand.set(CAPABILITIES_GROUP, { description: CAPABILITIES_DESCRIPTION, names: Object.keys(capabilities) })
+    // Asked first: the descriptions of web_search and computer only name paid_data where it is offered.
+    const paidData = cfg.paidData && (await paidDataOffered())
     if (cfg.filesystem) add('filesystem', filesystemTools(ctx))
     if (cfg.shared) add('shared', sharedTools(ctx))
     if (cfg.shell) add('shell', shellTools(ctx))
@@ -221,6 +234,7 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     }
     if (cfg.skills && config.skillWriting && config.selfImprovement.enabled) add('skills', skillProposeTool(ctx))
     if (config.selfImprovement.enabled) add('self', selfTools(ctx))
+    if (!tools.request_mcp_sign_in && offersVaultSignIn(ctx.agent, { inChat: !ctx.unattended && !ctx.called })) Object.assign(tools, mcpSignInTool(ctx))
     if (cfg.schedule) add('schedule', routineTools(ctx))
     if (cfg.trigger && boxHasTriggers()) add('trigger', triggerTools(ctx))
     if (cfg.delegate) add('delegate', delegateTools(ctx, await delegationRoutes(ctx.agent)))
@@ -252,9 +266,17 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
             onDemand.set(THREADS_GROUP, { description: THREADS_DESCRIPTION, names: [...THREAD_TOOLS] })
         }
     }
-    if (cfg.paidData && (await paidDataOffered())) add('paidData', paidDataTools(ctx))
+    if (paidData) add('paidData', paidDataTools(ctx))
     // Only while an API of the Vault is attached: its credentials are added by the engine, never by a shell.
     Object.assign(tools, apiRequestTools(ctx))
+    // Only while someone shares their phone's health data with this coworker.
+    const healthReading = await healthDataTools(ctx)
+    Object.assign(tools, healthReading)
+    if (!ctx.unattended && !ctx.agent.config.ephemeral) {
+        const healthAsking = { ...requestHealthDataTool(ctx), ...(Object.keys(healthReading).length > 0 ? {} : unsharedHealthTool()) }
+        Object.assign(tools, healthAsking)
+        onDemand.set(HEALTH_GROUP, { description: HEALTH_DESCRIPTION, names: Object.keys(healthAsking) })
+    }
     if (cfg.meetings && meetingsRunHere()) add('meetings', meetingTools(ctx))
     if (cfg.cards) add('cards', cardTools(ctx))
     if (cfg.askUser) add('askUser', askUserTool(ctx))
@@ -281,8 +303,7 @@ export async function buildTools(ctx: RunContext): Promise<{ tools: ToolSet; hel
     if (ctx.permissions) for (const name of engineToolsDenied(ctx.permissions, { foreman: ctx.agent.config.kind === 'foreman' })) delete tools[name]
 
     const heldGroups = [...onDemand].map(([family, { description, names }]) => heldGroup(family, description, Object.fromEntries(names.filter(name => tools[name]).map(name => [name, tools[name]!])))).filter(group => group.tools.length > 0)
-    // Held back alone, it would bring the search and the call tools into the list for one small tool.
-    const heldBackTools = heldGroups.every(group => group.name === CAPABILITIES_GROUP) ? [] : heldGroups
+    const heldBackTools = heldGroups.every(group => SMALL_GROUPS.has(group.name)) ? [] : heldGroups
     const heldOwn = heldToolsOf(heldBackTools).length
     const heldLog = { logger: ctx.logger, agent: ctx.agent.id }
     // A card is left as it is: with arguments it does not take it must fail, never show.

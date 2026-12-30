@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Aprobare necesară",
-            "previous": "Aprobarea anterioară",
-            "next": "Aprobarea următoare",
             "decline": "Nu acum",
             "explain": "Explicați",
             "approve": "Aprobați",
@@ -317,6 +315,11 @@
             "search": "Căutați: {label}…",
             "empty": "Nicio potrivire",
             "clear": "Ștergeți"
+        },
+        "createBar": {
+            "cancel": "Anulați",
+            "missing": "Mai lipsește: {fields}",
+            "ready": "Gata de creare"
         },
         "unsavedChanges": {
             "unsaved": "Modificări nesalvate",

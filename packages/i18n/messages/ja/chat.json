@@ -194,7 +194,8 @@
         "spend": "承認待ちの支出",
         "computer": "#{computer}でのコマンドを承認",
         "computerLink": "コンピューターをリンク",
-        "feature": "{brand}チームに送るリクエスト"
+        "feature": "{brand}チームに送るリクエスト",
+        "health": "共有するヘルスケアデータ"
     },
     "pendingHitl": {
         "goTo": "{label}、移動する"
@@ -442,7 +443,8 @@
             "budget": "{brand}のクレジットを使い切ったため、{name}は回答できませんでした。",
             "planLimit": "このモデルのプランが利用上限に達しました。別のモデルを選んで、もう一度質問してください。",
             "sessionNotFound": "この会話はもうありません。もう一度開いてから横から質問してください。",
-            "failed": "{name}は回答できませんでした。もう一度お試しください。"
+            "failed": "{name}は回答できませんでした。もう一度お試しください。",
+            "noAi": "現在実行に使えるAIがないため、{name}は回答できませんでした。"
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "キーの共有を断りました",
             "mcp": "ログインをスキップしました",
             "takeover": "ブラウザをコワーカーに任せました",
-            "feature": "リクエストは送信されていません"
+            "feature": "リクエストは送信されていません",
+            "health": "ヘルスケアデータは共有されませんでした"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "今はしない",
         "linked": "{coworker, select, none {<handle></handle>としてリンクしました} other {<handle></handle>としてリンクしました。{coworker}が作業を続けます}}",
         "skipped": "今はリンクしていません"
+    },
+    "health": {
+        "title": "ヘルスケアデータが必要です",
+        "askedBy": "{coworker}がヘルスケアデータを必要としています",
+        "onPhone": "スマートフォンの{brand}アプリから回答してください。",
+        "notNow": "今はしない",
+        "shared": "{coworker, select, none {共有しました} other {{coworker}に共有しました}}",
+        "kinds": {
+            "steps": "歩数",
+            "sleep": "睡眠",
+            "heart": "心拍数",
+            "workouts": "ワークアウト"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "その場の誰かがマウスを動かしてから、もう一度依頼してください",
             "paused": "誰かがコンピューターから一時停止しました",
             "offline": "{brand}アプリが起動していません",
-            "screenRecordingOff": "アカウントの「デスクトップアプリ」タブでオンにしてください",
+            "screenRecordingOff": "マイアカウントの「このコンピューター」でオンにしてください",
             "notShared": "{brand}デスクトップアプリで画面操作をオンにしてください",
             "refused": "コワーカーはそこで停止しました"
         },

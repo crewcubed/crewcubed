@@ -164,7 +164,9 @@
         "failed": "Impossibile rinominare. Riprova.",
         "copySessionId": "Copia ID sessione",
         "sessionIdCopied": "ID sessione copiato",
-        "sessionIdCopyFailed": "Copia non riuscita"
+        "sessionIdCopyFailed": "Copia non riuscita",
+        "markUnread": "Segna come non letto",
+        "markUnreadFailed": "Impossibile segnare come non letto. Riprova."
     },
     "threadBranch": {
         "needs": "Tocca a te",
@@ -187,6 +189,7 @@
         "alternativeLoadFailed": "Impossibile caricare {name}.",
         "signInHint": "Accedi a {host} così il coworker può usare i suoi strumenti.",
         "searchPlaceholder": "Cerca app…",
+        "addons": "Add-on",
         "installed": "Installate",
         "library": "Libreria",
         "libraryHint": "Collega una nuova app.",
@@ -454,11 +457,6 @@
                 "blurb": "Musica, effetti e voci",
                 "help": "Permette al coworker di creare effetti sonori, atmosfere, musica strumentale e voci con OpenAI Sound, salvati nei suoi file e riprodotti nella chat. Solo piani ChatGPT a pagamento, ogni generazione conta sul piano, e niente canzoni né canto."
             },
-            "meetings": {
-                "label": "Unisciti alle chiamate",
-                "blurb": "Google Meet",
-                "help": "Permette al coworker di unirsi a una chiamata Google Meet come partecipante, con il proprio nome, da un link o da un invito. Risponde nella chat della chiamata quando qualcuno gli parla, poi scrive il riepilogo e le azioni concordate. Le chiamate richiedono una macchina Medium o più grande."
-            },
             "paidData": {
                 "label": "Lead, dati e media",
                 "blurb": "Pagati con i tuoi crediti {brand}",
@@ -468,6 +466,10 @@
                 "label": "Chiede una credenziale",
                 "blurb": "Chiede una chiave in modo sicuro",
                 "help": "Permette al coworker di fermarsi e chiederti una chiave API o un token in un campo mascherato. Il valore viene salvato come variabile del coworker e non entra mai nella conversazione."
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "Modello in uso e quote",
+                "help": "Permette al coworker di controllare su quale provider AI e modello gira, gli altri provider collegati al workspace e cosa resta su un abbonamento Claude, Codex o OpenCode. Non può cambiare nulla."
             }
         },
         "paidDataAlwaysAllow": {
@@ -524,13 +526,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "Nuovo",
         "emptyTitle": "Ancora nessun trigger",
         "emptyDescription": "Un trigger dà al tuo coworker un URL pubblico. Ogni volta che un altro servizio lo chiama, il coworker parte con il payload ricevuto.",
         "summary": "{methods} · {count, plural, one {# chiamata} other {# chiamate}}",
         "paused": "in pausa",
-        "neverCalled": "Mai chiamato finora",
-        "count": "{count, plural, one {# trigger} other {# trigger}}"
+        "neverCalled": "Mai chiamato finora"
     },
     "triggerEditor": {
         "saveFailed": "Salvataggio non riuscito",
@@ -627,7 +627,22 @@
             "notSet": "Non impostato",
             "describe": "Descrivi la pianificazione",
             "describePlaceholder": "ogni giorno feriale alle 8",
-            "update": "Aggiorna pianificazione"
+            "update": "Aggiorna pianificazione",
+            "once": "Una volta",
+            "repeats": "Si ripete",
+            "date": "Data",
+            "time": "Ora",
+            "minute": "Minuto",
+            "dayOfMonth": "Giorno del mese",
+            "repeat": {
+                "hourly": "Ogni ora",
+                "daily": "Ogni giorno",
+                "weekly": "{count, plural, one {Ogni settimana} other {Ogni # settimane}}",
+                "monthly": "Ogni mese",
+                "custom": "Personalizzato"
+            },
+            "nextRun": "Prossima esecuzione <strong>{date}</strong>",
+            "past": "Questo orario è già passato"
         },
         "editor": {
             "saveFailed": "Salvataggio non riuscito",
@@ -1469,6 +1484,7 @@
         "everyDay": "Ogni giorno alle {time}",
         "weekdays": "Nei giorni feriali alle {time}",
         "everyWeekday": "Ogni {day} alle {time}",
+        "someDays": "{days} alle {time}",
         "monthly": "Ogni mese il giorno {day} alle {time}",
         "everyWeeksWeekday": "{count, plural, =2 {Ogni due settimane, {day} alle {time}} one {Ogni settimana, {day} alle {time}} other {Ogni # sett., {day} alle {time}}}",
         "everyWeeks": "{count, plural, =2 {Ogni due settimane} one {Ogni settimana} other {Ogni # settimane}}: {schedule}"

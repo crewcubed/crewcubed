@@ -12,6 +12,11 @@ import type { RunReconnectTarget } from '@/hooks/useRunReconnect'
 
 type Captured = Record<string, unknown>
 
+const seen = vi.hoisted(() => {
+    const leave = vi.fn()
+    return { leave, view: vi.fn((_sessionId: string) => leave) }
+})
+
 const ui = vi.hoisted(() => ({
     composer: null as Captured | null,
     composerHandle: { restore: vi.fn((_text: string) => true), sync: vi.fn(), focus: vi.fn() },
@@ -23,7 +28,7 @@ const ui = vi.hoisted(() => ({
     textareaProps: { onKeyDown: () => {} },
     noCommands: [] as unknown[],
     arriveRef: { current: null },
-    features: { modelPicker: true, aiProviders: true },
+    features: { modelPicker: true, aiProviders: true, credits: true },
     session: { workspace: { id: 'workspace-1', subscription_status: 'active', rerun_credit_paused_at: null }, user: { id: 'user-1' }, organizationStaff: false, role: 'admin' },
     connections: { connections: [], boxDefault: null, grokOffered: false },
     connectors: { map: new Map() },
@@ -150,7 +155,7 @@ vi.mock('@/components/chat/feature-request/FeatureRequestConversation', () => ({
 vi.mock('@/components/computers/useMentionComputers', () => ({ useMentionComputers: () => ({ computers: [], refresh: vi.fn() }) }))
 vi.mock('@/components/ui/skeleton', () => ({ SkeletonChat: () => h('div', { 'data-skeleton': '' }) }))
 vi.mock('@/components/brand/useWorkspaceManager', () => ({ useWorkspaceManager: () => null }))
-vi.mock('@/components/workspace/workspace-features', () => ({ useModelsOnOrganizationKey: () => false, useWorkspaceFeatures: () => ui.features }))
+vi.mock('@/components/workspace/workspace-features', () => ({ useModelsOnOrganizationKey: () => false, useWorkspaceFeature: (feature: keyof typeof ui.features) => ui.features[feature], useWorkspaceFeatures: () => ui.features }))
 vi.mock('@rerun/ui/iso-grid', () => ({ AgentBuddy: () => null }))
 vi.mock('@rerun/ui/primitives', () => ({ scrollFadeMask: () => undefined, useScrollEdges: () => ({ top: 0, bottom: 0 }) }))
 vi.mock('@rerun/analytics/client', () => ({ track: vi.fn() }))
@@ -190,7 +195,7 @@ vi.mock('@/stores/model-picker.store', () => ({ useModelPickerStore: (select: (s
 vi.mock('@/stores/workspace-settings.store', () => ({ useWorkspaceSettingsStore: (select: (state: unknown) => unknown) => select(ui.settings) }))
 vi.mock('@/stores/notifications.store', () => ({ useNotificationsStore: (select: (state: unknown) => unknown) => select({ askPermission: ui.askPermission }) }))
 vi.mock('@/stores/mentions.store', () => ({ useMentionsStore: Object.assign((select: (state: unknown) => unknown) => select({ mentions: [] }), { getState: () => ({ readConversation: vi.fn() }) }) }))
-vi.mock('@/stores/unseen-runs.store', () => ({ useUnseenRunsStore: Object.assign(() => undefined, { getState: () => ({ view: () => () => {} }) }) }))
+vi.mock('@/stores/unseen-runs.store', () => ({ useUnseenRunsStore: Object.assign(() => undefined, { getState: () => ({ view: seen.view }) }) }))
 vi.mock('@/supabase/session/SessionProvider', () => ({ useSession: () => ui.session, useOptionalSession: () => ui.session }))
 vi.mock('@/app/api/_actions/routine-offer.actions', () => ({ readRoutineOfferAction: vi.fn(async () => null), decideRoutineOfferAction: vi.fn() }))
 vi.mock('@/supabase/client', () => ({ createClient: () => ({}) }))
@@ -291,6 +296,18 @@ describe('AgentChat', () => {
 
         expect(history.fetchSessionPage).toHaveBeenCalledWith('session-1', 'engine-u1')
         expect(shownIds()[0]).toBe('engine-u0')
+    })
+
+    it('reads the conversation only while it is on screen, not behind another coworker', async () => {
+        const { rerender } = await mount({ onScreen: false })
+        expect(seen.view).not.toHaveBeenCalled()
+
+        await rerender({ onScreen: true })
+        expect(seen.view).toHaveBeenCalledExactlyOnceWith('session-1')
+        expect(seen.leave).not.toHaveBeenCalled()
+
+        await rerender({ onScreen: false })
+        expect(seen.leave).toHaveBeenCalledTimes(1)
     })
 
     it("offers to start General over under its context gauge, told how full the context is; a thread's gauge offers nothing", async () => {
@@ -497,6 +514,16 @@ describe('AgentChat', () => {
         await click('[data-action="approve-spend"]')
         await settle()
         expect(fakeChat.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('Enrich 40 leads') }), { body: { answering: 'call-spend' } })
+    })
+
+    it('leaves the spend card out once the organization closed the credits', async () => {
+        ui.features.credits = false
+        history.fetchSessionSnapshot.mockResolvedValue({ ...EMPTY_SNAPSHOT, messages: SPEND_ASKED })
+        await mount()
+        await settle()
+        ui.features.credits = true
+
+        expect(find('[data-action="approve-spend"]')).toBeNull()
     })
 
     // RER-1775: its takeover.ended webhook carries the card's request_id.

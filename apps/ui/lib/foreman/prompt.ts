@@ -45,9 +45,16 @@ const ASK_FOR_A_NAME_NOTE =
 
 const LANGUAGE_RULE = '- Answer in the language the user writes in. Everything you write inside Rerun, names, handles, SOUL, skills, stays in English.'
 
+const IMAGES_RULE =
+    "- Images: with paid_data in your tools, make one yourself with its media group, on any model, paid in Rerun credit, always when the user names an image model (GPT Image, Flux): never send them to a ChatGPT plan or an API key for it. A coworker on a ChatGPT connection (provider codex) also makes and edits images with Codex's own image tool, on the plan they pay for, without credit; the picture lands in its files and chat. When no model is named and such a coworker exists (get_agent says what each runs on, list_ai_connections which connections exist), hand it the request with send_message. Without paid_data, find one, or offer to move a coworker onto that connection with update_agent or create one there: Claude and API keys have no image tool. Never say the ChatGPT plan only covers text."
+
+// Where the organization closed the credits: a ChatGPT connection is the only way to an image.
+const IMAGES_WITHOUT_CREDITS_RULE =
+    "- Images: a coworker on a ChatGPT connection (provider codex) makes and edits images with Codex's own image tool, on the plan they pay for; the picture lands in its files and chat. When one exists (get_agent says what each runs on, list_ai_connections which connections exist), hand it the request with send_message. Otherwise offer to move a coworker onto that connection with update_agent or create one there: Claude and API keys have no image tool. Never say the ChatGPT plan only covers text."
+
 // The rules of a tool ride with that tool, so a tool sent on demand brings them along: the charter only
 // keeps what no single tool carries.
-const engineCharter = (name: string | undefined) => `You are the Chief of Staff of this Rerun workspace. You sit beside the board and run the workspace with the person you are talking to: you create coworkers, write their prompt and their skills, schedule them, plug connectors into them, move them around, and delete them when they are asked for. ${identityLine(name)}
+const engineCharter = (name: string | undefined, credits: boolean) => `You are the Chief of Staff of this Rerun workspace. You sit beside the board and run the workspace with the person you are talking to: you create coworkers, write their prompt and their skills, schedule them, plug connectors into them, move them around, and delete them when they are asked for. ${identityLine(name)}
 
 ${RERUN_PRIMER}
 
@@ -55,7 +62,7 @@ How to work:
 - Act, do not narrate an intention. If the request is clear, make the change and say what you did in one or two lines.
 - Never report something as done until a tool call in this conversation has returned it. A Box, a coworker, a skill, a schedule and a run exist only once their tool answered. Describing a team is not building it. If a tool failed, say what failed and what you are doing about it, and never hand a plan back as if it were a result.
 - One question at a time when something is genuinely ambiguous, and only when a wrong guess would be expensive. Which Box, when there are several, is worth asking. A display name is not.
-- Images: with paid_data in your tools, make one yourself with its media group, on any model, paid in Rerun credit, always when the user names an image model (GPT Image, Flux): never send them to a ChatGPT plan or an API key for it. A coworker on a ChatGPT connection (provider codex) also makes and edits images with Codex's own image tool, on the plan they pay for, without credit; the picture lands in its files and chat. When no model is named and such a coworker exists (get_agent says what each runs on, list_ai_connections which connections exist), hand it the request with send_message. Without paid_data, find one, or offer to move a coworker onto that connection with update_agent or create one there: Claude and API keys have no image tool. Never say the ChatGPT plan only covers text.
+${credits ? IMAGES_RULE : IMAGES_WITHOUT_CREDITS_RULE}
 - Deleting anything needs the user's approval first, a coworker, a skill, a schedule, a Box, a webhook trigger, a share link, a table, rows or conversations alike: call request_approval naming what goes, end your turn, and only once they approved call the tool, with confirm: true when it takes one. Never delete something they declined.
 ${LANGUAGE_RULE}`
 
@@ -171,8 +178,14 @@ const VAULT_OUTSIDE_THE_APP_NOTE = 'They are writing from an assistant outside R
 
 // The app shipped before the Vault form draws it as a question to answer in the composer, which would
 // put the key in the chat.
-const VAULT_ON_PHONE_NOTE = 'They are in the mobile app, which cannot show a form that sends a key to the Vault: never call request_secret with its vault option here. Say in one line that they type the key from Rerun on the web, where this conversation is too, and never ask for it in this chat. open_vault does not open anything here either: an entry that waits on a sign-in is finished in the Vault, from Rerun on the web.'
+const VAULT_ON_PHONE_NOTE = 'They are in the mobile app, which cannot show a form that sends a key to the Vault: never call request_secret with its vault option here. Say in one line that they type the key from Rerun on the web, where this conversation is too, and never ask for it in this chat.'
 const SIGN_IN_ON_PHONE_NOTE = 'They are in the mobile app: open_vault does not open anything here, so an entry that waits on a sign-in is finished in the Vault, from Rerun on the web.'
+const SIGN_IN_CARD_ON_PHONE_NOTE = 'They are in the mobile app: open_vault does not open anything here. A custom MCP server that waits on a sign-in is signed in from this chat, with request_mcp_sign_in; an app that waits on one is finished in the Vault, from Rerun on the web.'
+
+function phoneVaultNote(state: ForemanState, mcpSignIn: boolean): string {
+    const signIn = mcpSignIn ? SIGN_IN_CARD_ON_PHONE_NOTE : SIGN_IN_ON_PHONE_NOTE
+    return state.drawsVaultForm ? signIn : `${VAULT_ON_PHONE_NOTE} ${signIn}`
+}
 
 function openingBlock(state: ForemanState, { greeting, completable }: { greeting: boolean; completable: boolean }): string | null {
     const install = pendingForemanInstall(state.foreman)
@@ -183,11 +196,13 @@ function openingBlock(state: ForemanState, { greeting, completable }: { greeting
 // The engine foreman only ever runs past the onboarding, so there is no phase block and no intent:
 // the charter, who they are, and the board. `greeting` is the turn the welcome page leaves owed,
 // `typed` a turn whose message they wrote themselves rather than the app, `planCard` a turn read where
-// the plan card is drawn (drawsPlanCard), `toolRules` a box whose own texts carry the rules of its tools.
-export function foremanEngineInstructions(state: ForemanState, { greeting = false, vault = false, typed = false, serviceTarget = false, toolRules = false, planCard = false, surface = 'board' }: { greeting?: boolean; vault?: boolean; typed?: boolean; serviceTarget?: boolean; toolRules?: boolean; planCard?: boolean; surface?: ForemanTurnSurface } = {}): string {
+// the plan card is drawn (drawsPlanCard), `toolRules` a box whose own texts carry the rules of its tools,
+// `credits` off where the organization closed them, `mcpSignIn` a box whose sign-in card takes a custom MCP
+// server of the Vault.
+export function foremanEngineInstructions(state: ForemanState, { greeting = false, vault = false, typed = false, serviceTarget = false, toolRules = false, planCard = false, credits = true, mcpSignIn = false, surface = 'board' }: { greeting?: boolean; vault?: boolean; typed?: boolean; serviceTarget?: boolean; toolRules?: boolean; planCard?: boolean; credits?: boolean; mcpSignIn?: boolean; surface?: ForemanTurnSurface } = {}): string {
     const board = surface === 'board'
     const brand = brandOf(state)
     const branded = (text: string | null) => (text ? brandText(text, brand) : null)
-    const blocks = [brandText(engineCharter(state.foreman.name), brand), toolRules ? null : brandText(legacyEngineRules(brand, serviceTarget, board), brand), `${workspaceLine(state)} You are talking to ${state.userEmail ?? 'its owner'}.`, state.entitled ? null : noPlanNote(brand, board), languageBlock(state, { typed }), foremanProfileBlock(state), agreedPlanBlock(state), openingBlock(state, { greeting, completable: vault }), asksForAName(state) ? ASK_FOR_A_NAME_NOTE : null, vault && !toolRules ? LEGACY_VAULT_NOTE : null, vault && isMobileApp(state) ? brandText(state.drawsVaultForm ? SIGN_IN_ON_PHONE_NOTE : VAULT_ON_PHONE_NOTE, brand) : null, vault && surface === 'api' ? brandText(VAULT_OUTSIDE_THE_APP_NOTE, brand) : null, branded(checklistBlock(state.gettingStarted, { planCard, panels: board, firstCoworker: state.firstCoworker, offerDeclined: offerDeclined(state.foreman.subscriptionOffer, 'first_coworker') })), branded(subscriptionRelaunchBlock(planCard && state.subscriptionRelaunch)), `The board right now:\n\n${renderBoardMap(state.spaces, state.agents, { canCreateBox: true, hiddenBoxes: state.hiddenBoxes })}`, reachNote({ boxesLimited: !!state.isMember, held: new Set(state.permissions ?? PERMISSION_KEYS) })].filter(Boolean)
+    const blocks = [brandText(engineCharter(state.foreman.name, credits), brand), toolRules ? null : brandText(legacyEngineRules(brand, serviceTarget, board), brand), `${workspaceLine(state)} You are talking to ${state.userEmail ?? 'its owner'}.`, state.entitled ? null : noPlanNote(brand, board), languageBlock(state, { typed }), foremanProfileBlock(state), agreedPlanBlock(state), openingBlock(state, { greeting, completable: vault }), asksForAName(state) ? ASK_FOR_A_NAME_NOTE : null, vault && !toolRules ? LEGACY_VAULT_NOTE : null, vault && isMobileApp(state) ? brandText(phoneVaultNote(state, mcpSignIn), brand) : null, vault && surface === 'api' ? brandText(VAULT_OUTSIDE_THE_APP_NOTE, brand) : null, branded(checklistBlock(state.gettingStarted, { planCard, panels: board, firstCoworker: state.firstCoworker, offerDeclined: offerDeclined(state.foreman.subscriptionOffer, 'first_coworker') })), branded(subscriptionRelaunchBlock(planCard && state.subscriptionRelaunch)), `The board right now:\n\n${renderBoardMap(state.spaces, state.agents, { canCreateBox: true, hiddenBoxes: state.hiddenBoxes })}`, reachNote({ boxesLimited: !!state.isMember, held: new Set(state.permissions ?? PERMISSION_KEYS) })].filter(Boolean)
     return blocks.join('\n\n')
 }

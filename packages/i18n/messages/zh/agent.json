@@ -164,7 +164,9 @@
         "failed": "无法重命名，请重试。",
         "copySessionId": "复制会话 ID",
         "sessionIdCopied": "会话 ID 已复制",
-        "sessionIdCopyFailed": "无法复制会话 ID"
+        "sessionIdCopyFailed": "无法复制会话 ID",
+        "markUnread": "标为未读",
+        "markUnreadFailed": "无法标为未读，请重试。"
     },
     "threadBranch": {
         "needs": "待您处理",
@@ -187,6 +189,7 @@
         "alternativeLoadFailed": "无法加载 {name}。",
         "signInHint": "登录 {host}，让同事可以使用它的工具。",
         "searchPlaceholder": "搜索应用…",
+        "addons": "附加应用",
         "installed": "已安装",
         "library": "应用库",
         "libraryHint": "连接一个新应用。",
@@ -454,11 +457,6 @@
                 "blurb": "音乐、音效和语音",
                 "help": "让同事使用 OpenAI Sound 制作音效、环境音、器乐和语音，保存在其文件中并在聊天中播放。仅限 ChatGPT 付费套餐，每次生成都会计入套餐用量，不支持歌曲和演唱。"
             },
-            "meetings": {
-                "label": "加入通话",
-                "blurb": "Google Meet",
-                "help": "让同事通过链接或邀请，以自己的名字作为参会者加入 Google Meet 通话。有人与它交谈时，它会在通话聊天中回复，随后撰写摘要和商定的待办。通话需要 Medium 及以上的机器。"
-            },
             "paidData": {
                 "label": "潜在客户、数据和媒体",
                 "blurb": "从您的 {brand} 积分中扣费",
@@ -468,6 +466,10 @@
                 "label": "索取凭据",
                 "blurb": "暂停等待安全输入密钥",
                 "help": "允许同事暂停，并通过隐藏输入的表单向您索取 API 密钥或令牌。该值会保存为同事变量，绝不会进入对话。"
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "使用中的模型和配额",
+                "help": "允许同事查看自己运行所用的 AI 提供商和模型、工作区连接的其他提供商，以及 Claude、Codex 或 OpenCode 订阅的剩余额度。它无法更改任何内容。"
             }
         },
         "paidDataAlwaysAllow": {
@@ -524,13 +526,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "新建",
         "emptyTitle": "还没有触发器",
         "emptyDescription": "触发器为您的同事提供一个公开 URL。每当其他服务调用它，同事就会使用收到的数据运行。",
         "summary": "{methods} · {count, plural, other {# 次调用}}",
         "paused": "已暂停",
-        "neverCalled": "尚未被调用",
-        "count": "{count, plural, other {# 个触发器}}"
+        "neverCalled": "尚未被调用"
     },
     "triggerEditor": {
         "saveFailed": "保存失败",
@@ -627,7 +627,22 @@
             "notSet": "未设置",
             "describe": "描述计划",
             "describePlaceholder": "每个工作日早上 8 点",
-            "update": "更新计划"
+            "update": "更新计划",
+            "once": "一次",
+            "repeats": "重复",
+            "date": "日期",
+            "time": "时间",
+            "minute": "分钟",
+            "dayOfMonth": "每月日期",
+            "repeat": {
+                "hourly": "每小时",
+                "daily": "每天",
+                "weekly": "{count, plural, =1 {每周} other {每 # 周}}",
+                "monthly": "每月",
+                "custom": "自定义"
+            },
+            "nextRun": "下次运行 <strong>{date}</strong>",
+            "past": "该时间已过"
         },
         "editor": {
             "saveFailed": "保存失败",
@@ -1469,6 +1484,7 @@
         "everyDay": "每天 {time}",
         "weekdays": "工作日 {time}",
         "everyWeekday": "每{day} {time}",
+        "someDays": "{days} {time}",
         "monthly": "每月 {day} 日 {time}",
         "everyWeeksWeekday": "{count, plural, =2 {每两周的{day} {time}} other {每 # 周的{day} {time}}}",
         "everyWeeks": "{count, plural, =2 {每两周} other {每 # 周}}：{schedule}"

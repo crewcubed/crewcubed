@@ -43,13 +43,17 @@ During a trial, once a coworker (or the Chief of Staff) finishes its first real 
 </ParamField>
 
 <ParamField path="When" type="schedule">
-  Click it and type in **Describe the schedule**, for example `every weekday at 8am`, `every other Monday at 9am` or `tomorrow at 3pm`, then **Update schedule**. Rerun turns it into a 5-field cron expression, or into a date for a one-off, in the timezone of your browser. A new day, time or timezone counts from when you save it: the task waits for its next time instead of running at once.
+  Set it by hand, or type it. **Once** takes a date and a time. **Repeats** runs every hour, day, 1 to 4 weeks or month: pick the days of the week, the day of the month and the time. The line under the controls shows the **Next run** before you save, and says **This time has passed** for a date already gone, which cannot be saved.
+
+  To type it, write for example `every weekday at 8am`, `every other Monday at 9am` or `tomorrow at 3pm` in the field at the top and press Enter: Rerun fills the controls with what it understood, and the **Timezone** when you name one. A rhythm the controls cannot show, like `every 10 minutes from 8am to 7pm`, reads **Custom** with its rule in words, and stays as it is until you pick another one.
+
+  Times are read in the **Timezone** below. A new day, time or timezone counts from when you save it: the task waits for its next time instead of running at once.
 
   A task every few weeks (`every other Monday`, `every 3 weeks on Friday`) runs only on its weeks: the coworker is not woken up the weeks in between. It starts on the week of its next run, or the week you name (`every other Monday starting December 14`), and keeps its weeks when you change its day or its time.
 </ParamField>
 
 <ParamField path="Timezone" type="string">
-  An IANA timezone, for example `Europe/Paris`. A new routine starts in the [time zone of your workspace](/teams#time-zone) when it has one. Left empty, the schedule follows the timezone of your workspace's machine.
+  An IANA timezone, for example `Europe/Paris`. A new routine starts in the [time zone of your workspace](/teams#time-zone), or in the one of your browser when it has none. A routine with no timezone, set up elsewhere, follows the one of your workspace's machine: its next run is not shown.
 </ParamField>
 
 <ParamField path="Model" type="string">
@@ -68,7 +72,7 @@ Once the task exists, its editor also shows **Enabled**, to pause it without del
 
 A task never runs twice at the same time. If a run is still going when the next one is due, the next one starts once it ends, a single time however many were missed. The same goes for a run that waited for your subscription or your endpoint to come back: it never carries on beside another run of its task.
 
-A one-off task fires once at its date. Once its run succeeds, it deletes itself: the run stays in the coworker's conversations, or in the chat it followed up. If the run fails, is stopped or ends on a question waiting for your answer, the task stays, switched off, so you can see what happened and run it again: **Run now** at once, or give it a new date and switch it on to run it then. Changing a task from one-off to recurring, or back, keeps only the schedule you give it last: made recurring, it first runs at its next time.
+A one-off task fires once at its date. Once its run succeeds, it deletes itself: the run stays in the coworker's conversations, or in the chat it followed up. If the run fails, is stopped or ends on a question waiting for your answer, the task stays, switched off, so you can see what happened and run it again: **Run now** at once, or give it a new date, which switches it back on, to run it then. Changing a task from one-off to recurring, or back, keeps only the schedule you give it last: made recurring, it first runs at its next time.
 
 The **Scheduled** tab lists the tasks by when they run next (**This morning**, **Tomorrow**, **This week**, **Later**…), the paused ones folded under **Paused**, the same list as the [Chief of Staff's routines](/chief-of-staff#its-chat). Each row has a switch to pause or resume the task, and a menu to **Rename**, **Edit** or **Run now**. You can also ask the coworker or the Chief of Staff to rename it: the task keeps its runs.
 
@@ -137,7 +141,7 @@ What carries over is [memory](/concepts#memory) and the [database](/agents/data)
 
 A trigger gives the coworker a public URL. Whoever calls it starts a run, with the caller payload attached.
 
-Click **New** on the **Triggers** tab. Give it a **Name** (the URL is derived from it, so it cannot be changed afterwards), a **Description**, the **Accepted methods**, a **Model** and the **Trigger prompt**, then **Create trigger**. Open it again to copy the **Webhook URL** and paste it into the other service.
+Click **New** on the **Triggers** tab, then **Webhook**. Give it a **Name** (the URL is derived from it, so it cannot be changed afterwards), a **Description**, the **Accepted methods**, a **Model** and the **Trigger prompt**, then **Create trigger**. Open it again to copy the **Webhook URL** and paste it into the other service.
 
 Write the **Trigger prompt** as if the event had already happened:
 
@@ -163,18 +167,22 @@ Like a scheduled task, a trigger has **Enabled**, **Notify me** and **History**,
 
 ### Wake on a reply
 
-On Rerun Cloud, a coworker that uses [LinkedIn Pro or WhatsApp Pro](/agents/apps#paid-apps) can start on its own when someone answers. Open the app in the coworker's **Apps**, tick the account and choose under **Wake this coworker when**. A coworker that uses several accounts has its own choices for each one, and each run says which account it comes from:
+A coworker can start on its own when something happens in one of its [add-ons](/agents/add-ons#what-can-wake-a-coworker): a LinkedIn or WhatsApp message, an email, a meeting invitation, a Slack or Telegram mention. On the **Triggers** tab, click **New**, then **Add-on event**, pick the add-on and choose under **Wakes up on**. They are listed under **Add-ons**, above the webhooks. The same choices are in **Settings > Add-ons**.
+
+With [LinkedIn Pro or WhatsApp Pro](/agents/apps#paid-apps), a coworker that uses several accounts has its own choices for each one, and each run says which account it comes from:
 
 | App | Event | When it fires |
 | --- | --- | --- |
-| **LinkedIn Pro** | **A message arrives** | Right away |
-| **LinkedIn Pro** | **An invitation is accepted** | Checked every few hours |
-| **LinkedIn Pro** | **An invitation is received** | Checked every few hours |
-| **WhatsApp Pro** | **A message arrives** | Right away |
+| **LinkedIn Pro** | **New message** | Right away |
+| **LinkedIn Pro** | **Invitation accepted** | Checked every few hours |
+| **LinkedIn Pro** | **Invitation received** | Checked every few hours |
+| **WhatsApp Pro** | **New message** | Right away |
 
-Rerun manages the trigger behind it (**LinkedIn events** or **WhatsApp messages**) on the **Triggers** tab, one per account: the next ones carry the account after that name, like **LinkedIn events (jane-doe)**. Turning every event of an account off removes its trigger and leaves the others.
+Rerun manages the trigger behind it (**LinkedIn events** or **WhatsApp messages**) on the **Triggers** tab, one per account: the next ones carry the account after that name, like **LinkedIn events (jane-doe)**. The trigger follows the choices you make on the app: turning every event of an account off pauses its trigger and leaves the others, and turning one on again starts it, with the prompt as you left it. It works the other way too: pausing or deleting the trigger turns the events of its account off.
 
-On a WhatsApp number the team shares, **Who answers** can send each sender to one coworker: a message then wakes only the coworker of the person who wrote, instead of every coworker with **A message arrives** on. Each coworker can also be woken only by the chats it reads, by keywords or by kinds of message. See [One WhatsApp number for the team](/agents/apps#one-whatsapp-number-for-the-team).
+A coworker can rewrite the prompt of such a trigger, but not pause, delete or change how it is called: it tells you where the setting is.
+
+On a WhatsApp number the team shares, **Who answers** can send each sender to one coworker: a message then wakes only the coworker of the person who wrote, instead of every coworker with **New message** on. Each coworker can also be woken only by the chats it reads, by keywords or by kinds of message. See [One WhatsApp number for the team](/agents/apps#one-whatsapp-number-for-the-team).
 
 ### Which one to use
 
@@ -188,7 +196,7 @@ On a WhatsApp number the team shares, **Who answers** can send each sender to on
 
 ## Unattended runs still pause for you
 
-A coworker running at 3am can still stop and ask you a question or request an approval. The run pauses, you get notified, and it resumes from your answer whenever you give it. The conversation shows **Needs you** until then.
+A coworker running at 3am can still stop and ask you a question or request an approval. The run pauses, you get notified, and it resumes from your answer whenever you give it. The conversation shows **Needs you** until then, or until a later run of the same scheduled task asks in its turn: only [its latest question](/agents/human-in-the-loop#notifications) stays in your list.
 
 This is deliberate: a coworker should not skip an approval just because nobody is watching. See [Human in the loop](/agents/human-in-the-loop).
 

@@ -1,6 +1,7 @@
 {
     "untitledBox": "Untitled Box",
     "_context": {
+        "sessionRename.markUnread": "Entry of the menu of a conversation, like \"Mark as unread\" on an e-mail: its dot comes back.",
         "modelSelector.smartRoutingFallbackModel": "Same line as modelSelector.smartRoutingFallback, for the product's own models: {model} already carries the product name (e.g. \"Falls back to Rerun Smart\"), so no connection is named. No final period.",
         "modelSelector.smartRoutingFallback": "Under \"Smart routing\" in the model picker, once it is on: the model and the AI connection (as the user named it in AI providers) a chat runs on when no route fits it, e.g. \"Falls back to GPT-6 Astra on OpenAI\". No final period.",
         "mcpOAuthAuthorize.useBrowserPrompt": "Sent in the chat as the person's own message to a coworker (an AI agent): informal, addressed to the coworker. {app} is the app's name, {brand} the product name. MCP is a protocol name, kept as is.",
@@ -51,7 +52,7 @@
         "agentSetupFields.chiefOfStaff.label": "Yes/No question asked to an organization writing a template: whether the Chief of Staff of the workspaces it goes to gets install instructions.",
         "agentSetupFields.needsSetup.label": "Yes/No question asked to a template author.",
         "agentSheetChat.replyPlaceholder": "Composer placeholder inside a conversation; {title} is the conversation's title.",
-        "agentSheetChat.startedBy": "Banner over a conversation another coworker started; {name} is that coworker.",
+        "agentSheetChat.startedBy": "Line at the head of a conversation another coworker started; {name} is that coworker.",
         "agentTabs.actions.label": "Tab listing the conversations that wait on the user (a question, an approval).",
         "agentTabs.memories.label": "Tab of what the coworker has learned and remembers.",
         "agentTabs.scheduled.label": "Tab of recurring tasks the coworker runs on a schedule.",
@@ -95,12 +96,13 @@
         "threadBranch.opener.askedBy": "Stands in for the first message of a conversation another coworker asked for. {name} is that coworker's name.",
         "threadBranch.opener.schedule": "Stands in for the first message of a conversation a schedule started. {name} is the routine's name.",
         "threadBranch.opener.trigger": "Stands in for the first message of a conversation a webhook started. {name} is the trigger's name.",
+        "agentPanelScheduled.picker.nextRun": "Under the controls that set when a routine runs: the date and time of its next run, in bold.",
+        "schedule.someDays": "{days} is a list of short weekday names such as Mon, Wed, and Fri; {time} a clock time such as 9:00 AM.",
         "schedule.everyMinutes": "{count} is a number of minutes, such as 15.",
         "schedule.everyWeekday": "{day} is a weekday name such as Monday; {time} a clock time such as 9:00 AM.",
         "schedule.monthly": "{day} is a day of the month, a number such as 1 or 15; {time} a clock time.",
         "agentPanelServices.vault": "Title of the section listing the workspace Vault entries this coworker does not have yet. Keep \"Vault\" as is.",
         "agentPanelMcp.count": "Above the list of MCP servers of a coworker.",
-        "agentPanelTriggers.count": "Above the list of triggers of a coworker.",
         "agentPanelScheduled.count": "Above the list of scheduled tasks of a coworker.",
         "agentPanelSkills.count": "Above the list of skills of a coworker.",
         "agentPanelSkills.ownGroup": "Heading of the skills only this coworker has. {name} is the coworker's name.",
@@ -283,7 +285,9 @@
         "failed": "Couldn't rename. Try again.",
         "copySessionId": "Copy session ID",
         "sessionIdCopied": "Session ID copied",
-        "sessionIdCopyFailed": "Couldn't copy the session ID"
+        "sessionIdCopyFailed": "Couldn't copy the session ID",
+        "markUnread": "Mark as unread",
+        "markUnreadFailed": "Couldn't mark it as unread. Try again."
     },
     "threadBranch": {
         "needs": "Needs you",
@@ -306,6 +310,7 @@
         "alternativeLoadFailed": "{name} could not be loaded.",
         "signInHint": "Sign in to {host} so the coworker can use its tools.",
         "searchPlaceholder": "Search apps…",
+        "addons": "Add-ons",
         "installed": "Installed",
         "library": "Library",
         "libraryHint": "Connect a new app.",
@@ -573,11 +578,6 @@
                 "blurb": "Music, effects and voices",
                 "help": "Lets the coworker make sound effects, ambiences, instrumental music and voices with OpenAI Sound, saved in its files and played in the chat. Paid ChatGPT plans only, each generation counts against the plan, and no songs nor singing."
             },
-            "meetings": {
-                "label": "Join calls",
-                "blurb": "Google Meet",
-                "help": "Lets the coworker join a Google Meet call as a participant, under its own name, from a link or an invitation. It answers in the call chat when someone speaks to it, then writes the summary and the actions agreed. Calls need a Medium machine or larger."
-            },
             "paidData": {
                 "label": "Leads, data & media",
                 "blurb": "Paid from your {brand} credits",
@@ -587,6 +587,10 @@
                 "label": "Ask for a credential",
                 "blurb": "Pause for a key, entered securely",
                 "help": "Lets the coworker pause and ask you for an API key or token in a masked form. The value is stored as a coworker variable and never enters the conversation."
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "Model in use and quotas",
+                "help": "Lets the coworker check which AI provider and model it runs on, the other providers connected to the workspace, and what is left on a Claude, Codex or OpenCode subscription. It cannot change anything."
             }
         },
         "paidDataAlwaysAllow": {
@@ -643,13 +647,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "New",
         "emptyTitle": "No triggers yet",
         "emptyDescription": "A trigger gives your coworker a public URL. Whenever another service calls it, the coworker runs with the payload it received.",
         "summary": "{methods} · {count, plural, one {# call} other {# calls}}",
         "paused": "paused",
-        "neverCalled": "Never called yet",
-        "count": "{count, plural, one {# trigger} other {# triggers}}"
+        "neverCalled": "Never called yet"
     },
     "triggerEditor": {
         "saveFailed": "Failed to save",
@@ -746,7 +748,22 @@
             "notSet": "Not set",
             "describe": "Describe the schedule",
             "describePlaceholder": "every weekday at 8am",
-            "update": "Update schedule"
+            "update": "Update schedule",
+            "once": "Once",
+            "repeats": "Repeats",
+            "date": "Date",
+            "time": "Time",
+            "minute": "Minute",
+            "dayOfMonth": "Day of the month",
+            "repeat": {
+                "hourly": "Every hour",
+                "daily": "Every day",
+                "weekly": "{count, plural, one {Every week} other {Every # weeks}}",
+                "monthly": "Every month",
+                "custom": "Custom"
+            },
+            "nextRun": "Next run <strong>{date}</strong>",
+            "past": "This time has passed"
         },
         "editor": {
             "saveFailed": "Failed to save",
@@ -1588,6 +1605,7 @@
         "everyDay": "Every day at {time}",
         "weekdays": "Weekdays at {time}",
         "everyWeekday": "Every {day} at {time}",
+        "someDays": "{days} at {time}",
         "monthly": "Monthly on day {day} at {time}",
         "everyWeeksWeekday": "{count, plural, =2 {Every other {day} at {time}} other {Every # weeks on {day} at {time}}}",
         "everyWeeks": "{count, plural, =2 {Every other week} other {Every # weeks}}: {schedule}"

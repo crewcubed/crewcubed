@@ -12,6 +12,7 @@ import { restoredBounds, trackBounds } from './window-state'
 import { attachContextMenu, desktopSettings, explainBackgroundOnce, hasTray } from './native'
 import { attachPageZoom } from './page-zoom'
 import { showInAppBrowser } from './in-app-browser'
+import { windowCameForward } from './panel-focus'
 import { openSettingsLink } from './crew-cubed/open-settings' // [CREW-CUBED] Chief's settings links
 import { openBillingLink } from './crew-cubed/upgrades' // [CREW-CUBED] Settings → Billing
 import { guardSignInWindow, isSignInPopup } from './crew-cubed/sign-in-window' // [CREW-CUBED] app sign-in popup
@@ -77,6 +78,7 @@ export function showMainWindow(): void {
     if (window.isMinimized()) window.restore()
     window.show()
     window.focus()
+    windowCameForward(window)
 }
 
 // Always the system's browser: sign-ins (Rerun's, a service's) need the person's own sessions there.
@@ -195,7 +197,7 @@ function hostOf(origin: string): string {
     return parseUrl(origin)?.host ?? origin
 }
 
-export function showOfflinePage(reason: 'offline' | 'unavailable'): void {
+function showOfflinePage(reason: 'offline' | 'unavailable'): void {
     const window = getMainWindow()
     if (!window || !currentOrigin) return
     void window.loadURL(localPageUrl('offline', { host: hostOf(currentOrigin), reason, theme: currentTheme() }))

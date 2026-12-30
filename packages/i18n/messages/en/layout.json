@@ -8,6 +8,7 @@
         "machineUpdate.confirm.action": "Button that confirms. A verb.",
         "signIn": "Button for an anonymous visitor to sign in.",
         "settings.breadcrumb": "Accessible name of the path above the title of a settings page (Workspace settings › Team), read by screen readers.",
+        "settings.entries.thisComputer.label": "Page of My account, in the desktop app only: the settings of the computer the person is using right now.",
         "mobileApp.appStore": "Button opening the app's page on Apple's store: the store's own name, usually left as is.",
         "mobileApp.playStore": "Button opening the app's page on Google's store: the store's own name, usually left as is.",
         "paused.savedUntil": "{date} is a short date (\"Nov 12\").",
@@ -407,7 +408,8 @@
             },
             "billing": {
                 "label": "Billing",
-                "description": "Plan, credit and invoices."
+                "description": "Plan, credit and invoices.",
+                "descriptionNoCredits": "Plan and invoices."
             },
             "usage": {
                 "label": "Usage",
@@ -453,9 +455,13 @@
                 "label": "Preferences",
                 "description": "Language, theme and text size."
             },
-            "email": {
-                "label": "Email",
-                "description": "Your coworkers' addresses."
+            "thisComputer": {
+                "label": "This computer",
+                "description": "What coworkers may use on the machine you are on"
+            },
+            "addons": {
+                "label": "Add-ons",
+                "description": "The accounts, numbers and addresses your coworkers work from"
             }
         },
         "signOut": "Sign out",
@@ -489,6 +495,20 @@
         },
         "action": "Update workspace",
         "dismiss": "Hide until the next update"
+    },
+    "welcomeBack": {
+        "title": "It's been a while!",
+        "titleNamed": "It's been a while, {name}!",
+        "ready": "Good to see you again",
+        "readyNamed": "Good to see you again, {name}",
+        "stage": {
+            "machine": "Getting your workspace ready",
+            "data": "Putting everything back in place",
+            "agents": "Waking your coworkers",
+            "ready": "Everything is as you left it",
+            "waiting": "A little longer than usual, it opens on its own",
+            "failed": "We're giving it a hand, come back in a moment"
+        }
     },
     "machineState": {
         "backup": {
